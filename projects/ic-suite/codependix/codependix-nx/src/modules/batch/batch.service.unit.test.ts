@@ -278,7 +278,10 @@ describe(BatchService, () => {
       const base = buildRun(["alpha", "beta", "gamma"]);
 
       for (const run of [
-        { ...base, rejections: ["no way"] },
+        {
+          ...base,
+          rejection: { kind: "command-line" as const, reasons: ["no way"] },
+        },
         { ...base, failure: { error: new Error("it broke") } },
         { ...base, boundaryOutcome: undefined },
       ]) {

@@ -99,7 +99,10 @@ describe(PathCommand, () => {
     it("logs every rejection and fails", async () => {
       vi.mocked(runService.findPath).mockResolvedValue({
         content: undefined,
-        rejections: ["first reason", "second reason"],
+        rejection: {
+          kind: "command-line",
+          reasons: ["first reason", "second reason"],
+        },
       });
 
       await command.run(["only-one"]);
@@ -117,7 +120,7 @@ describe(PathCommand, () => {
 
       vi.mocked(runService.findPath).mockResolvedValue({
         content: "`app` → `lib`",
-        rejections: [],
+        rejection: undefined,
       });
 
       await command.run(["app", "lib"], { format: "markdown" });

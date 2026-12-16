@@ -233,9 +233,9 @@ export class GateService {
    * Reads a run's boundary findings, or why it gave none. A thrown `undefined` still fails.
    */
   public reviewRun(run: MapRun): RunReview {
-    if (run.rejections.length > 0) {
+    if (run.rejection !== undefined) {
       return {
-        problem: `Rejected the command line: ${run.rejections.join("; ")}`,
+        problem: `Rejected the command line: ${run.rejection.reasons.join("; ")}`,
       };
     }
 

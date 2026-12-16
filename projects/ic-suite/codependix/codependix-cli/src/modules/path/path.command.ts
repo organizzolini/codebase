@@ -177,7 +177,7 @@ export class PathCommand extends CommandRunner {
     options: PathCommandOptions = {},
   ): Promise<void> {
     try {
-      const { content, rejections } = await this.runService.findPath(
+      const { content, rejection } = await this.runService.findPath(
         passedParameters,
         options,
         process.cwd(),
@@ -189,7 +189,7 @@ export class PathCommand extends CommandRunner {
       }
 
       this.logger.error("🕸️ Rejected the command line", undefined, {
-        reasons: rejections,
+        reasons: rejection.reasons,
       });
       process.exitCode = 1;
     } catch (error) {

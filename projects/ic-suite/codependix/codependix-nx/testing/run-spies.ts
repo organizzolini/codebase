@@ -27,7 +27,7 @@ export function cleanRun(projects: readonly string[]): MapRun {
     boundaryOutcome: { failures: [], violations: [] },
     exportRun: undefined,
     failure: undefined,
-    rejections: [],
+    rejection: undefined,
     selectedProjects: projects.map((name) => ({ name })),
     unmatched: undefined,
   };
@@ -46,7 +46,13 @@ export function judge(options: MapCommandOptions): MapRun {
   }
 
   if (projects.some((project) => project.includes("reject"))) {
-    return { ...run, rejections: ["the command line was refused"] };
+    return {
+      ...run,
+      rejection: {
+        kind: "command-line",
+        reasons: ["the command line was refused"],
+      },
+    };
   }
 
   if (projects.some((project) => project.includes("silent"))) {

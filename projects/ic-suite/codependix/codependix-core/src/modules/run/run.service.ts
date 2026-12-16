@@ -150,7 +150,13 @@ export class RunService {
     const [from, to] = passedParameters;
 
     if (!from || !to) {
-      return { content: undefined, rejections: [PATH_MISSING_ARGUMENTS_ERROR] };
+      return {
+        content: undefined,
+        rejection: {
+          kind: "command-line",
+          reasons: [PATH_MISSING_ARGUMENTS_ERROR],
+        },
+      };
     }
 
     const { errors, format } = this.pathReportService.resolveFormat(
@@ -158,7 +164,10 @@ export class RunService {
     );
 
     if (errors.length > 0) {
-      return { content: undefined, rejections: errors };
+      return {
+        content: undefined,
+        rejection: { kind: "command-line", reasons: errors },
+      };
     }
 
     const context = await this.resolveContext({
@@ -170,7 +179,7 @@ export class RunService {
 
     return {
       content: this.pathReportService.render({ format, results }),
-      rejections: [],
+      rejection: undefined,
     };
   }
 
@@ -186,7 +195,7 @@ export class RunService {
       boundaryOutcome: undefined,
       exportRun: undefined,
       failure: undefined,
-      rejections: [],
+      rejection: undefined,
       selectedProjects: [],
       unmatched: undefined,
     };
@@ -197,9 +206,11 @@ export class RunService {
       const { errors: formatErrors, format } =
         this.combinedOutputService.resolveFormat(options.format);
 
-      run.rejections = [...errors, ...formatErrors];
+      const reasons = [...errors, ...formatErrors];
 
-      if (run.rejections.length === 0) {
+      if (reasons.length > 0) {
+        run.rejection = { kind: "command-line", reasons };
+      } else {
         await this.mapMode({ format, mode, options, run, workingDirectory });
       }
     } catch (error) {

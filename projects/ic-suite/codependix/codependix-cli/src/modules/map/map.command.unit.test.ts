@@ -30,7 +30,7 @@ function buildRun(overrides: Partial<MapRun> = {}): MapRun {
     boundaryOutcome: undefined,
     exportRun: undefined,
     failure: undefined,
-    rejections: [],
+    rejection: undefined,
     selectedProjects: [],
     unmatched: { projects: [], tags: [] },
     ...overrides,
@@ -209,7 +209,10 @@ describe(MapCommand, () => {
   describe("a rejected command line", () => {
     it("logs every reason and fails", async () => {
       resolveRun({
-        rejections: ["--check needs a value.", '--format does not accept "x".'],
+        rejection: {
+          kind: "command-line",
+          reasons: ["--check needs a value.", '--format does not accept "x".'],
+        },
       });
 
       await run({ check: true });
