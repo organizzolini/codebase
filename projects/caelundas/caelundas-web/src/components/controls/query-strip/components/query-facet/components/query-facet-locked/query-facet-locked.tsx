@@ -52,6 +52,10 @@ export function QueryFacetLocked(
       openBeforeTouch.current = null;
     }
   };
+  // A touch that scrolls or never clicks must not turn a later keyboard click into a tap.
+  const forgetPress = (): void => {
+    openBeforeTouch.current = null;
+  };
 
   // ♻️ Lifecycle
 
@@ -79,6 +83,8 @@ export function QueryFacetLocked(
               icon={icon}
               label={label}
               onClick={endPress}
+              onKeyDown={forgetPress}
+              onPointerCancel={forgetPress}
               onPointerDown={startPress}
             />
           }

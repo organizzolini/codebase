@@ -224,6 +224,34 @@ describe(QueryFacetLocked, () => {
     expect(findOpenTooltip()?.textContent).toBe(REASON);
   });
 
+  it("stays open on Enter after a touch that was cancelled by scrolling", async () => {
+    const button = renderLocked();
+
+    fireEvent.focus(button);
+    await expectOpen();
+    fireEvent.pointerDown(button, { pointerType: "touch" });
+    fireEvent.pointerCancel(button, { pointerType: "touch" });
+    fireEvent.keyDown(button, { key: "Enter" });
+    fireEvent.click(button);
+    await settle();
+
+    expect(findOpenTooltip()?.textContent).toBe(REASON);
+  });
+
+  it("stays open on Enter after a long press that never clicked", async () => {
+    const button = renderLocked();
+
+    fireEvent.focus(button);
+    await expectOpen();
+    fireEvent.pointerDown(button, { pointerType: "touch" });
+    fireEvent.pointerUp(button, { pointerType: "touch" });
+    fireEvent.keyDown(button, { key: "Enter" });
+    fireEvent.click(button);
+    await settle();
+
+    expect(findOpenTooltip()?.textContent).toBe(REASON);
+  });
+
   it("closes on a tap elsewhere", async () => {
     const button = renderLocked();
 
