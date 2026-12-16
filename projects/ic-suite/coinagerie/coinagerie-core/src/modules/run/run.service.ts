@@ -123,7 +123,7 @@ export class RunService {
   }
 
   /** Whether the filesystem refused a destination, as a directory path does. */
-  private isFilesystemFault(error: unknown): boolean {
+  private isFilesystemRefusal(error: unknown): boolean {
     return error instanceof Error && "code" in error;
   }
 
@@ -386,7 +386,7 @@ export class RunService {
     } catch (error: unknown) {
       if (
         !(error instanceof MalformedGlossaryError) &&
-        !this.isFilesystemFault(error)
+        !this.isFilesystemRefusal(error)
       ) {
         throw error;
       }
