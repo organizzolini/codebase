@@ -390,14 +390,12 @@ export class DistinctnessService {
   }
 
   /** One rewrite input per non-keeper affirmation of each clash group, each assigned its own facet. */
-  clashRewriteInputs(state: AffirmationGraphState): ClashRewriteInput[] {
+  clashRewriteInputs(
+    state: AffirmationGraphState,
+  ): Omit<ClashRewriteInput, "affirmations">[] {
     const textOf = (id: string): string =>
       state.storedAffirmations.find((affirmation) => affirmation.id === id)
         ?.text ?? "";
-    const affirmations = state.storedAffirmations.map(({ id, text }) => ({
-      id,
-      text,
-    }));
     const facetUsage = this.countFacetUsage(
       state.storedAffirmations,
       state.facets,
@@ -428,7 +426,6 @@ export class DistinctnessService {
 
     return rewrites.map(({ grammar, group, replacing }, position) => {
       return {
-        affirmations,
         assignedFacetName: assignedFacetNames[position],
         avoid: group.memberIds
           .filter((memberId) => memberId !== replacing.id)

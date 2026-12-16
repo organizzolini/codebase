@@ -19,6 +19,7 @@ import type {
   PromptSourceAnalysisInput,
   PromptSourcesInput,
   PromptSubject,
+  PromptTaggedAffirmation,
   PromptTemplate,
   PromptValidateGrammarInput,
   PromptValidateSubjectInput,
@@ -41,14 +42,51 @@ export class PromptService {
 
   // 🔏 Private Methods
 
-  /** Lists each facet with its number, imagery and lesson, in order. */
-  private describeFacets(facets: readonly Facet[]): string {
+  /** Lists each facet with its number, imagery, lesson and any affirmations written from it, in order. */
+  private describeFacets(
+    facets: readonly Facet[],
+    affirmations: readonly PromptTaggedAffirmation[] = [],
+  ): string {
     return facets
       .map(
         (facet, index) =>
-          `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}`,
+          `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}${this.describeWritten(facet.name, affirmations)}`,
       )
       .join("\n\n");
+  }
+
+  /** Quotes the affirmations already written from a facet, or nothing when there are none. */
+  private describeWritten(
+    name: string,
+    affirmations: readonly PromptTaggedAffirmation[],
+  ): string {
+    const written = affirmations
+      .filter(({ facetName }) => facetName === name)
+      .map(({ text }) => `\n- "${text}"`);
+
+    return written.length === 0
+      ? ""
+      : `\nAlready written from this facet:${written.join("")}`;
+  }
+
+  /** Names the facet to rewrite from, with what the other affirmations already say about it. */
+  private facetDirection({
+    affirmations,
+    assignedFacetName,
+    replacing,
+  }: PromptRewriteAffirmationInput): string {
+    if (assignedFacetName === undefined) {
+      return "Write from a facet used least so far.";
+    }
+
+    const written = this.describeWritten(
+      assignedFacetName,
+      affirmations.filter(({ text }) => text !== replacing),
+    );
+
+    return written === ""
+      ? `Write from the facet "${assignedFacetName}".`
+      : `Write from the facet "${assignedFacetName}".${written}\nSay something they do not: another side of that image or lesson.`;
   }
 
   /** The placeholders a grammar fills, as the Python prompts named them. */
@@ -128,7 +166,7 @@ export class PromptService {
       ...this.grammarValues(input.grammar),
       affirmationCount: String(input.facets.length),
       documentAnalysis: input.documentAnalysis,
-      facets: this.describeFacets(input.facets),
+      facets: this.describeFacets(input.facets, input.affirmations),
     });
   }
 
@@ -179,10 +217,7 @@ export class PromptService {
         .join("\n"),
       avoid: input.avoid.map((text) => `- ${text}`).join("\n"),
       documentAnalysis: input.documentAnalysis,
-      facetDirection:
-        input.assignedFacetName === undefined
-          ? "Write from a facet used least so far."
-          : `Write from the facet "${input.assignedFacetName}": no other rewrite in this round draws on it.`,
+      facetDirection: this.facetDirection(input),
       facets: this.describeFacets(input.facets),
       facetUsage: input.facetUsage
         .map(({ count, facetName }) => `- ${facetName}: used ${count} times`)

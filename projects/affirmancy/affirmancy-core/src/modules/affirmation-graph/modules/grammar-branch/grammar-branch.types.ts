@@ -1,4 +1,8 @@
-import type { Facet, PromptSubject } from "../../../prompt/prompt.types";
+import type {
+  Facet,
+  PromptSubject,
+  PromptTaggedAffirmation,
+} from "../../../prompt/prompt.types";
 import type { ModelCall } from "../../../research-graph/research-graph-call.types";
 import type {
   AffirmationReview,
@@ -13,8 +17,8 @@ import type { TokenUsage } from "@codebase/inference";
 
 /** What one rewrite of a clashing affirmation needs. */
 export interface ClashRewriteInput {
-  /** Every current affirmation, by id and text. */
-  readonly affirmations: readonly { id: string; text: string }[];
+  /** Every affirmation as it reads when the rewrite starts. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   /** The facet to write from, given to no other rewrite of the round; none when there are no facets. */
   readonly assignedFacetName: string | undefined;
   /** The other group members' texts, to avoid. */
@@ -61,6 +65,8 @@ export interface GrammarBranchAttempt {
 
 /** What one grammar's branch needs from the parent thread. */
 export interface GrammarBranchInput {
+  /** Every affirmation stored when the branch starts. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   readonly document: string;
   readonly documentAnalysis: string;
   /** The facets this grammar gets, one per affirmation. */

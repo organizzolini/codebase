@@ -44,6 +44,7 @@ import { AffirmationGraphService } from "./affirmation-graph.service";
 import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
+import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 import { RetryDelayService } from "./modules/retry-delay/retry-delay.service";
 
@@ -76,8 +77,8 @@ const PLANNING_USAGE = {
   outputTokens: 90,
   totalTokens: 590,
 };
-/** The facet writer's answer in every test. */
-const PLANNED_FACETS = Array.from({ length: 5 }, (_, index) => ({
+/** The facet writer's answer: enough that two grammars share none. */
+const PLANNED_FACETS = Array.from({ length: 6 }, (_, index) => ({
   imagery: `imagery ${index}`,
   lesson: `lesson ${index}`,
   name: `facet ${index}`,
@@ -360,6 +361,7 @@ describe(AffirmationGraphService, () => {
         CandidateReviewService,
         DistinctnessService,
         FacetAssignmentService,
+        FacetTurnService,
         GenerationService,
         GrammarBranchService,
         GrammarService,

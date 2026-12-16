@@ -19,7 +19,6 @@ import { invokeThread } from "../research-graph/research-graph.utilities";
 import {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
-  AFFIRMATION_MAXIMUM_CONCURRENCY,
   AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS,
   AFFIRMATION_RECURSION_LIMIT,
   AFFIRMATIONS_PER_FACET,
@@ -27,6 +26,7 @@ import {
 } from "./affirmation-graph.constants";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
+import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { Facet, PromptGrammarValue } from "../prompt/prompt.types";
@@ -71,6 +71,7 @@ export class AffirmationGraphService {
     private readonly grammarBranch: GrammarBranchService,
     private readonly distinctness: DistinctnessService,
     private readonly facetAssignment: FacetAssignmentService,
+    private readonly facetTurn: FacetTurnService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(AffirmationGraphService.name);
@@ -87,6 +88,24 @@ export class AffirmationGraphService {
     return facets.filter(
       ({ name }, index) =>
         facets.findIndex((facet) => facet.name === name) === index,
+    );
+  }
+
+  /** One `write_grammar` branch per grammar, in a shuffled order. */
+  private grammarSends(state: AffirmationGraphState): Send[] {
+    return this.facetTurn.shuffle([...state.grammars.entries()]).map(
+      ([grammarIndex, grammar]) =>
+        new Send(AFFIRMATION_GRAPH_NODES.writeGrammar, {
+          document: state.document,
+          documentAnalysis: state.documentAnalysis,
+          facets: this.facetsOfGrammar(state, grammarIndex),
+          grammar,
+          grammarIndex,
+          subject: state.subject,
+          subjectId: state.subjectId,
+          subjectType: state.subjectType,
+          threadId: state.threadId,
+        }),
     );
   }
 
@@ -321,6 +340,8 @@ export class AffirmationGraphService {
     } = await this.researchGraph.beginThread(subjectReference, "affirmations");
     const grammars = await this.loadGrammars(options.grammarIds);
     const nodes = AFFIRMATION_GRAPH_NODES;
+    // Branches of one fan-out cannot read each other's state, so they share this record.
+    const turns = this.facetTurn.openTurns();
 
     const graph = new StateGraph(AFFIRMATION_GRAPH_STATE)
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
@@ -341,17 +362,38 @@ export class AffirmationGraphService {
       .addNode(nodes.assignFacets, async (state, config) =>
         this.facetAssignment.assignFacets(state, config.signal),
       )
-      .addNode(nodes.writeGrammar, async (input: GrammarBranchInput, config) =>
-        this.grammarBranch.writeGrammar({ ...input, signal: config.signal }),
+      .addNode(
+        nodes.writeGrammar,
+        async (input: Omit<GrammarBranchInput, "affirmations">, config) =>
+          this.facetTurn.takeTurn(
+            turns,
+            input.facets.map(({ name }) => name),
+            async (affirmations) =>
+              this.grammarBranch.writeGrammar({
+                ...input,
+                affirmations,
+                signal: config.signal,
+              }),
+          ),
       )
       .addNode(nodes.checkDistinctness, async (state, config) =>
         this.distinctness.checkDistinctness(state, config.signal),
       )
-      .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput, config) =>
-        this.grammarBranch.rewriteAffirmation({
-          ...input,
-          signal: config.signal,
-        }),
+      .addNode(
+        nodes.rewriteClashes,
+        async (input: Omit<ClashRewriteInput, "affirmations">, config) =>
+          this.facetTurn.takeTurn(
+            turns,
+            input.assignedFacetName === undefined
+              ? []
+              : [input.assignedFacetName],
+            async (affirmations) =>
+              this.grammarBranch.rewriteAffirmation({
+                ...input,
+                affirmations,
+                signal: config.signal,
+              }),
+          ),
       )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
@@ -361,21 +403,7 @@ export class AffirmationGraphService {
       .addEdge(nodes.writeFacets, nodes.assignFacets)
       .addConditionalEdges(
         nodes.assignFacets,
-        (state) =>
-          state.grammars.map(
-            (grammar, grammarIndex) =>
-              new Send(nodes.writeGrammar, {
-                document: state.document,
-                documentAnalysis: state.documentAnalysis,
-                facets: this.facetsOfGrammar(state, grammarIndex),
-                grammar,
-                grammarIndex,
-                subject: state.subject,
-                subjectId: state.subjectId,
-                subjectType: state.subjectType,
-                threadId: state.threadId,
-              }),
-          ),
+        (state) => this.grammarSends(state),
         [nodes.writeGrammar],
       )
       .addEdge(nodes.writeGrammar, nodes.checkDistinctness)
@@ -397,7 +425,6 @@ export class AffirmationGraphService {
         { grammars, subject, subjectId, subjectType, threadId },
         {
           ...configuration,
-          maxConcurrency: AFFIRMATION_MAXIMUM_CONCURRENCY,
           recursionLimit: AFFIRMATION_RECURSION_LIMIT,
         },
       ),

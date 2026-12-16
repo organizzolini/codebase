@@ -36,6 +36,8 @@ export interface PromptDocumentInput {
 
 /** The inputs of the affirmation generation prompt. */
 export interface PromptGenerateAffirmationsInput {
+  /** Every affirmation stored so far, quoted under its facet. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   readonly documentAnalysis: string;
   /** The facets this grammar's affirmations draw on, one affirmation each, in order. */
   readonly facets: readonly Facet[];
@@ -81,11 +83,7 @@ export interface PromptGrammarValue {
 
 /** The judge's inputs: the affirmations, numbered from 1 in order. */
 export interface PromptJudgeDistinctnessInput {
-  /** The affirmations to judge, each with its assigned facet when it has one. */
-  readonly affirmations: readonly {
-    readonly facetName?: string | undefined;
-    readonly text: string;
-  }[];
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   readonly subject: PromptSubject;
 }
 
@@ -97,10 +95,8 @@ export type PromptMessage = Readonly<{
 
 /** The inputs of the rewrite prompt. */
 export interface PromptRewriteAffirmationInput {
-  readonly affirmations: readonly {
-    readonly id: string;
-    readonly text: string;
-  }[];
+  /** Every affirmation as it reads now, the one being rewritten included. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   /** The facet to write from, or none to pick one used least. */
   readonly assignedFacetName: string | undefined;
   /** The other affirmations of the clash to avoid repeating, as their text. */
@@ -132,6 +128,12 @@ export interface PromptSubject {
   readonly name: string;
   /** The type in Title Case, such as `Tarot Card`. */
   readonly typeName: string;
+}
+
+/** An affirmation and the facet it was written from, if any. */
+export interface PromptTaggedAffirmation {
+  readonly facetName?: string | undefined;
+  readonly text: string;
 }
 
 /** The system and user text of one prompt. */

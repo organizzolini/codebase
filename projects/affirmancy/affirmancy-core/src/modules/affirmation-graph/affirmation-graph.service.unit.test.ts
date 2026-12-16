@@ -22,6 +22,7 @@ import { AFFIRMATION_RECURSION_LIMIT } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
+import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { Facet } from "../prompt/prompt.types";
@@ -44,6 +45,7 @@ const moduleOptions = {
   providers: [
     DistinctnessService,
     FacetAssignmentService,
+    FacetTurnService,
     { provide: getRepositoryToken(Grammar), useValue: createMock() },
     { provide: getRepositoryToken(GrammarExample), useValue: createMock() },
   ],
@@ -334,6 +336,66 @@ describe(AffirmationGraphService, () => {
       rewrittenCount: 1,
       rounds: 4,
     });
+  });
+
+  it("run shows a grammar what another wrote from a facet they share, and a rewrite what its round has written", async () => {
+    expect.hasAssertions();
+
+    const written: StoredAffirmation[] = ["grammar-1", "grammar-2"].map(
+      (grammarId) => ({
+        facetName: "facet 0",
+        grammarId,
+        id: grammarId,
+        rank: 1,
+        text: "I am steady",
+      }),
+    );
+    const built = await buildThread(
+      { "grammar-1": written.slice(0, 1), "grammar-2": written.slice(1) },
+      ["grammar-2"],
+    );
+
+    await built.instance.run({
+      subjectId: "subject-1",
+      subjectType: "color",
+    });
+
+    const branch = built.mock(GrammarBranchService);
+    const [first, second] = branch.writeGrammar.mock.calls;
+
+    // Both grammars have both facets, so the second waits for the first.
+    expect(first?.[0].affirmations).toStrictEqual([]);
+    expect(second?.[0].affirmations).toStrictEqual(
+      written.filter(({ grammarId }) => grammarId === first?.[0].grammar.id),
+    );
+    expect(
+      branch.rewriteAffirmation.mock.calls[0]?.[0].affirmations,
+    ).toHaveLength(2);
+  });
+
+  it("run writes the grammars in a shuffled order", async () => {
+    expect.hasAssertions();
+
+    const built = await buildThread({ "grammar-1": [], "grammar-2": [] });
+
+    vi.spyOn(built.module.get(FacetTurnService), "shuffle").mockImplementation(
+      (items) => items.toReversed(),
+    );
+
+    const result = await built.instance.run({
+      subjectId: "subject-1",
+      subjectType: "color",
+    });
+
+    expect(
+      built
+        .mock(GrammarBranchService)
+        .writeGrammar.mock.calls.map(([{ grammar }]) => grammar.id),
+    ).toStrictEqual(["grammar-2", "grammar-1"]);
+    expect(result.outcomes.map(({ grammarId }) => grammarId)).toStrictEqual([
+      "grammar-1",
+      "grammar-2",
+    ]);
   });
 
   it("run reports one distinctness round and no known repeats for a single grammar", async () => {

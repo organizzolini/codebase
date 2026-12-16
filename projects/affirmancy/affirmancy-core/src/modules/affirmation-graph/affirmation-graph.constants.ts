@@ -26,7 +26,7 @@ export const AFFIRMATIONS_PER_GRAMMAR = 3;
 /** Most affirmations one facet serves: 48 affirmations need 24 facets. */
 export const AFFIRMATIONS_PER_FACET = 2;
 
-/** Grammars written at once; the rest wait. */
+/** Grammars, or rewrites, written at once; the rest wait for a turn. */
 export const AFFIRMATION_MAXIMUM_CONCURRENCY = 4;
 
 /** Rewrite rounds a thread runs, each followed by a distinctness check. */

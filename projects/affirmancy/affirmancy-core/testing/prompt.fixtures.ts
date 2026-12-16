@@ -424,6 +424,7 @@ Generate exactly 3 affirmations for "The Fool" that:
 6. Do not end with a period
 
 Write one affirmation for each facet below, in the order listed: the first affirmation draws on the first facet, the second on the second, and so on. Use vocabulary specific to each facet's imagery and lesson, and do not reuse another facet's imagery.
+When a facet lists affirmations already written from it, say something they do not: another side of that image or lesson. Do not reuse their wording or restate their message.
 
 Facets:
 Facet 1: Leap

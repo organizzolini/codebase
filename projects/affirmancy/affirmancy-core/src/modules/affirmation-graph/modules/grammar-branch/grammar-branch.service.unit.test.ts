@@ -40,6 +40,7 @@ function branchInput(
   overrides: Partial<GrammarBranchInput> = {},
 ): GrammarBranchInput {
   return {
+    affirmations: [],
     document: "THE DOCUMENT",
     documentAnalysis: "THE BRIEF",
     facets: FACETS,
@@ -93,8 +94,8 @@ function rewriteInput(
 ): ClashRewriteInput {
   return {
     affirmations: [
-      { id: "affirmation-1", text: "I hold the sea" },
-      { id: "affirmation-2", text: "I hold the sea again" },
+      { facetName: "Ember", text: "I hold the sea" },
+      { facetName: "Tide", text: "I hold the sea again" },
     ],
     assignedFacetName: "Tide",
     avoid: ["I hold the sea"],

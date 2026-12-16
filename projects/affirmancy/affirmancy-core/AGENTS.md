@@ -245,6 +245,11 @@ written`).
   round-robin (affirmation `i` of the run gets facet `i % facets.length`, so a short list reuses facets) and is recorded in `validationFailures`
   (`Facet assignment failed: message`); it rethrows only when the run has already aborted. Each grammar's facets go in its `write_grammar` input and into the
   generation prompt.
+- Turns (`FacetTurnService`): branches of one LangGraph fan-out cannot read each other's results, so `run` opens one in-memory record
+  (`openTurns`) that both fan-outs share. `takeTurn` starts a branch only when fewer than 4 are running and none of them writes from one of its
+  facets; an unrelated branch goes ahead of one that has to wait. The branch gets every affirmation stored so far, and the prompts quote the
+  ones written from its facets ("Already written from this facet") and ask for another side of the image or lesson. The grammars are sent in a shuffled order,
+  so the same ones are not always second on a shared facet. When one branch throws, every waiting one fails with the same error instead of starting.
 - `write_grammar` is one node per grammar, run as a `Send` fan-out. `GrammarBranchService.writeGrammar`
   runs the service's one write loop (`writeUntilDone`: generate, then both validators
   (`CandidateReviewService`), for up to 6 attempts), keeping passes until it has 3. When it finishes it stores its kept affirmations in one
@@ -266,7 +271,7 @@ written`).
   (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
   to 6 attempts; a call that throws is recorded as `Rewrite of 'text' failed: message` and keeps the affirmation.
   Each rewrite of a round is assigned its own facet (`DistinctnessService.clashRewriteInputs`: the least used,
-  counting the ones given to the rewrites before it), so parallel rewrites do not all pick the same one, and never one
+  counting the ones given to the rewrites before it), so the rewrites do not all pick the same one, and never one
   that another affirmation of the same grammar has, so a grammar's 3 affirmations keep 3 different facets.
   A passing text updates the row in place and the affirmation's text in state, and the rewrite
   names its facet (`facetName`), which tags the affirmation again when it matches a known facet, so the "Facet usage
@@ -275,8 +280,8 @@ written`).
 - Known repeats: the groups the final check still finds are kept as written and returned as
   `knownRepeats` (the groups of the check that ends the loop, or none). `rewrittenCount` sums the
   affirmations the rewrites changed over every round, so the summary can report it.
-- Concurrency: `AFFIRMATION_MAXIMUM_CONCURRENCY` (4) is the invoke `maxConcurrency`, which caps both
-  fan-outs, the grammar branches and the rewrites. The recursion limit is `AFFIRMATION_RECURSION_LIMIT`, a fixed
+- Concurrency: `AFFIRMATION_MAXIMUM_CONCURRENCY` (4) caps the turns, and so both fan-outs. It is not the invoke's `maxConcurrency`, because a
+  waiting branch would then hold one of the 4 places. The recursion limit is `AFFIRMATION_RECURSION_LIMIT`, a fixed
   22 (16 plus two per allowed round, with the `assign_facets` step still inside it), not one per grammar.
 
 ## Source extraction

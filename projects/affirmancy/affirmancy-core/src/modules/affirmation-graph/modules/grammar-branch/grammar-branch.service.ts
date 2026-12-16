@@ -78,6 +78,7 @@ export class GrammarBranchService {
     pending: readonly PendingFacet[],
   ): Promise<GeneratedCandidates> {
     const messages = this.prompts.affirmationsGenerateAffirmations({
+      affirmations: input.affirmations,
       documentAnalysis: input.documentAnalysis,
       facets: pending.map(({ facet }) => facet),
       grammar: input.grammar,
