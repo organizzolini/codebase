@@ -204,7 +204,10 @@ export class EventsService {
           this.naturalOrder.compareText(left.id, right.id),
       );
 
-    this.groupingService.annotate(events, grouping, index);
+    this.groupingService.annotate(events, grouping, {
+      dates: range.dates ?? null,
+      index,
+    });
 
     return events;
   }

@@ -6,14 +6,18 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 
 import {
   CALENDAR_GROUP_IDS,
+  COVERED_PERIODS,
+  DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
   eventGroupingSchema,
   TAG_PREFIX,
 } from "./grouping.constants";
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingPeriodsService } from "./modules/periods/grouping-periods.service";
 import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
+import type { DateRange } from "../filtering/filtering.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type { EventGroupLevel, GroupLevel, GroupNode } from "./grouping.types";
@@ -30,6 +34,7 @@ export class GroupingService {
   constructor(
     private readonly labelsService: GroupingLabelsService,
     private readonly naturalOrder: NaturalOrderService,
+    private readonly periodsService: GroupingPeriodsService,
     private readonly treeService: GroupingTreeService,
   ) {}
 
@@ -59,16 +64,51 @@ export class GroupingService {
   }
 
   /**
-   * The keys of a derived field: one value as text, or none for an unknown field.
+   * The days of an event within the dates asked for, or its own days when none are.
+   */
+  private coveredDays(
+    event: EventRecord,
+    dates: DateRange | null | undefined,
+  ): DateRange {
+    let first = event.startLocalDay;
+    let last = event.endLocalDay;
+
+    if (dates !== undefined && dates !== null) {
+      if (dates[0] > first) {
+        first = dates[0];
+      }
+
+      if (dates[1] < last) {
+        last = dates[1];
+      }
+    }
+
+    return [first, last];
+  }
+
+  /**
+   * The keys of a derived field: one value as text, one per period covered for
+   * a During field, or none for an unknown field.
    */
   private deriveKeys(
     field: string,
     event: EventRecord,
+    dates: DateRange | null | undefined,
   ): GraphQLData<EventGroupKeyEntity>[] {
     const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === field);
 
     if (id === undefined) {
       return [];
+    }
+
+    const during = COVERED_PERIODS.find(
+      (period) => id === `${DURING_FIELD_PREFIX}${period}`,
+    );
+
+    if (during !== undefined) {
+      return this.periodsService
+        .listKeys(during, this.coveredDays(event, dates))
+        .map((key) => ({ key, label: null, path: null, rank: null }));
     }
 
     const ended = id.startsWith(END_FIELD_PREFIX);
@@ -228,13 +268,13 @@ export class GroupingService {
   public annotate(
     events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
-    index: TagIndex,
+    options: { dates?: DateRange | null; index: TagIndex },
   ): void {
     for (const event of events) {
       event.groups = grouping.map((level) =>
         level.field.startsWith(TAG_PREFIX)
-          ? this.tagKeys(level, event, index)
-          : this.deriveKeys(level.field, event),
+          ? this.tagKeys(level, event, options.index)
+          : this.deriveKeys(level.field, event, options.dates),
       );
     }
   }

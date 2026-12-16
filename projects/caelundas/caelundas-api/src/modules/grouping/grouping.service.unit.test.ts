@@ -8,16 +8,20 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
+import { GroupingExtrasService } from "./modules/extras/grouping-extras.service";
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingPeriodsService } from "./modules/periods/grouping-periods.service";
 import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupLevel, GroupNode } from "./grouping.types";
 
 const naturalOrder = new NaturalOrderService();
+const periods = new GroupingPeriodsService();
 const service = new GroupingService(
   new GroupingLabelsService(),
   naturalOrder,
+  periods,
   new GroupingTreeService(naturalOrder),
 );
 
@@ -55,7 +59,7 @@ async function datedTree(): Promise<GroupNode[]> {
   ];
   const levels = [level("year"), level("month"), level("day")];
 
-  service.annotate(events, levels, await INDEX);
+  service.annotate(events, levels, { index: await INDEX });
 
   return service.tree(events, levels, new Map());
 }
@@ -73,12 +77,27 @@ function event(
   });
 }
 
+/** A group holding the events, as the tree builds it. */
+function group(events: EventRecord[]): GroupNode {
+  return {
+    children: [],
+    count: events.length,
+    events,
+    hasChildren: false,
+    id: "group",
+    key: null,
+    label: "Group",
+    level: 0,
+    rank: "",
+  };
+}
+
 /** The keys of the event's first level once annotated. */
 async function keysOf(
   subject: EventRecord,
   grouping: EventGroupLevel,
 ): Promise<string[]> {
-  service.annotate([subject], [grouping], await INDEX);
+  service.annotate([subject], [grouping], { index: await INDEX });
 
   return (subject.groups[0] ?? []).map(({ key }) => key);
 }
@@ -98,6 +117,7 @@ describe(GroupingService, () => {
     const { instance } = await buildTestingModule(GroupingService, {
       providers: [
         GroupingLabelsService,
+        GroupingPeriodsService,
         GroupingTreeService,
         NaturalOrderService,
       ],
@@ -240,16 +260,73 @@ describe(GroupingService, () => {
       const first = event({}, PLANET);
       const second = event({ startLocalDay: "2026-04-01" });
 
-      service.annotate(
-        [first, second],
-        [level("year"), level("month")],
-        await INDEX,
-      );
+      service.annotate([first, second], [level("year"), level("month")], {
+        index: await INDEX,
+      });
 
       expect(
         first.groups.map((keys) => keys.map(({ key }) => key)),
       ).toStrictEqual([["2026"], ["2026-03"]]);
       expect(second.groups[1]?.[0]?.key).toBe("2026-04");
+    });
+
+    it("gives an event a During key for every day it covers", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+
+      await expect(keysOf(subject, level("during-day"))).resolves.toStrictEqual(
+        ["2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03"],
+      );
+    });
+
+    it("keeps During keys inside the dates asked for", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+
+      service.annotate([subject], [level("during-day")], {
+        dates: ["2026-04-01", "2026-04-30"],
+        index: await INDEX,
+      });
+
+      expect(subject.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "2026-04-01",
+        "2026-04-02",
+        "2026-04-03",
+      ]);
+    });
+
+    it("lists the same days the day counts do for an event ending at midnight", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        end: new Date("2026-04-03T04:00:00.000Z"),
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+        timezone: "America/New_York",
+      });
+      const days = [
+        "2026-03-30",
+        "2026-03-31",
+        "2026-04-01",
+        "2026-04-02",
+        "2026-04-03",
+      ];
+      const counted = new GroupingExtrasService(periods)
+        .countDays(group([subject]))
+        .map(({ day }) => day);
+
+      await expect(keysOf(subject, level("during-day"))).resolves.toStrictEqual(
+        days,
+      );
+      expect(counted).toStrictEqual(days);
     });
   });
 
@@ -259,7 +336,7 @@ describe(GroupingService, () => {
 
       const subject = event({ id: "a" });
 
-      service.annotate([subject], [level("year")], await INDEX);
+      service.annotate([subject], [level("year")], { index: await INDEX });
 
       expect(
         service.tree([subject], [level("year")], new Map())[0],
@@ -426,7 +503,7 @@ describe(GroupingService, () => {
       const events = [event({ startLocalDay: "2026-03-01" })];
       const levels = [level(`tag:${ROOT}`), level("year")];
 
-      service.annotate(events, levels, await INDEX);
+      service.annotate(events, levels, { index: await INDEX });
 
       const tree = service.tree(events, levels, new Map());
 

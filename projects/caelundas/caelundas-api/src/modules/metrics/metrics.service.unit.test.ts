@@ -18,6 +18,7 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../grouping/modules/periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { MeasuresService } from "../measures/measures.service";
 import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
@@ -78,6 +79,7 @@ async function build(
       EventFilterValuesService,
       FilteringService,
       GroupingLabelsService,
+      GroupingPeriodsService,
       GroupingTreeService,
       NaturalOrderService,
       GroupingService,

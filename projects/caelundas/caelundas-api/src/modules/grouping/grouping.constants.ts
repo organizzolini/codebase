@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
 
-import type { EventGroupLevel } from "./grouping.types";
+import type { CoveredPeriod, EventGroupLevel } from "./grouping.types";
 
 // 🔐 Private Constants
 
@@ -19,6 +19,23 @@ export const DEFAULT_GROUP_LABEL = "Tags";
 
 /** The prefix that makes a derived field read an event's end, not its start. */
 export const END_FIELD_PREFIX = "end-";
+
+/** The prefix of a field that puts an event in every period it covers. */
+export const DURING_FIELD_PREFIX = "during-";
+
+/** The periods a During field covers, each a key per period. */
+export const COVERED_PERIODS: readonly CoveredPeriod[] = [
+  "day",
+  "month",
+  "week",
+  "year",
+];
+
+/** Milliseconds in a day, for stepping through local days in UTC. */
+export const MILLISECONDS_PER_DAY = 86_400_000;
+
+/** Days in a week, the step of the week period. */
+export const DAYS_PER_WEEK = 7;
 
 /** The column that names a group, and so counts the group itself. */
 export const NAME_COLUMN_ID = "name";
@@ -83,6 +100,10 @@ export const CALENDAR_GROUP_IDS = [
   "end-day",
   "end-weekday",
   "end-hour",
+  "during-year",
+  "during-month",
+  "during-week",
+  "during-day",
   "duration",
 ] as const;
 

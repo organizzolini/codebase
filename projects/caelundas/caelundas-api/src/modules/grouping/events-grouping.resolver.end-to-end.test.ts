@@ -2,7 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  dateFilter,
   inMarch,
+  insertCalendarEvent,
   MARCH_FILTER,
   refreshTagViews,
   seedEvents,
@@ -12,6 +14,7 @@ import {
 } from "../../../testing/events-application";
 
 import type {
+  DateFilter,
   EventsApplication,
   FilterTags,
 } from "../../../testing/events-application";
@@ -35,6 +38,7 @@ const MARS_RETROGRADE = "Mars Retrograde";
 const MOON_CONJUNCT_MARS = "Moon Conjunct Mars";
 const SUN_ENTERS_ARIES = "Sun Enters Aries";
 const EQUINOX_WATCH = "Equinox Watch";
+const WORK_WEEK = "Work Week";
 
 /**
  * Sends the events query with a grouping over HTTP to the events module on a
@@ -65,7 +69,11 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
   /** The group keys of every event, by name, one list per level. */
   async function group(
     grouping: LevelVariable[] | null,
-    options: { colorBy?: LevelVariable; filter?: unknown } = {},
+    options: {
+      colorBy?: LevelVariable;
+      filter?: unknown;
+      span?: DateFilter;
+    } = {},
   ): Promise<Record<string, GroupKey[][]>> {
     const body = await application.query(
       `query Events(
@@ -78,7 +86,7 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
         }
       }`,
       {
-        filter: inMarch(options.filter),
+        filter: options.span ?? inMarch(options.filter),
         grouping:
           grouping === null
             ? null
@@ -116,6 +124,14 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
     application = await startEventsApplication();
     base = await seedEvents(application.database);
     tags = await seedFilterTags(application.database);
+
+    // A Monday to Friday event in April, outside the March the other tests read.
+    await insertCalendarEvent(application.database, {
+      end: "2026-04-10T21:00:00.000Z",
+      name: WORK_WEEK,
+      start: "2026-04-06T13:00:00.000Z",
+      tags: [],
+    });
 
     // Give Moon Conjunct Mars a second planet, so it falls under both.
     await tagCalendarEvent(application.database, MOON_CONJUNCT_MARS, [
@@ -194,6 +210,24 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
         [MOON_CONJUNCT_MARS]: "08",
         [SUN_ENTERS_ARIES]: "05",
       });
+    });
+
+    it("puts an event under every day it covers for a During field, in the dates asked for", async () => {
+      expect.hasAssertions();
+
+      const grouped = await group([{ field: "during-day" }], {
+        span: dateFilter("2026-04-01", "2026-04-30"),
+      });
+      const clipped = await group([{ field: "during-day" }], {
+        span: dateFilter("2026-04-08", "2026-04-30"),
+      });
+
+      expect(keysOf(grouped[WORK_WEEK])).toStrictEqual([
+        ["2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10"],
+      ]);
+      expect(keysOf(clipped[WORK_WEEK])).toStrictEqual([
+        ["2026-04-08", "2026-04-09", "2026-04-10"],
+      ]);
     });
 
     it("reads the end day, week and month where the event was observed", async () => {
