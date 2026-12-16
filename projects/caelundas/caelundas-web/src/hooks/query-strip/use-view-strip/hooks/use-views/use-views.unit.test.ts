@@ -34,6 +34,25 @@ const ASPECT = facet({
   ),
 });
 
+const BODY = facet({
+  id: "body",
+  name: "Body",
+  values: [
+    ["luminary", "Luminary"],
+    ["sun", "Luminary / Sun"],
+    ["planet", "Planet"],
+    ["venus", "Planet / Venus"],
+  ].map(([id = "", path = ""]) =>
+    facetValue({
+      count: 1,
+      depth: path.split(" / ").length,
+      id,
+      name: id,
+      path,
+    }),
+  ),
+});
+
 const BOUNDARY = facet({
   id: "temporality",
   name: "Temporality",
@@ -73,18 +92,17 @@ describe(useViews, () => {
 
     expect(views.map((view) => view.id)).toStrictEqual([
       "aspects",
-      "aspects-by-body",
       "all-events",
     ]);
     expect(views.at(-1)?.filter).toBe(EMPTY_EVENT_FILTER);
   });
 
-  it("groups Aspects by each kind, then the leaves beneath, never a tag between", () => {
-    const [aspects] = render([ASPECT]).views;
+  it("groups Aspects by each pattern, then by each body", () => {
+    const [aspects] = render([ASPECT, BODY]).views;
 
     expect(aspects?.group).toStrictEqual([
-      { field: "tag:aspect", tags: ["major", "triple"] },
       { field: "tag:aspect", tags: ["trine", "square", "yod"] },
+      { field: "tag:body", tags: ["sun", "venus"] },
     ]);
   });
 

@@ -42,7 +42,7 @@ const BODIES: readonly string[] = [
   "Point / Lunar Perigee",
 ];
 
-/** The kinds of aspect pattern the aspect views group by. */
+/** The kinds of aspect pattern whose patterns Aspects groups by. */
 const ASPECT_KINDS: readonly string[] = [
   "Simple / Major",
   "Simple / Minor",
@@ -105,30 +105,17 @@ export const CUSTOM_VIEW_ICON = "pencil-ruler";
 export const VIEWS: readonly ViewDefinition[] = [
   {
     description:
-      "Every aspect pattern, major, minor, specialty and compound, by kind and then by pattern.",
+      "Every aspect pattern, major, minor, specialty and compound, by pattern and then by each body it involves.",
     filter: [ASPECTS],
     group: [
-      { paths: ASPECT_KINDS, root: "Aspect" },
       { leaves: true, paths: ASPECT_KINDS, root: "Aspect" },
+      { paths: BODIES, root: "Body" },
     ],
     icon: "triangle",
     id: "aspects",
     name: "Aspects",
     omit: [WITHOUT_BOUNDARIES],
-    sort: [{ root: "Aspect" }],
-  },
-  {
-    description: "Every aspect pattern, under each body it involves.",
-    filter: [ASPECTS],
-    group: [
-      { paths: BODIES, root: "Body" },
-      { leaves: true, paths: ASPECT_KINDS, root: "Aspect" },
-    ],
-    icon: "orbit",
-    id: "aspects-by-body",
-    name: "Aspects by Body",
-    omit: [WITHOUT_BOUNDARIES],
-    sort: [{ root: "Body" }, { root: "Aspect" }],
+    sort: [{ root: "Aspect" }, { root: "Body" }],
   },
   {
     description: "Which sign each body is in: its whole stay there.",
