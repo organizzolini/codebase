@@ -7,7 +7,11 @@ import { BoundaryReportService } from "../boundary-report/boundary-report.servic
 
 import type { BoundaryCheckOutcome } from "../boundary-report/boundary-report.types";
 import type { UnmatchedSelection } from "./reporting.types";
-import type { BoundaryVerdict, GraphRunOutcome } from "@codependix/interface";
+import type {
+  BoundaryVerdict,
+  GraphRunOutcome,
+  RunRejection,
+} from "@codependix/interface";
 
 /**
  * Logs what `MapCommand`'s passes found, and decides whether each pass should fail the run.
@@ -192,10 +196,7 @@ export class ReportingService {
    * Logs why a run was refused, and fails it. A configuration refusal keeps the failed-run
    * headline.
    */
-  reportRejection(rejection: {
-    kind: "command-line" | "configuration";
-    reasons: readonly string[];
-  }): void {
+  reportRejection(rejection: RunRejection): void {
     if (rejection.kind === "command-line") {
       this.logger.error("🕸️ Rejected the command line", undefined, {
         reasons: rejection.reasons,

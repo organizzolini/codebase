@@ -297,6 +297,12 @@ export interface RunModeSelection {
   readonly mode: RunMode;
 }
 
+/** Why a run was refused, with every reason. */
+export interface RunRejection {
+  readonly kind: "command-line" | "configuration";
+  readonly reasons: readonly string[];
+}
+
 /** One destination that no longer holds what a fresh export would produce. */
 export interface StaleExport {
   /** The anchor name if the destination is an anchored Markdown block, or undefined. */

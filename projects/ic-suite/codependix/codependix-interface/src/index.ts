@@ -69,6 +69,7 @@ export type {
   ProjectRunResult,
   RunMode,
   RunModeSelection,
+  RunRejection,
   StaleExport,
   StaleExportDifference,
 } from "./modules/codependix-interface/codependix-interface.types";
