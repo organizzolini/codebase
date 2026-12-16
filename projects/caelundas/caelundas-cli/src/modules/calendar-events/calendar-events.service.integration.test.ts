@@ -704,7 +704,7 @@ describe(
         expect(under).toStrictEqual(["Aries", "Fire", "Leo"]);
       });
 
-      it("files a planetary phase under Synodic as Planetary, with its planet", async () => {
+      it("files a planetary phase under its Synodic stage, with its planet", async () => {
         expect.hasAssertions();
 
         const start = "2026-09-12T00:00:00Z";
@@ -726,16 +726,16 @@ describe(
           longitude: philadelphia.longitude,
           start: moment.utc(start),
         });
-        const [opposition] = await tags.findBy({ name: "Martian Opposition" });
+        const [opposition] = await tags.findBy({ name: "Opposition" });
         const ancestors =
           opposition === undefined ? [] : await treeOf(opposition, "ancestors");
 
         expect(row?.tags).toStrictEqual(
-          expect.arrayContaining(["Mars", "Martian Opposition", "Opposition"]),
+          expect.arrayContaining(["Mars", "Opposition"]),
         );
         expect(ancestors).toStrictEqual([
           "Martian",
-          "Martian Opposition",
+          "Opposition",
           "Planetary",
           "Synodic",
         ]);
