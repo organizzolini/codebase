@@ -1,6 +1,6 @@
 ---
 name: publish-release
-description: "Build, pack, and publish this repository's packages: package exports, publishConfig, dist output, and rehearsing a publish on the local Verdaccio registry. Use when changing what a package ships, when a released package resolves wrongly, or before trusting a publish change."
+description: "Build, pack, and publish this repository's packages: package exports, publishConfig, dist output, and rehearsing a publish on the local Verdaccio registry. Use when changing what a package ships, when a released package resolves wrongly, when retiring a renamed package, or before trusting a publish change."
 license: MIT
 ---
 
@@ -23,13 +23,30 @@ license: MIT
   files and the tarball ships no build output at all.
 - **A plugin entry's `resolvePluginService` must stay a static import.** A
   dynamic `import()` escapes the `@swc-node/register` require hook into Node's
-  own ESM resolver, and `nx g` then fails with `Cannot find module
-  './modules/plugin/plugin-context.utilities'`.
+  own ESM resolver, and `nx g` then fails with
+  `Cannot find module './modules/plugin/plugin-context.utilities'`.
 
 The manifest fields stay on sources: pnpm applies only some `publishConfig`
 fields, and shrinking the Nx plugin closure buys nothing. **Do
 not point `main` or `exports` at `dist/`** — it deadlocks the plugin graph load
 and breaks `fallow-dead-code` and `vitest`.
+
+## Retiring a Package
+
+When a package is renamed or folded into another, deprecate the old name once a
+release has published its successor, so installs warn instead of silently
+pinning dead code:
+
+```bash
+npm deprecate @codometer/measurement "Retired: moved into @codometer/core. Install @codometer/core instead."
+```
+
+- **Find the successor by where the files moved**, not by name:
+  `git diff -M --name-status <before> <merge>` lists each old file's new home.
+- **Check no published package still depends on the old name**
+  (`npm view <package> dependencies`) before deprecating it.
+- It covers every version and is undone with `npm deprecate <package> ""`.
+  GitHub Packages has no deprecate, so its copies stay as published.
 
 ## Rehearsing a Publish
 
