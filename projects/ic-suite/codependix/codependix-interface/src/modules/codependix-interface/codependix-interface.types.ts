@@ -297,7 +297,7 @@ export interface RunModeSelection {
   readonly mode: RunMode;
 }
 
-/** Why a run was refused, with every reason. */
+/** Why a run was refused: the input at fault and its reasons. */
 export interface RunRejection {
   readonly kind: "command-line" | "configuration";
   readonly reasons: readonly string[];
