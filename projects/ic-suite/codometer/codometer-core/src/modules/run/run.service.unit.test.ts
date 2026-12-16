@@ -355,16 +355,16 @@ describe(RunService, () => {
           new Error("Cannot find module './x'"),
         ],
         ["a configuration with a syntax error", new SyntaxError("bad JSON")],
-      ])("returns %s as a configuration rejection", async (_name, fault) => {
+      ])("returns %s as a configuration rejection", async (_name, thrown) => {
         vi.mocked(configurationService.loadConfiguration).mockRejectedValue(
-          fault,
+          thrown,
         );
 
         const start = await plan();
 
         expect(start.rejection).toStrictEqual({
           kind: "configuration",
-          reasons: [fault.message],
+          reasons: [thrown.message],
         });
       });
 
