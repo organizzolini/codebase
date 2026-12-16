@@ -238,40 +238,36 @@ describe("tag map vocabulary", () => {
     expect(unclassified).toStrictEqual([]);
   });
 
-  it.each(["Full", "Opposition"])(
-    "files Mars's %s under the Opposition stage",
-    (phase) => {
-      expect(
-        classify(["Planetary Phase", "Martian", phase]).filter(
-          ([, branch]) => branch === "Synodic Stage",
-        ),
-      ).toStrictEqual([
-        [TAG_ROOT.planetary, "Synodic Stage", "Mars", "Opposition"],
-      ]);
-    },
-  );
+  it.each([
+    ["Full", [TAG_ROOT.planetary, "Synodic", "Martian", "Opposition", "Full"]],
+    ["Opposition", [TAG_ROOT.planetary, "Synodic", "Martian", "Opposition"]],
+  ])("files Mars's %s under the Opposition stage", (phase, path) => {
+    expect(
+      classify(["Planetary Phase", "Martian", phase]).filter(
+        ([, branch]) => branch === "Synodic",
+      ),
+    ).toStrictEqual([path]);
+  });
 
   it("keeps Venus full at a conjunction", () => {
     expect(
       classify(["Planetary Phase", "Venusian", "Full"]).filter(
-        ([, branch]) => branch === "Synodic Stage",
+        ([, branch]) => branch === "Synodic",
       ),
     ).toStrictEqual([
-      [TAG_ROOT.planetary, "Synodic Stage", "Venus", "Conjunction"],
+      [TAG_ROOT.planetary, "Synodic", "Venusian", "Conjunction", "Full"],
     ]);
   });
 
-  it("takes a phase's own name for its stage when none is mapped for it", () => {
+  it("files a phase as its own stage when none is mapped for it", () => {
     const map = mapPlanetaryPhases({
       marker: "Venusian",
       phases: ["odd phase"],
-      planet: "Venus",
       planetPaths: [],
     });
 
     expect(map["Odd Phase"]).toStrictEqual([
-      [TAG_ROOT.planetary, "Synodic", "Venusian", "Venusian Odd Phase"],
-      [TAG_ROOT.planetary, "Synodic Stage", "Venus", "Odd Phase"],
+      [TAG_ROOT.planetary, "Synodic", "Venusian", "Odd Phase"],
     ]);
   });
 });
