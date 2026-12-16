@@ -109,6 +109,7 @@ reltuples
 resolv
 retag
 rhysd
+ryuk
 schemaname
 SEARCHPATH
 seccomp
