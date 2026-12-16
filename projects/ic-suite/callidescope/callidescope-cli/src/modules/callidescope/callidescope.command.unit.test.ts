@@ -701,6 +701,29 @@ describe(CallidescopeCommand, () => {
     expect(written).toStrictEqual(["REPORT.md", "DIAGRAM.md"]);
   });
 
+  // The report reads first, and each destination's own log line follows it.
+  it("prints the report before it writes any destination", async () => {
+    stubConfiguration(
+      buildConfiguration({
+        write: {
+          json: undefined,
+          markdown: buildDestination("REPORT.md"),
+          mermaid: undefined,
+        },
+      }),
+    );
+    let printedBeforeWriting = "";
+
+    outputMarkdownService.sync.mockImplementation(() => {
+      printedBeforeWriting = output.stdout();
+      return true;
+    });
+
+    await command.run([], { config: CONFIGURATION_PATH, write: true });
+
+    expect(printedBeforeWriting).toContain("# 🔬 Callidescope");
+  });
+
   it("draws the stacks in the diagram destination and prints them in the other", async () => {
     const destination = {
       description: undefined,

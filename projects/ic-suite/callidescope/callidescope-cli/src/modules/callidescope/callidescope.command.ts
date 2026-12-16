@@ -351,7 +351,7 @@ export class CallidescopeCommand extends CommandRunner {
    * Traces the workspace, reports, and sets the exit code. A positional argument is
    * refused, since a mistyped subcommand would otherwise trace everything.
    *
-   * The run is three calls around the host's own logging, so the lines read in the
+   * The run is four calls around the host's own logging, so the lines read in the
    * order the run happened. A refusal anywhere in it is logged under its headline.
    */
   public async run(
@@ -380,12 +380,10 @@ export class CallidescopeCommand extends CommandRunner {
 
       this.logAnalysis(outcome.result.summary);
 
-      const { report, stalePaths } = this.runService.deliver({
-        outcome,
-        prepared,
-      });
+      process.stdout.write(this.runService.render({ outcome, prepared }));
 
-      process.stdout.write(report);
+      const stalePaths = this.runService.sync({ outcome, prepared });
+
       this.logFinish({ result: outcome.result, stalePaths });
       this.reportFindingsService.reportFindings({
         mode,

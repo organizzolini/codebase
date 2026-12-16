@@ -24,12 +24,11 @@ import {
 import type { UnresolvedEntryPointAddress } from "../../../entries/entries.types";
 import type { TraceArguments } from "../../callidescope.types";
 import type {
-  DeliverArguments,
-  Delivery,
   PlanTraceArguments,
   PrepareArguments,
   PreparedRun,
   RenderMarkdownArguments,
+  TracedRunArguments,
 } from "./run.types";
 
 /**
@@ -37,7 +36,7 @@ import type {
  *
  * Takes the working directory as an argument, never logs, and hands its host
  * what it found: what to log, what to print, and which destinations are stale.
- * A run is three calls, `prepare`, the trace, and `deliver`, so the host can log
+ * A run is four calls, `prepare`, the trace, `render`, and `sync`, so the host can log
  * between them in the order the run happened. A refusal is a typed error.
  */
 @Injectable()
@@ -83,55 +82,6 @@ export class RunService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Checks the outcome, renders the report in the requested format, and brings every
-   * destination up to date or compares it.
-   *
-   * Reports are produced before either finding is weighed, so a run that
-   * writes and gates leaves its reports behind even when the gate trips.
-   */
-  public deliver(args: DeliverArguments): Delivery {
-    const { outcome, prepared } = args;
-    const { configuration, format, mode } = prepared;
-
-    // Checked before anything is rendered or written, like every other refusal.
-    if (outcome.unresolvedAddresses.length > 0) {
-      throw new UnresolvedEntryPointAddressError(
-        outcome.unresolvedAddresses.map((unresolvedAddress) =>
-          this.describeUnresolvedAddress(unresolvedAddress),
-        ),
-      );
-    }
-
-    const { json } = configuration.write;
-    const report =
-      format === "json"
-        ? this.outputJsonService.buildReport({
-            destination: json ?? {
-              indentation: DEFAULT_JSON_INDENTATION,
-              path: "",
-            },
-            result: outcome.result,
-          })
-        : this.renderMarkdown({
-            format,
-            projectLimits: outcome.projectLimits,
-            result: outcome.result,
-          });
-    const stalePaths = this.configurationService.touchesFiles(mode)
-      ? this.writeDestinationsService.syncDestinations({
-          check: mode.checksReports,
-          configuration,
-          projectLimits: outcome.projectLimits,
-          result: outcome.result,
-          startingProjectRoots: outcome.startingProjectRoots,
-          writeByProject: outcome.writeByProject,
-        })
-      : [];
-
-    return { report, stalePaths };
-  }
 
   /**
    * Reads a configuration file into the arguments of one trace, resolving a relative
@@ -194,6 +144,40 @@ export class RunService {
   }
 
   /**
+   * Checks the outcome and renders the report the host prints, in the requested format.
+   * Called before `sync`, so the report reads before each destination's log line.
+   */
+  public render(args: TracedRunArguments): string {
+    const { outcome, prepared } = args;
+    const { configuration, format } = prepared;
+
+    // Checked before anything is rendered or written, like every other refusal.
+    if (outcome.unresolvedAddresses.length > 0) {
+      throw new UnresolvedEntryPointAddressError(
+        outcome.unresolvedAddresses.map((unresolvedAddress) =>
+          this.describeUnresolvedAddress(unresolvedAddress),
+        ),
+      );
+    }
+
+    const { json } = configuration.write;
+
+    return format === "json"
+      ? this.outputJsonService.buildReport({
+          destination: json ?? {
+            indentation: DEFAULT_JSON_INDENTATION,
+            path: "",
+          },
+          result: outcome.result,
+        })
+      : this.renderMarkdown({
+          format,
+          projectLimits: outcome.projectLimits,
+          result: outcome.result,
+        });
+  }
+
+  /**
    * Renders a result as a markdown tree, or as a diagram when asked for mermaid.
    * Markdown unless asked otherwise, since it reads well in a terminal and matches the file destinations.
    */
@@ -210,5 +194,27 @@ export class RunService {
       rendering: args.format === "mermaid" ? "diagram" : "tree",
       result: args.result,
     });
+  }
+
+  /**
+   * Brings every destination up to date, or compares it, and returns the stale ones.
+   *
+   * Reports are produced before either finding is weighed, so a run that
+   * writes and gates leaves its reports behind even when the gate trips.
+   */
+  public sync(args: TracedRunArguments): readonly string[] {
+    const { outcome, prepared } = args;
+    const { configuration, mode } = prepared;
+
+    return this.configurationService.touchesFiles(mode)
+      ? this.writeDestinationsService.syncDestinations({
+          check: mode.checksReports,
+          configuration,
+          projectLimits: outcome.projectLimits,
+          result: outcome.result,
+          startingProjectRoots: outcome.startingProjectRoots,
+          writeByProject: outcome.writeByProject,
+        })
+      : [];
   }
 }

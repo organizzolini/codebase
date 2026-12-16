@@ -10,20 +10,6 @@ import type {
   RunMode,
 } from "@callidescope/interface";
 
-/** What a run is asked to deliver once it has traced. */
-export interface DeliverArguments {
-  readonly outcome: TraceOutcome;
-  readonly prepared: PreparedRun;
-}
-
-/** What delivering a traced run produced. */
-export interface Delivery {
-  /** The report the run prints, in the format it was asked for. */
-  readonly report: string;
-  /** Destinations a check found out of date, or none when nothing was compared. */
-  readonly stalePaths: readonly string[];
-}
-
 /** Arguments for reading a configuration file into one trace. */
 export interface PlanTraceArguments {
   /** The workspace configuration file, absolute or relative to `workspaceRoot`. */
@@ -55,4 +41,10 @@ export interface RenderMarkdownArguments {
   readonly format: CallidescopeOutputFormat;
   readonly projectLimits: ProjectLimitsLookup;
   readonly result: CallGraphResult;
+}
+
+/** A traced run, ready to render and to sync. */
+export interface TracedRunArguments {
+  readonly outcome: TraceOutcome;
+  readonly prepared: PreparedRun;
 }

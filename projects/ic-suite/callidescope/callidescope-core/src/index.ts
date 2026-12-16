@@ -48,12 +48,11 @@ export {
 export { RunModule } from "./modules/callidescope/modules/run/run.module";
 export { RunService } from "./modules/callidescope/modules/run/run.service";
 export type {
-  DeliverArguments,
-  Delivery,
   PlanTraceArguments,
   PrepareArguments,
   PreparedRun,
   RenderMarkdownArguments,
+  TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
 export { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./modules/classes/classes.constants";
 export { ClassesModule } from "./modules/classes/classes.module";

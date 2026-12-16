@@ -279,14 +279,15 @@ describe(RunService, () => {
 
   // 📦 Delivering
 
-  describe("deliver", () => {
+  describe("render and sync", () => {
     it("renders markdown and leaves every file alone when the mode touches none", () => {
       markdownReportService.renderRun.mockReturnValue("# report");
       configurationService.touchesFiles.mockReturnValue(false);
 
-      expect(
-        service.deliver({ outcome: buildOutcome(), prepared: buildPrepared() }),
-      ).toStrictEqual({ report: "# report", stalePaths: [] });
+      const run = { outcome: buildOutcome(), prepared: buildPrepared() };
+
+      expect(service.render(run)).toBe("# report");
+      expect(service.sync(run)).toStrictEqual([]);
       expect(writeDestinationsService.syncDestinations).not.toHaveBeenCalled();
     });
 
@@ -294,7 +295,7 @@ describe(RunService, () => {
       outputJsonService.buildReport.mockReturnValue("{}");
       configurationService.touchesFiles.mockReturnValue(false);
 
-      service.deliver({
+      service.render({
         outcome: buildOutcome(),
         prepared: buildPrepared({ format: "json" }),
       });
@@ -308,7 +309,7 @@ describe(RunService, () => {
 
       const json = { indentation: 4, path: "output/report.json" };
 
-      service.deliver({
+      service.render({
         outcome: buildOutcome(),
         prepared: buildPrepared({
           configuration: buildConfiguration({
@@ -333,12 +334,12 @@ describe(RunService, () => {
       configurationService.touchesFiles.mockReturnValue(true);
       writeDestinationsService.syncDestinations.mockReturnValue(["README.md"]);
 
-      const delivery = service.deliver({
+      const stalePaths = service.sync({
         outcome,
         prepared: buildPrepared({ mode: buildMode({ checksReports: true }) }),
       });
 
-      expect(delivery.stalePaths).toStrictEqual(["README.md"]);
+      expect(stalePaths).toStrictEqual(["README.md"]);
       expect(writeDestinationsService.syncDestinations).toHaveBeenCalledWith(
         expect.objectContaining({
           check: true,
@@ -348,11 +349,11 @@ describe(RunService, () => {
     });
 
     // Thrown before anything is rendered or written, like every other refusal.
-    it("refuses a run whose declared address named no callable, writing nothing", () => {
+    it("refuses a run whose declared address named no callable, rendering nothing", () => {
       configurationService.touchesFiles.mockReturnValue(true);
 
       expect(() =>
-        service.deliver({
+        service.render({
           outcome: buildOutcome({
             unresolvedAddresses: [
               {
@@ -393,7 +394,7 @@ describe(RunService, () => {
         addressService.describeCandidates.mockReturnValue("Pick one.");
 
         expect(() =>
-          service.deliver({
+          service.render({
             outcome: buildOutcome({
               unresolvedAddresses: [
                 { address: "a.ts#Gone", projectName: "one", resolution },
