@@ -1,8 +1,7 @@
-import type {
-  ConformetryLanguageValidator,
-  PreparedValidationDocument,
-} from "../../../languages/languages.types";
 // 🏷️ Types
+
+import type { ConformetryLanguageValidator } from "../../../languages/languages.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 /** Outcome of running one language validator over a document set. */

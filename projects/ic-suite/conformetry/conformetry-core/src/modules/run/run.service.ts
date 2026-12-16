@@ -91,13 +91,13 @@ export class RunService {
       return templateName;
     }
 
-    const definition = this.requireDefinition(configuration, templateName);
+    const definition = this.findDefinition(configuration, templateName);
 
     if ("rejection" in definition) {
       return definition;
     }
 
-    const directory = this.requireDirectory(args.directory, definition.name);
+    const directory = this.readDirectory(args.directory, definition.name);
 
     return typeof directory === "string"
       ? { definition, directory, templateName }
@@ -126,23 +126,10 @@ export class RunService {
     return `Validation failed: ${reasons.join("; ")}.`;
   }
 
-  /** The configuration the user wrote, or a refusal saying why it could not be read. */
-  private async readConfiguration(
-    configurationPath: string,
-  ): Promise<ConformetryConfiguration | RejectedRun> {
-    try {
-      return await this.configurationService.loadConformetryConfiguration(
-        configurationPath,
-      );
-    } catch (error) {
-      return rejectConfiguration(error);
-    }
-  }
-
   /**
    * The configured template of that name, or a refusal listing the real ones.
    */
-  private requireDefinition(
+  private findDefinition(
     configuration: ConformetryConfiguration,
     templateName: string,
   ): ConformetryGeneratorDefinition | RejectedRun {
@@ -159,12 +146,25 @@ export class RunService {
     );
   }
 
+  /** The configuration the user wrote, or a refusal saying why it could not be read. */
+  private async readConfiguration(
+    configurationPath: string,
+  ): Promise<ConformetryConfiguration | RejectedRun> {
+    try {
+      return await this.configurationService.loadConformetryConfiguration(
+        configurationPath,
+      );
+    } catch (error) {
+      return rejectConfiguration({ configurationPath, error });
+    }
+  }
+
   /**
    * The directory to write into, or a refusal when none was named.
    *
    * Checked before any input is asked for.
    */
-  private requireDirectory(
+  private readDirectory(
     directory: string | undefined,
     templateName: string,
   ): RejectedRun | string {
@@ -223,7 +223,7 @@ export class RunService {
       );
     const configuration = await this.readConfiguration(configurationPath);
 
-    if (!Array.isArray(configuration)) {
+    if ("rejection" in configuration) {
       return configuration;
     }
 
@@ -286,7 +286,7 @@ export class RunService {
   ): Promise<RejectedRun | string> {
     const configuration = await this.readConfiguration(args.configurationPath);
 
-    if (!Array.isArray(configuration)) {
+    if ("rejection" in configuration) {
       return configuration;
     }
 
@@ -320,7 +320,7 @@ export class RunService {
   ): Promise<RejectedRun | string> {
     const configuration = await this.readConfiguration(args.configurationPath);
 
-    if (!Array.isArray(configuration)) {
+    if ("rejection" in configuration) {
       return configuration;
     }
 
@@ -361,7 +361,7 @@ export class RunService {
   public async validate(args: ValidateRunArguments): Promise<ValidateOutcome> {
     const configuration = await this.readConfiguration(args.configurationPath);
 
-    if (!Array.isArray(configuration)) {
+    if ("rejection" in configuration) {
       return configuration;
     }
 

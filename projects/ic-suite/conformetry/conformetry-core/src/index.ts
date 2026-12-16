@@ -27,7 +27,6 @@ export type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
   LanguageValidatorDescriptor,
-  PreparedValidationDocument,
   ResolveValidatorsArguments,
 } from "./modules/languages/languages.types";
 export { DifferencesModule } from "./modules/languages/modules/differences/differences.module";
@@ -92,7 +91,10 @@ export type {
 } from "./modules/run/run.types";
 export { TemplateDiscoveryModule } from "./modules/template-discovery/template-discovery.module";
 export { TemplateDiscoveryService } from "./modules/template-discovery/template-discovery.service";
-export type { TemplateDefinition } from "./modules/template-discovery/template-discovery.types";
+export type {
+  PreparedValidationDocument,
+  TemplateDefinition,
+} from "./modules/template-discovery/template-discovery.types";
 export { RunnerModule } from "./modules/validation/modules/runner/runner.module";
 export { RunnerService } from "./modules/validation/modules/runner/runner.service";
 export type {

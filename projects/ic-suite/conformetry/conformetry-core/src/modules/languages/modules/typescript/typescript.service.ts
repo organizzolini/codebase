@@ -10,10 +10,10 @@ import { TypescriptCommentsService } from "./typescript-comments.service";
 import { TypescriptTreeService } from "./typescript-tree.service";
 import { TYPESCRIPT_VALIDATOR_DESCRIPTOR } from "./typescript.constants";
 
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
-  PreparedValidationDocument,
 } from "../../languages.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 

@@ -4,10 +4,10 @@ import { RenderingService } from "../../../rendering/rendering.service";
 
 import { TEXT_VALIDATOR_DESCRIPTOR } from "./text.constants";
 
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
-  PreparedValidationDocument,
 } from "../../languages.types";
 import type { LineComparison, MissingLine } from "./text.types";
 import type { ConformetryDifference } from "@conformetry/interface";

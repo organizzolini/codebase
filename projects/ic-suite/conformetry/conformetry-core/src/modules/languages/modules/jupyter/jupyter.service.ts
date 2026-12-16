@@ -11,10 +11,10 @@ import {
   NOTEBOOK_ENVELOPE_KEYS,
 } from "./jupyter.constants";
 
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
-  PreparedValidationDocument,
 } from "../../languages.types";
 import type { JsonValue } from "../json/json.types";
 import type { PairedCells } from "./jupyter.types";

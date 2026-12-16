@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { PreparedValidationDocument } from "../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
 /** A validator for one format; supplies a descriptor and document comparison. */
@@ -34,20 +35,6 @@ export interface LanguageValidatorDescriptor {
   readonly fileExtensions: readonly string[];
   /** Stable identifier, also usable as a `--languages` filter value. */
   readonly name: string;
-}
-
-/** A template and the instance file it governs, rendered with substitutions. */
-export interface PreparedValidationDocument {
-  /** Basename of the instance file, used to pick a parser. */
-  readonly filename: string;
-  /** Verbatim contents of the instance file. */
-  readonly instance: string;
-  /** Absolute path to the instance file, used in error messages. */
-  readonly instanceFilePath: string;
-  /** Template contents after substitutions have been applied. */
-  readonly renderedTemplate: string;
-  /** Absolute path to the source template, used in error messages. */
-  readonly templateFilePath: string;
 }
 
 /** Arguments for resolving the Languages one validation run needs. */

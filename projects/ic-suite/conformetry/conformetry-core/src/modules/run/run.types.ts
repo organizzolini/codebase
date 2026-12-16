@@ -69,7 +69,7 @@ export interface ListTemplatesArguments {
   readonly workingDirectory: string;
 }
 
-/** A run refused before it measured or wrote anything. */
+/** A run refused before it validated or wrote anything. */
 export interface RejectedRun {
   readonly kind: "rejected";
   readonly rejection: RunRejection;

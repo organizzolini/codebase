@@ -4,10 +4,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RunnerService } from "./runner.service";
 
-import type {
-  ConformetryLanguageValidator,
-  PreparedValidationDocument,
-} from "../../../languages/languages.types";
+import type { ConformetryLanguageValidator } from "../../../languages/languages.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 
 function createDocument(filename: string): PreparedValidationDocument {
   return {
