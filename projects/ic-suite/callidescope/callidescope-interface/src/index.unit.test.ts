@@ -5,14 +5,10 @@ import * as core from "./index";
 import type {
   CallGraphResult,
   DeepStackFinding,
-  MeasurementResult,
   ReactFrame,
-  ReactLimits,
   ReactMetric,
-  ReactNode,
   ReactNodeKind,
   ReactResult,
-  ReactTemplate,
   SourceLocation,
   WideCallableFinding,
 } from "./index";
@@ -58,39 +54,6 @@ describe("@callidescope/interface", () => {
   });
 
   it("builds one value of each React vocabulary type", () => {
-    const element: ReactNode = {
-      children: [],
-      kind: "dom-element",
-      location,
-      tagName: "div",
-      targetId: undefined,
-    };
-    const card: ReactNode = {
-      children: [element],
-      kind: "component",
-      location,
-      tagName: "Card",
-      targetId: "src/card.tsx#0",
-    };
-    const fragment: ReactNode = {
-      children: [],
-      kind: "fragment",
-      location,
-      tagName: "",
-      targetId: undefined,
-    };
-    const vendored: ReactNode = {
-      children: [fragment],
-      kind: "vendored-component",
-      location,
-      tagName: "Button",
-      targetId: undefined,
-    };
-    const template: ReactTemplate = {
-      childrenSlot: card,
-      componentId: "src/card.tsx#0",
-      roots: [card, vendored],
-    };
     const frame: ReactFrame = {
       kind: "component",
       location,
@@ -105,20 +68,8 @@ describe("@callidescope/interface", () => {
       rootId: "src/app.tsx#0",
       value: 3,
     };
-    const limits: ReactLimits = {
-      maximumComponentBreadth: 4,
-      maximumComponentDepth: 2,
-      maximumDomBreadth: 8,
-      maximumDomDepth: 6,
-    };
-    const unsetLimits: ReactLimits = {};
 
-    expect([
-      template.roots.length,
-      finding.value,
-      limits.maximumDomDepth,
-    ]).toStrictEqual([2, 3, 6]);
-    expect(unsetLimits.maximumComponentDepth).toBeUndefined();
+    expect(finding.value).toBe(3);
 
     expectTypeOf<ReactNodeKind>().toEqualTypeOf<
       "component" | "dom-element" | "fragment" | "vendored-component"
@@ -126,16 +77,11 @@ describe("@callidescope/interface", () => {
     expectTypeOf<ReactMetric>().toEqualTypeOf<
       "component-breadth" | "component-depth" | "dom-breadth" | "dom-depth"
     >();
-    expectTypeOf<ReactTemplate["childrenSlot"]>().toEqualTypeOf<
-      "root" | ReactNode | undefined
-    >();
     expectTypeOf<CallGraphResult["reactResults"]>().toEqualTypeOf<
       readonly ReactResult[]
     >();
-    expectTypeOf<DeepStackFinding>().toExtend<MeasurementResult<"depth">>();
-    expectTypeOf<WideCallableFinding>().toExtend<
-      MeasurementResult<"breadth">
-    >();
-    expectTypeOf<ReactResult>().toExtend<MeasurementResult<ReactMetric>>();
+    expectTypeOf<DeepStackFinding["metric"]>().toEqualTypeOf<"depth">();
+    expectTypeOf<WideCallableFinding["metric"]>().toEqualTypeOf<"breadth">();
+    expectTypeOf<ReactResult["metric"]>().toEqualTypeOf<ReactMetric>();
   });
 });

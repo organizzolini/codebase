@@ -2,13 +2,13 @@ import { Injectable } from "@nestjs/common";
 
 import { StronglyConnectedComponentsService } from "../../strongly-connected-components.service";
 
-import type { DirectedGraph } from "../../graph.types";
-import type { DomGraphContext } from "./dom-graph.types";
 import type {
-  CallableId,
+  DirectedGraph,
   ReactNode,
   ReactTemplate,
-} from "@callidescope/interface";
+} from "../../graph.types";
+import type { DomGraphContext } from "./dom-graph.types";
+import type { CallableId } from "@callidescope/interface";
 
 /** Condenses component cycles so DOM tree walks terminate deterministically. */
 @Injectable()

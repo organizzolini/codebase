@@ -13,8 +13,7 @@ import type {
   ParsedAddress,
   ResolveAddressArguments,
 } from "./address.types";
-import type { DiscoveredCallable } from "./callables.types";
-import type { CallableNode } from "@callidescope/interface";
+import type { CallableNode, DiscoveredCallable } from "./callables.types";
 
 /**
  * Resolves a human-typed callable address to the callable it names.

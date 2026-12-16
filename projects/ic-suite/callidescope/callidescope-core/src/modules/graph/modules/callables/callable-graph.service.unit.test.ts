@@ -9,8 +9,8 @@ import { StronglyConnectedComponentsService } from "../../strongly-connected-com
 import { CallableBreadthService } from "./callable-breadth.service";
 import { CallableGraphService } from "./callable-graph.service";
 
+import type { CallEdge } from "../../../edges/edges.types";
 import type { AssembledCallableGraph } from "./callable-graph.types";
-import type { CallEdge } from "@callidescope/interface";
 
 /** Assembles a callable graph from ids and edges. */
 function assemblePairs(args: {

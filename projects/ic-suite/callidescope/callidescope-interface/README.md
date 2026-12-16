@@ -7,9 +7,9 @@
 This package is the contracts leaf of the Callidescope spine: it declares what a
 run produces — call graphs, stacks, frames, findings — and what a user writes and
 reads, and depends on nothing.
-Its placeholder `CallidescopeInterfaceService` and module carry no behavior, so
-importing a result type never drags a configuration loader or a TypeScript
-program behind it.
+Its `CallidescopeInterfaceService` and module carry no behavior (the conformetry
+template requires them), so importing a result type never drags a
+configuration loader or a TypeScript program behind it.
 
 ```bash
 npm install --save-dev @callidescope/interface
@@ -18,7 +18,7 @@ npm install --save-dev @callidescope/interface
 ## What This Package Owns
 
 - **`call-graph`** — the result and finding vocabulary: `CallGraphResult`,
-  `ProjectReport`, `CallStack`, `StackFrame`, `CallableNode`, `CallEdge`,
+  `ProjectReport`, `CallStack`, `StackFrame`,
   `DeepStackFinding`, `WideCallableFinding`, and the identifiers and locations
   they are built from
 - **`react`** — component and DOM findings; each `ReactResult` carries the Nx

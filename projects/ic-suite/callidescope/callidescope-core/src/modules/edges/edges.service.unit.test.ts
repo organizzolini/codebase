@@ -16,7 +16,7 @@ import { CallSitesService } from "./call-sites.service";
 import { EdgesService } from "./edges.service";
 import { SymbolResolutionService } from "./symbol-resolution.service";
 
-import type { CallEdge, UnresolvedCall } from "@callidescope/interface";
+import type { CallEdge, UnresolvedCall } from "./edges.types";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

@@ -7,16 +7,12 @@ import {
 import { ComponentGraphService } from "./component-graph.service";
 import { ComponentTreeService } from "./component-tree.service";
 
-import type { MeasureReactArguments } from "../../graph.types";
+import type { MeasureReactArguments, ReactLimits } from "../../graph.types";
 import type {
   ComponentNodeSummary,
   MeasureComponentRootArguments,
 } from "./component-graph.types";
-import type {
-  CallableId,
-  ReactLimits,
-  ReactResult,
-} from "@callidescope/interface";
+import type { CallableId, ReactResult } from "@callidescope/interface";
 
 /** Evaluates component depth and breadth limits for configured React roots. */
 @Injectable()

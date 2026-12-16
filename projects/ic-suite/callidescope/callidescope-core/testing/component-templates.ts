@@ -5,8 +5,8 @@ import {
 } from "./programs";
 
 import type { CallableCollection } from "../src/modules/callables/callables.types";
+import type { ReactTemplate } from "../src/modules/graph/graph.types";
 import type { ComponentTemplatesService } from "../src/modules/graph/modules/components/component-templates.service";
-import type { ReactTemplate } from "@callidescope/interface";
 
 const JSX_DECLARATIONS = `
   declare namespace JSX {

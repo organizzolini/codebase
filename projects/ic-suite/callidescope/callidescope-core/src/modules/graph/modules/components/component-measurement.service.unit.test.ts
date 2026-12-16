@@ -11,13 +11,15 @@ import { ComponentMeasurementService } from "./component-measurement.service";
 import { ComponentTreeService } from "./component-tree.service";
 
 import type { GraphDepthService } from "../../graph-depth.service";
-import type { CondensedGraph } from "../../graph.types";
+import type {
+  CondensedGraph,
+  ReactNode,
+  ReactTemplate,
+} from "../../graph.types";
 import type { StronglyConnectedComponentsService } from "../../strongly-connected-components.service";
 import type {
-  ReactNode,
   ReactNodeKind,
   ReactResult,
-  ReactTemplate,
   SourceLocation,
 } from "@callidescope/interface";
 

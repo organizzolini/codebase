@@ -3,18 +3,14 @@ import { Injectable } from "@nestjs/common";
 import { ComponentChildrenService } from "./component-children.service";
 import { EMPTY_COMPONENT_NODES } from "./component-graph.constants";
 
+import type { ReactNode, ReactTemplate } from "../../graph.types";
 import type {
   ComponentExpansionState,
   ComponentGraphContext,
   ComponentMetricValue,
   ComponentNodeSummary,
 } from "./component-graph.types";
-import type {
-  CallableId,
-  ReactFrame,
-  ReactNode,
-  ReactTemplate,
-} from "@callidescope/interface";
+import type { CallableId, ReactFrame } from "@callidescope/interface";
 
 /** Expands component templates and measures component depth and breadth. */
 @Injectable()

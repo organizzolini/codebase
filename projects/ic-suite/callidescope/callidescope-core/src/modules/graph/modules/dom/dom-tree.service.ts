@@ -4,18 +4,14 @@ import { ComponentChildrenService } from "../components/component-children.servi
 
 import { EMPTY_DOM_NODES } from "./dom-graph.constants";
 
+import type { ReactNode, ReactTemplate } from "../../graph.types";
 import type {
   DomExpansionState,
   DomGraphContext,
   DomMetricValue,
   DomNodeSummary,
 } from "./dom-graph.types";
-import type {
-  CallableId,
-  ReactFrame,
-  ReactNode,
-  ReactTemplate,
-} from "@callidescope/interface";
+import type { CallableId, ReactFrame } from "@callidescope/interface";
 
 /** Expands component templates and measures DOM depth, breadth, and opaque paths. */
 @Injectable()

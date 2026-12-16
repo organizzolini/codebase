@@ -29,30 +29,6 @@ export interface CallableDocumentation {
 /** Stable id: workspace path and byte offset; lines can be shared. */
 export type CallableId = string;
 
-/** The declaration shape a callable was found as. */
-export type CallableKind =
-  | "accessor"
-  | "arrow-property"
-  | "callback"
-  | "constructor"
-  | "function"
-  | "method"
-  | "module"
-  | "object-literal-method";
-
-/** One function-like declaration in the workspace. */
-export interface CallableNode {
-  readonly displayName: string;
-  readonly enclosingTypeName: string | undefined;
-  readonly id: CallableId;
-  readonly isExported: boolean;
-  readonly kind: CallableKind;
-  readonly location: SourceLocation;
-  readonly memberName: string;
-  readonly projectName: string;
-  readonly statementCount: number;
-}
-
 /** One parameter of a callable, as the type checker renders it. */
 export interface CallableParameter {
   /** True for a parameter with a `?` or a default value. */
@@ -89,16 +65,6 @@ export interface CallAddressTreeResult {
   readonly stacks: readonly CallAddressStack[];
   /** True when `MAXIMUM_CALL_ADDRESS_STACKS` was reached before the walk finished. */
   readonly truncated: boolean;
-}
-
-/** One caller-to-callee edge, produced by one call site. */
-export interface CallEdge {
-  readonly calleeId: CallableId;
-  readonly callerId: CallableId;
-  readonly callSite: SourceLocation;
-  /** Above one means a virtual dispatch: the call site had several targets. */
-  readonly candidateCount: number;
-  readonly resolution: EdgeResolution;
 }
 
 /** Everything one callidescope run produced. */
@@ -153,12 +119,6 @@ export interface CallidescopeEntryPoints {
   includeOrphans?: boolean | undefined;
   /** Trace test files too. Defaults to false. */
   includeTests?: boolean | undefined;
-}
-
-/** JSON output destination. */
-export interface CallidescopeJsonOutputConfiguration {
-  indentation?: number | undefined;
-  path: string;
 }
 
 /** Per-project call-stack, callable-breadth, and React-tree limits. */
@@ -252,20 +212,6 @@ export interface DeepStackFinding
   readonly value: number;
 }
 
-/** How a call site was resolved to its target. */
-export type EdgeResolution =
-  | "alias"
-  | "callback"
-  | "direct"
-  | "implementation"
-  | "super";
-
-/** A callable a framework, a runtime, or nothing at all calls. */
-export interface EntryPoint {
-  readonly callableId: CallableId;
-  readonly kind: EntryPointKind;
-}
-
 /** Root reason; only `declared` is a person's choice, the rest inferred. */
 export type EntryPointKind =
   | "declared"
@@ -288,14 +234,6 @@ export interface MarkdownAnchorHelpers {
   wrapInAnchors: (content?: string) => string;
 }
 
-/** Common measurement fields, with the metric retaining its domain name. */
-export interface MeasurementResult<Metric extends string> {
-  readonly isLowerBound: boolean;
-  readonly limit: number | undefined;
-  readonly metric: Metric;
-  readonly value: number;
-}
-
 /** One project's contribution to a run, scoped by its entry point. */
 export interface ProjectReport {
   /** Every callable with at least one direct callee. */
@@ -315,32 +253,12 @@ export interface ReactFrame {
   readonly tagName: string;
 }
 
-/** Shared React limits; an unset limit is absent, so it reads as `undefined`. */
-export interface ReactLimits {
-  readonly maximumComponentBreadth?: number | undefined;
-  readonly maximumComponentDepth?: number | undefined;
-  readonly maximumDomBreadth?: number | undefined;
-  readonly maximumDomDepth?: number | undefined;
-}
-
 /** The four quantities a React limit can bound. */
 export type ReactMetric =
   | "component-breadth"
   | "component-depth"
   | "dom-breadth"
   | "dom-depth";
-
-/** One element in a rendered tree. */
-export interface ReactNode {
-  /** The children represent mutually exclusive render alternatives. */
-  readonly alternatives?: boolean;
-  readonly children: readonly ReactNode[];
-  readonly kind: ReactNodeKind;
-  readonly location: SourceLocation;
-  readonly tagName: string;
-  /** Set for a traced component only. */
-  readonly targetId: CallableId | undefined;
-}
 
 /** What a rendered node is. */
 export type ReactNodeKind =
@@ -362,13 +280,6 @@ export interface ReactResult extends MeasurementResult<ReactMetric> {
   readonly projectName: string;
   readonly rootId: CallableId;
   readonly value: number;
-}
-
-/** One component's render output, as its JSX roots and where `{children}` renders. */
-export interface ReactTemplate {
-  readonly childrenSlot: "root" | ReactNode | undefined;
-  readonly componentId: CallableId;
-  readonly roots: readonly ReactNode[];
 }
 
 /** What a `render` function is handed. */
@@ -408,29 +319,6 @@ export interface StackFrame {
   readonly signature: CallableSignature | undefined;
 }
 
-/** No-edge call site; depths through it are lower bounds. */
-export interface UnresolvedCall {
-  readonly calleeText: string;
-  readonly callerId: CallableId;
-  readonly callSite: SourceLocation;
-  readonly reason: UnresolvedReason;
-}
-
-/** Why a call site produced no edge. */
-export type UnresolvedReason =
-  | "computed-member"
-  | "dynamic-value"
-  | "generic-parameter"
-  | "no-implementation"
-  | "no-symbol"
-  | "too-many-implementations";
-
-/** One callable reached directly by another, named in its breadth report. */
-export interface WideCallableCallee {
-  readonly displayName: string;
-  readonly id: CallableId;
-}
-
 /** A callable calling more callables directly than the configured limit. */
 export interface WideCallableFinding
   extends CallableBreadthReport, MeasurementResult<"breadth"> {
@@ -440,8 +328,31 @@ export interface WideCallableFinding
   readonly value: number;
 }
 
+/** Chooses where markdown lands; `false` marks it stale, failing checks. */
+export type WriteMarkdownOutput = (args: WriteMarkdownArguments) => boolean;
+
+/** JSON output destination. */
+interface CallidescopeJsonOutputConfiguration {
+  indentation?: number | undefined;
+  path: string;
+}
+
+/** Common measurement fields, with the metric retaining its domain name. */
+interface MeasurementResult<Metric extends string> {
+  readonly isLowerBound: boolean;
+  readonly limit: number | undefined;
+  readonly metric: Metric;
+  readonly value: number;
+}
+
+/** One callable reached directly by another, named in its breadth report. */
+interface WideCallableCallee {
+  readonly displayName: string;
+  readonly id: CallableId;
+}
+
 /** What a `writeBlock` function is handed. */
-export interface WriteMarkdownArguments {
+interface WriteMarkdownArguments {
   /** True when nothing may be written and staleness is the only question. */
   check: boolean;
   /** The rendered markdown, before any anchoring. */
@@ -450,6 +361,3 @@ export interface WriteMarkdownArguments {
   path: string | undefined;
   result: CallGraphResult;
 }
-
-/** Chooses where markdown lands; `false` marks it stale, failing checks. */
-export type WriteMarkdownOutput = (args: WriteMarkdownArguments) => boolean;

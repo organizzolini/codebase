@@ -6,11 +6,10 @@ import { ANALYSIS_MODULES } from "../../../../../testing/modules";
 
 import { DomMeasurementService } from "./dom-measurement.service";
 
+import type { ReactNode, ReactTemplate } from "../../graph.types";
 import type {
-  ReactNode,
   ReactNodeKind,
   ReactResult,
-  ReactTemplate,
   SourceLocation,
 } from "@callidescope/interface";
 
