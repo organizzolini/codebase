@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.1.0](https://github.com/organizzolini/codebase/compare/v7.0.1...v7.1.0) (2026-12-16)
+
+### ✨ Features
+
+* **caelundas:** ✨ regroup and rename the View strip's views ([#3280](https://github.com/organizzolini/codebase/issues/3280)) ([e6e2890](https://github.com/organizzolini/codebase/commit/e6e2890e967b0e8e55f5aeaa22fc83247198a21f)), closes [#3279](https://github.com/organizzolini/codebase/issues/3279)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from standardizing the IC-suite packages ([#3289](https://github.com/organizzolini/codebase/issues/3289)) ([29c9070](https://github.com/organizzolini/codebase/commit/29c9070cd2dbf945354e1af5543b661eeb9b3dbb)), closes [#3142](https://github.com/organizzolini/codebase/issues/3142) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3281](https://github.com/organizzolini/codebase/issues/3281) [#3282](https://github.com/organizzolini/codebase/issues/3282) [#3272](https://github.com/organizzolini/codebase/issues/3272) [#3285](https://github.com/organizzolini/codebase/issues/3285) [#3286](https://github.com/organizzolini/codebase/issues/3286) [#3287](https://github.com/organizzolini/codebase/issues/3287)
+
 ## [7.0.1](https://github.com/organizzolini/codebase/compare/v7.0.0...v7.0.1) (2026-12-16)
 
 ### 🐛 Bug Fixes
