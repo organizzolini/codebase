@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.43.3](https://github.com/organizzolini/codebase/compare/v6.43.2...v6.43.3) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **codependix,conformetry,configuration:** 🔒️ close two CodeQL alerts and two lint breaches on main ([#3272](https://github.com/organizzolini/codebase/issues/3272)) ([8319d5e](https://github.com/organizzolini/codebase/commit/8319d5ec409c3a085a6000cfabd0e4f61e4b52ee)), closes [#3271](https://github.com/organizzolini/codebase/issues/3271) [#3271](https://github.com/organizzolini/codebase/issues/3271) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3262](https://github.com/organizzolini/codebase/issues/3262) [#3266](https://github.com/organizzolini/codebase/issues/3266)
+
 ## [6.43.2](https://github.com/organizzolini/codebase/compare/v6.43.1...v6.43.2) (2026-12-16)
 
 ### 🐛 Bug Fixes
