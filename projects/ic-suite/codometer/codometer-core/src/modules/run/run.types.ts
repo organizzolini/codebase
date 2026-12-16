@@ -108,8 +108,8 @@ export interface RunPlan {
   outputPaths: string[];
 }
 
-/** A refusal at the command line or configuration, with its reasons. */
+/** Why a run was refused: the input at fault and its reasons. */
 export interface RunRejection {
-  kind: "command-line" | "configuration";
-  reasons: string[];
+  readonly kind: "command-line" | "configuration";
+  readonly reasons: readonly string[];
 }
