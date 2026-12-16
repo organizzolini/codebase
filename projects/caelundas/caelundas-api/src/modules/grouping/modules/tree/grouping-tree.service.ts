@@ -83,17 +83,7 @@ export class GroupingTreeService {
       return own;
     }
 
-    let [first, last] = own;
-
-    if (parentDays[0] > first) {
-      first = parentDays[0];
-    }
-
-    if (parentDays[1] < last) {
-      last = parentDays[1];
-    }
-
-    return [first, last];
+    return this.periodsService.intersect(own, parentDays);
   }
 
   /** A group's heading: its "No ..." name, a tag's label, or a derived key as the web writes it. */

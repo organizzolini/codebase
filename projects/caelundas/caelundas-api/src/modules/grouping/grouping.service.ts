@@ -68,20 +68,11 @@ export class GroupingService {
     event: EventRecord,
     dates: DateRange | null | undefined,
   ): DateRange {
-    let first = event.startLocalDay;
-    let last = event.endLocalDay;
+    const own: DateRange = [event.startLocalDay, event.endLocalDay];
 
-    if (dates !== undefined && dates !== null) {
-      if (dates[0] > first) {
-        first = dates[0];
-      }
-
-      if (dates[1] < last) {
-        last = dates[1];
-      }
-    }
-
-    return [first, last];
+    return dates === undefined || dates === null
+      ? own
+      : this.periodsService.intersect(own, dates);
   }
 
   /**
@@ -122,10 +113,7 @@ export class GroupingService {
         )?.value ?? "",
       hour: () => String(hour).padStart(2, "0"),
       month: () => day.slice(0, 7),
-      week: () =>
-        new Date(Date.parse(`${day}T00:00:00Z`) - weekday * 86_400_000)
-          .toISOString()
-          .slice(0, 10),
+      week: () => this.periodsService.listKeys("week", [day, day])[0] ?? "",
       weekday: () => String(weekday),
       year: () => day.slice(0, 4),
     };

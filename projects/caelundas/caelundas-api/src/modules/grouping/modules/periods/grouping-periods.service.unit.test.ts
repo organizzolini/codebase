@@ -17,6 +17,41 @@ describe(GroupingPeriodsService, () => {
     expect(instance).toBeInstanceOf(GroupingPeriodsService);
   });
 
+  describe("intersect", () => {
+    it("keeps the days the ranges share when they overlap", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.intersect(
+          ["2026-03-30", "2026-04-03"],
+          ["2026-04-01", "2026-04-30"],
+        ),
+      ).toStrictEqual(["2026-04-01", "2026-04-03"]);
+    });
+
+    it("keeps the inner range when one holds the other", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.intersect(
+          ["2026-04-02", "2026-04-03"],
+          ["2026-04-01", "2026-04-30"],
+        ),
+      ).toStrictEqual(["2026-04-02", "2026-04-03"]);
+    });
+
+    it("ends before it begins when the ranges share no day", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.intersect(
+          ["2026-03-30", "2026-04-03"],
+          ["2026-05-01", "2026-05-31"],
+        ),
+      ).toStrictEqual(["2026-05-01", "2026-04-03"]);
+    });
+  });
+
   describe("listKeys", () => {
     it("lists every period the days touch", () => {
       expect.hasAssertions();

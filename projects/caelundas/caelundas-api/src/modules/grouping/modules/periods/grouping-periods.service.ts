@@ -115,6 +115,16 @@ export class GroupingPeriodsService {
   // 🌎 Public Methods
 
   /**
+   * The days two ranges share; its first day follows its last when they share none.
+   */
+  public intersect(range: DateRange, bounds: DateRange): DateRange {
+    return [
+      range[0].localeCompare(bounds[0]) > 0 ? range[0] : bounds[0],
+      range[1].localeCompare(bounds[1]) < 0 ? range[1] : bounds[1],
+    ];
+  }
+
+  /**
    * The keys of every period the local days touch, earliest first.
    */
   public listKeys(period: CoveredPeriod, days: DateRange): string[] {
