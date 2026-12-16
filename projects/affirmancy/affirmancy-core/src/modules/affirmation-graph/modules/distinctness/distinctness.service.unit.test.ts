@@ -8,7 +8,10 @@ import { FacetAssignmentService } from "../facet-assignment/facet-assignment.ser
 
 import { DistinctnessService } from "./distinctness.service";
 
-import type { AffirmationGraphState } from "../../affirmation-graph-node.types";
+import type {
+  AffirmationGraphState,
+  AffirmationGraphUpdate,
+} from "../../affirmation-graph-node.types";
 import type {
   IdentifiedGrammar,
   StoredAffirmation,
@@ -31,6 +34,7 @@ function distinctnessState(
     facets: [],
     grammarFacets: [],
     grammars: [],
+    judgedAffirmations: [],
     knownRepeats: [],
     modelCalls: [],
     outcomes: [],
@@ -490,6 +494,120 @@ describe(DistinctnessService, () => {
           reason: "the same text",
         },
       ]);
+    });
+  });
+
+  describe("keeping the judge's approvals", () => {
+    const before = [
+      stored("a", "one", 1, "first of all"),
+      stored("b", "one", 2, "second to none"),
+      stored("c", "one", 3, "third time lucky"),
+    ];
+    const rewritten = [
+      ...before.slice(0, 2),
+      stored("c", "one", 3, "a quiet stone remembers"),
+    ];
+
+    /** What a check after the given state finds, when the judge groups the given labels. */
+    async function checkAfter(
+      state: Partial<AffirmationGraphState>,
+      affirmationLabels: number[],
+      keeperLabel: number,
+    ): Promise<AffirmationGraphUpdate> {
+      const { instance, mock } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+
+      mock(InferenceService).generateStructured.mockResolvedValueOnce({
+        output: {
+          groups: [{ affirmationLabels, keeperLabel, reason: "same" }],
+        },
+        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+      });
+
+      return instance.checkDistinctness(
+        distinctnessState({ judgedAffirmations: before, ...state }),
+      );
+    }
+
+    it("drops a pair the last check passed when neither text changed", async () => {
+      expect.hasAssertions();
+
+      const update = await checkAfter(
+        { storedAffirmations: rewritten },
+        [1, 2],
+        1,
+      );
+
+      expect(update.clashGroups).toStrictEqual([]);
+      expect(update.judgedAffirmations).toStrictEqual(rewritten);
+    });
+
+    it("keeps a pair the last check flagged, though neither text changed", async () => {
+      expect.hasAssertions();
+
+      const clashGroups = [
+        { keeperId: "a", memberIds: ["a", "b"], reason: "same" },
+      ];
+      const update = await checkAfter(
+        { clashGroups, storedAffirmations: before },
+        [1, 2],
+        1,
+      );
+
+      expect(update.clashGroups).toStrictEqual(clashGroups);
+    });
+
+    it("keeps a flagged pair when the judge adds an affirmation that had passed", async () => {
+      expect.hasAssertions();
+
+      const clashGroups = [
+        { keeperId: "b", memberIds: ["b", "c"], reason: "same" },
+      ];
+      const update = await checkAfter(
+        { clashGroups, storedAffirmations: before },
+        [1, 2, 3],
+        1,
+      );
+
+      expect(update.clashGroups).toStrictEqual(clashGroups);
+    });
+
+    it("rewrites only the new text when it repeats affirmations that had passed", async () => {
+      expect.hasAssertions();
+
+      const update = await checkAfter(
+        { storedAffirmations: rewritten },
+        [1, 2, 3],
+        3,
+      );
+
+      expect(update.clashGroups).toStrictEqual([
+        { keeperId: "a", memberIds: ["a", "c"], reason: "same" },
+      ]);
+    });
+
+    it("approves nothing when the judge fails", async () => {
+      expect.hasAssertions();
+
+      const { instance, mock } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+
+      mock(InferenceService).generateStructured.mockRejectedValueOnce(
+        new Error("the model timed out"),
+      );
+
+      const update = await instance.checkDistinctness(
+        distinctnessState({
+          judgedAffirmations: before,
+          storedAffirmations: before,
+        }),
+      );
+
+      expect(update.judgedAffirmations).toStrictEqual([]);
     });
   });
 

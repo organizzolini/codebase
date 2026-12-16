@@ -88,6 +88,11 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => [],
     reducer: (_current, update) => update,
   }),
+  /** The affirmations as the judge last saw them; none when its last call failed. */
+  judgedAffirmations: Annotation<readonly StoredAffirmation[]>({
+    default: () => [],
+    reducer: (_current, update) => update,
+  }),
   /** How many distinctness checks have run. */
   distinctnessRounds: Annotation<number>({
     default: () => 0,

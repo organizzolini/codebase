@@ -265,6 +265,10 @@ written`).
   but the round still counts. A judge call that fails past `InferenceService`'s retries is recorded
   in `validationFailures` (`Distinctness judge failed: message`) and the check keeps the deterministic
   groups alone; it rethrows only when the run has already aborted.
+- Approvals: the judge changes its mind about text it has already passed (in one Haiku run, 12 of the 20 pairs its second check flagged were unchanged pairs the first had passed),
+  so `keepApprovals` drops from its groups any two affirmations that its last check did not group and that still read the same (`judgedAffirmations`).
+  A group with an unchanged affirmation keeps that one, so only new text is rewritten. A pair flagged before stays flagged if its rewrite failed and the judge groups it again, the deterministic
+  pass is never filtered, and a failed judge call approves nothing.
 - Rewrites: while groups remain and the checks run so far are at most 3, `check_distinctness` fans
   out one `rewrite_clashes` per non-keeper affirmation. `GrammarBranchService.rewriteAffirmation` runs the same write
   loop as `writeGrammar`, but asks the creative tier for a replacement with its own prompt

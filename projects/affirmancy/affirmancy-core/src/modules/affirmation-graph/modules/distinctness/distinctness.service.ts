@@ -222,6 +222,46 @@ export class DistinctnessService {
     };
   }
 
+  /** Drops from the judge's groups the unchanged affirmations its last check passed, and keeps an unchanged one, so only new text is rewritten. */
+  private keepApprovals(
+    groups: readonly ClashGroup[],
+    state: AffirmationGraphState,
+  ): ClashGroup[] {
+    const judgedTexts = new Map(
+      state.judgedAffirmations.map(({ id, text }) => [id, text]),
+    );
+    const unchanged = new Set(
+      state.storedAffirmations
+        .filter(({ id, text }) => judgedTexts.get(id) === text)
+        .map(({ id }) => id),
+    );
+
+    return groups.map((group) => {
+      const settled = [group.keeperId, ...group.memberIds].filter(
+        (id) => unchanged.has(id) && group.memberIds.includes(id),
+      );
+      // Unchanged affirmations the last check had already grouped with each other.
+      const flagged = new Set(
+        state.clashGroups
+          .map(({ memberIds }) =>
+            memberIds.filter((id) => settled.includes(id)),
+          )
+          .filter((memberIds) => memberIds.length > 1)
+          .flat(),
+      );
+      const keeperId =
+        settled.find((id) => flagged.has(id)) ?? settled[0] ?? group.keeperId;
+
+      return {
+        ...group,
+        keeperId,
+        memberIds: group.memberIds.filter(
+          (id) => id === keeperId || !unchanged.has(id) || flagged.has(id),
+        ),
+      };
+    });
+  }
+
   /** Merges judged and deterministic groups: drops unknown ids and single-member groups, fixes keepers, joins groups sharing an affirmation. */
   private mergeClashGroups(
     deterministic: readonly ClashGroup[],
@@ -372,7 +412,7 @@ export class DistinctnessService {
     );
     const clashGroups = this.mergeClashGroups(
       deterministic,
-      judgment?.groups ?? [],
+      this.keepApprovals(judgment?.groups ?? [], state),
       affirmations,
     );
     // A check past the last rewrite ends the loop, so whatever it still finds stays as known repeats.
@@ -382,6 +422,7 @@ export class DistinctnessService {
     return {
       clashGroups,
       distinctnessRounds: state.distinctnessRounds + 1,
+      judgedAffirmations: judgment === undefined ? [] : affirmations,
       knownRepeats: endsLoop ? clashGroups : [],
       modelCalls: judgment === undefined ? [] : [judgment.call],
       tokenUsage: judgment?.usage ?? NO_TOKEN_USAGE,

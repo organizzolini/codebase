@@ -80,6 +80,7 @@ function stateOf(
       name: `Grammar ${index + 1}`,
       note: "note",
     })),
+    judgedAffirmations: [],
     knownRepeats: [],
     modelCalls: [],
     outcomes: [],

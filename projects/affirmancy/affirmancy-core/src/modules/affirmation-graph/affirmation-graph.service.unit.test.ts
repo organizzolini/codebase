@@ -61,6 +61,7 @@ function emptyState(): AffirmationGraphState {
     facets: [],
     grammarFacets: [],
     grammars: [],
+    judgedAffirmations: [],
     knownRepeats: [],
     modelCalls: [],
     outcomes: [],
