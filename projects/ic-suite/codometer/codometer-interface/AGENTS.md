@@ -1,6 +1,6 @@
 # codometer-interface
 
-The contracts leaf of the codometer package graph: the report and statistics shapes every other package reads and writes, the configuration shape and its `write` hook types, the severity and symbol-kind vocabularies, the `--check` and `--format` names, and the configuration errors. Keep it to types, constants, and error classes. The service and module beside them are the generator's unused placeholder, with a `TODO` for their JSDoc. It depends on no other workspace package.
+The contracts leaf of the codometer package graph: the report and statistics shapes every other package reads and writes, the configuration shape and its `write` hook types, the severity and symbol-kind vocabularies, the `--check` and `--format` names, and the configuration errors. Keep it to types, constants, and error classes. `CodometerInterfaceService` and `CodometerInterfaceModule` beside them are empty on purpose: the conformetry template requires them of every project, and nothing imports them. It depends on no other workspace package.
 
 ## Modules
 
