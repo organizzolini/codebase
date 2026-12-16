@@ -27,6 +27,7 @@ import {
   delayBefore,
   isServerFailure,
   isTransientFailure,
+  pause,
 } from "./inference.utilities";
 
 import type {
@@ -36,6 +37,7 @@ import type {
   InferenceResult,
   InferenceTier,
   RetryPolicy,
+  StructuredRequest,
   TokenUsage,
 } from "./inference.types";
 import type { BaseLanguageModelInput } from "@langchain/core/language_models/base";
@@ -123,6 +125,13 @@ export class InferenceService {
     return created;
   }
 
+  /** The per-call timeout, joined with the caller's abort signal when given. */
+  private signalFor(signal: AbortSignal | undefined): AbortSignal {
+    const timeout = AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS);
+
+    return signal ? AbortSignal.any([timeout, signal]) : timeout;
+  }
+
   /** Reads the call's token counts, or zeros when the provider sent none. */
   private usageOf(message: BaseMessage): TokenUsage {
     // LangChain's default message typing hides `usage_metadata`, so read it
@@ -148,6 +157,7 @@ export class InferenceService {
   private async withRetries<Output>(
     attempt: () => Promise<InferenceResult<Output>>,
     policy: RetryPolicy = this.chatPolicy,
+    signal?: AbortSignal,
   ): Promise<InferenceResult<Output>> {
     let usage = EMPTY_USAGE;
 
@@ -160,6 +170,8 @@ export class InferenceService {
         if (error instanceof InferenceMissError) {
           usage = addUsage(usage, error.usage);
         }
+
+        signal?.throwIfAborted();
 
         if (
           attemptNumber >= policy.maximumAttempts ||
@@ -174,9 +186,8 @@ export class InferenceService {
           delay,
           reason: asError(error).message,
         });
-        await new Promise((resolve) => {
-          setTimeout(resolve, delay);
-        });
+        await pause(delay, signal);
+        signal?.throwIfAborted();
       }
     }
   }
@@ -217,53 +228,62 @@ export class InferenceService {
   async generate(
     tier: InferenceTier,
     input: BaseLanguageModelInput,
+    signal?: AbortSignal,
   ): Promise<InferenceResult<string>> {
-    return this.withRetries(async () => {
-      await this.rateLimiter.acquire();
+    return this.withRetries(
+      async () => {
+        await this.rateLimiter.acquire();
 
-      const message = await this.model(tier).invoke(input, {
-        signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
-      });
-      const usage = this.usageOf(message);
+        const message = await this.model(tier).invoke(input, {
+          signal: this.signalFor(signal),
+        });
+        const usage = this.usageOf(message);
 
-      if (message.text.trim() === "") {
-        throw new InferenceMissError("The model returned blank text", usage);
-      }
+        if (message.text.trim() === "") {
+          throw new InferenceMissError("The model returned blank text", usage);
+        }
 
-      return { output: message.text, usage };
-    });
+        return { output: message.text, usage };
+      },
+      this.chatPolicy,
+      signal,
+    );
   }
 
   /** Generates output that must satisfy the Zod schema; a miss is retried. */
   async generateStructured<Output extends Record<string, unknown>>(
     tier: InferenceTier,
     schema: z.ZodType<Output>,
-    input: BaseLanguageModelInput,
+    { input, signal }: StructuredRequest,
   ): Promise<InferenceResult<Output>> {
     // LangChain types `parsed` as always present, but its parser reports a
-    // miss as `null`, so the runnable is typed for what it really returns.
+    // miss as `null` or `undefined`, so the runnable is typed for what it really returns.
     const runnable: Runnable<
       BaseLanguageModelInput,
-      { parsed: null | Output; raw: BaseMessage }
+      { parsed: null | Output | undefined; raw: BaseMessage }
     > = this.model(tier).withStructuredOutput<Output>(schema, {
       includeRaw: true,
     });
 
-    return this.withRetries(async () => {
-      await this.rateLimiter.acquire();
+    return this.withRetries(
+      async () => {
+        await this.rateLimiter.acquire();
 
-      const { parsed, raw } = await runnable.invoke(input, {
-        signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
-      });
+        const { parsed, raw } = await runnable.invoke(input, {
+          signal: this.signalFor(signal),
+        });
 
-      if (parsed === null) {
-        throw new InferenceMissError(
-          "The model response did not match the schema",
-          this.usageOf(raw),
-        );
-      }
+        if (parsed === null || parsed === undefined) {
+          throw new InferenceMissError(
+            "The model response did not match the schema",
+            this.usageOf(raw),
+          );
+        }
 
-      return { output: parsed, usage: this.usageOf(raw) };
-    });
+        return { output: parsed, usage: this.usageOf(raw) };
+      },
+      this.chatPolicy,
+      signal,
+    );
   }
 }

@@ -12,6 +12,7 @@ import { TagsModule } from "../tags/tags.module";
 
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
+import { EventsReadService } from "./modules/events-read/events-read.service";
 
 /**
  * Events module: reads the calendar's events, tag facets and dataset span
@@ -20,7 +21,7 @@ import { EventsService } from "./events.service";
  */
 @Module({
   controllers: [],
-  exports: [EventsService],
+  exports: [EventsReadService, EventsService],
   imports: [
     TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
     FilteringModule,
@@ -30,6 +31,6 @@ import { EventsService } from "./events.service";
     SortingModule,
     TagsModule,
   ],
-  providers: [EventsResolver, EventsService],
+  providers: [EventsReadService, EventsResolver, EventsService],
 })
 export class EventsModule {}

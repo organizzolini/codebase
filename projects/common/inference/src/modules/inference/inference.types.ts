@@ -2,6 +2,7 @@ import type {
   INFERENCE_TIER_TEMPERATURES,
   inferenceEnvironmentSchema,
 } from "./inference.constants";
+import type { BaseLanguageModelInput } from "@langchain/core/language_models/base";
 import type { z } from "zod";
 
 // 🏷️ Types
@@ -47,6 +48,12 @@ export interface RetryPolicy {
   readonly maximumAttempts: number;
   readonly maximumDelay: number;
   readonly shouldRetry: (error: unknown) => boolean;
+}
+
+/** The messages for a structured call and the caller's abort signal. */
+export interface StructuredRequest {
+  readonly input: BaseLanguageModelInput;
+  readonly signal?: AbortSignal | undefined;
 }
 
 /** Token counts for one call, ready to persist. */

@@ -1,6 +1,6 @@
 import { useOpenGroups } from "../../../hooks/events/use-open-groups/use-open-groups";
-import { useTotals } from "../../../hooks/layout-database/use-layout-database-totals/hooks/use-totals/use-totals";
-import { useMetricValues } from "../../../hooks/layout-database/use-metric-values/use-metric-values";
+import { useTotals } from "../../../hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals";
+import { useMetricValues } from "../../../hooks/metrics/use-metric-values/use-metric-values";
 import { TotalsChange } from "../../event-groups/event-group-database-totals/components/totals-change/totals-change";
 import { TagIcon } from "../../tags/tag-icon/tag-icon";
 

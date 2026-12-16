@@ -404,6 +404,22 @@ describe(useSortLevels, () => {
     });
   });
 
+  describe("createLayoutSortItems on the charts", () => {
+    it("offers only the charted metrics when no slugs are given", () => {
+      const catalog = {
+        ...CATALOG,
+        defaults: { ...CATALOG.defaults, charts: ["first-start", "events"] },
+      };
+      const context = { columns: undefined, metrics: undefined, tags: TAGS };
+
+      expect(
+        createLayoutSortItems("charts", context, catalog)[1]?.children?.map(
+          (item) => item.value,
+        ),
+      ).toStrictEqual(["NAME", "metric:events"]);
+    });
+  });
+
   describe("replaceSortAt", () => {
     const SORTS: QuerySortLevel[] = [
       { sortDirection: "DESC", sortKey: "NAME" },

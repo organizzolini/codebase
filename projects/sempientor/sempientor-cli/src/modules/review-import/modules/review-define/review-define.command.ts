@@ -7,14 +7,14 @@ import { SempientorDefineCoinagesService } from "@codebase/sempientor-core";
 import type { ReviewDefineCommandOptions } from "./review-define.types";
 
 /**
- * Has the model define each approved candidate that lacks a definition,
- * recording each as a coinage, and logs the counts. A spent daily quota ends
+ * Has the model define each approved reading that lacks a definition, and
+ * logs the counts. A spent daily quota ends
  * the run with exit code zero and a rerun resumes; any other error exits non-zero.
  */
 @Command({
   arguments: "[surveyId]",
   description:
-    "Write a definition for each candidate approved without one, from how it is composed, several to a request, and record each as a coinage with that definition. A definition a person wrote is never replaced. Candidates the model failed on are logged with their reasons and tried again on the next run. When the daily quota is spent it stops cleanly and a rerun resumes at the candidates still awaiting a definition",
+    "Write a definition for each reading approved without one, from how it is composed, several to a request. A definition a person wrote is never replaced. Readings the model failed on are logged with their reasons and tried again on the next run. When the daily quota is spent it stops cleanly and a rerun resumes at the readings still awaiting a definition",
   name: "review-define",
 })
 @Injectable()
@@ -38,18 +38,18 @@ export class ReviewDefineCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Parses `--batch-size`, the approved candidates one request carries. */
+  /** Parses `--batch-size`, the approved readings one request carries. */
   @Option({
-    description: "Approved candidates one request carries, 5 by default",
+    description: "Approved readings one request carries, 5 by default",
     flags: "-b, --batch-size <count>",
   })
   parseBatchSize(value: string): number {
     return Number.parseInt(value, 10);
   }
 
-  /** Parses `--limit`, the most approved candidates the run takes. */
+  /** Parses `--limit`, the most approved readings the run takes. */
   @Option({
-    description: "Most approved candidates this run takes, 100 by default",
+    description: "Most approved readings this run takes, 100 by default",
     flags: "-n, --limit <count>",
   })
   parseLimit(value: string): number {
@@ -69,7 +69,7 @@ export class ReviewDefineCommand extends CommandRunner {
 
     if (failed.length > 0) {
       this.logger.warn(
-        "⚠️ Left these candidates without a definition",
+        "⚠️ Left these readings without a definition",
         undefined,
         {
           failed,
@@ -79,7 +79,7 @@ export class ReviewDefineCommand extends CommandRunner {
 
     if (summary.quotaExhausted) {
       this.logger.warn(
-        "⏳ Stopped because the daily quota is spent; run again to resume the candidates awaiting a definition",
+        "⏳ Stopped because the daily quota is spent; run again to resume the readings awaiting a definition",
         undefined,
         { ...summary, failed: failed.length },
       );
@@ -87,7 +87,7 @@ export class ReviewDefineCommand extends CommandRunner {
       return;
     }
 
-    this.logger.log("📖 Defined the approved candidates", undefined, {
+    this.logger.log("📖 Defined the approved readings", undefined, {
       ...summary,
       failed: failed.length,
     });

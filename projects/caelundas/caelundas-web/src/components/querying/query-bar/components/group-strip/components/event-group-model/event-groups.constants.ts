@@ -1,4 +1,6 @@
+import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type {
+  CoveredPeriod,
   DerivedEdge,
   DerivedGroupDefinition,
   DerivedPeriodId,
@@ -17,11 +19,6 @@ export const MAXIMUM_GROUP_LEVELS = 3;
  * The deepest a tag grouping may reach beneath its root.
  */
 export const MAXIMUM_GROUP_DEPTH = 16;
-
-/**
- * The tag root the Start and End rows sit beneath.
- */
-export const TEMPORALITY_ROOT = "Temporality";
 
 /**
  * Periods in picker order, longest first.
@@ -75,58 +72,127 @@ export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
 };
 
 /**
- * The event times read; the start's ids stay bare, for older links.
+ * Event times read, and each one's folder beneath Date.
  */
 export const DERIVED_EDGES: Readonly<
   Record<
     DerivedEdge,
     {
+      description: string;
       icon: string;
       label: string;
       prefix: string;
       value: string;
-      verb: string;
     }
   >
 > = {
+  during: {
+    description: "Periods an event covers.",
+    icon: "calendar-range",
+    label: "During",
+    prefix: "during-",
+    value: "edge:during",
+  },
   end: {
+    description: "Periods of when an event ends.",
     icon: "circle-stop",
     label: "End",
     prefix: "end-",
     value: "edge:end",
-    verb: "ends",
   },
   start: {
+    description: "Periods of when an event starts.",
     icon: "circle-play",
     label: "Start",
     prefix: "",
     value: "edge:start",
-    verb: "starts",
   },
 };
 
 /**
- * Every derived field: each period of the start, then of the end.
+ * The verb each instant edge's period descriptions read with.
  */
-export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = (
-  ["start", "end"] as const
-).flatMap((edge) =>
-  DERIVED_PERIOD_ORDER.map((period) => ({
-    description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
-      "{verb}",
-      DERIVED_EDGES[edge].verb,
-    ),
-    edge,
+export const EVENT_TIME_VERBS: Readonly<Record<"end" | "start", string>> = {
+  end: "ends",
+  start: "starts",
+};
+
+/**
+ * The periods a During group covers, in picker order.
+ */
+export const DURING_PERIODS: readonly CoveredPeriod[] = [
+  "year",
+  "month",
+  "week",
+  "day",
+];
+
+/**
+ * What each During period covers, as the API describes it.
+ */
+export const DURING_PERIOD_DESCRIPTIONS: Readonly<
+  Record<CoveredPeriod, string>
+> = {
+  day: "The days an event covers",
+  month: "The months an event covers",
+  week: "The weeks, Sunday to Saturday, an event covers",
+  year: "The years an event covers",
+};
+
+/**
+ * Derived fields: During periods, then Start, then End periods.
+ */
+export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = [
+  ...DURING_PERIODS.map((period) => ({
+    description: DURING_PERIOD_DESCRIPTIONS[period],
+    edge: "during" as const,
     icon: DERIVED_PERIOD_ICONS[period],
-    id: `${DERIVED_EDGES[edge].prefix}${period}`,
-    label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
+    id: `${DERIVED_EDGES.during.prefix}${period}`,
+    label: `${DERIVED_EDGES.during.label} / ${DERIVED_PERIOD_LABELS[period]}`,
     period,
     periodLabel: DERIVED_PERIOD_LABELS[period],
   })),
-);
+  ...(["start", "end"] as const).flatMap((edge) =>
+    DERIVED_PERIOD_ORDER.map((period) => ({
+      description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
+        "{verb}",
+        EVENT_TIME_VERBS[edge],
+      ),
+      edge,
+      icon: DERIVED_PERIOD_ICONS[period],
+      id: `${DERIVED_EDGES[edge].prefix}${period}`,
+      label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
+      period,
+      periodLabel: DERIVED_PERIOD_LABELS[period],
+    })),
+  ),
+];
 
 /**
  * The lucide icon of each derived field, by id.
  */
 export const DERIVED_GROUP_ICONS: Readonly<Record<string, string>> =
   Object.fromEntries(DERIVED_GROUPS.map((group) => [group.id, group.icon]));
+
+/**
+ * Each derived field's definition, by id.
+ */
+export const DERIVED_GROUPS_BY_ID: ReadonlyMap<string, DerivedGroupDefinition> =
+  new Map(DERIVED_GROUPS.map((group) => [group.id, group]));
+
+/**
+ * Layouts that already divide events by date.
+ */
+export const DATED_LAYOUTS: ReadonlySet<LayoutName> = new Set([
+  "day",
+  "month",
+  "week",
+]);
+
+/**
+ * Periods that repeat inside every larger one, such as weekdays.
+ */
+export const RECURRING_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
+  "hour",
+  "weekday",
+]);

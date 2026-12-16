@@ -11,12 +11,14 @@ import {
   TAG_PREFIX,
 } from "./grouping.constants";
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingPeriodsService } from "./modules/periods/grouping-periods.service";
 import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
+import type { DateRange } from "../filtering/filtering.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
-import type { EventGroupLevel, GroupNode } from "./grouping.types";
+import type { EventGroupLevel, GroupLevel, GroupNode } from "./grouping.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -30,6 +32,7 @@ export class GroupingService {
   constructor(
     private readonly labelsService: GroupingLabelsService,
     private readonly naturalOrder: NaturalOrderService,
+    private readonly periodsService: GroupingPeriodsService,
     private readonly treeService: GroupingTreeService,
   ) {}
 
@@ -49,16 +52,50 @@ export class GroupingService {
   }
 
   /**
-   * The keys of a derived field: one value as text, or none for an unknown field.
+   * Copies the nodes, keeping children `depth - 1` levels below each one.
+   */
+  private clip(nodes: readonly GroupNode[], depth: number): GroupNode[] {
+    return nodes.map((node) => ({
+      ...node,
+      children: depth > 1 ? this.clip(node.children, depth - 1) : [],
+    }));
+  }
+
+  /**
+   * The days of an event within the dates asked for, or its own days when none are.
+   */
+  private coveredDays(
+    event: EventRecord,
+    dates: DateRange | null | undefined,
+  ): DateRange {
+    const own: DateRange = [event.startLocalDay, event.endLocalDay];
+
+    return dates === undefined || dates === null
+      ? own
+      : this.periodsService.intersect(own, dates);
+  }
+
+  /**
+   * The keys of a derived field: one value as text, one per period covered for
+   * a During field, or none for an unknown field.
    */
   private deriveKeys(
     field: string,
     event: EventRecord,
+    dates: DateRange | null | undefined,
   ): GraphQLData<EventGroupKeyEntity>[] {
     const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === field);
 
     if (id === undefined) {
       return [];
+    }
+
+    const during = this.periodsService.periodOf(id);
+
+    if (during !== null) {
+      return this.periodsService
+        .listKeys(during, this.coveredDays(event, dates))
+        .map((key) => ({ key, label: null, path: null, rank: null }));
     }
 
     const ended = id.startsWith(END_FIELD_PREFIX);
@@ -76,10 +113,7 @@ export class GroupingService {
         )?.value ?? "",
       hour: () => String(hour).padStart(2, "0"),
       month: () => day.slice(0, 7),
-      week: () =>
-        new Date(Date.parse(`${day}T00:00:00Z`) - weekday * 86_400_000)
-          .toISOString()
-          .slice(0, 10),
+      week: () => this.periodsService.listKeys("week", [day, day])[0] ?? "",
       weekday: () => String(weekday),
       year: () => day.slice(0, 4),
     };
@@ -218,15 +252,54 @@ export class GroupingService {
   public annotate(
     events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
-    index: TagIndex,
+    options: { dates?: DateRange | null; index: TagIndex },
   ): void {
     for (const event of events) {
       event.groups = grouping.map((level) =>
         level.field.startsWith(TAG_PREFIX)
-          ? this.tagKeys(level, event, index)
-          : this.deriveKeys(level.field, event),
+          ? this.tagKeys(level, event, options.index)
+          : this.deriveKeys(level.field, event, options.dates),
       );
     }
+  }
+
+  /**
+   * The children of each parent, or the top level with no parent, kept `depth`
+   * levels deep: an unknown parent has no nodes.
+   */
+  public level(
+    tree: readonly GroupNode[],
+    options: { depth: number; parents: readonly string[] },
+  ): GroupLevel[] {
+    if (options.parents.length === 0) {
+      return [{ nodes: this.clip(tree, options.depth), parent: null }];
+    }
+
+    return options.parents.map((parent) => ({
+      nodes: this.clip(
+        this.locate(tree, parent)?.children ?? [],
+        options.depth,
+      ),
+      parent,
+    }));
+  }
+
+  /**
+   * The node with an id, searched through the whole tree; undefined for an id the tree lacks.
+   */
+  public locate(
+    nodes: readonly GroupNode[],
+    id: string,
+  ): GroupNode | undefined {
+    for (const node of nodes) {
+      const found = node.id === id ? node : this.locate(node.children, id);
+
+      if (found !== undefined) {
+        return found;
+      }
+    }
+
+    return undefined;
   }
 
   /**

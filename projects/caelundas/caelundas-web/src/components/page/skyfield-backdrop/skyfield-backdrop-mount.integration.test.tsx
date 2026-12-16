@@ -310,6 +310,8 @@ describe("skyfield backdrop", () => {
   it("leaves the calendar alone when only the sky's keys change", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01");
     await findSky();
+    // The month's groups load after it draws, and registering them renders the layouts once more.
+    await screen.findAllByTestId("calendar-group-pill");
 
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value as
       | ReturnType<typeof getRouter>

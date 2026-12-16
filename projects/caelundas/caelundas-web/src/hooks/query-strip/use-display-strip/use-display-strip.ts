@@ -7,12 +7,15 @@ import {
 import { createElement } from "react";
 
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../../components/events/event-glyphs/calendar-symbols.constants";
+import { isComparable } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-layouts.utilities";
 import { isMetricLayout } from "../../layouts/use-layout-parameters/layout-names.utilities";
 import { useDisplayQuery } from "../../query/use-display-query/use-display-query";
+import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useLayoutQuery } from "../../query/use-layout-query/use-layout-query";
 
 import { useDisplaySky } from "./hooks/use-display-sky/use-display-sky";
 import {
+  COMPARE_UNAVAILABLE,
   DISPLAY_DESCRIPTIONS,
   DISPLAY_MENU_TITLE,
   DISPLAY_PLACEHOLDER,
@@ -42,6 +45,7 @@ export function useDisplayStrip(
   // 🪝 Hooks
   const { onChange, value: linked } = useDisplayQuery();
   const { onChange: onLayoutChange, value: layoutValue } = useLayoutQuery();
+  const { value: levels } = useGroupQuery([], { layout });
   const sky = useDisplaySky();
 
   // 🏗 Setup
@@ -50,6 +54,7 @@ export function useDisplayStrip(
   const isColors = linked["layout.colors"] !== false;
   const isCompare = layoutValue["layout.compare"] === true;
   const hasCompare = isMetricLayout(layout);
+  const canCompare = isComparable(levels);
   const label = SYMBOL_CHOICES[symbols].label;
   const inputs: Record<string, QueryMenuInput> = {
     ...sky.inputs,
@@ -81,7 +86,7 @@ export function useDisplayStrip(
   };
   const value = [
     ...(isColors ? ["colors"] : []),
-    ...(hasCompare && isCompare ? ["compare"] : []),
+    ...(hasCompare && canCompare && isCompare ? ["compare"] : []),
     ...sky.value,
   ];
   const menu: QueryMenuModel = {
@@ -91,7 +96,16 @@ export function useDisplayStrip(
       toNode("Symbols", "symbols", Sparkles),
       toNode("Colors", "colors", Palette),
       ...(hasCompare
-        ? [toNode("Compare to previous period", "compare", GitCompareArrows)]
+        ? [
+            {
+              ...toNode(
+                "Compare to previous period",
+                "compare",
+                GitCompareArrows,
+              ),
+              ...(canCompare ? {} : COMPARE_UNAVAILABLE),
+            },
+          ]
         : []),
       sky.item,
     ],

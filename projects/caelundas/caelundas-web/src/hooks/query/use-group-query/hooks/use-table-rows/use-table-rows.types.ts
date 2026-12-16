@@ -1,37 +1,37 @@
 // 🏷️ Types
 
+import type { LayoutDatabaseTableProperties } from "../../../../../components/layouts/layout-database-table/layout-database-table";
 import type { TableRowModel } from "../../../../../components/layouts/layout-database-table/layout-database-table.types";
-import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
-import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type { LoadedGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { UseLayoutOpenResult } from "../../../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
+import type { UseGroupLevelsResult } from "../../../../query-data/use-group-levels/use-group-levels.types";
 
 /**
- * The events and how they are grouped, sorted, and ranged.
+ * What the walk places: a group at a depth, or a row.
  */
-export interface UseTableRowsOptions {
-  anchor: Date;
-  events: readonly CalendarEventRecord[];
-  fields: readonly EventGroupField[];
-  /**
-   * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
-   */
-  firstPosition?: number | undefined;
-  grouping: readonly EventGroupLevelInput[];
-  /**
-   * The groups the API put on the page, in their order under the sort; every group, as built, when null.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
-  /**
-   * The last day listed, as `YYYY-MM-DD`; the anchor's whole month when absent.
-   */
-  lastDay?: string | undefined;
-  sort: readonly QuerySortLevel[] | undefined;
-  timeZone: string;
+export type Pending =
+  | { depth: number; group: LoadedGroup }
+  | { row: TableRowModel };
+
+/**
+ * What the table's levels read, and its open groups.
+ */
+export interface UseTableRowsData {
+  /** What the levels of groups read. */
+  levels: UseGroupLevelsResult;
+  /** The open groups and where to change them. */
+  open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
 }
+
+/**
+ * The ungrouped table's events, and what its groups' events are colored by.
+ */
+export type UseTableRowsOptions = Readonly<
+  Pick<
+    LayoutDatabaseTableProperties,
+    "colorOf" | "events" | "firstPosition" | "grouping"
+  >
+>;
 
 /**
  * The table's rows and its handlers.
@@ -42,7 +42,7 @@ export interface UseTableRowsResult {
    */
   levelIcons: readonly (string | undefined)[];
   /**
-   * Loads another page of a list, by its group's id and how many of it show.
+   * Loads another page of a list by its group's id.
    */
   more: (listId: string, shown: number) => void;
   rows: TableRowModel[];

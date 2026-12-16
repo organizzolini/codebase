@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -12,31 +12,32 @@ import { renderCalendarRoute } from "../../../../testing/render-route";
 vi.setConfig({ testTimeout: 30_000 });
 
 /**
- * The pills of a list of open events whose text holds a name, opening every closed group pill first.
+ * The pills of open events whose text holds a name, opening each closed group pill as groups load.
  */
 async function findPills(name: string): Promise<HTMLElement[]> {
-  await screen.findAllByTestId("calendar-group-pill");
+  return waitFor(
+    () => {
+      for (const pill of screen.queryAllByTestId("calendar-group-pill")) {
+        if (pill.getAttribute("aria-expanded") === "false") {
+          fireEvent.click(pill);
+        }
+      }
 
-  // A group opens one level, so its subgroups' pills are opened in turn.
-  for (let round = 0; round < 6; round += 1) {
-    const closed = screen
-      .getAllByTestId("calendar-group-pill")
-      .filter((pill) => pill.getAttribute("aria-expanded") === "false");
+      const items = screen
+        .queryAllByTestId("calendar-group-list")
+        .flatMap((list) => [...list.querySelectorAll("li")])
+        .filter(
+          (item) =>
+            item.textContent.includes(name) &&
+            item.querySelector("[data-testid=event-query-trigger]") !== null,
+        );
 
-    if (closed.length === 0) {
-      break;
-    }
+      expect(items.length).toBeGreaterThan(0);
 
-    for (const pill of closed) {
-      fireEvent.click(pill);
-    }
-  }
-
-  const lists = await screen.findAllByTestId("calendar-group-list");
-
-  return lists
-    .flatMap((list) => [...list.querySelectorAll("li")])
-    .filter((item) => item.textContent.includes(name));
+      return items;
+    },
+    { timeout: 10_000 },
+  );
 }
 
 /**
@@ -132,8 +133,9 @@ describe("the event menu on every surface", () => {
 
     rightClick(pill);
 
-    await expect(screen.findByText("Group by")).resolves.toBeDefined();
-    expect(screen.getByText("Sort by")).toBeDefined();
+    // The busy events have no tags, and a month offers no period to group by.
+    await expect(screen.findByText("Sort by")).resolves.toBeDefined();
+    expect(screen.queryByText("Group by")).toBeNull();
     expect(screen.getByText("Filter by")).toBeDefined();
   });
 });

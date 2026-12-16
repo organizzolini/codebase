@@ -1,0 +1,107 @@
+query GroupPages(
+  $filter: EventFilterGroupInput
+  $grouping: EventGroupingInput
+  $sort: [EventSortLevelInput!]
+  $select: EventSelectionInput
+  $parents: [ID!]
+  $depth: Int
+  $page: EventPageInput
+  $extras: EventGroupExtrasInput
+) {
+  eventGroupPages(
+    filter: $filter
+    grouping: $grouping
+    sort: $sort
+    select: $select
+    parents: $parents
+    depth: $depth
+    page: $page
+    extras: $extras
+  ) {
+    ...GroupPageLevel0
+  }
+}
+
+fragment GroupPageFields on EventGroupPage {
+  parent
+  totalCount
+  pageInfo {
+    ...PageInfoFields
+  }
+}
+
+fragment GroupPageNodeFields on EventGroupPageNode {
+  id
+  key
+  label
+  count
+  level
+  hasChildren
+  columnCounts
+  dayCounts {
+    day
+    count
+  }
+  values {
+    ...MetricValueFields
+  }
+  previews {
+    ...MetricGroupFields
+  }
+  eventPage {
+    totalCount
+    pageInfo {
+      ...PageInfoFields
+    }
+    nodes {
+      ...CalendarEventFields
+    }
+  }
+}
+
+fragment GroupPageLevel0 on EventGroupPage {
+  ...GroupPageFields
+  nodes {
+    ...GroupPageNodeFields
+    childPage {
+      ...GroupPageLevel1
+    }
+  }
+}
+
+fragment GroupPageLevel1 on EventGroupPage {
+  ...GroupPageFields
+  nodes {
+    ...GroupPageNodeFields
+    childPage {
+      ...GroupPageLevel2
+    }
+  }
+}
+
+fragment GroupPageLevel2 on EventGroupPage {
+  ...GroupPageFields
+  nodes {
+    ...GroupPageNodeFields
+    childPage {
+      ...GroupPageLevel3
+    }
+  }
+}
+
+fragment GroupPageLevel3 on EventGroupPage {
+  ...GroupPageFields
+  nodes {
+    ...GroupPageNodeFields
+    childPage {
+      ...GroupPageLevel4
+    }
+  }
+}
+
+fragment GroupPageLevel4 on EventGroupPage {
+  ...GroupPageFields
+  nodes {
+    ...GroupPageNodeFields
+  }
+}

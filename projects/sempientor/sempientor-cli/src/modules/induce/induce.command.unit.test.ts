@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
-  SempientorClusterAffixSensesService,
   SempientorDiffAffixSensesService,
   SempientorInduceDefinitionsService,
 } from "@codebase/sempientor-core";
@@ -15,25 +14,25 @@ import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const MOCKS = [
-  SempientorClusterAffixSensesService,
   SempientorInduceDefinitionsService,
   SempientorDiffAffixSensesService,
 ];
 
-const CLUSTERING = { affixes: [] };
 const DIFF = { affixes: [], agreeing: 0, diverging: 0 };
 const INDUCTION: InduceDefinitionsSummary = {
   failures: [],
+  finished: true,
   induced: 2,
   model: "test/model",
+  morphemes: 1,
   quotaExhausted: false,
+  resumed: false,
   skipped: 0,
   version: "v1",
 };
 
-/** The command's testing module with its three mocked services. */
+/** The command's testing module with its two mocked services. */
 interface Built extends BuiltTestingModule<InduceCommand> {
-  cluster: DeepMocked<SempientorClusterAffixSensesService>;
   diff: DeepMocked<SempientorDiffAffixSensesService>;
   induce: DeepMocked<SempientorInduceDefinitionsService>;
 }
@@ -41,15 +40,13 @@ interface Built extends BuiltTestingModule<InduceCommand> {
 /** The command built over mocked services that answer with the constants. */
 async function build(induction = INDUCTION): Promise<Built> {
   const built = await buildTestingModule(InduceCommand, { mocks: MOCKS });
-  const cluster = built.mock(SempientorClusterAffixSensesService);
   const induce = built.mock(SempientorInduceDefinitionsService);
   const diff = built.mock(SempientorDiffAffixSensesService);
 
-  cluster.clusterAffixSenses.mockResolvedValue(CLUSTERING);
   induce.induceDefinitions.mockResolvedValue(induction);
   diff.diffAffixSenses.mockResolvedValue(DIFF);
 
-  return { ...built, cluster, diff, induce };
+  return { ...built, diff, induce };
 }
 
 describe(InduceCommand, () => {
@@ -68,7 +65,6 @@ describe(InduceCommand, () => {
   it("parses its options", async () => {
     const { instance } = await build();
 
-    expect(instance.parseAffixes("7")).toBe(7);
     expect(instance.parseEmbeddingModel("m")).toBe("m");
     expect(instance.parseForce()).toBe(true);
     expect(instance.parseForm("un")).toBe("un");
@@ -76,8 +72,7 @@ describe(InduceCommand, () => {
     expect(instance.parseLanguage("fr")).toBe("fr");
     expect(instance.parseLimit("3")).toBe(3);
     expect(instance.parseMaximumSenses("500")).toBe(500);
-    expect(instance.parseOffset("100")).toBe(100);
-    expect(() => instance.parseOffset("-1")).toThrow("Too small");
+    expect(() => instance.parseLimit("0")).toThrow("Too small");
   });
 
   it("rejects a kind that is not an affix kind", async () => {
@@ -86,13 +81,12 @@ describe(InduceCommand, () => {
     expect(() => instance.parseKind("root")).toThrow('Unknown kind "root"');
   });
 
-  it("clusters, defines and diffs through the three services with the options", async () => {
+  it("induces and diffs through the two services with the options", async () => {
     expect.hasAssertions();
 
-    const { cluster, diff, induce, instance, logger } = await build();
+    const { diff, induce, instance, logger } = await build();
 
     await instance.run([], {
-      affixes: 5,
       embeddingModel: "m",
       force: true,
       form: "un",
@@ -100,26 +94,16 @@ describe(InduceCommand, () => {
       language: "en",
       limit: 9,
       maximumSenses: 500,
-      offset: 100,
     });
 
-    expect(cluster.clusterAffixSenses).toHaveBeenCalledExactlyOnceWith({
-      embeddingModel: "m",
-      form: "un",
-      kind: "prefix",
-      language: "en",
-      limit: 5,
-      maximumSenses: 500,
-      offset: 100,
-    });
     expect(induce.induceDefinitions).toHaveBeenCalledExactlyOnceWith({
-      affixes: 5,
+      embeddingModel: "m",
       force: true,
       form: "un",
       kind: "prefix",
       language: "en",
       limit: 9,
-      offset: 100,
+      maximumSenses: 500,
     });
     expect(diff.diffAffixSenses).toHaveBeenCalledExactlyOnceWith({
       form: "un",
@@ -166,9 +150,9 @@ describe(InduceCommand, () => {
         {
           form: "un",
           kind: "prefix",
+          morphemeId: "id",
           position: 1,
           reason: "The definition is empty",
-          senseId: "id",
         },
       ],
     };

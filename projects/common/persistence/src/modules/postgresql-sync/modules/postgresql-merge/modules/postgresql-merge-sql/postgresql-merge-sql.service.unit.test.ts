@@ -142,7 +142,7 @@ describe(PostgresqlMergeSqlService, () => {
       ).toBeUndefined();
       expect(
         service.collisionSql(natural, service.translatedRowsSql(natural)),
-      ).toContain("WHERE NOT (t.code IS NOT DISTINCT FROM s.code)");
+      ).toContain("WHERE NOT (ARRAY[t.code] = ARRAY[s.code])");
     });
   });
 
@@ -159,6 +159,22 @@ describe(PostgresqlMergeSqlService, () => {
       ).toContain(
         "INSERT INTO pg_temp.merge_map_0 (source_id, target_id) SELECT s.id, t.id",
       );
+    });
+
+    it("matches a nullable key column by a comparison that can be hashed", () => {
+      const details = tableOf(
+        {
+          all: ["id", "code", "kind"],
+          matchKey: ["kind", "code"],
+          nullable: ["code"],
+        },
+        [],
+        "pg_temp.merge_map_0",
+      );
+
+      expect(
+        service.fillMapSql(details, service.translatedRowsSql(details)),
+      ).toContain("ON t.kind = s.kind AND ARRAY[t.code] = ARRAY[s.code]");
     });
   });
 });

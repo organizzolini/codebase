@@ -67,6 +67,24 @@ describe(useLayoutGroupsState, () => {
       ).toStrictEqual({ canCollapse: false, canExpand: false });
     });
 
+    it("offers closing a group open in one place, and opening one closed there", () => {
+      expect(
+        getCollapseActions(
+          { ...groups, expanded: new Set(["2026-12-15/0:a"]) },
+          both,
+        ).canCollapse,
+      ).toBe(true);
+      expect(
+        getCollapseActions(
+          {
+            ...groups,
+            expanded: new Set([...groups.groupIds, "!2026-12-15/0:a"]),
+          },
+          both,
+        ).canExpand,
+      ).toBe(true);
+    });
+
     it("ignores an open id that is no group", () => {
       expect(
         getCollapseActions({ ...groups, expanded: new Set(["gone"]) }, both),
@@ -108,6 +126,25 @@ describe(useLayoutGroupsState, () => {
         reduceLayoutGroups(open, { levels: [0, 1], type: "collapse-all" })
           .expanded.size,
       ).toBe(0);
+    });
+
+    it("tells each Expand all from the last by a serial, with the levels it opens", () => {
+      const first = reduceLayoutGroups(state, {
+        levels: [0],
+        type: "expand-all",
+      });
+      const second = reduceLayoutGroups(first, {
+        levels: [0, 1],
+        type: "expand-all",
+      });
+
+      expect(state.expansion).toBeNull();
+      expect(first.expansion).toStrictEqual({ levels: [0], serial: 1 });
+      expect(second.expansion).toStrictEqual({ levels: [0, 1], serial: 2 });
+      expect(
+        reduceLayoutGroups(second, { levels: [0], type: "collapse-all" })
+          .expansion,
+      ).toStrictEqual({ levels: [0, 1], serial: 2 });
     });
 
     it("leaves the groups of other levels as they are", () => {
@@ -245,7 +282,6 @@ describe(useLayoutGroupsState, () => {
 
       expect(
         reduceLayoutGroups(open, {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "reset",
@@ -256,7 +292,6 @@ describe(useLayoutGroupsState, () => {
     it("is untouched until a group is toggled or opened or closed in bulk, and again after a reset", () => {
       const levels = [0];
       const data = {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
       };
@@ -282,41 +317,32 @@ describe(useLayoutGroupsState, () => {
       ).toBe(false);
     });
 
-    it("loads a list a page past what shows, by its own id", () => {
-      const more = reduceLayoutGroups(state, {
-        listId: "a",
-        shown: 100,
-        type: "more",
-      });
+    it("drops the open ids a loaded level no longer holds, for the link to follow, and nothing when none go", () => {
+      const open = { ...state, expanded: new Set(["a", "gone"]) };
+      const pruned = reduceLayoutGroups(open, { ids: ["a"], type: "prune" });
 
-      expect([...more.limits]).toStrictEqual([["a", 200]]);
+      expect([...pruned.expanded]).toStrictEqual(["a"]);
+      expect(pruned.touched).toBe(true);
+      expect(reduceLayoutGroups(pruned, { ids: ["a"], type: "prune" })).toBe(
+        pruned,
+      );
     });
 
-    it("opens only the first path again when the data is reset", () => {
+    it("keeps the open groups when the data is reset, and opens none new", () => {
       const reset = reduceLayoutGroups(
-        reduceLayoutGroups(
-          reduceLayoutGroups(state, { levels: [0, 1], type: "expand-all" }),
-          {
-            listId: "a",
-            shown: 100,
-            type: "more",
-          },
-        ),
+        reduceLayoutGroups(state, { levels: [0, 1], type: "expand-all" }),
         {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "reset",
         },
       );
 
-      expect([...reset.expanded]).toStrictEqual(["a"]);
-      expect(reset.limits.size).toBe(0);
+      expect([...reset.expanded].toSorted()).toStrictEqual(["a", "b"]);
     });
 
     it("keeps which groups are open when a layout registers the groups already known", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
@@ -325,7 +351,6 @@ describe(useLayoutGroupsState, () => {
 
       expect(
         reduceLayoutGroups(opened, {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "register",
@@ -333,9 +358,8 @@ describe(useLayoutGroupsState, () => {
       ).toBe(opened);
     });
 
-    it("opens only the first path of groups it does not know, keeping the rest", () => {
+    it("registers groups it does not know without opening any, keeping the open ones", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
@@ -343,7 +367,6 @@ describe(useLayoutGroupsState, () => {
       const registered = reduceLayoutGroups(
         reduceLayoutGroups(first, { id: "b", type: "toggle" }),
         {
-          firstPath: ["x"],
           groupIds: ["x", "y"],
           groupLevels: [0, 1],
           type: "register",
@@ -351,54 +374,44 @@ describe(useLayoutGroupsState, () => {
       );
 
       expect(registered.groupIds).toStrictEqual(["x", "y"]);
-      expect([...registered.expanded].toSorted()).toStrictEqual([
-        "a",
-        "b",
-        "x",
-      ]);
+      expect([...registered.expanded]).toStrictEqual(["b"]);
     });
 
-    it("keeps a closed group closed when another layout registers and the first comes back", () => {
+    it("keeps the open groups as they are when another layout registers and the groups come back", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
       });
       const closed = reduceLayoutGroups(first, { id: "a", type: "toggle" });
       const away = reduceLayoutGroups(closed, {
-        firstPath: ["x"],
         groupIds: ["x", "y"],
         groupLevels: [0, 1],
         type: "register",
       });
       const back = reduceLayoutGroups(away, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "register",
       });
 
       expect(back.groupIds).toStrictEqual(["a", "b"]);
-      expect(back.expanded.has("a")).toBe(false);
-      expect(back.expanded.has("x")).toBe(true);
+      expect([...back.expanded]).toStrictEqual(["a"]);
     });
 
     it("takes the groups of the new data on a reset", () => {
       const reset = reduceLayoutGroups(state, {
-        firstPath: ["x"],
         groupIds: ["x", "y"],
         groupLevels: [0, 1],
         type: "reset",
       });
 
       expect(reset.groupIds).toStrictEqual(["x", "y"]);
-      expect([...reset.expanded]).toStrictEqual(["x"]);
+      expect([...reset.expanded]).toStrictEqual([]);
     });
 
     it("is the same state when a reset or the sizes change nothing", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
@@ -406,7 +419,6 @@ describe(useLayoutGroupsState, () => {
 
       expect(
         reduceLayoutGroups(first, {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "reset",
@@ -426,6 +438,18 @@ describe(useLayoutGroupsState, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useLayoutGroupsState());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.areSameIds).toBe(first.areSameIds);
+    expect(result.current.getCollapseActions).toBe(first.getCollapseActions);
+    expect(result.current.reduceLayoutGroups).toBe(first.reduceLayoutGroups);
+    expect(result.current.toggleExpanded).toBe(first.toggleExpanded);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useLayoutGroupsState());
 
@@ -434,6 +458,69 @@ describe(useLayoutGroupsState, () => {
       getCollapseActions: expect.any(Function),
       reduceLayoutGroups: expect.any(Function),
       toggleExpanded: expect.any(Function),
+    });
+  });
+
+  describe("places", () => {
+    const start: LayoutGroupsState = {
+      ...INITIAL_LAYOUT_GROUPS,
+      expanded: new Set(["/0:a"]),
+      groupIds: ["/0:a", "/0:b"],
+      groupLevels: [0, 0],
+    };
+
+    it("closes one group in one place, and every level's Expand all opens it again", () => {
+      const closed = reduceLayoutGroups(start, {
+        id: "/0:a",
+        place: "2026-12-15",
+        type: "toggle",
+      });
+
+      expect([...closed.expanded]).toStrictEqual(["/0:a", "!2026-12-15/0:a"]);
+
+      const opened = reduceLayoutGroups(closed, {
+        levels: [0],
+        type: "expand-all",
+      });
+
+      expect([...opened.expanded]).toStrictEqual(["/0:a", "/0:b"]);
+    });
+
+    it("opens whole places, and Collapse all closes them", () => {
+      const opened = reduceLayoutGroups(start, {
+        isOpen: true,
+        places: ["w2026-12-13"],
+        type: "place",
+      });
+
+      expect([...opened.expanded]).toStrictEqual(["/0:a", "w2026-12-13/*"]);
+      expect(opened.touched).toBe(true);
+
+      const closed = reduceLayoutGroups(opened, {
+        levels: [0],
+        type: "collapse-all",
+      });
+
+      expect(getCollapseActions(closed, [0])).toStrictEqual({
+        canCollapse: false,
+        canExpand: true,
+      });
+    });
+
+    it("is the same state when filling finds every place chosen", () => {
+      const chosen = {
+        ...start,
+        expanded: new Set(["!w2026-12-13/0:a"]),
+      };
+
+      expect(
+        reduceLayoutGroups(chosen, {
+          isFilling: true,
+          isOpen: true,
+          places: ["w2026-12-13"],
+          type: "place",
+        }),
+      ).toBe(chosen);
     });
   });
 });

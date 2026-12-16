@@ -35,6 +35,10 @@ export interface QueryParameters {
    */
   limit?: number | undefined;
   /**
+   * The ids of the groups that are open, each under an open parent; none open when absent.
+   */
+  open?: readonly string[] | undefined;
+  /**
    * The page of the table's top-level rows, counting from 1; the first when absent.
    */
   page?: number | undefined;

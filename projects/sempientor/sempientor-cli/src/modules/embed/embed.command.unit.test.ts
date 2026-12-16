@@ -10,8 +10,10 @@ const SUMMARY = {
   batches: 2,
   dimensions: 4096,
   embedded: 700,
+  finished: true,
   model: "nvidia/nemotron-3.5-embed-8b:free",
   quotaExhausted: false,
+  resumed: false,
   skipped: 5,
   version: "openrouter-v1",
 };
@@ -25,18 +27,18 @@ describe(EmbedCommand, () => {
     expect(instance).toBeInstanceOf(EmbedCommand);
   });
 
-  it("parses --limit and --offset as whole numbers from zero", async () => {
+  it("parses --limit as a positive whole number and takes no --offset", async () => {
     const { instance } = await buildTestingModule(EmbedCommand, {
       mocks: [SempientorEmbedSensesService],
     });
 
     expect(instance.parseLimit("900")).toBe(900);
-    expect(instance.parseOffset("0")).toBe(0);
     expect(() => instance.parseLimit("0")).toThrow("Too small");
-
     expect(() => instance.parseLimit("-1")).toThrow("Too small");
-    expect(() => instance.parseOffset("2.5")).toThrow("expected int");
-    expect(() => instance.parseOffset("abc")).toThrow("expected number");
+    expect(() => instance.parseLimit("2.5")).toThrow("expected int");
+
+    // The run resumes from its checkpoint, so there is no offset to pass.
+    expect(instance).not.toHaveProperty("parseOffset");
   });
 
   it("sets logger context", async () => {
@@ -55,11 +57,10 @@ describe(EmbedCommand, () => {
 
     service.embedSenses.mockResolvedValue(SUMMARY);
 
-    await instance.run([], { limit: 900, offset: 50 });
+    await instance.run([], { limit: 900 });
 
     expect(service.embedSenses).toHaveBeenCalledExactlyOnceWith({
       limit: 900,
-      offset: 50,
     });
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("Embedded"),

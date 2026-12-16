@@ -83,6 +83,7 @@ export async function runCalendarCommand(
         provide: ProgressiveService,
         useValue: {
           detect: (): DetectedCalendarEvent[] => [],
+          tagSpanBoundaries: (): DetectedCalendarEvent[] => [],
         },
       },
     ],

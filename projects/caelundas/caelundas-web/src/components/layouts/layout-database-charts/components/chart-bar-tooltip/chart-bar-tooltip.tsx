@@ -1,6 +1,6 @@
 import { ChartTooltipContent } from "@codebase/presentation";
 
-import { useCharts } from "../../../../../hooks/layout-database/use-charts/use-charts";
+import { useCharts } from "../../../../../hooks/metrics/use-charts/use-charts";
 import { ChartTooltipHeading } from "../chart-tooltip-heading/chart-tooltip-heading";
 import { ChartTooltipRow } from "../chart-tooltip-row/chart-tooltip-row";
 

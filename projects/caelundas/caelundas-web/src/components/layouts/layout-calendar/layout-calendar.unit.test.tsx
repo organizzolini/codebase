@@ -1,12 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import { LayoutCalendar } from "./layout-calendar";
 
-import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { GridLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
+import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 
@@ -19,8 +20,8 @@ function renderGrid(
     onAllDayModeChange?: (mode: "contracted" | "expanded" | "grouped") => void;
     onOpenDay?: DayOpener;
   } = {},
-): { onNavigationChange: (navigation: CalendarNavigation) => void } {
-  const onNavigationChange = vi.fn<(navigation: CalendarNavigation) => void>();
+): { onNavigationChange: (navigation: ToolbarNavigation) => void } {
+  const onNavigationChange = vi.fn<(navigation: ToolbarNavigation) => void>();
 
   render(
     <LayoutCalendar
@@ -41,6 +42,11 @@ function renderGrid(
 }
 
 describe(LayoutCalendar, () => {
+  beforeEach(() => {
+    // The groups are read from the API, which answers with none here.
+    serveCalendarApi({ events: [] });
+  });
+
   it("applies its class name", () => {
     render(
       <LayoutCalendar
@@ -50,7 +56,7 @@ describe(LayoutCalendar, () => {
         events={[]}
         layout="month"
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: CalendarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         timeZone="America/New_York"
       />,
     );

@@ -91,21 +91,22 @@ export class FactsService {
     await insert.execute();
   }
 
-  /** Deletes the facts of one measure no filter measures any more: a sum that fell to zero. */
+  /** Deletes one measure's facts no filter measures any more, a sum fallen to zero. Joined: `not in` would read every id again for each fact. */
   private async deleteGoneFacts(
     measure: Measure,
     groups: FactsGroups,
   ): Promise<void> {
-    const day = this.measureDays(measure, groups).select("f.id");
-    const tag = this.measureTags(measure, groups).select("f.id");
+    const day = this.measureDays(measure, groups).select("f.id", "filter_id");
+    const tag = this.measureTags(measure, groups).select("f.id", "filter_id");
 
     await this.facts
       .createQueryBuilder()
       .delete()
       .from(CalendarEventFact)
       .where("measure_id = :measureId", { measureId: measure.id })
-      .andWhere(`filter_id not in (${day.getQuery()})`)
-      .andWhere(`filter_id not in (${tag.getQuery()})`)
+      .andWhere(
+        `not exists (select 1 from (${day.getQuery()} union all ${tag.getQuery()}) "measured" where "measured"."filter_id" = "calendar_event_facts"."filter_id")`,
+      )
       .setParameters({ ...day.getParameters(), ...tag.getParameters() })
       .execute();
   }

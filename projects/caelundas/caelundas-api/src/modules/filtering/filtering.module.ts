@@ -5,6 +5,7 @@ import { TagsModule } from "../tags/tags.module";
 import { FilteringService } from "./filtering.service";
 import { FilterableService } from "./modules/filterable/filterable.service";
 import { EventFilterCalendarFieldsService } from "./modules/predicates/event-filter-calendar-fields.service";
+import { FilteringReadService } from "./modules/read/filtering-read.service";
 import { EventFilterNumbersService } from "./modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/values/event-filter-values.service";
 
@@ -15,13 +16,14 @@ import { EventFilterValuesService } from "./modules/values/event-filter-values.s
  */
 @Module({
   controllers: [],
-  exports: [FilterableService, FilteringService],
+  exports: [FilterableService, FilteringReadService, FilteringService],
   imports: [TagsModule],
   providers: [
     EventFilterCalendarFieldsService,
     EventFilterNumbersService,
     EventFilterValuesService,
     FilterableService,
+    FilteringReadService,
     FilteringService,
   ],
 })

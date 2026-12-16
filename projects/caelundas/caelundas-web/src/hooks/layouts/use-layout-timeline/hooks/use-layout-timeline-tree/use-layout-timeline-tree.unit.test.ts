@@ -5,6 +5,7 @@ import {
   COMPACT_TREE,
   TREE,
 } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
+import { useLayoutOpen } from "../../../use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 
 import { useLayoutTimelineTree } from "./use-layout-timeline-tree";
 
@@ -23,6 +24,7 @@ describe(useLayoutTimelineTree, () => {
       useLayoutTimelineTree({
         compact: false,
         grouping: [],
+        open: useLayoutOpen(),
         resources: ROWS.resources,
         rows: ROWS,
       }),
@@ -30,7 +32,7 @@ describe(useLayoutTimelineTree, () => {
 
     expect(result.current).toStrictEqual({
       groups: {
-        collapsedGroups: [],
+        collapsedGroups: ["/0:a"],
         onCollapsedGroupsChange: expect.any(Function) as () => void,
         renderResourceLabel: expect.any(Function) as () => void,
       },
@@ -46,11 +48,37 @@ describe(useLayoutTimelineTree, () => {
       useLayoutTimelineTree({
         compact: true,
         grouping: [],
+        open: useLayoutOpen(),
         resources: ROWS.resources,
         rows: ROWS,
       }),
     );
 
+    expect(result.current.panel.minWidth).toBe(COMPACT_TREE.minWidth);
+  });
+
+  it("keeps its panel and style until its inputs change", () => {
+    const { rerender, result } = renderHook(
+      ({ compact }) =>
+        useLayoutTimelineTree({
+          compact,
+          grouping: [],
+          open: useLayoutOpen(),
+          resources: ROWS.resources,
+          rows: ROWS,
+        }),
+      { initialProps: { compact: false } },
+    );
+    const first = result.current;
+
+    rerender({ compact: false });
+
+    expect(result.current.panel).toBe(first.panel);
+    expect(result.current.style).toBe(first.style);
+
+    rerender({ compact: true });
+
+    expect(result.current.panel).not.toBe(first.panel);
     expect(result.current.panel.minWidth).toBe(COMPACT_TREE.minWidth);
   });
 });

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
   HOURS_PER_HALF_DAY,
   WEEKDAY_NAMES,
@@ -37,9 +38,10 @@ export class GroupingLabelsService {
    * Writes a derived group key as the web's heading reads it, such as "Q1 2026" or "3 PM"; other keys as they are.
    */
   public formatDerivedKey(field: string, key: string): string {
-    const period = field.startsWith(END_FIELD_PREFIX)
-      ? field.slice(END_FIELD_PREFIX.length)
-      : field;
+    const prefix = [END_FIELD_PREFIX, DURING_FIELD_PREFIX].find((candidate) =>
+      field.startsWith(candidate),
+    );
+    const period = prefix === undefined ? field : field.slice(prefix.length);
 
     if (period === "hour") {
       const hour = Number(key);

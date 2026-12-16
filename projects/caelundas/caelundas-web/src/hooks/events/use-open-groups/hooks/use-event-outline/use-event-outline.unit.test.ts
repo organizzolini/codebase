@@ -14,6 +14,15 @@ describe(useEventOutline, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useEventOutline());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getEventOutline).toBe(first.getEventOutline);
+  });
+
   describe(getEventOutline, () => {
     it("is one translucent neutral from the foreground, whatever a card's color", () => {
       // The token holds bare components, so it must sit inside hsl() to be a color.

@@ -16,7 +16,7 @@ import type { RenderDictionaryCommandOptions } from "./render-dictionary.types";
  * word with each definition and derivation, and logs how many coinages and words it holds.
  */
 @Command({
-  description: `Render every recorded coinage as a Markdown dictionary, alphabetical by word, each with its definition and the parts that compose it, to ${DEFAULT_DICTIONARY_OUTPUT} unless --output names another file. An existing file is refused unless --overwrite. It reads only the database, so running it again on the same coinages writes the same file`,
+  description: `Render every approved reading with a definition as a Markdown dictionary, alphabetical by word, each with its definition and the parts that compose it, to ${DEFAULT_DICTIONARY_OUTPUT} unless --output names another file. An existing file is refused unless --overwrite. It reads only the database, so running it again on the same readings writes the same file`,
   name: "render-dictionary",
 })
 @Injectable()

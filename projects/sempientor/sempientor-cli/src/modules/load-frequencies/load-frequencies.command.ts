@@ -2,18 +2,18 @@ import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-import { SempientorAttestCandidatesService } from "@codebase/sempientor-core";
+import { SempientorLoadFrequenciesService } from "@codebase/sempientor-core";
 
 import type { LoadFrequenciesCommandOptions } from "./load-frequencies.types";
 
 /**
- * Loads a local word-frequency corpus file, the input attestation checks
- * candidates against, and logs the run's summary. Rerunning after an
- * interruption resumes after the last committed batch.
+ * Loads a local word-frequency corpus file into the database and logs the
+ * run's summary. Rerunning after an interruption resumes after the last
+ * committed batch.
  */
 @Command({
   description:
-    "Load a local word frequency corpus, one word, a tab and a count per line, for attestation to check candidates against, resuming after the last committed batch when an earlier run was interrupted. Nothing is downloaded, and a candidate already assayed keeps its verdict until that verdict is cleared",
+    "Load a local word frequency corpus, one word, a tab and a count per line, resuming after the last committed batch when an earlier run was interrupted. Nothing is downloaded",
   name: "load-frequencies",
 })
 @Injectable()
@@ -22,8 +22,8 @@ export class LoadFrequenciesCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
-    @Inject(SempientorAttestCandidatesService)
-    private readonly attestService: SempientorAttestCandidatesService,
+    @Inject(SempientorLoadFrequenciesService)
+    private readonly loadService: SempientorLoadFrequenciesService,
   ) {
     super();
     this.logger.setContext(LoadFrequenciesCommand.name);
@@ -61,7 +61,7 @@ export class LoadFrequenciesCommand extends CommandRunner {
     _passedParameters: string[],
     { file, language }: LoadFrequenciesCommandOptions,
   ): Promise<void> {
-    const summary = await this.attestService.loadFrequenciesFile({
+    const summary = await this.loadService.loadFrequenciesFile({
       language,
       path: file,
     });

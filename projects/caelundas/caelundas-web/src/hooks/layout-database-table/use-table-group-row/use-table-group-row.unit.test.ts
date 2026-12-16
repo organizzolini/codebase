@@ -1,7 +1,30 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useTableGroupRow } from "./use-table-group-row";
+
+const replaced = vi.hoisted(() => ({
+  deriveChildColor: undefined as (() => string) | undefined,
+}));
+
+vi.mock(
+  import("../../query-data/use-color-derive/use-color-derive"),
+  async (importOriginal) => {
+    const actual = await importOriginal();
+
+    return {
+      ...actual,
+      useColorDerive: () => {
+        const real = actual.useColorDerive();
+
+        return {
+          ...real,
+          deriveChildColor: replaced.deriveChildColor ?? real.deriveChildColor,
+        };
+      },
+    };
+  },
+);
 
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
@@ -37,6 +60,26 @@ describe(useTableGroupRow, () => {
 
       expect(colors.get("p")).toBe("#ff0000");
       expect(colors.get("p/c")).toMatch(/^oklch\(/u);
+    });
+
+    it("colors a group whose level is not read yet, and the groups it has once they are", () => {
+      const colors = createNodeColors(
+        [
+          { children: null, id: "a", key: "a" },
+          {
+            children: [{ children: null, id: "b/c", key: "c" }],
+            id: "b",
+            key: "b",
+          },
+        ],
+        new Map([
+          ["a", "#00ff00"],
+          ["b", "#0000ff"],
+        ]),
+      );
+
+      expect(colors.get("a")).toBe("#00ff00");
+      expect(colors.get("b/c")).toMatch(/^oklch\(/u);
     });
 
     it("leaves an uncolored top group, and its uncolored children, plain", () => {
@@ -95,15 +138,47 @@ describe(useTableGroupRow, () => {
     });
   });
 
-  it("returns the same functions across a rerender", () => {
+  it("returns the same functions across a rerender, and builds anew for a changed deriveChildColor", () => {
     const { rerender, result } = renderHook(() => useTableGroupRow());
     const first = result.current;
+    const child = {
+      children: [],
+      count: 0,
+      events: [],
+      id: "p/c",
+      key: "c",
+      label: "c",
+      level: 1,
+      path: ["c"],
+    };
+    const root = { ...child, children: [child], id: "p", key: "p" };
 
     rerender();
 
     expect(result.current.createNodeColors).toBe(first.createNodeColors);
     expect(result.current.createRowColors).toBe(first.createRowColors);
     expect(result.current.getGroupTint).toBe(first.getGroupTint);
+    expect(result.current.getGroupHeight).toBe(first.getGroupHeight);
+    expect(result.current.getGroupIndent).toBe(first.getGroupIndent);
+    expect(result.current.getGroupTop).toBe(first.getGroupTop);
+
+    replaced.deriveChildColor = () => "derived";
+
+    try {
+      rerender();
+
+      expect(result.current.createNodeColors).not.toBe(first.createNodeColors);
+      expect(result.current.createRowColors).not.toBe(first.createRowColors);
+      expect(result.current.getGroupTint).toBe(first.getGroupTint);
+      expect(result.current.getGroupHeight).toBe(first.getGroupHeight);
+      expect(
+        result.current
+          .createNodeColors([root], new Map([["p", "#ff0000"]]))
+          .get("p/c"),
+      ).toBe("derived");
+    } finally {
+      replaced.deriveChildColor = undefined;
+    }
   });
 
   it("returns its result", () => {

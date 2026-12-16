@@ -9,9 +9,14 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 export const BUILDER_TEST = { timeout: 30_000 };
 
 /**
- * Time each step of a builder test may wait.
+ * Time a step may wait for a builder's renders or several pages.
  */
 export const BUILDER_WAIT = { timeout: 10_000 };
+
+/**
+ * Time the month may take to open every group.
+ */
+const MONTH_WAIT = { timeout: 25_000 };
 
 /**
  * Waits for the month's cell of a day to show its events as group pills, and returns the cell.
@@ -103,7 +108,7 @@ export async function findMonthEvent(name: RegExp): Promise<HTMLElement> {
 }
 
 /**
- * Waits for an event pill matching a name in the month's groups, and returns all that match.
+ * Waits for an event pill matching a name in the month's groups, which open a level at a time, and returns all that match.
  */
 export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
   return waitFor(() => {
@@ -114,7 +119,7 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
     }
 
     return found;
-  });
+  }, MONTH_WAIT);
 }
 
 /**
@@ -173,10 +178,13 @@ export function queryMonthEvent(name: RegExp): HTMLElement | null {
  * Opens every group the month shows, and lists the event pills whose text matches a name.
  */
 export function queryMonthEvents(name: RegExp): HTMLElement[] {
+  // One group's open state is shared by every cell it counts in, so a click on one pill opens its twins; they are checked as they come, since a second click would close the group again.
   for (const pill of document.querySelectorAll<HTMLElement>(
-    "[data-testid=calendar-group-pill][aria-expanded=false]",
+    "[data-testid=calendar-group-pill]",
   )) {
-    fireEvent.click(pill);
+    if (pill.getAttribute("aria-expanded") === "false") {
+      fireEvent.click(pill);
+    }
   }
 
   return [

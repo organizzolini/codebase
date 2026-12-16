@@ -1,34 +1,33 @@
 import type { TimelineRows } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../../graphql/generated/operations";
+import type { LoadedGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { GanttColumn } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /**
- * The events to lay out, and how rows group and color them.
+ * What to lay out and color: events, or the groups read.
  */
 export interface UseLayoutTimelineRowsOptions {
+  /**
+   * Colors an event as the loaded ones are, for the events of the groups; they stay uncolored when absent.
+   */
+  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
   events: readonly CalendarEventRecord[];
   /**
-   * The facets the grouping's fields are made from.
+   * The ids of the open groups: only an open leaf's events are drawn.
    */
-  facets: readonly FacetFieldsFragment[];
+  expanded: ReadonlySet<string>;
   /**
    * The colors of the groups by tag id; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: readonly EventGroupLevelInput[];
   /**
-   * The order the API gave the groups; as built when absent.
+   * The top level with the levels loaded beneath it; null until it loads, and the last read stays while the next loads.
    */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
+  groups: null | readonly LoadedGroup[];
 }
 
 /**
@@ -40,4 +39,8 @@ export interface UseLayoutTimelineRowsResult {
    */
   columns: GanttColumn[];
   rows: TimelineRows;
+  /**
+   * The groups drawn: the last read, kept while a changed query reads again; null before the first.
+   */
+  shown: null | readonly LoadedGroup[];
 }

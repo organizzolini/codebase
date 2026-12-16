@@ -142,11 +142,11 @@ describe("date range facet in the Filter strip", () => {
         name: /^March 2026$/u,
       }),
     );
-    await screen.findByTestId("date-picker-panel");
+    const picker = within(await screen.findByTestId("date-picker-panel"));
 
-    expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Week" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Half-year" })).toBeDefined();
+    expect(picker.queryByRole("button", { name: "Day" })).toBeNull();
+    expect(picker.queryByRole("button", { name: "Week" })).toBeNull();
+    expect(picker.getByRole("button", { name: "Half-year" })).toBeDefined();
     expect(screen.queryByTestId("date-picker-presets")).toBeNull();
     expect(screen.queryByTestId("date-picker-time-fields")).toBeNull();
   });

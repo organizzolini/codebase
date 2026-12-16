@@ -5,7 +5,6 @@ import {
   TAG_PARENT,
 } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
-import { NONE_OPEN } from "../../../../layout-database/use-layout-metric-groups/use-layout-metric-groups.constants";
 import { isMetricLayout } from "../../../../layouts/use-layout-parameters/layout-names.utilities";
 import { useEventGroupTags } from "../../../use-event-group-tags/use-event-group-tags";
 
@@ -90,33 +89,25 @@ function createTagParent(roots: CascaderNode[]): CascaderNode {
   };
 }
 
-/** What a facet's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
+/** What a facet's menu offers for its levels, in every layout: collapse all while a group is open, expand all while one is closed. */
 function getCollapseHandlers(
-  layout: LayoutName,
   groups: LayoutGroupsValue,
   levels: readonly number[],
 ): {
   onCollapseAll: (() => void) | undefined;
   onExpandAll: (() => void) | undefined;
 } {
-  const hasGroups = hasGroupRows(layout);
-  // The Charts and Totals show only the top-level groups until a group is toggled, whatever lazy first path the state holds.
-  const base =
-    isMetricLayout(layout) && !groups.state.touched ? NONE_OPEN : undefined;
-
   return {
-    onCollapseAll:
-      hasGroups && groups.canCollapse(levels, base)
-        ? () => {
-            groups.collapseAll(levels, base);
-          }
-        : undefined,
-    onExpandAll:
-      hasGroups && groups.canExpand(levels, base)
-        ? () => {
-            groups.expandAll(levels, base);
-          }
-        : undefined,
+    onCollapseAll: groups.canCollapse(levels)
+      ? () => {
+          groups.collapseAll(levels);
+        }
+      : undefined,
+    onExpandAll: groups.canExpand(levels)
+      ? () => {
+          groups.expandAll(levels);
+        }
+      : undefined,
   };
 }
 
