@@ -8,11 +8,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import type { MeasureVerdict } from "./measure.types";
-import type {
-  MeasuredDirectory,
-  MeasurementRun,
-  MeasurementStart,
-} from "@codometer/core";
+import type { MeasurementRun, MeasurementStart } from "@codometer/core";
 import type { MeasureCommandOptions } from "@codometer/input";
 
 /**
@@ -51,7 +47,7 @@ export class MeasureCommand extends CommandRunner {
     error: unknown,
     directory: string,
     named: boolean,
-  ): Pick<MeasuredDirectory, "failed" | "report"> {
+  ): MeasureVerdict {
     if (!named) {
       throw error;
     }
@@ -62,7 +58,7 @@ export class MeasureCommand extends CommandRunner {
       reason,
     });
 
-    return { failed: true, report: reason };
+    return { directory, ok: false, report: reason };
   }
 
   /**
@@ -255,7 +251,7 @@ export class MeasureCommand extends CommandRunner {
     const verdicts: MeasureVerdict[] = [];
 
     for (const directory of this.resolveTargets(directories)) {
-      let outcome: Pick<MeasuredDirectory, "failed" | "report">;
+      let verdict: MeasureVerdict;
 
       try {
         const measured = await this.runService.measureDirectory(
@@ -269,17 +265,16 @@ export class MeasureCommand extends CommandRunner {
           this.logFindings(measured.run);
         }
 
-        if (measured.failure !== undefined) {
-          throw measured.failure;
-        }
-
-        outcome = measured;
+        verdict =
+          measured.failure === undefined
+            ? { directory, ok: !measured.failed, report: measured.report }
+            : this.failDirectory(measured.failure, directory, named);
       } catch (error: unknown) {
-        outcome = this.failDirectory(error, directory, named);
+        verdict = this.failDirectory(error, directory, named);
       }
 
-      process.exitCode = outcome.failed ? 1 : process.exitCode;
-      verdicts.push({ directory, ok: !outcome.failed, report: outcome.report });
+      process.exitCode = verdict.ok ? process.exitCode : 1;
+      verdicts.push(verdict);
     }
 
     this.printVerdicts(verdicts);
