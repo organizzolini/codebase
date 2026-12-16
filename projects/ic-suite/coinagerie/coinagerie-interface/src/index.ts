@@ -33,4 +33,5 @@ export type {
   FoldWord,
   Glossary,
   GlossaryDifference,
+  MalformedGlossaryLocation,
 } from "./modules/coinagerie-interface/coinagerie-interface.types";

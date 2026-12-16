@@ -58,6 +58,31 @@ export class RunService {
 
   // 🔏 Private Methods
 
+  /** Judges a check: every destination that disagrees with the code fails the run. */
+  private checkEntries(disagreeing: readonly Change[]): CollectResult {
+    if (disagreeing.length === 0) {
+      return this.succeeded([
+        {
+          context: undefined,
+          level: "info",
+          message: "✅ Found every glossary in step with the code",
+        },
+      ]);
+    }
+
+    return {
+      entries: disagreeing.map(({ missing, path: file, stale }) =>
+        this.failure("🪙 Found a glossary out of step with the code", {
+          missing,
+          path: file,
+          stale,
+        }),
+      ),
+      failed: true,
+      printed: undefined,
+    };
+  }
+
   /**
    * Collects the vocabulary. A fault in `exclude.words` or `fold`, which are configuration code, surfaces here, naming the file.
    */
@@ -97,6 +122,11 @@ export class RunService {
     return { context, level: "error", message };
   }
 
+  /** Whether the filesystem refused a destination, as a directory path does. */
+  private isFilesystemFault(error: unknown): boolean {
+    return error instanceof Error && "code" in error;
+  }
+
   /**
    * Checks or writes the destinations, keeping what a check found out of
    * step or a write changed; none without a destination.
@@ -122,31 +152,6 @@ export class RunService {
       : this.deliveryService
           .write({ destinations, words })
           .filter(({ written }) => written);
-  }
-
-  /** Judges a check: every destination that disagrees with the code fails the run. */
-  private judged(disagreeing: readonly Change[]): CollectResult {
-    if (disagreeing.length === 0) {
-      return this.succeeded([
-        {
-          context: undefined,
-          level: "info",
-          message: "✅ Found every glossary in step with the code",
-        },
-      ]);
-    }
-
-    return {
-      entries: disagreeing.map(({ missing, path: file, stale }) =>
-        this.failure("🪙 Found a glossary out of step with the code", {
-          missing,
-          path: file,
-          stale,
-        }),
-      ),
-      failed: true,
-      printed: undefined,
-    };
   }
 
   /** Reads the configuration, or reports why it could not be read. */
@@ -240,6 +245,17 @@ export class RunService {
     return undefined;
   }
 
+  /** A write, saying which files changed. */
+  private reportWritten(changes: readonly Change[]): CollectResult {
+    return this.succeeded(
+      changes.map(({ missing, path: file, stale }) => ({
+        context: { added: missing, deleted: stale, path: file },
+        level: "info",
+        message: "🪙 Wrote the glossary",
+      })),
+    );
+  }
+
   /** The mode the flags ask for. */
   private selectMode(options: CollectOptions): CollectMode {
     if (options.check === true) {
@@ -282,17 +298,6 @@ export class RunService {
         )
         .join("\n"),
     };
-  }
-
-  /** A write, saying which files changed. */
-  private written(changes: readonly Change[]): CollectResult {
-    return this.succeeded(
-      changes.map(({ missing, path: file, stale }) => ({
-        context: { added: missing, deleted: stale, path: file },
-        level: "info",
-        message: "🪙 Wrote the glossary",
-      })),
-    );
   }
 
   // 🌎 Public Methods
@@ -375,15 +380,23 @@ export class RunService {
         });
       }
 
-      return mode === "check" ? this.judged(changes) : this.written(changes);
+      return mode === "check"
+        ? this.checkEntries(changes)
+        : this.reportWritten(changes);
     } catch (error: unknown) {
-      if (!(error instanceof MalformedGlossaryError)) {
+      if (
+        !(error instanceof MalformedGlossaryError) &&
+        !this.isFilesystemFault(error)
+      ) {
         throw error;
       }
 
-      return this.failed("🪙 Refused a glossary it cannot parse", {
-        reason: error.message,
-      });
+      return this.failed(
+        error instanceof MalformedGlossaryError
+          ? "🪙 Refused a glossary it cannot parse"
+          : "🪙 Refused a glossary it cannot read",
+        { reason: error instanceof Error ? error.message : String(error) },
+      );
     }
   }
 }
