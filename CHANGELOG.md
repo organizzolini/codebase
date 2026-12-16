@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.0](https://github.com/organizzolini/codebase/compare/v6.43.3...v7.0.0) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+* **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains (#3282)
+* **ic-suite:** 💥 give every toolchain the same six packages (#3261)
+
+### 🐛 Bug Fixes
+
+* **affirmancy:** 🐛 show retries what was rejected and swap facets that keep failing ([#3274](https://github.com/organizzolini/codebase/issues/3274)) ([58b17be](https://github.com/organizzolini/codebase/commit/58b17be57ea5711f529def574f4f5e0126e44f00)), closes [#3273](https://github.com/organizzolini/codebase/issues/3273) [#3226](https://github.com/organizzolini/codebase/issues/3226) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+* **persistence:** 🐛 pull the testcontainers reaper from the mirror ([#3286](https://github.com/organizzolini/codebase/issues/3286)) ([dcf2e8d](https://github.com/organizzolini/codebase/commit/dcf2e8dafc64f0fffe0288f6efcf04d64adbbc0d)), closes [#3283](https://github.com/organizzolini/codebase/issues/3283)
+
+### 📝 Documentation
+
+* **caelundas:** 📝 redraw the tag diagrams with synodic phases under their stage ([#3276](https://github.com/organizzolini/codebase/issues/3276)) ([9fc1936](https://github.com/organizzolini/codebase/commit/9fc193675f3e315eb992be4bd3f5f13f56029d80)), closes [#3275](https://github.com/organizzolini/codebase/issues/3275) [#3269](https://github.com/organizzolini/codebase/issues/3269) [#3270](https://github.com/organizzolini/codebase/issues/3270)
+
+### ♻️ Code Refactoring
+
+* **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains ([#3282](https://github.com/organizzolini/codebase/issues/3282)) ([05ef5ef](https://github.com/organizzolini/codebase/commit/05ef5ef3f3557b4d258a35a22744cc83e70e3d2f)), closes [#3234](https://github.com/organizzolini/codebase/issues/3234) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3281](https://github.com/organizzolini/codebase/issues/3281) [#3142](https://github.com/organizzolini/codebase/issues/3142)
+* **conformetry:** ♻️ move generic instance discovery into conformetry-core ([#3281](https://github.com/organizzolini/codebase/issues/3281)) ([7c6f3ae](https://github.com/organizzolini/codebase/commit/7c6f3ae58fbdcff11cebd1cc7c7b2f31a7bc32ef)), closes [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3233](https://github.com/organizzolini/codebase/issues/3233) [#3262](https://github.com/organizzolini/codebase/issues/3262) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3142](https://github.com/organizzolini/codebase/issues/3142)
+* **ic-suite:** 💥 give every toolchain the same six packages ([#3261](https://github.com/organizzolini/codebase/issues/3261)) ([da02373](https://github.com/organizzolini/codebase/commit/da023738aa4b58eeaadd90e31f3b4cf21b4396d5)), closes [#3233](https://github.com/organizzolini/codebase/issues/3233) [#3143](https://github.com/organizzolini/codebase/issues/3143) [#3142](https://github.com/organizzolini/codebase/issues/3142) [#3233](https://github.com/organizzolini/codebase/issues/3233) [#3234](https://github.com/organizzolini/codebase/issues/3234)
+
 ## [6.43.3](https://github.com/organizzolini/codebase/compare/v6.43.2...v6.43.3) (2026-12-16)
 
 ### 🐛 Bug Fixes
