@@ -3,7 +3,8 @@ import { Module } from "@nestjs/common";
 import { CodometerInterfaceService } from "./codometer-interface.service";
 
 /**
- * TODO: Document the codometerCore module.
+ * Empty on purpose: it only provides `CodometerInterfaceService`, which the
+ * conformetry template requires of every project.
  */
 @Module({
   controllers: [],

@@ -159,11 +159,6 @@ export interface CodometerMarkdownOutput {
 /** Destination the measured statistics are written to, one report shape each. */
 export type CodometerOutput = CodometerJsonOutput | CodometerMarkdownOutput;
 
-/** How Python sources are analyzed. */
-export interface CodometerPythonConfiguration {
-  command?: string | undefined;
-}
-
 /** Declarations a counter claims, by kind and every `modifiers` entry. */
 export interface CodometerSymbolMatcher {
   kinds: CodometerSymbolKind[];
@@ -206,8 +201,13 @@ export type WriteMarkdownOutput = (
   args: WriteMarkdownOutputArguments,
 ) => boolean;
 
+/** How Python sources are analyzed. */
+interface CodometerPythonConfiguration {
+  command?: string | undefined;
+}
+
 /** What a `write` function is handed. */
-export interface WriteMarkdownOutputArguments {
+interface WriteMarkdownOutputArguments {
   anchors: MarkdownAnchorHelpers;
   /** True when nothing may be written and the file is only being inspected. */
   check: boolean;
