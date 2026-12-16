@@ -1,9 +1,17 @@
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type {
+  EventGroupField,
+  EventGroupNode,
+} from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarGroupReference } from "../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
+
+/**
+ * The time a group card fills: a block, or a subgroup's span.
+ */
+export type CalendarCardBox = "block" | "span";
 
 /**
  * A hour-grid block of the events that run together.
@@ -13,6 +21,10 @@ export interface EventGroupCalendarBlockDrawing {
    * Whether the block lists its events beneath its pill.
    */
   expanded: boolean;
+  /**
+   * The tag roots and derived fields the grouping names.
+   */
+  fields: readonly EventGroupField[];
   group: CalendarGroupReference | EventGroupNode;
   groupColors: ReadonlyMap<string, string> | undefined;
   grouping: readonly EventGroupLevelInput[] | undefined;

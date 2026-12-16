@@ -1,9 +1,9 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { useOpenGroups } from "../../../hooks/events/use-open-groups/use-open-groups";
-import { useMetricCompact } from "../../../hooks/layout-database/use-metric-compact/use-metric-compact";
-import { useMetricValues } from "../../../hooks/layout-database/use-metric-values/use-metric-values";
-import { useTotalsSubtotal } from "../../../hooks/layout-database/use-totals-subtotal/use-totals-subtotal";
+import { useMetricCompact } from "../../../hooks/metrics/use-metric-compact/use-metric-compact";
+import { useMetricValues } from "../../../hooks/metrics/use-metric-values/use-metric-values";
+import { useTotalsSubtotal } from "../../../hooks/metrics/use-totals-subtotal/use-totals-subtotal";
 import { TagLead } from "../../tags/tag-lead/tag-lead";
 
 import { TotalsChange } from "./components/totals-change/totals-change";

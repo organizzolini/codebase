@@ -17,6 +17,16 @@ describe(useEventGroupTimeline, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useEventGroupTimeline());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.createRowCaret).toBe(first.createRowCaret);
+    expect(result.current.getRowPill).toBe(first.getRowPill);
+  });
+
   it("draws a caret, right when closed and down when open", () => {
     const closed = render(createElement(Fragment, null, createRowCaret(true)));
     const open = render(createElement(Fragment, null, createRowCaret(false)));

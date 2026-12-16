@@ -4,20 +4,21 @@ import { DataSource } from "@codebase/sempientor-db";
 
 import {
   BATCH_SIZE,
-  CANDIDATES_SQL,
   SEMANTIC_SURVEY_MARKER,
   SURVEY_SQL,
-} from "../../../../../cluster-affix-senses/modules/compose-candidates/compose-candidates.constants";
+} from "../../../../../cluster-affix-senses/modules/compose-coinages/compose-coinages.constants";
 import { ReduceDomainService } from "../../reduce-domain.service";
 
 import {
-  CANDIDATE_COUNT_SQL,
-  SEMANTIC_CELLS_SQL,
+  GAP_COUNT_SQL,
+  RECORDED_CELLS_SQL,
+  SEMANTIC_GAPS_SQL,
   surveySemanticInputSchema,
 } from "./survey-semantic.constants";
-import { onlyRow, rankEmptyCells } from "./survey-semantic.utilities";
+import { cellKey, onlyRow, rankEmptyCells } from "./survey-semantic.utilities";
 
 import type {
+  CellRecord,
   RankedCell,
   SurveySemanticInput,
   SurveySemanticSummary,
@@ -27,7 +28,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Surveys the empty cells of a reduced semantic space: reduces a domain to
  * named axes, cuts each into equal bins, and records the cells no sense falls
- * in as candidates, ranked by occupied cells touching them. A rerun only adds.
+ * in as gap rows, ranked by occupied cells touching them. A rerun only adds.
  */
 @Injectable()
 export class SurveySemanticService {
@@ -44,33 +45,31 @@ export class SurveySemanticService {
 
   // 🔏 Private Methods
 
-  /** Adds the cells the survey lacks, as candidates with their cells, in batches; returns how many candidates it added. */
-  private async insertCells(
+  /** Adds the cells the survey does not hold yet, in batches; a cell is held once, by its label. */
+  private async insertGaps(
     manager: EntityManager,
     surveyId: string,
     cells: readonly RankedCell[],
   ): Promise<number> {
-    let created = 0;
+    const rows = await manager.query<{ cell: CellRecord }[]>(
+      RECORDED_CELLS_SQL,
+      [surveyId],
+    );
+    const recorded = new Set(rows.map(({ cell }) => cellKey(cell.bounds)));
+    const missing = cells.filter(({ form }) => !recorded.has(form));
 
-    for (let start = 0; start < cells.length; start += BATCH_SIZE) {
-      const batch = cells.slice(start, start + BATCH_SIZE);
-      const forms = batch.map(({ form }) => form);
-      const added = await manager.query<{ id: string }[]>(CANDIDATES_SQL, [
-        surveyId,
-        forms,
-      ]);
+    for (let start = 0; start < missing.length; start += BATCH_SIZE) {
+      const batch = missing.slice(start, start + BATCH_SIZE);
 
-      await manager.query(SEMANTIC_CELLS_SQL, [
+      await manager.query(SEMANTIC_GAPS_SQL, [
         surveyId,
-        forms,
+        batch.map(({ cell }) => JSON.stringify(cell)),
         batch.map(({ rank }) => rank),
         batch.map(({ occupiedNeighbors }) => occupiedNeighbors),
-        batch.map(({ cell }) => JSON.stringify(cell)),
       ]);
-      created += added.length;
     }
 
-    return created;
+    return missing.length;
   }
 
   // 🌎 Public Methods
@@ -91,23 +90,21 @@ export class SurveySemanticService {
         ]),
         "The survey upsert returned no row",
       );
-      const created = await this.insertCells(manager, surveyId, ranking.ranked);
+      const created = await this.insertGaps(manager, surveyId, ranking.ranked);
       const { count } = onlyRow(
-        await manager.query<{ count: number }[]>(CANDIDATE_COUNT_SQL, [
-          surveyId,
-        ]),
-        "The candidate count returned no row",
+        await manager.query<{ count: number }[]>(GAP_COUNT_SQL, [surveyId]),
+        "The gap count returned no row",
       );
 
       return {
         axes: ranking.axes,
-        candidatesCreated: created,
-        candidatesExisting: ranking.ranked.length - created,
-        candidatesRecorded: count,
         cells: ranking.ranked,
         cellsEmpty: ranking.empty,
         cellsOccupied: ranking.occupied,
         cellsTotal: ranking.cells,
+        coinagesCreated: created,
+        coinagesExisting: ranking.ranked.length - created,
+        coinagesRecorded: count,
         domainSize: subspace.points.length,
         surveyId,
         truncated: ranking.empty > limit,

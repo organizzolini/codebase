@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { groupNode } from "../../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../../testing/calendar/calendar-records";
+import { CalendarGroupsContext } from "../../../../../../layouts/layout-calendar/layout-calendar.constants";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
@@ -31,6 +32,7 @@ describe(CalendarBlockSpans, () => {
       <CalendarBlockSpans
         groups={[]}
         members={[EARLY, LATE]}
+        place="ba"
         timeZone="UTC"
       />,
     );
@@ -39,16 +41,43 @@ describe(CalendarBlockSpans, () => {
     expect(screen.queryByTestId("calendar-block-group")).toBeNull();
   });
 
-  it("draws a block per subgroup instead of the events, and the events inside it", () => {
+  it("draws a closed card per subgroup instead of the events, and the events of the one open in its place", () => {
+    const toggle = vi.fn<(place: string, id: string) => void>();
+
     render(
-      <CalendarBlockSpans
-        groups={[GROUP, { ...GROUP, color: undefined, id: "other" }]}
-        members={[EARLY]}
-        timeZone="UTC"
-      />,
+      <CalendarGroupsContext
+        value={{
+          colorOf: undefined,
+          expanded: new Set(["ba/0:aspect"]),
+          fields: [],
+          groupColors: undefined,
+          grouping: [],
+          groups: null,
+          setPlaces: () => {},
+          toggle,
+        }}
+      >
+        <CalendarBlockSpans
+          groups={[
+            { ...GROUP, id: "/0:aspect" },
+            { ...GROUP, color: undefined, id: "/0:other" },
+          ]}
+          members={[EARLY]}
+          place="ba"
+          timeZone="UTC"
+        />
+      </CalendarGroupsContext>,
     );
 
-    expect(screen.getAllByTestId("calendar-block-group")).toHaveLength(2);
-    expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(2);
+    const pills = screen.getAllByTestId("calendar-group-pill");
+
+    expect(
+      pills.map((pill) => pill.getAttribute("aria-expanded")),
+    ).toStrictEqual(["true", "false"]);
+    expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(1);
+
+    fireEvent.click(pills[1] ?? document.body);
+
+    expect(toggle.mock.calls).toStrictEqual([["ba", "/0:other"]]);
   });
 });

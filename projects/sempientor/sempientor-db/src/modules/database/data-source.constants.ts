@@ -5,66 +5,47 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { Affix, WordAffix } from "./modules/affixes/affixes.entities";
-import { Coinage } from "./modules/coinages/coinages.entities";
+import { Coinage, CoinagePart } from "./modules/coinages/coinages.entities";
 import { CorpusFrequency } from "./modules/corpus-frequencies/corpus-frequencies.entities";
-import {
-  IngestionCheckpoint,
-  Pronunciation,
-  Sense,
-  Word,
-} from "./modules/lexicon/lexicon.entities";
+import { PhonotacticGap, SemanticGap } from "./modules/gaps/gaps.entities";
+import { Pronunciation, Sense, Word } from "./modules/lexicon/lexicon.entities";
 import {
   MorphemeSense,
   MorphemeSenseMember,
 } from "./modules/morpheme-senses/morpheme-senses.entities";
 import {
   Morpheme,
-  Morphemization,
-  MorphemizationPart,
-} from "./modules/morphemization/morphemization.entities";
+  MorphemePartOfSpeech,
+  WordMorpheme,
+} from "./modules/morphemes/morphemes.entities";
 import {
   PhonotacticBiphone,
   PhonotacticSegment,
 } from "./modules/phonotactics/phonotactics.entities";
-import { ReviewDecision } from "./modules/review-decisions/review-decisions.entities";
-import { SemanticCell } from "./modules/semantic-cells/semantic-cells.entities";
-import {
-  Candidate,
-  CandidatePart,
-  ModelVerdict,
-  Occupancy,
-  Survey,
-} from "./modules/surveys/surveys.entities";
+import { Survey } from "./modules/surveys/surveys.entities";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The lexicon, the morphemization of its words, and the surveys over them. */
+/** The lexicon, its morphemes, and the surveys over them. */
 export const DATABASE_ENTITIES = [
-  Affix,
-  Candidate,
-  CandidatePart,
   Coinage,
+  CoinagePart,
   CorpusFrequency,
-  IngestionCheckpoint,
-  ModelVerdict,
   Morpheme,
+  MorphemePartOfSpeech,
   MorphemeSense,
   MorphemeSenseMember,
-  Morphemization,
-  MorphemizationPart,
-  Occupancy,
   PhonotacticBiphone,
+  PhonotacticGap,
   PhonotacticSegment,
   Pronunciation,
-  ReviewDecision,
-  SemanticCell,
+  SemanticGap,
   Sense,
   Survey,
   Word,
-  WordAffix,
+  WordMorpheme,
 ] as const;
 
 // TypeScript in the source tree, JavaScript where a build writes them.

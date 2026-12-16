@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { GraphRunsService } from "@codebase/inference";
+import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { ResumableLinesService } from "../resumable-lines/resumable-lines.service";
 
 import { IngestionService } from "./ingestion.service";
 
 describe(IngestionService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(IngestionService, {
-      mocks: [ResumableLinesService],
+      mocks: [DataSource, GraphRunsService],
     });
 
     expect(instance).toBeInstanceOf(IngestionService);

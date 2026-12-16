@@ -1,19 +1,13 @@
 import { useLayoutEffect, useMemo, useRef as useReference } from "react";
 
-import {
-  GROUP_COLUMN,
-  NO_COLUMNS,
-  NUMBER_COLUMN,
-} from "../../../components/layouts/layout-database-table/layout-database-table.constants";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
-import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows";
+import { useRangeNavigation } from "../use-range-navigation/use-range-navigation";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
-import { useTableNavigation } from "../use-table-navigation/use-table-navigation";
 import { useTable } from "../use-table/use-table";
 
 import { useTableSticky } from "./hooks/use-table-sticky/use-table-sticky";
 
 import type {
+  UseLayoutDatabaseTableData,
   UseLayoutDatabaseTableOptions,
   UseLayoutDatabaseTableResult,
 } from "./use-layout-database-table.types";
@@ -26,53 +20,28 @@ import type { UIEvent } from "react";
  */
 export function useLayoutDatabaseTable(
   options: UseLayoutDatabaseTableOptions,
+  data: UseLayoutDatabaseTableData,
 ): UseLayoutDatabaseTableResult {
   const {
     anchor,
-    columns: columnIds = NO_COLUMNS,
-    events,
-    facets,
-    firstPosition,
     groupColors,
-    grouping,
-    groupOrder,
     lastDay,
     onNavigationChange,
     onRangeChange,
-    sort,
     timeZone,
   } = options;
+  const { columns, tableRows } = data;
+  const { rows } = tableRows;
 
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
   const { clipUnderStickyStack } = useTableSticky();
-  const { getTableWidth, resolveColumns } = useTable();
-  useTableNavigation({
+  const { getTableWidth } = useTable();
+  useRangeNavigation({
     anchor,
     lastDay,
     onNavigationChange,
     onRangeChange,
-    timeZone,
-  });
-  const grouped = grouping.length > 0;
-  const { columns, fields } = useMemo(() => {
-    const groupFields = createEventGroupFields(facets);
-    const picked = resolveColumns(columnIds, groupFields);
-
-    return {
-      columns: [grouped ? GROUP_COLUMN : NUMBER_COLUMN, ...picked],
-      fields: groupFields,
-    };
-  }, [columnIds, facets, grouped, resolveColumns]);
-  const { levelIcons, more, rows, toggle } = useTableRows({
-    anchor,
-    events,
-    fields,
-    firstPosition,
-    grouping,
-    groupOrder,
-    lastDay,
-    sort,
     timeZone,
   });
   const nodeColors = useMemo(
@@ -104,12 +73,8 @@ export function useLayoutDatabaseTable(
     bodyReference,
     columns,
     headReference,
-    levelIcons,
-    more,
     nodeColors,
-    rows,
     syncScroll,
     tableStyle,
-    toggle,
   };
 }

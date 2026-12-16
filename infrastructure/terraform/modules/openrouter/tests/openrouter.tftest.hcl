@@ -41,6 +41,24 @@ run "the_guardrail_caps_the_monthly_limit_and_outputs_the_preset" {
   }
 }
 
+run "the_guardrail_allows_a_listed_non_free_model_with_the_same_cap" {
+  command = plan
+
+  variables {
+    guardrail_non_free_models = ["anthropic/claude-haiku-5.5-20261007"]
+  }
+
+  assert {
+    condition     = contains(openrouter_guardrail.refresh_documentation.allowed_models, "anthropic/claude-haiku-5.5-20261007") && openrouter_guardrail.refresh_documentation.limit_usd == 5
+    error_message = "The guardrail must allow the listed non-free model and keep the $5 cap."
+  }
+
+  assert {
+    condition     = !contains(openrouter_guardrail.sempientor.allowed_models, "anthropic/claude-haiku-5.5-20261007")
+    error_message = "The sempientor guardrail must stay free only."
+  }
+}
+
 run "a_non_free_model_is_refused" {
   command = plan
 

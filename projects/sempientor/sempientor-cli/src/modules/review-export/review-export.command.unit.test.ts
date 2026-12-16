@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { SempientorExportCandidatesService } from "@codebase/sempientor-core";
+import { SempientorExportCoinagesService } from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ReviewExportCommand } from "./review-export.command";
@@ -13,11 +13,11 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 vi.mock(import("node:fs/promises"));
 
-const MOCKS = [SempientorExportCandidatesService];
+const MOCKS = [SempientorExportCoinagesService];
 
 /** The command's testing module with its mocked service. */
 interface Built extends BuiltTestingModule<ReviewExportCommand> {
-  service: DeepMocked<SempientorExportCandidatesService>;
+  service: DeepMocked<SempientorExportCoinagesService>;
 }
 
 /** The command built over a mocked service that answers with a small export. */
@@ -25,10 +25,10 @@ async function build(): Promise<Built> {
   const built = await buildTestingModule(ReviewExportCommand, {
     mocks: MOCKS,
   });
-  const service = built.mock(SempientorExportCandidatesService);
+  const service = built.mock(SempientorExportCoinagesService);
 
-  service.exportCandidates.mockResolvedValue({
-    candidates: [],
+  service.exportCoinages.mockResolvedValue({
+    coinages: [],
     exported: 2,
     surveyId: "survey",
     text: "# review\n",
@@ -74,7 +74,7 @@ describe(ReviewExportCommand, () => {
       output: "review.md",
     });
 
-    expect(service.exportCandidates).toHaveBeenCalledExactlyOnceWith({
+    expect(service.exportCoinages).toHaveBeenCalledExactlyOnceWith({
       includePending: true,
       limit: 2,
       offset: 1,
@@ -139,11 +139,11 @@ describe(ReviewExportCommand, () => {
 
     const { instance, service } = await build();
 
-    service.exportCandidates.mockRejectedValue(new Error("no such survey"));
+    service.exportCoinages.mockRejectedValue(new Error("no such survey"));
 
     await expect(instance.run([], { output: "review.md" })).rejects.toThrow(
       "no such survey",
     );
-    expect(service.exportCandidates).toHaveBeenCalledWith({ surveyId: "" });
+    expect(service.exportCoinages).toHaveBeenCalledWith({ surveyId: "" });
   });
 });

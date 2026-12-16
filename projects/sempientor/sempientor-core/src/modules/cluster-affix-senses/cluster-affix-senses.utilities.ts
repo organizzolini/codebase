@@ -1,7 +1,12 @@
-import { MAX_SETTLE_PASSES } from "./cluster-affix-senses.constants";
+import {
+  MAX_SETTLE_PASSES,
+  MERGE_SIMILARITY,
+  SELECTED_SHARE,
+} from "./cluster-affix-senses.constants";
 import {
   add,
   centroidOf,
+  centroidSimilarity,
   centroidsOf,
   dot,
   nearestCentroid,
@@ -14,8 +19,12 @@ import type {
   Choice,
   ClusterOptions,
   EmbeddedSense,
+  InducedCluster,
   InducedClusters,
   LabelledVector,
+  MorphemeOccurrence,
+  PlannedCluster,
+  StoredSense,
 } from "./cluster-affix-senses.types";
 
 // 🌎 Public Functions
@@ -44,14 +53,14 @@ export function induceClusters(
   occurrences: readonly AffixOccurrence[],
   { minimumWords, threshold }: ClusterOptions,
 ): InducedClusters {
-  const candidates = clusterVectors(
-    senses.map(({ vector }) => vector),
-    threshold,
-  )
-    .map((indexes) =>
+  const candidates = mergeSimilarSenses(
+    clusterVectors(
+      senses.map(({ vector }) => vector),
+      threshold,
+    ).map((indexes) =>
       indexes.flatMap((index) => senses.slice(index, index + 1)),
-    )
-    .toSorted(compareClusters);
+    ),
+  ).toSorted(compareClusters);
   const wordy = candidates.filter(
     (members) => wordCount(members) >= minimumWords,
   );
@@ -60,21 +69,21 @@ export function induceClusters(
   const chosen = nearestClusters(senses, live, stable.chosen);
   const kept = live.map((members, index) => {
     const assignments = chosen
-      .flatMap(({ index: at, senseId, wordAffixId }) =>
+      .flatMap(({ index: at, senseId, wordMorphemeId }) =>
         at === index && senseId !== undefined
-          ? [{ wordAffixId, wordSenseId: senseId }]
+          ? [{ wordMorphemeId, wordSenseId: senseId }]
           : [],
       )
       .toSorted(
         (left, right) =>
-          Number(left.wordAffixId > right.wordAffixId) -
-          Number(left.wordAffixId < right.wordAffixId),
+          Number(left.wordMorphemeId > right.wordMorphemeId) -
+          Number(left.wordMorphemeId < right.wordMorphemeId),
       );
 
     return {
       assignments,
       senses: members,
-      wordAffixIds: assignments.map(({ wordAffixId }) => wordAffixId),
+      wordMorphemeIds: assignments.map(({ wordMorphemeId }) => wordMorphemeId),
     };
   });
 
@@ -86,8 +95,117 @@ export function induceClusters(
       senses.length - totalOf(kept.map(({ senses: held }) => held.length)),
     unassignedWords:
       occurrences.length -
-      totalOf(kept.map(({ wordAffixIds }) => wordAffixIds.length)),
+      totalOf(kept.map(({ wordMorphemeIds }) => wordMorphemeIds.length)),
   };
+}
+
+/** Merges senses whose centroids reach `threshold` in cosine, the closest pair first, until none do; a merged sense's centroid comes from all its members. */
+export function mergeSimilarSenses(
+  senses: readonly (readonly EmbeddedSense[])[],
+  threshold = MERGE_SIMILARITY,
+): (readonly EmbeddedSense[])[] {
+  const centroids = senses.map((members, index) =>
+    centroidOf(
+      index,
+      members.reduce<number[]>(
+        (sum, { vector }) => add(sum, unitVector(vector)),
+        [],
+      ),
+    ),
+  );
+  const closest = centroids
+    .flatMap((left, at) =>
+      centroids.slice(at + 1).map((right) => ({
+        at,
+        other: right.label,
+        similarity: centroidSimilarity(left, right),
+      })),
+    )
+    .filter(({ similarity }) => similarity >= threshold)
+    .toSorted(
+      (left, right) =>
+        right.similarity - left.similarity ||
+        left.at - right.at ||
+        left.other - right.other,
+    )[0];
+
+  if (closest === undefined) {
+    return [...senses];
+  }
+
+  return mergeSimilarSenses(
+    senses.flatMap((members, index) => {
+      if (index === closest.other) {
+        return [];
+      }
+
+      return index === closest.at
+        ? [[...members, ...(senses[closest.other] ?? [])]]
+        : [members];
+    }),
+    threshold,
+  );
+}
+
+/** The base parts of speech the members of a cluster select. */
+export function partsOfSpeechOf(
+  cluster: InducedCluster,
+  occurrences: readonly MorphemeOccurrence[],
+): string[] {
+  const wanted = new Set(cluster.wordMorphemeIds);
+
+  return selectedPartsOfSpeech(
+    occurrences.flatMap(({ basePartOfSpeech, wordMorphemeId }) =>
+      wanted.has(wordMorphemeId) && basePartOfSpeech !== null
+        ? [basePartOfSpeech]
+        : [],
+    ),
+  );
+}
+
+/** The clusters against a morpheme's stored senses: a stored sense of the same members is kept, at the cluster's new position. */
+export function planClusters(
+  clusters: readonly InducedCluster[],
+  stored: readonly StoredSense[],
+  occurrences: readonly MorphemeOccurrence[],
+): PlannedCluster[] {
+  const bySignature = new Map(
+    stored
+      .filter(({ wordMorphemeIds }) => wordMorphemeIds.length > 0)
+      .map((sense) => [sense.wordMorphemeIds.join(","), sense]),
+  );
+
+  return clusters.map((cluster, position) => {
+    const signature = cluster.wordMorphemeIds.join(",");
+
+    return {
+      cluster,
+      kept: bySignature.get(signature),
+      partsOfSpeech: partsOfSpeechOf(cluster, occurrences),
+      position,
+      signature,
+    };
+  });
+}
+
+/** The parts of speech making up at least `share` of the list, the commonest first, ties by name. */
+export function selectedPartsOfSpeech(
+  partsOfSpeech: readonly string[],
+  share = SELECTED_SHARE,
+): string[] {
+  const counts = new Map<string, number>();
+
+  for (const part of partsOfSpeech) {
+    counts.set(part, (counts.get(part) ?? 0) + 1);
+  }
+
+  return [...counts.entries()]
+    .filter(([, count]) => count / partsOfSpeech.length >= share)
+    .toSorted(
+      ([leftPart, left], [rightPart, right]) =>
+        right - left || leftPart.localeCompare(rightPart, "en"),
+    )
+    .map(([part]) => part);
 }
 
 /** A vector scaled to length one; a zero vector stays zero. */
@@ -169,13 +287,13 @@ function chooseClusters(
     ),
   );
 
-  return occurrences.map(({ wordAffixId, wordId }) => ({
+  return occurrences.map(({ wordId, wordMorphemeId }) => ({
     index: bestCluster(
       senses.filter((sense) => sense.wordId === wordId),
       clusterOf,
     ),
-    wordAffixId,
     wordId,
+    wordMorphemeId,
   }));
 }
 

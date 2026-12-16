@@ -27,6 +27,9 @@ describe(GroupingLabelsService, () => {
   it("writes an end field as its start's, and any other key as it is", () => {
     expect.hasAssertions();
     expect(service.formatDerivedKey("end-month", "2026-03")).toBe("March 2026");
+    expect(service.formatDerivedKey("during-month", "2026-03")).toBe(
+      "March 2026",
+    );
     expect(service.formatDerivedKey("end-hour", "07")).toBe("7 AM");
     expect(service.formatDerivedKey("duration", "minutes")).toBe("minutes");
     expect(service.formatDerivedKey("weekday", "9")).toBe("9");

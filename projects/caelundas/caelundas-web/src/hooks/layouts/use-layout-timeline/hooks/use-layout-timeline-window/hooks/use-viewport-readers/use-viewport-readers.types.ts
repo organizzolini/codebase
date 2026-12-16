@@ -1,4 +1,4 @@
-import type { TimelineRowBox } from "../use-timeline-window/use-timeline-window.types";
+import type { TimelineRowBox } from "../use-window-rows/use-window-rows.types";
 
 // 🏷️ Types
 

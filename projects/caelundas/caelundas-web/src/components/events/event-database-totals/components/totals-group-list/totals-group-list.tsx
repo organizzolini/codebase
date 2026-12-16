@@ -1,4 +1,4 @@
-import { useTotals } from "../../../../../hooks/layout-database/use-layout-database-totals/hooks/use-totals/use-totals";
+import { useTotals } from "../../../../../hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals";
 import { EventGroupDatabaseTotals } from "../../../../event-groups/event-group-database-totals/event-group-database-totals";
 
 import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
@@ -63,7 +63,11 @@ export function TotalsGroupList(
   for (const group of groups) {
     const children = group.children ?? [];
     const open = children.length > 0 && expanded.has(group.id);
-    const node = { ancestors, group, isExpandable: children.length > 0 };
+    const node = {
+      ancestors,
+      group,
+      isExpandable: group.hasChildren ?? children.length > 0,
+    };
 
     cards.push(
       <li

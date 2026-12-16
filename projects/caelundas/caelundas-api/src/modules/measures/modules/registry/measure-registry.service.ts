@@ -3,7 +3,11 @@ import { Injectable } from "@nestjs/common";
 import { MILLISECONDS_PER_MINUTE } from "../../../events/events.constants";
 import { PROGRESSIVE_TAG_PATH } from "../../../tags/tags.constants";
 
-import { EMPTY_VALUES, OPERATORS } from "./measure-registry.constants";
+import {
+  EMPTY_VALUES,
+  OPERATORS,
+  PERIOD_AGGREGATES,
+} from "./measure-registry.constants";
 
 import type { EventRecord } from "../../../events/events.types";
 import type {
@@ -197,7 +201,11 @@ export class MeasureRegistryService {
       ? events.filter((event) => this.isProgressive(event))
       : events;
 
-    return this.listAggregators()[measure.aggregate](rows, measure, context);
+    const kind =
+      (context.isPeriod ? PERIOD_AGGREGATES[measure.slug] : undefined) ??
+      measure.aggregate;
+
+    return this.listAggregators()[kind](rows, measure, context);
   }
 
   /**

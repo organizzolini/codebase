@@ -10,7 +10,6 @@ describe(useSortParts, () => {
     expect(result.current).toStrictEqual({
       isOfferedRow: expect.anything(),
       moveListItem: expect.anything(),
-      resolveMetrics: expect.anything(),
     });
   });
 });

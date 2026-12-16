@@ -1,75 +1,57 @@
-import type { EventGroupKeyFieldsFragment } from "../../../../../../../graphql/generated/operations";
+import type {
+  EventGroupKeyFieldsFragment,
+  EventGroupLevelInput,
+} from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../query-data/components/data-loader/calendar-records.types";
-import type { EventGroupNode } from "../event-group-model/event-groups.types";
+import type {
+  EventGroupField,
+  EventGroupNode,
+} from "../event-group-model/event-groups.types";
 
 // 🏷️ Types
 
 /**
- * Events of one group, under the first key that named it.
+ * A level's events in one group, and its key.
  */
-export interface GroupBucket {
+export interface KeyedBucket {
   events: CalendarEventRecord[];
-  groupKey: EventGroupKeyFieldsFragment | null;
+  key: EventGroupKeyFieldsFragment | null;
 }
 
 /**
- * How a group reads and sorts, apart from the events in it.
+ * What groups loaded events by their keys: grouping, fields, colors.
  */
-export interface GroupDescription {
-  label: string;
-  path: readonly string[];
-  rank: string;
+export interface KeyedGroupsView {
+  /**
+   * Colors an event as the loaded ones are; they stay uncolored when absent.
+   */
+  colorOf: ((event: CalendarEventRecord) => null | string) | undefined;
+  /**
+   * The groups' colors by tag id; none when colors are off.
+   */
+  colors: ReadonlyMap<string, string> | undefined;
+  /**
+   * The tag roots and derived fields the grouping names.
+   */
+  fields: readonly EventGroupField[];
+  /**
+   * The levels the groups nest by.
+   */
+  grouping: readonly EventGroupLevelInput[];
 }
 
 /**
- * A group split at the next level, with its sub-groups.
+ * A group, or the root, whose events a level splits.
  */
-export interface GroupParent {
+export interface KeyedParent {
   children: EventGroupNode[];
+  /**
+   * What its groups with no color of their own take.
+   */
+  color?: string | undefined;
   events: readonly CalendarEventRecord[];
   id: string;
-  /**
-   * The group's own key: a tag's id for a tag group.
-   */
-  key?: null | string;
-  /**
-   * The group's name, which a "No …" group under it takes.
-   */
+  key: null | string;
   label?: string;
-  /**
-   * The tag's full path, none for the top and null for a "No …" group, which has no tag.
-   */
   tagPath?: null | string;
-}
-
-/**
- * What describes a level's groups: field, name, parent depth, only group.
- */
-export interface LevelContext {
-  field: string;
-  fieldLabel: string;
-  /**
-   * The tag id of the only group this level splits, when it refines the level before it.
-   */
-  only?: string | undefined;
-  /**
-   * Whether the level's groups are the tags beneath its parent group's tag, for a level over every root's tags.
-   */
-  scoped?: boolean;
-  /**
-   * The names of a tag's path, from beneath the root, that the level's parent already holds.
-   */
-  skip: number;
-}
-
-/**
- * A group, with the rank it sorts among its siblings by.
- */
-export interface RankedGroupNode {
-  node: EventGroupNode;
-  rank: string;
-  /**
-   * The tag's full path, null for a "No …" group.
-   */
-  tagPath: null | string;
 }

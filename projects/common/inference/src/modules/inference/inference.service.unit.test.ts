@@ -28,7 +28,7 @@ import type { ChatOpenRouter } from "@langchain/openrouter";
 
 type StructuredRunnable = Runnable<
   BaseLanguageModelInput,
-  { parsed: null | Record<string, unknown>; raw: BaseMessage }
+  { parsed: null | Record<string, unknown> | undefined; raw: BaseMessage }
 >;
 
 const stub = vi.hoisted(() => ({
@@ -202,7 +202,7 @@ describe(InferenceService, () => {
       });
 
       await expect(
-        service.generateStructured("validator", schema, "prompt"),
+        service.generateStructured("validator", schema, { input: "prompt" }),
       ).resolves.toStrictEqual({
         output: { valid: true },
         usage: { inputTokens: 11, outputTokens: 7, totalTokens: 18 },
@@ -221,7 +221,7 @@ describe(InferenceService, () => {
       });
 
       await expect(
-        service.generateStructured("validator", schema, "prompt"),
+        service.generateStructured("validator", schema, { input: "prompt" }),
       ).resolves.toStrictEqual({
         output: { valid: true },
         usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
@@ -237,11 +237,36 @@ describe(InferenceService, () => {
           parsed: { valid: false },
           raw: messageWithUsage("{}"),
         });
-      const pending = service.generateStructured("validator", schema, "prompt");
+      const pending = service.generateStructured("validator", schema, {
+        input: "prompt",
+      });
       await vi.advanceTimersByTimeAsync(1000);
 
       await expect(pending).resolves.toMatchObject({
         output: { valid: false },
+      });
+      expect(structured.invoke).toHaveBeenCalledTimes(2);
+    });
+
+    it("treats a response with no parsed output as a failed attempt", async () => {
+      expect.hasAssertions();
+
+      structured.invoke
+        .mockResolvedValueOnce({
+          parsed: undefined,
+          raw: messageWithUsage("nope"),
+        })
+        .mockResolvedValueOnce({
+          parsed: { valid: true },
+          raw: messageWithUsage("{}"),
+        });
+      const pending = service.generateStructured("validator", schema, {
+        input: "prompt",
+      });
+      await vi.advanceTimersByTimeAsync(1000);
+
+      await expect(pending).resolves.toMatchObject({
+        output: { valid: true },
       });
       expect(structured.invoke).toHaveBeenCalledTimes(2);
     });
@@ -299,7 +324,7 @@ describe(InferenceService, () => {
       await service.generateStructured(
         "validator",
         z.object({ valid: z.boolean() }),
-        "prompt",
+        { input: "prompt" },
       );
 
       expect(limiter.acquire).toHaveBeenCalledTimes(1);
@@ -386,12 +411,60 @@ describe(InferenceService, () => {
       await service.generateStructured(
         "validator",
         z.object({ value: z.number() }),
-        "prompt",
+        { input: "prompt" },
       );
 
       expect(structured.invoke).toHaveBeenCalledWith("prompt", {
         signal: expect.any(AbortSignal),
       });
+    });
+
+    it("does not retry once the caller's signal has aborted", async () => {
+      expect.hasAssertions();
+
+      const controller = new AbortController();
+      controller.abort(new Error("run failed"));
+      model.invoke.mockRejectedValue(unavailable);
+
+      await expect(
+        service.generate("generative", "prompt", controller.signal),
+      ).rejects.toThrow("run failed");
+      expect(model.invoke).toHaveBeenCalledTimes(1);
+    });
+
+    it("ends the retry delay when the caller's signal aborts during it", async () => {
+      expect.hasAssertions();
+
+      const controller = new AbortController();
+      model.invoke.mockRejectedValue(unavailable);
+      const failure = service
+        .generate("generative", "prompt", controller.signal)
+        .catch((error: unknown) => error);
+
+      await vi.advanceTimersByTimeAsync(0);
+      controller.abort(new Error("run failed"));
+
+      await expect(failure).resolves.toMatchObject({ message: "run failed" });
+      expect(model.invoke).toHaveBeenCalledTimes(1);
+    });
+
+    it("passes the caller's abort on to a structured call", async () => {
+      expect.hasAssertions();
+
+      const controller = new AbortController();
+      structured.invoke.mockResolvedValue({
+        parsed: { value: 1 },
+        raw: messageWithUsage("raw"),
+      });
+      await service.generateStructured(
+        "validator",
+        z.object({ value: z.number() }),
+        { input: "prompt", signal: controller.signal },
+      );
+      const options = structured.invoke.mock.calls[0]?.[1];
+      controller.abort();
+
+      expect(options?.signal?.aborted).toBe(true);
     });
 
     it("stops retrying after a success", async () => {
@@ -492,7 +565,9 @@ describe(InferenceService, () => {
           parsed: { valid: true },
           raw: messageWithUsage("{}"),
         });
-      const pending = service.generateStructured("validator", schema, "prompt");
+      const pending = service.generateStructured("validator", schema, {
+        input: "prompt",
+      });
       await vi.advanceTimersByTimeAsync(3000);
 
       await expect(pending).resolves.toStrictEqual({

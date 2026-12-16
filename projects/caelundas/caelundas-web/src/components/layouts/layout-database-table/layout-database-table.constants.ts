@@ -58,16 +58,6 @@ export const PILL_CLASS_NAME =
   "bg-background inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5";
 
 /**
- * The list key of the events when they are not grouped.
- */
-export const FLAT_LIST_ID = "flat";
-
-/**
- * No list has been paged yet.
- */
-export const NO_LIMITS: ReadonlyMap<string, number> = new Map();
-
-/**
  * Each kind of column's width in rem.
  */
 export const COLUMN_WIDTH_REM: Readonly<Record<TableColumn["kind"], number>> = {

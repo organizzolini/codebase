@@ -4,7 +4,7 @@ import { EventGroupTimeline } from "../../../../../../../components/event-groups
 
 import type { TimelineGroup } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
-import type { UseTableGroupsResult } from "../../../../../../layout-database-table/use-table-groups/use-table-groups.types";
+import type { UseLevelIconsResult } from "../../../../../../query-data/use-level-icons/use-level-icons.types";
 import type { UseRowLabelsResult } from "./use-row-labels.types";
 import type { GanttResource } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -18,7 +18,7 @@ export function useRowLabels(
   groups: ReadonlyMap<string, TimelineGroup>,
   grouping: readonly EventGroupLevelInput[],
   controls: Readonly<{
-    getLevelIcons: UseTableGroupsResult["getLevelIcons"];
+    getLevelIcons: UseLevelIconsResult["getLevelIcons"];
     onToggle: (id: string) => void;
   }>,
 ): UseRowLabelsResult {

@@ -344,4 +344,14 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       ]);
     });
   });
+
+  it("rejects the query for the whole group tree, which pages of groups replaced", async () => {
+    expect.hasAssertions();
+
+    const body = await application.query("{ eventGroups { id } }");
+
+    expect(body.errors?.[0]?.message).toMatch(
+      /Cannot query field "eventGroups"/u,
+    );
+  });
 });

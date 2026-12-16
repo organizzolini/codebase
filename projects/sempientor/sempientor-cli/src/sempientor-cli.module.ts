@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 
+import { CheckpointerModule, ThreadModule } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 import { SempientorCoreModule } from "@codebase/sempientor-core";
 // Kept: the CLI depends on sempientor-db directly, though sempientor-core re-imports it.
@@ -42,9 +43,11 @@ import { environmentSchema } from "./sempientor-cli.constants";
       validate: (config: Record<string, unknown>) =>
         environmentSchema.parse(config),
     }),
+    CheckpointerModule.forRoot({ project: "sempientor" }),
     DiscoveryModule,
     LoggerModule,
     SempientorDatabaseModule,
+    ThreadModule.forRoot({ project: "sempientor" }),
     SempientorCoreModule,
     IngestModule,
     BackfillPronunciationsModule,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   affirmationSchema,
+  facetAssignmentSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
 } from "./prompt.constants";
@@ -55,6 +56,24 @@ describe("the prompt schemas", () => {
       ).toBe(false);
       expect(
         generatedAffirmationsSchema.safeParse({ affirmations: [1] }).success,
+      ).toBe(false);
+    });
+  });
+
+  describe("facetAssignmentSchema", () => {
+    it("accepts assignments by number", () => {
+      const answer = {
+        assignments: [{ facetLabels: [4, 17, 9], grammarLabel: 1 }],
+      };
+
+      expect(facetAssignmentSchema.parse(answer)).toStrictEqual(answer);
+    });
+
+    it("rejects a label that is not an integer", () => {
+      expect(
+        facetAssignmentSchema.safeParse({
+          assignments: [{ facetLabels: ["a"], grammarLabel: 1 }],
+        }).success,
       ).toBe(false);
     });
   });

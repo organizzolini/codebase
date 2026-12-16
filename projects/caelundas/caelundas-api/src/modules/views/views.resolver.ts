@@ -30,9 +30,8 @@ export class ViewsResolver {
   private async resolveViews(): Promise<GraphQLData<ViewEntity>[]> {
     const index = await this.tagsService.index();
 
-    return this.viewsService.resolve(
-      await this.eventsService.findFacets({}, null, index),
-    );
+    // Which tags exist decides the views, so no event is read.
+    return this.viewsService.resolve(this.eventsService.rankFacets(index));
   }
 
   // 🔎 Queries

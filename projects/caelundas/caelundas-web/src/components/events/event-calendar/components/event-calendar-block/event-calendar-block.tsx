@@ -1,7 +1,7 @@
 import { useNameTint } from "../../../../../hooks/events/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../../../../hooks/events/use-name-tint/use-name-tint.constants";
 import { useEventOutline } from "../../../../../hooks/events/use-open-groups/hooks/use-event-outline/use-event-outline";
-import { useCalendarFormat } from "../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../hooks/query-data/use-event-format/use-event-format";
 import { EventPill } from "../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../event-hover-overlay/event-hover-overlay";
 import { EventMenu } from "../../../event-menu/event-menu";
@@ -32,7 +32,7 @@ export function EventCalendarBlock(
   const { className, event, style, timeZone } = properties;
 
   // 🪝 Hooks
-  const { formatEventRange } = useCalendarFormat();
+  const { formatEventRange } = useEventFormat();
   const { getEventOutline } = useEventOutline();
   const { getNameTint } = useNameTint();
 
@@ -57,7 +57,7 @@ export function EventCalendarBlock(
         }}
         title={`${formatEventRange(event, timeZone)} ${event.name}`}
       >
-        <div className="flex h-6 min-w-0 items-center gap-1 px-1">
+        <div className="flex h-6 min-w-0 items-center gap-1 px-1.5">
           <span className="text-muted-foreground shrink-0 whitespace-nowrap tabular-nums @max-[9rem]:hidden">
             {formatEventRange(event, timeZone)}
           </span>

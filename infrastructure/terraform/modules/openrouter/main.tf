@@ -21,11 +21,12 @@ resource "openrouter_workspace" "codebase" {
 }
 
 # Backstop for the preset: whatever the ranked list says, the key can only call
-# these models and can only spend up to the cap.
+# these models and can only spend up to the cap. affirmancy-cli runs on the same
+# key, so the non-free models it may call are allowed here; the preset stays free.
 resource "openrouter_guardrail" "refresh_documentation" {
   name           = "refresh-documentation"
   workspace_id   = openrouter_workspace.codebase.id
-  allowed_models = var.guardrail_allowed_models
+  allowed_models = concat(var.guardrail_allowed_models, var.guardrail_non_free_models)
   limit_usd      = var.refresh_documentation_limit_usd
   reset_interval = "monthly"
 }

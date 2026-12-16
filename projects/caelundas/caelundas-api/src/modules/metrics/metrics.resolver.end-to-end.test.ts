@@ -13,6 +13,7 @@ import {
   tagCalendarEvent,
 } from "../../../testing/events-application";
 import { SEEDED_METRIC_SLUGS } from "../../../testing/metric-catalog";
+import { measureGroups } from "../../../testing/metric-groups";
 import { tagRepository } from "../../../testing/tag-repository";
 
 import type {
@@ -20,20 +21,11 @@ import type {
   FilterTags,
   InsertedEvent,
 } from "../../../testing/events-application";
+import type {
+  MeasuredGroup,
+  MeasuredValue,
+} from "../../../testing/metric-groups";
 import type { Tag } from "@codebase/caelundas-db";
-
-/** One group of a response, with its subgroups. */
-interface GroupResponse {
-  children: GroupResponse[];
-  id: string;
-  isPreview: boolean;
-  key: null | string;
-  label: string;
-  level: number;
-  path: null | string;
-  rank: null | string;
-  values: ValueResponse[];
-}
 
 /** An input variable, as a client writes it. */
 interface InputVariable {
@@ -45,18 +37,11 @@ interface InputVariable {
   tagRoot?: string;
 }
 
-/** The `metrics` result of a response. */
+/** The `metrics` result, and the groups of the same measurement. */
 interface MetricsResponse {
-  groups: GroupResponse[];
+  groups: MeasuredGroup[];
   timezone: string;
-  total: ValueResponse[];
-}
-
-/** One metric's value in a response. */
-interface ValueResponse {
-  metric: string;
-  previous: null | number;
-  value: null | number;
+  total: MeasuredValue[];
 }
 
 const EVERY_METRIC = SEEDED_METRIC_SLUGS;
@@ -72,22 +57,13 @@ function minutesPercent(minutes: number, total = MARCH_MINUTES): unknown {
   return expect.closeTo((100 / total) * minutes, 8);
 }
 
-/** The query every test sends: the tree three levels deep. */
+/** The query of the whole set. */
 const QUERY = `
   fragment Values on MetricValue { metric value previous }
   query Metrics($input: MetricsInput!) {
     metrics(input: $input) {
       timezone
       total { ...Values }
-      groups {
-        id isPreview key label level rank path
-        values { ...Values }
-        children {
-          id isPreview key label level rank path
-          values { ...Values }
-          children { id isPreview key label level values { ...Values } }
-        }
-      }
     }
   }
 `;
@@ -119,32 +95,38 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     await tagCalendarEvent(application.database, name, tags);
   }
 
-  /** Reads the metrics, failing on any error. */
+  /** Reads the metrics of the whole set and, when grouped, of each group, failing on any error. */
   async function measure(input: InputVariable): Promise<MetricsResponse> {
-    const { days, ...rest } = input;
-    const body = await application.query(QUERY, {
-      input: {
-        ...rest,
-        filter:
-          days === undefined
-            ? inMarch(input.filter)
-            : dateFilter(days[0], days[1]),
-      },
-    });
+    const { days, grouping = [], ...rest } = input;
+    const asked = {
+      ...rest,
+      filter:
+        days === undefined
+          ? inMarch(input.filter)
+          : dateFilter(days[0], days[1]),
+    };
+    const body = await application.query(QUERY, { input: asked });
 
     expect(body.errors).toBeUndefined();
 
-    return (body.data as { metrics: MetricsResponse }).metrics;
+    const { metrics } = body.data as {
+      metrics: Omit<MetricsResponse, "groups">;
+    };
+
+    return {
+      ...metrics,
+      groups: await measureGroups(application, { ...asked, grouping }),
+    };
   }
 
   /** The value of one metric among a list. */
-  function read(values: ValueResponse[], metric: string): null | number {
+  function read(values: MeasuredValue[], metric: string): null | number {
     return values.find((value) => value.metric === metric)?.value ?? null;
   }
 
   /** The previous value of one metric among a list. */
   function readPrevious(
-    values: ValueResponse[],
+    values: MeasuredValue[],
     metric: string,
   ): null | number {
     return values.find((value) => value.metric === metric)?.previous ?? null;
@@ -167,12 +149,12 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
   }
 
   /** The groups' keys and labels, in order. */
-  function labels(groups: GroupResponse[]): string[] {
+  function labels(groups: MeasuredGroup[]): string[] {
     return groups.map(({ label }) => label);
   }
 
   /** The group with a label. */
-  function find(groups: GroupResponse[], label: string): GroupResponse {
+  function find(groups: MeasuredGroup[], label: string): MeasuredGroup {
     const group = groups.find((candidate) => candidate.label === label);
 
     if (group === undefined) {
@@ -339,6 +321,26 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     );
   });
 
+  it("rejects a query for the groups, which the pages of groups carry", async () => {
+    expect.hasAssertions();
+
+    const body = await application.query(
+      `query Metrics($input: MetricsInput!) {
+        metrics(input: $input) { groups { id } }
+      }`,
+      {
+        input: {
+          filter: MARCH_FILTER,
+          grouping: [{ field: "day" }],
+          metrics: ["events"],
+        },
+      },
+    );
+    const messages = (body.errors ?? []).map(({ message }) => message);
+
+    expect(messages.join("\n")).toMatch(/Cannot query field "groups"/u);
+  });
+
   it("answers only the metrics asked for, each once", async () => {
     expect.hasAssertions();
 
@@ -387,12 +389,8 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     const none = find(groups, "No Planet");
 
     expect(labels(groups)).toStrictEqual(["Mars", "Moon", "No Planet"]);
-    expect(mars).toMatchObject({
-      key: idOf("mars"),
-      level: 0,
-      path: "Planet / Mars",
-    });
-    expect(none).toMatchObject({ key: null, rank: null });
+    expect(mars).toMatchObject({ key: idOf("mars"), level: 0 });
+    expect(none.key).toBeNull();
     expect(mars.values.map(({ value }) => value)).toStrictEqual([
       3, 210, 150, 1, 105, 2,
     ]);
@@ -441,16 +439,10 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     });
     const mars = find(groups, "Mars");
 
-    expect(groups.map(({ isPreview }) => isPreview)).toStrictEqual([
-      false,
-      false,
-      false,
-    ]);
     expect(mars.children).toMatchObject([
       { isPreview: true, label: "Retrograde", level: 1 },
     ]);
     expect(mars.children[0]?.id).toBe(`${mars.id}/1:${mars.children[0]?.key}`);
-    expect(mars.children[0]?.children).toStrictEqual([]);
     // A tag with no tags beneath it, and the group of no tag, have none.
     expect(find(groups, "Moon").children).toStrictEqual([]);
     expect(find(groups, "No Planet").children).toStrictEqual([]);
@@ -607,6 +599,34 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     ).toStrictEqual([
       [0, 1],
       [3, 0],
+    ]);
+  });
+
+  it("measures each During period only for the time it holds, the event once whole", async () => {
+    expect.hasAssertions();
+
+    // Three days over the turn of the month, which clocks in New York at 39 hours and 33.
+    await insertEvent({
+      end: "2026-05-02T13:00:00.000Z",
+      name: "Month Turn",
+      start: "2026-04-29T13:00:00.000Z",
+      tags: [],
+    });
+    await refreshTagViews(application.database);
+
+    const { groups } = await measure({
+      days: ["2026-04-01", "2026-05-31"],
+      grouping: [{ field: "during-month" }],
+      metrics: ["events", "duration", "covered-duration", "longest-duration"],
+    });
+    const [april, next] = groups;
+
+    expect(groups.map(({ key }) => key)).toStrictEqual(["2026-04", "2026-05"]);
+    expect(april?.values.map(({ value }) => value)).toStrictEqual([
+      1, 2340, 2340, 4320,
+    ]);
+    expect(next?.values.map(({ value }) => value)).toStrictEqual([
+      1, 1980, 1980, 4320,
     ]);
   });
 });

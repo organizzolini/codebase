@@ -1,5 +1,6 @@
 import { createElement, useCallback } from "react";
 
+import { isOfferedGroup } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
@@ -18,6 +19,7 @@ import type {
   EventQueryTag,
   EventQueryValue,
 } from "../../../components/events/event-menu/event-menu.types";
+import type { DerivedGroupDefinition } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseEventGroupTagsResult } from "../use-event-group-tags/use-event-group-tags.types";
@@ -45,7 +47,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       event: Readonly<CalendarEventRecord>,
       query: Readonly<EventQueryValue>,
     ): EventQuerySections => {
-      const { fields, isDefaultGrouping, onGroupingChange } = query;
+      const { fields, isDefaultGrouping, layout, onGroupingChange } = query;
       // The default's menu ticks every tag root, so a change edits that list.
       const grouping = isDefaultGrouping
         ? getRootGrouping(fields)
@@ -97,10 +99,13 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       });
 
       for (const group of DERIVED_GROUPS) {
-        const moment = group.edge === "start" ? event.start : event.end;
+        if (!isOfferedGroup(group.id, layout)) {
+          continue;
+        }
+
         const item: EventQueryItem = {
           checked: ticked.includes(group.id),
-          detail: formatPeriodValue(moment, event.timezone, group.period),
+          detail: detailDerivedGroup(event, group, formatPeriodValue),
           icon: createElement(TagIcon, { name: group.icon }),
           id: group.id,
           label: `${DERIVED_EDGES[group.edge].label} · ${group.periodLabel}`,
@@ -139,6 +144,26 @@ function countTag(
         picked: below.filter((id) => ticked.includes(id)).length,
         total: below.length,
       };
+}
+
+/**
+ * A period's detail: its moment's period, or a During group's first and last covered.
+ */
+function detailDerivedGroup(
+  event: Readonly<CalendarEventRecord>,
+  group: Readonly<DerivedGroupDefinition>,
+  formatPeriodValue: ReturnType<typeof useEventQueryMenu>["formatPeriodValue"],
+): string {
+  if (group.edge !== "during") {
+    const moment = group.edge === "start" ? event.start : event.end;
+
+    return formatPeriodValue(moment, event.timezone, group.period);
+  }
+
+  const first = formatPeriodValue(event.start, event.timezone, group.period);
+  const final = formatPeriodValue(event.end, event.timezone, group.period);
+
+  return first === final ? first : `${first} – ${final}`;
 }
 
 /**

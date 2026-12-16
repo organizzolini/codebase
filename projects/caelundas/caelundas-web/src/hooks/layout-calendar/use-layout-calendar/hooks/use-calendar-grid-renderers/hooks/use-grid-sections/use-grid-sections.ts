@@ -19,14 +19,8 @@ import type { EventCalendarSegment } from "@codebase/presentation";
 export function useGridSections(
   properties: Readonly<UseGridSectionsProperties>,
 ): UseGridSectionsResult {
-  const {
-    allDayMode,
-    events,
-    groupColors,
-    grouping,
-    onAllDayModeChange,
-    timeZone,
-  } = properties;
+  const { allDayMode, events, groupColors, onAllDayModeChange, timeZone } =
+    properties;
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
@@ -53,7 +47,6 @@ export function useGridSections(
       createElement(CalendarAllDay, {
         days: section.days,
         groupColors,
-        grouping,
         mode: allDayMode,
         onModeChange: (mode) => {
           onAllDayModeChange?.(mode);
@@ -61,7 +54,7 @@ export function useGridSections(
         segments: section.segments,
         timeZone,
       }),
-    [allDayMode, groupColors, grouping, onAllDayModeChange, timeZone],
+    [allDayMode, groupColors, onAllDayModeChange, timeZone],
   );
 
   // ♻️ Lifecycle

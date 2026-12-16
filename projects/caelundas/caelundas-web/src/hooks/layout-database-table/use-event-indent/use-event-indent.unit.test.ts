@@ -11,4 +11,13 @@ describe(useEventIndent, () => {
       getEventIndent: expect.anything(),
     });
   });
+
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useEventIndent());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getEventIndent).toBe(first.getEventIndent);
+  });
 });

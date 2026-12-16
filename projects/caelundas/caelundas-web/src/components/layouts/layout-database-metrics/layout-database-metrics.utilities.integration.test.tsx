@@ -51,7 +51,11 @@ describe("metric layouts", () => {
         "2026-03-31",
       ]);
       expect(request?.compareToPrevious).toBe(false);
-      expect(request?.grouping?.length).toBeGreaterThan(0);
+
+      const [page] = readServedApi().requests.groupPages;
+
+      expect(page?.grouping?.levels?.length).toBeGreaterThan(0);
+      expect(page?.extras?.metrics).toStrictEqual([...CATALOG.defaults[view]]);
     },
     BUILDER_TEST.timeout,
   );

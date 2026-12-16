@@ -3,8 +3,8 @@ import {
   TREE,
 } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 
-import { useTimelineGroups } from "./hooks/use-timeline-groups/use-timeline-groups";
-import { useTimelineTree } from "./hooks/use-timeline-tree/use-timeline-tree";
+import { useGanttGroups } from "./hooks/use-gantt-groups/use-gantt-groups";
+import { useTreePanelFit } from "./hooks/use-tree-panel-fit/use-tree-panel-fit";
 
 import type {
   UseLayoutTimelineTreeOptions,
@@ -19,12 +19,12 @@ import type {
 export function useLayoutTimelineTree(
   options: Readonly<UseLayoutTimelineTreeOptions>,
 ): UseLayoutTimelineTreeResult {
-  const { compact, grouping, resources, rows } = options;
+  const { compact, grouping, open, resources, rows } = options;
 
   // 🪝 Hooks
-  const groups = useTimelineGroups(rows, grouping);
+  const groups = useGanttGroups(rows, grouping, open);
   // The names column fits the widest row showing, so it follows every open and close.
-  const { panel, style } = useTimelineTree(
+  const { panel, style } = useTreePanelFit(
     resources,
     groups.collapsedGroups,
     compact ? COMPACT_TREE : TREE,

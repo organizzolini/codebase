@@ -32,6 +32,10 @@ export interface GroupPillOptions {
    */
   expanded?: boolean | undefined;
   /**
+   * Whether the pill presses from inside another button.
+   */
+  isInline?: boolean | undefined;
+  /**
    * Turns the pill into a button that opens or closes the group.
    */
   onToggle?: (() => void) | undefined;

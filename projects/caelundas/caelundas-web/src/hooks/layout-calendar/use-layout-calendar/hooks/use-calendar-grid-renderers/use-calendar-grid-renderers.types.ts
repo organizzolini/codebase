@@ -1,4 +1,5 @@
 import type { AllDayMode } from "../../../../../components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayOpener } from "../../../../../components/time-labels/time-label/time-label.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
@@ -18,6 +19,7 @@ export interface UseCalendarGridRenderersProperties {
   allDayMode: AllDayMode;
   clustered: UseLayoutCalendarClustersResult;
   events: readonly CalendarEventRecord[];
+  fields: readonly EventGroupField[];
   groupColors: ReadonlyMap<string, string> | undefined;
   grouping: readonly EventGroupLevelInput[];
   onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;

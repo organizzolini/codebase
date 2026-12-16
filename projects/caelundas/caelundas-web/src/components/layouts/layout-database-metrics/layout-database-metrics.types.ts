@@ -41,12 +41,3 @@ export interface MetricChange {
    */
   text: string;
 }
-
-/**
- * What the table's shared state is told of a tree.
- */
-export interface MetricTreeIds {
-  firstPath: readonly string[];
-  groupIds: readonly string[];
-  groupLevels: readonly number[];
-}

@@ -5,7 +5,7 @@ import { EventCalendar } from "@codebase/presentation";
 
 import { WeekNavigation } from "./week-navigation";
 
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 /**
@@ -28,7 +28,7 @@ function EventCalendarWrapper(
 }
 
 function renderNavigation(
-  onNavigationChange: (navigation: CalendarNavigation) => void,
+  onNavigationChange: (navigation: ToolbarNavigation) => void,
 ): void {
   render(
     <EventCalendar
@@ -51,7 +51,7 @@ describe(WeekNavigation, () => {
     render(
       <WeekNavigation
         className="week-navigation"
-        onNavigationChange={vi.fn<(navigation: CalendarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
       />,
       { wrapper: EventCalendarWrapper },
     );
@@ -62,8 +62,7 @@ describe(WeekNavigation, () => {
   });
 
   it("reports the event calendar's navigation to the toolbar", () => {
-    const onNavigationChange =
-      vi.fn<(navigation: CalendarNavigation) => void>();
+    const onNavigationChange = vi.fn<(navigation: ToolbarNavigation) => void>();
 
     renderNavigation(onNavigationChange);
 

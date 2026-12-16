@@ -13,11 +13,16 @@ import { TagsService } from "../tags/tags.service";
 import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
+import type { GroupNode } from "../grouping/grouping.types";
 import type { SortLevel } from "../sorting/sorting.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
-import type { EventsRange, EventsReadOptions } from "./events-read.types";
+import type {
+  EventsRange,
+  EventsReadOptions,
+  OrderedEvents,
+  OrderedReadOptions,
+} from "./events-read.types";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
 import type { GraphQLData } from "@codebase/interface";
@@ -199,7 +204,10 @@ export class EventsService {
           this.naturalOrder.compareText(left.id, right.id),
       );
 
-    this.groupingService.annotate(events, grouping, index);
+    this.groupingService.annotate(events, grouping, {
+      dates: range.dates ?? null,
+      index,
+    });
 
     return events;
   }
@@ -216,31 +224,6 @@ export class EventsService {
 
     return this.tagsService.toFacets(
       this.tagsService.toFacetRows(index, this.tagsService.countEvents(events)),
-    );
-  }
-
-  /**
-   * The groups the events in a range fall in, as a tree a level each, with every level ordered by the sort; each group counts its distinct events.
-   */
-  public async findGroups(
-    range: EventsRange,
-    filter: EventFilterGroup | null | undefined,
-    options: Readonly<{
-      grouping: readonly EventGroupLevel[];
-      index: TagIndex;
-      sort: readonly SortLevel[];
-    }>,
-  ): Promise<GroupNode[]> {
-    const { grouping, index, sort } = options;
-
-    if (grouping.length === 0) {
-      return [];
-    }
-
-    return this.orderGroups(
-      await this.findEvents(range, filter, { grouping, index }),
-      sort,
-      { grouping, index },
     );
   }
 
@@ -289,5 +272,30 @@ export class EventsService {
    */
   public rankFacets(index: TagIndex): EventFacetEntity[] {
     return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
+  }
+
+  /**
+   * The events that meet a filter in sort order, with their group tree when the options ask for it.
+   */
+  public async readOrdered(
+    range: EventsRange,
+    filter: EventFilterGroup | null | undefined,
+    options: OrderedReadOptions,
+  ): Promise<OrderedEvents> {
+    const { grouping, index, sort, withGroups } = options;
+    const found = await this.findEvents(range, filter, {
+      grouping: this.groupingService.parse(grouping),
+      index,
+    });
+    const events =
+      sort.length === 0 ? found : this.orderEvents(found, sort, index);
+    const groups = withGroups
+      ? this.orderGroups(events, sort, {
+          grouping: this.groupingService.parse({ levels: grouping.levels }),
+          index,
+        })
+      : [];
+
+    return { events, groups };
   }
 }

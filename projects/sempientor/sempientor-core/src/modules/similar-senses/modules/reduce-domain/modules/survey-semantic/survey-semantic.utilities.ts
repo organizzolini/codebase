@@ -46,16 +46,21 @@ export function binIndex(
   return Math.min(bins - 1, Math.max(0, Math.floor(scaled + EDGE_TOLERANCE)));
 }
 
+/** The cell's identity: each axis with its one-based bin out of the axis's bins. */
+export function cellKey(
+  bounds: readonly Pick<CellBound, "axis" | "bin" | "bins">[],
+): string {
+  return bounds
+    .map(({ axis, bin, bins }) => `${axis}:${bin}/${bins}`)
+    .join(" | ");
+}
+
 /** The label of a cell: each axis with its one-based bin out of the axis's bins. */
 export function cellLabel(
   axes: readonly BinnedAxis[],
   indices: readonly number[],
 ): string {
-  return axes
-    .map(
-      ({ bins, name }, axis) => `${name}:${Number(indices[axis]) + 1}/${bins}`,
-    )
-    .join(" | ");
+  return cellKey(boundsOf(axes, indices));
 }
 
 /** The one row a statement must return, or an error naming what was missing. */

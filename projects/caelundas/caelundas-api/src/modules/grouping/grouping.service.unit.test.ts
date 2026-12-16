@@ -8,17 +8,21 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
+import { GroupingExtrasService } from "./modules/extras/grouping-extras.service";
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingPeriodsService } from "./modules/periods/grouping-periods.service";
 import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
-import type { EventGroupLevel } from "./grouping.types";
+import type { EventGroupLevel, GroupNode } from "./grouping.types";
 
 const naturalOrder = new NaturalOrderService();
+const periods = new GroupingPeriodsService();
 const service = new GroupingService(
   new GroupingLabelsService(),
   naturalOrder,
-  new GroupingTreeService(naturalOrder),
+  periods,
+  new GroupingTreeService(naturalOrder, periods),
 );
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
@@ -47,6 +51,19 @@ const INDEX = createTagIndex([
   },
 ]);
 
+/** Two days in two months of one year, grouped by year, month and day. */
+async function datedTree(): Promise<GroupNode[]> {
+  const events = [
+    event({ startLocalDay: "2026-03-01" }),
+    event({ startLocalDay: "2026-04-01" }),
+  ];
+  const levels = [level("year"), level("month"), level("day")];
+
+  service.annotate(events, levels, { index: await INDEX });
+
+  return service.tree(events, levels, new Map());
+}
+
 /** An event carrying the tags put on it, and the fields a test sets. */
 function event(
   fields: Partial<EventRecord> = {},
@@ -60,12 +77,27 @@ function event(
   });
 }
 
+/** A group holding the events, as the tree builds it. */
+function group(events: EventRecord[]): GroupNode {
+  return {
+    children: [],
+    count: events.length,
+    events,
+    hasChildren: false,
+    id: "group",
+    key: null,
+    label: "Group",
+    level: 0,
+    rank: "",
+  };
+}
+
 /** The keys of the event's first level once annotated. */
 async function keysOf(
   subject: EventRecord,
   grouping: EventGroupLevel,
 ): Promise<string[]> {
-  service.annotate([subject], [grouping], await INDEX);
+  service.annotate([subject], [grouping], { index: await INDEX });
 
   return (subject.groups[0] ?? []).map(({ key }) => key);
 }
@@ -85,6 +117,7 @@ describe(GroupingService, () => {
     const { instance } = await buildTestingModule(GroupingService, {
       providers: [
         GroupingLabelsService,
+        GroupingPeriodsService,
         GroupingTreeService,
         NaturalOrderService,
       ],
@@ -227,16 +260,106 @@ describe(GroupingService, () => {
       const first = event({}, PLANET);
       const second = event({ startLocalDay: "2026-04-01" });
 
-      service.annotate(
-        [first, second],
-        [level("year"), level("month")],
-        await INDEX,
-      );
+      service.annotate([first, second], [level("year"), level("month")], {
+        index: await INDEX,
+      });
 
       expect(
         first.groups.map((keys) => keys.map(({ key }) => key)),
       ).toStrictEqual([["2026"], ["2026-03"]]);
       expect(second.groups[1]?.[0]?.key).toBe("2026-04");
+    });
+
+    it("gives an event a During key for every day it covers", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+
+      await expect(keysOf(subject, level("during-day"))).resolves.toStrictEqual(
+        ["2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03"],
+      );
+    });
+
+    it("keeps During keys inside the dates asked for", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+
+      service.annotate([subject], [level("during-day")], {
+        dates: ["2026-04-01", "2026-04-30"],
+        index: await INDEX,
+      });
+
+      expect(subject.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "2026-04-01",
+        "2026-04-02",
+        "2026-04-03",
+      ]);
+    });
+
+    it("keeps During keys up to the last date asked for", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+
+      service.annotate([subject], [level("during-day")], {
+        dates: ["2026-03-31", "2026-04-01"],
+        index: await INDEX,
+      });
+
+      expect(subject.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "2026-03-31",
+        "2026-04-01",
+      ]);
+    });
+
+    it("answers no During keys for an event wholly outside the dates", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+
+      service.annotate([subject], [level("during-day")], {
+        dates: ["2026-05-01", "2026-05-31"],
+        index: await INDEX,
+      });
+
+      expect(subject.groups[0]).toStrictEqual([]);
+    });
+
+    it("lists the same days the day counts do, the end day included", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+      const days = [
+        "2026-03-30",
+        "2026-03-31",
+        "2026-04-01",
+        "2026-04-02",
+        "2026-04-03",
+      ];
+      const counted = new GroupingExtrasService(periods)
+        .countDays(group([subject]))
+        .map(({ day }) => day);
+
+      await expect(keysOf(subject, level("during-day"))).resolves.toStrictEqual(
+        days,
+      );
+      expect(counted).toStrictEqual(days);
     });
   });
 
@@ -246,11 +369,185 @@ describe(GroupingService, () => {
 
       const subject = event({ id: "a" });
 
-      service.annotate([subject], [level("year")], await INDEX);
+      service.annotate([subject], [level("year")], { index: await INDEX });
 
       expect(
         service.tree([subject], [level("year")], new Map())[0],
       ).toMatchObject({ count: 1, key: "2026", label: "2026" });
+    });
+  });
+
+  describe("locate", () => {
+    it("finds a group anywhere in the tree by its id, and none for an unknown id", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+      const [year] = tree;
+      const [month] = year?.children ?? [];
+
+      expect(month).toBeDefined();
+      expect(service.locate(tree, month?.id ?? "")).toBe(month);
+      expect(service.locate(tree, "/0:1999")).toBeUndefined();
+    });
+  });
+
+  describe("level", () => {
+    it("marks each node with its level and whether it has children", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(tree).toMatchObject([{ hasChildren: true, level: 0 }]);
+      expect(tree[0]?.children[0]).toMatchObject({
+        children: [{ hasChildren: false, level: 2 }],
+        hasChildren: true,
+        level: 1,
+      });
+    });
+
+    it("answers the top level with no parents", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(service.level(tree, { depth: 1, parents: [] })).toMatchObject([
+        {
+          nodes: [{ children: [], hasChildren: true, id: "/0:2026", level: 0 }],
+          parent: null,
+        },
+      ]);
+    });
+
+    it("answers one parent's children", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(
+        service.level(tree, { depth: 1, parents: ["/0:2026"] }),
+      ).toMatchObject([
+        {
+          nodes: [
+            {
+              children: [],
+              hasChildren: true,
+              id: "/0:2026/1:2026-03",
+              level: 1,
+            },
+            {
+              children: [],
+              hasChildren: true,
+              id: "/0:2026/1:2026-04",
+              level: 1,
+            },
+          ],
+          parent: "/0:2026",
+        },
+      ]);
+    });
+
+    it("answers two parents at different levels, one entry each in order", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(
+        service.level(tree, {
+          depth: 1,
+          parents: ["/0:2026/1:2026-03", "/0:2026"],
+        }),
+      ).toMatchObject([
+        {
+          nodes: [
+            {
+              children: [],
+              hasChildren: false,
+              id: "/0:2026/1:2026-03/2:2026-03-01",
+              level: 2,
+            },
+          ],
+          parent: "/0:2026/1:2026-03",
+        },
+        {
+          nodes: [
+            { id: "/0:2026/1:2026-03", level: 1 },
+            { id: "/0:2026/1:2026-04", level: 1 },
+          ],
+          parent: "/0:2026",
+        },
+      ]);
+    });
+
+    it("keeps every level down to the depth asked for over three levels", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      const [top] = service.level(tree, { depth: 3, parents: [] });
+
+      expect(top?.nodes[0]?.children[0]).toMatchObject({
+        children: [
+          {
+            children: [],
+            hasChildren: false,
+            id: "/0:2026/1:2026-03/2:2026-03-01",
+            level: 2,
+          },
+        ],
+        hasChildren: true,
+        id: "/0:2026/1:2026-03",
+        level: 1,
+      });
+    });
+
+    it("cuts children below the depth, keeping hasChildren, and leaves the tree unchanged", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(service.level(tree, { depth: 2, parents: [] })).toMatchObject([
+        {
+          nodes: [
+            {
+              children: [
+                { children: [], hasChildren: true, level: 1 },
+                { children: [], hasChildren: true, level: 1 },
+              ],
+            },
+          ],
+        },
+      ]);
+      expect(tree[0]?.children[0]?.children).toHaveLength(1);
+    });
+
+    it("answers no nodes for an unknown parent", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+
+      expect(
+        service.level(tree, { depth: 1, parents: ["/0:1999"] }),
+      ).toStrictEqual([{ nodes: [], parent: "/0:1999" }]);
+    });
+
+    it("answers the children of a No group named by its trailing colon", async () => {
+      expect.hasAssertions();
+
+      const events = [event({ startLocalDay: "2026-03-01" })];
+      const levels = [level(`tag:${ROOT}`), level("year")];
+
+      service.annotate(events, levels, { index: await INDEX });
+
+      const tree = service.tree(events, levels, new Map());
+
+      expect(service.level(tree, { depth: 1, parents: ["/0:"] })).toMatchObject(
+        [
+          {
+            nodes: [{ hasChildren: false, id: "/0:/1:2026", level: 1 }],
+            parent: "/0:",
+          },
+        ],
+      );
     });
   });
 

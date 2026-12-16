@@ -11,6 +11,7 @@ import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,
 } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LAYOUT_NAMES } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.constants";
 
 import { GroupStrip } from "./group-strip";
 
@@ -57,6 +58,16 @@ const FACETS = [
 ];
 
 const TYPE: EventGroupLevelInput = { field: "tag:type" };
+
+/**
+ * The names of the strip's buttons, joined: the opener, then each facet.
+ */
+function readButtonNames(): string {
+  return within(screen.getByTestId("group-strip"))
+    .getAllByRole("button")
+    .map((button) => button.textContent)
+    .join("");
+}
 
 async function renderStrip(
   grouping: EventGroupLevelInput[] = [],
@@ -106,15 +117,21 @@ describe(GroupStrip, () => {
   it("draws one Tags facet while the link names no grouping", async () => {
     await renderStrip([], true);
 
-    expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
+    expect(readButtonNames()).toBe("GroupTagsMonthDay");
   });
 
-  it.each(["month", "week", "day", "table", "timeline"] as const)(
-    "draws the one Tags facet on the %s too",
-    async (layout) => {
+  it.each([
+    { layout: "month", names: "GroupMonthWeekDayTags" },
+    { layout: "week", names: "GroupWeekDayTags" },
+    { layout: "day", names: "GroupDayTags" },
+    { layout: "table", names: "GroupTags" },
+    { layout: "timeline", names: "GroupTagsMonthDay" },
+  ] as const)(
+    "draws the one Tags facet on the $layout too, with the periods it sets",
+    async ({ layout, names }) => {
       await renderStrip([], true, layout);
 
-      expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
+      expect(readButtonNames()).toBe(names);
     },
   );
 
@@ -135,15 +152,13 @@ describe(GroupStrip, () => {
   it("draws one facet per level, in order, joined to the Group button", async () => {
     await renderStrip([TYPE]);
 
-    const group = screen.getByTestId("group-strip");
-
-    expect(group.textContent).toBe("GroupType");
+    expect(readButtonNames()).toBe("GroupTypeMonthDay");
   });
 
   it("labels a level that groups by a tag's children with the tag's own name", async () => {
     await renderStrip([{ field: "tag:type", parent: "aspect" }]);
 
-    expect(screen.getByTestId("group-strip").textContent).toBe("GroupAspect");
+    expect(readButtonNames()).toBe("GroupAspectMonthDay");
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
@@ -334,7 +349,7 @@ describe(GroupStrip, () => {
     },
   );
 
-  it.each(["table", "timeline"] as const)(
+  it.each(LAYOUT_NAMES)(
     "puts Collapse all and Expand all in each facet's menu in the %s, as the groups allow",
     async (layout) => {
       const collapseAll = vi.fn();
@@ -364,23 +379,22 @@ describe(GroupStrip, () => {
         await screen.findByRole("menuitem", { name: "Collapse all" }),
       );
 
-      expect(collapseAll).toHaveBeenCalledWith([0], undefined);
+      expect(collapseAll).toHaveBeenCalledWith([0]);
 
       fireEvent.click(screen.getByRole("button", { name: "Type options" }));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
 
-      expect(expandAll).toHaveBeenCalledWith([0], undefined);
+      expect(expandAll).toHaveBeenCalledWith([0]);
     },
   );
 
-  it("reads the Charts' open groups as none until one is toggled, so its facets offer only Expand all", async () => {
+  it("offers the Charts' facets Collapse all while a group is open, as the other layouts do", async () => {
     await renderWithSearch(
       <LayoutGroupsContext
         value={{
-          // The state holds the table's lazy first path, which the chart does not draw.
-          canCollapse: (_levels, base) => (base ?? new Set(["a"])).size > 0,
+          canCollapse: () => true,
           canExpand: () => true,
           collapseAll: () => {},
           dispatch: () => {},
@@ -400,7 +414,9 @@ describe(GroupStrip, () => {
 
     await screen.findByRole("menuitem", { name: "Expand all" });
 
-    expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
+    expect(
+      screen.getByRole("menuitem", { name: "Collapse all" }),
+    ).toBeDefined();
   });
 
   it("draws no button for a group opened by name", async () => {
@@ -458,7 +474,7 @@ describe(GroupStrip, () => {
         <GroupStrip
           facets={FACETS}
           fold={fold}
-          layout="timeline"
+          layout="table"
         />,
         isDefaultGrouping ? {} : { group: grouping },
       );

@@ -8,9 +8,9 @@ import { LayoutDatabaseTotals } from "./layout-database-totals";
 
 import type { LayoutDatabaseTotalsProperties } from "./layout-database-totals";
 
-function clickFirstAlpha(): void {
+function clickFirstYear(): void {
   for (const button of screen
-    .getAllByRole("button", { name: /Alpha/ })
+    .getAllByRole("button", { name: /2026/ })
     .slice(0, 1)) {
     fireEvent.click(button);
   }
@@ -23,7 +23,7 @@ function createProperties(
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
     filter: undefined,
-    grouping: [{ field: "tag:body" }, { field: "tag:body" }],
+    grouping: [{ field: "year" }, { field: "month" }],
     metrics: ["events", "unique-names"],
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -112,7 +112,7 @@ describe(LayoutDatabaseTotals, () => {
     renderWithCatalog(
       <LayoutDatabaseTotals
         {...createProperties({
-          groupColors: new Map([["alpha", "rgb(1, 2, 3)"]]),
+          groupColors: new Map([["2026", "rgb(1, 2, 3)"]]),
         })}
       />,
     );
@@ -124,21 +124,20 @@ describe(LayoutDatabaseTotals, () => {
     });
   });
 
-  it("lists only the top-level groups until one is opened, as the charts do", async () => {
+  it("lists only the top-level group until it is opened, as the charts do", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
 
     await waitFor(() => {
-      expect(screen.getAllByRole("button", { name: /Alpha/ })).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: /2026/ })).toHaveLength(2);
     });
 
-    expect(screen.getAllByRole("button", { name: /Beta/ })).toHaveLength(2);
-    expect(screen.queryByText("One")).toBeNull();
+    expect(screen.queryByText("March 2026")).toBeNull();
     expect(
       screen
-        .getAllByRole("button", { name: /Alpha/ })[0]
+        .getAllByRole("button", { name: /2026/ })[0]
         ?.getAttribute("aria-expanded"),
     ).toBe("false");
   });
@@ -150,26 +149,26 @@ describe(LayoutDatabaseTotals, () => {
     renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
 
     await waitFor(() => {
-      expect(screen.getAllByRole("button", { name: /Alpha/ })).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: /2026/ })).toHaveLength(2);
     });
 
-    clickFirstAlpha();
+    clickFirstYear();
 
     await waitFor(() => {
-      expect(screen.getAllByText("One").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("March 2026").length).toBeGreaterThan(0);
     });
 
     // The open group's header stays above the subgroups it opened into.
     expect(
       screen
-        .getAllByRole("button", { name: /Alpha/ })[0]
+        .getAllByRole("button", { name: /2026/ })[0]
         ?.getAttribute("aria-expanded"),
     ).toBe("true");
 
-    clickFirstAlpha();
+    clickFirstYear();
 
     await waitFor(() => {
-      expect(screen.queryByText("One")).toBeNull();
+      expect(screen.queryByText("March 2026")).toBeNull();
     });
   });
 
@@ -180,7 +179,15 @@ describe(LayoutDatabaseTotals, () => {
     renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
 
     await waitFor(() => {
-      expect(screen.getAllByTestId("totals-subtotal")).toHaveLength(4);
+      expect(screen.getAllByRole("button", { name: /2026/ })).toHaveLength(2);
+    });
+
+    clickFirstYear();
+
+    await waitFor(() => {
+      expect(
+        screen.getAllByTestId("totals-subtotal").length,
+      ).toBeGreaterThanOrEqual(2);
     });
 
     expect(screen.queryByTestId("totals-more")).toBeNull();

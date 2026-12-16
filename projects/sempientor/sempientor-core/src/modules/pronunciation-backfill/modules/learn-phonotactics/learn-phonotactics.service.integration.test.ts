@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -12,6 +13,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import {
+  removeLineFiles,
+  writeStreamFile,
+} from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
 import { PronunciationBackfillModule } from "../../pronunciation-backfill.module";
@@ -20,7 +25,6 @@ import { PronunciationBackfillService } from "../../pronunciation-backfill.servi
 import { LearnPhonotacticsModule } from "./learn-phonotactics.module";
 import { LearnPhonotacticsService } from "./learn-phonotactics.service";
 
-import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -57,7 +61,7 @@ describe(LearnPhonotacticsService, () => {
   }
 
   /** A stream of `lines`. */
-  function streamOf(lines: string[]): LineChunks {
+  function streamOf(lines: string[]): Readable {
     return Readable.from(lines.map((line) => `${line}\n`));
   }
 
@@ -90,12 +94,16 @@ describe(LearnPhonotacticsService, () => {
   /** Replaces the lexicon's pronunciations with the CMU entries of the hand-checked subset. */
   async function seedSubset(): Promise<void> {
     await database.dataSource.query("truncate table pronunciations");
-    await backfill.backfill({
-      identity: "subset",
-      stream: streamOf(
-        dictionaryLines.filter((line) => SUBSET.has(line.split(" ")[0] ?? "")),
+    await backfill.backfillFile(
+      await writeStreamFile(
+        streamOf(
+          dictionaryLines.filter((line) =>
+            SUBSET.has(line.split(" ")[0] ?? ""),
+          ),
+        ),
+        "dict",
       ),
-    });
+    );
   }
 
   beforeAll(async () => {
@@ -106,6 +114,7 @@ describe(LearnPhonotacticsService, () => {
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
       imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
         IngestionModule,
         LearnPhonotacticsModule,
         PronunciationBackfillModule,
@@ -120,16 +129,15 @@ describe(LearnPhonotacticsService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      `truncate table ingestion_checkpoints, pronunciations, senses, words,
-         phonotactic_segments, phonotactic_biphones cascade`,
+      `truncate table pronunciations, senses, words, phonotactic_segments, phonotactic_biphones cascade`,
     );
-    await lexicon.ingest({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    await lexicon.ingestFile(
+      await writeStreamFile(streamOf(lexiconLines), "jsonl"),
+    );
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

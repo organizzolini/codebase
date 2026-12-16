@@ -109,7 +109,9 @@ describe("sempientor-cli syntax", () => {
     expect(output.startsWith("# Coinages for: someone who is kind\n")).toBe(
       true,
     );
-    expect(output).toContain("- Existing words: kept and marked");
+    expect(output).toContain(
+      "- Existing words: hidden unless they hold a new sense",
+    );
     expect(output).toContain("No sense is embedded by the configured model");
     expect(output).toContain("## About these scores");
   });
@@ -120,7 +122,6 @@ describe("sempientor-cli syntax", () => {
       "--format=json",
       "--limit",
       "2",
-      "--no-include-dictionary",
     ]);
 
     expect(failures).toStrictEqual([]);
@@ -147,7 +148,7 @@ describe("sempientor-cli syntax", () => {
     });
   });
 
-  it("takes --include-dictionary as the default stated", async () => {
+  it("takes --include-dictionary to keep existing words", async () => {
     const { failures, output } = await syntax([
       "kind",
       "--include-dictionary",

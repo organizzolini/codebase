@@ -1,6 +1,7 @@
 import type { TimelineRows } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { UseTimelineGroupsResult } from "./hooks/use-timeline-groups/use-timeline-groups.types";
+import type { UseLayoutOpenResult } from "../../../use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
+import type { UseGanttGroupsResult } from "./hooks/use-gantt-groups/use-gantt-groups.types";
 import type { TreePanelBase } from "./hooks/use-tree-width/use-tree-width.types";
 import type { GanttResource } from "@codebase/presentation";
 import type { CSSProperties } from "react";
@@ -17,6 +18,10 @@ export interface UseLayoutTimelineTreeOptions {
   compact: boolean;
   grouping: readonly EventGroupLevelInput[];
   /**
+   * The open groups, shared with the other layouts or the timeline's own.
+   */
+  open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
+  /**
    * The rows drawn, lanes included, whose names the column fits.
    */
   resources: readonly GanttResource[];
@@ -27,7 +32,7 @@ export interface UseLayoutTimelineTreeOptions {
  * The Gantt's group props, tree panel, and the pane-width style.
  */
 export interface UseLayoutTimelineTreeResult {
-  groups: UseTimelineGroupsResult;
+  groups: UseGanttGroupsResult;
   panel: TreePanelBase;
   style: CSSProperties;
 }
