@@ -1,3 +1,9 @@
+## 0.0.39 (2026-12-16)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the whole-tree group fields from the API ([#3224](https://github.com/organizzolini/codebase/pull/3224), [#3134](https://github.com/organizzolini/codebase/issues/3134))
+
 ## 0.0.38 (2026-12-15)
 
 This was a version bump only for caelundas-api to align it with other projects, there were no code changes.

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.42.0](https://github.com/organizzolini/codebase/compare/v6.41.1...v6.42.0) (2026-12-16)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the whole-tree group fields from the API ([#3224](https://github.com/organizzolini/codebase/issues/3224)) ([49b9c7f](https://github.com/organizzolini/codebase/commit/49b9c7f68a1ebd7920d5e538eede9371628569f5)), closes [#3134](https://github.com/organizzolini/codebase/issues/3134) [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3196](https://github.com/organizzolini/codebase/issues/3196)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 delete gone facts with an anti-join ([#3230](https://github.com/organizzolini/codebase/issues/3230)) ([bf65b19](https://github.com/organizzolini/codebase/commit/bf65b1979dd91c9a58e017d899d7b77d959a2211)), closes [#3218](https://github.com/organizzolini/codebase/issues/3218) [#3228](https://github.com/organizzolini/codebase/issues/3228)
+* **persistence:** 🐛 hash the nullable keys a database merge matches on ([#3232](https://github.com/organizzolini/codebase/issues/3232)) ([8481240](https://github.com/organizzolini/codebase/commit/848124024f4b800df58594bb961378ed231bf4c0)), closes [#3231](https://github.com/organizzolini/codebase/issues/3231)
+
 ## [6.41.1](https://github.com/organizzolini/codebase/compare/v6.41.0...v6.41.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
