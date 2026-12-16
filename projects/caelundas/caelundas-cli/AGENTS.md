@@ -69,15 +69,12 @@ Astronomical concepts, event detection, and storage:
 
 ### Environment Variables
 
-Required:
+All optional:
 
-- `START_DATE`, `END_DATE`: YYYY-MM-DD (inclusive range)
-- `LATITUDE`, `LONGITUDE`: Decimal degrees
-- `TIMEZONE`: IANA timezone (e.g., "America/New_York")
+- `START_DATE`, `END_DATE`: YYYY-MM-DD (defaults to a month either side of today)
+- `LATITUDE`, `LONGITUDE`: Decimal degrees (defaults to Philadelphia); the timezone is derived from them
 
-Optional:
-
-- `EVENT_TYPES`: Comma-separated list (defaults to all)
+Nothing selects event types: a run detects every family.
 
 Full schema: [src/modules/input/input.constants.ts](src/modules/input/input.constants.ts)
 
