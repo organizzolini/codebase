@@ -39,6 +39,7 @@ import { useGroupedEmptiness } from "../hooks/layouts/use-grouped-emptiness/use-
 import { LAYOUT_PERIODS } from "../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-layout-parameters";
 import { useIndexParts } from "../hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts";
+import { useWidthReload } from "../hooks/layouts/use-wide-viewport/hooks/use-width-reload/use-width-reload";
 import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
 import { useFilterQuery } from "../hooks/query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
@@ -306,6 +307,10 @@ function IndexPage(): ReactNode {
   const layoutHandlers = useLayoutParameters(timeZone);
   const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
   const navigate = useNavigate({ from: "/" });
+  useWidthReload({
+    isLayoutNamed: layoutHandlers.params.layout !== undefined,
+    isWide,
+  });
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isReloading = Route.useMatch({
     select: (match) => match.isFetching !== false || loaded.isLoadingMore,

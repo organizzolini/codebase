@@ -17,8 +17,16 @@ import {
   readCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../testing/render-route";
+import { getRouter } from "../../../router";
 
 import type { CalendarApiOptions } from "../../../../testing/calendar/calendar-api";
+
+// The route helper builds its own router, so the one it built is kept to read the link from.
+vi.mock(import("../../../router"), async (importOriginal) => {
+  const original = await importOriginal();
+
+  return { ...original, getRouter: vi.fn(original.getRouter) };
+});
 
 /**
  * The timeline's tree of rows, as each row's title reads, in order.
@@ -38,6 +46,24 @@ async function findTimelineRows(): Promise<string[]> {
 
     return rows;
   }, BUILDER_WAIT);
+}
+
+/**
+ * Right-clicks the bar of an event the link has opened the groups above.
+ */
+async function openBarMenu(name: RegExp): Promise<void> {
+  fireEvent.contextMenu(await screen.findByRole("button", { name }));
+}
+
+/**
+ * The labels of the choices beneath a submenu of the event menu.
+ */
+async function readMenuLabels(submenu: string): Promise<string[]> {
+  fireEvent.click(await screen.findByRole("menuitem", { name: submenu }));
+
+  const items = await screen.findAllByRole("menuitemcheckbox");
+
+  return items.map((item) => item.textContent.replaceAll(/\s+/gu, " ").trim());
 }
 
 // Aspect's children, then the bodies, as a link holds them.
@@ -603,5 +629,92 @@ describe("calendar timeline", () => {
       "Square1",
       "No Aspect4",
     ]);
+  });
+
+  describe("the date groups the timeline offers", () => {
+    it("lists only the weekday and hour of Start and End in the event menu, and no During", async () => {
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:tag-direction")}`,
+      );
+      await openBarMenu(/^Mercury Retrograde/u);
+
+      const labels = await readMenuLabels("Group by");
+
+      for (const timing of ["Start", "End"]) {
+        for (const period of ["Weekday", "Hour"]) {
+          expect(
+            labels.some((label) => label.startsWith(`${timing} · ${period}`)),
+          ).toBe(true);
+        }
+      }
+
+      expect(labels).toHaveLength(4);
+    });
+
+    it("lists only Start and End, each with its Weekday and Hour, in the Group menu", async () => {
+      await renderGroupedOnce(`/?layout=timeline&layout.date=2026-03-04`);
+
+      const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+
+      fireEvent.click(
+        await within(strip).findByRole("button", { name: /^Group/u }),
+      );
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Date/u }));
+
+      const edgeRows = await screen.findAllByRole("treeitem");
+      const edges = edgeRows.map((row) => row.textContent);
+
+      expect(edges.some((name) => name.startsWith("During"))).toBe(false);
+      expect(edges.some((name) => name.startsWith("Start"))).toBe(true);
+
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
+
+      const periodRows = await screen.findAllByRole("treeitem");
+      const periods = periodRows.map((row) => row.textContent);
+
+      expect(periods.some((name) => name.startsWith("Weekday"))).toBe(true);
+      expect(periods.some((name) => name.startsWith("Hour"))).toBe(true);
+      expect(periods.some((name) => name.startsWith("Year"))).toBe(false);
+    });
+
+    it("keeps to three levels when a timing is picked past the third", async () => {
+      const group = encodeURIComponent(
+        JSON.stringify([
+          { field: "weekday" },
+          { field: "hour" },
+          { field: "tag:tag-planetary" },
+        ]),
+      );
+
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-10&group=${group}`,
+        { api: withBusyEvents("2026-03-10T14:00:00.000Z", 1) },
+      );
+
+      // Three levels deep, each opened in turn: a weekday, an hour, then Direction.
+      for (const level of [/^Tuesday/u, /^10 AM/u, /^Direction/u]) {
+        const buttons = await screen.findAllByRole("button", { name: level });
+
+        fireEvent.click(buttons[0] ?? document.body);
+      }
+
+      await openBarMenu(/^Busy Event 1/u);
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Group by" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", { name: /^End · Hour/u }),
+      );
+
+      const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
+
+      await waitFor(() => {
+        expect(router?.state.location.search.group).toHaveLength(3);
+      });
+
+      expect(JSON.stringify(router?.state.location.search.group)).not.toContain(
+        "end-hour",
+      );
+    });
   });
 });

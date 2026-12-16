@@ -25,6 +25,17 @@ import {
 import { renderCalendarRoute } from "../../../../testing/render-route";
 import { setViewportWidth } from "../../../../testing/viewport";
 import { getRouter } from "../../../router";
+import { loadCalendar } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
+
+// The loader is spied on, to count the loads a width change asks for.
+vi.mock(
+  import("../../querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities"),
+  async (importOriginal) => {
+    const original = await importOriginal();
+
+    return { ...original, loadCalendar: vi.fn(original.loadCalendar) };
+  },
+);
 
 // The route helper builds its own router, so the one it built is kept to read the link from.
 vi.mock(import("../../../router"), async (importOriginal) => {
@@ -62,6 +73,26 @@ async function readGroupNames(): Promise<string[]> {
   return within(strip)
     .getAllByRole("button")
     .map((button) => button.ariaLabel ?? "");
+}
+
+/**
+ * The grouping the last load returned.
+ */
+async function readLoadedGrouping(): Promise<unknown> {
+  const result = vi.mocked(loadCalendar).mock.results.at(-1)?.value;
+  const loaded = await result;
+
+  return loaded.grouping;
+}
+
+/**
+ * Resizes the window, as a rotation would.
+ */
+async function resizeTo(width: number): Promise<void> {
+  await act(async () => {
+    setViewportWidth(width);
+    await Promise.resolve();
+  });
 }
 
 // Each test renders the whole route; a loaded continuous integration runner
@@ -375,4 +406,91 @@ describe("calendar views", () => {
       ).toBe(hasDate);
     },
   );
+
+  describe("a width change with no layout in the link", () => {
+    const NO_LAYOUT = `/?layout.date=2026-03-04&group=${DAY}`;
+
+    it("reloads when a rotation turns the table into the month, which sets the date group aside", async () => {
+      setViewportWidth(375);
+      vi.mocked(loadCalendar).mockClear();
+      await renderCalendarRoute(NO_LAYOUT);
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      expect(loadCalendar).toHaveBeenCalledTimes(1);
+      await expect(readLoadedGrouping()).resolves.toStrictEqual([
+        { field: "during-day" },
+      ]);
+
+      await resizeTo(1280);
+
+      await waitFor(() => {
+        expect(loadCalendar).toHaveBeenCalledTimes(2);
+      }, BUILDER_WAIT);
+
+      await expect(readLoadedGrouping()).resolves.not.toContainEqual({
+        field: "during-day",
+      });
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.not.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      expect(readGroup()).toStrictEqual([{ field: "during-day" }]);
+    });
+
+    it("reloads when a rotation turns the month into the table, which groups by the date", async () => {
+      vi.mocked(loadCalendar).mockClear();
+      await renderCalendarRoute(NO_LAYOUT);
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.not.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      expect(loadCalendar).toHaveBeenCalledTimes(1);
+
+      await resizeTo(375);
+
+      await waitFor(() => {
+        expect(loadCalendar).toHaveBeenCalledTimes(2);
+      }, BUILDER_WAIT);
+
+      await expect(readLoadedGrouping()).resolves.toStrictEqual([
+        { field: "during-day" },
+      ]);
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+    });
+
+    it("does not reload when the link names the layout", async () => {
+      vi.mocked(loadCalendar).mockClear();
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-04&group=${DAY}`,
+      );
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      await resizeTo(375);
+      await new Promise((done) => {
+        setTimeout(done, 500);
+      });
+
+      expect(loadCalendar).toHaveBeenCalledTimes(1);
+    });
+  });
 });

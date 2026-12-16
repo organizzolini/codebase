@@ -93,6 +93,12 @@ describe("event group layouts utilities", () => {
       ).toStrictEqual([planet, sign, body]);
     });
 
+    it("drops the dormant levels, and none of the visible, when the visible alone pass three", () => {
+      expect(
+        mergeDormantGroups([planet, sign, body, hour], [day, planet], "month"),
+      ).toStrictEqual([planet, sign, body, hour]);
+    });
+
     it("keeps the dormant levels when the visible ones are cleared", () => {
       expect(mergeDormantGroups([], [day, planet], "month")).toStrictEqual([
         day,

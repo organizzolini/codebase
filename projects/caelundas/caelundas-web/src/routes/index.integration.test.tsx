@@ -666,7 +666,7 @@ describe("index", () => {
     });
   });
 
-  it("filters, groups and sorts by an event's tags from its right-click menu, which offers no timing in the month", async () => {
+  it("filters and sorts by an event's tags from its right-click menu in the month, which lists no timing to group by", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01");
     const router = getRenderedRouter();
 
@@ -696,7 +696,6 @@ describe("index", () => {
       ]);
     });
 
-    // The month divides by date already, so its Group by menu lists tags and no timing.
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
     await screen.findByRole("treeitem", { name: /^Mars/u });

@@ -863,6 +863,19 @@ describe(loadCalendar, () => {
       expect(dormant.grouping).toStrictEqual(plain.grouping);
     });
 
+    it("loads a link with no layout and no group as it does the month, on a desktop", async () => {
+      const api = serveCalendarApi();
+      const plain = await loadCalendar({ "layout.date": "2026-03-15" });
+      const month = await loadCalendar({
+        layout: "month",
+        "layout.date": "2026-03-15",
+      });
+
+      expect(plain.grouping).toStrictEqual(month.grouping);
+      expect(plain.groupsSettle).toStrictEqual(month.groupsSettle);
+      expect(api.requests.eventPages).toHaveLength(0);
+    });
+
     it("loads a link with no layout as the table a phone opens on, which groups by it", async () => {
       serveCalendarApi();
       setViewportWidth(375);

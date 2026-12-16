@@ -6,6 +6,7 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../testing/calendar/calendar-builders";
+import { setViewportWidth } from "../../../../../../../../testing/viewport";
 import { ALL_TAGS_FIELD } from "../../../group-strip/components/event-group-model/event-group-fields.constants";
 import { findFacets } from "../data-api/events-api.utilities";
 
@@ -85,6 +86,26 @@ describe("calendar search", () => {
       expect(getCalendarReloadKey({ "layout.date": "2026-03-01" })).not.toBe(
         getCalendarReloadKey({ "layout.date": "2026-04-01" }),
       );
+    });
+
+    it("keys a link with no layout on the one its width opens on, and a link with a layout on its own", () => {
+      setViewportWidth(1280);
+      const desktop = getCalendarReloadKey({ "layout.date": "2026-03-01" });
+
+      setViewportWidth(375);
+
+      expect(getCalendarReloadKey({ "layout.date": "2026-03-01" })).not.toBe(
+        desktop,
+      );
+      expect(getCalendarReloadKey({ layout: "week" })).toBe(
+        getCalendarReloadKey({ layout: "week" }),
+      );
+
+      const phone = getCalendarReloadKey({ layout: "week" });
+
+      setViewportWidth(1280);
+
+      expect(getCalendarReloadKey({ layout: "week" })).toBe(phone);
     });
 
     it("keeps the metrics, comparison, all-day state, open groups and folded strips out of what decides a reload", () => {
