@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import {
+  DailyQuotaExhaustedError,
+  GraphRunsService,
+} from "@codebase/inference";
 
-import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import {
   SynthesisConfigurationError,

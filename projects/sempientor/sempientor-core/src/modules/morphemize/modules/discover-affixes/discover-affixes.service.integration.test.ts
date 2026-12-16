@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -181,7 +182,12 @@ describe(DiscoverAffixesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, DiscoverAffixesModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+        MorphemizeModule,
+        DiscoverAffixesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });

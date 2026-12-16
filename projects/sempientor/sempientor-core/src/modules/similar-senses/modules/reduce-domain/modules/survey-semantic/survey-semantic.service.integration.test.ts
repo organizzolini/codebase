@@ -6,6 +6,7 @@ import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -30,10 +31,10 @@ import { ReduceDomainService } from "../../reduce-domain.service";
 import { SurveySemanticService } from "./survey-semantic.service";
 
 import type { AssayPhasesService } from "../../../../../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/modules/assay-phases/assay-phases.service";
-import type { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import type { Model } from "../../../../../model/model.types";
 import type { AxisInput } from "../../reduce-domain.types";
 import type { SurveySemanticInput } from "./survey-semantic.types";
+import type { GraphRunsService } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -180,7 +181,10 @@ describe(SurveySemanticService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });

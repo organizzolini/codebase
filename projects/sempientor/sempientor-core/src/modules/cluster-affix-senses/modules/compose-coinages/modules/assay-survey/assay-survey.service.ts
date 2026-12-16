@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
-import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { EMBED_BATCH_SIZE, MODEL } from "../../../../../model/model.constants";
 import {
   SEMANTIC_SURVEY_MARKER,
@@ -17,7 +17,6 @@ import {
 import { advance, remainingOf } from "./assay-survey.utilities";
 import { AssayPhasesService } from "./modules/assay-phases/assay-phases.service";
 
-import type { BatchResult } from "../../../../../graph-runs/graph-runs.types";
 import type { Model } from "../../../../../model/model.types";
 import type {
   AssayContext,
@@ -26,6 +25,7 @@ import type {
   AssaySurveySummary,
   Tally,
 } from "./assay-survey.types";
+import type { BatchResult } from "@codebase/inference";
 
 /**
  * Fills a survey's meaning columns in three resumable phases: embed each

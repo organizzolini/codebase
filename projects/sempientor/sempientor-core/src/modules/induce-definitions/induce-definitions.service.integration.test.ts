@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule, GraphRunsService } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -25,7 +26,6 @@ import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
-import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
@@ -160,7 +160,11 @@ describe(InduceDefinitionsService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, ClusterAffixSensesModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });

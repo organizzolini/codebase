@@ -1,14 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { In } from "typeorm";
 
+import { GraphRunsService } from "@codebase/inference";
 import {
   DataSource,
   Pronunciation,
   pronunciationSource,
   Word,
 } from "@codebase/sempientor-db";
-
-import { GraphRunsService } from "../graph-runs/graph-runs.service";
 
 import {
   BACKFILL_LANGUAGE,

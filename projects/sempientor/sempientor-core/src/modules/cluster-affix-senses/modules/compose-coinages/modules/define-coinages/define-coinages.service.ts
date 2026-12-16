@@ -1,10 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import { InferenceMissError } from "@codebase/inference";
+import { GraphRunsService, InferenceMissError } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
-import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { MODEL } from "../../../../../model/model.constants";
 import {
   DESCRIPTION_PARTS_SQL,
@@ -26,10 +25,6 @@ import {
   interpretReply,
 } from "./define-coinages.utilities";
 
-import type {
-  BatchResult,
-  BatchState,
-} from "../../../../../graph-runs/graph-runs.types";
 import type { Model } from "../../../../../model/model.types";
 import type { PartRow } from "../../compose-coinages.types";
 import type {
@@ -40,6 +35,7 @@ import type {
   DefineTally,
   Described,
 } from "./define-coinages.types";
+import type { BatchResult, BatchState } from "@codebase/inference";
 import type { z } from "zod";
 
 /**

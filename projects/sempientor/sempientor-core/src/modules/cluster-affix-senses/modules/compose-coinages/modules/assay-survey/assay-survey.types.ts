@@ -1,10 +1,10 @@
 // 🏷️ Types
 
-import type { BatchState } from "../../../../../graph-runs/graph-runs.types";
 import type {
   ASSAY_PHASES,
   assaySurveyInputSchema,
 } from "./assay-survey.constants";
+import type { BatchState } from "@codebase/inference";
 import type { z } from "zod";
 
 /** What every batch of one invocation shares. */

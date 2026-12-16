@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { GraphRunsModule } from "@codebase/inference";
+
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
-import { GraphRunsModule } from "../graph-runs/graph-runs.module";
 import { ModelModule } from "../model/model.module";
 
 import { InduceDefinitionsService } from "./induce-definitions.service";

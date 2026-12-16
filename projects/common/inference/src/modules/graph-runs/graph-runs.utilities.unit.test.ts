@@ -1,18 +1,17 @@
 import { afterAll, describe, expect, it } from "vitest";
 
-import { removeLineFiles, writeTextFile } from "../../../testing/line-files";
+import {
+  removeLineFiles,
+  writeLineFile,
+} from "../../../testing/line-files.fixture";
 
 import {
   batchRecursionLimit,
   isBatchSnapshot,
+  readLineBatch,
   readLinesFrom,
   stableHash,
 } from "./graph-runs.utilities";
-
-/** Writes `text` to a new file and returns its path. */
-async function fileOf(text: string): Promise<string> {
-  return writeTextFile(text);
-}
 
 /** Every `{ line, nextByteOffset }` `readLinesFrom` yields. */
 async function readAll(
@@ -43,6 +42,18 @@ describe("graph-runs utilities", () => {
 
     it("changes with a key", () => {
       expect(stableHash({ a: 1 })).not.toBe(stableHash({ b: 1 }));
+    });
+
+    it("keeps the run keys recorded threads were saved under", () => {
+      expect(stableHash({ limit: 7 })).toBe(
+        "XglXP19zVT9sixygToT3iVdTzV7eNkByzSR2VJ7vxKQ",
+      );
+      expect(stableHash({ file: "a.jsonl", language: "la", size: 3 })).toBe(
+        "GR9zVdO-0ImXMs8Kp_ygPtRDhDtwQBz7rcvK9M0_8Hw",
+      );
+      expect(stableHash({})).toBe(
+        "RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o",
+      );
     });
   });
 
@@ -80,9 +91,29 @@ describe("graph-runs utilities", () => {
     });
   });
 
+  describe(readLineBatch, () => {
+    it("gathers the lines up to the most asked for, with the offset after the last", async () => {
+      const file = await writeLineFile("one\ntwo\nthree\n");
+
+      await expect(readLineBatch(file, 4, 1)).resolves.toStrictEqual({
+        lines: ["two"],
+        nextByteOffset: 8,
+      });
+    });
+
+    it("keeps the offset it was given when no line is left", async () => {
+      const file = await writeLineFile("one\n");
+
+      await expect(readLineBatch(file, 4, 10)).resolves.toStrictEqual({
+        lines: [],
+        nextByteOffset: 4,
+      });
+    });
+  });
+
   describe(readLinesFrom, () => {
     it("yields each line with the byte offset after its newline", async () => {
-      const file = await fileOf("one\ntwo\nthree\n");
+      const file = await writeLineFile("one\ntwo\nthree\n");
 
       await expect(readAll(file, 0, 10)).resolves.toStrictEqual([
         { line: "one", nextByteOffset: 4 },
@@ -92,7 +123,7 @@ describe("graph-runs utilities", () => {
     });
 
     it("yields a final line with no newline, ending at the file size", async () => {
-      const file = await fileOf("one\ntwo");
+      const file = await writeLineFile("one\ntwo");
 
       await expect(readAll(file, 0, 10)).resolves.toStrictEqual([
         { line: "one", nextByteOffset: 4 },
@@ -101,7 +132,7 @@ describe("graph-runs utilities", () => {
     });
 
     it("keeps blank lines but not the empty tail", async () => {
-      const file = await fileOf("a\n\nb\n");
+      const file = await writeLineFile("a\n\nb\n");
 
       await expect(readAll(file, 0, 10)).resolves.toStrictEqual([
         { line: "a", nextByteOffset: 2 },
@@ -111,7 +142,7 @@ describe("graph-runs utilities", () => {
     });
 
     it("starts mid-file at an offset", async () => {
-      const file = await fileOf("one\ntwo\nthree\n");
+      const file = await writeLineFile("one\ntwo\nthree\n");
 
       await expect(readAll(file, 4, 10)).resolves.toStrictEqual([
         { line: "two", nextByteOffset: 8 },
@@ -120,7 +151,7 @@ describe("graph-runs utilities", () => {
     });
 
     it("stops after the most lines asked for", async () => {
-      const file = await fileOf("one\ntwo\nthree\n");
+      const file = await writeLineFile("one\ntwo\nthree\n");
 
       await expect(readAll(file, 0, 2)).resolves.toStrictEqual([
         { line: "one", nextByteOffset: 4 },
@@ -130,7 +161,7 @@ describe("graph-runs utilities", () => {
 
     it("joins a line split across read chunks", async () => {
       const long = "x".repeat(200_000);
-      const file = await fileOf(`${long}\n${long}y\n`);
+      const file = await writeLineFile(`${long}\n${long}y\n`);
       const lines = await readAll(file, 0, 10);
 
       expect(lines.map(({ line }) => line.length)).toStrictEqual([
@@ -140,7 +171,7 @@ describe("graph-runs utilities", () => {
     });
 
     it("counts offsets in bytes, not characters", async () => {
-      const file = await fileOf("é ✓\nnext\n");
+      const file = await writeLineFile("é ✓\nnext\n");
 
       await expect(readAll(file, 0, 10)).resolves.toStrictEqual([
         { line: "é ✓", nextByteOffset: 7 },
@@ -152,7 +183,7 @@ describe("graph-runs utilities", () => {
     });
 
     it("yields nothing at the end of the file", async () => {
-      const file = await fileOf("one\n");
+      const file = await writeLineFile("one\n");
 
       await expect(readAll(file, 4, 10)).resolves.toStrictEqual([]);
     });

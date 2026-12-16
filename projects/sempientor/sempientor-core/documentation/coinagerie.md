@@ -78,7 +78,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingest**: To read a lexicon stream into words, senses and pronunciations, a batch of lines per transaction.
 - **interpret**: To read a judge's structured reply into the senses it names for each candidate, or nothing for a reply it cannot use.
 - **interrupt**: To stop a run partway, as a lost connection does; the embedding run keeps the batches already written and a rerun takes the rest.
-- **invoke**: To run a compiled graph once: `GraphRunsService.run` invokes the batch loop with a fresh state on a new thread, or with `null` to continue the saved one.
 - **ipa**: The International Phonetic Alphabet transcription of how a word is said.
 - **ish**: A test suffix meaning somewhat, applied to the base kind.
 - **isolation**: The transaction isolation level, which a test's stand-in transaction receives and ignores.
@@ -89,7 +88,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **kinder**: A fixture form: the comparative sense of the suffix er applied to the adjective kind, a candidate rather than an attested word.
 - **kindly**: A fixture reading of kind plus the suffix ish, whose suffix has no sense, used to test a synthesis for a morpheme with none known.
 - **king**: A fixture sense in the probe test, the operand an analogy starts from; a construct, not an attested meaning.
-- **langgraph**: The graph library that checkpoints each long command, so a run stopped by the daily quota or its budget resumes at the next batch instead of starting over; here, the package `@langchain/langgraph`, not the LangChain model wrappers.
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **learn**: To count the segments and biphones of every phonemic transcription in the lexicon and replace the stored probabilities with the shares they give.
 - **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables; and a morpheme sequence an etymology states or known affixes peel into attested roots to spell a word.

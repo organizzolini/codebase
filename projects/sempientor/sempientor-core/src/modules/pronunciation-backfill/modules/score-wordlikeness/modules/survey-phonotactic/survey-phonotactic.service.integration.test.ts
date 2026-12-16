@@ -6,6 +6,7 @@ import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -33,12 +34,12 @@ import { SurveyPhonotacticModule } from "./survey-phonotactic.module";
 import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 
 import type { AssayPhasesService } from "../../../../../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/modules/assay-phases/assay-phases.service";
-import type { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import type { Model } from "../../../../../model/model.types";
 import type {
   SurveyPhonotacticInput,
   SurveyPhonotacticSummary,
 } from "./survey-phonotactic.types";
+import type { GraphRunsService } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -130,6 +131,7 @@ describe(SurveyPhonotacticService, () => {
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
       imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
         IngestionModule,
         LearnPhonotacticsModule,
         PronunciationBackfillModule,

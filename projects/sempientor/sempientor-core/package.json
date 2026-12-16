@@ -2,7 +2,6 @@
   "dependencies": {
     "@codebase/inference": "workspace:*",
     "@codebase/sempientor-db": "workspace:*",
-    "@langchain/langgraph": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
     "reflect-metadata": "catalog:",

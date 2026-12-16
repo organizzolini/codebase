@@ -6,8 +6,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
 import {
+  CheckpointerModule,
   CheckpointerService,
   DailyQuotaExhaustedError,
+  GraphRunsModule,
+  GraphRunsService,
 } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
@@ -23,8 +26,6 @@ import {
 import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
-import { GraphRunsModule } from "../../../../../../../graph-runs/graph-runs.module";
-import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../../../../../model/model.constants";
@@ -410,6 +411,7 @@ describe(SyntaxService, () => {
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
       imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
         IngestionModule,
         MorphemizeModule,
         DiscoverAffixesModule,

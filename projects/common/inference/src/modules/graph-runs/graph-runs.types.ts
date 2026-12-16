@@ -1,7 +1,7 @@
 // 🏷️ Types
 
+import type { ThreadStart } from "../checkpointer/checkpointer.types";
 import type { BATCH_NODE } from "./graph-runs.constants";
-import type { ThreadStart } from "@codebase/inference";
 import type { CompiledStateGraph } from "@langchain/langgraph";
 
 /** The compiled batch loop. */

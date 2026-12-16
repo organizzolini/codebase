@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { GraphRunsModule } from "../../../graph-runs/graph-runs.module";
+import { GraphRunsModule } from "@codebase/inference";
 
 import { LoadFrequenciesService } from "./load-frequencies.service";
 

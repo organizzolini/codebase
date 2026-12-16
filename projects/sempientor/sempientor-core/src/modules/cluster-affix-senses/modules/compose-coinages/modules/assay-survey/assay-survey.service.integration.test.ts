@@ -9,7 +9,12 @@ import {
 } from "vitest";
 import { ZodError } from "zod";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import {
+  CheckpointerModule,
+  DailyQuotaExhaustedError,
+  GraphRunsModule,
+  GraphRunsService,
+} from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -21,8 +26,6 @@ import { forgetRuns } from "../../../../../../../testing/forget-runs";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { hashVector } from "../../../../../deterministic-model/deterministic-model.utilities";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
-import { GraphRunsModule } from "../../../../../graph-runs/graph-runs.module";
-import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
 import { ScoreCoinagesModule } from "../score-coinages/score-coinages.module";
 import { ScoreCoinagesService } from "../score-coinages/score-coinages.service";
@@ -367,7 +370,11 @@ describe(AssaySurveyService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [GraphRunsModule, ScoreCoinagesModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        GraphRunsModule,
+        ScoreCoinagesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });

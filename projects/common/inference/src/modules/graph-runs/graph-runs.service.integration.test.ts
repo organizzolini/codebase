@@ -1,25 +1,26 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  CheckpointerModule,
-  CheckpointerService,
-  DailyQuotaExhaustedError,
-  ThreadModule,
-} from "@codebase/inference";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+  CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS,
+  startCheckpointerDatabase,
+} from "../../../testing/checkpointer-database.fixture";
+import {
+  removeLineFiles,
+  writeLineFile,
+} from "../../../testing/line-files.fixture";
+import { DailyQuotaExhaustedError } from "../rate-limiter/rate-limiter.constants";
+import { ThreadService } from "../thread/thread.service";
 
 import { GraphRunsService } from "./graph-runs.service";
+import { stableHash } from "./graph-runs.utilities";
 
+import type { CheckpointerDatabase } from "../../../testing/checkpointer-database.fixture";
 import type {
   BatchResult,
   BatchState,
   GraphRunKey,
   GraphRunOutcome,
 } from "./graph-runs.types";
-import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-
-/** Starting Postgres takes longer than a test. */
-const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** Items the fake command has to process, one a batch. */
 const ITEMS = 5;
@@ -27,7 +28,7 @@ const ITEMS = 5;
 /** Items processed when the quota runs out on the first try. */
 const QUOTA_AFTER = 2;
 
-let database: DatabaseTestingModule;
+let database: CheckpointerDatabase;
 let graphRuns: GraphRunsService;
 
 /** One invocation of the fake command: `starts` gets the items done before each batch it runs. */
@@ -67,22 +68,14 @@ async function runCommand(
 
 describe(GraphRunsService, () => {
   beforeAll(async () => {
-    database = await startDatabaseTestingModule({
-      entities: [],
-      imports: [
-        CheckpointerModule.forRoot({ project: "sempientor" }),
-        ThreadModule.forRoot({ project: "sempientor" }),
-      ],
-      migrations: [],
-      project: "sempientor",
-      providers: [GraphRunsService],
-    });
+    database = await startCheckpointerDatabase();
     graphRuns = database.module.get(GraphRunsService);
-  }, CONTAINER_TIMEOUT_MILLISECONDS);
+  }, CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
-  });
+  }, CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS);
 
   it("resumes the unfinished thread after a quota stop", async () => {
     expect.hasAssertions();
@@ -161,27 +154,106 @@ describe(GraphRunsService, () => {
     expect(second.threadId).not.toBe(first.threadId);
   });
 
-  describe("recordOnce", () => {
-    /** The threads the checkpoints hold. */
-    async function threads(): Promise<number> {
-      const { schema } = database.module.get(CheckpointerService).connection();
-      const [row] = await database.dataSource.query<{ count: string }[]>(
-        `select count(distinct thread_id) as count from "${schema}".checkpoints`,
-      );
+  it("saves the thread under the recorded run key and batch shape", async () => {
+    expect.hasAssertions();
 
-      return Number(row?.count);
+    const outcome = await runCommand(
+      { arguments: { limit: 7 }, command: "pinned" },
+      [],
+      { budget: null },
+    );
+    const threads = database.module.get(ThreadService);
+    const thread = await threads.getThread(outcome.threadId);
+
+    expect(thread.metadata).toMatchObject({
+      argumentsKey: stableHash({ limit: 7 }),
+      command: "pinned",
+    });
+    expect(thread.values).toStrictEqual({
+      batch: { budget: null, cursor: "5", processed: 5 },
+      finished: true,
+    });
+  });
+
+  describe("runFile", () => {
+    it("commits the file's lines a batch at a time, in order", async () => {
+      expect.hasAssertions();
+
+      const file = await writeLineFile("one\ntwo\nthree\n");
+      const outcome = await graphRuns.runFile({
+        batchSize: 2,
+        command: "read",
+        commit: async (lines) => {
+          await Promise.resolve();
+
+          return lines;
+        },
+        file,
+      });
+
+      expect(outcome).toStrictEqual({
+        results: [["one", "two"], ["three"]],
+        resumedFrom: 0,
+      });
+    });
+
+    it("throws a failed batch's error, then resumes at that batch", async () => {
+      expect.hasAssertions();
+
+      const file = await writeLineFile("one\ntwo\nthree\n");
+      const committed: string[] = [];
+      let failing = true;
+      const input = {
+        arguments: { language: "la" },
+        batchSize: 1,
+        command: "read-failing",
+        commit: async (lines: readonly string[]): Promise<number> => {
+          await Promise.resolve();
+
+          if (failing && lines[0] === "two") {
+            failing = false;
+
+            throw new Error("The database went away");
+          }
+
+          committed.push(...lines);
+
+          return lines.length;
+        },
+        file,
+      };
+
+      await expect(graphRuns.runFile(input)).rejects.toThrow(
+        "The database went away",
+      );
+      await expect(graphRuns.runFile(input)).resolves.toStrictEqual({
+        results: [1, 1],
+        resumedFrom: 1,
+      });
+      expect(committed).toStrictEqual(["one", "two", "three"]);
+    });
+  });
+
+  describe("recordOnce", () => {
+    /** The threads recorded for the command. */
+    async function recorded(): Promise<number> {
+      const found = await database.module
+        .get(ThreadService)
+        .listThreads({ limit: 100, metadata: { command: "syntax" } });
+
+      return found.length;
     }
 
     it("records each answer in a new thread, resuming none", async () => {
       expect.hasAssertions();
 
       const key = { arguments: { description: "tired" }, command: "syntax" };
-      const before = await threads();
+      const before = await recorded();
 
       await graphRuns.recordOnce(key, { value: 1 });
       await graphRuns.recordOnce(key, { value: 2 });
 
-      await expect(threads()).resolves.toBe(before + 2);
+      await expect(recorded()).resolves.toBe(before + 2);
     });
   });
 });

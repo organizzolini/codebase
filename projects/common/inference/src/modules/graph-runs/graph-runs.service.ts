@@ -4,11 +4,9 @@ import path from "node:path";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { Injectable } from "@nestjs/common";
 
-import {
-  CheckpointerService,
-  DailyQuotaExhaustedError,
-  ThreadService,
-} from "@codebase/inference";
+import { CheckpointerService } from "../checkpointer/checkpointer.service";
+import { DailyQuotaExhaustedError } from "../rate-limiter/rate-limiter.constants";
+import { ThreadService } from "../thread/thread.service";
 
 import {
   BATCH_NODE,
