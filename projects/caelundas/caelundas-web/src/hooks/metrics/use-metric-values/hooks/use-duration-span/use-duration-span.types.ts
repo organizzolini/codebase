@@ -21,6 +21,10 @@ export interface SpanUnit {
   labels: Readonly<
     Record<"false" | "true", Readonly<Record<"false" | "true", string>>>
   >;
+  /**
+   * The most of this unit to write.
+   */
+  maximum?: number;
   minutes: number;
 }
 
