@@ -67,6 +67,9 @@ overrides:
   undici@>=6.0.0 <6.29.1: ^6.29.1
   undici@>=7.0.0 <7.30.1: ^7.30.1
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  # recharts leaves react-is to its app. Unpinned, each project resolves another
+  # old copy and so its own recharts, and production charts draw nothing.
+  recharts>react-is: ^19.3.1
 catalog:
   "@apollo/server": ^5.5.2
   "@as-integrations/express5": ^1.1.2

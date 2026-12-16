@@ -15,7 +15,7 @@ import type { EventGroupLevelInput } from "../../../graphql/generated/operations
 vi.mock("@codebase/presentation", async () => {
   const sizing = await import("../../../../testing/chart-size");
 
-  return sizing.mockChartContainer();
+  return sizing.mockChartTooltip();
 });
 
 // Each test renders the strip and the chart under one provider, which a loaded
