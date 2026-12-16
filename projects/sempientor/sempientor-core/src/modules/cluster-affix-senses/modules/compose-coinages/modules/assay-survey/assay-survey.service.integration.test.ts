@@ -457,6 +457,36 @@ describe(AssaySurveyService, () => {
     expect(stored.get("unkind")?.nearest_word_id).not.toBeNull();
   });
 
+  it.each([
+    { isNew: false, similarity: 0.6 },
+    { isNew: true, similarity: 0.4 },
+  ])(
+    "takes a gloss $similarity similar to the word's own sense as new: $isNew",
+    async ({ isNew, similarity }) => {
+      expect.hasAssertions();
+
+      // Disclosed test input: two hashed vectors are all but orthogonal, so this mix of them lies at the similarity.
+      const gloss = hashVector(glossOf("kind", "gentle", "un"), WIDTH);
+      const other = hashVector("something else entirely", WIDTH);
+      const vector = gloss.map(
+        (value, index) =>
+          similarity * value +
+          Math.sqrt(1 - similarity ** 2) * (other[index] ?? 0),
+      );
+
+      await database.dataSource.query(
+        `update senses s set embedding = $1::halfvec(${WIDTH})
+           from words w where w.id = s.word_id and w.lemma = 'unkind'`,
+        [vectorLiteral(vector)],
+      );
+      await serviceWith(new JudgingModel()).assaySurvey({ surveyId });
+
+      const stored = await readings();
+
+      expect(stored.get("unkind")?.new_sense).toBe(isNew);
+    },
+  );
+
   it("moves the score only of the readings the judge reached when one budget spans the phases", async () => {
     expect.hasAssertions();
 
