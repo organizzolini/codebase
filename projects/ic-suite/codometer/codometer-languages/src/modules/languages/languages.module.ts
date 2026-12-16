@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { CommentsModule } from "../comments/comments.module";
+
 import { LanguagesService } from "./languages.service";
-import { CommentsModule } from "./modules/comments/comments.module";
 import { CssModule } from "./modules/css/css.module";
 import { HclModule } from "./modules/hcl/hcl.module";
 import { JsonModule } from "./modules/json/json.module";

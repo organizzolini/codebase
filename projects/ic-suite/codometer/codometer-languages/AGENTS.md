@@ -4,4 +4,5 @@ Language parsers and comment analyzers across TypeScript, JSON, Markdown, Python
 
 ## Modules
 
-- `languages/` — Runs every language analyzer over the discovered files (`LanguagesService`), over its submodules: one per language, and `comments/`, the NestJS module that provides comment-length measurement (`CommentsModule`).
+- `languages/` — Runs every language analyzer over the discovered files (`LanguagesService`), over its submodules, one per language.
+- `comments/` — The NestJS module that provides comment-length measurement (`CommentsModule`), at the top of `src/modules` for the template checks.

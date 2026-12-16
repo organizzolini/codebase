@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { LanguageCommentsService } from "./modules/comments/language-comments.service";
+import { LanguageCommentsService } from "../comments/language-comments.service";
+
 import { CssService } from "./modules/css/css.service";
 import { HclService } from "./modules/hcl/hcl.service";
 import { JsonService } from "./modules/json/json.service";

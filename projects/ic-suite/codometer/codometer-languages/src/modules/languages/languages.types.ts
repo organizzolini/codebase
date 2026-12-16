@@ -3,7 +3,7 @@
 import type {
   CommentCounter,
   CommentMeasurement,
-} from "./modules/comments/comments.types";
+} from "../comments/comments.types";
 import type { CssResult } from "./modules/css/css.types";
 import type { HclResult } from "./modules/hcl/hcl.types";
 import type { JsonResult } from "./modules/json/json.types";

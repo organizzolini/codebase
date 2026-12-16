@@ -1,5 +1,21 @@
 // 📤 Exports
 
+export { CommentsModule } from "./modules/comments/comments.module";
+export { CommentsService } from "./modules/comments/comments.service";
+export type {
+  CommentBlock,
+  CommentBudget,
+  CommentCounter,
+  CommentMeasurement,
+  CommentToken,
+} from "./modules/comments/comments.types";
+export { LanguageCommentsService } from "./modules/comments/language-comments.service";
+export { CssCommentsService } from "./modules/comments/modules/css/css-comments.service";
+export { HashCommentsService } from "./modules/comments/modules/hash/hash-comments.service";
+export { HclCommentsService } from "./modules/comments/modules/hcl/hcl-comments.service";
+export { SqlCommentsService } from "./modules/comments/modules/sql/sql-comments.service";
+export { TypescriptCommentsService } from "./modules/comments/modules/typescript/typescript-comments.service";
+export { YamlCommentsService } from "./modules/comments/modules/yaml/yaml-comments.service";
 export { LanguagesModule } from "./modules/languages/languages.module";
 export { LanguagesService } from "./modules/languages/languages.service";
 export type {
@@ -7,22 +23,6 @@ export type {
   DiscoveredLanguageFiles,
   LanguageResults,
 } from "./modules/languages/languages.types";
-export { CommentsModule } from "./modules/languages/modules/comments/comments.module";
-export { CommentsService } from "./modules/languages/modules/comments/comments.service";
-export type {
-  CommentBlock,
-  CommentBudget,
-  CommentCounter,
-  CommentMeasurement,
-  CommentToken,
-} from "./modules/languages/modules/comments/comments.types";
-export { LanguageCommentsService } from "./modules/languages/modules/comments/language-comments.service";
-export { CssCommentsService } from "./modules/languages/modules/comments/modules/css/css-comments.service";
-export { HashCommentsService } from "./modules/languages/modules/comments/modules/hash/hash-comments.service";
-export { HclCommentsService } from "./modules/languages/modules/comments/modules/hcl/hcl-comments.service";
-export { SqlCommentsService } from "./modules/languages/modules/comments/modules/sql/sql-comments.service";
-export { TypescriptCommentsService } from "./modules/languages/modules/comments/modules/typescript/typescript-comments.service";
-export { YamlCommentsService } from "./modules/languages/modules/comments/modules/yaml/yaml-comments.service";
 export { CssModule } from "./modules/languages/modules/css/css.module";
 export { CssService } from "./modules/languages/modules/css/css.service";
 export type {
