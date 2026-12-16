@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { MissingTemplateError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
 import { RenderingService } from "../rendering/rendering.service";
@@ -82,6 +83,29 @@ export class TemplateDiscoveryService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Fails when a generator's template folder is missing.
+   *
+   * Reading a missing folder gives no files rather than an error, so this catches it first.
+   */
+  public assertTemplatesExist(args: {
+    configuration: ConformetryConfiguration;
+    workingDirectory: string;
+  }): void {
+    for (const generator of args.configuration) {
+      if (
+        !fs.existsSync(
+          path.resolve(args.workingDirectory, generator.templatePath),
+        )
+      ) {
+        throw new MissingTemplateError({
+          generatorName: generator.name,
+          templatePath: generator.templatePath,
+        });
+      }
+    }
+  }
 
   /**
    * Reads one template folder.

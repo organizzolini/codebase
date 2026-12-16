@@ -1,4 +1,4 @@
-import { RunModule } from "@conformetry/core";
+import { RunModule, TemplateDiscoveryModule } from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
@@ -35,6 +35,7 @@ import { PluginService } from "./plugin.service";
     ProjectsModule,
     RunModule,
     ScopeModule,
+    TemplateDiscoveryModule,
   ],
   imports: [
     AdapterModule,
@@ -47,6 +48,7 @@ import { PluginService } from "./plugin.service";
     ProjectsModule,
     RunModule,
     ScopeModule,
+    TemplateDiscoveryModule,
   ],
   providers: [PluginService],
 })

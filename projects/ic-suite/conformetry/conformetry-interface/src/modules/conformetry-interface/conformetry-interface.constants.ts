@@ -40,6 +40,22 @@ export class InputError extends Error {
   }
 }
 
+/** Raised when a generator names a template folder that does not exist. */
+export class MissingTemplateError extends Error {
+  constructor(args: { generatorName: string; templatePath: string }) {
+    super(
+      `Generator ${args.generatorName} names a template at ${args.templatePath}, which does not exist.`,
+    );
+    this.generatorName = args.generatorName;
+    this.name = "MissingTemplateError";
+    this.templatePath = args.templatePath;
+  }
+
+  public readonly generatorName: string;
+
+  public readonly templatePath: string;
+}
+
 /** Raised when the configuration path points to an unsupported file type. */
 export class UnknownConfigurationFileTypeError extends Error {
   constructor(filePath: string) {

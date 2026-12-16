@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { RunService } from "@conformetry/core";
+import { RunService, TemplateDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
+import { MissingTemplateError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -61,6 +62,7 @@ export class PluginService {
     private readonly pathsService: PathsService,
     private readonly projectsService: ProjectsService,
     private readonly runService: RunService,
+    private readonly templateDiscoveryService: TemplateDiscoveryService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(PluginService.name);
@@ -133,22 +135,21 @@ export class PluginService {
         args.configurationPath,
       );
 
-    for (const generator of configuration) {
-      const templateDirectoryPath = path.resolve(
-        args.workspaceRoot,
-        generator.templatePath,
-      );
-
-      if (!existsSync(templateDirectoryPath)) {
+    try {
+      this.templateDiscoveryService.assertTemplatesExist({
+        configuration,
+        workingDirectory: args.workspaceRoot,
+      });
+    } catch (error) {
+      if (error instanceof MissingTemplateError) {
         this.logger.warn(
           "🚫 Rejected a generator with a missing template",
           undefined,
-          { generator: generator.name, templatePath: generator.templatePath },
-        );
-        throw new Error(
-          `Generator ${generator.name} names a template at ${generator.templatePath}, which does not exist.`,
+          { generator: error.generatorName, templatePath: error.templatePath },
         );
       }
+
+      throw error;
     }
   }
 

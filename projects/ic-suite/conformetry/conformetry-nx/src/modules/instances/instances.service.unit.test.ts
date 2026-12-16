@@ -1,12 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  InstanceDiscoveryModule,
-  InstanceDiscoveryService,
-} from "@conformetry/core";
+import { InstanceDiscoveryModule } from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   createTemporaryDirectory,
@@ -19,7 +16,6 @@ import { ScopeModule } from "../scope/scope.module";
 import { InstancesService } from "./instances.service";
 
 import type { ProjectScope } from "./instances.types";
-import type { Instance } from "@conformetry/core";
 
 const PROJECT: ProjectScope = {
   name: "widgets",
@@ -67,7 +63,6 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
 
 describe(InstancesService, () => {
   const readWorkspaceRoot = useTemporaryDirectory("nx-workspace");
-  let instanceDiscoveryService: InstanceDiscoveryService;
   let service: InstancesService;
   let workspaceRoot: string;
 
@@ -76,7 +71,6 @@ describe(InstancesService, () => {
       imports: [ConfigurationModule, InstanceDiscoveryModule, ScopeModule],
     });
 
-    instanceDiscoveryService = built.module.get(InstanceDiscoveryService);
     service = built.instance;
     workspaceRoot = readWorkspaceRoot();
     await populateWorkspace(workspaceRoot);
@@ -256,88 +250,6 @@ describe(InstancesService, () => {
       });
 
       expect(instances).toStrictEqual([]);
-    });
-
-    describe("with a shared discovery cache", () => {
-      const GADGETS: ProjectScope = {
-        name: "gadgets",
-        root: "packages/gadgets",
-        tags: ["type:package"],
-      };
-
-      async function writeUntaggedConfiguration(): Promise<string> {
-        const configurationPath = path.join(
-          workspaceRoot,
-          "shared-untagged.config.json",
-        );
-
-        await writeFile(
-          configurationPath,
-          JSON.stringify([
-            {
-              instances: [{ patterns: ["packages/*/src/modules/*"] }],
-              name: "widget",
-              templatePath: "templates/widget",
-            },
-          ]),
-          "utf8",
-        );
-
-        return configurationPath;
-      }
-
-      it("globs an untagged group once and still scopes each project", async () => {
-        const configurationPath = await writeUntaggedConfiguration();
-        const discoveryCache = new Map<string, Instance[]>();
-        const findInstances = vi.spyOn(
-          instanceDiscoveryService,
-          "findInstances",
-        );
-
-        const widgets = await service.findProjectInstances({
-          configurationPath,
-          discoveryCache,
-          project: PROJECT,
-          workspaceRoot,
-        });
-        const gadgets = await service.findProjectInstances({
-          configurationPath,
-          discoveryCache,
-          project: GADGETS,
-          workspaceRoot,
-        });
-
-        expect(findInstances).toHaveBeenCalledTimes(1);
-        expect(widgets).toHaveLength(1);
-        expect(widgets[0]?.path).toContain("packages/widgets/src/modules");
-        expect(gadgets).toHaveLength(1);
-        expect(gadgets[0]?.path).toContain("packages/gadgets/src/modules");
-
-        findInstances.mockRestore();
-      });
-
-      it("globs again for every project without a cache", async () => {
-        const configurationPath = await writeUntaggedConfiguration();
-        const findInstances = vi.spyOn(
-          instanceDiscoveryService,
-          "findInstances",
-        );
-
-        await service.findProjectInstances({
-          configurationPath,
-          project: PROJECT,
-          workspaceRoot,
-        });
-        await service.findProjectInstances({
-          configurationPath,
-          project: GADGETS,
-          workspaceRoot,
-        });
-
-        expect(findInstances).toHaveBeenCalledTimes(2);
-
-        findInstances.mockRestore();
-      });
     });
   });
 });

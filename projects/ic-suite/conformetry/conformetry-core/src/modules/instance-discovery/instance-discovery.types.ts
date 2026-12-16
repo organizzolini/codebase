@@ -4,8 +4,23 @@ import type { Substitutions } from "../rendering/rendering.types";
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types.js";
 import type {
   ConformetryConfiguration,
+  ConformetryInstanceGroup,
   PreparedValidationDocument,
 } from "@conformetry/interface";
+
+/** Arguments for expanding instance groups into the instances inside one root. */
+export interface FindGroupInstancesArguments {
+  /**
+   * Shared across calls, so a group two roots share is expanded once.
+   * Omit it and every call expands for itself.
+   */
+  readonly cache?: Map<string, Instance[]> | undefined;
+  /** Groups whose `patterns` are workspace-relative globs. */
+  readonly groups: readonly ConformetryInstanceGroup[];
+  /** Only instances inside this absolute folder are kept. */
+  readonly rootPath: string;
+  readonly workingDirectory: string;
+}
 
 /** Arguments for expanding instance globs into instances. */
 export interface FindInstancesArguments {

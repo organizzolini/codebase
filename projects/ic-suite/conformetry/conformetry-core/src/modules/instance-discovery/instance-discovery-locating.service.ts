@@ -10,9 +10,11 @@ import {
 } from "./instance-discovery.constants";
 
 import type {
+  FindGroupInstancesArguments,
   FindInstancesArguments,
   Instance,
 } from "./instance-discovery.types";
+import type { ConformetryInstanceGroup } from "@conformetry/interface";
 
 /**
  * Expands instance glob patterns into instances.
@@ -53,6 +55,40 @@ export class InstanceDiscoveryLocatingService {
     return type === "" || type === ".." ? {} : { type };
   }
 
+  /**
+   * Expands one group's globs, reusing an earlier expansion of the same request.
+   *
+   * Caching saves a full workspace walk per group.
+   */
+  private expandGroup(args: {
+    cache: Map<string, Instance[]> | undefined;
+    group: ConformetryInstanceGroup;
+    workingDirectory: string;
+  }): Instance[] {
+    const { group } = args;
+    const request = {
+      ...(group.exclude === undefined ? {} : { exclude: group.exclude }),
+      patterns: group.patterns ?? [],
+      ...(group.substitutions === undefined
+        ? {}
+        : { substitutions: group.substitutions }),
+      ...(group.threshold === undefined ? {} : { threshold: group.threshold }),
+      workingDirectory: args.workingDirectory,
+    };
+    const key = JSON.stringify(request);
+    const cached = args.cache?.get(key);
+
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    const instances = this.findInstances(request);
+
+    args.cache?.set(key, instances);
+
+    return instances;
+  }
+
   /** Expands one pattern, leaving out every path an exclude glob matches. */
   private globEntries(args: {
     exclude?: string[] | undefined;
@@ -86,6 +122,24 @@ export class InstanceDiscoveryLocatingService {
     return (args.exclude ?? []).some((pattern) => {
       return path.matchesGlob(relativePath, pattern);
     });
+  }
+
+  /**
+   * Returns whether an instance is inside a folder.
+   *
+   * Tests the joined path, since the bare path holds every project.
+   */
+  private isInside(args: { instance: Instance; rootPath: string }): boolean {
+    const relativePath = path.relative(
+      args.rootPath,
+      path.join(args.instance.path, args.instance.name),
+    );
+
+    return (
+      relativePath !== ".." &&
+      !relativePath.startsWith(`..${path.sep}`) &&
+      !path.isAbsolute(relativePath)
+    );
   }
 
   /**
@@ -126,6 +180,42 @@ export class InstanceDiscoveryLocatingService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Expands groups into the instances inside one folder.
+   *
+   * First match wins: an instance two groups both locate is kept once. The file scope is part of its identity, because a service and a resolver share a name yet are different instances of different templates.
+   */
+  public findGroupInstances(args: FindGroupInstancesArguments): Instance[] {
+    const seenInstances = new Set<string>();
+
+    return args.groups
+      .flatMap((group) => {
+        return this.expandGroup({
+          cache: args.cache,
+          group,
+          workingDirectory: args.workingDirectory,
+        });
+      })
+      .filter((instance) => {
+        return this.isInside({ instance, rootPath: args.rootPath });
+      })
+      .filter((instance) => {
+        const key = [
+          instance.path,
+          instance.name,
+          (instance.fileScope ?? []).join(","),
+        ].join(":");
+
+        if (seenInstances.has(key)) {
+          return false;
+        }
+
+        seenInstances.add(key);
+
+        return true;
+      });
+  }
 
   /**
    * Expands every pattern into one instance per distinct path, name, and scope kind.
