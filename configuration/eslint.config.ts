@@ -308,11 +308,9 @@ const MODULE_BOUNDARIES = {
       ],
       sourceTag: "layer:nx",
     },
-    // Callidescope package graph. Interface is the leaf; input resolves the
-    // file and flags over it, reaching nothing but interface; the output renderer depends on interface alone;
-    // core builds and measures the call graph and runs the whole trace over
-    // input and output; the CLI wraps the run.
-    // Dependencies only point one way.
+    // Callidescope package graph, one way only. Interface is the leaf; input
+    // and output reach nothing but interface; core traces over input and
+    // output; the CLI wraps the run.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:callidescope-interface",
@@ -352,9 +350,8 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:callidescope-cli",
     },
     // The Nx plugin sits on the same four packages the CLI does, never on the
-    // CLI itself, and nothing in the chain may depend back on it, which is what
-    // keeps `@nx/devkit` out of every package that actually traces. It is the
-    // only callidescope package Nx is allowed to reach.
+    // CLI, and nothing may depend back on it. That keeps `@nx/devkit` out of
+    // every package that traces. It is the only callidescope package Nx reaches.
     {
       onlyDependOnLibsWithTags: [
         "name:callidescope-input",
@@ -419,9 +416,8 @@ const MODULE_BOUNDARIES = {
     },
     // Codometer package graph, on the ic-suite spine:
     // `interface <- input, output <- core <- cli, nx`. Interface is the leaf;
-    // input resolves the config file and command line; output owns every
-    // render target; core does the measuring and owns the whole run; the
-    // command-line host only parses, prints, logs, and sets the exit code.
+    // input resolves the config and command line; output owns every render
+    // target; core measures and owns the run; the host only parses and prints.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:codometer-interface",
