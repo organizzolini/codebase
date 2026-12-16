@@ -3,17 +3,20 @@
 import type { UnresolvedCallableAddress } from "../callables/address.types";
 import type { DiscoveredCallable } from "../callables/callables.types";
 import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
-import type {
-  CallableId,
-  EntryPoint,
-  ResolvedCallidescopeEntryPoints,
-} from "@callidescope/interface";
+import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
+import type { CallableId, EntryPointKind } from "@callidescope/interface";
 
 /** What a pass that reads a project's rules works over. */
 export interface ClassificationPassArguments extends EntryPointPassArguments {
   /** The rules for a project the workspace configuration speaks for. */
   readonly defaultRules: ProjectEntryRules;
   readonly rulesByProject: ReadonlyMap<string, ProjectEntryRules>;
+}
+
+/** A callable a framework, a runtime, or nothing at all calls. */
+export interface EntryPoint {
+  readonly callableId: CallableId;
+  readonly kind: EntryPointKind;
 }
 
 /** The roots a run will measure depth from. */

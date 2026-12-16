@@ -27,6 +27,11 @@ import {
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
+  ResolvedCallidescopeJsonOutputConfiguration,
+  ResolvedCallidescopeLimits,
+  ResolvedCallidescopeMarkdownOutputConfiguration,
 } from "./configuration.types";
 import type {
   CallidescopeConfiguration,
@@ -34,11 +39,6 @@ import type {
   CallidescopeLimits,
   CallidescopeMarkdownOutputConfiguration,
   CallidescopeWriteConfiguration,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
-  ResolvedCallidescopeJsonOutputConfiguration,
-  ResolvedCallidescopeLimits,
-  ResolvedCallidescopeMarkdownOutputConfiguration,
 } from "@callidescope/interface";
 
 /**

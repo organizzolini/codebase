@@ -15,16 +15,13 @@ import { SymbolResolutionService } from "./symbol-resolution.service";
 import type { DiscoveredCallable } from "../callables/callables.types";
 import type {
   BuildEdgesArguments,
+  CallEdge,
   CallSite,
   EdgeCollection,
   ResolvedCallSite,
-} from "./edges.types";
-import type {
-  CallableId,
-  CallEdge,
-  SourceLocation,
   UnresolvedCall,
-} from "@callidescope/interface";
+} from "./edges.types";
+import type { CallableId, SourceLocation } from "@callidescope/interface";
 
 /**
  * Turns every callable's body into call-graph edges.

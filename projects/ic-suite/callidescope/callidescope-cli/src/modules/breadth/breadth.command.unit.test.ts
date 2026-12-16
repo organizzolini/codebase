@@ -1,6 +1,5 @@
 import {
   AddressLookupService,
-  AddressProblemsError,
   ProgramConfigurationError,
 } from "@callidescope/core";
 import {
@@ -28,7 +27,7 @@ import { BreadthCommand } from "./breadth.command";
 
 import type { LocatedWorkspace } from "@callidescope/core";
 import type { buildDiscoveredCallable } from "@callidescope/core/testing";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
@@ -201,13 +200,17 @@ describe(BreadthCommand, () => {
 
   it("rejects a run whose address could not be resolved", async () => {
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderBreadth.mockImplementation(() => {
-      throw new AddressProblemsError(["No callable matches it."]);
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: true,
+      rejection: { kind: "command-line", reasons: ["No callable matches it."] },
     });
 
     await command.run([], {
@@ -233,8 +236,11 @@ describe(BreadthCommand, () => {
       workspaceRoot: "/workspace",
     };
 
-    addressLookupService.locate.mockResolvedValue(workspace);
-    addressLookupService.renderBreadth.mockReturnValue("rendered breadth\n");
+    addressLookupService.locate.mockResolvedValue({ failed: false, workspace });
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: false,
+      report: "rendered breadth\n",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -262,12 +268,18 @@ describe(BreadthCommand, () => {
       "b.ts#Bar.baz",
     ]);
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderBreadth.mockReturnValue("");
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     // A format is passed explicitly so this test exercises only the address
     // prompt, not the separate format prompt that would otherwise also run.
@@ -295,12 +307,18 @@ describe(BreadthCommand, () => {
     process.stdin.isTTY = true;
     vi.spyOn(configurationService, "promptForAutocompleteMultiselect");
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderBreadth.mockReturnValue("");
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -317,12 +335,18 @@ describe(BreadthCommand, () => {
     process.stdin.isTTY = true;
     vi.spyOn(configurationService, "promptForSelect").mockResolvedValue("json");
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderBreadth.mockReturnValue("");
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -350,12 +374,18 @@ describe(BreadthCommand, () => {
     process.stdin.isTTY = true;
     vi.spyOn(configurationService, "promptForSelect");
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderBreadth.mockReturnValue("");
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -390,7 +420,10 @@ describe(BreadthCommand, () => {
       '--format does not accept "markdwon". It takes one of "markdown", "mermaid", "json".',
     ]);
 
-    addressLookupService.locate.mockRejectedValue(error);
+    addressLookupService.locate.mockResolvedValue({
+      failed: true,
+      rejection: { kind: "command-line", reasons: [error.message] },
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -402,6 +435,32 @@ describe(BreadthCommand, () => {
       "🔬 Rejected the command line",
       undefined,
       { reason: error.message },
+    );
+    expect(exitCode()).toBe(1);
+    expect(output.stdout()).toBe("");
+  });
+
+  // A configuration file that is not there is the reader's to fix, so the lookup
+  // returns it as a rejection and it reaches them as a message, not a stack.
+  it("reports a missing configuration file instead of crashing", async () => {
+    addressLookupService.locate.mockResolvedValue({
+      failed: true,
+      rejection: {
+        kind: "configuration",
+        reasons: ["Configuration file not found: callidescope.config.ts"],
+      },
+    });
+
+    await command.run([], {
+      addresses: ["a.ts#Foo.bar"],
+      config: CONFIGURATION_PATH,
+      format: "markdown",
+    });
+
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🔬 Rejected a project configuration",
+      undefined,
+      { reason: "Configuration file not found: callidescope.config.ts" },
     );
     expect(exitCode()).toBe(1);
     expect(output.stdout()).toBe("");
@@ -468,10 +527,13 @@ describe(BreadthCommand, () => {
   // lookup keeps its stack.
   it("lets a failure that is not an unmatched address propagate", async () => {
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
     addressLookupService.renderBreadth.mockImplementation(() => {
       throw new Error("Render failed.");
@@ -490,13 +552,17 @@ describe(BreadthCommand, () => {
   // succeeded for the addresses it did understand is worse than no report.
   it("prints nothing when any one of several addresses does not resolve", async () => {
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderBreadth.mockImplementation(() => {
-      throw new AddressProblemsError(["No callable matches it."]);
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: true,
+      rejection: { kind: "command-line", reasons: ["No callable matches it."] },
     });
 
     await command.run([], {

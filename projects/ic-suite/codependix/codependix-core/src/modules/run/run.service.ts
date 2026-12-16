@@ -1,6 +1,14 @@
 import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
+import {
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  InputError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+  UnknownConfigurationFileTypeError,
+} from "@codependix/interface";
 import { CombinedOutputService, PathReportService } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
@@ -21,6 +29,7 @@ import type {
   MapCommandOptions,
   PathCommandOptions,
   RunMode,
+  RunRejection,
 } from "@codependix/interface";
 import type {
   BoundaryReportArguments,
@@ -30,8 +39,8 @@ import type {
 /**
  * The whole run behind `codependix map` and `codependix path`.
  *
- * Takes the working directory as an argument, never logs, and hands its host
- * what it found: findings to log, a report to print, an exit code to set.
+ * Takes the working directory, never logs, and hands its host what it found. A refusal while
+ * resolving the run is returned as a `rejection`; a tool fault throws or lands in `failure`.
  */
 @Injectable()
 export class RunService {
@@ -73,6 +82,84 @@ export class RunService {
     };
   }
 
+  /**
+   * Reads what a step resolves, or the rejection a user refusal in it becomes. A fault in the
+   * tool still throws.
+   */
+  private async guardRefusal<T>(
+    step: () => Promise<T> | T,
+  ): Promise<
+    | { rejection: RunRejection; value: undefined }
+    | { rejection: undefined; value: T }
+  > {
+    try {
+      return { rejection: undefined, value: await step() };
+    } catch (error) {
+      const rejection = this.readRejection(error);
+
+      if (rejection === undefined) throw error;
+
+      return { rejection, value: undefined };
+    }
+  }
+
+  /**
+   * Runs a resolved mode's passes into `run`, then writes the combined output: every active
+   * graph's data, plus the boundary findings when `buildBoundaryReport` carries them. Each pass
+   * lands in `run` as it finishes, so a later throw loses nothing; the output is written here,
+   * not in a helper, to keep the call stack within the callidescope depth limit.
+   */
+  private async mapMode(args: {
+    context: GraphRunContext;
+    format: CombinedOutputFormat;
+    mode: RunMode;
+    options: MapCommandOptions;
+    run: MapRun;
+  }): Promise<void> {
+    const { context, format, mode, options, run } = args;
+
+    run.selectedProjects = context.selectedProjects;
+    run.unmatched = this.runContextService.findUnmatchedSelection(context);
+
+    if (this.configurationService.touchesFiles(mode)) {
+      run.exportRun = await this.graphRunService.exportGraphs(context);
+    }
+
+    if (mode.checksBoundaries) {
+      run.boundaryOutcome =
+        await this.boundaryCheckService.judgeBoundaries(context);
+    }
+
+    const boundaries = this.buildBoundaryReport(run, options);
+    const combinedGraphs = run.exportRun?.combinedGraphs;
+
+    if (combinedGraphs === undefined && boundaries === undefined) return;
+
+    this.combinedOutputService.writeCombined({
+      boundaries,
+      format,
+      graphs: combinedGraphs ?? {},
+      jsonOutputPath: options.jsonOutput,
+      markdownOutputPath: options.markdownOutput,
+      workingDirectory: context.workingDirectory,
+    });
+  }
+
+  /** Reads a thrown refusal as a rejection, or nothing for a tool fault. */
+  private readRejection(error: unknown): RunRejection | undefined {
+    if (error instanceof InputError) {
+      return { kind: "command-line", reasons: [error.message] };
+    }
+
+    return error instanceof ConfigurationFileNotFoundError ||
+      error instanceof ConfigurationPathRequiredError ||
+      error instanceof ProjectConfigurationPathRequiredError ||
+      error instanceof ProjectTsconfigPathRequiredError ||
+      error instanceof UnknownConfigurationFileTypeError
+      ? { kind: "configuration", reasons: [error.message] }
+      : undefined;
+  }
+
   /** Resolves the context every pass reads, from the configuration this run was given. */
   private async resolveContext(args: {
     mode: CodependixRunMode;
@@ -92,52 +179,6 @@ export class RunService {
     });
   }
 
-  /**
-   * Runs a resolved mode's passes into `run`, then writes the combined output: every active
-   * graph's data, plus the boundary findings when `buildBoundaryReport` carries them. Each pass
-   * lands in `run` as it finishes, so a later throw loses nothing; the output is written here,
-   * not in a helper, to keep the call stack within the callidescope depth limit.
-   */
-  private async runMode(args: {
-    format: CombinedOutputFormat;
-    mode: RunMode;
-    options: MapCommandOptions;
-    run: MapRun;
-    workingDirectory: string;
-  }): Promise<void> {
-    const { format, mode, options, run } = args;
-    const context = await this.resolveContext({
-      mode: mode.writes ? "write" : "check",
-      options,
-      workingDirectory: args.workingDirectory,
-    });
-
-    run.selectedProjects = context.selectedProjects;
-    run.unmatched = this.runContextService.findUnmatchedSelection(context);
-
-    if (this.configurationService.touchesFiles(mode)) {
-      run.exportRun = await this.graphRunService.run(context);
-    }
-
-    if (mode.checksBoundaries) {
-      run.boundaryOutcome = await this.boundaryCheckService.run(context);
-    }
-
-    const boundaries = this.buildBoundaryReport(run, options);
-    const combinedGraphs = run.exportRun?.combinedGraphs;
-
-    if (combinedGraphs === undefined && boundaries === undefined) return;
-
-    this.combinedOutputService.run({
-      boundaries,
-      format,
-      graphs: combinedGraphs ?? {},
-      jsonOutputPath: options.jsonOutput,
-      markdownOutputPath: options.markdownOutput,
-      workingDirectory: context.workingDirectory,
-    });
-  }
-
   // 🌎 Public Methods
 
   /** Finds the shortest connecting path between two nodes across the active graph levels. */
@@ -149,7 +190,13 @@ export class RunService {
     const [from, to] = passedParameters;
 
     if (!from || !to) {
-      return { content: undefined, rejections: [PATH_MISSING_ARGUMENTS_ERROR] };
+      return {
+        content: undefined,
+        rejection: {
+          kind: "command-line",
+          reasons: [PATH_MISSING_ARGUMENTS_ERROR],
+        },
+      };
     }
 
     const { errors, format } = this.pathReportService.resolveFormat(
@@ -157,27 +204,28 @@ export class RunService {
     );
 
     if (errors.length > 0) {
-      return { content: undefined, rejections: errors };
+      return {
+        content: undefined,
+        rejection: { kind: "command-line", reasons: errors },
+      };
     }
 
-    const context = await this.resolveContext({
-      mode: "check",
-      options,
-      workingDirectory,
-    });
+    const { rejection, value: context } = await this.guardRefusal(async () =>
+      this.resolveContext({ mode: "check", options, workingDirectory }),
+    );
+
+    if (rejection !== undefined) return { content: undefined, rejection };
+
     const results = await this.pathQueryService.query({ context, from, to });
 
     return {
       content: this.pathReportService.render({ format, results }),
-      rejections: [],
+      rejection: undefined,
     };
   }
 
-  /**
-   * Runs whatever the command line asked for: exports, boundaries, or both. A throw lands in
-   * `failure`, beside what ran before it, so the host reports both.
-   */
-  async mapGraphs(
+  /** Runs what the command line asked for. A refusal is the `rejection`; a fault is the `failure`. */
+  async mapWorkspace(
     options: MapCommandOptions,
     workingDirectory: string,
   ): Promise<MapRun> {
@@ -185,21 +233,47 @@ export class RunService {
       boundaryOutcome: undefined,
       exportRun: undefined,
       failure: undefined,
-      rejections: [],
+      rejection: undefined,
       selectedProjects: [],
       unmatched: undefined,
     };
 
     try {
-      const { errors, mode } =
-        await this.configurationService.selectMode(options);
-      const { errors: formatErrors, format } =
-        this.combinedOutputService.resolveFormat(options.format);
+      const { rejection, value } = await this.guardRefusal(
+        async (): Promise<
+          | {
+              context: GraphRunContext;
+              format: CombinedOutputFormat;
+              mode: RunMode;
+            }
+          | { reasons: string[] }
+        > => {
+          const { errors, mode } =
+            await this.configurationService.selectMode(options);
+          const { errors: formatErrors, format } =
+            this.combinedOutputService.resolveFormat(options.format);
+          const reasons = [...errors, ...formatErrors];
 
-      run.rejections = [...errors, ...formatErrors];
+          return reasons.length > 0
+            ? { reasons }
+            : {
+                context: await this.resolveContext({
+                  mode: mode.writes ? "write" : "check",
+                  options,
+                  workingDirectory,
+                }),
+                format,
+                mode,
+              };
+        },
+      );
 
-      if (run.rejections.length === 0) {
-        await this.runMode({ format, mode, options, run, workingDirectory });
+      if (rejection !== undefined) {
+        run.rejection = rejection;
+      } else if ("reasons" in value) {
+        run.rejection = { kind: "command-line", reasons: value.reasons };
+      } else {
+        await this.mapMode({ ...value, options, run });
       }
     } catch (error) {
       run.failure = { error };

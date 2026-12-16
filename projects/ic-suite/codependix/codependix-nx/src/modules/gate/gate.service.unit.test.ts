@@ -200,10 +200,31 @@ describe(GateService, () => {
       expect.hasAssertions();
 
       expect(
-        service.judgeRun({ ...cleanRun(["alpha"]), rejections: ["no way"] }),
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          rejection: { kind: "command-line", reasons: ["no way"] },
+        }),
       ).toStrictEqual({
         success: false,
         terminalOutput: "Rejected the command line: no way",
+      });
+    });
+
+    it("fails a run whose configuration was refused, saying why", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          rejection: {
+            kind: "configuration",
+            reasons: ["Configuration file not found: a.ts"],
+          },
+        }),
+      ).toStrictEqual({
+        success: false,
+        terminalOutput:
+          "Failed running codependix: Configuration file not found: a.ts",
       });
     });
 

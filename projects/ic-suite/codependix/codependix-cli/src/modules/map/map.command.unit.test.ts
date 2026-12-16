@@ -1,6 +1,5 @@
 import { RunService } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
-import { InputError } from "@codependix/interface";
 import {
   BoundaryOutcomeReportService,
   BoundaryReportService,
@@ -24,13 +23,13 @@ import type {
   JudgedBoundaryFinding,
 } from "@codependix/output";
 
-/** Builds what `RunService.mapGraphs` resolves: a run that found nothing, unless a test names it. */
+/** Builds what `RunService.mapWorkspace` resolves: a run that found nothing, unless a test names it. */
 function buildRun(overrides: Partial<MapRun> = {}): MapRun {
   return {
     boundaryOutcome: undefined,
     exportRun: undefined,
     failure: undefined,
-    rejections: [],
+    rejection: undefined,
     selectedProjects: [],
     unmatched: { projects: [], tags: [] },
     ...overrides,
@@ -100,7 +99,7 @@ describe(MapCommand, () => {
 
   /** Hands the command the run the service resolves. */
   function resolveRun(overrides: Partial<MapRun> = {}): void {
-    vi.mocked(runService.mapGraphs).mockResolvedValue(buildRun(overrides));
+    vi.mocked(runService.mapWorkspace).mockResolvedValue(buildRun(overrides));
   }
 
   beforeEach(() => {
@@ -131,7 +130,7 @@ describe(MapCommand, () => {
   it("runs the service for the process's working directory", async () => {
     await run({ write: true });
 
-    expect(runService.mapGraphs).toHaveBeenCalledExactlyOnceWith(
+    expect(runService.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
       { write: true },
       process.cwd(),
     );
@@ -209,7 +208,10 @@ describe(MapCommand, () => {
   describe("a rejected command line", () => {
     it("logs every reason and fails", async () => {
       resolveRun({
-        rejections: ["--check needs a value.", '--format does not accept "x".'],
+        rejection: {
+          kind: "command-line",
+          reasons: ["--check needs a value.", '--format does not accept "x".'],
+        },
       });
 
       await run({ check: true });
@@ -224,10 +226,31 @@ describe(MapCommand, () => {
       );
     });
 
-    it("reports an InputError the run carried as a rejected command line", async () => {
-      const error = new InputError("--include overrides nothing declared.");
+    it("reports a configuration rejection as a failed run", async () => {
+      resolveRun({
+        rejection: {
+          kind: "configuration",
+          reasons: ["Configuration file not found: missing.config.ts"],
+        },
+      });
 
-      resolveRun({ failure: { error }, unmatched: undefined });
+      await run({ config: "missing.config.ts", write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledExactlyOnceWith(
+        "💥 Failed running codependix",
+        undefined,
+        { reason: "Configuration file not found: missing.config.ts" },
+      );
+    });
+
+    it("reports a refused --include as a rejected command line", async () => {
+      resolveRun({
+        rejection: {
+          kind: "command-line",
+          reasons: ["--include overrides nothing declared."],
+        },
+      });
 
       await run({ include: ["applications/**"], write: true });
 
@@ -235,7 +258,7 @@ describe(MapCommand, () => {
       expect(loggerService.error).toHaveBeenCalledWith(
         "🕸️ Rejected the command line",
         undefined,
-        { reason: error.message },
+        { reasons: ["--include overrides nothing declared."] },
       );
     });
   });
@@ -252,6 +275,18 @@ describe(MapCommand, () => {
         undefined,
         { reason: "boom" },
       );
+    });
+
+    it("reports a failure that came before any selection was read", async () => {
+      resolveRun({
+        failure: { error: new Error("boom") },
+        unmatched: undefined,
+      });
+
+      await run({ write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.warn).not.toHaveBeenCalled();
     });
 
     it("reports a non-Error rejection as its string form", async () => {

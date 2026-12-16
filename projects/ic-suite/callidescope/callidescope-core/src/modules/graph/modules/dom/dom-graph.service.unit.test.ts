@@ -8,12 +8,12 @@ import { StronglyConnectedComponentsService } from "../../strongly-connected-com
 
 import { DomGraphService } from "./dom-graph.service";
 
-import type { CondensedGraph } from "../../graph.types";
 import type {
+  CondensedGraph,
   ReactNode,
-  ReactNodeKind,
   ReactTemplate,
-} from "@callidescope/interface";
+} from "../../graph.types";
+import type { ReactNodeKind } from "@callidescope/interface";
 
 function buildNode(args: {
   readonly children?: readonly ReactNode[];

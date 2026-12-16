@@ -1,11 +1,13 @@
 // 🔐 Private Constants
 
+/** What `--format json` prints: the report, as a document something can parse. */
+const FORMAT_JSON = "json";
+
 // 🔑 Public Constants
 
 import type {
   CodometerAnalysis,
   CodometerCompression,
-  CodometerDocumentationUnit,
   CodometerFormat,
 } from "./configuration.types";
 
@@ -46,21 +48,11 @@ export const CODOMETER_COMPRESSIONS = [
   "none",
 ] as const satisfies readonly CodometerCompression[];
 
-/** Units a documentation limit may measure a comment's length in. */
-export const CODOMETER_DOCUMENTATION_UNITS = [
-  "characters",
-  "lines",
-  "words",
-] as const satisfies readonly CodometerDocumentationUnit[];
-
 /** Report shapes a run may produce. */
 export const CODOMETER_FORMATS = [
   "json",
   "markdown",
 ] as const satisfies readonly CodometerFormat[];
-
-/** What `--format json` prints: the report, as a document something can parse. */
-export const FORMAT_JSON = "json";
 
 /** What `--format markdown` prints: the rendered badge document. */
 export const FORMAT_MARKDOWN = "markdown";

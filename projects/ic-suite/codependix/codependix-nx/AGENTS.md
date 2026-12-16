@@ -8,7 +8,7 @@ workspace root, so `nx affected -t codependix-bound` checks codependix
 boundaries per project and fails the task named after the project whose
 boundary broke.
 
-The executor runs `@codependix/core`'s `RunService.mapGraphs` **in the Nx
+The executor runs `@codependix/core`'s `RunService.mapWorkspace` **in the Nx
 process**, over a NestJS application context it opens for the run and closes
 in `finally`, a failed run included. Nothing spawns: findings come back as a
 `MapRun` value, judged by `GateService`. The run imports each NestJS project's
@@ -36,7 +36,7 @@ hands Nx's whole batch to `BatchService` in one process, with one context for
 the batch, closed once even when a project fails. Configuration groups run
 sequentially in that one context. `planRuns` groups the tasks
 that judge only their own project by configuration and dependencies, so each
-group is one `mapGraphs` run; a task judging other projects or tags runs on
+group is one `mapWorkspace` run; a task judging other projects or tags runs on
 its own. A task fails only when a finding is charged to its own project — one
 charged to another project of the batch is that project's, and one in a
 dependency is a note. Nx never prints a batch task's output, so the batch
@@ -61,10 +61,10 @@ src/index.ts — createNodes
   ├─ resolveTsconfigInputs (plugin-tsconfig.utilities.ts) ← the hooks' tsconfig chain
   └─ PluginService.inferTargets                       ← one gate per project.json
 
-src/executors/gate/executor.ts → RunService.mapGraphs → GateService.judgeRun
+src/executors/gate/executor.ts → RunService.mapWorkspace → GateService.judgeRun
 
 src/executors/gate/batch-executor.ts → BatchService.planRuns
-  └─ RunService.mapGraphs once per planned run → BatchService.settleRun
+  └─ RunService.mapWorkspace once per planned run → BatchService.settleRun
 ```
 
 ```text
@@ -73,7 +73,7 @@ src/
   codependix-nx.module.ts  # Root module: GateModule, PluginModule
   executors/gate/
     batch-executor.ts               # Nx batch executor → BatchService.planRuns, settleRun
-    executor.ts                     # Nx executor → RunService.mapGraphs, GateService.judgeRun
+    executor.ts                     # Nx executor → RunService.mapWorkspace, GateService.judgeRun
     schema.json                     # Executor options; shipped as-is in the tarball
   modules/
     batch/                          # BatchService: judges many gate tasks from a few runs

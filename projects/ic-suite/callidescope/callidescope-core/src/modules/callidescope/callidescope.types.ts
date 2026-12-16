@@ -6,15 +6,17 @@ import type {
 } from "../callables/callables.types";
 import type { UnresolvedEntryPointAddress } from "../entries/entries.types";
 import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
-import type { CallidescopeLimitOverrides } from "@callidescope/input";
 import type {
-  CallableId,
-  CallGraphResult,
-  CallidescopeLimits,
+  CallidescopeLimitOverrides,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeWriteConfiguration,
+} from "@callidescope/input";
+import type {
+  CallableId,
+  CallGraphResult,
+  CallidescopeLimits,
 } from "@callidescope/interface";
 
 /** What analyzing one run's callables produced. */
@@ -62,6 +64,17 @@ export interface ProjectDeclarations {
     string,
     ResolvedCallidescopeWriteConfiguration
   >;
+}
+
+/** A rendered report, or why the run was refused before rendering anything. */
+export type RenderResult =
+  | { readonly failed: false; readonly report: string }
+  | { readonly failed: true; readonly rejection: RunRejection };
+
+/** Why a run was refused: the input at fault and its reasons. */
+export interface RunRejection {
+  readonly kind: "command-line" | "configuration";
+  readonly reasons: readonly string[];
 }
 
 /** Arguments for one full trace of a workspace. */

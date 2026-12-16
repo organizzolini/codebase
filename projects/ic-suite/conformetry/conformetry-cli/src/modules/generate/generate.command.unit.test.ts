@@ -1,11 +1,5 @@
-import {
-  MissingDirectoryError,
-  RemovedGeneratorOptionError,
-  RunService,
-  UnknownTemplateError,
-} from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
-import { InputError } from "@conformetry/interface";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -48,6 +42,7 @@ describe(GenerateCommand, () => {
     captureOutput();
     vi.mocked(runService.generate).mockResolvedValue({
       generatedFilePaths: ["/w/generated/widget/my-widget.ts"],
+      kind: "generated",
       outputDirectoryPath: "/w/generated/widget",
       templateName: "widget",
     });
@@ -115,83 +110,46 @@ describe(GenerateCommand, () => {
       );
     });
 
-    it("logs and rejects an unknown template", async () => {
-      vi.mocked(runService.generate).mockRejectedValue(
-        new UnknownTemplateError({
-          availableTemplateNames: ["widget"],
-          templateName: "nope",
-        }),
-      );
+    // Reported rather than thrown: nothing was generated, and the reader's
+    // next move is to pass the flag the message named.
+    it("reports a refused command line and fails the command", async () => {
+      vi.mocked(runService.generate).mockResolvedValue({
+        kind: "rejected",
+        rejection: {
+          kind: "command-line",
+          reasons: ['Unknown template "nope". Available: widget'],
+        },
+      });
 
       await expect(
         command.run([], { config: CONFIGURATION_PATH, template: "nope" }),
-      ).rejects.toThrow('Unknown template "nope"');
-      expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected an unknown template",
-        undefined,
-        { template: "nope" },
-      );
-    });
-
-    it("logs and rejects the removed option", async () => {
-      vi.mocked(runService.generate).mockRejectedValue(
-        new RemovedGeneratorOptionError(),
-      );
-
-      await expect(
-        command.run(["--generator"], { config: CONFIGURATION_PATH }),
-      ).rejects.toThrow("--generator was removed");
-      expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected a removed option",
-        undefined,
-        { option: "--generator" },
-      );
-    });
-
-    // Reported rather than thrown: nothing was generated, and the reader's
-    // next move is to pass the flag the message named.
-    it("reports a run with no directory as a refused command line", async () => {
-      vi.mocked(runService.generate).mockRejectedValue(
-        new MissingDirectoryError("widget"),
-      );
-
-      await expect(
-        command.run([], { config: CONFIGURATION_PATH, template: "widget" }),
-      ).resolves.toBeUndefined();
-      expect(readExitCode()).toBe(1);
-      expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected a run with no directory",
-        undefined,
-        { template: "widget" },
-      );
-      expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected the command line",
-        undefined,
-        { reason: expect.stringContaining("--directory") as string },
-      );
-    });
-
-    it("reports a required input nobody could be asked for as a refused command line", async () => {
-      vi.mocked(runService.generate).mockRejectedValue(
-        new InputError("name is required. Pass --name."),
-      );
-
-      await expect(
-        command.run([], {
-          config: CONFIGURATION_PATH,
-          directory: "/tmp/out",
-          template: "widget",
-        }),
       ).resolves.toBeUndefined();
       expect(readExitCode()).toBe(1);
       expect(commandLogger.error).toHaveBeenCalledWith(
         "🚫 Rejected the command line",
         undefined,
-        { reason: expect.stringContaining("--name") as string },
+        { reason: 'Unknown template "nope". Available: widget' },
+      );
+      expect(commandLogger.info).not.toHaveBeenCalled();
+    });
+
+    it("reports a refused configuration and fails the command", async () => {
+      vi.mocked(runService.generate).mockResolvedValue({
+        kind: "rejected",
+        rejection: { kind: "configuration", reasons: ["ENOENT"] },
+      });
+
+      await command.run([], { config: CONFIGURATION_PATH });
+
+      expect(readExitCode()).toBe(1);
+      expect(commandLogger.error).toHaveBeenCalledWith(
+        "🚫 Rejected the configuration",
+        undefined,
+        { reason: "ENOENT" },
       );
     });
 
-    it("lets a failure that is not a refused command line propagate", async () => {
+    it("lets a failure of the tool itself propagate", async () => {
       vi.mocked(runService.generate).mockRejectedValue(
         new Error("Rendering failed."),
       );

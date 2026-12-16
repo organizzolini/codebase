@@ -6,7 +6,6 @@ describe("coinagerie-core index", () => {
   it("exports the language, vocabulary, and run modules and their services", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
-        "CheckService",
         "COLLECT_FORMATS",
         "CssModule",
         "CssService",

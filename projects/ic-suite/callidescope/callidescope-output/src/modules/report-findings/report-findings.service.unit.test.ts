@@ -22,7 +22,6 @@ const CLEAN_MODE: ReportFindingsArguments["mode"] = {
   checksDomBreadth: false,
   checksDomDepth: false,
   checksReports: false,
-  writes: false,
 };
 
 describe(ReportFindingsService, () => {

@@ -3,8 +3,8 @@ import ts from "typescript";
 
 import { ANONYMOUS_MEMBER_NAME } from "./callables.constants";
 
-import type { CallableDeclaration } from "./callables.types";
-import type { CallableKind, SourceLocation } from "@callidescope/interface";
+import type { CallableDeclaration, CallableKind } from "./callables.types";
+import type { SourceLocation } from "@callidescope/interface";
 
 /**
  * Gives every callable a stable identifier and a printable name.

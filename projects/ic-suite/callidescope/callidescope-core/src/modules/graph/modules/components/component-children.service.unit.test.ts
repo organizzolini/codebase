@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComponentChildrenService } from "./component-children.service";
 
-import type { ReactNode } from "@callidescope/interface";
+import type { ReactNode } from "../../graph.types";
 
 function buildNode(
   tagName: string,

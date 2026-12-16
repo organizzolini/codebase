@@ -49,7 +49,7 @@ export default async function gateBatchExecutor(
           planned,
           run: await runContext
             .get(RunService)
-            .mapGraphs(planned.options, args[3].root),
+            .mapWorkspace(planned.options, args[3].root),
         }),
       );
     }

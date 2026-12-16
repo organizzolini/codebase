@@ -1,12 +1,7 @@
 // 🏷️ Types
 
-import type {
-  CallableId,
-  ReactFrame,
-  ReactLimits,
-  ReactNode,
-  ReactTemplate,
-} from "@callidescope/interface";
+import type { ReactLimits, ReactNode, ReactTemplate } from "../../graph.types";
+import type { CallableId, ReactFrame } from "@callidescope/interface";
 
 /** Component members already expanded on the current recursive DOM path. */
 export interface DomExpansionState {

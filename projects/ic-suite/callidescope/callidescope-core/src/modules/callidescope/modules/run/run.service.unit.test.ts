@@ -2,6 +2,11 @@ import path from "node:path";
 
 import { ConfigurationService } from "@callidescope/input";
 import {
+  ConfigurationFileNotFoundError,
+  InputError,
+  UnknownConfigurationFileTypeError,
+} from "@callidescope/interface";
+import {
   MarkdownReportService,
   OutputJsonService,
   WriteDestinationsService,
@@ -12,11 +17,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AddressService } from "../../../callables/address.service";
+import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
-import {
-  CommandLineRejectedError,
-  UnresolvedEntryPointAddressError,
-} from "./run.constants";
 import { RunService } from "./run.service";
 
 import type { TraceOutcome } from "../../callidescope.types";
@@ -25,7 +27,7 @@ import type {
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   RunMode,
-} from "@callidescope/interface";
+} from "@callidescope/input";
 
 /** Builds a resolved configuration with no destinations configured. */
 function buildConfiguration(
@@ -174,7 +176,7 @@ describe(RunService, () => {
         },
       });
 
-      const prepared = await service.prepare({
+      const result = await service.prepare({
         options: { config: "callidescope.config.ts" },
         workingDirectory: "/workspace",
       });
@@ -183,40 +185,91 @@ describe(RunService, () => {
         { format: "json" },
         "/workspace",
       );
-      expect(prepared).toStrictEqual({
-        configuration,
-        format: "json",
-        mode: buildMode({ writes: true }),
-        requestedFormat: "json",
-        trace: {
-          authoredLimits: undefined,
+      expect(result).toStrictEqual({
+        failed: false,
+        prepared: {
           configuration,
-          configurationPath: "/workspace/callidescope.config.ts",
-          // Read off the configuration, which already merged the flag with the configured list.
-          directories: ["packages/one"],
-          limitOverrides: { maximumCallableDepth: 3 },
-          workspaceRoot: "/workspace",
+          format: "json",
+          mode: buildMode({ writes: true }),
+          requestedFormat: "json",
+          trace: {
+            authoredLimits: undefined,
+            configuration,
+            configurationPath: "/workspace/callidescope.config.ts",
+            // Read off the configuration, which already merged the flag with the configured list.
+            directories: ["packages/one"],
+            limitOverrides: { maximumCallableDepth: 3 },
+            workspaceRoot: "/workspace",
+          },
         },
       });
     });
 
     // Every reason at once, so one run names every flag to fix.
-    it("throws every reason the command line was refused for", async () => {
+    it("returns a command-line rejection naming every reason the command line was refused for", async () => {
       configurationService.resolveFormatOption.mockResolvedValue({});
       configurationService.prepareRun.mockResolvedValue({
         errors: ["--check needs a value", "--write cannot be combined"],
         run: undefined,
       });
 
-      const refusal = service.prepare({
-        options: { config: "callidescope.config.ts" },
-        workingDirectory: "/workspace",
+      await expect(
+        service.prepare({
+          options: { config: "callidescope.config.ts" },
+          workingDirectory: "/workspace",
+        }),
+      ).resolves.toStrictEqual({
+        failed: true,
+        rejection: {
+          kind: "command-line",
+          reasons: ["--check needs a value", "--write cannot be combined"],
+        },
       });
+    });
+  });
 
-      await expect(refusal).rejects.toThrow(CommandLineRejectedError);
-      await expect(refusal).rejects.toMatchObject({
-        reasons: ["--check needs a value", "--write cannot be combined"],
+  describe("prepare refusals", () => {
+    const options = { config: "callidescope.config.ts" };
+    const workingDirectory = "/workspace";
+
+    it("returns a command-line rejection when the format prompt is refused", async () => {
+      configurationService.resolveFormatOption.mockRejectedValue(
+        new InputError("An output format (--format) was not answered."),
+      );
+
+      await expect(
+        service.prepare({ options, workingDirectory }),
+      ).resolves.toStrictEqual({
+        failed: true,
+        rejection: {
+          kind: "command-line",
+          reasons: ["An output format (--format) was not answered."],
+        },
       });
+    });
+
+    it.each([
+      new ConfigurationFileNotFoundError("/workspace/callidescope.config.ts"),
+      new UnknownConfigurationFileTypeError("/workspace/callidescope.config.x"),
+    ])("returns a configuration rejection for $name", async (error: Error) => {
+      configurationService.resolveFormatOption.mockResolvedValue({});
+      configurationService.prepareRun.mockRejectedValue(error);
+
+      await expect(
+        service.prepare({ options, workingDirectory }),
+      ).resolves.toStrictEqual({
+        failed: true,
+        rejection: { kind: "configuration", reasons: [error.message] },
+      });
+    });
+
+    it("still throws what is the tool's own fault", async () => {
+      configurationService.resolveFormatOption.mockResolvedValue({});
+      configurationService.prepareRun.mockRejectedValue(new TypeError("bug"));
+
+      await expect(
+        service.prepare({ options, workingDirectory }),
+      ).rejects.toThrow(TypeError);
     });
   });
 
@@ -238,10 +291,13 @@ describe(RunService, () => {
         workspaceRoot: "/workspace",
       }),
     ).resolves.toStrictEqual({
-      configuration,
-      configurationPath: "/workspace/configuration/callidescope.config.ts",
-      directories: ["packages/one"],
-      workspaceRoot: "/workspace",
+      failed: false,
+      trace: {
+        configuration,
+        configurationPath: "/workspace/configuration/callidescope.config.ts",
+        directories: ["packages/one"],
+        workspaceRoot: "/workspace",
+      },
     });
     expect(configurationService.loadConfigurationFile).toHaveBeenCalledWith({
       configurationPath: path.resolve(
@@ -249,6 +305,37 @@ describe(RunService, () => {
         "configuration/callidescope.config.ts",
       ),
     });
+  });
+
+  it("returns a configuration rejection for a missing configuration file", async () => {
+    const error = new ConfigurationFileNotFoundError("/workspace/missing.ts");
+
+    configurationService.loadConfigurationFile.mockRejectedValue(error);
+
+    await expect(
+      service.plan({
+        configurationPath: "missing.ts",
+        directories: [],
+        workspaceRoot: "/workspace",
+      }),
+    ).resolves.toStrictEqual({
+      failed: true,
+      rejection: { kind: "configuration", reasons: [error.message] },
+    });
+  });
+
+  it("still throws what is the tool's own fault while planning", async () => {
+    configurationService.loadConfigurationFile.mockRejectedValue(
+      new TypeError("bug"),
+    );
+
+    await expect(
+      service.plan({
+        configurationPath: "a.ts",
+        directories: [],
+        workspaceRoot: "/workspace",
+      }),
+    ).rejects.toThrow(TypeError);
   });
 
   // 🖨️ Rendering
@@ -286,7 +373,10 @@ describe(RunService, () => {
 
       const run = { outcome: buildOutcome(), prepared: buildPrepared() };
 
-      expect(service.render(run)).toBe("# report");
+      expect(service.render(run)).toStrictEqual({
+        failed: false,
+        report: "# report",
+      });
       expect(service.sync(run)).toStrictEqual([]);
       expect(writeDestinationsService.syncDestinations).not.toHaveBeenCalled();
     });
@@ -348,29 +438,39 @@ describe(RunService, () => {
       );
     });
 
-    // Thrown before anything is rendered or written, like every other refusal.
-    it("refuses a run whose declared address named no callable, rendering nothing", () => {
+    // Returned before anything is rendered or written, like every other refusal.
+    it("returns a configuration rejection for a run whose declared address named no callable, rendering nothing", () => {
       configurationService.touchesFiles.mockReturnValue(true);
 
-      expect(() =>
-        service.render({
-          outcome: buildOutcome({
-            unresolvedAddresses: [
-              {
-                address: "a.ts#Gone",
-                projectName: "one",
-                resolution: { kind: "not-found" },
-              },
-              {
-                address: "bad",
-                projectName: undefined,
-                resolution: { kind: "invalid", reason: "needs a '#'" },
-              },
-            ],
-          }),
-          prepared: buildPrepared(),
+      const result = service.render({
+        outcome: buildOutcome({
+          unresolvedAddresses: [
+            {
+              address: "a.ts#Gone",
+              projectName: "one",
+              resolution: { kind: "not-found" },
+            },
+            {
+              address: "bad",
+              projectName: undefined,
+              resolution: { kind: "invalid", reason: "needs a '#'" },
+            },
+          ],
         }),
-      ).toThrow(UnresolvedEntryPointAddressError);
+        prepared: buildPrepared(),
+      });
+
+      expect(result).toStrictEqual({
+        failed: true,
+        rejection: {
+          kind: "configuration",
+          reasons: [
+            '2 declared entry points did not resolve. (1) one declares an entryPoints.addresses entry that resolves to nothing: "a.ts#Gone". ' +
+              `${ADDRESS_NOT_FOUND_ADVICE} ` +
+              "(2) the workspace configuration declares an invalid entryPoints.addresses entry. needs a '#'",
+          ],
+        },
+      });
       expect(markdownReportService.renderRun).not.toHaveBeenCalled();
       expect(writeDestinationsService.syncDestinations).not.toHaveBeenCalled();
     });
@@ -378,7 +478,7 @@ describe(RunService, () => {
     it.each([
       [
         { kind: "not-found" },
-        'one declares an entryPoints.addresses entry that resolves to nothing: "a.ts#Gone".',
+        `one declares an entryPoints.addresses entry that resolves to nothing: "a.ts#Gone". ${ADDRESS_NOT_FOUND_ADVICE}`,
       ],
       [
         { kind: "invalid", reason: "needs a '#'" },
@@ -393,16 +493,22 @@ describe(RunService, () => {
       (resolution, sentence) => {
         addressService.describeCandidates.mockReturnValue("Pick one.");
 
-        expect(() =>
-          service.render({
-            outcome: buildOutcome({
-              unresolvedAddresses: [
-                { address: "a.ts#Gone", projectName: "one", resolution },
-              ],
-            }),
-            prepared: buildPrepared(),
+        const result = service.render({
+          outcome: buildOutcome({
+            unresolvedAddresses: [
+              { address: "a.ts#Gone", projectName: "one", resolution },
+            ],
           }),
-        ).toThrow(sentence);
+          prepared: buildPrepared(),
+        });
+
+        expect(result).toStrictEqual({
+          failed: true,
+          rejection: {
+            kind: "configuration",
+            reasons: [sentence],
+          },
+        });
       },
     );
   });

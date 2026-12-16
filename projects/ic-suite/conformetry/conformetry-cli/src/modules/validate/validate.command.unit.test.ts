@@ -1,4 +1,4 @@
-import { RunService, UnknownTemplateError } from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,10 +15,10 @@ const CONFIGURATION_PATH = "configuration/ic-suite/conformetry.config.ts";
 
 const PASSED: ValidatedRun = {
   checkedCount: 2,
+  failed: false,
   failedCount: 0,
   failureMessage: undefined,
   kind: "validated",
-  ok: true,
   report: "All checked files conform.",
   unmatchedCount: 0,
 };
@@ -130,9 +130,9 @@ describe(ValidateCommand, () => {
     it("fails the command with the run's reason when an instance does not conform", async () => {
       vi.mocked(runService.validate).mockResolvedValue({
         ...PASSED,
+        failed: true,
         failedCount: 1,
         failureMessage: "Validation failed: /w scored 75%.",
-        ok: false,
         unmatchedCount: 1,
       });
 
@@ -174,22 +174,46 @@ describe(ValidateCommand, () => {
       expect(readExitCode()).toBeUndefined();
     });
 
-    it("logs and rejects an unknown template", async () => {
-      vi.mocked(runService.validate).mockRejectedValue(
-        new UnknownTemplateError({
-          availableTemplateNames: ["widget"],
-          templateName: "nope",
-        }),
-      );
+    it("reports a refused run and fails the command", async () => {
+      vi.mocked(runService.validate).mockResolvedValue({
+        kind: "rejected",
+        rejection: {
+          kind: "command-line",
+          reasons: ['Unknown template "nope". Available: widget'],
+        },
+      });
 
       await expect(
         command.run([], { config: CONFIGURATION_PATH, templates: ["nope"] }),
-      ).rejects.toThrow('Unknown template "nope"');
+      ).resolves.toBeUndefined();
+      expect(readExitCode()).toBe(1);
       expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected an unknown template",
+        "🚫 Rejected the command line",
         undefined,
-        { template: "nope" },
+        { reason: 'Unknown template "nope". Available: widget' },
       );
+      expect(commandLogger.info).not.toHaveBeenCalled();
+    });
+
+    it("reports a refused configuration and fails the command", async () => {
+      vi.mocked(runService.validate).mockResolvedValue({
+        kind: "rejected",
+        rejection: {
+          kind: "configuration",
+          reasons: [`${CONFIGURATION_PATH}: ENOENT: no such file`],
+        },
+      });
+
+      await expect(
+        command.run([], { config: CONFIGURATION_PATH }),
+      ).resolves.toBeUndefined();
+      expect(readExitCode()).toBe(1);
+      expect(commandLogger.error).toHaveBeenCalledWith(
+        "🚫 Rejected the configuration",
+        undefined,
+        { reason: `${CONFIGURATION_PATH}: ENOENT: no such file` },
+      );
+      expect(commandLogger.info).not.toHaveBeenCalled();
     });
 
     it("lets any other failure propagate without a log line", async () => {

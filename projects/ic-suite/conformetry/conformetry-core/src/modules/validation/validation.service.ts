@@ -12,13 +12,13 @@ import { ValidationFindingsService } from "./validation-findings.service";
 import { ValidationScoringService } from "./validation-scoring.service";
 
 import type { MatchedInstance } from "../instance-discovery/instance-discovery.types";
+import type { ConformetryLanguageValidator } from "../languages/languages.types";
 import type {
   InstanceFileResults,
   PlaceholderInference,
   RunValidationArguments,
   RunValidationResult,
 } from "./validation.types";
-import type { ConformetryLanguageValidator } from "@conformetry/interface";
 
 /**
  * Runs a conformetry validation: matches instances, checks files, then compares contents.

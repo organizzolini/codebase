@@ -193,7 +193,7 @@ describe(BoundaryCheckService, () => {
       nxProjects: [{ kind: "acyclic", name: "no-cycles" }],
     });
 
-    await service.run({
+    await service.judgeBoundaries({
       ...context,
       buildProjects: [...PROJECTS, DEPENDENCY],
       projects: [...PROJECTS, DEPENDENCY],
@@ -207,7 +207,7 @@ describe(BoundaryCheckService, () => {
   });
 
   it("builds no graph at all when no rule is declared", async () => {
-    const outcome = await service.run(buildContext());
+    const outcome = await service.judgeBoundaries(buildContext());
 
     expect(outcome).toStrictEqual({ failures: [], violations: [] });
     expect(workspaceGraphService.buildWorkspaceGraph).not.toHaveBeenCalled();
@@ -219,7 +219,9 @@ describe(BoundaryCheckService, () => {
   it("judges the Nx level and reports what it found", async () => {
     reportedViolations.push(VIOLATION);
 
-    const outcome = await service.run(buildContext({ nxProjects: RULE_LIST }));
+    const outcome = await service.judgeBoundaries(
+      buildContext({ nxProjects: RULE_LIST }),
+    );
 
     expect(outcome.violations).toStrictEqual([
       { ...VIOLATION, verdict: "fail" },
@@ -236,7 +238,9 @@ describe(BoundaryCheckService, () => {
       },
     );
 
-    const outcome = await service.run(buildContext({ nxProjects: RULE_LIST }));
+    const outcome = await service.judgeBoundaries(
+      buildContext({ nxProjects: RULE_LIST }),
+    );
 
     expect(outcome.failures).toStrictEqual([
       { error: "boom", level: "nxProjects", projects: ["a"], verdict: "fail" },
@@ -260,7 +264,7 @@ describe(BoundaryCheckService, () => {
       projectName: "a",
     });
 
-    await service.run(buildContext({ nestjsModules: RULE_LIST }));
+    await service.judgeBoundaries(buildContext({ nestjsModules: RULE_LIST }));
 
     expect(evaluatedGraphs[0]?.level).toBe("nestjsModules");
     expect(evaluatedGraphs[0]?.scope).toBe("a");
@@ -292,7 +296,7 @@ describe(BoundaryCheckService, () => {
       projectName: "b",
     });
 
-    const outcome = await service.run(
+    const outcome = await service.judgeBoundaries(
       buildContext({ nestjsModules: RULE_LIST }),
     );
 
@@ -323,7 +327,7 @@ describe(BoundaryCheckService, () => {
       "boom",
     );
 
-    const outcome = await service.run(
+    const outcome = await service.judgeBoundaries(
       buildContext({ nestjsModules: RULE_LIST }),
     );
 
@@ -352,7 +356,9 @@ describe(BoundaryCheckService, () => {
       projectName: "a",
     });
 
-    await service.run(buildContext({ fileImports: { typescript: RULE_LIST } }));
+    await service.judgeBoundaries(
+      buildContext({ fileImports: { typescript: RULE_LIST } }),
+    );
 
     expect(evaluatedGraphs[0]?.level).toBe("typescript");
     expect(evaluatedGraphs[0]?.scope).toBe("a");
@@ -370,7 +376,7 @@ describe(BoundaryCheckService, () => {
       throw new Error("boom");
     });
 
-    const outcome = await service.run(
+    const outcome = await service.judgeBoundaries(
       buildContext({ fileImports: { typescript: RULE_LIST } }),
     );
 
@@ -395,7 +401,9 @@ describe(BoundaryCheckService, () => {
       projectName: "a",
     });
 
-    await service.run(buildContext({ fileImports: { python: RULE_LIST } }));
+    await service.judgeBoundaries(
+      buildContext({ fileImports: { python: RULE_LIST } }),
+    );
 
     expect(evaluatedGraphs[0]?.level).toBe("python");
     expect(evaluatedGraphs[0]?.scope).toBe("a");
@@ -409,7 +417,7 @@ describe(BoundaryCheckService, () => {
       throw new Error("boom");
     });
 
-    const outcome = await service.run(
+    const outcome = await service.judgeBoundaries(
       buildContext({ fileImports: { python: RULE_LIST } }),
     );
 
@@ -424,7 +432,7 @@ describe(BoundaryCheckService, () => {
   });
 
   it("judges every level a rule was declared for, in one run", async () => {
-    await service.run(
+    await service.judgeBoundaries(
       buildContext({
         fileImports: { python: [RULE], typescript: [RULE] },
         nestjsModules: [RULE],
@@ -441,14 +449,18 @@ describe(BoundaryCheckService, () => {
   // boundaries.fileImports nests by language: a rule declared for one
   // language must not reach the other's builder at all.
   it("judges only the TypeScript level when fileImports declares no Python rules", async () => {
-    await service.run(buildContext({ fileImports: { typescript: RULE_LIST } }));
+    await service.judgeBoundaries(
+      buildContext({ fileImports: { typescript: RULE_LIST } }),
+    );
 
     expect(typescriptService.discoverProjects).toHaveBeenCalledTimes(1);
     expect(pythonService.discoverProjects).not.toHaveBeenCalled();
   });
 
   it("judges only the Python level when fileImports declares no TypeScript rules", async () => {
-    await service.run(buildContext({ fileImports: { python: RULE_LIST } }));
+    await service.judgeBoundaries(
+      buildContext({ fileImports: { python: RULE_LIST } }),
+    );
 
     expect(pythonService.discoverProjects).toHaveBeenCalledTimes(1);
     expect(typescriptService.discoverProjects).not.toHaveBeenCalled();
@@ -481,7 +493,7 @@ describe(BoundaryCheckService, () => {
       projectName: "a",
     });
 
-    await service.run(
+    await service.judgeBoundaries(
       buildContext({
         fileImports: { python: RULE_LIST, typescript: RULE_LIST },
       }),
@@ -496,7 +508,7 @@ describe(BoundaryCheckService, () => {
   // 🎛️ Graph-type toggles
 
   it("skips the nxProjects level when nxProjects is disabled, even with a declared rule", async () => {
-    const outcome = await service.run(
+    const outcome = await service.judgeBoundaries(
       buildContext(
         { nxProjects: RULE_LIST },
         new Set(["fileImports", "nestjsModules"]),
@@ -508,7 +520,7 @@ describe(BoundaryCheckService, () => {
   });
 
   it("skips the nestjsModules level when nestjsModules is disabled", async () => {
-    await service.run(
+    await service.judgeBoundaries(
       buildContext(
         { nestjsModules: RULE_LIST },
         new Set(["fileImports", "nxProjects"]),
@@ -520,7 +532,7 @@ describe(BoundaryCheckService, () => {
   });
 
   it("skips both fileImports levels when fileImports is disabled", async () => {
-    await service.run(
+    await service.judgeBoundaries(
       buildContext(
         { fileImports: { python: RULE_LIST, typescript: RULE_LIST } },
         new Set(["nestjsModules", "nxProjects"]),
@@ -535,7 +547,9 @@ describe(BoundaryCheckService, () => {
   it("still judges every level enabled by default, with no toggle given", async () => {
     reportedViolations.push(VIOLATION);
 
-    const outcome = await service.run(buildContext({ nxProjects: RULE_LIST }));
+    const outcome = await service.judgeBoundaries(
+      buildContext({ nxProjects: RULE_LIST }),
+    );
 
     expect(outcome.violations).toStrictEqual([
       { ...VIOLATION, verdict: "fail" },
@@ -569,7 +583,7 @@ describe(BoundaryCheckService, () => {
     it("notes a violation charged only to a dependency", async () => {
       reportedViolations.push({ ...VIOLATION, projects: ["b"] });
 
-      const outcome = await service.run(
+      const outcome = await service.judgeBoundaries(
         buildNarrowedContext({ nxProjects: RULE_LIST }),
       );
 
@@ -582,7 +596,7 @@ describe(BoundaryCheckService, () => {
     it("fails a violation charged to a judged project and a dependency alike", async () => {
       reportedViolations.push({ ...VIOLATION, projects: ["a", "b"] });
 
-      const outcome = await service.run(
+      const outcome = await service.judgeBoundaries(
         buildNarrowedContext({ nxProjects: RULE_LIST }),
       );
 
@@ -592,7 +606,7 @@ describe(BoundaryCheckService, () => {
     });
 
     it("discovers every per-project level over the build set", async () => {
-      await service.run(
+      await service.judgeBoundaries(
         buildNarrowedContext({
           fileImports: { python: RULE_LIST, typescript: RULE_LIST },
           nestjsModules: RULE_LIST,
@@ -625,7 +639,7 @@ describe(BoundaryCheckService, () => {
         new Error("boom"),
       );
 
-      const outcome = await service.run(
+      const outcome = await service.judgeBoundaries(
         buildNarrowedContext({ nestjsModules: RULE_LIST }),
       );
 
@@ -663,7 +677,7 @@ describe(BoundaryCheckService, () => {
         error,
       );
 
-      const outcome = await service.run(
+      const outcome = await service.judgeBoundaries(
         buildNarrowedContext({ nestjsModules: RULE_LIST }),
       );
 

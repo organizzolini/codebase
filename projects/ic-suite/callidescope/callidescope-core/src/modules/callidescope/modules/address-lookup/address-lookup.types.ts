@@ -1,10 +1,8 @@
 // 🏷️ Types
 
-import type { LocateOutcome } from "../../callidescope.types";
-import type {
-  CallidescopeOutputFormat,
-  ResolvedCallidescopeConfiguration,
-} from "@callidescope/interface";
+import type { LocateOutcome, RunRejection } from "../../callidescope.types";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
 /** A traced workspace, shared by the completion list and the lookup. */
 export interface LocatedWorkspace {
@@ -14,6 +12,11 @@ export interface LocatedWorkspace {
   readonly located: LocateOutcome;
   readonly workspaceRoot: string;
 }
+
+/** A workspace traced for a lookup, or refused before tracing. */
+export type LocateResult =
+  | { readonly failed: false; readonly workspace: LocatedWorkspace }
+  | { readonly failed: true; readonly rejection: RunRejection };
 
 /** Arguments for matching an address against an already-traced workspace. */
 export interface ResolveLocatedAddressArguments {

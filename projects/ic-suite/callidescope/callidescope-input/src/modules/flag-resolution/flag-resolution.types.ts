@@ -1,10 +1,10 @@
 // 🏷️ Types
 
-import type { CallidescopeLimitOverrides } from "../configuration/configuration.types";
 import type {
-  CallidescopeOutputFormat,
+  CallidescopeLimitOverrides,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/interface";
+} from "../configuration/configuration.types";
+import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
 /** Parsed command-line flags, minus `--config`, which picks the file. */
 export interface CallidescopeRunFlags {

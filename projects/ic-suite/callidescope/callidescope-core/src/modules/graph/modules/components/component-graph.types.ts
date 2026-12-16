@@ -4,13 +4,8 @@ import type {
   CallableCollection,
   DiscoveredCallable,
 } from "../../../callables/callables.types";
-import type {
-  CallableId,
-  ReactFrame,
-  ReactLimits,
-  ReactNode,
-  ReactTemplate,
-} from "@callidescope/interface";
+import type { ReactLimits, ReactNode, ReactTemplate } from "../../graph.types";
+import type { CallableId, ReactFrame } from "@callidescope/interface";
 import type ts from "typescript";
 
 /** Arguments for reading one component's JSX template. */

@@ -7,11 +7,11 @@ import { Injectable } from "@nestjs/common";
 import { RenderingService } from "../rendering/rendering.service";
 
 import type { Substitutions } from "../rendering/rendering.types";
-import type { TemplateDefinition } from "./template-discovery.types";
 import type {
-  ConformetryConfiguration,
   PreparedValidationDocument,
-} from "@conformetry/interface";
+  TemplateDefinition,
+} from "./template-discovery.types";
+import type { ConformetryConfiguration } from "@conformetry/interface";
 
 /**
  * Reads template folders and maps their files onto instance files.

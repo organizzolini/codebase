@@ -77,7 +77,7 @@ describe(gateExecutor, () => {
 
     await gateExecutor(OPTIONS, buildContext("alpha"));
 
-    expect(run.mapGraphs).toHaveBeenCalledExactlyOnceWith(
+    expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
       {
         check: "boundaries",
         config: path.resolve("/workspace", "codependix.config.ts"),
@@ -104,7 +104,7 @@ describe(gateExecutor, () => {
       buildContext("alpha"),
     );
 
-    expect(run.mapGraphs).toHaveBeenCalledWith(
+    expect(run.mapWorkspace).toHaveBeenCalledWith(
       expect.objectContaining({
         dependencies: false,
         projects: "beta,gamma",
@@ -159,7 +159,7 @@ describe(gateExecutor, () => {
         buildContext("alpha", true),
       ),
     ).rejects.toThrow("cache: false");
-    expect(run.mapGraphs).not.toHaveBeenCalled();
+    expect(run.mapWorkspace).not.toHaveBeenCalled();
     expect(run.closed()).toBe(run.opened());
   });
 
@@ -168,7 +168,7 @@ describe(gateExecutor, () => {
 
     await gateExecutor({ ...OPTIONS, tags: ["type:package"] }, buildContext());
 
-    expect(run.mapGraphs).toHaveBeenCalledWith(
+    expect(run.mapWorkspace).toHaveBeenCalledWith(
       expect.objectContaining({ projects: undefined, tags: "type:package" }),
       "/workspace",
     );

@@ -1,4 +1,4 @@
-import { AddressLookupService, AddressProblemsError } from "@callidescope/core";
+import { AddressLookupService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
@@ -7,6 +7,7 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   readRefusalHeadline,
+  readRejectionHeadline,
   REJECTED_ADDRESS,
 } from "../callidescope/callidescope.constants";
 
@@ -48,26 +49,34 @@ export class BreadthCommand extends CommandRunner {
     // Traced before the addresses are read, not after: the trace is what the
     // prompt completes against, and it is the same trace the lookup needs, so
     // asking first would either offer nothing or cost a second one.
-    const workspace = await this.addressLookupService.locate(
+    const located = await this.addressLookupService.locate(
       resolvedOptions,
       process.cwd(),
     );
+
+    if (located.failed) {
+      this.reject(readRejectionHeadline(located.rejection), {
+        reason: located.rejection.reasons.join(" "),
+      });
+      return;
+    }
+
+    const { workspace } = located;
     const addresses = await this.resolveAddresses({
       options: resolvedOptions,
       workspace,
     });
+    const rendered = this.addressLookupService.renderBreadth({
+      addresses,
+      workspace,
+    });
 
-    try {
-      process.stdout.write(
-        this.addressLookupService.renderBreadth({ addresses, workspace }),
-      );
-    } catch (error) {
-      if (!(error instanceof AddressProblemsError)) {
-        throw error;
-      }
-
-      this.reject(REJECTED_ADDRESS, { problems: error.problems });
+    if (rendered.failed) {
+      this.reject(REJECTED_ADDRESS, { problems: rendered.rejection.reasons });
+      return;
     }
+
+    process.stdout.write(rendered.report);
   }
 
   /**

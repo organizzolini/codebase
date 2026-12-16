@@ -1,11 +1,13 @@
 // 🏷️ Types
 
 import type { Substitutions } from "../rendering/rendering.types";
-import type { TemplateDefinition } from "../template-discovery/template-discovery.types.js";
+import type {
+  PreparedValidationDocument,
+  TemplateDefinition,
+} from "../template-discovery/template-discovery.types";
 import type {
   ConformetryConfiguration,
   ConformetryInstanceGroup,
-  PreparedValidationDocument,
 } from "@conformetry/interface";
 
 /** Arguments for expanding instance groups into the instances inside one root. */

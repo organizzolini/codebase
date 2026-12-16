@@ -7,6 +7,7 @@ import {
   RunService,
 } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
+import { ConfigurationFileNotFoundError } from "@callidescope/interface";
 import {
   MarkdownReportService,
   OutputJsonService,
@@ -28,14 +29,16 @@ import { PluginService } from "./plugin.service";
 import type { ResolvedTraceScope } from "./plugin.types";
 import type { TraceOutcome } from "@callidescope/core";
 import type {
+  ProjectLimits,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+} from "@callidescope/input";
+import type {
   CallGraphResult,
   CallGraphSummary,
   DeepStackFinding,
-  ProjectLimits,
-  ProjectLimitsLookup,
   ProjectReport,
   ReactResult,
-  ResolvedCallidescopeConfiguration,
   WideCallableFinding,
 } from "@callidescope/interface";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
@@ -718,6 +721,24 @@ describe(PluginService, () => {
       markdownReportService.renderRun.mockReturnValue("# Report");
     }
 
+    it("reports a missing configuration file as a failed trace, tracing nothing", async () => {
+      expect.hasAssertions();
+
+      const error = new ConfigurationFileNotFoundError("/workspace/missing.ts");
+
+      configurationService.loadConfigurationFile.mockRejectedValue(error);
+
+      await expect(
+        service.runTrace({
+          configurationPath: "missing.ts",
+          directories: ["packages/alpha"],
+          judgedProjectNames: ["packages/alpha"],
+          workspaceRoot: "/workspace",
+        }),
+      ).resolves.toStrictEqual({ ok: false, report: error.message });
+      expect(callidescopeService.trace).not.toHaveBeenCalled();
+    });
+
     it("traces the directories it was given and renders the report", async () => {
       expect.hasAssertions();
 
@@ -896,6 +917,24 @@ describe(PluginService, () => {
       });
       markdownReportService.renderFindings.mockReturnValue("## Findings");
     }
+
+    it("reports a missing configuration file as a failed gate, tracing nothing", async () => {
+      expect.hasAssertions();
+
+      const error = new ConfigurationFileNotFoundError("/workspace/missing.ts");
+
+      configurationService.loadConfigurationFile.mockRejectedValue(error);
+
+      await expect(
+        service.runGate({
+          configurationPath: "missing.ts",
+          directories: ["packages/alpha"],
+          judgedProjectNames: ["packages/alpha"],
+          workspaceRoot: "/workspace",
+        }),
+      ).resolves.toStrictEqual({ ok: false, report: error.message });
+      expect(callidescopeService.trace).not.toHaveBeenCalled();
+    });
 
     it("passes a workspace with nothing over a limit", async () => {
       expect.hasAssertions();
@@ -1270,6 +1309,42 @@ describe(PluginService, () => {
         false,
         false,
       ]);
+    });
+
+    it("answers every task with the refusal when the configuration file is missing", async () => {
+      expect.hasAssertions();
+
+      configurationService.loadConfigurationFile.mockRejectedValue(
+        new ConfigurationFileNotFoundError("/workspace/missing.ts"),
+      );
+
+      const results = await service.runGateBatch({
+        configurationPath: "missing.ts",
+        tasks: [
+          {
+            directories: ["packages/alpha"],
+            id: "alpha:gate",
+            judgedProjectNames: ["packages/alpha"],
+          },
+          {
+            directories: ["packages/beta"],
+            id: "beta:gate",
+            judgedProjectNames: ["packages/beta"],
+          },
+        ],
+        workspaceRoot: "/workspace",
+      });
+      const refused = {
+        ok: false,
+        report: new ConfigurationFileNotFoundError("/workspace/missing.ts")
+          .message,
+      };
+
+      expect(results).toStrictEqual({
+        "alpha:gate": refused,
+        "beta:gate": refused,
+      });
+      expect(callidescopeService.trace).not.toHaveBeenCalled();
     });
 
     it("answers a batch of no tasks without tracing", async () => {

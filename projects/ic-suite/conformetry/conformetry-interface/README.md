@@ -20,7 +20,7 @@ npm install --save-dev @conformetry/interface
 
 | File | Responsibility |
 | ---- | -------------- |
-| `conformetry-interface.types.ts` | The configuration and generator shapes, the structured `ConformetryDifference` and its unions, the inventory shapes (templates, instances, pairings), the `ConformetryLanguageValidator` contract with the document, payload and result shapes it speaks, and `InstanceScore` |
+| `conformetry-interface.types.ts` | The configuration and generator shapes, the structured `ConformetryDifference` and its unions, the file results a report prints, the inventory shapes (templates, instances, pairings), and `InstanceScore` |
 | `conformetry-interface.constants.ts` | `DEFAULT_ERROR_WEIGHT`, `PERFECT_SCORE`, and the errors a user is refused with: `InputError`, `ConfigurationPathRequiredError`, `MissingTemplateError`, `UnknownConfigurationFileTypeError` |
 
 The behavior these types describe lives above them. The difference and scoring
@@ -36,24 +36,13 @@ for these.
 
 ## Writing a language validator
 
-A validator supplies a descriptor and a single-document comparison. Extension
-filtering, grouping differences under their file, and assembling the result are
-handled once by `RunnerService` in `@conformetry/core`, so a language
-package contains only its comparison logic:
-
-```ts
-@Injectable()
-export class ExampleValidatorService implements ConformetryLanguageValidator {
-  public readonly descriptor = EXAMPLE_VALIDATOR_DESCRIPTOR;
-
-  public validateDocument(
-    document: PreparedValidationDocument,
-  ): DocumentValidationResult {
-    // compare document.renderedTemplate against document.instance
-    return { differences, totalWeight };
-  }
-}
-```
+A validator supplies a descriptor and a single-document comparison. The
+`ConformetryLanguageValidator` contract, with the document and result shapes it
+speaks, lives in [`@conformetry/core`](../conformetry-core/README.md), beside
+the validators that implement it: no user writes one, so it is not part of this
+package. Extension filtering, grouping differences under their file, and
+assembling the result are handled once by `RunnerService`, so a validator
+contains only its comparison logic.
 
 ## Weight and score
 
@@ -93,15 +82,13 @@ file conform. Prefer populating `instanceLine`/`templateLine` (or
 ## Exports
 
 Values: `ConfigurationPathRequiredError`, `DEFAULT_ERROR_WEIGHT`, `InputError`,
-`MissingTemplateError`, `PERFECT_SCORE`, `UnknownConfigurationFileTypeError`, `ConformetryInterfaceModule`
-and `ConformetryInterfaceService`. Types: `ConformetryDifference`, `ConformetryDifferenceLanguage`,
-`ConformetryDifferenceType`, `ConformetryLanguageValidator`, `DirectoryEntry`,
-`DocumentValidationResult`, `FileSystemAdapter`, `GeneratorDefinition`,
-`GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks`, `InstanceScore`,
-`InventoriedInstance`, `InventoriedPairing`, `InventoriedTemplate`,
-`LanguageValidatorDescriptor`, `LanguageValidatorResult`,
-`PreparedValidationDocument`, `PreparedValidationPayload`, and
-`ValidationFileResult`, among others.
+`MissingTemplateError`, `PERFECT_SCORE`, `UnknownConfigurationFileTypeError`,
+`ConformetryInterfaceModule` and `ConformetryInterfaceService`. Types:
+`ConformetryDifference`, `ConformetryDifferenceLanguage`,
+`ConformetryDifferenceType`, `DirectoryEntry`, `FileSystemAdapter`,
+`GeneratorDefinition`, `GeneratorHook`, `GeneratorHookContext`,
+`GeneratorHooks`, `InstanceScore`, `InventoriedInstance`, `InventoriedPairing`,
+`InventoriedTemplate`, and `ValidationFileResult`, among others.
 
 ## Test
 

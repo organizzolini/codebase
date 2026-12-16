@@ -22,7 +22,7 @@ export interface GraphTypePassOutcome extends GraphRunOutcome {
   workspaceEntry: CombinedGraphEntry | undefined;
 }
 
-/** What `GraphRunService.run` resolves: delivery outcome and combined-output data. */
+/** What `GraphRunService.exportGraphs` resolves: delivery outcome and combined-output data. */
 export interface MapRunResult {
   combinedGraphs: CombinedGraphExports;
   outcome: GraphRunOutcome;

@@ -182,7 +182,7 @@ describe(ProjectGraphsService, () => {
     expect(instance).toBeInstanceOf(ProjectGraphsService);
   });
 
-  describe("runNxProjectsGraphs", () => {
+  describe("exportNxProjectsGraphs", () => {
     /** Neighborhoods built for the one fixture project. */
     function neighborhoods(): Map<string, Neighborhood> {
       return new Map([["codependix-nx", NEIGHBORHOOD]]);
@@ -195,7 +195,7 @@ describe(ProjectGraphsService, () => {
         target: "none",
       });
 
-      const outcome = service.runNxProjectsGraphs({
+      const outcome = service.exportNxProjectsGraphs({
         context: buildContext(),
         neighborhoods: neighborhoods(),
       });
@@ -210,7 +210,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.runNxProjectsGraphs({
+      const outcome = service.exportNxProjectsGraphs({
         context: buildContext(),
         neighborhoods: neighborhoods(),
       });
@@ -246,7 +246,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.runNxProjectsGraphs({
+      const outcome = service.exportNxProjectsGraphs({
         context: buildContext({ mode: "check" }),
         neighborhoods: neighborhoods(),
       });
@@ -289,7 +289,7 @@ describe(ProjectGraphsService, () => {
         target: "markdown",
       });
 
-      const outcome = service.runNxProjectsGraphs({
+      const outcome = service.exportNxProjectsGraphs({
         context: buildContext(),
         neighborhoods: neighborhoods(),
       });
@@ -328,7 +328,7 @@ describe(ProjectGraphsService, () => {
               },
       );
 
-      const outcome = service.runNxProjectsGraphs({
+      const outcome = service.exportNxProjectsGraphs({
         context: buildContext({
           mode: "check",
           projects: [
@@ -362,7 +362,7 @@ describe(ProjectGraphsService, () => {
     });
   });
 
-  describe("runNestjsModulesProjects", () => {
+  describe("exportNestjsModulesProjects", () => {
     /** Builds a context whose one project is `codependix-cli`. */
     function buildNestjsContext(
       overrides: Partial<GraphRunContext> = {},
@@ -383,7 +383,7 @@ describe(ProjectGraphsService, () => {
       });
 
       const outcome =
-        await service.runNestjsModulesProjects(buildNestjsContext());
+        await service.exportNestjsModulesProjects(buildNestjsContext());
 
       expect(outcome).toStrictEqual({ failures: [], results: [] });
     });
@@ -395,7 +395,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      await service.runNestjsModulesProjects(buildNestjsContext());
+      await service.exportNestjsModulesProjects(buildNestjsContext());
 
       expect(nestjsProjectService.exploreProject).toHaveBeenCalledWith({
         absoluteRoot: projectRoot,
@@ -413,7 +413,7 @@ describe(ProjectGraphsService, () => {
       });
 
       const outcome =
-        await service.runNestjsModulesProjects(buildNestjsContext());
+        await service.exportNestjsModulesProjects(buildNestjsContext());
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -441,7 +441,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = await service.runNestjsModulesProjects(
+      const outcome = await service.exportNestjsModulesProjects(
         buildNestjsContext({ mode: "check" }),
       );
 
@@ -484,7 +484,7 @@ describe(ProjectGraphsService, () => {
       });
 
       const outcome =
-        await service.runNestjsModulesProjects(buildNestjsContext());
+        await service.exportNestjsModulesProjects(buildNestjsContext());
 
       expect(outcome.results[0]?.isCurrent).toBe(true);
 
@@ -501,7 +501,7 @@ describe(ProjectGraphsService, () => {
         target: "both",
       });
 
-      await service.runNestjsModulesProjects(buildNestjsContext());
+      await service.exportNestjsModulesProjects(buildNestjsContext());
 
       await expect(
         readFile(path.join(projectRoot, "codependix-cli.json"), "utf8"),
@@ -541,7 +541,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = await service.runNestjsModulesProjects(
+      const outcome = await service.exportNestjsModulesProjects(
         buildNestjsContext({
           projects: [
             { absoluteRoot: projectRoot, name: "codependix-cli", tags: [] },
@@ -571,7 +571,7 @@ describe(ProjectGraphsService, () => {
     });
   });
 
-  describe("runFileImportsProjects", () => {
+  describe("exportFileImportsProjects", () => {
     /** Builds a context whose one project is `codependix-imports`. */
     function buildImportsContext(
       overrides: Partial<GraphRunContext> = {},
@@ -591,7 +591,7 @@ describe(ProjectGraphsService, () => {
         target: "none",
       });
 
-      const outcome = service.runFileImportsProjects(buildImportsContext());
+      const outcome = service.exportFileImportsProjects(buildImportsContext());
 
       expect(outcome).toStrictEqual({ failures: [], results: [] });
     });
@@ -603,7 +603,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      service.runFileImportsProjects(buildImportsContext());
+      service.exportFileImportsProjects(buildImportsContext());
 
       expect(typescriptService.discoverProjects).toHaveBeenCalledWith(
         expect.anything(),
@@ -623,7 +623,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.runFileImportsProjects(buildImportsContext());
+      const outcome = service.exportFileImportsProjects(buildImportsContext());
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -654,7 +654,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.runFileImportsProjects(
+      const outcome = service.exportFileImportsProjects(
         buildImportsContext({ mode: "check" }),
       );
 
@@ -696,7 +696,7 @@ describe(ProjectGraphsService, () => {
         target: "markdown",
       });
 
-      const outcome = service.runFileImportsProjects(buildImportsContext());
+      const outcome = service.exportFileImportsProjects(buildImportsContext());
 
       expect(outcome.results[0]?.isCurrent).toBe(true);
 
@@ -713,7 +713,7 @@ describe(ProjectGraphsService, () => {
         target: "both",
       });
 
-      service.runFileImportsProjects(buildImportsContext());
+      service.exportFileImportsProjects(buildImportsContext());
 
       await expect(
         readFile(path.join(projectRoot, "codependix-imports.json"), "utf8"),
@@ -754,7 +754,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.runFileImportsProjects(
+      const outcome = service.exportFileImportsProjects(
         buildImportsContext({
           projects: [
             { absoluteRoot: projectRoot, name: "codependix-imports", tags: [] },
@@ -795,7 +795,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.runFileImportsProjects(buildImportsContext());
+      const outcome = service.exportFileImportsProjects(buildImportsContext());
 
       expect(outcome.failures).toStrictEqual([
         { error: "boom", projectName: "codependix-imports" },

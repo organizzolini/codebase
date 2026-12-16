@@ -32,7 +32,7 @@ export default async function gateExecutor(
     const gateService = runContext.get(GateService);
 
     verdict = gateService.judgeRun(
-      await runContext.get(RunService).mapGraphs(
+      await runContext.get(RunService).mapWorkspace(
         gateService.prepareRun({
           cached: targetConfiguration?.cache === true,
           options,

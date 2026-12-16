@@ -99,17 +99,34 @@ describe(PathCommand, () => {
     it("logs every rejection and fails", async () => {
       vi.mocked(runService.findPath).mockResolvedValue({
         content: undefined,
-        rejections: ["first reason", "second reason"],
+        rejection: {
+          kind: "command-line",
+          reasons: ["first reason", "second reason"],
+        },
       });
 
       await command.run(["only-one"]);
 
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "🕸️ Rejected the command line",
-        undefined,
-        { reasons: ["first reason", "second reason"] },
-      );
-      expect(readExitCode()).toBe(1);
+      expect(reportingService.reportRejection).toHaveBeenCalledWith({
+        kind: "command-line",
+        reasons: ["first reason", "second reason"],
+      });
+    });
+
+    it("reports a configuration rejection the same way", async () => {
+      const rejection = {
+        kind: "configuration",
+        reasons: ["Configuration file not found: missing.config.ts"],
+      } as const;
+
+      vi.mocked(runService.findPath).mockResolvedValue({
+        content: undefined,
+        rejection,
+      });
+
+      await command.run(["app", "lib"], { config: "missing.config.ts" });
+
+      expect(reportingService.reportRejection).toHaveBeenCalledWith(rejection);
     });
 
     it("runs the service for the working directory and prints the report", async () => {
@@ -117,7 +134,7 @@ describe(PathCommand, () => {
 
       vi.mocked(runService.findPath).mockResolvedValue({
         content: "`app` → `lib`",
-        rejections: [],
+        rejection: undefined,
       });
 
       await command.run(["app", "lib"], { format: "markdown" });

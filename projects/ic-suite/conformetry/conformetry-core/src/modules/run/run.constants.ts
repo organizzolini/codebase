@@ -1,5 +1,4 @@
-import { missingDirectoryError } from "@conformetry/input";
-import { InputError } from "@conformetry/interface";
+import type { RejectedRun } from "./run.types";
 
 // 🔐 Private Constants
 
@@ -24,47 +23,43 @@ export const NO_TEMPLATES_MESSAGE =
 export const NO_TEMPLATE_MATCHES_MESSAGE =
   "No template explains those paths. Either they are not generated code, or they have drifted past recognition.";
 
-/** A run with no output directory; names the generator that was asked for. */
-export class MissingDirectoryError extends Error {
-  public constructor(generatorName: string) {
-    super(missingDirectoryError({ generatorName }).message);
-    this.generatorName = generatorName;
-    this.name = "MissingDirectoryError";
-  }
+/** Refuses the retired `--generator` flag, which commander would accept silently. */
+export const REMOVED_GENERATOR_OPTION_MESSAGE =
+  "--generator was removed. Pass --template instead: it is the word the configuration, the templates command, and the conformance report already use.";
 
-  public readonly generatorName: string;
-}
+/** A run refused for what the user typed. */
+export const rejectCommandLine = (reason: string): RejectedRun => ({
+  kind: "rejected",
+  rejection: { kind: "command-line", reasons: [reason] },
+});
 
-/** The retired `--generator` flag, which commander would accept silently. */
-export class RemovedGeneratorOptionError extends Error {
-  public constructor() {
-    super(
-      "--generator was removed. Pass --template instead: it is the word the configuration, the templates command, and the conformance report already use.",
-    );
-    this.name = "RemovedGeneratorOptionError";
-  }
-}
-
-/** An unknown template name, so a run cannot pass vacuously. */
-export class UnknownTemplateError extends Error {
-  public constructor(args: {
-    availableTemplateNames: readonly string[];
-    templateName: string;
-  }) {
-    super(
-      `Unknown template "${args.templateName}". Available: ${args.availableTemplateNames.join(", ")}`,
-    );
-    this.templateName = args.templateName;
-    this.name = "UnknownTemplateError";
-  }
-
-  public readonly templateName: string;
-}
+/** A run refused for a configuration that could not be read or loaded, naming its file. */
+export const rejectConfiguration = (args: {
+  configurationPath: string;
+  error: unknown;
+}): RejectedRun => ({
+  kind: "rejected",
+  rejection: {
+    kind: "configuration",
+    reasons: [
+      `${args.configurationPath}: ${args.error instanceof Error ? args.error.message : String(args.error)}`,
+    ],
+  },
+});
 
 /** No template given or chosen; names are listed for non-interactive callers. */
-export const missingTemplateError = (
+export const rejectMissingTemplate = (
   availableTemplateNames: readonly string[],
-): InputError =>
-  new InputError(
+): RejectedRun =>
+  rejectCommandLine(
     `No template was selected. Pass --template. Available: ${availableTemplateNames.join(", ")}`,
+  );
+
+/** An unknown template name, so a run cannot pass vacuously. */
+export const rejectUnknownTemplate = (args: {
+  availableTemplateNames: readonly string[];
+  templateName: string;
+}): RejectedRun =>
+  rejectCommandLine(
+    `Unknown template "${args.templateName}". Available: ${args.availableTemplateNames.join(", ")}`,
   );

@@ -7,11 +7,11 @@ import { DEFAULT_EXCLUDE_GLOBS } from "../configuration/configuration.constants"
 
 import { FlagResolutionService } from "./flag-resolution.service";
 
+import type { ResolvedCallidescopeConfiguration } from "../configuration/configuration.types";
 import type {
   CallidescopeRunFlags,
   ResolvedRunFlags,
 } from "./flag-resolution.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 // A deliberate misspelling: the example of a `--format` value nobody
 // recognizes, which is exactly what these tests are about.

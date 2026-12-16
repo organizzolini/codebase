@@ -20,14 +20,12 @@ import type {
   LoadedCallidescopeConfiguration,
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
-  ResolveProjectLimitsArguments,
-} from "./configuration.types";
-import type {
-  CallidescopeConfiguration,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
+  ResolveProjectLimitsArguments,
   RunMode,
-} from "@callidescope/interface";
+} from "./configuration.types";
+import type { CallidescopeConfiguration } from "@callidescope/interface";
 
 /**
  * The one answer to "what is this run actually configured to do".

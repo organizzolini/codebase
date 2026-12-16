@@ -4,16 +4,12 @@ import { DOM_METRIC_LIMITS, EMPTY_DOM_NODES } from "./dom-graph.constants";
 import { DomGraphService } from "./dom-graph.service";
 import { DomTreeService } from "./dom-tree.service";
 
-import type { MeasureReactArguments } from "../../graph.types";
+import type { MeasureReactArguments, ReactLimits } from "../../graph.types";
 import type {
   DomNodeSummary,
   MeasureDomRootArguments,
 } from "./dom-graph.types";
-import type {
-  CallableId,
-  ReactLimits,
-  ReactResult,
-} from "@callidescope/interface";
+import type { CallableId, ReactResult } from "@callidescope/interface";
 
 /** Evaluates DOM depth, breadth, and opaque vendor paths for React roots. */
 @Injectable()

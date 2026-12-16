@@ -50,11 +50,8 @@ export class MapCommand extends CommandRunner {
    * passes are weighed independently, so one failure never hides the other's.
    */
   private report(run: MapRun): void {
-    if (run.rejections.length > 0) {
-      this.logger.error("🕸️ Rejected the command line", undefined, {
-        reasons: run.rejections,
-      });
-      process.exitCode = 1;
+    if (run.rejection !== undefined) {
+      this.reportingService.reportRejection(run.rejection);
       return;
     }
 
@@ -306,6 +303,6 @@ export class MapCommand extends CommandRunner {
     _passedParameters: string[],
     options: MapCommandOptions = {},
   ): Promise<void> {
-    this.report(await this.runService.mapGraphs(options, process.cwd()));
+    this.report(await this.runService.mapWorkspace(options, process.cwd()));
   }
 }

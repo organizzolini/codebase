@@ -13,6 +13,8 @@ export { CallablesService } from "./modules/callables/callables.service";
 export type {
   CallableCollection,
   CallableDeclaration,
+  CallableKind,
+  CallableNode,
   CollectCallablesArguments,
   DescribeCallableArguments,
   DiscoveredCallable,
@@ -21,36 +23,37 @@ export { CallidescopeModule } from "./modules/callidescope/callidescope.module";
 export { CallidescopeService } from "./modules/callidescope/callidescope.service";
 export type {
   LocateOutcome,
+  RenderResult,
+  RunRejection,
   TraceArguments,
   TraceOutcome,
 } from "./modules/callidescope/callidescope.types";
-export {
-  ADDRESS_NOT_FOUND_ADVICE,
-  AddressProblemsError,
-} from "./modules/callidescope/modules/address-lookup/address-lookup.constants";
+export { ADDRESS_NOT_FOUND_ADVICE } from "./modules/callidescope/modules/address-lookup/address-lookup.constants";
 export { AddressLookupModule } from "./modules/callidescope/modules/address-lookup/address-lookup.module";
 export { AddressLookupService } from "./modules/callidescope/modules/address-lookup/address-lookup.service";
-export type { LocatedWorkspace } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
+export type {
+  LocatedWorkspace,
+  LocateResult,
+} from "./modules/callidescope/modules/address-lookup/address-lookup.types";
 export { LimitsModule } from "./modules/callidescope/modules/limits/limits.module";
 export { LimitsService } from "./modules/callidescope/modules/limits/limits.service";
 export type {
   LimitsListing,
   ListLimitsArguments,
+  ListResult,
   ProjectLimitRow,
 } from "./modules/callidescope/modules/limits/limits.types";
 export { ReportBuilderModule } from "./modules/callidescope/modules/report-builder/report-builder.module";
 export { ReportBuilderService } from "./modules/callidescope/modules/report-builder/report-builder.service";
 export type { BuildProjectReportsArguments } from "./modules/callidescope/modules/report-builder/report-builder.types";
-export {
-  CommandLineRejectedError,
-  UnresolvedEntryPointAddressError,
-} from "./modules/callidescope/modules/run/run.constants";
 export { RunModule } from "./modules/callidescope/modules/run/run.module";
 export { RunService } from "./modules/callidescope/modules/run/run.service";
 export type {
+  PlanResult,
   PlanTraceArguments,
   PrepareArguments,
   PreparedRun,
+  PrepareResult,
   RenderMarkdownArguments,
   TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
@@ -79,9 +82,13 @@ export { EdgesModule } from "./modules/edges/edges.module";
 export { EdgesService } from "./modules/edges/edges.service";
 export type {
   BuildEdgesArguments,
+  CallEdge,
   CallSite,
   EdgeCollection,
+  EdgeResolution,
   ResolvedCallSite,
+  UnresolvedCall,
+  UnresolvedReason,
 } from "./modules/edges/edges.types";
 export { SymbolResolutionService } from "./modules/edges/symbol-resolution.service";
 export {
@@ -94,6 +101,7 @@ export {
 export { EntriesModule } from "./modules/entries/entries.module";
 export { EntriesService } from "./modules/entries/entries.service";
 export type {
+  EntryPoint,
   EntryPointCollection,
   ResolveEntriesArguments,
   UnresolvedEntryPointAddress,

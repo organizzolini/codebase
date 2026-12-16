@@ -15,10 +15,8 @@ import { ProgramConfigurationError } from "../program/program.constants";
 
 import { CallidescopeService } from "./callidescope.service";
 
-import type {
-  CallGraphResult,
-  ResolvedCallidescopeConfiguration,
-} from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { CallGraphResult } from "@callidescope/interface";
 
 /** A workspace file beside no traced project, so none is skipped. */
 const WORKSPACE_CONFIGURATION_PATH = "/workspace/callidescope.config.ts";

@@ -6,12 +6,12 @@ import { MarkdownNodesService } from "./markdown-nodes.service";
 import { MarkdownTreeService } from "./markdown-tree.service";
 import { MARKDOWN_VALIDATOR_DESCRIPTOR } from "./markdown.constants";
 
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
-  ConformetryDifference,
   ConformetryLanguageValidator,
   DocumentValidationResult,
-  PreparedValidationDocument,
-} from "@conformetry/interface";
+} from "../../languages.types";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

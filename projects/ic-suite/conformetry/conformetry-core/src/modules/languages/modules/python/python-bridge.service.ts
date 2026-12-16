@@ -14,15 +14,13 @@ import {
   PYTHON_UNAVAILABLE_FIX,
 } from "./python.constants";
 
+import type { DocumentValidationResult } from "../../languages.types";
 import type {
   PythonBridgeError,
   PythonBridgeResponse,
   RunPythonBridgeArguments,
 } from "./python.types";
-import type {
-  ConformetryDifference,
-  DocumentValidationResult,
-} from "@conformetry/interface";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

@@ -16,12 +16,9 @@ import { CallableGraphService } from "./callable-graph.service";
 import { CallablePathsService } from "./callable-paths.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
+import type { CallEdge, UnresolvedCall } from "../../../edges/edges.types";
 import type { CallGraph } from "./callable-graph.types";
-import type {
-  CallableId,
-  CallEdge,
-  UnresolvedCall,
-} from "@callidescope/interface";
+import type { CallableId } from "@callidescope/interface";
 
 /** Builds the callable lookup a traversal reads names from. */
 function buildCallables(ids: string[]): Map<CallableId, DiscoveredCallable> {

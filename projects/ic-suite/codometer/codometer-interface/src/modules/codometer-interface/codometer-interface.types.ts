@@ -94,21 +94,6 @@ export type CodometerSymbolModifier =
   | "readonly"
   | "static";
 
-/**
- * Structural statistics specific to CSS stylesheets.
- */
-export interface CssStatistics {
-  atRules: number;
-  comments: number;
-  customProperties: number;
-  declarations: number;
-  files: number;
-  lines: number;
-  mediaQueries: number;
-  rules: number;
-  selectors: number;
-}
-
 /** What one counter found; `count` means files or declarations. */
 export interface CustomStatisticResult {
   color: string;
@@ -122,6 +107,7 @@ export interface CustomStatisticResult {
   instances?: CustomStatisticResultInstance[] | undefined;
   label: string;
 }
+
 // 🏷️ Types
 
 // What a measurement produces, as opposed to what a configuration asks
@@ -137,121 +123,8 @@ export interface CustomStatisticResultInstance {
   measured: number;
 }
 
-/**
- * Statistics specific to HCL, the Terraform configuration language.
- */
-export interface HclStatistics {
-  attributes: number;
-  blocks: number;
-  comments: number;
-  files: number;
-  interpolations: number;
-  lines: number;
-  outputs: number;
-  resources: number;
-  variables: number;
-}
-
-/** Code statistics specific to JavaScript source files. */
-export interface JavascriptStatistics {
-  asyncFunctions: number;
-  classes: number;
-  commentLines: number;
-  comments: number;
-  constants: number;
-  exported: number;
-  externalPackages: number;
-  files: number;
-  functions: number;
-  imports: number;
-  methods: number;
-  syncFunctions: number;
-  testFiles: number;
-  todos: number;
-}
-
-/** Code statistics specific to JSON, JSONC, and JSONL files. */
-export interface JsonStatistics {
-  arrays: number;
-  booleans: number;
-  files: number;
-  items: number;
-  lines: number;
-  maxDepth: number;
-  nulls: number;
-  numbers: number;
-  objects: number;
-  properties: number;
-  strings: number;
-  totalNodes: number;
-}
-
-/** Jupyter notebook statistics, from JSON, Python cell and markdown analyzers. */
-export interface JupyterStatistics {
-  cells: number;
-  classes: number;
-  codeBlocks: number;
-  codeCells: number;
-  codeLines: number;
-  decorators: number;
-  executedCells: number;
-  files: number;
-  functions: number;
-  headings: number;
-  images: number;
-  imports: number;
-  links: number;
-  markdownCells: number;
-  markdownLines: number;
-  maxDepth: number;
-  outputs: number;
-  properties: number;
-  rawCells: number;
-  totalNodes: number;
-}
-
-/** Structural statistics specific to markdown documents. */
-export interface MarkdownStatistics {
-  blockQuotes: number;
-  codeBlocks: number;
-  files: number;
-  headingLevel1: number;
-  headingLevel2: number;
-  headingLevel3: number;
-  headingLevel4: number;
-  headingLevel5: number;
-  headingLevel6: number;
-  images: number;
-  inlineCode: number;
-  lines: number;
-  links: number;
-  listItems: number;
-  lists: number;
-  paragraphs: number;
-  tableRows: number;
-  tables: number;
-  taskListItems: number;
-  thematicBreaks: number;
-}
-
 /** What a metric's number counts: bytes, or a unitless count. */
 export type MetricUnit = "bytes" | null;
-
-/** Code statistics specific to Python source files. */
-export interface PythonStatistics {
-  classes: number;
-  commentLines: number;
-  comments: number;
-  constants: number;
-  decorators: number;
-  docstringLines: number;
-  docstrings: number;
-  files: number;
-  functions: number;
-  imports: number;
-  lines: number;
-  protocols: number;
-}
 
 /** Something the run could not do, and what it acted on. */
 export interface ReportFailure {
@@ -261,9 +134,6 @@ export interface ReportFailure {
   /** An input's name for an input failure, a limit's written path for a limit. */
   subject: string;
 }
-
-/** Input or limit: which run part failed; neither is a breach. */
-export type ReportFailureKind = "input" | "limit";
 
 /** A metric's declared limit, and whether the metric cleared it. */
 export interface ReportLimit {
@@ -319,8 +189,139 @@ export interface ReportTarget {
   name: string;
 }
 
+/**
+ * Structural statistics specific to CSS stylesheets.
+ */
+interface CssStatistics {
+  atRules: number;
+  comments: number;
+  customProperties: number;
+  declarations: number;
+  files: number;
+  lines: number;
+  mediaQueries: number;
+  rules: number;
+  selectors: number;
+}
+
+/**
+ * Statistics specific to HCL, the Terraform configuration language.
+ */
+interface HclStatistics {
+  attributes: number;
+  blocks: number;
+  comments: number;
+  files: number;
+  interpolations: number;
+  lines: number;
+  outputs: number;
+  resources: number;
+  variables: number;
+}
+
+/** Code statistics specific to JavaScript source files. */
+interface JavascriptStatistics {
+  asyncFunctions: number;
+  classes: number;
+  commentLines: number;
+  comments: number;
+  constants: number;
+  exported: number;
+  externalPackages: number;
+  files: number;
+  functions: number;
+  imports: number;
+  methods: number;
+  syncFunctions: number;
+  testFiles: number;
+  todos: number;
+}
+
+/** Code statistics specific to JSON, JSONC, and JSONL files. */
+interface JsonStatistics {
+  arrays: number;
+  booleans: number;
+  files: number;
+  items: number;
+  lines: number;
+  maxDepth: number;
+  nulls: number;
+  numbers: number;
+  objects: number;
+  properties: number;
+  strings: number;
+  totalNodes: number;
+}
+
+/** Jupyter notebook statistics, from JSON, Python cell and markdown analyzers. */
+interface JupyterStatistics {
+  cells: number;
+  classes: number;
+  codeBlocks: number;
+  codeCells: number;
+  codeLines: number;
+  decorators: number;
+  executedCells: number;
+  files: number;
+  functions: number;
+  headings: number;
+  images: number;
+  imports: number;
+  links: number;
+  markdownCells: number;
+  markdownLines: number;
+  maxDepth: number;
+  outputs: number;
+  properties: number;
+  rawCells: number;
+  totalNodes: number;
+}
+
+/** Structural statistics specific to markdown documents. */
+interface MarkdownStatistics {
+  blockQuotes: number;
+  codeBlocks: number;
+  files: number;
+  headingLevel1: number;
+  headingLevel2: number;
+  headingLevel3: number;
+  headingLevel4: number;
+  headingLevel5: number;
+  headingLevel6: number;
+  images: number;
+  inlineCode: number;
+  lines: number;
+  links: number;
+  listItems: number;
+  lists: number;
+  paragraphs: number;
+  tableRows: number;
+  tables: number;
+  taskListItems: number;
+  thematicBreaks: number;
+}
+
+/** Code statistics specific to Python source files. */
+interface PythonStatistics {
+  classes: number;
+  commentLines: number;
+  comments: number;
+  constants: number;
+  decorators: number;
+  docstringLines: number;
+  docstrings: number;
+  files: number;
+  functions: number;
+  imports: number;
+  lines: number;
+  protocols: number;
+}
+
+/** Input or limit: which run part failed; neither is a breach. */
+type ReportFailureKind = "input" | "limit";
+
 /** Shell script statistics, counted by pattern rather than a parser. */
-export interface ShellStatistics {
+interface ShellStatistics {
   commentLines: number;
   comments: number;
   conditionals: number;
@@ -337,7 +338,7 @@ export interface ShellStatistics {
 /**
  * Statistics specific to SQL scripts.
  */
-export interface SqlStatistics {
+interface SqlStatistics {
   comments: number;
   commonTableExpressions: number;
   creates: number;
@@ -354,7 +355,7 @@ export interface SqlStatistics {
 /**
  * Structural statistics specific to TOML documents.
  */
-export interface TomlStatistics {
+interface TomlStatistics {
   arrays: number;
   arrayTables: number;
   comments: number;
@@ -366,7 +367,7 @@ export interface TomlStatistics {
 // 🏷️ Types
 
 /** Code statistics specific to TypeScript source files. */
-export interface TypescriptStatistics {
+interface TypescriptStatistics {
   decorators: number;
   docComments: number;
   enums: number;
@@ -376,7 +377,7 @@ export interface TypescriptStatistics {
 }
 
 /** YAML document statistics; documents count apart from files. */
-export interface YamlStatistics {
+interface YamlStatistics {
   aliases: number;
   anchors: number;
   comments: number;

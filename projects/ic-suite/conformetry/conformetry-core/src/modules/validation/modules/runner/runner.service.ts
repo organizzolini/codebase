@@ -2,13 +2,13 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import type { RunLanguageValidatorArguments } from "./runner.types";
+import type { ConformetryLanguageValidator } from "../../../languages/languages.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
-  ConformetryLanguageValidator,
   LanguageValidatorResult,
-  PreparedValidationDocument,
-  ValidationFileResult,
-} from "@conformetry/interface";
+  RunLanguageValidatorArguments,
+} from "./runner.types";
+import type { ValidationFileResult } from "@conformetry/interface";
 
 /**
  * Runs a language validator over a prepared document set.

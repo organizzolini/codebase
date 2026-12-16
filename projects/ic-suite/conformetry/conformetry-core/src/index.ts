@@ -23,7 +23,12 @@ export { InstanceGroupModule } from "./modules/instance-group/instance-group.mod
 export { InstanceGroupService } from "./modules/instance-group/instance-group.service";
 export { LanguagesModule } from "./modules/languages/languages.module";
 export { LanguagesService } from "./modules/languages/languages.service";
-export type { ResolveValidatorsArguments } from "./modules/languages/languages.types";
+export type {
+  ConformetryLanguageValidator,
+  DocumentValidationResult,
+  LanguageValidatorDescriptor,
+  ResolveValidatorsArguments,
+} from "./modules/languages/languages.types";
 export { DifferencesModule } from "./modules/languages/modules/differences/differences.module";
 export { DifferencesService } from "./modules/languages/modules/differences/differences.service";
 export { FilesModule } from "./modules/languages/modules/files/files.module";
@@ -67,20 +72,18 @@ export { MissingSubstitutionError } from "./modules/rendering/rendering.constant
 export { RenderingModule } from "./modules/rendering/rendering.module";
 export { RenderingService } from "./modules/rendering/rendering.service";
 export type { Substitutions } from "./modules/rendering/rendering.types";
-export {
-  MissingDirectoryError,
-  RemovedGeneratorOptionError,
-  UnknownTemplateError,
-} from "./modules/run/run.constants";
 export { RunModule } from "./modules/run/run.module";
 export { RunService } from "./modules/run/run.service";
 export type {
   EmptySelection,
   GeneratedRun,
   GenerateInstanceArguments,
+  GenerateOutcome,
   GenerateRunArguments,
   ListInstancesArguments,
   ListTemplatesArguments,
+  RejectedRun,
+  RunRejection,
   ValidatedRun,
   ValidateInstancesArguments,
   ValidateOutcome,
@@ -88,10 +91,16 @@ export type {
 } from "./modules/run/run.types";
 export { TemplateDiscoveryModule } from "./modules/template-discovery/template-discovery.module";
 export { TemplateDiscoveryService } from "./modules/template-discovery/template-discovery.service";
-export type { TemplateDefinition } from "./modules/template-discovery/template-discovery.types";
+export type {
+  PreparedValidationDocument,
+  TemplateDefinition,
+} from "./modules/template-discovery/template-discovery.types";
 export { RunnerModule } from "./modules/validation/modules/runner/runner.module";
 export { RunnerService } from "./modules/validation/modules/runner/runner.service";
-export type { RunLanguageValidatorArguments } from "./modules/validation/modules/runner/runner.types";
+export type {
+  LanguageValidatorResult,
+  RunLanguageValidatorArguments,
+} from "./modules/validation/modules/runner/runner.types";
 export { ValidationDeduplicationService } from "./modules/validation/validation-deduplication.service";
 export { ValidationFindingsService } from "./modules/validation/validation-findings.service";
 export { ValidationScoringService } from "./modules/validation/validation-scoring.service";

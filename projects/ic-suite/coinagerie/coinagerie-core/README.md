@@ -37,8 +37,10 @@ language, splits names into words, and folds surface forms into one headword.
 directory as an argument, loads the configuration, collects the vocabulary, and
 prints, checks, or writes the glossary, returning the verdict and the notices
 its host should log. `batch` judges or rewrites many projects in turn, one
-verdict apiece, for the Nx plugin. `CheckService` judges or rewrites one
-project's glossary and fails with the reason on any fault.
+verdict apiece, for the Nx plugin; a project that cannot be read fails with the
+reason, never throwing, so one failure does not sink the others. Both paths
+judge through one private method. A refusal is an entry with `failed: true`
+(`collect`) or a verdict with `ok: false` (`batch`).
 
 ## Test
 

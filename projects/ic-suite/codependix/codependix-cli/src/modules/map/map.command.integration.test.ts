@@ -620,7 +620,7 @@ describe("map command", () => {
     });
 
     // `LoggerService` writes through pino's own file descriptor, so `stdoutSpy` cannot interleave the streams.
-    // This asserts the mechanism `MapCommand.runMode` guarantees: the combined output and the export pass both run to completion in one invocation.
+    // This asserts the mechanism `RunService.mapMode` guarantees: the combined output and the export pass both run to completion in one invocation.
     it("prints the combined output without skipping the export pass's own work", async () => {
       const { exitCode, printed } = await run({
         directory: workingDirectory,
@@ -823,10 +823,26 @@ describe("map command", () => {
         "🕸️ Rejected the command line",
         undefined,
         {
-          reason:
+          reasons: [
             "--projects a-typo matched no project, so there is nothing to judge or draw.",
+          ],
         },
       ]);
+    });
+
+    it("fails with a log line, not a throw, when the configuration file is missing", async () => {
+      const { exitCode, loggedErrors } = await check(cycleWorkspace, {
+        config: "missing.config.ts",
+      });
+
+      expect(exitCode).toBe(1);
+      expect(loggedErrors).toHaveLength(1);
+      expect(loggedErrors[0]?.[0]).toBe("💥 Failed running codependix");
+      expect(loggedErrors[0]?.[2]).toStrictEqual({
+        reason: expect.stringContaining(
+          "Configuration file not found",
+        ) as unknown,
+      });
     });
 
     // A typo beside a correct name used to narrow the run silently, judging

@@ -1,4 +1,4 @@
-import { AddressLookupService, AddressProblemsError } from "@callidescope/core";
+import { AddressLookupService } from "@callidescope/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -31,9 +31,18 @@ describe(AddressService, () => {
 
   beforeEach(() => {
     workspace = createMock<LocatedWorkspace>();
-    addressLookupService.locate.mockResolvedValue(workspace);
-    addressLookupService.renderDepth.mockReturnValue("# Depth");
-    addressLookupService.renderBreadth.mockReturnValue("# Breadth");
+    addressLookupService.locate.mockResolvedValue({
+      failed: false,
+      workspace,
+    });
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: false,
+      report: "# Depth",
+    });
+    addressLookupService.renderBreadth.mockReturnValue({
+      failed: false,
+      report: "# Breadth",
+    });
   });
 
   it("resolves with its dependencies", async () => {
@@ -115,11 +124,12 @@ describe(AddressService, () => {
     it("reports every address that failed, in the place of the report", async () => {
       expect.hasAssertions();
 
-      addressLookupService[render].mockImplementation(() => {
-        throw new AddressProblemsError([
-          "First is ambiguous.",
-          "Second matches nothing.",
-        ]);
+      addressLookupService[render].mockReturnValue({
+        failed: true,
+        rejection: {
+          kind: "command-line",
+          reasons: ["First is ambiguous.", "Second matches nothing."],
+        },
       });
 
       await expect(
@@ -133,6 +143,32 @@ describe(AddressService, () => {
         ok: false,
         report: "First is ambiguous.\nSecond matches nothing.",
       });
+    });
+
+    // A missing configuration file used to escape as an error with a stack.
+    it("reports a refused lookup in the place of the report, tracing nothing", async () => {
+      expect.hasAssertions();
+
+      addressLookupService.locate.mockResolvedValue({
+        failed: true,
+        rejection: {
+          kind: "configuration",
+          reasons: ["Configuration file not found: missing.ts"],
+        },
+      });
+
+      await expect(
+        service[run]({
+          addresses: [ADDRESS],
+          configurationPath: "missing.ts",
+          directories: ["packages/alpha"],
+          workspaceRoot: "/workspace",
+        }),
+      ).resolves.toStrictEqual({
+        ok: false,
+        report: "Configuration file not found: missing.ts",
+      });
+      expect(addressLookupService[render]).not.toHaveBeenCalled();
     });
 
     it("lets a failure that is not an unmatched address propagate", async () => {

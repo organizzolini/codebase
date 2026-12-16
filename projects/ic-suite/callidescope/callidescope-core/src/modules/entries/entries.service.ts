@@ -16,18 +16,15 @@ import {
 import type { DiscoveredCallable } from "../callables/callables.types";
 import type {
   ClassificationPassArguments,
+  EntryPoint,
   EntryPointCollection,
   EntryPointPassArguments,
   ProjectEntryRules,
   ResolveEntriesArguments,
   UnresolvedEntryPointAddress,
 } from "./entries.types";
-import type {
-  CallableId,
-  EntryPoint,
-  EntryPointKind,
-  ResolvedCallidescopeEntryPoints,
-} from "@callidescope/interface";
+import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
+import type { CallableId, EntryPointKind } from "@callidescope/interface";
 
 /**
  * Decides which callables are the roots of a call stack.

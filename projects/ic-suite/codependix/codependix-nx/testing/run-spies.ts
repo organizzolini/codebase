@@ -11,12 +11,12 @@ import type { MockInstance } from "vitest";
 /** The real boot, kept before any spy replaces it. */
 const create = NestFactory.createApplicationContext.bind(NestFactory);
 
-/** The run's `mapGraphs`, spied on, and its contexts' counts. */
+/** The run's `mapWorkspace`, spied on, and its contexts' counts. */
 export interface RunSpies {
   /** How many contexts were closed. */
   readonly closed: () => number;
-  /** Every call the run's `mapGraphs` received. */
-  readonly mapGraphs: MockInstance<RunService["mapGraphs"]>;
+  /** Every call the run's `mapWorkspace` received. */
+  readonly mapWorkspace: MockInstance<RunService["mapWorkspace"]>;
   /** How many contexts were booted. */
   readonly opened: () => number;
 }
@@ -27,7 +27,7 @@ export function cleanRun(projects: readonly string[]): MapRun {
     boundaryOutcome: { failures: [], violations: [] },
     exportRun: undefined,
     failure: undefined,
-    rejections: [],
+    rejection: undefined,
     selectedProjects: projects.map((name) => ({ name })),
     unmatched: undefined,
   };
@@ -46,7 +46,13 @@ export function judge(options: MapCommandOptions): MapRun {
   }
 
   if (projects.some((project) => project.includes("reject"))) {
-    return { ...run, rejections: ["the command line was refused"] };
+    return {
+      ...run,
+      rejection: {
+        kind: "command-line",
+        reasons: ["the command line was refused"],
+      },
+    };
   }
 
   if (projects.some((project) => project.includes("silent"))) {
@@ -65,7 +71,7 @@ export function judge(options: MapCommandOptions): MapRun {
 }
 
 /**
- * Stands in for the run's `mapGraphs` with `judge` and counts the contexts the
+ * Stands in for the run's `mapWorkspace` with `judge` and counts the contexts the
  * code under test opens and closes around it.
  */
 export function spyOnRun(): RunSpies {
@@ -87,15 +93,15 @@ export function spyOnRun(): RunSpies {
     },
   );
 
-  const mapGraphs = vi
-    .spyOn(RunService.prototype, "mapGraphs")
+  const mapWorkspace = vi
+    .spyOn(RunService.prototype, "mapWorkspace")
     .mockImplementation(
       async (options) => await Promise.resolve(judge(options)),
     );
 
   return {
     closed: () => closes.mock.calls.length,
-    mapGraphs,
+    mapWorkspace,
     opened: () => contexts.length,
   };
 }

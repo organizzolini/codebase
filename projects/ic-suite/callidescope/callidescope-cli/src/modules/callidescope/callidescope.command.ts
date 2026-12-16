@@ -1,8 +1,4 @@
-import {
-  CallidescopeService,
-  CommandLineRejectedError,
-  RunService,
-} from "@callidescope/core";
+import { CallidescopeService, RunService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { CHECK_NAMES } from "@callidescope/interface";
 import { ReportFindingsService } from "@callidescope/output";
@@ -14,9 +10,11 @@ import { LoggerService } from "@codebase/observability";
 import {
   buildUnknownCommandMessage,
   readRefusalHeadline,
+  readRejectionHeadline,
   REJECTED_COMMAND_LINE,
 } from "./callidescope.constants";
 
+import type { RunRejection, TracedRunArguments } from "@callidescope/core";
 import type { CallidescopeCommandOptions } from "@callidescope/input";
 import type {
   CallGraphResult,
@@ -55,6 +53,31 @@ export class CallidescopeCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * Prints the report, then syncs every destination and weighs what the run found. A
+   * rejection from rendering stops it before anything prints or is written.
+   */
+  private deliver(args: TracedRunArguments): void {
+    const { outcome, prepared } = args;
+    const rendered = this.runService.render(args);
+
+    if (rendered.failed) {
+      this.reportRejection(rendered.rejection);
+      return;
+    }
+
+    process.stdout.write(rendered.report);
+
+    const stalePaths = this.runService.sync(args);
+
+    this.logFinish({ result: outcome.result, stalePaths });
+    this.reportFindingsService.reportFindings({
+      mode: prepared.mode,
+      result: outcome.result,
+      stalePaths,
+    });
+  }
 
   /**
    * Logs what the analysis found. The depth is named `maximumDepthTraced`, never `maximumDepth`:
@@ -112,11 +135,6 @@ export class CallidescopeCommand extends CommandRunner {
    * Anything else is the tool's own fault and keeps its stack.
    */
   private reportRefusal(error: unknown): void {
-    if (error instanceof CommandLineRejectedError) {
-      this.reject(REJECTED_COMMAND_LINE, { reasons: error.reasons });
-      return;
-    }
-
     const headline = readRefusalHeadline(error);
 
     if (headline === undefined || !(error instanceof Error)) {
@@ -124,6 +142,16 @@ export class CallidescopeCommand extends CommandRunner {
     }
 
     this.reject(headline, { reason: error.message });
+  }
+
+  /** Logs a rejection the run returned under the headline its kind names. */
+  private reportRejection(rejection: RunRejection): void {
+    this.reject(
+      readRejectionHeadline(rejection),
+      rejection.kind === "command-line"
+        ? { reasons: rejection.reasons }
+        : { reason: rejection.reasons.join(" ") },
+    );
   }
 
   // 🌎 Public Methods
@@ -368,28 +396,27 @@ export class CallidescopeCommand extends CommandRunner {
     }
 
     try {
-      const prepared = await this.runService.prepare({
+      const preparation = await this.runService.prepare({
         options,
         workingDirectory: process.cwd(),
       });
-      const { mode, requestedFormat, trace } = prepared;
 
-      this.logStart({ requestedFormat, workspaceRoot: trace.workspaceRoot });
+      if (preparation.failed) {
+        this.reportRejection(preparation.rejection);
+        return;
+      }
 
-      const outcome = await this.callidescopeService.trace(trace);
+      const { prepared } = preparation;
+
+      this.logStart({
+        requestedFormat: prepared.requestedFormat,
+        workspaceRoot: prepared.trace.workspaceRoot,
+      });
+
+      const outcome = await this.callidescopeService.trace(prepared.trace);
 
       this.logAnalysis(outcome.result.summary);
-
-      process.stdout.write(this.runService.render({ outcome, prepared }));
-
-      const stalePaths = this.runService.sync({ outcome, prepared });
-
-      this.logFinish({ result: outcome.result, stalePaths });
-      this.reportFindingsService.reportFindings({
-        mode,
-        result: outcome.result,
-        stalePaths,
-      });
+      this.deliver({ outcome, prepared });
     } catch (error) {
       this.reportRefusal(error);
     }

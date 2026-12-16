@@ -1,13 +1,13 @@
 // 🏷️ Types
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
-import type { EdgeCollection } from "../../../edges/edges.types";
-import type { CondensedGraph, DepthMeasurement } from "../../graph.types";
 import type {
-  CallableId,
   CallEdge,
+  EdgeCollection,
   UnresolvedCall,
-} from "@callidescope/interface";
+} from "../../../edges/edges.types";
+import type { CondensedGraph, DepthMeasurement } from "../../graph.types";
+import type { CallableId } from "@callidescope/interface";
 
 /** Arguments for assembling a callable graph from resolved edges. */
 export interface AssembleCallableEdgesArguments {

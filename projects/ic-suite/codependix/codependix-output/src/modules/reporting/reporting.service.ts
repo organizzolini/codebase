@@ -1,4 +1,3 @@
-import { InputError } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -8,7 +7,11 @@ import { BoundaryReportService } from "../boundary-report/boundary-report.servic
 
 import type { BoundaryCheckOutcome } from "../boundary-report/boundary-report.types";
 import type { UnmatchedSelection } from "./reporting.types";
-import type { BoundaryVerdict, GraphRunOutcome } from "@codependix/interface";
+import type {
+  BoundaryVerdict,
+  GraphRunOutcome,
+  RunRejection,
+} from "@codependix/interface";
 
 /**
  * Logs what `MapCommand`'s passes found, and decides whether each pass should fail the run.
@@ -116,18 +119,11 @@ export class ReportingService {
     });
   }
 
-  /**
-   * Logs why a run ended before it started, and fails it. A rejected command line is reported as
-   * such, not as a crash.
-   */
+  /** Logs why a run fell over on a fault in the tool, and fails it. */
   reportFailure(error: unknown): void {
-    this.logger.error(
-      error instanceof InputError
-        ? "🕸️ Rejected the command line"
-        : "💥 Failed running codependix",
-      undefined,
-      { reason: error instanceof Error ? error.message : String(error) },
-    );
+    this.logger.error("💥 Failed running codependix", undefined, {
+      reason: error instanceof Error ? error.message : String(error),
+    });
 
     process.exitCode = 1;
   }
@@ -194,6 +190,24 @@ export class ReportingService {
       );
 
     return exportsPassed && boundariesPassed;
+  }
+
+  /**
+   * Logs why a run was refused, and fails it. A configuration refusal keeps the failed-run
+   * headline.
+   */
+  reportRejection(rejection: RunRejection): void {
+    if (rejection.kind === "command-line") {
+      this.logger.error("🕸️ Rejected the command line", undefined, {
+        reasons: rejection.reasons,
+      });
+    } else {
+      this.logger.error("💥 Failed running codependix", undefined, {
+        reason: rejection.reasons.join(" "),
+      });
+    }
+
+    process.exitCode = 1;
   }
 
   /** Logs what each pass that ran verified, and nothing for one that did not. */

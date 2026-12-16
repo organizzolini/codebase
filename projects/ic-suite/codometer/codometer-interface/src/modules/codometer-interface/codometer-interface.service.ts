@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * TODO: Document the codometerCore service.
+ * Empty on purpose: codometer-interface carries contracts, not behavior.
  */
 @Injectable()
 export class CodometerInterfaceService {

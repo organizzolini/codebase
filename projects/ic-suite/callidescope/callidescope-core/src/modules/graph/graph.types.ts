@@ -6,8 +6,8 @@ import type {
 } from "../callables/callables.types";
 import type {
   CallableId,
-  ReactLimits,
-  ReactTemplate,
+  ReactNodeKind,
+  SourceLocation,
 } from "@callidescope/interface";
 
 /** Arguments for assembling the callable graph and everything derived from it. */
@@ -65,9 +65,36 @@ export interface MeasureReactCollectionArguments {
   readonly rootGroups: readonly ReactRootGroup[];
 }
 
+/** Shared React limits; an unset limit is absent, so it reads as `undefined`. */
+export interface ReactLimits {
+  readonly maximumComponentBreadth?: number | undefined;
+  readonly maximumComponentDepth?: number | undefined;
+  readonly maximumDomBreadth?: number | undefined;
+  readonly maximumDomDepth?: number | undefined;
+}
+
+/** One element in a rendered tree. */
+export interface ReactNode {
+  /** The children represent mutually exclusive render alternatives. */
+  readonly alternatives?: boolean;
+  readonly children: readonly ReactNode[];
+  readonly kind: ReactNodeKind;
+  readonly location: SourceLocation;
+  readonly tagName: string;
+  /** Set for a traced component only. */
+  readonly targetId: CallableId | undefined;
+}
+
 /** React roots and their limits, grouped by the project that owns them. */
 export interface ReactRootGroup {
   readonly limits: ReactLimits;
   readonly projectName: string;
   readonly roots: readonly CallableId[];
+}
+
+/** One component's render output, as its JSX roots and where `{children}` renders. */
+export interface ReactTemplate {
+  readonly childrenSlot: "root" | ReactNode | undefined;
+  readonly componentId: CallableId;
+  readonly roots: readonly ReactNode[];
 }

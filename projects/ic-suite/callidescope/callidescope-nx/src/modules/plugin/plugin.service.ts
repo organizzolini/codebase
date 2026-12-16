@@ -45,7 +45,7 @@ import type {
   TraceArguments,
   TraceOutcome,
 } from "@callidescope/core";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /**
  * Everything this plugin does, behind one injectable.
@@ -393,13 +393,17 @@ export class PluginService {
    * declared limits.
    */
   public async runGate(args: RunGateArguments): Promise<RunTraceResult> {
-    const outcome = await this.traceWorkspace(
-      await this.runService.plan({
-        configurationPath: args.configurationPath,
-        directories: args.directories,
-        workspaceRoot: args.workspaceRoot,
-      }),
-    );
+    const planned = await this.runService.plan({
+      configurationPath: args.configurationPath,
+      directories: args.directories,
+      workspaceRoot: args.workspaceRoot,
+    });
+
+    if (planned.failed) {
+      return { ok: false, report: planned.rejection.reasons.join(" ") };
+    }
+
+    const outcome = await this.traceWorkspace(planned.trace);
 
     return this.renderGateVerdict({
       judgedProjectNames: args.judgedProjectNames,
@@ -418,15 +422,22 @@ export class PluginService {
       return {};
     }
 
-    const outcome = await this.traceWorkspace(
-      await this.runService.plan({
-        configurationPath: args.configurationPath,
-        directories: [
-          ...new Set(args.tasks.flatMap((task) => task.directories)),
-        ],
-        workspaceRoot: args.workspaceRoot,
-      }),
-    );
+    const planned = await this.runService.plan({
+      configurationPath: args.configurationPath,
+      directories: [...new Set(args.tasks.flatMap((task) => task.directories))],
+      workspaceRoot: args.workspaceRoot,
+    });
+
+    if (planned.failed) {
+      const refused: RunTraceResult = {
+        ok: false,
+        report: planned.rejection.reasons.join(" "),
+      };
+
+      return Object.fromEntries(args.tasks.map((task) => [task.id, refused]));
+    }
+
+    const outcome = await this.traceWorkspace(planned.trace);
 
     return Object.fromEntries(
       args.tasks.map((task) => [
@@ -449,14 +460,17 @@ export class PluginService {
     // a configuration file writes down.
     const format = args.format ?? DEFAULT_OUTPUT_FORMAT;
 
-    const outcome = await this.traceWorkspace(
-      await this.runService.plan({
-        configurationPath: args.configurationPath,
-        directories: args.directories,
-        workspaceRoot: args.workspaceRoot,
-      }),
-    );
+    const planned = await this.runService.plan({
+      configurationPath: args.configurationPath,
+      directories: args.directories,
+      workspaceRoot: args.workspaceRoot,
+    });
 
+    if (planned.failed) {
+      return { ok: false, report: planned.rejection.reasons.join(" ") };
+    }
+
+    const outcome = await this.traceWorkspace(planned.trace);
     const verdict = this.verdictService.judge({
       judgedProjectNames: args.judgedProjectNames,
       projectLimits: outcome.projectLimits,

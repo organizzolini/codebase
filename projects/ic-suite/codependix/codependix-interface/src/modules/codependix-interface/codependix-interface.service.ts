@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * TODO: Document the codependixCore service.
+ * Empty on purpose: codependix-interface carries contracts, not behavior.
  */
 @Injectable()
 export class CodependixInterfaceService {

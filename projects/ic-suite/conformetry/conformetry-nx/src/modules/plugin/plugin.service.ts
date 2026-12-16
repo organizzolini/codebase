@@ -433,10 +433,10 @@ export class PluginService {
       workingDirectory: args.workspaceRoot,
     });
 
-    this.logger.info("👔 Validated conformetry instances", undefined, {
-      ok: result.ok,
-    });
+    const ok = !result.failed;
 
-    return { ok: result.ok, report: result.report };
+    this.logger.info("👔 Validated conformetry instances", undefined, { ok });
+
+    return { ok, report: result.report };
   }
 }

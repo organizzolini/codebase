@@ -32,14 +32,16 @@ import type {
   TraceArguments,
   TraceOutcome,
 } from "./callidescope.types";
-import type { CallidescopeLimitOverrides } from "@callidescope/input";
+import type {
+  CallidescopeLimitOverrides,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
+} from "@callidescope/input";
 import type {
   CallableId,
   CallGraphSummary,
   CallidescopeLimits,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
 } from "@callidescope/interface";
 
 /**

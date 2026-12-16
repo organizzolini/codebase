@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -8,7 +8,7 @@ import { FlagResolutionService } from "../flag-resolution/flag-resolution.servic
 
 import { RunPlanService } from "./run-plan.service";
 
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "../configuration/configuration.types";
 
 // A deliberate misspelling: the example of a `--format` value nobody
 // recognizes, which is exactly what the refusal below is about.
@@ -288,6 +288,38 @@ describe(RunPlanService, () => {
   // 🔍 Lookup preparation
 
   describe("prepareRun", () => {
+    // The working-directory guard below stubs `process.cwd`; leave it as it was found.
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    // Guards the working directory staying an argument: the run roots itself
+    // where it was told to, never where the process happens to be.
+    it("resolves against the working directory it is given, not the process's", async () => {
+      const configurationFileService = createMock<ConfigurationFileService>();
+
+      configurationFileService.loadConfigurationFile.mockResolvedValue({
+        authored: {},
+        configuration: buildConfiguration(),
+        path: "/workspace/callidescope.config.ts",
+      });
+      vi.spyOn(process, "cwd").mockReturnValue("/elsewhere");
+
+      const subject = new RunPlanService(new FlagResolutionService());
+      const prepared = await subject.prepareRun(
+        { config: "callidescope.config.ts" },
+        configurationFileService,
+        "/workspace",
+      );
+
+      expect(prepared.run?.workspaceRoot).toBe("/workspace");
+      expect(
+        configurationFileService.loadConfigurationFile,
+      ).toHaveBeenCalledWith({
+        configurationPath: "/workspace/callidescope.config.ts",
+      });
+    });
+
     // The whole command line reaches the one resolver, mode flags included:
     // the rule that `--check` and `--write` change nothing it resolves is only
     // a rule if the resolver is actually given them.

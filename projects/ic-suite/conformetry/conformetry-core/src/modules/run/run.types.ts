@@ -21,6 +21,7 @@ export interface EmptySelection {
 /** What a `generate` run wrote. */
 export interface GeneratedRun {
   readonly generatedFilePaths: string[];
+  readonly kind: "generated";
   readonly outputDirectoryPath: string;
   readonly templateName: string;
 }
@@ -38,6 +39,9 @@ export interface GenerateInstanceArguments {
   /** What the definition's template path is relative to. */
   readonly workingDirectory: string;
 }
+
+/** The outcome of a `generate` run. */
+export type GenerateOutcome = GeneratedRun | RejectedRun;
 
 /** Arguments for the `generate` run. */
 export interface GenerateRunArguments {
@@ -65,6 +69,18 @@ export interface ListTemplatesArguments {
   readonly workingDirectory: string;
 }
 
+/** A run refused before it validated or wrote anything. */
+export interface RejectedRun {
+  readonly kind: "rejected";
+  readonly rejection: RunRejection;
+}
+
+/** Why a run was refused: the input at fault and its reasons. */
+export interface RunRejection {
+  readonly kind: "command-line" | "configuration";
+  readonly reasons: readonly string[];
+}
+
 /** Arguments for narrowing a run's instances. */
 export interface SelectInstancesArguments {
   readonly configuration: ConformetryConfiguration;
@@ -76,11 +92,11 @@ export interface SelectInstancesArguments {
 /** A judged validation run, with its report rendered and its failure worded. */
 export interface ValidatedRun {
   readonly checkedCount: number;
+  readonly failed: boolean;
   readonly failedCount: number;
   /** Names each failure; absent when the run passed. */
   readonly failureMessage: string | undefined;
   readonly kind: "validated";
-  readonly ok: boolean;
   readonly report: string;
   readonly unmatchedCount: number;
 }
@@ -94,8 +110,8 @@ export interface ValidateInstancesArguments {
   readonly workingDirectory: string;
 }
 
-/** The outcome of a `validate` run: nothing to check, or a judged run. */
-export type ValidateOutcome = EmptySelection | ValidatedRun;
+/** The outcome of a `validate` run. */
+export type ValidateOutcome = EmptySelection | RejectedRun | ValidatedRun;
 
 /** Arguments for the `validate` run. */
 export interface ValidateRunArguments {

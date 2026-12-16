@@ -5,19 +5,20 @@ import { Injectable } from "@nestjs/common";
 
 import { FileFilterService } from "../../../workspace/file-filter.service";
 import { WorkspaceService } from "../../../workspace/workspace.service";
+import { readRejection } from "../../callidescope.constants";
 
 import { LIMIT_NAMES } from "./limits.constants";
 
 import type {
   LimitName,
-  LimitsListing,
   ListLimitsArguments,
+  ListResult,
   ProjectLimitRow,
 } from "./limits.types";
 import type {
   ProjectLimits,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/interface";
+} from "@callidescope/input";
 
 /**
  * Says what every project in a workspace is gated by, without tracing it.
@@ -114,21 +115,33 @@ export class LimitsService {
   // 🌎 Public Methods
 
   /**
-   * Resolves every project's limits, workspace default first. Writes and gates nothing;
-   * a refused project config still ends the run.
+   * Resolves every project's limits, workspace default first. Writes and gates nothing.
+   * A missing or unknown-type workspace file is a rejection; a refused project config throws.
    */
-  public async list(args: ListLimitsArguments): Promise<LimitsListing> {
+  public async list(args: ListLimitsArguments): Promise<ListResult> {
     const { workspaceRoot } = args;
     // The file-aware load, with `authored` alongside the resolved object: the listing names
     // the file each number was written in, so it must know which file is the workspace's own
     // and which numbers that file wrote.
-    const {
-      authored,
-      configuration,
-      path: configurationPath,
-    } = await this.configurationService.loadConfigurationFile({
-      configurationPath: args.config,
-    });
+    let loaded: Awaited<
+      ReturnType<ConfigurationService["loadConfigurationFile"]>
+    >;
+
+    try {
+      loaded = await this.configurationService.loadConfigurationFile({
+        configurationPath: args.config,
+      });
+    } catch (error) {
+      const rejection = readRejection(error);
+
+      if (rejection === undefined) {
+        throw error;
+      }
+
+      return { failed: true, rejection };
+    }
+
+    const { authored, configuration, path: configurationPath } = loaded;
     const projects = this.discoverProjects({
       configuration,
       configurationPath,
@@ -150,14 +163,21 @@ export class LimitsService {
     });
 
     return {
-      declaringProjectCount: projectConfigurations.length,
-      projectCount: projects.length,
-      rows: [
-        ...this.toWorkspaceRows({ limits: limits.workspace, workspaceRoot }),
-        ...[...limits.byProject].flatMap(([project, projectLimits]) =>
-          this.toProjectRows({ limits: projectLimits, project, workspaceRoot }),
-        ),
-      ],
+      failed: false,
+      listing: {
+        declaringProjectCount: projectConfigurations.length,
+        projectCount: projects.length,
+        rows: [
+          ...this.toWorkspaceRows({ limits: limits.workspace, workspaceRoot }),
+          ...[...limits.byProject].flatMap(([project, projectLimits]) =>
+            this.toProjectRows({
+              limits: projectLimits,
+              project,
+              workspaceRoot,
+            }),
+          ),
+        ],
+      },
     };
   }
 }

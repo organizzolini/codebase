@@ -98,7 +98,7 @@ describe(gateBatchExecutor, () => {
       buildContext([]),
     );
 
-    expect(run.mapGraphs).toHaveBeenCalledExactlyOnceWith(
+    expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         check: "boundaries",
         config: path.resolve("/workspace", "codependix.config.ts"),
@@ -120,7 +120,7 @@ describe(gateBatchExecutor, () => {
     );
 
     expect(
-      run.mapGraphs.mock.calls.map(([options]) => options.config).toSorted(),
+      run.mapWorkspace.mock.calls.map(([options]) => options.config).toSorted(),
     ).toStrictEqual(
       [
         path.resolve("/workspace", "alpha.config.ts"),
@@ -161,7 +161,7 @@ describe(gateBatchExecutor, () => {
   it("closes its context once when a run fails to the end", async () => {
     expect.hasAssertions();
 
-    run.mapGraphs.mockRejectedValue(new Error("the run itself broke"));
+    run.mapWorkspace.mockRejectedValue(new Error("the run itself broke"));
 
     await expect(
       gateBatchExecutor(
@@ -184,7 +184,7 @@ describe(gateBatchExecutor, () => {
       buildContext([]),
     );
 
-    expect(run.mapGraphs).not.toHaveBeenCalled();
+    expect(run.mapWorkspace).not.toHaveBeenCalled();
     expect(run.closed()).toBe(1);
   });
 

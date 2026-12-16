@@ -88,7 +88,7 @@ export class GraphRunService {
 
   /**
    * Runs one synchronous whole-workspace builder, pushing its delivery outcome and returning its
-   * combined-output entry. `runNestjsGraphs` is async and keeps its own `try`/`catch`.
+   * combined-output entry. `exportNestjsGraphs` is async and keeps its own `try`/`catch`.
    */
   private collectWorkspaceOutcome(args: {
     build: () => WorkspaceGraphRunOutcome;
@@ -116,19 +116,19 @@ export class GraphRunService {
   /**
    * Runs every configured graph export. Every pass is attempted, since the graph types are independent.
    */
-  async run(context: GraphRunContext): Promise<MapRunResult> {
+  async exportGraphs(context: GraphRunContext): Promise<MapRunResult> {
     const { enabledGraphTypes } = context;
     const nxOutcome = enabledGraphTypes.has(NX_PROJECTS_GRAPH_TYPE)
-      ? this.runNxGraphs(context)
+      ? this.exportNxGraphs(context)
       : EMPTY_GRAPH_TYPE_PASS_OUTCOME;
     const nestjsOutcome = enabledGraphTypes.has(NESTJS_MODULES_GRAPH_TYPE)
-      ? await this.runNestjsGraphs(context)
+      ? await this.exportNestjsGraphs(context)
       : EMPTY_GRAPH_TYPE_PASS_OUTCOME;
     const importsOutcome = enabledGraphTypes.has(FILE_IMPORTS_GRAPH_TYPE)
-      ? this.runImportGraphs(context)
+      ? this.exportImportGraphs(context)
       : EMPTY_GRAPH_TYPE_PASS_OUTCOME;
     const pythonImportsOutcome = enabledGraphTypes.has(FILE_IMPORTS_GRAPH_TYPE)
-      ? this.runPythonImportGraphs(context)
+      ? this.exportPythonImportGraphs(context)
       : EMPTY_GRAPH_RUN_OUTCOME;
 
     return {
@@ -157,12 +157,12 @@ export class GraphRunService {
   /**
    * Builds and delivers the file-level import graphs: each project's, then the whole-workspace one.
    */
-  runImportGraphs(context: GraphRunContext): GraphTypePassOutcome {
+  exportImportGraphs(context: GraphRunContext): GraphTypePassOutcome {
     const { failures, results } =
-      this.projectGraphsService.runFileImportsProjects(context);
+      this.projectGraphsService.exportFileImportsProjects(context);
     const workspaceEntry = this.collectWorkspaceOutcome({
       build: () =>
-        this.workspaceGraphsService.runFileImportsWorkspaceGraph(context),
+        this.workspaceGraphsService.exportFileImportsWorkspaceGraph(context),
       failures,
       results,
     });
@@ -173,17 +173,17 @@ export class GraphRunService {
   /**
    * Builds and delivers the NestJS module graphs: each project's own graph, and the whole-workspace one.
    */
-  async runNestjsGraphs(
+  async exportNestjsGraphs(
     context: GraphRunContext,
   ): Promise<GraphTypePassOutcome> {
     const { failures, results } =
-      await this.projectGraphsService.runNestjsModulesProjects(context);
+      await this.projectGraphsService.exportNestjsModulesProjects(context);
 
     let workspaceEntry: GraphTypePassOutcome["workspaceEntry"];
 
     try {
       const workspaceOutcome =
-        await this.workspaceGraphsService.runNestjsModulesWorkspaceGraph(
+        await this.workspaceGraphsService.exportNestjsModulesWorkspaceGraph(
           context,
         );
 
@@ -206,16 +206,18 @@ export class GraphRunService {
    * project's Neighborhood, from `ProjectGraphsService`, and the
    * whole-workspace Workspace Graph, from `WorkspaceGraphsService`.
    */
-  runNxGraphs(context: GraphRunContext): GraphTypePassOutcome {
+  exportNxGraphs(context: GraphRunContext): GraphTypePassOutcome {
     const neighborhoods = this.neighborhoodService.buildNeighborhoods(
       context.graph,
       context.projects,
     );
-    const { failures, results } = this.projectGraphsService.runNxProjectsGraphs(
-      { context, neighborhoods },
-    );
+    const { failures, results } =
+      this.projectGraphsService.exportNxProjectsGraphs({
+        context,
+        neighborhoods,
+      });
     const workspaceEntry = this.collectWorkspaceOutcome({
-      build: () => this.workspaceGraphsService.runNxWorkspaceGraph(context),
+      build: () => this.workspaceGraphsService.exportNxWorkspaceGraph(context),
       failures,
       results,
     });
@@ -227,7 +229,7 @@ export class GraphRunService {
    * Builds and delivers the Python file-level import graphs. Reports no whole-workspace data: those
    * are already folded into the `fileImports` entry.
    */
-  runPythonImportGraphs(context: GraphRunContext): GraphRunOutcome {
-    return this.pythonImportsService.runGraphs(context);
+  exportPythonImportGraphs(context: GraphRunContext): GraphRunOutcome {
+    return this.pythonImportsService.exportGraphs(context);
   }
 }

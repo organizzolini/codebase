@@ -6,7 +6,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 
 import { RunSelectionService } from "./run-selection.service";
-import { UnknownTemplateError } from "./run.constants";
 
 import type { Instance } from "../instance-discovery/instance-discovery.types";
 import type {
@@ -103,15 +102,18 @@ describe(RunSelectionService, () => {
     });
 
     it("names the real templates when given one that does not exist", async () => {
-      const rejection = service.selectTemplates({
-        configuration: TWO_TEMPLATES,
-        templateNames: ["nope"],
+      await expect(
+        service.selectTemplates({
+          configuration: TWO_TEMPLATES,
+          templateNames: ["nope"],
+        }),
+      ).resolves.toStrictEqual({
+        kind: "rejected",
+        rejection: {
+          kind: "command-line",
+          reasons: ['Unknown template "nope". Available: widget, gadget'],
+        },
       });
-
-      await expect(rejection).rejects.toThrow(UnknownTemplateError);
-      await expect(rejection).rejects.toThrow(
-        'Unknown template "nope". Available: widget, gadget',
-      );
     });
 
     it("leaves the run whole when told all, without asking", async () => {
@@ -399,7 +401,15 @@ describe(RunSelectionService, () => {
           configuration: TWO_TEMPLATES,
           templateName: undefined,
         }),
-      ).rejects.toThrow("Available: widget, gadget");
+      ).resolves.toStrictEqual({
+        kind: "rejected",
+        rejection: {
+          kind: "command-line",
+          reasons: [
+            "No template was selected. Pass --template. Available: widget, gadget",
+          ],
+        },
+      });
     });
 
     it("refuses a cancelled picker rather than generating nothing", async () => {
@@ -413,7 +423,14 @@ describe(RunSelectionService, () => {
           configuration: TWO_TEMPLATES,
           templateName: undefined,
         }),
-      ).rejects.toThrow("No template was selected");
+      ).resolves.toMatchObject({
+        rejection: {
+          kind: "command-line",
+          reasons: [
+            expect.stringContaining("No template was selected") as string,
+          ],
+        },
+      });
     });
   });
 });

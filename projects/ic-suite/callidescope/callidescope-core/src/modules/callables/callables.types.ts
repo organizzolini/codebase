@@ -2,7 +2,7 @@
 
 import type { ProjectProgram } from "../program/program.types";
 import type { FileFilter } from "../workspace/workspace.types";
-import type { CallableId, CallableNode } from "@callidescope/interface";
+import type { CallableId, SourceLocation } from "@callidescope/interface";
 import type ts from "typescript";
 
 /** Everything the walk over owned files produced. */
@@ -22,6 +22,30 @@ export type CallableDeclaration =
   | ts.GetAccessorDeclaration
   | ts.MethodDeclaration
   | ts.SetAccessorDeclaration;
+
+/** The declaration shape a callable was found as. */
+export type CallableKind =
+  | "accessor"
+  | "arrow-property"
+  | "callback"
+  | "constructor"
+  | "function"
+  | "method"
+  | "module"
+  | "object-literal-method";
+
+/** One function-like declaration in the workspace. */
+export interface CallableNode {
+  readonly displayName: string;
+  readonly enclosingTypeName: string | undefined;
+  readonly id: CallableId;
+  readonly isExported: boolean;
+  readonly kind: CallableKind;
+  readonly location: SourceLocation;
+  readonly memberName: string;
+  readonly projectName: string;
+  readonly statementCount: number;
+}
 
 /** Arguments for collecting every callable a run will trace. */
 export interface CollectCallablesArguments {

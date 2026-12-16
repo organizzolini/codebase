@@ -9,7 +9,6 @@ import { Module } from "@nestjs/common";
 
 import { VocabularyModule } from "../vocabulary/vocabulary.module";
 
-import { CheckService } from "./check.service";
 import { RunService } from "./run.service";
 
 /**
@@ -19,7 +18,7 @@ import { RunService } from "./run.service";
  */
 @Module({
   controllers: [],
-  exports: [CheckService, RunService],
+  exports: [RunService],
   imports: [
     ComparisonModule,
     ConfigurationModule,
@@ -28,6 +27,6 @@ import { RunService } from "./run.service";
     MarkdownModule,
     VocabularyModule,
   ],
-  providers: [CheckService, RunService],
+  providers: [RunService],
 })
 export class RunModule {}

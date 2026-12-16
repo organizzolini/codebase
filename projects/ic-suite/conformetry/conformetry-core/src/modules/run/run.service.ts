@@ -1,6 +1,9 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/input";
+import {
+  ConfigurationService,
+  missingDirectoryError,
+} from "@conformetry/input";
 import { InventoryService, ReportingService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
 
@@ -12,23 +15,25 @@ import { ValidationService } from "../validation/validation.service";
 import { RunSelectionService } from "./run-selection.service";
 import {
   JSON_INDENT,
-  MissingDirectoryError,
   NO_INSTANCE_MATCHES_MESSAGE,
   NO_INSTANCES_MESSAGE,
   NO_TEMPLATE_MATCHES_MESSAGE,
   NO_TEMPLATES_MESSAGE,
-  RemovedGeneratorOptionError,
-  UnknownTemplateError,
+  rejectCommandLine,
+  rejectConfiguration,
+  rejectUnknownTemplate,
+  REMOVED_GENERATOR_OPTION_MESSAGE,
 } from "./run.constants";
 
 import type { RunGeneratorResult } from "../generation/generation.types";
 import type { RunValidationResult } from "../validation/validation.types";
 import type {
-  GeneratedRun,
   GenerateInstanceArguments,
+  GenerateOutcome,
   GenerateRunArguments,
   ListInstancesArguments,
   ListTemplatesArguments,
+  RejectedRun,
   ValidatedRun,
   ValidateInstancesArguments,
   ValidateOutcome,
@@ -42,7 +47,7 @@ import type {
 /**
  * The run behind every host: resolves the configuration, analyzes, renders through the output layer, and writes.
  *
- * Failures come back as typed errors and notices as results, never as logs or exit codes: the host reports them and decides what a failure means.
+ * A refused run comes back as a `rejection`, never a throw, log, or exit code: the host reports it and decides what a failure means.
  */
 @Injectable()
 export class RunService {
@@ -64,6 +69,40 @@ export class RunService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The template to render and the directory to write it into, or why neither could be settled. */
+  private async chooseTemplate(
+    configuration: ConformetryConfiguration,
+    args: GenerateRunArguments,
+  ): Promise<
+    | RejectedRun
+    | {
+        definition: ConformetryGeneratorDefinition;
+        directory: string;
+        templateName: string;
+      }
+  > {
+    const templateName = await this.runSelectionService.resolveTemplateName({
+      configuration,
+      templateName: args.template,
+    });
+
+    if (typeof templateName !== "string") {
+      return templateName;
+    }
+
+    const definition = this.findDefinition(configuration, templateName);
+
+    if ("rejection" in definition) {
+      return definition;
+    }
+
+    const directory = this.readDirectory(args.directory, definition.name);
+
+    return typeof directory === "string"
+      ? { definition, directory, templateName }
+      : directory;
+  }
 
   /**
    * Names each failed instance and the reason the run failed.
@@ -90,24 +129,34 @@ export class RunService {
   /**
    * The configured template of that name, or a refusal listing the real ones.
    */
-  private requireDefinition(
+  private findDefinition(
     configuration: ConformetryConfiguration,
     templateName: string,
-  ): ConformetryGeneratorDefinition {
-    const definition = configuration.find((generator) => {
-      return generator.name === templateName;
-    });
-
-    if (definition === undefined) {
-      throw new UnknownTemplateError({
+  ): ConformetryGeneratorDefinition | RejectedRun {
+    return (
+      configuration.find((generator) => {
+        return generator.name === templateName;
+      }) ??
+      rejectUnknownTemplate({
         availableTemplateNames: configuration.map((generator) => {
           return generator.name;
         }),
         templateName,
-      });
-    }
+      })
+    );
+  }
 
-    return definition;
+  /** The configuration the user wrote, or a refusal saying why it could not be read. */
+  private async readConfiguration(
+    configurationPath: string,
+  ): Promise<ConformetryConfiguration | RejectedRun> {
+    try {
+      return await this.configurationService.loadConformetryConfiguration(
+        configurationPath,
+      );
+    } catch (error) {
+      return rejectConfiguration({ configurationPath, error });
+    }
   }
 
   /**
@@ -115,15 +164,41 @@ export class RunService {
    *
    * Checked before any input is asked for.
    */
-  private requireDirectory(
+  private readDirectory(
     directory: string | undefined,
     templateName: string,
-  ): string {
-    if (directory === undefined) {
-      throw new MissingDirectoryError(templateName);
-    }
+  ): RejectedRun | string {
+    return (
+      directory ??
+      rejectCommandLine(
+        missingDirectoryError({ generatorName: templateName }).message,
+      )
+    );
+  }
 
-    return directory;
+  /** The template's inputs from the command line or a prompt, or a refusal naming the bad one. */
+  private async resolveInputs(
+    definition: ConformetryGeneratorDefinition,
+    rawArguments: string[],
+  ): Promise<RejectedRun | { inputs: Record<string, string> }> {
+    try {
+      // Every input is required: mustache renders a missing placeholder as
+      // empty rather than failing, so an optional input would silently leave
+      // a hole.
+      return {
+        inputs: await this.configurationService.resolveGeneratorInputs({
+          rawArguments,
+          schema: {
+            properties: definition.inputs,
+            required: Object.keys(definition.inputs),
+          },
+        }),
+      };
+    } catch (error) {
+      return rejectCommandLine(
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
 
   // 🌎 Public Methods
@@ -133,47 +208,47 @@ export class RunService {
    *
    * Refuses the removed `--generator` flag, since ignoring it would silently drop input.
    */
-  public async generate(args: GenerateRunArguments): Promise<GeneratedRun> {
+  public async generate(args: GenerateRunArguments): Promise<GenerateOutcome> {
     const isRemovedOption = args.rawArguments.some((argument) => {
       return argument === "--generator" || argument.startsWith("--generator=");
     });
 
     if (isRemovedOption) {
-      throw new RemovedGeneratorOptionError();
+      return rejectCommandLine(REMOVED_GENERATOR_OPTION_MESSAGE);
     }
 
     const configurationPath =
       this.configurationService.resolveConfigurationPath(
         args.configurationPath,
       );
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        configurationPath,
-      );
-    const templateName = await this.runSelectionService.resolveTemplateName({
-      configuration,
-      templateName: args.template,
-    });
-    const definition = this.requireDefinition(configuration, templateName);
-    const directory = this.requireDirectory(args.directory, definition.name);
-    // Every input is required: mustache renders a missing placeholder as empty
-    // rather than failing, so an optional input would silently leave a hole.
-    const inputs = await this.configurationService.resolveGeneratorInputs({
-      rawArguments: args.rawArguments,
-      schema: {
-        properties: definition.inputs,
-        required: Object.keys(definition.inputs),
-      },
-    });
+    const configuration = await this.readConfiguration(configurationPath);
+
+    if ("rejection" in configuration) {
+      return configuration;
+    }
+
+    const chosen = await this.chooseTemplate(configuration, args);
+
+    if ("rejection" in chosen) {
+      return chosen;
+    }
+
+    const { definition, directory, templateName } = chosen;
+    const resolved = await this.resolveInputs(definition, args.rawArguments);
+
+    if ("rejection" in resolved) {
+      return resolved;
+    }
+
     const result = await this.generateInstance({
       configurationPath,
       definition,
-      inputs,
+      inputs: resolved.inputs,
       instancePath: directory,
       workingDirectory: args.workingDirectory,
     });
 
-    return { ...result, templateName };
+    return { ...result, kind: "generated", templateName };
   }
 
   /**
@@ -205,12 +280,16 @@ export class RunService {
     });
   }
 
-  /** The listing of every instance found, or the sentence saying there are none. */
-  public async listInstances(args: ListInstancesArguments): Promise<string> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
-      );
+  /** The listing of every instance found, the sentence saying there are none, or a refusal. */
+  public async listInstances(
+    args: ListInstancesArguments,
+  ): Promise<RejectedRun | string> {
+    const configuration = await this.readConfiguration(args.configurationPath);
+
+    if ("rejection" in configuration) {
+      return configuration;
+    }
+
     const instances = this.inventoryService.shortenInstancePaths({
       instances: this.instanceDiscoveryService.resolveInventoriedInstances({
         configuration,
@@ -235,12 +314,16 @@ export class RunService {
     return this.inventoryService.describeInstances(instances).join("\n");
   }
 
-  /** The listing of every template declared, or the sentence saying there are none. */
-  public async listTemplates(args: ListTemplatesArguments): Promise<string> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
-      );
+  /** The listing of every template declared, the sentence saying there are none, or a refusal. */
+  public async listTemplates(
+    args: ListTemplatesArguments,
+  ): Promise<RejectedRun | string> {
+    const configuration = await this.readConfiguration(args.configurationPath);
+
+    if ("rejection" in configuration) {
+      return configuration;
+    }
+
     const templates = this.inventoryService.shortenTemplatePairings({
       templates: this.instanceDiscoveryService.resolveInventoriedTemplates({
         configuration,
@@ -276,14 +359,21 @@ export class RunService {
    * A narrowing that matches nothing is reported as such rather than as a pass.
    */
   public async validate(args: ValidateRunArguments): Promise<ValidateOutcome> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
-      );
+    const configuration = await this.readConfiguration(args.configurationPath);
+
+    if ("rejection" in configuration) {
+      return configuration;
+    }
+
     const selectedTemplates = await this.runSelectionService.selectTemplates({
       configuration,
       templateNames: args.templateNames,
     });
+
+    if (selectedTemplates !== undefined && "rejection" in selectedTemplates) {
+      return selectedTemplates;
+    }
+
     const instances = this.runSelectionService.selectInstances({
       configuration,
       instanceGlobs: args.instanceGlobs,
@@ -324,10 +414,10 @@ export class RunService {
 
     return {
       checkedCount: result.checkedPaths.length,
+      failed: !result.ok,
       failedCount: result.scores.filter((score) => !score.ok).length,
       failureMessage: result.ok ? undefined : this.describeFailure(result),
       kind: "validated",
-      ok: result.ok,
       report: this.reportingService.formatReport({
         fileResults: result.fileResults,
         scores: result.scores,

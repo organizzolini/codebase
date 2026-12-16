@@ -21,14 +21,12 @@ import type {
   CallidescopeLimitOverrides,
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
-  ResolveProjectLimitsArguments,
-} from "./configuration.types";
-import type {
-  CallidescopeConfiguration,
   ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeReactLimits,
-} from "@callidescope/interface";
+  ResolveProjectLimitsArguments,
+} from "./configuration.types";
+import type { CallidescopeConfiguration } from "@callidescope/interface";
 
 /**
  * Resolves the configuration file beside each traced project.

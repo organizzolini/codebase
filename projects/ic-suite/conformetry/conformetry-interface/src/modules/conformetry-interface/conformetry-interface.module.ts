@@ -3,7 +3,8 @@ import { Module } from "@nestjs/common";
 import { ConformetryInterfaceService } from "./conformetry-interface.service";
 
 /**
- * TODO: Document the conformetryCore module.
+ * Empty on purpose: it only provides `ConformetryInterfaceService`, which the
+ * conformetry template requires of every project.
  */
 @Module({
   controllers: [],

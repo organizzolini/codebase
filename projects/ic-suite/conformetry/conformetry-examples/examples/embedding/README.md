@@ -36,8 +36,8 @@ const runService = context.get(RunService);
 ```
 
 `RunService` resolves the configuration, narrows templates and instances,
-renders the report through `@conformetry/output`, and returns results or typed
-errors. It never logs or sets an exit code: the host does.
+renders the report through `@conformetry/output`, and returns results, or a
+`rejection` when it refuses the run. It never logs or sets an exit code: the host does.
 
 | Method              | What it is asked for                                                         |
 | ------------------- | ---------------------------------------------------------------------------- |

@@ -28,6 +28,7 @@ import type {
   ChangesRunOptions,
   ConfigurationRun,
   ConfigurationRunOptions,
+  MeasuredDirectory,
   MeasureFindings,
   MeasurementRun,
   MeasurementStart,
@@ -47,8 +48,7 @@ import type { MetricCollection } from "@codometer/output";
  *
  * Takes the working directory as an argument, never logs, and hands its host
  * what it found: what to log, what to print, and whether the run failed. A
- * measurement is two calls so the host can log between them in the order the
- * run happened.
+ * measurement is one call, `measureDirectory`.
  */
 @Injectable()
 export class RunService {
@@ -177,6 +177,83 @@ export class RunService {
   }
 
   /**
+   * Reads the flags into the mode, configuration, print format, and output
+   * destinations. Settles a refusal into `rejection`, so the host stops there.
+   */
+  private async planMeasurement(
+    options: MeasureCommandOptions,
+    workingDirectory: string,
+  ): Promise<MeasurementStart> {
+    const { errors: modeErrors, mode } =
+      this.configurationService.selectMode(options);
+
+    if (modeErrors.length > 0) {
+      return {
+        configurationPath: undefined,
+        plan: undefined,
+        rejection: { kind: "command-line", reasons: modeErrors },
+      };
+    }
+
+    const loaded = await this.readConfiguration(options);
+
+    if ("rejection" in loaded) {
+      return {
+        configurationPath: undefined,
+        plan: undefined,
+        rejection: loaded.rejection,
+      };
+    }
+
+    const { configurationPath } = loaded;
+    const configuration = this.scopeToMode(
+      this.applyInputsOverride(loaded.configuration, options.inputs),
+      mode,
+    );
+    const formatErrors: string[] = [];
+    const format = this.configurationService.resolveFormat(
+      options.format,
+      configuration.format,
+      formatErrors,
+    );
+    const { destinations, errors: destinationErrors } =
+      this.destinationsService.resolveDestinations({
+        configuration,
+        options,
+        workingDirectory,
+      });
+
+    if (formatErrors.length > 0 || destinationErrors.length > 0) {
+      return {
+        configurationPath,
+        plan: undefined,
+        rejection: {
+          kind: "command-line",
+          reasons: [...formatErrors, ...destinationErrors],
+        },
+      };
+    }
+
+    const plan: RunPlan = {
+      configuration,
+      consoleMarkdown: this.destinationsService.resolveConsoleMarkdown({
+        configuration,
+        options,
+        workingDirectory,
+      }),
+      destinations,
+      format,
+      mode,
+      outputPaths: this.destinationsService.listOutputPaths({
+        destinations,
+        workingDirectory,
+      }),
+    };
+
+    return { configurationPath, plan, rejection: undefined };
+  }
+
+  /**
    * Read the configuration, or say why it could not be read.
    * `--config` is required; no file is searched for.
    */
@@ -204,7 +281,7 @@ export class RunService {
       return {
         rejection: {
           kind: "configuration",
-          reason: error instanceof Error ? error.message : String(error),
+          reasons: [error instanceof Error ? error.message : String(error)],
         },
       };
     }
@@ -326,107 +403,66 @@ export class RunService {
     };
   }
 
-  /**
-   * Reads the flags into the mode, configuration, print format, and output
-   * destinations. Settles a refusal into `rejection`, so the host stops there.
-   */
-  async planMeasurement(
+  /** Measures one directory from plan to delivered outputs. A refusal is `start.rejection`; a fault mid-run is `failure`. */
+  async measureDirectory(
     options: MeasureCommandOptions,
-    workingDirectory: string,
-  ): Promise<MeasurementStart> {
-    const { errors: modeErrors, mode } =
-      this.configurationService.selectMode(options);
+    directory: string,
+  ): Promise<MeasuredDirectory> {
+    // One frame, for the callidescope depth limit.
+    const start = await this.planMeasurement(options, directory);
 
-    if (modeErrors.length > 0) {
+    if (start.plan === undefined) {
       return {
-        configurationPath: undefined,
-        plan: undefined,
-        rejection: { kind: "command-line", reasons: modeErrors },
+        failed: true,
+        failure: undefined,
+        report: start.rejection.reasons.join("\n"),
+        run: undefined,
+        start,
       };
     }
 
-    const loaded = await this.readConfiguration(options);
-
-    if ("rejection" in loaded) {
-      return {
-        configurationPath: undefined,
-        plan: undefined,
-        rejection: loaded.rejection,
-      };
-    }
-
-    const { configurationPath } = loaded;
-    const configuration = this.scopeToMode(
-      this.applyInputsOverride(loaded.configuration, options.inputs),
-      mode,
-    );
-    const formatErrors: string[] = [];
-    const format = this.configurationService.resolveFormat(
-      options.format,
-      configuration.format,
-      formatErrors,
-    );
-    const { destinations, errors: destinationErrors } =
-      this.destinationsService.resolveDestinations({
+    try {
+      const { configuration, consoleMarkdown, destinations, format, mode } =
+        start.plan;
+      const measurement = this.measureService.measure({
         configuration,
-        options,
-        workingDirectory,
+        outputPaths: start.plan.outputPaths,
+        workingDirectory: directory,
       });
+      const stalePaths = this.deliveryService.deliver({
+        consoleMarkdown,
+        destinations,
+        format,
+        measurement,
+        mode,
+        report: this.reportService.build(measurement),
+        scope: this.destinationsService.selectScope(directory),
+      });
+      const findings = { measurement, mode, stalePaths };
+      const failed = this.failsRun(findings);
+      const run: MeasurementRun = {
+        failed,
+        findings: this.findFindings(findings),
+        report: failed ? this.describeFindings(findings) : "",
+      };
 
-    if (formatErrors.length > 0 || destinationErrors.length > 0) {
       return {
-        configurationPath,
-        plan: undefined,
-        rejection: {
-          kind: "command-line",
-          reasons: [...formatErrors, ...destinationErrors],
-        },
+        failed: run.failed,
+        failure: undefined,
+        report: run.report,
+        run,
+        start,
+      };
+    } catch (error: unknown) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+
+      return {
+        failed: true,
+        failure,
+        report: failure.message,
+        run: undefined,
+        start,
       };
     }
-
-    const plan: RunPlan = {
-      configuration,
-      consoleMarkdown: this.destinationsService.resolveConsoleMarkdown({
-        configuration,
-        options,
-        workingDirectory,
-      }),
-      destinations,
-      format,
-      mode,
-      outputPaths: this.destinationsService.listOutputPaths({
-        destinations,
-        workingDirectory,
-      }),
-    };
-
-    return { configurationPath, plan, rejection: undefined };
-  }
-
-  /** Measures the planned directory and delivers every output, then says whether the run failed and why. */
-  runMeasurement(plan: RunPlan, workingDirectory: string): MeasurementRun {
-    const { configuration, consoleMarkdown, destinations, format, mode } = plan;
-    const measurement = this.measureService.measure({
-      configuration,
-      outputPaths: plan.outputPaths,
-      workingDirectory,
-    });
-    const stalePaths = this.deliveryService.deliver({
-      consoleMarkdown,
-      destinations,
-      format,
-      measurement,
-      mode,
-      report: this.reportService.build(measurement),
-      scope: this.destinationsService.selectScope(workingDirectory),
-    });
-    const findings = { measurement, mode, stalePaths };
-    const failed = this.failsRun(findings);
-
-    return {
-      failed,
-      findings: this.findFindings(findings),
-      report: failed ? this.describeFindings(findings) : "",
-    };
   }
 }

@@ -1,4 +1,4 @@
-import { AddressLookupService, AddressProblemsError } from "@callidescope/core";
+import { AddressLookupService } from "@callidescope/core";
 import { Injectable } from "@nestjs/common";
 
 import type { LookupArguments, LookupResult } from "./address.types";
@@ -30,7 +30,7 @@ export class AddressService {
     args: LookupArguments,
     render: "renderBreadth" | "renderDepth",
   ): Promise<LookupResult> {
-    const workspace = await this.addressLookupService.locate(
+    const located = await this.addressLookupService.locate(
       {
         config: args.configurationPath,
         directories: [...args.directories],
@@ -39,21 +39,20 @@ export class AddressService {
       args.workspaceRoot,
     );
 
-    try {
-      return {
-        ok: true,
-        report: this.addressLookupService[render]({
-          addresses: args.addresses,
-          workspace,
-        }),
-      };
-    } catch (error) {
-      if (!(error instanceof AddressProblemsError)) {
-        throw error;
-      }
-
-      return { ok: false, report: error.message };
+    if (located.failed) {
+      return { ok: false, report: located.rejection.reasons.join(" ") };
     }
+
+    const rendered = this.addressLookupService[render]({
+      addresses: args.addresses,
+      workspace: located.workspace,
+    });
+
+    // A refused configuration is one sentence, joined with a space as the trace does;
+    // unmatched addresses are one line each, as the command line prints them.
+    return rendered.failed
+      ? { ok: false, report: rendered.rejection.reasons.join("\n") }
+      : { ok: true, report: rendered.report };
   }
 
   // 🌎 Public Methods

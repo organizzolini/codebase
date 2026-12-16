@@ -19,6 +19,7 @@ import { FlagResolutionService } from "../flag-resolution/flag-resolution.servic
 import { DESTINATION_FLAG_NAMES } from "./run-plan.constants";
 
 import type { ConfigurationFileReader } from "../configuration/configuration-file.types";
+import type { RunMode } from "../configuration/configuration.types";
 import type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
@@ -26,7 +27,6 @@ import type {
   RunModeSelection,
   RunPreparation,
 } from "./run-plan.types";
-import type { RunMode } from "@callidescope/interface";
 
 /**
  * Reads a command line and its configuration into what the run will do.

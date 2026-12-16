@@ -14,19 +14,19 @@ import {
   buildUnreadableCountMessage,
 } from "./flag-resolution.constants";
 
-import type { CallidescopeLimitOverrides } from "../configuration/configuration.types";
 import type {
-  CallidescopeRunFlags,
-  ResolvedRunFlags,
-} from "./flag-resolution.types";
-import type {
-  CallidescopeOutputFormat,
+  CallidescopeLimitOverrides,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeLimits,
   ResolvedCallidescopeReactLimits,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/interface";
+} from "../configuration/configuration.types";
+import type {
+  CallidescopeRunFlags,
+  ResolvedRunFlags,
+} from "./flag-resolution.types";
+import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
 /**
  * Combines a command line with the configuration it was resolved against.

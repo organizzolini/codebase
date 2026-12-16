@@ -97,7 +97,7 @@ export class WorkspaceGraphsService {
   /**
    * Builds every discovered TypeScript project's own file-level import graph.
    *
-   * Kept apart from `runFileImportsWorkspaceGraph` for the same breadth
+   * Kept apart from `exportFileImportsWorkspaceGraph` for the same breadth
    * reason `buildNestjsModuleGraphs` is.
    */
   private buildTypescriptGraphs(
@@ -150,7 +150,7 @@ export class WorkspaceGraphsService {
    * Builds, renders, and delivers the whole-workspace file-level import graph. Not built at all
    * when the target is `"none"`.
    */
-  runFileImportsWorkspaceGraph(
+  exportFileImportsWorkspaceGraph(
     context: GraphRunContext,
   ): WorkspaceGraphRunOutcome {
     const { configuration, mode, workingDirectory } = context;
@@ -195,7 +195,7 @@ export class WorkspaceGraphsService {
   /**
    * Builds and delivers the whole-workspace NestJS module graph, skipped when its target is `"none"`.
    */
-  async runNestjsModulesWorkspaceGraph(
+  async exportNestjsModulesWorkspaceGraph(
     context: GraphRunContext,
   ): Promise<WorkspaceGraphRunOutcome> {
     const { configuration, mode, workingDirectory } = context;
@@ -235,7 +235,7 @@ export class WorkspaceGraphsService {
    * Renders and delivers the Nx Workspace Graph's configured destinations, from the already-read
    * Nx project graph. Skipped when the resolved target is `"none"`.
    */
-  runNxWorkspaceGraph(context: GraphRunContext): WorkspaceGraphRunOutcome {
+  exportNxWorkspaceGraph(context: GraphRunContext): WorkspaceGraphRunOutcome {
     const { configuration, graph, mode, workingDirectory } = context;
     const resolvedOutput = this.configurationService.resolveForWorkspace(
       configuration,

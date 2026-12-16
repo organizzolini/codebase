@@ -9,10 +9,8 @@ import { MarkdownNodesService } from "./markdown-nodes.service";
 import { MarkdownTreeService } from "./markdown-tree.service";
 import { MarkdownService } from "./markdown.service";
 
-import type {
-  ConformetryDifference,
-  PreparedValidationDocument,
-} from "@conformetry/interface";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 function createDocument(args: {
   instance: string;

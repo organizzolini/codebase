@@ -1,14 +1,25 @@
 // 🏷️ Types
 
-import type { TraceArguments, TraceOutcome } from "../../callidescope.types";
-import type { CallidescopeCommandOptions } from "@callidescope/input";
 import type {
-  CallGraphResult,
-  CallidescopeOutputFormat,
+  RunRejection,
+  TraceArguments,
+  TraceOutcome,
+} from "../../callidescope.types";
+import type {
+  CallidescopeCommandOptions,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   RunMode,
+} from "@callidescope/input";
+import type {
+  CallGraphResult,
+  CallidescopeOutputFormat,
 } from "@callidescope/interface";
+
+/** A configuration file read into one trace's arguments, or refused. */
+export type PlanResult =
+  | { readonly failed: false; readonly trace: TraceArguments }
+  | { readonly failed: true; readonly rejection: RunRejection };
 
 /** Arguments for reading a configuration file into one trace. */
 export interface PlanTraceArguments {
@@ -35,6 +46,11 @@ export interface PreparedRun {
   readonly requestedFormat: string | undefined;
   readonly trace: TraceArguments;
 }
+
+/** A command line read into one run, or why it was refused. */
+export type PrepareResult =
+  | { readonly failed: false; readonly prepared: PreparedRun }
+  | { readonly failed: true; readonly rejection: RunRejection };
 
 /** Arguments for rendering one result as markdown or mermaid. */
 export interface RenderMarkdownArguments {

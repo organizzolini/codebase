@@ -1,4 +1,4 @@
-import type { ResolvedCallidescopeWriteConfiguration } from "@callidescope/interface";
+import type { ResolvedWriteDestinations } from "./write-destinations.types";
 
 // 🔐 Private Constants
 
@@ -9,6 +9,6 @@ export const MARKDOWN_DESTINATION_RENDERINGS = [
   ["markdown", "tree"],
   ["mermaid", "diagram"],
 ] as const satisfies readonly (readonly [
-  keyof ResolvedCallidescopeWriteConfiguration,
+  keyof ResolvedWriteDestinations,
   "diagram" | "tree",
 ])[];

@@ -1,4 +1,8 @@
 import { ConfigurationService } from "@callidescope/input";
+import {
+  ConfigurationFileNotFoundError,
+  InputError,
+} from "@callidescope/interface";
 import { AddressReportService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -10,13 +14,12 @@ import { CallableBreadthService } from "../../../graph/modules/callables/callabl
 import { CallableDepthService } from "../../../graph/modules/callables/callable-depth.service";
 import { CallidescopeService } from "../../callidescope.service";
 
-import { AddressProblemsError } from "./address-lookup.constants";
 import { AddressLookupService } from "./address-lookup.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { LocateOutcome } from "../../callidescope.types";
 import type { LocatedWorkspace } from "./address-lookup.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /** Builds a resolved configuration with the defaults this suite assumes. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
@@ -61,6 +64,22 @@ function buildLocated(): LocateOutcome {
     },
     startingProjectRoots: new Map(),
   };
+}
+
+/** Locates a workspace, failing the test when the lookup was refused. */
+async function locateWorkspace(
+  service: AddressLookupService,
+): Promise<LocatedWorkspace> {
+  const located = await service.locate(
+    { config: "callidescope.config.ts" },
+    "/workspace",
+  );
+
+  if (located.failed) {
+    throw new Error("the lookup was refused");
+  }
+
+  return located.workspace;
 }
 
 describe(AddressLookupService, () => {
@@ -125,10 +144,7 @@ describe(AddressLookupService, () => {
     callidescopeService.locate.mockResolvedValue(located);
     addressService.resolve.mockReturnValue({ id: "a#0", kind: "resolved" });
 
-    const workspace = await service.locate(
-      { config: "callidescope.config.ts" },
-      "/workspace",
-    );
+    const workspace = await locateWorkspace(service);
 
     expect(workspace).toStrictEqual({
       configuration,
@@ -146,6 +162,35 @@ describe(AddressLookupService, () => {
     });
   });
 
+  it.each([
+    [new InputError("--format is not supported."), "command-line"],
+    [
+      new ConfigurationFileNotFoundError("/workspace/missing.ts"),
+      "configuration",
+    ],
+  ] as const)(
+    "returns a %# rejection instead of throwing a refused lookup",
+    async (error, kind) => {
+      configurationService.prepareLookup.mockRejectedValue(error);
+
+      await expect(
+        service.locate({ config: "missing.ts" }, "/workspace"),
+      ).resolves.toStrictEqual({
+        failed: true,
+        rejection: { kind, reasons: [error.message] },
+      });
+      expect(callidescopeService.locate).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still throws what is the tool's own fault while locating", async () => {
+    configurationService.prepareLookup.mockRejectedValue(new TypeError("bug"));
+
+    await expect(
+      service.locate({ config: "a.ts" }, "/workspace"),
+    ).rejects.toThrow(TypeError);
+  });
+
   // One trace serves both the list a prompt completes against and the lookup
   // that follows it, so offering a choice never costs a second trace.
   it("lists every traced callable as an address, from one trace", async () => {
@@ -161,10 +206,7 @@ describe(AddressLookupService, () => {
     callidescopeService.locate.mockResolvedValue(located);
     addressService.listAddresses.mockReturnValue(["a.ts#Foo.bar"]);
 
-    const workspace = await service.locate(
-      { config: "callidescope.config.ts" },
-      "/workspace",
-    );
+    const workspace = await locateWorkspace(service);
 
     expect(service.listAddresses(workspace)).toStrictEqual(["a.ts#Foo.bar"]);
     expect(addressService.listAddresses).toHaveBeenCalledExactlyOnceWith(
@@ -292,7 +334,7 @@ describe(AddressLookupService, () => {
 
     expect(
       service.renderDepth({ addresses: ["a.ts#Foo.bar"], workspace }),
-    ).toBe("depth report");
+    ).toStrictEqual({ failed: false, report: "depth report" });
     expect(addressReportService.renderDepthReports).toHaveBeenCalledWith({
       format: "json",
       reports: [
@@ -305,18 +347,27 @@ describe(AddressLookupService, () => {
   it("names every address that matched nothing rather than rendering the rest", () => {
     addressService.resolve.mockReturnValue({ kind: "not-found" });
 
-    expect(() =>
-      service.renderDepth({
-        addresses: ["a.ts#One", "a.ts#Two"],
-        workspace: buildWorkspace(),
-      }),
-    ).toThrow(/"a\.ts#One"[\s\S]*"a\.ts#Two"/);
-    expect(() =>
-      service.renderBreadth({
-        addresses: ["a.ts#One", "a.ts#Two"],
-        workspace: buildWorkspace(),
-      }),
-    ).toThrow(AddressProblemsError);
+    const depth = service.renderDepth({
+      addresses: ["a.ts#One", "a.ts#Two"],
+      workspace: buildWorkspace(),
+    });
+    const breadth = service.renderBreadth({
+      addresses: ["a.ts#One", "a.ts#Two"],
+      workspace: buildWorkspace(),
+    });
+
+    expect(depth).toStrictEqual({
+      failed: true,
+      rejection: {
+        kind: "command-line",
+        reasons: [
+          'No callable matches "a.ts#One". Check the file path and the qualified name callidescope prints for it in a stack.',
+          'No callable matches "a.ts#Two". Check the file path and the qualified name callidescope prints for it in a stack.',
+        ],
+      },
+    });
+    expect(breadth).toStrictEqual(depth);
+    expect(addressReportService.renderDepthReports).not.toHaveBeenCalled();
   });
 
   // An unresolved address with nothing to say about it still has to reach the
@@ -325,12 +376,18 @@ describe(AddressLookupService, () => {
     addressService.resolve.mockReturnValue({ kind: "not-found" });
     vi.spyOn(service, "describeProblem").mockReturnValue(undefined);
 
-    expect(() =>
+    expect(
       service.renderDepth({
         addresses: ["a.ts#Foo.bar"],
         workspace: buildWorkspace(),
       }),
-    ).toThrow('"a.ts#Foo.bar" resolved to nothing.');
+    ).toStrictEqual({
+      failed: true,
+      rejection: {
+        kind: "command-line",
+        reasons: ['"a.ts#Foo.bar" resolved to nothing.'],
+      },
+    });
   });
 
   it("renders each address's direct callers and callees", () => {
@@ -346,7 +403,7 @@ describe(AddressLookupService, () => {
         addresses: ["a.ts#Foo.bar"],
         workspace: buildWorkspace(),
       }),
-    ).toBe("breadth report");
+    ).toStrictEqual({ failed: false, report: "breadth report" });
     expect(addressReportService.renderBreadthReports).toHaveBeenCalledWith({
       format: "json",
       reports: [
@@ -364,11 +421,17 @@ describe(AddressLookupService, () => {
   it("refuses an address that resolved to a callable the trace does not hold", () => {
     addressService.resolve.mockReturnValue({ id: "gone#0", kind: "resolved" });
 
-    expect(() =>
+    expect(
       service.renderBreadth({
         addresses: ["a.ts#Foo.bar"],
         workspace: buildWorkspace(),
       }),
-    ).toThrow('"a.ts#Foo.bar" resolved to a callable that was not traced.');
+    ).toStrictEqual({
+      failed: true,
+      rejection: {
+        kind: "command-line",
+        reasons: ['"a.ts#Foo.bar" resolved to a callable that was not traced.'],
+      },
+    });
   });
 });

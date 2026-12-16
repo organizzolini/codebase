@@ -10,11 +10,12 @@ import { StronglyConnectedComponentsService } from "../../strongly-connected-com
 import { CallableBreadthService } from "./callable-breadth.service";
 import { CallableGraphService } from "./callable-graph.service";
 
+import type { CallEdge } from "../../../edges/edges.types";
 import type {
   BreadthMeasurement,
   CallableBreadth,
 } from "./callable-graph.types";
-import type { CallableId, CallEdge } from "@callidescope/interface";
+import type { CallableId } from "@callidescope/interface";
 
 /** Builds an edge between two identifiers. */
 function edge(from: string, to: string): CallEdge {

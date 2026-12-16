@@ -1,13 +1,12 @@
-import {
-  ProgramConfigurationError,
-  UnresolvedEntryPointAddressError,
-} from "@callidescope/core";
+import { ProgramConfigurationError } from "@callidescope/core";
 import {
   ConfigurationPathRequiredError,
   InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/interface";
+
+import type { RunRejection } from "@callidescope/core";
 
 // 🔐 Private Constants
 
@@ -47,10 +46,7 @@ export const readRefusalHeadline = (error: unknown): string | undefined => {
     return REJECTED_PROJECT;
   }
 
-  if (
-    isRefusedProjectConfiguration(error) ||
-    error instanceof UnresolvedEntryPointAddressError
-  ) {
+  if (isRefusedProjectConfiguration(error)) {
     return REJECTED_PROJECT_CONFIGURATION;
   }
 
@@ -59,3 +55,9 @@ export const readRefusalHeadline = (error: unknown): string | undefined => {
     ? REJECTED_COMMAND_LINE
     : undefined;
 };
+
+/** The headline a rejection the run returned is reported under, by the kind of mistake. */
+export const readRejectionHeadline = (rejection: RunRejection): string =>
+  rejection.kind === "command-line"
+    ? REJECTED_COMMAND_LINE
+    : REJECTED_PROJECT_CONFIGURATION;

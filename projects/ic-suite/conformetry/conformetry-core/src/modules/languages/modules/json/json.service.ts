@@ -4,12 +4,12 @@ import { parse } from "jsonc-parser";
 import { JsonComparisonService } from "./json-comparison.service";
 import { JSON_VALIDATOR_DESCRIPTOR } from "./json.constants";
 
-import type { JsonValue } from "./json.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
-  PreparedValidationDocument,
-} from "@conformetry/interface";
+} from "../../languages.types";
+import type { JsonValue } from "./json.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

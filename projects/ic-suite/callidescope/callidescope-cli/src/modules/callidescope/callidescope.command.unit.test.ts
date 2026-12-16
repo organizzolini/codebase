@@ -8,6 +8,7 @@ import {
 } from "@callidescope/core";
 import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
 import {
+  ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
   InputError,
   ProjectConfigurationError,
@@ -39,16 +40,13 @@ import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
-} from "@callidescope/input";
-import type {
-  CallGraphResult,
   ProjectLimits,
   ProjectLimitsLookup,
-  ProjectReport,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/interface";
+} from "@callidescope/input";
+import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,
@@ -1332,6 +1330,42 @@ describe(CallidescopeCommand, () => {
     expect(exitCode()).toBe(1);
   });
 
+  it("logs the start and the analysis before refusing a declared entry point, then prints nothing", async () => {
+    stubUnresolvedEntryPointAddresses([
+      {
+        address: "packages/broken/src/gone.service.ts#GoneService.run",
+        projectName: "broken",
+        resolution: { kind: "not-found" },
+      },
+    ]);
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenNthCalledWith(
+      1,
+      "🔬 Tracing a workspace",
+      undefined,
+      { workspaceRoot: process.cwd() },
+    );
+    expect(logger.info).toHaveBeenNthCalledWith(
+      2,
+      "🔬 Finished an analysis",
+      undefined,
+      expect.objectContaining({ callableCount: 1 }),
+    );
+    expect(logger.info).toHaveBeenCalledTimes(2);
+    expect(logger.error).toHaveBeenCalledTimes(1);
+    expect(output.stdout()).toBe("");
+  });
+
+  it("refuses a command line before logging any start", async () => {
+    await command.run([], { check: "limits", config: CONFIGURATION_PATH });
+
+    expect(logger.debug).not.toHaveBeenCalled();
+    expect(logger.info).not.toHaveBeenCalled();
+    expect(output.stdout()).toBe("");
+  });
+
   it("leaves a run whose declared addresses all resolve unaffected", async () => {
     stubUnresolvedEntryPointAddresses([]);
 
@@ -1656,6 +1690,32 @@ describe(CallidescopeCommand, () => {
     await command.run([], { config: CONFIGURATION_PATH });
 
     expect(exitCode()).toBe(1);
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🔬 Rejected the command line",
+      undefined,
+      { reasons: ["An output format (--format) was not answered."] },
+    );
+    expect(callidescopeService.trace).not.toHaveBeenCalled();
+  });
+
+  // A file that is not there is the reader's to fix, not a crash with a stack.
+  it("reports a missing configuration file as a refused configuration", async () => {
+    const error = new ConfigurationFileNotFoundError(
+      "/workspace/callidescope.config.ts",
+    );
+
+    loadConfigurationFile.mockRejectedValue(error);
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(exitCode()).toBe(1);
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🔬 Rejected a project configuration",
+      undefined,
+      { reason: error.message },
+    );
+    expect(logger.debug).not.toHaveBeenCalled();
+    expect(output.stdout()).toBe("");
     expect(callidescopeService.trace).not.toHaveBeenCalled();
   });
 
