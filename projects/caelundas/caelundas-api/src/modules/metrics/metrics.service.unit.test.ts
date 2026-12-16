@@ -430,6 +430,46 @@ describe(MetricsService, () => {
       ]);
     });
 
+    it("holds the previous period's values in the previous period's During groups", async () => {
+      expect.hasAssertions();
+
+      const { findEvents, query, service } = await build([], "UTC");
+      const current = createEventRecord({
+        durationMinutes: 60,
+        end: new Date("2026-03-02T01:00:00Z"),
+        groups: [key("2026-03")],
+        id: "current",
+        start: new Date("2026-03-02T00:00:00Z"),
+        temporality: "Duration",
+      });
+
+      findEvents.mockResolvedValueOnce([current]).mockResolvedValueOnce([
+        createEventRecord({
+          durationMinutes: 2880,
+          end: new Date("2026-03-01T12:00:00Z"),
+          groups: [key("2026-02")],
+          id: "earlier",
+          start: new Date("2026-02-27T12:00:00Z"),
+          temporality: "Duration",
+        }),
+      ]);
+
+      const { groups } = await service.findMetrics(
+        query({
+          compareToPrevious: true,
+          grouping: [{ field: "during-month", tags: [] }],
+          metrics: ["duration"],
+        }),
+      );
+
+      expect(
+        groups.map(({ key: month, values }) => [month, values[0]]),
+      ).toStrictEqual([
+        ["2026-02", { metric: "duration", previous: 2160, value: 0 }],
+        ["2026-03", { metric: "duration", previous: 0, value: 60 }],
+      ]);
+    });
+
     it("measures a Start group's whole duration", async () => {
       expect.hasAssertions();
 

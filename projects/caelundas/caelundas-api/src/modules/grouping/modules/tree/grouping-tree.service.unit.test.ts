@@ -410,6 +410,30 @@ describe(GroupingTreeService, () => {
       ).toStrictEqual(["2026-03-30", "2026-03-31"]);
     });
 
+    it("lists every day a Start group's event covers, those past the Start month included, as intended", () => {
+      expect.hasAssertions();
+
+      const tree = service.buildGroupTree(
+        [
+          event("a", [
+            [derivedKey("2026-01")],
+            ["2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02"].map(
+              (key) => derivedKey(key),
+            ),
+          ]),
+        ],
+        [level("month"), level("during-day")],
+        { format, names: NAMES },
+      );
+
+      expect(under(tree, "2026-01").map(({ key }) => key)).toStrictEqual([
+        "2026-01-30",
+        "2026-01-31",
+        "2026-02-01",
+        "2026-02-02",
+      ]);
+    });
+
     it("gives no days to a tree with no During level", () => {
       expect.hasAssertions();
 
