@@ -53,3 +53,9 @@ A browser calls the API directly, so a web bundle already open in a tab keeps se
 
 - **Expand**, together with the client's move to the new fields: add the new field or input beside the old one, and give each old field a `deprecationReason` naming its replacement, such as `"Read nodes."`. Make a replaced input field nullable, and have the server read the new one and fall back to the old.
 - **Contract**, once the release that deploys the moved client is live: remove the old fields and the fallback.
+
+One release deploys both projects with no order between them, so a new web can briefly meet the old API. When that matters, ship the API's half of the expand step first.
+
+## Bound What a Client Can Ask For
+
+Cap every list argument and depth a client sends, and answer `BadRequestException` beyond the cap: the API is public, and a link or an "expand all" grows without limit. Cap the same list where the client writes it into a URL, or a reload fails with 414 or 431.
