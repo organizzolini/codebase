@@ -157,6 +157,7 @@ describe(MetricsService, () => {
         { provide: FilteringService, useValue: {} },
         { provide: GroupableService, useValue: {} },
         { provide: GroupingService, useValue: {} },
+        { provide: GroupingLabelsService, useValue: {} },
         { provide: MeasuresService, useValue: {} },
         MeasureRegistryService,
         { provide: TagsService, useValue: {} },
@@ -224,6 +225,29 @@ describe(MetricsService, () => {
     ).toStrictEqual([
       ["2026-03-02", 1],
       ["2026-03-03", 1],
+    ]);
+  });
+
+  it("labels a group only the previous days had as the event tree labels it", async () => {
+    expect.hasAssertions();
+
+    const { findEvents, query, service } = await build([]);
+    const previous = event("a", "02");
+
+    previous.groups = [
+      [{ key: "2026-02", label: null, path: null, rank: null }],
+    ];
+    findEvents.mockResolvedValueOnce([]).mockResolvedValueOnce([previous]);
+
+    const { groups } = await service.findMetrics(
+      query({
+        compareToPrevious: true,
+        grouping: [{ field: "month", tags: [] }],
+      }),
+    );
+
+    expect(groups.map(({ key, label }) => [key, label])).toStrictEqual([
+      ["2026-02", "February 2026"],
     ]);
   });
 
