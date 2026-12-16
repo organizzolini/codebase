@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.43.0](https://github.com/organizzolini/codebase/compare/v6.42.2...v6.43.0) (2026-12-16)
+
+### ✨ Features
+
+* **caelundas:** ✨ show layout date groups and group by days covered ([#3263](https://github.com/organizzolini/codebase/issues/3263)) ([d4e5f70](https://github.com/organizzolini/codebase/commit/d4e5f706ca385e2b0b2a5e265ebfe19cde30233a)), closes [#3239](https://github.com/organizzolini/codebase/issues/3239) [#3238](https://github.com/organizzolini/codebase/issues/3238) [#3240](https://github.com/organizzolini/codebase/issues/3240) [#3241](https://github.com/organizzolini/codebase/issues/3241) [#3242](https://github.com/organizzolini/codebase/issues/3242) [#3243](https://github.com/organizzolini/codebase/issues/3243) [#3244](https://github.com/organizzolini/codebase/issues/3244) [#3245](https://github.com/organizzolini/codebase/issues/3245) [#3246](https://github.com/organizzolini/codebase/issues/3246)
+* **inference,sempientor:** ✨ share the resumable graph-run helper from inference ([#3194](https://github.com/organizzolini/codebase/issues/3194)) ([dc1a56f](https://github.com/organizzolini/codebase/commit/dc1a56fbe9897bc20dc3e57cb50ce1be8ecf4cf7)), closes [#3193](https://github.com/organizzolini/codebase/issues/3193) [organizzolini/codebase#3192](https://github.com/organizzolini/codebase/issues/3192) [#3101](https://github.com/organizzolini/codebase/issues/3101)
+* **sempientor,configuration:** ✨ rank every composed word on a simpler schema ([#3192](https://github.com/organizzolini/codebase/issues/3192)) ([6ee235f](https://github.com/organizzolini/codebase/commit/6ee235f3685256fa94b15d83eab643a9e83ebe35)), closes [#3101](https://github.com/organizzolini/codebase/issues/3101) [#3100](https://github.com/organizzolini/codebase/issues/3100)
+
+### 🐛 Bug Fixes
+
+* **affirmancy:** 🐛 keep a card's affirmations from repeating each other ([#3226](https://github.com/organizzolini/codebase/issues/3226)) ([74785ba](https://github.com/organizzolini/codebase/commit/74785ba4a2f77e3a78bba13ee8e65ef53c6b233d)), closes [#3225](https://github.com/organizzolini/codebase/issues/3225) [#3040](https://github.com/organizzolini/codebase/issues/3040) [#2851](https://github.com/organizzolini/codebase/issues/2851) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from reading groups one level at a time ([#3247](https://github.com/organizzolini/codebase/issues/3247)) ([090f1ce](https://github.com/organizzolini/codebase/commit/090f1cea192383d5fb9a2bd1fc22efba02cb044d)), closes [#3221](https://github.com/organizzolini/codebase/issues/3221) [#3230](https://github.com/organizzolini/codebase/issues/3230) [#3232](https://github.com/organizzolini/codebase/issues/3232) [#3237](https://github.com/organizzolini/codebase/issues/3237) [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3196](https://github.com/organizzolini/codebase/issues/3196) [#3224](https://github.com/organizzolini/codebase/issues/3224) [#3198](https://github.com/organizzolini/codebase/issues/3198) [#3221](https://github.com/organizzolini/codebase/issues/3221) [#3230](https://github.com/organizzolini/codebase/issues/3230) [#3232](https://github.com/organizzolini/codebase/issues/3232) [#3236](https://github.com/organizzolini/codebase/issues/3236) [#3237](https://github.com/organizzolini/codebase/issues/3237)
+
 ## [6.42.2](https://github.com/organizzolini/codebase/compare/v6.42.1...v6.42.2) (2026-12-16)
 
 ### 🐛 Bug Fixes

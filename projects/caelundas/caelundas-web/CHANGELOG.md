@@ -1,3 +1,9 @@
+## 0.0.43 (2026-12-16)
+
+### 🚀 Features
+
+- **caelundas:** ✨ show layout date groups and group by days covered ([#3263](https://github.com/organizzolini/codebase/pull/3263), [#3239](https://github.com/organizzolini/codebase/issues/3239))
+
 ## 0.0.42 (2026-12-16)
 
 ### 🩹 Fixes
