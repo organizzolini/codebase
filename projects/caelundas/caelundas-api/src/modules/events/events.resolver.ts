@@ -2,7 +2,6 @@ import { Args as Arguments, ID, Query, Resolver } from "@nestjs/graphql";
 
 import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
 import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
-import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { EventPageEntity } from "../paging/event-page.entities";
@@ -82,41 +81,11 @@ export class EventsResolver {
   }
 
   /**
-   * The groups the events fall in, in order.
-   */
-  @Query(() => [EventGroupNodeEntity], {
-    description:
-      "The tree of groups the events that meet the filter fall in, a level each, in the order the sort gives, each counting its distinct events; the events stay in the events query.",
-    name: "eventGroups",
-  })
-  public async eventGroups(
-    @Arguments({ type: () => EventsArguments })
-    query: GraphQLData<EventsArguments>,
-  ): Promise<GraphQLData<EventGroupNodeEntity>[]> {
-    const index = await this.tagsService.index();
-    const levels = this.sortingService.sanitize(query.sort, index);
-    const { dates, filter } = this.filteringReadService.read(query, index, {
-      required: true,
-    });
-    const range = { dates };
-    const cleanGrouping = this.groupableService.sanitize(
-      index,
-      query.grouping?.levels,
-    );
-
-    return this.eventsService.findGroups(range, filter, {
-      grouping: this.groupingService.parse({ levels: cleanGrouping.levels }),
-      index,
-      sort: levels,
-    });
-  }
-
-  /**
    * One page of the list, counting its top-level rows.
    */
   @Query(() => EventPageEntity, {
     description:
-      "One page of the events that meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, the page's groups with their counts, and the events in them.",
+      "One page of the events that meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, and the events in its rows.",
     name: "eventPage",
   })
   public async eventPage(
@@ -145,7 +114,6 @@ export class EventsResolver {
     const paged = this.pagingService.apply(scope.events, scope.groups, page);
 
     return {
-      groups: paged.groups,
       nodes: this.selectingService.apply(paged.events, selection),
       pageInfo: { count: paged.count, limit: paged.limit, page: paged.page },
       totalCount: paged.total,

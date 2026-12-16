@@ -10,8 +10,8 @@ import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Serves the `metrics` query: numbers computed over the groups of the events
- * a calendar shows.
+ * Serves the `metrics` query: numbers computed over the events a calendar
+ * shows.
  */
 @Resolver()
 export class MetricsResolver {
@@ -37,11 +37,11 @@ export class MetricsResolver {
   }
 
   /**
-   * The metrics over the whole set and each group.
+   * The metrics over the whole set.
    */
   @Query(() => MetricsResultEntity, {
     description:
-      "Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.",
+      "Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days; the metrics of each group come with eventGroupPages. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100.",
     name: "metrics",
   })
   public async metrics(

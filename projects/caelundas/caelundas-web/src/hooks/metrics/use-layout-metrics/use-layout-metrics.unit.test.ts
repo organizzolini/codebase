@@ -105,7 +105,6 @@ describe(useLayoutMetrics, () => {
         combinator: "AND",
         rules: [{ filterOperator: "BETWEEN", path: ["date"], values: DAYS }],
       },
-      grouping: null,
       metrics: ["events"],
     });
   });

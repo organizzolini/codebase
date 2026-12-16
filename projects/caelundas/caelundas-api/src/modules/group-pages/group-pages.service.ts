@@ -16,7 +16,7 @@ import {
 import { GroupPagesMetricsService } from "./modules/group-pages-metrics/group-pages-metrics.service";
 
 import type { GroupNode } from "../grouping/grouping.types";
-import type { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
+import type { MetricGroupNode } from "../metrics/metrics.types";
 import type {
   EventGroupPageNodeEntity,
   EventGroupPageNumberedEntity,
@@ -77,7 +77,6 @@ export class GroupPagesService {
 
     return {
       eventPage: {
-        groups: [],
         nodes: this.selectingService.apply(cut.rows, context.selection),
         pageInfo: { count: cut.count, limit: cut.limit, page: cut.page },
         totalCount: cut.total,
@@ -112,7 +111,7 @@ export class GroupPagesService {
    */
   private async measuredGroups(
     query: GraphQLData<EventGroupPagesArguments>,
-  ): Promise<GraphQLData<MetricGroupEntity>[]> {
+  ): Promise<MetricGroupNode[]> {
     const metrics = query.extras?.metrics ?? [];
 
     if (metrics.length === 0) {
@@ -126,11 +125,7 @@ export class GroupPagesService {
       metrics,
       tagRoot: query.extras?.tagRoot ?? null,
     });
-    // A page reads its own level, so no group of the tree is cut off.
-    const { groups } = await this.metricsService.findMetrics({
-      ...measured,
-      uncapped: true,
-    });
+    const { groups } = await this.metricsService.findMetrics(measured);
 
     return groups;
   }
@@ -145,7 +140,6 @@ export class GroupPagesService {
     depth: number,
   ): GraphQLData<EventGroupPageNodeEntity> {
     return {
-      children: [],
       count: node.count,
       hasChildren: node.hasChildren,
       id: node.id,
