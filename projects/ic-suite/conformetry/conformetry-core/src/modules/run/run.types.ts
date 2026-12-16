@@ -75,7 +75,7 @@ export interface RejectedRun {
   readonly rejection: RunRejection;
 }
 
-/** Why a run was refused, and whose input it refused. */
+/** Why a run was refused: the input at fault and its reasons. */
 export interface RunRejection {
   readonly kind: "command-line" | "configuration";
   readonly reasons: readonly string[];
