@@ -46,6 +46,17 @@ A pull request stacked only by its base branch, outside `gh stack`, keeps its me
 
 Either way the lower layer's original commits stay on the branch. When one is more significant than the upper title, such as a `feat` under a `fix`, `Comply` fails with "title is not release-significant enough". Do not raise the title, which would release the wrong version. Cut a new branch from `main`, `git cherry-pick -S` the upper layer's own commits, confirm the diff matches, open it as a new pull request, and close the old one with a link.
 
+When the lower branch gained commits the upper one never took, or `main` moved before the squash, the squash commit's tree differs from the lower branch's last tip and `-s ours` would lose changes. Compute the merge from the last lower commit the upper branch contains, so only the upper branch's own changes are replayed:
+
+```bash
+tree=$(git merge-tree --write-tree --merge-base=<that commit> origin/main HEAD)   # non-zero exit: resolve by hand
+git diff --stat origin/main "$tree"                                              # must list only the upper branch's changes
+git merge --no-commit --no-ff origin/main                                        # its conflicts are replaced by the next line
+git read-tree -u --reset "$tree"
+```
+
+Then validate and commit the merge. Nothing is force-pushed.
+
 ## Order across independent stacks and pull requests
 
 Stacks and standalone pull requests with no shared branch enter the queue in parallel. Same-scope changes collide on `README.md` generated blocks, so expect step 2 for whichever lands second.
