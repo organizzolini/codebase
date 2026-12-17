@@ -6,24 +6,28 @@ import { Migration1796320189463 } from "../../../migrations/1796320189463-migrat
 import { Affirmation } from "../grammar/modules/generation/modules/affirmation/affirmation.entities";
 import { GrammarExample } from "../grammar/modules/grammar/grammar-example.entities";
 import { Grammar } from "../grammar/modules/grammar/grammar.entities";
-import { GrammaticalAspectExample } from "../grammar/modules/grammar/modules/grammatical-aspect/grammatical-aspect-example.entities";
-import { GrammaticalAspect } from "../grammar/modules/grammar/modules/grammatical-aspect/grammatical-aspect.entities";
-import { GrammaticalDeixisExample } from "../grammar/modules/grammar/modules/grammatical-deixis/grammatical-deixis-example.entities";
-import { GrammaticalDeixis } from "../grammar/modules/grammar/modules/grammatical-deixis/grammatical-deixis.entities";
-import { GrammaticalFormExample } from "../grammar/modules/grammar/modules/grammatical-form/grammatical-form-example.entities";
-import { GrammaticalForm } from "../grammar/modules/grammar/modules/grammatical-form/grammatical-form.entities";
-import { GrammaticalMoodExample } from "../grammar/modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood-example.entities";
-import { GrammaticalMood } from "../grammar/modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
-import { GrammaticalNumberExample } from "../grammar/modules/grammar/modules/grammatical-number/grammatical-number-example.entities";
-import { GrammaticalNumber } from "../grammar/modules/grammar/modules/grammatical-number/grammatical-number.entities";
-import { GrammaticalPersonExample } from "../grammar/modules/grammar/modules/grammatical-person/grammatical-person-example.entities";
-import { GrammaticalPerson } from "../grammar/modules/grammar/modules/grammatical-person/grammatical-person.entities";
-import { GrammaticalPolarityExample } from "../grammar/modules/grammar/modules/grammatical-polarity/grammatical-polarity-example.entities";
-import { GrammaticalPolarity } from "../grammar/modules/grammar/modules/grammatical-polarity/grammatical-polarity.entities";
-import { GrammaticalTenseExample } from "../grammar/modules/grammar/modules/grammatical-tense/grammatical-tense-example.entities";
-import { GrammaticalTense } from "../grammar/modules/grammar/modules/grammatical-tense/grammatical-tense.entities";
-import { GrammaticalVoiceExample } from "../grammar/modules/grammar/modules/grammatical-voice/grammatical-voice-example.entities";
-import { GrammaticalVoice } from "../grammar/modules/grammar/modules/grammatical-voice/grammatical-voice.entities";
+import {
+  GrammaticalAspect,
+  GrammaticalDeixis,
+  GrammaticalForm,
+  GrammaticalMood,
+  GrammaticalNumber,
+  GrammaticalPerson,
+  GrammaticalPolarity,
+  GrammaticalTense,
+  GrammaticalVoice,
+} from "../grammar/modules/grammatical-axis/grammatical-axis.entities";
+import {
+  GrammaticalAspectExample,
+  GrammaticalDeixisExample,
+  GrammaticalFormExample,
+  GrammaticalMoodExample,
+  GrammaticalNumberExample,
+  GrammaticalPersonExample,
+  GrammaticalPolarityExample,
+  GrammaticalTenseExample,
+  GrammaticalVoiceExample,
+} from "../grammar/modules/grammatical-axis/grammatical-example.entities";
 import { AstrologyAspect } from "../subject/modules/subject/modules/astrology/modules/astrology-aspect/astrology-aspect.entities";
 import { AspectClass } from "../subject/modules/subject/modules/astrology/modules/astrology-aspect/modules/aspect-class/aspect-class.entities";
 import { AstrologyAsteroid } from "../subject/modules/subject/modules/astrology/modules/astrology-asteroid/astrology-asteroid.entities";

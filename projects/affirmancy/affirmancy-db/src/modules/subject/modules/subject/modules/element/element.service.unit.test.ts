@@ -29,7 +29,9 @@ describe(ElementService, () => {
     );
 
     mock(SubjectService).seedLookups.mockResolvedValue(new Map());
-    mock(SubjectService).seedSubjects.mockImplementation(statingColumns());
+    mock(SubjectService).seedSubjects.mockImplementation(
+      statingColumns(mock(SubjectService)),
+    );
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(
       "There is no seeded row named Red.",

@@ -1,11 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
-import {
-  differsFrom,
-  linkedRow,
-  requireRow,
-} from "../../../../subject.utilities";
 import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entities";
 
 import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
@@ -63,18 +58,33 @@ export class ElementService implements SeedingService {
     const repository = entityManager.getRepository(ElementComposition);
 
     for (const seed of ELEMENT_COMPOSITION_SEEDS) {
-      const element = requireRow(links.elements, seed.element);
+      const element = this.subjectService.requireRow(
+        links.elements,
+        seed.element,
+      );
       const values = {
-        firstElement: requireRow(links.elements, seed.firstElement),
-        operator: requireRow(links.operators, seed.operator),
-        secondElement: requireRow(links.elements, seed.secondElement),
+        firstElement: this.subjectService.requireRow(
+          links.elements,
+          seed.firstElement,
+        ),
+        operator: this.subjectService.requireRow(
+          links.operators,
+          seed.operator,
+        ),
+        secondElement: this.subjectService.requireRow(
+          links.elements,
+          seed.secondElement,
+        ),
       };
       const existingRow = await repository.findOne({
         loadRelationIds: true,
         where: { element: { id: element.id } },
       });
 
-      if (existingRow !== null && !differsFrom(existingRow, values)) {
+      if (
+        existingRow !== null &&
+        !this.subjectService.differsFrom(existingRow, values)
+      ) {
         continue;
       }
 
@@ -100,11 +110,20 @@ export class ElementService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          direction: linkedRow(links.directions, seed.direction),
-          operator: linkedRow(links.operators, seed.operator),
-          season: linkedRow(links.seasons, seed.season),
-          timeOfDay: linkedRow(links.timesOfDay, seed.timeOfDay),
-          world: linkedRow(links.worlds, seed.world),
+          direction: this.subjectService.linkedRow(
+            links.directions,
+            seed.direction,
+          ),
+          operator: this.subjectService.linkedRow(
+            links.operators,
+            seed.operator,
+          ),
+          season: this.subjectService.linkedRow(links.seasons, seed.season),
+          timeOfDay: this.subjectService.linkedRow(
+            links.timesOfDay,
+            seed.timeOfDay,
+          ),
+          world: this.subjectService.linkedRow(links.worlds, seed.world),
         }),
         entity: Element,
       },
@@ -121,7 +140,7 @@ export class ElementService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          color: requireRow(links.colors, seed.color),
+          color: this.subjectService.requireRow(links.colors, seed.color),
           month: seed.month,
         }),
         entity: Gemstone,

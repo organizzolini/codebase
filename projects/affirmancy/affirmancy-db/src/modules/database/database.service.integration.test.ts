@@ -2,13 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { Migration1796320189463 } from "../../migrations/1796320189463-migration";
-import {
-  DATABASE_ENTITIES,
-  databaseDataSource,
-} from "../../src/modules/database/data-source.constants";
-import { DatabaseService } from "../../src/modules/database/database.service";
-import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../affirmancy-database.fixture";
+import { Migration1796320189463 } from "../../../migrations/1796320189463-migration";
+import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../testing/affirmancy-database.fixture";
+
+import { DATABASE_ENTITIES, databaseDataSource } from "./data-source.constants";
+import { DatabaseService } from "./database.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { QueryRunner } from "typeorm";

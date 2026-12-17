@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../../../subject.service";
-import { requireRow } from "../../../../../../subject.utilities";
 import { Color } from "../../../element/modules/color/color.entities";
 import { Element } from "../../../element/modules/element/element.entities";
 import { Solfeggio } from "../../../music/modules/solfeggio/solfeggio.entities";
@@ -50,10 +49,10 @@ export class ChakraService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          color: requireRow(colors, seed.color),
-          element: requireRow(elements, seed.element),
+          color: this.subjectService.requireRow(colors, seed.color),
+          element: this.subjectService.requireRow(elements, seed.element),
           petals: seed.petals,
-          solfeggio: requireRow(solfeggios, seed.solfeggio),
+          solfeggio: this.subjectService.requireRow(solfeggios, seed.solfeggio),
           syllable: seed.syllable,
         }),
         entity: Chakra,

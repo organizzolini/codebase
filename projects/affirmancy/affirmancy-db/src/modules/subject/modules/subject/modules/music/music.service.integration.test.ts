@@ -1,20 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { AstrologyService } from "../../src/modules/subject/modules/subject/modules/astrology/astrology.service";
-import { HandService } from "../../src/modules/subject/modules/subject/modules/body/modules/hand/hand.service";
-import { ElementService } from "../../src/modules/subject/modules/subject/modules/element/element.service";
-import { KabbalahWorldService } from "../../src/modules/subject/modules/subject/modules/kabbalah/modules/kabbalah-world/kabbalah-world.service";
-import { GuidonianHandPositionSyllable } from "../../src/modules/subject/modules/subject/modules/music/modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entities";
-import { GuidonianHandPosition } from "../../src/modules/subject/modules/subject/modules/music/modules/guidonian-hand-position/guidonian-hand-position.entities";
-import { Hexachord } from "../../src/modules/subject/modules/subject/modules/music/modules/hexachord/hexachord.entities";
-import { Pitch } from "../../src/modules/subject/modules/subject/modules/music/modules/pitch/pitch.entities";
-import { PitchService } from "../../src/modules/subject/modules/subject/modules/music/modules/pitch/pitch.service";
-import { SolfeggioService } from "../../src/modules/subject/modules/subject/modules/music/modules/solfeggio/solfeggio.service";
-import { MusicService } from "../../src/modules/subject/modules/subject/modules/music/music.service";
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
-} from "../affirmancy-database.fixture";
+} from "../../../../../../../testing/affirmancy-database.fixture";
+import { AstrologyService } from "../astrology/astrology.service";
+import { HandService } from "../body/modules/hand/hand.service";
+import { ElementService } from "../element/element.service";
+import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
+
+import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entities";
+import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entities";
+import { Hexachord } from "./modules/hexachord/hexachord.entities";
+import { Pitch } from "./modules/pitch/pitch.entities";
+import { PitchService } from "./modules/pitch/pitch.service";
+import { SolfeggioService } from "./modules/solfeggio/solfeggio.service";
+import { MusicService } from "./music.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

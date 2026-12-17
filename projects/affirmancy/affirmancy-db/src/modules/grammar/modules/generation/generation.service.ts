@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-import { subjectEntityOf } from "../../../subject/subject.utilities";
+import { SubjectService } from "../../../subject/subject.service";
 
 import { Affirmation } from "./modules/affirmation/affirmation.entities";
 
@@ -17,7 +17,10 @@ import type { AddAffirmationsInput } from "./generation.types";
 export class GenerationService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly subjectService: SubjectService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -31,7 +34,7 @@ export class GenerationService {
     subjectType,
   }: SubjectReference): Promise<void> {
     const exists = await this.dataSource
-      .getRepository<Subject>(subjectEntityOf(subjectType))
+      .getRepository<Subject>(this.subjectService.subjectEntityOf(subjectType))
       .existsBy({ id: subjectId });
 
     if (!exists) {

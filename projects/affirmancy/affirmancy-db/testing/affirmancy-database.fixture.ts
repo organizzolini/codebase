@@ -5,7 +5,6 @@ import {
   DATABASE_ENTITIES,
 } from "../src/modules/database/data-source.constants";
 import { SubjectService } from "../src/modules/subject/subject.service";
-import { subjectEntityOf } from "../src/modules/subject/subject.utilities";
 
 import type { SubjectType } from "../src/modules/subject/modules/subject/subject-type.types";
 import type { Subject } from "../src/modules/subject/modules/subject/subject.entities";
@@ -35,7 +34,9 @@ export async function findSubjectNamed(
   name: string,
 ): Promise<Subject> {
   return database.dataSource
-    .getRepository<Subject>(subjectEntityOf(subjectType))
+    .getRepository<Subject>(
+      database.module.get(SubjectService).subjectEntityOf(subjectType),
+    )
     .findOneByOrFail({ name });
 }
 

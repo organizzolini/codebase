@@ -1,17 +1,18 @@
 import { In } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { AstrologyPlanet } from "../../src/modules/subject/modules/subject/modules/astrology/modules/astrology-planet/astrology-planet.entities";
-import { AstrologySign } from "../../src/modules/subject/modules/subject/modules/astrology/modules/astrology-sign/astrology-sign.entities";
-import { Color } from "../../src/modules/subject/modules/subject/modules/element/modules/color/color.entities";
-import { Metal } from "../../src/modules/subject/modules/subject/modules/element/modules/metal/metal.entities";
-import { SubjectService } from "../../src/modules/subject/subject.service";
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
-} from "../affirmancy-database.fixture";
+} from "../../../testing/affirmancy-database.fixture";
 
-import type { SubjectSeed } from "../../src/modules/subject/subject.types";
+import { AstrologyPlanet } from "./modules/subject/modules/astrology/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySign } from "./modules/subject/modules/astrology/modules/astrology-sign/astrology-sign.entities";
+import { Color } from "./modules/subject/modules/element/modules/color/color.entities";
+import { Metal } from "./modules/subject/modules/element/modules/metal/metal.entities";
+import { SubjectService } from "./subject.service";
+
+import type { SubjectSeed } from "./subject.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 const SCHEMA_NAME = "affirmancy";

@@ -5,13 +5,17 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
-} from "../../src/modules/database/data-source.constants";
-import { GRAMMATICAL_AXES } from "../../src/modules/grammar/grammar.constants";
-import { GrammarService } from "../../src/modules/grammar/grammar.service";
-import { GrammarExample } from "../../src/modules/grammar/modules/grammar/grammar-example.entities";
-import { Grammar } from "../../src/modules/grammar/modules/grammar/grammar.entities";
-import { GrammaticalMood } from "../../src/modules/grammar/modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
-import { GrammaticalVoice } from "../../src/modules/grammar/modules/grammar/modules/grammatical-voice/grammatical-voice.entities";
+} from "../database/data-source.constants";
+import { SubjectService } from "../subject/subject.service";
+
+import { GRAMMATICAL_AXES } from "./grammar.constants";
+import { GrammarService } from "./grammar.service";
+import { GrammarExample } from "./modules/grammar/grammar-example.entities";
+import { Grammar } from "./modules/grammar/grammar.entities";
+import {
+  GrammaticalMood,
+  GrammaticalVoice,
+} from "./modules/grammatical-axis/grammatical-axis.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -78,7 +82,7 @@ describe(GrammarService, () => {
       entities: [...DATABASE_ENTITIES],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
-      providers: [GrammarService],
+      providers: [GrammarService, SubjectService],
     });
     grammarService = database.module.get(GrammarService);
   }, CONTAINER_TIMEOUT_MILLISECONDS);

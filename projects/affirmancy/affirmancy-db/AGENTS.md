@@ -20,15 +20,15 @@ A domain nests the domains and entities that belong to it under its own
 `modules` folder, one level at a time, and an entity folder holds
 `<name>.entities.ts` as the `nestjs-entity-module` template writes it. There
 are no grouping folders: nest a unit under the one that uses it, within the
-default codometer Directory Breadth limit of eight entries. Cross-domain and
-whole-schema integration suites for `database`, `grammar`, `music` and
-`subject` live under `testing/{database,grammar,music,subject}`. The domains are:
+default codometer Directory Breadth limit of eight entries, and keep unit and
+integration tests co-located beside the service they test. The domains are:
 
-- `database`: the data source and the number transformers.
-- `grammar`: the grammars, which hold the grammatical axes they link to (with
-  `grammatical-mood` nested under `grammatical-form`, since mood presupposes a
-  finite verb form), and the axis base, with the nested `generation` domain,
-  the affirmations, because an affirmation is generated in one grammar.
+- `database`: the data source, the number transformers and Title Case
+  formatting.
+- `grammar`: the grammars, `grammatical-axis` (the `GrammaticalAxis` and
+  `GrammaticalExample` bases, all nine grammatical axes, their example tables
+  and their seed constants), and the nested `generation` domain, the
+  affirmations, because an affirmation is generated in one grammar.
 - `subject`: the `Subject` base, the subject type list and the lookup base,
   with the eight subject domains nested under `subject/modules/subject/modules`:
   - `astrology`: its entities, each nested under the one that uses it: the
@@ -61,8 +61,10 @@ content between the PostgreSQL entity relationship diagram markers.
 
 ## Grammar
 
-`src/modules/grammar` holds the nine grammatical axis tables, each with an
-`<axis>_example` child table, and `grammars`, which chooses one
+`src/modules/grammar` holds the nine grammatical axis tables and their
+`<axis>_examples` child tables (defined together under
+`src/modules/grammar/modules/grammatical-axis` alongside their `GrammaticalAxis`
+and `GrammaticalExample` bases), and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
 value means; an example is ranked from 1 within its value. `GrammarService.seed(entityManager)` fills them from the
@@ -71,7 +73,7 @@ in the caller's transaction and writes only what differs, so a second run change
 nothing, and it never deletes.
 
 A `grammars` row has a Title Case `name` and a unique kebab `slug` too, built at
-seed time by `describeGrammarName` in `grammar.utilities.ts` (a column cannot
+seed time by `GrammarService.describeGrammarName` (a column cannot
 read other tables, so it is not a generated column). It joins the chosen values
 in the order of `GRAMMAR_NAME_ORDER` (person, number, polarity, deixis, tense,
 aspect, voice, mood, form), says "First Person" for the person, and drops
@@ -91,7 +93,7 @@ the schema changes before anything has shipped, regenerate it (delete the files,
 against a scratch database, never `affirmancy_development`) and re-apply the hand edits
 above. The generate target also runs `eslint --fix` over the project; format the migration
 by hand instead, then run `sqlfluff-format:write` for the extracted SQL. Setting
-`AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. `data-source.constants.integration.test.ts` runs it up and down and fails when
+`AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. `database.service.integration.test.ts` runs it up and down and fails when
 the entities would change anything.
 
 ## Subjects
@@ -168,13 +170,13 @@ disagree.
   - `seedLookups(entityManager, LookupEntity, seeds)` with `LookupSeed` rows
     (`name`, optional `emoji`, `note` and `symbol`); returns the rows by name.
   - `loadSubjects(entityManager, SubjectEntity)` reads an earlier module's
-    subjects by name, to link to. `requireRow` and `linkedRow` in
-    `subject.utilities.ts` read a named row from the maps these return.
+    subjects by name, to link to. `SubjectService.requireRow` and `linkedRow`
+    read a named row from the maps these return.
   A `name` is a Title Case display name (a, an, and, as, at, but, by, for, in, nor,
   of, on, or, the, to and up stay lower case unless first or last), and the slug is
-  `slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
-  chakras, runes and sefirot do to keep a short slug. `toTitleCase` and `slugify`
-  live in `database.utilities.ts`; `database-seeding.service.integration.test.ts` fails
+  `SubjectService.slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
+  chakras, runes and sefirot do to keep a short slug. `DatabaseService.toTitleCase`
+  formats Title Case and `SubjectService.slugify` derives slugs; `database-seeding.service.integration.test.ts` fails
   on a name that is not Title Case, unless the allow-list there gives a reason.
   Both match an existing row (subjects by slug within their table, lookups by
   slug), write only what differs, never delete, and treat an omitted symbolic
@@ -373,7 +375,7 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
   sign and planet are the sign decan's. There are only three astrology decans: the
   First, Second and Third Decan (`astrology_decans`, ranked 1 to 3, roughly days 1
   to 10, 11 to 20 and 21 to 30 of a sign), and they live in
-  `src/modules/subject/modules/subject/modules/astrology` beside the signs, as do the 36 astrology sign decans (`astrology_sign_decans`,
+  `src/modules/subject/modules/subject/modules/astrology/modules/astrology-sign/modules/astrology-sign-decan` alongside the 36 astrology sign decans (`astrology_sign_decans`,
   named "First Decan of Aries" and so on, ranked 1 to 36 in zodiac order). A sign
   decan joins a sign, an astrology decan (`astrology_decan_id`) and a ruling planet,
   all not null, and a sign and a decan are unique together. They are the Golden Dawn
@@ -537,7 +539,7 @@ table with a repository.
   index serves `thread_id`.
 - The earlier design stored runs, sources, documents, model calls, models and
   verdicts in six tables with six enumerations; they are gone, and only passing
-  texts are kept. `data-source.constants.integration.test.ts` checks the
+  texts are kept. `database.service.integration.test.ts` checks the
   `affirmations` columns and constraints.
 - Migration enum types are schema-qualified (`"affirmancy"."name"`), which is what
   the TypeORM generator writes.

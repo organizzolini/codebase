@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
-import { linkedRow, requireRow } from "../../../../subject.utilities";
 import { Element } from "../element/modules/element/element.entities";
 import { Metal } from "../element/modules/metal/metal.entities";
 
@@ -61,7 +60,10 @@ export class AstrologyService implements SeedingService {
       {
         columnsOf: (seed) => ({
           angle: seed.angle,
-          aspectClass: requireRow(links.aspectClasses, seed.aspectClass),
+          aspectClass: this.subjectService.requireRow(
+            links.aspectClasses,
+            seed.aspectClass,
+          ),
           fractionDenominator: seed.fractionDenominator,
           fractionNumerator: seed.fractionNumerator,
         }),
@@ -113,7 +115,9 @@ export class AstrologyService implements SeedingService {
     return this.subjectService.seedSubjects(
       entityManager,
       {
-        columnsOf: (seed) => ({ metal: linkedRow(links.metals, seed.metal) }),
+        columnsOf: (seed) => ({
+          metal: this.subjectService.linkedRow(links.metals, seed.metal),
+        }),
         entity: AstrologyPlanet,
       },
       ASTROLOGY_PLANET_SEEDS,
@@ -138,9 +142,12 @@ export class AstrologyService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          astrologyDecan: requireRow(decans, seed.astrologyDecan),
-          planet: requireRow(links.planets, seed.planet),
-          sign: requireRow(links.signs, seed.sign),
+          astrologyDecan: this.subjectService.requireRow(
+            decans,
+            seed.astrologyDecan,
+          ),
+          planet: this.subjectService.requireRow(links.planets, seed.planet),
+          sign: this.subjectService.requireRow(links.signs, seed.sign),
         }),
         entity: AstrologySignDecan,
       },
@@ -167,13 +174,28 @@ export class AstrologyService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          detrimentPlanet: linkedRow(links.planets, seed.detrimentPlanet),
-          domicilePlanet: linkedRow(links.planets, seed.domicilePlanet),
-          element: linkedRow(links.elements, seed.element),
-          exaltationPlanet: linkedRow(links.planets, seed.exaltationPlanet),
-          fallPlanet: linkedRow(links.planets, seed.fallPlanet),
-          modality: linkedRow(links.modalities, seed.modality),
-          polarity: linkedRow(polarities, seed.polarity),
+          detrimentPlanet: this.subjectService.linkedRow(
+            links.planets,
+            seed.detrimentPlanet,
+          ),
+          domicilePlanet: this.subjectService.linkedRow(
+            links.planets,
+            seed.domicilePlanet,
+          ),
+          element: this.subjectService.linkedRow(links.elements, seed.element),
+          exaltationPlanet: this.subjectService.linkedRow(
+            links.planets,
+            seed.exaltationPlanet,
+          ),
+          fallPlanet: this.subjectService.linkedRow(
+            links.planets,
+            seed.fallPlanet,
+          ),
+          modality: this.subjectService.linkedRow(
+            links.modalities,
+            seed.modality,
+          ),
+          polarity: this.subjectService.linkedRow(polarities, seed.polarity),
         }),
         entity: AstrologySign,
       },
@@ -190,7 +212,7 @@ export class AstrologyService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          planet: requireRow(links.planets, seed.planet),
+          planet: this.subjectService.requireRow(links.planets, seed.planet),
         }),
         entity: Weekday,
       },

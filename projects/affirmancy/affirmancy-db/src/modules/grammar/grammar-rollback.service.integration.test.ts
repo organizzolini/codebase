@@ -5,13 +5,15 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
-} from "../../src/modules/database/data-source.constants";
-import { GrammarService } from "../../src/modules/grammar/grammar.service";
-import { GrammaticalMood } from "../../src/modules/grammar/modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
+} from "../database/data-source.constants";
+import { SubjectService } from "../subject/subject.service";
+
+import { GrammarService } from "./grammar.service";
+import { GrammaticalMood } from "./modules/grammatical-axis/grammatical-axis.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-vi.mock("../../src/modules/grammar/modules/grammar/grammar.constants", () => ({
+vi.mock("./modules/grammar/grammar.constants", () => ({
   GRAMMAR_SEEDS: [
     {
       aspect: null,
@@ -41,7 +43,7 @@ describe("grammarService seed failure", () => {
       entities: [...DATABASE_ENTITIES],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
-      providers: [GrammarService],
+      providers: [GrammarService, SubjectService],
     });
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

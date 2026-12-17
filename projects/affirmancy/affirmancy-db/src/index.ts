@@ -1,3 +1,13 @@
+import { SubjectService } from "./modules/subject/subject.service";
+
+import type {
+  SubjectEntity,
+  SubjectReference,
+  SubjectType,
+} from "./modules/subject/modules/subject/subject-type.types";
+import type { Subject } from "./modules/subject/modules/subject/subject.entities";
+import type { DataSource } from "typeorm";
+
 export {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -14,15 +24,17 @@ export type { AddAffirmationsInput } from "./modules/grammar/modules/generation/
 export { Affirmation } from "./modules/grammar/modules/generation/modules/affirmation/affirmation.entities";
 export { GrammarExample } from "./modules/grammar/modules/grammar/grammar-example.entities";
 export { Grammar } from "./modules/grammar/modules/grammar/grammar.entities";
-export { GrammaticalAspect } from "./modules/grammar/modules/grammar/modules/grammatical-aspect/grammatical-aspect.entities";
-export { GrammaticalDeixis } from "./modules/grammar/modules/grammar/modules/grammatical-deixis/grammatical-deixis.entities";
-export { GrammaticalForm } from "./modules/grammar/modules/grammar/modules/grammatical-form/grammatical-form.entities";
-export { GrammaticalMood } from "./modules/grammar/modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
-export { GrammaticalNumber } from "./modules/grammar/modules/grammar/modules/grammatical-number/grammatical-number.entities";
-export { GrammaticalPerson } from "./modules/grammar/modules/grammar/modules/grammatical-person/grammatical-person.entities";
-export { GrammaticalPolarity } from "./modules/grammar/modules/grammar/modules/grammatical-polarity/grammatical-polarity.entities";
-export { GrammaticalTense } from "./modules/grammar/modules/grammar/modules/grammatical-tense/grammatical-tense.entities";
-export { GrammaticalVoice } from "./modules/grammar/modules/grammar/modules/grammatical-voice/grammatical-voice.entities";
+export {
+  GrammaticalAspect,
+  GrammaticalDeixis,
+  GrammaticalForm,
+  GrammaticalMood,
+  GrammaticalNumber,
+  GrammaticalPerson,
+  GrammaticalPolarity,
+  GrammaticalTense,
+  GrammaticalVoice,
+} from "./modules/grammar/modules/grammatical-axis/grammatical-axis.entities";
 export { LookupBase } from "./modules/subject/modules/lookup-base/lookup-base.entities";
 export { AstrologyModule } from "./modules/subject/modules/subject/modules/astrology/astrology.module";
 export { AstrologyService } from "./modules/subject/modules/subject/modules/astrology/astrology.service";
@@ -115,13 +127,22 @@ export type {
   SubjectSeed,
   SymbolicSeed,
 } from "./modules/subject/subject.types";
-export {
-  findSubject,
-  subjectEntityOf,
-} from "./modules/subject/subject.utilities";
 // 📤 Exports
 export {
   getRepositoryToken,
   InjectRepository,
   TypeOrmModule,
 } from "@nestjs/typeorm";
+
+/** Reads the subject a reference names, throwing when its table does not hold it. */
+export async function findSubject(
+  source: Pick<DataSource, "getRepository">,
+  reference: SubjectReference,
+): Promise<Subject> {
+  return new SubjectService().findSubject(source, reference);
+}
+
+/** The entity whose table holds the subjects of `subjectType`. */
+export function subjectEntityOf(subjectType: SubjectType): SubjectEntity {
+  return new SubjectService().subjectEntityOf(subjectType);
+}

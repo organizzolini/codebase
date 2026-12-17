@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
-import { requireRow } from "../../../../subject.utilities";
 
 import { RuneAett } from "./modules/rune-aett/rune-aett.entities";
 import { RUNE_SEEDS } from "./modules/rune/rune.constants";
@@ -41,7 +40,7 @@ export class RuneService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          aett: requireRow(aetts, seed.aett),
+          aett: this.subjectService.requireRow(aetts, seed.aett),
           letter: seed.letter,
         }),
         entity: Rune,
