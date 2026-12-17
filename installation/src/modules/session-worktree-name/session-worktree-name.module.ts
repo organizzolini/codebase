@@ -1,9 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-import { ProcessesModule } from "@codebase/processes";
 
-import { SessionWorktreeNameGitService } from "./session-worktree-name-git.service";
+import { SessionWorktreeNameGitModule } from "./modules/session-worktree-name-git/session-worktree-name-git.module";
 import { SessionWorktreeNameCommand } from "./session-worktree-name.command";
 import { SessionWorktreeNameService } from "./session-worktree-name.service";
 
@@ -14,11 +13,7 @@ import { SessionWorktreeNameService } from "./session-worktree-name.service";
 @Module({
   controllers: [],
   exports: [SessionWorktreeNameCommand, SessionWorktreeNameService],
-  imports: [LoggerModule, ProcessesModule],
-  providers: [
-    SessionWorktreeNameCommand,
-    SessionWorktreeNameGitService,
-    SessionWorktreeNameService,
-  ],
+  imports: [LoggerModule, SessionWorktreeNameGitModule],
+  providers: [SessionWorktreeNameCommand, SessionWorktreeNameService],
 })
 export class SessionWorktreeNameModule {}

@@ -26,15 +26,16 @@ import {
   createFakeProcessRunner,
   installSkill,
   lockSkills,
-} from "./installed-skills-fixtures.utilities";
-import { InstalledSkillsProcessService } from "./installed-skills-process.service";
+} from "../../../../../testing/installed-skills-fixtures";
+
 import { InstalledSkillsCommand } from "./installed-skills.command";
 import { InstalledSkillsService } from "./installed-skills.service";
+import { InstalledSkillsProcessService } from "./modules/installed-skills-process/installed-skills-process.service";
 
 import type {
   FakeProcessBehavior,
   FakeProcessRunner,
-} from "./installed-skills.types";
+} from "../../../../../testing/installed-skills-fixtures";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 
 /** The command's real services, over a mocked process runner. */

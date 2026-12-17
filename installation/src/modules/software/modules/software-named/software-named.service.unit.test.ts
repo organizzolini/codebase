@@ -12,9 +12,9 @@ import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 import { SoftwareBrewService } from "../software-brew/software-brew.service";
 import { SoftwareDatabaseService } from "../software-database/software-database.service";
-import { SoftwareGoToolsService } from "../software-go-tools/software-go-tools.service";
-import { SoftwareHelmPluginsService } from "../software-helm-plugins/software-helm-plugins.service";
 
+import { SoftwareGoToolsService } from "./modules/software-go-tools/software-go-tools.service";
+import { SoftwareHelmPluginsService } from "./modules/software-helm-plugins/software-helm-plugins.service";
 import { SoftwareNamedService } from "./software-named.service";
 
 import type { FakeMachine } from "../../../../../testing/fake-machine";
