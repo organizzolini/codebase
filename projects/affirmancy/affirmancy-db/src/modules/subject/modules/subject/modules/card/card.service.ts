@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
+import { linkedRow, requireRow } from "../../subject.utilities";
 import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entities";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entities";
@@ -68,7 +69,7 @@ export class CardService implements SeedingService {
       CARD_SUIT_SEEDS.map(({ element, latinName, ...seed }) => ({
         ...seed,
         columns: {
-          element: this.subjectService.linkedRow(links.elements, element),
+          element: linkedRow(links.elements, element),
           latinName,
         },
       })),
@@ -80,7 +81,7 @@ export class CardService implements SeedingService {
         ...seed,
         columns: {
           latinName,
-          tarotSuit: this.subjectService.requireRow(suits, tarotSuit),
+          tarotSuit: requireRow(suits, tarotSuit),
         },
       })),
     );
@@ -92,7 +93,7 @@ export class CardService implements SeedingService {
         columns: {
           latinName,
           numeral,
-          sefirah: this.subjectService.requireRow(links.sefirot, sefirah),
+          sefirah: requireRow(links.sefirot, sefirah),
         },
       })),
     );
@@ -104,36 +105,27 @@ export class CardService implements SeedingService {
     entityManager: EntityManager,
     links: CardLinks & CardLookups,
   ): Promise<ReadonlyMap<string, LenormandCard>> {
-    const deck = this.subjectService.requireRow(links.decks, "Lenormand");
+    const deck = requireRow(links.decks, "Lenormand");
 
     return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
-          asteroid: this.subjectService.linkedRow(
-            links.asteroids,
-            seed.asteroid,
-          ),
-          cardRank: this.subjectService.requireRow(links.ranks, seed.cardRank),
-          chakra: this.subjectService.requireRow(links.chakras, seed.chakra),
+          asteroid: linkedRow(links.asteroids, seed.asteroid),
+          cardRank: requireRow(links.ranks, seed.cardRank),
+          chakra: requireRow(links.chakras, seed.chakra),
           deck,
-          element: this.subjectService.requireRow(links.elements, seed.element),
+          element: requireRow(links.elements, seed.element),
           latinName: seed.latinName,
-          modality: this.subjectService.requireRow(
-            links.modalities,
-            seed.modality,
-          ),
-          planet: this.subjectService.linkedRow(links.planets, seed.planet),
-          playingCardSuit: this.subjectService.requireRow(
+          modality: requireRow(links.modalities, seed.modality),
+          planet: linkedRow(links.planets, seed.planet),
+          playingCardSuit: requireRow(
             links.playingCardSuits,
             seed.playingCardSuit,
           ),
-          polarity: this.subjectService.requireRow(
-            links.polarities,
-            seed.polarity,
-          ),
-          sefirah: this.subjectService.requireRow(links.sefirot, seed.sefirah),
-          sign: this.subjectService.linkedRow(links.signs, seed.sign),
+          polarity: requireRow(links.polarities, seed.polarity),
+          sefirah: requireRow(links.sefirot, seed.sefirah),
+          sign: linkedRow(links.signs, seed.sign),
         }),
         entity: LenormandCard,
       },
@@ -146,37 +138,28 @@ export class CardService implements SeedingService {
     entityManager: EntityManager,
     links: CardLinks & CardLookups,
   ): Promise<ReadonlyMap<string, TarotCard>> {
-    const deck = this.subjectService.requireRow(links.decks, "Tarot");
+    const deck = requireRow(links.decks, "Tarot");
 
     return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
-          cardRank: this.subjectService.linkedRow(links.ranks, seed.cardRank),
-          chakra: this.subjectService.requireRow(links.chakras, seed.chakra),
+          cardRank: linkedRow(links.ranks, seed.cardRank),
+          chakra: requireRow(links.chakras, seed.chakra),
 
-          astrologySignDecan: this.subjectService.linkedRow(
+          astrologySignDecan: linkedRow(
             links.astrologySignDecans,
             seed.astrologySignDecan,
           ),
           deck,
-          element: this.subjectService.requireRow(links.elements, seed.element),
-          hebrewLetter: this.subjectService.linkedRow(
-            links.hebrewLetters,
-            seed.hebrewLetter,
-          ),
+          element: requireRow(links.elements, seed.element),
+          hebrewLetter: linkedRow(links.hebrewLetters, seed.hebrewLetter),
           latinName: seed.latinName,
-          modality: this.subjectService.requireRow(
-            links.modalities,
-            seed.modality,
-          ),
-          planet: this.subjectService.linkedRow(links.planets, seed.planet),
-          polarity: this.subjectService.requireRow(
-            links.polarities,
-            seed.polarity,
-          ),
-          sign: this.subjectService.linkedRow(links.signs, seed.sign),
-          suit: this.subjectService.requireRow(links.suits, seed.suit),
+          modality: requireRow(links.modalities, seed.modality),
+          planet: linkedRow(links.planets, seed.planet),
+          polarity: requireRow(links.polarities, seed.polarity),
+          sign: linkedRow(links.signs, seed.sign),
+          suit: requireRow(links.suits, seed.suit),
         }),
         entity: TarotCard,
       },

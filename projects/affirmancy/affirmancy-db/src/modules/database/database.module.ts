@@ -21,6 +21,7 @@ import { SubjectModule } from "../subject/subject.module";
 import { DATABASE_ENTITIES } from "./data-source.constants";
 import { DATABASE_PROJECT } from "./database.constants";
 import { DatabaseService } from "./database.service";
+import { DatabaseSeedingModule } from "./modules/database-seeding/database-seeding.module";
 
 /**
  * Assembles the affirmancy database: the connection, every entity, and the
@@ -34,6 +35,7 @@ import { DatabaseService } from "./database.service";
     CardModule,
     ChakraModule,
     ChristianityModule,
+    DatabaseSeedingModule,
     DatabaseService,
     ElementModule,
     GenerationModule,
@@ -52,6 +54,7 @@ import { DatabaseService } from "./database.service";
     CardModule,
     ChakraModule,
     ChristianityModule,
+    DatabaseSeedingModule,
     ElementModule,
     GenerationModule,
     GrammarModule,

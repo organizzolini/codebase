@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
+import { linkedRow, requireRow } from "../../subject.utilities";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entities";
 import { Chakra } from "../body/modules/chakra/chakra.entities";
@@ -55,29 +56,17 @@ export class KabbalahService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => {
-          const letterClass = this.subjectService.requireRow(
-            classes,
-            seed.letterClass,
-          );
+          const letterClass = requireRow(classes, seed.letterClass);
 
           return {
-            element: this.subjectService.linkedRow(
-              links.elements,
-              seed.element,
-            ),
-            firstSefirah: this.subjectService.requireRow(
-              links.sefirot,
-              seed.firstSefirah,
-            ),
+            element: linkedRow(links.elements, seed.element),
+            firstSefirah: requireRow(links.sefirot, seed.firstSefirah),
             governs: letterClass.governs,
             letterClass,
             pathNumber: seed.pathNumber,
-            planet: this.subjectService.linkedRow(links.planets, seed.planet),
-            secondSefirah: this.subjectService.requireRow(
-              links.sefirot,
-              seed.secondSefirah,
-            ),
-            sign: this.subjectService.linkedRow(links.signs, seed.sign),
+            planet: linkedRow(links.planets, seed.planet),
+            secondSefirah: requireRow(links.sefirot, seed.secondSefirah),
+            sign: linkedRow(links.signs, seed.sign),
           };
         },
         entity: HebrewLetter,
@@ -99,11 +88,11 @@ export class KabbalahService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          chakra: this.subjectService.requireRow(links.chakras, seed.chakra),
-          color: this.subjectService.requireRow(links.colors, seed.color),
+          chakra: requireRow(links.chakras, seed.chakra),
+          color: requireRow(links.colors, seed.color),
           hebrewName: seed.hebrewName,
           latinName: seed.latinName,
-          world: this.subjectService.requireRow(links.worlds, seed.world),
+          world: requireRow(links.worlds, seed.world),
         }),
         entity: Sefirah,
       },

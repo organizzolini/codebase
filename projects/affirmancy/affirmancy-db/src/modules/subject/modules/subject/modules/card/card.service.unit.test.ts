@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { wireRowLookups } from "../../../../../../../testing/stating-columns";
 import { SubjectService } from "../../../../subject.service";
 
 import { CardService } from "./card.service";
@@ -25,7 +24,6 @@ describe(CardService, () => {
       moduleOptions,
     );
 
-    wireRowLookups(mock(SubjectService));
     mock(SubjectService).loadSubjects.mockResolvedValue(new Map());
     mock(SubjectService).seedLookups.mockResolvedValue(new Map());
 

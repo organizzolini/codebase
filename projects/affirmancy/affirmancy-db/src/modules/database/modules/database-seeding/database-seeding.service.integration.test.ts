@@ -3,27 +3,27 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
-} from "../../../testing/affirmancy-database.fixture";
-import { GrammarService } from "../grammar/grammar.service";
-import { AstrologyService } from "../subject/modules/subject/modules/astrology/astrology.service";
-import { BodyService } from "../subject/modules/subject/modules/body/body.service";
-import { ChakraService } from "../subject/modules/subject/modules/body/modules/chakra/chakra.service";
-import { HandService } from "../subject/modules/subject/modules/body/modules/hand/hand.service";
-import { CardService } from "../subject/modules/subject/modules/card/card.service";
-import { ChristianityService } from "../subject/modules/subject/modules/christianity/christianity.service";
-import { ElementService } from "../subject/modules/subject/modules/element/element.service";
-import { KabbalahService } from "../subject/modules/subject/modules/kabbalah/kabbalah.service";
-import { KabbalahWorldService } from "../subject/modules/subject/modules/kabbalah/modules/kabbalah-world/kabbalah-world.service";
-import { PitchService } from "../subject/modules/subject/modules/music/modules/pitch/pitch.service";
-import { SolfeggioService } from "../subject/modules/subject/modules/music/modules/solfeggio/solfeggio.service";
-import { MusicService } from "../subject/modules/subject/modules/music/music.service";
-import { RuneService } from "../subject/modules/subject/modules/rune/rune.service";
-import { SUBJECT_ENTITIES } from "../subject/subject.constants";
-import { SubjectService } from "../subject/subject.service";
+} from "../../../../../testing/affirmancy-database.fixture";
+import { GrammarService } from "../../../grammar/grammar.service";
+import { AstrologyService } from "../../../subject/modules/subject/modules/astrology/astrology.service";
+import { BodyService } from "../../../subject/modules/subject/modules/body/body.service";
+import { ChakraService } from "../../../subject/modules/subject/modules/body/modules/chakra/chakra.service";
+import { HandService } from "../../../subject/modules/subject/modules/body/modules/hand/hand.service";
+import { CardService } from "../../../subject/modules/subject/modules/card/card.service";
+import { ChristianityService } from "../../../subject/modules/subject/modules/christianity/christianity.service";
+import { ElementService } from "../../../subject/modules/subject/modules/element/element.service";
+import { KabbalahService } from "../../../subject/modules/subject/modules/kabbalah/kabbalah.service";
+import { KabbalahWorldService } from "../../../subject/modules/subject/modules/kabbalah/modules/kabbalah-world/kabbalah-world.service";
+import { PitchService } from "../../../subject/modules/subject/modules/music/modules/pitch/pitch.service";
+import { SolfeggioService } from "../../../subject/modules/subject/modules/music/modules/solfeggio/solfeggio.service";
+import { MusicService } from "../../../subject/modules/subject/modules/music/music.service";
+import { RuneService } from "../../../subject/modules/subject/modules/rune/rune.service";
+import { SUBJECT_ENTITIES } from "../../../subject/subject.constants";
 
-import { DatabaseService } from "./database.service";
+import { DatabaseSeedingService } from "./database-seeding.service";
+import { slugify } from "./database-seeding.utilities";
 
-import type { SubjectType } from "../subject/modules/subject/subject-type.types";
+import type { SubjectType } from "../../../subject/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
@@ -232,7 +232,7 @@ describe("seeding every module", () => {
         CardService,
         ChakraService,
         ChristianityService,
-        DatabaseService,
+        DatabaseSeedingService,
         ElementService,
         GrammarService,
         HandService,
@@ -465,11 +465,13 @@ describe("seeding every module", () => {
   it(
     "seeds every name in Title Case, except the allow-listed ones",
     async () => {
-      const databaseService = database.module.get(DatabaseService);
+      const databaseSeedingService = database.module.get(
+        DatabaseSeedingService,
+      );
       const namesAndSlugs = await listNamesAndSlugs();
       const untitled = namesAndSlugs.filter(
         ({ name }) =>
-          name !== databaseService.toTitleCase(name) &&
+          name !== databaseSeedingService.toTitleCase(name) &&
           !UNTITLED_NAME_ALLOW_LIST.has(name),
       );
 
@@ -479,10 +481,10 @@ describe("seeding every module", () => {
   );
 
   it("explains every allow-listed name with a reason", () => {
-    const databaseService = database.module.get(DatabaseService);
+    const databaseSeedingService = database.module.get(DatabaseSeedingService);
 
     for (const [name, reason] of UNTITLED_NAME_ALLOW_LIST) {
-      expect(name).not.toBe(databaseService.toTitleCase(name));
+      expect(name).not.toBe(databaseSeedingService.toTitleCase(name));
       expect(reason.length).toBeGreaterThan(0);
     }
   });
@@ -490,10 +492,9 @@ describe("seeding every module", () => {
   it(
     "derives every slug from its name, apart from the stated overrides",
     async () => {
-      const subjectService = database.module.get(SubjectService);
       const namesAndSlugs = await listNamesAndSlugs();
       const overridden = namesAndSlugs.filter(
-        ({ name, slug }) => slug !== subjectService.slugify(name),
+        ({ name, slug }) => slug !== slugify(name),
       );
 
       expect(overridden).toHaveLength(STATED_SLUG_COUNT);

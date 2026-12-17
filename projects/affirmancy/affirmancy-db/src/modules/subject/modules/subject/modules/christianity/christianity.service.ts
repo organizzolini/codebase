@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
+import { requireRow } from "../../subject.utilities";
 
 import { ANGELIC_CHOIR_SPHERE_SEEDS } from "./christianity.constants";
 import { AngelicChoirSphere } from "./modules/angelic-choir-sphere/angelic-choir-sphere.entities";
@@ -45,10 +46,7 @@ export class ChristianityService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          angelicChoirSphere: this.subjectService.requireRow(
-            spheres,
-            seed.angelicChoirSphere,
-          ),
+          angelicChoirSphere: requireRow(spheres, seed.angelicChoirSphere),
           latinName: seed.latinName,
         }),
         entity: AngelicChoir,
@@ -72,7 +70,7 @@ export class ChristianityService implements SeedingService {
       {
         columnsOf: (seed) => ({
           latinName: seed.latinName,
-          virtue: this.subjectService.requireRow(virtues, seed.virtue),
+          virtue: requireRow(virtues, seed.virtue),
         }),
         entity: Sin,
       },

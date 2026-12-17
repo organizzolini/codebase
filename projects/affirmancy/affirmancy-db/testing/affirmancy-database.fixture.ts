@@ -4,6 +4,7 @@ import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
 } from "../src/modules/database/data-source.constants";
+import { subjectEntityOf } from "../src/modules/subject/modules/subject/subject.utilities";
 import { SubjectService } from "../src/modules/subject/subject.service";
 
 import type { SubjectType } from "../src/modules/subject/modules/subject/subject-type.types";
@@ -34,9 +35,7 @@ export async function findSubjectNamed(
   name: string,
 ): Promise<Subject> {
   return database.dataSource
-    .getRepository<Subject>(
-      database.module.get(SubjectService).subjectEntityOf(subjectType),
-    )
+    .getRepository<Subject>(subjectEntityOf(subjectType))
     .findOneByOrFail({ name });
 }
 

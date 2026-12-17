@@ -23,14 +23,16 @@ are no grouping folders: nest a unit under the one that uses it, within the
 default codometer Directory Breadth limit of eight entries, and keep unit and
 integration tests co-located beside the service they test. The domains are:
 
-- `database`: the data source, the number transformers and Title Case
-  formatting.
-- `grammar`: the grammars, `grammatical-axis` (the `GrammaticalAxis` and
-  `GrammaticalExample` bases, all nine grammatical axes, their example tables
-  and their seed constants), and the nested `generation` domain, the
-  affirmations, because an affirmation is generated in one grammar.
-- `subject`: the `Subject` base, the subject type list and the lookup base,
-  with the eight subject domains nested under `subject/modules/subject/modules`:
+- `database`: the data source, the number transformers and the nested
+  `database-seeding` module (Title Case formatting and `slugify`).
+- `grammar`: the grammars (with `grammar.utilities.ts`), `grammatical-axis` (the
+  `GrammaticalAxis` and `GrammaticalExample` bases, all nine grammatical axes,
+  their example tables and their seed constants), and the nested `generation`
+  domain, the affirmations, because an affirmation is generated in one grammar.
+- `subject`: the `Subject` base (`subject.utilities.ts` holds `findSubject`,
+  `subjectEntityOf` and the seeding helpers), the subject type list and the
+  lookup base, with the eight subject domains nested under
+  `subject/modules/subject/modules`:
   - `astrology`: its entities, each nested under the one that uses it: the
     sign holds the modalities, polarities and sign decans (which co-locate the
     decans), the planet holds the weekdays, and the aspect holds the aspect
@@ -73,7 +75,7 @@ in the caller's transaction and writes only what differs, so a second run change
 nothing, and it never deletes.
 
 A `grammars` row has a Title Case `name` and a unique kebab `slug` too, built at
-seed time by `GrammarService.describeGrammarName` (a column cannot
+seed time by `describeGrammarName` in `src/modules/grammar/modules/grammar/grammar.utilities.ts` (a column cannot
 read other tables, so it is not a generated column). It joins the chosen values
 in the order of `GRAMMAR_NAME_ORDER` (person, number, polarity, deixis, tense,
 aspect, voice, mood, form), says "First Person" for the person, and drops
@@ -170,13 +172,14 @@ disagree.
   - `seedLookups(entityManager, LookupEntity, seeds)` with `LookupSeed` rows
     (`name`, optional `emoji`, `note` and `symbol`); returns the rows by name.
   - `loadSubjects(entityManager, SubjectEntity)` reads an earlier module's
-    subjects by name, to link to. `SubjectService.requireRow` and `linkedRow`
+    subjects by name, to link to. `requireRow` and `linkedRow` in
+    `src/modules/subject/modules/subject/subject.utilities.ts`
     read a named row from the maps these return.
   A `name` is a Title Case display name (a, an, and, as, at, but, by, for, in, nor,
   of, on, or, the, to and up stay lower case unless first or last), and the slug is
-  `SubjectService.slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
-  chakras, runes and sefirot do to keep a short slug. `DatabaseService.toTitleCase`
-  formats Title Case and `SubjectService.slugify` derives slugs; `database-seeding.service.integration.test.ts` fails
+  `slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
+  chakras, runes and sefirot do to keep a short slug. `DatabaseSeedingService.toTitleCase`
+  formats Title Case and `slugify` in `database-seeding.utilities.ts` derives slugs; `database-seeding.service.integration.test.ts` fails
   on a name that is not Title Case, unless the allow-list there gives a reason.
   Both match an existing row (subjects by slug within their table, lookups by
   slug), write only what differs, never delete, and treat an omitted symbolic

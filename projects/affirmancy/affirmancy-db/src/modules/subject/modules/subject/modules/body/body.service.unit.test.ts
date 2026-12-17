@@ -27,9 +27,7 @@ describe(BodyService, () => {
     );
 
     mock(SubjectService).loadSubjects.mockResolvedValue(new Map());
-    mock(SubjectService).seedSubjects.mockImplementation(
-      statingColumns(mock(SubjectService)),
-    );
+    mock(SubjectService).seedSubjects.mockImplementation(statingColumns());
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(
       "There is no seeded row named Aries.",

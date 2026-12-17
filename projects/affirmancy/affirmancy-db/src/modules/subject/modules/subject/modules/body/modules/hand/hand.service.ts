@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../../../subject.service";
+import { linkedRow, requireRow } from "../../../../subject.utilities";
 import { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entities";
 import { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entities";
 
@@ -52,10 +53,10 @@ export class HandService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          finger: this.subjectService.requireRow(links.fingers, seed.finger),
-          planet: this.subjectService.requireRow(planets, seed.planet),
+          finger: requireRow(links.fingers, seed.finger),
+          planet: requireRow(planets, seed.planet),
           position: seed.position,
-          sign: this.subjectService.linkedRow(signs, seed.sign),
+          sign: linkedRow(signs, seed.sign),
         }),
         entity: HandPhalanx,
       },
@@ -77,8 +78,8 @@ export class HandService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          finger: this.subjectService.linkedRow(links.fingers, seed.finger),
-          planet: this.subjectService.linkedRow(planets, seed.planet),
+          finger: linkedRow(links.fingers, seed.finger),
+          planet: linkedRow(planets, seed.planet),
         }),
         entity: HandRegion,
       },

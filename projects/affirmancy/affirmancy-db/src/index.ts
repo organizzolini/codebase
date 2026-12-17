@@ -1,13 +1,3 @@
-import { SubjectService } from "./modules/subject/subject.service";
-
-import type {
-  SubjectEntity,
-  SubjectReference,
-  SubjectType,
-} from "./modules/subject/modules/subject/subject-type.types";
-import type { Subject } from "./modules/subject/modules/subject/subject.entities";
-import type { DataSource } from "typeorm";
-
 export {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -115,6 +105,10 @@ export type {
   SubjectType,
 } from "./modules/subject/modules/subject/subject-type.types";
 export { Subject } from "./modules/subject/modules/subject/subject.entities";
+export {
+  findSubject,
+  subjectEntityOf,
+} from "./modules/subject/modules/subject/subject.utilities";
 export { SymbolicEntity } from "./modules/subject/modules/symbolic/symbolic.entities";
 export {
   SUBJECT_ENTITIES,
@@ -133,16 +127,3 @@ export {
   InjectRepository,
   TypeOrmModule,
 } from "@nestjs/typeorm";
-
-/** Reads the subject a reference names, throwing when its table does not hold it. */
-export async function findSubject(
-  source: Pick<DataSource, "getRepository">,
-  reference: SubjectReference,
-): Promise<Subject> {
-  return new SubjectService().findSubject(source, reference);
-}
-
-/** The entity whose table holds the subjects of `subjectType`. */
-export function subjectEntityOf(subjectType: SubjectType): SubjectEntity {
-  return new SubjectService().subjectEntityOf(subjectType);
-}

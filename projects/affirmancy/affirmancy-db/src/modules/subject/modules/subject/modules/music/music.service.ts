@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
+import { differsFrom, linkedRow, requireRow } from "../../subject.utilities";
 import { HandPhalanx } from "../body/modules/hand/modules/hand-phalanx/hand-phalanx.entities";
 
 import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entities";
@@ -8,19 +9,12 @@ import { GUIDONIAN_HAND_POSITION_SEEDS } from "./modules/guidonian-hand-position
 import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entities";
 import { HEXACHORD_SEEDS } from "./modules/hexachord/hexachord.constants";
 import { Hexachord } from "./modules/hexachord/hexachord.entities";
+import { deriveHexachordSyllables } from "./modules/hexachord/hexachord.utilities";
 import { Pitch } from "./modules/pitch/pitch.entities";
 import { PitchService } from "./modules/pitch/pitch.service";
 import { Solfeggio } from "./modules/solfeggio/solfeggio.entities";
-import {
-  GAMUT_FIRST_MIDI_NOTE_NUMBER,
-  GAMUT_LAST_HEXACHORD_START_MIDI_NOTE_NUMBER,
-  HEXACHORD_SYLLABLE_SEMITONES,
-  LETTER_PITCH_CLASSES,
-  SEMITONES_PER_OCTAVE,
-} from "./music.constants";
 
 import type { SeedingService } from "../../../../../database/database.types";
-import type { HexachordSyllable } from "./music.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -44,24 +38,6 @@ export class MusicService implements SeedingService {
 
   // 🔏 Private Methods
 
-  /** The MIDI note numbers on the gamut where a hexachord on this pitch class can start. */
-  private listStartMidiNoteNumbers(
-    startingPitchClass: number | undefined,
-  ): number[] {
-    return Array.from(
-      {
-        length:
-          GAMUT_LAST_HEXACHORD_START_MIDI_NOTE_NUMBER -
-          GAMUT_FIRST_MIDI_NOTE_NUMBER +
-          1,
-      },
-      (_unused, offset) => GAMUT_FIRST_MIDI_NOTE_NUMBER + offset,
-    ).filter(
-      (startMidiNoteNumber) =>
-        startMidiNoteNumber % SEMITONES_PER_OCTAVE === startingPitchClass,
-    );
-  }
-
   /** Seeds the positions, then the syllables each takes in each hexachord. */
   private async seedGuidonianHand(
     entityManager: EntityManager,
@@ -82,16 +58,10 @@ export class MusicService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          alternatePitch: this.subjectService.linkedRow(
-            links.pitches,
-            seed.alternatePitch,
-          ),
-          handPhalanx: this.subjectService.requireRow(
-            phalanges,
-            seed.handPhalanx,
-          ),
+          alternatePitch: linkedRow(links.pitches, seed.alternatePitch),
+          handPhalanx: requireRow(phalanges, seed.handPhalanx),
           noteName: seed.noteName,
-          pitch: this.subjectService.requireRow(links.pitches, seed.pitch),
+          pitch: requireRow(links.pitches, seed.pitch),
           position: seed.position,
         }),
         entity: GuidonianHandPosition,
@@ -124,34 +94,22 @@ export class MusicService implements SeedingService {
     );
 
     for (const seed of GUIDONIAN_HAND_POSITION_SEEDS) {
-      const guidonianHandPosition = this.subjectService.requireRow(
-        links.positions,
-        seed.name,
-      );
+      const guidonianHandPosition = requireRow(links.positions, seed.name);
       const midiNoteNumbers = [seed.pitch, seed.alternatePitch].flatMap(
         (pitchName) =>
           pitchName === null
             ? []
-            : [
-                this.subjectService.requireRow(links.pitches, pitchName)
-                  .midiNoteNumber,
-              ],
+            : [requireRow(links.pitches, pitchName).midiNoteNumber],
       );
 
       for (const midiNoteNumber of midiNoteNumbers) {
-        for (const {
-          hexachordName,
-          solfeggioName,
-        } of this.deriveHexachordSyllables(midiNoteNumber, HEXACHORD_SEEDS)) {
-          const hexachord = this.subjectService.requireRow(
-            links.hexachords,
-            hexachordName,
-          );
+        for (const { hexachordName, solfeggioName } of deriveHexachordSyllables(
+          midiNoteNumber,
+          HEXACHORD_SEEDS,
+        )) {
+          const hexachord = requireRow(links.hexachords, hexachordName);
           const values = {
-            solfeggio: this.subjectService.requireRow(
-              links.solfeggios,
-              solfeggioName,
-            ),
+            solfeggio: requireRow(links.solfeggios, solfeggioName),
           };
           const existingRow = await repository.findOne({
             loadRelationIds: true,
@@ -161,10 +119,7 @@ export class MusicService implements SeedingService {
             },
           });
 
-          if (
-            existingRow !== null &&
-            !this.subjectService.differsFrom(existingRow, values)
-          ) {
+          if (existingRow !== null && !differsFrom(existingRow, values)) {
             continue;
           }
 
@@ -178,31 +133,6 @@ export class MusicService implements SeedingService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Derives the hexachords a pitch sits in across the gamut, and its syllable in each.
-   */
-  public deriveHexachordSyllables(
-    midiNoteNumber: number,
-    hexachords: readonly {
-      readonly name: string;
-      readonly startingLetter: string;
-    }[],
-  ): HexachordSyllable[] {
-    return hexachords.flatMap(({ name, startingLetter }) =>
-      this.listStartMidiNoteNumbers(
-        LETTER_PITCH_CLASSES[startingLetter],
-      ).flatMap((startMidiNoteNumber) => {
-        const solfeggioName = HEXACHORD_SYLLABLE_SEMITONES.get(
-          midiNoteNumber - startMidiNoteNumber,
-        );
-
-        return solfeggioName === undefined
-          ? []
-          : [{ hexachordName: name, solfeggioName }];
-      }),
-    );
-  }
 
   /**
    * Loads the music subjects in the caller's transaction, after the Solfeggio
