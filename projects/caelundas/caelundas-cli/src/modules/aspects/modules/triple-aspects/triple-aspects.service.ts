@@ -1,14 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { groupByToMap } from "../../../caelundas/caelundas.types";
+import { TripleAspectsComposerService } from "./modules/triple-aspects-composer/triple-aspects-composer.service";
+import { TripleAspectsDetectorService } from "./modules/triple-aspects-detector/triple-aspects-detector.service";
 
-import { TripleAspectsComposerService } from "./triple-aspects-composer.service";
-import { TripleAspectsDetectorService } from "./triple-aspects-detector.service";
-
-import type { Aspect, Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { AspectBodies } from "../../aspects.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
+import type { Aspect, AspectBodies } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -47,15 +45,6 @@ export class TripleAspectsService {
       .map((edge) =>
         edge.bodies[0] === body ? edge.bodies[1] : edge.bodies[0],
       );
-  }
-
-  /**
-   * Backward-compatible static utility retained for existing unit tests.
-   */
-  static groupAspectsByType<T extends AspectBodies>(
-    edges: T[],
-  ): Map<Aspect, T[]> {
-    return groupByToMap(edges, (edge) => edge.aspect);
   }
 
   /**

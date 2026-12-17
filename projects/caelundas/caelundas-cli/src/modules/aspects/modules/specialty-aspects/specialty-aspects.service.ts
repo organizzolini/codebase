@@ -5,23 +5,23 @@ import { LoggerService } from "@codebase/observability";
 import {
   aspectBodies as specialtyAspectBodies,
   specialtyAspects,
-} from "../../../caelundas/caelundas.constants";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
+} from "../../aspects.constants";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
 
-import { SpecialtyAspectsEventService } from "./specialty-aspects-event.service";
-import { SpecialtyAspectsProgressiveService } from "./specialty-aspects-progressive.service";
+import { SpecialtyAspectsEventService } from "./modules/specialty-aspects-event/specialty-aspects-event.service";
+import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects-progressive/specialty-aspects-progressive.service";
 
-import type {
-  AspectPhase,
-  Body,
-  SpecialtyAspect,
-} from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  Body,
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
 import type {
   AspectBodies,
+  AspectPhase,
   LongitudesWindow,
   SimpleAspectDetectorArguments,
+  SpecialtyAspect,
 } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 

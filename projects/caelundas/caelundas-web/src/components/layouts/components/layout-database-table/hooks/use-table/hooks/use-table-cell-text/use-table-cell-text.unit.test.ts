@@ -1,0 +1,86 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { useTableCellText } from "./use-table-cell-text";
+
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { TableColumn } from "../../../../layout-database-table.types";
+
+const EVENT: CalendarEventRecord = {
+  color: null,
+  durationMinutes: 0,
+  end: new Date("2026-03-01T01:00:00Z"),
+  groups: [],
+  id: "a",
+  name: "Event a",
+  note: "",
+  start: new Date("2026-03-01T00:00:00Z"),
+  tags: [],
+  timezone: "UTC",
+};
+const START: TableColumn = { id: "start", kind: "start", label: "Start" };
+const TAG: TableColumn = {
+  id: "venus",
+  kind: "tag",
+  label: "Venus",
+  prefix: "Venus",
+};
+
+const formatDurationSpan = vi.fn(() => "");
+
+describe(useTableCellText, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useTableCellText({
+        formatCellTime: vi.fn(),
+        formatDurationSpan: vi.fn(),
+        getTagCellText: vi.fn(),
+      }),
+    );
+
+    expect(result.current).toStrictEqual({
+      formatEventDuration: expect.any(Function),
+      getCellText: expect.any(Function),
+    });
+  });
+
+  it("keeps its functions across a rerender, and writes anew for a new formatCellTime", () => {
+    const getTagCellText = vi.fn(() => "");
+    const one = vi.fn(() => "one");
+    const two = vi.fn(() => "two");
+    const { rerender, result } = renderHook(
+      ({ formatCellTime }) =>
+        useTableCellText({
+          formatCellTime,
+          formatDurationSpan,
+          getTagCellText,
+        }),
+      { initialProps: { formatCellTime: one } },
+    );
+    const first = result.current;
+
+    rerender({ formatCellTime: one });
+
+    expect(result.current.getCellText).toBe(first.getCellText);
+    expect(result.current.formatEventDuration).toBe(first.formatEventDuration);
+
+    rerender({ formatCellTime: two });
+
+    expect(result.current.getCellText).not.toBe(first.getCellText);
+    expect(result.current.getCellText(EVENT, START, "UTC")).toBe("two");
+  });
+
+  it("writes an instant, and a time by the function it is given", () => {
+    const { result } = renderHook(() =>
+      useTableCellText({
+        formatCellTime: () => "a time",
+        formatDurationSpan,
+        getTagCellText: () => "a tag",
+      }),
+    );
+
+    expect(result.current.formatEventDuration(EVENT)).toBe("Instant");
+    expect(result.current.getCellText(EVENT, START, "UTC")).toBe("a time");
+    expect(result.current.getCellText(EVENT, TAG, "UTC")).toBe("a tag");
+  });
+});

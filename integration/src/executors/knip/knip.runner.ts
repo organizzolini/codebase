@@ -2,7 +2,7 @@
 
 import path from "node:path";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { KNIP_BINARY } from "./knip.constants";
 import { buildKnipArguments } from "./knip.utilities";
@@ -17,11 +17,12 @@ import type { ExecutionResult } from "@codebase/processes";
 export async function runKnip(
   args: Omit<BuildKnipArguments, "directory"> & { workspaceRoot: string },
 ): Promise<ExecutionResult> {
-  const result = await new ExecutionService().executeAsync([
+  const execution = new ExecutionService();
+  const result = await execution.executeAsync([
     path.join(args.workspaceRoot, KNIP_BINARY),
     ...buildKnipArguments({ ...args, directory: args.workspaceRoot }),
   ]);
 
   // A binary that never started printed nothing, so its reason is all there is to show.
-  return { ...result, stderr: stderrOf(result) };
+  return { ...result, stderr: execution.stderrOf(result) };
 }

@@ -11,19 +11,19 @@ import {
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MARGIN_MINUTES } from "../../../caelundas/caelundas.constants";
+import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
+import { BoundarySearchService } from "../../../boundary-search/boundary-search.service";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
-import { BoundarySearchModule } from "../../../ephemeris/modules/boundary-search/boundary-search.module";
-import { BoundarySearchService } from "../../../ephemeris/modules/boundary-search/boundary-search.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { MARGIN_MINUTES } from "../../perfective.constants";
 
 import { RetrogradesService } from "./retrogrades.service";
 
-import type { RetrogradeBody } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type { RetrogradeBody } from "../../perfective.types";
 
 const MINUTE_MILLISECONDS = 60_000;
 

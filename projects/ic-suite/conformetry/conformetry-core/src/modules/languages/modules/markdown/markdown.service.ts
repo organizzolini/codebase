@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 
-import { MarkdownNodesService } from "./markdown-nodes.service";
-import { MarkdownTreeService } from "./markdown-tree.service";
 import { MARKDOWN_VALIDATOR_DESCRIPTOR } from "./markdown.constants";
+import { MarkdownNodesService } from "./modules/markdown-nodes/markdown-nodes.service";
+import { MarkdownTreeService } from "./modules/markdown-tree/markdown-tree.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {

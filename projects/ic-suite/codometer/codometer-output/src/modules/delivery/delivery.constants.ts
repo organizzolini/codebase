@@ -3,7 +3,7 @@ import {
   DEFAULT_MARKDOWN_START_MARKER,
 } from "@codometer/interface";
 
-import type { ResolvedMarkdownDestination } from "../markdown/markdown.types";
+import type { ResolvedMarkdownDestination } from "./modules/markdown/markdown.types";
 
 // 🔐 Private Constants
 

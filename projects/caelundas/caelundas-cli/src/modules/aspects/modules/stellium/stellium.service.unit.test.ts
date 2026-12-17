@@ -3,15 +3,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { aspectBodies } from "../../../caelundas/caelundas.constants";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectGraphService } from "../calculation/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { aspectBodies } from "../../aspects.constants";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { StelliumService } from "./stellium.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type { AspectBodies } from "../../aspects.types";
 
 describe(StelliumService, () => {

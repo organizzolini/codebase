@@ -1,34 +1,34 @@
 import { Injectable } from "@nestjs/common";
 
-import { Element } from "../element/modules/elemental/modules/element/element.entities";
-import { Metal } from "../element/modules/material/modules/metal/metal.entities";
+import { Element } from "../element/modules/element/element.entities";
+import { Metal } from "../element/modules/metal/metal.entities";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
 import { ASPECT_CLASS_SEEDS } from "./astrology.constants";
-import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.constants";
-import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
-import { ASTROLOGY_NODE_SEEDS } from "./modules/celestial-body/modules/astrology-node/astrology-node.constants";
-import { AstrologyNode } from "./modules/celestial-body/modules/astrology-node/astrology-node.entities";
-import { ASTROLOGY_PLANET_SEEDS } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.constants";
-import { AstrologyPlanet } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import { WEEKDAY_SEEDS } from "./modules/celestial-body/modules/weekday/weekday.constants";
-import { Weekday } from "./modules/celestial-body/modules/weekday/weekday.entities";
-import { AspectClass } from "./modules/chart/modules/aspect-class/aspect-class.entities";
-import { ASTROLOGY_ASPECT_SEEDS } from "./modules/chart/modules/astrology-aspect/astrology-aspect.constants";
-import { AstrologyAspect } from "./modules/chart/modules/astrology-aspect/astrology-aspect.entities";
-import { ASTROLOGY_HOUSE_SEEDS } from "./modules/chart/modules/astrology-house/astrology-house.constants";
-import { AstrologyHouse } from "./modules/chart/modules/astrology-house/astrology-house.entities";
-import { ASTROLOGY_DECAN_SEEDS } from "./modules/zodiac/modules/astrology-decan/astrology-decan.constants";
-import { AstrologyDecan } from "./modules/zodiac/modules/astrology-decan/astrology-decan.entities";
-import { ASTROLOGY_SIGN_DECAN_SEEDS } from "./modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.constants";
-import { AstrologySignDecan } from "./modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
-import { ASTROLOGY_SIGN_SEEDS } from "./modules/zodiac/modules/astrology-sign/astrology-sign.constants";
-import { AstrologySign } from "./modules/zodiac/modules/astrology-sign/astrology-sign.entities";
-import { MODALITY_SEEDS } from "./modules/zodiac/modules/modality/modality.constants";
-import { Modality } from "./modules/zodiac/modules/modality/modality.entities";
-import { POLARITY_SEEDS } from "./modules/zodiac/modules/polarity/polarity.constants";
-import { Polarity } from "./modules/zodiac/modules/polarity/polarity.entities";
+import { ASTROLOGY_ASPECT_SEEDS } from "./modules/astrology-aspect/astrology-aspect.constants";
+import { AstrologyAspect } from "./modules/astrology-aspect/astrology-aspect.entities";
+import { AspectClass } from "./modules/astrology-aspect/modules/aspect-class/aspect-class.entities";
+import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/astrology-asteroid/astrology-asteroid.constants";
+import { AstrologyAsteroid } from "./modules/astrology-asteroid/astrology-asteroid.entities";
+import { ASTROLOGY_HOUSE_SEEDS } from "./modules/astrology-house/astrology-house.constants";
+import { AstrologyHouse } from "./modules/astrology-house/astrology-house.entities";
+import { ASTROLOGY_NODE_SEEDS } from "./modules/astrology-node/astrology-node.constants";
+import { AstrologyNode } from "./modules/astrology-node/astrology-node.entities";
+import { ASTROLOGY_PLANET_SEEDS } from "./modules/astrology-planet/astrology-planet.constants";
+import { AstrologyPlanet } from "./modules/astrology-planet/astrology-planet.entities";
+import { WEEKDAY_SEEDS } from "./modules/astrology-planet/modules/weekday/weekday.constants";
+import { Weekday } from "./modules/astrology-planet/modules/weekday/weekday.entities";
+import { ASTROLOGY_SIGN_SEEDS } from "./modules/astrology-sign/astrology-sign.constants";
+import { AstrologySign } from "./modules/astrology-sign/astrology-sign.entities";
+import { ASTROLOGY_SIGN_DECAN_SEEDS } from "./modules/astrology-sign/modules/astrology-sign-decan/astrology-sign-decan.constants";
+import { AstrologySignDecan } from "./modules/astrology-sign/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import { ASTROLOGY_DECAN_SEEDS } from "./modules/astrology-sign/modules/astrology-sign-decan/modules/astrology-decan/astrology-decan.constants";
+import { AstrologyDecan } from "./modules/astrology-sign/modules/astrology-sign-decan/modules/astrology-decan/astrology-decan.entities";
+import { MODALITY_SEEDS } from "./modules/astrology-sign/modules/modality/modality.constants";
+import { Modality } from "./modules/astrology-sign/modules/modality/modality.entities";
+import { POLARITY_SEEDS } from "./modules/astrology-sign/modules/polarity/polarity.constants";
+import { Polarity } from "./modules/astrology-sign/modules/polarity/polarity.entities";
 
 import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
@@ -69,6 +69,29 @@ export class AstrologyService implements SeedingService {
       },
       ASTROLOGY_ASPECT_SEEDS,
     );
+  }
+
+  /** Seeds the nodes, asteroids and houses, then the aspects. */
+  private async seedChart(
+    entityManager: EntityManager,
+    links: { readonly aspectClasses: ReadonlyMap<string, AspectClass> },
+  ): Promise<void> {
+    await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: AstrologyNode },
+      ASTROLOGY_NODE_SEEDS,
+    );
+    await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: AstrologyAsteroid },
+      ASTROLOGY_ASTEROID_SEEDS,
+    );
+    await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: AstrologyHouse },
+      ASTROLOGY_HOUSE_SEEDS,
+    );
+    await this.seedAspects(entityManager, links);
   }
 
   /** Seeds the modality subjects with their alchemical element. */
@@ -125,16 +148,21 @@ export class AstrologyService implements SeedingService {
     );
   }
 
-  /** Seeds the sign subjects with their element, modality, polarity and four dignities. */
+  /** Seeds the polarities, then the sign subjects with their element, modality, polarity and four dignities. */
   private async seedSigns(
     entityManager: EntityManager,
     links: {
       readonly elements: ReadonlyMap<string, Element>;
       readonly modalities: ReadonlyMap<string, Modality>;
       readonly planets: ReadonlyMap<string, AstrologyPlanet>;
-      readonly polarities: ReadonlyMap<string, Polarity>;
     },
   ): Promise<ReadonlyMap<string, AstrologySign>> {
+    const polarities = await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: Polarity },
+      POLARITY_SEEDS,
+    );
+
     return this.subjectService.seedSubjects(
       entityManager,
       {
@@ -145,7 +173,7 @@ export class AstrologyService implements SeedingService {
           exaltationPlanet: linkedRow(links.planets, seed.exaltationPlanet),
           fallPlanet: linkedRow(links.planets, seed.fallPlanet),
           modality: linkedRow(links.modalities, seed.modality),
-          polarity: linkedRow(links.polarities, seed.polarity),
+          polarity: linkedRow(polarities, seed.polarity),
         }),
         entity: AstrologySign,
       },
@@ -189,36 +217,14 @@ export class AstrologyService implements SeedingService {
     const metals = await this.subjectService.loadSubjects(entityManager, Metal);
     const planets = await this.seedPlanets(entityManager, { metals });
     const modalities = await this.seedModalities(entityManager);
-    const polarities = await this.subjectService.seedSubjects(
-      entityManager,
-      { entity: Polarity },
-      POLARITY_SEEDS,
-    );
-
     const signs = await this.seedSigns(entityManager, {
       elements,
       modalities,
       planets,
-      polarities,
     });
 
     await this.seedSignDecans(entityManager, { planets, signs });
-    await this.subjectService.seedSubjects(
-      entityManager,
-      { entity: AstrologyNode },
-      ASTROLOGY_NODE_SEEDS,
-    );
-    await this.subjectService.seedSubjects(
-      entityManager,
-      { entity: AstrologyAsteroid },
-      ASTROLOGY_ASTEROID_SEEDS,
-    );
-    await this.subjectService.seedSubjects(
-      entityManager,
-      { entity: AstrologyHouse },
-      ASTROLOGY_HOUSE_SEEDS,
-    );
-    await this.seedAspects(entityManager, { aspectClasses });
+    await this.seedChart(entityManager, { aspectClasses });
     await this.seedWeekdays(entityManager, { planets });
   }
 }

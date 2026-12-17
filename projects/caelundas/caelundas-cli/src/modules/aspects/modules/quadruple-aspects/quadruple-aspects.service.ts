@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
-import { QuadrupleAspectsComposerService } from "./quadruple-aspects-composer.service";
+import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
+import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type { AspectBodies } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 

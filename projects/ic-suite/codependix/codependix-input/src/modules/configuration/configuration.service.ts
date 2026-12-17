@@ -11,7 +11,6 @@ import { Injectable } from "@nestjs/common";
 import { InputService } from "../input/input.service";
 import { OverrideResolutionService } from "../override-resolution/override-resolution.service";
 
-import { ConfigurationLoaderService } from "./configuration-loader.service";
 import {
   codependixProjectConfigurationSchema,
   DEFAULT_EXPORT_TARGET,
@@ -20,7 +19,8 @@ import {
   SELECTION_SEPARATOR,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
 } from "./configuration.constants";
-import { FlagResolutionService } from "./flag-resolution.service";
+import { ConfigurationLoaderService } from "./modules/configuration-loader/configuration-loader.service";
+import { FlagResolutionService } from "./modules/flag-resolution/flag-resolution.service";
 
 import type { ResolvedCodependixBoundariesConfiguration } from "./configuration-boundaries.types";
 import type {

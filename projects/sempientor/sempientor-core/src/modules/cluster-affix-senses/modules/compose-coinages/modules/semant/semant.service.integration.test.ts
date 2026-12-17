@@ -23,11 +23,11 @@ import {
 
 import { DETERMINISTIC_GENERATION_MODEL } from "../../../../../deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
-import { MorphemizeWordModule } from "../morphemize-word/morphemize-word.module";
-import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesize-definitions.service";
 import { synthesisPrompt } from "../synthesize-definitions/synthesize-definitions.utilities";
 
+import { MorphemizeWordModule } from "./modules/morphemize-word/morphemize-word.module";
+import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import {
   SEMANT_NOTES,
   SEMANT_READING_KEYS,

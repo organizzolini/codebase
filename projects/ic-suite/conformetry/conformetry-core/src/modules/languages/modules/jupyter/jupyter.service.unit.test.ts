@@ -2,17 +2,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RenderingService } from "../../../rendering/rendering.service";
-import { DifferencesService } from "../differences/differences.service";
-import { JsonComparisonService } from "../json/json-comparison.service";
-import { MarkdownNodesService } from "../markdown/markdown-nodes.service";
-import { MarkdownTreeService } from "../markdown/markdown-tree.service";
-import { MarkdownService } from "../markdown/markdown.service";
-import { PythonBridgeService } from "../python/python-bridge.service";
-import { ScoringService } from "../scoring/scoring.service";
+import { JsonModule } from "../json/json.module";
+import { MarkdownModule } from "../markdown/markdown.module";
+import { PythonModule } from "../python/python.module";
 
-import { JupyterNotebookService } from "./jupyter-notebook.service";
 import { JupyterService } from "./jupyter.service";
+import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebook.module";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";
@@ -67,16 +62,11 @@ describe(JupyterService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(JupyterService, {
-      providers: [
-        RenderingService,
-        DifferencesService,
-        JsonComparisonService,
-        JupyterNotebookService,
-        MarkdownNodesService,
-        MarkdownService,
-        MarkdownTreeService,
-        PythonBridgeService,
-        ScoringService,
+      imports: [
+        JsonModule,
+        JupyterNotebookModule,
+        MarkdownModule,
+        PythonModule,
       ],
     });
 
@@ -85,16 +75,11 @@ describe(JupyterService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(JupyterService, {
-      providers: [
-        RenderingService,
-        DifferencesService,
-        JsonComparisonService,
-        JupyterNotebookService,
-        MarkdownNodesService,
-        MarkdownService,
-        MarkdownTreeService,
-        PythonBridgeService,
-        ScoringService,
+      imports: [
+        JsonModule,
+        JupyterNotebookModule,
+        MarkdownModule,
+        PythonModule,
       ],
     });
 

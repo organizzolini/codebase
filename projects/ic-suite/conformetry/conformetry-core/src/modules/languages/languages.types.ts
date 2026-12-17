@@ -27,6 +27,15 @@ export interface DocumentValidationResult {
   readonly totalWeight: number;
 }
 
+/** Any JSON value, used when structurally comparing two documents. */
+export type JsonValue =
+  | boolean
+  | JsonValue[]
+  | null
+  | number
+  | string
+  | { [key: string]: JsonValue };
+
 /** Identifies a language validator and declares which files it claims. */
 export interface LanguageValidatorDescriptor {
   /** Human-readable summary shown in CLI help and reports. */

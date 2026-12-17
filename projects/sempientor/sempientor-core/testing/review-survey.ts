@@ -4,10 +4,10 @@ import { Readable } from "node:stream";
 
 import { ClusterAffixSensesService } from "../src/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { ComposeCoinagesService } from "../src/modules/cluster-affix-senses/modules/compose-coinages/compose-coinages.service";
+import { IngestionService } from "../src/modules/core/modules/ingestion/ingestion.service";
+import { MorphemizeService } from "../src/modules/core/modules/morphemize/morphemize.service";
+import { DiscoverAffixesService } from "../src/modules/discover-affixes/discover-affixes.service";
 import { vectorLiteral } from "../src/modules/embed-senses/embed-senses.utilities";
-import { IngestionService } from "../src/modules/ingestion/ingestion.service";
-import { DiscoverAffixesService } from "../src/modules/morphemize/modules/discover-affixes/discover-affixes.service";
-import { MorphemizeService } from "../src/modules/morphemize/morphemize.service";
 
 import { writeStreamFile } from "./line-files";
 

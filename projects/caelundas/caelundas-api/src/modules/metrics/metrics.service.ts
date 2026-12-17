@@ -1,31 +1,36 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
-import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
-import { MeasuresService } from "../measures/measures.service";
-import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
+import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
 import { TagsService } from "../tags/tags.service";
 
-import { DEFAULT_TIMEZONE } from "./metrics.constants";
-import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
-import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
+import { FactsService } from "./modules/facts/facts.service";
+import { MeasuresService } from "./modules/measures/measures.service";
+import { MeasureRegistryService } from "./modules/measures/modules/measure-registry/measure-registry.service";
+import { MetricsRowsService } from "./modules/metrics-rows/metrics-rows.service";
+import { MetricsTreeService } from "./modules/metrics-tree/metrics-tree.service";
 
 import type { DateRange } from "../filtering/filtering.types";
-import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
-import type { MeasuredSpan } from "../measures/modules/registry/measure-registry.types";
 import type {
   MeasuredMetrics,
-  MetricsMeasurer,
   MetricsQuery,
   MetricsRequest,
+} from "./metrics.types";
+import type {
+  CatalogMetric,
+  MetricCatalog,
+} from "./modules/measures/measures.types";
+import type { MeasuredSpan } from "./modules/measures/modules/measure-registry/measure-registry.types";
+import type {
+  MetricsMeasurer,
   MetricsRows,
   MetricsSpan,
-} from "./metrics.types";
+  MetricsSpans,
+} from "./modules/metrics-rows/metrics-rows.types";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over
@@ -51,6 +56,9 @@ export class MetricsService {
   ) {}
 
   // 🔐 Private Fields
+
+  /** The zone read when the dataset holds no event. */
+  private readonly defaultTimezone = "UTC";
 
   // 🔑 Public Fields
 
@@ -199,16 +207,14 @@ export class MetricsService {
     };
   }
 
-  // 🌎 Public Methods
-
   /**
-   * The metrics over every matching event and over each group of the tree.
+   * The spans the date rule names, with the zone of the dataset they are read in.
    */
-  public async findMetrics(query: MetricsQuery): Promise<MeasuredMetrics> {
-    const catalog = await this.measuresService.getCatalog();
-    const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
+  private async resolveSpans(
+    query: MetricsQuery,
+  ): Promise<{ spans: MetricsSpans; timezone: string }> {
     const dataset = await this.eventsService.describeDataset();
-    const timezone = dataset?.timezone ?? DEFAULT_TIMEZONE;
+    const timezone = dataset?.timezone ?? this.defaultTimezone;
     const spans = this.rowsService.toSpans(
       this.filteringService.readDateRange(query.filter),
       timezone,
@@ -221,6 +227,18 @@ export class MetricsService {
       );
     }
 
+    return { spans, timezone };
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * The metrics over every matching event and over each group of the tree.
+   */
+  public async findMetrics(query: MetricsQuery): Promise<MeasuredMetrics> {
+    const catalog = await this.measuresService.getCatalog();
+    const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
+    const { spans, timezone } = await this.resolveSpans(query);
     const names = this.tagsService.nameTags(query.index);
     const options = { catalog, metrics, names, timezone };
     const current = await this.measureSpan(query, {

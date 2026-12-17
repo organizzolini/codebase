@@ -1,26 +1,18 @@
 import { Module } from "@nestjs/common";
 
-import { CallablesModule } from "../callables/callables.module";
-import { DocumentationModule } from "../documentation/documentation.module";
-import { EdgesModule } from "../edges/edges.module";
-import { SignaturesModule } from "../signatures/signatures.module";
-import { TagsModule } from "../tags/tags.module";
-
-import { GraphDepthService } from "./graph-depth.service";
 import { GraphService } from "./graph.service";
-import { CallableBreadthService } from "./modules/callables/callable-breadth.service";
-import { CallableDepthService } from "./modules/callables/callable-depth.service";
-import { CallableGraphService } from "./modules/callables/callable-graph.service";
-import { CallablePathsService } from "./modules/callables/callable-paths.service";
-import { ComponentChildrenService } from "./modules/components/component-children.service";
-import { ComponentGraphService } from "./modules/components/component-graph.service";
-import { ComponentMeasurementService } from "./modules/components/component-measurement.service";
-import { ComponentTemplatesService } from "./modules/components/component-templates.service";
-import { ComponentTreeService } from "./modules/components/component-tree.service";
-import { DomGraphService } from "./modules/dom/dom-graph.service";
-import { DomMeasurementService } from "./modules/dom/dom-measurement.service";
-import { DomTreeService } from "./modules/dom/dom-tree.service";
-import { StronglyConnectedComponentsService } from "./strongly-connected-components.service";
+import { CallableBreadthModule } from "./modules/callable-breadth/callable-breadth.module";
+import { CallableDepthModule } from "./modules/callable-depth/callable-depth.module";
+import { CallableGraphModule } from "./modules/callable-graph/callable-graph.module";
+import { ComponentChildrenModule } from "./modules/component-children/component-children.module";
+import { ComponentGraphModule } from "./modules/component-graph/component-graph.module";
+import { ComponentMeasurementModule } from "./modules/component-measurement/component-measurement.module";
+import { ComponentTemplatesModule } from "./modules/component-templates/component-templates.module";
+import { DomGraphModule } from "./modules/dom-graph/dom-graph.module";
+import { DomMeasurementModule } from "./modules/dom-measurement/dom-measurement.module";
+import { EdgesModule } from "./modules/edges/edges.module";
+import { GraphDepthModule } from "./modules/graph-depth/graph-depth.module";
+import { StronglyConnectedComponentsModule } from "./modules/strongly-connected-components/strongly-connected-components.module";
 
 /**
  * Provides graph assembly, cycle condensation, and depth and breadth measurement.
@@ -28,45 +20,33 @@ import { StronglyConnectedComponentsService } from "./strongly-connected-compone
 @Module({
   controllers: [],
   exports: [
-    CallableBreadthService,
-    CallableDepthService,
-    CallableGraphService,
-    CallablePathsService,
-    ComponentChildrenService,
-    ComponentGraphService,
-    ComponentMeasurementService,
-    ComponentTemplatesService,
-    ComponentTreeService,
-    DomGraphService,
-    DomMeasurementService,
-    DomTreeService,
-    GraphDepthService,
+    CallableBreadthModule,
+    CallableDepthModule,
+    CallableGraphModule,
+    ComponentChildrenModule,
+    ComponentGraphModule,
+    ComponentMeasurementModule,
+    ComponentTemplatesModule,
+    DomGraphModule,
+    DomMeasurementModule,
+    GraphDepthModule,
     GraphService,
-    StronglyConnectedComponentsService,
+    StronglyConnectedComponentsModule,
   ],
   imports: [
-    CallablesModule,
-    DocumentationModule,
+    CallableBreadthModule,
+    CallableDepthModule,
+    CallableGraphModule,
+    ComponentChildrenModule,
+    ComponentGraphModule,
+    ComponentMeasurementModule,
+    ComponentTemplatesModule,
+    DomGraphModule,
+    DomMeasurementModule,
     EdgesModule,
-    SignaturesModule,
-    TagsModule,
+    GraphDepthModule,
+    StronglyConnectedComponentsModule,
   ],
-  providers: [
-    CallableBreadthService,
-    CallableDepthService,
-    CallableGraphService,
-    CallablePathsService,
-    ComponentChildrenService,
-    ComponentGraphService,
-    ComponentMeasurementService,
-    ComponentTemplatesService,
-    ComponentTreeService,
-    DomGraphService,
-    DomMeasurementService,
-    DomTreeService,
-    GraphDepthService,
-    GraphService,
-    StronglyConnectedComponentsService,
-  ],
+  providers: [GraphService],
 })
 export class GraphModule {}

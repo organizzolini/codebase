@@ -1,7 +1,7 @@
 import { Field, ObjectType } from "@nestjs/graphql";
 
 import { DeletableType } from "../../../../deletable.entities";
-import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme.entities";
+import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 
 import type {
   WordLexemeRelationField,

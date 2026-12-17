@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AspectsService } from "../aspects/aspects.service";
-import { BoundarySearchService } from "../ephemeris/modules/boundary-search/boundary-search.service";
+import { BoundarySearchService } from "../boundary-search/boundary-search.service";
 import { AnnualSolarCycleService } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.service";
 import { DailyCyclesService } from "../perfective/modules/daily-cycles/daily-cycles.service";
 import { EclipsesService } from "../perfective/modules/eclipses/eclipses.service";
@@ -13,13 +13,13 @@ import { MonthlyLunarCycleService } from "../perfective/modules/monthly-lunar-cy
 import { PhasesService } from "../perfective/modules/phases/phases.service";
 import { RetrogradesService } from "../perfective/modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "../perfective/modules/twilights/twilights.service";
+import { ProgressiveUtilitiesService } from "../progressive-utilities/progressive-utilities.service";
 
-import { ProgressiveUtilitiesService } from "./progressive-utilities.service";
 import { EDGE_EVENTS_FINDERS_TOKEN } from "./progressive.constants";
 import { ProgressiveService } from "./progressive.service";
 
+import type { EdgeEventsFinder } from "../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
-import type { EdgeEventsFinder } from "../ephemeris/modules/boundary-search/boundary-search.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 function makeEvent(summary: string): DetectedCalendarEvent {
   return {

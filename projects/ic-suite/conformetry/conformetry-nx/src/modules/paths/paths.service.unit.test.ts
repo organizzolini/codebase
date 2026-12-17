@@ -1,7 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { InstanceDiscoveryDirectoriesService } from "@conformetry/core";
+import {
+  InstanceDiscoveryDirectoriesService,
+  ParentService,
+} from "@conformetry/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { FsTree } from "nx/src/generators/tree";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -9,6 +12,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PatternsService } from "./modules/patterns/patterns.service";
 import { PathsModule } from "./paths.module";
 import { PathsService } from "./paths.service";
 
@@ -244,6 +248,51 @@ describe(PathsService, () => {
       ).resolves.toBe(path.join(nestedRoot, "alpha/widgets/beta"));
     });
 
+    it("places a unit under the parent named, in a folder named like the scoped directory", async () => {
+      const nestedPath = path.join(workspaceRoot, "parent.config.json");
+      const nestedRoot = path.join(
+        workspaceRoot,
+        "packages/widgets/src/widgets",
+      );
+
+      await writeFile(
+        nestedPath,
+        JSON.stringify([
+          {
+            instances: [
+              { patterns: ["src/widgets/*"], tags: ["type:package"] },
+            ],
+            name: "widget",
+            templatePath: "templates/widget",
+          },
+        ]),
+        "utf8",
+      );
+      await mkdir(path.join(nestedRoot, "alpha"), { recursive: true });
+
+      await expect(
+        service.resolveGenerationPath({
+          configurationPath: nestedPath,
+          generatorName: "widget",
+          inputs: { name: "my-widget", parent: "alpha", project: "widgets" },
+          tree,
+          workspaceRoot,
+        }),
+      ).resolves.toBe(path.join(nestedRoot, "alpha/widgets"));
+    });
+
+    it("refuses a parent for a generator with no scoped directory", async () => {
+      await expect(
+        service.resolveGenerationPath({
+          configurationPath,
+          generatorName: "not-a-generator",
+          inputs: { name: "my-widget", parent: "alpha", project: "widgets" },
+          tree,
+          workspaceRoot,
+        }),
+      ).rejects.toThrow("has no scoped directory");
+    });
+
     it("falls back to the project root when it has no modules yet", async () => {
       await expect(
         service.resolveGenerationPath({
@@ -468,6 +517,8 @@ describe(PathsService, () => {
      * Builds a `PathsService` whose collaborators are stubbed, so instances can be shaped by hand.
      */
     function createIsolatedService(instances: Instance[]): PathsService {
+      const directoriesService = new InstanceDiscoveryDirectoriesService();
+
       return new PathsService(
         createMock<InstancesService>({
           findProjectInstances: vi
@@ -475,9 +526,11 @@ describe(PathsService, () => {
             .mockResolvedValue(instances),
         }),
         createMock<ConfigurationService>(),
-        new InstanceDiscoveryDirectoriesService(),
+        directoriesService,
         createMock<InstanceGroupService>(),
         createMock<ScopeService>(),
+        new PatternsService(directoriesService),
+        new ParentService(),
       );
     }
 
@@ -501,6 +554,34 @@ describe(PathsService, () => {
           workspaceRoot,
         }),
       ).resolves.toBe(path.join(workspaceRoot, "packages/widgets/src/modules"));
+    });
+
+    it("writes into the module folder, not a same-named file instance inside it", async () => {
+      const modulesPath = path.join(
+        workspaceRoot,
+        "packages/widgets/src/modules",
+      );
+      const isolatedService = createIsolatedService([
+        {
+          fileScope: [path.join(modulesPath, "differences/differences.ts")],
+          name: "differences",
+          path: path.join(modulesPath, "differences"),
+        },
+        { name: "differences", path: modulesPath },
+      ]);
+
+      await expect(
+        isolatedService.resolveGenerationPath({
+          configurationPath,
+          inputs: {
+            module: "differences",
+            name: "my-widget",
+            project: "widgets",
+          },
+          tree,
+          workspaceRoot,
+        }),
+      ).resolves.toBe(path.join(modulesPath, "differences"));
     });
 
     it("breaks a tie between equally common parents alphabetically", async () => {

@@ -67,12 +67,14 @@ describe(GenerateCommand, () => {
       await command.run(["--name=x"], {
         config: CONFIGURATION_PATH,
         directory: "/tmp/out",
+        parent: "gears",
         template: "widget",
       });
 
       expect(runService.generate).toHaveBeenCalledWith({
         configurationPath: CONFIGURATION_PATH,
         directory: "/tmp/out",
+        parent: "gears",
         rawArguments: ["--name=x", ...process.argv.slice(2)],
         template: "widget",
         workingDirectory: process.cwd(),
@@ -176,6 +178,7 @@ describe(GenerateCommand, () => {
     it("parses each option through the input service", () => {
       expect(command.parseConfig("path")).toBeDefined();
       expect(command.parseDirectory("dir")).toBeDefined();
+      expect(command.parseParent("use-query-strip")).toBeDefined();
       expect(command.parseTemplate("widget")).toBeDefined();
     });
   });

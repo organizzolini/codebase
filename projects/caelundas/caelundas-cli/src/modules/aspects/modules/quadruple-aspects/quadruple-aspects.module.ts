@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
 
-import { ProgressiveUtilitiesModule } from "../../../progressive/progressive-utilities.module";
-import { AspectsUtilitiesModule } from "../utilities/aspects-utilities.module";
+import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
+import { AspectsUtilitiesModule } from "../aspects-utilities/aspects-utilities.module";
 
-import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
-import { QuadrupleAspectsComposerService } from "./quadruple-aspects-composer.service";
+import { QuadrupleAspectsBaseModule } from "./modules/quadruple-aspects-base/quadruple-aspects-base.module";
+import { QuadrupleAspectsComposerModule } from "./modules/quadruple-aspects-composer/quadruple-aspects-composer.module";
 import { QuadrupleAspectsService } from "./quadruple-aspects.service";
 
 /**
@@ -15,11 +15,12 @@ import { QuadrupleAspectsService } from "./quadruple-aspects.service";
 @Module({
   controllers: [],
   exports: [QuadrupleAspectsService],
-  imports: [AspectsUtilitiesModule, ProgressiveUtilitiesModule],
-  providers: [
-    QuadrupleAspectsBaseService,
-    QuadrupleAspectsComposerService,
-    QuadrupleAspectsService,
+  imports: [
+    QuadrupleAspectsComposerModule,
+    QuadrupleAspectsBaseModule,
+    AspectsUtilitiesModule,
+    ProgressiveUtilitiesModule,
   ],
+  providers: [QuadrupleAspectsService],
 })
 export class QuadrupleAspectsModule {}

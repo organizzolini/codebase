@@ -11,9 +11,9 @@ import {
 } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
-import { ConfigurationListingService } from "../discovery/modules/configuration-listing/configuration-listing.service";
 import { MeasureService } from "../measure/measure.service";
 
+import { ConfigurationListingService } from "./modules/configuration-listing/configuration-listing.service";
 import { DestinationsService } from "./modules/destinations/destinations.service";
 import { ReportService } from "./modules/report/report.service";
 import {

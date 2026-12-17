@@ -4,18 +4,20 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import * as CaelundasTypes from "../../../caelundas/caelundas.types";
-import { symbolByLunarPhase } from "../../../caelundas/symbol-caelundas.constants";
-import { CalendarService } from "../../../calendar/calendar.service";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
+import { symbolByLunarPhase } from "../../../ephemeris/symbol-ephemeris.constants";
+import { CalendarService } from "../calendar/calendar.service";
 
-import { LunarApsidesService } from "./lunar-apsides.service";
+import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";
 import { MonthlyLunarCycleService } from "./monthly-lunar-cycle.service";
 
-import type { LunarPhase } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  CoordinateEphemeris,
+  LunarPhase,
+} from "../../../ephemeris/ephemeris.types";
 import type { LogData } from "@codebase/observability";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 
@@ -37,10 +39,12 @@ describe(MonthlyLunarCycleService, () => {
   let service: MonthlyLunarCycleService;
   let logger: BuiltTestingModule<MonthlyLunarCycleService>["logger"];
   let s: ServicePrivate;
+  let ephemerisConstantsService: EphemerisConstantsService;
 
   const testingModuleOptions = {
     imports: [EphemerisModule],
     providers: [
+      EphemerisConstantsService,
       LunarApsidesService,
       {
         provide: CalendarService,
@@ -82,6 +86,11 @@ describe(MonthlyLunarCycleService, () => {
     );
     logger = builtLogger;
     service = instance;
+    ephemerisConstantsService = (
+      service as unknown as {
+        ephemerisConstantsService: EphemerisConstantsService;
+      }
+    ).ephemerisConstantsService;
     s = service as unknown as ServicePrivate;
   });
 
@@ -644,7 +653,7 @@ describe(MonthlyLunarCycleService, () => {
       it("warns and returns null when type guard rejects an otherwise recognized phase", () => {
         const warnSpy = logger.warn.mockReturnValue(undefined);
         const lunarPhaseSpy = vi
-          .spyOn(CaelundasTypes, "isLunarPhase")
+          .spyOn(ephemerisConstantsService, "isLunarPhase")
           .mockReturnValue(false);
 
         const result = s.extractLunarPhaseFromTags(

@@ -19,10 +19,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { InputService } from "../input/input.service";
 import { OverrideResolutionService } from "../override-resolution/override-resolution.service";
 
-import { ConfigurationLoaderService } from "./configuration-loader.service";
 import { codependixConfigurationSchema } from "./configuration.constants";
 import { ConfigurationService } from "./configuration.service";
-import { FlagResolutionService } from "./flag-resolution.service";
+import { ConfigurationLoaderService } from "./modules/configuration-loader/configuration-loader.service";
+import { FlagResolutionService } from "./modules/flag-resolution/flag-resolution.service";
 
 import type { ResolvedCodependixConfiguration } from "./configuration.types";
 import type {

@@ -1,12 +1,13 @@
 import { Module } from "@nestjs/common";
 
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { ProgressiveUtilitiesModule } from "../../../progressive/progressive-utilities.module";
-import { AspectsUtilitiesModule } from "../utilities/aspects-utilities.module";
+import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
+import { AspectsUtilitiesModule } from "../aspects-utilities/aspects-utilities.module";
 
-import { MinorAspectsEventService } from "./minor-aspects-event.service";
-import { MinorAspectsProgressiveService } from "./minor-aspects-progressive.service";
 import { MinorAspectsService } from "./minor-aspects.service";
+import { MinorAspectsComposerModule } from "./modules/minor-aspects-composer/minor-aspects-composer.module";
+import { MinorAspectsEventModule } from "./modules/minor-aspects-event/minor-aspects-event.module";
+import { MinorAspectsProgressiveModule } from "./modules/minor-aspects-progressive/minor-aspects-progressive.module";
 
 /**
  * NestJS module for minor aspect event detection.
@@ -17,14 +18,13 @@ import { MinorAspectsService } from "./minor-aspects.service";
   controllers: [],
   exports: [MinorAspectsService],
   imports: [
+    MinorAspectsProgressiveModule,
+    MinorAspectsEventModule,
+    MinorAspectsComposerModule,
     EphemerisModule,
     AspectsUtilitiesModule,
     ProgressiveUtilitiesModule,
   ],
-  providers: [
-    MinorAspectsEventService,
-    MinorAspectsProgressiveService,
-    MinorAspectsService,
-  ],
+  providers: [MinorAspectsService],
 })
 export class MinorAspectsModule {}

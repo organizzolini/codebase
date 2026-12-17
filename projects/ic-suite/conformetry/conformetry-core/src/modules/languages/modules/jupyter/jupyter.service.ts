@@ -1,22 +1,22 @@
 import { Injectable } from "@nestjs/common";
 import { parse } from "jsonc-parser";
 
-import { JsonComparisonService } from "../json/json-comparison.service";
+import { JsonComparisonService } from "../json/modules/json-comparison/json-comparison.service";
 import { MarkdownService } from "../markdown/markdown.service";
-import { PythonBridgeService } from "../python/python-bridge.service";
+import { PythonBridgeService } from "../python/modules/python-bridge/python-bridge.service";
 
-import { JupyterNotebookService } from "./jupyter-notebook.service";
 import {
   JUPYTER_VALIDATOR_DESCRIPTOR,
   NOTEBOOK_ENVELOPE_KEYS,
 } from "./jupyter.constants";
+import { JupyterNotebookService } from "./modules/jupyter-notebook/jupyter-notebook.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
+  JsonValue,
 } from "../../languages.types";
-import type { JsonValue } from "../json/json.types";
 import type { PairedCells } from "./jupyter.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
@@ -57,6 +57,28 @@ export class JupyterService implements ConformetryLanguageValidator {
         message: `Cell ${String(args.cell.index + 1)} (${args.cell.kind}): ${error.message}`,
       };
     });
+  }
+
+  /** Merges the envelope, missing-cell and paired-cell findings, summing their weights. */
+  private combineFindings(args: {
+    envelope: DocumentValidationResult;
+    missing: { error: ConformetryDifference; weight: number }[];
+    paired: DocumentValidationResult[];
+  }): DocumentValidationResult {
+    const { envelope, missing, paired } = args;
+
+    return {
+      differences: [
+        ...envelope.differences,
+        ...missing.map((entry) => entry.error),
+        ...paired.flatMap((result) => result.differences),
+      ],
+      totalWeight: [
+        envelope.totalWeight,
+        ...missing.map((entry) => entry.weight),
+        ...paired.map((result) => result.totalWeight),
+      ].reduce((total, weight) => total + weight, 0),
+    };
   }
 
   /** Reduces a notebook to the envelope keys that are compared structurally. */
@@ -183,17 +205,6 @@ export class JupyterService implements ConformetryLanguageValidator {
       return this.validateCell({ cell, document });
     });
 
-    return {
-      differences: [
-        ...envelope.differences,
-        ...missing.map((entry) => entry.error),
-        ...paired.flatMap((result) => result.differences),
-      ],
-      totalWeight: [
-        envelope.totalWeight,
-        ...missing.map((entry) => entry.weight),
-        ...paired.map((result) => result.totalWeight),
-      ].reduce((total, weight) => total + weight, 0),
-    };
+    return this.combineFindings({ envelope, missing, paired });
   }
 }

@@ -17,12 +17,13 @@ import { AggregateCommand } from "../src/modules/aggregate/aggregate.command";
 import { CharacteristicsModule } from "../src/modules/characteristics/characteristics.module";
 import { CharacteristicsService } from "../src/modules/characteristics/characteristics.service";
 import { CorpusService } from "../src/modules/corpus/corpus.service";
+import { HistoricalCorpusService } from "../src/modules/corpus/modules/historical-corpus/historical-corpus.service";
 import { DrawCommand } from "../src/modules/draw/draw.command";
-import { DrawEnumerationService } from "../src/modules/draw/modules/enumeration/draw-enumeration.service";
-import { DrawRecordService } from "../src/modules/draw/modules/enumeration/draw-record.service";
-import { DrawIndexService } from "../src/modules/draw/modules/index/draw-index.service";
-import { DrawPoolService } from "../src/modules/draw/modules/pool/draw-pool.service";
-import { DrawWorkerService } from "../src/modules/draw/modules/pool/draw-worker.service";
+import { DrawEnumerationService } from "../src/modules/draw/modules/draw-enumeration/draw-enumeration.service";
+import { DrawPoolService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
+import { DrawWorkerService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
+import { DrawIndexService } from "../src/modules/draw/modules/draw-index/draw-index.service";
+import { DrawRecordService } from "../src/modules/draw/modules/draw-record/draw-record.service";
 import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
 import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
 
@@ -83,6 +84,7 @@ export async function startDrawRun(
       DrawRecordService,
       DrawWorkerService,
       CorpusService,
+      HistoricalCorpusService,
       ...mocks,
     ],
     validate: (config) =>

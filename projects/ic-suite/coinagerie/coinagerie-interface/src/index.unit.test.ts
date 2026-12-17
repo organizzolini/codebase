@@ -1,3 +1,4 @@
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import * as core from "./index";
@@ -9,6 +10,22 @@ import {
   InvalidConfigurationError,
   MalformedGlossaryError,
 } from "./index";
+
+/** Every keyword the compiler's scanner recognizes, reserved or contextual. */
+function scannerKeywords(): string[] {
+  return [
+    ...new Set(
+      Object.values(ts.SyntaxKind).filter(
+        (kind): kind is ts.SyntaxKind =>
+          typeof kind === "number" &&
+          kind >= ts.SyntaxKind.FirstKeyword &&
+          kind <= ts.SyntaxKind.LastKeyword,
+      ),
+    ),
+  ]
+    .map((kind) => ts.tokenToString(kind))
+    .filter((text): text is string => text !== undefined);
+}
 
 describe("coinagerie-interface index", () => {
   it("exports the expected constants, module, and errors", () => {
@@ -120,6 +137,12 @@ describe("coinagerie-interface index", () => {
       },
     );
 
+    it("holds exactly the keywords the compiler's scanner knows", () => {
+      expect(core.typescriptKeywords.toSorted()).toStrictEqual(
+        scannerKeywords().toSorted(),
+      );
+    });
+
     it("keeps ordinary words out of every list", () => {
       const everyKeyword = new Set(
         Object.values(lists).flatMap(([list]) => list),
@@ -128,5 +151,14 @@ describe("coinagerie-interface index", () => {
       expect(everyKeyword.has("configuration")).toBe(false);
       expect(everyKeyword.has("glossary")).toBe(false);
     });
+  });
+
+  it("names the surface that failed to supply a configuration path", () => {
+    const error = new core.ConfigurationPathRequiredError("--config flag");
+
+    expect(error.name).toBe("ConfigurationPathRequiredError");
+    expect(error.message).toBe(
+      "--config flag is required: coinagerie never searches for or assumes a configuration file. Pass the path to a coinagerie configuration file, such as coinagerie.config.ts.",
+    );
   });
 });

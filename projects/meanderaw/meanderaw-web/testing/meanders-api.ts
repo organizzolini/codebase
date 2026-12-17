@@ -12,7 +12,7 @@ import { meanderawApi } from "./meanderaw-api";
 import type {
   GalleryGroup,
   GalleryMeander,
-} from "../src/components/gallery/meander-gallery/meanders-api.types";
+} from "../src/components/gallery-controls/hooks/use-meanders/use-meanders.types";
 import type {
   CharacteristicsQuery,
   MeanderFilterGroupInput,

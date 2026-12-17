@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PythonImportGraphService } from "./python-import-graph.service";
-import { PythonProjectService } from "./python-project.service";
+import { PythonImportGraphService } from "./modules/python-import-graph/python-import-graph.service";
+import { PythonProjectService } from "./modules/python-project/python-project.service";
 import { PythonService } from "./python.service";
 
 import type { PythonProject } from "./python.types";

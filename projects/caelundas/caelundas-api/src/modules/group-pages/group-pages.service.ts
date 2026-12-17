@@ -2,21 +2,22 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
 import { EventsReadService } from "../events/modules/events-read/events-read.service";
+import { PagingService } from "../events/modules/paging/paging.service";
+import { SelectingService } from "../events/modules/selecting/selecting.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupingExtrasService } from "../grouping/modules/extras/grouping-extras.service";
 import { MetricsService } from "../metrics/metrics.service";
-import { PagingService } from "../paging/paging.service";
-import { SelectingService } from "../selecting/selecting.service";
 
 import {
   DEFAULT_GROUP_DEPTH,
   MAXIMUM_GROUP_PARENTS,
 } from "./group-pages.constants";
 import { GroupPagesMetricsService } from "./modules/group-pages-metrics/group-pages-metrics.service";
+import { GroupingExtrasService } from "./modules/grouping-extras/grouping-extras.service";
 
+import type { SanitizedRead } from "../events/events.types";
 import type { GroupNode } from "../grouping/grouping.types";
-import type { MetricGroupNode } from "../metrics/metrics.types";
+import type { MetricGroupNode } from "../metrics/modules/metrics-tree/metrics-tree.types";
 import type {
   EventGroupPageNodeEntity,
   EventGroupPageNumberedEntity,
@@ -104,6 +105,31 @@ export class GroupPagesService {
    */
   private hasMetrics(query: GraphQLData<EventGroupPagesArguments>): boolean {
     return (query.extras?.metrics ?? []).length > 0;
+  }
+
+  /**
+   * The group tree the events make, joined with the groups the metrics measure over it.
+   */
+  private async loadGroups(
+    query: GraphQLData<EventGroupPagesArguments>,
+  ): Promise<{
+    groups: GroupNode[];
+    measuredGroups: MetricGroupNode[];
+    read: SanitizedRead;
+  }> {
+    const [read, measuredGroups] = await Promise.all([
+      this.eventsReadService.readSanitized(query, { groupsRequired: true }),
+      this.measuredGroups(query),
+    ]);
+
+    return {
+      groups: this.groupPagesMetricsService.joinMetricGroups(
+        read.ordered.groups,
+        measuredGroups,
+      ),
+      measuredGroups,
+      read,
+    };
   }
 
   /**
@@ -212,6 +238,34 @@ export class GroupPagesService {
   }
 
   /**
+   * What building the query's pages reads, the same at every level.
+   */
+  private async toContext(
+    query: GraphQLData<EventGroupPagesArguments>,
+    loaded: Readonly<{
+      depth: number;
+      measuredGroups: readonly MetricGroupNode[];
+      read: SanitizedRead;
+    }>,
+  ): Promise<GroupPagesContext> {
+    const { depth, measuredGroups, read } = loaded;
+    const columns = query.extras?.columns ?? [];
+
+    return {
+      columns,
+      days: query.extras?.days === true,
+      depth,
+      index: read.index,
+      metricGroups: this.hasMetrics(query)
+        ? this.groupPagesMetricsService.valuesById(measuredGroups)
+        : null,
+      page: read.page,
+      selection: read.selection,
+      timeZone: await this.timeZone(columns),
+    };
+  }
+
+  /**
    * The values of a group and its child-tag previews, as the metrics query measured them; null for a group it has no entry for.
    */
   private valuesAndPreviews(
@@ -237,34 +291,18 @@ export class GroupPagesService {
   ): Promise<GraphQLData<EventGroupPageNumberedEntity>[]> {
     const depth = this.depth(query.depth);
     const parents = this.parents(query.parents);
-    const [{ index, ordered, page, selection }, measuredGroups] =
-      await Promise.all([
-        this.eventsReadService.readSanitized(query, { groupsRequired: true }),
-        this.measuredGroups(query),
-      ]);
-    const columns = query.extras?.columns ?? [];
-    const groups = this.groupPagesMetricsService.joinMetricGroups(
-      ordered.groups,
-      measuredGroups,
-    );
-    const context: GroupPagesContext = {
-      columns,
-      days: query.extras?.days === true,
+    const { groups, measuredGroups, read } = await this.loadGroups(query);
+    const context = await this.toContext(query, {
       depth,
-      index,
-      metricGroups: this.hasMetrics(query)
-        ? this.groupPagesMetricsService.valuesById(measuredGroups)
-        : null,
-      page,
-      selection,
-      timeZone: await this.timeZone(columns),
-    };
+      measuredGroups,
+      read,
+    });
 
     return this.groupingService.level(groups, { depth, parents }).map((level) =>
       this.page(level.nodes, context, {
         depth: 1,
         parent: level.parent,
-        place: page.page,
+        place: read.page.page,
       }),
     );
   }

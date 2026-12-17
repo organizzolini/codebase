@@ -150,6 +150,8 @@ describe(ScopeService, () => {
       ["src/modules/*", "src/modules"],
       ["src/modules/*/*.service.ts", "src/modules"],
       ["src/components", "src/components"],
+      ["src/hooks/use-+([a-z0-9-])", "src/hooks"],
+      ["src/components/!(ui)/index.ts", "src/components"],
     ])("trims %s to %s", (pattern, expected) => {
       expect(
         service.resolveScopedDirectory([

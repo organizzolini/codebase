@@ -7,12 +7,12 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import { CommentsService } from "./comments.service";
-import { CssCommentsService } from "./modules/css/css-comments.service";
-import { HashCommentsService } from "./modules/hash/hash-comments.service";
-import { HclCommentsService } from "./modules/hcl/hcl-comments.service";
-import { SqlCommentsService } from "./modules/sql/sql-comments.service";
-import { TypescriptCommentsService } from "./modules/typescript/typescript-comments.service";
-import { YamlCommentsService } from "./modules/yaml/yaml-comments.service";
+import { CssCommentsService } from "./modules/css-comments/css-comments.service";
+import { HashCommentsService } from "./modules/hash-comments/hash-comments.service";
+import { HclCommentsService } from "./modules/hcl-comments/hcl-comments.service";
+import { SqlCommentsService } from "./modules/sql-comments/sql-comments.service";
+import { TypescriptCommentsService } from "./modules/typescript-comments/typescript-comments.service";
+import { YamlCommentsService } from "./modules/yaml-comments/yaml-comments.service";
 
 import type {
   CommentCounter,

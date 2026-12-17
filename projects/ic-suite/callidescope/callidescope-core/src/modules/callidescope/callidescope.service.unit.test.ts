@@ -12,26 +12,26 @@ import {
   collectFixtureCallables,
   FIXTURE_ROOT,
 } from "../../../testing/programs";
-import { AddressService } from "../callables/address.service";
-import { DocumentationService } from "../documentation/documentation.service";
-import { EntriesService } from "../entries/entries.service";
-import { GraphDepthService } from "../graph/graph-depth.service";
+import { AddressService } from "../callables/modules/address/address.service";
 import { GraphService } from "../graph/graph.service";
-import { CallableBreadthService } from "../graph/modules/callables/callable-breadth.service";
-import { CallableGraphService } from "../graph/modules/callables/callable-graph.service";
-import { CallablePathsService } from "../graph/modules/callables/callable-paths.service";
-import { ComponentChildrenService } from "../graph/modules/components/component-children.service";
-import { ComponentGraphService } from "../graph/modules/components/component-graph.service";
-import { ComponentMeasurementService } from "../graph/modules/components/component-measurement.service";
-import { ComponentTemplatesService } from "../graph/modules/components/component-templates.service";
-import { ComponentTreeService } from "../graph/modules/components/component-tree.service";
-import { DomGraphService } from "../graph/modules/dom/dom-graph.service";
-import { DomMeasurementService } from "../graph/modules/dom/dom-measurement.service";
-import { DomTreeService } from "../graph/modules/dom/dom-tree.service";
-import { StronglyConnectedComponentsService } from "../graph/strongly-connected-components.service";
+import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
+import { CallablePathsService } from "../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
+import { DocumentationService } from "../graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service";
+import { CallableGraphService } from "../graph/modules/callable-graph/callable-graph.service";
+import { ComponentChildrenService } from "../graph/modules/component-children/component-children.service";
+import { ComponentGraphService } from "../graph/modules/component-graph/component-graph.service";
+import { ComponentMeasurementService } from "../graph/modules/component-measurement/component-measurement.service";
+import { ComponentTreeService } from "../graph/modules/component-measurement/modules/component-tree/component-tree.service";
+import { ComponentTemplatesService } from "../graph/modules/component-templates/component-templates.service";
+import { DomGraphService } from "../graph/modules/dom-graph/dom-graph.service";
+import { DomMeasurementService } from "../graph/modules/dom-measurement/dom-measurement.service";
+import { DomTreeService } from "../graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { GraphDepthService } from "../graph/modules/graph-depth/graph-depth.service";
+import { StronglyConnectedComponentsService } from "../graph/modules/strongly-connected-components/strongly-connected-components.service";
 import { SignaturesService } from "../signatures/signatures.service";
 
 import { CallidescopeService } from "./callidescope.service";
+import { EntriesService } from "./modules/entries/entries.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { FixtureServices } from "../../../testing/programs";

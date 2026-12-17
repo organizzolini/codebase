@@ -8,7 +8,7 @@ import { buildFixtureProgram } from "../../../testing/programs";
 
 import { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./classes.constants";
 import { ClassesService } from "./classes.service";
-import { ExternalService } from "./external.service";
+import { ExternalService } from "./modules/external/external.service";
 
 import type { ImplementationLookup } from "./classes.types";
 

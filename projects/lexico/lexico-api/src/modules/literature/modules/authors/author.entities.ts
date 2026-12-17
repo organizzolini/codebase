@@ -1,5 +1,6 @@
 import { Field, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
 
+import { Paginated } from "@codebase/interface";
 import { authorEra } from "@codebase/lexico-db";
 
 import { DeletableType } from "../../../../deletable.entities";
@@ -66,3 +67,6 @@ export class AuthorType
   })
   public startYear!: null | number | undefined;
 }
+
+/** Relay connection type for literature authors. */
+export const AuthorConnectionType = Paginated(AuthorType, "Author");

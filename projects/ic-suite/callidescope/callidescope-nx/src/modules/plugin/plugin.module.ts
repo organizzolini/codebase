@@ -11,8 +11,8 @@ import { LoggerModule } from "@codebase/observability";
 
 import { OptionsModule } from "../options/options.module";
 import { ProjectsModule } from "../projects/projects.module";
-import { VerdictModule } from "../verdict/verdict.module";
 
+import { VerdictModule } from "./modules/verdict/verdict.module";
 import { PluginService } from "./plugin.service";
 
 /** Provides target inference and the trace the executor runs. */

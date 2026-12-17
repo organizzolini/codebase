@@ -1,11 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { RenderingModule } from "../../../rendering/rendering.module";
-import { ScoringModule } from "../scoring/scoring.module";
-
-import { MarkdownNodesService } from "./markdown-nodes.service";
-import { MarkdownTreeService } from "./markdown-tree.service";
 import { MarkdownService } from "./markdown.service";
+import { MarkdownNodesModule } from "./modules/markdown-nodes/markdown-nodes.module";
+import { MarkdownTreeModule } from "./modules/markdown-tree/markdown-tree.module";
 
 /**
  * Provides the markdown language validator.
@@ -16,7 +13,7 @@ import { MarkdownService } from "./markdown.service";
 @Module({
   controllers: [],
   exports: [MarkdownService],
-  imports: [RenderingModule, ScoringModule],
-  providers: [MarkdownNodesService, MarkdownService, MarkdownTreeService],
+  imports: [MarkdownNodesModule, MarkdownTreeModule],
+  providers: [MarkdownService],
 })
 export class MarkdownModule {}

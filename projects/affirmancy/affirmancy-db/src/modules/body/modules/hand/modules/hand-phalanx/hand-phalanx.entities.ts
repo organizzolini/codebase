@@ -1,12 +1,14 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../database/database.constants";
 import { Subject } from "../../../../../subject/modules/subject/subject.entities";
 
-import type { AstrologyPlanet } from "../../../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import type { AstrologySign } from "../../../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
+import type { AstrologyPlanet } from "../../../../../astrology/modules/astrology-planet/astrology-planet.entities";
+import type { AstrologySign } from "../../../../../astrology/modules/astrology-sign/astrology-sign.entities";
 import type { HandFinger } from "../hand-finger/hand-finger.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * The hand phalanx subjects: a finger and a position from 1 to 3, counted from

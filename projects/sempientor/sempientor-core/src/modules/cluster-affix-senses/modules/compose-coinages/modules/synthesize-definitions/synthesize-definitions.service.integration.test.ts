@@ -16,8 +16,8 @@ import {
 } from "@codebase/sempientor-db";
 
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
-import { MorphemizeWordModule } from "../morphemize-word/morphemize-word.module";
-import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
+import { MorphemizeWordModule } from "../semant/modules/morphemize-word/morphemize-word.module";
+import { MorphemizeWordService } from "../semant/modules/morphemize-word/morphemize-word.service";
 
 import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
 import { synthesisPrompt } from "./synthesize-definitions.utilities";

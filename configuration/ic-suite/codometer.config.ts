@@ -146,42 +146,59 @@ const TREE_EXCLUSIONS = [
   "**/assets",
   "**/components/reui",
   "**/components/ui",
+  "configuration",
   "**/migrations",
 ];
 
-/** Directory ceilings each project gates: entries per folder, and folder depth. */
-const treeStatistics: CodometerCustomStatistic[] = [
-  {
-    label: "Directory Breadth",
-    tree: { exclude: TREE_EXCLUSIONS, maximumBreadth: 12 },
-  },
-  // The deepest folder today, meanderaw-cli's nested characteristics, so
-  // nothing grows deeper; lower it as those modules flatten.
-  {
-    label: "Directory Depth",
-    tree: { exclude: TREE_EXCLUSIONS, maximumDepth: 9 },
-  },
-];
+/** Entries a folder may hold by default: the end-of-refactor goal. */
+const DEFAULT_MAXIMUM_BREADTH = 8;
 
-/** Zero-breach directory ceilings; spread back in by projects replacing `limits`. */
+/** Directory ceilings each project gates: entries per folder, and depth. */
+function treeStatisticsFor(maximumBreadth: number): CodometerCustomStatistic[] {
+  return [
+    {
+      label: "Directory Breadth",
+      tree: { exclude: TREE_EXCLUSIONS, exempt: ["."], maximumBreadth },
+    },
+    // Depth may rise in the commit that lowers a folder's breadth, so the
+    // ceiling sits well above the deepest folder rather than at it.
+    {
+      label: "Directory Depth",
+      tree: { exclude: TREE_EXCLUSIONS, maximumDepth: 12 },
+    },
+  ];
+}
+
+/**
+ * Every counter a project measures, with its own breadth ceiling. A number
+ * above 8 is its broadest folder today, and only goes down.
+ */
+export function customStatisticsFor(args: {
+  maximumBreadth: number;
+}): CodometerCustomStatistic[] {
+  return [...customStatistics, ...treeStatisticsFor(args.maximumBreadth)];
+}
+
+/** Zero-breach limit per directory ceiling. Spread it into `limits`. */
 export const directoryLimits: NonNullable<CodometerConfiguration["limits"]> =
-  treeStatistics.map((statistic) => ({
+  treeStatisticsFor(DEFAULT_MAXIMUM_BREADTH).map((statistic) => ({
     metric: `custom.${statistic.label}`,
     value: 0,
   }));
 
 /** Zero-breach limit per comment-budget counter, derived from `commentBudgets`. */
-export const commentBudgetLimits: CodometerConfiguration["limits"] =
-  commentBudgets.map((statistic) => ({
-    metric: `custom.${statistic.label}`,
-    value: 0,
-  }));
+export const commentBudgetLimits: NonNullable<
+  CodometerConfiguration["limits"]
+> = commentBudgets.map((statistic) => ({
+  metric: `custom.${statistic.label}`,
+  value: 0,
+}));
 
 /** Shared settings including `format`. A named export, not default. */
 export const codometerConfiguration = {
   // Measures every counter declared above, regardless of which output below
   // selects it — an output's own `custom` only picks labels back out of this.
-  custom: [...customStatistics, ...treeStatistics],
+  custom: customStatisticsFor({ maximumBreadth: DEFAULT_MAXIMUM_BREADTH }),
   // Target an unqualified limit's metric path belongs to, so the comment
   // budgets below can be written as `custom.<label>` rather than
   // `codebase.custom.<label>`.

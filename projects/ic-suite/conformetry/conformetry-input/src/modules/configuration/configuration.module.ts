@@ -1,8 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { InputModule } from "../input/input.module";
-
 import { ConfigurationService } from "./configuration.service";
+import { InputPromptingModule } from "./modules/input-prompting/input-prompting.module";
+import { InputSchemaModule } from "./modules/input-schema/input-schema.module";
+import { InputModule } from "./modules/input/input.module";
 
 /**
  * Provides the configuration layer's one public service.
@@ -12,7 +13,7 @@ import { ConfigurationService } from "./configuration.service";
 @Module({
   controllers: [],
   exports: [ConfigurationService],
-  imports: [InputModule],
+  imports: [InputModule, InputPromptingModule, InputSchemaModule],
   providers: [ConfigurationService],
 })
 export class ConfigurationModule {}

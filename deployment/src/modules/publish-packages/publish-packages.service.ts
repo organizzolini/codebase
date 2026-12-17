@@ -5,11 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  ExecutionService,
-  requireVariable,
-  stderrOf,
-} from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { NEWLY_PUBLISHED_FILE } from "../release-group/release-group.constants";
 import { ReleaseGroupService } from "../release-group/release-group.service";
@@ -38,7 +34,7 @@ import type { ExecutionResult } from "@codebase/processes";
 /**
  * Publishes each released ic-suite package to npm and to GitHub Packages.
  *
- * Each package's changes are in the `CHANGELOG.md` it ships, which the version
+ * Each package's changes are in the `documentation/CHANGELOG.md` it ships, which the version
  * step wrote, rather than in a GitHub release of its own: the repository's
  * releases are the codebase's `v*` ones alone.
  */
@@ -195,19 +191,19 @@ export class PublishPackagesService {
         configured === undefined || configured === ""
           ? DEFAULT_GITHUB_PACKAGES_REGISTRY
           : configured.replace(/\/+$/v, ""),
-      githubPackagesToken: requireVariable(
+      githubPackagesToken: this.execution.requireVariable(
         "GITHUB_PACKAGES_TOKEN",
         this.configService.get("GITHUB_PACKAGES_TOKEN", { infer: true }),
       ),
-      npmToken: requireVariable(
+      npmToken: this.execution.requireVariable(
         "NPM_TOKEN",
         this.configService.get("NPM_TOKEN", { infer: true }),
       ),
-      owner: requireVariable(
+      owner: this.execution.requireVariable(
         "GITHUB_REPOSITORY_OWNER",
         this.configService.get("GITHUB_REPOSITORY_OWNER", { infer: true }),
       ),
-      scratchDirectory: requireVariable(
+      scratchDirectory: this.execution.requireVariable(
         "RUNNER_TEMP",
         this.configService.get("RUNNER_TEMP", { infer: true }),
       ),
@@ -291,7 +287,9 @@ export class PublishPackagesService {
 
         if (unpacked.status !== 0) {
           return {
-            lines: [`❌ ${mirror}: ${stderrOf(unpacked).trim()}`],
+            lines: [
+              `❌ ${mirror}: ${this.execution.stderrOf(unpacked).trim()}`,
+            ],
             succeeded: false,
           };
         }
@@ -308,9 +306,10 @@ export class PublishPackagesService {
         return {
           lines: [
             mirroringMessage(`${name}@${version}`, mirror),
-            ...[published.stdout.trim(), stderrOf(published).trim()].filter(
-              Boolean,
-            ),
+            ...[
+              published.stdout.trim(),
+              this.execution.stderrOf(published).trim(),
+            ].filter(Boolean),
           ],
           succeeded: published.status === 0,
         };

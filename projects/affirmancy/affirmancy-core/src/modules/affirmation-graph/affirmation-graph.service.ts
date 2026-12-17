@@ -14,7 +14,6 @@ import { writtenFacetsSchema } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { invokeThread } from "../research-graph/research-graph.utilities";
 
 import {
   AFFIRMATION_GRAPH_NODES,
@@ -30,9 +29,12 @@ import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { Facet, PromptGrammarValue } from "../prompt/prompt.types";
+import type { ResearchThreadStart } from "../research-graph/research-graph.types";
 import type {
+  AffirmationGraphBuilder,
   AffirmationGraphState,
   AffirmationGraphUpdate,
+  CompiledAffirmationGraph,
   DocumentResult,
   DocumentStep,
 } from "./affirmation-graph-node.types";
@@ -82,6 +84,108 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Registers the nodes that research the subject, write its document and plan its facets. */
+  private addDocumentNodes(
+    graph: AffirmationGraphBuilder,
+  ): AffirmationGraphBuilder {
+    const nodes = AFFIRMATION_GRAPH_NODES;
+
+    return graph
+      .addNode(SEARCH_SOURCES_NODE, async (state) =>
+        this.researchGraph.searchSources(state),
+      )
+      .addNode(nodes.analyzeSources, async (state, config) =>
+        this.analyzeSources(state, config.signal),
+      )
+      .addNode(nodes.generateDocument, async (state, config) =>
+        this.generateDocument(state, config.signal),
+      )
+      .addNode(nodes.analyzeDocument, async (state, config) =>
+        this.analyzeDocument(state, config.signal),
+      )
+      .addNode(nodes.writeFacets, async (state, config) =>
+        this.writeFacets(state, config.signal),
+      )
+      .addNode(nodes.assignFacets, async (state, config) =>
+        this.facetAssignment.assignFacets(state, config.signal),
+      );
+  }
+
+  /** Wires the nodes: facets feed one branch a grammar, then clashing affirmations are rewritten and rechecked. */
+  private compileGraph(
+    checkpointer: ResearchThreadStart["checkpointer"],
+  ): CompiledAffirmationGraph {
+    const nodes = AFFIRMATION_GRAPH_NODES;
+    // Branches of one fan-out cannot read each other's state, so they share this record.
+    const turns = this.facetTurn.openTurns();
+
+    return this.addDocumentNodes(new StateGraph(AFFIRMATION_GRAPH_STATE))
+      .addNode(
+        nodes.writeGrammar,
+        async ({ plan, subjectFacets, ...input }: GrammarBranchSend, config) =>
+          this.facetTurn.takeTurn(
+            turns,
+            input.facets.map(({ name }) => name),
+            async (affirmations, turn) =>
+              this.grammarBranch.writeGrammar({
+                ...input,
+                affirmations,
+                signal: config.signal,
+                swapFacet: (stuckName) =>
+                  this.facetTurn.swapFacet(turns, turn, {
+                    facets: subjectFacets,
+                    plan,
+                    stuckName,
+                  }),
+              }),
+          ),
+      )
+      .addNode(nodes.checkDistinctness, async (state, config) =>
+        this.distinctness.checkDistinctness(state, config.signal),
+      )
+      .addNode(
+        nodes.rewriteClashes,
+        async (input: Omit<ClashRewriteInput, "affirmations">, config) =>
+          this.facetTurn.takeTurn(
+            turns,
+            input.assignedFacetName === undefined
+              ? []
+              : [input.assignedFacetName],
+            async (affirmations) =>
+              this.grammarBranch.rewriteAffirmation({
+                ...input,
+                affirmations,
+                signal: config.signal,
+              }),
+          ),
+      )
+      .addEdge(START, SEARCH_SOURCES_NODE)
+      .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
+      .addEdge(nodes.analyzeSources, nodes.generateDocument)
+      .addEdge(nodes.generateDocument, nodes.analyzeDocument)
+      .addEdge(nodes.analyzeDocument, nodes.writeFacets)
+      .addEdge(nodes.writeFacets, nodes.assignFacets)
+      .addConditionalEdges(
+        nodes.assignFacets,
+        (state) => this.grammarSends(state),
+        [nodes.writeGrammar],
+      )
+      .addEdge(nodes.writeGrammar, nodes.checkDistinctness)
+      .addConditionalEdges(
+        nodes.checkDistinctness,
+        (state) =>
+          state.clashGroups.length > 0 &&
+          state.distinctnessRounds <= AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS
+            ? this.distinctness
+                .clashRewriteInputs(state)
+                .map((input) => new Send(nodes.rewriteClashes, input))
+            : END,
+        [nodes.rewriteClashes, END],
+      )
+      .addEdge(nodes.rewriteClashes, nodes.checkDistinctness)
+      .compile({ checkpointer });
+  }
 
   /** The facets without any that repeats an earlier one's name, since a name is what tells two apart. */
   private distinctFacets(facets: readonly Facet[]): Facet[] {
@@ -180,9 +284,7 @@ export class AffirmationGraphService {
   private toGrammarValue(
     value: null | PromptGrammarValue | undefined,
   ): null | PromptGrammarValue | undefined {
-    return value === null || value === undefined
-      ? value
-      : { name: value.name, note: value.note };
+    return value && { name: value.name, note: value.note };
   }
 
   /** Picks what the prompts read from a grammar's row and adds its example sentences. */
@@ -214,13 +316,11 @@ export class AffirmationGraphService {
     storedAffirmations: readonly StoredAffirmation[],
   ): KnownRepeat[] {
     return groups.map(({ memberIds }) => ({
-      texts: memberIds.flatMap((id) => {
-        const affirmation = storedAffirmations.find(
-          (stored) => stored.id === id,
-        );
-
-        return affirmation === undefined ? [] : [affirmation.text];
-      }),
+      texts: memberIds.flatMap((id) =>
+        storedAffirmations
+          .filter((stored) => stored.id === id)
+          .map(({ text }) => text),
+      ),
     }));
   }
 
@@ -341,94 +441,8 @@ export class AffirmationGraphService {
       threadId,
     } = await this.researchGraph.beginThread(subjectReference, "affirmations");
     const grammars = await this.loadGrammars(options.grammarIds);
-    const nodes = AFFIRMATION_GRAPH_NODES;
-    // Branches of one fan-out cannot read each other's state, so they share this record.
-    const turns = this.facetTurn.openTurns();
-
-    const graph = new StateGraph(AFFIRMATION_GRAPH_STATE)
-      .addNode(SEARCH_SOURCES_NODE, async (state) =>
-        this.researchGraph.searchSources(state),
-      )
-      .addNode(nodes.analyzeSources, async (state, config) =>
-        this.analyzeSources(state, config.signal),
-      )
-      .addNode(nodes.generateDocument, async (state, config) =>
-        this.generateDocument(state, config.signal),
-      )
-      .addNode(nodes.analyzeDocument, async (state, config) =>
-        this.analyzeDocument(state, config.signal),
-      )
-      .addNode(nodes.writeFacets, async (state, config) =>
-        this.writeFacets(state, config.signal),
-      )
-      .addNode(nodes.assignFacets, async (state, config) =>
-        this.facetAssignment.assignFacets(state, config.signal),
-      )
-      .addNode(
-        nodes.writeGrammar,
-        async ({ plan, subjectFacets, ...input }: GrammarBranchSend, config) =>
-          this.facetTurn.takeTurn(
-            turns,
-            input.facets.map(({ name }) => name),
-            async (affirmations, turn) =>
-              this.grammarBranch.writeGrammar({
-                ...input,
-                affirmations,
-                signal: config.signal,
-                swapFacet: (stuckName) =>
-                  this.facetTurn.swapFacet(turns, turn, {
-                    facets: subjectFacets,
-                    plan,
-                    stuckName,
-                  }),
-              }),
-          ),
-      )
-      .addNode(nodes.checkDistinctness, async (state, config) =>
-        this.distinctness.checkDistinctness(state, config.signal),
-      )
-      .addNode(
-        nodes.rewriteClashes,
-        async (input: Omit<ClashRewriteInput, "affirmations">, config) =>
-          this.facetTurn.takeTurn(
-            turns,
-            input.assignedFacetName === undefined
-              ? []
-              : [input.assignedFacetName],
-            async (affirmations) =>
-              this.grammarBranch.rewriteAffirmation({
-                ...input,
-                affirmations,
-                signal: config.signal,
-              }),
-          ),
-      )
-      .addEdge(START, SEARCH_SOURCES_NODE)
-      .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
-      .addEdge(nodes.analyzeSources, nodes.generateDocument)
-      .addEdge(nodes.generateDocument, nodes.analyzeDocument)
-      .addEdge(nodes.analyzeDocument, nodes.writeFacets)
-      .addEdge(nodes.writeFacets, nodes.assignFacets)
-      .addConditionalEdges(
-        nodes.assignFacets,
-        (state) => this.grammarSends(state),
-        [nodes.writeGrammar],
-      )
-      .addEdge(nodes.writeGrammar, nodes.checkDistinctness)
-      .addConditionalEdges(
-        nodes.checkDistinctness,
-        (state) =>
-          state.clashGroups.length > 0 &&
-          state.distinctnessRounds <= AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS
-            ? this.distinctness
-                .clashRewriteInputs(state)
-                .map((input) => new Send(nodes.rewriteClashes, input))
-            : END,
-        [nodes.rewriteClashes, END],
-      )
-      .addEdge(nodes.rewriteClashes, nodes.checkDistinctness)
-      .compile({ checkpointer });
-    const state = await invokeThread(threadId, async () =>
+    const graph = this.compileGraph(checkpointer);
+    const state = await this.researchGraph.invokeThread(threadId, async () =>
       graph.invoke(
         { grammars, subject, subjectId, subjectType, threadId },
         {

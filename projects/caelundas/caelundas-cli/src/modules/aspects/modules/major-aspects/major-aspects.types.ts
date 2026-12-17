@@ -1,6 +1,8 @@
+import type {
+  Body,
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
 // 🏷️ Types
-import type { Body } from "../../../caelundas/caelundas.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
 import type { Moment } from "moment-timezone";
 
 /**

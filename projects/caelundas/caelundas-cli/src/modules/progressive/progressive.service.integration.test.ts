@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { MajorAspectEventService } from "../aspects/modules/major-aspects/major-aspect-event.service";
+import { MajorAspectEventService } from "../aspects/modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
 import { inputSchema } from "../input/input.constants";
 import { RetrogradesService } from "../perfective/modules/retrogrades/retrogrades.service";
@@ -15,8 +15,8 @@ import { TwilightsService } from "../perfective/modules/twilights/twilights.serv
 import { ProgressiveModule } from "./progressive.module";
 import { ProgressiveService } from "./progressive.service";
 
-import type { Body } from "../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
+import type { Body } from "../ephemeris/ephemeris.types";
 
 /** Timeout for a pass that searches window edges: the slowest took 36 s on a 4 vCPU CI run, so each test gets 120 s. */
 const EDGE_SEARCH_TIMEOUT_MILLISECONDS = 120_000;

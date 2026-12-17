@@ -5,6 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -42,7 +43,10 @@ const PACKAGES: Readonly<Record<string, string>> = {
 };
 
 describe(PublishPackagesCommand, () => {
-  const moduleOptions = { mocks: [PublishPackagesService] };
+  const moduleOptions = {
+    mocks: [PublishPackagesService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
   let home: string;
   let reportLines: string[];

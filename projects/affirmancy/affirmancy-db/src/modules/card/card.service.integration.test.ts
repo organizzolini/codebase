@@ -6,12 +6,12 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
-import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import { AstrologyDecan } from "../astrology/modules/zodiac/modules/astrology-decan/astrology-decan.entities";
-import { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySignDecan } from "../astrology/modules/astrology-sign/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import { AstrologyDecan } from "../astrology/modules/astrology-sign/modules/astrology-sign-decan/modules/astrology-decan/astrology-decan.entities";
 import { ChakraService } from "../body/modules/chakra/chakra.service";
 import { ElementService } from "../element/element.service";
-import { Element } from "../element/modules/elemental/modules/element/element.entities";
+import { Element } from "../element/modules/element/element.entities";
 import { KabbalahService } from "../kabbalah/kabbalah.service";
 import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entities";

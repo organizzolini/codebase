@@ -25,8 +25,10 @@ describe(PostgresqlCredentialsService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlCredentialsService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlCredentialsService);
+
+    expect(instance).toBeInstanceOf(PostgresqlCredentialsService);
   });
 
   describe("describePostgresFailure", () => {

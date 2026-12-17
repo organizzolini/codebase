@@ -2,16 +2,16 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { EclipseEventService } from "./eclipse-event.service";
-import { EclipseCalculationService } from "./modules/calculation/eclipse-calculation.service";
+import { EclipseCalculationService } from "./modules/eclipse-calculation/eclipse-calculation.service";
+import { EclipseEventService } from "./modules/eclipse-event/eclipse-event.service";
 
-import type { EclipsePhase } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type {
   AzimuthElevationEphemeris,
   CoordinateEphemeris,
   DistanceEphemeris,
 } from "../../../ephemeris/ephemeris.types";
+import type { EclipsePhase } from "../../perfective.types";
 import type {
   EclipseFrame,
   LunarEclipseType,

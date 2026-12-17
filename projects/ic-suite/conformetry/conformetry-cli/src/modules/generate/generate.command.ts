@@ -66,6 +66,16 @@ export class GenerateCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
+  /** Parses the unit a new one is nested under, found beneath `--directory`. */
+  @Option({
+    description:
+      "Existing unit under --directory to nest the new one in, such as a component or hook",
+    flags: "--parent [name]",
+  })
+  public parseParent(value: string | undefined): string | undefined {
+    return this.configurationService.parseOptionalOption(value);
+  }
+
   /**
    * Parses the name of the template to render.
    *
@@ -87,6 +97,7 @@ export class GenerateCommand extends CommandRunner {
     const outcome = await this.runService.generate({
       configurationPath: options.config,
       directory: options.directory,
+      parent: options.parent,
       rawArguments: [...passedParameters, ...process.argv.slice(2)],
       template: options.template,
       workingDirectory: process.cwd(),

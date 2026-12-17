@@ -130,6 +130,13 @@ export class CallidescopeCommand extends CommandRunner {
     process.exitCode = 1;
   }
 
+  /** Refuses a word the command line has no command for. */
+  private rejectUnknownCommand(unexpected: string): void {
+    this.reject(REJECTED_COMMAND_LINE, {
+      reason: buildUnknownCommandMessage(unexpected),
+    });
+  }
+
   /**
    * Logs a refusal the reader can act on under its headline and fails the run.
    * Anything else is the tool's own fault and keeps its stack.
@@ -389,9 +396,7 @@ export class CallidescopeCommand extends CommandRunner {
     const [unexpected] = passedParameters;
 
     if (unexpected !== undefined) {
-      this.reject(REJECTED_COMMAND_LINE, {
-        reason: buildUnknownCommandMessage(unexpected),
-      });
+      this.rejectUnknownCommand(unexpected);
       return;
     }
 

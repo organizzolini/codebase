@@ -1,12 +1,12 @@
 import { Module } from "@nestjs/common";
 
+import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { BoundarySearchModule } from "../../../ephemeris/modules/boundary-search/boundary-search.module";
 
-import { IngressStaysService } from "./ingress-stays.service";
-import { IngressesComposerService } from "./ingresses-composer.service";
 import { IngressesService } from "./ingresses.service";
-import { SignTransitsService } from "./sign-transits.service";
+import { IngressStaysModule } from "./modules/ingress-stays/ingress-stays.module";
+import { IngressesComposerModule } from "./modules/ingresses-composer/ingresses-composer.module";
+import { SignTransitsModule } from "./modules/sign-transits/sign-transits.module";
 
 /**
  * NestJS module for zodiacal ingress event detection.
@@ -16,12 +16,13 @@ import { SignTransitsService } from "./sign-transits.service";
 @Module({
   controllers: [],
   exports: [IngressesService],
-  imports: [BoundarySearchModule, EphemerisModule],
-  providers: [
-    IngressesComposerService,
-    IngressesService,
-    IngressStaysService,
-    SignTransitsService,
+  imports: [
+    SignTransitsModule,
+    IngressesComposerModule,
+    IngressStaysModule,
+    BoundarySearchModule,
+    EphemerisModule,
   ],
+  providers: [IngressesService],
 })
 export class IngressesModule {}

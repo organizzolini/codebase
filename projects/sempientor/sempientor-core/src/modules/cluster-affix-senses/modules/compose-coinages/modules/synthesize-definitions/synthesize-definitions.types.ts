@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { MorphemeSequence } from "../morphemize-word/morphemize-word.types";
+import type { MorphemeSequence } from "../semant/modules/morphemize-word/morphemize-word.types";
 
 /** A synthesis that passed its checks, or the reason it did not. */
 export type CheckedSynthesis =

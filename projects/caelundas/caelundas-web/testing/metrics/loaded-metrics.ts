@@ -1,4 +1,4 @@
-import type { LoadedMetrics } from "../../src/components/querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
+import type { LoadedMetrics } from "../../src/components/metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
 
 /**
  * The metrics a load read for the events metric over March 2026, as the mocked API answers; any part can change.

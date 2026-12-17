@@ -10,23 +10,19 @@ import {
   ABNORMAL_EXIT_STATUS,
   MAXIMUM_CAPTURED_BYTES,
 } from "./execution.constants";
-import {
-  buildResult,
-  commandLine,
-  describeSignal,
-  describeThrown,
-  requireSuccess,
-  resolveEnvironment,
-  resolveStdio,
-} from "./execution.utilities";
 
 import type {
   Command,
+  ExecutionFailure,
   ExecutionOptions,
   ExecutionProgress,
   ExecutionResult,
 } from "./execution.types";
-import type { ChildProcess, SpawnSyncReturns } from "node:child_process";
+import type {
+  ChildProcess,
+  SpawnOptions,
+  SpawnSyncReturns,
+} from "node:child_process";
 
 /**
  * Runs child processes: blocking, non-blocking, or throwing on failure.
@@ -46,11 +42,38 @@ export class ExecutionService {
 
   // 🔏 Private Methods
 
-  /** Closes what `openOutput` opened. */
-  private closeOutput(descriptor: number | undefined): void {
-    if (descriptor !== undefined) {
-      fs.closeSync(descriptor);
-    }
+  /** Assembles a result, reporting a process that never started or was signalled as status 1. */
+  private buildResult(
+    progress: ExecutionProgress,
+    status: null | number,
+    failure: ExecutionFailure | undefined,
+  ): ExecutionResult {
+    const { deadline, stderr, stdout } = progress;
+    const timedOut = deadline?.aborted === true;
+    const reason =
+      progress.failure ??
+      (timedOut ? { code: "ETIMEDOUT", message: "timed out" } : failure);
+
+    return {
+      ...(reason === undefined ? {} : { failure: reason }),
+      stderr,
+      stdout,
+      timedOut,
+      // A negative status is libuv's code for a process that never started.
+      status: status !== null && status >= 0 ? status : ABNORMAL_EXIT_STATUS,
+    };
+  }
+
+  /** Describes anything thrown while setting a run up, such as a refused argument or a file that cannot be written. */
+  private describeThrown(error: unknown): ExecutionFailure {
+    return error instanceof Error
+      ? {
+          ...("code" in error && typeof error.code === "string"
+            ? { code: error.code }
+            : {}),
+          message: error.message,
+        }
+      : { message: String(error) };
   }
 
   /** Collects one stream, stopping the process when it passes the cap. */
@@ -97,17 +120,41 @@ export class ExecutionService {
     }
   }
 
-  /** Opens the file a `{ file }` output writes to, or returns nothing for the other modes. */
-  private openOutput(options: ExecutionOptions): number | undefined {
-    const output = options.output;
+  /** A child's folder, environment, deadline and three standard streams. */
+  private resolveSpawnOptions(
+    options: ExecutionOptions,
+    descriptor: number | undefined,
+    deadline: AbortSignal | undefined,
+  ): SpawnOptions {
+    const inherited = options.output === "inherit";
+    const input =
+      options.input === undefined
+        ? inherited || options.output === "tee"
+          ? "inherit"
+          : "ignore"
+        : "pipe";
 
-    return typeof output === "object"
-      ? fs.openSync(output.file, "w")
-      : undefined;
+    return {
+      cwd: options.cwd,
+      env:
+        options.replaceEnvironment === true
+          ? { ...options.env }
+          : { ...process.env, ...options.env },
+      killSignal: "SIGKILL",
+      signal: deadline,
+      stdio: [
+        input,
+        inherited ? "inherit" : (descriptor ?? "pipe"),
+        inherited ? "inherit" : "pipe",
+      ],
+    };
   }
 
   /** Kills a child that is still running and waits for it to close, so no process outlives the run. */
-  private async settle(child: ChildProcess | undefined): Promise<void> {
+  private async settle(
+    child: ChildProcess | undefined,
+    deadline: AbortSignal | undefined,
+  ): Promise<void> {
     if (
       child?.pid === undefined ||
       child.exitCode !== null ||
@@ -116,7 +163,10 @@ export class ExecutionService {
       return;
     }
 
-    child.kill("SIGKILL");
+    // A passed deadline has already killed the child.
+    if (deadline?.aborted !== true) {
+      child.kill("SIGKILL");
+    }
 
     try {
       await once(child, "close");
@@ -126,6 +176,19 @@ export class ExecutionService {
   }
 
   // 🌎 Public Methods
+
+  /** Writes a command as one line, for messages. */
+  public commandLine(command: Command): string {
+    return command.join(" ");
+  }
+
+  /**
+   * Says what went wrong, from anything a failed step threw.
+   * @returns Its message, or the thrown value as text.
+   */
+  public describeError(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+  }
 
   /**
    * Runs a command to completion, returning its output and exit code. Never
@@ -231,61 +294,53 @@ export class ExecutionService {
     options: ExecutionOptions = {},
   ): Promise<ExecutionResult> {
     const [executable, ...args] = command;
+    const { input, output, timeout } = options;
     const progress: ExecutionProgress = {
       cap: options.maxBuffer ?? MAXIMUM_CAPTURED_BYTES,
-      relay: options.output === "tee",
+      relay: output === "tee",
       stderr: "",
       stdout: "",
-      timedOut: false,
     };
     let child: ChildProcess | undefined;
     let descriptor: number | undefined;
-    let timer: NodeJS.Timeout | undefined;
 
     try {
-      descriptor = this.openOutput(options);
-      child = spawn(executable, args, {
-        cwd: options.cwd,
-        env: resolveEnvironment(options),
-        stdio: resolveStdio(options, descriptor),
-      });
+      descriptor =
+        typeof output === "object" ? fs.openSync(output.file, "w") : undefined;
+      progress.deadline =
+        timeout === undefined ? undefined : AbortSignal.timeout(timeout);
+      child = spawn(
+        executable,
+        args,
+        this.resolveSpawnOptions(options, descriptor, progress.deadline),
+      );
 
       // Stays after the run settles, so a late error on the child is never unhandled.
       child.on("error", () => {});
 
-      timer =
-        options.timeout === undefined
-          ? undefined
-          : setTimeout(() => {
-              progress.timedOut = true;
-              progress.failure = { code: "ETIMEDOUT", message: "timed out" };
-              child?.kill("SIGKILL");
-            }, options.timeout);
-
-      // A process that never starts rejects `once` with its spawn error.
+      // A process that never starts, or passes its deadline, rejects `once` with its error.
       await Promise.all([
         once(child, "close"),
         this.drain(child, "stderr", progress),
         this.drain(child, "stdout", progress),
-        this.feed(child, options.input),
+        this.feed(child, input),
       ]);
 
-      return buildResult({
-        ...progress,
-        failure: progress.failure ?? describeSignal(child.signalCode),
-        status: child.exitCode,
-      });
+      return this.buildResult(
+        progress,
+        child.exitCode,
+        child.signalCode === null
+          ? undefined
+          : { message: `terminated by signal ${child.signalCode}` },
+      );
     } catch (error: unknown) {
-      await this.settle(child);
+      await this.settle(child, progress.deadline);
 
-      return buildResult({
-        ...progress,
-        failure: progress.failure ?? describeThrown(error),
-        status: null,
-      });
+      return this.buildResult(progress, null, this.describeThrown(error));
     } finally {
-      clearTimeout(timer);
-      this.closeOutput(descriptor);
+      if (descriptor !== undefined) {
+        fs.closeSync(descriptor);
+      }
     }
   }
 
@@ -296,9 +351,37 @@ export class ExecutionService {
   ): ExecutionResult {
     const result = this.execute(command, options);
 
-    requireSuccess(result, commandLine(command));
+    this.requireSuccess(result, this.commandLine(command));
 
     return result;
+  }
+
+  /**
+   * Returns a finished process's stdout, or throws naming the failed command,
+   * as `set -e` did in the shell scripts these commands replace.
+   */
+  public requireSuccess(result: ExecutionResult, line: string): string {
+    if (result.status !== 0) {
+      const detail = result.stderr.trim() || (result.failure?.message ?? "");
+
+      throw new Error(
+        `❌ ${line} exited ${String(result.status)}${detail === "" ? "" : `: ${detail}`}`,
+      );
+    }
+
+    return result.stdout;
+  }
+
+  /**
+   * Returns a required variable's value, or fails naming it when unset or
+   * empty, as the shell scripts' `${NAME:?}` did.
+   */
+  public requireVariable(name: string, value: string | undefined): string {
+    if (value === undefined || value === "") {
+      throw new Error(`❌ ${name} is unset`);
+    }
+
+    return value;
   }
 
   /**
@@ -319,5 +402,13 @@ export class ExecutionService {
     } catch {
       // Nothing is waiting on this process, so a failure to start it is not reported.
     }
+  }
+
+  /**
+   * What a command wrote to standard error, then why it never ran or was
+   * stopped, as a command that is not installed prints nothing.
+   */
+  public stderrOf(result: Pick<ExecutionResult, "failure" | "stderr">): string {
+    return `${result.stderr}${result.failure?.message ?? ""}`;
   }
 }

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { PythonImportGraphService } from "./python-import-graph.service";
-import { PythonProjectService } from "./python-project.service";
+import { PythonImportGraphService } from "./modules/python-import-graph/python-import-graph.service";
+import { PythonProjectService } from "./modules/python-project/python-project.service";
 
 import type { PythonProject } from "./python.types";
 import type { PythonImportGraph } from "@codependix/interface";

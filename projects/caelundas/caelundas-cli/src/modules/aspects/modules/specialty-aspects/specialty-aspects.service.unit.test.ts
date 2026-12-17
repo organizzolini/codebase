@@ -3,21 +3,24 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { aspectBodies as specialtyAspectBodies } from "../../../caelundas/caelundas.constants";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveAspectService } from "../../../progressive/progressive-aspect.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectEventFormattingService } from "../formatting/aspect-event-formatting.service";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { aspectBodies as specialtyAspectBodies } from "../../aspects.constants";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
+import { AspectEventFormattingService } from "../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
+import { ProgressiveAspectService } from "../aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 
-import { SpecialtyAspectsEventService } from "./specialty-aspects-event.service";
-import { SpecialtyAspectsProgressiveService } from "./specialty-aspects-progressive.service";
+import { SpecialtyAspectsEventService } from "./modules/specialty-aspects-event/specialty-aspects-event.service";
+import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects-progressive/specialty-aspects-progressive.service";
 import { SpecialtyAspectsService } from "./specialty-aspects.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  Body,
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
 
 describe(SpecialtyAspectsService, () => {
   let service: SpecialtyAspectsService;
@@ -25,6 +28,7 @@ describe(SpecialtyAspectsService, () => {
   const testingModuleOptions = {
     imports: [EphemerisModule],
     providers: [
+      EphemerisConstantsService,
       SpecialtyAspectsEventService,
       SpecialtyAspectsProgressiveService,
       AspectsUtilitiesService,

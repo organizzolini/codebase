@@ -3,15 +3,15 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
+import { GroupingExtrasService } from "../group-pages/modules/grouping-extras/grouping-extras.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
-import { GroupingExtrasService } from "./modules/extras/grouping-extras.service";
-import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
-import { GroupingPeriodsService } from "./modules/periods/grouping-periods.service";
-import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
+import { GroupingLabelsService } from "./modules/grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
+import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupLevel, GroupNode } from "./grouping.types";

@@ -66,14 +66,15 @@ vi.mock("node:child_process", () => ({
 vi.mock("@codebase/processes", () => ({
   ExecutionService: class {
     public executeAsync = executeAsync;
+
+    public stderrOf = ({
+      failure,
+      stderr,
+    }: {
+      failure?: { message: string };
+      stderr: string;
+    }): string => `${stderr}${failure?.message ?? ""}`;
   },
-  stderrOf: ({
-    failure,
-    stderr,
-  }: {
-    failure?: { message: string };
-    stderr: string;
-  }): string => `${stderr}${failure?.message ?? ""}`,
 }));
 
 /** Builds batch executor arguments for the named projects. */

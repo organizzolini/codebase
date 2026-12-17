@@ -11,12 +11,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * Fourteen is one measurement run reaching all the way through the language
  * analyzers it joins — `measure` to an input, to its files, to one language's
  * comments, to one comment's own budget — which used to be measured against
- * `codometer-cli`'s sixteen because the join lived there. Twelve is the fan-out
- * of `LanguagesService.analyze`, which names every language analyzer it composes.
- *
- * Raised from nine to twelve (codometer-languages' limit, the highest breadth
- * the folded packages already held). Depth stays at fourteen, the highest depth
- * they held. Neither is above a folded limit.
+ * `codometer-cli`'s sixteen because the join lived there.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override
@@ -24,7 +19,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 12, // was 9 (codometer-measurement)
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 14,
   },
 };

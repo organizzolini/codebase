@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AddressService } from "../../../callables/address.service";
+import { AddressService } from "../../../callables/modules/address/address.service";
 import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
 import { RunService } from "./run.service";
@@ -151,6 +151,20 @@ describe(RunService, () => {
         },
       ],
     }));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RunService, {
+      mocks: [
+        AddressService,
+        ConfigurationService,
+        MarkdownReportService,
+        OutputJsonService,
+        WriteDestinationsService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(RunService);
   });
 
   // 🔍 Preparing a run

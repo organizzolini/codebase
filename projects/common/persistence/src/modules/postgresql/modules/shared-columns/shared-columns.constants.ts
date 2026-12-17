@@ -1,5 +1,3 @@
-import type { ValueTransformer } from "typeorm";
-
 // 🔐 Private Constants
 
 /** An emoji base: pictograph blocks, but not alchemical symbols. */
@@ -45,10 +43,3 @@ export const DEFAULT_TEXT_LENGTH = 128;
 
 /** The widest `emoji` a column holds unless the entity says otherwise. */
 export const DEFAULT_EMOJI_LENGTH = 32;
-
-/** Reads bigint columns as numbers; Postgres sends them as strings. */
-export const RANK_NUMBER_TRANSFORMER = {
-  from: (value: null | number | string): null | number =>
-    value === null ? null : Number(value),
-  to: (value: unknown): unknown => value,
-} satisfies ValueTransformer;

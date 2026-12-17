@@ -1,17 +1,17 @@
 import {
-  MAX_SETTLE_PASSES,
-  MERGE_SIMILARITY,
-  SELECTED_SHARE,
-} from "./cluster-affix-senses.constants";
-import {
   add,
   centroidOf,
   centroidSimilarity,
   centroidsOf,
   dot,
+  mergeClusters,
   nearestCentroid,
-} from "./modules/cluster-centroids/centroid.utilities";
-import { mergeClusters } from "./modules/cluster-centroids/merge-clusters.utilities";
+} from "./centroid.utilities";
+import {
+  MAX_SETTLE_PASSES,
+  MERGE_SIMILARITY,
+  SELECTED_SHARE,
+} from "./cluster-affix-senses.constants";
 
 import type {
   AffixOccurrence,
@@ -53,39 +53,16 @@ export function induceClusters(
   occurrences: readonly AffixOccurrence[],
   { minimumWords, threshold }: ClusterOptions,
 ): InducedClusters {
-  const candidates = mergeSimilarSenses(
-    clusterVectors(
-      senses.map(({ vector }) => vector),
-      threshold,
-    ).map((indexes) =>
-      indexes.flatMap((index) => senses.slice(index, index + 1)),
-    ),
-  ).toSorted(compareClusters);
+  const candidates = candidateClusters(senses, threshold);
   const wordy = candidates.filter(
     (members) => wordCount(members) >= minimumWords,
   );
   const stable = assignStable({ minimumWords, occurrences, senses }, wordy);
   const { live } = stable;
   const chosen = nearestClusters(senses, live, stable.chosen);
-  const kept = live.map((members, index) => {
-    const assignments = chosen
-      .flatMap(({ index: at, senseId, wordMorphemeId }) =>
-        at === index && senseId !== undefined
-          ? [{ wordMorphemeId, wordSenseId: senseId }]
-          : [],
-      )
-      .toSorted(
-        (left, right) =>
-          Number(left.wordMorphemeId > right.wordMorphemeId) -
-          Number(left.wordMorphemeId < right.wordMorphemeId),
-      );
-
-    return {
-      assignments,
-      senses: members,
-      wordMorphemeIds: assignments.map(({ wordMorphemeId }) => wordMorphemeId),
-    };
-  });
+  const kept = live.map((members, index) =>
+    inducedCluster(members, chosen, index),
+  );
 
   return {
     clusters: kept,
@@ -275,6 +252,21 @@ function bestCluster(
   )[0]?.[0];
 }
 
+/** The clusters of similar senses, merged, with the most words first. */
+function candidateClusters(
+  senses: readonly EmbeddedSense[],
+  threshold: number,
+): (readonly EmbeddedSense[])[] {
+  return mergeSimilarSenses(
+    clusterVectors(
+      senses.map(({ vector }) => vector),
+      threshold,
+    ).map((indexes) =>
+      indexes.flatMap((index) => senses.slice(index, index + 1)),
+    ),
+  ).toSorted(compareClusters);
+}
+
 /** The cluster each occurrence is assigned to, if any. */
 function chooseClusters(
   senses: readonly EmbeddedSense[],
@@ -323,6 +315,31 @@ function groupsOf(items: readonly LabelledVector[]): number[][] {
   }
 
   return [...groups.values()];
+}
+
+/** The kept cluster at `index`: its senses, and the occurrences the choices assigned to it. */
+function inducedCluster(
+  members: readonly EmbeddedSense[],
+  chosen: readonly Choice[],
+  index: number,
+): InducedCluster {
+  const assignments = chosen
+    .flatMap(({ index: at, senseId, wordMorphemeId }) =>
+      at === index && senseId !== undefined
+        ? [{ wordMorphemeId, wordSenseId: senseId }]
+        : [],
+    )
+    .toSorted(
+      (left, right) =>
+        Number(left.wordMorphemeId > right.wordMorphemeId) -
+        Number(left.wordMorphemeId < right.wordMorphemeId),
+    );
+
+  return {
+    assignments,
+    senses: members,
+    wordMorphemeIds: assignments.map(({ wordMorphemeId }) => wordMorphemeId),
+  };
 }
 
 /** One pass in order: join the nearest cluster at `threshold` or lead a new one. */

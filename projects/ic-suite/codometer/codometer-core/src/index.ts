@@ -10,15 +10,12 @@ export type {
   CommentToken,
 } from "./modules/comments/comments.types";
 export { LanguageCommentsService } from "./modules/comments/language-comments.service";
-export { CssCommentsService } from "./modules/comments/modules/css/css-comments.service";
-export { HashCommentsService } from "./modules/comments/modules/hash/hash-comments.service";
-export { HclCommentsService } from "./modules/comments/modules/hcl/hcl-comments.service";
-export { SqlCommentsService } from "./modules/comments/modules/sql/sql-comments.service";
-export { TypescriptCommentsService } from "./modules/comments/modules/typescript/typescript-comments.service";
-export { YamlCommentsService } from "./modules/comments/modules/yaml/yaml-comments.service";
-export { CustomizationModule } from "./modules/customization/customization.module";
-export { CustomizationService } from "./modules/customization/customization.service";
-export type { CustomizationInput } from "./modules/customization/customization.types";
+export { CssCommentsService } from "./modules/comments/modules/css-comments/css-comments.service";
+export { HashCommentsService } from "./modules/comments/modules/hash-comments/hash-comments.service";
+export { HclCommentsService } from "./modules/comments/modules/hcl-comments/hcl-comments.service";
+export { SqlCommentsService } from "./modules/comments/modules/sql-comments/sql-comments.service";
+export { TypescriptCommentsService } from "./modules/comments/modules/typescript-comments/typescript-comments.service";
+export { YamlCommentsService } from "./modules/comments/modules/yaml-comments/yaml-comments.service";
 export { DiscoveryModule } from "./modules/discovery/discovery.module";
 export { DiscoveryService } from "./modules/discovery/discovery.service";
 export type {
@@ -27,22 +24,6 @@ export type {
   WalkDirectoryArguments,
   WalkSubdirectoryArguments,
 } from "./modules/discovery/discovery.types";
-export { ConfigurationListingModule } from "./modules/discovery/modules/configuration-listing/configuration-listing.module";
-export { ConfigurationListingService } from "./modules/discovery/modules/configuration-listing/configuration-listing.service";
-export type {
-  ConfiguredTree,
-  DescribeConfigurationsArguments,
-  DiscoveredConfigurationFiles,
-  WalkExclusions,
-} from "./modules/discovery/modules/configuration-listing/configuration-listing.types";
-export { InputOutsideRepositoryError } from "./modules/inputs/inputs.constants";
-export { InputsModule } from "./modules/inputs/inputs.module";
-export { InputsService } from "./modules/inputs/inputs.service";
-export type {
-  InputEntryKind,
-  MatchInputFilesArguments,
-  WalkInputArguments,
-} from "./modules/inputs/inputs.types";
 export { LanguagesModule } from "./modules/languages/languages.module";
 export { LanguagesService } from "./modules/languages/languages.service";
 export type {
@@ -122,17 +103,6 @@ export type {
   YamlInput,
   YamlResult,
 } from "./modules/languages/modules/yaml/yaml.types";
-export {
-  EmptyTargetError,
-  UnboundMetricError,
-} from "./modules/limits/limits.constants";
-export { LimitsModule } from "./modules/limits/limits.module";
-export { LimitsService } from "./modules/limits/limits.service";
-export type {
-  EvaluatedLimit,
-  TargetMetricIndex,
-} from "./modules/limits/limits.types";
-export { MetricIndexService } from "./modules/limits/metric-index.service";
 export { MeasureModule } from "./modules/measure/measure.module";
 export { MeasureService } from "./modules/measure/measure.service";
 export type {
@@ -140,6 +110,49 @@ export type {
   MeasureArguments,
   MeasurementResult,
 } from "./modules/measure/measure.types";
+export { CustomizationModule } from "./modules/measure/modules/customization/customization.module";
+export { CustomizationService } from "./modules/measure/modules/customization/customization.service";
+export type { CustomizationInput } from "./modules/measure/modules/customization/customization.types";
+export { TreeModule } from "./modules/measure/modules/customization/modules/tree/tree.module";
+export { TreeService } from "./modules/measure/modules/customization/modules/tree/tree.service";
+export type {
+  MeasureTreeArguments,
+  TreeBreach,
+} from "./modules/measure/modules/customization/modules/tree/tree.types";
+export { InputOutsideRepositoryError } from "./modules/measure/modules/inputs/inputs.constants";
+export { InputsModule } from "./modules/measure/modules/inputs/inputs.module";
+export { InputsService } from "./modules/measure/modules/inputs/inputs.service";
+export type {
+  InputEntryKind,
+  MatchInputFilesArguments,
+  WalkInputArguments,
+} from "./modules/measure/modules/inputs/inputs.types";
+export {
+  EmptyTargetError,
+  UnboundMetricError,
+} from "./modules/measure/modules/limits/limits.constants";
+export { LimitsModule } from "./modules/measure/modules/limits/limits.module";
+export { LimitsService } from "./modules/measure/modules/limits/limits.service";
+export type {
+  EvaluatedLimit,
+  TargetMetricIndex,
+} from "./modules/measure/modules/limits/limits.types";
+export { MetricIndexService } from "./modules/measure/modules/limits/metric-index.service";
+export { UnreadableTargetFileError } from "./modules/measure/modules/size/size.constants";
+export { SizeModule } from "./modules/measure/modules/size/size.module";
+export { SizeService } from "./modules/measure/modules/size/size.service";
+export type {
+  AnalyzeSizeArguments,
+  SizeResult,
+} from "./modules/measure/modules/size/size.types";
+export { ConfigurationListingModule } from "./modules/run/modules/configuration-listing/configuration-listing.module";
+export { ConfigurationListingService } from "./modules/run/modules/configuration-listing/configuration-listing.service";
+export type {
+  ConfiguredTree,
+  DescribeConfigurationsArguments,
+  DiscoveredConfigurationFiles,
+  WalkExclusions,
+} from "./modules/run/modules/configuration-listing/configuration-listing.types";
 export { DestinationsModule } from "./modules/run/modules/destinations/destinations.module";
 export { DestinationsService } from "./modules/run/modules/destinations/destinations.service";
 export type {
@@ -168,16 +181,3 @@ export type {
   RunPlan,
   RunRejection,
 } from "./modules/run/run.types";
-export { UnreadableTargetFileError } from "./modules/size/size.constants";
-export { SizeModule } from "./modules/size/size.module";
-export { SizeService } from "./modules/size/size.service";
-export type {
-  AnalyzeSizeArguments,
-  SizeResult,
-} from "./modules/size/size.types";
-export { TreeModule } from "./modules/tree/tree.module";
-export { TreeService } from "./modules/tree/tree.service";
-export type {
-  MeasureTreeArguments,
-  TreeBreach,
-} from "./modules/tree/tree.types";

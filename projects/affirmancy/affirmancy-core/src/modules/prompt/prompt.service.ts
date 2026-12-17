@@ -4,7 +4,7 @@ import pluralize from "pluralize";
 import {
   PROMPT_TEMPLATES,
   SEARCH_SOURCES_QUERY_TEMPLATE,
-} from "./prompt-template.constants";
+} from "./prompt.constants";
 import { describeGrammar, renderTemplate } from "./prompt.utilities";
 
 import type {
@@ -80,14 +80,17 @@ export class PromptService {
       : `\nAlready written from this facet:${written.join("")}`;
   }
 
-  /** Names the facet to rewrite from, with what the other affirmations already say about it. */
+  /** Names the facet to rewrite from, with what the other affirmations already say about it and the rewrites rejected so far. */
   private facetDirection({
     affirmations,
     assignedFacetName,
+    rejected = [],
     replacing,
   }: PromptRewriteAffirmationInput): string {
+    const problems = this.describeRejected(rejected);
+
     if (assignedFacetName === undefined) {
-      return "Write from a facet used least so far.";
+      return `Write from a facet used least so far.${problems}`;
     }
 
     const written = this.describeWritten(
@@ -95,9 +98,12 @@ export class PromptService {
       affirmations.filter(({ text }) => text !== replacing),
     );
 
-    return written === ""
-      ? `Write from the facet "${assignedFacetName}".`
-      : `Write from the facet "${assignedFacetName}".${written}\nSay something they do not: another side of that image or lesson.`;
+    const contrast =
+      written === ""
+        ? ""
+        : `${written}\nSay something they do not: another side of that image or lesson.`;
+
+    return `Write from the facet "${assignedFacetName}".${contrast}${problems}`;
   }
 
   /** The placeholders a grammar fills, as the Python prompts named them. */
@@ -232,7 +238,7 @@ export class PromptService {
         .join("\n"),
       avoid: input.avoid.map((text) => `- ${text}`).join("\n"),
       documentAnalysis: input.documentAnalysis,
-      facetDirection: `${this.facetDirection(input)}${this.describeRejected(input.rejected ?? [])}`,
+      facetDirection: this.facetDirection(input),
       facets: this.describeFacets(input.facets),
       facetUsage: input.facetUsage
         .map(({ count, facetName }) => `- ${facetName}: used ${count} times`)

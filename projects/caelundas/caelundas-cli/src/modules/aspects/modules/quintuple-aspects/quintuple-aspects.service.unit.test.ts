@@ -5,9 +5,10 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { QuintupleAspectsComposerService } from "./quintuple-aspects-composer.service";
 import { QuintupleAspectsService } from "./quintuple-aspects.service";
@@ -49,6 +50,7 @@ describe(QuintupleAspectsService, () => {
 
   const testingModuleOptions = {
     providers: [
+      AspectGraphService,
       QuintupleAspectsComposerService,
       CompoundPhaseService,
       ProgressiveCompoundEventService,

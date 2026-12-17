@@ -4,11 +4,12 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CalendarService } from "../../../calendar/calendar.service";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
+import { CalendarService } from "../calendar/calendar.service";
 
-import { LunarApsidesService } from "./lunar-apsides.service";
+import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";
 import { MonthlyLunarCycleService } from "./monthly-lunar-cycle.service";
 
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
@@ -64,6 +65,7 @@ describe("monthly-lunar-cycle.events integration", () => {
     const { instance } = await buildTestingModule(MonthlyLunarCycleService, {
       imports: [EphemerisModule],
       providers: [
+        EphemerisConstantsService,
         LunarApsidesService,
         CalendarService,
         {

@@ -4,8 +4,8 @@ import { JsonModule } from "../json/json.module";
 import { MarkdownModule } from "../markdown/markdown.module";
 import { PythonModule } from "../python/python.module";
 
-import { JupyterNotebookService } from "./jupyter-notebook.service";
 import { JupyterService } from "./jupyter.service";
+import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebook.module";
 
 /**
  * Provides the Jupyter notebook validator.
@@ -16,7 +16,7 @@ import { JupyterService } from "./jupyter.service";
 @Module({
   controllers: [],
   exports: [JupyterService],
-  imports: [JsonModule, MarkdownModule, PythonModule],
-  providers: [JupyterNotebookService, JupyterService],
+  imports: [JsonModule, JupyterNotebookModule, MarkdownModule, PythonModule],
+  providers: [JupyterService],
 })
 export class JupyterModule {}

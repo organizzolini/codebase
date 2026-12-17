@@ -24,6 +24,21 @@ export type {
   MeasuredInput,
   RunDestinations,
 } from "./modules/delivery/delivery.types";
+export { JsonModule } from "./modules/delivery/modules/json/json.module";
+export { JsonService } from "./modules/delivery/modules/json/json.service";
+export type {
+  RenderReportArguments,
+  ResolvedJsonDestination,
+  SyncJsonArguments,
+} from "./modules/delivery/modules/json/json.types";
+export { MissingMarkdownPathError } from "./modules/delivery/modules/markdown/markdown.constants";
+export { MarkdownModule } from "./modules/delivery/modules/markdown/markdown.module";
+export { MarkdownService } from "./modules/delivery/modules/markdown/markdown.service";
+export type {
+  MeasurementScope,
+  ResolvedMarkdownDestination,
+  TargetSize,
+} from "./modules/delivery/modules/markdown/markdown.types";
 export { DocumentsModule } from "./modules/documents/documents.module";
 export { DocumentsService } from "./modules/documents/documents.service";
 export type {
@@ -31,21 +46,6 @@ export type {
   DocumentMarkers,
   EmitArguments,
 } from "./modules/documents/documents.types";
-export { JsonModule } from "./modules/json/json.module";
-export { JsonService } from "./modules/json/json.service";
-export type {
-  RenderReportArguments,
-  ResolvedJsonDestination,
-  SyncJsonArguments,
-} from "./modules/json/json.types";
-export { MissingMarkdownPathError } from "./modules/markdown/markdown.constants";
-export { MarkdownModule } from "./modules/markdown/markdown.module";
-export { MarkdownService } from "./modules/markdown/markdown.service";
-export type {
-  MeasurementScope,
-  ResolvedMarkdownDestination,
-  TargetSize,
-} from "./modules/markdown/markdown.types";
 export {
   ABSENT_LABEL,
   CONFIGURATION_HEADING,

@@ -10,57 +10,57 @@
     "callidescope-review": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
       "sourceType": "local",
-      "computedHash": "539a1943bca9c72c46f8d4f05f1885e7a335e93eb8739900e4709bbdce4866ff"
+      "computedHash": "d33931b9d4647796cf3c227ee4ed6057f95f50be7b03b599cbfc93f4d888865b"
     },
     "callidescope-trace": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
       "sourceType": "local",
-      "computedHash": "4f07ec217f129df08618f3a800dcbdff6313e0a929f09a2bce59767e1d1771ca"
+      "computedHash": "2a93326f3c743a1b41eee4d4058c461ab4839eba30be15ca24fa160aa8260e7f"
     },
     "codependix-map": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
       "sourceType": "local",
-      "computedHash": "4c22e8fbfaab6cc9685627ac8fe6d22dddae9fc2267a9006c0b0f5495b1889e1"
+      "computedHash": "874c7a30672a5acb71360ae01a770ec012e0f825f050c8347e856a9e3ba82d0b"
     },
     "codependix-review": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-review",
       "sourceType": "local",
-      "computedHash": "84ee74dcd2749d2d392330112ee871eca420b35f02db395ddb8e10c34d4efb61"
+      "computedHash": "82b980cae7c28c08bd7d86a52d0d42d39e1f286d5c9e23973841cc64e99f6d01"
     },
     "codometer-measure": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local",
-      "computedHash": "86afe73c0a68e546cb075433b9ababccb235c29c3d47bbd280cd4aa8027ede45"
+      "computedHash": "42d28a32f1b24987c02d65c0e3d801ca5ada5a82ccb5f3ba285a11fc64681da2"
     },
     "codometer-review": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
       "sourceType": "local",
-      "computedHash": "d33f716e6d250fa7cdef7a481ef77069c94669db2e3f91cda82967e98e4b9a70"
+      "computedHash": "967ddbdbe6cd656818be66eebdfb3b55d8c7b293431d230160283eb590946710"
     },
     "coinagerie-define": {
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",
       "sourceType": "local",
-      "computedHash": "6d357592b7f004e30057120dc4048b8d7681924f293b387596a986a5634ec8f5"
+      "computedHash": "5a383317705e5acbba1c8dacdbae09b6542560d25f41315efd70b6d0f5a6330d"
     },
     "coinagerie-review": {
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-review",
       "sourceType": "local",
-      "computedHash": "c6ccec1f1043344f4c15b1454cb9f85b0390cd999f8ec7ebfd3459948360dc15"
+      "computedHash": "b40eb5a4f392573562bd9537462ecdcce16cdc88c993039d6591c8434ab2ee7c"
     },
     "conformetry-generate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-generate",
       "sourceType": "local",
-      "computedHash": "a24f1b502a50665646e75b93fd017b1689daf1c27ea6825d9b46a3033412d4e9"
+      "computedHash": "760f8e817a9e91cd54612b20e23a090bf5d0fb9ce2dcb2735bccd1d6fc47e087"
     },
     "conformetry-review": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-review",
       "sourceType": "local",
-      "computedHash": "ad8cda5a83afef432d31165da1e03ad4372d20807d7f67ee41bb4df39160d64c"
+      "computedHash": "9dfb9d834de7618b3b6c58b4bbb2c0209778a5757f89e0d9329d708e7429d8c5"
     },
     "conformetry-validate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-validate",
       "sourceType": "local",
-      "computedHash": "e92ad0b58da4cba7aaa3c0aaf18293edce68c375901f4475920e86c65cdb3466"
+      "computedHash": "57cd8f4d14ec06210e11ca9c5ab8b3d2374ba5ac380ab05a00f759b88f9cf111"
     },
     "dispatching-parallel-agents": {
       "source": "obra/superpowers",

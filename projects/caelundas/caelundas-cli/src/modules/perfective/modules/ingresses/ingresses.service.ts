@@ -2,24 +2,25 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { bodyDisplayName } from "../../../ephemeris/ephemeris.utilities";
+import { signs } from "../../../ephemeris/symbol-ephemeris.constants";
 import {
   ingressBodies as decanIngressBodies,
   ingressBodies as peakIngressBodies,
   ingressBodies as signIngressBodies,
-} from "../../../caelundas/caelundas.constants";
-import {
-  bodyDisplayName,
-  objectEntries,
-} from "../../../caelundas/caelundas.types";
+} from "../../perfective.constants";
 
-import { IngressStaysService } from "./ingress-stays.service";
-import { IngressesComposerService } from "./ingresses-composer.service";
-import { SignTransitsService } from "./sign-transits.service";
+import { IngressStaysService } from "./modules/ingress-stays/ingress-stays.service";
+import { IngressesComposerService } from "./modules/ingresses-composer/ingresses-composer.service";
+import { SignTransitsService } from "./modules/sign-transits/sign-transits.service";
 
-import type { Body, Sign } from "../../../caelundas/caelundas.types";
+import type { SweepWindow } from "../../../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
-import type { SweepWindow } from "../../../ephemeris/modules/boundary-search/boundary-search.types";
+import type {
+  Body,
+  CoordinateEphemeris,
+  Sign,
+} from "../../../ephemeris/ephemeris.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -73,15 +74,15 @@ export class IngressesService {
    * @see {@link IngressesService.degreeRangeBySign} for sign boundaries
    */
   static getSign(longitude: number): Sign {
-    const signDegreeRangeEntry = objectEntries(
-      IngressesService.degreeRangeBySign,
-    ).find(([, { maximum, minimum }]) => {
+    const sign = signs.find((candidate) => {
+      const { maximum, minimum } =
+        IngressesService.degreeRangeBySign[candidate];
       return longitude >= minimum && longitude < maximum;
     });
-    if (!signDegreeRangeEntry) {
+    if (sign === undefined) {
       throw new Error(`🚫 Longitude ${longitude} not in any sign.`);
     }
-    return signDegreeRangeEntry[0];
+    return sign;
   }
 
   // 🔏 Private Methods

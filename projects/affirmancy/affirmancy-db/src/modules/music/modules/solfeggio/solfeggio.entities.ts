@@ -2,8 +2,10 @@ import { Check, Column, Entity } from "typeorm";
 
 import { EMOJI_CHECK_PATTERN } from "@codebase/persistence";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/database.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entities";
+
+// 🧬 Entities
 
 /**
  * The Solfeggio subjects. Each is a tone of the major scale, so the tone's

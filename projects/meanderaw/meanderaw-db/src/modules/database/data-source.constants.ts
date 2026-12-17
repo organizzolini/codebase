@@ -6,14 +6,14 @@ import { Migration1795470728582 } from "../../../migrations/1795470728582-migrat
 import { Migration1796600000000 } from "../../../migrations/1796600000000-migration";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { AggregateMarker } from "./modules/aggregate/aggregate-marker.entities";
-import { CharacteristicPairCount } from "./modules/aggregate/characteristic-pair-count.entities";
-import { CharacteristicShapeCount } from "./modules/aggregate/characteristic-shape-count.entities";
-import { CharacteristicValueCount } from "./modules/aggregate/characteristic-value-count.entities";
-import { ShapeCount } from "./modules/aggregate/shape-count.entities";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
+import { AggregateMarker } from "./modules/meanderaw-database-aggregates/aggregate-marker.entities";
+import { CharacteristicPairCount } from "./modules/meanderaw-database-aggregates/characteristic-pair-count.entities";
+import { CharacteristicShapeCount } from "./modules/meanderaw-database-aggregates/characteristic-shape-count.entities";
+import { CharacteristicValueCount } from "./modules/meanderaw-database-aggregates/characteristic-value-count.entities";
+import { ShapeCount } from "./modules/meanderaw-database-aggregates/shape-count.entities";
 
 // 🔐 Private Constants
 

@@ -10,6 +10,8 @@ import {
 export class RetryDelayService {
   // 🏗 Dependency Injection
 
+  constructor() {}
+
   // 🔐 Private Fields
 
   // 🔑 Public Fields

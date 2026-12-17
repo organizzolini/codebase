@@ -5,6 +5,8 @@ import { Subject } from "../../../subject/modules/subject/subject.entities";
 import type { AngelicChoirSphere } from "../angelic-choir-sphere/angelic-choir-sphere.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** The angelic choir subjects, each in one angelic choir sphere. */
 @Entity({
   comment: "An angelic choir subject",

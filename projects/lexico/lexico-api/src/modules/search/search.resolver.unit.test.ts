@@ -13,16 +13,18 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createSearchMatcher } from "../../../testing/mappers";
 import { ORPHANED_GRAPHQL_TYPES } from "../lexemes/lexemes.constants";
-import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme.entities";
+import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 
-import { SearchMatchingService } from "./modules/matching/search-matching.service";
-import { SearchEnglishArguments } from "./modules/search-arguments/search-english-arguments.entities";
-import { SearchLatinArguments } from "./modules/search-arguments/search-latin-arguments.entities";
+import {
+  SearchEnglishArguments,
+  SearchLatinArguments,
+} from "./modules/search-arguments/search-arguments.entities";
+import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
 import {
   LexemeSearchConnection,
   LexemeSearchResult,
   SearchMatchSource,
-} from "./modules/search-results/search.entities";
+} from "./modules/search-results/search-results.entities";
 import { SearchResolver } from "./search.resolver";
 import { SearchService } from "./search.service";
 

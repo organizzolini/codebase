@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { MermaidReportService } from "./mermaid-report.service";
+import { MermaidReportService } from "./modules/mermaid-report/mermaid-report.service";
+import { WorkspaceReportService } from "./modules/workspace-report/workspace-report.service";
 import {
   MARKDOWN_DEEP_STACKS_HEADING,
   MARKDOWN_PROJECT_LIMIT_NAMES,
@@ -13,7 +14,6 @@ import {
   NO_LIMIT_LABEL,
 } from "./report.constants";
 import { ReportService } from "./report.service";
-import { WorkspaceReportService } from "./workspace-report.service";
 
 import type { ProjectLimits } from "../project-reports/project-reports.types";
 import type {

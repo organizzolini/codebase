@@ -2,6 +2,8 @@ import { Check, Column, Entity } from "typeorm";
 
 import { Subject } from "../../../subject/modules/subject/subject.entities";
 
+// 🧬 Entities
+
 /**
  * The hexachord subjects: the three six-note scales of the Guidonian system,
  * each starting on C, F or G and sung ut re mi fa sol la.

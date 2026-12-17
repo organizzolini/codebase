@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { DifferencesService } from "../differences/differences.service";
 import { ScoringService } from "../scoring/scoring.service";
 
-import { PythonBridgeService } from "./python-bridge.service";
+import { PythonBridgeService } from "./modules/python-bridge/python-bridge.service";
 import { PythonService } from "./python.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";

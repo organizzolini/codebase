@@ -7,13 +7,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { JsonService } from "../json/json.service";
-import { MarkdownService } from "../markdown/markdown.service";
-
 import { DeliveryService } from "./delivery.service";
+import { JsonService } from "./modules/json/json.service";
+import { MarkdownService } from "./modules/markdown/markdown.service";
 
-import type { ResolvedMarkdownDestination } from "../markdown/markdown.types";
 import type { DeliveredMeasurement, DeliveryMode } from "./delivery.types";
+import type { ResolvedMarkdownDestination } from "./modules/markdown/markdown.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 

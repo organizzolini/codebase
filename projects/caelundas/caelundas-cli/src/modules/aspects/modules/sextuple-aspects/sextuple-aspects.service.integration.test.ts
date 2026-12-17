@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { LoggerService } from "@codebase/observability";
 
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { SextupleAspectsComposerService } from "./sextuple-aspects-composer.service";
 import { SextupleAspectsService } from "./sextuple-aspects.service";
@@ -27,7 +28,10 @@ import type { AspectBodies } from "../../aspects.types";
  */
 
 const service = new SextupleAspectsService(
-  new SextupleAspectsComposerService(new ProgressiveCompoundEventService()),
+  new SextupleAspectsComposerService(
+    new ProgressiveCompoundEventService(),
+    new AspectGraphService(),
+  ),
   new MathService(),
   new CompoundPhaseService(),
   new ProgressiveUtilitiesService(new LoggerService()),

@@ -3,17 +3,17 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectGraphService } from "../calculation/aspect-graph.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
 
-import { TripleAspectsComposerService } from "./triple-aspects-composer.service";
-import { TripleAspectsDetectorService } from "./triple-aspects-detector.service";
+import { TripleAspectsComposerService } from "./modules/triple-aspects-composer/triple-aspects-composer.service";
+import { TripleAspectsDetectorService } from "./modules/triple-aspects-detector/triple-aspects-detector.service";
 import { TripleAspectsService } from "./triple-aspects.service";
 
-import type { AspectPhase } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { AspectBodies } from "../../aspects.types";
+import type { AspectBodies, AspectPhase } from "../../aspects.types";
 
 /** Builds a Lunar Apogee–Moon–Venus T-square boundary event, Venus focal. */
 function buildTSquareBoundary(
@@ -46,6 +46,7 @@ describe(TripleAspectsService, () => {
 
   const testingModuleOptions = {
     providers: [
+      EphemerisConstantsService,
       AspectGraphService,
       CompoundPhaseService,
       ProgressiveUtilitiesService,
@@ -267,19 +268,6 @@ describe(TripleAspectsService, () => {
   });
 
   describe("compatibility static wrappers", () => {
-    it("groupAspectsByType delegates and groups correctly", () => {
-      const edges: AspectBodies[] = [
-        { aspect: "conjunct", bodies: ["sun", "moon"] },
-        { aspect: "trine", bodies: ["mars", "jupiter"] },
-        { aspect: "conjunct", bodies: ["venus", "saturn"] },
-      ];
-
-      const grouped = TripleAspectsService.groupAspectsByType(edges);
-
-      expect(grouped.get("conjunct")?.length).toBe(2);
-      expect(grouped.get("trine")?.length).toBe(1);
-    });
-
     it("findBodiesWithAspectTo delegates and returns connected bodies", () => {
       const edges: AspectBodies[] = [
         { aspect: "trine", bodies: ["sun", "mars"] },

@@ -1,5 +1,5 @@
-import { TAG_OPERATORS } from "../filtering/modules/predicates/event-filter-fields.constants";
-import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { TAG_OPERATORS } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
 
 import type { View, ViewGroup, ViewRule } from "./views.types";
 

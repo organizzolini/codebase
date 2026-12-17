@@ -27,11 +27,11 @@ import { DeterministicModelService } from "../../../../../deterministic-model/de
 import { hashVector } from "../../../../../deterministic-model/deterministic-model.utilities";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
-import { ScoreCoinagesModule } from "../score-coinages/score-coinages.module";
-import { ScoreCoinagesService } from "../score-coinages/score-coinages.service";
 
 import { AssaySurveyService } from "./assay-survey.service";
 import { AssayPhasesService } from "./modules/assay-phases/assay-phases.service";
+import { ScoreCoinagesModule } from "./modules/assay-phases/modules/score-coinages/score-coinages.module";
+import { ScoreCoinagesService } from "./modules/assay-phases/modules/score-coinages/score-coinages.service";
 
 import type { Model, ModelResult } from "../../../../../model/model.types";
 import type { InferenceTier } from "@codebase/inference";

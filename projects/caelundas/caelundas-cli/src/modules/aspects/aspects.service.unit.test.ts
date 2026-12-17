@@ -5,52 +5,52 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { BoundarySearchService } from "../boundary-search/boundary-search.service";
 import { EphemerisModule } from "../ephemeris/ephemeris.module";
-import { BoundarySearchService } from "../ephemeris/modules/boundary-search/boundary-search.service";
+import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../ephemeris/modules/math/math.service";
-import { ProgressiveAspectService } from "../progressive/progressive-aspect.service";
-import { ProgressiveUtilitiesService } from "../progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../progressive-utilities/progressive-utilities.service";
 
+import { AspectEdgesService } from "./aspect-edges.service";
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
   PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
   SIMPLE_ASPECT_DETECTORS_TOKEN,
 } from "./aspects.constants";
 import { AspectsService } from "./aspects.service";
-import { AspectEdgesService } from "./modules/calculation/aspect-edges.service";
-import { AspectEphemerisService } from "./modules/calculation/aspect-ephemeris.service";
-import { AspectGraphService } from "./modules/calculation/aspect-graph.service";
-import { CompoundPhaseService } from "./modules/compound-phases/compound-phase.service";
-import { ProgressiveCompoundEventService } from "./modules/compound-phases/progressive-compound-event.service";
-import { AspectEventFormattingService } from "./modules/formatting/aspect-event-formatting.service";
-import { AspectPhaseEmojiService } from "./modules/formatting/aspect-phase-emoji.service";
-import { MajorAspectEventService } from "./modules/major-aspects/major-aspect-event.service";
-import { MajorAspectProgressiveService } from "./modules/major-aspects/major-aspect-progressive.service";
+import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
+import { AspectEphemerisService } from "./modules/aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { AspectEventFormattingService } from "./modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
+import { AspectGraphService } from "./modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { AspectPhaseEmojiService } from "./modules/aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
+import { CompoundPhaseService } from "./modules/aspects-utilities/modules/compound-phase/compound-phase.service";
+import { ProgressiveAspectService } from "./modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
+import { ProgressiveCompoundEventService } from "./modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { MajorAspectsService } from "./modules/major-aspects/major-aspects.service";
-import { MinorAspectsComposerService } from "./modules/minor-aspects/minor-aspects-composer.service";
-import { MinorAspectsEventService } from "./modules/minor-aspects/minor-aspects-event.service";
-import { MinorAspectsProgressiveService } from "./modules/minor-aspects/minor-aspects-progressive.service";
+import { MajorAspectEventService } from "./modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
+import { MajorAspectProgressiveService } from "./modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service";
 import { MinorAspectsService } from "./modules/minor-aspects/minor-aspects.service";
-import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects/quadruple-aspects-base.service";
-import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects/quadruple-aspects-composer.service";
+import { MinorAspectsComposerService } from "./modules/minor-aspects/modules/minor-aspects-composer/minor-aspects-composer.service";
+import { MinorAspectsEventService } from "./modules/minor-aspects/modules/minor-aspects-event/minor-aspects-event.service";
+import { MinorAspectsProgressiveService } from "./modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service";
+import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects/modules/quadruple-aspects-base/quadruple-aspects-base.service";
+import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects/modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
 import { QuadrupleAspectsService } from "./modules/quadruple-aspects/quadruple-aspects.service";
 import { QuintupleAspectsComposerService } from "./modules/quintuple-aspects/quintuple-aspects-composer.service";
 import { QuintupleAspectsService } from "./modules/quintuple-aspects/quintuple-aspects.service";
 import { SextupleAspectsComposerService } from "./modules/sextuple-aspects/sextuple-aspects-composer.service";
 import { SextupleAspectsService } from "./modules/sextuple-aspects/sextuple-aspects.service";
-import { SpecialtyAspectsComposerService } from "./modules/specialty-aspects/specialty-aspects-composer.service";
-import { SpecialtyAspectsEventService } from "./modules/specialty-aspects/specialty-aspects-event.service";
-import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects/specialty-aspects-progressive.service";
+import { SpecialtyAspectsComposerService } from "./modules/specialty-aspects/modules/specialty-aspects-composer/specialty-aspects-composer.service";
+import { SpecialtyAspectsEventService } from "./modules/specialty-aspects/modules/specialty-aspects-event/specialty-aspects-event.service";
+import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service";
 import { SpecialtyAspectsService } from "./modules/specialty-aspects/specialty-aspects.service";
 import { StelliumService } from "./modules/stellium/stellium.service";
-import { TripleAspectsComposerService } from "./modules/triple-aspects/triple-aspects-composer.service";
-import { TripleAspectsDetectorService } from "./modules/triple-aspects/triple-aspects-detector.service";
+import { TripleAspectsComposerService } from "./modules/triple-aspects/modules/triple-aspects-composer/triple-aspects-composer.service";
+import { TripleAspectsDetectorService } from "./modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service";
 import { TripleAspectsService } from "./modules/triple-aspects/triple-aspects.service";
-import { AspectsUtilitiesService } from "./modules/utilities/aspects-utilities.service";
 
-import type { Body } from "../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../ephemeris/ephemeris.types";
+import type { Body, CoordinateEphemeris } from "../ephemeris/ephemeris.types";
 import type {
   AspectBodies,
   CompositeAspectDetector,
@@ -66,6 +66,7 @@ describe(AspectsService, () => {
     providers: [
       AspectEdgesService,
       AspectsUtilitiesService,
+      EphemerisConstantsService,
       BoundarySearchService,
       AspectEphemerisService,
       AspectEventFormattingService,
@@ -497,6 +498,7 @@ describe(AspectsService, () => {
         [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
+        new AspectsUtilitiesService(new MathService()),
       );
 
       const { events } = delegatedService.detect({
@@ -565,6 +567,7 @@ describe(AspectsService, () => {
         [mockProgressiveAspectDetector],
         createMock<AspectEdgesService>(),
         new LoggerService(),
+        new AspectsUtilitiesService(new MathService()),
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -624,6 +627,7 @@ describe(AspectsService, () => {
         [detector],
         edges,
         new LoggerService(),
+        new AspectsUtilitiesService(new MathService()),
       );
 
       edgeService.detectProgressive([detected], window);
@@ -710,6 +714,7 @@ describe(AspectsService, () => {
           [detector],
           edges,
           new LoggerService(),
+          new AspectsUtilitiesService(new MathService()),
         );
 
         service.detectProgressive(inWindow, sweep);
@@ -812,6 +817,7 @@ describe(AspectsService, () => {
         [detector],
         edges,
         new LoggerService(),
+        new AspectsUtilitiesService(new MathService()),
       );
 
       plainService.detectProgressive([detected]);
@@ -861,6 +867,7 @@ describe(AspectsService, () => {
         [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
+        new AspectsUtilitiesService(new MathService()),
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -888,6 +895,7 @@ describe(AspectsService, () => {
         [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
+        new AspectsUtilitiesService(new MathService()),
       );
 
       const seeded = seedingService.seed({

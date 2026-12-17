@@ -1,12 +1,14 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/database.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entities";
 
-import type { Element } from "../../../element/modules/elemental/modules/element/element.entities";
-import type { Color } from "../../../element/modules/material/modules/color/color.entities";
+import type { Color } from "../../../element/modules/color/color.entities";
+import type { Element } from "../../../element/modules/element/element.entities";
 import type { Solfeggio } from "../../../music/modules/solfeggio/solfeggio.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /** The chakra subjects, each with a color, an element and a Solfeggio tone. */
 @Check("chakra_petals_positive", '"petals" > 0')

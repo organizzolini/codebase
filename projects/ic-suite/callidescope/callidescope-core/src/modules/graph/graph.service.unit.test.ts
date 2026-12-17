@@ -10,28 +10,31 @@ import {
   collectFixtureCallables,
   FIXTURE_ROOT,
 } from "../../../testing/programs";
-import { EdgesModule } from "../edges/edges.module";
 
-import { GraphDepthService } from "./graph-depth.service";
 import { GraphService } from "./graph.service";
-import { CallableBreadthService } from "./modules/callables/callable-breadth.service";
-import { CallableGraphService } from "./modules/callables/callable-graph.service";
-import { ComponentChildrenService } from "./modules/components/component-children.service";
-import { ComponentGraphService } from "./modules/components/component-graph.service";
-import { ComponentMeasurementService } from "./modules/components/component-measurement.service";
-import { ComponentTemplatesService } from "./modules/components/component-templates.service";
-import { ComponentTreeService } from "./modules/components/component-tree.service";
-import { DomGraphService } from "./modules/dom/dom-graph.service";
-import { DomMeasurementService } from "./modules/dom/dom-measurement.service";
-import { DomTreeService } from "./modules/dom/dom-tree.service";
-import { StronglyConnectedComponentsService } from "./strongly-connected-components.service";
+import { CallableBreadthService } from "./modules/callable-breadth/callable-breadth.service";
+import { CallableGraphService } from "./modules/callable-graph/callable-graph.service";
+import { ComponentChildrenService } from "./modules/component-children/component-children.service";
+import { ComponentGraphService } from "./modules/component-graph/component-graph.service";
+import { ComponentMeasurementService } from "./modules/component-measurement/component-measurement.service";
+import { ComponentTreeService } from "./modules/component-measurement/modules/component-tree/component-tree.service";
+import { ComponentTemplatesService } from "./modules/component-templates/component-templates.service";
+import { DomGraphService } from "./modules/dom-graph/dom-graph.service";
+import { DomMeasurementService } from "./modules/dom-measurement/dom-measurement.service";
+import { DomTreeService } from "./modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { EdgesModule } from "./modules/edges/edges.module";
+import { EdgesService } from "./modules/edges/edges.service";
+import { CallSitesService } from "./modules/edges/modules/call-sites/call-sites.service";
+import { SymbolResolutionService } from "./modules/edges/modules/symbol-resolution/symbol-resolution.service";
+import { GraphDepthService } from "./modules/graph-depth/graph-depth.service";
+import { StronglyConnectedComponentsService } from "./modules/strongly-connected-components/strongly-connected-components.service";
 
 import type {
   CallableCollection,
   DiscoveredCallable,
 } from "../callables/callables.types";
 import type { ReactNode, ReactTemplate } from "./graph.types";
-import type { AssembledCallableGraph } from "./modules/callables/callable-graph.types";
+import type { AssembledCallableGraph } from "./modules/callable-graph/callable-graph.types";
 
 /** Assembles the callable graph for a set of in-memory files. */
 function assemble(files: Record<string, string>): AssembledCallableGraph {
@@ -76,18 +79,26 @@ function assemble(files: Record<string, string>): AssembledCallableGraph {
   });
 }
 
+const EDGE_PROVIDERS = [
+  EdgesService,
+  CallSitesService,
+  SymbolResolutionService,
+];
+
 describe(GraphService, () => {
   let service: GraphService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(GraphService, {
       imports: [...ANALYSIS_MODULES],
+      providers: EDGE_PROVIDERS,
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GraphService, {
       imports: [...ANALYSIS_MODULES],
+      providers: EDGE_PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(GraphService);

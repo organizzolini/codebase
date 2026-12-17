@@ -66,17 +66,23 @@ export class GrammarBranchService {
       .trim();
   }
 
-  /** The failure kept when an attempt wrote fewer affirmations than were still wanted. */
-  private describeMissingAffirmations(
+  /** The failure kept when an attempt wrote fewer affirmations than were still wanted, or none. */
+  private describeShortfall(
     grammar: PromptGrammar,
     written: number,
     wanted: number,
-  ): string {
+  ): string[] {
+    if (written >= wanted) {
+      return [];
+    }
+
     const name = describeGrammar(grammar).name;
 
-    return written === 0
-      ? `[${name}] no affirmations were written`
-      : `[${name}] ${written} of ${wanted} wanted affirmations were written`;
+    return [
+      written === 0
+        ? `[${name}] no affirmations were written`
+        : `[${name}] ${written} of ${wanted} wanted affirmations were written`,
+    ];
   }
 
   /** Asks the creative tier for one affirmation per pending facet and ties each answer to the facet it was requested for. */
@@ -241,12 +247,7 @@ export class GrammarBranchService {
       { grammarId: input.grammar.id, texts },
     );
 
-    return this.toStoredAffirmations({
-      facetNames: ordered.map(({ facetName }) => facetName),
-      grammarId: input.grammar.id,
-      ids,
-      texts,
-    });
+    return this.toStoredAffirmations(input.grammar.id, ids, ordered);
   }
 
   /** Adds up token counts. */
@@ -287,34 +288,73 @@ export class GrammarBranchService {
     return { ...input, affirmations, facets };
   }
 
-  /** Pairs the row ids a store returned, in insert order, with their texts, ranks and facet names. */
-  private toStoredAffirmations({
-    facetNames,
-    grammarId,
-    ids,
-    texts,
-  }: {
-    readonly facetNames: readonly string[];
-    readonly grammarId: string;
-    readonly ids: readonly string[];
-    readonly texts: readonly string[];
-  }): StoredAffirmation[] {
-    return ids.map((id, index) => {
-      const text = texts.at(index);
+  /** Sums up one attempt: what it called, which candidates passed, and which were rejected and why. */
+  private toAttempt(
+    { call, candidates, usage }: GeneratedCandidates,
+    judged: readonly CandidateReview[],
+    shortfall: readonly string[],
+  ): GrammarBranchAttempt {
+    return {
+      calls: [call, ...judged.flatMap(({ calls }) => calls)],
+      failures: [...judged.flatMap(({ failures }) => failures), ...shortfall],
+      passed: candidates.filter(
+        (_candidate, position) => judged.at(position)?.review.passed === true,
+      ),
+      rejected: this.rejectedCandidates(candidates, judged),
+      reviews: judged.map(({ review }) => review),
+      usages: [usage, ...judged.flatMap(({ usages }) => usages)],
+    };
+  }
 
-      if (text === undefined) {
+  /** What the branch merges into the graph state: its calls, outcome, reviews and stored lines. */
+  private toBranchUpdate(
+    input: GrammarBranchInput,
+    written: Readonly<{
+      attempts: readonly GrammarBranchAttempt[];
+      kept: readonly WrittenAffirmation[];
+      storedAffirmations: StoredAffirmation[];
+    }>,
+  ): GrammarBranchUpdate {
+    const { attempts, kept, storedAffirmations } = written;
+
+    return {
+      modelCalls: attempts.flatMap(({ calls }) => calls),
+      outcomes: [
+        {
+          attempts: attempts.length,
+          exhausted: this.pendingFacets(input.facets, kept).length > 0,
+          grammarId: input.grammar.id,
+          grammarIndex: input.grammarIndex,
+          keptCount: kept.length,
+          rejectedCount: attempts.reduce(
+            (total, { rejected }) => total + rejected.length,
+            0,
+          ),
+        },
+      ],
+      reviews: attempts.flatMap(({ reviews }) => reviews),
+      storedAffirmations,
+      tokenUsage: this.sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
+      validationFailures: attempts.flatMap(({ failures }) => failures),
+    };
+  }
+
+  /** Pairs the row ids a store returned, in insert order, with the affirmations they were stored for. */
+  private toStoredAffirmations(
+    grammarId: string,
+    ids: readonly string[],
+    ordered: readonly WrittenAffirmation[],
+  ): StoredAffirmation[] {
+    return ids.map((id, index) => {
+      const written = ordered.at(index);
+
+      if (written === undefined) {
         throw new Error(`There is no text for the stored affirmation ${id}`);
       }
 
-      const facetName = facetNames.at(index);
+      const { facetName, text } = written;
 
-      return {
-        grammarId,
-        id,
-        rank: index + 1,
-        text,
-        ...(facetName === undefined ? {} : { facetName }),
-      };
+      return { facetName, grammarId, id, rank: index + 1, text };
     });
   }
 
@@ -332,29 +372,17 @@ export class GrammarBranchService {
       earlier.length + 1,
       generated.candidates,
     );
-    const passed = generated.candidates.filter(
-      (_candidate, position) => judged.at(position)?.review.passed === true,
-    );
-    // A short attempt is a failure too, so the shortfall is recorded with the rejections.
-    const shortfall =
-      generated.candidates.length < wanted
-        ? [
-            this.describeMissingAffirmations(
-              loop.context.grammar,
-              generated.candidates.length,
-              wanted,
-            ),
-          ]
-        : [];
 
-    return {
-      calls: [generated.call, ...judged.flatMap(({ calls }) => calls)],
-      failures: [...judged.flatMap(({ failures }) => failures), ...shortfall],
-      passed,
-      rejected: this.rejectedCandidates(generated.candidates, judged),
-      reviews: judged.map(({ review }) => review),
-      usages: [generated.usage, ...judged.flatMap(({ usages }) => usages)],
-    };
+    // A short attempt is a failure too, so the shortfall is recorded with the rejections.
+    return this.toAttempt(
+      generated,
+      judged,
+      this.describeShortfall(
+        loop.context.grammar,
+        generated.candidates.length,
+        wanted,
+      ),
+    );
   }
 
   /** Attempts until nothing is wanted, attempts run out or the run aborts; a throw becomes the failure the loop describes, unless aborted. */
@@ -465,25 +493,10 @@ export class GrammarBranchService {
     });
     const storedAffirmations = await this.storeKept(input, kept);
 
-    return {
-      modelCalls: attempts.flatMap(({ calls }) => calls),
-      outcomes: [
-        {
-          attempts: attempts.length,
-          exhausted: this.pendingFacets(input.facets, kept).length > 0,
-          grammarId: input.grammar.id,
-          grammarIndex: input.grammarIndex,
-          keptCount: kept.length,
-          rejectedCount: attempts.reduce(
-            (total, { rejected }) => total + rejected.length,
-            0,
-          ),
-        },
-      ],
-      reviews: attempts.flatMap(({ reviews }) => reviews),
+    return this.toBranchUpdate(input, {
+      attempts,
+      kept,
       storedAffirmations,
-      tokenUsage: this.sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
-      validationFailures: attempts.flatMap(({ failures }) => failures),
-    };
+    });
   }
 }

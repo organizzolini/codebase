@@ -1,0 +1,90 @@
+import { useMemo } from "react";
+
+import {
+  MAXIMUM_SORTS,
+  SHAPE_SORT_FIELDS,
+} from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
+
+import type {
+  PickerField,
+  SortEntry,
+} from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryCharacteristic } from "../../../../hooks/use-meanders/use-meanders.types";
+import type { UseGallerySortResult } from "./use-gallery-sort.types";
+
+// 🧩 Hook
+
+/**
+ * Builds the sort fields, flips a sort and toggles a field.
+ */
+export function useGallerySort(): UseGallerySortResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  const result = useMemo(() => {
+    /**
+     * Flips the sort direction at a place, leaving others unchanged.
+     */
+    const reverseSort = (
+      sorts: readonly SortEntry[],
+      index: number,
+    ): SortEntry[] => {
+      return sorts.map((entry, position) =>
+        position === index
+          ? { ...entry, direction: entry.direction === "asc" ? "desc" : "asc" }
+          : entry,
+      );
+    };
+    /**
+     * Builds the checklist's fields: the shape fields, then the catalog.
+     */
+    const createSortFields = (
+      characteristics: readonly GalleryCharacteristic[],
+    ): PickerField[] => {
+      return [
+        ...SHAPE_SORT_FIELDS.map(
+          ({ description, key, label }): PickerField => ({
+            category: "shape",
+            description,
+            key,
+            label,
+          }),
+        ),
+        ...characteristics.map(
+          ({ category, description, key, name }): PickerField => ({
+            category,
+            description,
+            key,
+            label: name,
+          }),
+        ),
+      ];
+    };
+
+    /**
+     * Appends a field ascending, up to the maximum, or removes it.
+     */
+    const toggleSort = (
+      sorts: readonly SortEntry[],
+      key: string,
+    ): SortEntry[] => {
+      if (sorts.some(({ field }) => field === key)) {
+        return sorts.filter(({ field }) => field !== key);
+      }
+
+      return [...sorts, { direction: "asc" as const, field: key }].slice(
+        0,
+        MAXIMUM_SORTS,
+      );
+    };
+
+    return { createSortFields, reverseSort, toggleSort };
+  }, []);
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { ...result };
+}

@@ -14,7 +14,6 @@ import {
   assaySurveyInputSchema,
   SURVEY_MARKER_SQL,
 } from "./assay-survey.constants";
-import { advance, remainingOf } from "./assay-survey.utilities";
 import { AssayPhasesService } from "./modules/assay-phases/assay-phases.service";
 
 import type { Model } from "../../../../../model/model.types";
@@ -57,14 +56,14 @@ export class AssaySurveyService {
   ): Promise<BatchResult<AssayState>> {
     const count = await this.blockMeaning.embedGlosses(
       surveyId,
-      Math.min(EMBED_BATCH_SIZE, remainingOf(state)),
+      Math.min(EMBED_BATCH_SIZE, this.remainingOf(state)),
     );
 
     tally.embedded += count;
     tally.embedRequests += count > 0 ? 1 : 0;
 
     return count === 0
-      ? advance(state)
+      ? this.advance(state)
       : { cursor: null, processed: state.processed + count };
   }
 
@@ -75,7 +74,7 @@ export class AssaySurveyService {
   ): Promise<"done" | BatchResult<AssayState>> {
     const batch = await this.blockMeaning.judgeReadings(
       surveyId,
-      Math.min(judgeBatchSize, remainingOf(state)),
+      Math.min(judgeBatchSize, this.remainingOf(state)),
       state.unrated,
     );
 
@@ -116,13 +115,13 @@ export class AssaySurveyService {
     const placed = await this.blockMeaning.placeReadings(
       surveyId,
       state.cursor,
-      Math.min(EMBED_BATCH_SIZE, remainingOf(state)),
+      Math.min(EMBED_BATCH_SIZE, this.remainingOf(state)),
     );
 
     tally.placed += placed.count;
 
     return placed.count === 0
-      ? advance(state)
+      ? this.advance(state)
       : { cursor: placed.last, processed: state.processed + placed.count };
   }
 
@@ -151,6 +150,14 @@ export class AssaySurveyService {
   }
 
   // 🌎 Public Methods
+
+  /** The state moved to the phase after its own, with no cursor and nothing yet processed in it. */
+  advance(state: AssayState): BatchResult<AssayState> {
+    const next =
+      ASSAY_PHASES[ASSAY_PHASES.indexOf(state.phase) + 1] ?? state.phase;
+
+    return { cursor: null, phase: next, processed: state.processed };
+  }
 
   /** Runs the survey's assay from where its last run stopped; a quota or budget stop is no error. */
   async assaySurvey(input: AssaySurveyInput): Promise<AssaySurveySummary> {
@@ -197,5 +204,10 @@ export class AssaySurveyService {
         : { stoppedBy: outcome.stoppedBy }),
       surveyId,
     };
+  }
+
+  /** The readings the invocation may still process, unlimited when it has no budget. */
+  remainingOf(state: AssayState): number {
+    return state.budget ?? Number.POSITIVE_INFINITY;
   }
 }

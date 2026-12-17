@@ -21,14 +21,15 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startCaelundasDatabase,
 } from "../../../testing/support/database";
-import { findStoredEvents } from "../../../testing/support/stored-events.utilities";
+import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
 import { tagRepository } from "../../../testing/support/tag-repository";
-import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
-import { TagsService } from "../tags/tags.service";
+import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
+import { TagsService } from "./modules/tags/tags.service";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -70,7 +71,7 @@ function tagged(
 /** Two minutes: one upsert of over a batch of events took 23 s on a loaded CI run (temporary). */
 const BULK_UPSERT_TIMEOUT_MILLISECONDS = 120_000;
 
-const tagPaths = new TagPathsService();
+const tagPaths = new TagPathsService(new EphemerisConstantsService());
 
 /** Every upsert refreshes the views and facts, over twenty seconds on a loaded CI run. */
 const UPSERT_TIMEOUT_MILLISECONDS = 60_000;

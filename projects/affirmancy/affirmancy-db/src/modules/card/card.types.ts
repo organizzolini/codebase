@@ -1,13 +1,13 @@
 // 🏷️ Types
 
-import type { AstrologyAsteroid } from "../astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
-import type { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import type { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
-import type { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
-import type { Modality } from "../astrology/modules/zodiac/modules/modality/modality.entities";
-import type { Polarity } from "../astrology/modules/zodiac/modules/polarity/polarity.entities";
+import type { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entities";
+import type { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
+import type { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entities";
+import type { AstrologySignDecan } from "../astrology/modules/astrology-sign/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import type { Modality } from "../astrology/modules/astrology-sign/modules/modality/modality.entities";
+import type { Polarity } from "../astrology/modules/astrology-sign/modules/polarity/polarity.entities";
 import type { Chakra } from "../body/modules/chakra/chakra.entities";
-import type { Element } from "../element/modules/elemental/modules/element/element.entities";
+import type { Element } from "../element/modules/element/element.entities";
 import type { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entities";
 import type { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entities";
 import type { LookupSeed, SubjectSeed } from "../subject/subject.types";

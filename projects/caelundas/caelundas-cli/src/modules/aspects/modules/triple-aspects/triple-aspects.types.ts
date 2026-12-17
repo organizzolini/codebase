@@ -1,5 +1,6 @@
 // 🏷️ Types
-import type { Body, TripleAspect } from "../../../caelundas/caelundas.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
+import type { TripleAspect } from "../../aspects.types";
 
 /**
  * Typed body/aspect metadata extracted from a forming triple-aspect event for progressive output.

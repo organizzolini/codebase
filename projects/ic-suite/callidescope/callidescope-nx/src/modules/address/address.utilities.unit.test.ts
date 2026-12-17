@@ -20,7 +20,7 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 const addressService = createMock<AddressService>();
 const pluginService = createMock<PluginService>();
 
-vi.mock("../plugin/plugin-context.utilities", () => ({
+vi.mock("../../plugin-context.utilities", () => ({
   resolveAddressService: async (): Promise<AddressService> =>
     await Promise.resolve(addressService),
   resolveOptionsService: async (): Promise<OptionsService> =>

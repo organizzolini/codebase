@@ -4,18 +4,17 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectGraphService } from "../calculation/aspect-graph.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
-import { AspectPhaseEmojiService } from "../formatting/aspect-phase-emoji.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { AspectPhaseEmojiService } from "../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
 
-import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
-import { QuadrupleAspectsComposerService } from "./quadruple-aspects-composer.service";
+import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
+import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
 import { QuadrupleAspectsService } from "./quadruple-aspects.service";
 
-import type { AspectPhase } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { AspectBodies } from "../../aspects.types";
+import type { AspectBodies, AspectPhase } from "../../aspects.types";
 
 /** Moon–Mars–Jupiter grand trine; Venus opposes Moon, sextiles the others. */
 const kiteEdges: AspectBodies[] = [

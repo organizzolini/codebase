@@ -40,6 +40,17 @@ export class RetrievalQualityService {
 
   // 🔏 Private Methods
 
+  /** The sample's senses with the vectors that embed them. */
+  private candidatesOf(
+    sample: QualitySample,
+    vectors: readonly number[][],
+  ): Candidate[] {
+    return sample.senses.map(({ id }, index) => ({
+      id,
+      vector: vectors[index] ?? [],
+    }));
+  }
+
   /** Embeds the texts in slices of at most 500, in order. */
   private async embedAll(texts: string[]): Promise<number[][]> {
     const vectors: number[][] = [];
@@ -56,6 +67,40 @@ export class RetrievalQualityService {
     return vectors;
   }
 
+  /** Embeds each sense's document, then each query's gloss, in that order. */
+  private async embedSample(sample: QualitySample): Promise<number[][]> {
+    const glossOf = new Map(sample.senses.map(({ gloss, id }) => [id, gloss]));
+
+    return this.embedAll([
+      ...sample.senses.map(({ gloss, partOfSpeech, word }) =>
+        senseDocument({ gloss, lemma: word, partOfSpeech }),
+      ),
+      ...sample.queries.map(({ senseId }) => glossOf.get(senseId) ?? ""),
+    ]);
+  }
+
+  /** Ranks every other sense against each query's vector. */
+  private search(
+    sample: QualitySample,
+    {
+      candidates,
+      rank,
+      vectors,
+    }: {
+      candidates: readonly Candidate[];
+      rank: typeof rankExact;
+      vectors: readonly number[][];
+    },
+  ): RankedQuery[] {
+    return sample.queries.map(({ expected, senseId }, index) => ({
+      expected,
+      ranking: rank(
+        vectors[sample.senses.length + index] ?? [],
+        candidates.filter(({ id }) => id !== senseId),
+      ),
+    }));
+  }
+
   // 🌎 Public Methods
 
   /** Builds a sample from lexicon lines, as the frozen sample was. */
@@ -68,28 +113,17 @@ export class RetrievalQualityService {
    * Each query is a gloss alone, searched against every other sense.
    */
   async evaluate(sample: QualitySample): Promise<QualityReport> {
-    const glossOf = new Map(sample.senses.map(({ gloss, id }) => [id, gloss]));
-    const vectors = await this.embedAll([
-      ...sample.senses.map(({ gloss, partOfSpeech, word }) =>
-        senseDocument({ gloss, lemma: word, partOfSpeech }),
-      ),
-      ...sample.queries.map(({ senseId }) => glossOf.get(senseId) ?? ""),
-    ]);
-    const candidates: Candidate[] = sample.senses.map(({ id }, index) => ({
-      id,
-      vector: vectors[index] ?? [],
-    }));
-    const search = (rank: typeof rankExact): RankedQuery[] =>
-      sample.queries.map(({ expected, senseId }, index) => ({
-        expected,
-        ranking: rank(
-          vectors[sample.senses.length + index] ?? [],
-          candidates.filter(({ id }) => id !== senseId),
-        ),
-      }));
-    const exact = scoreRankings(search(rankExact));
+    const vectors = await this.embedSample(sample);
+    const candidates = this.candidatesOf(sample, vectors);
+    const exact = scoreRankings(
+      this.search(sample, { candidates, rank: rankExact, vectors }),
+    );
     const funnel = scoreRankings(
-      search((query, rest) => rankFunnel(query, rest)),
+      this.search(sample, {
+        candidates,
+        rank: (query, rest) => rankFunnel(query, rest),
+        vectors,
+      }),
     );
 
     return {

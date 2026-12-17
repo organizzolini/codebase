@@ -2,9 +2,9 @@ import { ConfigurationService } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
-import { AddressService } from "../../../callables/address.service";
-import { CallableBreadthService } from "../../../graph/modules/callables/callable-breadth.service";
-import { CallableDepthService } from "../../../graph/modules/callables/callable-depth.service";
+import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableBreadthService } from "../../../graph/modules/callable-breadth/callable-breadth.service";
+import { CallableDepthService } from "../../../graph/modules/callable-depth/callable-depth.service";
 import { readRejection } from "../../callidescope.constants";
 import { CallidescopeService } from "../../callidescope.service";
 
@@ -13,7 +13,7 @@ import {
   AddressProblemsError,
 } from "./address-lookup.constants";
 
-import type { CallableAddressResolution } from "../../../callables/address.types";
+import type { CallableAddressResolution } from "../../../callables/modules/address/address.types";
 import type { RenderResult } from "../../callidescope.types";
 import type {
   LocatedWorkspace,

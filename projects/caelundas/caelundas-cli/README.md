@@ -97,7 +97,7 @@ A perfective event is an instant: a boundary that starts or ends something, or
 a point inside it. A progressive event is the span between a start boundary and
 an end boundary. It classifies as `Temporality / Progressive`, and an instant as
 `Temporality / Perfective`. A progressive event is filed under one unit tag directly beneath `Progressive`, the
-largest unit its length reaches (see `DURATION_UNITS` in `tags/tag-dimensions.constants.ts`):
+largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constants.ts` in `calendar-events/modules/tag-paths/`):
 `Minutes` from 1 minute (a shorter span too), `Hours` from 60 minutes, `Days` from 24 hours,
 `Weeks` from 7 days, `Months` from 30 days, `Years` from 365 days,
 `Decades` from 3,650 days and `Centuries` from 36,500 days; an instant carries none.
@@ -350,7 +350,7 @@ An event's tags live in two more tables rather than a column:
 
 The upsert classifies each event's raw tags into paths of the tree, inserting
 any node that is missing, and replaces the event's links, so a re-run that
-drops a tag drops its link. A static map in `src/modules/tags/` turns each raw
+drops a tag drops its link. A static map in `src/modules/calendar-events/modules/tag-paths/` turns each raw
 tag into one or more paths, implied tags included, and a raw tag the map does
 not know falls back to a root of its own. The roots follow the modules of
 this project, about ten of them at most, since every filter, group and sort menu opens
@@ -379,8 +379,8 @@ Conjunction`, and a focal body as `Sun Focal`, so no event carries one name
 twice.
 
 Each node also has an optional `note`, a sentence saying what it means, and
-an `icon`, the slug of a lucide icon, both from `tags/modules/tag-metadata/tag-metadata.constants.ts`,
-and a `rank`, its place among its siblings from `tags/modules/tag-metadata/tag-metadata-rank.constants.ts`
+an `icon`, the slug of a lucide icon, both from `calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts`,
+and a `rank`, its place among its siblings from `calendar-events/modules/tag-paths/tag-rank.constants.ts`
 (0 when unlisted, sorted first by name). All three are written when a node is
 first created.
 
@@ -483,19 +483,19 @@ src/
 ├── main.ts                  # CommandFactory bootstrap
 ├── constants.ts             # Environment schema (Zod)
 └── modules/
-    ├── caelundas/           # Root command — the pipeline
-    ├── input/               # Coordinate and date validation, timezone lookup
+    ├── detect-events/       # The detect-events command, the default way to run caelundas: the pipeline
+    ├── input/               # Environment parsing
+    ├── boundary-search/     # Walks to the minute a state starts or stops holding
+    ├── perfective/          # Exact-moment detection (with calendar/)
+    ├── progressive/         # Span synthesis
+    ├── progressive-utilities/
+    ├── aspects/             # A module per aspect family, plus stellium/
     ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena;
-    │                        #   child modules include datetime/, math/, ephemeris-download/
-    ├── perfective/          # Exact-moment detection across every event service;
-    │                        #   child modules: eclipses/, phases/, retrogrades/, ingresses/,
-    │                        #   twilights/, daily-cycles/, annual-solar-cycle/, monthly-lunar-cycle/
-    ├── aspects/             # Aspect detection; child modules per aspect family, plus stellium/
-    ├── progressive/         # Spans derived from those moments
+    │                        #   child modules include datetime/, math/
+    ├── ephemeris-download/  # The ephemeris download command and its application
     ├── skyfield/            # Stars and constellation figures for the web's skyfield
-    ├── calendar-events/     # Upserting stored calendar events
-    ├── tags/                # Resolving raw tag strings to nodes of the tag tree
-    └── calendar/            # Building the instant events detectors report
+    ├── refresh-metrics/     # Refreshing the metrics materialized view
+    └── calendar-events/     # Upserting stored calendar events; child modules facts/, tag-paths/, tags/
 ```
 
 ## Start

@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectGraphService } from "../calculation/aspect-graph.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
-import { AspectPhaseEmojiService } from "../formatting/aspect-phase-emoji.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { AspectPhaseEmojiService } from "../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
 
-import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
-import { QuadrupleAspectsComposerService } from "./quadruple-aspects-composer.service";
+import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
+import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
 import { QuadrupleAspectsService } from "./quadruple-aspects.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";

@@ -9,7 +9,6 @@ import {
   ExecutionService,
   GithubService,
   NxService,
-  stderrOf,
 } from "@codebase/processes";
 
 import {
@@ -70,7 +69,7 @@ export class ReportCodometerChangesService {
     if (listed.status !== 0) {
       return {
         kind: "none",
-        line: baselineSkippedMessage(stderrOf(listed).trim()),
+        line: baselineSkippedMessage(this.execution.stderrOf(listed).trim()),
       };
     }
 
@@ -89,7 +88,9 @@ export class ReportCodometerChangesService {
     if (downloaded.status !== 0) {
       return {
         kind: "none",
-        line: baselineSkippedMessage(stderrOf(downloaded).trim()),
+        line: baselineSkippedMessage(
+          this.execution.stderrOf(downloaded).trim(),
+        ),
       };
     }
 
@@ -130,7 +131,10 @@ export class ReportCodometerChangesService {
         exitCode: body.status,
         lines: [
           ...lines,
-          failedMessage("Reading the pull request", stderrOf(body).trim()),
+          failedMessage(
+            "Reading the pull request",
+            this.execution.stderrOf(body).trim(),
+          ),
         ],
       };
     }
@@ -175,7 +179,10 @@ export class ReportCodometerChangesService {
           exitCode: edited.status,
           lines: [
             ...lines,
-            failedMessage("Editing the pull request", stderrOf(edited).trim()),
+            failedMessage(
+              "Editing the pull request",
+              this.execution.stderrOf(edited).trim(),
+            ),
           ],
         };
   }

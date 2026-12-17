@@ -51,31 +51,15 @@ export class LanguagesService {
 
   // 🔏 Private Methods
 
-  // 🌎 Public Methods
-
-  /** Analyze every language present in the discovered files. */
-  analyze(args: AnalyzeLanguagesArguments): LanguageResults {
+  /**
+   * Analyzes the stylesheet, HCL, JSON, notebook and markdown files, in that order.
+   */
+  private analyzeCssThroughMarkdown(
+    args: AnalyzeLanguagesArguments,
+  ): Pick<LanguageResults, "css" | "hcl" | "json" | "jupyter" | "markdown"> {
     const { discoveredFiles, workingDirectory } = args;
-    // Analyzed first: its comments come from `tokenize` in the subprocess, so
-    // comment measurement below reads them rather than the files.
-    const python = this.pythonService.analyze({
-      command: args.configuration.python.command,
-      pythonFiles: discoveredFiles.pyFiles,
-      workingDirectory,
-    });
 
-    // Both measurers take the whole counter list and select from it, since this method is at its breadth limit.
-    // Each reads `kind`, which is where `kind` taking precedence over `language` is enforced.
     return {
-      // Comment budgets are measured here rather than inside each analyzer:
-      // Python's runs in a subprocess that returns zeros when the interpreter
-      // is unreachable, and a gate living there would quietly stop gating.
-      commentCounts: this.languageComments.measure({
-        counters: args.commentCounters,
-        files: discoveredFiles,
-        pythonComments: python.commentTokens,
-        workingDirectory,
-      }),
       css: this.cssService.analyze({
         cssFiles: discoveredFiles.cssFiles,
         workingDirectory,
@@ -97,7 +81,18 @@ export class LanguagesService {
         markdownFiles: discoveredFiles.markdownFiles,
         workingDirectory,
       }),
-      python,
+    };
+  }
+
+  /**
+   * Analyzes the shell, SQL and TOML files, in that order.
+   */
+  private analyzeShellThroughToml(
+    args: AnalyzeLanguagesArguments,
+  ): Pick<LanguageResults, "shell" | "sql" | "toml"> {
+    const { discoveredFiles, workingDirectory } = args;
+
+    return {
       shell: this.shellService.analyze({
         shellFiles: discoveredFiles.shellFiles,
         workingDirectory,
@@ -110,6 +105,37 @@ export class LanguagesService {
         tomlFiles: discoveredFiles.tomlFiles,
         workingDirectory,
       }),
+    };
+  }
+
+  // 🌎 Public Methods
+
+  /** Analyze every language present in the discovered files. */
+  analyze(args: AnalyzeLanguagesArguments): LanguageResults {
+    const { discoveredFiles, workingDirectory } = args;
+    // Analyzed first: its comments come from `tokenize` in the subprocess, so
+    // comment measurement below reads them rather than the files.
+    const python = this.pythonService.analyze({
+      command: args.configuration.python.command,
+      pythonFiles: discoveredFiles.pyFiles,
+      workingDirectory,
+    });
+
+    // Both measurers take the whole counter list and select from it.
+    // Each reads `kind`, which is where `kind` taking precedence over `language` is enforced.
+    return {
+      // Comment budgets are measured here rather than inside each analyzer:
+      // Python's runs in a subprocess that returns zeros when the interpreter
+      // is unreachable, and a gate living there would quietly stop gating.
+      commentCounts: this.languageComments.measure({
+        counters: args.commentCounters,
+        files: discoveredFiles,
+        pythonComments: python.commentTokens,
+        workingDirectory,
+      }),
+      ...this.analyzeCssThroughMarkdown(args),
+      python,
+      ...this.analyzeShellThroughToml(args),
       typescript: this.typescriptService.analyze({
         commentCounters: args.commentCounters,
         sourceFiles: discoveredFiles.sourceFiles,

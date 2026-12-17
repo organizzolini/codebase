@@ -5,6 +5,8 @@ import { LookupBase } from "../../../subject/modules/lookup-base/lookup-base.ent
 import type { CardSuit } from "../card-suit/card-suit.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** A playing-card suit (Hearts, Clubs, Diamonds, Spades), mapped to a tarot suit. */
 @Entity({
   comment: "A playing-card suit and the tarot suit it maps to",

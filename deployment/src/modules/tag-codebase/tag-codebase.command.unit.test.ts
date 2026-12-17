@@ -5,6 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -30,7 +31,10 @@ const gitScript = (
 });
 
 describe(TagCodebaseCommand, () => {
-  const moduleOptions = { mocks: [TagCodebaseService] };
+  const moduleOptions = {
+    mocks: [TagCodebaseService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
   let environmentFile: string;
   let reportLines: string[];

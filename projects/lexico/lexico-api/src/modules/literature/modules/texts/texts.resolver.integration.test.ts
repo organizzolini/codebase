@@ -16,22 +16,24 @@ import {
   TEXT_TITLES_IN_ORDER,
   UNKNOWN_ENTITY_ID,
 } from "../../../../../testing/fixtures/author-text-catalog";
-import { createLiteratureServices } from "../../../../../testing/literature-services";
-import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import {
   nodesOf,
   walkBackward,
   walkForward,
-} from "../../../../../testing/relay-connection-walk";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+} from "../../../../../testing/literature/relay-connection-walk";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
-import { TextArguments } from "./text-argument.entities";
-import { TextLookupInput } from "./text-lookup-input.entities";
-import { TextsArguments } from "./texts-arguments.entities";
+import {
+  TextArguments,
+  TextLookupInput,
+  TextsArguments,
+} from "./texts.entities";
 import { TextsResolver } from "./texts.resolver";
 
 import type { LineType } from "../lines/line.entities";
-import type { TextType } from "./text.entities";
+import type { TextType } from "./texts.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -83,9 +85,9 @@ describe("texts resolver integration suite", () => {
       Word,
     ]);
     catalog = await seedAuthorTextCatalog(database);
-    const { createLoader, service } = createLiteratureServices(database);
+    const { createLoader, texts } = createLiteratureServices(database);
     resolver = new TextsResolver(
-      service,
+      texts,
       createLoader(),
       createLiteratureMapper(),
       new GraphqlServerService(),

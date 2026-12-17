@@ -10,16 +10,19 @@ import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 import { parse as parseJsonc } from "jsonc-parser";
 
-import { InputPromptingService } from "../input/input-prompting.service";
-import { InputService } from "../input/input.service";
-
 import {
   conformetryConfigurationSchema,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
 } from "./configuration.constants";
+import { InputPromptingService } from "./modules/input-prompting/input-prompting.service";
+import { InputSchemaService } from "./modules/input-schema/input-schema.service";
+import { InputService } from "./modules/input/input.service";
 
-import type { ResolveGeneratorInputsArguments } from "../input/input.types";
-import type { ConformetryConfiguration } from "@conformetry/interface";
+import type { ResolveGeneratorInputsArguments } from "./configuration.types";
+import type {
+  ConformetryConfiguration,
+  ConformetryGeneratorInputDefinition,
+} from "@conformetry/interface";
 
 /**
  * The single entry point for configuration questions: load a config file, resolve generator inputs, and prompt for them.
@@ -32,6 +35,7 @@ export class ConfigurationService {
 
   constructor(
     private readonly inputPromptingService: InputPromptingService,
+    private readonly inputSchemaService: InputSchemaService,
     private readonly inputService: InputService,
   ) {}
 
@@ -79,6 +83,13 @@ export class ConfigurationService {
   }
 
   // 🌎 Public Methods
+
+  /** Splits a generator's inputs into required names, optional names, and plain fragments. */
+  public describeInputs(
+    inputs: Record<string, ConformetryGeneratorInputDefinition>,
+  ): ReturnType<InputSchemaService["describeInputs"]> {
+    return this.inputSchemaService.describeInputs(inputs);
+  }
 
   /** Whether anybody is there to answer a question. */
   public isAtTerminal(): boolean {

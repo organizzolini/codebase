@@ -1,17 +1,16 @@
 import { DEFAULT_JSON_INDENTATION } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
-import { JsonService } from "../json/json.service";
-import { MarkdownService } from "../markdown/markdown.service";
-
 import { DEFAULT_MARKDOWN_DESTINATION } from "./delivery.constants";
+import { JsonService } from "./modules/json/json.service";
+import { MarkdownService } from "./modules/markdown/markdown.service";
 
-import type { TargetSize } from "../markdown/markdown.types";
 import type {
   DeliverArguments,
   DeliveredMeasurement,
   DeliveryMode,
 } from "./delivery.types";
+import type { TargetSize } from "./modules/markdown/markdown.types";
 
 /**
  * Produces every resolved output, and says which written ones are stale.

@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { InstanceGroupService } from "@conformetry/core";
+import { GLOB_SEGMENT_PATTERN, InstanceGroupService } from "@conformetry/core";
 import { Injectable } from "@nestjs/common";
 
 import { PROJECT_ROOT_PATTERN } from "./scope.constants";
@@ -99,7 +99,9 @@ export class ScopeService {
     }
 
     const segments = pattern.split("/");
-    const globIndex = segments.findIndex((segment) => segment.includes("*"));
+    const globIndex = segments.findIndex((segment) =>
+      GLOB_SEGMENT_PATTERN.test(segment),
+    );
     const staticSegments =
       globIndex === -1 ? segments : segments.slice(0, globIndex);
 

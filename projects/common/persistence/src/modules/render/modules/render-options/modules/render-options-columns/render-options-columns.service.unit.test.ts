@@ -47,8 +47,12 @@ describe(RenderOptionsColumnsService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(columnsService).toBeInstanceOf(RenderOptionsColumnsService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderOptionsColumnsService, {
+      providers: [RenderOptionsSqlService],
+    });
+
+    expect(instance).toBeInstanceOf(RenderOptionsColumnsService);
   });
 
   describe("graphColumnKind", () => {

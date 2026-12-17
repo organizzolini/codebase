@@ -3,24 +3,24 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
 import { EventsService } from "../events/events.service";
 import { EventsReadService } from "../events/modules/events-read/events-read.service";
-import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
+import { FilteringReadService } from "../events/modules/filtering-read/filtering-read.service";
+import { PagingService } from "../events/modules/paging/paging.service";
+import { SelectingService } from "../events/modules/selecting/selecting.service";
+import { SortingService } from "../events/modules/sorting/sorting.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupingExtrasService } from "../grouping/modules/extras/grouping-extras.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { GroupingPeriodsService } from "../grouping/modules/periods/grouping-periods.service";
+import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { MetricsService } from "../metrics/metrics.service";
-import { PagingService } from "../paging/paging.service";
-import { SelectingService } from "../selecting/selecting.service";
-import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MAXIMUM_GROUP_PARENTS } from "./group-pages.constants";
 import { GroupPagesService } from "./group-pages.service";
 import { GroupPagesMetricsService } from "./modules/group-pages-metrics/group-pages-metrics.service";
+import { GroupingExtrasService } from "./modules/grouping-extras/grouping-extras.service";
 
 import type { GroupNode } from "../grouping/grouping.types";
 import type { TagIndex } from "../tags/tags.types";

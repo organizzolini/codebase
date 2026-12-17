@@ -3,10 +3,8 @@ import { projectDefaults } from "@codebase/configuration/callidescope.config";
 /**
  * What lexico is held to, measured rather than assumed.
  *
- * Nine frames from a route down to a rendered form. Nine is also the widest
- * callable: `dispatchFormTransform` routes to one transform per part of
- * speech — verb, noun, adjective, and the rest — so its width is that fixed
- * set of parts of speech rather than a budget to hold down.
+ * The widest callable calls eight others (`narrow`, in `use-verb-forms`), and
+ * the widest component also stays within the limits set below.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack at the limit passes, so
@@ -26,9 +24,9 @@ export default {
       "projects/lexico/lexico-web/src/routes/__root.tsx#RootDocument",
       "projects/lexico/lexico-web/src/routes/history.tsx#HistoryPage",
       "projects/lexico/lexico-web/src/routes/index.tsx#IndexPage",
-      "projects/lexico/lexico-web/src/routes/library.tsx#LibraryPage",
+      "projects/lexico/lexico-web/src/components/library-page/library-page.tsx#LibraryPage",
       "projects/lexico/lexico-web/src/routes/search.tsx#SearchError",
-      "projects/lexico/lexico-web/src/routes/search.tsx#SearchPage",
+      "projects/lexico/lexico-web/src/components/search-page/search-page.tsx#SearchPage",
       "projects/lexico/lexico-web/src/routes/texts.$slug.tsx#TextsSlugPage",
     ],
   },
@@ -38,7 +36,7 @@ export default {
    */
   exclude: ["src/graphql/generated/**", "src/routeTree.gen.ts"],
   limits: {
-    maximumCallableBreadth: 9,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 9,
 
     maximumComponentBreadth: 7,

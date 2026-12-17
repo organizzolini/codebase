@@ -2,16 +2,16 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestBodyService } from "./modules/body/pull-request-body.service";
-import { PullRequestGithubService } from "./modules/github/pull-request-github.service";
-import { PullRequestLabelsAssigneesService } from "./modules/labels/pull-request-labels-assignees.service";
-import { PullRequestAncestorIssuesService } from "./modules/linked-issues/pull-request-ancestor-issues.service";
-import { PullRequestLinkedIssuesService } from "./modules/linked-issues/pull-request-linked-issues.service";
-import { PullRequestReleaseSignificanceService } from "./modules/release-significance/pull-request-release-significance.service";
-import { PullRequestTitleService } from "./modules/title/pull-request-title.service";
+import { PullRequestBodyService } from "./modules/pull-request-body/pull-request-body.service";
+import { PullRequestGithubService } from "./modules/pull-request-github/pull-request-github.service";
+import { PullRequestLabelsAssigneesService } from "./modules/pull-request-labels/pull-request-labels-assignees.service";
+import { PullRequestAncestorIssuesService } from "./modules/pull-request-linked-issues/pull-request-ancestor-issues.service";
+import { PullRequestLinkedIssuesService } from "./modules/pull-request-linked-issues/pull-request-linked-issues.service";
+import { PullRequestReleaseSignificanceService } from "./modules/pull-request-release-significance/pull-request-release-significance.service";
+import { PullRequestTitleService } from "./modules/pull-request-title/pull-request-title.service";
 import { PullRequestValidationService } from "./pull-request-validation.service";
 
-import type { PullRequestContext } from "./modules/context/pull-request-context.types";
+import type { PullRequestContext } from "./modules/pull-request-context/pull-request-context.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const context: PullRequestContext = {

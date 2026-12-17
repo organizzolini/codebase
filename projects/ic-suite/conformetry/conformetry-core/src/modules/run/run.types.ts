@@ -36,6 +36,8 @@ export interface GenerateInstanceArguments {
   readonly inputs: Record<string, string | undefined>;
   /** The directory the template is rendered into. */
   readonly instancePath: string;
+  /** Inputs the definition marks optional, which substitute as empty when nobody supplied one. */
+  readonly optionalInputNames?: readonly string[] | undefined;
   /** What the definition's template path is relative to. */
   readonly workingDirectory: string;
 }
@@ -47,6 +49,8 @@ export type GenerateOutcome = GeneratedRun | RejectedRun;
 export interface GenerateRunArguments {
   readonly configurationPath: string;
   readonly directory?: string | undefined;
+  /** Existing unit under the directory to nest the new one in. */
+  readonly parent?: string | undefined;
   /** The command line, unparsed, since a template's inputs are known only once it is chosen. */
   readonly rawArguments: string[];
   readonly template?: string | undefined;

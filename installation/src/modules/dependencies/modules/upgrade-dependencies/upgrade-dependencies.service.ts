@@ -5,11 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  ExecutionService,
-  stderrOf,
-  SupervisorService,
-} from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 
 import { UpdateReuiSkillService } from "../installed-skills/modules/update-reui-skill/update-reui-skill.service";
 
@@ -98,7 +94,7 @@ export class UpgradeDependenciesService {
 
     if (added.status !== 0 || written.status !== 0) {
       throw new Error(
-        `Could not record the working tree: ${stderrOf(added)}${stderrOf(written)}`.trim(),
+        `Could not record the working tree: ${this.execution.stderrOf(added)}${this.execution.stderrOf(written)}`.trim(),
       );
     }
 
@@ -109,7 +105,7 @@ export class UpgradeDependenciesService {
   private tail(
     result: Pick<ExecutionResult, "failure" | "stderr" | "stdout">,
   ): string {
-    const stderr = stderrOf(result);
+    const stderr = this.execution.stderrOf(result);
     const text = stderr.trim() === "" ? result.stdout : stderr;
 
     return text
@@ -135,7 +131,7 @@ export class UpgradeDependenciesService {
       const result = this.git(args);
 
       if (result.status !== 0) {
-        return `git ${args.join(" ")} exited ${String(result.status)}: ${stderrOf(result).trim()}`;
+        return `git ${args.join(" ")} exited ${String(result.status)}: ${this.execution.stderrOf(result).trim()}`;
       }
     }
 
@@ -157,7 +153,7 @@ export class UpgradeDependenciesService {
 
       return {
         status: sequence.status,
-        stderr: stderrOf(sequence),
+        stderr: this.execution.stderrOf(sequence),
         stdout: sequence.stdout,
       };
     }

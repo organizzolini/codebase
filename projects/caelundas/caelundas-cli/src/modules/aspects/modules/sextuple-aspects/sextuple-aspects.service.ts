@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
 
 import { SextupleAspectsComposerService } from "./sextuple-aspects-composer.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type { AspectBodies } from "../../aspects.types";
 import type { ComposeHexagramsArguments } from "./sextuple-aspects.types";
 import type { Moment } from "moment-timezone";

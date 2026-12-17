@@ -3,20 +3,23 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { aspectBodies as majorAspectBodies } from "../../../caelundas/caelundas.constants";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveAspectService } from "../../../progressive/progressive-aspect.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectEphemerisService } from "../calculation/aspect-ephemeris.service";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { aspectBodies as majorAspectBodies } from "../../aspects.constants";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
+import { AspectEphemerisService } from "../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { ProgressiveAspectService } from "../aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 
-import { MajorAspectEventService } from "./major-aspect-event.service";
-import { MajorAspectProgressiveService } from "./major-aspect-progressive.service";
 import { MajorAspectsService } from "./major-aspects.service";
+import { MajorAspectEventService } from "./modules/major-aspect-event/major-aspect-event.service";
+import { MajorAspectProgressiveService } from "./modules/major-aspect-progressive/major-aspect-progressive.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  Body,
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
 
 describe(MajorAspectsService, () => {
   let service: MajorAspectsService;
@@ -25,6 +28,7 @@ describe(MajorAspectsService, () => {
   const testingModuleOptions = {
     imports: [EphemerisModule],
     providers: [
+      EphemerisConstantsService,
       MajorAspectEventService,
       MajorAspectProgressiveService,
       AspectEphemerisService,

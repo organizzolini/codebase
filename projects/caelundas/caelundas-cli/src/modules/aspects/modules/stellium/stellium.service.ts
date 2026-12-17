@@ -1,25 +1,25 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { aspectBodies as stelliumBodies } from "../../../caelundas/caelundas.constants";
-import { bodyDisplayName } from "../../../caelundas/caelundas.types";
+import { bodyDisplayName } from "../../../ephemeris/ephemeris.utilities";
+import { symbolByBody } from "../../../ephemeris/symbol-ephemeris.constants";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
 import {
-  symbolByBody,
-  symbolByStellium,
-} from "../../../caelundas/symbol-caelundas.constants";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { PHASE_WORD_PATTERN } from "../../aspects.constants";
-import { AspectGraphService } from "../calculation/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+  PHASE_WORD_PATTERN,
+  aspectBodies as stelliumBodies,
+} from "../../aspects.constants";
+import { symbolByStellium } from "../../symbol-aspects.constants";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import {
   MINIMUM_STELLIUM_BODIES,
   stelliumNameBySize,
 } from "./stellium.constants";
 
-import type { Aspect, Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { AspectBodies } from "../../aspects.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
+import type { Aspect, AspectBodies } from "../../aspects.types";
 import type { StelliumPhase } from "./stellium.types";
 import type { Moment } from "moment-timezone";
 

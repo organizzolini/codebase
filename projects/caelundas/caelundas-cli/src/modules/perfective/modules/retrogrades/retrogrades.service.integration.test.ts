@@ -3,19 +3,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  MARGIN_MINUTES,
-  retrogradeBodies,
-} from "../../../caelundas/caelundas.constants";
+import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { BoundarySearchModule } from "../../../ephemeris/modules/boundary-search/boundary-search.module";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { MARGIN_MINUTES, retrogradeBodies } from "../../perfective.constants";
 
 import { RetrogradesService } from "./retrogrades.service";
 
-import type { RetrogradeBody } from "../../../caelundas/caelundas.types";
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type { RetrogradeBody } from "../../perfective.types";
 
 /**
  * Integration tests for planetary station detection (retrograde and direct).

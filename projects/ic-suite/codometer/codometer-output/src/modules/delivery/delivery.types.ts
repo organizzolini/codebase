@@ -1,10 +1,10 @@
 // 🏷️ Types
 
-import type { ResolvedJsonDestination } from "../json/json.types";
+import type { ResolvedJsonDestination } from "./modules/json/json.types";
 import type {
   MeasurementScope,
   ResolvedMarkdownDestination,
-} from "../markdown/markdown.types";
+} from "./modules/markdown/markdown.types";
 import type {
   CodeStatisticsResult,
   CodometerCompression,

@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
 import { EventsService } from "../events/events.service";
-import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
 import { TagsService } from "../tags/tags.service";
 
 import { ViewsResolver } from "./views.resolver";

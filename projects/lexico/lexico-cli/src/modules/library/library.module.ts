@@ -10,7 +10,7 @@ import { LibraryService } from "./library.service";
 import { CorpusScriptorumEcclesiasticorumLatinorumLibraryService } from "./modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service";
 import { EpigraphikDatenbankClaussSlabyLibraryService } from "./modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service";
 import { LatinLibraryBuilderService } from "./modules/latin-library/latin-library-builder.service";
-import { LatinLibraryService } from "./modules/latin-library/latin-library.service";
+import { LatinLibraryProviderService } from "./modules/latin-library/latin-library-provider.service";
 import { PerseusLibraryTextExtractionService } from "./modules/perseus/perseus-library-text-extraction.service";
 import { PerseusLibraryService } from "./modules/perseus/perseus-library.service";
 
@@ -29,21 +29,21 @@ import type { LibrarySourceProvider } from "./library.types";
     CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
     EpigraphikDatenbankClaussSlabyLibraryService,
     LatinLibraryBuilderService,
-    LatinLibraryService,
+    LatinLibraryProviderService,
     PerseusLibraryService,
     PerseusLibraryTextExtractionService,
     {
       inject: [
         CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
         EpigraphikDatenbankClaussSlabyLibraryService,
-        LatinLibraryService,
+        LatinLibraryProviderService,
         PerseusLibraryService,
       ],
       provide: LIBRARY_PROVIDERS_TOKEN,
       useFactory: (
         corpusScriptorumEcclesiasticorumLatinorum: CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
         epigraphikDatenbankClaussSlaby: EpigraphikDatenbankClaussSlabyLibraryService,
-        latinLibrary: LatinLibraryService,
+        latinLibrary: LatinLibraryProviderService,
         perseus: PerseusLibraryService,
       ): LibrarySourceProvider[] => {
         return [

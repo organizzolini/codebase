@@ -1,24 +1,17 @@
 import { Injectable } from "@nestjs/common";
+import _ from "lodash";
 import moment from "moment-timezone";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  MARGIN_MINUTES,
-  retrogradeBodies,
-} from "../../../caelundas/caelundas.constants";
-import {
-  bodyDisplayName,
-  capitalize,
-} from "../../../caelundas/caelundas.types";
-import {
-  symbolByBody,
-  symbolByOrbitalDirection,
-} from "../../../caelundas/symbol-caelundas.constants";
+import { BoundarySearchService } from "../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
-import { BoundarySearchService } from "../../../ephemeris/modules/boundary-search/boundary-search.service";
+import { bodyDisplayName } from "../../../ephemeris/ephemeris.utilities";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
+import { symbolByBody } from "../../../ephemeris/symbol-ephemeris.constants";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { MARGIN_MINUTES, retrogradeBodies } from "../../perfective.constants";
+import { symbolByOrbitalDirection } from "../../symbol-perfective.constants";
 
 import {
   STATION_SCAN_PADDING_MINUTES,
@@ -26,13 +19,10 @@ import {
   STATION_SEARCH_STEP_MINUTES,
 } from "./retrogrades.constants";
 
-import type {
-  OrbitalDirection,
-  RetrogradeBody,
-} from "../../../caelundas/caelundas.types";
+import type { SweepWindow } from "../../../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
-import type { SweepWindow } from "../../../ephemeris/modules/boundary-search/boundary-search.types";
+import type { OrbitalDirection, RetrogradeBody } from "../../perfective.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -179,7 +169,7 @@ export class RetrogradesService {
     ephemeris: CoordinateEphemeris,
     minute: Moment,
   ): number[] {
-    return Array.from({ length: MARGIN_MINUTES }, (_, index) => {
+    return Array.from({ length: MARGIN_MINUTES }, (_entry, index) => {
       const date = minute.clone().add(index + 1, "minutes");
       return this.ephemerisService.getCoordinateFromEphemeris(
         ephemeris,
@@ -196,7 +186,7 @@ export class RetrogradesService {
     ephemeris: CoordinateEphemeris,
     minute: Moment,
   ): number[] {
-    return Array.from({ length: MARGIN_MINUTES }, (_, index) => {
+    return Array.from({ length: MARGIN_MINUTES }, (_entry, index) => {
       const date = minute.clone().subtract(MARGIN_MINUTES - index, "minutes");
       return this.ephemerisService.getCoordinateFromEphemeris(
         ephemeris,
@@ -264,7 +254,7 @@ export class RetrogradesService {
   }): DetectedCalendarEvent {
     const { body, direction, timestamp } = args;
     const bodyCapitalized = bodyDisplayName(body);
-    const description = `${bodyCapitalized} Stationary ${capitalize(direction)}`;
+    const description = `${bodyCapitalized} Stationary ${_.upperFirst(direction)}`;
 
     return {
       description,

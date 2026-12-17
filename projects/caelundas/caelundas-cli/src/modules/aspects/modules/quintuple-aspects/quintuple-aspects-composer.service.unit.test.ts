@@ -4,18 +4,20 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { QuintupleAspectsComposerService } from "./quintuple-aspects-composer.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
 
 describe(QuintupleAspectsComposerService, () => {
   let service: QuintupleAspectsComposerService;
 
   const testingModuleOptions = {
     mocks: [CompoundPhaseService, ProgressiveCompoundEventService, MathService],
+    providers: [AspectGraphService],
   };
 
   beforeAll(async () => {

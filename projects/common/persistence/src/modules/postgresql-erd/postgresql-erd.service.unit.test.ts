@@ -121,7 +121,7 @@ describe(PostgresqlErdService, () => {
   it("adds a name-only relation target without following its relations", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdService);
     const model = await instance.readModel([
-      "testing/fixtures/postgresql-erd/external-owner.entities.ts",
+      "testing/fixtures/postgresql-erd/external/external-owner.entities.ts",
     ]);
 
     expect(model.entities).toStrictEqual([

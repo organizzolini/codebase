@@ -5,21 +5,21 @@ import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
 import { LexemesResolver } from "./lexemes.resolver";
 import { LexemesService } from "./lexemes.service";
-import { FormsService } from "./modules/forms/forms.service";
-import { InflectionsService } from "./modules/inflections/inflections.service";
+import { FormsModule } from "./modules/forms/forms.module";
+import { InflectionsModule } from "./modules/inflections/inflections.module";
 
 /**
  * Module providing dictionary lexeme lookup services and resolvers.
  */
 @Module({
   controllers: [],
-  exports: [FormsService, InflectionsService, LexemesService],
-  imports: [GraphqlServerModule, TypeOrmModule.forFeature([Lexeme])],
-  providers: [
-    FormsService,
-    InflectionsService,
-    LexemesResolver,
-    LexemesService,
+  exports: [FormsModule, InflectionsModule, LexemesService],
+  imports: [
+    FormsModule,
+    GraphqlServerModule,
+    InflectionsModule,
+    TypeOrmModule.forFeature([Lexeme]),
   ],
+  providers: [LexemesResolver, LexemesService],
 })
 export class LexemesModule {}

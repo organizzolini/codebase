@@ -4,7 +4,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * What callidescope-cli is held to, measured rather than assumed.
  *
  * Fifteen frames is a command-line host's real shape: an argument list, a
- * configuration, a trace, and the report it renders. Eleven is the widest
+ * configuration, a trace, and the report it renders. Eight is the widest
  * callable in it.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
@@ -18,7 +18,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 11,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 15,
   },
 };

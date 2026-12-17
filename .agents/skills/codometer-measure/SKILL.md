@@ -59,17 +59,17 @@ none turns another on.
 
 ## Which reference to open
 
-| When you need to                                                          | Open                                                |
-| ------------------------------------------------------------------------- | --------------------------------------------------- |
-| Pick flags, name a config, send output somewhere, run several directories | [running.md](references/running.md)                 |
-| Read the JSON report's metrics, limits, and failures                      | [report.md](references/report.md)                   |
-| Act on a breach, a stale report, or a run that failed                     | [failures.md](references/failures.md)               |
-| Write a config file, exclusions, or inputs                                | [configuration.md](references/configuration.md)     |
-| Add or change a limit, or address a metric                                | [limits.md](references/limits.md)                   |
-| Count files, patterns, or declarations                                    | [counters.md](references/counters.md)               |
-| Budget the length of comment blocks                                       | [comment-budgets.md](references/comment-budgets.md) |
-| Cap directory breadth or depth                                            | [tree-ceilings.md](references/tree-ceilings.md)     |
-| Declare JSON or markdown output, or a custom `write`                      | [outputs.md](references/outputs.md)                 |
+| When you need to                                                          | Open                                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Pick flags, name a config, send output somewhere, run several directories | [running.md](references/running.md)                          |
+| Read the JSON report's metrics, limits, and failures                      | [report.md](references/report.md)                            |
+| Act on a breach, a stale report, or a run that failed                     | [failures.md](references/failures.md)                        |
+| Write a config file, exclusions, or inputs                                | [configuration.md](references/configuration.md)              |
+| Add or change a limit, or address a metric                                | [limits.md](references/limits.md)                            |
+| Count files, patterns, or declarations                                    | [counters.md](references/counters/counters.md)               |
+| Budget the length of comment blocks                                       | [comment-budgets.md](references/counters/comment-budgets.md) |
+| Cap directory breadth or depth                                            | [tree-ceilings.md](references/counters/tree-ceilings.md)     |
+| Declare JSON or markdown output, or a custom `write`                      | [outputs.md](references/outputs.md)                          |
 
 After a measurement, judge what a change added with the `codometer-review`
 skill.

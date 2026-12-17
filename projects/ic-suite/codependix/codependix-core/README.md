@@ -7,8 +7,8 @@
 One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`, and the run that drives them:
 
 - Boundaries: `boundaries/`, with `boundaries/modules/boundary-check/`, evaluate rules against a graph and check every level of a workspace.
-- File imports: `file-imports-workspace-graph/`, `python/`, and `typescript/` build file-level import graphs.
-- NestJS modules: `module-graph/`, `nestjs-modules-workspace-graph/`, and `nestjs-project/` explore containers and build module graphs.
+- File imports: `run/modules/file-imports-workspace-graph/`, `python/`, and `typescript/` build file-level import graphs.
+- NestJS modules: `module-graph/`, `run/modules/nestjs-modules-workspace-graph/`, and `nestjs-project/` explore containers and build module graphs.
 - Nx projects: `neighborhood/` and `workspace-graph/` read the Nx project graph.
 - The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. A refusal raised while resolving the mode or format or building the context is returned as a `rejection`, never thrown; `failure` is only a fault in the tool. A refusal raised before any run starts, such as the commander `--config` parser's, stays the host's. The analysis services beneath it still log the inputs they skip through `LoggerService`.
 
@@ -114,9 +114,9 @@ like a typo.
 
 ## The two halves, and the one seam between them
 
-`src/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
+`src/modules/run/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
 `BoundaryGraph` and a list of rules go in, and violations come out.
-`src/modules/boundaries/modules/boundary-check/` is what turns a real workspace into those graphs
+`src/modules/run/modules/boundaries/modules/boundary-check/` is what turns a real workspace into those graphs
 — one adapter per level, plus the orchestration around them.
 
 `BoundaryGraph` is the seam, and it is deliberately not any of the four real

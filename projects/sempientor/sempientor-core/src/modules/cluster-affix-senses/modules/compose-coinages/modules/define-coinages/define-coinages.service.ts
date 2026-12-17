@@ -13,22 +13,22 @@ import { groupDescriptions } from "../../compose-coinages.utilities";
 
 import {
   AWAITING_SQL,
+  DEFINE_INSTRUCTIONS,
   DEFINE_TIER,
   defineCoinagesInputSchema,
+  definitionEntrySchema,
   definitionsSchema,
+  ECHO_WORDS,
   FAILURE_REASONS,
+  MAX_DEFINITION_LENGTH,
   SET_DEFINITION_SQL,
 } from "./define-coinages.constants";
-import {
-  checkDefinition,
-  definitionPrompt,
-  interpretReply,
-} from "./define-coinages.utilities";
 
 import type { Model } from "../../../../../model/model.types";
 import type { PartRow } from "../../compose-coinages.types";
 import type {
   AwaitingCoinage,
+  CheckedDefinition,
   DefineCoinagesInput,
   DefineCoinagesSummary,
   DefineContext,
@@ -97,7 +97,9 @@ export class DefineCoinagesService {
     tally.requests += 1;
 
     const named =
-      reply === undefined ? undefined : interpretReply(reply, group.length);
+      reply === undefined
+        ? undefined
+        : this.interpretReply(reply, group.length);
 
     for (const [index, reading] of group.entries()) {
       const reason =
@@ -135,6 +137,23 @@ export class DefineCoinagesService {
     );
   }
 
+  /** The sentences of the instructions as lower-case words, those long enough to be recognised. */
+  private instructionSentences(): string[] {
+    return DEFINE_INSTRUCTIONS.split(/[.\n]/u)
+      .map((sentence) => this.words(sentence).join(" "))
+      .filter((sentence) => this.words(sentence).length >= ECHO_WORDS);
+  }
+
+  /** The text on one line with its whitespace collapsed, trimmed. */
+  private oneLine(text: string): string {
+    return text.replaceAll(/\s+/gu, " ").trim();
+  }
+
+  /** The text on one line with no angle brackets, so it cannot open or close a tag. */
+  private plain(text: string): string {
+    return this.oneLine(text.replaceAll(/[<>]/gu, ""));
+  }
+
   /** Records one reading's definition; the reason it was not, or undefined. */
   private async recordOne(
     reading: Described,
@@ -142,7 +161,7 @@ export class DefineCoinagesService {
   ): Promise<string | undefined> {
     if (text === undefined) return FAILURE_REASONS.missing;
 
-    const checked = checkDefinition(text);
+    const checked = this.checkDefinition(text);
 
     if ("reason" in checked) return checked.reason;
 
@@ -163,7 +182,7 @@ export class DefineCoinagesService {
       const { output } = await this.model.generateStructured(
         DEFINE_TIER,
         definitionsSchema,
-        definitionPrompt(group),
+        this.definitionPrompt(group),
       );
 
       return output;
@@ -176,7 +195,33 @@ export class DefineCoinagesService {
     }
   }
 
+  /** The lower-case words of a text, without punctuation. */
+  private words(text: string): string[] {
+    return text
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}']+/u)
+      .filter((word) => word !== "");
+  }
+
   // 🌎 Public Methods
+
+  /** A reply's text as one trimmed line, or the reason it cannot be a definition. */
+  checkDefinition(text: string): CheckedDefinition {
+    const definition = this.oneLine(text);
+
+    if (definition === "") return { reason: FAILURE_REASONS.empty };
+
+    if (definition.length > MAX_DEFINITION_LENGTH) {
+      return { reason: FAILURE_REASONS.tooLong };
+    }
+
+    if (/[<>]/u.test(definition)) return { reason: FAILURE_REASONS.markup };
+
+    if (this.echoesInstructions(definition))
+      return { reason: FAILURE_REASONS.echo };
+
+    return { definition };
+  }
 
   /** Writes definitions for approved readings from where the last run of the same arguments stopped; a quota or budget stop is no error. */
   async defineCoinages(
@@ -208,5 +253,53 @@ export class DefineCoinagesService {
       version: this.model.generationVersion,
       written: tally.written,
     };
+  }
+
+  /** The request for one group: the instructions, then each candidate in its own numbered tag. */
+  definitionPrompt(group: readonly Described[]): string {
+    return [
+      DEFINE_INSTRUCTIONS,
+      ...group.map(
+        ({ description, form }, index) =>
+          `<candidate n="${index + 1}">\n${this.plain(form)}\nParts: ${this.plain(description)}\n</candidate>`,
+      ),
+    ].join("\n\n");
+  }
+
+  /** Whether the text repeats a stretch of the instructions, or is one. */
+  echoesInstructions(text: string): boolean {
+    const spoken = this.words(text).join(" ");
+
+    return this.instructionSentences().some(
+      (sentence) =>
+        spoken.includes(sentence) ||
+        (this.words(spoken).length >= ECHO_WORDS && sentence.includes(spoken)),
+    );
+  }
+
+  /** Each position's first definition in the reply; a position it does not name stays undefined. */
+  interpretReply(
+    output: z.output<typeof definitionsSchema>,
+    size: number,
+  ): (string | undefined)[] {
+    const named = Array.from(
+      { length: size },
+      (): string | undefined => undefined,
+    );
+
+    for (const entry of output.definitions) {
+      const parsed = definitionEntrySchema.safeParse(entry);
+      // An entry that does not fit names position -1, which no group has.
+      const { candidate, definition } = parsed.success
+        ? parsed.data
+        : { candidate: 0, definition: "" };
+      const index = candidate - 1;
+
+      if (index >= 0 && index < size && named[index] === undefined) {
+        named[index] = definition;
+      }
+    }
+
+    return named;
   }
 }

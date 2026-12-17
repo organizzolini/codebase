@@ -15,7 +15,7 @@ subpath exports.
 | `@codebase/testing/setup`       | The shared Vitest setup file, which the base config lists                                                    | nothing in the workspace         |
 | `@codebase/testing/end-to-end`  | Tarball sandbox and Verdaccio plugin runners that test packed packages as a consumer installs them           | `@codebase/processes`, Verdaccio |
 | `@codebase/testing/file-system` | The `mockFileSystem` factory helper, kept free of `node:fs` imports                                          | nothing in the workspace         |
-| `@codebase/testing/nestjs`      | The testing-module builder, module-wiring assertions, and the Nx workspace tree                              | `@codebase/observability`        |
+| `@codebase/testing/nestjs`      | The testing-module builder, the module boot, and the Nx workspace tree                                       | `@codebase/observability`        |
 | `@codebase/testing/react`       | The route-render helper and the `createServerFn` and `matchMedia` stand-ins                                  | TanStack Router                  |
 | `@codebase/testing/react/setup` | The shared jsdom setup                                                                                       | Testing Library                  |
 
@@ -203,10 +203,9 @@ closes it once the test finishes, so "boots the root module" is one line.
 `buildTestingModule` always provides a deep mock of observability's
 `LoggerService`, and a dependency nothing provides fails the build, so
 resolving the class is itself the wiring check an "is defined" test used to
-stand in for. `@codebase/testing/nestjs` also exports `expectModuleProvides`,
-`expectModuleExports`, and `expectModuleImports` to assert a module's
-`@Module` metadata without reading it by hand. `expectLoggerContext`, which
-builds the class the same way and asserts its logger context, comes from
+stand in for. A module gets no test of its own: a service test that resolves
+the class, or the root module's boot, proves its wiring. `expectLoggerContext`,
+which builds the class the same way and asserts its logger context, comes from
 [`@codebase/observability/testing`](../observability/README.md#testing-helpers).
 
 ### Recipes by test kind
@@ -214,7 +213,7 @@ builds the class the same way and asserts its logger context, comes from
 | Kind            | Reach for                                                                                                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Command         | `buildTestingModule`, `mockErrorLogEntries`, `setErrorLogFilePath`, `answerPrompts`, `captureOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
-| Module          | `bootModule`, `expectModuleProvides`, `expectModuleExports`, `expectModuleImports`                                                                                                   |
+| Module          | `bootModule`                                                                                                                                                                         |
 | Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `mockDates`                                                                              |
 | End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output                                                           |
 | Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                                                                             |

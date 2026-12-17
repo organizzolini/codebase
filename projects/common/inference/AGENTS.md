@@ -60,7 +60,7 @@ imports `CheckpointerModule.forRoot({ project })`.
   `{ configuration, threadId }`: a UUID unless one is given and the config that
   makes a graph save under it. The shutdown hook ends the pool. LangGraph.js hands
   `config.metadata` to `put` but does not copy it into the checkpoint's
-  metadata, so the saver is wrapped (`withConfigMetadata`) to merge it in;
+  metadata, so `CheckpointerService` wraps the saver, in a private step, to merge it in;
   without that a thread cannot be found again by what it is about.
 - `thread`: `ThreadModule.forRoot({ project })` provides `ThreadService`, which reads
   threads back and knows nothing of any graph. It is a top-level module, not a

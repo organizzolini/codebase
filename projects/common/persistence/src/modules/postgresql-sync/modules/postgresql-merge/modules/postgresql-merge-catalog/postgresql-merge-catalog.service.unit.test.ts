@@ -35,8 +35,13 @@ describe(PostgresqlMergeCatalogService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlMergeCatalogService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      PostgresqlMergeCatalogService,
+      { providers: [PostgresqlTablesService] },
+    );
+
+    expect(instance).toBeInstanceOf(PostgresqlMergeCatalogService);
   });
 
   it("reads each table's columns and match key from the target", async () => {

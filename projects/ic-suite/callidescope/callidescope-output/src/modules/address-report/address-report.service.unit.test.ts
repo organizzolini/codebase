@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { buildStackFrame } from "../../../testing/mocks";
-import { MermaidReportService } from "../report/mermaid-report.service";
+import { MermaidReportService } from "../report/modules/mermaid-report/mermaid-report.service";
 import { ReportService } from "../report/report.service";
 
 import { AddressReportService } from "./address-report.service";

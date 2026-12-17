@@ -5,8 +5,7 @@ import { RunService } from "@codependix/core";
 import { GateService } from "../../modules/gate/gate.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
 
-import type { GateVerdict } from "../../modules/gate/gate.types";
-import type { GateExecutorOptions } from "./executor.types";
+import type { GateOptions, GateVerdict } from "../../modules/gate/gate.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /**
@@ -14,7 +13,7 @@ import type { ExecutorContext } from "@nx/devkit";
  * boundary in a dependency is only a note here.
  */
 export default async function gateExecutor(
-  options: GateExecutorOptions,
+  options: GateOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
   const targetConfiguration =

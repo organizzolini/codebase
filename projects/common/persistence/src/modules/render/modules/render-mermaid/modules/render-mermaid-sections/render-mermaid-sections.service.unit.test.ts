@@ -31,8 +31,10 @@ describe(RenderMermaidSectionsService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(sectionsService).toBeInstanceOf(RenderMermaidSectionsService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderMermaidSectionsService);
+
+    expect(instance).toBeInstanceOf(RenderMermaidSectionsService);
   });
 
   describe("render-mermaid sections utilities", () => {

@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   resolveAddressService,
   resolveOptionsService,
-} from "../plugin/plugin-context.utilities";
-import { resolveExecutorScope } from "../plugin/plugin.utilities";
+} from "../../plugin-context.utilities";
+import { resolveExecutorScope } from "../../plugin.utilities";
 
 import type { AddressExecutorOptions } from "./address.types";
 import type { ExecutorContext } from "@nx/devkit";

@@ -1,4 +1,4 @@
-import type { EventGroupNode } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   EventGroupKeyFieldsFragment,
   FacetFieldsFragment,

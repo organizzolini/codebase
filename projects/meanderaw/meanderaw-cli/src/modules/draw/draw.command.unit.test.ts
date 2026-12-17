@@ -20,13 +20,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CharacteristicsService } from "../characteristics/characteristics.service";
 import { CorpusService } from "../corpus/corpus.service";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
 import { DrawCommand } from "./draw.command";
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
-import { DrawEnumerationService } from "./modules/enumeration/draw-enumeration.service";
-import { DrawIndexService } from "./modules/index/draw-index.service";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
+import { DrawIndexService } from "./modules/draw-index/draw-index.service";
 
-import type { MeanderPageContent } from "./modules/index/draw-index.types";
+import type { MeanderPageContent } from "./modules/draw-index/draw-index.types";
 import type { CharacteristicRecord, Meander } from "@codebase/meanderaw-db";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type {
@@ -98,6 +99,10 @@ describe(DrawCommand, () => {
       {
         provide: CorpusService,
         useValue: createMock<CorpusService>({ ingest }),
+      },
+      {
+        provide: HistoricalCorpusService,
+        useValue: createMock<HistoricalCorpusService>({ entries: () => [] }),
       },
       {
         provide: MeanderawDatabaseAggregatesService,

@@ -312,11 +312,86 @@ describe(ResearchService, () => {
       stagePages(built, [
         { text: prose("a"), url: "not a url" },
         { duplicate: true, text: prose("b"), url: "not a url" },
+        { text: prose("c"), url: "not a url#top" },
+      ]);
+
+      const sources = await built.service.gatherSources(QUERY);
+
+      expect(sources.map((source) => source.position)).toStrictEqual([1, 3]);
+    });
+
+    it("drops the fragment, the tracking parameters and a trailing slash: the address becomes https://a.test/page", async () => {
+      const built = await build();
+      stagePages(built, [
+        {
+          text: prose("a"),
+          url: "https://a.test/page/?srsltid=abc&utm_source=x#top",
+        },
+        { duplicate: true, text: prose("b"), url: "https://a.test/page" },
       ]);
 
       const sources = await built.service.gatherSources(QUERY);
 
       expect(sources.map((source) => source.position)).toStrictEqual([1]);
+      expect(built.logger.warn).toHaveBeenCalledWith(
+        "⚠️ Skipped https://a.test/page: the same page as result 1",
+      );
+    });
+
+    it("keeps the parameters that name the page: the address becomes https://a.test/page?section=2", async () => {
+      const built = await build();
+      stagePages(built, [
+        {
+          text: prose("a"),
+          url: "https://a.test/page?section=2&utm_medium=y",
+        },
+        {
+          duplicate: true,
+          text: prose("b"),
+          url: "https://a.test/page?section=2",
+        },
+        { text: prose("c"), url: "https://a.test/page" },
+      ]);
+
+      const sources = await built.service.gatherSources(QUERY);
+
+      expect(sources.map((source) => source.position)).toStrictEqual([1, 3]);
+      expect(built.logger.warn).toHaveBeenCalledWith(
+        "⚠️ Skipped https://a.test/page?section=2: the same page as result 1",
+      );
+    });
+
+    it("keeps the root path: with and without its slash the address becomes https://a.test/", async () => {
+      const built = await build();
+      stagePages(built, [
+        { text: prose("a"), url: "https://a.test/" },
+        { duplicate: true, text: prose("b"), url: "https://a.test" },
+        {
+          duplicate: true,
+          text: prose("c"),
+          url: "https://a.test/?utm_source=x#top",
+        },
+      ]);
+
+      const sources = await built.service.gatherSources(QUERY);
+
+      expect(sources.map((source) => source.position)).toStrictEqual([1]);
+    });
+
+    it("compares an address that is not a URL as it was written", async () => {
+      const built = await build();
+      stagePages(built, [
+        { text: prose("a"), url: "not a url" },
+        { duplicate: true, text: prose("b"), url: "not a url" },
+        { text: prose("c"), url: "not a url#top" },
+      ]);
+
+      const sources = await built.service.gatherSources(QUERY);
+
+      expect(sources.map((source) => source.position)).toStrictEqual([1, 3]);
+      expect(built.logger.warn).toHaveBeenCalledWith(
+        "⚠️ Skipped not a url: the same page as result 1",
+      );
     });
 
     it("skips a page whose text matches an earlier page", async () => {

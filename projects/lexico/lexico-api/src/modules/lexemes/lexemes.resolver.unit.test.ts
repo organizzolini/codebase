@@ -16,9 +16,11 @@ import { LexemesResolver } from "./lexemes.resolver";
 import { LexemesService } from "./lexemes.service";
 import { FormsService } from "./modules/forms/forms.service";
 import { InflectionsService } from "./modules/inflections/inflections.service";
-import { LexemeArguments } from "./modules/lexeme-queries/lexeme-arguments.entities";
-import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
-import { LexemesArguments } from "./modules/lexeme-queries/lexemes-arguments.entities";
+import {
+  LexemeArguments,
+  LexemesArguments,
+  LexemeType,
+} from "./modules/lexeme-queries/lexeme-queries.entities";
 
 describe(LexemesResolver, () => {
   const mapper = new LexemesService(

@@ -1,6 +1,6 @@
 import { Column, Entity, ManyToOne } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 import { ErdDepartment } from "./department.entities";
 

@@ -100,6 +100,22 @@ export class ClusterAffixSensesService {
     ]);
   }
 
+  /** The planned clusters of a morpheme, each with the definition its signature was given. */
+  private async plannedClusters(
+    manager: EntityManager,
+    plan: MorphemePlan,
+    definitions: WriteOptions["definitions"],
+  ): Promise<DefinedCluster[]> {
+    return planClusters(
+      plan.planned.map(({ cluster }) => cluster),
+      await this.storedSenses(manager, plan.morpheme.id),
+      plan.occurrences,
+    ).map((entry) => ({
+      ...entry,
+      definition: definitions.get(entry.signature),
+    }));
+  }
+
   /** The embedded senses of the words split on the morpheme: a stable sample of at most `maximumSenses`. */
   private async readSenses(
     morphemeId: string,
@@ -132,26 +148,18 @@ export class ClusterAffixSensesService {
     ]);
   }
 
-  /** Stores the planned clusters in order, keeping rows of identical ones; returns how many it kept. */
-  private async rewrite(
+  /** Drops the senses the plan no longer has, moves the kept ones, and refreshes their words; returns how many it kept. */
+  private async retain(
     manager: EntityManager,
-    plan: MorphemePlan,
-    { definitions, force }: WriteOptions,
-  ): Promise<{ definitionsWritten: number; kept: number }> {
-    const { id: morphemeId } = plan.morpheme;
-    const planned = planClusters(
-      plan.planned.map(({ cluster }) => cluster),
-      await this.storedSenses(manager, morphemeId),
-      plan.occurrences,
-    ).map((entry) => ({
-      ...entry,
-      definition: definitions.get(entry.signature),
-    }));
+    morphemeId: string,
+    planned: readonly DefinedCluster[],
+  ): Promise<number> {
     const kept = planned.flatMap(({ kept: sense, position }) =>
       sense === undefined
         ? []
         : [{ id: sense.id, moved: sense.position !== position, position }],
     );
+
     await manager.query(
       `delete from morpheme_senses where morpheme_id = $1 and id <> all($2::uuid[])`,
       [morphemeId, kept.map(({ id }) => id)],
@@ -166,16 +174,28 @@ export class ClusterAffixSensesService {
         sense === undefined ? [] : cluster.assignments,
       ),
     );
+
+    return kept.length;
+  }
+
+  /** Stores the planned clusters in order, keeping rows of identical ones; returns how many it kept. */
+  private async rewrite(
+    manager: EntityManager,
+    plan: MorphemePlan,
+    { definitions, force }: WriteOptions,
+  ): Promise<{ definitionsWritten: number; kept: number }> {
+    const planned = await this.plannedClusters(manager, plan, definitions);
+    const kept = await this.retain(manager, plan.morpheme.id, planned);
     const updated = await this.updateKept(manager, planned, force);
     const fresh = planned.filter(({ kept: sense }) => sense === undefined);
 
-    await this.writeNew(manager, morphemeId, fresh);
+    await this.writeNew(manager, plan.morpheme.id, fresh);
 
     return {
       definitionsWritten:
         updated +
         fresh.filter(({ definition }) => definition !== undefined).length,
-      kept: kept.length,
+      kept,
     };
   }
 
@@ -274,17 +294,16 @@ export class ClusterAffixSensesService {
       return;
     }
 
-    const defined = fresh.map(({ definition }) => definition);
+    await this.writeNewSenses(manager, morphemeId, fresh);
+    await this.writeNewMembers(manager, morphemeId, fresh);
+  }
 
-    await manager.query(NEW_SENSES_SQL, [
-      morphemeId,
-      fresh.map(({ position }) => position),
-      fresh.map(({ partsOfSpeech }) => partsOfSpeech.join(",")),
-      defined.map((entry) => entry?.definition ?? null),
-      defined.map((entry) => entry?.model ?? null),
-      defined.map((entry) => entry?.version ?? null),
-    ]);
-
+  /** Inserts the word morphemes the new senses cover, each at its sense's position. */
+  private async writeNewMembers(
+    manager: EntityManager,
+    morphemeId: string,
+    fresh: readonly DefinedCluster[],
+  ): Promise<void> {
     const members = fresh.flatMap(({ cluster, position }) =>
       cluster.assignments.map((assignment) => ({ ...assignment, position })),
     );
@@ -294,6 +313,24 @@ export class ClusterAffixSensesService {
       members.map(({ wordMorphemeId }) => wordMorphemeId),
       members.map(({ position }) => position),
       members.map(({ wordSenseId }) => wordSenseId),
+    ]);
+  }
+
+  /** Inserts the new senses with their parts of speech and definitions. */
+  private async writeNewSenses(
+    manager: EntityManager,
+    morphemeId: string,
+    fresh: readonly DefinedCluster[],
+  ): Promise<void> {
+    const defined = fresh.map(({ definition }) => definition);
+
+    await manager.query(NEW_SENSES_SQL, [
+      morphemeId,
+      fresh.map(({ position }) => position),
+      fresh.map(({ partsOfSpeech }) => partsOfSpeech.join(",")),
+      defined.map((entry) => entry?.definition ?? null),
+      defined.map((entry) => entry?.model ?? null),
+      defined.map((entry) => entry?.version ?? null),
     ]);
   }
 

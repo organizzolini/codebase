@@ -12,9 +12,9 @@ import {
   startEventsApplication,
   tagCalendarEvent,
 } from "../../../testing/events-application";
-import { SEEDED_METRIC_SLUGS } from "../../../testing/metric-catalog";
-import { measureGroups } from "../../../testing/metric-groups";
-import { tagRepository } from "../../../testing/tag-repository";
+import { SEEDED_METRIC_SLUGS } from "../../../testing/metrics/metric-catalog";
+import { measureGroups } from "../../../testing/metrics/metric-groups";
+import { tagRepository } from "../../../testing/tags/tag-repository";
 
 import type {
   EventsApplication,
@@ -24,7 +24,7 @@ import type {
 import type {
   MeasuredGroup,
   MeasuredValue,
-} from "../../../testing/metric-groups";
+} from "../../../testing/metrics/metric-groups";
 import type { Tag } from "@codebase/caelundas-db";
 
 /** An input variable, as a client writes it. */

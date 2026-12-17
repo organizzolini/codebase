@@ -1,4 +1,4 @@
-import { escapeMarkdown } from "../render-dictionary/render-dictionary.utilities";
+import { escapeMarkdown } from "../../compose-coinages.utilities";
 
 import {
   MARKDOWN_SENSES_SHOWN,
@@ -8,14 +8,14 @@ import {
   SEMANT_SYNTHESIS_KEYS,
 } from "./semant.constants";
 
+import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesize-definitions.types";
 import type {
   AffixSense,
   MorphemeInSequence,
   MorphemeSequence,
   MorphemizedWord,
   WordSense,
-} from "../morphemize-word/morphemize-word.types";
-import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesize-definitions.types";
+} from "./modules/morphemize-word/morphemize-word.types";
 import type {
   SemantDictionaryEntry,
   SemantFormat,

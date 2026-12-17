@@ -1,14 +1,9 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In } from "typeorm";
 
 import { GraphqlServerService } from "@codebase/interface";
 import { CodeService, DrawingService } from "@codebase/meanderaw-core";
-import {
-  Characteristic,
-  Meander,
-  MeanderCharacteristic,
-} from "@codebase/meanderaw-db";
+import { Meander } from "@codebase/meanderaw-db";
 
 import {
   cursorSchema,
@@ -16,25 +11,21 @@ import {
   MAXIMUM_SVG_REPEATS,
   meandersArgumentsSchema,
   NO_FILTER,
-  SHAPE_SORT_FIELDS,
   svgRepeatsSchema,
 } from "./meanders.constants";
-import { MeanderAggregateService } from "./modules/aggregates/meander-aggregate.service";
-import { MeanderFilterService } from "./modules/filters/meander-filter.service";
-import { SortDirection } from "./modules/sorting/sort-direction.entities";
+import { MeanderAggregateService } from "./modules/meander-aggregate/meander-aggregate.service";
+import { MeanderFilterService } from "./modules/meander-filter/meander-filter.service";
+import { MeanderSortService } from "./modules/meander-sort/meander-sort.service";
+import { SortDirection } from "./modules/meander-sort/sort-direction.entities";
 
 import type { MeanderConnection } from "./meander-connection.entities";
 import type { MeanderEntity } from "./meanders.entities";
+import type { Cursor, MeandersArguments } from "./meanders.types";
+import type { CompiledMeanderFilter } from "./modules/meander-filter/meander-filter.types";
 import type {
-  Cursor,
-  MeandersArguments,
   SortOrder,
-  SortTarget,
   SortValue,
-} from "./meanders.types";
-import type { MeanderCharacteristicValueEntity } from "./modules/characteristics/meander-characteristic-value.entities";
-import type { CompiledMeanderFilter } from "./modules/filters/meander-filter.types";
-import type { MeanderSortInput } from "./modules/sorting/meander-sort.entities";
+} from "./modules/meander-sort/meander-sort.types";
 import type { GraphQLData } from "@codebase/interface";
 import type { Repository, SelectQueryBuilder } from "typeorm";
 
@@ -46,14 +37,12 @@ export class MeandersService {
   constructor(
     @InjectRepository(Meander)
     private readonly meanderRepository: Repository<Meander>,
-    @InjectRepository(Characteristic)
-    private readonly characteristicRepository: Repository<Characteristic>,
-    @InjectRepository(MeanderCharacteristic)
-    private readonly bridgeRepository: Repository<MeanderCharacteristic>,
     @Inject(MeanderAggregateService)
     private readonly aggregateService: MeanderAggregateService,
     @Inject(MeanderFilterService)
     private readonly filterService: MeanderFilterService,
+    @Inject(MeanderSortService)
+    private readonly sortService: MeanderSortService,
     @Inject(CodeService) private readonly codeService: CodeService,
     @Inject(DrawingService) private readonly drawingService: DrawingService,
     @Inject(GraphqlServerService)
@@ -81,7 +70,7 @@ export class MeandersService {
     const beyond = order.direction === SortDirection.DESC ? "<" : ">";
 
     query.andWhere(
-      this.isCode(order.target)
+      this.sortService.isCode(order.target)
         ? `meander.code ${beyond} :cursorCode`
         : `(${expression} ${beyond} :cursorValue OR (${expression} = :cursorValue AND meander.code > :cursorCode))`,
       { cursorCode: cursor.code, cursorValue: cursor.value },
@@ -99,7 +88,7 @@ export class MeandersService {
     const expressions: string[] = [];
 
     for (const [index, { target }] of orders.entries()) {
-      expressions.push(this.joinSort(query, index, target));
+      expressions.push(this.sortService.joinSort(query, index, target));
     }
 
     this.applyCursor(query, cursor, {
@@ -121,7 +110,7 @@ export class MeandersService {
       }
     }
 
-    return orders.some(({ target }) => this.isCode(target))
+    return orders.some(({ target }) => this.sortService.isCode(target))
       ? query
       : query.addOrderBy("meander.code", "ASC");
   }
@@ -179,90 +168,6 @@ export class MeandersService {
     }
 
     return cursor;
-  }
-
-  /** Whether the sort orders by the Code itself, which no tie can follow. */
-  private isCode(target: SortTarget): boolean {
-    return target.kind === "shape" && target.column === "code";
-  }
-
-  /** The SQL a sort target orders by, joining its bridge when it needs one. */
-  private joinSort(
-    query: SelectQueryBuilder<Meander>,
-    index: number,
-    target: SortOrder["target"],
-  ): string {
-    if (target.kind === "shape") {
-      return `meander.${target.column}`;
-    }
-
-    const expression = `COALESCE(bridge${index}.value, 0)`;
-
-    query
-      .leftJoin(
-        MeanderCharacteristic,
-        `bridge${index}`,
-        `bridge${index}.characteristicId = :characteristicId${index} AND bridge${index}.meanderId = meander.id`,
-        { [`characteristicId${index}`]: target.characteristicId },
-      )
-      .addSelect(expression, `sort_value${index}`);
-
-    return expression;
-  }
-
-  /** The orders the sorts name, or Code order alone when none is named. */
-  private async resolveOrders(
-    sorts: readonly MeanderSortInput[],
-  ): Promise<SortOrder[]> {
-    const orders: SortOrder[] = [];
-
-    for (const entry of sorts) {
-      orders.push({
-        direction: entry.direction,
-        target: await this.resolveTarget(entry),
-      });
-    }
-
-    return orders.length === 0
-      ? [
-          {
-            direction: SortDirection.ASC,
-            target: { column: "code", kind: "shape" },
-          },
-        ]
-      : orders;
-  }
-
-  /** Reads what the sort names, refusing a field that is neither shape nor characteristic. */
-  private async resolveTarget(sort: MeanderSortInput): Promise<SortTarget> {
-    const column = SHAPE_SORT_FIELDS.find((field) => field === sort.field);
-
-    if (column !== undefined) {
-      return { column, kind: "shape" };
-    }
-
-    const characteristic = await this.characteristicRepository.findOneBy({
-      key: sort.field,
-    });
-
-    if (characteristic === null) {
-      throw new BadRequestException(`Cannot sort by "${sort.field}".`);
-    }
-
-    return { characteristicId: characteristic.id, kind: "characteristic" };
-  }
-
-  /** The value a cursor holds for one row: its own column, or the joined characteristic. */
-  private sortValue(
-    meander: Meander,
-    target: SortTarget,
-    joined: SortValue | undefined,
-  ): null | SortValue | undefined {
-    if (target.kind === "shape") {
-      return meander[target.column];
-    }
-
-    return joined;
   }
 
   // 🌎 Public Methods
@@ -328,7 +233,7 @@ export class MeandersService {
       field: primary?.field ?? "code",
       filter: filterHash,
     });
-    const orders = await this.resolveOrders(sorts);
+    const orders = await this.sortService.resolveOrders(sorts);
     const { entities, raw } = await this.buildQuery({ cursor, filter, orders })
       .offset(offset)
       .limit(first + 1)
@@ -358,7 +263,7 @@ export class MeandersService {
             value:
               firstOrder === undefined
                 ? null
-                : this.sortValue(
+                : this.sortService.sortValue(
                     meander,
                     firstOrder.target,
                     raw[index]?.sort_value0,
@@ -370,37 +275,5 @@ export class MeandersService {
       hasPreviousPage: (after !== null && after !== undefined) || offset > 0,
       totalCount: await this.count(filter),
     });
-  }
-
-  /**
-   * The non-zero values each meander holds, in the order of the ids, in two
-   * reads however many ids: the catalog, then the bridge rows.
-   */
-  async findCharacteristicsFor(
-    meanderIds: readonly string[],
-  ): Promise<GraphQLData<MeanderCharacteristicValueEntity>[][]> {
-    const catalog = await this.characteristicRepository.find({
-      order: { key: "ASC" },
-    });
-    const rows = await this.bridgeRepository.find({
-      where: {
-        characteristicId: In(catalog.map(({ id }) => id)),
-        meanderId: In([...meanderIds]),
-      },
-    });
-    const values = new Map(
-      rows.map((row) => [
-        `${row.characteristicId}:${row.meanderId}`,
-        row.value,
-      ]),
-    );
-
-    return meanderIds.map((meanderId) =>
-      catalog.flatMap(({ id, isPattern, key, name }) => {
-        const value = values.get(`${id}:${meanderId}`);
-
-        return value === undefined ? [] : [{ isPattern, key, name, value }];
-      }),
-    );
   }
 }

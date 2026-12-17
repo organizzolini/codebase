@@ -1,6 +1,6 @@
-import type { MetricGroupNode } from "../metrics/metrics.types";
-import type { Page } from "../paging/paging.types";
-import type { EventSelection } from "../selecting/selecting.types";
+import type { Page } from "../events/modules/paging/paging.types";
+import type { EventSelection } from "../events/modules/selecting/selecting.types";
+import type { MetricGroupNode } from "../metrics/modules/metrics-tree/metrics-tree.types";
 import type { TagIndex } from "../tags/tags.types";
 
 // 🏷️ Types

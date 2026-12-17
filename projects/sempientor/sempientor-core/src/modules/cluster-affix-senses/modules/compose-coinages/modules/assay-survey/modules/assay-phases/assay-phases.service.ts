@@ -15,12 +15,12 @@ import {
   JUDGE_TIER,
   MeaningEmbeddingCountError,
 } from "../../../../compose-coinages.constants";
-import { ScoreCoinagesService } from "../../../score-coinages/score-coinages.service";
 
 import {
   EMBEDDED_AFTER_SQL,
   NEW_SENSE_SIMILARITY,
   PENDING_EMBEDS_SQL,
+  READING_JUDGE_INSTRUCTIONS,
   readingJudgmentsSchema,
   SENSE_WORDS_SQL,
   STORE_EMBEDDINGS_SQL,
@@ -28,13 +28,14 @@ import {
   STORE_PLACEMENTS_SQL,
   UNJUDGED_SQL,
 } from "./assay-phases.constants";
-import { applyReadingJudgments, readingPrompt } from "./assay-phases.utilities";
+import { ScoreCoinagesService } from "./modules/score-coinages/score-coinages.service";
 
 import type { Model } from "../../../../../../../model/model.types";
 import type {
   JudgedBatch,
   PendingReading,
   PlacedBatch,
+  RatedReading,
 } from "./assay-phases.types";
 import type { z } from "zod";
 
@@ -62,6 +63,25 @@ export class AssayPhasesService {
 
   // 🔏 Private Methods
 
+  /** The text on one line with no angle brackets, so it cannot open or close a tag. */
+  private plain(text: string): string {
+    return text.replaceAll(/[\r\n]+/gu, " ").replaceAll(/[<>]/gu, "");
+  }
+
+  /** What the judge is shown of a reading. */
+  private readingText(reading: PendingReading): string {
+    const nearest =
+      reading.nearestLemma === null
+        ? "Nearest existing word: none found"
+        : `Nearest existing word: ${this.plain(reading.nearestLemma)} (similarity ${(reading.nearestSimilarity ?? 0).toFixed(2)})`;
+
+    return [
+      this.plain(reading.form),
+      `Meaning: ${this.plain(reading.gloss ?? reading.form)}`,
+      nearest,
+    ].join("\n");
+  }
+
   /** The judge's structured reply to a group, or nothing when it fits no schema; other errors surface. */
   private async reply(
     group: readonly PendingReading[],
@@ -70,7 +90,7 @@ export class AssayPhasesService {
       const { output } = await this.model.generateStructured(
         JUDGE_TIER,
         readingJudgmentsSchema,
-        readingPrompt(group),
+        this.readingPrompt(group),
       );
 
       return output;
@@ -84,6 +104,24 @@ export class AssayPhasesService {
   }
 
   // 🌎 Public Methods
+
+  /** The ratings the reply gave, by reading; one missing, repeated or outside the group is left out. */
+  applyReadingJudgments(
+    group: readonly PendingReading[],
+    output: z.output<typeof readingJudgmentsSchema>,
+  ): RatedReading[] {
+    const rated = new Map<string, RatedReading>();
+
+    for (const { rating, reading, verdict } of output.judgments) {
+      const found = group[reading - 1];
+
+      if (found !== undefined && !rated.has(found.id)) {
+        rated.set(found.id, { id: found.id, rating, verdict });
+      }
+    }
+
+    return [...rated.values()];
+  }
 
   /** Embeds the next readings still lacking a gloss embedding by the model, best first, and returns how many. */
   async embedGlosses(surveyId: string, limit: number): Promise<number> {
@@ -136,7 +174,7 @@ export class AssayPhasesService {
 
     const reply = await this.reply(group);
     const rated =
-      reply === undefined ? [] : applyReadingJudgments(group, reply);
+      reply === undefined ? [] : this.applyReadingJudgments(group, reply);
 
     if (rated.length > 0) {
       const ids = rated.map(({ id }) => id);
@@ -195,5 +233,16 @@ export class AssayPhasesService {
     ]);
 
     return { count: readings.length, last: readings.at(-1)?.id ?? null };
+  }
+
+  /** The request for one group: the instructions, then each reading in its own numbered tag. */
+  readingPrompt(group: readonly PendingReading[]): string {
+    return [
+      READING_JUDGE_INSTRUCTIONS,
+      ...group.map(
+        (reading, index) =>
+          `<reading n="${index + 1}">\n${this.readingText(reading)}\n</reading>`,
+      ),
+    ].join("\n\n");
   }
 }

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 
@@ -13,13 +14,9 @@ import {
   BudgetSpentError,
   GRAPH_RUN_THREAD_LIMIT,
   LINE_BATCH_SIZE,
+  RECURSION_HEADROOM,
 } from "./graph-runs.constants";
-import {
-  batchRecursionLimit,
-  isBatchSnapshot,
-  readLineBatch,
-  stableHash,
-} from "./graph-runs.utilities";
+import { LineBatchesService } from "./modules/line-batches/line-batches.service";
 
 import type {
   BatchGraph,
@@ -48,6 +45,7 @@ export class GraphRunsService {
 
   constructor(
     private readonly checkpointer: CheckpointerService,
+    private readonly lineBatches: LineBatchesService,
     private readonly threads: ThreadService,
   ) {}
 
@@ -57,6 +55,31 @@ export class GraphRunsService {
 
   // 🔏 Private Methods
 
+  /** The `recursionLimit` that lets a run take `budget` batches: unbounded when `null`. */
+  private batchRecursionLimit(budget: null | number): number {
+    return (budget ?? Number.MAX_SAFE_INTEGER) + RECURSION_HEADROOM;
+  }
+
+  /** Whether a thread snapshot holds the batch loop's state. */
+  private isBatchSnapshot<State extends BatchState>(
+    value: unknown,
+  ): value is { readonly values: BatchGraphState<State> } {
+    if (!this.isRecord(value) || !this.isRecord(value["values"])) {
+      return false;
+    }
+
+    const { values } = value;
+
+    return (
+      this.isRecord(values["batch"]) && typeof values["finished"] === "boolean"
+    );
+  }
+
+  /** Whether the value is a plain object, not an array or `null`. */
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+
   /** The thread's saved batch state and whether it finished. */
   private async readState<State extends BatchState>(
     graph: BatchGraph<State>,
@@ -64,11 +87,33 @@ export class GraphRunsService {
   ): Promise<BatchGraphState<State>> {
     const snapshot: unknown = await graph.getState(configuration);
 
-    if (!isBatchSnapshot<State>(snapshot)) {
+    if (!this.isBatchSnapshot<State>(snapshot)) {
       throw new TypeError("The thread holds no batch state");
     }
 
     return snapshot.values;
+  }
+
+  /** A SHA-256 of the value as JSON with every object's keys sorted, so key order never matters. */
+  private stableHash(value: unknown): string {
+    return createHash("sha256")
+      .update(
+        JSON.stringify(value, (_key, entry: unknown) =>
+          this.withSortedKeys(entry),
+        ),
+      )
+      .digest("base64url");
+  }
+
+  /** The value with its keys in order where it is an object, else unchanged. */
+  private withSortedKeys(value: unknown): unknown {
+    return this.isRecord(value)
+      ? Object.fromEntries(
+          Object.entries(value).toSorted(([left], [right]) =>
+            left.localeCompare(right),
+          ),
+        )
+      : value;
   }
 
   // 🌎 Public Methods
@@ -124,7 +169,7 @@ export class GraphRunsService {
     answer: object,
   ): Promise<void> {
     const { configuration } = this.checkpointer.startThread({
-      argumentsKey: stableHash(input),
+      argumentsKey: this.stableHash(input),
       command,
     });
     const graph = await this.batchLoop<OnceState>({
@@ -142,7 +187,7 @@ export class GraphRunsService {
         batch: { answer: null, budget: null, cursor: null, processed: 0 },
         finished: false,
       },
-      { ...configuration, recursionLimit: batchRecursionLimit(null) },
+      { ...configuration, recursionLimit: this.batchRecursionLimit(null) },
     );
   }
 
@@ -151,7 +196,7 @@ export class GraphRunsService {
     arguments: input,
     command,
   }: GraphRunKey): Promise<GraphRun> {
-    const metadata = { argumentsKey: stableHash(input), command };
+    const metadata = { argumentsKey: this.stableHash(input), command };
     const found = await this.threads.listThreads({
       limit: GRAPH_RUN_THREAD_LIMIT,
       metadata,
@@ -180,7 +225,7 @@ export class GraphRunsService {
     const { configuration, resumed, threadId } = await this.resumeOrStart(key);
     const bounded = {
       ...configuration,
-      recursionLimit: batchRecursionLimit(budget),
+      recursionLimit: this.batchRecursionLimit(budget),
     };
     let stoppedBy: GraphRunOutcome<State>["stoppedBy"];
 
@@ -239,7 +284,11 @@ export class GraphRunsService {
       nextBatch: async ({ cursor, processed }) => {
         resumedFrom ??= processed;
 
-        const batch = await readLineBatch(file, Number(cursor ?? 0), batchSize);
+        const batch = await this.lineBatches.read(
+          file,
+          Number(cursor ?? 0),
+          batchSize,
+        );
 
         if (batch.lines.length === 0) {
           return "done";

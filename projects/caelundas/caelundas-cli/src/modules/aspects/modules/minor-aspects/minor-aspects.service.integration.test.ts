@@ -3,21 +3,24 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { aspectBodies as minorAspectBodies } from "../../../caelundas/caelundas.constants";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveAspectService } from "../../../progressive/progressive-aspect.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectEphemerisService } from "../calculation/aspect-ephemeris.service";
-import { AspectEventFormattingService } from "../formatting/aspect-event-formatting.service";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { aspectBodies as minorAspectBodies } from "../../aspects.constants";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
+import { AspectEphemerisService } from "../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { AspectEventFormattingService } from "../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
+import { ProgressiveAspectService } from "../aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 
-import { MinorAspectsEventService } from "./minor-aspects-event.service";
-import { MinorAspectsProgressiveService } from "./minor-aspects-progressive.service";
 import { MinorAspectsService } from "./minor-aspects.service";
+import { MinorAspectsEventService } from "./modules/minor-aspects-event/minor-aspects-event.service";
+import { MinorAspectsProgressiveService } from "./modules/minor-aspects-progressive/minor-aspects-progressive.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  Body,
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
 
 /**
  * Integration tests for minor aspect phase detection.
@@ -90,6 +93,7 @@ describe("minor-aspects.events integration", () => {
     const { instance } = await buildTestingModule(MinorAspectsService, {
       imports: [EphemerisModule],
       providers: [
+        EphemerisConstantsService,
         MinorAspectsEventService,
         MinorAspectsProgressiveService,
         AspectEphemerisService,

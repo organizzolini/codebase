@@ -204,9 +204,11 @@ set.
 
 ## Inputs
 
-Each entry in `inputs` is a JSON Schema fragment. Only `properties` and
-`required` are read — enough to know an input's name, whether it must be
-supplied, and what to say when prompting for it.
+Each entry in `inputs` is a JSON Schema fragment. An input is required unless
+its fragment sets `optional: true`. Hosts read that marker with
+`describeInputs`, which returns the required names, the optional names, and
+the fragments with the marker removed. An optional input is never prompted for,
+and a template that names it renders empty when nobody supplied it.
 
 Authoring them by hand is verbose, so deriving them from a schema library is
 the usual approach:
@@ -215,11 +217,20 @@ the usual approach:
 import { z } from "zod";
 
 function defineInputs(shape: z.ZodRawShape) {
-  return z.toJSONSchema(z.object(shape)).properties ?? {};
+  const schema = z.toJSONSchema(z.object(shape));
+  const required = schema.required ?? [];
+
+  return Object.fromEntries(
+    Object.entries(schema.properties ?? {}).map(([name, fragment]) => [
+      name,
+      required.includes(name) ? fragment : { ...fragment, optional: true },
+    ]),
+  );
 }
 
 inputs: defineInputs({
   name: z.string().describe("Module name in kebab-case"),
+  parent: z.string().optional().describe("Unit to nest under"),
   project: z.string().describe("Parent project name in kebab-case"),
 });
 ```

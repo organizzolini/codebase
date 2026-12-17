@@ -5,11 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  ExecutionService,
-  requireVariable,
-  stderrOf,
-} from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { NEWLY_PUBLISHED_FILE } from "../release-group/release-group.constants";
 import { ReleaseGroupService } from "../release-group/release-group.service";
@@ -118,7 +114,7 @@ export class LinkPackagesService {
         linkingMessage(specifier, context.repository),
         ...(created.status === 0
           ? []
-          : [`❌ ${specifier}: ${stderrOf(created).trim()}`]),
+          : [`❌ ${specifier}: ${this.execution.stderrOf(created).trim()}`]),
       ],
       succeeded: created.status === 0,
     };
@@ -152,7 +148,10 @@ export class LinkPackagesService {
   /** Reads every input the step needs, failing on the first one unset. */
   private readInputs(): LinkInputs {
     const read = (name: keyof Environment): string =>
-      requireVariable(name, this.configService.get(name, { infer: true }));
+      this.execution.requireVariable(
+        name,
+        this.configService.get(name, { infer: true }),
+      );
 
     return {
       output: read("GITHUB_OUTPUT"),
@@ -197,7 +196,9 @@ export class LinkPackagesService {
       ]);
 
       if (fetched.status !== 0) {
-        throw new Error(`❌ ${specifier}: ${stderrOf(fetched).trim()}`);
+        throw new Error(
+          `❌ ${specifier}: ${this.execution.stderrOf(fetched).trim()}`,
+        );
       }
 
       return `sha256:${hash("sha256", fs.readFileSync(tarball))}`;

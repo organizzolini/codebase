@@ -4,14 +4,15 @@ import { vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
-import { resetFollowing } from "../src/components/querying/query-bar/components/query-data/components/data-follow/calendar-follow.utilities";
+import { resetFollowing } from "../src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
 import { getRouter } from "../src/router";
 
-import {
-  type CalendarApi,
-  type CalendarApiOptions,
-  serveCalendarApi,
-} from "./calendar/calendar-api";
+import { serveCalendarApi } from "./calendar/calendar-api/calendar-api";
+
+import type {
+  CalendarApi,
+  CalendarApiOptions,
+} from "./calendar/calendar-api/calendar-api";
 
 // The real root renders a whole `<html>` document, which cannot mount inside
 // the `<div>` a test renders into, so routes are rendered under a bare root.

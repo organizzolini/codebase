@@ -10,7 +10,7 @@ import {
   readRejectionHeadline,
 } from "../callidescope/callidescope.constants";
 
-import { RenderLimitsService } from "./render-limits.service";
+import { RenderLimitsService } from "./modules/render-limits/render-limits.service";
 
 import type { LimitsCommandOptions } from "./limits.types";
 import type { LogData } from "@codebase/observability";

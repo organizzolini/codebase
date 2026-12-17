@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
 
 import { FilteringService } from "./filtering.service";
-import { EventFilterCalendarFieldsService } from "./modules/predicates/event-filter-calendar-fields.service";
-import { EventFilterNumbersService } from "./modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "./modules/values/event-filter-values.service";
+import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { TagIndex } from "../tags/tags.types";

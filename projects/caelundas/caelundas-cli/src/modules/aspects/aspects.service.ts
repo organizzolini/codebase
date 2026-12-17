@@ -3,21 +3,21 @@ import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bodies } from "../caelundas/caelundas.constants";
-import { isAspect } from "../caelundas/caelundas.types";
+import { bodies } from "../ephemeris/symbol-ephemeris.constants";
 
+import { AspectEdgesService } from "./aspect-edges.service";
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
   PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
   SIMPLE_ASPECT_DETECTORS_TOKEN,
 } from "./aspects.constants";
-import { AspectEdgesService } from "./modules/calculation/aspect-edges.service";
+import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 
-import type { Aspect, Body } from "../caelundas/caelundas.types";
+import type { SweepWindow } from "../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../ephemeris/ephemeris.types";
-import type { SweepWindow } from "../ephemeris/modules/boundary-search/boundary-search.types";
+import type { Body, CoordinateEphemeris } from "../ephemeris/ephemeris.types";
 import type {
+  Aspect,
   AspectBodies,
   CompositeAspectDetector,
   ProgressiveAspectDetector,
@@ -46,6 +46,7 @@ export class AspectsService {
     private readonly progressiveAspectDetectors: ProgressiveAspectDetector[],
     private readonly aspectEdgesService: AspectEdgesService,
     private readonly logger: LoggerService,
+    private readonly aspectsUtilitiesService: AspectsUtilitiesService,
   ) {
     this.logger.setContext(AspectsService.name);
   }
@@ -186,7 +187,9 @@ export class AspectsService {
     if (!isForming && !isDissolving) return null;
     const eventBodies = this.extractEventBodies(cats, lowercaseBodies);
     if (eventBodies.length !== 2) return null;
-    const aspect = cats.find((c): c is Aspect => isAspect(c));
+    const aspect = cats.find((c): c is Aspect =>
+      this.aspectsUtilitiesService.isAspectName(c),
+    );
     const body1 = eventBodies[0];
     const body2 = eventBodies[1];
     if (!aspect || !body1 || !body2) return null;

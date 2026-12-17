@@ -17,8 +17,11 @@ import { PythonImportsService } from "./modules/python-imports/python-imports.se
 import { WorkspaceGraphsService } from "./modules/workspace-graphs/workspace-graphs.service";
 
 import type { GraphRunContext } from "../run-context/run-context.types";
-import type { GraphTypePassOutcome, MapRunResult } from "./graph-run.types";
-import type { WorkspaceGraphRunOutcome } from "./modules/workspace-graphs/workspace-graphs.types";
+import type {
+  GraphTypePassOutcome,
+  MapRunResult,
+  WorkspaceGraphRunOutcome,
+} from "./graph-run.types";
 import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/interface";
 import type { CombinedGraphExports } from "@codependix/output";
 

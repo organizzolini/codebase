@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-import { describeError } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { LinkPackagesService } from "./link-packages.service";
 
@@ -24,6 +24,7 @@ export class LinkPackagesCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly execution: ExecutionService,
     private readonly linkPackagesService: LinkPackagesService,
     private readonly logger: LoggerService,
   ) {
@@ -44,7 +45,7 @@ export class LinkPackagesCommand extends CommandRunner {
     try {
       process.exitCode = await this.linkPackagesService.run();
     } catch (error: unknown) {
-      console.error(describeError(error));
+      console.error(this.execution.describeError(error));
       process.exitCode = 1;
     }
   }

@@ -5,9 +5,6 @@
 /** Lines per file batch, which bounds rework after a crash. */
 export const LINE_BATCH_SIZE = 500;
 
-/** The byte that ends a line. */
-export const NEWLINE = 0x0a;
-
 /** Threads of one command and arguments the lookup reads, newest first. */
 export const GRAPH_RUN_THREAD_LIMIT = 100;
 

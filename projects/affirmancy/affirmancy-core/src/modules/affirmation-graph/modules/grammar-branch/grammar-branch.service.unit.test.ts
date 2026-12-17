@@ -152,6 +152,53 @@ describe(GrammarBranchService, () => {
     expect(instance).toBeInstanceOf(GrammarBranchService);
   });
 
+  // The creative tier's answer is parsed with the schema the service hands
+  // it, so the periods a model adds are stripped there, as `rstrip` would.
+  it("asks the creative tier for affirmations stripped of trailing periods", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmations: ["I am strong", "I am calm", "I am free"] },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue([
+      "id-1",
+      "id-2",
+      "id-3",
+    ]);
+
+    await instance.writeGrammar(branchInput());
+
+    const [tier, schema] = inference.generateStructured.mock.calls[0] ?? [];
+
+    expect(tier).toBe("creative");
+    expect(
+      schema?.parse({
+        affirmations: ["I am free.", "I am free...", "I am. free", "Free?"],
+      }),
+    ).toStrictEqual({
+      affirmations: ["I am free", "I am free", "I am. free", "Free?"],
+    });
+    expect(schema?.safeParse({ affirmations: [1] }).success).toBe(false);
+    expect(schema?.safeParse({}).success).toBe(false);
+  });
+
   it("stores the id, grammar, rank, facet and text of every kept affirmation", async () => {
     expect.hasAssertions();
 

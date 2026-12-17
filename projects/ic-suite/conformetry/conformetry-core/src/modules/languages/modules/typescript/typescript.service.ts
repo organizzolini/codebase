@@ -6,8 +6,8 @@ import {
   type SourceFile,
 } from "typescript";
 
-import { TypescriptCommentsService } from "./typescript-comments.service";
-import { TypescriptTreeService } from "./typescript-tree.service";
+import { TypescriptCommentsService } from "./modules/typescript-comments/typescript-comments.service";
+import { TypescriptTreeService } from "./modules/typescript-tree/typescript-tree.service";
 import { TYPESCRIPT_VALIDATOR_DESCRIPTOR } from "./typescript.constants";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";

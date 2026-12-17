@@ -12,4 +12,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **phase**: A word split from the fixture file `aspect-phase-emoji.service.ts`, testing that hyphenated names split into words.
 - **verb**: Lemmatizer step from `wink-lemmatizer` reducing an inflected verb form to its base, as `configuring` to `configure`.
 - **vocabulary**: The sorted list of every word the codebase uses, produced by `VocabularyService.collect` after folding and exclusion.
+
 <!-- coinagerie:end -->

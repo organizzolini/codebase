@@ -2,7 +2,9 @@
 export { GenerationModule } from "./modules/generation/generation.module";
 export { GenerationService } from "./modules/generation/generation.service";
 export type { FormatterAdapter } from "./modules/generation/generation.types";
-export { InstanceDiscoveryDirectoriesService } from "./modules/instance-discovery/instance-discovery-directories.service";
+export { ParentModule } from "./modules/generation/modules/parent/parent.module";
+export { ParentService } from "./modules/generation/modules/parent/parent.service";
+export type { FolderReader } from "./modules/generation/modules/parent/parent.types";
 export { InstanceDiscoveryModule } from "./modules/instance-discovery/instance-discovery.module";
 export { InstanceDiscoveryService } from "./modules/instance-discovery/instance-discovery.service";
 export type {
@@ -19,39 +21,33 @@ export type {
   UnmatchedInstance,
   UnmatchedReason,
 } from "./modules/instance-discovery/instance-discovery.types";
-export { InstanceGroupModule } from "./modules/instance-group/instance-group.module";
-export { InstanceGroupService } from "./modules/instance-group/instance-group.service";
+export { GLOB_SEGMENT_PATTERN } from "./modules/instance-discovery/modules/instance-discovery-directories/instance-discovery-directories.constants";
+export { InstanceDiscoveryDirectoriesService } from "./modules/instance-discovery/modules/instance-discovery-directories/instance-discovery-directories.service";
+export { InstanceGroupModule } from "./modules/instance-discovery/modules/instance-group/instance-group.module";
+export { InstanceGroupService } from "./modules/instance-discovery/modules/instance-group/instance-group.service";
 export { LanguagesModule } from "./modules/languages/languages.module";
 export { LanguagesService } from "./modules/languages/languages.service";
 export type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
+  JsonValue,
   LanguageValidatorDescriptor,
   ResolveValidatorsArguments,
 } from "./modules/languages/languages.types";
 export { DifferencesModule } from "./modules/languages/modules/differences/differences.module";
 export { DifferencesService } from "./modules/languages/modules/differences/differences.service";
-export { FilesModule } from "./modules/languages/modules/files/files.module";
-export { FilesService } from "./modules/languages/modules/files/files.service";
-export type {
-  CheckInstanceFilesArguments,
-  FilesCheckResult,
-} from "./modules/languages/modules/files/files.types";
-export { JsonComparisonService } from "./modules/languages/modules/json/json-comparison.service";
 export { JsonModule } from "./modules/languages/modules/json/json.module";
 export { JsonService } from "./modules/languages/modules/json/json.service";
-export type {
-  JsonComparison,
-  JsonValue,
-} from "./modules/languages/modules/json/json.types";
-export { JupyterNotebookService } from "./modules/languages/modules/jupyter/jupyter-notebook.service";
+export { JsonComparisonService } from "./modules/languages/modules/json/modules/json-comparison/json-comparison.service";
+export type { JsonComparison } from "./modules/languages/modules/json/modules/json-comparison/json-comparison.types";
 export { JupyterModule } from "./modules/languages/modules/jupyter/jupyter.module";
 export { JupyterService } from "./modules/languages/modules/jupyter/jupyter.service";
-export { MarkdownNodesService } from "./modules/languages/modules/markdown/markdown-nodes.service";
-export { MarkdownTreeService } from "./modules/languages/modules/markdown/markdown-tree.service";
+export { JupyterNotebookService } from "./modules/languages/modules/jupyter/modules/jupyter-notebook/jupyter-notebook.service";
 export { MarkdownModule } from "./modules/languages/modules/markdown/markdown.module";
 export { MarkdownService } from "./modules/languages/modules/markdown/markdown.service";
-export { PythonBridgeService } from "./modules/languages/modules/python/python-bridge.service";
+export { MarkdownNodesService } from "./modules/languages/modules/markdown/modules/markdown-nodes/markdown-nodes.service";
+export { MarkdownTreeService } from "./modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service";
+export { PythonBridgeService } from "./modules/languages/modules/python/modules/python-bridge/python-bridge.service";
 export { PythonModule } from "./modules/languages/modules/python/python.module";
 export { PythonService } from "./modules/languages/modules/python/python.service";
 export { EMPTY_TEMPLATE_SCORE } from "./modules/languages/modules/scoring/scoring.constants";
@@ -63,9 +59,9 @@ export type {
 } from "./modules/languages/modules/scoring/scoring.types";
 export { TextModule } from "./modules/languages/modules/text/text.module";
 export { TextService } from "./modules/languages/modules/text/text.service";
-export { TypescriptCommentsService } from "./modules/languages/modules/typescript/typescript-comments.service";
-export { TypescriptNodesService } from "./modules/languages/modules/typescript/typescript-nodes.service";
-export { TypescriptTreeService } from "./modules/languages/modules/typescript/typescript-tree.service";
+export { TypescriptCommentsService } from "./modules/languages/modules/typescript/modules/typescript-comments/typescript-comments.service";
+export { TypescriptNodesService } from "./modules/languages/modules/typescript/modules/typescript-tree/modules/typescript-nodes/typescript-nodes.service";
+export { TypescriptTreeService } from "./modules/languages/modules/typescript/modules/typescript-tree/typescript-tree.service";
 export { TypescriptModule } from "./modules/languages/modules/typescript/typescript.module";
 export { TypescriptService } from "./modules/languages/modules/typescript/typescript.service";
 export { MissingSubstitutionError } from "./modules/rendering/rendering.constants";
@@ -95,23 +91,31 @@ export type {
   PreparedValidationDocument,
   TemplateDefinition,
 } from "./modules/template-discovery/template-discovery.types";
+export { FilesModule } from "./modules/validation/modules/files/files.module";
+export { FilesService } from "./modules/validation/modules/files/files.service";
+export type {
+  CheckInstanceFilesArguments,
+  FilesCheckResult,
+} from "./modules/validation/modules/files/files.types";
 export { RunnerModule } from "./modules/validation/modules/runner/runner.module";
 export { RunnerService } from "./modules/validation/modules/runner/runner.service";
 export type {
   LanguageValidatorResult,
   RunLanguageValidatorArguments,
 } from "./modules/validation/modules/runner/runner.types";
-export { ValidationDeduplicationService } from "./modules/validation/validation-deduplication.service";
-export { ValidationFindingsService } from "./modules/validation/validation-findings.service";
-export { ValidationScoringService } from "./modules/validation/validation-scoring.service";
+export { ValidationDeduplicationService } from "./modules/validation/modules/validation-deduplication/validation-deduplication.service";
+export { ValidationFindingsService } from "./modules/validation/modules/validation-findings/validation-findings.service";
+export { ValidationScoringService } from "./modules/validation/modules/validation-scoring/validation-scoring.service";
+export type {
+  ScoreInstanceArguments,
+  ScoreInstancesArguments,
+} from "./modules/validation/modules/validation-scoring/validation-scoring.types";
 export { ValidationModule } from "./modules/validation/validation.module";
 export { ValidationService } from "./modules/validation/validation.service";
 export type {
   InstanceFileResults,
   RunValidationArguments,
   RunValidationResult,
-  ScoreInstanceArguments,
-  ScoreInstancesArguments,
 } from "./modules/validation/validation.types";
 export type {
   DirectoryEntry,

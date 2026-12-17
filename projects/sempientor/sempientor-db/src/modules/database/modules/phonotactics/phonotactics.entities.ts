@@ -2,6 +2,8 @@ import { Column, Entity, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+// 🧬 Entities
+
 /** Where in a syllable a segment sits. */
 export const syllableSlot = {
   coda: "coda",

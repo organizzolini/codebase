@@ -8,9 +8,9 @@ import {
 } from "@codometer/output";
 import { Module } from "@nestjs/common";
 
-import { ConfigurationListingModule } from "../discovery/modules/configuration-listing/configuration-listing.module";
 import { MeasureModule } from "../measure/measure.module";
 
+import { ConfigurationListingModule } from "./modules/configuration-listing/configuration-listing.module";
 import { DestinationsModule } from "./modules/destinations/destinations.module";
 import { ReportModule } from "./modules/report/report.module";
 import { RunService } from "./run.service";

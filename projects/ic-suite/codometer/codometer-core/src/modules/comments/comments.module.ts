@@ -4,12 +4,12 @@ import { LoggerModule } from "@codebase/observability";
 
 import { CommentsService } from "./comments.service";
 import { LanguageCommentsService } from "./language-comments.service";
-import { CssCommentsService } from "./modules/css/css-comments.service";
-import { HashCommentsService } from "./modules/hash/hash-comments.service";
-import { HclCommentsService } from "./modules/hcl/hcl-comments.service";
-import { SqlCommentsService } from "./modules/sql/sql-comments.service";
-import { TypescriptCommentsService } from "./modules/typescript/typescript-comments.service";
-import { YamlCommentsService } from "./modules/yaml/yaml-comments.service";
+import { CssCommentsModule } from "./modules/css-comments/css-comments.module";
+import { HashCommentsModule } from "./modules/hash-comments/hash-comments.module";
+import { HclCommentsModule } from "./modules/hcl-comments/hcl-comments.module";
+import { SqlCommentsModule } from "./modules/sql-comments/sql-comments.module";
+import { TypescriptCommentsModule } from "./modules/typescript-comments/typescript-comments.module";
+import { YamlCommentsModule } from "./modules/yaml-comments/yaml-comments.module";
 
 /**
  * NestJS module that provides comment-length measurement.
@@ -22,24 +22,23 @@ import { YamlCommentsService } from "./modules/yaml/yaml-comments.service";
   controllers: [],
   exports: [
     CommentsService,
-    CssCommentsService,
-    HashCommentsService,
-    HclCommentsService,
+    CssCommentsModule,
+    HashCommentsModule,
+    HclCommentsModule,
     LanguageCommentsService,
-    SqlCommentsService,
-    TypescriptCommentsService,
-    YamlCommentsService,
+    SqlCommentsModule,
+    TypescriptCommentsModule,
+    YamlCommentsModule,
   ],
-  imports: [LoggerModule],
-  providers: [
-    CommentsService,
-    CssCommentsService,
-    HashCommentsService,
-    HclCommentsService,
-    LanguageCommentsService,
-    SqlCommentsService,
-    TypescriptCommentsService,
-    YamlCommentsService,
+  imports: [
+    CssCommentsModule,
+    HashCommentsModule,
+    HclCommentsModule,
+    LoggerModule,
+    SqlCommentsModule,
+    TypescriptCommentsModule,
+    YamlCommentsModule,
   ],
+  providers: [CommentsService, LanguageCommentsService],
 })
 export class CommentsModule {}

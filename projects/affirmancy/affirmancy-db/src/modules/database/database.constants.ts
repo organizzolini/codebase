@@ -1,5 +1,7 @@
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
+import type { ValueTransformer } from "typeorm";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -32,3 +34,17 @@ export const TITLE_CASE_MINOR_WORDS: ReadonlySet<string> = new Set([
   "to",
   "up",
 ]);
+
+/** Reads bigint columns as numbers; Postgres sends them as strings. */
+export const BIGINT_NUMBER_TRANSFORMER = {
+  from: (value: null | number | string): null | number =>
+    value === null ? null : Number(value),
+  to: (value: unknown): unknown => value,
+} satisfies ValueTransformer;
+
+/** Reads numeric columns as numbers; Postgres sends them as strings. */
+export const NUMERIC_NUMBER_TRANSFORMER = {
+  from: (value: null | string): null | number =>
+    value === null ? null : Number(value),
+  to: (value: unknown): unknown => value,
+} satisfies ValueTransformer;

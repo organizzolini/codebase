@@ -1,16 +1,16 @@
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { AspectsUtilitiesService } from "../../src/modules/aspects/modules/utilities/aspects-utilities.service";
-import { aspectBodies } from "../../src/modules/caelundas/caelundas.constants";
-import { isAspect } from "../../src/modules/caelundas/caelundas.types";
+import { aspectBodies } from "../../src/modules/aspects/aspects.constants";
+import { AspectsUtilitiesService } from "../../src/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
 import { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.constants";
 import { runPipelineWindow } from "../pipeline/pipeline-window.functions";
 import { PipelineWindowModule } from "../pipeline/pipeline-window.module";
 
-import type { Aspect, Body } from "../../src/modules/caelundas/caelundas.types";
+import type { Aspect } from "../../src/modules/aspects/aspects.types";
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
+import type { Body } from "../../src/modules/ephemeris/ephemeris.types";
 import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 import type {
   INestApplicationContext,
@@ -42,12 +42,15 @@ const windows = [
 /** The two bodies and the aspect a simple-aspect event names in its tags. */
 function parseSimpleAspect(
   event: DetectedCalendarEvent,
+  aspectsUtilitiesService: AspectsUtilitiesService,
 ): null | { aspect: Aspect; body1: Body; body2: Body } {
   const tags = event.tags.map((tag) => tag.toLowerCase());
   const [body1, body2, ...others] = aspectBodies.filter((body) =>
     tags.includes(body),
   );
-  const aspect = tags.find((tag) => isAspect(tag));
+  const aspect = tags.find((tag): tag is Aspect =>
+    aspectsUtilitiesService.isAspectName(tag),
+  );
   if (!aspect || !body1 || !body2 || others.length > 0) return null;
   return { aspect, body1, body2 };
 }
@@ -114,7 +117,7 @@ describe(
               ),
           )
           .filter((event) => {
-            const parsed = parseSimpleAspect(event);
+            const parsed = parseSimpleAspect(event, aspectsUtilitiesService);
             return (
               parsed === null ||
               aspectsUtilitiesService.isAspect({

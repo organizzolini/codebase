@@ -29,15 +29,15 @@ import {
 } from "../../../../../testing/line-files";
 import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
+import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
+import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
+import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
 import { DeterministicModelService } from "../../../deterministic-model/deterministic-model.service";
 import { EmbeddingWidthError } from "../../../embed-senses/embed-senses.constants";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
-import { IngestionModule } from "../../../ingestion/ingestion.module";
-import { IngestionService } from "../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../model/model.constants";
 import { ModelService } from "../../../model/model.service";
-import { MorphemizeModule } from "../../../morphemize/morphemize.module";
-import { MorphemizeService } from "../../../morphemize/morphemize.service";
 import { SimilarSensesService } from "../../similar-senses.service";
 
 import { MatchMorphemesService } from "./match-morphemes.service";

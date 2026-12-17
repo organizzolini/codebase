@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
+import { UUID_PATTERN } from "../filtering/modules/event-filter-values/event-filter-values.constants";
 
 import type { EventGroupLevel } from "./grouping.types";
 

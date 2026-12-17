@@ -1,0 +1,162 @@
+import { constants } from "sweph";
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { EphemerisUnavailableError } from "../../ephemeris.constants";
+import { bodyDisplayName } from "../../ephemeris.utilities";
+import { bodies } from "../../symbol-ephemeris.constants";
+
+import { EphemerisConstantsService } from "./ephemeris-constants.service";
+
+describe(EphemerisConstantsService, () => {
+  let service: EphemerisConstantsService;
+
+  beforeAll(async () => {
+    const { instance } = await buildTestingModule(EphemerisConstantsService);
+
+    service = instance;
+  });
+
+  describe("isHorizonBody", () => {
+    it("returns true for the Sun and the Moon", () => {
+      expect(service.isHorizonBody("sun")).toBe(true);
+      expect(service.isHorizonBody("moon")).toBe(true);
+    });
+
+    it("returns false for other bodies", () => {
+      expect(service.isHorizonBody("mars")).toBe(false);
+      expect(service.isHorizonBody("north lunar node")).toBe(false);
+    });
+  });
+
+  describe("bodyFromDisplayName", () => {
+    it("inverts bodyDisplayName for every body", () => {
+      for (const body of bodies) {
+        expect(service.bodyFromDisplayName(bodyDisplayName(body))).toBe(body);
+      }
+    });
+
+    it("returns undefined for anything but a canonical display name", () => {
+      expect(service.bodyFromDisplayName("North lunar node")).toBeUndefined();
+      expect(service.bodyFromDisplayName("Forming")).toBeUndefined();
+    });
+  });
+
+  describe("celestial name guards", () => {
+    it("recognizes valid celestial keys", () => {
+      expect(service.isBody("sun")).toBe(true);
+      expect(service.isDecan("1")).toBe(true);
+      expect(service.isLunarPhase("full")).toBe(true);
+      expect(service.isSign("aries")).toBe(true);
+    });
+
+    it("rejects invalid celestial keys", () => {
+      expect(service.isBody("not-a-body")).toBe(false);
+      expect(service.isDecan("4")).toBe(false);
+      expect(service.isLunarPhase("not-a-phase")).toBe(false);
+      expect(service.isSign("not-a-sign")).toBe(false);
+    });
+  });
+
+  describe("isNode", () => {
+    it("returns true for node bodies", () => {
+      expect(service.isNode("north lunar node")).toBe(true);
+      expect(service.isNode("south lunar node")).toBe(true);
+      expect(service.isNode("lunar perigee")).toBe(true);
+    });
+
+    it("returns false for non-node bodies", () => {
+      expect(service.isNode("sun")).toBe(false);
+      expect(service.isNode("moon")).toBe(false);
+    });
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(EphemerisConstantsService);
+
+    expect(instance).toBeInstanceOf(EphemerisConstantsService);
+  });
+
+  describe("getSwissEphemerisConstantForBody", () => {
+    it("returns a constant for a planet", () => {
+      expect(typeof service.getSwissEphemerisConstantForBody("sun")).toBe(
+        "number",
+      );
+    });
+
+    it("returns a constant for an asteroid", () => {
+      expect(typeof service.getSwissEphemerisConstantForBody("ceres")).toBe(
+        "number",
+      );
+    });
+
+    it("throws when no constant is configured", () => {
+      expect(() =>
+        service.getSwissEphemerisConstantForBody("halley" as never),
+      ).toThrow('No Swiss Ephemeris constant for body "halley"');
+    });
+  });
+
+  describe("assertSwissEphemerisResult", () => {
+    const subject = { body: "mars", tool: "calc" };
+
+    it("accepts a calc result computed from the Swiss Ephemeris files", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "", flag: constants.SEFLG_SWIEPH | constants.SEFLG_SPEED },
+          subject,
+        );
+      }).not.toThrow();
+    });
+
+    it("accepts a pheno_ut result, whose flag is the ephemeris alone", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "", flag: constants.SEFLG_SWIEPH },
+          { body: "moon", tool: "pheno_ut" },
+        );
+      }).not.toThrow();
+    });
+
+    it("throws the library's error when the call failed", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "boom", flag: -1 },
+          subject,
+        );
+      }).toThrow("calc failed for mars: boom");
+    });
+
+    it("does not mistake a failure for a fallback", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "boom", flag: -1 },
+          subject,
+        );
+      }).not.toThrow(EphemerisUnavailableError);
+    });
+
+    it("throws when the built-in Moshier ephemeris answered a calc", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          {
+            error:
+              "SwissEph file 'sepl_18.se1' not found\nusing Moshier eph.; ",
+            flag: constants.SEFLG_MOSEPH | constants.SEFLG_SPEED,
+          },
+          subject,
+        );
+      }).toThrow(EphemerisUnavailableError);
+    });
+
+    it("throws when the built-in Moshier ephemeris answered a pheno_ut", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "", flag: constants.SEFLG_MOSEPH },
+          { body: "moon", tool: "pheno_ut" },
+        );
+      }).toThrow("pheno_ut for moon did not use the Swiss Ephemeris files");
+    });
+  });
+});

@@ -12,23 +12,26 @@ import {
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
+import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { MathService } from "../../../ephemeris/modules/math/math.service";
 import {
   ingressBodies as decanIngressBodies,
   ingressBodies as peakIngressBodies,
   ingressBodies as signIngressBodies,
-} from "../../../caelundas/caelundas.constants";
-import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { BoundarySearchModule } from "../../../ephemeris/modules/boundary-search/boundary-search.module";
-import { MathService } from "../../../ephemeris/modules/math/math.service";
+} from "../../perfective.constants";
 
-import { IngressStaysService } from "./ingress-stays.service";
-import { IngressesComposerService } from "./ingresses-composer.service";
 import { IngressesService } from "./ingresses.service";
-import { SignTransitsService } from "./sign-transits.service";
+import { IngressStaysService } from "./modules/ingress-stays/ingress-stays.service";
+import { IngressesComposerService } from "./modules/ingresses-composer/ingresses-composer.service";
+import { SignTransitsService } from "./modules/sign-transits/sign-transits.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  Body,
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
 
 interface ServicePrivate {
   getDecan: (longitude: number) => number;
@@ -56,6 +59,7 @@ describe(IngressesService, () => {
   const testingModuleOptions = {
     imports: [BoundarySearchModule, EphemerisModule],
     providers: [
+      EphemerisConstantsService,
       IngressesComposerService,
       IngressStaysService,
       MathService,

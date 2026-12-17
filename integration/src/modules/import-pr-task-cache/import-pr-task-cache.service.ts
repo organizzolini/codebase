@@ -5,7 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { TaskDatabaseService } from "../task-database/task-database.service";
 
@@ -57,7 +57,7 @@ export class ImportPrTaskCacheService {
     const result = this.execution.execute(["gh", "api", ...args]);
 
     if (result.status !== 0) {
-      throw new Error(stderrOf(result));
+      throw new Error(this.execution.stderrOf(result));
     }
 
     return result.stdout.trim();
@@ -73,7 +73,7 @@ export class ImportPrTaskCacheService {
     );
 
     if (downloaded.status !== 0) {
-      throw new Error(stderrOf(downloaded));
+      throw new Error(this.execution.stderrOf(downloaded));
     }
 
     fs.mkdirSync(unpacked);
@@ -86,7 +86,7 @@ export class ImportPrTaskCacheService {
     ]);
 
     if (unzipped.status !== 0) {
-      throw new Error(stderrOf(unzipped));
+      throw new Error(this.execution.stderrOf(unzipped));
     }
 
     return unpacked;

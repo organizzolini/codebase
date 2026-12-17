@@ -1,17 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
 import { eventFilterGroupSchema } from "./filtering.constants";
-import { EventFilterCalendarFieldsService } from "./modules/predicates/event-filter-calendar-fields.service";
 import {
   CALENDAR_FIELD_IDS,
   CALENDAR_OPERATORS,
   TAG_FIELD_PREFIX,
   TAG_OPERATOR_NAMES,
   TAG_OPERATORS,
-} from "./modules/predicates/event-filter-fields.constants";
-import { EventFilterNumbersService } from "./modules/values/event-filter-numbers.service";
-import { UUID_PATTERN } from "./modules/values/event-filter-values.constants";
-import { EventFilterValuesService } from "./modules/values/event-filter-values.service";
+} from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
+import { UUID_PATTERN } from "./modules/event-filter-values/event-filter-values.constants";
+import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
 import type { TagIndex } from "../tags/tags.types";
 import type {

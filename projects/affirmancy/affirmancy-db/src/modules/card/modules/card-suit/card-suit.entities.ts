@@ -2,8 +2,10 @@ import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
 import { LookupBase } from "../../../subject/modules/lookup-base/lookup-base.entities";
 
-import type { Element } from "../../../element/modules/elemental/modules/element/element.entities";
+import type { Element } from "../../../element/modules/element/element.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /** A tarot suit, or the major arcana, which has no element. */
 @Entity({

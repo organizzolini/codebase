@@ -20,7 +20,7 @@ import type {
   MorphemeInSequence,
   MorphemeSequence,
   WordSense,
-} from "../morphemize-word/morphemize-word.types";
+} from "../semant/modules/morphemize-word/morphemize-word.types";
 import type { synthesisReplySchema } from "./synthesize-definitions.constants";
 import type { CheckedSynthesis } from "./synthesize-definitions.types";
 import type { z } from "zod";

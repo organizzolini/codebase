@@ -1,7 +1,7 @@
 // 🏷️ Types
 
-import type { MorphemeInSequence } from "../morphemize-word/morphemize-word.types";
 import type { Synthesis } from "../synthesize-definitions/synthesize-definitions.types";
+import type { MorphemeInSequence } from "./modules/morphemize-word/morphemize-word.types";
 import type { SEMANT_FORMATS, semantInputSchema } from "./semant.constants";
 import type { z } from "zod";
 

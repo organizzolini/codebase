@@ -11,11 +11,16 @@ import type {
   PlannedBatch,
   RunGateBatchTask,
 } from "../../modules/batch/batch.types";
-import type { GateVerdict } from "../../modules/gate/gate.types";
-import type {
-  GateBatchExecutorArguments,
-  GateExecutorOptions,
-} from "./executor.types";
+import type { GateOptions, GateVerdict } from "../../modules/gate/gate.types";
+import type { ExecutorContext, TaskGraph } from "@nx/devkit";
+
+/** The four arguments Nx passes a batch executor, in order. */
+type GateBatchExecutorArguments = [
+  taskGraph: TaskGraph,
+  options: Record<string, GateOptions>,
+  overrides: GateOptions,
+  context: ExecutorContext,
+];
 
 /** What resolving one task's configuration came to: a task, or its failure. */
 type ResolvedTask = { failure: GateVerdict } | { task: RunGateBatchTask };
@@ -121,7 +126,7 @@ function resolveTask(args: {
   cached: boolean;
   gateService: GateService;
   id: string;
-  options: GateExecutorOptions;
+  options: GateOptions;
   project: string;
   workspaceRoot: string;
 }): ResolvedTask {

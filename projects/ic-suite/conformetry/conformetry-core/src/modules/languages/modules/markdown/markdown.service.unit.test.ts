@@ -5,9 +5,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
-import { MarkdownNodesService } from "./markdown-nodes.service";
-import { MarkdownTreeService } from "./markdown-tree.service";
 import { MarkdownService } from "./markdown.service";
+import { MarkdownNodesService } from "./modules/markdown-nodes/markdown-nodes.service";
+import { MarkdownTreeService } from "./modules/markdown-tree/markdown-tree.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";

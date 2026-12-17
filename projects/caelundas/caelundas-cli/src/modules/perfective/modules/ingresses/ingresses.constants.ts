@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import type { Decan, Sign } from "../../../caelundas/caelundas.types";
+import type { Decan, Sign } from "../../../ephemeris/ephemeris.types";
 
 // 🔑 Public Constants
 

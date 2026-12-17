@@ -13,6 +13,3 @@ export const TYPESCRIPT_VALIDATOR_DESCRIPTOR: LanguageValidatorDescriptor = {
   fileExtensions: TYPESCRIPT_VALIDATOR_FILE_EXTENSIONS,
   name: "typescript",
 };
-
-/** Placeholder comment that any instance comment satisfies. */
-export const TODO_COMMENT_PATTERN = /\bTODO\b/u;

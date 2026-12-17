@@ -5,7 +5,6 @@ import type {
   ProjectLimitsLookup,
 } from "../project-reports/project-reports.types";
 import type {
-  CallableId,
   CallGraphResult,
   CallStack,
   ProjectReport,
@@ -17,32 +16,9 @@ export interface FramedStack {
   readonly frames: readonly StackFrame[];
 }
 
-/** A diagram under construction. Mutable, since stacks add nodes and edges. */
-export interface MermaidDiagram {
-  readonly edges: Set<string>;
-  readonly identifiersByCallable: Map<CallableId, string>;
-  readonly nodes: string[];
-}
-
-/** One project's index row and the scoreboard's bucketing numbers. */
-export interface ProjectIndexRow {
-  readonly deepest: number;
-  readonly headroom: number;
-  readonly limit: number;
-  readonly projectName: string;
-  readonly reactResultCount: number;
-  readonly widest: number;
-}
-
 /** Arguments for rendering only the findings a gate weighs. */
 export interface ReactResultsArguments extends OwnedFindings {
   readonly previewCount: number;
-}
-
-/** Arguments for rendering the per-project index and its scoreboard. */
-export interface RenderProjectIndexArguments {
-  readonly limits: ProjectLimitsLookup;
-  readonly projects: readonly ProjectReport[];
 }
 
 /** Arguments for rendering one project's section. */

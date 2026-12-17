@@ -5,13 +5,14 @@ import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
 
+import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 import { PerseusLibraryService } from "./perseus-library.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
-import type { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
+import type { PerseusMarkdownFile } from "./perseus.types";
 import type { LoggerService } from "@codebase/observability";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { AnyNode } from "domhandler";
@@ -55,6 +56,14 @@ describe(PerseusLibraryService, () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PerseusLibraryService, {
+      mocks: [LibraryService, PerseusLibraryTextExtractionService],
+    });
+
+    expect(instance).toBeInstanceOf(PerseusLibraryService);
   });
 
   it("should initialize the provider instance", () => {

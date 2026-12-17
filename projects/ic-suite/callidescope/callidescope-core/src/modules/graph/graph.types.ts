@@ -4,6 +4,7 @@ import type {
   CallableCollection,
   DiscoveredCallable,
 } from "../callables/callables.types";
+import type { CallEdge, UnresolvedCall } from "./modules/edges/edges.types";
 import type {
   CallableId,
   ReactNodeKind,
@@ -16,6 +17,16 @@ export interface AssembleCallableGraphArguments {
   readonly excludeCallees: readonly string[];
   readonly includeConstructorEdges: boolean;
   readonly workspaceRoot: string;
+}
+
+/** The assembled call graph, indexed both ways. */
+export interface CallGraph {
+  readonly calleeIdsByCaller: ReadonlyMap<CallableId, readonly CallableId[]>;
+  readonly callerIdsByCallee: ReadonlyMap<CallableId, readonly CallableId[]>;
+  readonly edges: readonly CallEdge[];
+  /** Callables holding at least one call that could not be followed. */
+  readonly unresolvedCallerIds: ReadonlySet<CallableId>;
+  readonly unresolvedCalls: readonly UnresolvedCall[];
 }
 
 /** Memoized longest-path result for one strongly connected component. */

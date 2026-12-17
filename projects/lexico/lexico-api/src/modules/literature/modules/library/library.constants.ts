@@ -6,7 +6,7 @@ import {
   LibraryGroupField,
   LibrarySortDirection,
   LibrarySortField,
-} from "./modules/sort/library-sort.entities";
+} from "./modules/sort/sort.entities";
 
 // 🔐 Private Constants
 

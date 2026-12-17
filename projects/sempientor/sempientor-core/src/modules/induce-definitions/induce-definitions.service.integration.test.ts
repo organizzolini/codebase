@@ -2,12 +2,14 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 
+import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
 import { CheckpointerModule, GraphRunsService } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
+  type DataSource,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
@@ -24,18 +26,25 @@ import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { RecordingModel } from "../../../testing/recording-model";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
+import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
-import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
 
 import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
-import { definitionPrompt, shortenGloss } from "./induce-definitions.utilities";
 
 import type { Model } from "../model/model.types";
 import type { AffixEvidence } from "./induce-definitions.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+// The prompt and gloss helpers read no dependency, so mocks stand in for them.
+const prompts = new InduceDefinitionsService(
+  createMock<DataSource>(),
+  createMock<Model>(),
+  createMock<GraphRunsService>(),
+  createMock<ClusterAffixSensesService>(),
+);
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -101,7 +110,7 @@ describe(InduceDefinitionsService, () => {
         const own = rows.filter((row) => row.lemma === lemma);
 
         return {
-          glosses: own.map(({ gloss }) => shortenGloss(gloss)),
+          glosses: own.map(({ gloss }) => prompts.shortenGloss(gloss)),
           lemma,
           partOfSpeech: own[0]?.partOfSpeech ?? "",
         };
@@ -181,8 +190,8 @@ describe(InduceDefinitionsService, () => {
 
   /** Captures a response for each `un-` sense's exact prompt. */
   function capture(reversive: unknown, negative: unknown): void {
-    responses[definitionPrompt(evidence.reversive)] = reply(reversive);
-    responses[definitionPrompt(evidence.negative)] = reply(negative);
+    responses[prompts.definitionPrompt(evidence.reversive)] = reply(reversive);
+    responses[prompts.definitionPrompt(evidence.negative)] = reply(negative);
   }
 
   beforeAll(async () => {
@@ -385,8 +394,8 @@ describe(InduceDefinitionsService, () => {
     const used = unfold.find(({ chosen }) => chosen);
     const unused = unfold.find(({ chosen }) => !chosen);
 
-    expect(reversive).toContain(shortenGloss(used?.gloss ?? ""));
-    expect(reversive).not.toContain(shortenGloss(unused?.gloss ?? ""));
+    expect(reversive).toContain(prompts.shortenGloss(used?.gloss ?? ""));
+    expect(reversive).not.toContain(prompts.shortenGloss(unused?.gloss ?? ""));
   });
 
   it("leaves a sense that another run defined meanwhile, counting it skipped, not induced", async () => {
@@ -562,7 +571,7 @@ describe(InduceDefinitionsService, () => {
     capture("reverses an action", "not");
 
     const summary = await serviceWith(
-      timingOut(definitionPrompt(evidence.reversive)),
+      timingOut(prompts.definitionPrompt(evidence.reversive)),
     ).induceDefinitions({ form: "un" });
 
     expect(summary).toMatchObject({ finished: true, induced: 1, morphemes: 1 });
@@ -622,7 +631,9 @@ describe(InduceDefinitionsService, () => {
     const resumed = await serviceWith(model).induceDefinitions({ form: "un" });
 
     expect(resumed).toMatchObject({ finished: true, induced: 1, skipped: 1 });
-    expect(model.prompts).toStrictEqual([definitionPrompt(evidence.negative)]);
+    expect(model.prompts).toStrictEqual([
+      prompts.definitionPrompt(evidence.negative),
+    ]);
   });
 
   it("keys the run by the embedding model it resolved, so a run without the flag resumes under it", async () => {
@@ -665,10 +676,10 @@ describe(InduceDefinitionsService, () => {
 
     const shown = await evidenceFor(REVERSIVE_WORDS, 2);
 
-    responses[definitionPrompt({ ...shown, totalWords: 4 })] =
+    responses[prompts.definitionPrompt({ ...shown, totalWords: 4 })] =
       reply("reverses");
     responses[
-      definitionPrompt({
+      prompts.definitionPrompt({
         ...(await evidenceFor(NEGATIVE_WORDS, 2)),
         totalWords: 3,
       })

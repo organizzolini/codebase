@@ -1,10 +1,9 @@
-// 🏷️ Types
 import type {
-  AspectPhase,
   Body,
-  MinorAspect,
-} from "../../../caelundas/caelundas.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
+// 🏷️ Types
+import type { AspectPhase, MinorAspect } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**

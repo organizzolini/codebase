@@ -24,9 +24,9 @@ import {
   DEFAULT_PYTHON_COMMAND,
 } from "./configuration.constants";
 import { ConfigurationService } from "./configuration.service";
-import { ConfigurationFlagsService } from "./modules/flags/configuration-flags.service";
-import { ConfigurationLoaderService } from "./modules/loader/configuration-loader.service";
-import { ConfigurationResolverService } from "./modules/resolver/configuration-resolver.service";
+import { ConfigurationFlagsService } from "./modules/configuration-flags/configuration-flags.service";
+import { ConfigurationLoaderService } from "./modules/configuration-loader/configuration-loader.service";
+import { ConfigurationResolverService } from "./modules/configuration-resolver/configuration-resolver.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { CodometerConfiguration } from "@codometer/interface";

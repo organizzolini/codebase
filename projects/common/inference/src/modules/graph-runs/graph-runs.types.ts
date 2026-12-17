@@ -75,18 +75,6 @@ export interface GraphRunOutcome<State extends BatchState> {
   readonly threadId: string;
 }
 
-/** A batch of a file's lines and where the next one starts. */
-export interface LineBatch {
-  readonly lines: string[];
-  readonly nextByteOffset: number;
-}
-
-/** One line of a file and where the next one starts. */
-export interface LineRead {
-  readonly line: string;
-  readonly nextByteOffset: number;
-}
-
 /** A one-off run's thread state: its answer, once made. */
 export interface OnceState extends BatchState {
   readonly answer: null | object;

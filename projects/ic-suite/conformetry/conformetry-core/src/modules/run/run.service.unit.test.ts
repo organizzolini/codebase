@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 import { ConfigurationService } from "@conformetry/input";
@@ -5,9 +6,11 @@ import { InputError } from "@conformetry/interface";
 import { InventoryService, ReportingService } from "@conformetry/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GenerationService } from "../generation/generation.service";
+import { ParentService } from "../generation/modules/parent/parent.service";
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
 import { ValidationService } from "../validation/validation.service";
@@ -151,7 +154,7 @@ describe(RunService, () => {
         TemplateDiscoveryService,
         ValidationService,
       ],
-      providers: [InventoryService],
+      providers: [InventoryService, ParentService],
     });
 
     service = built.instance;
@@ -172,6 +175,21 @@ describe(RunService, () => {
     ).mockResolvedValue(CONFIGURATION);
     vi.mocked(configurationService.resolveConfigurationPath).mockImplementation(
       (configurationPath: string) => `/w/${configurationPath}`,
+    );
+    vi.mocked(configurationService.describeInputs).mockImplementation(
+      (inputs) => ({
+        optionalNames: Object.entries(inputs)
+          .filter(([, definition]) => definition["optional"] === true)
+          .map(([name]) => name),
+        properties: Object.fromEntries(
+          Object.entries(inputs).map(
+            ([name, { optional: _marker, ...rest }]) => [name, rest],
+          ),
+        ),
+        requiredNames: Object.entries(inputs)
+          .filter(([, definition]) => definition["optional"] !== true)
+          .map(([name]) => name),
+      }),
     );
     vi.mocked(configurationService.resolveGeneratorInputs).mockResolvedValue({
       name: "my-widget",
@@ -206,7 +224,7 @@ describe(RunService, () => {
         TemplateDiscoveryService,
         ValidationService,
       ],
-      providers: [InventoryService],
+      providers: [InventoryService, ParentService],
     });
 
     expect(instance).toBeInstanceOf(RunService);
@@ -429,6 +447,7 @@ describe(RunService, () => {
         },
         inputs: { name: "my-widget" },
         instancePath: "/tmp/out",
+        optionalInputNames: [],
       });
     });
 
@@ -488,6 +507,60 @@ describe(RunService, () => {
       expect(generationService.runGenerator).not.toHaveBeenCalled();
     });
 
+    describe("under a parent", () => {
+      const readRoot = useTemporaryDirectory("run-parent");
+
+      it("writes into the folder the template's units sit in", async () => {
+        const directory = path.join(readRoot(), "src/components");
+
+        await mkdir(path.join(directory, "search"), { recursive: true });
+        vi.mocked(
+          configurationService.loadConformetryConfiguration,
+        ).mockResolvedValue([
+          {
+            ...WIDGET_DEFINITION,
+            instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
+          },
+        ]);
+        await service.generate({ ...run, directory, parent: "search" });
+
+        expect(generationService.runGenerator).toHaveBeenCalledWith(
+          expect.objectContaining({
+            instancePath: path.join(directory, "search/hooks"),
+          }),
+        );
+      });
+
+      it("refuses a directory that does not exist, naming it", async () => {
+        const directory = path.join(readRoot(), "absent");
+
+        await expect(
+          service.generate({ ...run, directory, parent: "search" }),
+        ).resolves.toMatchObject(
+          commandLineRejection(
+            `No unit named search under ${directory}. Generate it first, or name an existing one.`,
+          ),
+        );
+        expect(generationService.runGenerator).not.toHaveBeenCalled();
+      });
+
+      it("reports a thrown value that is not an error", async () => {
+        const resolveParentDirectory = vi
+          .spyOn(ParentService.prototype, "resolveParentDirectory")
+          .mockImplementation(() => {
+            const reason: unknown = "unreadable";
+
+            throw reason;
+          });
+
+        await expect(
+          service.generate({ ...run, parent: "search" }),
+        ).resolves.toStrictEqual(commandLineRejection("unreadable"));
+
+        resolveParentDirectory.mockRestore();
+      });
+    });
+
     // `allowUnknownOptions` is on, so commander accepts `--generator`. Left
     // alone it would be read as an input nothing declares and dropped.
     it.each(["--generator", "--generator=widget"])(
@@ -522,8 +595,7 @@ describe(RunService, () => {
       expect(runSelectionService.resolveTemplateName).not.toHaveBeenCalled();
     });
 
-    // Every input is required: mustache renders a missing placeholder as
-    // empty, so an optional input would silently leave a hole.
+    // An input is required unless its definition marks it optional.
     it("declares every configured input required, leaving the asking to the input layer", async () => {
       await service.generate({ ...run, rawArguments: ["--name=x"] });
 
@@ -534,6 +606,35 @@ describe(RunService, () => {
           required: ["name"],
         },
       });
+    });
+
+    it("leaves an optional input out of required, and omitting it is valid", async () => {
+      vi.mocked(
+        configurationService.loadConformetryConfiguration,
+      ).mockResolvedValue([
+        {
+          inputs: {
+            name: { type: "string" },
+            parent: { optional: true, type: "string" },
+          },
+          instances: [],
+          name: "widget",
+          templatePath: "configuration/templates/widget",
+        },
+      ]);
+
+      await service.generate(run);
+
+      expect(configurationService.resolveGeneratorInputs).toHaveBeenCalledWith({
+        rawArguments: [],
+        schema: {
+          properties: { name: { type: "string" }, parent: { type: "string" } },
+          required: ["name"],
+        },
+      });
+      expect(generationService.runGenerator).toHaveBeenCalledWith(
+        expect.objectContaining({ optionalInputNames: ["parent"] }),
+      );
     });
 
     it("declares nothing required for a generator taking no inputs", async () => {

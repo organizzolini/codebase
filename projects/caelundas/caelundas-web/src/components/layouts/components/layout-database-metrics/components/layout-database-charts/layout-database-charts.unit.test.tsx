@@ -1,0 +1,298 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { readCalendarTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
+import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
+import { toMetricInputQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-queries.utilities";
+
+import { LayoutDatabaseCharts } from "./layout-database-charts";
+
+import type { GroupTree } from "../../../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
+
+/** The properties of a layout with the tree the load reads for them. */
+async function createLoadedProperties(
+  overrides: Partial<MetricLayoutProperties> = {},
+): Promise<MetricLayoutProperties> {
+  const properties = createProperties(overrides);
+
+  return { ...properties, tree: await readTree(properties) };
+}
+
+function createProperties(
+  overrides: Partial<MetricLayoutProperties> = {},
+): MetricLayoutProperties {
+  return {
+    anchor: new Date("2026-03-01T12:00:00.000Z"),
+    className: "charts",
+    compare: false,
+    grouping: [{ field: "year" }, { field: "month" }],
+    loadedMetrics: createLoadedMetrics({
+      data: {
+        timezone: "America/New_York",
+        total: [
+          { metric: "events", previous: null, value: 10 },
+          { metric: "unique-names", previous: null, value: 20 },
+        ],
+      },
+      metrics: ["events", "unique-names"],
+      readMetrics: ["events", "unique-names"],
+    }),
+    onNavigationChange: vi.fn<() => void>(),
+    sort: undefined,
+    timeZone: "America/New_York",
+    tree: null,
+    ...overrides,
+  };
+}
+
+/** The tree the load reads for a layout's properties, as the route hands it down. */
+async function readTree(
+  properties: MetricLayoutProperties,
+): Promise<GroupTree> {
+  const { days, readMetrics } = properties.loadedMetrics;
+
+  return readCalendarTree(
+    toMetricInputQuery({
+      compare: properties.compare,
+      days,
+      filter: null,
+      grouping: properties.grouping,
+      readMetrics,
+      sort: properties.sort,
+    }),
+  );
+}
+
+// Until a group opens, only the top-level group shows: 2026, and its months once it opens.
+describe(LayoutDatabaseCharts, () => {
+  it("draws a chart for each metric with a bar for each group shown", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
+
+    await screen.findByRole("button", { name: "2026: 4" });
+
+    expect(screen.getAllByTestId("metric-chart")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "Events" })).toBeDefined();
+    expect(screen.queryByText(/Total/)).toBeNull();
+    expect(screen.getAllByRole("button", { name: "2026: 4" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "March 2026: 3" })).toBeNull();
+    expect(screen.getByTestId("layout-database-charts").className).toContain(
+      "charts",
+    );
+  });
+
+  it("draws a column chart for each metric", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
+
+    await screen.findByRole("button", { name: "2026: 4" });
+
+    expect(document.querySelectorAll("[data-slot='chart']")).toHaveLength(2);
+  });
+
+  it("replaces a bar with its subgroups when opened, and back when one is closed", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
+
+    await screen.findByRole("button", { name: "2026: 4" });
+    fireEvent.click(screen.getByRole("button", { name: "2026: 4" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "2026: 4" })).toBeNull();
+    });
+
+    expect(
+      screen.getAllByRole("button", { name: "March 2026: 3" }),
+    ).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "March 2026: 3" }));
+
+    await screen.findByRole("button", { name: "2026: 4" });
+  });
+
+  it("shows each metric's icon beside its name", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
+
+    await screen.findByRole("button", { name: "2026: 4" });
+
+    for (const heading of screen.getAllByRole("heading", { level: 3 })) {
+      expect(within(heading).getByTestId("tag-icon")).toBeDefined();
+    }
+  });
+
+  it("has no sort buttons without a way to change the sorts", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
+
+    await screen.findByRole("button", { name: "2026: 4" });
+
+    expect(screen.queryAllByTestId("chart-sort-button")).toHaveLength(0);
+  });
+
+  it("appends a sort by a metric, turns it descending, then removes it", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const onSortChange = vi.fn<(sort: QuerySortLevel[] | undefined) => void>();
+    const ascending: QuerySortLevel = {
+      metric: "events",
+      sortDirection: "ASC",
+      sortKey: "METRIC",
+    };
+    const name: QuerySortLevel = {
+      sortDirection: "DESC",
+      sortKey: "NAME",
+    };
+    const sorted = await createLoadedProperties({ onSortChange });
+    const { rerender } = renderWithCatalog(
+      <LayoutDatabaseCharts
+        {...sorted}
+        sort={[name]}
+      />,
+    );
+
+    await screen.findByRole("button", { name: "2026: 4" });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort by Events: not sorted" }),
+    );
+
+    expect(onSortChange).toHaveBeenLastCalledWith([name, ascending]);
+
+    rerender(
+      <LayoutDatabaseCharts
+        {...sorted}
+        sort={[name, ascending]}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort by Events: ascending" }),
+    );
+
+    expect(onSortChange).toHaveBeenLastCalledWith([
+      name,
+      { ...ascending, sortDirection: "DESC" },
+    ]);
+
+    rerender(
+      <LayoutDatabaseCharts
+        {...sorted}
+        sort={[name, { ...ascending, sortDirection: "DESC" }]}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sort by Events: descending" }),
+    );
+
+    expect(onSortChange).toHaveBeenLastCalledWith([name]);
+  });
+
+  it("colors the groups it is given colors for", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+    renderWithCatalog(
+      <LayoutDatabaseCharts
+        {...await createLoadedProperties({
+          groupColors: new Map([["2026", "rgb(255, 0, 0)"]]),
+        })}
+      />,
+    );
+
+    await expect(
+      screen.findByRole("button", { name: "2026: 4" }),
+    ).resolves.toBeDefined();
+  });
+
+  it("writes a dash for a metric the last answer lacks, without a class name", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const { className: _className, ...properties } =
+      await createLoadedProperties();
+    const { rerender } = renderWithCatalog(
+      <LayoutDatabaseCharts {...properties} />,
+    );
+
+    await screen.findByRole("button", { name: "2026: 4" });
+
+    rerender(
+      <LayoutDatabaseCharts
+        {...properties}
+        loadedMetrics={createLoadedMetrics({
+          metrics: ["progressive-events"],
+          readMetrics: ["progressive-events"],
+        })}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "2026: –" })).toBeDefined();
+  });
+
+  it("applies its class name", async () => {
+    serveCalendarApi();
+    render(
+      <LayoutDatabaseCharts
+        {...await createLoadedProperties()}
+        className="layout-database-charts"
+      />,
+    );
+
+    expect(screen.getByTestId("layout-database-charts").className).toBe(
+      "layout-database-charts",
+    );
+  });
+
+  it("says there is nothing to chart without a group", () => {
+    serveCalendarApi();
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...createProperties({ grouping: [] })} />,
+    );
+
+    expect(screen.getByText("Nothing to chart")).toBeDefined();
+  });
+
+  it("hands the toolbar its navigation by the days of the load", async () => {
+    serveCalendarApi();
+
+    const properties = await createLoadedProperties();
+
+    renderWithCatalog(<LayoutDatabaseCharts {...properties} />);
+
+    expect(properties.onNavigationChange).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
+    );
+  });
+});

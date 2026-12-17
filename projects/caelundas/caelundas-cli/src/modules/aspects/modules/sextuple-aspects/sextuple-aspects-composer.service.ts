@@ -1,26 +1,24 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { aspectBodies as sextupleAspectBodies } from "../../../caelundas/caelundas.constants";
+import { bodyDisplayName } from "../../../ephemeris/ephemeris.utilities";
+import { symbolByBody } from "../../../ephemeris/symbol-ephemeris.constants";
 import {
-  bodyDisplayName,
-  groupByToMap,
-} from "../../../caelundas/caelundas.types";
-import {
-  symbolByBody,
-  symbolBySextupleAspect,
-} from "../../../caelundas/symbol-caelundas.constants";
-import { PHASE_WORD_PATTERN } from "../../aspects.constants";
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+  PHASE_WORD_PATTERN,
+  aspectBodies as sextupleAspectBodies,
+} from "../../aspects.constants";
+import { symbolBySextupleAspect } from "../../symbol-aspects.constants";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
+import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type {
   Aspect,
+  AspectBodies,
   AspectPhase,
-  Body,
   SextupleAspect,
-} from "../../../caelundas/caelundas.types";
-import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { AspectBodies } from "../../aspects.types";
+} from "../../aspects.types";
 import type {
   BuildSextupleEventParameters,
   GetSextupleAspectEventArguments,
@@ -36,6 +34,7 @@ export class SextupleAspectsComposerService {
 
   constructor(
     private readonly progressiveCompoundEventService: ProgressiveCompoundEventService,
+    private readonly aspectGraphService: AspectGraphService,
   ) {}
 
   // 🔐 Private Fields
@@ -367,7 +366,7 @@ export class SextupleAspectsComposerService {
    * Groups aspects by type.
    */
   groupAspectsByType<T extends AspectBodies>(edges: T[]): Map<Aspect, T[]> {
-    return groupByToMap(edges, (edge) => edge.aspect);
+    return this.aspectGraphService.groupAspectsByType(edges);
   }
 
   /**

@@ -6,28 +6,28 @@ import { createEventRecord } from "../../../testing/event-record";
 import {
   createMeasuresService,
   createSeedCatalog,
-} from "../../../testing/metric-catalog";
-import { createTags } from "../../../testing/tag-index";
+} from "../../../testing/metrics/metric-catalog";
+import { createTags } from "../../../testing/tags/tag-index";
 import { EventsService } from "../events/events.service";
-import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
-import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
-import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
-import { GroupingPeriodsService } from "../grouping/modules/periods/grouping-periods.service";
-import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
-import { MeasuresService } from "../measures/measures.service";
-import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
+import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
+import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
-import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
-import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
+import { FactsService } from "./modules/facts/facts.service";
+import { MeasuresService } from "./modules/measures/measures.service";
+import { MeasureRegistryService } from "./modules/measures/modules/measure-registry/measure-registry.service";
+import { MetricsRowsService } from "./modules/metrics-rows/metrics-rows.service";
+import { MetricsTreeService } from "./modules/metrics-tree/metrics-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { EventFilterGroup } from "../filtering/filtering.types";

@@ -5,6 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -32,7 +33,10 @@ const WEB_VALUES =
 describe(PushImagesCommand, () => {
   let workspace: string;
 
-  const moduleOptions = { mocks: [PushImagesService] };
+  const moduleOptions = {
+    mocks: [PushImagesService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
 
   /** Runs the command over a full or empty registry, pushes exiting `pushStatus`. */

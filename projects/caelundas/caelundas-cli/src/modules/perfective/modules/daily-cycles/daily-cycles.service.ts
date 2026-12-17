@@ -9,6 +9,7 @@ import { DailyCyclesBuilderService } from "./daily-cycles-builder.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { AzimuthElevationEphemeris } from "../../../ephemeris/ephemeris.types";
+import type { DailyCycleWindows } from "./daily-cycles.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -34,6 +35,95 @@ export class DailyCyclesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The moonrise and lunar zenith events a minute's windows show. */
+  private getMoonriseAndLunarZenithEvents(
+    windows: DailyCycleWindows,
+    minute: Moment,
+  ): DetectedCalendarEvent[] {
+    const events: DetectedCalendarEvent[] = [];
+
+    if (this.dailyCyclesBuilderService.isRise(windows.clearance)) {
+      events.push(this.dailyCyclesBuilderService.buildMoonriseEvent(minute));
+    }
+    if (this.mathService.isMaximum({ ...windows.elevation })) {
+      events.push(this.dailyCyclesBuilderService.buildLunarZenithEvent(minute));
+    }
+
+    return events;
+  }
+
+  /** The moonset and lunar nadir events a minute's windows show. */
+  private getMoonsetAndLunarNadirEvents(
+    windows: DailyCycleWindows,
+    minute: Moment,
+  ): DetectedCalendarEvent[] {
+    const events: DetectedCalendarEvent[] = [];
+
+    if (this.dailyCyclesBuilderService.isSet(windows.clearance)) {
+      events.push(this.dailyCyclesBuilderService.buildMoonsetEvent(minute));
+    }
+    if (this.mathService.isMinimum({ ...windows.elevation })) {
+      events.push(this.dailyCyclesBuilderService.buildLunarNadirEvent(minute));
+    }
+
+    return events;
+  }
+
+  /** The sunrise and solar zenith events a minute's windows show. */
+  private getSunriseAndSolarZenithEvents(
+    windows: DailyCycleWindows,
+    minute: Moment,
+  ): DetectedCalendarEvent[] {
+    const events: DetectedCalendarEvent[] = [];
+
+    if (this.dailyCyclesBuilderService.isRise(windows.clearance)) {
+      events.push(this.dailyCyclesBuilderService.buildSunriseEvent(minute));
+    }
+    if (this.mathService.isMaximum({ ...windows.elevation })) {
+      events.push(this.dailyCyclesBuilderService.buildSolarZenithEvent(minute));
+    }
+
+    return events;
+  }
+
+  /** The sunset and solar nadir events a minute's windows show. */
+  private getSunsetAndSolarNadirEvents(
+    windows: DailyCycleWindows,
+    minute: Moment,
+  ): DetectedCalendarEvent[] {
+    const events: DetectedCalendarEvent[] = [];
+
+    if (this.dailyCyclesBuilderService.isSet(windows.clearance)) {
+      events.push(this.dailyCyclesBuilderService.buildSunsetEvent(minute));
+    }
+    if (this.mathService.isMinimum({ ...windows.elevation })) {
+      events.push(this.dailyCyclesBuilderService.buildSolarNadirEvent(minute));
+    }
+
+    return events;
+  }
+
+  /** The elevation and horizon clearance windows around a minute for one body. */
+  private getWindows(args: {
+    body: "moon" | "sun";
+    ephemeris: AzimuthElevationEphemeris;
+    minute: Moment;
+  }): DailyCycleWindows {
+    const { body, ephemeris, minute } = args;
+
+    return {
+      clearance: this.dailyCyclesBuilderService.getHorizonClearanceWindow({
+        body,
+        ephemeris,
+        minute,
+      }),
+      elevation: this.dailyCyclesBuilderService.getElevationWindow({
+        ephemeris,
+        minute,
+      }),
+    };
+  }
 
   // 🌎 Public Methods
 
@@ -204,40 +294,16 @@ export class DailyCyclesService {
     moonAzimuthElevationEphemeris: AzimuthElevationEphemeris;
   }): DetectedCalendarEvent[] {
     const { minute, moonAzimuthElevationEphemeris } = args;
-    const dailyLunarCycleEvents: DetectedCalendarEvent[] = [];
-    const elevationWindow = this.dailyCyclesBuilderService.getElevationWindow({
+    const windows = this.getWindows({
+      body: "moon",
       ephemeris: moonAzimuthElevationEphemeris,
       minute,
     });
-    const clearanceWindow =
-      this.dailyCyclesBuilderService.getHorizonClearanceWindow({
-        body: "moon",
-        ephemeris: moonAzimuthElevationEphemeris,
-        minute,
-      });
 
-    if (this.dailyCyclesBuilderService.isRise(clearanceWindow)) {
-      dailyLunarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildMoonriseEvent(minute),
-      );
-    }
-    if (this.mathService.isMaximum({ ...elevationWindow })) {
-      dailyLunarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildLunarZenithEvent(minute),
-      );
-    }
-    if (this.dailyCyclesBuilderService.isSet(clearanceWindow)) {
-      dailyLunarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildMoonsetEvent(minute),
-      );
-    }
-    if (this.mathService.isMinimum({ ...elevationWindow })) {
-      dailyLunarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildLunarNadirEvent(minute),
-      );
-    }
-
-    return dailyLunarCycleEvents;
+    return [
+      ...this.getMoonriseAndLunarZenithEvents(windows, minute),
+      ...this.getMoonsetAndLunarNadirEvents(windows, minute),
+    ];
   }
 
   /**
@@ -249,39 +315,15 @@ export class DailyCyclesService {
     sunAzimuthElevationEphemeris: AzimuthElevationEphemeris;
   }): DetectedCalendarEvent[] {
     const { minute, sunAzimuthElevationEphemeris } = args;
-    const dailySolarCycleEvents: DetectedCalendarEvent[] = [];
-    const elevationWindow = this.dailyCyclesBuilderService.getElevationWindow({
+    const windows = this.getWindows({
+      body: "sun",
       ephemeris: sunAzimuthElevationEphemeris,
       minute,
     });
-    const clearanceWindow =
-      this.dailyCyclesBuilderService.getHorizonClearanceWindow({
-        body: "sun",
-        ephemeris: sunAzimuthElevationEphemeris,
-        minute,
-      });
 
-    if (this.dailyCyclesBuilderService.isRise(clearanceWindow)) {
-      dailySolarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildSunriseEvent(minute),
-      );
-    }
-    if (this.mathService.isMaximum({ ...elevationWindow })) {
-      dailySolarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildSolarZenithEvent(minute),
-      );
-    }
-    if (this.dailyCyclesBuilderService.isSet(clearanceWindow)) {
-      dailySolarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildSunsetEvent(minute),
-      );
-    }
-    if (this.mathService.isMinimum({ ...elevationWindow })) {
-      dailySolarCycleEvents.push(
-        this.dailyCyclesBuilderService.buildSolarNadirEvent(minute),
-      );
-    }
-
-    return dailySolarCycleEvents;
+    return [
+      ...this.getSunriseAndSolarZenithEvents(windows, minute),
+      ...this.getSunsetAndSolarNadirEvents(windows, minute),
+    ];
   }
 }

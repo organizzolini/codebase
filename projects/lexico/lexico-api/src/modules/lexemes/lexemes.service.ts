@@ -13,10 +13,12 @@ import {
 
 import { FormsService } from "./modules/forms/forms.service";
 import { InflectionsService } from "./modules/inflections/inflections.service";
-import { PrincipalPartType } from "./modules/lexeme-details/principal-part.entities";
-import { PronunciationType } from "./modules/lexeme-details/pronunciation.entities";
-import { TranslationType } from "./modules/lexeme-details/translation.entities";
-import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
+import {
+  PrincipalPartType,
+  PronunciationType,
+  TranslationType,
+} from "./modules/lexeme-details/lexeme-details.entities";
+import { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
 
 import type { LexemeRelationField } from "./lexemes.types";
 import type { GraphQLFields, MappedFields } from "@codebase/interface";
@@ -44,7 +46,33 @@ export class LexemesService {
 
   // 🔏 Private Methods
 
-  // 🌎 Public Methods
+  /** Maps each relation a lexeme loaded to its GraphQL type. */
+  private toLexemeRelations(
+    lexeme: Lexeme,
+  ): Pick<MappedFields<LexemeType, LexemeRelationField>, LexemeRelationField> {
+    return {
+      forms: this.graphqlServerService.mapRelationConnection(
+        lexeme.forms,
+        (value) => this.formsService.toFormType(value),
+      ),
+      inflection: this.graphqlServerService.mapNullableRelation(
+        lexeme.inflection,
+        (value) => this.inflectionsService.toInflectionType(value),
+      ),
+      principalParts: this.graphqlServerService.mapRelationConnection(
+        lexeme.principalParts,
+        (value) => this.toPrincipalPartType(value),
+      ),
+      pronunciations: this.graphqlServerService.mapNullableRelationConnection(
+        lexeme.pronunciations,
+        (value) => this.toPronunciationType(value),
+      ),
+      translations: this.graphqlServerService.mapNullableRelationConnection(
+        lexeme.translations,
+        (value) => this.toTranslationType(value),
+      ),
+    };
+  }
 
   /**
    * Finds a single lexeme by its unique identifier, with relations eagerly joined.
@@ -88,28 +116,9 @@ export class LexemesService {
       ...this.graphqlServerService.toDeletableFields(lexeme),
       disambiguator: lexeme.disambiguator,
       etymology: lexeme.etymology,
-      forms: this.graphqlServerService.mapRelationConnection(
-        lexeme.forms,
-        (value) => this.formsService.toFormType(value),
-      ),
-      inflection: this.graphqlServerService.mapNullableRelation(
-        lexeme.inflection,
-        (value) => this.inflectionsService.toInflectionType(value),
-      ),
       lemma: lexeme.lemma,
       partOfSpeech: lexeme.partOfSpeech,
-      principalParts: this.graphqlServerService.mapRelationConnection(
-        lexeme.principalParts,
-        (value) => this.toPrincipalPartType(value),
-      ),
-      pronunciations: this.graphqlServerService.mapNullableRelationConnection(
-        lexeme.pronunciations,
-        (value) => this.toPronunciationType(value),
-      ),
-      translations: this.graphqlServerService.mapNullableRelationConnection(
-        lexeme.translations,
-        (value) => this.toTranslationType(value),
-      ),
+      ...this.toLexemeRelations(lexeme),
     } satisfies MappedFields<LexemeType, LexemeRelationField>);
   }
 
@@ -140,4 +149,6 @@ export class LexemesService {
       data: translation.data,
     } satisfies GraphQLFields<TranslationType>);
   }
+
+  // 🌎 Public Methods
 }

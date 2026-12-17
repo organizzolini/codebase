@@ -34,7 +34,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.
 - **south**: The bottom side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
 - **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the inflection test counts.
-- **stem**: The part of a letter service class name before its script suffix, which the letter module test extracts with a named regex group.
 - **strand**: A maximal run of ink through degree-two points, which StrandUtilitiesService cuts out of a repeat for the strand characteristics.
 - **submatrix**: A folder of characteristic evaluators that read one sub-window of a Code's unit, such as point, letter, corner, or rectangle.
 - **swirl**: A pattern characteristic for a unit whose strands wind one way, computed by IsSwirlCharacteristicService for each Code.

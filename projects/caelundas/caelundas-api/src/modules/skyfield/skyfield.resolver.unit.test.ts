@@ -4,16 +4,16 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SkyfieldEclipticService } from "./modules/astronomy/skyfield-ecliptic.service";
-import { SkyfieldProjectionService } from "./modules/astronomy/skyfield-projection.service";
-import { SkyfieldSiderealTimeService } from "./modules/astronomy/skyfield-sidereal-time.service";
-import { SkyfieldColorsService } from "./modules/drawing/skyfield-colors.service";
-import { SkyfieldLinesService } from "./modules/drawing/skyfield-lines.service";
-import { SkyfieldStarsService } from "./modules/drawing/skyfield-stars.service";
-import { SkyfieldSvgService } from "./modules/drawing/skyfield-svg.service";
-import { SkyfieldViewService } from "./modules/drawing/skyfield-view.service";
-import { SkyfieldInputService } from "./modules/options/skyfield-input.service";
-import { SkyfieldOptionsService } from "./modules/options/skyfield-options.service";
+import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
+import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
+import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
+import { SkyfieldEclipticService } from "./modules/skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
+import { SkyfieldLinesService } from "./modules/skyfield-svg/modules/skyfield-lines/skyfield-lines.service";
+import { SkyfieldOptionsService } from "./modules/skyfield-svg/modules/skyfield-options/skyfield-options.service";
+import { SkyfieldProjectionService } from "./modules/skyfield-svg/modules/skyfield-projection/skyfield-projection.service";
+import { SkyfieldStarsService } from "./modules/skyfield-svg/modules/skyfield-stars/skyfield-stars.service";
+import { SkyfieldViewService } from "./modules/skyfield-svg/modules/skyfield-view/skyfield-view.service";
+import { SkyfieldSvgService } from "./modules/skyfield-svg/skyfield-svg.service";
 import { SkyfieldResolver } from "./skyfield.resolver";
 import { SkyfieldService } from "./skyfield.service";
 

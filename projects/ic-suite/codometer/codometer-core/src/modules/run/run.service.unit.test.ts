@@ -28,16 +28,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ConfigurationListingService } from "../discovery/modules/configuration-listing/configuration-listing.service";
 import { MeasureService } from "../measure/measure.service";
 
+import { ConfigurationListingService } from "./modules/configuration-listing/configuration-listing.service";
 import { DestinationsService } from "./modules/destinations/destinations.service";
 import { ReportService } from "./modules/report/report.service";
 import { UnsupportedConfigurationFormatError } from "./run.constants";
 import { RunService } from "./run.service";
 
-import type { EvaluatedLimit } from "../limits/limits.types";
 import type { MeasureArguments } from "../measure/measure.types";
+import type { EvaluatedLimit } from "../measure/modules/limits/limits.types";
 import type {
   ChangesRunOptions,
   MeasuredDirectory,

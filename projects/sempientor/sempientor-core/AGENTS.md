@@ -24,6 +24,14 @@ pnpm exec nx run sempientor-core:type-coverage
 - Import storage from `@codebase/sempientor-db` and shared persistence helpers from `@codebase/persistence`.
 - Name each module folder after the class it holds.
 - Keep `private: true`; this package is consumed inside the workspace only.
+- Nest a module under the one that calls it, never above its own caller: `core/modules/` holds ingestion,
+  morphemize and pronunciation-backfill. Modules several others use (`model`,
+  `embed-senses`) stay in `src/modules`.
+- Fold a unit's own helpers into its service as methods; a utilities file stays
+  only when another unit, or `src/index.ts`, imports it (`embed-senses.utilities.ts`
+  keeps `senseDocument` a plain function so the published `retrieval-quality`
+  needs no `DataSource`).
+- Keep `src/index.ts` names unchanged when a module moves; the CLI imports only from it.
 - Scaffold new files with `conformetry-generate` rather than by hand.
 - Measure a similarity cutoff before choosing it: score true matches and
   wrong-word controls that share the affix, then place the cutoff between the two.

@@ -5,7 +5,6 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { commandLine } from "@codebase/processes";
 import { createProcessesFake } from "@codebase/processes/testing";
 import { failed, succeeded, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -80,7 +79,7 @@ describe(ImportPrTaskCacheCommand, () => {
     const options = new Map<string, ExecutionOptions>();
 
     vi.spyOn(execution, "execute").mockImplementation((command, runOptions) => {
-      options.set(commandLine(command), runOptions ?? {});
+      options.set(execution.commandLine(command), runOptions ?? {});
 
       const answered = execute(command, runOptions);
 

@@ -10,10 +10,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createSearchMatcher } from "../../../testing/mappers";
 import { createRepositoryMock } from "../../../testing/mocks";
-import { LiteraturePaginationService } from "../literature/modules/pagination/literature-pagination.service";
-import { MacronsService } from "../macrons/macrons.service";
+import { PaginationService } from "../pagination/pagination.service";
 
-import { SearchMatchingService } from "./modules/matching/search-matching.service";
+import { MacronsService } from "./modules/macrons/macrons.service";
+import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
 import { ENGLISH_SEARCH_RESULT_LIMIT } from "./search.constants";
 import { SearchService } from "./search.service";
 
@@ -52,7 +52,7 @@ function createSearchService(): {
     translationRepository,
     new MacronsService(),
     createSearchMatcher(),
-    new LiteraturePaginationService(new GraphqlServerService()),
+    new PaginationService(new GraphqlServerService()),
     logger,
     new GraphqlServerService(),
   );
@@ -69,7 +69,7 @@ function createSearchService(): {
 describe(SearchService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SearchService, {
-      mocks: [LiteraturePaginationService, SearchMatchingService],
+      mocks: [PaginationService, SearchMatchingService],
       providers: [
         GraphqlServerService,
         MacronsService,

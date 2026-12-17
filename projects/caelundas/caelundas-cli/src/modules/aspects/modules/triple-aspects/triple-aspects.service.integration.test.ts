@@ -3,12 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { AspectGraphService } from "../calculation/aspect-graph.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
 
-import { TripleAspectsComposerService } from "./triple-aspects-composer.service";
-import { TripleAspectsDetectorService } from "./triple-aspects-detector.service";
+import { TripleAspectsComposerService } from "./modules/triple-aspects-composer/triple-aspects-composer.service";
+import { TripleAspectsDetectorService } from "./modules/triple-aspects-detector/triple-aspects-detector.service";
 import { TripleAspectsService } from "./triple-aspects.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
@@ -30,6 +31,7 @@ const composerService = new TripleAspectsComposerService(
   aspectGraphService,
   new LoggerService(),
   new ProgressiveUtilitiesService(new LoggerService()),
+  new EphemerisConstantsService(),
 );
 const detectorService = new TripleAspectsDetectorService(
   aspectGraphService,

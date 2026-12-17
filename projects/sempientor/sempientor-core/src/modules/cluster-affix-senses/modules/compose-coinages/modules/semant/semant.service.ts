@@ -5,13 +5,13 @@ import {
   GraphRunsService,
 } from "@codebase/inference";
 
-import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import {
   SynthesisConfigurationError,
   SynthesisModelError,
 } from "../synthesize-definitions/synthesize-definitions.constants";
 import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesize-definitions.service";
 
+import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import {
   SEMANT_FAILURE_REASONS,
   SEMANT_NOTES,
@@ -31,7 +31,7 @@ import {
 import type {
   MorphemeSequence,
   MorphemizedWord,
-} from "../morphemize-word/morphemize-word.types";
+} from "./modules/morphemize-word/morphemize-word.types";
 import type { SemantInput, SemantRequest, SemantResult } from "./semant.types";
 
 /**

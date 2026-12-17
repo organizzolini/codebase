@@ -4,6 +4,8 @@ import { Emotable, Nameable, Sluggable, Sortable } from "@codebase/persistence";
 
 import { SymbolicEntity } from "../symbolic/symbolic.entities";
 
+// 🧬 Entities
+
 /**
  * The base of every subject kind, each its own table. Slug, name, rank and
  * emoji are unique per table; rank and emoji are checked at commit. A test

@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { IgnoreScope } from "./ignore-rules.types";
+import type { IgnoreScope } from "./modules/ignore-rules/ignore-rules.types";
 
 /** Arguments accepted when discovering the files to measure. */
 export interface DiscoverFilesArguments {

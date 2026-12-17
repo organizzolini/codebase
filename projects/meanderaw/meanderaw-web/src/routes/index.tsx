@@ -6,56 +6,38 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
-import { MeanderawLogo } from "../components/brand/meanderaw-logo/meanderaw-logo";
-import { GalleryError } from "../components/gallery/gallery-error/gallery-error";
-import { DEFAULT_ROWS_FILTER } from "../components/gallery/gallery-filters/components/filter-model/filter-model.constants";
+import { GalleryBody } from "../components/gallery-body/gallery-body";
+import { GalleryControls } from "../components/gallery-controls/gallery-controls";
+import {
+  DEFAULT_REPEATS,
+  DEFAULT_ROWS_FILTER,
+} from "../components/gallery-controls/gallery-controls.constants";
 import {
   createFilterFields,
   sanitizeFilter,
+  sanitizeRows,
   toFilterInput,
-} from "../components/gallery/gallery-filters/components/filter-model/filter-model.utilities";
-import { sanitizeRows } from "../components/gallery/gallery-filters/components/filter-model/filter-rows.utilities";
-import { GalleryFilters } from "../components/gallery/gallery-filters/gallery-filters";
-import { GalleryGroupBy } from "../components/gallery/gallery-group-by/gallery-group-by";
+} from "../components/gallery-controls/gallery-controls.utilities";
 import {
   createGroupFields,
   resolveGrouping,
+  resolveSorts,
   toSequenceSorts,
-} from "../components/gallery/gallery-group-by/gallery-group-by.utilities";
-import { GalleryPager } from "../components/gallery/gallery-pager/gallery-pager";
-import { GallerySort } from "../components/gallery/gallery-sort/gallery-sort";
-import { resolveSorts } from "../components/gallery/gallery-sort/gallery-sort.utilities";
-import { GalleryView as GalleryViewControl } from "../components/gallery/gallery-view/gallery-view";
-import { GroupedGallery } from "../components/gallery/grouped-gallery/grouped-gallery";
-import { MeanderGallery } from "../components/gallery/meander-gallery/meander-gallery";
+} from "../components/gallery-controls/hooks/use-gallery-search/sequence-model.utilities";
+import { useGallerySearch } from "../components/gallery-controls/hooks/use-gallery-search/use-gallery-search";
+import {
+  DEFAULT_PAGE_SIZE,
+  gallerySearchSchema,
+} from "../components/gallery-controls/hooks/use-gallery-search/use-gallery-search.constants";
+import { toSortInput } from "../components/gallery-controls/hooks/use-gallery-search/use-gallery-search.utilities";
+import { useMeanders } from "../components/gallery-controls/hooks/use-meanders/use-meanders";
 import {
   findCharacteristics,
   findGallery,
-} from "../components/gallery/meander-gallery/meanders-api.utilities";
-import { useMeanderGallery } from "../hooks/gallery/use-meander-gallery/use-meander-gallery";
-import { useEndReached } from "../hooks/use-end-reached/use-end-reached";
-import { useGallerySearch } from "../hooks/use-gallery-search/use-gallery-search";
-import {
-  DEFAULT_PAGE_SIZE,
-  DEFAULT_REPEATS,
-  gallerySearchSchema,
-} from "../hooks/use-gallery-search/use-gallery-search.constants";
-import { toSortInput } from "../hooks/use-gallery-search/use-gallery-search.utilities";
-import { useMeanders } from "../hooks/use-meanders/use-meanders";
+} from "../components/gallery-controls/hooks/use-meanders/use-meanders.utilities";
+import { GalleryError } from "../components/gallery-error/gallery-error";
+import { MeanderawLogo } from "../components/meanderaw-logo/meanderaw-logo";
 
-import type { FilterGroup } from "../components/gallery/gallery-filters/components/filter-model/filter-model.types";
-import type { FilterLink } from "../components/gallery/gallery-filters/components/filter-query/filter-query.types";
-import type { GroupField } from "../components/gallery/gallery-group-by/gallery-group-by.types";
-import type {
-  GalleryCharacteristic,
-  GalleryGroup,
-  MeandersPage,
-} from "../components/gallery/meander-gallery/meanders-api.types";
-import type {
-  GalleryView,
-  SortEntry,
-} from "../hooks/use-gallery-search/use-gallery-search.types";
-import type { UseMeandersResult } from "../hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -125,168 +107,6 @@ export const Route = createFileRoute("/")({
 });
 
 // 🧩 Component
-
-/**
- * Renders the meanders of the pages showing, in groups when grouped, and asks
- * for the next page at the end.
- */
-function GalleryBody(
-  properties: Readonly<{
-    catalog: readonly GalleryCharacteristic[];
-    fields: readonly GroupField[];
-    filter: FilterGroup | undefined;
-    grouping: readonly string[];
-    groups: GalleryGroup[] | undefined;
-    isFiltered: boolean;
-    paging: UseMeandersResult;
-    repeats: number;
-    size: number;
-    sorts: readonly SortEntry[];
-    view: GalleryView;
-  }>,
-): ReactNode {
-  const { listActiveKeys } = useMeanderGallery();
-
-  const {
-    catalog,
-    fields,
-    filter,
-    grouping,
-    groups,
-    isFiltered,
-    paging,
-    repeats,
-    size,
-    sorts,
-    view,
-  } = properties;
-  // The characteristics every card shows first, whatever else it holds.
-  const activeKeys = listActiveKeys({ filter, grouping, sorts });
-  const { setElement: setEnd } = useEndReached(paging.append, paging.hasMore);
-  const isWaiting = paging.isLoading && paging.meanders.length === 0;
-
-  return (
-    <>
-      {isWaiting ? null : groups === undefined ? (
-        <MeanderGallery
-          activeKeys={activeKeys}
-          catalog={catalog}
-          isFiltered={isFiltered}
-          loadError={paging.loadError}
-          meanders={paging.meanders}
-          onRetry={paging.retry}
-          repeats={repeats}
-          view={view}
-        />
-      ) : (
-        <GroupedGallery
-          activeKeys={activeKeys}
-          catalog={catalog}
-          fields={fields}
-          grouping={grouping}
-          groups={groups}
-          isFiltered={isFiltered}
-          loadError={paging.loadError}
-          meanders={paging.meanders}
-          offset={(paging.range.first - 1) * size}
-          onRetry={paging.retry}
-          repeats={repeats}
-          view={view}
-        />
-      )}
-      <div
-        ref={setEnd}
-        aria-hidden="true"
-        data-testid="gallery-end"
-      />
-      {paging.isLoading ? (
-        <p
-          className="py-4 text-center text-sm text-muted-foreground"
-          role="status"
-        >
-          Loading…
-        </p>
-      ) : null}
-    </>
-  );
-}
-
-/**
- * Renders the toolbar's controls, which flow inline: View, Group, Sort, the filter strip, and the pager.
- */
-function GalleryControls(
-  properties: Readonly<{
-    characteristics: readonly GalleryCharacteristic[];
-    groupFields: readonly GroupField[];
-    grouping: readonly string[];
-    link: FilterLink;
-    page: MeandersPage;
-    paging: UseMeandersResult;
-    size: number;
-    sorts: readonly SortEntry[];
-    view: GalleryView;
-  }>,
-): ReactNode {
-  const {
-    characteristics,
-    groupFields,
-    grouping,
-    link,
-    page,
-    paging,
-    size,
-    sorts,
-    view,
-  } = properties;
-  const {
-    handleFilterChange,
-    handleGroupChange,
-    handleSizeChange,
-    handleSortChange,
-    handleViewApply,
-  } = useGallerySearch();
-  const fields = useMemo(
-    () => createFilterFields(characteristics),
-    [characteristics],
-  );
-
-  return (
-    <>
-      <GalleryViewControl
-        characteristics={characteristics}
-        className="flex flex-wrap items-center gap-2"
-        current={{ group: grouping, link, sorts, view }}
-        onApply={handleViewApply}
-      />
-      <GalleryGroupBy
-        fields={groupFields}
-        grouping={grouping}
-        onGroupingChange={handleGroupChange}
-      />
-      <GallerySort
-        characteristics={characteristics}
-        onSortsChange={handleSortChange}
-        sorts={sorts}
-      />
-      <GalleryFilters
-        className="min-w-0"
-        fields={fields}
-        link={link}
-        onLinkChange={handleFilterChange}
-      />
-      <GalleryPager
-        className="flex shrink-0 items-center gap-2"
-        first={paging.range.first}
-        last={paging.range.last}
-        onPage={paging.select}
-        onSizeChange={handleSizeChange}
-        pageCount={paging.pageCount}
-        size={size}
-        total={page.totalCount}
-      />
-    </>
-  );
-}
 
 /**
  * Renders a failed load, retrying by running the loader again.
@@ -392,6 +212,7 @@ function IndexPage(): ReactNode {
       </h1>
       <GalleryControls
         characteristics={characteristics}
+        className="contents"
         groupFields={groupFields}
         grouping={grouping}
         link={link}
@@ -409,24 +230,23 @@ function IndexPage(): ReactNode {
           Loading…
         </p>
       ) : null}
-      <div className="mt-2 w-full">
-        <GalleryBody
-          catalog={characteristics}
-          fields={groupFields}
-          filter={filter}
-          grouping={loaded}
-          groups={groups}
-          isFiltered={
-            (filter?.rules.length ?? 0) > 0 ||
-            JSON.stringify(rows) !== JSON.stringify(DEFAULT_ROWS_FILTER)
-          }
-          paging={paging}
-          repeats={repeats}
-          size={size}
-          sorts={sorts}
-          view={view}
-        />
-      </div>
+      <GalleryBody
+        catalog={characteristics}
+        className="mt-2 w-full"
+        fields={groupFields}
+        filter={filter}
+        grouping={loaded}
+        groups={groups}
+        isFiltered={
+          (filter?.rules.length ?? 0) > 0 ||
+          JSON.stringify(rows) !== JSON.stringify(DEFAULT_ROWS_FILTER)
+        }
+        paging={paging}
+        repeats={repeats}
+        size={size}
+        sorts={sorts}
+        view={view}
+      />
     </section>
   );
 }

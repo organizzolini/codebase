@@ -12,9 +12,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MAXIMUM_SORTS, meandersArgumentsSchema } from "./meanders.constants";
 import { MeandersService } from "./meanders.service";
-import { MeanderAggregateService } from "./modules/aggregates/meander-aggregate.service";
-import { MeanderFilterService } from "./modules/filters/meander-filter.service";
-import { SortDirection } from "./modules/sorting/sort-direction.entities";
+import { MeanderAggregateService } from "./modules/meander-aggregate/meander-aggregate.service";
+import { MeanderFilterService } from "./modules/meander-filter/meander-filter.service";
+import { MeanderSortService } from "./modules/meander-sort/meander-sort.service";
+import { SortDirection } from "./modules/meander-sort/sort-direction.entities";
 
 /** Builds the service over repositories that are never reached. */
 async function buildService(): Promise<MeandersService> {
@@ -27,9 +28,9 @@ async function buildService(): Promise<MeandersService> {
     ],
     providers: [
       GraphqlServerService,
+      MeanderSortService,
       { provide: getRepositoryToken(Meander), useValue: {} },
       { provide: getRepositoryToken(Characteristic), useValue: {} },
-      { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
     ],
   });
 
@@ -47,9 +48,9 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderSortService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
-        { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
       ],
     });
 
@@ -78,9 +79,9 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderSortService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
-        { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
       ],
     });
     const parsed = { columns: 2, digits: "01", repeats: 1, rows: 1 };
@@ -103,53 +104,6 @@ describe(MeandersService, () => {
     expect(mock(DrawingService).render).toHaveBeenCalledWith(parsed);
   });
 
-  it("finds the values every meander holds in two reads, in the order of the ids", async () => {
-    expect.hasAssertions();
-
-    const catalogFind = vi.fn().mockResolvedValue([
-      { id: 1, isPattern: true, key: "isChain", name: "Chain" },
-      { id: 2, isPattern: false, key: "junctionCount", name: "Junctions" },
-    ]);
-    const bridgeFind = vi.fn().mockResolvedValue([
-      { characteristicId: 2, meanderId: "b", value: 3 },
-      { characteristicId: 1, meanderId: "a", value: 1 },
-      { characteristicId: 2, meanderId: "a", value: 2 },
-    ]);
-    const { instance } = await buildTestingModule(MeandersService, {
-      mocks: [
-        CodeService,
-        DrawingService,
-        MeanderAggregateService,
-        MeanderFilterService,
-      ],
-      providers: [
-        GraphqlServerService,
-        { provide: getRepositoryToken(Meander), useValue: {} },
-        {
-          provide: getRepositoryToken(Characteristic),
-          useValue: { find: catalogFind },
-        },
-        {
-          provide: getRepositoryToken(MeanderCharacteristic),
-          useValue: { find: bridgeFind },
-        },
-      ],
-    });
-
-    const values = await instance.findCharacteristicsFor(["a", "b", "c"]);
-
-    expect(values).toStrictEqual([
-      [
-        { isPattern: true, key: "isChain", name: "Chain", value: 1 },
-        { isPattern: false, key: "junctionCount", name: "Junctions", value: 2 },
-      ],
-      [{ isPattern: false, key: "junctionCount", name: "Junctions", value: 3 }],
-      [],
-    ]);
-    expect(catalogFind).toHaveBeenCalledTimes(1);
-    expect(bridgeFind).toHaveBeenCalledTimes(1);
-  });
-
   it("draws the tile repeated as many times as asked, and refuses a count out of range", async () => {
     expect.hasAssertions();
 
@@ -162,9 +116,9 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderSortService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
-        { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
       ],
     });
     const parsed = { columns: 2, digits: "01", repeats: 1, rows: 1 };
@@ -226,12 +180,12 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderSortService,
         {
           provide: getRepositoryToken(Meander),
           useValue: { createQueryBuilder: () => builder },
         },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
-        { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
       ],
     });
 
@@ -327,6 +281,7 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderSortService,
         {
           provide: getRepositoryToken(Meander),
           useValue: { createQueryBuilder: () => builder },
@@ -339,7 +294,6 @@ describe(MeandersService, () => {
               .mockResolvedValue({ id: 7 }),
           },
         },
-        { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
       ],
     });
 
@@ -398,12 +352,12 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderSortService,
         {
           provide: getRepositoryToken(Meander),
           useValue: { createQueryBuilder: () => builder },
         },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
-        { provide: getRepositoryToken(MeanderCharacteristic), useValue: {} },
       ],
     });
 

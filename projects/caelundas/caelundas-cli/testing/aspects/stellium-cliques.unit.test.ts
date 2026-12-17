@@ -3,13 +3,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AspectGraphService } from "../../src/modules/aspects/modules/calculation/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../../src/modules/aspects/modules/compound-phases/progressive-compound-event.service";
+import { AspectGraphService } from "../../src/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../../src/modules/aspects/modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { StelliumService } from "../../src/modules/aspects/modules/stellium/stellium.service";
-import { ProgressiveUtilitiesService } from "../../src/modules/progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../../src/modules/progressive-utilities/progressive-utilities.service";
 
 import type { AspectBodies } from "../../src/modules/aspects/aspects.types";
-import type { Body } from "../../src/modules/caelundas/caelundas.types";
+import type { Body } from "../../src/modules/ephemeris/ephemeris.types";
 
 /**
  * Stelliums as maximal cliques of the conjunction graph, and the

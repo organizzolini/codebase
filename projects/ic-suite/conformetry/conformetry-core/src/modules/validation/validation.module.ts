@@ -2,13 +2,13 @@ import { Module } from "@nestjs/common";
 
 import { InstanceDiscoveryModule } from "../instance-discovery/instance-discovery.module";
 import { LanguagesModule } from "../languages/languages.module";
-import { FilesModule } from "../languages/modules/files/files.module";
 import { ScoringModule } from "../languages/modules/scoring/scoring.module";
 
+import { FilesModule } from "./modules/files/files.module";
 import { RunnerModule } from "./modules/runner/runner.module";
-import { ValidationDeduplicationService } from "./validation-deduplication.service";
-import { ValidationFindingsService } from "./validation-findings.service";
-import { ValidationScoringService } from "./validation-scoring.service";
+import { ValidationDeduplicationModule } from "./modules/validation-deduplication/validation-deduplication.module";
+import { ValidationFindingsModule } from "./modules/validation-findings/validation-findings.module";
+import { ValidationScoringModule } from "./modules/validation-scoring/validation-scoring.module";
 import { ValidationService } from "./validation.service";
 
 /**
@@ -26,9 +26,9 @@ import { ValidationService } from "./validation.service";
     LanguagesModule,
     RunnerModule,
     ScoringModule,
-    ValidationDeduplicationService,
-    ValidationFindingsService,
-    ValidationScoringService,
+    ValidationDeduplicationModule,
+    ValidationFindingsModule,
+    ValidationScoringModule,
     ValidationService,
   ],
   imports: [
@@ -37,12 +37,10 @@ import { ValidationService } from "./validation.service";
     LanguagesModule,
     RunnerModule,
     ScoringModule,
+    ValidationDeduplicationModule,
+    ValidationFindingsModule,
+    ValidationScoringModule,
   ],
-  providers: [
-    ValidationDeduplicationService,
-    ValidationFindingsService,
-    ValidationScoringService,
-    ValidationService,
-  ],
+  providers: [ValidationService],
 })
 export class ValidationModule {}

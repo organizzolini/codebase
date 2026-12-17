@@ -1,11 +1,11 @@
 import { render, renderHook } from "@testing-library/react";
 
-import { MetricCatalogContext } from "../../src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { useBuildMetricCatalog } from "../../src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog";
+import { useBuildMetricCatalog } from "../../src/components/metric-catalog-provider/hooks/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog";
+import { MetricCatalogContext } from "../../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { METRIC_CATALOG_FIXTURE } from "./metric-catalog-fixture";
 
-import type { MetricCatalog } from "../../src/components/layouts/layout-database-metrics/layout-database-metrics.types";
+import type { MetricCatalog } from "../../src/components/layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { MetricFieldsFragment } from "../../src/graphql/generated/operations";
 import type { RenderOptions, RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";

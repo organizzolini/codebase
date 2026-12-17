@@ -9,11 +9,14 @@ import {
   startDrawRun,
 } from "../../../testing/draw-run";
 import { meanderRecord } from "../../../testing/meanders";
-import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
 
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
+
+/** The real, committed corpus, read as the draw command reads it. */
+const HISTORICAL_CORPUS = new HistoricalCorpusService().entries();
 
 vi.mock("node:fs/promises", async () => {
   const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(

@@ -7,13 +7,13 @@ import {
 } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import {
   SynthesisConfigurationError,
   SynthesisModelError,
 } from "../synthesize-definitions/synthesize-definitions.constants";
 import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesize-definitions.service";
 
+import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import {
   SEMANT_FAILURE_REASONS,
   SEMANT_NOTES,
@@ -23,12 +23,12 @@ import {
 } from "./semant.constants";
 import { SemantService } from "./semant.service";
 
+import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesize-definitions.types";
 import type {
   MorphemeSequence,
   MorphemizedWord,
   WordSense,
-} from "../morphemize-word/morphemize-word.types";
-import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesize-definitions.types";
+} from "./modules/morphemize-word/morphemize-word.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

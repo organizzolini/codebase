@@ -1,13 +1,8 @@
 import { Args as Arguments, ID, Query, Resolver } from "@nestjs/graphql";
 
-import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
-import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { EventPageEntity } from "../paging/event-page.entities";
-import { PagingService } from "../paging/paging.service";
-import { SelectingService } from "../selecting/selecting.service";
-import { SortingService } from "../sorting/sorting.service";
 import {
   EventFacetEntity,
   EventTagRootEntity,
@@ -19,11 +14,22 @@ import {
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
   EVENT_PAGE_PARENT_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
-import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
-import { EventPageArguments, EventsArguments } from "./events.inputs";
+import {
+  CalendarEventEntity,
+  EventPageArguments,
+  EventsArguments,
+  EventsDatasetEntity,
+} from "./events.entities";
 import { EventsService } from "./events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
+import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
+import { EventPageEntity } from "./modules/paging/event-page.entities";
+import { PagingService } from "./modules/paging/paging.service";
+import { SelectingService } from "./modules/selecting/selecting.service";
+import { SortingService } from "./modules/sorting/sorting.service";
 
+import type { TagIndex } from "../tags/tags.types";
+import type { ReadQuery } from "./events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -46,6 +52,27 @@ export class EventsResolver {
   ) {}
 
   // 🔏 Private Methods
+
+  /**
+   * The sort, selection, filter with its range, and grouping a list query asks for, each cleaned of what the menus leave out.
+   */
+  private readQuery(
+    query: GraphQLData<EventsArguments>,
+    index: TagIndex,
+  ): ReadQuery {
+    const levels = this.sortingService.sanitize(query.sort, index);
+    const selection = this.selectingService.sanitize(query.select, index);
+    const { dates, filter } = this.filteringReadService.read(query, index, {
+      required: true,
+    });
+    const cleanGrouping = this.groupableService.sanitize(
+      index,
+      query.grouping?.levels,
+      query.grouping?.colorBy,
+    );
+
+    return { cleanGrouping, filter, levels, range: { dates }, selection };
+  }
 
   /**
    * The tag roots counted over the filter, read by tagRoots.
@@ -133,16 +160,9 @@ export class EventsResolver {
     query: GraphQLData<EventsArguments>,
   ): Promise<GraphQLData<CalendarEventEntity>[]> {
     const index = await this.tagsService.index();
-    const levels = this.sortingService.sanitize(query.sort, index);
-    const selection = this.selectingService.sanitize(query.select, index);
-    const { dates, filter } = this.filteringReadService.read(query, index, {
-      required: true,
-    });
-    const range = { dates };
-    const cleanGrouping = this.groupableService.sanitize(
+    const { cleanGrouping, filter, levels, range, selection } = this.readQuery(
+      query,
       index,
-      query.grouping?.levels,
-      query.grouping?.colorBy,
     );
     const events = await this.eventsService.findEvents(range, filter, {
       grouping: this.groupingService.parse(cleanGrouping),

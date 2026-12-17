@@ -1,15 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { CalendarGroupsContext } from "../../src/components/layouts/layout-calendar/layout-calendar.constants";
 import {
   isOpenAt,
   setOpenAt,
   setPlaces,
-} from "../../src/components/querying/query-bar/components/query-data/components/data-search/open-places.utilities";
+} from "../../src/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
+import { CalendarGroupsContext } from "../../src/components/layouts/components/layout-calendar/layout-calendar.constants";
 
-import type { EventGroupField } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { LoadedGroup } from "../../src/components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type {
+  CalendarEventRecord,
+  LoadedGroup,
+} from "../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 import type { ReactNode } from "react";
 

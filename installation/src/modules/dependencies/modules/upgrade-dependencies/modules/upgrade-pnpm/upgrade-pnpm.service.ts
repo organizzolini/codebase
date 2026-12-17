@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { PackageManifestService } from "../package-manifest/package-manifest.service";
 
@@ -39,7 +39,7 @@ export class UpgradePnpmService {
 
     if (view.status !== 0 || !VERSION_PATTERN.test(version)) {
       throw new Error(
-        `pnpm view did not print a version: ${stderrOf(view) || version}`.trim(),
+        `pnpm view did not print a version: ${this.execution.stderrOf(view) || version}`.trim(),
       );
     }
 
@@ -48,7 +48,9 @@ export class UpgradePnpmService {
     const check = this.execution.execute(["pnpm", "--version"]);
 
     if (check.status !== 0) {
-      throw new Error(`pnpm will not switch to ${version}: ${stderrOf(check)}`);
+      throw new Error(
+        `pnpm will not switch to ${version}: ${this.execution.stderrOf(check)}`,
+      );
     }
 
     return `pnpm ${version}`;

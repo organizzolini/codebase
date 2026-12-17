@@ -18,10 +18,3 @@ export const EXAMPLES_DIRECTORY = path.join(PROJECT_ROOT_DIRECTORY, "examples");
 export const resolveExample = (
   ...[id, ...segments]: [id: string, ...segments: string[]]
 ): string => path.join(EXAMPLES_DIRECTORY, exampleDirectory(id), ...segments);
-
-/** Anchor-name prefix; examples must never print real `codependix-*` names. */
-export const EXAMPLE_ANCHOR_PREFIX = "example";
-
-/** Builds an anchor name no real codependix run will ever claim. */
-export const buildExampleAnchor = (suffix: string): string =>
-  `${EXAMPLE_ANCHOR_PREFIX}-${suffix}`;

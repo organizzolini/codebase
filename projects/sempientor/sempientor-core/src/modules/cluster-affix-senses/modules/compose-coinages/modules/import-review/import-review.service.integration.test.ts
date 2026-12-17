@@ -12,11 +12,11 @@ import {
   seedReading,
   seedSurvey,
 } from "../../../../../../../testing/coinages";
-import { ExportCoinagesModule } from "../export-coinages/export-coinages.module";
-import { ExportCoinagesService } from "../export-coinages/export-coinages.service";
 
 import { ImportReviewModule } from "./import-review.module";
 import { ImportReviewService } from "./import-review.service";
+import { ExportCoinagesModule } from "./modules/export-coinages/export-coinages.module";
+import { ExportCoinagesService } from "./modules/export-coinages/export-coinages.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

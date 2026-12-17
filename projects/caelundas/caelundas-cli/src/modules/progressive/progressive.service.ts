@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { AspectsService } from "../aspects/aspects.service";
-import { BoundarySearchService } from "../ephemeris/modules/boundary-search/boundary-search.service";
+import { BoundarySearchService } from "../boundary-search/boundary-search.service";
 import { AnnualSolarCycleService } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.service";
 import { DailyCyclesService } from "../perfective/modules/daily-cycles/daily-cycles.service";
 import { EclipsesService } from "../perfective/modules/eclipses/eclipses.service";
@@ -19,11 +19,11 @@ import {
   SPAN_ONLY_INSTANT_TAGS,
 } from "./progressive.constants";
 
-import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type {
   EdgeEventsFinder,
   SweepWindow,
-} from "../ephemeris/modules/boundary-search/boundary-search.types";
+} from "../boundary-search/boundary-search.types";
+import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type { Input } from "../input/input.types";
 import type {
   DetectorFamily,

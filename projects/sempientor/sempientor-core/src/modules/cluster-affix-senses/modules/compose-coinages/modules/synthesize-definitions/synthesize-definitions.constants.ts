@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { WORD_LENGTH_LIMIT } from "../morphemize-word/morphemize-word.constants";
+import { WORD_LENGTH_LIMIT } from "../semant/modules/morphemize-word/morphemize-word.constants";
 
 // 🔐 Private Constants
 

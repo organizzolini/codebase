@@ -1,14 +1,27 @@
 import * as cheerio from "cheerio";
 import { describe, expect, it, vi } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import { LibraryService } from "../../library.service";
 
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
+import type { PerseusMarkdownFile } from "./perseus.types";
 import type { AnyNode } from "domhandler";
 
 describe(PerseusLibraryTextExtractionService, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      PerseusLibraryTextExtractionService,
+      {
+        mocks: [LibraryService],
+      },
+    );
+
+    expect(instance).toBeInstanceOf(PerseusLibraryTextExtractionService);
+  });
+
   const perseusLibraryTextExtractionProvider =
     new PerseusLibraryTextExtractionService(new LibraryService());
 

@@ -2,7 +2,7 @@
 
 import path from "node:path";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { MARKDOWN_LINT_BINARY } from "./markdown-lint.constants";
 import { buildMarkdownLintArguments } from "./markdown-lint.utilities";
@@ -17,7 +17,8 @@ import type { ExecutionResult } from "@codebase/processes";
 export async function runMarkdownLint(
   args: BuildMarkdownLintArguments & { workspaceRoot: string },
 ): Promise<ExecutionResult> {
-  const result = await new ExecutionService().executeAsync(
+  const execution = new ExecutionService();
+  const result = await execution.executeAsync(
     [
       path.join(args.workspaceRoot, MARKDOWN_LINT_BINARY),
       ...buildMarkdownLintArguments(args),
@@ -26,5 +27,5 @@ export async function runMarkdownLint(
   );
 
   // A binary that never started printed nothing, so its reason is all there is to show.
-  return { ...result, stderr: stderrOf(result) };
+  return { ...result, stderr: execution.stderrOf(result) };
 }

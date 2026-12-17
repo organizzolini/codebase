@@ -4,8 +4,6 @@ import { DatabaseSync } from "node:sqlite";
 
 import { vi } from "vitest";
 
-import { commandLine } from "@codebase/processes";
-
 import type {
   ExecutionOptions,
   ExecutionResult,
@@ -122,7 +120,7 @@ export function recordOptions(
   const options = new Map<string, ExecutionOptions>();
 
   vi.spyOn(execution, "execute").mockImplementation((command, runOptions) => {
-    options.set(commandLine(command), runOptions ?? {});
+    options.set(execution.commandLine(command), runOptions ?? {});
 
     return execute(command, runOptions);
   });

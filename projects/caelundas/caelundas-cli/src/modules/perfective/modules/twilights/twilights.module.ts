@@ -1,37 +1,32 @@
 import { Module } from "@nestjs/common";
 
+import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { BoundarySearchModule } from "../../../ephemeris/modules/boundary-search/boundary-search.module";
 import { MathModule } from "../../../ephemeris/modules/math/math.module";
-import { ProgressiveUtilitiesModule } from "../../../progressive/progressive-utilities.module";
+import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
 
-import { TwilightsEdgesService } from "./modules/edges/twilights-edges.service";
-import { TwilightsBuilderService } from "./twilights-builder.service";
-import { TwilightsComposerService } from "./twilights-composer.service";
-import { TwilightsDetectorService } from "./twilights-detector.service";
+import { TwilightsBuilderModule } from "./modules/twilights-builder/twilights-builder.module";
+import { TwilightsComposerModule } from "./modules/twilights-composer/twilights-composer.module";
+import { TwilightsDetectorModule } from "./modules/twilights-detector/twilights-detector.module";
 import { TwilightsService } from "./twilights.service";
 
 /**
  * NestJS module for solar twilight event detection.
  * Exports {@link TwilightsService} which identifies astronomical, nautical, and civil
- * dawn and dusk transitions based on solar depression angles, and
- * {@link TwilightsEdgesService}, which finds the ones a window cuts off.
+ * dawn and dusk transitions based on solar depression angles.
  */
 @Module({
   controllers: [],
-  exports: [TwilightsEdgesService, TwilightsService],
+  exports: [TwilightsService],
   imports: [
+    TwilightsDetectorModule,
+    TwilightsComposerModule,
+    TwilightsBuilderModule,
     BoundarySearchModule,
     EphemerisModule,
     MathModule,
     ProgressiveUtilitiesModule,
   ],
-  providers: [
-    TwilightsBuilderService,
-    TwilightsComposerService,
-    TwilightsDetectorService,
-    TwilightsEdgesService,
-    TwilightsService,
-  ],
+  providers: [TwilightsService],
 })
 export class TwilightsModule {}

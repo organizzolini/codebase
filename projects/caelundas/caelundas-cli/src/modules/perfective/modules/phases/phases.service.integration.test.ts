@@ -4,17 +4,17 @@ import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MARGIN_MINUTES } from "../../../caelundas/caelundas.constants";
+import { EphemerisDownloadService } from "../../../ephemeris-download/ephemeris-download.service";
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
-import { EphemerisDownloadService } from "../../../ephemeris/modules/ephemeris-download/ephemeris-download.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { MARGIN_MINUTES } from "../../perfective.constants";
 
-import { PhaseCalculationService } from "./modules/calculation/phase-calculation.service";
-import { ElongationSpansService } from "./modules/elongation/elongation-spans.service";
-import { MartianPhaseService } from "./modules/martian/martian-phase.service";
-import { MercurianPhaseService } from "./modules/mercurian/mercurian-phase.service";
-import { VenusianPhaseService } from "./modules/venusian/venusian-phase.service";
+import { ElongationSpansService } from "./modules/elongation-spans/elongation-spans.service";
+import { MartianPhaseService } from "./modules/martian-phase/martian-phase.service";
+import { MercurianPhaseService } from "./modules/mercurian-phase/mercurian-phase.service";
+import { PhaseCalculationService } from "./modules/phase-calculation/phase-calculation.service";
+import { VenusianPhaseService } from "./modules/venusian-phase/venusian-phase.service";
 import { PhasesService } from "./phases.service";
 
 const mathService = new MathService();

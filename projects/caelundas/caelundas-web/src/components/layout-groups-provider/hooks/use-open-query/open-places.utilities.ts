@@ -1,0 +1,204 @@
+import {
+  CLOSED_PREFIX,
+  EVERY_GROUP,
+  EVERY_GROUP_ENTRY,
+  GROUP_LEVEL,
+  OPEN_ENTRY,
+  PLACE_PREFIXES,
+} from "./use-open-query.constants";
+
+import type { OpenEntry, PlaceKind } from "./use-open-query.types";
+
+// 🌎 Public Functions
+
+/**
+ * The open ids once every place opens or closes some levels; a whole place that says the opposite keeps its others.
+ */
+export function clearPlaces(
+  open: ReadonlySet<string>,
+  levels: readonly number[],
+  isOpen: boolean,
+): Set<string> {
+  const kept = new Set<string>();
+  const prefix = isOpen ? "" : CLOSED_PREFIX;
+
+  // The ids are read here rather than by readOpenEntry, which keeps the call stacks shallow.
+  for (const id of open) {
+    const place = id.replace(OPEN_ENTRY, "$2");
+
+    if (
+      place === "" ||
+      !levels.includes(Number(id.replace(GROUP_LEVEL, "$1")))
+    ) {
+      kept.add(id);
+    }
+
+    if (id.endsWith(EVERY_GROUP) && id.startsWith(CLOSED_PREFIX) === isOpen) {
+      for (const level of levels) {
+        kept.add(`${prefix}${place}/${String(level)}:*`);
+      }
+    }
+  }
+
+  return kept;
+}
+
+/**
+ * Whether any place has a choice of its own, open and closed, at some levels.
+ */
+export function findPlaces(
+  open: ReadonlySet<string>,
+  levels: readonly number[],
+): { hasClosed: boolean; hasOpen: boolean } {
+  const found = new Set<boolean>();
+
+  // One loop rather than a helper, which keeps the call stacks shallow.
+  for (const id of open) {
+    const isClosed = id.startsWith(CLOSED_PREFIX);
+    const place = id.replace(OPEN_ENTRY, "$2");
+
+    for (const level of levels) {
+      const entry = `${isClosed ? "" : CLOSED_PREFIX}${place}/${String(level)}:*`;
+      // A whole place speaks for the levels it has no opposite entry for.
+      const isWithin = id.endsWith(EVERY_GROUP)
+        ? !open.has(entry)
+        : Number(id.replace(GROUP_LEVEL, "$1")) === level;
+
+      if (isWithin && place !== "") {
+        found.add(isClosed);
+      }
+    }
+  }
+
+  return { hasClosed: found.has(true), hasOpen: found.has(false) };
+}
+
+/**
+ * Whether a group is open in a place: by its own choice there, else its level's, else the whole place's, else everywhere's.
+ */
+export function isOpenAt(
+  open: ReadonlySet<string>,
+  place: string,
+  groupId: string,
+): boolean {
+  if (place !== "") {
+    for (const id of [
+      groupId,
+      groupId.replace(GROUP_LEVEL, "/$1:*"),
+      EVERY_GROUP,
+    ]) {
+      if (open.has(`${place}${id}`)) {
+        return true;
+      }
+
+      if (open.has(`${CLOSED_PREFIX}${place}${id}`)) {
+        return false;
+      }
+    }
+  }
+
+  return open.has(groupId);
+}
+
+/**
+ * The ids of the groups to read: those open everywhere, and those open on a day when the days draw read groups.
+ */
+export function listReadGroups(
+  open: ReadonlySet<string>,
+  hasDays: boolean,
+): Set<string> {
+  const read = new Set<string>();
+
+  for (const id of open) {
+    const { groupId, isClosed, isEveryGroup, place } = readOpenEntry(id);
+
+    if (
+      !isClosed &&
+      !isEveryGroup &&
+      (place === "" || (hasDays && /^\d/u.test(place)))
+    ) {
+      read.add(groupId);
+    }
+  }
+
+  return read;
+}
+
+/**
+ * What an open id says: the group, the place it holds for (everywhere when empty), and whether it is closed there.
+ */
+export function readOpenEntry(id: string): OpenEntry {
+  const [, closed = "", place = "", groupId = id] = OPEN_ENTRY.exec(id) ?? [];
+
+  return {
+    groupId,
+    isClosed: closed !== "",
+    isEveryGroup: EVERY_GROUP_ENTRY.test(groupId),
+    place,
+  };
+}
+
+/**
+ * The open ids once a group, its id after its place's name, opens or closes there; no other place changes.
+ */
+export function setOpenAt(
+  open: ReadonlySet<string>,
+  placedId: string,
+  isOpen: boolean,
+): Set<string> {
+  const next = new Set(open);
+
+  next.delete(placedId);
+  next.delete(`${CLOSED_PREFIX}${placedId}`);
+  next.add(`${isOpen ? "" : CLOSED_PREFIX}${placedId}`);
+
+  return next;
+}
+
+/**
+ * The open ids once whole places open or close, which drops their groups' own choices; only places with none when filling.
+ */
+export function setPlaces(
+  open: ReadonlySet<string>,
+  places: readonly string[],
+  options: Readonly<{ isFilling?: boolean | undefined; isOpen: boolean }>,
+): Set<string> {
+  const chosen = new Set<string>();
+  const next = new Set<string>();
+
+  for (const id of open) {
+    const place = id.replace(OPEN_ENTRY, "$2");
+
+    chosen.add(place);
+
+    if (options.isFilling === true || !places.includes(place)) {
+      next.add(id);
+    }
+  }
+
+  for (const place of places) {
+    if (options.isFilling !== true || !chosen.has(place)) {
+      next.add(`${options.isOpen ? "" : CLOSED_PREFIX}${place}${EVERY_GROUP}`);
+    }
+  }
+
+  return next;
+}
+
+/**
+ * The place of an hour-grid block, which goes by its first event.
+ */
+export function toBlockPlace(
+  members: readonly { readonly id: string }[] | undefined,
+): string {
+  return `${PLACE_PREFIXES.block}${members?.[0]?.id ?? ""}`;
+}
+
+/**
+ * The name of a place whose groups open on their own; `toBlockPlace` names an hour-grid block's.
+ */
+export function toPlace(kind: PlaceKind, name: string): string {
+  return `${PLACE_PREFIXES[kind]}${name}`;
+}
+
+// 🔏 Private Functions

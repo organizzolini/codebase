@@ -111,6 +111,55 @@ export class ComposeCoinagesService {
     return survey.id;
   }
 
+  /** Writes one batch of readings, then their parts. */
+  private async insertBatch(
+    manager: EntityManager,
+    {
+      batch,
+      language,
+      surveyId,
+    }: {
+      batch: readonly Reading[];
+      language: string;
+      surveyId: string;
+    },
+  ): Promise<void> {
+    await manager.query(READINGS_SQL, [
+      surveyId,
+      language,
+      batch.map(({ form }) => form),
+      batch.map(({ partsKey }) => partsKey),
+      batch.map(({ breaksSpelling }) => breaksSpelling),
+      batch.map(({ matches }) => matches),
+    ]);
+    await this.insertParts(manager, surveyId, batch);
+  }
+
+  /** Writes the parts of a batch of readings, each at its position. */
+  private async insertParts(
+    manager: EntityManager,
+    surveyId: string,
+    batch: readonly Reading[],
+  ): Promise<void> {
+    const parts = batch.flatMap((reading) =>
+      readingParts(reading).map((part, position) => ({
+        ...part,
+        form: reading.form,
+        partsKey: reading.partsKey,
+        position,
+      })),
+    );
+
+    await manager.query(READING_PARTS_SQL, [
+      surveyId,
+      parts.map(({ form }) => form),
+      parts.map(({ partsKey }) => partsKey),
+      parts.map(({ position }) => position),
+      parts.map(({ morphemeId }) => morphemeId),
+      parts.map(({ senseId }) => senseId),
+    ]);
+  }
+
   /** Writes readings in batches, with their parts; a reading the survey holds keeps its row. */
   private async insertReadings(
     manager: EntityManager,
@@ -123,32 +172,11 @@ export class ComposeCoinagesService {
     const { language, readings, surveyId } = request;
 
     for (let start = 0; start < readings.length; start += BATCH_SIZE) {
-      const batch = readings.slice(start, start + BATCH_SIZE);
-      const parts = batch.flatMap((reading) =>
-        readingParts(reading).map((part, position) => ({
-          ...part,
-          form: reading.form,
-          partsKey: reading.partsKey,
-          position,
-        })),
-      );
-
-      await manager.query(READINGS_SQL, [
-        surveyId,
+      await this.insertBatch(manager, {
+        batch: readings.slice(start, start + BATCH_SIZE),
         language,
-        batch.map(({ form }) => form),
-        batch.map(({ partsKey }) => partsKey),
-        batch.map(({ breaksSpelling }) => breaksSpelling),
-        batch.map(({ matches }) => matches),
-      ]);
-      await manager.query(READING_PARTS_SQL, [
         surveyId,
-        parts.map(({ form }) => form),
-        parts.map(({ partsKey }) => partsKey),
-        parts.map(({ position }) => position),
-        parts.map(({ morphemeId }) => morphemeId),
-        parts.map(({ senseId }) => senseId),
-      ]);
+      });
     }
 
     await manager.query(ANALYZE_READINGS_SQL);

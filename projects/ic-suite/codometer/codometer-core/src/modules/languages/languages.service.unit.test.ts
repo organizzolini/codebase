@@ -5,12 +5,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CommentsService } from "../comments/comments.service";
 import { LanguageCommentsService } from "../comments/language-comments.service";
-import { CssCommentsService } from "../comments/modules/css/css-comments.service";
-import { HashCommentsService } from "../comments/modules/hash/hash-comments.service";
-import { HclCommentsService } from "../comments/modules/hcl/hcl-comments.service";
-import { SqlCommentsService } from "../comments/modules/sql/sql-comments.service";
-import { TypescriptCommentsService } from "../comments/modules/typescript/typescript-comments.service";
-import { YamlCommentsService } from "../comments/modules/yaml/yaml-comments.service";
+import { CssCommentsService } from "../comments/modules/css-comments/css-comments.service";
+import { HashCommentsService } from "../comments/modules/hash-comments/hash-comments.service";
+import { HclCommentsService } from "../comments/modules/hcl-comments/hcl-comments.service";
+import { SqlCommentsService } from "../comments/modules/sql-comments/sql-comments.service";
+import { TypescriptCommentsService } from "../comments/modules/typescript-comments/typescript-comments.service";
+import { YamlCommentsService } from "../comments/modules/yaml-comments/yaml-comments.service";
 
 import { LanguagesService } from "./languages.service";
 import { CssService } from "./modules/css/css.service";

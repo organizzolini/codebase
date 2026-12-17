@@ -42,7 +42,7 @@ src/
       postgresql.types.ts
       postgresql.utilities.ts         # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/base-entities/        # identifiable → creatable → updatable → deletable
-      modules/shared-columns/       # Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins and their check constants
+      modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
       postgresql-container.*.ts       # startPostgresContainer, the testing entry's harness
     postgresql-export/              # The postgresql-export command: options, plan, dry run, atomic write
     postgresql-import/              # The postgresql-import command: options, plan, --clean (no prompt), dry run
@@ -57,14 +57,14 @@ src/
     graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
-      modules/render-command/       # RenderCommand: the flags and run flow every drawing command shares
+      modules/render-command/       # RenderCommandService: the run flow every drawing command shares
       modules/render-entities/      # @DirectedAcyclicGraph, @Graph (two forms), the endpoint and reverse-relation decorators, the generated edge entity; globs to entity classes; the @Tree pick
       modules/render-options/       # Options every drawing command shares: connection, filter, sort, paging, caps, outputs
       modules/render-edges/         # Reads an edge table, finds roots and cycles, then pages and caps the edges
       modules/render-nodes/         # Reads the labels of only the drawn nodes and owners, and relabels them through the edge's relations
       modules/render-mermaid/       # Pure renderer: a graph model to Mermaid text, with its limit warnings
-      modules/render-trees/         # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
       modules/render-tree-data/     # The render-tree-data command: draws a @Tree entity
+        modules/render-trees/       # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
       modules/render-directed-acyclic-graph-data/      # The render-directed-acyclic-graph-data command: refuses a @Graph entity
       modules/render-graph-data/    # The render-graph-data command: refuses a @DirectedAcyclicGraph entity
     typeorm-migration-sql/          # The typeorm-migration-sql command: check or write each migration's SQL
@@ -73,7 +73,10 @@ testing/
   persistence-testing.*.ts          # startDatabaseTestingModule, the entry's Nest helper
   command-line-runner.ts            # runCliCommandLine: argv through the real nest-commander runner
   fixture-persistence.ts            # A migrated container for the command line's integration tests
-  fixtures/                         # Entities, modules, and the widgets and parts migrations
+  fixtures/                         # Entities and the widgets and parts migrations several suites share
+  fixtures/postgresql-erd/          # The postgresql-erd suites' entities (external/ holds the chain of external references)
+  database-testing/fixtures/        # The sample modules and service only startDatabaseTestingModule's test boots
+  natural-key/fixtures/             # The expectNaturalKeys test's entities (invalid/ holds the ones it rejects)
   fixtures/graphs/, fixtures/trees/ # @DirectedAcyclicGraph and @Graph edge entities (graphs/generated/ for the generated form), and @Tree entities, for the drawing commands
   setup.ts, mocks.ts                # Vitest setup and mocks
 ```
@@ -211,7 +214,7 @@ the modules, so the roots carry no `moved` blocks.
   and `targetNode` (`source_node`, `target_node`); the `sourceColumn` and
   `targetColumn` options rename them. A graph with subgraphs writes its edge
   entity by hand, with an owner column and relations of its own.
-- **Labels:** `RenderCommand` calls `RenderNodesService.relabel` after
+- **Labels:** `RenderCommandService` calls `RenderNodesService.relabel` after
   `RenderEdgesService` has paged and capped the edges, so node labels and neighborhood titles are read for
   only the nodes drawn. `relabel` reads the entities the edge's relations join:
   the source column's labels each node, and the `@GraphLabel` column's titles

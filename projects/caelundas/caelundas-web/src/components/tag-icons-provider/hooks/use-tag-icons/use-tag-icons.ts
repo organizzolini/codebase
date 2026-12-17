@@ -1,0 +1,42 @@
+import { useMemo } from "react";
+
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type { UseTagIconsResult } from "./use-tag-icons.types";
+
+// 🧩 Hook
+
+/**
+ * Maps each root and tag with an icon, by its id, across the facets.
+ */
+export function useTagIcons(
+  facets: readonly FacetFieldsFragment[],
+): UseTagIconsResult {
+  // 🪝 Hooks
+  const icons = useMemo(() => {
+    const byId = new Map<string, string>();
+
+    // Loops rather than mapping callbacks keep the call stacks shallow.
+    for (const facet of facets) {
+      if (typeof facet.icon === "string") {
+        byId.set(facet.id, facet.icon);
+      }
+
+      for (const value of facet.values) {
+        if (typeof value.icon === "string") {
+          byId.set(value.id, value.icon);
+        }
+      }
+    }
+
+    return byId;
+  }, [facets]);
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { icons };
+}

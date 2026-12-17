@@ -5,7 +5,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { LimitsCommand } from "./limits.command";
-import { RenderLimitsService } from "./render-limits.service";
+import { RenderLimitsModule } from "./modules/render-limits/render-limits.module";
 
 /**
  * NestJS module that wires the `limits` command over the run's limits listing.
@@ -13,7 +13,12 @@ import { RenderLimitsService } from "./render-limits.service";
 @Module({
   controllers: [],
   exports: [LimitsCommand],
-  imports: [ConfigurationModule, LoggerModule, RunLimitsModule],
-  providers: [LimitsCommand, RenderLimitsService],
+  imports: [
+    ConfigurationModule,
+    LoggerModule,
+    RenderLimitsModule,
+    RunLimitsModule,
+  ],
+  providers: [LimitsCommand],
 })
 export class LimitsModule {}

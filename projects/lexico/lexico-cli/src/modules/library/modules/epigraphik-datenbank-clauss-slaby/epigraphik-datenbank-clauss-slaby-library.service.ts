@@ -27,9 +27,15 @@ import type {
  */
 @Injectable()
 export class EpigraphikDatenbankClaussSlabyLibraryService {
+  // 🏗 Dependency Injection
+
   constructor(private readonly logger: LoggerService) {}
 
   readonly name = "epigraphik-datenbank-clauss-slaby";
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
 
   // 🔏 Private Methods
 

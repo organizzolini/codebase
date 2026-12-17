@@ -19,9 +19,12 @@ import {
   CHARACTERISTIC_KEYS,
   PATTERN_CHARACTERISTIC_KEYS,
 } from "../characteristics/characteristics.constants";
-import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+
+/** The real, committed corpus, read as the draw command reads it. */
+const HISTORICAL_CORPUS = new HistoricalCorpusService().entries();
 
 const { writes } = vi.hoisted(() => ({ writes: new Map<string, string>() }));
 
@@ -81,8 +84,7 @@ async function startMockedDrawRun(): Promise<DrawRunFixture> {
  * half passes its own suite alone.
  *
  * `HISTORICAL_CORPUS` is the real, committed corpus rather than a
- * fixture — `DrawCommand.run` reads it directly rather than through an
- * overridable dependency — and the enumeration is the real budgeted walk, so
+ * fixture — `DrawCommand.run` reads it from `HistoricalCorpusService` — and the enumeration is the real budgeted walk, so
  * this drives thousands of rows through the decoder, renderer, and
  * Characteristic computation. That is real work rather than a hang, and the
  * timeout is declared rather than left to the default five seconds.

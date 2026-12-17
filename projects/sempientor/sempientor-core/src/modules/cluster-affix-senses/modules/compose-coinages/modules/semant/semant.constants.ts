@@ -1,13 +1,14 @@
 import { z } from "zod";
 
 import {
-  morphemizeWordInputSchema,
-  SEQUENCE_LIMIT,
-} from "../morphemize-word/morphemize-word.constants";
-import {
   DEFAULT_SEQUENCES,
   SEQUENCE_CEILING,
 } from "../synthesize-definitions/synthesize-definitions.constants";
+
+import {
+  morphemizeWordInputSchema,
+  SEQUENCE_LIMIT,
+} from "./modules/morphemize-word/morphemize-word.constants";
 
 // 🔐 Private Constants
 

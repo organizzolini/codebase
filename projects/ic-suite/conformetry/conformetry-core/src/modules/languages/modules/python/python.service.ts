@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PythonBridgeService } from "./python-bridge.service";
+import { PythonBridgeService } from "./modules/python-bridge/python-bridge.service";
 import { PYTHON_VALIDATOR_DESCRIPTOR } from "./python.constants";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";

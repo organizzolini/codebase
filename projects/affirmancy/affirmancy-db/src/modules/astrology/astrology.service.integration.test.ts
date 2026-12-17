@@ -9,16 +9,16 @@ import { ElementService } from "../element/element.service";
 import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { AstrologyService } from "./astrology.service";
-import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
-import { AstrologyNode } from "./modules/celestial-body/modules/astrology-node/astrology-node.entities";
-import { AstrologyPlanet } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import { Weekday } from "./modules/celestial-body/modules/weekday/weekday.entities";
-import { AspectClass } from "./modules/chart/modules/aspect-class/aspect-class.entities";
-import { AstrologyAspect } from "./modules/chart/modules/astrology-aspect/astrology-aspect.entities";
-import { AstrologyHouse } from "./modules/chart/modules/astrology-house/astrology-house.entities";
-import { AstrologySign } from "./modules/zodiac/modules/astrology-sign/astrology-sign.entities";
-import { Modality } from "./modules/zodiac/modules/modality/modality.entities";
-import { Polarity } from "./modules/zodiac/modules/polarity/polarity.entities";
+import { AstrologyAspect } from "./modules/astrology-aspect/astrology-aspect.entities";
+import { AspectClass } from "./modules/astrology-aspect/modules/aspect-class/aspect-class.entities";
+import { AstrologyAsteroid } from "./modules/astrology-asteroid/astrology-asteroid.entities";
+import { AstrologyHouse } from "./modules/astrology-house/astrology-house.entities";
+import { AstrologyNode } from "./modules/astrology-node/astrology-node.entities";
+import { AstrologyPlanet } from "./modules/astrology-planet/astrology-planet.entities";
+import { Weekday } from "./modules/astrology-planet/modules/weekday/weekday.entities";
+import { AstrologySign } from "./modules/astrology-sign/astrology-sign.entities";
+import { Modality } from "./modules/astrology-sign/modules/modality/modality.entities";
+import { Polarity } from "./modules/astrology-sign/modules/polarity/polarity.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

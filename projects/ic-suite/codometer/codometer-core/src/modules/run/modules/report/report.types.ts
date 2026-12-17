@@ -3,7 +3,7 @@
 import type {
   EvaluatedLimit,
   TargetMetricIndex,
-} from "../../../limits/limits.types";
+} from "../../../measure/modules/limits/limits.types";
 import type { ReportFailure } from "@codometer/interface";
 
 /** Arguments accepted when building the report from one measurement. */

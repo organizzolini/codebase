@@ -1,10 +1,10 @@
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type {
+  AspectBodies,
   AspectPhase,
-  Body,
   QuintupleAspect,
-} from "../../../caelundas/caelundas.types";
+} from "../../aspects.types";
 // 🏷️ Types
-import type { AspectBodies } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**

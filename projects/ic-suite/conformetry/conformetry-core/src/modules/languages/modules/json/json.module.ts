@@ -1,21 +1,15 @@
 import { Module } from "@nestjs/common";
 
-import { RenderingModule } from "../../../rendering/rendering.module";
-import { ScoringModule } from "../scoring/scoring.module";
-
-import { JsonComparisonService } from "./json-comparison.service";
 import { JsonService } from "./json.service";
+import { JsonComparisonModule } from "./modules/json-comparison/json-comparison.module";
 
 /**
  * Provides the JSON language validator.
- *
- * `JsonComparisonService` is exported as well, because notebooks are JSON
- * documents and the Jupyter module reuses the same structural walk.
  */
 @Module({
   controllers: [],
-  exports: [JsonComparisonService, JsonService],
-  imports: [RenderingModule, ScoringModule],
-  providers: [JsonComparisonService, JsonService],
+  exports: [JsonComparisonModule, JsonService],
+  imports: [JsonComparisonModule],
+  providers: [JsonService],
 })
 export class JsonModule {}

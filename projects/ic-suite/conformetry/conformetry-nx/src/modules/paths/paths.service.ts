@@ -3,28 +3,30 @@ import path from "node:path";
 import {
   InstanceDiscoveryDirectoriesService,
   InstanceGroupService,
+  ParentService,
 } from "@conformetry/core";
 import {
   ConfigurationService,
   missingDirectoryError,
 } from "@conformetry/input";
-import { InputError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 import { getProjects, readProjectConfiguration } from "@nx/devkit";
 
 import { InstancesService } from "../instances/instances.service";
 import { ScopeService } from "../scope/scope.service";
 
+import { PatternsService } from "./modules/patterns/patterns.service";
 import {
   DIRECTORY_INPUT_NAME,
   MODULE_INPUT_NAME,
+  PARENT_INPUT_NAME,
   PROJECT_INPUT_NAME,
   TYPE_INPUT_NAME,
 } from "./paths.constants";
-import { findNestedModulePath } from "./paths.utilities";
 
 import type {
   AllowedDirectories,
+  GeneratorScope,
   ResolveGenerationPathArguments,
 } from "./paths.types";
 import type { Instance } from "@conformetry/core";
@@ -45,6 +47,8 @@ export class PathsService {
     private readonly instanceDiscoveryDirectoriesService: InstanceDiscoveryDirectoriesService,
     private readonly instanceGroupService: InstanceGroupService,
     private readonly scopeService: ScopeService,
+    private readonly patternsService: PatternsService,
+    private readonly parentService: ParentService,
   ) {}
 
   // 🔐 Private Fields
@@ -52,40 +56,6 @@ export class PathsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Refuses a destination the generator's instances are not found in. */
-  private assertDirectoryAllowed(args: {
-    allowedDirectories: AllowedDirectories | undefined;
-    directory: string;
-    generatorName: string | undefined;
-    workspaceRoot: string;
-  }): void {
-    if (args.allowedDirectories?.enforced !== true) {
-      return;
-    }
-
-    const relativeDirectory = path
-      .relative(args.workspaceRoot, args.directory)
-      .split(path.sep)
-      .join("/");
-
-    if (
-      args.allowedDirectories.patterns.some((pattern) => {
-        return this.instanceDiscoveryDirectoriesService.matchesDirectoryPattern(
-          {
-            directory: relativeDirectory,
-            pattern,
-          },
-        );
-      })
-    ) {
-      return;
-    }
-
-    throw new InputError(
-      `Generator ${args.generatorName} cannot generate into ${relativeDirectory === "" ? "the workspace root" : relativeDirectory}. Allowed directories: ${args.allowedDirectories.patterns.join(", ")}.`,
-    );
-  }
 
   /**
    * Locates a named module, refusing one the project does not have.
@@ -115,6 +85,36 @@ export class PathsService {
     }
 
     return modulePath;
+  }
+
+  /**
+   * Places a new unit beneath an existing one of the generator's scope.
+   *
+   * Refuses a generator with no scope, since there is no root to search.
+   */
+  private async requireParentPath(args: {
+    configurationPath: string;
+    generatorName: string | undefined;
+    parentName: string;
+    projectRootPath: string;
+    tree: Tree;
+    workspaceRoot: string;
+  }): Promise<string> {
+    const scope = await this.resolveScope(args);
+
+    if (scope === undefined) {
+      throw new Error(
+        `Generator ${args.generatorName} has no scoped directory, so it cannot place ${args.parentName}'s children. Give the generator instances under one folder, or pass --directory.`,
+      );
+    }
+
+    return this.resolveParentPath({
+      childFolder: scope.childFolder,
+      parent: args.parentName,
+      scopeRoot: path.join(args.projectRootPath, scope.directory),
+      tree: args.tree,
+      workspaceRoot: args.workspaceRoot,
+    });
   }
 
   /**
@@ -163,7 +163,7 @@ export class PathsService {
   }): string {
     const directory = path.resolve(args.workspaceRoot, args.explicitDirectory);
 
-    this.assertDirectoryAllowed({
+    this.patternsService.assertDirectoryAllowed({
       allowedDirectories: args.allowedDirectories,
       directory,
       generatorName: args.generatorName,
@@ -206,19 +206,56 @@ export class PathsService {
   /**
    * Finds the directory holding an existing module of the given name.
    *
-   * Used when a generator adds files to an existing module.
+   * Used when a generator adds files to an existing module. Only a folder instance is a module: a file instance of the same name already sits inside it.
    */
   private resolveModulePath(args: {
     instances: Instance[];
     moduleName: string;
   }): string | undefined {
     const instance = args.instances.find((entry) => {
-      return entry.name === args.moduleName;
+      return entry.name === args.moduleName && entry.fileScope === undefined;
     });
 
     return instance === undefined
       ? undefined
       : path.join(instance.path, instance.name);
+  }
+
+  /**
+   * The folder a `parent` or `module` input names, if either is given.
+   *
+   * `parent` is where a new unit nests; `module` is an existing module to add files to.
+   */
+  private async resolveNamedUnitPath(
+    args: ResolveGenerationPathArguments & {
+      instances: Instance[];
+      projectName: string;
+      projectRootPath: string;
+    },
+  ): Promise<string | undefined> {
+    const parentName = args.inputs[PARENT_INPUT_NAME];
+    const moduleName = args.inputs[MODULE_INPUT_NAME];
+
+    const shared = {
+      configurationPath: args.configurationPath,
+      generatorName: args.generatorName,
+      projectRootPath: args.projectRootPath,
+      tree: args.tree,
+      workspaceRoot: args.workspaceRoot,
+    };
+
+    if (parentName !== undefined) {
+      return await this.requireParentPath({ ...shared, parentName });
+    }
+
+    return moduleName === undefined
+      ? undefined
+      : await this.requireModulePath({
+          ...shared,
+          instances: args.instances,
+          moduleName,
+          projectName: args.projectName,
+        });
   }
 
   /**
@@ -234,19 +271,19 @@ export class PathsService {
     tree: Tree;
     workspaceRoot: string;
   }): Promise<string | undefined> {
-    const scopedDirectory = await this.resolveScopedDirectory({
-      configurationPath: args.configurationPath,
-      generatorName: args.generatorName,
-    });
+    const scope = await this.resolveScope(args);
 
-    return scopedDirectory === undefined
+    return scope === undefined
       ? undefined
-      : findNestedModulePath({
-          moduleName: args.moduleName,
-          scopeRoot: path.join(args.projectRootPath, scopedDirectory),
-          tree: args.tree,
-          workspaceRoot: args.workspaceRoot,
-        });
+      : path.dirname(
+          this.resolveParentPath({
+            childFolder: scope.childFolder,
+            parent: args.moduleName,
+            scopeRoot: path.join(args.projectRootPath, scope.directory),
+            tree: args.tree,
+            workspaceRoot: args.workspaceRoot,
+          }),
+        );
   }
 
   /**
@@ -285,7 +322,7 @@ export class PathsService {
         args.type,
     );
 
-    this.assertDirectoryAllowed({
+    this.patternsService.assertDirectoryAllowed({
       allowedDirectories: args.allowedDirectories,
       directory,
       generatorName: args.generatorName,
@@ -295,6 +332,34 @@ export class PathsService {
     return directory;
   }
 
+  /**
+   * Finds the folder a new unit goes in, beneath an existing unit of the scope.
+   *
+   * Reads through the tree, so a unit generated earlier in the same run is found.
+   */
+  private resolveParentPath(args: {
+    childFolder: string | undefined;
+    parent: string;
+    scopeRoot: string;
+    tree: Tree;
+    workspaceRoot: string;
+  }): string {
+    const resolved = this.parentService.resolveParentDirectory({
+      childFolder: args.childFolder,
+      parent: args.parent,
+      reader: {
+        children: (directory) => args.tree.children(directory),
+        isFile: (filePath) => args.tree.isFile(filePath),
+      },
+      scopeRoot: path
+        .relative(args.workspaceRoot, args.scopeRoot)
+        .split(path.sep)
+        .join("/"),
+    });
+
+    return path.resolve(args.workspaceRoot, resolved);
+  }
+
   /** Places an instance inside an existing project: scope first, then layout. */
   private async resolveProjectParentPath(args: {
     configurationPath: string;
@@ -302,13 +367,10 @@ export class PathsService {
     instances: Instance[];
     projectRootPath: string;
   }): Promise<string> {
-    const scopedDirectory = await this.resolveScopedDirectory({
-      configurationPath: args.configurationPath,
-      generatorName: args.generatorName,
-    });
+    const scope = await this.resolveScope(args);
 
-    if (scopedDirectory !== undefined) {
-      return path.join(args.projectRootPath, scopedDirectory);
+    if (scope !== undefined) {
+      return path.join(args.projectRootPath, scope.directory);
     }
 
     return (
@@ -324,10 +386,10 @@ export class PathsService {
    *
    * Preferred over inference, since the scope states where instances belong.
    */
-  private async resolveScopedDirectory(args: {
+  private async resolveScope(args: {
     configurationPath: string;
     generatorName: string | undefined;
-  }): Promise<string | undefined> {
+  }): Promise<GeneratorScope | undefined> {
     if (args.generatorName === undefined) {
       return undefined;
     }
@@ -340,9 +402,18 @@ export class PathsService {
       return generator.name === args.generatorName;
     });
 
-    return definition === undefined
+    const instances = definition?.instances ?? [];
+    const directory = this.scopeService.resolveScopedDirectory(instances);
+    const group = instances.find((entry) =>
+      this.instanceGroupService.isProjectScoped(entry),
+    );
+
+    return directory === undefined
       ? undefined
-      : this.scopeService.resolveScopedDirectory(definition.instances);
+      : {
+          childFolder: this.parentService.resolveChildFolder(group?.patterns),
+          directory,
+        };
   }
 
   /**
@@ -413,19 +484,15 @@ export class PathsService {
       },
       workspaceRoot: args.workspaceRoot,
     });
-    const moduleName = args.inputs[MODULE_INPUT_NAME];
+    const unitPath = await this.resolveNamedUnitPath({
+      ...args,
+      instances,
+      projectName,
+      projectRootPath,
+    });
 
-    if (moduleName !== undefined) {
-      return await this.requireModulePath({
-        configurationPath: args.configurationPath,
-        generatorName: args.generatorName,
-        instances,
-        moduleName,
-        projectName,
-        projectRootPath,
-        tree: args.tree,
-        workspaceRoot: args.workspaceRoot,
-      });
+    if (unitPath !== undefined) {
+      return unitPath;
     }
 
     return await this.resolveProjectParentPath({

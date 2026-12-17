@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common";
 
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { ProgressiveUtilitiesModule } from "../../../progressive/progressive-utilities.module";
-import { AspectsUtilitiesModule } from "../utilities/aspects-utilities.module";
+import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
+import { AspectsUtilitiesModule } from "../aspects-utilities/aspects-utilities.module";
 
-import { SpecialtyAspectsEventService } from "./specialty-aspects-event.service";
-import { SpecialtyAspectsProgressiveService } from "./specialty-aspects-progressive.service";
+import { SpecialtyAspectsComposerModule } from "./modules/specialty-aspects-composer/specialty-aspects-composer.module";
+import { SpecialtyAspectsEventModule } from "./modules/specialty-aspects-event/specialty-aspects-event.module";
+import { SpecialtyAspectsProgressiveModule } from "./modules/specialty-aspects-progressive/specialty-aspects-progressive.module";
 import { SpecialtyAspectsService } from "./specialty-aspects.service";
 
 /**
@@ -17,14 +18,13 @@ import { SpecialtyAspectsService } from "./specialty-aspects.service";
   controllers: [],
   exports: [SpecialtyAspectsService],
   imports: [
+    SpecialtyAspectsProgressiveModule,
+    SpecialtyAspectsEventModule,
+    SpecialtyAspectsComposerModule,
     EphemerisModule,
     AspectsUtilitiesModule,
     ProgressiveUtilitiesModule,
   ],
-  providers: [
-    SpecialtyAspectsEventService,
-    SpecialtyAspectsProgressiveService,
-    SpecialtyAspectsService,
-  ],
+  providers: [SpecialtyAspectsService],
 })
 export class SpecialtyAspectsModule {}

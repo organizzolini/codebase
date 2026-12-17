@@ -34,8 +34,10 @@ describe(PostgresqlMergeSqlService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlMergeSqlService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlMergeSqlService);
+
+    expect(instance).toBeInstanceOf(PostgresqlMergeSqlService);
   });
 
   describe("declareCursorSql", () => {

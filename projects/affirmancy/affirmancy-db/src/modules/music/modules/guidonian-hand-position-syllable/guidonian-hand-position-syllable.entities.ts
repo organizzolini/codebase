@@ -7,6 +7,8 @@ import type { Hexachord } from "../hexachord/hexachord.entities";
 import type { Solfeggio } from "../solfeggio/solfeggio.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * The syllable a Guidonian hand position takes in one hexachord. Guido's `ut`
  * is today's Do, so it links to the Do solfeggio; Ti is never used. Derived

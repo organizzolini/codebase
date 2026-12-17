@@ -1,24 +1,20 @@
 import { Module } from "@nestjs/common";
 
-import { TypescriptImportGraphService } from "./typescript-import-graph.service";
-import { TypescriptProjectService } from "./typescript-project.service";
+import { TypescriptImportGraphModule } from "./modules/typescript-import-graph/typescript-import-graph.module";
+import { TypescriptProjectModule } from "./modules/typescript-project/typescript-project.module";
 import { TypescriptService } from "./typescript.service";
 
 /**
  * Provides the `typescript` module's public surface, `TypescriptService`.
  *
- * `TypescriptProjectService` and `TypescriptImportGraphService` stay
- * internal collaborators — not exported — so a consumer of this package
- * reaches every TypeScript capability through one facade.
+ * `TypescriptProjectModule` and `TypescriptImportGraphModule` stay internal
+ * collaborators — not re-exported — so a consumer of this package reaches
+ * every TypeScript capability through one facade.
  */
 @Module({
   controllers: [],
   exports: [TypescriptService],
-  imports: [],
-  providers: [
-    TypescriptImportGraphService,
-    TypescriptProjectService,
-    TypescriptService,
-  ],
+  imports: [TypescriptImportGraphModule, TypescriptProjectModule],
+  providers: [TypescriptService],
 })
 export class TypescriptModule {}

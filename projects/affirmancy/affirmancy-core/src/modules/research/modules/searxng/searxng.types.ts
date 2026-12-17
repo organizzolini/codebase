@@ -1,4 +1,4 @@
-import type { searxngEnvironmentSchema } from "../../research.constants";
+import type { searxngEnvironmentSchema } from "./searxng.constants";
 import type { z } from "zod";
 
 // 🏷️ Types

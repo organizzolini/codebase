@@ -7,7 +7,7 @@ import { ReportService } from "./report.service";
 import type {
   EvaluatedLimit,
   TargetMetricIndex,
-} from "../../../limits/limits.types";
+} from "../../../measure/modules/limits/limits.types";
 import type { CodometerReport } from "@codometer/interface";
 
 /** Builds one target's index, since only its metrics and file count vary. */

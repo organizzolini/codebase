@@ -1,14 +1,16 @@
 import { Module } from "@nestjs/common";
 
 import { EventsModule } from "../events/events.module";
+import { EventsReadModule } from "../events/modules/events-read/events-read.module";
+import { PagingModule } from "../events/modules/paging/paging.module";
+import { SelectingModule } from "../events/modules/selecting/selecting.module";
 import { GroupingModule } from "../grouping/grouping.module";
 import { MetricsModule } from "../metrics/metrics.module";
-import { PagingModule } from "../paging/paging.module";
-import { SelectingModule } from "../selecting/selecting.module";
 
 import { GroupPagesResolver } from "./group-pages.resolver";
 import { GroupPagesService } from "./group-pages.service";
 import { GroupPagesMetricsModule } from "./modules/group-pages-metrics/group-pages-metrics.module";
+import { GroupingExtrasModule } from "./modules/grouping-extras/grouping-extras.module";
 
 /**
  * Group pages module: reads the group tree one level at a time, composing
@@ -19,6 +21,8 @@ import { GroupPagesMetricsModule } from "./modules/group-pages-metrics/group-pag
   exports: [GroupPagesService],
   imports: [
     EventsModule,
+    EventsReadModule,
+    GroupingExtrasModule,
     GroupingModule,
     GroupPagesMetricsModule,
     MetricsModule,

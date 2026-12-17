@@ -1,11 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { RenderingModule } from "../../../rendering/rendering.module";
-import { ScoringModule } from "../scoring/scoring.module";
-
-import { TypescriptCommentsService } from "./typescript-comments.service";
-import { TypescriptNodesService } from "./typescript-nodes.service";
-import { TypescriptTreeService } from "./typescript-tree.service";
+import { TypescriptCommentsModule } from "./modules/typescript-comments/typescript-comments.module";
+import { TypescriptTreeModule } from "./modules/typescript-tree/typescript-tree.module";
 import { TypescriptService } from "./typescript.service";
 
 /**
@@ -18,12 +14,7 @@ import { TypescriptService } from "./typescript.service";
 @Module({
   controllers: [],
   exports: [TypescriptService],
-  imports: [RenderingModule, ScoringModule],
-  providers: [
-    TypescriptCommentsService,
-    TypescriptNodesService,
-    TypescriptTreeService,
-    TypescriptService,
-  ],
+  imports: [TypescriptCommentsModule, TypescriptTreeModule],
+  providers: [TypescriptService],
 })
 export class TypescriptModule {}

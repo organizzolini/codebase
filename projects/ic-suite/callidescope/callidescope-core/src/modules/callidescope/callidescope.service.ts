@@ -4,14 +4,14 @@ import { Injectable } from "@nestjs/common";
 
 import { CallablesService } from "../callables/callables.service";
 import { ClassesService } from "../classes/classes.service";
-import { ExternalService } from "../classes/external.service";
-import { EntriesService } from "../entries/entries.service";
+import { ExternalService } from "../classes/modules/external/external.service";
 import { GraphService } from "../graph/graph.service";
 import { ProgramService } from "../program/program.service";
 import { FileFilterService } from "../workspace/file-filter.service";
 import { WorkspaceService } from "../workspace/workspace.service";
 
 import { INCLUDE_CONSTRUCTOR_EDGES } from "./callidescope.constants";
+import { EntriesService } from "./modules/entries/entries.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type {
@@ -40,8 +40,10 @@ import type {
 } from "@callidescope/input";
 import type {
   CallableId,
+  CallGraphResult,
   CallGraphSummary,
   CallidescopeLimits,
+  ProjectReport,
 } from "@callidescope/interface";
 
 /**
@@ -136,11 +138,7 @@ export class CallidescopeService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    this.externalService.configure({
-      ownedFilePaths: new Set(programSet.ownerByFilePath.keys()),
-      workspaceRoot: args.workspaceRoot,
-    });
-    this.classHierarchyService.build({ programs: programSet.programs });
+    this.indexClasses({ programSet, workspaceRoot: args.workspaceRoot });
 
     const collection = this.callablesService.collect({
       fileFilter: this.fileFilterService.buildProjectFileFilter({
@@ -231,6 +229,29 @@ export class CallidescopeService {
       ),
       startingProjects,
     };
+  }
+
+  /** Finds the stacks over a depth limit and the callables over a breadth limit. */
+  private findFindings(args: {
+    limits: ProjectLimitsLookup;
+    reports: readonly ProjectReport[];
+  }): Pick<CallGraphResult, "deepStacks" | "wideCallables"> {
+    return {
+      deepStacks: this.projectReportsService.findDeepStacks(args),
+      wideCallables: this.projectReportsService.findWideCallables(args),
+    };
+  }
+
+  /** Teaches the external and class-hierarchy services what the programs own. */
+  private indexClasses(args: {
+    programSet: ProgramSet;
+    workspaceRoot: string;
+  }): void {
+    this.externalService.configure({
+      ownedFilePaths: new Set(args.programSet.ownerByFilePath.keys()),
+      workspaceRoot: args.workspaceRoot,
+    });
+    this.classHierarchyService.build({ programs: args.programSet.programs });
   }
 
   /**
@@ -369,20 +390,19 @@ export class CallidescopeService {
       unresolvedCallCount: graph.unresolvedCalls.length,
     };
 
+    const findings = this.findFindings({
+      limits: args.projectLimits,
+      reports: projects,
+    });
+
     return {
       projectLimits: args.projectLimits,
       result: {
-        deepStacks: this.projectReportsService.findDeepStacks({
-          limits: args.projectLimits,
-          reports: projects,
-        }),
+        deepStacks: findings.deepStacks,
         projects,
         reactResults,
         summary,
-        wideCallables: this.projectReportsService.findWideCallables({
-          limits: args.projectLimits,
-          reports: projects,
-        }),
+        wideCallables: findings.wideCallables,
       },
       unresolvedAddresses: entryPoints.unresolvedAddresses,
     };

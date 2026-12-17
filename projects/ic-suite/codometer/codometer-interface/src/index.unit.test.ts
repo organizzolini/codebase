@@ -73,4 +73,11 @@ describe("codometer-interface index", () => {
     expect(error.message).toContain("repository.size");
     expect(error.message).toContain("8 K");
   });
+
+  it("names the surface that failed to supply a configuration path", () => {
+    const error = new core.ConfigurationPathRequiredError("--config flag");
+
+    expect(error.name).toBe("ConfigurationPathRequiredError");
+    expect(error.message).toContain("--config flag is required");
+  });
 });

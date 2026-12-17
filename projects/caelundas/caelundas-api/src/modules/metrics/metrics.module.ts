@@ -1,16 +1,16 @@
 import { Module } from "@nestjs/common";
 
 import { EventsModule } from "../events/events.module";
-import { FactsModule } from "../facts/facts.module";
 import { FilteringModule } from "../filtering/filtering.module";
 import { GroupingModule } from "../grouping/grouping.module";
-import { MeasuresModule } from "../measures/measures.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { MetricsResolver } from "./metrics.resolver";
 import { MetricsService } from "./metrics.service";
-import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
-import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
+import { FactsModule } from "./modules/facts/facts.module";
+import { MeasuresModule } from "./modules/measures/measures.module";
+import { MetricsRowsModule } from "./modules/metrics-rows/metrics-rows.module";
+import { MetricsTreeModule } from "./modules/metrics-tree/metrics-tree.module";
 
 /**
  * Metrics module: computes the metrics of the events that meet a filter, as
@@ -26,12 +26,9 @@ import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
     GroupingModule,
     MeasuresModule,
     TagsModule,
+    MetricsRowsModule,
+    MetricsTreeModule,
   ],
-  providers: [
-    MetricsResolver,
-    MetricsRowsService,
-    MetricsService,
-    MetricsTreeService,
-  ],
+  providers: [MetricsResolver, MetricsService],
 })
 export class MetricsModule {}

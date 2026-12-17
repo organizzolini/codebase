@@ -3,12 +3,12 @@ import { Parent, ResolveField, Resolver } from "@nestjs/graphql";
 
 import { GraphqlServerService } from "@codebase/interface";
 
-import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme.entities";
-import { WordsService } from "../../words.service";
-import { LexemeWordFormConnectionType } from "../word-queries/word-connection.entities";
+import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
+import { LexemeWordFormConnectionType } from "../word-queries/word-queries.entities";
 
 import { LexemeWordFormType } from "./lexeme-word-form.entities";
 import { LexemeWordFormLoader } from "./lexeme-word-form.loader";
+import { WordFormsService } from "./word-forms.service";
 
 import type { Connection } from "@codebase/interface";
 
@@ -24,7 +24,8 @@ export class LexemeWordFormResolver {
   public constructor(
     @Inject(LexemeWordFormLoader)
     private readonly lexemeWordFormLoader: LexemeWordFormLoader,
-    @Inject(WordsService) private readonly wordsService: WordsService,
+    @Inject(WordFormsService)
+    private readonly wordFormsService: WordFormsService,
     @Inject(GraphqlServerService)
     private readonly graphqlServerService: GraphqlServerService,
   ) {}
@@ -52,7 +53,7 @@ export class LexemeWordFormResolver {
     );
     const connection = this.graphqlServerService.mapRelationConnection(
       wordForms,
-      (value) => this.wordsService.toLexemeWordFormType(value),
+      (value) => this.wordFormsService.toLexemeWordFormType(value),
     );
     if (connection === undefined) {
       throw new Error(

@@ -15,11 +15,12 @@ shaped like and the affirmations the graphs store).
 Every folder under `src/modules` is a module, and a module nests the modules
 that belong to it under its own `modules` folder. `research` nests the web
 research toolchain (`searxng`, `source-download` and `source-extraction`).
-`research-graph`, `affirmation-graph`, `prompt`, `reference-document` and
-`threads` are siblings at the top: `research-graph` holds the pieces both
-`reference-document` and `affirmation-graph` build on, so those two depend on it,
-and nothing it holds depends on either. The names below are module names, not
-folder paths.
+`research` sits at the top because two modules use it: `research-graph` and
+`affirmancy-cli`'s preflight. `research-graph`, `affirmation-graph`, `prompt`,
+`reference-document` and `threads` are siblings at the top: `research-graph` holds
+the pieces both `reference-document` and `affirmation-graph` build on, so those two
+depend on it, and nothing it holds depends on either. The names below are module
+names, not folder paths.
 
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
   chat messages (`{ role, content }`), except the TypeScript-owned prompts
@@ -51,11 +52,11 @@ folder paths.
   by class. Its decoding, address and challenge checks are methods of
   `SourceDownloadService`, not loose functions.
 - `research`: `ResearchService` runs search, download and extraction, then
-  applies the dedupe and context-budget rules. It also owns the environment:
-  `searxngEnvironmentSchema` (`SEARXNG_HOST`, default `http://localhost:8889`,
-  the compose stack's published port) and `affirmancyEnvironmentSchema`, which
-  merges it with the database and OpenRouter variables so a CLI validates one
-  schema.
+  applies the dedupe and context-budget rules. It also owns
+  `affirmancyEnvironmentSchema`, which merges `searxngEnvironmentSchema`
+  (`SEARXNG_HOST`, default `http://localhost:8889`, the compose stack's
+  published port, held by `searxng`) with the database and OpenRouter variables
+  so a CLI validates one schema.
 - `research-graph`: `ResearchGraphService` holds what every graph that begins
   with research shares: the `RESEARCH_STATE` annotation, the `search_sources`
   node (`searchSources`) and `beginThread`, which starts a thread.
@@ -89,7 +90,7 @@ kind)` does both: it checks SearxNG, loads the subject and returns the saver,
   (`ThreadMetadata`), which is how `listThreads` finds the application's threads.
 - A missing SearxNG or an unknown subject fails in `beginThread`, before the first
   checkpoint, so it leaves no thread. A later error leaves `run` as a
-  `ThreadFailedError` (`invokeThread`, `research-graph.utilities.ts`): the original
+  `ThreadFailedError` (`ResearchGraphService.invokeThread`): the original
   message, the original error as `cause`, and the `threadId`, so a caller can
   point at `thread <thread id>`. LangGraph has already saved it as the failed
   step's error, which `viewThread` reports as `failed` with its message. A re-run
@@ -378,8 +379,8 @@ were never fetched. Redo the measurement before changing the extractor.
 
 ## Prompts
 
-- The wording of the ports is the Python wording, byte for byte, held in
-  `prompt-template.constants.ts` and generated from `prompts.py`. Do not edit it
+- The wording is the Python wording, byte for byte, held in
+  `prompt.constants.ts` and generated from `prompts.py`. Do not edit it
   for style. That includes `Tarot card:` and "for the given tarot card" in the
   generation prompt: the spec forbids rewording beyond what the port needs, so
   they stay for every subject until a later change decides otherwise.

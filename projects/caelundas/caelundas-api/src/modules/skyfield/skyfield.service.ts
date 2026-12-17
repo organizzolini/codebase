@@ -4,12 +4,12 @@ import { Repository } from "typeorm";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
-import { SkyfieldSiderealTimeService } from "./modules/astronomy/skyfield-sidereal-time.service";
-import { SkyfieldSvgService } from "./modules/drawing/skyfield-svg.service";
-import { SkyfieldInputService } from "./modules/options/skyfield-input.service";
+import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
+import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
+import { SkyfieldSvgService } from "./modules/skyfield-svg/skyfield-svg.service";
 import { SKYFIELD_CACHE_SIZE } from "./skyfield.constants";
 
-import type { SkyfieldInput } from "./modules/options/skyfield-input.entities";
+import type { SkyfieldInput } from "./modules/skyfield-input/skyfield-input.entities";
 import type {
   ParsedSkyfieldInput,
   Skyfield,

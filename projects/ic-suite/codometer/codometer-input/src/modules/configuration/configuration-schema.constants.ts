@@ -54,6 +54,7 @@ const commentSelectorSchema: z.ZodType<CodometerCommentSelector> = z.object({
 const treeSelectorSchema: z.ZodType<CodometerTreeSelector> = z
   .object({
     exclude: z.array(z.string().min(1)).optional(),
+    exempt: z.array(z.string().min(1)).optional(),
     maximumBreadth: z.number().int().min(1).optional(),
     maximumDepth: z.number().int().min(0).optional(),
   })

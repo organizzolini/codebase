@@ -4,5 +4,4 @@ Configuration loading, flags, prompts, and schema validation for Conformetry. It
 
 ## Modules
 
-- `configuration/` — The single entry point for configuration questions: load a config file, resolve generator inputs, and prompt for them (`ConfigurationService`).
-- `input/` — Parses command-line options into generator inputs (`InputOptionsService`).
+- `configuration/` — The single entry point for configuration questions: load a config file, resolve generator inputs, and prompt for them (`ConfigurationService`). Its submodules are `input/` (resolves generator inputs, `InputService`), `input-prompting/`, and `input-schema/`; `input/modules/input-options/` parses command-line options into generator inputs (`InputOptionsService`).

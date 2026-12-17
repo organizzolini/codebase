@@ -3,20 +3,17 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
-import { ReleaseArchivesModule } from "../release-archives/release-archives.module";
 import { SshSigningModule } from "../ssh-signing/ssh-signing.module";
 
-import { SoftwareBrewService } from "./modules/platform/software-brew.service";
-import { SoftwareLinuxService } from "./modules/platform/software-linux.service";
-import { SoftwareDockerService } from "./modules/runtimes/software-docker.service";
-import { SoftwareOllamaService } from "./modules/runtimes/software-ollama.service";
-import { SoftwarePythonService } from "./modules/runtimes/software-python.service";
-import { SoftwareDatabaseService } from "./modules/tooling/software-database.service";
-import { SoftwareGoToolsService } from "./modules/tooling/software-go-tools.service";
-import { SoftwareGpgService } from "./modules/tooling/software-gpg.service";
-import { SoftwareHelmPluginsService } from "./modules/tooling/software-helm-plugins.service";
-import { SoftwareInfraService } from "./modules/tooling/software-infra.service";
-import { SoftwareNamedService } from "./modules/tooling/software-named.service";
+import { SoftwareBrewModule } from "./modules/software-brew/software-brew.module";
+import { SoftwareDatabaseModule } from "./modules/software-database/software-database.module";
+import { SoftwareDockerModule } from "./modules/software-docker/software-docker.module";
+import { SoftwareGpgModule } from "./modules/software-gpg/software-gpg.module";
+import { SoftwareInfraModule } from "./modules/software-infra/software-infra.module";
+import { SoftwareLinuxModule } from "./modules/software-linux/software-linux.module";
+import { SoftwareNamedModule } from "./modules/software-named/software-named.module";
+import { SoftwareOllamaModule } from "./modules/software-ollama/software-ollama.module";
+import { SoftwarePythonModule } from "./modules/software-python/software-python.module";
 import { SoftwareCommand } from "./software.command";
 import { SoftwareService } from "./software.service";
 
@@ -27,23 +24,17 @@ import { SoftwareService } from "./software.service";
   imports: [
     LoggerModule,
     ProcessesModule,
-    ReleaseArchivesModule,
+    SoftwareBrewModule,
+    SoftwareDatabaseModule,
+    SoftwareDockerModule,
+    SoftwareGpgModule,
+    SoftwareInfraModule,
+    SoftwareLinuxModule,
+    SoftwareNamedModule,
+    SoftwareOllamaModule,
+    SoftwarePythonModule,
     SshSigningModule,
   ],
-  providers: [
-    SoftwareBrewService,
-    SoftwareCommand,
-    SoftwareDatabaseService,
-    SoftwareDockerService,
-    SoftwareGoToolsService,
-    SoftwareGpgService,
-    SoftwareHelmPluginsService,
-    SoftwareInfraService,
-    SoftwareLinuxService,
-    SoftwareNamedService,
-    SoftwareOllamaService,
-    SoftwarePythonService,
-    SoftwareService,
-  ],
+  providers: [SoftwareCommand, SoftwareService],
 })
 export class SoftwareModule {}

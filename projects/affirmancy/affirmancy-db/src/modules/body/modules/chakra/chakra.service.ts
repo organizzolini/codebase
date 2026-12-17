@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { Element } from "../../../element/modules/elemental/modules/element/element.entities";
-import { Color } from "../../../element/modules/material/modules/color/color.entities";
+import { Color } from "../../../element/modules/color/color.entities";
+import { Element } from "../../../element/modules/element/element.entities";
 import { Solfeggio } from "../../../music/modules/solfeggio/solfeggio.entities";
 import { SubjectService } from "../../../subject/subject.service";
 import { requireRow } from "../../../subject/subject.utilities";

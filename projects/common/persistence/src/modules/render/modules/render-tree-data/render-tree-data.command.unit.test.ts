@@ -4,16 +4,16 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RenderService } from "../../render.service";
+import { RenderCommandService } from "../render-command/render-command.service";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
-import { RenderNodesService } from "../render-nodes/render-nodes.service";
 import { RenderOptionsService } from "../render-options/render-options.service";
-import { RenderTreesService } from "../render-trees/render-trees.service";
 
+import { RenderTreesService } from "./modules/render-trees/render-trees.service";
 import { RenderTreeDataCommand } from "./render-tree-data.command";
 
 const MOCKS = [
+  RenderCommandService,
   RenderEntitiesService,
-  RenderNodesService,
   RenderOptionsService,
   RenderService,
   RenderTreesService,

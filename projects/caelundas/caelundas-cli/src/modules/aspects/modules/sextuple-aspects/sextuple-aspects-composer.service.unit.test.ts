@@ -2,16 +2,19 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { SextupleAspectsComposerService } from "./sextuple-aspects-composer.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
 
 describe(SextupleAspectsComposerService, () => {
   let service: SextupleAspectsComposerService;
 
-  const testingModuleOptions = { providers: [ProgressiveCompoundEventService] };
+  const testingModuleOptions = {
+    providers: [AspectGraphService, ProgressiveCompoundEventService],
+  };
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(

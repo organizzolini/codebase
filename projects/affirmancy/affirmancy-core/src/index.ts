@@ -80,8 +80,10 @@ export type {
   ThreadMetadata,
 } from "./modules/research-graph/research-graph.types";
 export {
+  SEARXNG_DEFAULT_HOST,
   SEARXNG_RESULT_COUNT,
   SEARXNG_START_COMMAND,
+  searxngEnvironmentSchema,
   SearxngUnreachableError,
 } from "./modules/research/modules/searxng/searxng.constants";
 export { SearxngModule } from "./modules/research/modules/searxng/searxng.module";
@@ -98,10 +100,6 @@ export type {
 } from "./modules/research/modules/source-extraction/source-extraction.types";
 export {
   affirmancyEnvironmentSchema,
-  SEARXNG_DEFAULT_HOST,
-  searxngEnvironmentSchema,
-} from "./modules/research/research.constants";
-export {
   NoSourcesError,
   RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
   RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE,

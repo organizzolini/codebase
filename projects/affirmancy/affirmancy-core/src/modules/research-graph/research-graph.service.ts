@@ -9,7 +9,10 @@ import { PromptService } from "../prompt/prompt.service";
 import { describeSubjectType } from "../prompt/prompt.utilities";
 import { ResearchService } from "../research/research.service";
 
-import { THREAD_APPLICATION } from "./research-graph.constants";
+import {
+  THREAD_APPLICATION,
+  ThreadFailedError,
+} from "./research-graph.constants";
 
 import type {
   ResearchState,
@@ -79,6 +82,18 @@ export class ResearchGraphService {
       subjectType,
       threadId,
     };
+  }
+
+  /** Runs the graph invocation; a failure leaves as a `ThreadFailedError` naming the thread, with the original as its cause. */
+  async invokeThread<Result>(
+    threadId: string,
+    invocation: () => Promise<Result>,
+  ): Promise<Result> {
+    try {
+      return await invocation();
+    } catch (error) {
+      throw new ThreadFailedError(threadId, error);
+    }
   }
 
   /**

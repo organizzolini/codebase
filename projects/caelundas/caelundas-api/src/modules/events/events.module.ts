@@ -5,14 +5,10 @@ import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
 import { FilteringModule } from "../filtering/filtering.module";
 import { GroupingModule } from "../grouping/grouping.module";
-import { PagingModule } from "../paging/paging.module";
-import { SelectingModule } from "../selecting/selecting.module";
-import { SortingModule } from "../sorting/sorting.module";
 import { TagsModule } from "../tags/tags.module";
 
-import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
-import { EventsReadService } from "./modules/events-read/events-read.service";
+import { SortingModule } from "./modules/sorting/sorting.module";
 
 /**
  * Events module: reads the calendar's events, tag facets and dataset span
@@ -21,16 +17,14 @@ import { EventsReadService } from "./modules/events-read/events-read.service";
  */
 @Module({
   controllers: [],
-  exports: [EventsReadService, EventsService],
+  exports: [EventsService],
   imports: [
     TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
     FilteringModule,
     GroupingModule,
-    PagingModule,
-    SelectingModule,
     SortingModule,
     TagsModule,
   ],
-  providers: [EventsReadService, EventsResolver, EventsService],
+  providers: [EventsService],
 })
 export class EventsModule {}

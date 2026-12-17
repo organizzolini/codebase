@@ -13,8 +13,10 @@ describe(PostgresqlTablesService, () => {
     ({ instance: service } = await buildTestingModule(PostgresqlTablesService));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlTablesService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlTablesService);
+
+    expect(instance).toBeInstanceOf(PostgresqlTablesService);
   });
 
   describe("qualifyTableNames", () => {

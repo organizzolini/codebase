@@ -1,12 +1,12 @@
 import { vi } from "vitest";
 
-import { EMPTY_EVENT_FILTER } from "../../src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { EMPTY_EVENT_FILTER } from "../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { createEventGroupFields } from "../../src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 
-import type { EventQueryValue } from "../../src/components/events/event-menu/event-menu.types";
-import type { CalendarEventRecord } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventQueryValue } from "../../src/components/layouts/components/event-menu/event-menu.types";
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,

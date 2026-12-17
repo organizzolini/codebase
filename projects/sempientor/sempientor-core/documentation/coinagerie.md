@@ -23,6 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cancellation**: Operands of a probe whose weighted unit vectors sum to nearly nothing, within the precision the stored vectors keep, which leaves no direction to probe.
 - **centre**: The point midway between a cell's edges on every axis, from which its nearest senses are measured.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
+- **cheap**:
 - **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable after its vowel.
 - **coinage**: One stored composed form, a row of `coinages`, as against the in-memory `Reading` composition forms first: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
@@ -136,6 +137,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **replay**: To answer a prompt with the response captured for it, as the deterministic model does in place of a hosted model.
 - **rescore**: To recompute the components and score of a survey's coinage readings in one statement, after a corpus loads or a verdict lands.
+- **retain**:
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
 - **saturate**: To cap a count at one as it reaches its saturation, rising by log before it, so no single count outweighs the others.

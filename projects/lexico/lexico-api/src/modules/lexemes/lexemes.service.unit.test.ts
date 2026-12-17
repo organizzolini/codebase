@@ -17,14 +17,16 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createRepositoryMock } from "../../../testing/mocks";
 
 import { LexemesService } from "./lexemes.service";
+import { NominalFormType } from "./modules/forms/form.entities";
 import { FormsService } from "./modules/forms/forms.service";
-import { NominalFormType } from "./modules/forms/nominal-form.entities";
+import { NounInflectionType } from "./modules/inflections/inflection.entities";
 import { InflectionsService } from "./modules/inflections/inflections.service";
-import { NounInflectionType } from "./modules/inflections/noun-inflection.entities";
-import { PrincipalPartType } from "./modules/lexeme-details/principal-part.entities";
-import { PronunciationType } from "./modules/lexeme-details/pronunciation.entities";
-import { TranslationType } from "./modules/lexeme-details/translation.entities";
-import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
+import {
+  PrincipalPartType,
+  PronunciationType,
+  TranslationType,
+} from "./modules/lexeme-details/lexeme-details.entities";
+import { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
 
 const CREATED_AT = new Date("2025-01-01T00:00:00Z");
 const UPDATED_AT = new Date("2025-01-02T00:00:00Z");

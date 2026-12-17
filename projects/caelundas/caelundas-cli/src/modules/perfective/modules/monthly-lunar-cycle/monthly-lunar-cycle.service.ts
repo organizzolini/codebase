@@ -3,13 +3,15 @@ import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
-import { lunarPhases } from "../../../caelundas/caelundas.constants";
-import { isLunarPhase } from "../../../caelundas/caelundas.types";
-import { symbolByLunarPhase } from "../../../caelundas/symbol-caelundas.constants";
-import { CalendarService } from "../../../calendar/calendar.service";
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import {
+  lunarPhases,
+  symbolByLunarPhase,
+} from "../../../ephemeris/symbol-ephemeris.constants";
+import { CalendarService } from "../calendar/calendar.service";
 
-import { LunarApsidesService } from "./lunar-apsides.service";
+import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";
 import {
   ELONGATION_BY_LUNAR_PHASE,
   LUNAR_ADVANCING_DESCRIPTION,
@@ -23,9 +25,11 @@ import {
   LUNAR_RETREATING_TAG,
 } from "./monthly-lunar-cycle.constants";
 
-import type { LunarPhase } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { DistanceEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  DistanceEphemeris,
+  LunarPhase,
+} from "../../../ephemeris/ephemeris.types";
 import type {
   DetectMonthlyLunarCycleArguments,
   ElongationWindow,
@@ -44,6 +48,7 @@ export class MonthlyLunarCycleService {
     private readonly logger: LoggerService,
     private readonly ephemerisService: EphemerisService,
     private readonly lunarApsidesService: LunarApsidesService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {
     this.logger.setContext(MonthlyLunarCycleService.name);
   }
@@ -77,7 +82,7 @@ export class MonthlyLunarCycleService {
       return null;
     }
     const lunarPhaseLower = lunarPhaseCapitalized.toLowerCase();
-    if (!isLunarPhase(lunarPhaseLower)) {
+    if (!this.ephemerisConstantsService.isLunarPhase(lunarPhaseLower)) {
       this.logger.warn("🌙 Skipping unknown lunar phase", undefined, {
         lunarPhaseLower,
       });

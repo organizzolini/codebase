@@ -13,13 +13,15 @@ import { LibraryService } from "../../library.service";
 
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
+import type { PerseusMarkdownFile } from "./perseus.types";
 
 /**
  * Service for ingesting Perseus DL Latin texts.
  */
 @Injectable()
 export class PerseusLibraryService {
+  // 🏗 Dependency Injection
+
   constructor(
     private readonly perseusLibraryTextExtractionProvider: PerseusLibraryTextExtractionService,
     private readonly logger: LoggerService,
@@ -46,6 +48,10 @@ export class PerseusLibraryService {
     textEntity.type = "text";
     author.texts.push(textEntity);
   }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
 
   // 🔏 Private Methods
 
@@ -405,4 +411,6 @@ export class PerseusLibraryService {
     }
     return [...authorsMap.values()];
   }
+
+  // 🌎 Public Methods
 }

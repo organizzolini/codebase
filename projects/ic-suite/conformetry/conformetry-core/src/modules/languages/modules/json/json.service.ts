@@ -1,15 +1,15 @@
 import { Injectable } from "@nestjs/common";
 import { parse } from "jsonc-parser";
 
-import { JsonComparisonService } from "./json-comparison.service";
 import { JSON_VALIDATOR_DESCRIPTOR } from "./json.constants";
+import { JsonComparisonService } from "./modules/json-comparison/json-comparison.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
+  JsonValue,
 } from "../../languages.types";
-import type { JsonValue } from "./json.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

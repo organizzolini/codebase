@@ -23,8 +23,8 @@ import {
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { PathsService } from "../paths/paths.service";
-import { ProjectsService } from "../projects/projects.service";
 
+import { ProjectsService } from "./modules/projects/projects.service";
 import {
   PROJECT_CONFIGURATION_FILENAME,
   TEMPLATE_HASH_SOURCE,
@@ -386,6 +386,9 @@ export class PluginService {
         tree: args.tree,
         workspaceRoot: args.workspaceRoot,
       }),
+      optionalInputNames: this.configurationService.describeInputs(
+        definition.inputs,
+      ).optionalNames,
       workingDirectory: args.workspaceRoot,
     });
 

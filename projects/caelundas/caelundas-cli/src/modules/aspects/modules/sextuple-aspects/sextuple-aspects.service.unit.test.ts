@@ -5,15 +5,16 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
-import { CompoundPhaseService } from "../compound-phases/compound-phase.service";
-import { ProgressiveCompoundEventService } from "../compound-phases/progressive-compound-event.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { SextupleAspectsComposerService } from "./sextuple-aspects-composer.service";
 import { SextupleAspectsService } from "./sextuple-aspects.service";
 
-import type { Body } from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type { AspectBodies } from "../../aspects.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 /** Builds one hexagram boundary event for the shared progressive-step tests. */
@@ -80,6 +81,7 @@ describe(SextupleAspectsService, () => {
 
   const testingModuleOptions = {
     providers: [
+      AspectGraphService,
       SextupleAspectsComposerService,
       CompoundPhaseService,
       ProgressiveCompoundEventService,

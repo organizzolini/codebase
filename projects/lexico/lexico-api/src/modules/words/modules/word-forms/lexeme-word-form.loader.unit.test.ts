@@ -3,9 +3,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Form, Lexeme, WordForm } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { WordsService } from "../../words.service";
-
 import { LexemeWordFormLoader } from "./lexeme-word-form.loader";
+import { WordFormsService } from "./word-forms.service";
 
 /**
  * Builds a word-form link whose form belongs to the given lexeme.
@@ -21,14 +20,14 @@ function link(id: string, lexemeId: string): WordForm {
 
 describe(LexemeWordFormLoader, () => {
   const findWordFormsByLexemeIds =
-    vi.fn<WordsService["findWordFormsByLexemeIds"]>();
+    vi.fn<WordFormsService["findWordFormsByLexemeIds"]>();
   let dataloader: LexemeWordFormLoader;
 
   beforeAll(async () => {
     ({ instance: dataloader } = await buildTestingModule(LexemeWordFormLoader, {
       providers: [
         {
-          provide: WordsService,
+          provide: WordFormsService,
           useValue: { findWordFormsByLexemeIds },
         },
       ],

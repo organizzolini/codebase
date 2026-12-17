@@ -1,15 +1,17 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/database.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entities";
 
-import type { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import type { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
-import type { Element } from "../../../element/modules/elemental/modules/element/element.entities";
+import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entities";
+import type { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entities";
+import type { Element } from "../../../element/modules/element/element.entities";
 import type { GovernedKind } from "../../kabbalah.types";
 import type { HebrewLetterClass } from "../hebrew-letter-class/hebrew-letter-class.entities";
 import type { Sefirah } from "../sefirah/sefirah.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * The Hebrew letter subjects. A letter is one path joining two Sefirot and

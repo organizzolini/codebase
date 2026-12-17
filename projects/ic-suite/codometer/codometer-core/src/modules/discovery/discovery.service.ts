@@ -22,7 +22,7 @@ import {
   TS_EXTENSIONS,
   YAML_EXTENSIONS,
 } from "./discovery.constants";
-import { IgnoreRulesService } from "./ignore-rules.service";
+import { IgnoreRulesService } from "./modules/ignore-rules/ignore-rules.service";
 
 import type {
   DiscoverFilesArguments,
@@ -30,7 +30,7 @@ import type {
   WalkDirectoryArguments,
   WalkSubdirectoryArguments,
 } from "./discovery.types";
-import type { IgnoreScope } from "./ignore-rules.types";
+import type { IgnoreScope } from "./modules/ignore-rules/ignore-rules.types";
 
 /** Discovers and categorizes the files of a codebase directory. */
 @Injectable()

@@ -14,6 +14,7 @@ The conventions every NestJS project here shares: the service and command librar
 nx g conformetry:nestjs-service-module --name=<domain>   # module, service, unit test
 nx g conformetry:nestjs-command-module --name=<domain>   # a nest-commander command beside them
 nx g conformetry:nestjs-graphql-module --name=<domain>   # resolver, dataloader, entities, args; see references/graphql.md
+nx g conformetry:nestjs-entity-module --name=<entity>    # an entity folder with no service: <entity>.entities.ts
 nx g conformetry:typescript-types-file --name=<domain> --module=<domain> --project=<project>       # <domain>.types.ts
 nx g conformetry:typescript-constants-file --name=<domain> --module=<domain> --project=<project>   # <domain>.constants.ts
 nx g conformetry:typescript-utilities-file --name=<domain> --module=<domain> --project=<project>   # <domain>.utilities.ts and its unit test
@@ -30,7 +31,7 @@ Each domain is a folder `src/modules/<domain>/` holding one file per concern, na
 | `<domain>.constants.ts`   | Regular expressions, enums, Zod schemas, static values: no inline magic values      |
 | `<domain>.types.ts`       | Types and interfaces scoped to this module                                          |
 | `<domain>.utilities.ts`   | Only functions a module-load caller needs, with a `<domain>.utilities.unit.test.ts` |
-| `<domain>.<tier>.test.ts` | Tests beside the file, named per [write-tests](../write-tests/SKILL.md)             |
+| `<domain>.<tier>.test.ts` | Tests beside the service or command; a module or constants file has no unit test    |
 
 The constants, types and utilities files are optional: generate one only when the module needs it. A constants file always carries both banners, non-exported constants under `// 🔐 Private Constants` ahead of the exported ones under `// 🔑 Public Constants`, even when one section is empty; a utilities file puts exported functions under `// 🌎 Public Functions` first, then the rest under `// 🔏 Private Functions`.
 
@@ -127,4 +128,4 @@ Leave out whatever a skill already owns: the logger, the module layout, the test
 
 - [graphql.md](references/graphql.md) — resolvers, dataloaders, and Relay connections
 - [write-typescript](../write-typescript/SKILL.md) — strict typing, naming, and error handling every module follows
-- [write-tests](../write-tests/SKILL.md) — `buildTestingModule` and the module-wiring assertions
+- [write-tests](../write-tests/SKILL.md) — `buildTestingModule` and `bootModule`

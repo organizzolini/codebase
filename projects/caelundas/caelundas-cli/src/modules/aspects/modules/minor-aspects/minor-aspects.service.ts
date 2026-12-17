@@ -5,21 +5,21 @@ import { LoggerService } from "@codebase/observability";
 import {
   aspectBodies as minorAspectBodies,
   minorAspects,
-} from "../../../caelundas/caelundas.constants";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
+} from "../../aspects.constants";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
 
-import { MinorAspectsEventService } from "./minor-aspects-event.service";
-import { MinorAspectsProgressiveService } from "./minor-aspects-progressive.service";
+import { MinorAspectsEventService } from "./modules/minor-aspects-event/minor-aspects-event.service";
+import { MinorAspectsProgressiveService } from "./modules/minor-aspects-progressive/minor-aspects-progressive.service";
 
-import type {
-  AspectPhase,
-  Body,
-  MinorAspect,
-} from "../../../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
+import type {
+  Body,
+  CoordinateEphemeris,
+} from "../../../ephemeris/ephemeris.types";
 import type {
   AspectBodies,
+  AspectPhase,
+  MinorAspect,
   SimpleAspectDetectorArguments,
 } from "../../aspects.types";
 import type { DetectBodyPairAspectArguments } from "./minor-aspects.types";

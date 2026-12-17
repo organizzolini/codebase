@@ -1,5 +1,6 @@
 import {
   codometerConfiguration,
+  customStatisticsFor,
   directoryLimits,
 } from "@codebase/configuration/codometer.config";
 
@@ -35,6 +36,7 @@ const compression = "gzip";
  */
 export default {
   ...codometerConfiguration,
+  custom: customStatisticsFor({ maximumBreadth: 11 }),
   inputs: [
     {
       analyses: [...analyses],

@@ -1,65 +1,61 @@
 import {
   createFileRoute,
-  type ErrorComponentProps,
   useNavigate,
   useRouter,
 } from "@tanstack/react-router";
-import {
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 
+import { LayoutEmpty } from "../components/layout-empty/layout-empty";
+import { LayoutError } from "../components/layout-error/layout-error";
+import { useOpenQuery } from "../components/layout-groups-provider/hooks/use-open-query/use-open-query";
+import { LayoutGroupsProvider } from "../components/layout-groups-provider/layout-groups-provider";
+import { useWidthReload } from "../components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/hooks/use-width-reload/use-width-reload";
+import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
+import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
+import { loadCalendar } from "../components/layouts/calendar-loader.utilities";
 import {
   CalendarSymbolsContext,
   DEFAULT_CALENDAR_SYMBOLS,
-} from "../components/events/event-glyphs/calendar-symbols.constants";
-import { EventQueryContext } from "../components/events/event-menu/event-menu.constants";
-import { LayoutEmpty } from "../components/layout-states/layout-empty/layout-empty";
-import { LayoutError } from "../components/layout-states/layout-error/layout-error";
-import { parseAllDayMode } from "../components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
-import { MetricCatalogProvider } from "../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider";
-import { LayoutGroupsProvider } from "../components/layouts/layouts/components/layout-groups-provider/layout-groups-provider";
-import { LayoutsSkeleton } from "../components/layouts/layouts/components/layouts-skeleton/layouts-skeleton";
-import { Layouts } from "../components/layouts/layouts/layouts";
-import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { parseCalendarDate } from "../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
+} from "../components/layouts/components/event-glyphs/calendar-symbols.constants";
+import { EventQueryContext } from "../components/layouts/components/event-menu/event-menu.constants";
+import { parseAllDayMode } from "../components/layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
+import { parseCalendarDate } from "../components/layouts/hooks/use-calendar-days/calendar-days.utilities";
+import { Layouts } from "../components/layouts/layouts";
+import { MetricCatalogProvider } from "../components/metric-catalog-provider/metric-catalog-provider";
+import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { useFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../components/query-bar/components/group-strip/hooks/use-group-query/use-group-query";
 import {
   answerReload,
   readFollowing,
-} from "../components/querying/query-bar/components/query-data/components/data-follow/calendar-follow.utilities";
-import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
-import {
-  findLoadedFor,
-  findPagePlace,
-} from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-page-place.utilities";
+} from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
 import {
   createEventGroupFields,
   validateCalendarSearch,
-} from "../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
-import { QueryBar } from "../components/querying/query-bar/query-bar";
-import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { LAYOUT_PERIODS } from "../hooks/layouts/use-layout-parameters/layout-names.constants";
-import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-layout-parameters";
-import { useIndexParts } from "../hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts";
-import { useWidthReload } from "../hooks/layouts/use-wide-viewport/hooks/use-width-reload/use-width-reload";
-import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
-import { useFilterQuery } from "../hooks/query/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
-import { useOpenQuery } from "../hooks/query/use-open-query/use-open-query";
-import { useSelectQuery } from "../hooks/query/use-select-query/use-select-query";
-import { useSortQuery } from "../hooks/query/use-sort-query/use-sort-query";
+} from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { LAYOUT_PERIODS } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { useLayoutParameters } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
+import {
+  findLoadedFor,
+  findPagePlace,
+} from "../components/query-bar/components/page-strip/calendar-page-place.utilities";
+import { useSelectQuery } from "../components/query-bar/components/select-strip/hooks/use-select-query/use-select-query";
+import { useSortQuery } from "../components/query-bar/components/sort-strip/hooks/use-sort-query/use-sort-query";
+import { useUnofferedTags } from "../components/query-bar/hooks/use-facet-tree/hooks/use-unoffered-tags/use-unoffered-tags";
+import { QueryBar } from "../components/query-bar/query-bar";
+import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
 
-import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { FilterDateRange } from "../components/querying/query-bar/components/filter-strip/filter-strip.types";
-import type { PageData } from "../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarData } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.types";
-import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
-import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
+import type { PageData } from "../components/layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarData } from "../components/layouts/calendar-loader.types";
+import type { FilterDateRange } from "../components/query-bar/components/filter-strip/filter-strip.types";
+import type { EventFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { LayoutName } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { UseLayoutParametersResult } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { QuerySortLevel } from "../components/query-bar/components/sort-strip/sort-strip.types";
+import type { ResolvedView } from "../components/query-bar/components/view-strip/view-strip.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { LayoutName } from "../hooks/layouts/use-layout-parameters/layout-names.types";
-import type { UseLayoutParametersResult } from "../hooks/layouts/use-layout-parameters/use-layout-parameters.types";
+import type { ErrorComponentProps } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
 // 🧭 Route
 

@@ -3,11 +3,10 @@ import { Module } from "@nestjs/common";
 import { TagsModule } from "../tags/tags.module";
 
 import { GroupingService } from "./grouping.service";
-import { GroupingExtrasService } from "./modules/extras/grouping-extras.service";
-import { GroupableService } from "./modules/groupable/groupable.service";
-import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
-import { GroupingPeriodsService } from "./modules/periods/grouping-periods.service";
-import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
+import { GroupableModule } from "./modules/groupable/groupable.module";
+import { GroupingLabelsModule } from "./modules/grouping-labels/grouping-labels.module";
+import { GroupingPeriodsModule } from "./modules/grouping-periods/grouping-periods.module";
+import { GroupingTreeModule } from "./modules/grouping-tree/grouping-tree.module";
 
 /**
  * Grouping module: validates the grouping a query was given, reads each
@@ -16,20 +15,14 @@ import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
  */
 @Module({
   controllers: [],
-  exports: [
-    GroupableService,
-    GroupingExtrasService,
-    GroupingLabelsService,
-    GroupingService,
+  exports: [GroupableModule, GroupingLabelsModule, GroupingService],
+  imports: [
+    GroupableModule,
+    TagsModule,
+    GroupingLabelsModule,
+    GroupingTreeModule,
+    GroupingPeriodsModule,
   ],
-  imports: [TagsModule],
-  providers: [
-    GroupableService,
-    GroupingExtrasService,
-    GroupingLabelsService,
-    GroupingPeriodsService,
-    GroupingService,
-    GroupingTreeService,
-  ],
+  providers: [GroupingService],
 })
 export class GroupingModule {}

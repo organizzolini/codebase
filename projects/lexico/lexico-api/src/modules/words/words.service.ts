@@ -10,20 +10,12 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import { LexemesService } from "../lexemes/lexemes.service";
-import { FormsService } from "../lexemes/modules/forms/forms.service";
-
-import { LexemeWordFormType } from "./modules/word-forms/lexeme-word-form.entities";
-import { WordFormType } from "./modules/word-forms/word-form.entities";
-import { WordLexemeType } from "./modules/word-lexemes/word-lexeme.entities";
-import { WordType } from "./modules/word-queries/word.entities";
+import { WordFormsService } from "./modules/word-forms/word-forms.service";
+import { WordLexemesService } from "./modules/word-lexemes/word-lexemes.service";
+import { WordType } from "./modules/word-queries/word-queries.entities";
 import { WORD_RELATIONS } from "./words.constants";
 
-import type {
-  WordFormRelationField,
-  WordLexemeRelationField,
-  WordRelationField,
-} from "./words.types";
+import type { WordRelationField } from "./words.types";
 import type { MappedFields } from "@codebase/interface";
 
 /**
@@ -40,8 +32,10 @@ export class WordsService {
     private readonly wordFormRepository: Repository<WordForm>,
     @InjectRepository(WordLexeme)
     private readonly wordLexemeRepository: Repository<WordLexeme>,
-    @Inject(LexemesService) private readonly lexemesService: LexemesService,
-    @Inject(FormsService) private readonly formsService: FormsService,
+    @Inject(WordFormsService)
+    private readonly wordFormsService: WordFormsService,
+    @Inject(WordLexemesService)
+    private readonly wordLexemesService: WordLexemesService,
     @Inject(GraphqlServerService)
     private readonly graphqlServerService: GraphqlServerService,
   ) {}
@@ -132,82 +126,6 @@ export class WordsService {
     });
   }
 
-  /**
-   * Finds word-form links by their identifiers, each with its word joined the
-   * way a word lookup joins it.
-   */
-  public async findWordFormsByIds(ids: string[]): Promise<WordForm[]> {
-    return this.wordFormRepository.find({
-      relations: { word: WORD_RELATIONS },
-      where: { id: In(ids) },
-    });
-  }
-
-  /**
-   * Finds the word-form links of the given lexemes in one query, skipping soft-deleted words and forms. Each form's lexeme is reduced to its id.
-   */
-  public async findWordFormsByLexemeIds(
-    lexemeIds: readonly string[],
-  ): Promise<WordForm[]> {
-    if (lexemeIds.length === 0) {
-      return [];
-    }
-
-    return this.wordFormRepository
-      .createQueryBuilder("wordForm")
-      .innerJoinAndSelect("wordForm.form", "form")
-      .innerJoin("form.lexeme", "lexeme")
-      .addSelect("lexeme.id")
-      .innerJoinAndSelect("wordForm.word", "word")
-      .where("lexeme.id IN (:...lexemeIds)", { lexemeIds: [...lexemeIds] })
-      .orderBy("word.data", "ASC")
-      .getMany();
-  }
-
-  /**
-   * Finds word-lexeme links by their identifiers, each with its word joined
-   * the way a word lookup joins it.
-   */
-  public async findWordLexemesByIds(ids: string[]): Promise<WordLexeme[]> {
-    return this.wordLexemeRepository.find({
-      relations: { word: WORD_RELATIONS },
-      where: { id: In(ids) },
-    });
-  }
-
-  /**
-   * Maps a word-form link, with its form and word joined, to the type a lexeme
-   * exposes it as.
-   */
-  public toLexemeWordFormType(wordForm: WordForm): LexemeWordFormType {
-    return Object.assign(new LexemeWordFormType(), {
-      form: this.formsService.toFormType(wordForm.form),
-      id: wordForm.id,
-      word: wordForm.word.data,
-    });
-  }
-
-  /** Maps a word-form link, and the form it loaded, to its GraphQL type. */
-  public toWordFormType(wordForm: WordForm): WordFormType {
-    return Object.assign(new WordFormType(), {
-      ...this.graphqlServerService.toDeletableFields(wordForm),
-      form: this.graphqlServerService.mapRelation(wordForm.form, (value) =>
-        this.formsService.toFormType(value),
-      ),
-    } satisfies MappedFields<WordFormType, WordFormRelationField>);
-  }
-
-  /** Maps a word-lexeme link, and the lexeme it loaded, to its GraphQL type. */
-  public toWordLexemeType(wordLexeme: WordLexeme): WordLexemeType {
-    return Object.assign(new WordLexemeType(), {
-      ...this.graphqlServerService.toDeletableFields(wordLexeme),
-      lexeme: this.graphqlServerService.mapRelation(
-        wordLexeme.lexeme,
-        (value) => this.lexemesService.toLexemeType(value),
-      ),
-    } satisfies MappedFields<WordLexemeType, WordLexemeRelationField>);
-  }
-
   /** Maps a word, and each link it loaded, to its GraphQL type. */
   public toWordType(word: Word): WordType {
     return Object.assign(new WordType(), {
@@ -215,11 +133,11 @@ export class WordsService {
       data: word.data,
       wordForms: this.graphqlServerService.mapRelationConnection(
         word.wordForms,
-        (value) => this.toWordFormType(value),
+        (value) => this.wordFormsService.toWordFormType(value),
       ),
       wordLexemes: this.graphqlServerService.mapRelationConnection(
         word.wordLexemes,
-        (value) => this.toWordLexemeType(value),
+        (value) => this.wordLexemesService.toWordLexemeType(value),
       ),
     } satisfies MappedFields<WordType, WordRelationField>);
   }

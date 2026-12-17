@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, requireSuccess } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { MainTipService } from "../main-tip/main-tip.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
@@ -125,17 +125,18 @@ export class TagPackagesService {
 
   /** Finds the commit before the one that added a package's manifest. */
   private parentOfAddition(member: ReleaseGroupMember): string {
-    const added = requireSuccess(
-      this.execution.execute([
-        "git",
-        "log",
-        "--diff-filter=A",
-        "--format=%H",
-        "--",
-        `${member.root}/package.json`,
-      ]),
-      "git log",
-    )
+    const added = this.execution
+      .requireSuccess(
+        this.execution.execute([
+          "git",
+          "log",
+          "--diff-filter=A",
+          "--format=%H",
+          "--",
+          `${member.root}/package.json`,
+        ]),
+        "git log",
+      )
       .split("\n")
       .findLast((line) => line !== "");
     const parent =
@@ -202,7 +203,7 @@ export class TagPackagesService {
 
     for (const member of group) {
       const { version } = this.releaseGroupService.readManifest(member.root);
-      const existing = requireSuccess(
+      const existing = this.execution.requireSuccess(
         this.execution.execute(["git", "tag", "--list", `${member.project}@*`]),
         "git tag --list",
       );

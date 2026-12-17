@@ -29,21 +29,21 @@ export type {
   ResolveProjectLimitsArguments,
   RunMode,
 } from "./modules/configuration/configuration.types";
-export { flagResolutionError } from "./modules/flag-resolution/flag-resolution.constants";
-export type {
-  CallidescopeRunFlags,
-  ResolvedRunFlags,
-} from "./modules/flag-resolution/flag-resolution.types";
 export {
   missingInputError,
   promptCancelledError,
-} from "./modules/input/input.constants";
-export type { CallidescopeFormatOptions } from "./modules/input/input.types";
-export { DESTINATION_FLAG_NAMES } from "./modules/run-plan/run-plan.constants";
+} from "./modules/configuration/modules/input/input.constants";
+export type { CallidescopeFormatOptions } from "./modules/configuration/modules/input/input.types";
+export { flagResolutionError } from "./modules/configuration/modules/run-plan/modules/flag-resolution/flag-resolution.constants";
+export type {
+  CallidescopeRunFlags,
+  ResolvedRunFlags,
+} from "./modules/configuration/modules/run-plan/modules/flag-resolution/flag-resolution.types";
+export { DESTINATION_FLAG_NAMES } from "./modules/configuration/modules/run-plan/run-plan.constants";
 export type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
   PreparedLookup,
   PreparedRun,
   RunPreparation,
-} from "./modules/run-plan/run-plan.types";
+} from "./modules/configuration/modules/run-plan/run-plan.types";

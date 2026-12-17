@@ -5,13 +5,12 @@ import { LoggerService } from "@codebase/observability";
 import { AspectsService } from "../aspects/aspects.service";
 import {
   azimuthElevationBodies,
-  bodies,
   distanceBodies,
   illuminationBodies,
-  MARGIN_MINUTES,
-} from "../caelundas/caelundas.constants";
+} from "../ephemeris/ephemeris.constants";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
 import { DatetimeService } from "../ephemeris/modules/datetime/datetime.service";
+import { bodies } from "../ephemeris/symbol-ephemeris.constants";
 
 import { AnnualSolarCycleService } from "./modules/annual-solar-cycle/annual-solar-cycle.service";
 import { DailyCyclesService } from "./modules/daily-cycles/daily-cycles.service";
@@ -21,12 +20,16 @@ import { MonthlyLunarCycleService } from "./modules/monthly-lunar-cycle/monthly-
 import { PhasesService } from "./modules/phases/phases.service";
 import { RetrogradesService } from "./modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "./modules/twilights/twilights.service";
-import { detectorFamilies, familyEphemerisNeeds } from "./perfective.constants";
+import {
+  detectorFamilies,
+  familyEphemerisNeeds,
+  MARGIN_MINUTES,
+} from "./perfective.constants";
 
 import type { AspectBodies } from "../aspects/aspects.types";
-import type { Body } from "../caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type {
+  Body,
   Coordinates,
   Ephemerides,
   EphemerisNeeds,

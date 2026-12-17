@@ -4,7 +4,7 @@ import _ from "lodash";
 import { LoggerService } from "@codebase/observability";
 
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
 
 import { AnnualSolarCycleEventsService } from "./annual-solar-cycle-events.service";
 import {

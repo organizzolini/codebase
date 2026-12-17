@@ -22,8 +22,8 @@ import {
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
-import { VerdictService } from "../verdict/verdict.service";
 
+import { VerdictService } from "./modules/verdict/verdict.service";
 import {
   ProjectConfigurationPathMismatchError,
   ProjectTsconfigPathMismatchError,

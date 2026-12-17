@@ -1,17 +1,15 @@
 import { Module } from "@nestjs/common";
 
-import { InputModule } from "../input/input.module";
-import { RunPlanModule } from "../run-plan/run-plan.module";
-
-import { ConfigurationFileModule } from "./configuration-file.module";
 import { ConfigurationService } from "./configuration.service";
-import { ProjectConfigurationService } from "./project-configuration.service";
+import { ConfigurationFileModule } from "./modules/configuration-file/configuration-file.module";
+import { InputModule } from "./modules/input/input.module";
+import { ProjectConfigurationModule } from "./modules/project-configuration/project-configuration.module";
+import { RunPlanModule } from "./modules/run-plan/run-plan.module";
 
 /**
  * Provides the configuration layer's one public service.
  *
- * `ProjectConfigurationService` is provided here, and the three modules above
- * supply the other collaborators `ConfigurationService` is assembled from.
+ * The four modules above supply the collaborators `ConfigurationService` is assembled from.
  * None of them is exported: a consumer outside this package injects
  * `ConfigurationService`, which is what makes this layer one entry point
  * rather than four.
@@ -19,7 +17,12 @@ import { ProjectConfigurationService } from "./project-configuration.service";
 @Module({
   controllers: [],
   exports: [ConfigurationService],
-  imports: [ConfigurationFileModule, InputModule, RunPlanModule],
-  providers: [ConfigurationService, ProjectConfigurationService],
+  imports: [
+    ConfigurationFileModule,
+    InputModule,
+    ProjectConfigurationModule,
+    RunPlanModule,
+  ],
+  providers: [ConfigurationService],
 })
 export class ConfigurationModule {}

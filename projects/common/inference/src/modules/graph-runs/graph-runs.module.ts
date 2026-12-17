@@ -4,6 +4,7 @@ import { CheckpointerService } from "../checkpointer/checkpointer.service";
 import { ThreadService } from "../thread/thread.service";
 
 import { GraphRunsService } from "./graph-runs.service";
+import { LineBatchesModule } from "./modules/line-batches/line-batches.module";
 
 /**
  * Registers the graph runs service with a checkpointer and thread reader of its
@@ -13,7 +14,7 @@ import { GraphRunsService } from "./graph-runs.service";
 @Module({
   controllers: [],
   exports: [GraphRunsService],
-  imports: [],
+  imports: [LineBatchesModule],
   providers: [CheckpointerService, GraphRunsService, ThreadService],
 })
 export class GraphRunsModule {}

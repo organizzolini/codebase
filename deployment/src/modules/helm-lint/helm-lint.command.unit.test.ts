@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HelmLintCommand } from "./helm-lint.command";
 import { HelmLintService } from "./helm-lint.service";
 
 describe(HelmLintCommand, () => {
-  const moduleOptions = { mocks: [HelmLintService] };
+  const moduleOptions = {
+    mocks: [HelmLintService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
   const lint = vi.fn<HelmLintService["lint"]>();
   const messages: string[] = [];
@@ -15,7 +19,10 @@ describe(HelmLintCommand, () => {
   /** Runs the command over a fake service. */
   const runCommand = async (): Promise<void> => {
     const { module } = await buildTestingModule(HelmLintCommand, {
-      providers: [{ provide: HelmLintService, useValue: { lint } }],
+      providers: [
+        { provide: HelmLintService, useValue: { lint } },
+        ExecutionService,
+      ],
     });
 
     const subject = await module.resolve(HelmLintCommand);

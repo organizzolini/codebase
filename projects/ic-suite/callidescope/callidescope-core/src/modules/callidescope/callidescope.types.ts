@@ -4,8 +4,8 @@ import type {
   CallableCollection,
   DiscoveredCallable,
 } from "../callables/callables.types";
-import type { UnresolvedEntryPointAddress } from "../entries/entries.types";
-import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
+import type { CallGraph } from "../graph/graph.types";
+import type { UnresolvedEntryPointAddress } from "./modules/entries/entries.types";
 import type {
   CallidescopeLimitOverrides,
   ProjectLimitsLookup,

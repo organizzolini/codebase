@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HelmRenderCommand } from "./helm-render.command";
@@ -9,7 +10,10 @@ import { HelmRenderService } from "./helm-render.service";
 import type { HelmRenderOptions } from "./helm-render.types";
 
 describe(HelmRenderCommand, () => {
-  const moduleOptions = { mocks: [HelmRenderService] };
+  const moduleOptions = {
+    mocks: [HelmRenderService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
   const render = vi.fn<HelmRenderService["render"]>();
   const messages: string[] = [];
@@ -17,7 +21,10 @@ describe(HelmRenderCommand, () => {
   /** Runs the command over a fake service. */
   const runCommand = async (options?: HelmRenderOptions): Promise<void> => {
     const { module } = await buildTestingModule(HelmRenderCommand, {
-      providers: [{ provide: HelmRenderService, useValue: { render } }],
+      providers: [
+        { provide: HelmRenderService, useValue: { render } },
+        ExecutionService,
+      ],
     });
 
     const subject = await module.resolve(HelmRenderCommand);

@@ -1,6 +1,6 @@
 import { Field, ObjectType } from "@nestjs/graphql";
 
-import { SkyfieldMeasurementsEntity } from "./modules/options/skyfield-measurements.entities";
+import { SkyfieldMeasurementsEntity } from "./skyfield-measurements.entities";
 
 // 🧬 Entities
 

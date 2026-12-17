@@ -6,9 +6,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
-import { TypescriptCommentsService } from "./typescript-comments.service";
-import { TypescriptNodesService } from "./typescript-nodes.service";
-import { TypescriptTreeService } from "./typescript-tree.service";
+import { TypescriptCommentsService } from "./modules/typescript-comments/typescript-comments.service";
+import { TypescriptNodesService } from "./modules/typescript-tree/modules/typescript-nodes/typescript-nodes.service";
+import { TypescriptTreeService } from "./modules/typescript-tree/typescript-tree.service";
 import { TypescriptService } from "./typescript.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";

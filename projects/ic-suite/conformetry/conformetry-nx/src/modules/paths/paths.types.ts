@@ -13,6 +13,12 @@ export interface AllowedDirectories {
   readonly patterns: string[];
 }
 
+/** Where a generator's units live, and the folder a nested one goes in. */
+export interface GeneratorScope {
+  readonly childFolder: string | undefined;
+  readonly directory: string;
+}
+
 /** Arguments for deciding where a generator writes. */
 export interface ResolveGenerationPathArguments {
   readonly configurationPath: string;

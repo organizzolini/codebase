@@ -63,6 +63,48 @@ describe(CandidateReviewService, () => {
     ]);
   });
 
+  // The verdict the validator tier is asked for puts its reason first and
+  // refuses one without it, so a rejection always says why.
+  it("asks the validator tier for a verdict that always carries a reason", async () => {
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { reason: "Fits", valid: true },
+      usage: USAGE,
+    });
+    const { instance } = await buildTestingModule(CandidateReviewService, {
+      mocks: [],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    await instance.reviewCandidate({
+      attempt: 1,
+      document: "THE DOCUMENT",
+      grammar: GRAMMAR,
+      subject: { name: "Head", typeName: "Color" },
+      text: "I am free",
+    });
+
+    const [tier, schema] = inference.generateStructured.mock.calls[0] ?? [];
+
+    expect(tier).toBe("validator");
+    expect(
+      schema?.safeParse({ reason: "Too generic.", valid: false }).success,
+    ).toBe(true);
+
+    for (const answer of [
+      { valid: true },
+      { reason: null, valid: false },
+      { reason: "", valid: false },
+      { reason: "Fits.", valid: "yes" },
+    ]) {
+      expect(schema?.safeParse(answer).success).toBe(false);
+    }
+  });
+
   it("records a grammar rejection with its reason and fails the review", async () => {
     const inference = createMock<InferenceService>();
 

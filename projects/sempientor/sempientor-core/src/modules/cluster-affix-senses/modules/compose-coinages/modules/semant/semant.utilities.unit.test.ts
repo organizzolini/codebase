@@ -16,13 +16,13 @@ import {
 } from "./semant.utilities";
 
 import type {
-  MorphemeSequence,
-  WordSense,
-} from "../morphemize-word/morphemize-word.types";
-import type {
   Synthesis,
   SynthesizedDefinitions,
 } from "../synthesize-definitions/synthesize-definitions.types";
+import type {
+  MorphemeSequence,
+  WordSense,
+} from "./modules/morphemize-word/morphemize-word.types";
 import type { SemantReading, SemantResult } from "./semant.types";
 
 /** A lexicon sense with the given gloss, position and entry. */

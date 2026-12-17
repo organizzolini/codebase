@@ -1,7 +1,7 @@
 // 🏷️ Types
 
-import type { EvaluatedLimit } from "../limits/limits.types";
 import type { MeasurementResult } from "../measure/measure.types";
+import type { EvaluatedLimit } from "../measure/modules/limits/limits.types";
 import type {
   MeasureFormat,
   ResolvedCodometerConfiguration,

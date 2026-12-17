@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyAsteroid } from "../astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
-import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import { AstrologySignDecan } from "../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
-import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
-import { Modality } from "../astrology/modules/zodiac/modules/modality/modality.entities";
-import { Polarity } from "../astrology/modules/zodiac/modules/polarity/polarity.entities";
+import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entities";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entities";
+import { AstrologySignDecan } from "../astrology/modules/astrology-sign/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import { Modality } from "../astrology/modules/astrology-sign/modules/modality/modality.entities";
+import { Polarity } from "../astrology/modules/astrology-sign/modules/polarity/polarity.entities";
 import { Chakra } from "../body/modules/chakra/chakra.entities";
-import { Element } from "../element/modules/elemental/modules/element/element.entities";
+import { Element } from "../element/modules/element/element.entities";
 import { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entities";
 import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entities";
 import { SubjectService } from "../subject/subject.service";

@@ -13,8 +13,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { BoundaryCheckService } from "../boundaries/modules/boundary-check/boundary-check.service";
-
+import { BoundaryCheckService } from "./modules/boundaries/modules/boundary-check/boundary-check.service";
 import { GraphRunService } from "./modules/graph-run/graph-run.service";
 import { PathQueryService } from "./modules/path-query/path-query.service";
 import { RunContextService } from "./modules/run-context/run-context.service";

@@ -1,7 +1,7 @@
 import { DEFAULT_JSON_INDENTATION } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 
-import { MermaidReportService } from "../report/mermaid-report.service";
+import { MermaidReportService } from "../report/modules/mermaid-report/mermaid-report.service";
 import { ReportService } from "../report/report.service";
 
 import type { FramedStack } from "../report/report.types";

@@ -5,8 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
-import { JsonComparisonService } from "./json-comparison.service";
 import { JsonService } from "./json.service";
+import { JsonComparisonService } from "./modules/json-comparison/json-comparison.service";
 
 import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 

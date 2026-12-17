@@ -28,8 +28,10 @@ evidence the check exists to produce. Reduce what is measured instead:
   Check which reader measured it first: shell, TOML, SQL, and HCL use a line
   scanner that reads a comment marker inside a string as a comment, and
   Python's comments go unmeasured when the interpreter cannot run.
-- **Tree ceiling**: names a directory. For breadth, group files into child
-  folders or extract a package. For depth, flatten the subtree or lift a nested
+- **Tree ceiling**: names a directory. For breadth, nest the parts under the
+  unit that uses them, or extract a package, never a topic folder; a
+  project's own `maximumBreadth` that rose is a folder to narrow, and it only
+  descends. See [tree-ceilings.md](counters/tree-ceilings.md). For depth, flatten the subtree or lift a nested
   part out as its own module. Use `exclude` only for a directory nobody
   arranges by hand (vendored code, generated migrations), and say why beside
   it.

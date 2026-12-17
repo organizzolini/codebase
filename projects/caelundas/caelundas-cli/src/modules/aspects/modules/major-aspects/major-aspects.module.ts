@@ -1,12 +1,12 @@
 import { Module } from "@nestjs/common";
 
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { ProgressiveUtilitiesModule } from "../../../progressive/progressive-utilities.module";
-import { AspectsUtilitiesModule } from "../utilities/aspects-utilities.module";
+import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
+import { AspectsUtilitiesModule } from "../aspects-utilities/aspects-utilities.module";
 
-import { MajorAspectEventService } from "./major-aspect-event.service";
-import { MajorAspectProgressiveService } from "./major-aspect-progressive.service";
 import { MajorAspectsService } from "./major-aspects.service";
+import { MajorAspectEventModule } from "./modules/major-aspect-event/major-aspect-event.module";
+import { MajorAspectProgressiveModule } from "./modules/major-aspect-progressive/major-aspect-progressive.module";
 
 /**
  * NestJS module for major aspect event detection.
@@ -17,14 +17,12 @@ import { MajorAspectsService } from "./major-aspects.service";
   controllers: [],
   exports: [MajorAspectsService],
   imports: [
+    MajorAspectProgressiveModule,
+    MajorAspectEventModule,
     EphemerisModule,
     AspectsUtilitiesModule,
     ProgressiveUtilitiesModule,
   ],
-  providers: [
-    MajorAspectEventService,
-    MajorAspectProgressiveService,
-    MajorAspectsService,
-  ],
+  providers: [MajorAspectsService],
 })
 export class MajorAspectsModule {}

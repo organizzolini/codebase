@@ -2,8 +2,7 @@ import { ConfigurationModule } from "@codependix/input";
 import { CombinedOutputModule, PathReportModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
-import { BoundaryCheckModule } from "../boundaries/modules/boundary-check/boundary-check.module";
-
+import { BoundaryCheckModule } from "./modules/boundaries/modules/boundary-check/boundary-check.module";
 import { GraphRunModule } from "./modules/graph-run/graph-run.module";
 import { PathQueryModule } from "./modules/path-query/path-query.module";
 import { RunContextModule } from "./modules/run-context/run-context.module";

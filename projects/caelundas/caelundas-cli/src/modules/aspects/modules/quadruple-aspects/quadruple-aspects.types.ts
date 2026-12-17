@@ -1,9 +1,6 @@
+import type { Body } from "../../../ephemeris/ephemeris.types";
 // 🏷️ Types
-import type {
-  AspectPhase,
-  Body,
-  QuadrupleAspect,
-} from "../../../caelundas/caelundas.types";
+import type { AspectPhase, QuadrupleAspect } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**

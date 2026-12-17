@@ -109,6 +109,36 @@ describe(FacetAssignmentService, () => {
     expect(instance).toBeInstanceOf(FacetAssignmentService);
   });
 
+  it("asks the analytical tier for facets numbered with whole numbers", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      FacetAssignmentService,
+      moduleOptions,
+    );
+
+    mock(InferenceService).generateStructured.mockResolvedValueOnce({
+      output: { assignments: [] },
+      usage: USAGE,
+    });
+
+    await instance.assignFacets(stateOf(2, facetsOf(6)));
+
+    const [tier, schema] =
+      mock(InferenceService).generateStructured.mock.calls[0] ?? [];
+    const answer = {
+      assignments: [{ facetLabels: [4, 17, 9], grammarLabel: 1 }],
+    };
+
+    expect(tier).toBe("analytical");
+    expect(schema?.parse(answer)).toStrictEqual(answer);
+    expect(
+      schema?.safeParse({
+        assignments: [{ facetLabels: ["a"], grammarLabel: 1 }],
+      }).success,
+    ).toBe(false);
+  });
+
   it("assignFacets turns a valid answer into grammarFacets in grammar order and records the call", async () => {
     expect.hasAssertions();
 

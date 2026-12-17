@@ -32,8 +32,12 @@ describe(PostgresqlErdRenderService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(renderService).toBeInstanceOf(PostgresqlErdRenderService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlErdRenderService, {
+      providers: [PostgresqlErdSectionsService, RenderMermaidSectionsService],
+    });
+
+    expect(instance).toBeInstanceOf(PostgresqlErdRenderService);
   });
 
   describe("renderPostgresqlErdModel", () => {

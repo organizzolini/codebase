@@ -5,10 +5,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { InstanceGroupService } from "../instance-group/instance-group.service";
+import { TemplateDiscoveryModule } from "../template-discovery/template-discovery.module";
 
 import { InstanceDiscoveryModule } from "./instance-discovery.module";
 import { InstanceDiscoveryService } from "./instance-discovery.service";
+import { InstanceGroupService } from "./modules/instance-group/instance-group.service";
 
 import type { ConformetryConfiguration } from "@conformetry/interface";
 
@@ -80,7 +81,7 @@ describe(InstanceDiscoveryService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(InstanceDiscoveryService, {
-      imports: [InstanceDiscoveryModule],
+      imports: [InstanceDiscoveryModule, TemplateDiscoveryModule],
       providers: [InstanceGroupService],
     });
 
@@ -91,7 +92,7 @@ describe(InstanceDiscoveryService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(InstanceDiscoveryService, {
-      imports: [InstanceDiscoveryModule],
+      imports: [InstanceDiscoveryModule, TemplateDiscoveryModule],
       providers: [InstanceGroupService],
     });
 

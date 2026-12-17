@@ -9,7 +9,7 @@ import {
 } from "./synthesize-definitions.constants";
 import { synthesisPrompt } from "./synthesize-definitions.utilities";
 
-import type { MorphemeSequence } from "../morphemize-word/morphemize-word.types";
+import type { MorphemeSequence } from "../semant/modules/morphemize-word/morphemize-word.types";
 
 /** A lexicon sense of a root; synthetic test input. */
 function lexicon(

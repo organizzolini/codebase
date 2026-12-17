@@ -4,12 +4,10 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AspectsService } from "../aspects/aspects.service";
-import {
-  azimuthElevationBodies,
-  bodies,
-} from "../caelundas/caelundas.constants";
+import { azimuthElevationBodies } from "../ephemeris/ephemeris.constants";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
 import { DatetimeService } from "../ephemeris/modules/datetime/datetime.service";
+import { bodies } from "../ephemeris/symbol-ephemeris.constants";
 
 import { AnnualSolarCycleService } from "./modules/annual-solar-cycle/annual-solar-cycle.service";
 import { DailyCyclesService } from "./modules/daily-cycles/daily-cycles.service";

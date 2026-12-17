@@ -72,8 +72,16 @@ export class GenerationService {
   private buildSubstitutions(args: {
     definitionName: string;
     inputs: Substitutions;
+    optionalInputNames: readonly string[];
   }): Substitutions {
+    const emptyOptionalInputs: Substitutions = {};
+
+    for (const name of args.optionalInputNames) {
+      emptyOptionalInputs[name] = "";
+    }
+
     return {
+      ...emptyOptionalInputs,
       ...this.renderingService.buildNameSubstitutions(
         args.inputs["name"] ?? args.definitionName,
       ),
@@ -194,6 +202,7 @@ export class GenerationService {
     const substitutions = this.buildSubstitutions({
       definitionName: args.definition.name,
       inputs,
+      optionalInputNames: args.optionalInputNames ?? [],
     });
     const context: GeneratorHookContext = {
       configurationDirectoryPath: args.configurationDirectoryPath,

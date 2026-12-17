@@ -15,9 +15,9 @@ Read which failure occurred first; most of the work is that.
 | `🔬 Rejected a project configuration`     | A workspace or project configuration file is missing, unknown, incomplete, or sets a workspace-only field |
 
 Open the file for the failure: findings and `Read nothing of its own` in
-[gate-failures.md](gate-failures.md), drift in
-[stale-reports.md](stale-reports.md), and the four runs that produced no
-verdict in [rejected-runs.md](rejected-runs.md).
+[gate-failures.md](failure-modes/gate-failures.md), drift in
+[stale-reports.md](failure-modes/stale-reports.md), and the four runs that produced no
+verdict in [rejected-runs.md](failure-modes/rejected-runs.md).
 
 The bottom five mean the run never produced a verdict on the code. None writes
 a destination, so the checkout is unchanged, and no finding (or absence of
@@ -31,4 +31,4 @@ go away.** A failed gate is a finding.
 A depth or breadth row is about the code, so the fix belongs in the code. Turn
 to configuration only when the measurement itself is wrong (a missing
 entry-point rule, a cross-cutting logger inflating numbers); see
-[entry-points-and-exclusions.md](entry-points-and-exclusions.md).
+[entry-points-and-exclusions.md](configuration/entry-points-and-exclusions.md).

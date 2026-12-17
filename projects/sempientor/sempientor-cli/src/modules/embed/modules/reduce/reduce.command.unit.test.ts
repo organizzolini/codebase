@@ -34,7 +34,9 @@ describe(ReduceCommand, () => {
   }
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await build();
+    const { instance } = await buildTestingModule(ReduceCommand, {
+      mocks: [SempientorReduceDomainService],
+    });
 
     expect(instance).toBeInstanceOf(ReduceCommand);
   });

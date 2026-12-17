@@ -1,6 +1,6 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { SkyfieldInput } from "./modules/options/skyfield-input.entities";
+import { SkyfieldInput } from "./modules/skyfield-input/skyfield-input.entities";
 import { SkyfieldEntity } from "./skyfield.entities";
 import { SkyfieldService } from "./skyfield.service";
 

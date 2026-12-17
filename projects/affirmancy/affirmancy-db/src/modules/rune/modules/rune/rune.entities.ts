@@ -5,6 +5,8 @@ import { Subject } from "../../../subject/modules/subject/subject.entities";
 import type { RuneAett } from "../rune-aett/rune-aett.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** The Elder Futhark rune subjects; the glyph is the subject's `symbol`. */
 @Entity({ comment: "A rune subject", name: "runes" })
 export class Rune extends Subject {

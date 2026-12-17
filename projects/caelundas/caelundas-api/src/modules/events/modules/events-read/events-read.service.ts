@@ -1,18 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
-import { FilteringReadService } from "../../../filtering/modules/read/filtering-read.service";
 import { GroupableService } from "../../../grouping/modules/groupable/groupable.service";
-import { PagingService } from "../../../paging/paging.service";
-import { SelectingService } from "../../../selecting/selecting.service";
-import { SortingService } from "../../../sorting/sorting.service";
 import { TagsService } from "../../../tags/tags.service";
 import { EventsService } from "../../events.service";
+import { FilteringReadService } from "../filtering-read/filtering-read.service";
+import { PagingService } from "../paging/paging.service";
+import { SelectingService } from "../selecting/selecting.service";
+import { SortingService } from "../sorting/sorting.service";
 
-import type {
-  SanitizedRead,
-  SanitizedReadOptions,
-} from "../../events-read.types";
-import type { EventPageArguments } from "../../events.inputs";
+import type { EventPageArguments } from "../../events.entities";
+import type { SanitizedRead, SanitizedReadOptions } from "../../events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -32,6 +29,12 @@ export class EventsReadService {
     private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
 
   // 🌎 Public Methods
 

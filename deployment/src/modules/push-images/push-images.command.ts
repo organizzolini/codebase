@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-import { describeError } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { PushImagesService } from "./push-images.service";
 
@@ -23,6 +23,7 @@ export class PushImagesCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly execution: ExecutionService,
     private readonly pushImagesService: PushImagesService,
     private readonly logger: LoggerService,
   ) {
@@ -45,7 +46,7 @@ export class PushImagesCommand extends CommandRunner {
     try {
       process.exitCode = this.pushImagesService.run();
     } catch (error: unknown) {
-      console.error(describeError(error));
+      console.error(this.execution.describeError(error));
       process.exitCode = 1;
     }
   }

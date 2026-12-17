@@ -13,14 +13,14 @@ import {
   seedAuthorTextCatalog,
   UNKNOWN_ENTITY_ID,
 } from "../../../../../testing/fixtures/author-text-catalog";
-import { createLiteratureServices } from "../../../../../testing/literature-services";
-import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import {
   nodesOf,
   walkBackward,
   walkForward,
-} from "../../../../../testing/relay-connection-walk";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+} from "../../../../../testing/literature/relay-connection-walk";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
 import { AuthorArguments } from "./author-argument.entities";
 import { AuthorLookupInput } from "./author-lookup-input.entities";
@@ -50,9 +50,9 @@ describe("authors resolver integration suite", () => {
       Word,
     ]);
     catalog = await seedAuthorTextCatalog(database);
-    const { createLoader, service } = createLiteratureServices(database);
+    const { authors, createLoader } = createLiteratureServices(database);
     resolver = new AuthorsResolver(
-      service,
+      authors,
       createLoader(),
       createLiteratureMapper(),
       new GraphqlServerService(),

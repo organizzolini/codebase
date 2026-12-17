@@ -25,13 +25,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
 - **briah**: The second Kabbalah world, Creation, held in `KabbalahWorld` and shown by the Sefirot of the world Briah, such as Binah, in `sefirah.constants.ts`.
-- **celestial**: A folder under astrology that groups the planet, asteroid, node and weekday entities, which are the bodies and days of the sky.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entities.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.
 - **chiron**: The first asteroid in `astrology-asteroid.constants.ts`; the ruler of the Mice and Lily Lenormand cards, held in `asteroid` of `LenormandCard`.
 - **choir**: One of the nine ranks of angels, held in `AngelicChoir` in `angelic-choir.entities.ts` with its Latin name and sphere; Ophanim is the workbook's name for the Thrones.
 - **christianity**: The module in `src/modules/christianity` that owns the sin, virtue and angelic choir tables and the angelic choir sphere lookup, and the seeding that fills them.
-- **clausal**: A folder under the grammar domain that groups the person, number, deixis and polarity axes, which describe the clause as a whole.
 - **clover**: The second Lenormand card, in `lenormand-first.constants.ts`; it carries the Six of Diamonds.
 - **composition**: The two primary elements and the operator a compound element is made of, held in `ElementComposition` in `element-composition.entities.ts`; Steam is Fire - Water.
 - **concert**: The first word of concert pitch, the orchestral tuning reference of A4 at 440 hertz, named by `CONCERT_PITCH_MIDI_NOTE_NUMBER` in `music.constants.ts` and the note of that pitch in `music.utilities.ts`.
@@ -44,7 +42,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decan**: One of the three ten-degree thirds of a zodiac sign, held in `Decan` in `decan.entities.ts` as the First, Second and Third Decan, ranked 1 to 3; a sign decan joins one decan to one sign.
 - **deck**: A deck of cards, Lenormand or Tarot, held in `CardDeck` in `card-deck.entities.ts`; each card links to its deck.
 - **deferrable**: A Postgres constraint attribute that lets the check wait until commit, held on the unique `rank` constraint that `Subject` gives every subject table so a seed can swap orders inside one transaction.
-- **degree**: A unit of angle, one 360th of a circle, in which an aspect's `angle` is stated.
 - **denominator**: The bottom of the fraction of a circle an aspect spans, held in `fractionDenominator` of `AstrologyAspect`; checked to be above zero.
 - **describable**: The shared mixin in `@codebase/persistence` that gives an entity its optional `note` column, which entities such as `Subject` compose.
 - **detriment**: The sign position where a planet is weakest because it opposes its domicile, held as the `detrimentPlanet` link of `AstrologySign` in `astrology-sign.entities.ts`. Everyday "detriment" means harm; here it is one of the four dignity cells of a sign.
@@ -52,7 +49,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dignity**: One of the four traditional strengths of a planet in a sign (domicile, exaltation, detriment, fall), held as four planet links on `AstrologySign` in `astrology-sign.entities.ts`. Everyday "dignity" means poise; here it is a planet-in-sign rating.
 - **domicile**: The sign a planet rules, where it is strongest, held as the `domicilePlanet` link of `AstrologySign` in `astrology-sign.entities.ts`. Everyday "domicile" means a home; here it is one of the four dignity cells of a sign.
 - **earth**: The element of the Pentacles suit, held in `Element` in `element.entities.ts`; it links to Winter, North, Midnight and Assiah.
-- **elemental**: A folder under element that groups the element, element composition and element operator entities.
 - **emotable**: The shared mixin in `@codebase/persistence` that gives an entity its `emoji` column and the check that it holds emoji characters.
 - **emperor**: The fourth major arcana, whose Hebrew letter is Heh (named He in `hebrew-letter.constants.ts`); through it the card derives the sign Aries.
 - **enumlabel**: The `enumlabel` column of the Postgres catalog table `pg_enum`, which `generation.service.integration.test.ts` reads to check that the labels of `affirmation_subject_type` equal `SUBJECT_TYPES`.
@@ -87,7 +83,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **magician**: The first major arcana, linked to the Hebrew letter Beth, a double letter, so the card derives the planet Mercury.
 - **man**: A Lenormand card (`subjects.py` order 28) that duplicates the Gentleman with the opposite polarity, as the workbook has it.
 - **manipura**: The Sanskrit name of the Solar Plexus chakra, in the subject name "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
-- **material**: A folder under element that groups the color, gemstone and metal entities, which are the substances the elements correspond to.
 - **mem**: The thirteenth Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 23 from Geburah to Hod that governs the element Water.
 - **mercury**: Two things share this word: the planet, which the double letter Beth governs, and the metal, which the planet Mercury links to; here it is the planet.
 - **midi**: The MIDI note number of a pitch, 0 for C-1 up to 127 for G9, held in `midiNoteNumber` of `Pitch` in `pitch.entities.ts` and unique per row.
@@ -160,6 +155,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **winter**: The season linked from Earth, held in `Season` in `season.entities.ts`; the lookup seeding test also uses it as sample data.
 - **woman**: A Lenormand card that duplicates the Lady with the opposite polarity, as the workbook has it.
 - **world**: One of the four Kabbalah worlds (Atziluth, Briah, Yetzirah, Assiah), held in `KabbalahWorld` in `kabbalah-world.entities.ts`; each primary element links to one.
-- **zodiac**: A folder under astrology that groups the sign, decan, sign decan, modality and polarity entities of the twelve signs.
 
 <!-- coinagerie:end -->

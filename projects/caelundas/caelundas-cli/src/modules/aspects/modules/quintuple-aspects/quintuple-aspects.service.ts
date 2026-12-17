@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
 
 import { QuintupleAspectsComposerService } from "./quintuple-aspects-composer.service";
 

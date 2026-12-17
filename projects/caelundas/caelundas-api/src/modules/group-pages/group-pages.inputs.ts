@@ -6,7 +6,7 @@ import {
   Int,
 } from "@nestjs/graphql";
 
-import { EventPageArguments } from "../events/events.inputs";
+import { EventPageArguments } from "../events/events.entities";
 
 import {
   DEFAULT_GROUP_DEPTH,

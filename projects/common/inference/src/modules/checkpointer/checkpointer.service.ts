@@ -11,16 +11,15 @@ import {
   postgresEnvironmentKeys,
 } from "@codebase/persistence";
 
-import { CHECKPOINTER_OPTIONS } from "./checkpointer.constants";
 import {
-  connectionString,
-  guardPoolErrors,
-  withConfigMetadata,
-} from "./checkpointer.utilities";
+  CHECKPOINTER_OPTIONS,
+  FRAMEWORK_METADATA_PATTERN,
+} from "./checkpointer.constants";
 
 import type {
   CheckpointerConfiguration,
   CheckpointerModuleOptions,
+  PoolEmitter,
   ThreadStart,
 } from "./checkpointer.types";
 import type { PostgresConnection } from "@codebase/persistence";
@@ -70,12 +69,42 @@ export class CheckpointerService implements OnModuleDestroy {
     return this.options;
   }
 
+  /** The connection as a Postgres address; the login is escaped for the address. */
+  private connectionString(connection: PostgresConnection): string {
+    const login = `${encodeURIComponent(connection.username)}:${encodeURIComponent(connection.password)}`;
+
+    return `postgresql://${login}@${connection.host}:${String(connection.port)}/${encodeURIComponent(connection.database)}`;
+  }
+
+  /** Keeps idle pool errors from crashing the process when Postgres closes a connection. */
+  private guardPoolErrors(saver: PostgresSaver): PostgresSaver {
+    const pool = this.poolEmitterOf(saver);
+
+    if (pool?.listenerCount("error") === 0) {
+      pool.on("error", () => {});
+    }
+
+    return saver;
+  }
+
+  /** Whether a value exposes the `pg.Pool` event methods. */
+  private isPoolEmitter(value: unknown): value is PoolEmitter {
+    return (
+      typeof value === "object" &&
+      value !== null &&
+      "listenerCount" in value &&
+      typeof value.listenerCount === "function" &&
+      "on" in value &&
+      typeof value.on === "function"
+    );
+  }
+
   /** Connects the saver and creates its tables; a failed setup closes the connection again. */
   private async open(): Promise<PostgresSaver> {
     const connection = this.connection();
-    const saver = withConfigMetadata(
-      guardPoolErrors(
-        PostgresSaver.fromConnString(connectionString(connection), {
+    const saver = this.withConfigMetadata(
+      this.guardPoolErrors(
+        PostgresSaver.fromConnString(this.connectionString(connection), {
           schema: connection.schema,
         }),
       ),
@@ -89,6 +118,40 @@ export class CheckpointerService implements OnModuleDestroy {
     }
 
     this.opened = saver;
+
+    return saver;
+  }
+
+  /** Reads a saver's `pg.Pool` emitter when present. */
+  private poolEmitterOf(saver: object): PoolEmitter | undefined {
+    if ("pool" in saver && this.isPoolEmitter(saver.pool)) {
+      return saver.pool;
+    }
+
+    return undefined;
+  }
+
+  /** Makes the saver keep the config's metadata on every checkpoint, so threads can be found by it; LangGraph.js does not copy it. */
+  private withConfigMetadata(saver: PostgresSaver): PostgresSaver {
+    const put = saver.put.bind(saver);
+
+    saver.put = async (...parameters: Parameters<PostgresSaver["put"]>) => {
+      const [config, checkpoint, metadata, versions] = parameters;
+
+      return put(
+        config,
+        checkpoint,
+        {
+          ...Object.fromEntries(
+            Object.entries(config.metadata ?? {}).filter(
+              ([key]) => !FRAMEWORK_METADATA_PATTERN.test(key),
+            ),
+          ),
+          ...metadata,
+        },
+        versions,
+      );
+    };
 
     return saver;
   }

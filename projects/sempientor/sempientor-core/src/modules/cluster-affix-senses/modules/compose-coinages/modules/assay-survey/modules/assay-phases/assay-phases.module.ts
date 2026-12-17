@@ -2,9 +2,9 @@ import { Module } from "@nestjs/common";
 
 import { ModelModule } from "../../../../../../../model/model.module";
 import { SimilarSensesModule } from "../../../../../../../similar-senses/similar-senses.module";
-import { ScoreCoinagesModule } from "../../../score-coinages/score-coinages.module";
 
 import { AssayPhasesService } from "./assay-phases.service";
+import { ScoreCoinagesModule } from "./modules/score-coinages/score-coinages.module";
 
 /**
  * Registers the meaning service over the model contract, which binds to

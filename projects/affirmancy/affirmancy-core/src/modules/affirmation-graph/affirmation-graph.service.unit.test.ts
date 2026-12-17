@@ -135,6 +135,11 @@ async function buildThread(
     subjectType: "color",
     threadId: "thread-1",
   });
+  built
+    .mock(ResearchGraphService)
+    .invokeThread.mockImplementation(async (_threadId, invocation) =>
+      invocation(),
+    );
   built.mock(ResearchGraphService).searchSources.mockResolvedValue({
     query: "query",
     sources: "sources",

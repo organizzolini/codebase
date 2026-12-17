@@ -32,13 +32,13 @@ import {
 import { storedCharacteristics } from "../../../testing/bridge";
 import { CharacteristicsModule } from "../characteristics/characteristics.module";
 import { CorpusService } from "../corpus/corpus.service";
-import { GraphService } from "../graph/graph.service";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
 import { DrawCommand } from "./draw.command";
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
-import { DrawEnumerationService } from "./modules/enumeration/draw-enumeration.service";
-import { DrawRecordService } from "./modules/enumeration/draw-record.service";
-import { DrawIndexService } from "./modules/index/draw-index.service";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
+import { DrawIndexService } from "./modules/draw-index/draw-index.service";
+import { DrawRecordService } from "./modules/draw-record/draw-record.service";
 
 import type { Repository } from "typeorm";
 
@@ -70,7 +70,6 @@ describe("drawCommand --code mode", () => {
         DrawCodeService,
         DrawRecordService,
         GeometryService,
-        GraphService,
         TileService,
         SvgService,
         {
@@ -90,6 +89,10 @@ describe("drawCommand --code mode", () => {
           useValue: createMock<CorpusService>({
             ingest: vi.fn<() => Promise<Meander[]>>().mockResolvedValue([]),
           }),
+        },
+        {
+          provide: HistoricalCorpusService,
+          useValue: createMock<HistoricalCorpusService>({ entries: () => [] }),
         },
       ],
     });

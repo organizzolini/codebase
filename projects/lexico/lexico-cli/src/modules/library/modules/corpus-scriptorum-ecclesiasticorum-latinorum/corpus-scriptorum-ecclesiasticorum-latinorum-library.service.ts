@@ -16,6 +16,8 @@ import { LibraryService } from "../../library.service";
  */
 @Injectable()
 export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
+  // 🏗 Dependency Injection
+
   constructor(
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
@@ -436,4 +438,12 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
 
     return [...authorsMap.values()];
   }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  // 🌎 Public Methods
 }

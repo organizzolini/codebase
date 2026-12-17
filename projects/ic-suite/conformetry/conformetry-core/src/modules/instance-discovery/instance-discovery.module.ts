@@ -1,13 +1,12 @@
 import { Module } from "@nestjs/common";
 
-import { InstanceGroupModule } from "../instance-group/instance-group.module";
-import { RenderingModule } from "../rendering/rendering.module";
 import { TemplateDiscoveryModule } from "../template-discovery/template-discovery.module";
 
-import { InstanceDiscoveryDirectoriesService } from "./instance-discovery-directories.service";
-import { InstanceDiscoveryLocatingService } from "./instance-discovery-locating.service";
-import { InstanceDiscoveryMatchingService } from "./instance-discovery-matching.service";
 import { InstanceDiscoveryService } from "./instance-discovery.service";
+import { InstanceDiscoveryDirectoriesModule } from "./modules/instance-discovery-directories/instance-discovery-directories.module";
+import { InstanceDiscoveryLocatingModule } from "./modules/instance-discovery-locating/instance-discovery-locating.module";
+import { InstanceDiscoveryMatchingModule } from "./modules/instance-discovery-matching/instance-discovery-matching.module";
+import { InstanceGroupModule } from "./modules/instance-group/instance-group.module";
 
 /**
  * Provides instance discovery: finding generated code, and deciding what
@@ -20,18 +19,19 @@ import { InstanceDiscoveryService } from "./instance-discovery.service";
 @Module({
   controllers: [],
   exports: [
-    InstanceDiscoveryDirectoriesService,
-    InstanceDiscoveryLocatingService,
-    InstanceDiscoveryMatchingService,
+    InstanceDiscoveryDirectoriesModule,
+    InstanceDiscoveryLocatingModule,
+    InstanceDiscoveryMatchingModule,
     InstanceDiscoveryService,
     TemplateDiscoveryModule,
   ],
-  imports: [InstanceGroupModule, RenderingModule, TemplateDiscoveryModule],
-  providers: [
-    InstanceDiscoveryDirectoriesService,
-    InstanceDiscoveryLocatingService,
-    InstanceDiscoveryMatchingService,
-    InstanceDiscoveryService,
+  imports: [
+    InstanceDiscoveryDirectoriesModule,
+    InstanceDiscoveryLocatingModule,
+    InstanceDiscoveryMatchingModule,
+    InstanceGroupModule,
+    TemplateDiscoveryModule,
   ],
+  providers: [InstanceDiscoveryService],
 })
 export class InstanceDiscoveryModule {}

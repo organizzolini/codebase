@@ -11,15 +11,19 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../testing/mappers";
 
+import { SearchLiteratureArguments } from "./literature-search.entities";
 import { LiteratureResolver } from "./literature.resolver";
 import { LiteratureService } from "./literature.service";
 import { AuthorsResolver } from "./modules/authors/authors.resolver";
+import { AuthorsService } from "./modules/authors/authors.service";
 import { LinesResolver } from "./modules/lines/lines.resolver";
-import { LiteratureMappingService } from "./modules/mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "./modules/relations/literature-relations.loader";
-import { SearchLiteratureArguments } from "./modules/search/search-literature-arguments.entities";
+import { LinesService } from "./modules/lines/lines.service";
+import { LiteratureMappingService } from "./modules/literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "./modules/literature-relations/literature-relations.loader";
 import { TextsResolver } from "./modules/texts/texts.resolver";
+import { TextsService } from "./modules/texts/texts.service";
 import { TokensResolver } from "./modules/tokens/tokens.resolver";
+import { TokensService } from "./modules/tokens/tokens.service";
 
 const graphqlServerService = new GraphqlServerService();
 
@@ -164,9 +168,13 @@ describe(LiteratureResolver, () => {
     const { module } = await buildTestingModule(AuthorsResolver, {
       imports: [GraphQLSchemaBuilderModule],
       mocks: [
+        AuthorsService,
+        LinesService,
         LiteratureMappingService,
         LiteratureService,
         LiteratureRelationsLoader,
+        TextsService,
+        TokensService,
       ],
       providers: [
         GraphqlServerService,

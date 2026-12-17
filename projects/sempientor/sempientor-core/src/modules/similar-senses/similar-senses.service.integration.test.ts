@@ -14,11 +14,11 @@ import {
 } from "@codebase/sempientor-db";
 
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
-import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
 
 import {
   CANDIDATE_COUNT,

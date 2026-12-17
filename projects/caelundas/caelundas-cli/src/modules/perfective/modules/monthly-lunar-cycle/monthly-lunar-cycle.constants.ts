@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import type { LunarPhase } from "../../../caelundas/caelundas.types";
+import type { LunarPhase } from "../../../ephemeris/ephemeris.types";
 
 // 🔑 Public Constants
 

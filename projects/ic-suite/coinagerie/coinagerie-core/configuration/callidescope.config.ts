@@ -21,7 +21,7 @@ export default {
   // (breadth 5, depth 13): breadth 9 and depth 13, the highest any folded
   // package already had.
   limits: {
-    maximumCallableBreadth: 9,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 13,
   },
 };

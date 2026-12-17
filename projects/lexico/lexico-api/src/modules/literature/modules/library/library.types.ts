@@ -2,7 +2,7 @@ import type {
   LibraryGroupField,
   LibrarySortDirection,
   LibrarySortField,
-} from "./modules/sort/library-sort.entities";
+} from "./modules/sort/sort.entities";
 import type { Author, AuthorEra, Text } from "@codebase/lexico-db";
 
 // 🏷️ Types

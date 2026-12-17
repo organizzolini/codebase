@@ -13,7 +13,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **corpus**: The word counts a user supplies, loaded into `corpus_frequencies` for each base word's familiarity term in a reading's score.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **creatable**: Base entity of rows written once and never updated, so it carries a created time and no updated time.
-- **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.
 - **ddb**: The last three hex digits of the generated primary key constraint name of the morphemes table, not a word.
 - **decision**: A person's review of a coinage, approve or reject, stored as the review decision column of the Coinage.
 - **dictionary**: The machine-readable English dictionary the ingestion reads, and the pronunciation dictionary that fills the transcriptions it lacks.

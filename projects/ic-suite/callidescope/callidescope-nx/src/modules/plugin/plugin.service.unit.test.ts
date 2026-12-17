@@ -21,8 +21,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
-import { VerdictService } from "../verdict/verdict.service";
 
+import { VerdictService } from "./modules/verdict/verdict.service";
 import { EMPTY_TRACE_REPORT } from "./plugin.constants";
 import { PluginService } from "./plugin.service";
 
@@ -553,8 +553,44 @@ describe(PluginService, () => {
           projectConfigurationFiles: ["packages/alpha/project.json"],
           workspaceRoot: "/workspace",
         }),
-      ).rejects.toThrow("elsewhere.config.ts");
+      ).rejects.toThrow(
+        `The nx.json registration sets projectConfigurationPath to "elsewhere.config.ts", but ${CONFIGURATION_PATH} sets "${PROJECT_CONFIGURATION_PATH}". Both must name the same path.`,
+      );
     });
+
+    it.each([
+      ["projectConfigurationPath", { projectConfigurationPath: undefined }],
+      ["projectTsconfigPath", { projectTsconfigPath: undefined }],
+    ])(
+      "says none when the workspace configuration declares no %s",
+      async (_setting, declaration) => {
+        expect.hasAssertions();
+
+        configurationService.loadConfigurationFile.mockResolvedValueOnce({
+          authored: {},
+          configuration: createMock<ResolvedCallidescopeConfiguration>({
+            exclude: [],
+            excludeFrom: [],
+            projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+            projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+            ...declaration,
+          }),
+          path: "/workspace/callidescope.config.ts",
+        });
+
+        await expect(
+          service.inferTargets({
+            options: {
+              configurationPath: CONFIGURATION_PATH,
+              projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+              projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+            },
+            projectConfigurationFiles: ["packages/alpha/project.json"],
+            workspaceRoot: "/workspace",
+          }),
+        ).rejects.toThrow(`${CONFIGURATION_PATH} sets none.`);
+      },
+    );
 
     it("looks for each project's tsconfig at the registered path, and nowhere else", async () => {
       expect.hasAssertions();
@@ -590,7 +626,9 @@ describe(PluginService, () => {
           projectConfigurationFiles: ["packages/alpha/project.json"],
           workspaceRoot: "/workspace",
         }),
-      ).rejects.toThrow("projectTsconfigPath");
+      ).rejects.toThrow(
+        `The nx.json registration sets projectTsconfigPath to "tsconfig.json", but ${CONFIGURATION_PATH} sets "${PROJECT_TSCONFIG_PATH}". Both must name the same path.`,
+      );
     });
   });
 
