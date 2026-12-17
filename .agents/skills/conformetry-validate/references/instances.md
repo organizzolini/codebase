@@ -38,6 +38,14 @@ cannot conform, stop and raise it to the user with the instance, the difference,
 and why editing or regenerating will not work. Adding an `exclude` is the user's
 call, even for genuine vendored code.
 
+**After changing a pattern, a tag, or a project's tags, prove the check still
+runs.** A run that checks fewer files passes just as green, and a passing run
+prints no count, so an instance that stops matching is lost without a failure.
+In each affected project, break one instance the old pattern matched, such as by
+renaming its export, confirm `conformetry-validate` fails, then restore it. The failed run's `Total`
+line gives the instance count, which must not be lower than the same break gives
+on `main`.
+
 ## Substitutions
 
 `substitutions` supplies placeholder values for a group's instances and always
