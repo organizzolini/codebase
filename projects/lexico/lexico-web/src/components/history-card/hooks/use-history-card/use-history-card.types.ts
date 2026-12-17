@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../reader/hooks/use-lookup-history/use-lookup-history.types";
 
 // 🏷️ Types
 

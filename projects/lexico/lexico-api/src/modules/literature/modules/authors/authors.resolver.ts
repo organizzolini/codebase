@@ -10,18 +10,18 @@ import {
 import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
-import { LiteratureService } from "../../literature.service";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { TextConnectionType } from "../texts/text.entities";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
+import { TextConnectionType } from "../texts/texts.entities";
 
 import {
   AuthorArguments,
   SearchAuthorsArguments,
 } from "./author-argument.entities";
 import { AuthorConnectionType, AuthorType } from "./author.entities";
+import { AuthorsService } from "./authors.service";
 
-import type { TextType } from "../texts/text.entities";
+import type { TextType } from "../texts/texts.entities";
 import type { Connection } from "@codebase/interface";
 
 /**
@@ -32,8 +32,8 @@ export class AuthorsResolver {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(LiteratureService)
-    private readonly literatureService: LiteratureService,
+    @Inject(AuthorsService)
+    private readonly authorsService: AuthorsService,
     @Inject(LiteratureRelationsLoader)
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
     @Inject(LiteratureMappingService)
@@ -58,7 +58,7 @@ export class AuthorsResolver {
       return null;
     }
 
-    const author = await this.literatureService.findAuthorByLookup(
+    const author = await this.authorsService.findAuthorByLookup(
       resolvedId,
       resolvedSlug,
     );
@@ -73,7 +73,7 @@ export class AuthorsResolver {
     @Arguments() arguments_: PaginationArguments,
   ): Promise<Connection<AuthorType>> {
     return this.graphqlServerService.mapConnection(
-      await this.literatureService.listAuthorsConnection(arguments_),
+      await this.authorsService.listAuthorsConnection(arguments_),
       (value) => this.mappingService.toAuthorType(value),
     );
   }
@@ -106,7 +106,7 @@ export class AuthorsResolver {
     @Arguments() arguments_: SearchAuthorsArguments,
   ): Promise<Connection<AuthorType>> {
     return this.graphqlServerService.mapConnection(
-      await this.literatureService.searchAuthors(arguments_.query, arguments_),
+      await this.authorsService.searchAuthors(arguments_.query, arguments_),
       (value) => this.mappingService.toAuthorType(value),
     );
   }

@@ -31,6 +31,14 @@ import type { GraphQLFields } from "@codebase/interface";
  */
 @Injectable()
 export class FormsService {
+  // 🏗 Dependency Injection
+
+  constructor() {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
   // 🔏 Private Methods
 
   /** Maps the verbal-noun, participle, infinitive, and adverb forms. */

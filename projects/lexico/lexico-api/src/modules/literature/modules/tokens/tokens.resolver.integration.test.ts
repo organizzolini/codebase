@@ -83,7 +83,7 @@ describe("tokens resolver integration suite", () => {
     ]);
     passage = await seedReadingPassage(database.dataSource);
     resolver = new TokensResolver(
-      createLiteratureServices(database).service,
+      createLiteratureServices(database).tokens,
       createLiteratureMapper(),
       new GraphqlServerService(),
     );

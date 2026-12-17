@@ -16,11 +16,10 @@ import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.m
 
 import { LiteratureCommand } from "./literature.command";
 import { LiteratureService } from "./literature.service";
-import { LiteratureAttributesService } from "./modules/attributes/literature-attributes.service";
-import { LiteratureAuthorEraService } from "./modules/author-era/literature-author-era.service";
+import { LiteratureAttributesModule } from "./modules/literature-attributes/literature-attributes.module";
+import { LiteratureAuthorEraModule } from "./modules/literature-author-era/literature-author-era.module";
+import { LiteratureTextIngestionModule } from "./modules/literature-text-ingestion/literature-text-ingestion.module";
 import { LiteratureWordLinkingModule } from "./modules/literature-word-linking/literature-word-linking.module";
-import { LiteratureLibraryScanService } from "./modules/text-ingestion/literature-library-scan.service";
-import { LiteratureTextIngestionService } from "./modules/text-ingestion/literature-text-ingestion.service";
 
 /**
  * Module for literature ingestion.
@@ -32,17 +31,13 @@ import { LiteratureTextIngestionService } from "./modules/text-ingestion/literat
     IngestionOptionsModule,
     LexicoDatabaseModule,
     TypeOrmModule.forFeature([Author, Text, Line, Token, Word]),
+    LiteratureAttributesModule,
+    LiteratureAuthorEraModule,
+    LiteratureTextIngestionModule,
     LiteratureWordLinkingModule,
     LoggerModule,
     NumeralsModule,
   ],
-  providers: [
-    LiteratureAttributesService,
-    LiteratureAuthorEraService,
-    LiteratureCommand,
-    LiteratureLibraryScanService,
-    LiteratureService,
-    LiteratureTextIngestionService,
-  ],
+  providers: [LiteratureCommand, LiteratureService],
 })
 export class LiteratureModule {}

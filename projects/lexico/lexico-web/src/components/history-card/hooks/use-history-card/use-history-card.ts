@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { useEntryKind } from "../../../../hooks/use-entry-kind/use-entry-kind";
+import { useEntryKind } from "../../../reader/hooks/use-entry-kind/use-entry-kind";
 
-import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../reader/hooks/use-lookup-history/use-lookup-history.types";
 import type { UseHistoryCardResult } from "./use-history-card.types";
 
 // 🧩 Hook

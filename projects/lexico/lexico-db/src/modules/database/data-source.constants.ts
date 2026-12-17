@@ -17,21 +17,21 @@ import {
   NominalForm,
   ParticipleForm,
   SupineForm,
-} from "../dictionary/modules/forms/forms.entities";
-import { AdjectiveInflection } from "../dictionary/modules/inflections/adjective-inflection.entities";
-import { AdverbInflection } from "../dictionary/modules/inflections/adverb-inflection.entities";
-import { Inflection } from "../dictionary/modules/inflections/inflection.entities";
-import { NounInflection } from "../dictionary/modules/inflections/noun-inflection.entities";
-import { PrepositionInflection } from "../dictionary/modules/inflections/preposition-inflection.entities";
-import { UninflectedInflection } from "../dictionary/modules/inflections/uninflected.entities";
-import { VerbInflection } from "../dictionary/modules/inflections/verb-inflection.entities";
-import { Lexeme } from "../dictionary/modules/lexemes/lexeme.entities";
-import { PrincipalPart } from "../dictionary/modules/lexemes/principal-part.entities";
-import { Pronunciation } from "../dictionary/modules/lexemes/pronunciation.entities";
-import { Translation } from "../dictionary/modules/lexemes/translation.entities";
-import { WordForm } from "../dictionary/modules/words/word-form.entities";
-import { WordLexeme } from "../dictionary/modules/words/word-lexeme.entities";
-import { Word } from "../dictionary/modules/words/word.entities";
+} from "../dictionary/modules/form/form.entities";
+import { AdjectiveInflection } from "../dictionary/modules/inflection/adjective-inflection.entities";
+import { AdverbInflection } from "../dictionary/modules/inflection/adverb-inflection.entities";
+import { Inflection } from "../dictionary/modules/inflection/inflection.entities";
+import { NounInflection } from "../dictionary/modules/inflection/noun-inflection.entities";
+import { PrepositionInflection } from "../dictionary/modules/inflection/preposition-inflection.entities";
+import { UninflectedInflection } from "../dictionary/modules/inflection/uninflected.entities";
+import { VerbInflection } from "../dictionary/modules/inflection/verb-inflection.entities";
+import { Lexeme } from "../dictionary/modules/lexeme/lexeme.entities";
+import { PrincipalPart } from "../dictionary/modules/lexeme/principal-part.entities";
+import { Pronunciation } from "../dictionary/modules/lexeme/pronunciation.entities";
+import { Translation } from "../dictionary/modules/lexeme/translation.entities";
+import { WordForm } from "../dictionary/modules/word/word-form.entities";
+import { WordLexeme } from "../dictionary/modules/word/word-lexeme.entities";
+import { Word } from "../dictionary/modules/word/word.entities";
 import { Author, Line, Text, Token } from "../literature/literature.entities";
 
 import { DATABASE_PROJECT } from "./database.constants";

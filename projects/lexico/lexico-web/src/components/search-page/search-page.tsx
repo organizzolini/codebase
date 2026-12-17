@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo } from "react";
 
-import { useLookupHistory } from "../../hooks/use-lookup-history/use-lookup-history";
+import { useLookupHistory } from "../reader/hooks/use-lookup-history/use-lookup-history";
 
 import { SearchBar } from "./components/search-bar/search-bar";
 import { SearchLanding } from "./components/search-landing/search-landing";

@@ -2,9 +2,11 @@ import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { LexemesService } from "./lexemes.service";
-import { LexemeArguments } from "./modules/lexeme-queries/lexeme-arguments.entities";
-import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
-import { LexemesArguments } from "./modules/lexeme-queries/lexemes-arguments.entities";
+import {
+  LexemeArguments,
+  LexemesArguments,
+  LexemeType,
+} from "./modules/lexeme-queries/lexeme-queries.entities";
 
 /**
  * GraphQL resolver exposing dictionary lexeme queries.

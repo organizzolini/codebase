@@ -1,6 +1,7 @@
 import {
   codometerConfiguration,
-  directoryLimitsFor,
+  customStatisticsFor,
+  directoryLimits,
 } from "@codebase/configuration/codometer.config";
 
 // 🎯 Targets
@@ -35,6 +36,7 @@ const compression = "gzip";
  */
 export default {
   ...codometerConfiguration,
+  custom: customStatisticsFor({ maximumBreadth: 11 }),
   inputs: [
     {
       analyses: [...analyses],
@@ -62,7 +64,7 @@ export default {
     },
   ],
   limits: [
-    ...directoryLimitsFor({ broadDirectories: 2 }),
+    ...directoryLimits,
     { metric: "Client entry JavaScript.size", value: "384 KB" },
     { metric: "Client route JavaScript.size", value: "260 KB" },
     { metric: "Client CSS.size", value: "48 KB" },

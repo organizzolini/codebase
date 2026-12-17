@@ -1,15 +1,15 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect } from "react";
 
-import { useEntryKind } from "../../../../hooks/use-entry-kind/use-entry-kind";
-import { useLookupHistory } from "../../../../hooks/use-lookup-history/use-lookup-history";
+import { useEntryKind } from "../use-entry-kind/use-entry-kind";
+import { useLookupHistory } from "../use-lookup-history/use-lookup-history";
 
 import { useReaderLines } from "./hooks/use-reader-lines/use-reader-lines";
 
 import type {
   HistoryEntry,
   WordLookup,
-} from "../../../../hooks/use-lookup-history/use-lookup-history.types";
+} from "../use-lookup-history/use-lookup-history.types";
 import type {
   UseReaderHistoryParameters,
   UseReaderHistoryResult,

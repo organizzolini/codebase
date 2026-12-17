@@ -2,7 +2,6 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { GraphqlServerService } from "@codebase/interface";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 
 import {
@@ -14,10 +13,12 @@ import {
   seedLiteratureSearchCorpus,
 } from "../../../testing/fixtures/literature-search-corpus";
 import { expectLiteratureSearchPagination } from "../../../testing/literature/literature-search-pagination";
-import { PaginationService } from "../pagination/pagination.service";
+import { createLiteratureServices } from "../../../testing/literature/literature-services";
 
-import { LiteratureService } from "./literature.service";
-
+import type { LiteratureService } from "./literature.service";
+import type { AuthorsService } from "./modules/authors/authors.service";
+import type { LinesService } from "./modules/lines/lines.service";
+import type { TextsService } from "./modules/texts/texts.service";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -41,7 +42,10 @@ function idsOf(rows: readonly { id: string }[]): string[] {
 describe("literature search service integration suite", () => {
   let corpus: LiteratureSearchCorpus;
   let database: DatabaseTestingModule;
-  let service: LiteratureService;
+  let authorsService: AuthorsService;
+  let linesService: LinesService;
+  let literatureService: LiteratureService;
+  let textsService: TextsService;
 
   beforeAll(async () => {
     database = await startLexicoDatabaseTestingModule([
@@ -51,13 +55,12 @@ describe("literature search service integration suite", () => {
       Token,
       Word,
     ]);
-    service = new LiteratureService(
-      database.repository(Author),
-      database.repository(Line),
-      database.repository(Text),
-      database.repository(Token),
-      new PaginationService(new GraphqlServerService()),
-    );
+    ({
+      authors: authorsService,
+      lines: linesService,
+      literature: literatureService,
+      texts: textsService,
+    } = createLiteratureServices(database));
     corpus = await seedLiteratureSearchCorpus(database);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -69,7 +72,7 @@ describe("literature search service integration suite", () => {
     it("matches author names case-insensitively, ordered by name", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchAuthors("FLACCUS");
+      const result = await authorsService.searchAuthors("FLACCUS");
 
       expect(ids(result)).toStrictEqual([
         corpus.author("valerius-flaccus").id,
@@ -81,7 +84,7 @@ describe("literature search service integration suite", () => {
     it("matches an author by slug when the name does not contain the query", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchAuthors("  horace  ");
+      const result = await authorsService.searchAuthors("  horace  ");
 
       expect(ids(result)).toStrictEqual([corpus.author("horace").id]);
       expect(result.edges[0]?.node.name).toBe("Quintus Horatius Flaccus");
@@ -93,7 +96,7 @@ describe("literature search service integration suite", () => {
     ])("returns an empty connection for %s", async (_label, query) => {
       expect.hasAssertions();
 
-      const result = await service.searchAuthors(query);
+      const result = await authorsService.searchAuthors(query);
 
       expect(result.edges).toStrictEqual([]);
       expect(result.totalCount).toBe(0);
@@ -107,7 +110,7 @@ describe("literature search service integration suite", () => {
       expect.hasAssertions();
 
       const matched = await expectLiteratureSearchPagination(
-        async (pagination) => service.searchAuthors("a", pagination),
+        async (pagination) => authorsService.searchAuthors("a", pagination),
         2,
       );
 
@@ -124,7 +127,7 @@ describe("literature search service integration suite", () => {
     it("matches text titles case-insensitively, with the author loaded", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchTexts("DE ORATORE");
+      const result = await textsService.searchTexts("DE ORATORE");
 
       expect(ids(result)).toStrictEqual([corpus.text("cicero/oratore").id]);
       expect(result.edges[0]?.node.author.id).toBe(corpus.author("cicero").id);
@@ -133,7 +136,7 @@ describe("literature search service integration suite", () => {
     it("matches texts by slug, ordered by title", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchTexts("horace/");
+      const result = await textsService.searchTexts("horace/");
 
       expect(ids(result)).toStrictEqual([
         corpus.text("horace/ars-poetica").id,
@@ -145,8 +148,8 @@ describe("literature search service integration suite", () => {
     it("keeps only the given author's texts among title and slug matches", async () => {
       expect.hasAssertions();
 
-      const everyAuthor = await service.searchTexts("ars");
-      const horace = await service.searchTexts(
+      const everyAuthor = await textsService.searchTexts("ars");
+      const horace = await textsService.searchTexts(
         "ars",
         corpus.author("horace").id,
       );
@@ -168,7 +171,7 @@ describe("literature search service integration suite", () => {
       async (_label, query, authorSlug) => {
         expect.hasAssertions();
 
-        const result = await service.searchTexts(
+        const result = await textsService.searchTexts(
           query,
           authorSlug && corpus.author(authorSlug).id,
         );
@@ -182,7 +185,7 @@ describe("literature search service integration suite", () => {
       expect.hasAssertions();
 
       const matched = await expectLiteratureSearchPagination(
-        async (pagination) => service.searchTexts("o", null, pagination),
+        async (pagination) => textsService.searchTexts("o", null, pagination),
         3,
       );
 
@@ -194,7 +197,7 @@ describe("literature search service integration suite", () => {
 
       const matched = await expectLiteratureSearchPagination(
         async (pagination) =>
-          service.searchTexts("o", corpus.author("ovid").id, pagination),
+          textsService.searchTexts("o", corpus.author("ovid").id, pagination),
         2,
       );
 
@@ -217,7 +220,7 @@ describe("literature search service integration suite", () => {
     it("matches line content case-insensitively across the whole library", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchLines("amor");
+      const result = await linesService.searchLines("amor");
 
       // 🔢 The seeded matches sit at line indexes 1, 2, and 3: index order.
       expect(ids(result)).toStrictEqual(idsOf(amorLines()));
@@ -228,7 +231,7 @@ describe("literature search service integration suite", () => {
       expect.hasAssertions();
 
       const carmina = corpus.text("horace/carmina");
-      const result = await service.searchLines("amor", carmina.id);
+      const result = await linesService.searchLines("amor", carmina.id);
 
       expect(ids(result)).toStrictEqual(
         idsOf(amorLines().filter((line) => line.text.id === carmina.id)),
@@ -249,7 +252,7 @@ describe("literature search service integration suite", () => {
       async (_label, query, textSlug) => {
         expect.hasAssertions();
 
-        const result = await service.searchLines(
+        const result = await linesService.searchLines(
           query,
           textSlug && corpus.text(textSlug).id,
         );
@@ -263,7 +266,8 @@ describe("literature search service integration suite", () => {
       expect.hasAssertions();
 
       const matched = await expectLiteratureSearchPagination(
-        async (pagination) => service.searchLines("amor", null, pagination),
+        async (pagination) =>
+          linesService.searchLines("amor", null, pagination),
         2,
       );
 
@@ -276,7 +280,7 @@ describe("literature search service integration suite", () => {
       const metamorphoses = corpus.text("ovid/metamorphoses");
       const matched = await expectLiteratureSearchPagination(
         async (pagination) =>
-          service.searchLines("a", metamorphoses.id, pagination),
+          linesService.searchLines("a", metamorphoses.id, pagination),
         3,
       );
 
@@ -290,7 +294,7 @@ describe("literature search service integration suite", () => {
     it("combines author, text, and line matches for one query", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchLiterature("ovid");
+      const result = await literatureService.searchLiterature("ovid");
 
       expect(ids(result.authors)).toStrictEqual([corpus.author("ovid").id]);
       expect(ids(result.texts)).toStrictEqual([
@@ -306,7 +310,7 @@ describe("literature search service integration suite", () => {
     it("narrows only the texts to the given author", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchLiterature(
+      const result = await literatureService.searchLiterature(
         "ovid",
         corpus.author("cicero").id,
       );
@@ -319,7 +323,7 @@ describe("literature search service integration suite", () => {
     it("returns every match rather than a first page", async () => {
       expect.hasAssertions();
 
-      const result = await service.searchLiterature("o");
+      const result = await literatureService.searchLiterature("o");
 
       expect(result.texts.edges).toHaveLength(8);
       expect(result.lines.edges.length).toBeGreaterThan(8);
@@ -331,7 +335,9 @@ describe("literature search service integration suite", () => {
     ])("returns nothing for %s", async (_label, query) => {
       expect.hasAssertions();
 
-      await expect(service.searchLiterature(query)).resolves.toMatchObject({
+      await expect(
+        literatureService.searchLiterature(query),
+      ).resolves.toMatchObject({
         authors: { edges: [], totalCount: 0 },
         lines: { edges: [], totalCount: 0 },
         texts: { edges: [], totalCount: 0 },

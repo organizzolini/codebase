@@ -9,7 +9,7 @@ check and configure the web API URL and CORS origin to match.
 
 ## Data
 
-`/search` defines its server function in `src/components/search-page/search-page.constants.ts` and calls it from the route loader. The function runs the API's `searchLatin` and `searchEnglish` queries together and merges them. There is no `src/modules/` here: code lives in the route, in `src/components/` (a page component, such as `library-page`, `reader` and `search-page`, nests its children under `components/` and its hooks under `hooks/`), in `src/hooks/` for hooks several top-level components share, or in a generated module.
+`/search` defines its server function in `src/components/search-page/search-page.constants.ts` and calls it from the route loader. The function runs the API's `searchLatin` and `searchEnglish` queries together and merges them. There is no `src/modules/` here: code lives in the route, in `src/components/` (a page component, such as `library-page`, `reader` and `search-page`, nests its children under `components/` and its hooks under `hooks/`, and a hook several components share sits under the heaviest user), or in a generated module.
 
 ## Layout
 

@@ -29,8 +29,8 @@ import {
   prepositionCases,
   verbConjugationValues,
 } from "../dictionary/dictionary.constants";
-import { partsOfSpeech } from "../dictionary/modules/lexemes/part-of-speech.entities";
-import { pronunciationVariants } from "../dictionary/modules/lexemes/pronunciation.entities";
+import { partsOfSpeech } from "../dictionary/modules/lexeme/part-of-speech.entities";
+import { pronunciationVariants } from "../dictionary/modules/lexeme/pronunciation.entities";
 
 import { DATABASE_ENTITIES, databaseDataSource } from "./data-source.constants";
 

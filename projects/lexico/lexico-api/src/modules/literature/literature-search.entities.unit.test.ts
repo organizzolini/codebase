@@ -8,7 +8,7 @@ import {
 } from "./literature-search.entities";
 import { AuthorType } from "./modules/authors/author.entities";
 import { LineType } from "./modules/lines/line.entities";
-import { TextType } from "./modules/texts/text.entities";
+import { TextType } from "./modules/texts/texts.entities";
 
 const graphqlServerService = new GraphqlServerService();
 

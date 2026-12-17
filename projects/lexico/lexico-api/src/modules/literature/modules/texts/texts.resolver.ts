@@ -10,17 +10,18 @@ import {
 import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
-import { LiteratureService } from "../../literature.service";
 import { LineConnectionType } from "../lines/line.entities";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 
-import { TextArguments } from "./text-argument.entities";
-import { TextConnectionType, TextType } from "./text.entities";
 import {
   SearchTextsArguments,
+  TextArguments,
+  TextConnectionType,
   TextsArguments,
-} from "./texts-arguments.entities";
+  TextType,
+} from "./texts.entities";
+import { TextsService } from "./texts.service";
 
 import type { LineType } from "../lines/line.entities";
 import type { Connection } from "@codebase/interface";
@@ -33,8 +34,8 @@ export class TextsResolver {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(LiteratureService)
-    private readonly literatureService: LiteratureService,
+    @Inject(TextsService)
+    private readonly textsService: TextsService,
     @Inject(LiteratureRelationsLoader)
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
     @Inject(LiteratureMappingService)
@@ -153,7 +154,7 @@ export class TextsResolver {
   public async searchTexts(
     @Arguments() arguments_: SearchTextsArguments,
   ): Promise<Connection<TextType>> {
-    const texts = await this.literatureService.searchTexts(
+    const texts = await this.textsService.searchTexts(
       arguments_.query,
       arguments_.authorId,
       arguments_,
@@ -177,7 +178,7 @@ export class TextsResolver {
       return null;
     }
 
-    const text = await this.literatureService.findTextByLookup(
+    const text = await this.textsService.findTextByLookup(
       resolvedId,
       resolvedSlug,
     );
@@ -189,7 +190,7 @@ export class TextsResolver {
   public async texts(
     @Arguments() arguments_: TextsArguments,
   ): Promise<Connection<TextType>> {
-    const texts = await this.literatureService.listTextsConnection(
+    const texts = await this.textsService.listTextsConnection(
       arguments_.authorId,
       arguments_.parentTextId,
       arguments_,

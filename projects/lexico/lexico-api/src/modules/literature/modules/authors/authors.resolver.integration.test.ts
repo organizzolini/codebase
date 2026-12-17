@@ -50,9 +50,9 @@ describe("authors resolver integration suite", () => {
       Word,
     ]);
     catalog = await seedAuthorTextCatalog(database);
-    const { createLoader, service } = createLiteratureServices(database);
+    const { authors, createLoader } = createLiteratureServices(database);
     resolver = new AuthorsResolver(
-      service,
+      authors,
       createLoader(),
       createLiteratureMapper(),
       new GraphqlServerService(),

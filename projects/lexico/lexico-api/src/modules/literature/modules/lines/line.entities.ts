@@ -4,7 +4,7 @@ import { Paginated } from "@codebase/interface";
 
 import { DeletableType } from "../../../../deletable.entities";
 import { AuthorType } from "../authors/author.entities";
-import { TextType } from "../texts/text.entities";
+import { TextType } from "../texts/texts.entities";
 
 import type {
   LineRelationField,

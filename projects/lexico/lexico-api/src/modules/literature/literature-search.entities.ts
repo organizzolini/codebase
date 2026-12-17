@@ -7,11 +7,11 @@ import {
 
 import { AuthorConnectionType } from "./modules/authors/author.entities";
 import { LineConnectionType } from "./modules/lines/line.entities";
-import { TextConnectionType } from "./modules/texts/text.entities";
+import { TextConnectionType } from "./modules/texts/texts.entities";
 
 import type { AuthorType } from "./modules/authors/author.entities";
 import type { LineType } from "./modules/lines/line.entities";
-import type { TextType } from "./modules/texts/text.entities";
+import type { TextType } from "./modules/texts/texts.entities";
 import type { Connection } from "@codebase/interface";
 
 /** Aggregated result set for a literature search across authors, texts, and lines. */

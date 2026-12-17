@@ -10,9 +10,8 @@ import {
 import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
-import { LiteratureService } from "../../literature.service";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 import { TokenConnectionType } from "../tokens/token.entities";
 
 import {
@@ -20,6 +19,7 @@ import {
   SearchLinesArguments,
 } from "./line-arguments.entities";
 import { LineConnectionType, LineType } from "./line.entities";
+import { LinesService } from "./lines.service";
 
 import type { TokenType } from "../tokens/token.entities";
 import type { Connection } from "@codebase/interface";
@@ -32,8 +32,8 @@ export class LinesResolver {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(LiteratureService)
-    private readonly literatureService: LiteratureService,
+    @Inject(LinesService)
+    private readonly linesService: LinesService,
     @Inject(LiteratureRelationsLoader)
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
     @Inject(LiteratureMappingService)
@@ -51,7 +51,7 @@ export class LinesResolver {
   public async lines(
     @Arguments() arguments_: LinesArguments,
   ): Promise<Connection<LineType>> {
-    const lines = await this.literatureService.listLinesConnection(
+    const lines = await this.linesService.listLinesConnection(
       arguments_.textId,
       {
         endIndex: arguments_.range?.endIndex ?? null,
@@ -69,7 +69,7 @@ export class LinesResolver {
   public async searchLines(
     @Arguments() arguments_: SearchLinesArguments,
   ): Promise<Connection<LineType>> {
-    const lines = await this.literatureService.searchLines(
+    const lines = await this.linesService.searchLines(
       arguments_.query,
       arguments_.textId,
       arguments_,

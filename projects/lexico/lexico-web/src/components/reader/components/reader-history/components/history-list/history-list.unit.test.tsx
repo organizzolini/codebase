@@ -9,7 +9,7 @@ vi.mock("./components/history-lexeme/history-lexeme", () => ({
   ),
 }));
 
-import type { HistoryEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
 
 describe(HistoryList, () => {
   it("applies its class name", () => {

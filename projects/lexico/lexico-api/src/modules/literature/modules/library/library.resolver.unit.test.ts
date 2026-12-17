@@ -9,9 +9,11 @@ import { createLibraryQuery } from "../../../../../testing/mappers";
 import { LIBRARY_WORKS_PAGE_SIZE } from "./library.constants";
 import { LibraryResolver } from "./library.resolver";
 import { LibraryService } from "./library.service";
-import { LibraryArguments } from "./modules/filtering/library-arguments.entities";
-import { LibraryWorksArguments } from "./modules/filtering/library-works-arguments.entities";
-import { LibraryQueryService } from "./modules/query/library-query.service";
+import {
+  LibraryArguments,
+  LibraryWorksArguments,
+} from "./modules/filtering/filtering.entities";
+import { LibraryQueryService } from "./modules/library-query/library-query.service";
 
 import type { LibraryPageRecord } from "./library.types";
 

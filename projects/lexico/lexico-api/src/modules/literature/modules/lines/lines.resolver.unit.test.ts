@@ -8,9 +8,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 import { PaginationService } from "../../../pagination/pagination.service";
-import { LiteratureService } from "../../literature.service";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 
 import {
   LinesArguments,
@@ -18,6 +17,7 @@ import {
 } from "./line-arguments.entities";
 import { LinesRangeInput } from "./lines-range-input.entities";
 import { LinesResolver } from "./lines.resolver";
+import { LinesService } from "./lines.service";
 
 import type { Connection } from "@codebase/interface";
 
@@ -33,7 +33,7 @@ describe(LinesResolver, () => {
     const { instance } = await buildTestingModule(LinesResolver, {
       mocks: [
         LiteratureMappingService,
-        LiteratureService,
+        LinesService,
         LiteratureRelationsLoader,
       ],
       providers: [GraphqlServerService],
@@ -48,9 +48,9 @@ describe(LinesResolver, () => {
     const line = new Line();
     line.id = "line-1";
 
-    const mockService = createMock<LiteratureService>({
+    const mockService = createMock<LinesService>({
       listLinesConnection: vi
-        .fn<LiteratureService["listLinesConnection"]>()
+        .fn<LinesService["listLinesConnection"]>()
         .mockResolvedValue({
           edges: [{ cursor: "l", node: line }],
           pageInfo: Object.assign(new PageInfo(), {
@@ -106,8 +106,8 @@ describe(LinesResolver, () => {
     const line = new Line();
     line.id = "line-1";
 
-    const mockService = createMock<LiteratureService>({
-      searchLines: vi.fn<LiteratureService["searchLines"]>().mockResolvedValue({
+    const mockService = createMock<LinesService>({
+      searchLines: vi.fn<LinesService["searchLines"]>().mockResolvedValue({
         edges: [{ cursor: "l", node: line }],
         pageInfo: Object.assign(new PageInfo(), {
           endCursor: "l",
@@ -164,7 +164,7 @@ describe(LinesResolver, () => {
         totalCount: 1,
       });
     const linesResolver = new LinesResolver(
-      createMock<LiteratureService>(),
+      createMock<LinesService>(),
       createMock<LiteratureRelationsLoader>({
         tokensByLine: createMock<LiteratureRelationsLoader["tokensByLine"]>({
           load,

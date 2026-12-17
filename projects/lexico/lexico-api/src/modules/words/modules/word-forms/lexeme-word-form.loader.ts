@@ -1,7 +1,7 @@
 import { Inject, Injectable, Scope } from "@nestjs/common";
 import DataLoader from "dataloader";
 
-import { WordsService } from "../../words.service";
+import { WordFormsService } from "./word-forms.service";
 
 import type { WordForm } from "@codebase/lexico-db";
 
@@ -16,8 +16,8 @@ export class LexemeWordFormLoader {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(WordsService)
-    private readonly wordsService: WordsService,
+    @Inject(WordFormsService)
+    private readonly wordFormsService: WordFormsService,
   ) {}
 
   // 🔐 Private Fields
@@ -27,7 +27,7 @@ export class LexemeWordFormLoader {
   public readonly byLexemeId = new DataLoader<string, WordForm[]>(
     async (lexemeIds) => {
       const wordForms =
-        await this.wordsService.findWordFormsByLexemeIds(lexemeIds);
+        await this.wordFormsService.findWordFormsByLexemeIds(lexemeIds);
       const wordFormsByLexemeId = new Map<string, WordForm[]>();
 
       for (const wordForm of wordForms) {

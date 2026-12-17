@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useHistoryCard } from "./use-history-card";
 
-import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../reader/hooks/use-lookup-history/use-lookup-history.types";
 
 const { cardSummary, formatRecordedAt } = renderHook(() => useHistoryCard())
   .result.current;

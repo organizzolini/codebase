@@ -2,6 +2,7 @@ import * as cheerio from "cheerio";
 import { describe, expect, it } from "vitest";
 
 import { Author, Text } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
 
@@ -12,6 +13,14 @@ import type { AnyNode } from "domhandler";
 // cspell:ignore alphabeta arma bibliasacra cano litora maro multum narma proemium secundus tertius vergilius virumque
 
 describe(LatinLibraryBuilderService, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(LatinLibraryBuilderService, {
+      mocks: [LibraryService],
+    });
+
+    expect(instance).toBeInstanceOf(LatinLibraryBuilderService);
+  });
+
   const latinLibraryBuilder = new LatinLibraryBuilderService(
     new LibraryService(),
   );

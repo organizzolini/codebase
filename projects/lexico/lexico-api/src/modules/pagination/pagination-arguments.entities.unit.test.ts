@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { SearchEnglishArguments } from "../search/modules/search-arguments/search-english-arguments.entities";
-import { SearchLatinArguments } from "../search/modules/search-arguments/search-latin-arguments.entities";
+import {
+  SearchEnglishArguments,
+  SearchLatinArguments,
+} from "../search/modules/search-arguments/search-arguments.entities";
 
 import { PaginationArguments } from "./pagination-arguments.entities";
 

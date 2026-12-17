@@ -4,11 +4,11 @@ import { useCallback } from "react";
 import { Button } from "@codebase/presentation";
 
 import { HistoryCard } from "../components/history-card/history-card";
-import { useEntryKind } from "../hooks/use-entry-kind/use-entry-kind";
-import { useHistoryList } from "../hooks/use-history-list/use-history-list";
-import { useLookupHistory } from "../hooks/use-lookup-history/use-lookup-history";
+import { useHistoryList } from "../components/reader/components/reader-history/components/history-list/hooks/use-history-list/use-history-list";
+import { useEntryKind } from "../components/reader/hooks/use-entry-kind/use-entry-kind";
+import { useLookupHistory } from "../components/reader/hooks/use-lookup-history/use-lookup-history";
 
-import type { HistoryEntry } from "../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../components/reader/hooks/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route

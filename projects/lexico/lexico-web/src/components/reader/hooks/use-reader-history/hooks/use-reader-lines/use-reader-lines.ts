@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import type { TextDraft } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
 import type { ReaderText } from "../../../../reader.types";
+import type { TextDraft } from "../../../use-lookup-history/use-lookup-history.types";
 import type { UseReaderLinesResult } from "./use-reader-lines.types";
 
 // 🧩 Hook

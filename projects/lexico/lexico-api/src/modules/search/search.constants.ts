@@ -1,4 +1,4 @@
-import { SearchMatchSource } from "./modules/search-results/search.entities";
+import { SearchMatchSource } from "./modules/search-results/search-results.entities";
 
 // 🔐 Private Constants
 

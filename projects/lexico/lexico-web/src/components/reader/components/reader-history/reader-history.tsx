@@ -13,11 +13,11 @@ import {
   TabsTrigger,
 } from "@codebase/presentation";
 
-import { useEntryKind } from "../../../../hooks/use-entry-kind/use-entry-kind";
+import { useEntryKind } from "../../hooks/use-entry-kind/use-entry-kind";
 
 import { HistoryList } from "./components/history-list/history-list";
 
-import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../hooks/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

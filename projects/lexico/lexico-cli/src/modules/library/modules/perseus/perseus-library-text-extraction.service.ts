@@ -12,6 +12,8 @@ import type { AnyNode } from "domhandler";
  */
 @Injectable()
 export class PerseusLibraryTextExtractionService {
+  // 🏗 Dependency Injection
+
   public constructor(
     @Inject(LibraryService) private readonly libraryService: LibraryService,
   ) {}
@@ -238,4 +240,12 @@ export class PerseusLibraryTextExtractionService {
       rawTitle,
     });
   }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  // 🌎 Public Methods
 }

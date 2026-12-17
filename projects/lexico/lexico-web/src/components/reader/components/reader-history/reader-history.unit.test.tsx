@@ -16,7 +16,7 @@ vi.mock(
 import type {
   HistoryEntry,
   LookupEntry,
-} from "../../../../hooks/use-lookup-history/use-lookup-history.types";
+} from "../../hooks/use-lookup-history/use-lookup-history.types";
 
 const ENTRY: LookupEntry = {
   definition: "arms",

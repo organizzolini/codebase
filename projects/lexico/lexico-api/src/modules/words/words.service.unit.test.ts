@@ -13,19 +13,19 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  createLexemesMapper,
+  createWordFormsMapper,
+  createWordLexemesMapper,
   createWordsMapper,
 } from "../../../testing/mappers";
 import { createRepositoryMock } from "../../../testing/mocks";
-import { LexemesService } from "../lexemes/lexemes.service";
 import { NominalFormType } from "../lexemes/modules/forms/form.entities";
-import { FormsService } from "../lexemes/modules/forms/forms.service";
-import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme.entities";
+import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 
 import { WordFormType } from "./modules/word-forms/word-form.entities";
+import { WordFormsService } from "./modules/word-forms/word-forms.service";
 import { WordLexemeType } from "./modules/word-lexemes/word-lexeme.entities";
-import { WordType } from "./modules/word-queries/word.entities";
-import { WORD_RELATIONS } from "./words.constants";
+import { WordLexemesService } from "./modules/word-lexemes/word-lexemes.service";
+import { WordType } from "./modules/word-queries/word-queries.entities";
 import { WordsService } from "./words.service";
 
 /** Builds a word whose links loaded their form and lexeme, but not the word. */
@@ -53,10 +53,9 @@ function createWord(): Word {
 describe(WordsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(WordsService, {
-      mocks: [LexemesService],
+      mocks: [WordFormsService, WordLexemesService],
       providers: [
         GraphqlServerService,
-        FormsService,
         ...[Word, WordForm, WordLexeme].map((entity) => ({
           provide: getRepositoryToken(entity),
           useValue: createRepositoryMock(),
@@ -65,26 +64,6 @@ describe(WordsService, () => {
     });
 
     expect(instance).toBeInstanceOf(WordsService);
-  });
-
-  it("does not query for the word forms of no lexemes", async () => {
-    expect.hasAssertions();
-
-    const wordFormRepo = createRepositoryMock<WordForm>();
-    const createQueryBuilder = vi.spyOn(wordFormRepo, "createQueryBuilder");
-    const service = new WordsService(
-      createRepositoryMock<Word>(),
-      wordFormRepo,
-      createRepositoryMock<WordLexeme>(),
-      createLexemesMapper(),
-      new FormsService(),
-      new GraphqlServerService(),
-    );
-
-    await expect(service.findWordFormsByLexemeIds([])).resolves.toStrictEqual(
-      [],
-    );
-    expect(createQueryBuilder).not.toHaveBeenCalled();
   });
 
   it("finds a single word by surface data with all relations", async () => {
@@ -101,8 +80,8 @@ describe(WordsService, () => {
       wordRepo,
       createRepositoryMock<WordForm>(),
       createRepositoryMock<WordLexeme>(),
-      createLexemesMapper(),
-      new FormsService(),
+      createWordFormsMapper(),
+      createWordLexemesMapper(),
       new GraphqlServerService(),
     );
 
@@ -147,8 +126,8 @@ describe(WordsService, () => {
       wordRepo,
       createRepositoryMock<WordForm>(),
       createRepositoryMock<WordLexeme>(),
-      createLexemesMapper(),
-      new FormsService(),
+      createWordFormsMapper(),
+      createWordLexemesMapper(),
       new GraphqlServerService(),
     );
 
@@ -188,8 +167,8 @@ describe(WordsService, () => {
       wordRepo,
       createRepositoryMock<WordForm>(),
       createRepositoryMock<WordLexeme>(),
-      createLexemesMapper(),
-      new FormsService(),
+      createWordFormsMapper(),
+      createWordLexemesMapper(),
       new GraphqlServerService(),
     );
 
@@ -208,8 +187,8 @@ describe(WordsService, () => {
       wordRepo,
       createRepositoryMock<WordForm>(),
       createRepositoryMock<WordLexeme>(),
-      createLexemesMapper(),
-      new FormsService(),
+      createWordFormsMapper(),
+      createWordLexemesMapper(),
       new GraphqlServerService(),
     );
 
@@ -236,8 +215,8 @@ describe(WordsService, () => {
       wordRepo,
       createRepositoryMock<WordForm>(),
       createRepositoryMock<WordLexeme>(),
-      createLexemesMapper(),
-      new FormsService(),
+      createWordFormsMapper(),
+      createWordLexemesMapper(),
       new GraphqlServerService(),
     );
 
@@ -277,8 +256,8 @@ describe(WordsService, () => {
       wordRepo,
       formRepo,
       lexemeRepo,
-      createLexemesMapper(),
-      new FormsService(),
+      createWordFormsMapper(),
+      createWordLexemesMapper(),
       new GraphqlServerService(),
     );
 
@@ -306,42 +285,6 @@ describe(WordsService, () => {
         },
       },
       where: { id: In(["word-1"]) },
-    });
-  });
-
-  it("finds word-form and word-lexeme links by id, each with its word joined", async () => {
-    expect.hasAssertions();
-
-    const formRows = [Object.assign(new WordForm(), { id: "word-form-1" })];
-    const lexemeRows = [
-      Object.assign(new WordLexeme(), { id: "word-lexeme-1" }),
-    ];
-    const formRepo = createRepositoryMock<WordForm>();
-    const lexemeRepo = createRepositoryMock<WordLexeme>();
-    vi.spyOn(formRepo, "find").mockResolvedValue(formRows);
-    vi.spyOn(lexemeRepo, "find").mockResolvedValue(lexemeRows);
-    const service = new WordsService(
-      createRepositoryMock<Word>(),
-      formRepo,
-      lexemeRepo,
-      createLexemesMapper(),
-      new FormsService(),
-      new GraphqlServerService(),
-    );
-
-    await expect(
-      service.findWordFormsByIds(["word-form-1"]),
-    ).resolves.toStrictEqual(formRows);
-    await expect(
-      service.findWordLexemesByIds(["word-lexeme-1"]),
-    ).resolves.toStrictEqual(lexemeRows);
-    expect(formRepo.find).toHaveBeenCalledWith({
-      relations: { word: WORD_RELATIONS },
-      where: { id: In(["word-form-1"]) },
-    });
-    expect(lexemeRepo.find).toHaveBeenCalledWith({
-      relations: { word: WORD_RELATIONS },
-      where: { id: In(["word-lexeme-1"]) },
     });
   });
 
@@ -375,44 +318,6 @@ describe(WordsService, () => {
 
       expect(mapped.wordForms.edges[0]?.node).not.toHaveProperty("word");
       expect(mapped.wordLexemes.edges[0]?.node).not.toHaveProperty("word");
-    });
-  });
-
-  describe("toWordFormType", () => {
-    const service = createWordsMapper();
-
-    it("maps the form side of a word-form link, not the word side", () => {
-      expect.hasAssertions();
-
-      const wordForm = Object.assign(new WordForm(), {
-        form: Object.assign(new NominalForm(), { id: "form-2" }),
-        id: "word-form-2",
-        word: Object.assign(new Word(), { data: "amo", id: "word-2" }),
-      });
-      const mapped = service.toWordFormType(wordForm);
-
-      expect(mapped).toBeInstanceOf(WordFormType);
-      expect(mapped.form).toBeInstanceOf(NominalFormType);
-      expect(mapped).not.toHaveProperty("word");
-    });
-  });
-
-  describe("toWordLexemeType", () => {
-    const service = createWordsMapper();
-
-    it("maps the lexeme side of a word-lexeme link, not the word side", () => {
-      expect.hasAssertions();
-
-      const wordLexeme = Object.assign(new WordLexeme(), {
-        id: "word-lexeme-2",
-        lexeme: Object.assign(new Lexeme(), { id: "lexeme-2" }),
-        word: Object.assign(new Word(), { data: "amo", id: "word-2" }),
-      });
-      const mapped = service.toWordLexemeType(wordLexeme);
-
-      expect(mapped).toBeInstanceOf(WordLexemeType);
-      expect(mapped.lexeme).toBeInstanceOf(LexemeType);
-      expect(mapped).not.toHaveProperty("word");
     });
   });
 });

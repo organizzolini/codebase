@@ -10,12 +10,12 @@ import {
   CardTitle,
 } from "@codebase/presentation";
 
-import { useHistoryList } from "../../hooks/use-history-list/use-history-list";
+import { useHistoryList } from "../reader/components/reader-history/components/history-list/hooks/use-history-list/use-history-list";
 
 import { KIND_DISPLAY } from "./history-card.constants";
 import { useHistoryCard } from "./hooks/use-history-card/use-history-card";
 
-import type { HistoryEntry } from "../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../reader/hooks/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

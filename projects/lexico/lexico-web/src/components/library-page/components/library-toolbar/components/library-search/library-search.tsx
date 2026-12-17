@@ -8,8 +8,8 @@ import {
   Label,
 } from "@codebase/presentation";
 
-import { useDebounce } from "../../../../../../hooks/use-debounce/use-debounce";
-import { SEARCH_DEBOUNCE_MILLISECONDS } from "../../../../../../hooks/use-debounce/use-debounce.constants";
+import { useDebounce } from "../../../../../search-page/components/search-bar/hooks/use-debounce/use-debounce";
+import { SEARCH_DEBOUNCE_MILLISECONDS } from "../../../../../search-page/components/search-bar/hooks/use-debounce/use-debounce.constants";
 
 import type { ReactNode, SubmitEvent } from "react";
 

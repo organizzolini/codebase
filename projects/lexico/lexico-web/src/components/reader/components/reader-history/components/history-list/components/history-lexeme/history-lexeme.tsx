@@ -7,8 +7,8 @@ import {
   HISTORY_LEXEME_STATUS,
 } from "./history-lexeme.constants";
 
-import type { LookupEntry } from "../../../../../../../../hooks/use-lookup-history/use-lookup-history.types";
 import type { LexemeFormRow } from "../../../../../../../lexeme-card/lexeme-card.types";
+import type { LookupEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
 import type { HistoryLexemeState } from "./history-lexeme.types";
 import type { ReactNode } from "react";
 

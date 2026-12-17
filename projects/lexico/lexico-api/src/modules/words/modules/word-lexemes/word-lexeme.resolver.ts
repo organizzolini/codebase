@@ -2,7 +2,7 @@ import { Inject } from "@nestjs/common";
 import { Parent, ResolveField, Resolver } from "@nestjs/graphql";
 
 import { WordsService } from "../../words.service";
-import { WordType } from "../word-queries/word.entities";
+import { WordType } from "../word-queries/word-queries.entities";
 
 import { WordLexemeType } from "./word-lexeme.entities";
 import { WordLinkLoader } from "./word-link.loader";

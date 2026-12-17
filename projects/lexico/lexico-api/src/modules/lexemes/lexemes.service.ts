@@ -13,10 +13,12 @@ import {
 
 import { FormsService } from "./modules/forms/forms.service";
 import { InflectionsService } from "./modules/inflections/inflections.service";
-import { PrincipalPartType } from "./modules/lexeme-details/principal-part.entities";
-import { PronunciationType } from "./modules/lexeme-details/pronunciation.entities";
-import { TranslationType } from "./modules/lexeme-details/translation.entities";
-import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
+import {
+  PrincipalPartType,
+  PronunciationType,
+  TranslationType,
+} from "./modules/lexeme-details/lexeme-details.entities";
+import { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
 
 import type { LexemeRelationField } from "./lexemes.types";
 import type { GraphQLFields, MappedFields } from "@codebase/interface";

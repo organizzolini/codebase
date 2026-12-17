@@ -83,9 +83,9 @@ describe("lines resolver integration suite", () => {
       Word,
     ]);
     passage = await seedReadingPassage(database.dataSource);
-    const { createLoader, service } = createLiteratureServices(database);
+    const { createLoader, lines } = createLiteratureServices(database);
     resolver = new LinesResolver(
-      service,
+      lines,
       createLoader(),
       createLiteratureMapper(),
       new GraphqlServerService(),

@@ -17,8 +17,8 @@ import { LoggerService } from "@codebase/observability";
 import { PaginationService } from "../pagination/pagination.service";
 
 import { MacronsService } from "./modules/macrons/macrons.service";
-import { SearchMatchingService } from "./modules/matching/search-matching.service";
-import { SearchMatchSource } from "./modules/search-results/search.entities";
+import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
+import { SearchMatchSource } from "./modules/search-results/search-results.entities";
 import {
   ENGLISH_MATCH_SCORE_EXPRESSION,
   ENGLISH_SEARCH_RESULT_LIMIT,

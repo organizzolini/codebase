@@ -27,6 +27,14 @@ import type { GraphQLFields } from "@codebase/interface";
  */
 @Injectable()
 export class InflectionsService {
+  // 🏗 Dependency Injection
+
+  constructor() {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
   // 🔏 Private Methods
 
   /** Maps the adverb, preposition, and uninflected inflections. */

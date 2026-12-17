@@ -7,10 +7,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { loadCheerioWithRoot } from "../../../../../testing/mocks";
 
-import { PronunciationClassicalService } from "./modules/pronunciation-rules/pronunciation-classical.service";
-import { PronunciationClassifierService } from "./modules/pronunciation-rules/pronunciation-classifier.service";
-import { PronunciationEcclesiasticalService } from "./modules/pronunciation-rules/pronunciation-ecclesiastical.service";
-import { PronunciationPhonemesService } from "./modules/pronunciation-rules/pronunciation-phonemes.service";
+import { PronunciationClassicalService } from "./modules/pronunciation-classical/pronunciation-classical.service";
+import { PronunciationClassifierService } from "./modules/pronunciation-classifier/pronunciation-classifier.service";
+import { PronunciationEcclesiasticalService } from "./modules/pronunciation-ecclesiastical/pronunciation-ecclesiastical.service";
+import { PronunciationPhonemesService } from "./modules/pronunciation-phonemes/pronunciation-phonemes.service";
 import { PronunciationService } from "./pronunciation.service";
 
 import type {

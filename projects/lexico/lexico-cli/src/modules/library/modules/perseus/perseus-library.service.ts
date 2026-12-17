@@ -20,6 +20,8 @@ import type { PerseusMarkdownFile } from "./perseus.types";
  */
 @Injectable()
 export class PerseusLibraryService {
+  // 🏗 Dependency Injection
+
   constructor(
     private readonly perseusLibraryTextExtractionProvider: PerseusLibraryTextExtractionService,
     private readonly logger: LoggerService,
@@ -46,6 +48,10 @@ export class PerseusLibraryService {
     textEntity.type = "text";
     author.texts.push(textEntity);
   }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
 
   // 🔏 Private Methods
 
@@ -405,4 +411,6 @@ export class PerseusLibraryService {
     }
     return [...authorsMap.values()];
   }
+
+  // 🌎 Public Methods
 }

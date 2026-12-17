@@ -15,7 +15,7 @@ import { IngestionOptionsService } from "../ingestion-options/ingestion-options.
 
 import { LiteratureCommand } from "./literature.command";
 import { LiteratureService } from "./literature.service";
-import { LiteratureAuthorEraService } from "./modules/author-era/literature-author-era.service";
+import { LiteratureAuthorEraService } from "./modules/literature-author-era/literature-author-era.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 
 import type { LibraryEntry, RelinkSummary } from "./literature.types";

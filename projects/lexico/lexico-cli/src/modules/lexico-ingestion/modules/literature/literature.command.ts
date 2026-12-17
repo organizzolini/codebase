@@ -6,7 +6,7 @@ import { LoggerService } from "@codebase/observability";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 
 import { LiteratureService } from "./literature.service";
-import { LiteratureAuthorEraService } from "./modules/author-era/literature-author-era.service";
+import { LiteratureAuthorEraService } from "./modules/literature-author-era/literature-author-era.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 
 import type { CommandOptionChoice } from "../../lexico-ingestion.types";

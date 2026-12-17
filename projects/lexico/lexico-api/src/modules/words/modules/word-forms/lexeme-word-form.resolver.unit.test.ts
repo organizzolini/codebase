@@ -4,12 +4,12 @@ import { GraphqlServerService } from "@codebase/interface";
 import { NominalForm, Word, WordForm } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createWordsMapper } from "../../../../../testing/mappers";
-import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme.entities";
-import { WordsService } from "../../words.service";
+import { createWordFormsMapper } from "../../../../../testing/mappers";
+import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 
 import { LexemeWordFormLoader } from "./lexeme-word-form.loader";
 import { LexemeWordFormResolver } from "./lexeme-word-form.resolver";
+import { WordFormsService } from "./word-forms.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
@@ -20,7 +20,7 @@ describe(LexemeWordFormResolver, () => {
   const options = {
     providers: [
       GraphqlServerService,
-      { provide: WordsService, useValue: createWordsMapper() },
+      { provide: WordFormsService, useValue: createWordFormsMapper() },
       { provide: LexemeWordFormLoader, useValue: { byLexemeId: { load } } },
     ],
   } satisfies TestingModuleOptions;

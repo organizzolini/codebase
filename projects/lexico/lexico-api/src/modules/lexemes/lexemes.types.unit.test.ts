@@ -7,9 +7,11 @@ import type {
 } from "./lexemes.types";
 import type { FormType } from "./modules/forms/form.entities";
 import type { InflectionType } from "./modules/inflections/inflection.entities";
-import type { PronunciationType } from "./modules/lexeme-details/pronunciation.entities";
-import type { TranslationType } from "./modules/lexeme-details/translation.entities";
-import type { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
+import type {
+  PronunciationType,
+  TranslationType,
+} from "./modules/lexeme-details/lexeme-details.entities";
+import type { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
 import type {
   GraphQLFields,
   GraphQLObjectOf,

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { useLibraryAuthorCard } from "../../../../../../hooks/use-library-author-card/use-library-author-card";
-import { ERA_LABELS } from "../../../../../../hooks/use-library-author-card/use-library-author-card.constants";
+import { useLibraryAuthorCard } from "../../../../../library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card";
+import { ERA_LABELS } from "../../../../../library-page/components/library-grid/components/library-author-card/hooks/use-library-author-card/use-library-author-card.constants";
 
 import type { ReaderText } from "../../../../reader.types";
 import type { ReaderFact } from "../../reader-header.types";

@@ -20,6 +20,12 @@ describe(IngestionOptionsService, () => {
     ({ instance: service } = await buildTestingModule(IngestionOptionsService));
   });
 
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(IngestionOptionsService);
+
+    expect(instance).toBeInstanceOf(IngestionOptionsService);
+  });
+
   describe("getOptionText", () => {
     it.each([
       ["a given value, trimmed", " ovid ", "ovid"],

@@ -25,13 +25,15 @@ import {
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
-import { TextArguments } from "./text-argument.entities";
-import { TextLookupInput } from "./text-lookup-input.entities";
-import { TextsArguments } from "./texts-arguments.entities";
+import {
+  TextArguments,
+  TextLookupInput,
+  TextsArguments,
+} from "./texts.entities";
 import { TextsResolver } from "./texts.resolver";
 
 import type { LineType } from "../lines/line.entities";
-import type { TextType } from "./text.entities";
+import type { TextType } from "./texts.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -83,9 +85,9 @@ describe("texts resolver integration suite", () => {
       Word,
     ]);
     catalog = await seedAuthorTextCatalog(database);
-    const { createLoader, service } = createLiteratureServices(database);
+    const { createLoader, texts } = createLiteratureServices(database);
     resolver = new TextsResolver(
-      service,
+      texts,
       createLoader(),
       createLiteratureMapper(),
       new GraphqlServerService(),

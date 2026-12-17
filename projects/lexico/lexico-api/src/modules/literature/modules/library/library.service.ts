@@ -12,7 +12,7 @@ import {
   LIBRARY_SORT_COLUMNS,
   LIBRARY_WORKS_PER_AUTHOR,
 } from "./library.constants";
-import { LibraryQueryService } from "./modules/query/library-query.service";
+import { LibraryQueryService } from "./modules/library-query/library-query.service";
 import {
   andClauses,
   authorFilterClause,
@@ -28,8 +28,8 @@ import {
   sqlClause,
   textOrderSql,
   textScopeClause,
-} from "./modules/query/library.functions";
-import { LibrarySortField } from "./modules/sort/library-sort.entities";
+} from "./modules/library-query/library.functions";
+import { LibrarySortField } from "./modules/sort/sort.entities";
 
 import type { QueryBuilder } from "../../../pagination/pagination.types";
 import type {

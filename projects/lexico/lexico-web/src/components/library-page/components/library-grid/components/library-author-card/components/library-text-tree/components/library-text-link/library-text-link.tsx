@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
-import { useLibraryAuthorCard } from "../../../../../../../../../../hooks/use-library-author-card/use-library-author-card";
-import { JOINED_FIELD } from "../../../../../../../../../../hooks/use-library-author-card/use-library-author-card.constants";
+import { useLibraryAuthorCard } from "../../../../hooks/use-library-author-card/use-library-author-card";
+import { JOINED_FIELD } from "../../../../hooks/use-library-author-card/use-library-author-card.constants";
 import { LibraryHighlight } from "../../../library-highlight/library-highlight";
 
 import type { LibraryTextRow } from "../../../../../../../../library-page.types";

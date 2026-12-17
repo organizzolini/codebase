@@ -14,11 +14,11 @@ import { createRepositoryMock } from "../../../../../testing/mocks";
 import { NumeralsService } from "../../../numerals/numerals.service";
 
 import { LiteratureService } from "./literature.service";
-import { LiteratureAttributesService } from "./modules/attributes/literature-attributes.service";
+import { LiteratureAttributesService } from "./modules/literature-attributes/literature-attributes.service";
+import { LiteratureLibraryScanService } from "./modules/literature-text-ingestion/literature-library-scan.service";
+import { LiteratureTextIngestionService } from "./modules/literature-text-ingestion/literature-text-ingestion.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 import { LiteratureWordNormalizationService } from "./modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.service";
-import { LiteratureLibraryScanService } from "./modules/text-ingestion/literature-library-scan.service";
-import { LiteratureTextIngestionService } from "./modules/text-ingestion/literature-text-ingestion.service";
 
 import type { IngestTextArguments, LibraryEntry } from "./literature.types";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";

@@ -1,9 +1,9 @@
-import { useEntryKind } from "../../../../../../hooks/use-entry-kind/use-entry-kind";
-import { useHistoryList } from "../../../../../../hooks/use-history-list/use-history-list";
+import { useEntryKind } from "../../../../hooks/use-entry-kind/use-entry-kind";
 
 import { HistoryLexeme } from "./components/history-lexeme/history-lexeme";
+import { useHistoryList } from "./hooks/use-history-list/use-history-list";
 
-import type { HistoryEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -8,7 +8,7 @@ import {
   SearchLiteratureArguments,
 } from "./literature-search.entities";
 import { LiteratureService } from "./literature.service";
-import { LiteratureMappingService } from "./modules/mapping/literature-mapping.service";
+import { LiteratureMappingService } from "./modules/literature-mapping/literature-mapping.service";
 
 /**
  * GraphQL resolver for aggregated Literature search.

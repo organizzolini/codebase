@@ -12,8 +12,10 @@ import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "./literature.constants";
 
-import type { Word } from "../dictionary/modules/words/word.entities";
+import type { Word } from "../dictionary/modules/word/word.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /** The periods an author is grouped into for filtering and sorting. */
 export const authorEra = {

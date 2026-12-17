@@ -1,448 +1,93 @@
-import { getRepositoryToken } from "@nestjs/typeorm";
+import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
 import { GraphqlServerService } from "@codebase/interface";
-import { Author, In, Line, Text, Token } from "@codebase/lexico-db";
+import { Author, Line, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createRepositoryMock } from "../../../testing/mocks";
 import { PaginationService } from "../pagination/pagination.service";
 
 import { LiteratureService } from "./literature.service";
+import { AuthorsService } from "./modules/authors/authors.service";
+import { LinesService } from "./modules/lines/lines.service";
+import { TextsService } from "./modules/texts/texts.service";
 
-import type { PageReadRow } from "../pagination/pagination.types";
-import type { Repository } from "typeorm";
+import type { Connection } from "@codebase/interface";
 
-/** Stubs a repository so its next connection holds exactly these entities. */
-function stubPage<Entity extends { id: string }>(
-  repository: Repository<Entity>,
-  entities: Entity[],
-): ReturnType<Repository<Entity>["createQueryBuilder"]> {
-  const builder = repository.createQueryBuilder();
-  vi.mocked(builder.getQuery).mockReturnValue("SELECT filtered");
-  vi.mocked(builder.getParameters).mockReturnValue({});
-  stubPageStatement(builder, entities);
-  vi.mocked(repository.find).mockResolvedValue(entities);
-  vi.mocked(repository.findBy).mockResolvedValue(entities);
-  return builder;
-}
-
-/**
- * Stubs a builder so the page statement it runs reads back exactly these
- * entities, every one counted and none past the page.
- */
-function stubPageStatement(
-  builder: object,
-  entities: readonly { id: string }[],
-): void {
-  Object.defineProperty(builder, "dataSource", {
-    configurable: true,
-    value: {
-      driver: {
-        escapeQueryWithParameters: (sql: string): [string, unknown[]] => [
-          sql,
-          [],
-        ],
-      },
-      query: vi.fn<() => Promise<PageReadRow[]>>().mockResolvedValue([
-        {
-          after: null,
-          before: null,
-          hasRowBefore: false,
-          totalCount: entities.length,
-          window: entities.map((entity, key) => ({ id: entity.id, key })),
-        },
-      ]),
-    },
-  });
+/** A connection of exactly `nodes`. */
+function connectionOf<Node>(nodes: Node[]): Connection<Node> {
+  return {
+    ...new PaginationService(
+      new GraphqlServerService(),
+    ).createEmptyConnection<Node>(),
+    edges: nodes.map((node, index) => ({ cursor: String(index), node })),
+    totalCount: nodes.length,
+  };
 }
 
 describe(LiteratureService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LiteratureService, {
-      mocks: [PaginationService],
-      providers: [
-        {
-          provide: getRepositoryToken(Author),
-          useValue: createRepositoryMock<Author>(),
-        },
-        {
-          provide: getRepositoryToken(Line),
-          useValue: createRepositoryMock<Line>(),
-        },
-        {
-          provide: getRepositoryToken(Text),
-          useValue: createRepositoryMock<Text>(),
-        },
-        {
-          provide: getRepositoryToken(Token),
-          useValue: createRepositoryMock<Token>(),
-        },
-      ],
+      mocks: [AuthorsService, LinesService, PaginationService, TextsService],
     });
 
     expect(instance).toBeInstanceOf(LiteratureService);
   });
 
-  it("finds an author by id and slug without loading its texts", async () => {
+  it("aggregates the author, text, and line search hits", async () => {
     expect.hasAssertions();
 
-    const author = new Author();
-    author.id = "author-1";
-    author.slug = "virgil";
-
-    const authorRepo = createRepositoryMock<Author>();
-    vi.spyOn(authorRepo, "findOneBy").mockResolvedValue(author);
-
-    const service = new LiteratureService(
-      authorRepo,
-      createRepositoryMock<Line>(),
-      createRepositoryMock<Text>(),
-      createRepositoryMock<Token>(),
-      new PaginationService(new GraphqlServerService()),
-    );
-
-    await expect(service.findAuthorByLookup("author-1")).resolves.toBe(author);
-    await expect(service.findAuthorByLookup(null, "virgil")).resolves.toBe(
-      author,
-    );
-    await expect(service.findAuthorByLookup(null, null)).resolves.toBeNull();
-    await expect(service.findAuthorByLookup("", "")).resolves.toBeNull();
-
-    expect(authorRepo.findOneBy).toHaveBeenCalledWith({ id: "author-1" });
-    expect(authorRepo.findOneBy).toHaveBeenCalledWith({ slug: "virgil" });
-  });
-
-  it("lists authors and paginates them through Relay connection output", async () => {
-    expect.hasAssertions();
-
-    const authorRepo = createRepositoryMock<Author>();
-    const authors: Author[] = [new Author()];
-    const [firstAuthor] = authors;
-    if (!firstAuthor) {
-      throw new Error("Expected a test author");
-    }
-    firstAuthor.id = "author-1";
-    firstAuthor.name = "Virgil";
-    const authorQb = stubPage(authorRepo, authors);
-
-    const service = new LiteratureService(
-      authorRepo,
-      createRepositoryMock<Line>(),
-      createRepositoryMock<Text>(),
-      createRepositoryMock<Token>(),
-      new PaginationService(new GraphqlServerService()),
-    );
-
-    const result = await service.listAuthorsConnection({ first: 10 });
-
-    expect(result.totalCount).toBe(1);
-    expect(result.edges).toHaveLength(1);
-    expect(result.edges[0]?.node).toBe(firstAuthor);
-    expect(authorQb.addSelect).toHaveBeenCalledWith("author.name", "key");
-    expect(authorRepo.findBy).toHaveBeenCalledWith({
-      id: In(["author-1"]),
+    const author = Object.assign(new Author(), { id: "author-1" });
+    const text = Object.assign(new Text(), { id: "text-1" });
+    const line = Object.assign(new Line(), { id: "line-1" });
+    const authorsService = createMock<AuthorsService>({
+      searchAuthors: vi
+        .fn<AuthorsService["searchAuthors"]>()
+        .mockResolvedValue(connectionOf([author])),
     });
-  });
-
-  it("finds a text by id or slug and lists paginated text results", async () => {
-    expect.hasAssertions();
-
-    const textRepo = createRepositoryMock<Text>();
-    const text = Object.assign(new Text(), { id: "text-1", slug: "aeneid" });
-    vi.spyOn(textRepo, "findOne").mockResolvedValue(text);
-    stubPage(textRepo, [text]);
-
-    const service = new LiteratureService(
-      createRepositoryMock<Author>(),
-      createRepositoryMock<Line>(),
-      textRepo,
-      createRepositoryMock<Token>(),
-      new PaginationService(new GraphqlServerService()),
-    );
-
-    await expect(service.findTextByLookup("text-1")).resolves.toBe(text);
-    await expect(service.findTextByLookup(null, "aeneid")).resolves.toBe(text);
-    await expect(service.findTextByLookup(null, null)).resolves.toBeNull();
-    await expect(service.findTextByLookup("", "")).resolves.toBeNull();
-    await expect(
-      service.listTextsConnection(undefined, undefined, { first: 5 }),
-    ).resolves.toMatchObject({
-      edges: [{ node: text }],
-      totalCount: 1,
+    const textsService = createMock<TextsService>({
+      searchTexts: vi
+        .fn<TextsService["searchTexts"]>()
+        .mockResolvedValue(connectionOf([text])),
     });
-  });
-
-  it("lists lines with range filters and paginates tokens by line id", async () => {
-    expect.hasAssertions();
-
-    const lineRepo = createRepositoryMock<Line>();
-    const line = new Line();
-    line.id = "line-1";
-    line.index = 2;
-    line.text = new Text();
-
-    const qb = stubPage(lineRepo, [line]);
-
-    const tokenRepo = createRepositoryMock<Token>();
-    const token = new Token();
-    token.id = "token-1";
-    token.index = 1;
-    stubPage(tokenRepo, [token]);
-
-    const service = new LiteratureService(
-      createRepositoryMock<Author>(),
-      lineRepo,
-      createRepositoryMock<Text>(),
-      tokenRepo,
-      new PaginationService(new GraphqlServerService()),
-    );
-
-    const lines = await service.listLinesConnection(
-      "text-1",
-      {
-        endIndex: 5,
-        startIndex: 1,
-      },
-      { first: 10 },
-    );
-    const linesWithOnlyStart = await service.listLinesConnection(
-      "text-1",
-      {
-        startIndex: 1,
-      },
-      { first: 10 },
-    );
-    const linesWithOnlyEnd = await service.listLinesConnection(
-      "text-1",
-      {
-        endIndex: 5,
-      },
-      { first: 10 },
-    );
-    const linesWithNoBounds = await service.listLinesConnection(
-      "text-1",
-      {},
-      { first: 10 },
-    );
-    const linesWithNoText = await service.listLinesConnection(
-      undefined,
-      {},
-      { first: 10 },
-    );
-    const tokens = await service.listTokensForLineConnection("line-1", {
-      first: 1,
+    const linesService = createMock<LinesService>({
+      searchLines: vi
+        .fn<LinesService["searchLines"]>()
+        .mockResolvedValue(connectionOf([line])),
     });
-
-    expect(lines.edges).toHaveLength(1);
-    expect(linesWithOnlyStart.edges).toHaveLength(1);
-    expect(linesWithOnlyEnd.edges).toHaveLength(1);
-    expect(linesWithNoBounds.edges).toHaveLength(1);
-    expect(linesWithNoText.edges).toHaveLength(0);
-    expect(lines.edges[0]?.node).toBe(line);
-    expect(tokens.edges).toHaveLength(1);
-    expect(tokens.edges[0]?.node).toBe(token);
-    expect(qb.where).toHaveBeenCalledWith("line.text_id = :textId", {
-      textId: "text-1",
-    });
-  });
-
-  it("searches authors, texts, and lines and aggregates the literature search result", async () => {
-    expect.hasAssertions();
-
-    const authorRepo = createRepositoryMock<Author>();
-    const textRepo = createRepositoryMock<Text>();
-    const lineRepo = createRepositoryMock<Line>();
-
-    const author = new Author();
-    author.id = "author-1";
-    author.name = "Virgil";
-
-    const text = new Text();
-    text.id = "text-1";
-    text.title = "Aeneid";
-
-    const line = new Line();
-    line.id = "line-1";
-    line.data = "arma virumque";
-
-    stubPage(authorRepo, [author]);
-    stubPage(textRepo, [text]);
-    stubPage(lineRepo, [line]);
-
     const service = new LiteratureService(
-      authorRepo,
-      lineRepo,
-      textRepo,
-      createRepositoryMock<Token>(),
+      authorsService,
+      linesService,
       new PaginationService(new GraphqlServerService()),
+      textsService,
     );
 
     const result = await service.searchLiterature("vir", "author-1");
-    const resultWithoutAuthor = await service.searchLiterature("vir");
 
     expect(result.authors.edges.map((edge) => edge.node)).toStrictEqual([
       author,
     ]);
     expect(result.texts.edges.map((edge) => edge.node)).toStrictEqual([text]);
     expect(result.lines.edges.map((edge) => edge.node)).toStrictEqual([line]);
-    expect(
-      resultWithoutAuthor.authors.edges.map((edge) => edge.node),
-    ).toStrictEqual([author]);
-    expect(
-      resultWithoutAuthor.texts.edges.map((edge) => edge.node),
-    ).toStrictEqual([text]);
-    expect(
-      resultWithoutAuthor.lines.edges.map((edge) => edge.node),
-    ).toStrictEqual([line]);
+    expect(textsService.searchTexts).toHaveBeenCalledWith("vir", "author-1");
   });
 
-  it("handles empty queries and null lookups across literature search helpers", async () => {
+  it("finds nothing for a blank query", async () => {
     expect.hasAssertions();
 
-    const authorRepo = createRepositoryMock<Author>();
-    const textRepo = createRepositoryMock<Text>();
-    const lineRepo = createRepositoryMock<Line>();
-    vi.spyOn(textRepo, "find").mockResolvedValue([]);
-
     const service = new LiteratureService(
-      authorRepo,
-      lineRepo,
-      textRepo,
-      createRepositoryMock<Token>(),
+      createMock<AuthorsService>(),
+      createMock<LinesService>(),
       new PaginationService(new GraphqlServerService()),
+      createMock<TextsService>(),
     );
 
-    await expect(service.findAuthorByLookup(null, null)).resolves.toBeNull();
-    await expect(service.findTextByLookup(null, null)).resolves.toBeNull();
-    await expect(service.searchAuthors("   ")).resolves.toMatchObject({
-      edges: [],
-      totalCount: 0,
-    });
-    await expect(service.searchTexts("   ", "author-1")).resolves.toMatchObject(
-      {
-        edges: [],
-        totalCount: 0,
-      },
-    );
-    await expect(service.searchLines("   ", "text-1")).resolves.toMatchObject({
-      edges: [],
-      totalCount: 0,
-    });
     await expect(
       service.searchLiterature("   ", "author-1"),
     ).resolves.toMatchObject({
       authors: expect.objectContaining({ edges: [], totalCount: 0 }),
       lines: expect.objectContaining({ edges: [], totalCount: 0 }),
       texts: expect.objectContaining({ edges: [], totalCount: 0 }),
-    });
-  });
-
-  it("keeps text-id filtering active when searching lines by text and avoids null parent text branches", async () => {
-    expect.hasAssertions();
-
-    const lineRepo = createRepositoryMock<Line>();
-    const line = new Line();
-    line.id = "line-1";
-    line.data = "arma virumque";
-
-    const qb = stubPage(lineRepo, [line]);
-
-    const service = new LiteratureService(
-      createRepositoryMock<Author>(),
-      lineRepo,
-      createRepositoryMock<Text>(),
-      createRepositoryMock<Token>(),
-      new PaginationService(new GraphqlServerService()),
-    );
-
-    await expect(service.searchLines("arma", "text-1")).resolves.toMatchObject({
-      edges: [{ node: line }],
-      totalCount: 1,
-    });
-    expect(qb.andWhere).toHaveBeenCalledWith("line.text_id = :textId", {
-      textId: "text-1",
-    });
-  });
-
-  it("covers slug-based lookups and empty-query branches for the literature search helpers", async () => {
-    expect.hasAssertions();
-
-    const authorRepo = createRepositoryMock<Author>();
-    const textRepo = createRepositoryMock<Text>();
-    const lineRepo = createRepositoryMock<Line>();
-
-    const author = new Author();
-    author.id = "author-1";
-    author.slug = "virgil";
-
-    const text = new Text();
-    text.id = "text-1";
-    text.slug = "aeneid";
-
-    const line = new Line();
-    line.id = "line-1";
-    line.data = "arma virumque";
-
-    const authorFindOneBy = vi.mocked(authorRepo.findOneBy);
-    authorFindOneBy.mockResolvedValue(author);
-
-    const textFindOne = vi.mocked(textRepo.findOne);
-    textFindOne.mockResolvedValue(text);
-
-    const lineCreateQueryBuilder = vi.mocked(lineRepo.createQueryBuilder);
-    const lineBuilder = {
-      addSelect: vi.fn<() => unknown>().mockReturnThis(),
-      alias: "line",
-      andWhere: vi.fn<() => unknown>().mockReturnThis(),
-      getParameters: vi.fn<() => object>().mockReturnValue({}),
-      getQuery: vi.fn<() => string>().mockReturnValue("SELECT filtered"),
-      select: vi.fn<() => unknown>().mockReturnThis(),
-      where: vi.fn<() => unknown>().mockReturnThis(),
-    };
-    stubPageStatement(lineBuilder, [line]);
-    lineCreateQueryBuilder.mockReturnValue(lineBuilder as never);
-    vi.mocked(lineRepo.findBy).mockResolvedValue([line]);
-
-    const service = new LiteratureService(
-      authorRepo,
-      lineRepo,
-      textRepo,
-      createRepositoryMock<Token>(),
-      new PaginationService(new GraphqlServerService()),
-    );
-
-    await expect(service.findAuthorByLookup(undefined, "virgil")).resolves.toBe(
-      author,
-    );
-    await expect(service.findTextByLookup(undefined, "aeneid")).resolves.toBe(
-      text,
-    );
-    await expect(service.searchAuthors(" ")).resolves.toMatchObject({
-      edges: [],
-      totalCount: 0,
-    });
-    await expect(service.searchTexts(" ")).resolves.toMatchObject({
-      edges: [],
-      totalCount: 0,
-    });
-    await expect(service.searchLines(" ")).resolves.toMatchObject({
-      edges: [],
-      totalCount: 0,
-    });
-    await expect(
-      service.searchLiterature(" ", "author-1"),
-    ).resolves.toMatchObject({
-      authors: { edges: [], totalCount: 0 },
-      lines: { edges: [], totalCount: 0 },
-      texts: { edges: [], totalCount: 0 },
-    });
-    await expect(
-      service.searchLiterature("arma", "author-1"),
-    ).resolves.toMatchObject({
-      authors: { edges: [], totalCount: 0 },
-      lines: { edges: [{ node: line }], totalCount: 1 },
-      texts: { edges: [], totalCount: 0 },
     });
   });
 });

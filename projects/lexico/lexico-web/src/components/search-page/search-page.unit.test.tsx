@@ -13,7 +13,7 @@ const results = [{ forms: [], id: "lexeme-1" }] as unknown as LexemeResult[];
 vi.mock("@tanstack/react-router", () => ({
   useRouterState: () => false,
 }));
-vi.mock("../../hooks/use-lookup-history/use-lookup-history", () => ({
+vi.mock("../reader/hooks/use-lookup-history/use-lookup-history", () => ({
   useLookupHistory: () => ({ recordSearch }),
 }));
 vi.mock("./components/search-bar/search-bar", () => ({

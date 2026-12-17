@@ -1,8 +1,8 @@
+import type { ReaderFocus, ReaderText } from "../../reader.types";
 import type {
   HistoryEntry,
   WordLookup,
-} from "../../../../hooks/use-lookup-history/use-lookup-history.types";
-import type { ReaderFocus, ReaderText } from "../../reader.types";
+} from "../use-lookup-history/use-lookup-history.types";
 
 // 🏷️ Types
 

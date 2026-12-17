@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useReaderHistory } from "./use-reader-history";
 
-import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
 import type { ReaderText } from "../../reader.types";
+import type { HistoryEntry } from "../use-lookup-history/use-lookup-history.types";
 import type { UseReaderHistoryParameters } from "./use-reader-history.types";
 
 const { navigate } = vi.hoisted(() => ({
