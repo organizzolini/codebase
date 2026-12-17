@@ -1,3 +1,9 @@
+## 0.0.49 (2026-12-17)
+
+### 🚀 Features
+
+- **caelundas:** ✨ merge the aspect views and count picked parent tags ([#3292](https://github.com/organizzolini/codebase/pull/3292), [#3291](https://github.com/organizzolini/codebase/issues/3291))
+
 ## 0.0.48 (2026-12-16)
 
 ### 🚀 Features
