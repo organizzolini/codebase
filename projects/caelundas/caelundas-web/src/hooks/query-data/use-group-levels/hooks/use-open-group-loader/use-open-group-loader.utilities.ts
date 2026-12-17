@@ -1,4 +1,4 @@
-import { MAXIMUM_EVENT_READS } from "./use-open-group-loader.constants";
+import { MAXIMUM_EVENT_READS } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.constants";
 
 import type { FailedRead } from "../use-group-level-failure/use-group-level-failure.types";
 import type { Gate, OpenGroupLoaderInput } from "./use-open-group-loader.types";
@@ -6,7 +6,7 @@ import type { Gate, OpenGroupLoaderInput } from "./use-open-group-loader.types";
 // 🌎 Public Functions
 
 /**
- * Runs the read when fewer than the most are in flight, else when one of them ends.
+ * Runs the read when fewer than the most are running, else when one of them ends.
  */
 export async function queueRead(
   gate: Gate,

@@ -17,13 +17,11 @@ import {
 } from "../../../filter-strip/components/event-filter-model/event-filter-input.constants";
 import { DERIVED_FIELD_IDS } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
 import { toSortLevelInputs } from "../../../sort-strip/sort-strip.utilities";
-import {
-  CACHED_READS,
-  PAGES_CACHE,
-} from "../data-loader/calendar-loader.constants";
 
 import {
+  CACHED_READS,
   DEFAULT_CAELUNDAS_API_URL,
+  PAGES_CACHE,
   responseSchema,
 } from "./events-api.constants";
 
@@ -88,7 +86,7 @@ export async function findEventPage(
   const read =
     getKeptPage(key) ??
     queryApi(EventPageDocument, {
-      filter: withDateRule(query.filter ?? null, query.days),
+      filter: withDateRule(query.filter, query.days),
       grouping: query.grouping ?? null,
       page: query.page,
       ...(query.parent === undefined ? {} : { parent: query.parent }),
@@ -219,8 +217,16 @@ export function toEventGroupingInput(
   const levels: EventGroupLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const level of grouping) {
-    levels.push(toLevelInput(level));
+  for (const { depth, field, parent, tags } of grouping) {
+    // Written in the loop, not by a function of its own, to keep one frame off the call stack of every grouped read.
+    const picked = tags ?? [];
+
+    levels.push({
+      ...(depth === undefined ? {} : { depth }),
+      field,
+      ...(parent === undefined ? {} : { parent }),
+      ...(picked.length === 0 ? {} : { tags: [...picked] }),
+    });
   }
 
   return { levels };
@@ -295,7 +301,7 @@ export function toView(view: ViewFieldsFragment): ResolvedView {
  * Puts the date rule, the first and last local day, first among a filter's top-level rules, as the API reads the period from it.
  */
 export function withDateRule(
-  filter: EventFilterGroupInput | null,
+  filter: EventFilterGroupInput | null | undefined,
   days: readonly [string, string],
 ): EventFilterGroupInput {
   const date: EventFilterRuleInput = {
@@ -304,7 +310,7 @@ export function withDateRule(
     values: [...days],
   };
 
-  if (filter === null) {
+  if (filter === null || filter === undefined) {
     return { combinator: "AND", rules: [date] };
   }
 
@@ -435,23 +441,6 @@ function toGroup(
     id: `${viewId}-${position}`,
     rules: nodes,
     type: "group",
-  };
-}
-
-/**
- * Writes one level: the field, and for a tag root the tags it picks or else
- * the depth beneath the root.
- */
-function toLevelInput(level: EventGroupLevelInput): EventGroupLevelInput {
-  return {
-    ...(level.depth === undefined ? {} : { depth: level.depth }),
-    field: level.field,
-    ...(level.parent === undefined ? {} : { parent: level.parent }),
-    ...(level.tags === undefined ||
-    level.tags === null ||
-    level.tags.length === 0
-      ? {}
-      : { tags: [...level.tags] }),
   };
 }
 

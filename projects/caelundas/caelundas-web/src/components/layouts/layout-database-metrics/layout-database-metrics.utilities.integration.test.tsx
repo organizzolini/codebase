@@ -1,7 +1,16 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../../testing/calendar/calendar-api";
+import {
+  readServedApi,
+  serveCalendarApi,
+} from "../../../../testing/calendar/calendar-api";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
@@ -138,7 +147,7 @@ describe("metric layouts", () => {
     ).toStrictEqual(["Events", "Unique names", "Duration"]);
   });
 
-  it("says why the catalog could not be read, and reads it again on retry", async () => {
+  it("fails the load when the catalog could not be read, and reads it again on retry", async () => {
     await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04", {
       api: { catalogError: "The catalog is down" },
     });
@@ -147,11 +156,13 @@ describe("metric layouts", () => {
 
     expect(alert.textContent).toContain("The catalog is down");
 
+    serveCalendarApi();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
-    await waitFor(() => {
-      expect(readServedApi().requests.catalog).toBe(2);
-    }, BUILDER_WAIT);
+    await expect(
+      screen.findAllByTestId("metric-chart", {}, BUILDER_WAIT),
+    ).resolves.not.toHaveLength(0);
+    expect(readServedApi().requests.catalog).toBe(1);
   });
 
   it.each(["charts", "totals"] as const)(
@@ -206,6 +217,10 @@ describe("metric layouts", () => {
         true,
       );
     }, BUILDER_WAIT);
+
+    // One more read, by the load the toggle runs; the catalog is not read again.
+    expect(readServedApi().requests.metrics).toHaveLength(2);
+    expect(readServedApi().requests.catalog).toBe(1);
   });
 
   it("compares from the start when the link says so", async () => {
@@ -241,7 +256,7 @@ describe("metric layouts", () => {
     expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
   });
 
-  it("says why the metrics could not be read, and reads them again on retry", async () => {
+  it("fails the load when the metrics could not be read, and loads again on retry", async () => {
     await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04", {
       api: { metricsError: "The metrics are down" },
     });
@@ -249,14 +264,99 @@ describe("metric layouts", () => {
     const alert = await screen.findByRole("alert");
 
     expect(alert.textContent).toContain("The metrics are down");
-    // The calendar around it stays.
-    expect(screen.getByTestId("calendar-toolbar")).toBeDefined();
 
+    serveCalendarApi();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
+    await expect(
+      screen.findAllByTestId("metric-chart", {}, BUILDER_WAIT),
+    ).resolves.not.toHaveLength(0);
+    expect(readServedApi().requests.metrics).toHaveLength(1);
+  });
+
+  it.each(["charts", "totals"] as const)(
+    "sends the %s the one metrics request of the load, and none after the page has settled",
+    async (view) => {
+      await renderCalendarRoute(`/?layout=${view}&layout.date=2026-03-04`);
+      await screen.findAllByTestId(LOADED_TEST_ID[view]);
+      // Settled: the groups are read, and then a while passes with no more reads.
+      await waitFor(() => {
+        expect(readServedApi().requests.groupPages.length).toBeGreaterThan(0);
+      }, BUILDER_WAIT);
+      await act(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 500);
+        });
+      });
+
+      expect(readServedApi().requests.metrics).toHaveLength(1);
+      expect(readServedApi().requests.catalog).toBe(1);
+    },
+    BUILDER_TEST.timeout,
+  );
+
+  it("shows the Totals' skeleton, with none of the Charts' numbers, until the Totals' own load lands", async () => {
+    let release: (() => void) | undefined;
+    const gate = new Promise<boolean>((resolve) => {
+      release = () => {
+        resolve(true);
+      };
+    });
+    const metrics = encodeURIComponent('["events","first-start"]');
+
+    await renderCalendarRoute(
+      `/?layout=charts&layout.date=2026-03-04&select.metrics=${metrics}`,
+      { api: { metricsGate: gate } },
+    );
+    await screen.findAllByTestId("metric-chart");
+
+    expect(readServedApi().requests.metrics).toHaveLength(1);
+
+    await pickCalendarLayout("Totals");
+
+    // The Totals' read is held, so this state is certain, not timed.
     await waitFor(() => {
       expect(readServedApi().requests.metrics).toHaveLength(2);
     }, BUILDER_WAIT);
+    await waitFor(() => {
+      expect(
+        screen.getAllByTestId("skeleton-total-card").length,
+      ).toBeGreaterThan(0);
+    });
+
+    expect(screen.queryByTestId("totals-card")).toBeNull();
+    expect(screen.queryByTestId("metric-chart")).toBeNull();
+
+    release?.();
+
+    await expect(
+      screen.findAllByTestId("totals-card", {}, BUILDER_WAIT),
+    ).resolves.toHaveLength(2);
+    expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
+      "events",
+    ]);
+    expect(readServedApi().requests.metrics[1]?.metrics).toStrictEqual([
+      "events",
+      "first-start",
+    ]);
+  });
+
+  it("shows the Totals' skeleton, not the month, from the moment it is picked until its load lands", async () => {
+    await renderCalendarRoute("/?layout.date=2026-03-04");
+    await screen.findByRole("grid", { name: "March 2026" });
+
+    await pickCalendarLayout("Totals");
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
+    });
+
+    expect(screen.queryByTestId("totals-card")).toBeNull();
+    expect(screen.queryByRole("grid", { name: "March 2026" })).toBeNull();
+    await expect(
+      screen.findAllByTestId("totals-card", {}, BUILDER_WAIT),
+    ).resolves.not.toHaveLength(0);
+    expect(readServedApi().requests.metrics).toHaveLength(1);
   });
 
   it("shows the skeleton of the layout while the first load runs", async () => {

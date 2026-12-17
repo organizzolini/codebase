@@ -10,10 +10,7 @@ import type { UseChartStateResult } from "./hooks/use-chart-state/use-chart-stat
  */
 export interface UseChartsResult
   extends
-    Pick<
-      UseChartStateResult,
-      "cycleMetricSort" | "findChartsNotice" | "findMetricSortDirection"
-    >,
+    Pick<UseChartStateResult, "cycleMetricSort" | "findMetricSortDirection">,
     UseChartDrawingResult {
   /**
    * The bars of one metric's chart, a bar for each group.

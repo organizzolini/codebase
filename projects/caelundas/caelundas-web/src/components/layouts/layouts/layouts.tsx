@@ -30,11 +30,9 @@ import type {
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../../querying/query-bar/components/filter-strip/filter-strip.types";
-import type {
-  PageData,
-  PageQuery,
-} from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { LoadedMetrics } from "../../querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "../layout-calendar/components/calendar-all-day/calendar-all-day.types";
@@ -99,9 +97,9 @@ export interface LayoutsProperties {
    */
   layout?: LayoutName;
   /**
-   * The metrics the metric layouts measure, first first; the Charts defaults when absent.
+   * What the load read for the metric layout; none until it lands.
    */
-  metrics?: readonly string[] | undefined;
+  loadedMetrics: LoadedMetrics | null;
   /**
    * Called with the all-day row's new state.
    */
@@ -119,10 +117,6 @@ export interface LayoutsProperties {
    */
   onDayOpen?: DayOpener | undefined;
   /**
-   * Reports the page strip's place among a grouped layout's top-level pages.
-   */
-  onPageChange?: ((page: PageData) => void) | undefined;
-  /**
    * Called with the days the toolbar's date picker applies; the title is plain text without it.
    */
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
@@ -131,10 +125,6 @@ export interface LayoutsProperties {
    */
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
   /**
-   * The page of the table's top level the link asks for; the first page when absent.
-   */
-  pageQuery?: PageQuery | undefined;
-  /**
    * The span the timeline shows at once; a month when absent.
    */
   scale?: TimelineScale | undefined;
@@ -142,7 +132,15 @@ export interface LayoutsProperties {
    * How the table and timeline order their groups; as the API gives them when absent.
    */
   sort?: readonly QuerySortLevel[] | undefined;
+  /**
+   * Whole-week events the grouped month's bars draw.
+   */
+  spanning: readonly CalendarEventRecord[];
   timeZone: string;
+  /**
+   * The groups the load read for the picked layout; none while the layout's own load is still to land.
+   */
+  tree: GroupTree | null;
 }
 
 // 🧩 Component
@@ -167,6 +165,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     scale = DEFAULT_TIMELINE_SCALE,
     sort,
     timeZone,
+    tree,
   } = properties;
 
   // 🪝 Hooks
@@ -199,13 +198,12 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const shared = {
     anchor,
     className: getLayoutClassName(compact),
-    filter: properties.eventFilter,
     onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,
   };
-  // The layouts that list events also color them and report their page.
-  const listed = { ...shared, colorOf, onPageChange: properties.onPageChange };
+  // The layouts that list events also color them.
+  const listed = { ...shared, colorOf };
   // 💪 Handlers
   // ♻️ Lifecycle
   // 🏁 Early Returns
@@ -233,7 +231,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             onColumnsChange={onColumnsChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
-            pageQuery={properties.pageQuery}
+            tree={tree}
           />
         ) : layout === "timeline" ? (
           <LayoutTimeline
@@ -243,7 +241,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             groupColors={groupColors}
             grouping={grouping}
             scale={scale}
-            sort={sort}
+            tree={tree}
           />
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
@@ -252,10 +250,10 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             {...groups}
             lastDay={properties.lastDay}
             layout={layout}
-            metrics={properties.metrics}
-            onPageChange={properties.onPageChange}
+            loadedMetrics={properties.loadedMetrics}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
+            tree={tree}
           />
         ) : (
           <LayoutCalendar
@@ -269,7 +267,8 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             layout={layout}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
-            sort={sort}
+            spanning={properties.spanning}
+            tree={tree}
           />
         )}
       </div>

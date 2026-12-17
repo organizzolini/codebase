@@ -1,6 +1,9 @@
 import { createElement } from "react";
 
-import { readOpeningLayout } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  readOpeningLayout,
+} from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { OPTION_DEPTH } from "../../../../../../../hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
@@ -155,21 +158,31 @@ export function describeRoot(facet: FacetFieldsFragment): string {
 }
 
 /**
- * The route reloads for a calendar search change, and for the layout its width opens on, not a sky or strip one.
+ * The route reloads for what the layout it opens on reads of the search, not for a sky or strip change, or a look.
  */
 export function getCalendarReloadKey(
   search: Readonly<Record<string, unknown>>,
 ): string {
   const read = readCalendarSearch(search);
+  const layout = readOpeningLayout(read.layout);
+  // With no window to measure the link reads as the month, which reads none of these.
+  const isTable = layout === "table";
+  const isMetric = isMetricLayout(layout);
 
   return JSON.stringify({
     ...read,
     fold: undefined,
-    layout: readOpeningLayout(read.layout),
+    layout,
     "layout.ad": undefined,
-    "layout.compare": undefined,
+    "layout.colors": isTable ? read["layout.colors"] : undefined,
+    "layout.compare": isMetric ? read["layout.compare"] : undefined,
+    "layout.scale": layout === "timeline" ? read["layout.scale"] : undefined,
+    "layout.symbols": undefined,
+    limit: isTable ? read.limit : undefined,
     open: undefined,
-    "select.metrics": undefined,
+    page: isTable ? read.page : undefined,
+    "select.columns": isTable ? read["select.columns"] : undefined,
+    "select.metrics": isMetric ? read["select.metrics"] : undefined,
   });
 }
 

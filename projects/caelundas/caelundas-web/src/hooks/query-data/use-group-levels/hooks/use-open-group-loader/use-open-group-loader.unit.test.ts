@@ -1,80 +1,97 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { startKept } from "../../use-group-levels.utilities";
 import { useGroupLevelStore } from "../use-group-level-store/use-group-level-store";
+import { usePruneOpenGroups } from "../use-prune-open-groups/use-prune-open-groups";
 
 import { useOpenGroupLoader } from "./use-open-group-loader";
 
+import type {
+  GroupLevelsQuery,
+  GroupTree,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
+import type { OpenGroupLoaderInput } from "./use-open-group-loader.types";
+
+/**
+ * The tree a load read for the fields grouped by, with its levels still to be read for any open group.
+ */
+function createTree(...fields: string[]): GroupTree {
+  const query: GroupLevelsQuery = {
+    days: ["2026-03-01", "2026-03-31"],
+    grouping: { levels: fields.map((field) => ({ field })) },
+  };
+
+  return { query, store: startKept(null, 0).store };
+}
+
+/**
+ * Loads for a tree, prune included, as the hook that holds them does.
+ */
+function useLoader(
+  tree: GroupTree | null,
+  open: readonly string[],
+  rest: Omit<OpenGroupLoaderInput, "held" | "pruneOpenGroups">,
+): void {
+  const held = useGroupLevelStore(tree, new Set(open), undefined);
+  const { pruneOpenGroups } = usePruneOpenGroups(held);
+
+  useOpenGroupLoader({ ...rest, held, pruneOpenGroups });
+}
+
 describe(useOpenGroupLoader, () => {
-  it("reads the top level once, and again for nothing after a rerender", () => {
+  it("reads nothing for a tree with no group open, and nothing again after a rerender", () => {
+    const tree = createTree("tag:body");
     const readLevels = vi.fn().mockResolvedValue([]);
     const readEvents = vi.fn().mockResolvedValue(undefined);
     const { rerender } = renderHook(() => {
-      const held = useGroupLevelStore(
-        { days: ["2026-03-01", "2026-03-31"] },
-        new Set(),
-        undefined,
-      );
-
-      useOpenGroupLoader({
+      useLoader(tree, [], {
         clear: vi.fn(),
         fail: vi.fn(),
-        held,
         readers: { readEvents, readLevels },
       });
     });
 
     rerender();
 
-    expect(readLevels).toHaveBeenCalledExactlyOnceWith({
-      depth: 1,
-      page: 1,
-      parents: [],
+    expect(readLevels).not.toHaveBeenCalled();
+    expect(readEvents).not.toHaveBeenCalled();
+  });
+
+  it("reads nothing without a tree, whatever is open", () => {
+    const readLevels = vi.fn().mockResolvedValue([]);
+    const readEvents = vi.fn().mockResolvedValue(undefined);
+
+    renderHook(() => {
+      useLoader(null, ["/0:a"], {
+        clear: vi.fn(),
+        fail: vi.fn(),
+        readers: { readEvents, readLevels },
+      });
     });
+
+    expect(readLevels).not.toHaveBeenCalled();
     expect(readEvents).not.toHaveBeenCalled();
   });
 
   describe("a failed read", () => {
-    const QUERY = {
-      days: ["2026-03-01", "2026-03-31"] as [string, string],
-      grouping: { levels: [{ field: "tag:body" }] },
-    };
+    const BODY = createTree("tag:body");
+    const BODY_SIGN = createTree("tag:body", "tag:sign");
 
     function load(
       readers: Parameters<typeof useOpenGroupLoader>[0]["readers"],
       open: string[],
-      query: typeof QUERY & { page?: number } = QUERY,
+      tree: GroupTree = BODY,
     ): { clear: ReturnType<typeof vi.fn>; fail: ReturnType<typeof vi.fn> } {
       const clear = vi.fn();
       const fail = vi.fn();
 
       renderHook(() => {
-        const held = useGroupLevelStore(query, new Set(open), undefined);
-
-        useOpenGroupLoader({ clear, fail, held, readers });
+        useLoader(tree, open, { clear, fail, readers });
       });
 
       return { clear, fail };
     }
-
-    it("names the top level and its read, so a retry reads it again", async () => {
-      const error = new Error("down");
-      const { fail } = load(
-        {
-          readEvents: vi.fn().mockResolvedValue(undefined),
-          readLevels: vi.fn().mockRejectedValue(error),
-        },
-        [],
-      );
-
-      await waitFor(() => {
-        expect(fail).toHaveBeenCalledExactlyOnceWith(error, [""], {
-          depth: 1,
-          kind: "levels",
-          page: 1,
-        });
-      });
-    });
 
     it("names the open group whose events it could not read", async () => {
       const error = new Error("down");
@@ -95,17 +112,11 @@ describe(useOpenGroupLoader, () => {
 
     it("names every parent of a failed batch, with the read to repeat", async () => {
       const error = new Error("down");
-      const readLevels = vi
-        .fn()
-        .mockResolvedValueOnce([])
-        .mockRejectedValueOnce(error);
+      const readLevels = vi.fn().mockRejectedValue(error);
       const { fail } = load(
         { readEvents: vi.fn().mockResolvedValue(undefined), readLevels },
         ["/0:a", "/0:b"],
-        {
-          ...QUERY,
-          grouping: { levels: [{ field: "tag:body" }, { field: "tag:sign" }] },
-        },
+        BODY_SIGN,
       );
 
       await waitFor(() => {
@@ -114,26 +125,6 @@ describe(useOpenGroupLoader, () => {
           expect.arrayContaining(["/0:a", "/0:b"]),
           { depth: 1, kind: "levels", page: 1 },
         );
-      });
-    });
-
-    it("names the page the link asks of a failed top level", async () => {
-      const error = new Error("down");
-      const { fail } = load(
-        {
-          readEvents: vi.fn().mockResolvedValue(undefined),
-          readLevels: vi.fn().mockRejectedValue(error),
-        },
-        [],
-        { ...QUERY, page: 3 },
-      );
-
-      await waitFor(() => {
-        expect(fail).toHaveBeenCalledExactlyOnceWith(error, [""], {
-          depth: 1,
-          kind: "levels",
-          page: 3,
-        });
       });
     });
 
@@ -160,12 +151,9 @@ describe(useOpenGroupLoader, () => {
         .mockResolvedValue(undefined);
       const { rerender } = renderHook(
         ({ open }: { open: string[] }) => {
-          const held = useGroupLevelStore(QUERY, new Set(open), undefined);
-
-          useOpenGroupLoader({
+          useLoader(BODY, open, {
             clear: vi.fn(),
             fail: vi.fn(),
-            held,
             readers: { readEvents, readLevels: vi.fn().mockResolvedValue([]) },
           });
         },
@@ -186,21 +174,13 @@ describe(useOpenGroupLoader, () => {
     it("reads a batch of parents again once they are closed and opened after the read failed", async () => {
       const readLevels = vi
         .fn()
-        .mockResolvedValueOnce([])
         .mockRejectedValueOnce(new Error("down"))
         .mockResolvedValue([]);
-      const query = {
-        ...QUERY,
-        grouping: { levels: [{ field: "tag:body" }, { field: "tag:sign" }] },
-      };
       const { rerender } = renderHook(
         ({ open }: { open: string[] }) => {
-          const held = useGroupLevelStore(query, new Set(open), undefined);
-
-          useOpenGroupLoader({
+          useLoader(BODY_SIGN, open, {
             clear: vi.fn(),
             fail: vi.fn(),
-            held,
             readers: {
               readEvents: vi.fn().mockResolvedValue(undefined),
               readLevels,
@@ -211,13 +191,13 @@ describe(useOpenGroupLoader, () => {
       );
 
       await waitFor(() => {
-        expect(readLevels).toHaveBeenCalledTimes(2);
+        expect(readLevels).toHaveBeenCalledTimes(1);
       });
       rerender({ open: [] });
       rerender({ open: ["/0:a"] });
 
       await waitFor(() => {
-        expect(readLevels).toHaveBeenCalledTimes(3);
+        expect(readLevels).toHaveBeenCalledTimes(2);
       });
     });
   });
@@ -241,20 +221,12 @@ describe(useOpenGroupLoader, () => {
         });
       };
 
-      renderHook(() => {
-        const held = useGroupLevelStore(
-          {
-            days: ["2026-03-01", "2026-03-31"],
-            grouping: { levels: [{ field: "tag:body" }] },
-          },
-          new Set(ids),
-          undefined,
-        );
+      const tree = createTree("tag:body");
 
-        useOpenGroupLoader({
+      renderHook(() => {
+        useLoader(tree, ids, {
           clear: vi.fn(),
           fail: vi.fn(),
-          held,
           readers: { readEvents, readLevels: vi.fn().mockResolvedValue([]) },
         });
       });

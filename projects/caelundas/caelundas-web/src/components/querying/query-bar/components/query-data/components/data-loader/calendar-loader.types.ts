@@ -2,13 +2,12 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
+import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
-import type {
-  EventsReadQuery,
-  PageData,
-  PageQuery,
-} from "../data-api/events-api.types";
+import type { PageData } from "../data-api/events-api.types";
+import type { GroupTree } from "../data-group-tree/calendar-group-tree.types";
+import type { LoadedMetrics } from "../data-reads/calendar-metrics.types";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -38,29 +37,29 @@ export interface CalendarData {
    */
   filter: EventFilterQuery | undefined;
   /**
-   * Whether a filter with at least one finished rule narrowed the events.
-   */
-  filtered: boolean;
-  /**
-   * The pages left to read; null when all are in.
-   */
-  following: FollowingPages | null;
-  /**
    * The levels each event's `groups` were read for; the first colors events.
    */
   grouping: EventGroupLevelInput[];
   /**
-   * What explains an empty top level of a grouped table, timeline or month, which the layout reports; null on every other layout.
+   * The open groups of a grouped month, timeline, table, charts or totals, read as the layout reads them; null on every other layout.
    */
-  groupsSettle: EmptinessContext | null;
+  groups: GroupTree | null;
+  /**
+   * The layout the load was for, whichever the page shows.
+   */
+  layout: LayoutName | undefined;
+  /**
+   * The metrics a metric layout shows, read; null on every other layout.
+   */
+  metrics: LoadedMetrics | null;
   /**
    * The ungrouped table's page place; null on other layouts and grouped tables.
    */
   page: null | PageData;
   /**
-   * The page of the table's top level the link asks for, whichever layout shows.
+   * Whole-week events the grouped month's bars draw; none elsewhere.
    */
-  pageQuery: PageQuery;
+  spanning: CalendarEventRecord[];
   /**
    * The named filters the calendar offers, resolved against the data's tags
    * by the API.
@@ -92,17 +91,4 @@ export interface EmptinessContext {
   dataset: EventsDataset | null;
   filtered: boolean;
   visible: DateSpan;
-}
-
-/**
- * What the later pages of a read need.
- */
-export interface FollowingPages {
-  count: number;
-  next: number;
-  query: EventsReadQuery & { page: PageQuery };
-  /**
-   * Reads the empty notice once the pages are in.
-   */
-  settle: EmptinessContext;
 }

@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **abbreviate**: To write a duration's units by their short symbols, `8 y 11 mo 3 w`, rather than by name; every span under a day does, and a compact one always.
+- **abortable**:
 - **ad**: The link parameter holding the all-day row's state, `c` for one slim row of counts and `e` for every event; the grouped state is the default and leaves it out.
 - **air**: One of the four sign elements used as a filter field, with a value of fire, earth, air or water.
 - **also**:
@@ -101,6 +102,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingress**: A planet's entry into a new zodiac sign, tagged Type / Ingress so the calendar can color and filter it.
 - **instant**: A zero-length event: a moment with no duration, which the duration filter and legend list as Instant.
 - **ixion**: A trans-Neptunian plutino dwarf planet, not named in any source or test file, so only the glossary records it.
+- **june**:
 - **juno**: The asteroid symbol ⚵ mapped to juno-icon.svg in the event glyph table, so that body's events get an icon.
 - **jupiter**: The planet symbol ♃ mapped to jupiter-icon.svg in the event glyph table, and named in glyph test event titles.
 - **keyless**:
@@ -171,10 +173,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quincunx**: The 150-degree minor aspect, mapped to its own PNG icon in the glyph set.
 - **quintile**: The 72-degree aspect, a fifth-harmonic, mapped to its own PNG icon in the glyph set.
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
+- **race**:
 - **radial**: A radialGradient SVG fill, the star glow and ground shading drawn behind the night sky.
 - **radius**:
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own PNG icon via a door emoji.
-- **refetch**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
 - **sagittarius**:
@@ -216,7 +218,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
 - **twin**:
 - **typhon**: Centaur body name that no code in this project uses, so it survives only as a glossary entry.
-- **unasked**:
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
 - **under**:

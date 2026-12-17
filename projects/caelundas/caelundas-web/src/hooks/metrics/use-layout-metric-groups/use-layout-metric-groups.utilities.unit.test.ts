@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
-  listUnreadLevels,
-  retryLevels,
   toMetricGroups,
   toMetricSort,
 } from "./use-layout-metric-groups.utilities";
@@ -92,44 +90,6 @@ describe("use-layout-metric-groups utilities", () => {
 
     it("keeps none for no sort", () => {
       expect(toMetricSort(undefined)).toStrictEqual([]);
-    });
-  });
-
-  describe(listUnreadLevels, () => {
-    it("lists the top and each open group whose level has not loaded", () => {
-      expect(
-        listUnreadLevels(
-          new Set(["/0:a", "/0:b", "/0:c"]),
-          new Map([["/0:b", {}]]),
-        ),
-      ).toStrictEqual(["", "/0:a", "/0:c"]);
-    });
-  });
-
-  describe(retryLevels, () => {
-    const levels = (retried: string[]): Parameters<typeof retryLevels>[0] => ({
-      expandAll: vi.fn<() => Promise<string[]>>().mockResolvedValue([]),
-      pages: new Map([["/0:a", {} as never]]),
-      retry: vi.fn<() => string[]>().mockReturnValue(retried),
-    });
-
-    it("reads again what failed, then the levels not loaded, but not a loaded one", () => {
-      const held = levels([]);
-
-      retryLevels(held, new Set(["/0:a", "/0:b"]));
-
-      expect(vi.mocked(held.expandAll).mock.calls).toStrictEqual([
-        ["", 1],
-        ["/0:b", 1],
-      ]);
-    });
-
-    it("does not read again the level the retry read", () => {
-      const held = levels(["/0:b"]);
-
-      retryLevels(held, new Set(["/0:b"]));
-
-      expect(vi.mocked(held.expandAll).mock.calls).toStrictEqual([["", 1]]);
     });
   });
 });

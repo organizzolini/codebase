@@ -2,10 +2,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import { readCalendarTree } from "../../../../testing/calendar/calendar-group-tree";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
+import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-queries.utilities";
 
 import { LayoutDatabaseTotals } from "./layout-database-totals";
 
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { LayoutDatabaseTotalsProperties } from "./layout-database-totals";
 
 function clickFirstYear(): void {
@@ -16,28 +20,65 @@ function clickFirstYear(): void {
   }
 }
 
+/** The properties of a layout with the tree the load reads for them. */
+async function createLoadedProperties(
+  overrides: Partial<LayoutDatabaseTotalsProperties> = {},
+): Promise<LayoutDatabaseTotalsProperties> {
+  const properties = createProperties(overrides);
+
+  return { ...properties, tree: await readTree(properties) };
+}
+
 function createProperties(
   overrides: Partial<LayoutDatabaseTotalsProperties> = {},
 ): LayoutDatabaseTotalsProperties {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
-    metrics: ["events", "unique-names"],
+    loadedMetrics: createLoadedMetrics({
+      data: {
+        timezone: "America/New_York",
+        total: [
+          { metric: "events", previous: 9, value: 10 },
+          { metric: "unique-names", previous: 18, value: 20 },
+        ],
+      },
+      metrics: ["events", "unique-names"],
+      readMetrics: ["events", "unique-names"],
+    }),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
+    tree: null,
     ...overrides,
   };
 }
 
+/** The tree the load reads for a layout's properties, as the route hands it down. */
+async function readTree(
+  properties: LayoutDatabaseTotalsProperties,
+): Promise<GroupTree> {
+  const { days, readMetrics } = properties.loadedMetrics;
+
+  return readCalendarTree(
+    toMetricInputQuery({
+      compare: properties.compare,
+      days,
+      filter: null,
+      grouping: properties.grouping,
+      readMetrics,
+      sort: properties.sort,
+    }),
+  );
+}
+
 describe(LayoutDatabaseTotals, () => {
-  it("applies its class name", () => {
+  it("applies its class name", async () => {
     serveCalendarApi();
     render(
       <LayoutDatabaseTotals
-        {...createProperties()}
+        {...await createLoadedProperties()}
         className="layout-database-totals"
       />,
     );
@@ -47,26 +88,13 @@ describe(LayoutDatabaseTotals, () => {
     );
   });
 
-  it("shows a skeleton while loading", () => {
+  it("is no loading region, and draws its cards from the load's metrics at once", async () => {
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
-
-    expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
-  });
-
-  it("names its container by what the skeleton announces while loading, and no longer once it has cards", async () => {
-    serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
-
-    expect(screen.getByRole("region", { name: "Loading totals" })).toBe(
-      screen.getByTestId("layout-database-totals"),
+    renderWithCatalog(
+      <LayoutDatabaseTotals {...await createLoadedProperties()} />,
     );
-    expect(screen.getAllByText("Loading totals")).toHaveLength(1);
 
-    await waitFor(() => {
-      expect(screen.getAllByTestId("totals-card")).toHaveLength(2);
-    });
-
+    expect(screen.getAllByTestId("totals-card")).toHaveLength(2);
     expect(screen.queryByRole("region", { name: "Loading totals" })).toBeNull();
     expect(
       screen
@@ -79,7 +107,9 @@ describe(LayoutDatabaseTotals, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseTotals {...await createLoadedProperties()} />,
+    );
 
     await waitFor(() => {
       expect(screen.getAllByTestId("totals-card")).toHaveLength(2);
@@ -97,7 +127,9 @@ describe(LayoutDatabaseTotals, () => {
 
     serveCalendarApi();
     renderWithCatalog(
-      <LayoutDatabaseTotals {...createProperties({ compare: true })} />,
+      <LayoutDatabaseTotals
+        {...await createLoadedProperties({ compare: true })}
+      />,
     );
 
     await waitFor(() => {
@@ -111,7 +143,7 @@ describe(LayoutDatabaseTotals, () => {
     serveCalendarApi();
     renderWithCatalog(
       <LayoutDatabaseTotals
-        {...createProperties({
+        {...await createLoadedProperties({
           groupColors: new Map([["2026", "rgb(1, 2, 3)"]]),
         })}
       />,
@@ -128,7 +160,9 @@ describe(LayoutDatabaseTotals, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseTotals {...await createLoadedProperties()} />,
+    );
 
     await waitFor(() => {
       expect(screen.getAllByRole("button", { name: /2026/ })).toHaveLength(2);
@@ -146,7 +180,9 @@ describe(LayoutDatabaseTotals, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseTotals {...await createLoadedProperties()} />,
+    );
 
     await waitFor(() => {
       expect(screen.getAllByRole("button", { name: /2026/ })).toHaveLength(2);
@@ -176,7 +212,9 @@ describe(LayoutDatabaseTotals, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseTotals {...await createLoadedProperties()} />,
+    );
 
     await waitFor(() => {
       expect(screen.getAllByRole("button", { name: /2026/ })).toHaveLength(2);
@@ -199,7 +237,15 @@ describe(LayoutDatabaseTotals, () => {
 
     serveCalendarApi();
     renderWithCatalog(
-      <LayoutDatabaseTotals {...createProperties({ metrics: [] })} />,
+      <LayoutDatabaseTotals
+        {...await createLoadedProperties({
+          loadedMetrics: createLoadedMetrics({
+            data: { timezone: "America/New_York", total: [] },
+            metrics: [],
+            readMetrics: [],
+          }),
+        })}
+      />,
     );
 
     await expect(
@@ -207,21 +253,15 @@ describe(LayoutDatabaseTotals, () => {
     ).resolves.toBeDefined();
   });
 
-  it("says why the metrics could not be read, and retries", async () => {
-    expect.hasAssertions();
+  it("hands the toolbar its navigation by the days of the load", async () => {
+    serveCalendarApi();
 
-    const api = serveCalendarApi({ metricsError: "The metrics are down" });
+    const properties = await createLoadedProperties();
 
-    renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
+    renderWithCatalog(<LayoutDatabaseTotals {...properties} />);
 
-    const alert = await screen.findByRole("alert");
-
-    expect(alert.textContent).toContain("The metrics are down");
-
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-
-    await waitFor(() => {
-      expect(api.requests.metrics).toHaveLength(2);
-    });
+    expect(properties.onNavigationChange).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
+    );
   });
 });

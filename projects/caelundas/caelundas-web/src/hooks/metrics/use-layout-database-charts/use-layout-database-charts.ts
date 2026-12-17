@@ -1,7 +1,4 @@
-import { useCallback } from "react";
-
 import { useCharts } from "../use-charts/use-charts";
-import { retryLevels } from "../use-layout-metric-groups/use-layout-metric-groups.utilities";
 import { useMetricCompact } from "../use-metric-compact/use-metric-compact";
 
 import { useChartList } from "./hooks/use-chart-list/use-chart-list";
@@ -21,29 +18,20 @@ export function useLayoutDatabaseCharts(
   options: UseLayoutDatabaseChartsOptions,
   data: Readonly<UseLayoutDatabaseChartsData>,
 ): UseLayoutDatabaseChartsResult {
-  const { grouped, levels, metrics, read } = data;
+  const { grouped, levels, read } = data;
 
   // 🪝 Hooks
   const chartTools = useCharts();
   const { formatMetricValueCompact } = useMetricCompact();
-  const { charts, notice } = useChartList({
+  const { charts, isEmpty } = useChartList({
     chartTools,
     formatMetricValueCompact,
     grouped,
-    levels,
-    metrics,
     properties: options,
     read,
   });
 
   // 🏗 Setup
-
-  const { expanded } = grouped;
-  // A retry asks the whole set again, and what did not load of the groups.
-  const refetch = useCallback((): void => {
-    read.refetch();
-    retryLevels(levels, expanded);
-  }, [expanded, levels, read]);
 
   // 💪 Handlers
 
@@ -52,12 +40,9 @@ export function useLayoutDatabaseCharts(
   // 🎁 Result
   return {
     charts,
-    error: read.error ?? levels.error ?? undefined,
-    notice,
+    isEmpty,
     open: grouped.open,
     readError: levels.error,
-    refetch,
-    status: read.status,
     toggle: grouped.toggle,
   };
 }

@@ -11,9 +11,11 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
+import { readMetricTree } from "../../../../testing/calendar/calendar-group-tree";
 import { createLevelsLink } from "../../../../testing/calendar/calendar-links";
 import { BUILDER_WAIT } from "../../../../testing/calendar/calendar-page";
 import { LayoutGroupsSpy } from "../../../../testing/layout-groups-spy";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import {
   CATALOG,
   renderWithCatalog,
@@ -79,6 +81,37 @@ describe("totals layout", () => {
       ).toStrictEqual([[], [year]]);
     });
 
+    it("offers a Retry when a group's subgroups could not be read, and Retry reads only them again", async () => {
+      await renderCalendarRoute(
+        createLevelsLink("totals", { metrics: ["events"] }),
+      );
+
+      const events = await screen.findByRole(
+        "article",
+        { name: "Events" },
+        BUILDER_WAIT,
+      );
+      const group = await within(events).findByRole("button", {
+        name: /2026/u,
+      });
+
+      readServedApi().fail("blip");
+      fireEvent.click(group);
+
+      await screen.findByText(
+        /Some of the totals could not be loaded: .*blip/u,
+      );
+      readServedApi().recover();
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+      await within(events).findByText("March 2026", {}, BUILDER_WAIT);
+
+      expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+      expect(
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], [year], [year]]);
+    });
+
     it("shows the groups a link holds open, read with the first level", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", { metrics: ["events"], open: [year] }),
@@ -101,16 +134,16 @@ describe("totals layout", () => {
       serveCalendarApi();
 
       const onDispatch = vi.fn<() => void>();
-      const properties = {
+      const loaded = {
         anchor: new Date("2026-03-01T12:00:00.000Z"),
         compare: false,
-        filter: undefined,
         grouping: [{ field: "year" }, { field: "month" }],
-        metrics: ["events"],
+        loadedMetrics: createLoadedMetrics(),
         onNavigationChange: vi.fn<() => void>(),
         sort: undefined,
         timeZone: "America/New_York",
       };
+      const properties = { ...loaded, tree: await readMetricTree(loaded) };
       const { rerender } = renderWithCatalog(
         <LayoutGroupsSpy onDispatch={onDispatch}>
           <LayoutDatabaseTotals {...properties} />

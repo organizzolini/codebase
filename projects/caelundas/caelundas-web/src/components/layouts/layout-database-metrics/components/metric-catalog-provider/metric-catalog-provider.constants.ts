@@ -11,10 +11,7 @@ import type { MetricCatalog } from "../../layout-database-metrics.types";
 /**
  * The catalog's answer, kept so it is asked for once.
  */
-export const CATALOG_CACHE = new Map<
-  string,
-  Promise<MetricCatalogQuery["metricCatalog"]>
->();
+export const CATALOG_CACHE = new Map<string, Promise<MetricCatalogQuery>>();
 
 /**
  * The key the catalog is kept under.

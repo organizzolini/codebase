@@ -2,8 +2,6 @@ import { useCallback, useMemo } from "react";
 
 import { useMetricCatalog } from "../../../use-metric-catalog/use-metric-catalog";
 
-import { readChartsState } from "./use-chart-list.utilities";
-
 import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutChart } from "../../use-layout-database-charts.types";
 import type {
@@ -19,16 +17,9 @@ import type {
 export function useChartList(
   options: Readonly<UseChartListOptions>,
 ): UseChartListResult {
-  const {
-    chartTools,
-    formatMetricValueCompact,
-    grouped,
-    levels,
-    metrics,
-    properties,
-    read,
-  } = options;
-  const { compare, groupColors, onSortChange, sort, timeZone } = properties;
+  const { chartTools, formatMetricValueCompact, grouped, properties, read } =
+    options;
+  const { compare, groupColors, onSortChange, sort } = properties;
   const { groups, rows } = grouped;
 
   // 🪝 Hooks
@@ -36,7 +27,6 @@ export function useChartList(
     buildChartBars,
     colorMetricGroups,
     cycleMetricSort,
-    findChartsNotice,
     findMetricSortDirection,
   } = chartTools;
   const { catalog } = useMetricCatalog();
@@ -46,17 +36,8 @@ export function useChartList(
   );
 
   // 🏗 Setup
-  const {
-    isLoaded,
-    status,
-    timeZone: zone,
-  } = readChartsState({
-    grouped,
-    levels,
-    read,
-    timeZone,
-  });
-  const notice = findChartsNotice({ isLoaded, rows, status });
+  const zone = read.data.timezone;
+  const isEmpty = rows.length === 0;
   const charts: LayoutChart[] = [];
   const format = useCallback(
     (metric: MetricFieldsFragment, value: null | number): string =>
@@ -65,7 +46,7 @@ export function useChartList(
   );
 
   // A loop rather than a map keeps the call stack shallow.
-  for (const slug of metrics) {
+  for (const slug of read.metrics) {
     const metric = catalog.bySlug.get(slug);
 
     if (metric !== undefined) {
@@ -88,5 +69,5 @@ export function useChartList(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { charts, notice };
+  return { charts, isEmpty };
 }

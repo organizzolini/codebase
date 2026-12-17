@@ -6,7 +6,6 @@ import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion
 import { useLayoutTimelineRows } from "../../../hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/use-layout-timeline-rows";
 import { useLayoutTimelineTree } from "../../../hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline";
-import { toTimelineQuery } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
@@ -28,10 +27,8 @@ import type { EventGroupLevelInput } from "../../../graphql/generated/operations
 import type { TimelineScale } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
-import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { PageData } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -51,13 +48,9 @@ export interface LayoutTimelineProperties {
    */
   compact?: boolean | undefined;
   /**
-   * The events of an ungrouped timeline; a grouped one reads its groups itself.
+   * The events of an ungrouped timeline; a grouped one draws its groups.
    */
   events: readonly CalendarEventRecord[];
-  /**
-   * The filter the timeline's groups and events are read under; none when absent.
-   */
-  filter?: EventFilterQuery | undefined;
   /**
    * The colors of the groups by tag id, for the rows' names; absent when colors are off.
    */
@@ -76,19 +69,15 @@ export interface LayoutTimelineProperties {
    */
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   /**
-   * Called with where the top level of a grouped timeline stands, once it is read.
-   */
-  onPageChange?: ((page: PageData) => void) | undefined;
-  /**
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.
    */
   scale?: TimelineScale;
-  /**
-   * How the groups and events are ordered; as the API gives them when absent.
-   */
-  sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
+  /**
+   * The groups the load read for the grouped timeline; none before it lands, and without a grouping.
+   */
+  tree: GroupTree | null;
 }
 
 // 🧩 Component
@@ -105,23 +94,20 @@ export function LayoutTimeline(
     colorOf,
     compact = false,
     events,
-    filter,
     groupColors,
     grouping,
     onDateChange,
     onNavigationChange,
-    onPageChange,
     scale = "month",
-    sort,
     timeZone,
+    tree,
   } = properties;
 
   // 🪝 Hooks
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the timeline.
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the timeline.
   const open = useLayoutOpen();
-  const query = toTimelineQuery({ anchor, filter, grouping, scale, sort });
-  const levels = useGroupLevels(query, open.read, open.prune);
-  useLayoutSync({ levels, onPageChange, open, query });
+  const levels = useGroupLevels(tree, open.read, open.prune);
+  useLayoutSync({ levels, open, query: tree?.query });
   useLayoutPaging({ ...levels, open: open.read });
   const timelineRows = useLayoutTimelineRows({
     colorOf,
@@ -146,12 +132,8 @@ export function LayoutTimeline(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // A failed first read shows as the page's error, as a failed load does.
-  if (levels.error !== null && levels.groups === null) {
-    throw levels.error;
-  }
-
-  if (levels.isLoading && timelineRows.shown === null) {
+  // A grouped layout is loading until the load's tree lands.
+  if (grouping.length > 0 && tree === null) {
     return (
       <div
         aria-busy="true"

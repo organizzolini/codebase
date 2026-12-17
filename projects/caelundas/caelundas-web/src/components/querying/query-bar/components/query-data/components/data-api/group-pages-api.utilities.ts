@@ -31,7 +31,7 @@ export async function findGroupPages(
   const { eventGroupPages } = await queryApi(GroupPagesDocument, {
     depth: options.depth,
     extras: options.extras,
-    filter: withDateRule(query.filter ?? null, query.days),
+    filter: withDateRule(query.filter, query.days),
     grouping: query.grouping,
     page: options.page,
     parents: [...options.parents],
@@ -46,44 +46,34 @@ export async function findGroupPages(
     const nodes: GroupNodeRead[] = [];
 
     for (const node of answered.nodes) {
-      nodes.push(toGroupNode(node, toEventsRead(node)));
+      const records: CalendarEventRecord[] = [];
 
-      if (node.childPage !== null && node.childPage !== undefined) {
+      // The events are read here, not beneath the node, to keep the call stacks shallow.
+      for (const event of node.eventPage === null ? [] : node.eventPage.nodes) {
+        records.push(toEventRecord(event));
+      }
+
+      nodes.push(
+        toGroupNode(
+          node,
+          node.eventPage === null
+            ? null
+            : toEventPageRead(node.eventPage, records),
+        ),
+      );
+
+      if (node.childPage) {
         queue.push(node.childPage);
       }
     }
 
-    pages.push({
-      nodes,
-      page: { ...answered.pageInfo, total: answered.totalCount },
-      parent: answered.parent ?? "",
-    });
+    pages.push(toGroupPage(answered, nodes));
   }
 
   return pages;
 }
 
 // 🔏 Private Functions
-
-/**
- * Reads a group's first page of events, when the answer holds one.
- */
-function toEventsRead(node: GroupNodeAnswered): EventPageRead | null {
-  const { eventPage } = node;
-
-  if (eventPage === null) {
-    return null;
-  }
-
-  const events: CalendarEventRecord[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const event of eventPage.nodes) {
-    events.push(toEventRecord(event));
-  }
-
-  return toEventPageRead(eventPage, events);
-}
 
 /**
  * Reads one group: its counts and values when the query asked for them, and its events when the depth reached them.
@@ -119,4 +109,18 @@ function toGroupNode(
   }
 
   return read;
+}
+
+/**
+ * Reads the page of groups an answer holds, with the groups it read.
+ */
+function toGroupPage(
+  answered: GroupPageAnswered,
+  nodes: GroupNodeRead[],
+): GroupPageRead {
+  return {
+    nodes,
+    page: { ...answered.pageInfo, total: answered.totalCount },
+    parent: answered.parent ?? "",
+  };
 }

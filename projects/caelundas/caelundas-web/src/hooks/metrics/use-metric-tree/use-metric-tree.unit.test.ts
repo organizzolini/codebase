@@ -252,7 +252,6 @@ describe(useMetricTree, () => {
 
     expect(result.current).toStrictEqual({
       flattenMetricGroups: expect.any(Function),
-      getSortMetric: expect.any(Function),
       sortMetricGroups: expect.any(Function),
     });
   });
@@ -264,7 +263,6 @@ describe(useMetricTree, () => {
     rerender();
 
     expect(result.current.flattenMetricGroups).toBe(first.flattenMetricGroups);
-    expect(result.current.getSortMetric).toBe(first.getSortMetric);
     expect(result.current.sortMetricGroups).toBe(first.sortMetricGroups);
   });
 });

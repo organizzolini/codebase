@@ -1,6 +1,7 @@
 import type { GroupLevelReaders } from "../../use-group-levels.types";
 import type { UseGroupLevelActionsResult } from "../use-group-level-actions/use-group-level-actions.types";
 import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-group-level-store.types";
+import type { UsePruneOpenGroupsResult } from "../use-prune-open-groups/use-prune-open-groups.types";
 
 // 🏷️ Types
 
@@ -14,7 +15,7 @@ export interface Asked {
 }
 
 /**
- * The events reads in flight, and those waiting for one to end.
+ * The events reads running, and those waiting for one to end.
  */
 export interface Gate {
   active: number;
@@ -28,5 +29,6 @@ export interface OpenGroupLoaderInput {
   clear: UseGroupLevelActionsResult["clear"];
   fail: UseGroupLevelActionsResult["fail"];
   held: UseGroupLevelStoreResult;
+  pruneOpenGroups: UsePruneOpenGroupsResult["pruneOpenGroups"];
   readers: GroupLevelReaders;
 }

@@ -31,10 +31,6 @@ export interface UseLayoutMetricGroupsResult {
    */
   groups: readonly MetricGroup[];
   /**
-   * Whether any groups were read, now or before the query changed.
-   */
-  hasLoaded: boolean;
-  /**
    * Opens a group and the one above it, so its subgroups show in its place, and names it for the Group strip.
    */
   open: (parent: string, id: string, color?: string) => void;

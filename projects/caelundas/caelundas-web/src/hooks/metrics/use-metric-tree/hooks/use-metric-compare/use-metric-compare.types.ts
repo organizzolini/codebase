@@ -20,8 +20,4 @@ export interface UseMetricCompareResult {
   createGroupCompare: (
     sorts: readonly QuerySortLevel[],
   ) => (left: MetricGroup, right: MetricGroup) => number;
-  /**
-   * The metric a sort measures: its own, or the event count.
-   */
-  getSortMetric: (sort: QuerySortLevel) => string | undefined;
 }

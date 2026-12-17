@@ -2,7 +2,6 @@ import { useMemo } from "react";
 
 import { useLayoutCalendarGroups } from "../../../hooks/layout-calendar/use-layout-calendar-groups/use-layout-calendar-groups";
 import { useLayoutCalendar } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar";
-import { toCalendarQuery } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
 import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
@@ -33,7 +32,7 @@ export interface LayoutCalendarProperties extends CalendarLayoutProperties {
 // 🧩 Component
 
 /**
- * Renders the month, week or day in the vendored event calendar; its cells draw the groups, read a level at a time, as pills.
+ * Renders the month, week or day in the vendored event calendar; its cells draw the loader's groups as pills.
  */
 export function LayoutCalendar(
   properties: Readonly<LayoutCalendarProperties>,
@@ -44,23 +43,21 @@ export function LayoutCalendar(
     colorOf,
     events,
     facets = NO_FACETS,
-    filter,
     groupColors,
     grouping = NO_GROUPING,
     layout,
     onDateChange,
     onNavigationChange,
     onOpenDay,
-    onPageChange,
-    sort,
+    spanning,
     timeZone,
+    tree,
   } = properties;
 
   // 🪝 Hooks
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the calendar.
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
   const open = useLayoutOpen(layout === "month");
-  const query = toCalendarQuery({ anchor, filter, grouping, layout, sort });
-  const levels = useGroupLevels(query, open.read, open.prune);
+  const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutPaging({ ...levels, open: open.read });
   const { value: shared } = useLayoutCalendarGroups({
     colorOf,
@@ -87,9 +84,8 @@ export function LayoutCalendar(
   );
   useLayoutSync({
     levels: { ...levels, groups: drawn },
-    onPageChange,
     open,
-    query,
+    query: tree?.query,
   });
   const calendar = useLayoutCalendar({
     ...properties,
@@ -103,11 +99,6 @@ export function LayoutCalendar(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // A failed first read shows as the page's error, as a failed load does.
-  if (levels.error !== null && levels.groups === null) {
-    throw levels.error;
-  }
-
   // 🎨 Markup
   return (
     <div
@@ -130,7 +121,7 @@ export function LayoutCalendar(
             onDateChange={onDateChange}
             onNavigationChange={onNavigationChange}
             onOpenDay={onOpenDay}
-            query={query}
+            spanning={spanning}
             timeZone={timeZone}
           />
         ) : (

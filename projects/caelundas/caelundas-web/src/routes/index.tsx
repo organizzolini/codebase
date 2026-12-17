@@ -25,17 +25,21 @@ import { LayoutsSkeleton } from "../components/layouts/layouts/components/layout
 import { Layouts } from "../components/layouts/layouts/layouts";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { parseCalendarDate } from "../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { loadedKeys } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+import {
+  answerReload,
+  readFollowing,
+} from "../components/querying/query-bar/components/query-data/components/data-follow/calendar-follow.utilities";
 import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
 import {
+  findLoadedFor,
+  findPagePlace,
+} from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-page-place.utilities";
+import {
   createEventGroupFields,
-  getCalendarReloadKey,
   validateCalendarSearch,
 } from "../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useEventPages } from "../hooks/layouts/use-event-pages/use-event-pages";
-import { useGroupedEmptiness } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness";
 import { LAYOUT_PERIODS } from "../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-layout-parameters";
 import { useIndexParts } from "../hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts";
@@ -54,8 +58,6 @@ import type { CalendarData } from "../components/querying/query-bar/components/q
 import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { UseEventPagesResult } from "../hooks/layouts/use-event-pages/use-event-pages.types";
-import type { UseGroupedEmptinessResult } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness.types";
 import type { LayoutName } from "../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layouts/use-layout-parameters/use-layout-parameters.types";
 
@@ -74,19 +76,20 @@ export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "Caelundas" }] }),
   pendingComponent: IndexPending,
   pendingMs: 200,
-  // A change to the backdrop's keys alone skips even the reload.
-  shouldReload: ({ location }) =>
-    getCalendarReloadKey(location.search) !== loadedKeys.current,
+  // A change to the backdrop's keys alone skips even the reload, unless a load runs, which it joins.
+  shouldReload: ({ location, preload }) =>
+    answerReload(location.search, { isPreload: preload }),
   ssr: false,
   validateSearch: validateCalendarSearch,
 
-  loader: async ({ location, preload }) => {
-    if (!preload) {
-      loadedKeys.current = getCalendarReloadKey(location.search);
-    }
-
-    return loadCalendar(validateCalendarSearch(location.search));
-  },
+  // A link that arrives while this runs is read before it returns, as the router hands that link the running load's answer.
+  loader: async ({ abortController, location, preload }) =>
+    readFollowing(location.search, {
+      abortController,
+      isPreload: preload,
+      read: async (search, signal) =>
+        loadCalendar(validateCalendarSearch(search), signal),
+    }),
 });
 
 // 🧩 Component
@@ -97,15 +100,15 @@ export const Route = createFileRoute("/")({
 // The day and layout follow the link at once; the events they show catch up when the reload behind them lands.
 function IndexCalendar(
   properties: Readonly<{
-    grouped: UseGroupedEmptinessResult;
     isWide: boolean;
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
-    loaded: UseEventPagesResult<CalendarData>;
+    loaded: CalendarData;
+    shown: Pick<CalendarData, "groups" | "metrics">;
     timeZone: string;
   }>,
 ): ReactNode {
-  const { grouped, isWide, layout, layoutHandlers, loaded, timeZone } =
+  const { isWide, layout, layoutHandlers, loaded, shown, timeZone } =
     properties;
 
   // 🪝 Hooks
@@ -128,6 +131,10 @@ function IndexCalendar(
   // 🏗 Setup
   const selected = selecting.isDefault ? undefined : selecting.value;
   const sort = sorting.isDefault ? undefined : sorting.value;
+  const firstPosition =
+    loaded.page === null
+      ? undefined
+      : (loaded.page.page - 1) * loaded.page.limit + 1;
 
   // 💪 Handlers
   // The table's headers and the Charts layout still hand over no sorts as `undefined`.
@@ -182,31 +189,28 @@ function IndexCalendar(
                       effectiveFilter={loaded.filter}
                       facets={loaded.facets}
                       layout={layout}
-                      page={
-                        loaded.page ??
-                        (layout === "table" ? grouped.topPage : null)
-                      }
+                      page={findPagePlace(loaded, layout)}
                       views={loaded.views}
                     />
                   )}
-                  firstPosition={loaded.firstPosition}
+                  firstPosition={firstPosition}
                   grouping={loaded.grouping}
                   lastDay={search["layout.end"]}
                   layout={layout}
-                  metrics={layout === "table" ? undefined : selected}
+                  loadedMetrics={shown.metrics}
                   onAllDayModeChange={layoutHandlers.handleAllDayModeChange}
                   onColumnsChange={selecting.onChange}
                   onDateChange={layoutHandlers.handleDateChange}
                   onDayOpen={layoutHandlers.handleDayOpen}
-                  onPageChange={grouped.onTopPageChange}
                   onRangeChange={(range) => {
                     layoutHandlers.handleRangeChange(layout, range);
                   }}
                   onSortChange={handleSortChange}
-                  pageQuery={loaded.pageQuery}
                   scale={search["layout.scale"]}
                   sort={sort}
+                  spanning={loaded.spanning}
                   timeZone={timeZone}
+                  tree={shown.groups}
                 />
               </EventQueryContext>
             </LayoutGroupsProvider>
@@ -264,23 +268,6 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 }
 
 /**
- * Renders a thin pulsing bar across the top while the pages after the first arrive.
- */
-function IndexLoadingMore(
-  properties: Readonly<{ isLoading: boolean }>,
-): ReactNode {
-  return properties.isLoading ? (
-    <div
-      className="bg-primary/60 pointer-events-none absolute inset-x-0 top-0 z-50 h-0.5 animate-pulse motion-reduce:animate-none"
-      data-testid="calendar-loading-more"
-      role="status"
-    >
-      <span className="sr-only">Loading more events</span>
-    </div>
-  ) : null;
-}
-
-/**
  * Renders the landing page's heading.
  */
 // The calendar fills the viewport in the data's zone; the layout the link names wins, else a phone opens on the table, wider on month.
@@ -292,12 +279,11 @@ function IndexPage(): ReactNode {
     readTimeZone,
     subscribeToViewport,
   } = useIndexParts();
-  const loaded = useEventPages(Route.useLoaderData());
+  const loaded = Route.useLoaderData();
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isFetching = Route.useMatch({
     select: (match) => match.isFetching !== false,
   });
-  const grouped = useGroupedEmptiness(loaded.groupsSettle, isFetching);
   const { columns, filter, group, sort } = Route.useSearch({
     select: (search) => ({
       columns: search["select.columns"],
@@ -328,7 +314,7 @@ function IndexPage(): ReactNode {
     [columns, dropUnofferedTags, filter, group, loaded.facets, sort],
   );
 
-  const emptiness = grouped.emptiness ?? loaded.emptiness;
+  const { emptiness } = loaded;
 
   // 💪 Handlers
 
@@ -348,20 +334,19 @@ function IndexPage(): ReactNode {
   // 🎨 Markup
   return (
     <section
-      aria-busy={isFetching || loaded.isLoadingMore}
+      aria-busy={isFetching}
       className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
-      <IndexLoadingMore isLoading={loaded.isLoadingMore} />
       <IndexCalendar
-        grouped={grouped}
         isWide={isWide}
         layout={layout}
         layoutHandlers={layoutHandlers}
         loaded={loaded}
+        shown={findLoadedFor(loaded, layout)}
         timeZone={timeZone}
       />
-      {emptiness === null || isFetching || loaded.isLoadingMore ? null : (
+      {emptiness === null || isFetching ? null : (
         <IndexEmptiness
           effectiveFilter={loaded.filter}
           emptiness={emptiness}

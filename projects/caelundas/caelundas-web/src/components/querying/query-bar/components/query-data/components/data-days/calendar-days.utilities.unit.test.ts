@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import { useCalendarDays } from "../../../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
 import { useRangeDates } from "../../../../../../../hooks/query-data/use-range-dates/use-range-dates";
 
-import { getLayoutDays, parseCalendarDate } from "./calendar-days.utilities";
+import {
+  getLayoutDays,
+  getMonthGrid,
+  parseCalendarDate,
+  toRangeDates,
+} from "./calendar-days.utilities";
 
 const { getRangeDates } = renderHook(() => useRangeDates()).result.current;
 const { getZonedMidnight, isWholeMonth } = renderHook(() => useCalendarDays())
@@ -13,6 +18,14 @@ const { getZonedMidnight, isWholeMonth } = renderHook(() => useCalendarDays())
 const THURSDAY = parseCalendarDate("2026-10-22", new Date());
 
 describe("calendar days", () => {
+  it("hands out the pure range dates, which the table's days run through", () => {
+    expect(getRangeDates).toBe(toRangeDates);
+    expect(toRangeDates(THURSDAY, "2026-11-04")).toStrictEqual({
+      first: "2026-10-22",
+      last: "2026-11-04",
+    });
+  });
+
   it("gives the Charts and Totals the table's days", () => {
     const options = { lastDay: "2026-11-04" };
     const table = getLayoutDays("table", THURSDAY, options);
@@ -76,6 +89,24 @@ describe("calendar days", () => {
       expect(isWholeMonth("2028-02-01", "2028-02-29")).toBe(true);
       expect(isWholeMonth("2028-02-01", "2028-02-28")).toBe(false);
       expect(isWholeMonth("2028-02-02", "2028-02-29")).toBe(false);
+    });
+  });
+
+  describe(getMonthGrid, () => {
+    it("draws whole weeks from the Sunday on or before the first to the Saturday on or after the last", () => {
+      const grid = getMonthGrid(new Date("2026-03-10T12:00:00Z"));
+
+      expect(grid.firstDay).toBe("2026-03-01");
+      expect(grid.lastDay).toBe("2026-03-31");
+      expect(grid.weeks).toHaveLength(5);
+      expect(grid.weeks[0]?.[0]).toBe("2026-03-01");
+      expect(grid.weeks.at(-1)?.at(-1)).toBe("2026-04-04");
+    });
+
+    it("starts before the first when the month does not begin on a Sunday", () => {
+      const grid = getMonthGrid(new Date("2026-04-10T12:00:00Z"));
+
+      expect(grid.weeks[0]?.[0]).toBe("2026-03-29");
     });
   });
 });

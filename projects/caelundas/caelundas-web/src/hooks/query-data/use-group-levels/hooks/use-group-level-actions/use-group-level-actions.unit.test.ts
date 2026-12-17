@@ -1,25 +1,33 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { startKept } from "../../use-group-levels.utilities";
 import { useGroupLevelStore } from "../use-group-level-store/use-group-level-store";
 
 import { useGroupLevelActions } from "./use-group-level-actions";
 
+import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { GroupLevelReaders } from "../../use-group-levels.types";
 import type { UseGroupLevelActionsResult } from "./use-group-level-actions.types";
 import type { RenderHookResult } from "@testing-library/react";
 
+function createTree(): GroupTree {
+  return {
+    query: {
+      days: ["2026-03-01", "2026-03-31"],
+    },
+    store: startKept(null, 0).store,
+  };
+}
+
 describe(useGroupLevelActions, () => {
   it("returns its result", () => {
+    const tree = createTree();
     const { result } = renderHook(() =>
-      useGroupLevelActions(
-        useGroupLevelStore(
-          { days: ["2026-03-01", "2026-03-31"] },
-          new Set(),
-          undefined,
-        ),
-        { readEvents: vi.fn(), readLevels: vi.fn() },
-      ),
+      useGroupLevelActions(useGroupLevelStore(tree, new Set(), undefined), {
+        readEvents: vi.fn(),
+        readLevels: vi.fn(),
+      }),
     );
 
     expect(result.current).toStrictEqual({
@@ -36,17 +44,14 @@ describe(useGroupLevelActions, () => {
   describe("clearing a failure", () => {
     const setup = (
       readLevels: GroupLevelReaders["readLevels"],
-    ): RenderHookResult<
-      UseGroupLevelActionsResult,
-      { days: [string, string] }
-    > =>
+    ): RenderHookResult<UseGroupLevelActionsResult, { tree: GroupTree }> =>
       renderHook(
-        ({ days }: { days: [string, string] }) =>
-          useGroupLevelActions(
-            useGroupLevelStore({ days }, new Set(), undefined),
-            { readEvents: vi.fn(), readLevels },
-          ),
-        { initialProps: { days: ["2026-03-01", "2026-03-31"] } },
+        ({ tree }: { tree: GroupTree }) =>
+          useGroupLevelActions(useGroupLevelStore(tree, new Set(), undefined), {
+            readEvents: vi.fn(),
+            readLevels,
+          }),
+        { initialProps: { tree: createTree() } },
       );
 
     it("keeps another parent's failure when a read of one parent answers", async () => {
@@ -83,7 +88,7 @@ describe(useGroupLevelActions, () => {
       expect(result.current.error).toBeNull();
     });
 
-    it("keeps a current failure when a read of an earlier query answers late", async () => {
+    it("keeps a current failure when a read of an earlier tree answers late", async () => {
       let answer: (pages: never[]) => void = () => undefined;
       const readLevels = vi
         .fn<GroupLevelReaders["readLevels"]>()
@@ -99,7 +104,7 @@ describe(useGroupLevelActions, () => {
       act(() => {
         stale = result.current.expandAll("a", 1);
       });
-      rerender({ days: ["2026-04-01", "2026-04-30"] });
+      rerender({ tree: createTree() });
       await act(async () => {
         await result.current.expandAll("a", 1);
       });

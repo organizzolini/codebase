@@ -1,38 +1,30 @@
 import {
-  Button,
-  cn,
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { LayoutSkeleton } from "../../../../layout-states/layout-skeleton/layout-skeleton";
-
-import type { ChartsNoticeKind } from "../../layout-database-charts.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * Why there is no chart, its error, and the retry handler.
+ * Where the notice is styled.
  */
 export interface ChartsNoticeProperties {
   className?: string;
-  error: Error | undefined;
-  kind: ChartsNoticeKind;
-  onRetry: () => void;
 }
 
 // 🧩 Component
 
 /**
- * Renders the bars while the metrics load, a failed read with a retry, or that there is no group to chart.
+ * Renders that there is no group to chart.
  */
 export function ChartsNotice(
   properties: Readonly<ChartsNoticeProperties>,
 ): ReactNode {
-  const { className, error, kind, onRetry } = properties;
+  const { className } = properties;
 
   // 🪝 Hooks
 
@@ -43,32 +35,6 @@ export function ChartsNotice(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (kind === "loading") {
-    return (
-      <LayoutSkeleton
-        {...(className === undefined ? {} : { className })}
-        layout="charts"
-      />
-    );
-  }
-
-  if (kind === "error") {
-    return (
-      <div
-        className={cn("flex flex-col items-start gap-2 p-4", className)}
-        role="alert"
-      >
-        <p>{error?.message ?? "The metrics could not be read"}</p>
-        <Button
-          onClick={onRetry}
-          size="sm"
-          variant="outline"
-        >
-          Retry
-        </Button>
-      </div>
-    );
-  }
 
   // 🎨 Markup
   return (

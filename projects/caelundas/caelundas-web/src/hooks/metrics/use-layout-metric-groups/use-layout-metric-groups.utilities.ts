@@ -1,39 +1,10 @@
-import { TOP_LEVEL } from "../../query-data/use-group-levels/use-group-levels.constants";
-
 import type {
   LoadedGroup,
   MetricGroup,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
-import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
 
 // 🌎 Public Functions
-
-/**
- * The levels a retry reads: the top, and each open group whose level has not loaded.
- */
-export function listUnreadLevels(
-  expanded: ReadonlySet<string>,
-  pages: ReadonlyMap<string, unknown>,
-): string[] {
-  return [TOP_LEVEL, ...[...expanded].filter((id) => !pages.has(id))];
-}
-
-/**
- * Reads again the read that failed, then each other level that has not loaded, the top included.
- */
-export function retryLevels(
-  levels: Pick<UseGroupLevelsResult, "expandAll" | "pages" | "retry">,
-  expanded: ReadonlySet<string>,
-): void {
-  const retried = levels.retry();
-
-  for (const parent of listUnreadLevels(expanded, levels.pages)) {
-    if (!retried.includes(parent)) {
-      void levels.expandAll(parent, 1);
-    }
-  }
-}
 
 /**
  * The loaded groups as the metrics tree: no values means no data, and an unloaded level means no children.

@@ -1,6 +1,6 @@
 import { useEffect, useRef as useReference } from "react";
 
-import { TOP_LEVEL } from "../../../../../../query-data/use-group-levels/use-group-levels.constants";
+import { TOP_LEVEL } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.constants";
 import { expandDepth } from "../../../../../../query-data/use-group-levels/use-group-levels.utilities";
 
 import type { UseExpandAllAnswerProperties } from "./use-expand-all-answer.types";

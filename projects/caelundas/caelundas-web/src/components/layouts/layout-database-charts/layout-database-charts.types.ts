@@ -83,11 +83,6 @@ export interface ChartSegment {
 }
 
 /**
- * Why there is no chart: loading, unreadable metrics, or no group.
- */
-export type ChartsNoticeKind = "empty" | "error" | "loading";
-
-/**
  * A unit of time ticks fall on: label and minutes.
  */
 export interface DurationUnit {

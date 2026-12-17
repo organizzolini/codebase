@@ -10,9 +10,8 @@ import {
 } from "../../../../../../../../testing/event-filters";
 import { DatasetDocument } from "../../../../../../../graphql/generated/operations";
 import { FILTER_OPERATORS } from "../../../filter-strip/components/event-filter-model/event-filter-input.constants";
-import { PAGES_CACHE } from "../data-loader/calendar-loader.constants";
 
-import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
+import { DEFAULT_CAELUNDAS_API_URL, PAGES_CACHE } from "./events-api.constants";
 import {
   findEventPage,
   getSelectedColumnIds,

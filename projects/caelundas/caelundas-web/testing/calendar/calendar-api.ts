@@ -3,8 +3,9 @@ import { HttpResponse } from "msw";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
+  METRICS_CACHE,
   PAGES_CACHE,
-} from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+} from "../../src/components/querying/query-bar/components/query-data/components/data-api/events-api.constants";
 import {
   DatasetDocument,
   EventPageDocument,
@@ -57,6 +58,18 @@ export interface CalendarApi {
    * Makes every read fail with the message, until `recover`.
    */
   fail: (message: string) => void;
+  /**
+   * How many page reads wait for an answer at once, and the most event page reads that ever did.
+   */
+  pending: {
+    eventPages: number;
+    groupPages: number;
+    /**
+     * How many group page reads waited when each event page read was asked.
+     */
+    groupPagesAtEventPage: number[];
+    maximumEventPages: number;
+  };
   recover: () => void;
   requests: {
     catalog: number;
@@ -94,7 +107,20 @@ export interface CalendarApiOptions {
    * period's groups are when compared.
    */
   emptyGroups?: boolean;
+  /**
+   * How many milliseconds every page read of events takes, the first included.
+   */
+  eventPagesDelay?: number;
   events?: readonly FixtureEvent[];
+  /**
+   * How many milliseconds every group page read takes, the first included.
+   */
+  groupPagesDelay?: number;
+  /**
+   * Fails only the group pages' reads with this message, the calendar's other reads
+   * answering as usual.
+   */
+  groupPagesError?: string;
   /**
    * Answers the group pages with the groups the metrics' answers have, as the real API's groups are the same across its reads.
    */
@@ -108,6 +134,10 @@ export interface CalendarApiOptions {
    * answering as usual.
    */
   metricsError?: string;
+  /**
+   * Holds the answer of every metrics read after the first until this settles.
+   */
+  metricsGate?: Promise<unknown>;
   /**
    * Builds the sky for each request; a bare SVG the size asked for by
    * default.
@@ -173,6 +203,7 @@ interface GroupKey {
 export function forgetCachedReads(): void {
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
+  METRICS_CACHE.clear();
   PAGES_CACHE.clear();
 }
 
@@ -213,6 +244,12 @@ export function serveCalendarApi(
   const api: CalendarApi = {
     fail: (message) => {
       failure = message;
+    },
+    pending: {
+      eventPages: 0,
+      groupPages: 0,
+      groupPagesAtEventPage: [],
+      maximumEventPages: 0,
     },
     recover: () => {
       failure = undefined;
@@ -258,12 +295,26 @@ export function serveCalendarApi(
     }),
     caelundasApi.query(EventPageDocument, async ({ variables }) => {
       api.requests.eventPages.push(variables);
+      api.pending.eventPages += 1;
+      api.pending.groupPagesAtEventPage.push(api.pending.groupPages);
+      api.pending.maximumEventPages = Math.max(
+        api.pending.maximumEventPages,
+        api.pending.eventPages,
+      );
 
       if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
         await new Promise((resolve) => {
           setTimeout(resolve, options.delay);
         });
       }
+
+      if ((options.eventPagesDelay ?? 0) > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, options.eventPagesDelay);
+        });
+      }
+
+      api.pending.eventPages -= 1;
 
       return answer(() => {
         const found = findEvents(events, tree, variables);
@@ -302,10 +353,25 @@ export function serveCalendarApi(
     }),
     caelundasApi.query(GroupPagesDocument, async ({ variables }) => {
       api.requests.groupPages.push(variables);
+      api.pending.groupPages += 1;
 
       if (api.requests.groupPages.length > 1 && (options.delay ?? 0) > 0) {
         await new Promise((resolve) => {
           setTimeout(resolve, options.delay);
+        });
+      }
+
+      if ((options.groupPagesDelay ?? 0) > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, options.groupPagesDelay);
+        });
+      }
+
+      api.pending.groupPages -= 1;
+
+      if (options.groupPagesError !== undefined) {
+        return HttpResponse.json({
+          errors: [{ message: options.groupPagesError }],
         });
       }
 
@@ -347,6 +413,13 @@ export function serveCalendarApi(
     }),
     caelundasApi.query(MetricsDocument, async ({ variables }) => {
       api.requests.metrics.push(variables.input);
+
+      if (
+        options.metricsGate !== undefined &&
+        api.requests.metrics.length > 1
+      ) {
+        await options.metricsGate;
+      }
 
       if (options.metricsError !== undefined) {
         return HttpResponse.json({

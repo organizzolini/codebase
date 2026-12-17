@@ -1,7 +1,8 @@
 import { useCallback, useRef as useReference } from "react";
 
-import { TOP_LEVEL } from "../../use-group-levels.constants";
-import { readOpened, toParents } from "../../use-group-levels.utilities";
+import { toParents } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-store.utilities";
+import { TOP_LEVEL } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.constants";
+import { readOpened } from "../../use-group-levels.utilities";
 import { useGroupLevelFailure } from "../use-group-level-failure/use-group-level-failure";
 
 import type { GroupLevelReaders } from "../../use-group-levels.types";
