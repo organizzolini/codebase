@@ -210,7 +210,7 @@ function nestZodiacDimensions(tags: readonly EventQueryTag[]): EventQueryTag[] {
   let zodiacEnd = -1;
 
   for (const block of splitTagBlocks(tags)) {
-    const name = block[0]?.name ?? "";
+    const name = block[0]?.value?.name ?? "";
 
     if (ZODIAC_DIMENSIONS.includes(name)) {
       moved.push(...deepenTags(block));
@@ -276,7 +276,7 @@ function toQueryTag(
       label: value.name,
     }),
     id: value.id,
-    name: value.name,
+    name: value.label,
     value,
   };
 }

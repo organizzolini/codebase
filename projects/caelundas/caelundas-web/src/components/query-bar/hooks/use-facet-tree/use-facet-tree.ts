@@ -325,8 +325,8 @@ function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
 
   for (const row of rows) {
     if (row.depth === 1) {
-      shift = zodiac && ZODIAC_DIMENSIONS.includes(row.node.label) ? 1 : 0;
-      zodiac ||= row.node.label === "Zodiac";
+      shift = zodiac && ZODIAC_DIMENSIONS.includes(row.name) ? 1 : 0;
+      zodiac ||= row.name === "Zodiac";
     }
 
     const depth = row.depth + shift;
@@ -408,6 +408,7 @@ function toTagItemRows(
     rows.push({
       depth: value.depth,
       id: value.id,
+      name: value.name,
       node: {
         ...(folder ? { data: { folder: true } } : {}),
         description: descriptions[index] ?? "",
@@ -417,7 +418,7 @@ function toTagItemRows(
           label: value.name,
         }),
         keywords: [value.name, value.path],
-        label: value.name,
+        label: value.label,
         value: isShared
           ? `${value.id}${SHARED_SEPARATOR}${value.path}`
           : value.id,

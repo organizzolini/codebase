@@ -17,5 +17,6 @@ export interface GroupRun {
 export interface TagItemRow {
   depth: number;
   id: string;
+  name: string;
   node: CascaderNode;
 }

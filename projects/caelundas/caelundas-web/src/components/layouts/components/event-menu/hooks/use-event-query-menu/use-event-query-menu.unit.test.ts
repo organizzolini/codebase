@@ -1,11 +1,15 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { facetValue } from "../../../../../../../testing/calendar/calendar-builders";
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../testing/calendar/calendar-event-query";
+import { createEventGroupFields } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventQueryMenu } from "./use-event-query-menu";
 
@@ -27,6 +31,108 @@ describe(useEventQueryMenu, () => {
         "Major",
         "Conjunct",
       ]);
+    });
+
+    it("draws disambiguated API labels while keeping lead symbols and zodiac nesting on canonical names", () => {
+      const fields = createEventGroupFields([
+        facet({
+          id: "root-aspect",
+          name: "Aspect",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "tag-major",
+              name: "Major",
+              path: "Major",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "tag-conjunction",
+              label: "Major Conjunction",
+              name: "Conjunction",
+              path: "Major / Conjunction",
+            }),
+          ],
+        }),
+        facet({
+          id: "root-sign",
+          name: "Sign",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "tag-zodiac",
+              name: "Zodiac",
+              path: "Zodiac",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "tag-aries",
+              name: "Aries",
+              path: "Zodiac / Aries",
+            }),
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "tag-element",
+              label: "Sign Element",
+              name: "Element",
+              path: "Element",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "tag-fire",
+              name: "Fire",
+              path: "Element / Fire",
+            }),
+          ],
+        }),
+      ]);
+      const event = {
+        ...QUERY_EVENT,
+        tags: [
+          {
+            depth: 2,
+            id: "tag-conjunction",
+            name: "Conjunction",
+            path: "Aspect / Major / Conjunction",
+          },
+          {
+            depth: 2,
+            id: "tag-aries",
+            name: "Aries",
+            path: "Sign / Zodiac / Aries",
+          },
+          {
+            depth: 2,
+            id: "tag-fire",
+            name: "Fire",
+            path: "Sign / Element / Fire",
+          },
+        ],
+      };
+      const listed = listEventTags(event, fields);
+      const conjunction = listed.find((tag) => tag.id === "tag-conjunction");
+      const element = listed.find((tag) => tag.id === "tag-element");
+
+      expect(listed.map((tag) => tag.name)).toStrictEqual([
+        "Aspect",
+        "Major",
+        "Major Conjunction",
+        "Sign",
+        "Zodiac",
+        "Aries",
+        "Sign Element",
+        "Fire",
+      ]);
+      expect(conjunction?.icon).toMatchObject({
+        props: { label: "Conjunction" },
+      });
+      expect(element?.depth).toBe(2);
     });
 
     it("lists a tag under several parents once", () => {

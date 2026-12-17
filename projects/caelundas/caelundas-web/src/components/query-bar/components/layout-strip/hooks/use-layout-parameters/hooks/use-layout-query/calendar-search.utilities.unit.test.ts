@@ -216,10 +216,7 @@ describe("calendar search", () => {
       });
 
       it("gives a tag option its icon and carries its note", () => {
-        const [moon, sun] = createTagOptions(
-          facet,
-          listOfferedValues(facet.values),
-        );
+        const [moon, sun] = createTagOptions(listOfferedValues(facet.values));
 
         expect(moon?.icon).toBeDefined();
         expect(moon?.data).toStrictEqual({
@@ -283,6 +280,7 @@ describe("calendar search", () => {
             count: 1,
             depth: 2,
             id: "other",
+            label: "Other Venus",
             name: "Venus",
             path: "Planet / Other / Venus",
           }),
@@ -290,10 +288,7 @@ describe("calendar search", () => {
       });
 
       it("is one option a place, with one value, and says where else it sits", () => {
-        const options = createTagOptions(
-          facet,
-          listOfferedValues(facet.values),
-        );
+        const options = createTagOptions(listOfferedValues(facet.values));
 
         expect(options.map((option) => option.value)).toStrictEqual([
           "benefic",
@@ -308,19 +303,21 @@ describe("calendar search", () => {
         expect(options[0]?.data).toMatchObject({ alsoUnder: [] });
       });
 
-      it("keeps its plain name, and uses a path only against a different tag of that name", () => {
-        const fewer = { ...facet, values: facet.values.slice(0, 4) };
-        const labels = createTagOptions(
-          fewer,
-          listOfferedValues(fewer.values),
-        ).map((option) => option.label);
+      it("draws each option's API label while keeping its canonical name in data and keywords", () => {
+        const options = createTagOptions(listOfferedValues(facet.values));
 
-        expect(labels).toStrictEqual(["Benefic", "Venus", "Planet", "Venus"]);
-        expect(
-          createTagOptions(facet, listOfferedValues(facet.values)).map(
-            (option) => option.label,
-          ),
-        ).toContain("Benefic / Venus");
+        expect(options.map((option) => option.label)).toStrictEqual([
+          "Benefic",
+          "Venus",
+          "Planet",
+          "Venus",
+          "Other Venus",
+        ]);
+        expect(options[4]?.data).toMatchObject({ name: "Venus" });
+        expect(options[4]?.keywords).toStrictEqual([
+          "Venus",
+          "Planet / Other / Venus",
+        ]);
       });
     });
 
@@ -366,7 +363,6 @@ describe("calendar search", () => {
 
       it("lists them as folders when a tag beneath is offered, and drops them with none, for the Filter menu", () => {
         const options = createTagOptions(
-          facet,
           listOfferedValues(facet.values, "isFilterable"),
         );
 
@@ -422,9 +418,9 @@ describe("calendar search", () => {
       });
 
       it("lists every tag when no menu is named", () => {
-        expect(
-          createTagOptions(facet, listOfferedValues(facet.values)),
-        ).toHaveLength(4);
+        expect(createTagOptions(listOfferedValues(facet.values))).toHaveLength(
+          4,
+        );
         expect(listOfferedValues(facet.values)).toHaveLength(4);
       });
     });
@@ -636,6 +632,38 @@ describe("calendar search", () => {
         ]);
         expect(nodesOf("tag:tag-body")).toStrictEqual([]);
         expect(nodesOf("month")).toStrictEqual([]);
+      });
+
+      it("names each branch node with its API label while keeping its lead symbol on its canonical name", () => {
+        const [field] = createEventGroupFields([
+          facet({
+            id: "aspect",
+            name: "Aspect",
+            values: [
+              facetValue({
+                count: 2,
+                depth: 1,
+                id: "major",
+                label: "Simple Major",
+                name: "Major",
+                path: "Major",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "conjunction",
+                label: "Major Conjunction",
+                name: "Conjunction",
+                path: "Major / Conjunction",
+              }),
+            ],
+          }),
+        ]);
+
+        expect(field?.nodes[0]?.name).toBe("Simple Major");
+        expect(field?.nodes[0]?.icon).toMatchObject({
+          props: { label: "Major" },
+        });
       });
     });
 

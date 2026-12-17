@@ -190,49 +190,59 @@ describe(useEventFilterFields, () => {
     ]);
   });
 
-  it("tells two tags of one name apart by their paths", () => {
-    const [field] = createEventFilterFields([
+  it("draws the API labels for two tags of one name, and plain labels as before", () => {
+    const [aspect, phase] = createEventFilterFields([
       createFacet({
-        id: "phase",
-        name: "Phase",
+        id: "aspect",
+        name: "Aspect",
+        values: [
+          facetValue({
+            count: 2,
+            depth: 1,
+            id: "major",
+            name: "Major",
+            path: "Major",
+          }),
+          facetValue({
+            count: 1,
+            depth: 2,
+            id: "major-conjunction",
+            label: "Major Conjunction",
+            name: "Conjunction",
+            path: "Major / Conjunction",
+          }),
+        ],
+      }),
+      createFacet({
+        id: "planetary",
+        name: "Planetary",
         values: [
           facetValue({
             count: 1,
             depth: 1,
-            id: "a",
-            name: "Mercurian",
-            path: "Mercurian",
+            id: "synodic",
+            name: "Synodic",
+            path: "Synodic",
           }),
           facetValue({
             count: 1,
             depth: 2,
-            id: "b",
-            name: "Evening Set",
-            path: "Mercurian / Evening Set",
-          }),
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "c",
-            name: "Venusian",
-            path: "Venusian",
-          }),
-          facetValue({
-            count: 1,
-            depth: 2,
-            id: "d",
-            name: "Evening Set",
-            path: "Venusian / Evening Set",
+            id: "synodic-conjunction",
+            label: "Synodic Conjunction",
+            name: "Conjunction",
+            path: "Synodic / Conjunction",
           }),
         ],
       }),
     ]);
 
-    expect(field?.options?.map((option) => option.label)).toStrictEqual([
-      "Mercurian",
-      "Mercurian / Evening Set",
-      "Venusian",
-      "Venusian / Evening Set",
+    expect(aspect?.options?.map((option) => option.label)).toStrictEqual([
+      "Major",
+      "Major Conjunction",
+    ]);
+    expect(phase?.options?.map((option) => option.label)).toStrictEqual([
+      "Synodic",
+      "Synodic Conjunction",
     ]);
   });
 
@@ -337,10 +347,9 @@ describe(useEventFilterFields, () => {
     });
 
     it("says a tag's note before its count of events", () => {
-      const [moon, sun] = createTagOptions(
-        facet,
-        listOfferedValues(facet.values),
-      ).map((option) => describeTagOption(option));
+      const [moon, sun] = createTagOptions(listOfferedValues(facet.values)).map(
+        (option) => describeTagOption(option),
+      );
 
       expect(moon).toBe("The Moon. · 2 events");
       expect(sun).toBe("1 event");
@@ -398,7 +407,7 @@ describe(useEventFilterFields, () => {
     });
 
     it("leads its description with the names of its other parents", () => {
-      const options = createTagOptions(facet, listOfferedValues(facet.values));
+      const options = createTagOptions(listOfferedValues(facet.values));
 
       expect(describeTagOption(options[1] as never)).toBe(
         "also Planet · 2 events",
