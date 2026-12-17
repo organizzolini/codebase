@@ -4,11 +4,7 @@ import type {
 } from "../../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
-import type {
-  EventsReadQuery,
-  PageData,
-  PageQuery,
-} from "../data-api/events-api.types";
+import type { PageData, PageQuery } from "../data-api/events-api.types";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -41,10 +37,6 @@ export interface CalendarData {
    * Whether a filter with at least one finished rule narrowed the events.
    */
   filtered: boolean;
-  /**
-   * The pages left to read; null when all are in.
-   */
-  following: FollowingPages | null;
   /**
    * The levels each event's `groups` were read for; the first colors events.
    */
@@ -92,17 +84,4 @@ export interface EmptinessContext {
   dataset: EventsDataset | null;
   filtered: boolean;
   visible: DateSpan;
-}
-
-/**
- * What the later pages of a read need.
- */
-export interface FollowingPages {
-  count: number;
-  next: number;
-  query: EventsReadQuery & { page: PageQuery };
-  /**
-   * Reads the empty notice once the pages are in.
-   */
-  settle: EmptinessContext;
 }

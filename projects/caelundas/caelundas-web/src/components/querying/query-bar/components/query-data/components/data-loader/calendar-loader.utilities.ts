@@ -26,12 +26,12 @@ import {
   resolveEventGrouping,
 } from "../data-search/calendar-search.utilities";
 
+import { readEveryEvent } from "./calendar-events.utilities";
 import {
   CACHED_READS,
   CALENDAR_PAGE_SIZE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  FIRST_PAINT_PAGES,
 } from "./calendar-loader.constants";
 
 import type {
@@ -42,18 +42,12 @@ import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-p
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
-import type {
-  EventPageRead,
-  EventsReadQuery,
-  PageData,
-  PageQuery,
-} from "../data-api/events-api.types";
+import type { EventsReadQuery, PageData } from "../data-api/events-api.types";
 import type { CalendarSearch } from "../data-search/calendar-search.types";
 import type {
   CalendarData,
   CalendarEmptiness,
   EmptinessContext,
-  FollowingPages,
 } from "./calendar-loader.types";
 import type {
   CalendarEventRecord,
@@ -108,25 +102,22 @@ export async function describeEmptiness(
  * Reads are cached by period and filter.
  */
 export async function loadCalendar(
-  search: CalendarSearch,
+  linkSearch: CalendarSearch,
 ): Promise<CalendarData> {
-  const { anchor, read, visible } = resolveDays(search);
+  const { anchor, read, search, visible } = resolveWindow(linkSearch);
   // The facets are read for the visible days, and the grouping is resolved
   // against them, so a later load waits on nothing here.
   const { dataset, defaultFilter, facets, views } = await readBasics(visible);
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
-  const { grouping, isDefaultGrouping, layout } = resolveGrouping(
-    search,
-    facets,
-  );
-  const { events, following, page } = await readEvents(
+  const { grouping, isDefaultGrouping } = resolveGrouping(search, facets);
+  const { events, page } = await readEvents(
     search,
     toQueries(search, {
       filter,
       grouping,
       isDefaultGrouping,
-      layout,
+      layout: search.layout,
       read,
     }),
     { grouping, visible },
@@ -135,7 +126,6 @@ export async function loadCalendar(
   const emptiness = await describeLoadedEmptiness(
     {
       events,
-      following,
       layout: search.layout,
       // A grouped table, timeline, month, charts or totals reads its groups itself, so it loads no events to explain.
       readsGroups: isGroupedLayout(search, grouping),
@@ -151,7 +141,6 @@ export async function loadCalendar(
     facets,
     filter: effectiveFilter,
     filtered: filter !== null,
-    following: following === null ? null : { ...following, settle },
     grouping,
     groupsSettle: isGroupedLayout(search, grouping) ? settle : null,
     page,
@@ -166,20 +155,17 @@ export async function loadCalendar(
 // 🔏 Private Functions
 
 /**
- * Explains empty days from the load alone, unless pages follow or the layout is a metric one.
+ * Explains empty days from the load alone, unless the layout reads its groups or is a metric one.
  */
 async function describeLoadedEmptiness(
   loaded: Readonly<{
     events: readonly CalendarEventRecord[];
-    following: unknown;
     layout: CalendarSearch["layout"];
     readsGroups: boolean;
   }>,
   settle: EmptinessContext,
 ): Promise<CalendarEmptiness | null> {
-  return loaded.following === null &&
-    !loaded.readsGroups &&
-    !isMetricLayout(loaded.layout)
+  return !loaded.readsGroups && !isMetricLayout(loaded.layout)
     ? describeEmptiness({ ...settle, events: loaded.events })
     : null;
 }
@@ -301,7 +287,8 @@ async function readConstants(): Promise<{
 }
 
 /**
- * Reads the period's events: the table's page, or a first flat page the rest follows.
+ * Reads the period's events: the table's page, every page of a flat layout's
+ * events, or the first page of a metric layout's, which lists none.
  */
 async function readEvents(
   search: CalendarSearch,
@@ -312,95 +299,35 @@ async function readEvents(
   }>,
 ): Promise<{
   events: CalendarEventRecord[];
-  following: null | Omit<FollowingPages, "settle">;
   page: null | PageData;
 }> {
   if (isGroupedLayout(search, context.grouping)) {
-    return { events: [], following: null, page: null };
+    return { events: [], page: null };
   }
 
   if (search.layout === "table") {
-    const paged = {
+    return findEventPage({
       ...selected,
       days: toDays(context.visible),
       page: {
         limit: search.limit ?? DEFAULT_PAGE_SIZE,
         page: search.page ?? 1,
       },
-    };
-
-    return { ...(await findEventPage(paged)), following: null };
+    });
   }
 
-  const flat = {
-    ...selected,
-    page: { flat: true, limit: CALENDAR_PAGE_SIZE, page: 1 },
-  };
-  const first = await findEventPage(flat);
-  // A metric layout lists no events, so it reads no further.
-  const read = isMetricLayout(search.layout)
-    ? { events: first.events, next: first.page.count + 1 }
-    : await readUntilShown(flat, first, context.visible);
-
-  return {
-    events: read.events,
-    following:
-      read.next > first.page.count
-        ? null
-        : {
-            count: first.page.count,
-            next: read.next,
-            query: flat,
-          },
-    page: null,
-  };
-}
-
-/**
- * Reads on from the first page until an event shows in the days, a few pages are in, or none is left.
- */
-async function readUntilShown(
-  query: EventsReadQuery & { page: PageQuery },
-  first: EventPageRead,
-  visible: DateSpan,
-): Promise<{ events: CalendarEventRecord[]; next: number }> {
-  const events = [...first.events];
-  let next = 2;
-
-  while (
-    next <= first.page.count &&
-    next <= FIRST_PAINT_PAGES &&
-    !hasShown(events, visible)
-  ) {
-    const { events: more } = await findEventPage({
-      ...query,
-      page: { ...query.page, page: next },
+  if (isMetricLayout(search.layout)) {
+    const first = await findEventPage({
+      ...selected,
+      page: { flat: true, limit: CALENDAR_PAGE_SIZE, page: 1 },
     });
 
-    events.push(...more);
-    next += 1;
+    return { events: first.events, page: null };
   }
 
-  return { events, next };
-}
-
-/**
- * The day the search anchors on, today without one, and the days the view
- * shows around it, with the buffer read beyond it.
- */
-function resolveDays(search: CalendarSearch): {
-  anchor: Date;
-  read: DateSpan;
-  visible: DateSpan;
-} {
-  const anchor = parseCalendarDate(search["layout.date"], new Date());
-
   return {
-    anchor,
-    ...getLayoutDays(search.layout, anchor, {
-      lastDay: search["layout.end"],
-      scale: search["layout.scale"],
-    }),
+    events: await readEveryEvent(selected, CALENDAR_PAGE_SIZE),
+    page: null,
   };
 }
 
@@ -413,12 +340,12 @@ function resolveGrouping(
 ): {
   grouping: EventGroupLevelInput[];
   isDefaultGrouping: boolean;
-  layout: LayoutName | undefined;
 } {
-  const layout = readOpeningLayout(search.layout);
   const named = search.group ?? [];
   const offered =
-    layout === undefined ? named : pickOfferedGroups(named, layout);
+    search.layout === undefined
+      ? named
+      : pickOfferedGroups(named, search.layout);
   const fields = createEventGroupFields(facets);
   const resolved = resolveEventGrouping(offered, fields);
 
@@ -426,7 +353,34 @@ function resolveGrouping(
     grouping:
       resolved.length === 0 ? [...getDefaultGrouping(fields)] : resolved,
     isDefaultGrouping: offered.length === 0,
-    layout,
+  };
+}
+
+/**
+ * The search with the layout the page opens on, which every read follows; the
+ * day it anchors on, today without one; and the days the view shows around
+ * that day, with the buffer read beyond it.
+ */
+function resolveWindow(linkSearch: CalendarSearch): {
+  anchor: Date;
+  read: DateSpan;
+  search: CalendarSearch;
+  visible: DateSpan;
+} {
+  // The layout stays undefined only where there is no window to measure.
+  const search = {
+    ...linkSearch,
+    layout: readOpeningLayout(linkSearch.layout),
+  };
+  const anchor = parseCalendarDate(search["layout.date"], new Date());
+
+  return {
+    anchor,
+    search,
+    ...getLayoutDays(search.layout, anchor, {
+      lastDay: search["layout.end"],
+      scale: search["layout.scale"],
+    }),
   };
 }
 

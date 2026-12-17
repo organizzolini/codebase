@@ -6,14 +6,12 @@ import {
   useState,
 } from "react";
 
+import { readEveryEvent } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-events.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 import { useMonth } from "../use-month/use-month";
 
 import { NO_EVENTS } from "./use-spanning-events.constants";
-import {
-  readEveryEvent,
-  toSpanningFilter,
-} from "./use-spanning-events.utilities";
+import { toSpanningFilter } from "./use-spanning-events.utilities";
 
 import type { GroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.types";
 import type { UseSpanningEventsResult } from "./use-spanning-events.types";

@@ -800,8 +800,8 @@ describe("index", () => {
     });
   });
 
-  describe("loading page by page", () => {
-    it("shows the first page, then reads the pages after it until every event is in", async () => {
+  describe("loading every page", () => {
+    it("reads every page of a week before it paints, so the week draws every event", async () => {
       await renderCalendarRoute("/?layout=week&layout.date=2026-03-12", {
         api: {
           events: [
@@ -843,7 +843,7 @@ describe("index", () => {
       expect(section?.className).not.toContain("min-h-dvh");
     });
 
-    it("marks the page busy while the pages after the first arrive, and not after", async () => {
+    it("draws the week with the events of every page, and reads no page once it has settled", async () => {
       await renderCalendarRoute("/?layout=week&layout.date=2026-03-12", {
         api: {
           delay: 100,
@@ -854,22 +854,25 @@ describe("index", () => {
         },
       });
 
-      const indicator = await screen.findByTestId("calendar-loading-more");
+      await waitFor(() => {
+        expect(
+          [
+            ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
+          ].some((drawn) => drawn.textContent.includes("No Tags")),
+        ).toBe(true);
+      }, BUILDER_WAIT);
 
-      expect(indicator.closest("section")?.getAttribute("aria-busy")).toBe(
-        "true",
-      );
+      const loads = readServedApi().requests.eventPages.length;
 
-      await waitFor(
-        () => {
-          expect(screen.queryByTestId("calendar-loading-more")).toBeNull();
-        },
-        { timeout: 30_000 },
-      );
+      expect(loads).toBe(3);
 
-      expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
-        "false",
-      );
+      await waitFor(() => {
+        expect(
+          document.querySelector("section")?.getAttribute("aria-busy"),
+        ).toBe("false");
+      }, BUILDER_WAIT);
+
+      expect(readServedApi().requests.eventPages).toHaveLength(loads);
     });
   });
 });

@@ -1,37 +1,11 @@
 import { DERIVED_FIELD_IDS } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { findEventPage } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 
-import type { EventsReadQuery } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
 } from "../../../graphql/generated/operations";
 
 // 🌎 Public Functions
-
-/**
- * Reads every page of a query's events, flat.
- */
-export async function readEveryEvent(
-  query: EventsReadQuery,
-  limit: number,
-): Promise<CalendarEventRecord[]> {
-  const events: CalendarEventRecord[] = [];
-  let count = 1;
-
-  for (let page = 1; page <= count; page += 1) {
-    const read = await findEventPage({
-      ...query,
-      page: { flat: true, limit, page },
-    });
-
-    events.push(...read.events);
-    count = read.page.count;
-  }
-
-  return events;
-}
 
 /**
  * The filter narrowed to events through a whole week: those that overlap both its first and its last day.

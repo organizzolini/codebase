@@ -34,7 +34,6 @@ import {
 } from "../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useEventPages } from "../hooks/layouts/use-event-pages/use-event-pages";
 import { useGroupedEmptiness } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness";
 import { LAYOUT_PERIODS } from "../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-layout-parameters";
@@ -54,7 +53,6 @@ import type { CalendarData } from "../components/querying/query-bar/components/q
 import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { UseEventPagesResult } from "../hooks/layouts/use-event-pages/use-event-pages.types";
 import type { UseGroupedEmptinessResult } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness.types";
 import type { LayoutName } from "../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layouts/use-layout-parameters/use-layout-parameters.types";
@@ -101,7 +99,7 @@ function IndexCalendar(
     isWide: boolean;
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
-    loaded: UseEventPagesResult<CalendarData>;
+    loaded: CalendarData;
     timeZone: string;
   }>,
 ): ReactNode {
@@ -128,6 +126,10 @@ function IndexCalendar(
   // 🏗 Setup
   const selected = selecting.isDefault ? undefined : selecting.value;
   const sort = sorting.isDefault ? undefined : sorting.value;
+  const firstPosition =
+    loaded.page === null
+      ? undefined
+      : (loaded.page.page - 1) * loaded.page.limit + 1;
 
   // 💪 Handlers
   // The table's headers and the Charts layout still hand over no sorts as `undefined`.
@@ -189,7 +191,7 @@ function IndexCalendar(
                       views={loaded.views}
                     />
                   )}
-                  firstPosition={loaded.firstPosition}
+                  firstPosition={firstPosition}
                   grouping={loaded.grouping}
                   lastDay={search["layout.end"]}
                   layout={layout}
@@ -264,23 +266,6 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 }
 
 /**
- * Renders a thin pulsing bar across the top while the pages after the first arrive.
- */
-function IndexLoadingMore(
-  properties: Readonly<{ isLoading: boolean }>,
-): ReactNode {
-  return properties.isLoading ? (
-    <div
-      className="bg-primary/60 pointer-events-none absolute inset-x-0 top-0 z-50 h-0.5 animate-pulse motion-reduce:animate-none"
-      data-testid="calendar-loading-more"
-      role="status"
-    >
-      <span className="sr-only">Loading more events</span>
-    </div>
-  ) : null;
-}
-
-/**
  * Renders the landing page's heading.
  */
 // The calendar fills the viewport in the data's zone; the layout the link names wins, else a phone opens on the table, wider on month.
@@ -292,7 +277,7 @@ function IndexPage(): ReactNode {
     readTimeZone,
     subscribeToViewport,
   } = useIndexParts();
-  const loaded = useEventPages(Route.useLoaderData());
+  const loaded = Route.useLoaderData();
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isFetching = Route.useMatch({
     select: (match) => match.isFetching !== false,
@@ -348,11 +333,10 @@ function IndexPage(): ReactNode {
   // 🎨 Markup
   return (
     <section
-      aria-busy={isFetching || loaded.isLoadingMore}
+      aria-busy={isFetching}
       className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
-      <IndexLoadingMore isLoading={loaded.isLoadingMore} />
       <IndexCalendar
         grouped={grouped}
         isWide={isWide}
@@ -361,7 +345,7 @@ function IndexPage(): ReactNode {
         loaded={loaded}
         timeZone={timeZone}
       />
-      {emptiness === null || isFetching || loaded.isLoadingMore ? null : (
+      {emptiness === null || isFetching ? null : (
         <IndexEmptiness
           effectiveFilter={loaded.filter}
           emptiness={emptiness}
