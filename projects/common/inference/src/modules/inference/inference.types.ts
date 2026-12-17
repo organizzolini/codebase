@@ -50,9 +50,11 @@ export interface RetryPolicy {
   readonly shouldRetry: (error: unknown) => boolean;
 }
 
-/** The messages for a structured call and the caller's abort signal. */
+/** The messages for a structured call, its limits and abort signal. */
 export interface StructuredRequest {
   readonly input: BaseLanguageModelInput;
+  /** Most tokens to reason with: 0 is none, unset the model's default. */
+  readonly reasoningTokens?: number | undefined;
   readonly signal?: AbortSignal | undefined;
 }
 

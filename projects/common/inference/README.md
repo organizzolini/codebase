@@ -4,6 +4,12 @@ The service is the only retry loop: the model is built with `maxRetries: 0`.
 Each attempt is aborted after `INFERENCE_TIMEOUT_MILLISECONDS` (two minutes),
 and the resulting `TimeoutError` is retried like any other transient failure.
 
+## Reasoning
+
+A reasoning model may think for longer than the timeout allows. Pass
+`reasoningTokens` to `generateStructured` to limit it: `0` turns reasoning off,
+and leaving it out keeps the model's own default.
+
 ## Embeddings
 
 ```ts

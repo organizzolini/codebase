@@ -212,6 +212,44 @@ describe(InferenceService, () => {
       });
     });
 
+    it.each([
+      { reasoning: { max_tokens: 1024 }, reasoningTokens: 1024 },
+      { reasoning: { effort: "none" }, reasoningTokens: 0 },
+    ])(
+      "asks for $reasoning when allowed $reasoningTokens reasoning tokens",
+      async ({ reasoning, reasoningTokens }) => {
+        structured.invoke.mockResolvedValue({
+          parsed: { valid: true },
+          raw: messageWithUsage(""),
+        });
+
+        await service.generateStructured("analytical", schema, {
+          input: "hi",
+          reasoningTokens,
+        });
+
+        expect(stub.constructed).toStrictEqual([
+          expect.objectContaining({ modelKwargs: { reasoning } }),
+        ]);
+      },
+    );
+
+    it("keeps the model's own reasoning when no limit is given", async () => {
+      structured.invoke.mockResolvedValue({
+        parsed: { valid: true },
+        raw: messageWithUsage(""),
+      });
+
+      await service.generateStructured("analytical", schema, {
+        input: "hi",
+        reasoningTokens: 1024,
+      });
+      await service.generateStructured("analytical", schema, { input: "hi" });
+
+      expect(stub.constructed).toHaveLength(2);
+      expect(stub.constructed[1]).not.toHaveProperty("modelKwargs");
+    });
+
     it("reports zero usage when the raw response is not an AI message", async () => {
       expect.hasAssertions();
 
