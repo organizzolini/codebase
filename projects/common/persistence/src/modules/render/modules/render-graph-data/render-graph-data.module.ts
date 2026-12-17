@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { RenderModule } from "../../render.module";
+import { RenderCommandModule } from "../render-command/render-command.module";
 import { RenderEdgesModule } from "../render-edges/render-edges.module";
 import { RenderEntitiesModule } from "../render-entities/render-entities.module";
 import { RenderNodesModule } from "../render-nodes/render-nodes.module";
@@ -17,10 +18,11 @@ import { RenderGraphDataCommand } from "./render-graph-data.command";
   controllers: [],
   exports: [RenderGraphDataCommand],
   imports: [
-    RenderEdgesModule,
+    RenderCommandModule,
     RenderEntitiesModule,
     RenderNodesModule,
     RenderOptionsModule,
+    RenderEdgesModule,
     RenderModule,
   ],
   providers: [RenderGraphDataCommand],

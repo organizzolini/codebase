@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { useTemporaryDirectory } from "@codebase/testing";
 
-import { runCliCommandLine } from "../../../../../testing/command-line-runner";
-import { mockProcesses } from "../../../../../testing/mocks";
+import { runCliCommandLine } from "../../command-line-runner";
+import { mockProcesses } from "../../mocks";
 
 const PASSWORD = "hunter2-secret";
 const SOURCE_URI = `postgresql://fixture_username:${PASSWORD}@database.example.com:6543/fixture_development`;

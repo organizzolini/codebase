@@ -5,11 +5,11 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { useTemporaryDirectory } from "@codebase/testing";
 
-import { runCliCommandLine } from "../../../../../testing/command-line-runner";
-import { mockProcesses } from "../../../../../testing/mocks";
-import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import { PostgresqlUtilitiesService } from "../../../src/modules/postgresql-utilities/postgresql-utilities.service";
+import { runCliCommandLine } from "../../command-line-runner";
+import { mockProcesses } from "../../mocks";
 
-import type { SpawnedProcess } from "../../../../../testing/mocks";
+import type { SpawnedProcess } from "../../mocks";
 
 const PASSWORD = "hunter2-secret";
 const TARGET_URI = `postgresql://fixture_username:${PASSWORD}@database.example.com:6543/fixture_development`;

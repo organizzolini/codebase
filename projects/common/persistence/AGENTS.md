@@ -57,7 +57,7 @@ src/
     graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
-      modules/render-command/       # RenderCommand: the flags and run flow every drawing command shares
+      modules/render-command/       # RenderCommandService: the run flow every drawing command shares
       modules/render-entities/      # @DirectedAcyclicGraph, @Graph (two forms), the endpoint and reverse-relation decorators, the generated edge entity; globs to entity classes; the @Tree pick
       modules/render-options/       # Options every drawing command shares: connection, filter, sort, paging, caps, outputs
       modules/render-edges/         # Reads an edge table, finds roots and cycles, then pages and caps the edges
@@ -214,7 +214,7 @@ the modules, so the roots carry no `moved` blocks.
   and `targetNode` (`source_node`, `target_node`); the `sourceColumn` and
   `targetColumn` options rename them. A graph with subgraphs writes its edge
   entity by hand, with an owner column and relations of its own.
-- **Labels:** `RenderCommand` calls `RenderNodesService.relabel` after
+- **Labels:** `RenderCommandService` calls `RenderNodesService.relabel` after
   `RenderEdgesService` has paged and capped the edges, so node labels and neighborhood titles are read for
   only the nodes drawn. `relabel` reads the entities the edge's relations join:
   the source column's labels each node, and the `@GraphLabel` column's titles

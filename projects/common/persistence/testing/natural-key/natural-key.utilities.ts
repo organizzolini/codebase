@@ -1,6 +1,6 @@
 import { getMetadataArgsStorage } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 import { PluralSnakeNamingStrategy } from "../../src/modules/postgresql/postgresql.constants";
 
 import {

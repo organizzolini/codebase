@@ -1,6 +1,6 @@
 import { Column, Entity, Unique } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /** A table with no declared name, so its name comes from the naming strategy. */
 @Entity()

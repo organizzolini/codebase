@@ -14,14 +14,14 @@ import {
 import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 
-import { runCliCommandLine } from "../../../../../testing/command-line-runner";
+import { runCliCommandLine } from "../../command-line-runner";
 import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../../../../testing/fixture-persistence";
+} from "../../fixture-persistence";
 
-import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { FixtureDatabase } from "../../fixture-persistence";
 
 /** Every client tool the commands start, still run for real. */
 const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");

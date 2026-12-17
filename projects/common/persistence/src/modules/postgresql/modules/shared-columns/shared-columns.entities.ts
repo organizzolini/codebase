@@ -1,3 +1,5 @@
+// 🧬 Entities
+
 import { Check, Column } from "typeorm";
 
 import {
@@ -5,7 +7,6 @@ import {
   DEFAULT_TEXT_LENGTH,
   EMOJI_CHECK_EXPRESSION,
   EMOJI_CHECK_NAME,
-  RANK_NUMBER_TRANSFORMER,
   SLUG_CHECK_EXPRESSION,
   SLUG_CHECK_NAME,
   SYMBOL_CHECK_EXPRESSION,
@@ -25,6 +26,14 @@ import type {
   SortableColumns,
   SymbolizableColumns,
 } from "./shared-columns.types";
+import type { ValueTransformer } from "typeorm";
+
+/** Reads bigint columns as numbers; Postgres sends them as strings. */
+const RANK_NUMBER_TRANSFORMER = {
+  from: (value: null | number | string): null | number =>
+    value === null ? null : Number(value),
+  to: (value: unknown): unknown => value,
+} satisfies ValueTransformer;
 
 /**
  * Adds a `note`: a short text saying what the row is or stands for. It is

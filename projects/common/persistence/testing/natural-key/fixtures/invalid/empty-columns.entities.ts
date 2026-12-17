@@ -1,6 +1,6 @@
 import { Column, Entity, Unique } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /** A table whose natural key is named but covers no columns at all. */
 @Entity({ name: "empty_columns_rows" })

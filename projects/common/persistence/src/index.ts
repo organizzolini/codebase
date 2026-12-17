@@ -18,10 +18,12 @@ export type {
   PostgresqlErdEntityDetails,
   PostgresqlErdModel,
 } from "./modules/postgresql-erd/postgresql-erd.types";
-export { PostgresqlCreatableEntity } from "./modules/postgresql/modules/base-entities/creatable.entities";
-export { PostgresqlDeletableEntity } from "./modules/postgresql/modules/base-entities/deletable.entities";
-export { PostgresqlIdentifiableEntity } from "./modules/postgresql/modules/base-entities/identifiable.entities";
-export { PostgresqlUpdatableEntity } from "./modules/postgresql/modules/base-entities/updatable.entities";
+export {
+  PostgresqlCreatableEntity,
+  PostgresqlDeletableEntity,
+  PostgresqlIdentifiableEntity,
+  PostgresqlUpdatableEntity,
+} from "./modules/postgresql/modules/base-entities/base-entities.entities";
 export {
   EMOJI_CHECK_EXPRESSION,
   EMOJI_CHECK_NAME,

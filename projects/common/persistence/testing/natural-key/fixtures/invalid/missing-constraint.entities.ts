@@ -1,6 +1,6 @@
 import { Column, Entity } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /** A table with no unique constraint at all. */
 @Entity({ name: "missing_rows" })

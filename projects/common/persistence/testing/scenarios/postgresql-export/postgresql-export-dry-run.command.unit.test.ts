@@ -6,8 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 
-import { runCliCommandLine } from "../../../../../testing/command-line-runner";
-import { mockProcesses } from "../../../../../testing/mocks";
+import { runCliCommandLine } from "../../command-line-runner";
+import { mockProcesses } from "../../mocks";
 
 const PASSWORD = "hunter2-secret";
 

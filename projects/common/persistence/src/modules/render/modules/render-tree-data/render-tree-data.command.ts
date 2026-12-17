@@ -1,17 +1,25 @@
 import { Injectable } from "@nestjs/common";
-import { Command, Option } from "nest-commander";
+import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
 import { RenderService } from "../../render.service";
-import { RenderCommand } from "../render-command/render-command.command";
+import { RENDER_COMMAND_HELP_CONFIGURATION } from "../render-command/render-command.constants";
+import { RenderCommandService } from "../render-command/render-command.service";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
-import { RenderNodesService } from "../render-nodes/render-nodes.service";
 import {
   RENDER_DIAGRAM_OPTION,
+  RENDER_DRY_RUN_OPTION,
+  RENDER_ENTITIES_OPTION,
   RENDER_ICON_FIELD_OPTION,
   RENDER_NOTE_FIELD_OPTION,
+  RENDER_OUTPUT_JSON_OPTION,
+  RENDER_OUTPUT_MARKDOWN_OPTION,
+  RENDER_OVERWRITE_OPTION,
+  RENDER_PAGE_OPTION,
   RENDER_RANK_FIELD_OPTION,
+  RENDER_SCHEMA_OPTION,
+  RENDER_SOURCE_URI_OPTION,
 } from "../render-options/render-options.constants";
 import { RenderOptionsService } from "../render-options/render-options.service";
 
@@ -21,7 +29,8 @@ import {
   RENDER_TREE_DATA_DIRECTION,
 } from "./render-tree-data.constants";
 
-import type { RenderCommandEntity } from "../render-command/render-command.types";
+import type { RenderCommandCommander } from "../render-command/render-command.types";
+import type { GraphCommandOptions } from "../render-options/render-options.types";
 
 /**
  * Reads a `@Tree` entity's rows from a database and prints them as a Mermaid
@@ -34,33 +43,30 @@ import type { RenderCommandEntity } from "../render-command/render-command.types
   name: "render-tree-data",
 })
 @Injectable()
-export class RenderTreeDataCommand extends RenderCommand {
+export class RenderTreeDataCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    logger: LoggerService,
-    renderEntities: RenderEntitiesService,
-    renderNodes: RenderNodesService,
-    renderOptions: RenderOptionsService,
-    renderService: RenderService,
-    protected readonly reader: RenderTreesService,
+    private readonly logger: LoggerService,
+    private readonly reader: RenderTreesService,
+    private readonly renderCommand: RenderCommandService,
+    private readonly renderEntities: RenderEntitiesService,
+    private readonly renderOptions: RenderOptionsService,
+    private readonly renderService: RenderService,
   ) {
-    super(logger, renderEntities, renderNodes, renderOptions, renderService);
+    super();
+    this.logger.setContext(RenderTreeDataCommand.name);
   }
 
   // 🔐 Private Fields
 
+  private readonly decorator = "@Tree";
+
+  private readonly direction = RENDER_TREE_DATA_DIRECTION;
+
   // 🔑 Public Fields
 
-  protected readonly decorator = "@Tree";
-
-  protected readonly direction = RENDER_TREE_DATA_DIRECTION;
-
-  protected readonly entity: RenderCommandEntity = { kind: "tree" };
-
   // 🔏 Private Methods
-
-  // 🔧 Protected Methods
 
   // 🌎 Public Methods
 
@@ -68,6 +74,18 @@ export class RenderTreeDataCommand extends RenderCommand {
   @Option(RENDER_DIAGRAM_OPTION)
   parseDiagram(value: string): string {
     return value;
+  }
+
+  /** Parses `--dry-run`, which checks the options and connects to no database. */
+  @Option(RENDER_DRY_RUN_OPTION)
+  parseDryRun(): boolean {
+    return true;
+  }
+
+  /** Collects each repeated `--entities` glob into one list. */
+  @Option(RENDER_ENTITIES_OPTION)
+  parseEntities(value: string, previous: string[] = []): string[] {
+    return [...previous, value];
   }
 
   /** Collects each repeated `--filter` into one list, in the order given. */
@@ -102,9 +120,39 @@ export class RenderTreeDataCommand extends RenderCommand {
     return value;
   }
 
+  /** Parses `--output-json`, the file the normalized graph is written to. */
+  @Option(RENDER_OUTPUT_JSON_OPTION)
+  parseOutputJson(value: string): string {
+    return value;
+  }
+
+  /** Parses `--output-markdown`, the file the diagram is written to. */
+  @Option(RENDER_OUTPUT_MARKDOWN_OPTION)
+  parseOutputMarkdown(value: string): string {
+    return value;
+  }
+
+  /** Parses `--overwrite`, which lets an output file that exists be replaced. */
+  @Option(RENDER_OVERWRITE_OPTION)
+  parseOverwrite(): boolean {
+    return true;
+  }
+
+  /** Parses `--page`, the page of `--limit` roots to draw, from 1. */
+  @Option(RENDER_PAGE_OPTION)
+  parsePage(value: string, previous: string[] = []): string[] {
+    return [...previous, value];
+  }
+
   /** Parses `--rank-field`, the property holding each row's place among its siblings. */
   @Option(RENDER_RANK_FIELD_OPTION)
   parseRankField(value: string): string {
+    return value;
+  }
+
+  /** Parses `--schema`, the schema the entity tables live in. */
+  @Option(RENDER_SCHEMA_OPTION)
+  parseSchema(value: string): string {
     return value;
   }
 
@@ -116,6 +164,12 @@ export class RenderTreeDataCommand extends RenderCommand {
   })
   parseSort(value: string, previous: string[] = []): string[] {
     return [...previous, value];
+  }
+
+  /** Parses `--source-uri`, the database to read from. */
+  @Option(RENDER_SOURCE_URI_OPTION)
+  parseSourceUri(value: string): string {
+    return value;
   }
 
   /** Parses `--table`, the table to draw when the entities hold several trees. */
@@ -146,5 +200,45 @@ export class RenderTreeDataCommand extends RenderCommand {
   })
   parseTruncateDepth(value: string): string {
     return value;
+  }
+
+  /** Validates the options, then draws the picked entity. */
+  async run(
+    _passedParameters: string[],
+    options: GraphCommandOptions,
+  ): Promise<void> {
+    const plan = this.renderOptions.plan(options);
+    if (options.dryRun === true) {
+      for (const line of this.renderCommand.dryRun(plan, this.decorator)) {
+        this.logger.log(line);
+      }
+      return;
+    }
+    const { dataSource, picked } = await this.renderEntities.prepareTree(plan);
+    const written = await this.renderService.render(plan, {
+      dataSource,
+      direction: this.direction,
+      read: async (paging) =>
+        this.reader.load(dataSource, dataSource.getMetadata(picked), {
+          fields: plan.fields,
+          filters: plan.filters,
+          paging,
+          sorts: plan.sorts,
+          truncateBreadth: plan.truncateBreadth,
+          truncateDepth: plan.truncateDepth,
+        }),
+    });
+    for (const line of written) {
+      this.logger.log(line);
+    }
+  }
+
+  /**
+   * Sorts the help's options by flag, since commander lists a command's own
+   * before the ones it inherits.
+   */
+  override setCommand(command: RenderCommandCommander): this {
+    command.configureHelp(RENDER_COMMAND_HELP_CONFIGURATION);
+    return super.setCommand(command);
   }
 }

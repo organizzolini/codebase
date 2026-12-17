@@ -1,6 +1,6 @@
 import { Entity } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /** A second-hop entity that the ERD reader must not follow. */
 @Entity()

@@ -32,8 +32,18 @@ describe(RenderTreesBatchesService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(batchesService).toBeInstanceOf(RenderTreesBatchesService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderTreesBatchesService, {
+      providers: [
+        RenderTreesGraphService,
+        RenderMermaidService,
+        RenderMermaidFlowchartService,
+        RenderMermaidSectionsService,
+        RenderOptionsSqlService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(RenderTreesBatchesService);
   });
 
   it("splits ids into batches of the given size, keeping their order", () => {

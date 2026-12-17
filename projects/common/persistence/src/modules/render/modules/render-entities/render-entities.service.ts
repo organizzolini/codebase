@@ -242,7 +242,7 @@ export class RenderEntitiesService {
     }: { readonly command: string; readonly kinds: readonly GraphEdgeKind[] },
   ): Promise<GraphEdgeTarget> {
     const entities = await this.load(plan.entities);
-    const dataSource = this.createDataSource(plan.connection, entities);
+    const dataSource = createGraphDataSource(plan.connection, entities);
     const picked = this.pickEdge({
       command,
       entities,
@@ -261,7 +261,7 @@ export class RenderEntitiesService {
    */
   async prepareTree(plan: GraphPlan): Promise<GraphTreeTarget> {
     const entities = await this.load(plan.entities);
-    const dataSource = this.createDataSource(plan.connection, entities);
+    const dataSource = createGraphDataSource(plan.connection, entities);
     const picked = this.pickTree({
       entities,
       globs: plan.entities,

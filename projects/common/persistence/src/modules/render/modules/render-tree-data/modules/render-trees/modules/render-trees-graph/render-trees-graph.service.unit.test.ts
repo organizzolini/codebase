@@ -27,8 +27,16 @@ describe(RenderTreesGraphService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(graphService).toBeInstanceOf(RenderTreesGraphService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderTreesGraphService, {
+      providers: [
+        RenderMermaidService,
+        RenderMermaidFlowchartService,
+        RenderMermaidSectionsService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(RenderTreesGraphService);
   });
 
   /** The graph a tree's rows draw once the limits cap it. */

@@ -4,24 +4,27 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { useTemporaryDirectory } from "@codebase/testing";
 
-import { runCliCommandLine } from "../../../../../testing/command-line-runner";
-import { mockProcesses } from "../../../../../testing/mocks";
+import { runCliCommandLine } from "../../command-line-runner";
+import { mockProcesses } from "../../mocks";
 
-import type * as PostgresqlExportConstants from "../../postgresql-export.constants";
+import type * as PostgresqlExportConstants from "../../../src/modules/postgresql-export/postgresql-export.constants";
 
 /** The plan with one line appended that breaks the logging convention. */
-vi.mock("../../postgresql-export.constants", async (importOriginal) => {
-  const original = await importOriginal<typeof PostgresqlExportConstants>();
-  return {
-    ...original,
-    dryRunMessages: (
-      ...args: Parameters<typeof original.dryRunMessages>
-    ): string[] => [
-      ...original.dryRunMessages(...args),
-      "🔍 Dry run: nothing was changed",
-    ],
-  };
-});
+vi.mock(
+  "../../../src/modules/postgresql-export/postgresql-export.constants",
+  async (importOriginal) => {
+    const original = await importOriginal<typeof PostgresqlExportConstants>();
+    return {
+      ...original,
+      dryRunMessages: (
+        ...args: Parameters<typeof original.dryRunMessages>
+      ): string[] => [
+        ...original.dryRunMessages(...args),
+        "🔍 Dry run: nothing was changed",
+      ],
+    };
+  },
+);
 
 describe("postgresql-export logging convention", () => {
   const directory = useTemporaryDirectory("export-convention");

@@ -1,6 +1,6 @@
 import { Entity, JoinTable, ManyToMany } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 import { ErdCategory } from "./category.entities";
 

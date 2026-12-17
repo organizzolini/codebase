@@ -1,6 +1,6 @@
 import { Entity } from "typeorm";
 
-import { PostgresqlUpdatableEntity } from "../../../src/modules/postgresql/modules/base-entities/updatable.entities";
+import { PostgresqlUpdatableEntity } from "../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 import {
   Describable,
   Emotable,

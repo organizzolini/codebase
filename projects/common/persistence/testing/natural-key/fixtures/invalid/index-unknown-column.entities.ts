@@ -1,6 +1,6 @@
 import { Column, Entity, Index } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /** A table whose unique index names a column the entity lacks. */
 @Entity({ name: "index_unknown_rows" })
