@@ -8,6 +8,7 @@ import {
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 import { EMPTY_EVENT_FILTER } from "../../../../../../hooks/use-filter-query/event-filters.constants";
 import { CUSTOM_VIEW_ICON, VIEWS } from "../../view-strip.constants";
+import { useViews } from "../use-views/use-views";
 
 import { useViewStrip } from "./use-view-strip";
 
@@ -78,22 +79,54 @@ interface PickedView {
   sort: ReturnType<RenderedSearch["getSearch"]>["sort"];
 }
 
+const COUNT_SORT = [{ direction: "desc", key: "count" }];
+
+const SIGN_FACETS: FacetFieldsFragment[] = [
+  facet({
+    id: "sign",
+    name: "Sign",
+    values: [
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "full",
+        name: "Full",
+        path: "Transit / Full",
+      }),
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "aries",
+        name: "Aries",
+        path: "Zodiac / Aries",
+      }),
+    ],
+  }),
+];
+
 /**
  * The views the hook offers over some facets, each as the link it writes when picked.
  */
 async function viewsOf(
   facets: readonly FacetFieldsFragment[],
 ): Promise<PickedView[]> {
-  const { wrapper } = await createSearchWrapper({});
-  const { result } = renderHook(() => useViewStrip({ facets }), { wrapper });
+  // A sort keeps each link off the opening view, so only the pick writes it.
+  const { wrapper } = await createSearchWrapper({ sort: COUNT_SORT });
+  const { result } = renderHook(
+    () => useViewStrip({ ...useViews({ facets }), facets }),
+    { wrapper },
+  );
   const ids = result.current.menu.items.map((item) => item.value);
   const views: PickedView[] = [];
 
   for (const id of ids) {
-    const picked = await createSearchWrapper({});
-    const { result: strip } = renderHook(() => useViewStrip({ facets }), {
-      wrapper: picked.wrapper,
-    });
+    const picked = await createSearchWrapper({ sort: COUNT_SORT });
+    const { result: strip } = renderHook(
+      () => useViewStrip({ ...useViews({ facets }), facets }),
+      {
+        wrapper: picked.wrapper,
+      },
+    );
 
     act(() => {
       strip.current.menu.onValueChange([id]);
@@ -127,7 +160,12 @@ async function renderStrip(
     ...search,
   });
   const { result } = renderHook(
-    () => useViewStrip({ effectiveFilter: query, facets: FACETS }),
+    () =>
+      useViewStrip({
+        effectiveFilter: query,
+        ...useViews({ facets: FACETS }),
+        facets: FACETS,
+      }),
     { wrapper },
   );
 
@@ -141,9 +179,12 @@ const ANY_STRING: unknown = expect.any(String);
 describe(useViewStrip, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(() => useViewStrip({ facets: FACETS }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useViewStrip({ ...useViews({ facets: FACETS }), facets: FACETS }),
+      {
+        wrapper,
+      },
+    );
 
     expect(result.current).toStrictEqual({
       closeOnPick: true,
@@ -176,7 +217,7 @@ describe(useViewStrip, () => {
     });
 
     await waitFor(() => {
-      expect(result.current.facets[0]?.label).toBe("Lunar Phases");
+      expect(result.current.facets[0]?.label).toBe("Lunar");
     });
 
     expect(result.current.menu.value).toStrictEqual([LUNAR?.id]);
@@ -190,7 +231,7 @@ describe(useViewStrip, () => {
     });
 
     expect(result.current.menu.items.map((item) => item.label)).toContain(
-      "Lunar Phases",
+      "Lunar",
     );
     expect(
       result.current.menu.items.every((item) => item.icon !== undefined),
@@ -244,6 +285,55 @@ describe(useViewStrip, () => {
     expect(getSearch()).toStrictEqual(before);
   });
 
+  it("opens a link with no filter, group or sort on Signs, in place of its entry", async () => {
+    const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper(
+      {},
+    );
+    const before = getHistoryLength();
+
+    renderHook(
+      () =>
+        useViewStrip({
+          ...useViews({ facets: SIGN_FACETS }),
+          facets: SIGN_FACETS,
+        }),
+      { wrapper },
+    );
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([
+        { field: "tag:sign", tags: ["aries"] },
+      ]);
+    });
+
+    expect(getSearch().sort).toStrictEqual([
+      { direction: "asc", key: "tag", tag: "tag:sign" },
+    ]);
+    expect(getHistoryLength()).toBe(before);
+  });
+
+  it("leaves a link that names a filter as it is", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper({
+      filter: EMPTY_EVENT_FILTER,
+    });
+    const { result } = renderHook(
+      () =>
+        useViewStrip({
+          ...useViews({ facets: SIGN_FACETS }),
+          facets: SIGN_FACETS,
+        }),
+      {
+        wrapper,
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.facets[0]?.label).toBe("All Events");
+    });
+
+    expect(getSearch().group).toBeUndefined();
+  });
+
   describe("the views the data can show", () => {
     let views: PickedView[] = [];
 
@@ -253,21 +343,22 @@ describe(useViewStrip, () => {
 
     it("keeps the views whose tags the data has, then All Events", () => {
       expect(views.map((view) => view.id)).toStrictEqual([
-        "major-aspects",
-        "lunar-phases",
+        "aspects",
+        "aspects-by-body",
+        "lunar",
         "all-events",
       ]);
     });
 
-    it("filters to the tag, groups by its children and sorts by its order", () => {
+    it("filters to the tags, groups by the kinds the data has and sorts by the root's order", () => {
       expect(views[0]).toMatchObject({
         filter: {
           rules: [
-            { operator: "is_any_of", path: ["tag:aspect"], value: ["major"] },
+            { operator: "is_any_of", path: ["tag:aspect"], value: ["simple"] },
           ],
         },
-        group: [{ field: "tag:aspect", parent: "major" }],
-        sort: [{ direction: "asc", key: "tag", tag: "major" }],
+        group: [{ field: "tag:aspect", tags: ["major"] }],
+        sort: [{ direction: "asc", key: "tag", tag: "tag:aspect" }],
       });
     });
 
@@ -322,7 +413,7 @@ describe(useViewStrip, () => {
           ],
         }),
       ]);
-      const signs = resolved.find((view) => view.id === "body-signs");
+      const signs = resolved.find((view) => view.id === "signs");
 
       expect(signs?.group).toStrictEqual([
         { field: "tag:sign", tags: ["aries"] },
@@ -364,7 +455,7 @@ describe(useViewStrip, () => {
       expect(resolved.map((view) => view.id)).toStrictEqual(["all-events"]);
     });
 
-    it("groups and sorts by a root's own tags when the view names no path", async () => {
+    it("groups the signs by each sign, then by each body, never by a body's class", async () => {
       const resolved = await viewsOf([
         facet({
           id: "zodiac",
@@ -407,16 +498,30 @@ describe(useViewStrip, () => {
             facetValue({
               count: 1,
               depth: 1,
+              id: "luminary",
+              name: "Luminary",
+              path: "Luminary",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
               id: "sun",
               name: "Sun",
-              path: "Sun",
+              path: "Luminary / Sun",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "venus",
+              name: "Venus",
+              path: "Planet / Venus",
             }),
           ],
         }),
       ]);
       const [signs] = resolved;
 
-      expect(signs?.id).toBe("body-signs");
+      expect(signs?.id).toBe("signs");
       expect(signs?.filter).toMatchObject({
         rules: [
           { operator: "is_any_of", path: ["tag:zodiac"], value: ["full"] },
@@ -424,7 +529,31 @@ describe(useViewStrip, () => {
       });
       expect(signs?.group).toStrictEqual([
         { field: "tag:zodiac", tags: ["aries"] },
-        { field: "tag:body" },
+        { field: "tag:body", tags: ["sun", "venus"] },
+      ]);
+    });
+
+    it("groups the synodic cycles by planet, then by each stage", async () => {
+      const values = [
+        ["synodic", "Synodic"],
+        ["venusian", "Synodic / Venusian"],
+        ["venusian-brightest", "Synodic / Venusian / Brightest"],
+        ["venusian-closing", "Synodic / Venusian / Closing"],
+        ["evening-closing", "Synodic / Venusian / Closing / Evening Closing"],
+      ].map(([id = "", path = ""]) =>
+        facetValue({ count: 1, depth: 1, id, name: id, path }),
+      );
+      const resolved = await viewsOf([
+        facet({ id: "planetary", name: "Planetary", values }),
+      ]);
+      const synodic = resolved.find((view) => view.id === "synodic");
+
+      expect(synodic?.group).toStrictEqual([
+        { field: "tag:planetary", parent: "synodic" },
+        {
+          field: "tag:planetary",
+          tags: ["venusian-brightest", "venusian-closing"],
+        },
       ]);
     });
 
@@ -451,7 +580,7 @@ describe(useViewStrip, () => {
           ],
         }),
       ]);
-      const daily = resolved.find((view) => view.id === "daily-cycles");
+      const daily = resolved.find((view) => view.id === "terrestrial");
 
       expect(daily?.filter).toMatchObject({
         combinator: "and",
@@ -495,13 +624,21 @@ describe(useViewStrip, () => {
 
   it("lists each view with its icon", async () => {
     const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(() => useViewStrip({ facets: ALL_FACETS }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () =>
+        useViewStrip({
+          ...useViews({ facets: ALL_FACETS }),
+          facets: ALL_FACETS,
+        }),
+      {
+        wrapper,
+      },
+    );
 
     expect(result.current.menu.items.map((item) => item.label)).toStrictEqual([
-      "Major Aspects",
-      "Lunar Phases",
+      "Aspects",
+      "Aspects by Body",
+      "Lunar",
       "All Events",
     ]);
   });

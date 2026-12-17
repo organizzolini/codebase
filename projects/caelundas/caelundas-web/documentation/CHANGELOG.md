@@ -1,3 +1,9 @@
+## 0.0.48 (2026-12-16)
+
+### 🚀 Features
+
+- **caelundas:** ✨ regroup and rename the View strip's views ([#3280](https://github.com/organizzolini/codebase/pull/3280), [#3279](https://github.com/organizzolini/codebase/issues/3279))
+
 ## 0.0.47 (2026-12-16)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

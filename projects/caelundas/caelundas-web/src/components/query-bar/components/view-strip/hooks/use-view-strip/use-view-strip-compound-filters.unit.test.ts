@@ -6,6 +6,7 @@ import {
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
+import { useViews } from "../use-views/use-views";
 
 import { useViewStrip } from "./use-view-strip";
 
@@ -93,9 +94,12 @@ const FACETS = [
  */
 async function pickView(id: string): Promise<unknown> {
   const { getSearch, wrapper } = await createSearchWrapper({});
-  const { result } = renderHook(() => useViewStrip({ facets: FACETS }), {
-    wrapper,
-  });
+  const { result } = renderHook(
+    () => useViewStrip({ ...useViews({ facets: FACETS }), facets: FACETS }),
+    {
+      wrapper,
+    },
+  );
 
   act(() => {
     result.current.menu.onValueChange([id]);

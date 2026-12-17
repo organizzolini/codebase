@@ -19,7 +19,7 @@ const SOME: PageData = { count: 1, limit: 100, page: 1, total: 3 };
 
 describe(useGroupedEmptiness, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useGroupedEmptiness(SETTLE));
+    const { result } = renderHook(() => useGroupedEmptiness(SETTLE, false));
 
     expect(result.current).toStrictEqual({
       emptiness: null,
@@ -29,7 +29,9 @@ describe(useGroupedEmptiness, () => {
   });
 
   it("keeps its handler across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGroupedEmptiness(SETTLE));
+    const { rerender, result } = renderHook(() =>
+      useGroupedEmptiness(SETTLE, false),
+    );
     const { onTopPageChange } = result.current;
 
     rerender();
@@ -38,7 +40,7 @@ describe(useGroupedEmptiness, () => {
   });
 
   it("names the empty days once the top level holds no group, and nothing while it holds some", async () => {
-    const { result } = renderHook(() => useGroupedEmptiness(SETTLE));
+    const { result } = renderHook(() => useGroupedEmptiness(SETTLE, false));
 
     expect(result.current.emptiness).toBeNull();
 
@@ -60,7 +62,7 @@ describe(useGroupedEmptiness, () => {
 
   it("keeps the last page but names no empty days from a total read for an earlier load", async () => {
     const { rerender, result } = renderHook(
-      ({ settle }) => useGroupedEmptiness(settle),
+      ({ settle }) => useGroupedEmptiness(settle, false),
       { initialProps: { settle: SETTLE } },
     );
 
@@ -86,8 +88,27 @@ describe(useGroupedEmptiness, () => {
     });
   });
 
+  it("names the empty days from a page read before the load it answers lands", async () => {
+    const { rerender, result } = renderHook(
+      ({ isReloading, settle }) => useGroupedEmptiness(settle, isReloading),
+      { initialProps: { isReloading: true, settle: SETTLE } },
+    );
+
+    act(() => {
+      result.current.onTopPageChange(NONE);
+    });
+
+    expect(result.current.emptiness).toBeNull();
+
+    rerender({ isReloading: false, settle: { ...SETTLE } });
+
+    await waitFor(() => {
+      expect(result.current.emptiness).toStrictEqual({ kind: "database" });
+    });
+  });
+
   it("says nothing for a layout that lists no groups", () => {
-    const { result } = renderHook(() => useGroupedEmptiness(null));
+    const { result } = renderHook(() => useGroupedEmptiness(null, false));
 
     act(() => {
       result.current.onTopPageChange(NONE);

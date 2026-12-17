@@ -2,10 +2,7 @@ import { Eye } from "lucide-react";
 import { createElement } from "react";
 
 import { toEventFilterInput } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
-import {
-  EMPTY_EVENT_FILTER,
-  TAG_FIELD_PREFIX,
-} from "../../../../../../hooks/use-filter-query/event-filters.constants";
+import { EMPTY_EVENT_FILTER } from "../../../../../../hooks/use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../../../../../../hooks/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../../../../../../hooks/use-group-query/use-group-query";
 import { toUrlSorts } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
@@ -16,31 +13,18 @@ import {
   CUSTOM_VIEW_ICON,
   SEARCH_PLACEHOLDER,
   TITLE,
-  VIEWS,
 } from "../../view-strip.constants";
 
 import { useViewQuery } from "./hooks/use-view-query/use-view-query";
-import { toViewFilter } from "./use-view-strip.utilities";
 
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-  FacetValueFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
-import type {
-  EventFilterNode,
-  EventFilterQuery,
-} from "../../../../../../hooks/use-filter-query/event-filters.types";
-import type { UrlSort } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../../../../../hooks/use-filter-query/event-filters.types";
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
 import type {
   ViewChoice,
-  ViewDefinition,
-  ViewLevelReference,
   ViewMatch,
   ViewSelection,
-  ViewTagsReference,
 } from "../../view-strip.types";
 import type {
   UseViewStripProperties,
@@ -56,10 +40,14 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useViewStrip(
   properties: Readonly<UseViewStripProperties>,
 ): UseViewStripResult {
-  const { effectiveFilter = EMPTY_EVENT_FILTER, facets } = properties;
+  const {
+    effectiveFilter = EMPTY_EVENT_FILTER,
+    facets,
+    opening,
+    views,
+  } = properties;
 
   // 🪝 Hooks
-  const views = resolveViews(facets);
   const { isDefault: isDefaultFilter, value: filter } = useFilterQuery({
     effectiveFilter,
   });
@@ -67,7 +55,8 @@ export function useViewStrip(
   const { isDefault, value: grouping } = useGroupQuery(facets, {
     effectiveFilter,
   });
-  const { onChange: handleViewSelect } = useViewQuery();
+  // A link with no filter, group or sort opens on this view, once the data has it.
+  const { onChange: handleViewSelect } = useViewQuery(opening);
 
   // 🏗 Setup
   const activeId = findActiveViewId(
@@ -88,10 +77,14 @@ export function useViewStrip(
     items,
     multiple: false,
     onValueChange: ([picked]) => {
-      const selection = getViewSelection(views, picked);
-
-      if (selection !== undefined) {
-        handleViewSelect({ ...selection, filter: selection.filter });
+      for (const view of views) {
+        if (view.id === picked) {
+          handleViewSelect({
+            filter: view.filter,
+            group: view.group,
+            sort: view.sort,
+          });
+        }
       }
     },
     placeholder: SEARCH_PLACEHOLDER,
@@ -189,68 +182,6 @@ function findActiveViewId(
   return found === undefined ? CUSTOM_ID : found.id;
 }
 
-/** The facet of the root with this name, if the data has it. */
-function findRoot(
-  facets: readonly FacetFieldsFragment[],
-  name: string,
-): FacetFieldsFragment | undefined {
-  for (const facet of facets) {
-    if (facet.name === name) {
-      return facet;
-    }
-  }
-
-  return undefined;
-}
-
-/** The tag of a root at a path beneath it, if the data has it. */
-function findTag(
-  facet: Readonly<FacetFieldsFragment>,
-  path: string,
-): FacetValueFieldsFragment | undefined {
-  for (const value of facet.values) {
-    if (value.path === path) {
-      return value;
-    }
-  }
-
-  return undefined;
-}
-
-/** What a view writes to the link, or nothing for a view the data lacks. */
-function getViewSelection(
-  views: readonly ViewMatch[],
-  id: string | undefined,
-): undefined | ViewSelection {
-  for (const view of views) {
-    if (view.id === id) {
-      return { filter: view.filter, group: view.group, sort: view.sort };
-    }
-  }
-
-  return undefined;
-}
-
-/** The ids of the tags a root has at the paths, leaving out any it lacks. */
-function listTagIds(
-  facet: FacetFieldsFragment,
-  paths: readonly string[],
-): string[] {
-  const ids: string[] = [];
-
-  // The lookup is inline, as one more call here would make the stack too deep.
-  for (const path of paths) {
-    for (const value of facet.values) {
-      if (value.path === path) {
-        ids.push(value.id);
-        break;
-      }
-    }
-  }
-
-  return ids;
-}
-
 /** What can be picked: the views the data has the tags for. */
 function listViewChoices(views: readonly ViewMatch[]): ViewChoice[] {
   return views.map((view) => ({
@@ -259,224 +190,6 @@ function listViewChoices(views: readonly ViewMatch[]): ViewChoice[] {
     id: view.id,
     label: view.name,
   }));
-}
-
-/** The group levels a definition resolves to; none for the default grouping. */
-function resolveGroup(
-  definition: Readonly<ViewDefinition>,
-  facets: readonly FacetFieldsFragment[],
-): EventGroupLevelInput[] | undefined {
-  const group: EventGroupLevelInput[] = [];
-
-  for (const reference of definition.group) {
-    const picked = resolvePickedTags(reference, facets);
-
-    if (picked !== undefined) {
-      group.push(picked);
-      continue;
-    }
-
-    const found = resolveReference(reference, facets);
-
-    if (found !== undefined) {
-      group.push(
-        found.tag === undefined
-          ? { field: found.field }
-          : { field: found.field, parent: found.tag },
-      );
-    }
-  }
-
-  return group.length === 0 ? undefined : group;
-}
-
-/** The nodes leaving out a definition's omitted tags, per root. */
-function resolveOmissions(
-  definition: Readonly<ViewDefinition>,
-  facets: readonly FacetFieldsFragment[],
-): EventFilterNode[] {
-  const nodes: EventFilterNode[] = [];
-
-  for (const reference of definition.omit ?? []) {
-    const facet = findRoot(facets, reference.root);
-    const ids = facet === undefined ? [] : listTagIds(facet, reference.paths);
-
-    if (facet !== undefined && ids.length > 0) {
-      const id = `view-${definition.id}-omit-${String(nodes.length)}`;
-      nodes.push(toTagRule(id, facet, { ids, operator: "is_none_of" }));
-    }
-  }
-
-  return nodes;
-}
-
-/** The level of one group for each tag a reference lists by paths, when the data has any of them. */
-function resolvePickedTags(
-  reference: Readonly<ViewLevelReference>,
-  facets: readonly FacetFieldsFragment[],
-): EventGroupLevelInput | undefined {
-  const facet = findRoot(facets, reference.root);
-  const tags: string[] = [];
-
-  for (const path of reference.paths ?? []) {
-    const tag = facet === undefined ? undefined : findTag(facet, path);
-
-    if (tag !== undefined) {
-      tags.push(tag.id);
-    }
-  }
-
-  return facet === undefined || tags.length === 0
-    ? undefined
-    : { field: `${TAG_FIELD_PREFIX}${facet.id}`, tags };
-}
-
-/** What a level or sort reference names: its root's field id and the tag id of its path, when it has one. */
-function resolveReference(
-  reference: Readonly<ViewLevelReference>,
-  facets: readonly FacetFieldsFragment[],
-): undefined | { field: string; tag?: string } {
-  const facet = findRoot(facets, reference.root);
-
-  if (facet === undefined) {
-    return undefined;
-  }
-
-  const field = `${TAG_FIELD_PREFIX}${facet.id}`;
-
-  if (reference.path === undefined) {
-    return { field };
-  }
-
-  const tag = findTag(facet, reference.path);
-
-  return tag === undefined ? undefined : { field, tag: tag.id };
-}
-
-/**
- * The node a root's tags resolve to: paths as "or" rules, exceptions in an "and"; none when no path is in the data.
- */
-function resolveReferenceNode(
-  id: string,
-  facet: FacetFieldsFragment,
-  reference: Readonly<ViewTagsReference>,
-): EventFilterNode | undefined {
-  const picks: EventFilterNode[] = [];
-
-  for (const path of reference.paths) {
-    const ids = listTagIds(facet, [path]);
-
-    if (ids.length > 0) {
-      picks.push(
-        toTagRule(`${id}-${String(picks.length)}`, facet, {
-          ids,
-          operator: "is_any_of",
-        }),
-      );
-    }
-  }
-
-  const [first] = picks;
-
-  if (first === undefined) {
-    return undefined;
-  }
-
-  const kept: EventFilterNode =
-    picks.length === 1
-      ? first
-      : { combinator: "or", id: `${id}-or`, rules: picks, type: "group" };
-  const excluded = listTagIds(facet, reference.except ?? []);
-
-  return excluded.length === 0
-    ? kept
-    : {
-        combinator: "and",
-        id: `${id}-and`,
-        rules: [
-          kept,
-          toTagRule(`${id}-except`, facet, {
-            ids: excluded,
-            operator: "is_none_of",
-          }),
-        ],
-        type: "group",
-      };
-}
-
-/** The filter nodes the definition's tags resolve to, one for each root that has some. */
-function resolveRules(
-  definition: Readonly<ViewDefinition>,
-  facets: readonly FacetFieldsFragment[],
-): EventFilterNode[] {
-  const nodes: EventFilterNode[] = [];
-
-  for (const reference of definition.filter) {
-    const facet = findRoot(facets, reference.root);
-    const node =
-      facet === undefined
-        ? undefined
-        : resolveReferenceNode(
-            `view-${definition.id}-${String(nodes.length)}`,
-            facet,
-            reference,
-          );
-
-    if (node !== undefined) {
-      nodes.push(node);
-    }
-  }
-
-  return nodes;
-}
-
-/** The tag sorts a definition resolves to; none for the default sort. */
-function resolveSort(
-  definition: Readonly<ViewDefinition>,
-  facets: readonly FacetFieldsFragment[],
-): undefined | UrlSort[] {
-  const sort: UrlSort[] = [];
-
-  for (const reference of definition.sort) {
-    const found = resolveReference(reference, facets);
-
-    if (found !== undefined) {
-      sort.push({
-        direction: "asc",
-        key: "tag",
-        tag: found.tag ?? found.field,
-      });
-    }
-  }
-
-  return sort.length === 0 ? undefined : sort;
-}
-
-/** The views the data can show, in menu order, leaving out any whose tags it lacks. */
-function resolveViews(facets: readonly FacetFieldsFragment[]): ViewMatch[] {
-  const views: ViewMatch[] = [];
-
-  for (const definition of VIEWS) {
-    const rules = resolveRules(definition, facets);
-
-    if (definition.filter.length === 0 || rules.length > 0) {
-      views.push({
-        description: definition.description,
-        filter: toViewFilter(
-          definition.id,
-          rules,
-          resolveOmissions(definition, facets),
-        ),
-        group: resolveGroup(definition, facets),
-        icon: definition.icon,
-        id: definition.id,
-        name: definition.name,
-        sort: resolveSort(definition, facets),
-      });
-    }
-  }
-
-  return views;
 }
 
 /** The link's filter, group and sort as a view writes them: the opening filter for none, no group for the default. */
@@ -493,20 +206,5 @@ function toLinkedSelection(
     filter: link.filter ?? link.effectiveFilter,
     group: link.isDefaultGrouping ? undefined : [...link.grouping],
     sort: toUrlSorts(link.sort),
-  };
-}
-
-/** One rule of a view over a tag root's tags. */
-function toTagRule(
-  id: string,
-  facet: FacetFieldsFragment,
-  pick: Readonly<{ ids: string[]; operator: "is_any_of" | "is_none_of" }>,
-): EventFilterNode {
-  return {
-    id,
-    operator: pick.operator,
-    path: [`${TAG_FIELD_PREFIX}${facet.id}`],
-    type: "rule",
-    value: pick.ids,
   };
 }

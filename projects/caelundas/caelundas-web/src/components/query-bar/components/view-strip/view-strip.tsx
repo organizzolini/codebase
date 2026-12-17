@@ -1,6 +1,7 @@
 import { QueryStripView } from "../query-strip/query-strip-view";
 
 import { useViewStrip } from "./hooks/use-view-strip/use-view-strip";
+import { useViews } from "./hooks/use-views/use-views";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
@@ -27,7 +28,9 @@ export function ViewStrip(
   const { className, effectiveFilter, facets } = properties;
 
   // 🪝 Hooks
-  const model = useViewStrip({ effectiveFilter, facets });
+  // The views resolve here, not in useViewStrip, to keep its call stacks shallow.
+  const views = useViews({ facets });
+  const model = useViewStrip({ ...views, effectiveFilter, facets });
 
   // 🏗 Setup
 

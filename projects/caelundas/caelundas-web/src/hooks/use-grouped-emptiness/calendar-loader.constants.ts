@@ -5,6 +5,7 @@ import type {
 } from "../../graphql/generated/operations";
 import type { EventsDataset } from "../use-event-pages/hooks/use-page-readers/events-api.types";
 import type { EventFilterQuery } from "../use-filter-query/event-filters.types";
+import type { HeldTopPage } from "./use-grouped-emptiness.types";
 
 // 🔐 Private Constants
 
@@ -39,3 +40,6 @@ export const CACHED_READS = 24;
 // change to the link that leaves it the same, such as one to the backdrop's
 // `skyfield.*` keys, has nothing for the loader to reload.
 export const loadedKeys = { current: "" };
+
+/** No top page read yet. */
+export const NO_TOP_PAGE: HeldTopPage = { answers: undefined, page: null };
