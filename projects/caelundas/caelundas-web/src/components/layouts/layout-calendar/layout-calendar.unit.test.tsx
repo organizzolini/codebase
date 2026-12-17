@@ -36,6 +36,7 @@ function renderGrid(
       onOpenDay={properties.onOpenDay}
       spanning={[]}
       timeZone="UTC"
+      tree={null}
     />,
   );
 
@@ -44,7 +45,6 @@ function renderGrid(
 
 describe(LayoutCalendar, () => {
   beforeEach(() => {
-    // The groups are read from the API, which answers with none here.
     serveCalendarApi({ events: [] });
   });
 
@@ -60,6 +60,7 @@ describe(LayoutCalendar, () => {
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         spanning={[]}
         timeZone="America/New_York"
+        tree={null}
       />,
     );
 

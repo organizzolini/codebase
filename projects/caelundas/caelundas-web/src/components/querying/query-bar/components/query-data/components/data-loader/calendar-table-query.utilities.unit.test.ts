@@ -3,13 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   BASE_COLUMNS,
   GROUP_COLUMN,
-  NUMBER_COLUMN,
-} from "../../../components/layouts/layout-database-table/layout-database-table.constants";
-import { toEventFilterInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+} from "../../../../../../../components/layouts/layout-database-table/layout-database-table.constants";
+import { toEventFilterInput } from "../data-api/events-api.utilities";
 
-import { toTableQuery } from "./use-table-query.utilities";
+import { toTableQuery } from "./calendar-table-query.utilities";
 
-import type { ToTableQueryOptions } from "./use-table-query.types";
+import type { ToTableQueryOptions } from "./calendar-table-query.types";
 
 const NAME_COLUMN = BASE_COLUMNS[0];
 const OPTIONS: ToTableQueryOptions = {
@@ -23,7 +22,6 @@ describe(toTableQuery, () => {
   it("reads the days of the range, the grouping, and the ids of the columns the table counts", () => {
     expect(toTableQuery(OPTIONS)).toStrictEqual({
       days: ["2026-03-01", "2026-03-31"],
-      disabled: false,
       extras: { columns: ["group", NAME_COLUMN?.id] },
       filter: toEventFilterInput(undefined),
       grouping: { levels: [{ field: "year" }] },
@@ -87,11 +85,5 @@ describe(toTableQuery, () => {
     expect(query.sort).toStrictEqual([
       { sortDirection: "ASC", sortKey: "NAME" },
     ]);
-  });
-
-  it("reads no groups for a table that is not grouped, whose events it lists itself", () => {
-    expect(
-      toTableQuery({ ...OPTIONS, grouping: [], shown: [NUMBER_COLUMN] }),
-    ).toMatchObject({ disabled: true, extras: { columns: ["number"] } });
   });
 });

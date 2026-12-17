@@ -129,8 +129,7 @@ describe("table layout", () => {
     await within(table).findAllByRole("button", { expanded: false });
 
     expect(table.getAttribute("aria-busy")).toBeNull();
-    // The route loader reads the top level once, and the layout reads it again until it takes the loader's tree.
-    expect(readServedApi().requests.groupPages).toHaveLength(2);
+    expect(readServedApi().requests.groupPages).toHaveLength(1);
   });
 
   describe("table reads its groups one level at a time", () => {
@@ -150,8 +149,7 @@ describe("table layout", () => {
       expect(
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
-      // The route loader reads the top level once, and the layout reads it again until it takes the loader's tree.
-      expect(groupPages).toHaveLength(2);
+      expect(groupPages).toHaveLength(1);
       expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
       expect(groupPages[0]?.extras?.columns).toContain("name");
       expect(
@@ -362,11 +360,11 @@ describe("table layout", () => {
       );
 
       await waitFor(() => {
-        expect(readServedApi().requests.groupPages).toHaveLength(3);
+        expect(readServedApi().requests.groupPages).toHaveLength(2);
       });
       await within(table).findByRole("button", { name: /March/u });
 
-      expect(readServedApi().requests.groupPages.at(-1)).toMatchObject({
+      expect(readServedApi().requests.groupPages[1]).toMatchObject({
         depth: 1,
         parents: [year],
       });
@@ -455,10 +453,8 @@ describe("table layout", () => {
           .getAttribute("aria-expanded"),
       ).toBe("true");
       expect(
-        readServedApi()
-          .requests.groupPages.map((read) => read.parents ?? [])
-          .toSorted((left, right) => left.length - right.length),
-      ).toStrictEqual([[], [], [year], [year]]);
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], [year]]);
     });
   });
 });

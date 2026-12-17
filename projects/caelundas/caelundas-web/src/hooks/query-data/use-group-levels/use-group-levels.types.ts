@@ -6,6 +6,7 @@ import type {
   LoadedGroup,
   PageData,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
 
 // 🏷️ Types
 
@@ -25,19 +26,19 @@ export interface GroupLevelReaders {
  * What readers need of the latest render, kept in a ref.
  */
 export interface GroupLevelsLatest {
+  /** Names the tree drawn, so a read of a tree left is told apart. */
   key: string;
   onOpenChange: ((open: string[]) => void) | undefined;
   open: string[];
-  query: GroupLevelsQuery;
   store: GroupLevelsStore;
+  /** The tree the load read; none for a layout it read none for. */
+  tree: GroupTree | null;
 }
 
 /**
- * What one read of the group tree is keyed by.
+ * What a read of the group tree is by.
  */
 export type GroupLevelsQuery = EventsReadQuery & {
-  /** Reads nothing, for a layout that is not grouped. */
-  disabled?: boolean | undefined;
   extras?: GroupExtras | undefined;
   /** The page of the top level to read, from 1; the first when absent. */
   page?: number | undefined;
@@ -52,6 +53,16 @@ export interface GroupLevelsStore {
   events: ReadonlyMap<string, LoadedEvents>;
   key: string;
   levels: ReadonlyMap<string, LoadedLevel>;
+}
+
+/**
+ * What a hook keeps of a tree: its levels and events, and which tree it started from.
+ */
+export interface KeptStore {
+  /** Counts the trees the hook has started from, which tells one tree from another of the same query. */
+  serial: number;
+  store: GroupLevelsStore;
+  tree: GroupTree | null;
 }
 
 /**
@@ -77,17 +88,15 @@ export interface RegisteredGroup {
 }
 
 /**
- * The loaded group tree and what a layout needs to load more.
+ * The groups of the tree the load read, with the levels read since, and what a layout needs to read more.
  */
 export interface UseGroupLevelsResult {
-  /** The error of the last read that failed, cleared when the query changes. */
+  /** The error of the last read that failed, cleared when the tree changes. */
   error: Error | null;
   /** Reads every level beneath a parent at once; resolves to opened ids. */
   expandAll: (parent: string, depth: number) => Promise<string[]>;
-  /** The top level with the levels loaded beneath it; null until the top level loads. */
+  /** The top level with the levels loaded beneath it; null without a tree. */
   groups: LoadedGroup[] | null;
-  /** Whether the top level is still loading. */
-  isLoading: boolean;
   /** Reads the next page of the groups beneath a parent, the empty id for the top. */
   loadMore: (parent: string) => Promise<void>;
   /** Reads the next page of a group's events and appends it to the ones kept. */

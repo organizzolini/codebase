@@ -28,7 +28,6 @@ function levels(
     error: null,
     expandAll: vi.fn(),
     groups,
-    isLoading: groups === null,
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),
     pages: new Map(pages),
@@ -263,17 +262,6 @@ describe(useTableRows, () => {
       );
 
       expect(result.current.rows).toHaveLength(1);
-    });
-
-    it("throws a failed first read, as a failed load does", () => {
-      expect(() =>
-        renderHook(() =>
-          useTableRows(
-            grouped,
-            dataOf({ ...levels(), error: new Error("no api") }),
-          ),
-        ),
-      ).toThrow("no api");
     });
   });
 });

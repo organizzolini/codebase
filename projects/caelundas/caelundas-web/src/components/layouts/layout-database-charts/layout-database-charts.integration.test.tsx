@@ -18,6 +18,7 @@ import {
   findToolbar,
   pickCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
+import { readMetricTree } from "../../../../testing/calendar/calendar-tree";
 import { LayoutGroupsSpy } from "../../../../testing/layout-groups-spy";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
@@ -36,12 +37,12 @@ function createProperties(): MetricLayoutProperties {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
+    tree: null,
   };
 }
 
@@ -85,8 +86,7 @@ describe("charts layout", () => {
       expect(
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
-      // The route loader reads the top level once, and the layout reads it again until it takes the loader's tree.
-      expect(groupPages).toHaveLength(2);
+      expect(groupPages).toHaveLength(1);
       expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
       expect(groupPages[0]?.extras?.metrics).toContain("events");
       expect(eventPages).toHaveLength(0);
@@ -100,10 +100,8 @@ describe("charts layout", () => {
       await findBar("March 2026: 3");
 
       expect(
-        readServedApi()
-          .requests.groupPages.map((read) => read.parents ?? [])
-          .toSorted((left, right) => left.length - right.length),
-      ).toStrictEqual([[], [], [year]]);
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], [year]]);
       expect(screen.queryAllByRole("button", { name: /^2026:/u })).toHaveLength(
         0,
       );
@@ -115,20 +113,19 @@ describe("charts layout", () => {
       await findBar("March 2026: 3");
 
       expect(
-        readServedApi()
-          .requests.groupPages.map((read) => read.parents ?? [])
-          .toSorted((left, right) => left.length - right.length),
-      ).toStrictEqual([[], [], [year], [year]]);
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], [year]]);
     });
 
     it("renders without writing the open groups again on a rerender that changes nothing", async () => {
       serveCalendarApi();
 
       const onDispatch = vi.fn<() => void>();
-      const properties = {
+      const loaded = {
         ...createProperties(),
         grouping: [{ field: "year" }, { field: "month" }],
       };
+      const properties = { ...loaded, tree: await readMetricTree(loaded) };
       const { rerender } = renderWithCatalog(
         <LayoutGroupsSpy onDispatch={onDispatch}>
           <LayoutDatabaseCharts {...properties} />
@@ -157,6 +154,30 @@ describe("charts layout", () => {
 
       expect(onDispatch).toHaveBeenCalledTimes(written);
       expect(readServedApi().requests.groupPages).toHaveLength(read);
+    });
+
+    it("offers a Retry when a group's subgroups could not be read, and Retry reads only them again", async () => {
+      await renderCalendarRoute(
+        createLevelsLink("charts", { metrics: ["events"] }),
+      );
+
+      const bar = await findBar("2026: 4");
+
+      readServedApi().fail("blip");
+      fireEvent.click(bar);
+
+      await screen.findByText(
+        /Some of the charts could not be loaded: .*blip/u,
+      );
+      readServedApi().recover();
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+      await findBar("March 2026: 3");
+
+      expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+      expect(
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], ["/0:2026"], ["/0:2026"]]);
     });
 
     it("measures the period before when the link compares", async () => {
@@ -365,10 +386,22 @@ describe("charts layout", () => {
     "shares which groups are open with every layout under one provider",
     async () => {
       serveCalendarApi();
+
+      // Each chart list draws from a tree of its own, as each reads its own groups.
+      const properties = createProperties();
+      const first = await readMetricTree(properties);
+      const second = await readMetricTree(properties);
+
       renderWithCatalog(
         <LayoutGroupsProvider>
-          <LayoutDatabaseCharts {...createProperties()} />
-          <LayoutDatabaseCharts {...createProperties()} />
+          <LayoutDatabaseCharts
+            {...properties}
+            tree={first}
+          />
+          <LayoutDatabaseCharts
+            {...properties}
+            tree={second}
+          />
         </LayoutGroupsProvider>,
       );
 

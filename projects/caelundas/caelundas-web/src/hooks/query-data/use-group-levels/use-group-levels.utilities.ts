@@ -9,6 +9,7 @@ import type {
   LoadedGroup,
   PageData,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventFilterGroupInput,
@@ -17,6 +18,7 @@ import type {
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
+  KeptStore,
   LoadedEvents,
   LoadedLevel,
   RegisteredGroup,
@@ -32,25 +34,7 @@ export function applyEvents(
   key: string,
   entry: Readonly<{ parent: string; read: LoadedEvents }>,
 ): GroupLevelsStore {
-  const base = previous.key === key ? previous : emptyStore(key);
-  const kept = base.events.get(entry.parent);
-
-  if (kept === undefined) {
-    return {
-      ...base,
-      events: new Map(base.events).set(entry.parent, entry.read),
-    };
-  }
-
-  return entry.read.page.page > kept.page.page
-    ? {
-        ...base,
-        events: new Map(base.events).set(entry.parent, {
-          ...entry.read,
-          events: [...kept.events, ...entry.read.events],
-        }),
-      }
-    : base;
+  return mergeEvents(previous.key === key ? previous : emptyStore(key), entry);
 }
 
 /**
@@ -123,6 +107,38 @@ export function findMissing(
 }
 
 /**
+ * What is kept with a page of a group's events added, when the events are of the tree kept; any other tree's change nothing.
+ */
+export function keepEvents(
+  previous: KeptStore,
+  tree: GroupTree,
+  entry: Readonly<{ parent: string; read: LoadedEvents }>,
+): KeptStore {
+  return previous.tree === tree
+    ? {
+        ...previous,
+        store: mergeEvents(previous.store, entry),
+      }
+    : previous;
+}
+
+/**
+ * What is kept with pages added, when the pages are of the tree kept; any other tree's change nothing.
+ */
+export function keepPages(
+  previous: KeptStore,
+  tree: GroupTree,
+  pages: readonly GroupPageRead[],
+): KeptStore {
+  return previous.tree === tree
+    ? {
+        ...previous,
+        store: mergePages(previous.store, pages),
+      }
+    : previous;
+}
+
+/**
  * The id and level of every group a layout draws, at every level, in the order of the tree.
  */
 export function listLoadedGroups(groups: readonly RegisteredGroup[]): {
@@ -141,6 +157,33 @@ export function listLoadedGroups(groups: readonly RegisteredGroup[]): {
   }
 
   return { ids, levels };
+}
+
+/**
+ * The store with a page of a group's events added, on the same query: a page that is not later changes nothing.
+ */
+export function mergeEvents(
+  base: GroupLevelsStore,
+  entry: Readonly<{ parent: string; read: LoadedEvents }>,
+): GroupLevelsStore {
+  const kept = base.events.get(entry.parent);
+
+  if (kept === undefined) {
+    return {
+      ...base,
+      events: new Map(base.events).set(entry.parent, entry.read),
+    };
+  }
+
+  return entry.read.page.page > kept.page.page
+    ? {
+        ...base,
+        events: new Map(base.events).set(entry.parent, {
+          ...entry.read,
+          events: [...kept.events, ...entry.read.events],
+        }),
+      }
+    : base;
 }
 
 /**
@@ -199,6 +242,13 @@ export function readOpened(pages: readonly GroupPageRead[]): string[] {
 }
 
 /**
+ * What a hook keeps of a tree when it starts from it: the levels and events the load read, and none for no tree.
+ */
+export function startKept(tree: GroupTree | null, serial: number): KeptStore {
+  return { serial, store: tree?.store ?? emptyStore(""), tree };
+}
+
+/**
  * A thrown value as an error.
  */
 export function toError(reason: unknown): Error {
@@ -226,7 +276,6 @@ export function toGroupLevelsQuery(
 
   return {
     days: options.days,
-    disabled: options.grouping.length === 0,
     extras: options.extras,
     filter: options.filter ?? null,
     grouping: toEventGroupingInput(options.grouping),
@@ -235,6 +284,20 @@ export function toGroupLevelsQuery(
     select: options.select,
     sort: sort.length > 0 ? sort : undefined,
   };
+}
+
+/**
+ * Each level a store holds, as the read that brought it: its parent, groups and page.
+ */
+export function toLevelReads(store: GroupLevelsStore): GroupPageRead[] {
+  const reads: GroupPageRead[] = [];
+
+  // A loop rather than a callback keeps the call stack flat.
+  for (const [parent, level] of store.levels) {
+    reads.push({ nodes: [...level.nodes], page: level.page, parent });
+  }
+
+  return reads;
 }
 
 /**

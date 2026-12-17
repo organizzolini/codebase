@@ -1,4 +1,3 @@
-import { toEventFilterInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import {
   getLayoutDays,
   toDays,
@@ -6,7 +5,6 @@ import {
 import { CALENDAR_PAGE_SIZE } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 import { toGroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.utilities";
 
-import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventFilterGroupInput,
@@ -42,24 +40,6 @@ export function toCalendarInputQuery(
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
     sort,
-  });
-}
-
-/**
- * What the calendar's groups are read by: the days read, the filter, grouping and sort, counted days, and calendar-sized pages. None without a grouping.
- */
-export function toCalendarQuery(
-  options: Readonly<{
-    anchor: Date;
-    filter?: EventFilterQuery | undefined;
-    grouping: readonly EventGroupLevelInput[];
-    layout: GridLayoutName;
-    sort?: readonly QuerySortLevel[] | undefined;
-  }>,
-): GroupLevelsQuery {
-  return toCalendarInputQuery({
-    ...options,
-    filter: toEventFilterInput(options.filter),
   });
 }
 

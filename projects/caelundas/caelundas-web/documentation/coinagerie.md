@@ -179,7 +179,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **radial**: A radialGradient SVG fill, the star glow and ground shading drawn behind the night sky.
 - **radius**:
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own PNG icon via a door emoji.
-- **refetch**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
 - **sagittarius**:
@@ -221,7 +220,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
 - **twin**:
 - **typhon**: Centaur body name that no code in this project uses, so it survives only as a glossary entry.
-- **unasked**:
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
 - **under**:

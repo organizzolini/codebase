@@ -420,6 +420,56 @@ describe(readGroupTree, () => {
     expect(asked).toBeLessThan(open.length);
   });
 
+  it("stops reading the pages of one group once a read of another has failed", async () => {
+    const pagesAsked: string[] = [];
+    const slow = "/0:2026-03/1:2026-03-01";
+    const failing = "/0:2026-03/1:2026-03-02";
+
+    serveGraphqlApi(
+      caelundasApi.query(GroupPagesDocument, () =>
+        HttpResponse.json({ data: { eventGroupPages: [] } }),
+      ),
+      caelundasApi.query(EventPageDocument, async ({ variables }) => {
+        if (variables.parent === failing) {
+          return HttpResponse.json({
+            errors: [{ message: "The events are down" }],
+          });
+        }
+
+        pagesAsked.push(
+          `${variables.parent ?? ""}:${String(variables.page?.page ?? 1)}`,
+        );
+        await delay(30);
+
+        return HttpResponse.json({
+          data: {
+            eventPage: {
+              nodes: [],
+              pageInfo: {
+                count: 5,
+                limit: 100,
+                page: variables.page?.page ?? 1,
+              },
+              totalCount: 0,
+            },
+          },
+        });
+      }),
+    );
+
+    await expect(
+      readGroupTree(toQuery(["month", "day"]), {
+        isEveryPage: true,
+        open: [slow, failing],
+      }),
+    ).rejects.toThrow("The events are down");
+
+    // Let any worker that did not stop read on.
+    await delay(200);
+
+    expect(pagesAsked).toStrictEqual([`${slow}:1`]);
+  });
+
   it("fails when a read fails", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
 

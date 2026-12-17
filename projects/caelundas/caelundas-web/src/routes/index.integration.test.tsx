@@ -18,6 +18,7 @@ import { createLevelsLink } from "../../testing/calendar/calendar-links";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
+  findDayCell,
   findDisplayRow,
   findDisplaySymbol,
   findMonthEvent,
@@ -34,7 +35,7 @@ import {
   filterLink,
   tagRule,
 } from "../../testing/event-filters";
-import { renderCalendarRoute } from "../../testing/render-route";
+import { readOpenLink, renderCalendarRoute } from "../../testing/render-route";
 import { setViewportWidth } from "../../testing/viewport";
 import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
 import { getRouter } from "../router";
@@ -111,6 +112,39 @@ async function findPillTrigger(): Promise<HTMLElement> {
   return within(event.closest("li") ?? document.body).getByTestId(
     "event-query-trigger",
   );
+}
+
+// The year the levels link opens, when it opens one: its first level's id.
+const YEAR = "/0:2026";
+
+/**
+ * The parents the group page requests named, the top level first.
+ */
+function readGroupParents(): string[][] {
+  return readServedApi()
+    .requests.groupPages.map((read) => [read.parents ?? []].flat())
+    .toSorted((left, right) => left.length - right.length);
+}
+
+/**
+ * Waits for the load to land and the reads in flight to answer, then pauses to catch a late read.
+ */
+async function settle(): Promise<void> {
+  await waitFor(() => {
+    expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
+      "false",
+    );
+  }, BUILDER_WAIT);
+  await waitFor(() => {
+    const { inFlight } = readServedApi();
+
+    expect(inFlight.eventPages + inFlight.groupPages).toBe(0);
+  }, BUILDER_WAIT);
+
+  // The mocked API cannot say that no read is still to come, so this pause is there to catch a late one.
+  await new Promise((resolve) => {
+    setTimeout(resolve, 500);
+  });
 }
 
 describe("index", () => {
@@ -1256,6 +1290,249 @@ describe("index", () => {
       }, BUILDER_WAIT);
 
       expect(readServedApi().requests.eventPages).toHaveLength(loads);
+    });
+  });
+
+  describe("groups the loader read", () => {
+    const columns = encodeURIComponent(JSON.stringify(["name", "duration"]));
+
+    // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
+    const tags = encodeURIComponent(
+      JSON.stringify([{ field: "tag:tag-aspect" }, { field: "tag:tag-body" }]),
+    );
+    const SIMPLE = "/0:tag-simple";
+    const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
+
+    it.each([
+      [
+        "month",
+        `/?layout=month&layout.date=2026-03-04&group=${tags}${openSimple}`,
+        SIMPLE,
+        /^Mars/u,
+      ],
+      [
+        "timeline",
+        `/?layout=timeline&layout.date=2026-03-04&group=${tags}${openSimple}`,
+        SIMPLE,
+        /^Mars/u,
+      ],
+      [
+        "table",
+        createLevelsLink("table", {
+          extra: `&select.columns=${columns}`,
+          open: [YEAR],
+        }),
+        YEAR,
+        /March/u,
+      ],
+      [
+        "charts",
+        createLevelsLink("charts", {
+          extra: `&select.metrics=${encodeURIComponent('["events"]')}`,
+          open: [YEAR],
+        }),
+        YEAR,
+        /March/u,
+      ],
+      [
+        "totals",
+        createLevelsLink("totals", {
+          extra: `&select.metrics=${encodeURIComponent('["events"]')}`,
+          open: [YEAR],
+        }),
+        YEAR,
+        /March/u,
+      ],
+    ] as const)(
+      "draws the open groups of a %s link, and their children, from the loader's tree, and sends no request after the load",
+      async (_layout, link, opened, child) => {
+        await renderCalendarRoute(link);
+        await waitFor(() => {
+          expect([
+            ...screen.queryAllByRole("button", { name: child }),
+            ...screen.queryAllByText(child),
+          ]).not.toHaveLength(0);
+        }, BUILDER_WAIT);
+        await settle();
+
+        // One request for the top level and one for the open group, the loader's: the layout's own would add more.
+        expect(readGroupParents()).toStrictEqual([[], [opened]]);
+        expect(
+          readServedApi().requests.eventPages.filter(
+            (read) => read.parent !== null && read.parent !== undefined,
+          ),
+        ).toHaveLength(0);
+        expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
+        expect(readOpenLink()).toStrictEqual([opened]);
+      },
+      BUILDER_TEST.timeout,
+    );
+
+    it.each(["charts", "totals"] as const)(
+      "sends the %s no group request but the loader's own for the Compare toggle and for another metric, one load each",
+      async (layout) => {
+        await renderCalendarRoute(
+          createLevelsLink(layout, {
+            // A date grouping rules the comparison out, so the levels are tags.
+            group: [{ field: "tag:tag-aspect" }, { field: "tag:tag-body" }],
+            metrics: ["events", "unique-names"],
+            open: [SIMPLE],
+          }),
+        );
+        await settle();
+
+        expect(readGroupParents()).toStrictEqual([[], [SIMPLE]]);
+
+        fireEvent.click(await findDisplayRow("Compare to previous period"));
+        await waitFor(() => {
+          expect(readServedApi().requests.metrics).toHaveLength(2);
+        }, BUILDER_WAIT);
+        await settle();
+
+        expect(readGroupParents()).toStrictEqual([[], [], [SIMPLE], [SIMPLE]]);
+
+        fireEvent.click(
+          screen.getByRole("button", { name: "Unique names options" }),
+        );
+        fireEvent.click(
+          await screen.findByRole("menuitem", { name: "Remove" }),
+        );
+        await waitFor(() => {
+          expect(readServedApi().requests.metrics).toHaveLength(3);
+        }, BUILDER_WAIT);
+        await settle();
+
+        expect(readGroupParents()).toStrictEqual([
+          [],
+          [],
+          [],
+          [SIMPLE],
+          [SIMPLE],
+          [SIMPLE],
+        ]);
+      },
+      BUILDER_TEST.timeout,
+    );
+
+    it("sends one group request for a group expanded, writes it to the link, and reads nothing else again", async () => {
+      await renderCalendarRoute(createLevelsLink("table"));
+      await settle();
+
+      const { tagRoots } = readServedApi().requests;
+      const reads = readServedApi().requests.groupPages.length;
+      const loads = vi.mocked(loadCalendar).mock.calls.length;
+
+      expect(readGroupParents()).toStrictEqual([[]]);
+
+      fireEvent.click(
+        await within(screen.getByTestId("layout-database-table")).findByRole(
+          "button",
+          { name: /2026/u },
+        ),
+      );
+      await within(screen.getByTestId("layout-database-table")).findByRole(
+        "button",
+        { name: /March/u },
+      );
+      await settle();
+
+      expect(readGroupParents()).toStrictEqual([[], [YEAR]]);
+      expect(readServedApi().requests.groupPages).toHaveLength(reads + 1);
+      expect(readServedApi().requests.tagRoots).toStrictEqual(tagRoots);
+      expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
+      expect(readOpenLink()).toStrictEqual([YEAR]);
+    });
+
+    it("ends with a group open and its children drawn when it was opened while a month's reload ran", async () => {
+      const body = encodeURIComponent(
+        JSON.stringify([{ field: "tag:tag-body" }]),
+      );
+
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-04&group=${body}`,
+        { api: { groupPagesDelay: 300 } },
+      );
+
+      const early = await findDayCell("2026-03-16");
+
+      await settle();
+
+      const first = vi.mocked(loadCalendar).mock.calls.length;
+      const reloaded = getRenderedRouter().navigate({
+        search: (previous) => ({ ...previous, "layout.date": "2026-03-05" }),
+        to: "/",
+      });
+
+      // The pill is pressed while the reload's groups are still on their way.
+      fireEvent.click(
+        within(early).getByRole("button", { name: "Mercury, 1 events" }),
+      );
+      await reloaded;
+      await settle();
+
+      expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(1);
+
+      // The group's events are read once after that load, by the page, not again by the layout.
+      expect(
+        readServedApi().requests.eventPages.filter(
+          (read) => read.parent === "/0:tag-mercury",
+        ),
+      ).toHaveLength(1);
+
+      await waitFor(() => {
+        expect(
+          within(early).getAllByTestId("calendar-event-pill"),
+        ).toHaveLength(1);
+      }, BUILDER_WAIT);
+
+      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:tag-mercury"]);
+    });
+
+    it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
+      await renderCalendarRoute(createLevelsLink("month"), {
+        api: { groupPagesDelay: 300 },
+      });
+      await settle();
+
+      await pickCalendarLayout("Table");
+
+      const table = await screen.findByTestId("layout-database-table");
+
+      expect(table.getAttribute("aria-busy")).toBe("true");
+      expect(within(table).queryByRole("button", { name: /2026/u })).toBeNull();
+
+      await within(table).findByRole("button", { name: /2026/u }, BUILDER_WAIT);
+
+      expect(table.getAttribute("aria-busy")).toBeNull();
+    });
+
+    it("renders the second page's groups when the Page strip moves to it", async () => {
+      const days = encodeURIComponent(JSON.stringify([{ field: "day" }]));
+
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${days}&limit=1`,
+      );
+
+      const table = await screen.findByTestId("layout-database-table");
+      const [firstGroup] = await within(table).findAllByRole("button", {
+        expanded: false,
+      });
+      const firstName = firstGroup?.textContent;
+
+      fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
+      await waitFor(() => {
+        const [shown] = within(table).queryAllByRole("button", {
+          expanded: false,
+        });
+
+        expect(shown?.textContent).toBeDefined();
+        expect(shown?.textContent).not.toBe(firstName);
+      }, BUILDER_WAIT);
+      await settle();
+
+      expect(
+        readServedApi().requests.groupPages.map((read) => read.page?.page),
+      ).toStrictEqual([1, 2]);
     });
   });
 });

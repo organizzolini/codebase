@@ -2,25 +2,25 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import { readCalendarTree } from "../../../../testing/calendar/calendar-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
+import { toMetricInputQuery } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-metric-query.utilities";
 import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
 import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
-import { toMetricQuery } from "../use-layout-metrics/use-layout-metrics.utilities";
 
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
 
-import type { UseLayoutMetricsOptions } from "../use-layout-metrics/use-layout-metrics.types";
+import type { MetricLayoutOptions } from "../../../components/layouts/layout-database-metrics/metrics-layout.types";
+import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
 import type { UseLayoutDatabaseTotalsData } from "./use-layout-database-totals.types";
 
-function createOptions(): UseLayoutMetricsOptions {
+function createOptions(): MetricLayoutOptions {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
@@ -29,16 +29,32 @@ function createOptions(): UseLayoutMetricsOptions {
   };
 }
 
+/** The tree the load reads for the layout's options. */
+async function readTree(options: MetricLayoutOptions): Promise<GroupTree> {
+  const { days, readMetrics } = options.loadedMetrics;
+
+  return readCalendarTree(
+    toMetricInputQuery({
+      compare: options.compare,
+      days,
+      filter: null,
+      grouping: options.grouping,
+      readMetrics,
+      sort: options.sort,
+    }),
+  );
+}
+
 /** What the layout's component reads and hands down, in its order. */
 function useData(
-  options: UseLayoutMetricsOptions,
+  options: MetricLayoutOptions,
+  tree: GroupTree,
 ): UseLayoutDatabaseTotalsData {
   const open = useLayoutOpen();
-  const read = useLayoutMetrics(options);
-  const query = toMetricQuery({ ...options, ...read });
-  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+  const read = options.loadedMetrics;
+  const levels = useGroupLevels(tree, open.read, open.prune);
 
-  useLayoutSync({ levels, open, query });
+  useLayoutSync({ levels, open, query: tree.query });
 
   const grouped = useLayoutMetricGroups(levels, {
     open,
@@ -55,8 +71,9 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
+    const tree = await readTree(options);
     const { result } = renderHook(
-      () => useLayoutDatabaseTotals(useData(options)),
+      () => useLayoutDatabaseTotals(useData(options, tree)),
       {
         wrapper: MetricCatalogFixture,
       },
@@ -66,15 +83,9 @@ describe(useLayoutDatabaseTotals, () => {
       cards: [expect.objectContaining({ total: expect.anything() as unknown })],
       data: createLoadedMetrics().data,
       expanded: new Set<string>(),
-      groups: [],
-      isLoading: true,
+      groups: [expect.objectContaining({ id: "/0:2026" }) as unknown],
       readError: null,
-      status: "ready",
       toggle: expect.any(Function) as () => void,
-    });
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
     });
   });
 
@@ -84,8 +95,9 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
+    const tree = await readTree(options);
     const { result } = renderHook(
-      () => useLayoutDatabaseTotals(useData(options)),
+      () => useLayoutDatabaseTotals(useData(options, tree)),
       {
         wrapper: MetricCatalogFixture,
       },
@@ -112,8 +124,9 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
+    const tree = await readTree(options);
     const { result } = renderHook(
-      () => useLayoutDatabaseTotals(useData(options)),
+      () => useLayoutDatabaseTotals(useData(options, tree)),
       {
         wrapper: MetricCatalogFixture,
       },

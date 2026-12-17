@@ -92,15 +92,17 @@ async function drainEvents(
 ): Promise<void> {
   const { isEveryPage, queue } = options;
   const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  // A read of another worker may fail at any await, which narrowing the flag in place would hide.
+  const isStopped = (): boolean => held.isFailed;
 
   try {
     for (
       let parent = queue.shift();
-      parent !== undefined && !held.isFailed;
+      parent !== undefined && !isStopped();
       parent = queue.shift()
     ) {
-      // The events of one group are read in order, as a page's place is only known from the one before.
-      for (let count = 1, page = 1; page <= count; page += 1) {
+      // The events of one group are read in order, as a page's place is only known from the one before; a read that failed elsewhere ends them.
+      for (let count = 1, page = 1; page <= count && !isStopped(); page += 1) {
         const read = await findEventPage({
           ...query,
           page: { limit, page },

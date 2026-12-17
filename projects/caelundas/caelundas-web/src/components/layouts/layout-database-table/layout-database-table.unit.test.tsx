@@ -8,6 +8,7 @@ import {
   groupKey,
 } from "../../../../testing/calendar/calendar-builders";
 import { LayoutGroupsContext } from "../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { emptyStore } from "../../../hooks/query-data/use-group-levels/use-group-levels.utilities";
 import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provider/layout-groups-provider";
 
 import { LayoutDatabaseTable } from "./layout-database-table";
@@ -19,6 +20,7 @@ import type {
   LoadedGroup,
   PageData,
 } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
@@ -30,6 +32,12 @@ vi.mock(
   import("../../../hooks/query-data/use-group-levels/use-group-levels"),
   () => ({ useGroupLevels }),
 );
+
+// The levels are mocked, so what the load read for them is only that there was a tree.
+const LOADED_TREE: GroupTree = {
+  query: { days: ["2026-03-01", "2026-03-31"] },
+  store: emptyStore(""),
+};
 
 const FACETS = [
   facet({
@@ -114,7 +122,6 @@ function levels(
     error: null,
     expandAll: vi.fn(),
     groups,
-    isLoading: false,
     loadMore: vi.fn(),
     loadMoreEvents,
     pages: new Map(),
@@ -139,6 +146,7 @@ function renderTable(
       grouping={[]}
       onNavigationChange={() => {}}
       timeZone="UTC"
+      tree={LOADED_TREE}
       {...properties}
     />,
   );
@@ -162,6 +170,7 @@ describe(LayoutDatabaseTable, () => {
         grouping={[]}
         onNavigationChange={() => {}}
         timeZone="UTC"
+        tree={null}
       />,
     );
 
@@ -170,26 +179,9 @@ describe(LayoutDatabaseTable, () => {
     );
   });
 
-  it("hands up where the top level's page stands, once it is read", () => {
-    const onPageChange = vi.fn();
-    const page: PageData = { count: 2, limit: 1, page: 1, total: 2 };
-
-    useGroupLevels.mockReturnValue({
-      ...levels([leaf("/0:aspect", [FIRST])]),
-      pages: new Map([["", page]]),
-    });
-    renderTable({ onPageChange });
-
-    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(page);
-  });
-
-  it("shows the loading state while the first groups are read", () => {
-    useGroupLevels.mockReturnValue({
-      ...levels([]),
-      groups: null,
-      isLoading: true,
-    });
-    renderTable();
+  it("shows the loading state while a grouped table has no tree from the load", () => {
+    useGroupLevels.mockReturnValue({ ...levels([]), groups: null });
+    renderTable({ grouping: [{ field: "tag:type" }], tree: null });
 
     expect(
       screen.getByTestId("layout-database-table").getAttribute("aria-busy"),
@@ -286,6 +278,7 @@ describe(LayoutDatabaseTable, () => {
       grouping: [{ field: "tag:type" }],
       onNavigationChange: () => {},
       timeZone: "UTC",
+      tree: LOADED_TREE,
     };
 
     render(
@@ -354,6 +347,7 @@ describe(LayoutDatabaseTable, () => {
             grouping={[]}
             onNavigationChange={() => {}}
             timeZone="UTC"
+            tree={LOADED_TREE}
             {...extra}
           />
         </LayoutGroupsProvider>
@@ -405,29 +399,17 @@ describe(LayoutDatabaseTable, () => {
       expect(loadMoreEvents).toHaveBeenCalledExactlyOnceWith("/0:aspect");
     });
 
-    it("reads its groups again only when the query really changes", () => {
+    it("draws from the tree the load read, whatever the link's own columns and days say", () => {
       const grouping = [{ field: "tag:type" }];
       const { rerender } = render(tree(many, { grouping }));
 
-      rerender(tree([...many], { grouping }));
       rerender(
-        tree(
-          many.map((record) => ({ ...record })),
-          { grouping },
-        ),
+        tree(many, { columns: ["name"], grouping, lastDay: "2026-03-29" }),
       );
 
-      const keys = useGroupLevels.mock.calls.map(([query]) =>
-        JSON.stringify(query),
-      );
-
-      expect(new Set(keys).size).toBe(1);
-
-      rerender(tree(many, { grouping, lastDay: "2026-03-29" }));
-
-      expect(JSON.stringify(useGroupLevels.mock.lastCall?.[0])).not.toBe(
-        keys[0],
-      );
+      expect(
+        useGroupLevels.mock.calls.every(([given]) => given === LOADED_TREE),
+      ).toBe(true);
     });
 
     it("lists only the groups the API read", () => {

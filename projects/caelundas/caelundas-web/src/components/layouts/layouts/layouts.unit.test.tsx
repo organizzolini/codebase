@@ -5,6 +5,7 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
+import { readMetricTree } from "../../../../testing/calendar/calendar-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 
@@ -23,6 +24,7 @@ describe(Layouts, () => {
         onDateChange={() => {}}
         spanning={[]}
         timeZone="America/New_York"
+        tree={null}
       />,
     );
 
@@ -40,6 +42,7 @@ describe(Layouts, () => {
       onDateChange: () => {},
       spanning: [],
       timeZone: "America/New_York",
+      tree: null,
     };
     const { rerender } = renderWithCatalog(
       <Layouts
@@ -79,17 +82,27 @@ describe(Layouts, () => {
     "draws the %s layout, and keeps the toolbar, over the table's days",
     async (layout, testId) => {
       serveCalendarApi();
+
+      const grouping = [{ field: "tag:body" }];
+      const loadedMetrics = createLoadedMetrics();
+      const tree = await readMetricTree({
+        compare: true,
+        grouping,
+        loadedMetrics,
+      });
+
       renderWithCatalog(
         <Layouts
           anchor={new Date("2026-03-01T12:00:00.000Z")}
           events={[]}
           facets={[]}
-          grouping={[{ field: "tag:body" }]}
+          grouping={grouping}
           layout={layout}
-          loadedMetrics={createLoadedMetrics()}
+          loadedMetrics={loadedMetrics}
           onDateChange={() => {}}
           spanning={[]}
           timeZone="America/New_York"
+          tree={tree}
           compare
         />,
       );
@@ -97,14 +110,21 @@ describe(Layouts, () => {
       expect(screen.getByTestId(testId)).toBeDefined();
       expect(screen.getByTestId("calendar-toolbar")).toBeDefined();
 
-      // The groups are read comparing, and the load's metrics are not read again.
-      await waitFor(() => {
-        expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
-          compareToPrevious: true,
-          metrics: ["events"],
-        });
+      // The groups were read comparing, by the load, and nothing is read again.
+      expect(readServedApi().requests.groupPages).toHaveLength(1);
+      expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
+        compareToPrevious: true,
+        metrics: ["events"],
       });
 
+      await waitFor(() => {
+        expect(
+          screen.queryAllByTestId("metric-chart").length +
+            screen.queryAllByTestId("totals-card").length,
+        ).toBeGreaterThan(0);
+      });
+
+      expect(readServedApi().requests.groupPages).toHaveLength(1);
       expect(readServedApi().requests.metrics).toHaveLength(0);
     },
   );
@@ -136,6 +156,7 @@ describe(Layouts, () => {
           onDateChange={onDateChange}
           spanning={[]}
           timeZone="America/New_York"
+          tree={null}
         />,
       );
 
@@ -182,6 +203,7 @@ describe(Layouts, () => {
           onDateChange={() => {}}
           spanning={[]}
           timeZone="America/New_York"
+          tree={null}
         />,
       );
     }

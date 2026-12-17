@@ -16,14 +16,14 @@ export function useLayoutDatabaseTotals(
   data: Readonly<UseLayoutDatabaseTotalsData>,
 ): UseLayoutDatabaseTotalsResult {
   const { grouped, levels, read } = data;
-  const { expanded, groups, hasLoaded, toggle } = grouped;
+  const { expanded, groups, toggle } = grouped;
 
   // 🪝 Hooks
   const { toTotalsCards } = useTotals();
   const { catalog } = useMetricCatalog();
 
   // 🏗 Setup
-  const cards = toTotalsCards(read.data?.total ?? [], catalog.bySlug);
+  const cards = toTotalsCards(read.data.total, catalog.bySlug);
 
   // 💪 Handlers
 
@@ -35,9 +35,7 @@ export function useLayoutDatabaseTotals(
     data: read.data,
     expanded,
     groups,
-    isLoading: levels.isLoading && !hasLoaded,
     readError: levels.error,
-    status: read.status,
     toggle,
   };
 }

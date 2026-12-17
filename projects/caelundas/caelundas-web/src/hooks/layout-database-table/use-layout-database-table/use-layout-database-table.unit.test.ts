@@ -9,7 +9,6 @@ import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/us
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../query/use-group-query/hooks/use-table-columns/use-table-columns";
 import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows";
-import { useTableQuery } from "../use-table-query/use-table-query";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
@@ -26,7 +25,6 @@ const { LEVELS } = vi.hoisted(() => ({
     error: null,
     expandAll: vi.fn(),
     groups: [],
-    isLoading: false,
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),
     pages: new Map(),
@@ -60,8 +58,7 @@ function useTableParts(
 ): UseLayoutDatabaseTableData {
   const columns = useTableColumns(properties);
   const open = useLayoutOpen();
-  const { query } = useTableQuery(properties, columns);
-  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+  const levels = useGroupLevels(properties.tree, open.read, open.prune);
 
   return { columns, tableRows: useTableRows(properties, { levels, open }) };
 }
@@ -106,6 +103,7 @@ function renderTable(
       grouping: [],
       onNavigationChange: () => {},
       timeZone: "UTC",
+      tree: null,
       ...properties,
     }),
   );
@@ -120,6 +118,7 @@ describe(useLayoutDatabaseTable, () => {
       grouping: [],
       onNavigationChange: () => {},
       timeZone: "UTC",
+      tree: null,
     };
     const { result } = renderHook(() =>
       useLayoutDatabaseTable(options, useTableParts(options)),
@@ -149,6 +148,7 @@ describe(useLayoutDatabaseTable, () => {
         grouping,
         onNavigationChange,
         timeZone: "UTC",
+        tree: null,
       }),
     );
     const first = result.current;

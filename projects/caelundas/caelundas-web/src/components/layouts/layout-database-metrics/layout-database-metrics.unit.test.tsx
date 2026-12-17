@@ -5,8 +5,10 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
+import { readCalendarTree } from "../../../../testing/calendar/calendar-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
+import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metric-query.utilities";
 
 import {
   EMPTY_CATALOG,
@@ -25,13 +27,13 @@ function createProperties(
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     className: "metric-layout",
-    filter: undefined,
     grouping: [{ field: "tag:body" }],
     layout,
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
+    tree: null,
     ...change,
   };
 }
@@ -95,16 +97,23 @@ describe(LayoutDatabaseMetrics, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    render(
-      renderMetrics(
-        createProperties("charts", {
-          loadedMetrics: createLoadedMetrics({
-            metrics: ["progressive-events"],
-            readMetrics: ["progressive-events"],
-          }),
-        }),
-      ),
+
+    const loadedMetrics = createLoadedMetrics({
+      metrics: ["progressive-events"],
+      readMetrics: ["progressive-events"],
+    });
+    const tree = await readCalendarTree(
+      toMetricInputQuery({
+        compare: false,
+        days: loadedMetrics.days,
+        filter: null,
+        grouping: [{ field: "tag:body" }],
+        readMetrics: loadedMetrics.readMetrics,
+        sort: undefined,
+      }),
     );
+
+    render(renderMetrics(createProperties("charts", { loadedMetrics, tree })));
 
     await screen.findByRole("heading", { name: "Progressive events" });
 

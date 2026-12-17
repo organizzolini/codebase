@@ -1,13 +1,18 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { startKept } from "../../use-group-levels.utilities";
 import { useGroupLevelStore } from "../use-group-level-store/use-group-level-store";
 
 import { usePruneOpenGroups } from "./use-prune-open-groups";
 
 import type { GroupPageRead } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
 
-const DAYS: readonly [string, string] = ["2026-03-01", "2026-03-31"];
+const TREE: GroupTree = {
+  query: { days: ["2026-03-01", "2026-03-31"] },
+  store: startKept(null, 0).store,
+};
 
 /**
  * A page of a level holding the groups given, out of `total`.
@@ -35,9 +40,7 @@ function level(
 describe(usePruneOpenGroups, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      usePruneOpenGroups(
-        useGroupLevelStore({ days: DAYS }, new Set(), undefined),
-      ),
+      usePruneOpenGroups(useGroupLevelStore(TREE, new Set(), undefined)),
     );
 
     expect(result.current).toStrictEqual({
@@ -50,7 +53,7 @@ describe(usePruneOpenGroups, () => {
     const { result } = renderHook(() =>
       usePruneOpenGroups(
         useGroupLevelStore(
-          { days: DAYS },
+          TREE,
           new Set(["/0:a", "/0:a/1:gone", "/0:gone"]),
           onOpenChange,
         ),
@@ -70,7 +73,7 @@ describe(usePruneOpenGroups, () => {
     const onOpenChange = vi.fn<(open: string[]) => void>();
     const { result } = renderHook(() =>
       usePruneOpenGroups(
-        useGroupLevelStore({ days: DAYS }, new Set(["/0:later"]), onOpenChange),
+        useGroupLevelStore(TREE, new Set(["/0:later"]), onOpenChange),
       ),
     );
 

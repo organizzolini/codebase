@@ -1,24 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  toEventFilterInput,
-  toEventGroupingInput,
-} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { toEventGroupingInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 
-import { toCalendarQuery } from "./use-layout-calendar.utilities";
+import { toCalendarInputQuery } from "./use-layout-calendar.utilities";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const GROUPING = [{ field: "year" }];
 
-describe(toCalendarQuery, () => {
+describe(toCalendarInputQuery, () => {
   it("asks for the whole query, grouped by the month's grouping", () => {
     expect(
-      toCalendarQuery({ anchor: ANCHOR, grouping: GROUPING, layout: "month" }),
+      toCalendarInputQuery({
+        anchor: ANCHOR,
+        grouping: GROUPING,
+        layout: "month",
+      }),
     ).toStrictEqual({
       days: ["2026-02-21", "2026-04-15"],
-      disabled: false,
       extras: { days: true },
-      filter: toEventFilterInput(undefined),
+      filter: null,
       grouping: toEventGroupingInput(GROUPING),
       page: 1,
       pageSize: 500,
@@ -29,7 +29,7 @@ describe(toCalendarQuery, () => {
 
   it("reads the days around the month, week and day the calendar shows", () => {
     const days = (layout: "day" | "month" | "week"): unknown =>
-      toCalendarQuery({ anchor: ANCHOR, grouping: GROUPING, layout }).days;
+      toCalendarInputQuery({ anchor: ANCHOR, grouping: GROUPING, layout }).days;
 
     expect(days("month")).toStrictEqual(["2026-02-21", "2026-04-15"]);
     expect(days("week")).toStrictEqual(["2026-02-28", "2026-03-08"]);
@@ -37,7 +37,7 @@ describe(toCalendarQuery, () => {
   });
 
   it("counts each group's events on every day, and reads no selection, in pages as large as a calendar's", () => {
-    const query = toCalendarQuery({
+    const query = toCalendarInputQuery({
       anchor: ANCHOR,
       grouping: GROUPING,
       layout: "month",
@@ -48,15 +48,8 @@ describe(toCalendarQuery, () => {
     expect(query.pageSize).toBe(500);
   });
 
-  it("reads nothing without a grouping", () => {
-    expect(
-      toCalendarQuery({ anchor: ANCHOR, grouping: [], layout: "month" })
-        .disabled,
-    ).toBe(true);
-  });
-
   it("leaves a metric sort out, which the API rejects on groups", () => {
-    const query = toCalendarQuery({
+    const query = toCalendarInputQuery({
       anchor: ANCHOR,
       grouping: GROUPING,
       layout: "week",

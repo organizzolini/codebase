@@ -56,7 +56,6 @@ function readLevels(
     error: null,
     expandAll: vi.fn<UseGroupLevelsResult["expandAll"]>(),
     groups: loaded === null ? null : [...loaded],
-    isLoading: false,
     loadMore: vi.fn<UseGroupLevelsResult["loadMore"]>(),
     loadMoreEvents: vi.fn<UseGroupLevelsResult["loadMoreEvents"]>(),
     pages: new Map(),
@@ -100,7 +99,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current).toStrictEqual({
       expanded: new Set<string>(),
       groups: [],
-      hasLoaded: false,
       open: expect.any(Function) as () => void,
       rows: [],
       toggle: expect.any(Function) as () => void,

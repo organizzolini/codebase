@@ -27,7 +27,10 @@ import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/
 import { parseCalendarDate } from "../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { readFollowing } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-follow.utilities";
 import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
-import { findPagePlace } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-page-place.utilities";
+import {
+  findLoadedFor,
+  findPagePlace,
+} from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-page-place.utilities";
 import { answerReload } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-reload.utilities";
 import {
   createEventGroupFields,
@@ -98,10 +101,12 @@ function IndexCalendar(
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
     loaded: CalendarData;
+    shown: Pick<CalendarData, "groups" | "metrics">;
     timeZone: string;
   }>,
 ): ReactNode {
-  const { isWide, layout, layoutHandlers, loaded, timeZone } = properties;
+  const { isWide, layout, layoutHandlers, loaded, shown, timeZone } =
+    properties;
 
   // 🪝 Hooks
   const filtering = useFilterQuery({ effectiveFilter: loaded.filter });
@@ -189,9 +194,7 @@ function IndexCalendar(
                   grouping={loaded.grouping}
                   lastDay={search["layout.end"]}
                   layout={layout}
-                  loadedMetrics={
-                    loaded.layout === layout ? loaded.metrics : null
-                  }
+                  loadedMetrics={shown.metrics}
                   onAllDayModeChange={layoutHandlers.handleAllDayModeChange}
                   onColumnsChange={selecting.onChange}
                   onDateChange={layoutHandlers.handleDateChange}
@@ -200,11 +203,11 @@ function IndexCalendar(
                     layoutHandlers.handleRangeChange(layout, range);
                   }}
                   onSortChange={handleSortChange}
-                  pageQuery={loaded.pageQuery}
                   scale={search["layout.scale"]}
                   sort={sort}
                   spanning={loaded.spanning}
                   timeZone={timeZone}
+                  tree={shown.groups}
                 />
               </EventQueryContext>
             </LayoutGroupsProvider>
@@ -337,6 +340,7 @@ function IndexPage(): ReactNode {
         layout={layout}
         layoutHandlers={layoutHandlers}
         loaded={loaded}
+        shown={findLoadedFor(loaded, layout)}
         timeZone={timeZone}
       />
       {emptiness === null || isFetching ? null : (

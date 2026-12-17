@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import { readMetricTree } from "../../../../testing/calendar/calendar-tree";
 import { stubChartSize } from "../../../../testing/chart-size";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithSearch } from "../../../../testing/render-with-search";
@@ -49,6 +50,14 @@ async function renderChartWithStrip(
   grouping: EventGroupLevelInput[] = GROUPING,
 ): Promise<void> {
   serveCalendarApi();
+
+  const loadedMetrics = createLoadedMetrics();
+  const tree = await readMetricTree({
+    compare: false,
+    grouping,
+    loadedMetrics,
+  });
+
   await renderWithSearch(
     <LayoutGroupsProvider>
       <GroupStrip
@@ -58,12 +67,12 @@ async function renderChartWithStrip(
       <LayoutDatabaseCharts
         anchor={new Date("2026-03-01T12:00:00.000Z")}
         compare={false}
-        filter={undefined}
         grouping={grouping}
-        loadedMetrics={createLoadedMetrics()}
+        loadedMetrics={loadedMetrics}
         onNavigationChange={vi.fn<() => void>()}
         sort={undefined}
         timeZone="America/New_York"
+        tree={tree}
       />
     </LayoutGroupsProvider>,
     { group: grouping },

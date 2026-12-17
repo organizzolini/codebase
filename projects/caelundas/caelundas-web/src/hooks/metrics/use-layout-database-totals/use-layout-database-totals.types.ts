@@ -1,7 +1,7 @@
 import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
+import type { LoadedMetrics } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
 import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
 import type { UseLayoutMetricGroupsResult } from "../use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-metrics.types";
 
 // 🏷️ Types
 
@@ -11,7 +11,7 @@ import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-me
 export interface UseLayoutDatabaseTotalsData {
   grouped: UseLayoutMetricGroupsResult;
   levels: UseGroupLevelsResult;
-  read: UseLayoutMetricsResult;
+  read: LoadedMetrics;
 }
 
 /**
@@ -20,15 +20,11 @@ export interface UseLayoutDatabaseTotalsData {
 export interface UseLayoutDatabaseTotalsResult
   extends
     Pick<UseLayoutMetricGroupsResult, "expanded" | "groups" | "toggle">,
-    Pick<UseLayoutMetricsResult, "data" | "status"> {
+    Pick<LoadedMetrics, "data"> {
   /**
    * Each total paired with its metric, in order.
    */
   cards: readonly TotalsCardEntry[];
-  /**
-   * Whether the top level of groups is still being read for the first time.
-   */
-  isLoading: boolean;
   /**
    * The error of a read of groups that failed while others are drawn; none when every read answered.
    */

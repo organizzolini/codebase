@@ -7,6 +7,18 @@ import type { CalendarData } from "./calendar-loader.types";
 // 🌎 Public Functions
 
 /**
+ * The groups and metrics a load read for the layout shown; a load for another layout has none to give.
+ */
+export function findLoadedFor(
+  loaded: Readonly<Pick<CalendarData, "groups" | "layout" | "metrics">>,
+  layout: LayoutName,
+): Pick<CalendarData, "groups" | "metrics"> {
+  return loaded.layout === layout
+    ? { groups: loaded.groups, metrics: loaded.metrics }
+    : { groups: null, metrics: null };
+}
+
+/**
  * Where the table stands among its pages: its events' page, or its top level's when it is grouped and the load was for it.
  */
 export function findPagePlace(

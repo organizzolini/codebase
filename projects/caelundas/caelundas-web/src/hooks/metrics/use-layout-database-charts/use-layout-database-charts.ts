@@ -1,7 +1,4 @@
-import { useCallback } from "react";
-
 import { useCharts } from "../use-charts/use-charts";
-import { retryLevels } from "../use-layout-metric-groups/use-layout-metric-groups.utilities";
 import { useMetricCompact } from "../use-metric-compact/use-metric-compact";
 
 import { useChartList } from "./hooks/use-chart-list/use-chart-list";
@@ -26,22 +23,15 @@ export function useLayoutDatabaseCharts(
   // 🪝 Hooks
   const chartTools = useCharts();
   const { formatMetricValueCompact } = useMetricCompact();
-  const { charts, notice } = useChartList({
+  const { charts, isEmpty } = useChartList({
     chartTools,
     formatMetricValueCompact,
     grouped,
-    levels,
     properties: options,
     read,
   });
 
   // 🏗 Setup
-
-  const { expanded } = grouped;
-  // A retry asks again for what did not load of the groups.
-  const refetch = useCallback((): void => {
-    retryLevels(levels, expanded);
-  }, [expanded, levels]);
 
   // 💪 Handlers
 
@@ -50,12 +40,9 @@ export function useLayoutDatabaseCharts(
   // 🎁 Result
   return {
     charts,
-    error: levels.error ?? undefined,
-    notice,
+    isEmpty,
     open: grouped.open,
     readError: levels.error,
-    refetch,
-    status: read.status,
     toggle: grouped.toggle,
   };
 }

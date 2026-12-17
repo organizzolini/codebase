@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
 import { toCalendarInputQuery } from "../../../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
 import { toTimelineInputQuery } from "../../../../../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
-import { toMetricInputQuery } from "../../../../../../../hooks/metrics/use-layout-metrics/use-layout-metrics.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { toEventFilterInput } from "../data-api/events-api.utilities";
 import { parseCalendarDate } from "../data-days/calendar-days.utilities";
 
 import { planGroupTree } from "./calendar-group-plan.utilities";
+import { toMetricInputQuery } from "./calendar-metric-query.utilities";
 import { resolveTreeInputs } from "./calendar-reads.utilities";
 
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
@@ -104,7 +104,6 @@ describe(planGroupTree, () => {
 
     expect(planned?.query).toStrictEqual({
       days: ["2026-03-01", "2026-03-31"],
-      disabled: false,
       extras: { columns: ["group", "name", "duration"] },
       filter: null,
       grouping: { levels: GROUPING },

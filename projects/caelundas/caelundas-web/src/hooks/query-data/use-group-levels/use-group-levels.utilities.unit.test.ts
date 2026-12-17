@@ -324,7 +324,6 @@ describe("use-group-levels utilities", () => {
     it("reads what it is given, the top page by default", () => {
       expect(toGroupLevelsQuery(base)).toStrictEqual({
         days: ["2026-03-01", "2026-03-31"],
-        disabled: false,
         extras: { columns: ["group"] },
         filter: toEventFilterInput(undefined),
         grouping: toEventGroupingInput([{ field: "year" }]),
@@ -345,10 +344,6 @@ describe("use-group-levels utilities", () => {
       ];
 
       expect(toGroupLevelsQuery({ ...base, sort }).sort).toBeUndefined();
-    });
-
-    it("is disabled without a grouping", () => {
-      expect(toGroupLevelsQuery({ ...base, grouping: [] }).disabled).toBe(true);
     });
   });
 

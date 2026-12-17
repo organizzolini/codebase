@@ -14,6 +14,6 @@ export interface UseGroupRegistrationProperties {
   dispatch: (action: LayoutGroupsAction) => void;
   /** The groups loaded at the top, with the levels read beneath them. */
   groups: readonly RegisteredGroup[];
-  /** What the groups were read by: a different read starts over. */
-  query: GroupLevelsQuery;
+  /** What the groups were read by: a different read starts over; none without a tree. */
+  query?: GroupLevelsQuery | undefined;
 }

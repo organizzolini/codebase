@@ -5,6 +5,7 @@ import { LayoutDatabaseTotals } from "../layout-database-totals/layout-database-
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 
 import type { MetricLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
+import type { LoadedMetrics } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
 import type { MetricLayoutProperties } from "./metrics-layout.types";
 import type { ReactNode } from "react";
 
@@ -15,7 +16,7 @@ import type { ReactNode } from "react";
  */
 export interface LayoutDatabaseMetricsProperties extends Omit<
   MetricLayoutProperties,
-  "compare"
+  "compare" | "loadedMetrics"
 > {
   className?: string;
   /**
@@ -23,6 +24,10 @@ export interface LayoutDatabaseMetricsProperties extends Omit<
    */
   compare?: boolean | undefined;
   layout: MetricLayoutName;
+  /**
+   * What the load read; none until it lands.
+   */
+  loadedMetrics: LoadedMetrics | null;
 }
 
 // 🧩 Component
@@ -45,13 +50,6 @@ export function LayoutDatabaseMetrics(
   const { error, retry, status } = useMetricCatalog();
 
   // 🏗 Setup
-  const shared = {
-    ...rest,
-    className: "h-full",
-    compare,
-    loadedMetrics,
-  };
-
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -70,6 +68,8 @@ export function LayoutDatabaseMetrics(
   }
 
   // 🎨 Markup
+  const shared = { ...rest, className: "h-full", compare, loadedMetrics };
+
   return (
     <div
       className={className}

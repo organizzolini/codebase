@@ -23,7 +23,6 @@ const {
   colorMetricGroups,
   cycleMetricSort,
   findChartSegment,
-  findChartsNotice,
   findMetricSortDirection,
   findPreviousPaint,
   findSeriesPaint,
@@ -107,7 +106,6 @@ describe(useCharts, () => {
     expect(result.current.buildChartBars).toBe(first.buildChartBars);
     expect(result.current.colorMetricGroups).toBe(first.colorMetricGroups);
     expect(result.current.cycleMetricSort).toBe(first.cycleMetricSort);
-    expect(result.current.findChartsNotice).toBe(first.findChartsNotice);
     expect(result.current.findMetricSortDirection).toBe(
       first.findMetricSortDirection,
     );
@@ -498,36 +496,6 @@ describe(useCharts, () => {
     });
   });
 
-  describe(findChartsNotice, () => {
-    it("names a failed read first", () => {
-      expect(
-        findChartsNotice({ isLoaded: false, rows: [], status: "error" }),
-      ).toBe("error");
-    });
-
-    it("is loading until the groups and totals arrive", () => {
-      expect(
-        findChartsNotice({ isLoaded: false, rows: [], status: "loading" }),
-      ).toBe("loading");
-    });
-
-    it("is empty when the answer holds no group", () => {
-      expect(
-        findChartsNotice({ isLoaded: true, rows: [], status: "ready" }),
-      ).toBe("empty");
-    });
-
-    it("is nothing when there are groups to chart", () => {
-      expect(
-        findChartsNotice({
-          isLoaded: true,
-          rows: [toNode(PARENT)],
-          status: "ready",
-        }),
-      ).toBeUndefined();
-    });
-  });
-
   it("returns its result", () => {
     const { result } = renderHook(() => useCharts());
 
@@ -536,7 +504,6 @@ describe(useCharts, () => {
       colorMetricGroups: expect.any(Function),
       cycleMetricSort: expect.any(Function),
       findChartSegment: expect.any(Function),
-      findChartsNotice: expect.any(Function),
       findMetricSortDirection: expect.any(Function),
       findPreviousPaint: expect.any(Function),
       findSeriesPaint: expect.any(Function),

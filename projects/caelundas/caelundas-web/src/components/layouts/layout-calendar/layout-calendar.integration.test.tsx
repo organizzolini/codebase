@@ -93,8 +93,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     expect(eventPages).toHaveLength(1);
     expect(eventPages[0]?.page).toMatchObject({ flat: true });
-    // The route loader reads the top level once, and the layout reads it again until it takes the loader's tree.
-    expect(groupPages).toHaveLength(2);
+    expect(groupPages).toHaveLength(1);
     expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
   });
 

@@ -1,27 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  toEventFilterInput,
-  toEventGroupingInput,
-} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { toEventGroupingInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 
-import { toTimelineQuery } from "./use-layout-timeline.utilities";
+import { toTimelineInputQuery } from "./use-layout-timeline.utilities";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 
-describe(toTimelineQuery, () => {
+describe(toTimelineInputQuery, () => {
   it("asks for the whole query", () => {
     expect(
-      toTimelineQuery({
+      toTimelineInputQuery({
         anchor: ANCHOR,
         grouping: [{ field: "year" }],
         scale: "month",
       }),
     ).toStrictEqual({
       days: ["2026-02-28", "2026-04-01"],
-      disabled: false,
       extras: undefined,
-      filter: toEventFilterInput(undefined),
+      filter: null,
       grouping: toEventGroupingInput([{ field: "year" }]),
       page: 1,
       pageSize: 500,
@@ -31,7 +27,7 @@ describe(toTimelineQuery, () => {
   });
 
   it("reads the days around the month the timeline shows", () => {
-    const query = toTimelineQuery({
+    const query = toTimelineInputQuery({
       anchor: ANCHOR,
       grouping: [{ field: "year" }],
       scale: "month",
@@ -42,7 +38,7 @@ describe(toTimelineQuery, () => {
 
   it("reads the days around the day, week and year of the other scales", () => {
     const days = (scale: "day" | "week" | "year"): unknown =>
-      toTimelineQuery({
+      toTimelineInputQuery({
         anchor: ANCHOR,
         grouping: [{ field: "year" }],
         scale,
@@ -54,7 +50,7 @@ describe(toTimelineQuery, () => {
   });
 
   it("reads no counts or selection, and as many rows a page as a calendar's", () => {
-    const query = toTimelineQuery({
+    const query = toTimelineInputQuery({
       anchor: ANCHOR,
       grouping: [{ field: "year" }],
       scale: "month",
@@ -65,15 +61,8 @@ describe(toTimelineQuery, () => {
     expect(query.pageSize).toBe(500);
   });
 
-  it("reads nothing without a grouping", () => {
-    expect(
-      toTimelineQuery({ anchor: ANCHOR, grouping: [], scale: "month" })
-        .disabled,
-    ).toBe(true);
-  });
-
   it("leaves a metric sort out, which the API rejects on groups", () => {
-    const query = toTimelineQuery({
+    const query = toTimelineInputQuery({
       anchor: ANCHOR,
       grouping: [{ field: "year" }],
       scale: "month",

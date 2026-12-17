@@ -1,7 +1,8 @@
 import { toCalendarInputQuery } from "../../../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
-import { toTableQuery } from "../../../../../../../hooks/layout-database-table/use-table-query/use-table-query.utilities";
 import { toTimelineInputQuery } from "../../../../../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
-import { toMetricInputQuery } from "../../../../../../../hooks/metrics/use-layout-metrics/use-layout-metrics.utilities";
+
+import { toMetricInputQuery } from "./calendar-metric-query.utilities";
+import { toTableQuery } from "./calendar-table-query.utilities";
 
 import type { CalendarSearch } from "../data-search/calendar-search.types";
 import type { GroupTreePlan } from "./calendar-groups.types";

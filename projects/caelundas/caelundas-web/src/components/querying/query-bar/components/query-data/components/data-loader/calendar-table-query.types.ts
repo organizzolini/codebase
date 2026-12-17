@@ -1,11 +1,10 @@
-import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type { PageQuery } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type { TableColumn } from "../../../../../../../components/layouts/layout-database-table/layout-database-table.types";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../graphql/generated/operations";
-import type { GroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.types";
+} from "../../../../../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
+import type { PageQuery } from "../data-api/events-api.types";
 
 // 🏷️ Types
 
@@ -34,14 +33,4 @@ export interface ToTableQueryOptions {
    */
   shown: readonly TableColumn[];
   sort?: readonly QuerySortLevel[] | undefined;
-}
-
-/**
- * What table query gives.
- */
-export interface UseTableQueryResult {
-  /**
-   * What the table's groups are read by; named by its value, so it has no stable identity.
-   */
-  query: GroupLevelsQuery;
 }

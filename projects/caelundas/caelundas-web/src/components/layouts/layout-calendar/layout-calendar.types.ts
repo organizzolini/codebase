@@ -4,14 +4,10 @@ import type {
 } from "../../../graphql/generated/operations";
 import type { GridLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
-import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type {
-  LoadedGroup,
-  PageData,
-} from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedGroup } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 
@@ -86,13 +82,9 @@ export interface CalendarLayoutProperties {
    * The tag roots and derived fields the grouping may name; none when absent.
    */
   facets?: readonly FacetFieldsFragment[] | undefined;
-  /**
-   * The filter the groups are read under, as the events are; none when absent.
-   */
-  filter?: EventFilterQuery | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
-   * The levels the groups are read by, whose first colors the hour grid's blocks; none reads no groups.
+   * The levels the groups nest by, whose first colors the hour grid's blocks.
    */
   grouping?: readonly EventGroupLevelInput[];
   layout: GridLayoutName;
@@ -104,18 +96,14 @@ export interface CalendarLayoutProperties {
    */
   onOpenDay?: DayOpener | undefined;
   /**
-   * Called with where the top level of the groups stands, once it is read.
-   */
-  onPageChange?: ((page: PageData) => void) | undefined;
-  /**
-   * How the groups are ordered; as the API gives them when absent.
-   */
-  sort?: readonly QuerySortLevel[] | undefined;
-  /**
    * Whole-week events the grouped month's bars draw.
    */
   spanning: readonly CalendarEventRecord[];
   timeZone: string;
+  /**
+   * The groups the load read for the grouped month; none before it lands, and for the week and day.
+   */
+  tree: GroupTree | null;
 }
 
 /**
