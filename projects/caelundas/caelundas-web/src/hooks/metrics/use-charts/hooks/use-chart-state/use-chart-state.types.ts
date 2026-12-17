@@ -2,7 +2,6 @@ import type { ChartsNoticeKind } from "../../../../../components/layouts/layout-
 import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { SortDirection } from "../../../../../graphql/generated/operations";
 import type { UseLayoutMetricGroupsResult } from "../../../use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseLayoutMetricsResult } from "../../../use-layout-metrics/use-layout-metrics.types";
 
 // 🏷️ Types
 
@@ -21,11 +20,12 @@ export interface UseChartStateResult {
    * Why no chart is drawn, or nothing when one is.
    */
   findChartsNotice: (
-    layout: Pick<UseLayoutMetricGroupsResult, "rows"> &
-      Pick<UseLayoutMetricsResult, "status"> & {
-        /** Whether the first read of every group and total has answered. */
-        isLoaded: boolean;
-      },
+    layout: Pick<UseLayoutMetricGroupsResult, "rows"> & {
+      /** Whether the first read of every group and total has answered. */
+      isLoaded: boolean;
+      /** How the reads stand; failed when no group could be read. */
+      status: "error" | "loading" | "ready";
+    },
   ) => ChartsNoticeKind | undefined;
   /**
    * How a metric's sort orders the groups, if one does.

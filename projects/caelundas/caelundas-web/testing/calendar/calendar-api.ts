@@ -3,6 +3,7 @@ import { HttpResponse } from "msw";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
+  METRICS_CACHE,
   PAGES_CACHE,
 } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 import {
@@ -109,6 +110,10 @@ export interface CalendarApiOptions {
    */
   metricsError?: string;
   /**
+   * Holds the answer of every metrics read after the first until this settles.
+   */
+  metricsGate?: Promise<unknown>;
+  /**
    * Builds the sky for each request; a bare SVG the size asked for by
    * default.
    */
@@ -173,6 +178,7 @@ interface GroupKey {
 export function forgetCachedReads(): void {
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
+  METRICS_CACHE.clear();
   PAGES_CACHE.clear();
 }
 
@@ -347,6 +353,13 @@ export function serveCalendarApi(
     }),
     caelundasApi.query(MetricsDocument, async ({ variables }) => {
       api.requests.metrics.push(variables.input);
+
+      if (
+        options.metricsGate !== undefined &&
+        api.requests.metrics.length > 1
+      ) {
+        await options.metricsGate;
+      }
 
       if (options.metricsError !== undefined) {
         return HttpResponse.json({

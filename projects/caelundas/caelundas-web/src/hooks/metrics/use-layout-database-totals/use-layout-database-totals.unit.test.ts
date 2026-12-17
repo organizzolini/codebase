@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
 import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
@@ -21,7 +22,7 @@ function createOptions(): UseLayoutMetricsOptions {
     compare: false,
     filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
-    metrics: ["events"],
+    loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
@@ -62,20 +63,18 @@ describe(useLayoutDatabaseTotals, () => {
     );
 
     expect(result.current).toStrictEqual({
-      cards: [],
-      data: undefined,
-      error: undefined,
+      cards: [expect.objectContaining({ total: expect.anything() as unknown })],
+      data: createLoadedMetrics().data,
       expanded: new Set<string>(),
       groups: [],
       isLoading: true,
       readError: null,
-      refetch: expect.any(Function) as () => void,
-      status: "loading",
+      status: "ready",
       toggle: expect.any(Function) as () => void,
     });
 
     await waitFor(() => {
-      expect(result.current.status).toBe("ready");
+      expect(result.current.isLoading).toBe(false);
     });
   });
 

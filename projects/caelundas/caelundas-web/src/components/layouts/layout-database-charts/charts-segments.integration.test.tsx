@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { stubChartSize } from "../../../../testing/chart-size";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithSearch } from "../../../../testing/render-with-search";
 import { GroupStrip } from "../../querying/query-bar/components/group-strip/group-strip";
 import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provider/layout-groups-provider";
@@ -59,7 +60,7 @@ async function renderChartWithStrip(
         compare={false}
         filter={undefined}
         grouping={grouping}
-        metrics={["events"]}
+        loadedMetrics={createLoadedMetrics()}
         onNavigationChange={vi.fn<() => void>()}
         sort={undefined}
         timeZone="America/New_York"

@@ -142,6 +142,21 @@ export function toDays(span: DateSpan): readonly [string, string] {
   ];
 }
 
+/**
+ * The first and last day, as `YYYY-MM-DD`, a range layout shows.
+ */
+export function toRangeDates(
+  anchor: Date,
+  lastDay?: string,
+): { first: string; last: string } {
+  const { end, start } = getRangeDays(anchor, lastDay);
+
+  return {
+    first: start.toISOString().slice(0, DAY_LENGTH),
+    last: shiftDays(end, -1).toISOString().slice(0, DAY_LENGTH),
+  };
+}
+
 // 🔏 Private Functions
 
 /**

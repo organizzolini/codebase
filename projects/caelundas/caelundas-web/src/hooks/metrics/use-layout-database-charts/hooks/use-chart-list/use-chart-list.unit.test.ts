@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createLoadedMetrics } from "../../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../../testing/metrics/metric-catalog";
 import { useCharts } from "../../../use-charts/use-charts";
 import { useMetricCompact } from "../../../use-metric-compact/use-metric-compact";
@@ -17,18 +18,17 @@ function createOptions(
   return {
     grouped: { groups: [], hasLoaded: false, rows: [] },
     levels: { error: null, isLoading: true },
-    metrics: ["events"],
     properties: {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       compare: false,
       filter: undefined,
       grouping: [{ field: "year" }],
-      metrics: ["events"],
+      loadedMetrics: createLoadedMetrics(),
       onNavigationChange: vi.fn<() => void>(),
       sort: undefined,
       timeZone: "America/New_York",
     },
-    read: { data: undefined, status: "loading" },
+    read: { data: undefined, metrics: ["events"], status: "loading" },
     ...change,
   };
 }
@@ -73,7 +73,13 @@ describe(useChartList, () => {
     const { result } = renderHook(
       () =>
         useChartList({
-          ...createOptions({ metrics: ["events", "no-such"] }),
+          ...createOptions({
+            read: {
+              data: undefined,
+              metrics: ["events", "no-such"],
+              status: "loading",
+            },
+          }),
           chartTools: useCharts(),
           ...useMetricCompact(),
         }),

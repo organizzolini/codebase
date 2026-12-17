@@ -34,6 +34,7 @@ import type {
   PageData,
   PageQuery,
 } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedMetrics } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { DayOpener } from "../../time-labels/time-label/time-label.types";
@@ -99,9 +100,9 @@ export interface LayoutsProperties {
    */
   layout?: LayoutName;
   /**
-   * The metrics the metric layouts measure, first first; the Charts defaults when absent.
+   * What the load read for the metric layout; none until it lands.
    */
-  metrics?: readonly string[] | undefined;
+  loadedMetrics: LoadedMetrics | null;
   /**
    * Called with the all-day row's new state.
    */
@@ -256,7 +257,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             {...groups}
             lastDay={properties.lastDay}
             layout={layout}
-            metrics={properties.metrics}
+            loadedMetrics={properties.loadedMetrics}
             onPageChange={properties.onPageChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}

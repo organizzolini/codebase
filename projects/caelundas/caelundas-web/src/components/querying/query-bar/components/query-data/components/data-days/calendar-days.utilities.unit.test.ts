@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 import { useCalendarDays } from "../../../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
 import { useRangeDates } from "../../../../../../../hooks/query-data/use-range-dates/use-range-dates";
 
-import { getLayoutDays, parseCalendarDate } from "./calendar-days.utilities";
+import {
+  getLayoutDays,
+  parseCalendarDate,
+  toRangeDates,
+} from "./calendar-days.utilities";
 
 const { getRangeDates } = renderHook(() => useRangeDates()).result.current;
 const { getZonedMidnight, isWholeMonth } = renderHook(() => useCalendarDays())
@@ -13,6 +17,14 @@ const { getZonedMidnight, isWholeMonth } = renderHook(() => useCalendarDays())
 const THURSDAY = parseCalendarDate("2026-10-22", new Date());
 
 describe("calendar days", () => {
+  it("hands out the pure range dates, which the table's days run through", () => {
+    expect(getRangeDates).toBe(toRangeDates);
+    expect(toRangeDates(THURSDAY, "2026-11-04")).toStrictEqual({
+      first: "2026-10-22",
+      last: "2026-11-04",
+    });
+  });
+
   it("gives the Charts and Totals the table's days", () => {
     const options = { lastDay: "2026-11-04" };
     const table = getLayoutDays("table", THURSDAY, options);

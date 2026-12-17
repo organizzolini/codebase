@@ -32,7 +32,6 @@ export interface LayoutChart {
 export interface UseLayoutDatabaseChartsData {
   grouped: UseLayoutMetricGroupsResult;
   levels: UseGroupLevelsResult;
-  metrics: readonly string[];
   read: UseLayoutMetricsResult;
 }
 
@@ -60,7 +59,7 @@ export interface UseLayoutDatabaseChartsResult {
    */
   readError: Error | null;
   refetch: () => void;
-  status: "error" | "loading" | "ready";
+  status: UseLayoutMetricsResult["status"];
   /**
    * Opens a closed group and closes an open one, by its id.
    */

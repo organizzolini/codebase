@@ -2,9 +2,11 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
+import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
 import type { PageData, PageQuery } from "../data-api/events-api.types";
+import type { LoadedMetrics } from "./calendar-metrics.types";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -45,6 +47,14 @@ export interface CalendarData {
    * What explains an empty top level of a grouped table, timeline or month, which the layout reports; null on every other layout.
    */
   groupsSettle: EmptinessContext | null;
+  /**
+   * The layout the load was for, whichever the page shows.
+   */
+  layout: LayoutName | undefined;
+  /**
+   * The metrics a metric layout shows, read; null on every other layout.
+   */
+  metrics: LoadedMetrics | null;
   /**
    * The ungrouped table's page place; null on other layouts and grouped tables.
    */

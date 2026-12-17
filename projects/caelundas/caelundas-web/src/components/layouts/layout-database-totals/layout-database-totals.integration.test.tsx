@@ -14,6 +14,7 @@ import {
 import { createLevelsLink } from "../../../../testing/calendar/calendar-links";
 import { BUILDER_WAIT } from "../../../../testing/calendar/calendar-page";
 import { LayoutGroupsSpy } from "../../../../testing/layout-groups-spy";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import {
   CATALOG,
   renderWithCatalog,
@@ -106,7 +107,7 @@ describe("totals layout", () => {
         compare: false,
         filter: undefined,
         grouping: [{ field: "year" }, { field: "month" }],
-        metrics: ["events"],
+        loadedMetrics: createLoadedMetrics(),
         onNavigationChange: vi.fn<() => void>(),
         sort: undefined,
         timeZone: "America/New_York",

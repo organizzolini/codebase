@@ -24,7 +24,6 @@ export function useChartList(
     formatMetricValueCompact,
     grouped,
     levels,
-    metrics,
     properties,
     read,
   } = options;
@@ -65,7 +64,7 @@ export function useChartList(
   );
 
   // A loop rather than a map keeps the call stack shallow.
-  for (const slug of metrics) {
+  for (const slug of read.metrics) {
     const metric = catalog.bySlug.get(slug);
 
     if (metric !== undefined) {

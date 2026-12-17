@@ -1,7 +1,5 @@
 import { useId } from "react";
 
-import { Button } from "@codebase/presentation";
-
 import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useLayoutDatabaseTotals } from "../../../hooks/metrics/use-layout-database-totals/use-layout-database-totals";
@@ -52,12 +50,10 @@ export function LayoutDatabaseTotals(
   const {
     cards,
     data,
-    error,
     expanded,
     groups,
     isLoading,
     readError,
-    refetch,
     status,
     toggle,
   } = useLayoutDatabaseTotals({ grouped, levels, read });
@@ -75,28 +71,6 @@ export function LayoutDatabaseTotals(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (status === "error") {
-    return (
-      <div
-        className={className}
-        data-testid="layout-database-totals"
-      >
-        <div
-          className="flex flex-col items-start gap-2 p-4"
-          role="alert"
-        >
-          <p>{error?.message}</p>
-          <Button
-            onClick={refetch}
-            size="sm"
-            variant="outline"
-          >
-            Retry
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   // 🎨 Markup
   return (

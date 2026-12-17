@@ -4,7 +4,6 @@ import type { ChartsNoticeKind } from "../../../../../components/layouts/layout-
 import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { SortDirection } from "../../../../../graphql/generated/operations";
 import type { UseLayoutMetricGroupsResult } from "../../../use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseLayoutMetricsResult } from "../../../use-layout-metrics/use-layout-metrics.types";
 import type { UseChartStateResult } from "./use-chart-state.types";
 
 // 🧩 Hook
@@ -70,7 +69,10 @@ export function useChartState(): UseChartStateResult {
   const findChartsNotice = useCallback(
     (
       layout: Pick<UseLayoutMetricGroupsResult, "rows"> &
-        Pick<UseLayoutMetricsResult, "status"> & { isLoaded: boolean },
+        Readonly<{
+          isLoaded: boolean;
+          status: "error" | "loading" | "ready";
+        }>,
     ): ChartsNoticeKind | undefined => {
       if (layout.status === "error") {
         return "error";

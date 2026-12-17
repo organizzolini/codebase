@@ -4,6 +4,7 @@ import type {
 } from "../../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
+import type { MetricsData } from "../data-api/events-api.types";
 import type { EventsDataset } from "./calendar-records.types";
 
 // 🔐 Private Constants
@@ -20,6 +21,8 @@ export const CONSTANTS_CACHE = new Map<
 >();
 
 export const FACETS_CACHE = new Map<string, Promise<FacetFieldsFragment[]>>();
+
+export const METRICS_CACHE = new Map<string, Promise<MetricsData>>();
 
 export const PAGES_CACHE = new Map<string, Promise<EventPageQuery>>();
 

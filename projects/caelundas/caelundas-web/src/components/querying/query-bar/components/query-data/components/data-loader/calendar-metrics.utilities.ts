@@ -1,0 +1,98 @@
+import { MetricsDocument } from "../../../../../../../graphql/generated/operations";
+import { isMetricLayout } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
+import { buildMetricCatalog } from "../../../../../../../hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
+import { askMetricCatalog } from "../../../../../../../hooks/metrics/use-catalog-status/use-catalog-status.utilities";
+import { resolveMetrics } from "../../../../../../../hooks/metrics/use-metric-options/use-metric-options.utilities";
+import { getSortMetric } from "../../../../../../../hooks/metrics/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
+import { isComparing } from "../../../group-strip/components/event-group-model/event-group-layouts.utilities";
+import { queryApi, withDateRule } from "../data-api/events-api.utilities";
+
+import { readCached } from "./calendar-cache.utilities";
+import { METRICS_CACHE } from "./calendar-loader.constants";
+
+import type { MetricsInput } from "../../../../../../../graphql/generated/operations";
+import type { MetricsData } from "../data-api/events-api.types";
+import type {
+  ChooseMetricsOptions,
+  ChosenMetrics,
+  LoadedMetrics,
+  ReadLayoutMetricsOptions,
+} from "./calendar-metrics.types";
+
+// 🌎 Public Functions
+
+/**
+ * The metrics a metric layout shows, and those read, adding what a sort orders by; none on other layouts.
+ */
+export async function chooseMetrics(
+  options: Readonly<ChooseMetricsOptions>,
+): Promise<ChosenMetrics | null> {
+  const { layout, linked, sort } = options;
+
+  if (!isMetricLayout(layout)) {
+    return null;
+  }
+
+  // The catalog is asked for and built here, so the stack of its read stays shallow.
+  const catalog = buildMetricCatalog(await askMetricCatalog());
+  const metrics = resolveMetrics(catalog, layout, linked);
+  // A sort by a metric not shown still needs its numbers, so they are read too.
+  const wanted = new Set(metrics);
+
+  for (const level of sort) {
+    const metric = getSortMetric(level);
+
+    if (metric !== undefined) {
+      wanted.add(metric);
+    }
+  }
+
+  return { metrics, readMetrics: [...wanted] };
+}
+
+/**
+ * Reads the chosen metrics over the days, once for the same input, with the change from the period before when comparing.
+ */
+export async function readLayoutMetrics(
+  options: Readonly<ReadLayoutMetricsOptions>,
+): Promise<LoadedMetrics> {
+  const { chosen, compare, days, filter, grouping } = options;
+  const input: MetricsInput = {
+    compareToPrevious: isComparing(compare, grouping),
+    filter: withDateRule(filter, days),
+    metrics: [...chosen.readMetrics],
+  };
+  const read = await readCached(
+    METRICS_CACHE,
+    JSON.stringify(input),
+    // The query is made here, so the stack of a read stays shallow.
+    async () => {
+      const { metrics } = await queryApi(MetricsDocument, { input });
+
+      return metrics;
+    },
+  );
+
+  return { data: toShownTotals(read, chosen.metrics), days, ...chosen };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The metrics' answer with the totals of the metrics shown only, the others having been read to sort by.
+ */
+function toShownTotals(
+  read: MetricsData,
+  shown: readonly string[],
+): MetricsData {
+  const total: MetricsData["total"][number][] = [];
+
+  // A loop rather than a filter callback keeps the call stacks shallow.
+  for (const value of read.total) {
+    if (shown.includes(value.metric)) {
+      total.push(value);
+    }
+  }
+
+  return total.length === read.total.length ? read : { ...read, total };
+}

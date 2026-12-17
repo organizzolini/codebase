@@ -7,7 +7,8 @@ import type { UseChartListOptions } from "./use-chart-list.types";
  */
 export function readChartsState(
   options: Readonly<
-    Pick<UseChartListOptions, "grouped" | "levels" | "read"> & {
+    Pick<UseChartListOptions, "grouped" | "levels"> & {
+      read: Pick<UseChartListOptions["read"], "data" | "status">;
       timeZone: string;
     }
   >,

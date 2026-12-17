@@ -18,6 +18,7 @@ import {
   getLayoutDays,
   parseCalendarDate,
   toDays,
+  toRangeDates,
 } from "../data-days/calendar-days.utilities";
 import { toSortLevels } from "../data-search/calendar-search.schemas";
 import {
@@ -26,13 +27,14 @@ import {
   resolveEventGrouping,
 } from "../data-search/calendar-search.utilities";
 
+import { readCached } from "./calendar-cache.utilities";
 import { readEveryEvent, toSpanningQuery } from "./calendar-events.utilities";
 import {
-  CACHED_READS,
   CALENDAR_PAGE_SIZE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
 } from "./calendar-loader.constants";
+import { chooseMetrics, readLayoutMetrics } from "./calendar-metrics.utilities";
 
 import type {
   EventGroupLevelInput,
@@ -49,6 +51,7 @@ import type {
   CalendarEmptiness,
   EmptinessContext,
 } from "./calendar-loader.types";
+import type { LoadedMetrics } from "./calendar-metrics.types";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -123,15 +126,16 @@ export async function loadCalendar(
     { anchor, grouping, visible },
   );
   const settle = { dataset, filtered: filter !== null, visible };
-  const emptiness = await describeLoadedEmptiness(
-    {
-      events,
-      layout: search.layout,
-      // A grouped table, timeline, month, charts or totals reads its groups itself, so it loads no events to explain.
-      readsGroups: isGroupedLayout(search, grouping),
-    },
+  const { emptiness, groupsSettle } = await describeLoad(
+    search,
+    { events, grouping },
     settle,
   );
+  const metrics = await readLoadedMetrics(search, {
+    anchor,
+    filter,
+    grouping,
+  });
 
   return {
     anchor,
@@ -142,7 +146,9 @@ export async function loadCalendar(
     filter: effectiveFilter,
     filtered: filter !== null,
     grouping,
-    groupsSettle: isGroupedLayout(search, grouping) ? settle : null,
+    groupsSettle,
+    layout: search.layout,
+    metrics,
     page,
     pageQuery: {
       limit: search.limit ?? DEFAULT_PAGE_SIZE,
@@ -158,17 +164,24 @@ export async function loadCalendar(
 /**
  * Explains empty days from the load alone, unless the layout reads its groups or is a metric one.
  */
-async function describeLoadedEmptiness(
+async function describeLoad(
+  search: CalendarSearch,
   loaded: Readonly<{
     events: readonly CalendarEventRecord[];
-    layout: CalendarSearch["layout"];
-    readsGroups: boolean;
+    grouping: readonly EventGroupLevelInput[];
   }>,
   settle: EmptinessContext,
-): Promise<CalendarEmptiness | null> {
-  return !loaded.readsGroups && !isMetricLayout(loaded.layout)
-    ? describeEmptiness({ ...settle, events: loaded.events })
-    : null;
+): Promise<Pick<CalendarData, "emptiness" | "groupsSettle">> {
+  // A grouped table, timeline, month, charts or totals reads its groups itself, so it loads no events to explain.
+  const readsGroups = isGroupedLayout(search, loaded.grouping);
+
+  return {
+    emptiness:
+      !readsGroups && !isMetricLayout(search.layout)
+        ? await describeEmptiness({ ...settle, events: loaded.events })
+        : null,
+    groupsSettle: readsGroups ? settle : null,
+  };
 }
 
 /**
@@ -223,40 +236,6 @@ async function readBasics(visible: DateSpan): Promise<{
   ]);
 
   return { ...constants, facets };
-}
-
-/**
- * Answers a read from a promise cache, keeping the most recent. A failed read
- * is forgotten, so Retry reads again.
- */
-async function readCached<TValue>(
-  cache: Map<string, Promise<TValue>>,
-  key: string,
-  read: () => Promise<TValue>,
-): Promise<TValue> {
-  let value = cache.get(key);
-
-  if (value === undefined) {
-    value = read();
-    value.catch(() => {
-      cache.delete(key);
-    });
-  } else {
-    // Moved to the back, so the least recently read goes first.
-    cache.delete(key);
-  }
-
-  cache.set(key, value);
-
-  for (const oldest of cache.keys()) {
-    if (cache.size <= CACHED_READS) {
-      break;
-    }
-
-    cache.delete(oldest);
-  }
-
-  return value;
 }
 
 /**
@@ -350,6 +329,35 @@ async function readEvents(
     page: null,
     spanning,
   };
+}
+
+/**
+ * Reads the metrics a metric layout shows over its days, under the filter and grouping; none on any other layout.
+ */
+async function readLoadedMetrics(
+  search: CalendarSearch,
+  context: Readonly<{
+    anchor: Date;
+    filter: EventsReadQuery["filter"];
+    grouping: readonly EventGroupLevelInput[];
+  }>,
+): Promise<LoadedMetrics | null> {
+  const chosen = await chooseMetrics({
+    layout: search.layout,
+    linked: search["select.metrics"],
+    sort: toSortLevels(search.sort),
+  });
+  const { first, last } = toRangeDates(context.anchor, search["layout.end"]);
+
+  return chosen === null
+    ? null
+    : readLayoutMetrics({
+        chosen,
+        compare: search["layout.compare"],
+        days: [first, last],
+        filter: context.filter ?? null,
+        grouping: context.grouping,
+      });
 }
 
 /**

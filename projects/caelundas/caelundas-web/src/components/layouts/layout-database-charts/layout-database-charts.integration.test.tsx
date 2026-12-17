@@ -19,6 +19,7 @@ import {
   pickCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { LayoutGroupsSpy } from "../../../../testing/layout-groups-spy";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../testing/render-route";
 import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provider/layout-groups-provider";
@@ -37,7 +38,7 @@ function createProperties(): MetricLayoutProperties {
     compare: false,
     filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
-    metrics: ["events"],
+    loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",

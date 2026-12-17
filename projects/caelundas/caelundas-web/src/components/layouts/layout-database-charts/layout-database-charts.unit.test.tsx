@@ -8,6 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
@@ -24,7 +25,17 @@ function createProperties(
     compare: false,
     filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
-    metrics: ["events", "unique-names"],
+    loadedMetrics: createLoadedMetrics({
+      data: {
+        timezone: "America/New_York",
+        total: [
+          { metric: "events", previous: null, value: 10 },
+          { metric: "unique-names", previous: null, value: 20 },
+        ],
+      },
+      metrics: ["events", "unique-names"],
+      readMetrics: ["events", "unique-names"],
+    }),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
@@ -96,33 +107,6 @@ describe(LayoutDatabaseCharts, () => {
     for (const heading of screen.getAllByRole("heading", { level: 3 })) {
       expect(within(heading).getByTestId("tag-icon")).toBeDefined();
     }
-  });
-
-  it("draws only the metrics that are not dates, and the defaults when only dates are named", async () => {
-    expect.hasAssertions();
-
-    serveCalendarApi();
-
-    const { rerender } = renderWithCatalog(
-      <LayoutDatabaseCharts
-        {...createProperties({ metrics: ["first-start", "events"] })}
-      />,
-    );
-
-    await screen.findByRole("button", { name: "2026: 4" });
-
-    expect(screen.getAllByTestId("metric-chart")).toHaveLength(1);
-    expect(screen.queryByRole("heading", { name: "First start" })).toBeNull();
-
-    rerender(
-      <LayoutDatabaseCharts
-        {...createProperties({ metrics: ["last-start"] })}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId("metric-chart")).toHaveLength(3);
-    });
   });
 
   it("has no sort buttons without a way to change the sorts", async () => {
@@ -225,7 +209,10 @@ describe(LayoutDatabaseCharts, () => {
     rerender(
       <LayoutDatabaseCharts
         {...properties}
-        metrics={["progressive-events"]}
+        loadedMetrics={createLoadedMetrics({
+          metrics: ["progressive-events"],
+          readMetrics: ["progressive-events"],
+        })}
       />,
     );
 
@@ -246,29 +233,13 @@ describe(LayoutDatabaseCharts, () => {
     );
   });
 
-  it("shows the bars while it loads", () => {
+  it("shows the bars until the load's metrics are in", () => {
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...createProperties({ loadedMetrics: null })} />,
+    );
 
     expect(screen.getAllByTestId("skeleton-chart-card")).toHaveLength(4);
-  });
-
-  it("says why it could not read the metrics, and tries again", async () => {
-    const api = serveCalendarApi();
-
-    api.fail("The metrics are down");
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
-
-    await expect(
-      screen.findByText("The metrics are down"),
-    ).resolves.toBeDefined();
-
-    api.recover();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-
-    await expect(
-      screen.findByRole("button", { name: "2026: 4" }),
-    ).resolves.toBeDefined();
   });
 
   it("says there is nothing to chart without a group", async () => {

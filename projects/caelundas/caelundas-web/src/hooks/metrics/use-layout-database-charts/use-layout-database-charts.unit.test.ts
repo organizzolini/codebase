@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
 import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
@@ -10,7 +11,6 @@ import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-me
 import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
 import { toMetricQuery } from "../use-layout-metrics/use-layout-metrics.utilities";
 
-import { useChartMetrics } from "./hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "./use-layout-database-charts";
 
 import type {
@@ -26,7 +26,17 @@ function createOptions(
     compare: false,
     filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
-    metrics: ["events", "unique-names"],
+    loadedMetrics: createLoadedMetrics({
+      data: {
+        timezone: "America/New_York",
+        total: [
+          { metric: "events", previous: null, value: 10 },
+          { metric: "unique-names", previous: null, value: 20 },
+        ],
+      },
+      metrics: ["events", "unique-names"],
+      readMetrics: ["events", "unique-names"],
+    }),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
@@ -38,9 +48,8 @@ function createOptions(
 function useData(
   options: UseLayoutDatabaseChartsOptions,
 ): UseLayoutDatabaseChartsData {
-  const { metrics } = useChartMetrics(options.metrics);
   const open = useLayoutOpen();
-  const read = useLayoutMetrics({ ...options, metrics });
+  const read = useLayoutMetrics(options);
   const query = toMetricQuery({ ...options, ...read });
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
 
@@ -51,7 +60,7 @@ function useData(
     sort: options.sort,
   });
 
-  return { grouped, levels, metrics, read };
+  return { grouped, levels, read };
 }
 
 function withData(
@@ -81,12 +90,12 @@ describe(useLayoutDatabaseCharts, () => {
       open: expect.any(Function) as () => void,
       readError: null,
       refetch: expect.any(Function) as () => void,
-      status: "loading",
+      status: "ready",
       toggle: expect.any(Function) as () => void,
     });
 
     await waitFor(() => {
-      expect(result.current.status).toBe("ready");
+      expect(result.current.notice).toBeUndefined();
     });
   });
 

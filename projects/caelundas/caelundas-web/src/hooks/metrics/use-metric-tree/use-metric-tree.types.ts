@@ -18,10 +18,6 @@ export interface UseMetricTreeResult {
     expanded: ReadonlySet<string>,
   ) => MetricNode[];
   /**
-   * The metric a sort measures: its own, or the event count.
-   */
-  getSortMetric: (sort: QuerySortLevel) => string | undefined;
-  /**
    * The tree with every level ordered by the sorts, the first.
    */
   sortMetricGroups: (

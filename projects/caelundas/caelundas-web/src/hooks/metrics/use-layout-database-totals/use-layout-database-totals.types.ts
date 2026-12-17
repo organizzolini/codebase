@@ -20,7 +20,7 @@ export interface UseLayoutDatabaseTotalsData {
 export interface UseLayoutDatabaseTotalsResult
   extends
     Pick<UseLayoutMetricGroupsResult, "expanded" | "groups" | "toggle">,
-    Pick<UseLayoutMetricsResult, "data" | "error" | "refetch" | "status"> {
+    Pick<UseLayoutMetricsResult, "data" | "status"> {
   /**
    * Each total paired with its metric, in order.
    */

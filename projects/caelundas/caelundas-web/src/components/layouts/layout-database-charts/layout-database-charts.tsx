@@ -1,6 +1,5 @@
 import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
-import { useChartMetrics } from "../../../hooks/metrics/use-layout-database-charts/hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "../../../hooks/metrics/use-layout-database-charts/use-layout-database-charts";
 import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
 import { useLayoutMetrics } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics";
@@ -34,10 +33,9 @@ export function LayoutDatabaseCharts(
   const { className, onPageChange } = properties;
 
   // 🪝 Hooks
-  const { metrics } = useChartMetrics(properties.metrics);
   // The shared open groups are read beside the metrics, so the stacks of the two stay shallow.
   const shared = useLayoutOpen();
-  const read = useLayoutMetrics({ ...properties, metrics });
+  const read = useLayoutMetrics(properties);
   const query = toMetricQuery({ ...properties, ...read });
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
   const levels = useGroupLevels(query, shared.read, shared.prune);
@@ -48,7 +46,7 @@ export function LayoutDatabaseCharts(
     sort: properties.sort,
   });
   const { charts, error, notice, open, readError, refetch, status, toggle } =
-    useLayoutDatabaseCharts(properties, { grouped, levels, metrics, read });
+    useLayoutDatabaseCharts(properties, { grouped, levels, read });
 
   // 🏗 Setup
   const chartList: ReactNode[] = [];

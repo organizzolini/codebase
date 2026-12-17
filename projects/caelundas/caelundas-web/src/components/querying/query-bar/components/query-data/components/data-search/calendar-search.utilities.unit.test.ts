@@ -105,16 +105,23 @@ describe("calendar search", () => {
       expect(getCalendarReloadKey({ layout: "week" })).toBe(phone);
     });
 
-    it("keeps the metrics, comparison, all-day state, open groups and folded strips out of what decides a reload", () => {
+    it("keeps the all-day state, open groups and folded strips out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
           fold: "select",
           "layout.ad": "c",
-          "layout.compare": true,
           open: ["/0:Body"],
-          "select.metrics": ["SPANS"],
         }),
       ).toBe(getCalendarReloadKey({}));
+    });
+
+    it("reloads when the metrics or the comparison change, as the load reads them", () => {
+      expect(getCalendarReloadKey({ "select.metrics": ["SPANS"] })).not.toBe(
+        getCalendarReloadKey({}),
+      );
+      expect(getCalendarReloadKey({ "layout.compare": true })).not.toBe(
+        getCalendarReloadKey({}),
+      );
     });
   });
 

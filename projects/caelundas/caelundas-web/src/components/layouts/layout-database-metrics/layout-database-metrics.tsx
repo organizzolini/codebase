@@ -1,5 +1,4 @@
 import { useMetricCatalog } from "../../../hooks/metrics/use-metric-catalog/use-metric-catalog";
-import { useMetricOptions } from "../../../hooks/metrics/use-metric-options/use-metric-options";
 import { LayoutDatabaseCharts } from "../layout-database-charts/layout-database-charts";
 import { LayoutDatabaseTotals } from "../layout-database-totals/layout-database-totals";
 
@@ -16,7 +15,7 @@ import type { ReactNode } from "react";
  */
 export interface LayoutDatabaseMetricsProperties extends Omit<
   MetricLayoutProperties,
-  "compare" | "metrics"
+  "compare"
 > {
   className?: string;
   /**
@@ -24,32 +23,33 @@ export interface LayoutDatabaseMetricsProperties extends Omit<
    */
   compare?: boolean | undefined;
   layout: MetricLayoutName;
-  /**
-   * The metric slugs to measure, first first; the layout's defaults when absent.
-   */
-  metrics?: readonly string[] | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the Charts or the Totals, the one the layout names, over the same days, filter, grouping and metrics, once the catalog is read.
+ * Renders the Charts or the Totals the layout names, over the days, filter, grouping and metrics, once catalog and load are in.
  */
 export function LayoutDatabaseMetrics(
   properties: Readonly<LayoutDatabaseMetricsProperties>,
 ): ReactNode {
-  const { className, compare = false, layout, metrics, ...rest } = properties;
+  const {
+    className,
+    compare = false,
+    layout,
+    loadedMetrics,
+    ...rest
+  } = properties;
 
   // 🪝 Hooks
-  const { resolveMetrics } = useMetricOptions();
-  const { catalog, error, retry, status } = useMetricCatalog();
+  const { error, retry, status } = useMetricCatalog();
 
   // 🏗 Setup
   const shared = {
     ...rest,
     className: "h-full",
     compare,
-    metrics: resolveMetrics(catalog, layout, metrics),
+    loadedMetrics,
   };
 
   // 💪 Handlers
@@ -57,12 +57,12 @@ export function LayoutDatabaseMetrics(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (status !== "ready") {
+  if (status !== "ready" || loadedMetrics === null) {
     return (
       <MetricsPending
         className={className}
         error={error}
-        isLoading={status === "loading"}
+        isLoading={status !== "error"}
         layout={layout}
         onRetry={retry}
       />

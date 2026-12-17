@@ -195,7 +195,9 @@ function IndexCalendar(
                   grouping={loaded.grouping}
                   lastDay={search["layout.end"]}
                   layout={layout}
-                  metrics={layout === "table" ? undefined : selected}
+                  loadedMetrics={
+                    loaded.layout === layout ? loaded.metrics : null
+                  }
                   onAllDayModeChange={layoutHandlers.handleAllDayModeChange}
                   onColumnsChange={selecting.onChange}
                   onDateChange={layoutHandlers.handleDateChange}

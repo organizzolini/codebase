@@ -5,6 +5,7 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 
 import { Layouts } from "./layouts";
@@ -18,6 +19,7 @@ describe(Layouts, () => {
         events={[]}
         facets={[]}
         grouping={[]}
+        loadedMetrics={null}
         onDateChange={() => {}}
         spanning={[]}
         timeZone="America/New_York"
@@ -34,6 +36,7 @@ describe(Layouts, () => {
       facets: [],
       filters: () => <button type="button">Filters</button>,
       grouping: [],
+      loadedMetrics: null,
       onDateChange: () => {},
       spanning: [],
       timeZone: "America/New_York",
@@ -83,7 +86,7 @@ describe(Layouts, () => {
           facets={[]}
           grouping={[{ field: "tag:body" }]}
           layout={layout}
-          metrics={["events"]}
+          loadedMetrics={createLoadedMetrics()}
           onDateChange={() => {}}
           spanning={[]}
           timeZone="America/New_York"
@@ -94,12 +97,15 @@ describe(Layouts, () => {
       expect(screen.getByTestId(testId)).toBeDefined();
       expect(screen.getByTestId("calendar-toolbar")).toBeDefined();
 
+      // The groups are read comparing, and the load's metrics are not read again.
       await waitFor(() => {
-        expect(readServedApi().requests.metrics[0]).toMatchObject({
+        expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
           compareToPrevious: true,
           metrics: ["events"],
         });
       });
+
+      expect(readServedApi().requests.metrics).toHaveLength(0);
     },
   );
 
@@ -126,6 +132,7 @@ describe(Layouts, () => {
           )}
           grouping={[]}
           layout={layout}
+          loadedMetrics={null}
           onDateChange={onDateChange}
           spanning={[]}
           timeZone="America/New_York"
@@ -171,6 +178,7 @@ describe(Layouts, () => {
           facets={[]}
           grouping={[]}
           layout="week"
+          loadedMetrics={null}
           onDateChange={() => {}}
           spanning={[]}
           timeZone="America/New_York"

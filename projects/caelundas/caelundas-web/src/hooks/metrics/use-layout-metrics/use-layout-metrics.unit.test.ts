@@ -1,7 +1,11 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
+import {
+  readServedApi,
+  serveCalendarApi,
+} from "../../../../testing/calendar/calendar-api";
+import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 
 import { useLayoutMetrics } from "./use-layout-metrics";
 
@@ -15,7 +19,7 @@ function createOptions(
     compare: false,
     filter: undefined,
     grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
-    metrics: ["events"],
+    loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
@@ -23,162 +27,44 @@ function createOptions(
   };
 }
 
-const DAYS = ["2026-03-01", "2026-03-31"];
-
 describe(useLayoutMetrics, () => {
-  it("returns its result", async () => {
-    expect.hasAssertions();
-
+  it("returns its result", () => {
     serveCalendarApi();
 
-    const options = createOptions();
-    const { result } = renderHook(() => useLayoutMetrics(options));
+    const loaded = createLoadedMetrics({
+      metrics: ["unique-names"],
+      readMetrics: ["unique-names", "events"],
+    });
+    const { result } = renderHook(() =>
+      useLayoutMetrics(createOptions({ loadedMetrics: loaded })),
+    );
 
     expect(result.current).toStrictEqual({
-      data: undefined,
-      days: DAYS,
-      error: undefined,
-      readMetrics: ["events"],
-      refetch: expect.any(Function) as () => void,
-      status: "loading",
+      data: loaded.data,
+      days: loaded.days,
+      metrics: ["unique-names"],
+      readMetrics: ["unique-names", "events"],
+      status: "ready",
     });
-
-    await waitFor(() => {
-      expect(result.current.status).toBe("ready");
-    });
+    expect(readServedApi().requests.metrics).toHaveLength(0);
   });
 
-  it("reads the period before, and gives each total its previous value, when asked", async () => {
-    expect.hasAssertions();
-
+  it("is loading, with the days to measure and no metrics, until the load lands", () => {
     serveCalendarApi();
 
-    const options = createOptions({ compare: true });
-    const { result } = renderHook(() => useLayoutMetrics(options));
-
-    await waitFor(() => {
-      expect(result.current.data?.total[0]?.previous).toBe(9);
-    });
-  });
-
-  it("reads a metric the sort orders by without totalling it", async () => {
-    expect.hasAssertions();
-
-    const api = serveCalendarApi();
-    const options = createOptions({
-      metrics: ["unique-names"],
-      sort: [{ sortDirection: "ASC", sortKey: "COUNT" }],
-    });
-    const { result } = renderHook(() => useLayoutMetrics(options));
-
-    await waitFor(() => {
-      expect(result.current.status).toBe("ready");
-    });
-
-    expect(api.requests.metrics.at(-1)?.metrics).toStrictEqual([
-      "unique-names",
-      "events",
-    ]);
-    expect(
-      result.current.data?.total.map((value) => value.metric),
-    ).toStrictEqual(["unique-names"]);
-    expect(result.current.readMetrics).toStrictEqual([
-      "unique-names",
-      "events",
-    ]);
-  });
-
-  it("asks for the table's days in the zone, with the metrics, and no level: the groups are read beside it", async () => {
-    expect.hasAssertions();
-
-    const api = serveCalendarApi();
-
-    renderHook(() => useLayoutMetrics(createOptions()));
-
-    await waitFor(() => {
-      expect(api.requests.metrics).toHaveLength(1);
-    });
-
-    expect(api.requests.metrics[0]).toStrictEqual({
-      compareToPrevious: false,
-      filter: {
-        combinator: "AND",
-        rules: [{ filterOperator: "BETWEEN", path: ["date"], values: DAYS }],
-      },
-      metrics: ["events"],
-    });
-  });
-
-  it("covers the days from the date through the last the link names, and compares when asked", async () => {
-    expect.hasAssertions();
-
-    const api = serveCalendarApi();
-
-    renderHook(() =>
+    const { result } = renderHook(() =>
       useLayoutMetrics({
-        ...createOptions({ compare: true }),
+        ...createOptions({ loadedMetrics: null }),
         lastDay: "2026-03-07",
       }),
     );
 
-    await waitFor(() => {
-      expect(api.requests.metrics).toHaveLength(1);
-    });
-
-    expect(api.requests.metrics[0]).toMatchObject({
-      compareToPrevious: true,
-      filter: {
-        rules: [
-          {
-            filterOperator: "BETWEEN",
-            path: ["date"],
-            values: ["2026-03-01", "2026-03-07"],
-          },
-        ],
-      },
-    });
-  });
-
-  it("sends the filter's finished rules", async () => {
-    expect.hasAssertions();
-
-    const api = serveCalendarApi();
-
-    renderHook(() =>
-      useLayoutMetrics({
-        ...createOptions(),
-        filter: {
-          combinator: "and",
-          id: "root",
-          rules: [
-            {
-              id: "rule",
-              operator: "is_any_of",
-              path: ["tag:body"],
-              type: "rule",
-              value: ["tag-sun"],
-            },
-          ],
-          type: "group",
-        },
-        grouping: [],
-      }),
-    );
-
-    await waitFor(() => {
-      expect(api.requests.metrics).toHaveLength(1);
-    });
-
-    expect(api.requests.metrics[0]?.filter).toStrictEqual({
-      combinator: "AND",
-      rules: [
-        { filterOperator: "BETWEEN", path: ["date"], values: DAYS },
-        {
-          filterOperator: "IS_ANY_OF",
-          path: ["tag:body"],
-          values: ["tag-sun"],
-        },
-      ],
+    expect(result.current).toStrictEqual({
+      data: undefined,
+      days: ["2026-03-01", "2026-03-07"],
+      metrics: [],
+      readMetrics: [],
+      status: "loading",
     });
   });
 

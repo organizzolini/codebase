@@ -1,6 +1,7 @@
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { MetricsData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedMetrics } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { ToolbarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
@@ -8,7 +9,7 @@ import type { ToolbarNavigation } from "../../layouts/use-toolbar-navigation/use
 // 🏷️ Types
 
 /**
- * Days, filter, grouping, metrics, comparison, sorts, and toolbar and range actions.
+ * Days, filter, grouping, comparison, sorts, loaded metrics, and toolbar actions.
  */
 export interface UseLayoutMetricsOptions {
   anchor: Date;
@@ -19,7 +20,10 @@ export interface UseLayoutMetricsOptions {
    * The last day measured, as `YYYY-MM-DD`; the anchor's whole month when absent.
    */
   lastDay?: string | undefined;
-  metrics: readonly string[];
+  /**
+   * What the load read; none until it lands.
+   */
+  loadedMetrics: LoadedMetrics | null;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   sort: readonly QuerySortLevel[] | undefined;
@@ -27,22 +31,24 @@ export interface UseLayoutMetricsOptions {
 }
 
 /**
- * The days' metrics, their change from the prior period, and read status.
+ * The loaded metrics, what they were read by, and status.
  */
 export interface UseLayoutMetricsResult {
   /**
-   * The whole set's metrics, the last answer kept while the next loads; totals of the metrics shown only, and no groups.
+   * Totals of the metrics shown only; absent until the load lands.
    */
   data: MetricsData | undefined;
   /**
    * The first and last day read.
    */
   days: readonly [string, string];
-  error: Error | undefined;
+  /**
+   * The metrics shown, first first.
+   */
+  metrics: readonly string[];
   /**
    * The metrics to read for the groups: those shown, and those a sort orders by.
    */
   readMetrics: readonly string[];
-  refetch: () => void;
-  status: "error" | "loading" | "ready";
+  status: "loading" | "ready";
 }

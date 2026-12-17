@@ -224,10 +224,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the same days and the same filter and grouping) instead of listing them. The API
   returns their groups, so the same grouping gives the labels the tree has, and a
   metric group exists even with no event.
-  `useMetrics` reads the API's `metrics` query through `queryApi`,
-  keyed by its input and keeping the last answer while the next loads; it holds
-  the whole set's totals only, as the groups are not read with it.
-  `useLayoutMetrics` adds the sorts and navigation by days. Each layout's top hook reads the
+  The route loader reads the `metrics` query (`chooseMetrics` picks the metrics, from the catalog,
+  and `readLayoutMetrics` reads their numbers, once for the same input), so the layouts draw
+  what the load passes down as `loadedMetrics`; it holds the whole set's totals only, as the
+  groups are not read with it, and `layout.compare` and `select.metrics` run the loader again.
+  `useLayoutMetrics` hands the load's metrics to the layout, with the navigation by days. Each layout's top hook reads the
   groups through `useGroupLevels` with the `metrics` extra (`toMetricQuery`), one level at a time
   and none open at first: a closed group draws its own bar or card from its `values`,
   stacked by the child tags it `previews`, and opening it (`LayoutGroupsContext`, written to

@@ -21,7 +21,7 @@ export function useLayoutDatabaseCharts(
   options: UseLayoutDatabaseChartsOptions,
   data: Readonly<UseLayoutDatabaseChartsData>,
 ): UseLayoutDatabaseChartsResult {
-  const { grouped, levels, metrics, read } = data;
+  const { grouped, levels, read } = data;
 
   // 🪝 Hooks
   const chartTools = useCharts();
@@ -31,7 +31,6 @@ export function useLayoutDatabaseCharts(
     formatMetricValueCompact,
     grouped,
     levels,
-    metrics,
     properties: options,
     read,
   });
@@ -39,11 +38,10 @@ export function useLayoutDatabaseCharts(
   // 🏗 Setup
 
   const { expanded } = grouped;
-  // A retry asks the whole set again, and what did not load of the groups.
+  // A retry asks again for what did not load of the groups.
   const refetch = useCallback((): void => {
-    read.refetch();
     retryLevels(levels, expanded);
-  }, [expanded, levels, read]);
+  }, [expanded, levels]);
 
   // 💪 Handlers
 
@@ -52,7 +50,7 @@ export function useLayoutDatabaseCharts(
   // 🎁 Result
   return {
     charts,
-    error: read.error ?? levels.error ?? undefined,
+    error: levels.error ?? undefined,
     notice,
     open: grouped.open,
     readError: levels.error,

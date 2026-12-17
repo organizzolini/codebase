@@ -21,7 +21,7 @@ export function useMetricTree(): UseMetricTreeResult {
   // 🪝 Hooks
   const { compareNatural } = useEventGroupOrder();
   const { findMetricValue } = useMetricValues();
-  const { createGroupCompare, getSortMetric } = useMetricCompare({
+  const { createGroupCompare } = useMetricCompare({
     compareNatural,
     findMetricValue,
   });
@@ -105,7 +105,6 @@ export function useMetricTree(): UseMetricTreeResult {
   // 🎁 Result
   return {
     flattenMetricGroups,
-    getSortMetric,
     sortMetricGroups,
   };
 }

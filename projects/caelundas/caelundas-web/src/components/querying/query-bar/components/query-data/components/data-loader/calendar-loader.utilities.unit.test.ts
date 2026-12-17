@@ -1027,4 +1027,162 @@ describe(loadCalendar, () => {
       ]);
     });
   });
+
+  describe("the metrics", () => {
+    const TOTALS = {
+      group: [{ field: "tag:tag-body" }],
+      layout: "totals",
+      "layout.date": "2026-03-04",
+    } as const;
+
+    it("reads a metric layout's metrics over the table's days, with the default metrics, and reports the layout", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar(TOTALS);
+
+      expect(data.layout).toBe("totals");
+      expect(data.metrics?.days).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(data.metrics?.metrics).toStrictEqual([
+        "events",
+        "unique-names",
+        "unique-tags",
+        "days-with-events",
+        "duration",
+        "average-duration",
+        "longest-duration",
+      ]);
+      expect(data.metrics?.data.total.map((value) => value.metric)).toContain(
+        "events",
+      );
+      expect(api.requests.metrics).toHaveLength(1);
+      expect(api.requests.catalog).toBe(1);
+    });
+
+    it("reads the days through the last the link names, and under the filter the events are read through", async () => {
+      const api = serveCalendarApi({
+        defaultId: "highlights",
+        views: [HIGHLIGHTS],
+      });
+      const data = await loadCalendar({
+        ...TOTALS,
+        "layout.end": "2026-03-07",
+      });
+
+      expect(data.metrics?.days).toStrictEqual(["2026-03-04", "2026-03-07"]);
+      expect(api.requests.metrics[0]?.filter).toStrictEqual({
+        combinator: "AND",
+        rules: [
+          {
+            filterOperator: "BETWEEN",
+            path: ["date"],
+            values: ["2026-03-04", "2026-03-07"],
+          },
+          {
+            filterOperator: "IS_ANY_OF",
+            path: ["tag:tag-aspect"],
+            values: ["tag-retrograde"],
+          },
+        ],
+      });
+    });
+
+    it("reads the metrics the link names, and one a sort orders by without totalling it", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...TOTALS,
+        layout: "charts",
+        "select.metrics": ["unique-names", "first-start"],
+        sort: [{ direction: "asc", key: "count" }],
+      });
+
+      expect(data.metrics?.metrics).toStrictEqual(["unique-names"]);
+      expect(data.metrics?.readMetrics).toStrictEqual([
+        "unique-names",
+        "events",
+      ]);
+      expect(api.requests.metrics[0]?.metrics).toStrictEqual([
+        "unique-names",
+        "events",
+      ]);
+      expect(
+        data.metrics?.data.total.map((value) => value.metric),
+      ).toStrictEqual(["unique-names"]);
+    });
+
+    it("compares with the period before only when the link compares and the grouping allows", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({
+        ...TOTALS,
+        group: [{ field: "weekday" }],
+        "layout.compare": true,
+      });
+      await loadCalendar({
+        ...TOTALS,
+        group: [{ field: "month" }],
+        "layout.compare": true,
+      });
+      await loadCalendar({ ...TOTALS, group: [{ field: "weekday" }] });
+
+      expect(
+        api.requests.metrics.map((request) => request.compareToPrevious),
+      ).toStrictEqual([true, false]);
+    });
+
+    it("reads the same metrics once for two loads", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar(TOTALS);
+      await loadCalendar({ ...TOTALS, "layout.ad": "e" });
+
+      expect(api.requests.metrics).toHaveLength(1);
+      expect(api.requests.catalog).toBe(1);
+    });
+
+    it("reads no metrics and no catalog for a layout that is not a metric one", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...MARCH,
+        "select.metrics": ["events"],
+      });
+
+      expect(data.layout).toBe("week");
+      expect(data.metrics).toBeNull();
+      expect(api.requests.metrics).toHaveLength(0);
+      expect(api.requests.catalog).toBe(0);
+    });
+
+    it("reports the layout a link with none opens on", async () => {
+      serveCalendarApi();
+
+      const desktop = await loadCalendar({ "layout.date": "2026-03-15" });
+
+      setViewportWidth(375);
+
+      const phone = await loadCalendar({ "layout.date": "2026-03-15" });
+
+      expect(desktop.layout).toBe("month");
+      expect(phone.layout).toBe("table");
+    });
+
+    it("fails the load when the metrics could not be read, and reads again on the next", async () => {
+      const api = serveCalendarApi({ metricsError: "The metrics are down" });
+
+      await expect(loadCalendar(TOTALS)).rejects.toThrow(
+        "The metrics are down",
+      );
+
+      serveCalendarApi();
+
+      await expect(loadCalendar(TOTALS)).resolves.toMatchObject({
+        metrics: { days: ["2026-03-01", "2026-03-31"] },
+      });
+      expect(api.requests.metrics).toHaveLength(1);
+    });
+
+    it("fails the load when the catalog could not be read", async () => {
+      serveCalendarApi({ catalogError: "The catalog is down" });
+
+      await expect(loadCalendar(TOTALS)).rejects.toThrow("The catalog is down");
+    });
+  });
 });

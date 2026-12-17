@@ -12,7 +12,7 @@ import type {
 // 🏷️ Types
 
 /**
- * What the charts are drawn from: properties, metrics and the reads.
+ * What the charts are drawn from: properties and the reads.
  */
 export interface UseChartListOptions {
   /**
@@ -25,9 +25,8 @@ export interface UseChartListOptions {
   formatMetricValueCompact: UseMetricCompactResult["formatMetricValueCompact"];
   grouped: Pick<UseLayoutMetricGroupsResult, "groups" | "hasLoaded" | "rows">;
   levels: Pick<UseGroupLevelsResult, "error" | "isLoading">;
-  metrics: readonly string[];
   properties: UseLayoutDatabaseChartsOptions;
-  read: Pick<UseLayoutMetricsResult, "data" | "status">;
+  read: Pick<UseLayoutMetricsResult, "data" | "metrics" | "status">;
 }
 
 /**
