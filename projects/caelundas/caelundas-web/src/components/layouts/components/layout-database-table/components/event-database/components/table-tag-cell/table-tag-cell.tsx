@@ -3,7 +3,7 @@ import { Pill } from "../../../../../pill/pill";
 import { useTable } from "../../../../hooks/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

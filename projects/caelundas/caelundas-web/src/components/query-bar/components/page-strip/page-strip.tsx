@@ -18,7 +18,7 @@ import {
 import { PageFacetArrow } from "./components/page-facet-arrow/page-facet-arrow";
 import { usePageStrip } from "./hooks/use-page-strip/use-page-strip";
 
-import type { PageData } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { PageData } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 

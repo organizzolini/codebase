@@ -2,13 +2,11 @@ import { LayoutGroupsError } from "../../../../../layout-groups-provider/compone
 import { useGroupLevels } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
 import { useLayoutOpen } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
 import { useLayoutMetricGroups } from "../../hooks/use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../../hooks/use-layout-metrics/use-layout-metrics";
-import { toMetricQuery } from "../../hooks/use-layout-metrics/use-layout-metrics.utilities";
 
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";
-import { useChartMetrics } from "./hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "./hooks/use-layout-database-charts/use-layout-database-charts";
 
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
@@ -31,24 +29,31 @@ export interface LayoutDatabaseChartsProperties extends MetricLayoutProperties {
 export function LayoutDatabaseCharts(
   properties: Readonly<LayoutDatabaseChartsProperties>,
 ): ReactNode {
-  const { className, onPageChange } = properties;
+  const { className, tree } = properties;
 
   // 🪝 Hooks
-  const { metrics } = useChartMetrics(properties.metrics);
   // The shared open groups are read beside the metrics, so the stacks of the two stay shallow.
   const shared = useLayoutOpen();
-  const read = useLayoutMetrics({ ...properties, metrics });
-  const query = toMetricQuery({ ...properties, ...read });
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
-  const levels = useGroupLevels(query, shared.read, shared.prune);
-  useLayoutSync({ levels, onPageChange, open: shared, query });
+  const read = properties.loadedMetrics;
+  useRangeNavigation({
+    anchor: properties.anchor,
+    lastDay: properties.lastDay,
+    onNavigationChange: properties.onNavigationChange,
+    onRangeChange: properties.onRangeChange,
+    timeZone: properties.timeZone,
+  });
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the layout.
+  const levels = useGroupLevels(tree, shared.read, shared.prune);
+  useLayoutSync({ levels, open: shared, query: tree?.query });
 
   const grouped = useLayoutMetricGroups(levels, {
     open: shared,
     sort: properties.sort,
   });
-  const { charts, error, notice, open, readError, refetch, status, toggle } =
-    useLayoutDatabaseCharts(properties, { grouped, levels, metrics, read });
+  const { charts, isEmpty, open, readError, toggle } = useLayoutDatabaseCharts(
+    properties,
+    { grouped, levels, read },
+  );
 
   // 🏗 Setup
   const chartList: ReactNode[] = [];
@@ -78,27 +83,22 @@ export function LayoutDatabaseCharts(
   // 🎨 Markup
   return (
     <div
-      aria-busy={status === "loading"}
       className={className}
       data-testid="layout-database-charts"
     >
-      {notice === undefined ? (
+      {isEmpty ? null : (
         <LayoutGroupsError
           error={readError}
+          onRetry={levels.retry}
           subject="charts"
         />
-      ) : null}
-      {notice === undefined ? (
+      )}
+      {isEmpty ? (
+        <ChartsNotice />
+      ) : (
         <div className="grid h-full grid-cols-1 content-start gap-4 overflow-y-auto p-4 lg:grid-cols-2">
           {chartList}
         </div>
-      ) : (
-        <ChartsNotice
-          className="contents"
-          error={error}
-          kind={notice}
-          onRetry={refetch}
-        />
       )}
     </div>
   );

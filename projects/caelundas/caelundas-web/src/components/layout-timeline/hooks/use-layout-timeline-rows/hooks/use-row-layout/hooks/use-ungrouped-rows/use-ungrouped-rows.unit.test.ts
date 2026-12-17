@@ -5,7 +5,7 @@ import { useGanttEvents } from "../../../use-gantt-events/use-gantt-events";
 
 import { useUngroupedRows } from "./use-ungrouped-rows";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventLabel } from "../../../../../use-event-label/use-event-label.types";
 
 const replaced = vi.hoisted(() => ({

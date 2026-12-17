@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { pruneOpenChildren } from "../../../use-open-query/open-groups.utilities";
 
-import type { GroupPageRead } from "../../../use-event-pages/hooks/use-page-readers/events-api.types";
+import type { GroupPageRead } from "../../events-api.types";
 import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-group-level-store.types";
 import type { UsePruneOpenGroupsResult } from "./use-prune-open-groups.types";
 

@@ -9,7 +9,7 @@ import { EventGroupCalendarCard } from "../event-group-calendar-card/event-group
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,

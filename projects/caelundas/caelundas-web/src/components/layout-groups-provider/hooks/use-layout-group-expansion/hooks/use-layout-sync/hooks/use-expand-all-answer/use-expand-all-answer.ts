@@ -1,6 +1,6 @@
 import { useEffect, useRef as useReference } from "react";
 
-import { TOP_LEVEL } from "../../../../../use-group-levels/use-group-levels.constants";
+import { TOP_LEVEL } from "../../../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import { expandDepth } from "../../../../../use-group-levels/use-group-levels.utilities";
 
 import type {

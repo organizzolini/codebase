@@ -3,7 +3,7 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
   EventGroupField,

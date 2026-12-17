@@ -1,7 +1,7 @@
 import { TAG_FIELD_PREFIX } from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { TagMenuFlag } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { TagMenuFlag } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   EventFilterQuery,
   EventFilterRule,

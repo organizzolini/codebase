@@ -1,4 +1,4 @@
-import type { CalendarEmptiness } from "./hooks/use-grouped-emptiness/calendar-loader.types";
+import type { CalendarEmptiness } from "../layouts/calendar-loader.types";
 
 // 🏷️ Types
 

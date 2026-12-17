@@ -12,7 +12,7 @@ import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
 import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
-import type { PageData } from "../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { PageData } from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
 import type { EventFilterQuery } from "./components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutName } from "./components/layout-strip/hooks/use-layout-parameters/layout-names.types";

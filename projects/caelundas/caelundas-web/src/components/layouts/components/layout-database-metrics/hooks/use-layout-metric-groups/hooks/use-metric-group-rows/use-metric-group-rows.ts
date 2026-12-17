@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
 import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
 

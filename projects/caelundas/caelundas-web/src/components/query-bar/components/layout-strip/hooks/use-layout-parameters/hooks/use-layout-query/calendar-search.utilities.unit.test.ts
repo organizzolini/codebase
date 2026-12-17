@@ -7,8 +7,9 @@ import {
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { setViewportWidth } from "../../../../../../../../../testing/viewport";
-import { findFacets } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { findFacets } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { ALL_TAGS_FIELD } from "../../../../../group-strip/hooks/use-group-query/event-groups.constants";
+import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 
 import {
   createEventGroupFields,
@@ -21,6 +22,42 @@ import {
   resolveEventGrouping,
   validateCalendarSearch,
 } from "./calendar-search.utilities";
+
+// What each parameter changes in a link, and the layouts whose load reads it.
+const KEY_PARAMETERS: readonly {
+  change: Readonly<Record<string, unknown>>;
+  name: string;
+  reads: readonly string[];
+}[] = [
+  { change: { "layout.symbols": "emojis" }, name: "layout.symbols", reads: [] },
+  {
+    change: { "layout.colors": false },
+    name: "layout.colors",
+    reads: ["table"],
+  },
+  {
+    change: { "select.columns": ["start"] },
+    name: "select.columns",
+    reads: ["table"],
+  },
+  { change: { page: 2 }, name: "page", reads: ["table"] },
+  { change: { limit: 50 }, name: "limit", reads: ["table"] },
+  {
+    change: { "layout.scale": "week" },
+    name: "layout.scale",
+    reads: ["timeline"],
+  },
+  {
+    change: { "layout.compare": true },
+    name: "layout.compare",
+    reads: METRIC_LAYOUTS,
+  },
+  {
+    change: { "select.metrics": ["SPANS"] },
+    name: "select.metrics",
+    reads: METRIC_LAYOUTS,
+  },
+];
 
 describe("calendar search", () => {
   describe(validateCalendarSearch, () => {
@@ -105,16 +142,45 @@ describe("calendar search", () => {
       expect(getCalendarReloadKey({ layout: "week" })).toBe(phone);
     });
 
-    it("keeps the metrics, comparison, all-day state, open groups and folded strips out of what decides a reload", () => {
+    it("keeps the all-day state, open groups and folded strips out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
           fold: "select",
           "layout.ad": "c",
-          "layout.compare": true,
           open: ["/0:Body"],
-          "select.metrics": ["SPANS"],
         }),
       ).toBe(getCalendarReloadKey({}));
+    });
+
+    it.each(KEY_PARAMETERS)(
+      "reloads for $name only on the layouts that read it",
+      ({ change, name, reads }) => {
+        for (const layout of LAYOUT_NAMES) {
+          const plain = getCalendarReloadKey({ layout });
+          const changed = getCalendarReloadKey({ ...change, layout });
+
+          expect(changed !== plain, `${name} on ${layout}`).toBe(
+            reads.includes(layout),
+          );
+        }
+      },
+    );
+
+    it("reads a link with no layout as the month does, for the parameters a layout reads", () => {
+      setViewportWidth(1280);
+
+      expect(getCalendarReloadKey({ "layout.compare": true })).toBe(
+        getCalendarReloadKey({}),
+      );
+
+      setViewportWidth(375);
+
+      // The phone opens on the table, which reads the colors.
+      expect(getCalendarReloadKey({ "layout.colors": false })).not.toBe(
+        getCalendarReloadKey({}),
+      );
+
+      setViewportWidth(1280);
     });
   });
 

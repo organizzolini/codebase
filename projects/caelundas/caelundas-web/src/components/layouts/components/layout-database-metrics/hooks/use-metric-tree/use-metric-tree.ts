@@ -8,7 +8,7 @@ import { useMetricCompare } from "./hooks/use-metric-compare/use-metric-compare"
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 
@@ -21,7 +21,7 @@ export function useMetricTree(): UseMetricTreeResult {
   // 🪝 Hooks
   const { compareNatural } = useEventGroupOrder();
   const { findMetricValue } = useMetricValues();
-  const { createGroupCompare, getSortMetric } = useMetricCompare({
+  const { createGroupCompare } = useMetricCompare({
     compareNatural,
     findMetricValue,
   });
@@ -105,7 +105,6 @@ export function useMetricTree(): UseMetricTreeResult {
   // 🎁 Result
   return {
     flattenMetricGroups,
-    getSortMetric,
     sortMetricGroups,
   };
 }

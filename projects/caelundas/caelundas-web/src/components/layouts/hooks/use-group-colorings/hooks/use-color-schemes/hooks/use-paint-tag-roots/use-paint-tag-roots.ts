@@ -5,7 +5,7 @@ import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,

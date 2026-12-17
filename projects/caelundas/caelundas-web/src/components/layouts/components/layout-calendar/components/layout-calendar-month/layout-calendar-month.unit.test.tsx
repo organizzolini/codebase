@@ -34,7 +34,7 @@ function Harness(): ReactNode {
       groupColors={undefined}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
-      query={{ days: ["2026-02-22", "2026-04-11"], disabled: true }}
+      spanning={[]}
       timeZone="UTC"
     />
   );
@@ -50,7 +50,7 @@ describe(LayoutCalendarMonth, () => {
         groupColors={undefined}
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
-        query={{ days: ["2026-02-22", "2026-04-11"], disabled: true }}
+        spanning={[]}
         timeZone="UTC"
       />,
     );

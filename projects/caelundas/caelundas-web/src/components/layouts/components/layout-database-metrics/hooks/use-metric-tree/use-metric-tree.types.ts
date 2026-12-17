@@ -1,7 +1,7 @@
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
@@ -17,10 +17,6 @@ export interface UseMetricTreeResult {
     groups: readonly MetricGroup[],
     expanded: ReadonlySet<string>,
   ) => MetricNode[];
-  /**
-   * The metric a sort measures: its own, or the event count.
-   */
-  getSortMetric: (sort: QuerySortLevel) => string | undefined;
   /**
    * The tree with every level ordered by the sorts, the first.
    */

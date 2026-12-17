@@ -1,19 +1,15 @@
-// 🏷️ Types
-
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type {
-  CalendarEventRecord,
-  PageData,
-  PageQuery,
-} from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupNode } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+
+// 🏷️ Types
 
 /**
  * Days: `from` included, `through` excluded, both `YYYY-MM-DD` in `timeZone`.
@@ -78,10 +74,6 @@ export interface TableLayoutProperties {
   events: readonly CalendarEventRecord[];
   facets: readonly FacetFieldsFragment[];
   /**
-   * The filter the table's groups and events are read under; none when absent.
-   */
-  filter?: EventFilterQuery | undefined;
-  /**
    * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
    */
   firstPosition?: number | undefined;
@@ -96,18 +88,14 @@ export interface TableLayoutProperties {
   lastDay?: string | undefined;
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
-  /**
-   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read.
-   */
-  onPageChange?: ((page: PageData) => void) | undefined;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
-  /**
-   * The page of the top level of a grouped table the link asks for; the first page when absent.
-   */
-  pageQuery?: PageQuery | undefined;
   sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
+  /**
+   * The groups the load read for the grouped table; none before it lands, and for an ungrouped table.
+   */
+  tree: GroupTree | null;
 }
 
 /**

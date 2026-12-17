@@ -8,7 +8,7 @@ import { LayoutGroupsProvider } from "../../../../../layout-groups-provider/layo
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
 
-import type { LoadedGroup } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { LoadedGroup } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricGroupsResult } from "./use-layout-metric-groups.types";
@@ -56,7 +56,6 @@ function readLevels(
     error: null,
     expandAll: vi.fn<UseGroupLevelsResult["expandAll"]>(),
     groups: loaded === null ? null : [...loaded],
-    isLoading: false,
     loadMore: vi.fn<UseGroupLevelsResult["loadMore"]>(),
     loadMoreEvents: vi.fn<UseGroupLevelsResult["loadMoreEvents"]>(),
     pages: new Map(),
@@ -100,7 +99,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current).toStrictEqual({
       expanded: new Set<string>(),
       groups: [],
-      hasLoaded: false,
       open: expect.any(Function) as () => void,
       rows: [],
       toggle: expect.any(Function) as () => void,

@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createLoadedMetrics } from "../../../../../../../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../../../../../../../testing/metrics/metric-catalog";
 import { useCharts } from "../../../../../../hooks/use-charts/use-charts";
 import { useMetricCompact } from "../../../../../../hooks/use-metric-compact/use-metric-compact";
@@ -15,20 +16,18 @@ function createOptions(
   > = {},
 ): Omit<UseChartListOptions, "chartTools" | "formatMetricValueCompact"> {
   return {
-    grouped: { groups: [], hasLoaded: false, rows: [] },
-    levels: { error: null, isLoading: true },
-    metrics: ["events"],
+    grouped: { groups: [], rows: [] },
     properties: {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       compare: false,
-      filter: undefined,
       grouping: [{ field: "year" }],
-      metrics: ["events"],
+      loadedMetrics: createLoadedMetrics(),
       onNavigationChange: vi.fn<() => void>(),
       sort: undefined,
       timeZone: "America/New_York",
+      tree: null,
     },
-    read: { data: undefined, status: "loading" },
+    read: { data: createLoadedMetrics().data, metrics: ["events"] },
     ...change,
   };
 }
@@ -53,31 +52,20 @@ describe(useChartList, () => {
           metric: expect.objectContaining({ slug: "events" }),
         }),
       ],
-      notice: "loading",
+      isEmpty: true,
     });
-  });
-
-  it("says why it could not read the groups when none was read", () => {
-    const { result } = renderHook(
-      () =>
-        useChartList({
-          ...createOptions({
-            levels: { error: new Error("down"), isLoading: false },
-          }),
-          chartTools: useCharts(),
-          ...useMetricCompact(),
-        }),
-      { wrapper: MetricCatalogFixture },
-    );
-
-    expect(result.current.notice).toBe("error");
   });
 
   it("draws no chart for a metric the catalog lacks, and no sort button without a way to change the sorts", () => {
     const { result } = renderHook(
       () =>
         useChartList({
-          ...createOptions({ metrics: ["events", "no-such"] }),
+          ...createOptions({
+            read: {
+              data: createLoadedMetrics().data,
+              metrics: ["events", "no-such"],
+            },
+          }),
           chartTools: useCharts(),
           ...useMetricCompact(),
         }),

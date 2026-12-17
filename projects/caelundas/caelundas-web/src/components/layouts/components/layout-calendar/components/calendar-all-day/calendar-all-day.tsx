@@ -15,7 +15,7 @@ import { CalendarAllDayControl } from "./components/calendar-all-day-control/cal
 import { CalendarAllDayIcons } from "./components/calendar-all-day-icons/calendar-all-day-icons";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { AllDayColumn, AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";

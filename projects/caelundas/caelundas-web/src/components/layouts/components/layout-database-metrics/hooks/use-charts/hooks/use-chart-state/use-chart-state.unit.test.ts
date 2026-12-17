@@ -5,12 +5,9 @@ import { useChartState } from "./use-chart-state";
 
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
-const {
-  cycleMetricSort,
-  findChartsNotice,
-  findMetricSortDirection,
-  isMetricSort,
-} = renderHook(() => useChartState()).result.current;
+const { cycleMetricSort, findMetricSortDirection, isMetricSort } = renderHook(
+  () => useChartState(),
+).result.current;
 
 const ASCENDING: QuerySortLevel = {
   metric: "events",
@@ -24,7 +21,6 @@ describe(useChartState, () => {
 
     expect(result.current).toStrictEqual({
       cycleMetricSort: expect.anything(),
-      findChartsNotice: expect.anything(),
       findMetricSortDirection: expect.anything(),
       isMetricSort: expect.anything(),
     });
@@ -37,7 +33,6 @@ describe(useChartState, () => {
     rerender();
 
     expect(result.current.cycleMetricSort).toBe(first.cycleMetricSort);
-    expect(result.current.findChartsNotice).toBe(first.findChartsNotice);
     expect(result.current.findMetricSortDirection).toBe(
       first.findMetricSortDirection,
     );
@@ -68,22 +63,6 @@ describe(useChartState, () => {
         { ...ASCENDING, sortDirection: "DESC" },
       ]);
       expect(cycleMetricSort(descending, "events")).toBeUndefined();
-    });
-  });
-
-  describe(findChartsNotice, () => {
-    it("tells a failed read from one still loading, and an empty from a drawn one", () => {
-      const rows: Parameters<typeof findChartsNotice>[0]["rows"] = [];
-
-      expect(findChartsNotice({ isLoaded: true, rows, status: "error" })).toBe(
-        "error",
-      );
-      expect(
-        findChartsNotice({ isLoaded: false, rows, status: "loading" }),
-      ).toBe("loading");
-      expect(findChartsNotice({ isLoaded: true, rows, status: "ready" })).toBe(
-        "empty",
-      );
     });
   });
 });

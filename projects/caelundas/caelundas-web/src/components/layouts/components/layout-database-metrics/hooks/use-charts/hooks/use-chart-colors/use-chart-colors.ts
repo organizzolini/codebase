@@ -4,7 +4,7 @@ import { useColorDerive } from "../../../../../../hooks/use-color-derive/use-col
 
 import { queueColored, seedPending } from "./use-chart-colors.utilities";
 
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseChartColorsResult } from "./use-chart-colors.types";
 
 // 🧩 Hook

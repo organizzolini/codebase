@@ -3,13 +3,10 @@ import type {
   SortDirection,
 } from "../../../../../../../../graphql/generated/operations";
 import type { UseGroupLevelsResult } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { LoadedMetrics } from "../../../../../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
 import type { UseLayoutMetricGroupsResult } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseLayoutMetricsResult } from "../../../../hooks/use-layout-metrics/use-layout-metrics.types";
 import type { MetricLayoutProperties } from "../../../../layout-database-metrics.types";
-import type {
-  ChartBar,
-  ChartsNoticeKind,
-} from "../../layout-database-charts.types";
+import type { ChartBar } from "../../layout-database-charts.types";
 
 // 🏷️ Types
 
@@ -31,9 +28,8 @@ export interface LayoutChart {
  */
 export interface UseLayoutDatabaseChartsData {
   grouped: UseLayoutMetricGroupsResult;
-  levels: UseGroupLevelsResult;
-  metrics: readonly string[];
-  read: UseLayoutMetricsResult;
+  levels: Pick<UseGroupLevelsResult, "error">;
+  read: LoadedMetrics;
 }
 
 /**
@@ -46,11 +42,10 @@ export type UseLayoutDatabaseChartsOptions = Readonly<MetricLayoutProperties>;
  */
 export interface UseLayoutDatabaseChartsResult {
   charts: readonly LayoutChart[];
-  error: Error | undefined;
   /**
-   * Why there is no chart: loading, unreadable metrics, or no group; absent when there are charts.
+   * Whether no group was read, so there is no chart.
    */
-  notice: ChartsNoticeKind | undefined;
+  isEmpty: boolean;
   /**
    * Opens a group and the one above it, so its subgroups show in its place.
    */
@@ -59,8 +54,6 @@ export interface UseLayoutDatabaseChartsResult {
    * The error of a read of groups that failed while others are drawn; none when every read answered.
    */
   readError: Error | null;
-  refetch: () => void;
-  status: "error" | "loading" | "ready";
   /**
    * Opens a closed group and closes an open one, by its id.
    */

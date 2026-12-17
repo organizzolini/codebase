@@ -1,11 +1,8 @@
+import type { GroupPageRead, LoadedGroup, PageData } from "./events-api.types";
 import type {
-  EventsReadQuery,
-  GroupExtras,
-  GroupNodeRead,
-  GroupPageRead,
-  LoadedGroup,
-  PageData,
-} from "../use-event-pages/hooks/use-page-readers/events-api.types";
+  GroupLevelsStore,
+  GroupTree,
+} from "./hooks/use-group-level-store/calendar-group-tree.types";
 
 // 🏷️ Types
 
@@ -25,46 +22,23 @@ export interface GroupLevelReaders {
  * What readers need of the latest render, kept in a ref.
  */
 export interface GroupLevelsLatest {
+  /** Names the tree drawn, so a read of a tree left is told apart. */
   key: string;
   onOpenChange: ((open: string[]) => void) | undefined;
   open: string[];
-  query: GroupLevelsQuery;
   store: GroupLevelsStore;
+  /** The tree the load read; none for a layout it read none for. */
+  tree: GroupTree | null;
 }
 
 /**
- * What one read of the group tree is keyed by.
+ * What the hook keeps: a store, and its starting tree.
  */
-export type GroupLevelsQuery = EventsReadQuery & {
-  /** Reads nothing, for a layout that is not grouped. */
-  disabled?: boolean | undefined;
-  extras?: GroupExtras | undefined;
-  /** The page of the top level to read, from 1; the first when absent. */
-  page?: number | undefined;
-  /** The rows a page holds, for groups and events alike; the page strip's default when absent. */
-  pageSize?: number | undefined;
-};
-
-/**
- * Every answer kept for one query: levels by parent, events by group.
- */
-export interface GroupLevelsStore {
-  events: ReadonlyMap<string, LoadedEvents>;
-  key: string;
-  levels: ReadonlyMap<string, LoadedLevel>;
-}
-
-/**
- * A group's first page of events as kept.
- */
-export type LoadedEvents = NonNullable<LoadedGroup["events"]>;
-
-/**
- * The groups loaded beneath a parent, and their pages.
- */
-export interface LoadedLevel {
-  nodes: readonly GroupNodeRead[];
-  page: PageData;
+export interface KeptStore {
+  /** Counts the trees the hook has started from, which tells one tree from another of the same query. */
+  serial: number;
+  store: GroupLevelsStore;
+  tree: GroupTree | null;
 }
 
 /**
@@ -77,17 +51,15 @@ export interface RegisteredGroup {
 }
 
 /**
- * The loaded group tree and what a layout needs to load more.
+ * The load's tree, levels read since, and actions to read more.
  */
 export interface UseGroupLevelsResult {
-  /** The error of the last read that failed, cleared when the query changes. */
+  /** The error of the last read that failed, cleared when the tree changes. */
   error: Error | null;
   /** Reads every level beneath a parent at once; resolves to opened ids. */
   expandAll: (parent: string, depth: number) => Promise<string[]>;
-  /** The top level with the levels loaded beneath it; null until the top level loads. */
+  /** The top level with the levels loaded beneath it; null without a tree. */
   groups: LoadedGroup[] | null;
-  /** Whether the top level is still loading. */
-  isLoading: boolean;
   /** Reads the next page of the groups beneath a parent, the empty id for the top. */
   loadMore: (parent: string) => Promise<void>;
   /** Reads the next page of a group's events and appends it to the ones kept. */

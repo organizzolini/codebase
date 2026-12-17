@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 
-import type { MetricDirection } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricDirection } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants

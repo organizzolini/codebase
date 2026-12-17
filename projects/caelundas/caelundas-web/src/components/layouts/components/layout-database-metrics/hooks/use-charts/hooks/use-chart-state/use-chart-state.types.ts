@@ -1,8 +1,5 @@
 import type { SortDirection } from "../../../../../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
-import type { ChartsNoticeKind } from "../../../../components/layout-database-charts/layout-database-charts.types";
-import type { UseLayoutMetricGroupsResult } from "../../../use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseLayoutMetricsResult } from "../../../use-layout-metrics/use-layout-metrics.types";
 
 // 🏷️ Types
 
@@ -17,16 +14,6 @@ export interface UseChartStateResult {
     sorts: readonly QuerySortLevel[] | undefined,
     metric: string,
   ) => QuerySortLevel[] | undefined;
-  /**
-   * Why no chart is drawn, or nothing when one is.
-   */
-  findChartsNotice: (
-    layout: Pick<UseLayoutMetricGroupsResult, "rows"> &
-      Pick<UseLayoutMetricsResult, "status"> & {
-        /** Whether the first read of every group and total has answered. */
-        isLoaded: boolean;
-      },
-  ) => ChartsNoticeKind | undefined;
   /**
    * How a metric's sort orders the groups, if one does.
    */

@@ -1,5 +1,5 @@
 import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { MetricChange } from "../../layout-database-metrics.types";
 
 // 🏷️ Types
@@ -81,11 +81,6 @@ export interface ChartSegment {
   text: string;
   value: number;
 }
-
-/**
- * Why there is no chart: loading, unreadable metrics, or no group.
- */
-export type ChartsNoticeKind = "empty" | "error" | "loading";
 
 /**
  * A unit of time ticks fall on: label and minutes.

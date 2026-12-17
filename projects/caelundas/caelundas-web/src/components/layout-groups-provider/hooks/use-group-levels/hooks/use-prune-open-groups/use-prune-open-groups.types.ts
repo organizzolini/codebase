@@ -1,4 +1,4 @@
-import type { GroupPageRead } from "../../../use-event-pages/hooks/use-page-readers/events-api.types";
+import type { GroupPageRead } from "../../events-api.types";
 
 // 🏷️ Types
 

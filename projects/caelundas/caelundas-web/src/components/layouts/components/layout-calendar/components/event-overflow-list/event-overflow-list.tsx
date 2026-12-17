@@ -6,7 +6,7 @@ import { VirtualList } from "../../../virtual-list/virtual-list";
 
 import { useOverflowRows } from "./hooks/use-overflow-rows/use-overflow-rows";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

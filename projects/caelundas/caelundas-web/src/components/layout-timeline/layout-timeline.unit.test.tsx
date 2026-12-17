@@ -14,6 +14,7 @@ describe(LayoutTimeline, () => {
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
+        tree={null}
       />,
     );
 
@@ -31,6 +32,7 @@ describe(LayoutTimeline, () => {
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"
+        tree={null}
       />,
     );
 
@@ -48,6 +50,7 @@ describe(LayoutTimeline, () => {
         onDateChange={() => {}}
         onNavigationChange={onNavigationChange}
         timeZone="America/New_York"
+        tree={null}
       />,
     );
 
@@ -68,6 +71,7 @@ describe(LayoutTimeline, () => {
         onNavigationChange={onNavigationChange}
         scale="day"
         timeZone="America/New_York"
+        tree={null}
         compact
       />,
     );
@@ -77,5 +81,24 @@ describe(LayoutTimeline, () => {
     expect(onNavigationChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: "Sunday, March 15, 2026" }),
     );
+  });
+
+  it("shows its skeleton, not its rows, when it is grouped and the load's tree has not landed", () => {
+    render(
+      <LayoutTimeline
+        anchor={new Date("2026-03-15T12:00:00.000Z")}
+        events={[]}
+        grouping={[{ field: "tag:body" }]}
+        onDateChange={() => {}}
+        onNavigationChange={() => {}}
+        timeZone="America/New_York"
+        tree={null}
+      />,
+    );
+
+    expect(
+      screen.getByTestId("layout-timeline").getAttribute("aria-busy"),
+    ).toBe("true");
+    expect(screen.queryByText("Groups")).toBeNull();
   });
 });

@@ -14,7 +14,7 @@ import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu"
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { DerivedGroupDefinition } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryItem,

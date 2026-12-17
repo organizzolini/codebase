@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 
 import { SORT_SIGNS } from "../../../../../layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import { METRIC_SLUG_PATTERN } from "../../../../layout-database-metrics.constants";
 
 import { NO_RANK } from "./use-metric-compare.constants";
+import { getSortMetric } from "./use-metric-compare.utilities";
 
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
 import type { UseEventGroupOrderResult } from "../use-event-group-order/use-event-group-order.types";
@@ -29,36 +29,6 @@ export function useMetricCompare(
   // 🏗 Setup
 
   // 💪 Handlers
-  /**
-   * A sort's metric: its own, event count or first start, else none.
-   */
-  const getSortMetric = useCallback(
-    (sort: QuerySortLevel): string | undefined => {
-      if (sort.sortKey === "COUNT") {
-        return "events";
-      }
-
-      if (sort.sortKey === "START") {
-        return "first-start";
-      }
-
-      if (sort.sortKey === "DURATION") {
-        return "duration";
-      }
-
-      if (
-        sort.sortKey !== "METRIC" ||
-        sort.metric === undefined ||
-        sort.metric === null
-      ) {
-        return undefined;
-      }
-
-      return METRIC_SLUG_PATTERN.test(sort.metric) ? sort.metric : undefined;
-    },
-    [],
-  );
-
   /**
    * A group's number for a metric, none when it has no data.
    */
@@ -99,7 +69,7 @@ export function useMetricCompare(
 
       return sign * compareNatural(left.rank ?? NO_RANK, right.rank ?? NO_RANK);
     },
-    [compareNatural, getSortMetric, readValue],
+    [compareNatural, readValue],
   );
 
   /**
@@ -126,5 +96,5 @@ export function useMetricCompare(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { compareMetricGroups, createGroupCompare, getSortMetric };
+  return { compareMetricGroups, createGroupCompare };
 }

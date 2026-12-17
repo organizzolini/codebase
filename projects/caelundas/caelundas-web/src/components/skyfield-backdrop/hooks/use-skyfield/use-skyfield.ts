@@ -8,7 +8,7 @@ import {
 } from "react";
 
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
-import { queryApi } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { queryApi } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { useConstellationName } from "../use-constellation-name/use-constellation-name";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 

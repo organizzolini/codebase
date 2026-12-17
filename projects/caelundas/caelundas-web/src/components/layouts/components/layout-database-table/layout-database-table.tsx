@@ -8,7 +8,6 @@ import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { useLayoutDatabaseTable } from "./hooks/use-layout-database-table/use-layout-database-table";
 import { useTableColumns } from "./hooks/use-table-columns/use-table-columns";
-import { useTableQuery } from "./hooks/use-table-query/use-table-query";
 import { useTableRows } from "./hooks/use-table-rows/use-table-rows";
 
 import type { TableLayoutProperties } from "./layout-database-table.types";
@@ -33,20 +32,20 @@ export function LayoutDatabaseTable(
 ): ReactNode {
   const {
     className,
+    grouping,
     onColumnsChange,
-    onPageChange,
     onSortChange,
     sort,
     timeZone,
+    tree,
   } = properties;
 
   // 🪝 Hooks
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the table.
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the table.
   const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
-  const { query } = useTableQuery(properties, columns);
-  const levels = useGroupLevels(query, open.read, open.prune);
-  useLayoutSync({ levels, onPageChange, open, query });
+  const levels = useGroupLevels(tree, open.read, open.prune);
+  useLayoutSync({ levels, open, query: tree?.query });
   const tableRows = useTableRows(properties, { levels, open });
   const { levelIcons, more, rows, toggle } = tableRows;
   const { bodyReference, headReference, nodeColors, syncScroll } =
@@ -58,7 +57,8 @@ export function LayoutDatabaseTable(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (levels.isLoading) {
+  // A grouped table is loading until the load's tree lands.
+  if (grouping.length > 0 && tree === null) {
     return (
       <div
         aria-busy="true"

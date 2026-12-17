@@ -11,7 +11,7 @@ import {
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutCalendarClustersProperties } from "./use-layout-calendar-clusters.types";
 

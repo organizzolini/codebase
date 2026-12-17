@@ -2,7 +2,7 @@ import { EventCalendarBlock } from "./components/event-calendar-block/event-cale
 import { EventCalendarGrid } from "./components/event-calendar-grid/event-calendar-grid";
 import { EventCalendarList } from "./components/event-calendar-list/event-calendar-list";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventCalendarDrawing } from "./event-calendar.types";
 import type { ReactNode } from "react";
 

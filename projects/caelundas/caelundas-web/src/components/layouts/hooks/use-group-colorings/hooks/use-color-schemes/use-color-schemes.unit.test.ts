@@ -12,7 +12,7 @@ import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
 import { useColorSchemes } from "./use-color-schemes";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const { createColorScheme } = renderHook(() => useColorSchemes()).result
   .current;

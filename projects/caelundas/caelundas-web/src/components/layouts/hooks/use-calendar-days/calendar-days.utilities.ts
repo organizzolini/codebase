@@ -1,4 +1,5 @@
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { DAYS_PER_WEEK } from "../../components/layout-calendar/components/layout-calendar-month/layout-calendar-month.constants";
 
 import {
   BUFFER_DAYS,
@@ -11,11 +12,13 @@ import {
   WEEK_DAYS,
 } from "./calendar-days.constants";
 
-import type { DateSpan } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { DateSpan } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
+  GridLayoutName,
   LayoutName,
   TimelineScale,
 } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { MonthGrid } from "../../components/layout-calendar/components/layout-calendar-month/layout-calendar-month.types";
 import type { LayoutDays, LayoutDaysOptions } from "./calendar-days.types";
 
 // 🌎 Public Functions
@@ -67,10 +70,16 @@ export function getLayoutDays(
     };
   }
 
-  const visible =
-    layout === "timeline"
-      ? getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor)
-      : getVisibleDays(layout, anchor, options.lastDay);
+  let visible: DateSpan;
+
+  // Each kind of layout is read from here, not through another, so a caller's call stack stays shallow.
+  if (layout === "timeline") {
+    visible = getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor);
+  } else if (layout === "month" || layout === "week" || layout === "day") {
+    visible = getVisibleDays(layout, anchor);
+  } else {
+    visible = getRangeDays(anchor, options.lastDay);
+  }
 
   return {
     read: {
@@ -79,6 +88,33 @@ export function getLayoutDays(
     },
     visible,
   };
+}
+
+/**
+ * Sunday-to-Saturday weeks covering the month's first through last day.
+ */
+export function getMonthGrid(anchor: Date): MonthGrid {
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const first = new Date(Date.UTC(year, month, 1));
+  const last = new Date(Date.UTC(year, month + 1, 0));
+  const firstDay = first.toISOString().slice(0, DAY_LENGTH);
+  const lastDay = last.toISOString().slice(0, DAY_LENGTH);
+  const weeks: string[][] = [];
+  let sunday = addCalendarDays(firstDay, -first.getUTCDay());
+
+  while (sunday <= lastDay) {
+    const week: string[] = [];
+
+    for (let offset = 0; offset < DAYS_PER_WEEK; offset += 1) {
+      week.push(addCalendarDays(sunday, offset));
+    }
+
+    weeks.push(week);
+    sunday = addCalendarDays(sunday, DAYS_PER_WEEK);
+  }
+
+  return { firstDay, lastDay, weeks };
 }
 
 /**
@@ -142,6 +178,21 @@ export function toDays(span: DateSpan): readonly [string, string] {
   ];
 }
 
+/**
+ * The first and last day, as `YYYY-MM-DD`, a range layout shows.
+ */
+export function toRangeDates(
+  anchor: Date,
+  lastDay?: string,
+): { first: string; last: string } {
+  const { end, start } = getRangeDays(anchor, lastDay);
+
+  return {
+    first: start.toISOString().slice(0, DAY_LENGTH),
+    last: shiftDays(end, -1).toISOString().slice(0, DAY_LENGTH),
+  };
+}
+
 // 🔏 Private Functions
 
 /**
@@ -161,13 +212,18 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
   const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
 
   if (scale === "day") {
-    return { end: shiftDays(day, 1), start: day };
+    return { end: new Date(day.getTime() + DAY_MILLISECONDS), start: day };
   }
 
   if (scale === "week") {
-    const sunday = shiftDays(day, -day.getUTCDay());
+    const sunday = new Date(
+      day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,
+    );
 
-    return { end: shiftDays(sunday, WEEK_DAYS), start: sunday };
+    return {
+      end: new Date(sunday.getTime() + WEEK_DAYS * DAY_MILLISECONDS),
+      start: sunday,
+    };
   }
 
   if (scale === "month") {
@@ -186,11 +242,7 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
 /**
  * The days a layout shows, from UTC midnight to UTC midnight.
  */
-function getVisibleDays(
-  layout: Exclude<LayoutName, "timeline">,
-  anchor: Date,
-  lastDay: string | undefined,
-): DateSpan {
+function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
   const day = new Date(
     Date.UTC(
       anchor.getUTCFullYear(),
@@ -208,23 +260,24 @@ function getVisibleDays(
     );
 
     return {
-      end: shiftDays(next, MONTH_TRAILING_DAYS),
-      start: shiftDays(first, -MONTH_LEADING_DAYS),
+      end: new Date(next.getTime() + MONTH_TRAILING_DAYS * DAY_MILLISECONDS),
+      start: new Date(first.getTime() + -MONTH_LEADING_DAYS * DAY_MILLISECONDS),
     };
   }
 
   if (layout === "week") {
     // Weeks start on Sunday, as the calendar draws them.
-    const sunday = shiftDays(day, -day.getUTCDay());
+    const sunday = new Date(
+      day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,
+    );
 
-    return { end: shiftDays(sunday, WEEK_DAYS), start: sunday };
+    return {
+      end: new Date(sunday.getTime() + WEEK_DAYS * DAY_MILLISECONDS),
+      start: sunday,
+    };
   }
 
-  if (layout === "day") {
-    return { end: shiftDays(day, 1), start: day };
-  }
-
-  return getRangeDays(anchor, lastDay);
+  return { end: new Date(day.getTime() + DAY_MILLISECONDS), start: day };
 }
 
 /**

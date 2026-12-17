@@ -15,7 +15,7 @@ import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-mon
 import { useMonthBands } from "./hooks/use-month-bands/use-month-bands";
 import { useMonth } from "./hooks/use-month/use-month";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { BandedGroups } from "../../layout-calendar.types";
 import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../time-label/time-label.types";

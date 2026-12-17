@@ -6,7 +6,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const ONE_OF_TWO: PageData = { count: 2, limit: 1, page: 1, total: 2 };
 

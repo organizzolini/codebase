@@ -6,7 +6,7 @@ import { useMetricValues } from "../../../use-metric-values/use-metric-values";
 
 import { useChartSegments } from "./use-chart-segments";
 
-import type { MetricNode } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricNode } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const { findMetricValue } = renderHook(() => useMetricValues()).result.current;
 const { formatShare, listParts, toSegments } = renderHook(() =>

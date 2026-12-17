@@ -1,10 +1,10 @@
 import { useEffect, useRef as useReference } from "react";
 
-import { TOP_LEVEL } from "../../use-group-levels.constants";
+import { toLevelReads } from "../../use-group-levels.utilities";
 import {
   countGroupLevels,
   findMissing,
-} from "../../use-group-levels.utilities";
+} from "../use-group-level-store/calendar-group-store.utilities";
 
 import { EVENTS_READ } from "./use-open-group-loader.constants";
 import { queueRead, settle } from "./use-open-group-loader.utilities";
@@ -18,7 +18,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads what the levels lack: the top level, each open group's children, and each open leaf's events; each once per query.
+ * Reads what the levels lack: each open group's children and each open leaf's events, once per tree.
  */
 export function useOpenGroupLoader(
   input: Readonly<OpenGroupLoaderInput>,
@@ -31,7 +31,7 @@ export function useOpenGroupLoader(
   });
 
   // 🏗 Setup
-  const { clear, fail, held, readers } = input;
+  const { clear, fail, held, pruneOpenGroups, readers } = input;
   const { readEvents, readLevels } = readers;
   const { key, latest, openKey, store } = held;
 
@@ -39,17 +39,20 @@ export function useOpenGroupLoader(
 
   // ♻️ Lifecycle
   useEffect(() => {
-    if (latest.current.query.disabled === true) {
+    const { tree } = latest.current;
+
+    if (tree === null) {
       return;
     }
 
-    // A query returned to starts with nothing asked, as its store does.
+    // A tree returned to starts with nothing asked, as its store does; the open ids its levels lack go once.
     if (asked.current.key !== key) {
       asked.current = {
         claimed: new Set<string>(),
         gate: { active: 0, waiting: [] },
         key,
       };
+      pruneOpenGroups(toLevelReads(tree.store));
     }
 
     const { claimed, gate } = asked.current;
@@ -64,32 +67,9 @@ export function useOpenGroupLoader(
     const missing = findMissing(
       store,
       latest.current.open,
-      countGroupLevels(latest.current.query.grouping),
+      countGroupLevels(tree.query.grouping),
     );
     const parents = missing.parents.filter((id) => claim(id, "level"));
-
-    const topPage = latest.current.query.page ?? 1;
-
-    // The API reads the top level only when no parent is named, so it is its own request, sent beside the open groups'.
-    if (!store.levels.has(TOP_LEVEL) && claim(TOP_LEVEL, "level")) {
-      settle(
-        readLevels({
-          depth: 1,
-          page: topPage,
-          parents: [],
-        }),
-        {
-          clear,
-          fail,
-          key,
-          parents: [TOP_LEVEL],
-          read: { depth: 1, kind: "levels", page: topPage },
-          release: () => {
-            claimed.delete(`level\n${TOP_LEVEL}`);
-          },
-        },
-      );
-    }
 
     if (parents.length > 0) {
       settle(readLevels({ depth: 1, page: 1, parents }), {
@@ -121,7 +101,17 @@ export function useOpenGroupLoader(
         },
       );
     }
-  }, [clear, fail, key, latest, openKey, readEvents, readLevels, store]);
+  }, [
+    clear,
+    fail,
+    key,
+    latest,
+    openKey,
+    pruneOpenGroups,
+    readEvents,
+    readLevels,
+    store,
+  ]);
 
   // 🎁 Result
   return {};

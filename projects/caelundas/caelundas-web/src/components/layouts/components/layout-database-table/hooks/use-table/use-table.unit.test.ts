@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useTable } from "./use-table";
 
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { TableColumn } from "../../layout-database-table.types";
+
 const replaced = vi.hoisted(() => ({
   formatCalendarDate: undefined as
     | ((date: Date, zone: string) => string)
@@ -57,10 +61,6 @@ const ALL_MENUS = {
   isSelectable: true,
   isSortable: true,
 } as const;
-
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { TableColumn } from "../../layout-database-table.types";
 
 const { getCellText, getColumnWidth, getTableWidth, resolveColumns } =
   renderHook(() => useTable()).result.current;

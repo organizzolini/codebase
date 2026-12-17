@@ -10,7 +10,7 @@ import { CalendarGroupsContext } from "../../src/components/layouts/components/l
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 import type { ReactNode } from "react";

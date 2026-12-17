@@ -5,6 +5,8 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../testing/calendar/calendar-api/calendar-api";
+import { readMetricTree } from "../../../testing/calendar/calendar-api/calendar-group-tree";
+import { createLoadedMetrics } from "../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../testing/metrics/metric-catalog";
 
 import { Layouts } from "./layouts";
@@ -18,8 +20,11 @@ describe(Layouts, () => {
         events={[]}
         facets={[]}
         grouping={[]}
+        loadedMetrics={null}
         onDateChange={() => {}}
+        spanning={[]}
         timeZone="America/New_York"
+        tree={null}
       />,
     );
 
@@ -33,8 +38,11 @@ describe(Layouts, () => {
       facets: [],
       filters: () => <button type="button">Filters</button>,
       grouping: [],
+      loadedMetrics: null,
       onDateChange: () => {},
+      spanning: [],
       timeZone: "America/New_York",
+      tree: null,
     };
     const { rerender } = renderWithCatalog(
       <Layouts
@@ -74,16 +82,27 @@ describe(Layouts, () => {
     "draws the %s layout, and keeps the toolbar, over the table's days",
     async (layout, testId) => {
       serveCalendarApi();
+
+      const grouping = [{ field: "tag:body" }];
+      const loadedMetrics = createLoadedMetrics();
+      const tree = await readMetricTree({
+        compare: true,
+        grouping,
+        loadedMetrics,
+      });
+
       renderWithCatalog(
         <Layouts
           anchor={new Date("2026-03-01T12:00:00.000Z")}
           events={[]}
           facets={[]}
-          grouping={[{ field: "tag:body" }]}
+          grouping={grouping}
           layout={layout}
-          metrics={["events"]}
+          loadedMetrics={loadedMetrics}
           onDateChange={() => {}}
+          spanning={[]}
           timeZone="America/New_York"
+          tree={tree}
           compare
         />,
       );
@@ -91,12 +110,22 @@ describe(Layouts, () => {
       expect(screen.getByTestId(testId)).toBeDefined();
       expect(screen.getByTestId("calendar-toolbar")).toBeDefined();
 
-      await waitFor(() => {
-        expect(readServedApi().requests.metrics[0]).toMatchObject({
-          compareToPrevious: true,
-          metrics: ["events"],
-        });
+      // The groups were read comparing, by the load, and nothing is read again.
+      expect(readServedApi().requests.groupPages).toHaveLength(1);
+      expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
+        compareToPrevious: true,
+        metrics: ["events"],
       });
+
+      await waitFor(() => {
+        expect(
+          screen.queryAllByTestId("metric-chart").length +
+            screen.queryAllByTestId("totals-card").length,
+        ).toBeGreaterThan(0);
+      });
+
+      expect(readServedApi().requests.groupPages).toHaveLength(1);
+      expect(readServedApi().requests.metrics).toHaveLength(0);
     },
   );
 
@@ -123,8 +152,11 @@ describe(Layouts, () => {
           )}
           grouping={[]}
           layout={layout}
+          loadedMetrics={null}
           onDateChange={onDateChange}
+          spanning={[]}
           timeZone="America/New_York"
+          tree={null}
         />,
       );
 
@@ -167,8 +199,11 @@ describe(Layouts, () => {
           facets={[]}
           grouping={[]}
           layout="week"
+          loadedMetrics={null}
           onDateChange={() => {}}
+          spanning={[]}
           timeZone="America/New_York"
+          tree={null}
         />,
       );
     }

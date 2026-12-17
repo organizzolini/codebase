@@ -1,10 +1,10 @@
-// 🏷️ Types
-
-import type { LoadedGroup } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { LoadedGroup } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { LayoutDatabaseTableProperties } from "../../layout-database-table";
 import type { TableRowModel } from "../../layout-database-table.types";
+
+// 🏷️ Types
 
 /**
  * What the walk places: a group at a depth, or a row.

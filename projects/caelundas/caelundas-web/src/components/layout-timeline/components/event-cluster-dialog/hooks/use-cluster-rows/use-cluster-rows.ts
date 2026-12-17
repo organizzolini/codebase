@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { useEventRowHeight } from "../use-event-row-height/use-event-row-height";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseClusterRowsResult } from "./use-cluster-rows.types";
 
 // 🧩 Hook

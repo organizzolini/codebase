@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useMetricTree } from "./use-metric-tree";
 
-import type { MetricGroup } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const { flattenMetricGroups, sortMetricGroups } = renderHook(() =>
   useMetricTree(),
@@ -252,7 +252,6 @@ describe(useMetricTree, () => {
 
     expect(result.current).toStrictEqual({
       flattenMetricGroups: expect.any(Function),
-      getSortMetric: expect.any(Function),
       sortMetricGroups: expect.any(Function),
     });
   });
@@ -264,7 +263,6 @@ describe(useMetricTree, () => {
     rerender();
 
     expect(result.current.flattenMetricGroups).toBe(first.flattenMetricGroups);
-    expect(result.current.getSortMetric).toBe(first.getSortMetric);
     expect(result.current.sortMetricGroups).toBe(first.sortMetricGroups);
   });
 });

@@ -11,9 +11,9 @@ import {
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
+  METRICS_CACHE,
   PAGES_CACHE,
-} from "../src/components/layout-empty/hooks/use-grouped-emptiness/calendar-loader.constants";
-import { METRICS_CACHE } from "../src/components/layouts/components/layout-database-metrics/hooks/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
+} from "../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { installViewport } from "./viewport";
@@ -64,7 +64,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  // First, as a response still in flight would fill the caches again.
+  // First, as a response still on its way would fill the caches again.
   await resetGraphqlMockServer();
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.

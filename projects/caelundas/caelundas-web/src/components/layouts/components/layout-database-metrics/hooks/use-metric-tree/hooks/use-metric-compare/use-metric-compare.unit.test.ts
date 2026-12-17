@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useMetricCompare } from "./use-metric-compare";
 
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const LEFT = {
   id: "a",
@@ -33,7 +33,6 @@ describe(useMetricCompare, () => {
     expect(result.current).toStrictEqual({
       compareMetricGroups: expect.any(Function),
       createGroupCompare: expect.any(Function),
-      getSortMetric: expect.any(Function),
     });
   });
 
@@ -45,15 +44,6 @@ describe(useMetricCompare, () => {
 
     expect(result.current.compareMetricGroups).toBe(first.compareMetricGroups);
     expect(result.current.createGroupCompare).toBe(first.createGroupCompare);
-    expect(result.current.getSortMetric).toBe(first.getSortMetric);
-  });
-
-  it("names the metric a sort measures", () => {
-    const { getSortMetric } = renderHook(() => useMetricCompare(READERS)).result
-      .current;
-
-    expect(getSortMetric({ sortKey: "COUNT" })).toBe("events");
-    expect(getSortMetric({ sortKey: "NAME" })).toBeUndefined();
   });
 
   it("compares by rank or name, reversed when descending", () => {

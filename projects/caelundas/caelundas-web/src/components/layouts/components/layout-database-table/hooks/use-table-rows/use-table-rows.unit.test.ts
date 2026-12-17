@@ -9,7 +9,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsAction } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type {
@@ -28,7 +28,6 @@ function levels(
     error: null,
     expandAll: vi.fn(),
     groups,
-    isLoading: groups === null,
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),
     pages: new Map(pages),
@@ -263,17 +262,6 @@ describe(useTableRows, () => {
       );
 
       expect(result.current.rows).toHaveLength(1);
-    });
-
-    it("throws a failed first read, as a failed load does", () => {
-      expect(() =>
-        renderHook(() =>
-          useTableRows(
-            grouped,
-            dataOf({ ...levels(), error: new Error("no api") }),
-          ),
-        ),
-      ).toThrow("no api");
     });
   });
 });

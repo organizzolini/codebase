@@ -1,20 +1,14 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
-import {
-  CATALOG,
-  MetricCatalogFixture,
-} from "../../../../../testing/metrics/metric-catalog";
+import { readCalendarTree } from "../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import { createLoadedMetrics } from "../../../../../testing/metrics/loaded-metrics";
+import { MetricCatalogFixture } from "../../../../../testing/metrics/metric-catalog";
+import { toMetricInputQuery } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-queries.utilities";
 import {
   EMPTY_CATALOG,
   MetricCatalogContext,
@@ -33,12 +27,13 @@ function createProperties(
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     className: "metric-layout",
-    filter: undefined,
     grouping: [{ field: "tag:body" }],
     layout,
+    loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
+    tree: null,
     ...change,
   };
 }
@@ -99,44 +94,44 @@ describe(LayoutDatabaseMetrics, () => {
     );
   });
 
-  it("measures each layout's default metrics, without comparing, when it is given none", async () => {
+  it("draws the metrics the load read, and asks the API for none", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    render(renderMetrics(createProperties("totals")));
 
-    await waitFor(() => {
-      expect(readServedApi().requests.metrics).toHaveLength(1);
+    const loadedMetrics = createLoadedMetrics({
+      metrics: ["progressive-events"],
+      readMetrics: ["progressive-events"],
     });
-
-    const [request] = readServedApi().requests.metrics;
-
-    expect(request?.metrics).toStrictEqual([...CATALOG.defaults.totals]);
-    expect(request?.metrics).toContain("average-duration");
-    expect(request?.compareToPrevious).toBe(false);
-  });
-
-  it("measures the metrics it is given, and compares when asked", async () => {
-    expect.hasAssertions();
-
-    serveCalendarApi();
-    render(
-      renderMetrics(
-        createProperties("charts", {
-          compare: true,
-          metrics: ["progressive-events"],
-        }),
-      ),
+    const tree = await readCalendarTree(
+      toMetricInputQuery({
+        compare: false,
+        days: loadedMetrics.days,
+        filter: null,
+        grouping: [{ field: "tag:body" }],
+        readMetrics: loadedMetrics.readMetrics,
+        sort: undefined,
+      }),
     );
 
-    await waitFor(() => {
-      expect(readServedApi().requests.metrics).toHaveLength(1);
-    });
+    render(renderMetrics(createProperties("charts", { loadedMetrics, tree })));
 
-    expect(readServedApi().requests.metrics[0]).toMatchObject({
-      compareToPrevious: true,
-      metrics: ["progressive-events"],
-    });
+    await screen.findByRole("heading", { name: "Progressive events" });
+
+    expect(screen.getAllByTestId("metric-chart")).toHaveLength(1);
+    expect(readServedApi().requests.metrics).toHaveLength(0);
+  });
+
+  it("shows the layout's skeleton, with the catalog read, until the load's metrics are in", () => {
+    serveCalendarApi();
+    render(renderMetrics(createProperties("totals", { loadedMetrics: null })));
+
+    expect(
+      screen.getByTestId("metrics-pending").getAttribute("aria-busy"),
+    ).toBe("true");
+    expect(screen.queryByTestId("layout-database-totals")).toBeNull();
+    expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
+    expect(readServedApi().requests.metrics).toHaveLength(0);
   });
 
   it("asks for no metrics, and shows a skeleton, until the catalog is read", () => {

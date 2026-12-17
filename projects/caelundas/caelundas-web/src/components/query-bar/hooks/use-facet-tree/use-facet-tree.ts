@@ -1,6 +1,6 @@
 import { createElement, useMemo } from "react";
 
-import { getSelectedColumnIds } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { getSelectedColumnIds } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
 import { TagLead } from "../../../layouts/components/tag-lead/tag-lead";
 import {
@@ -30,7 +30,7 @@ import type { FacetValueFieldsFragment } from "../../../../graphql/generated/ope
 import type {
   OfferedValue,
   TagMenuFlag,
-} from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { TagItemRow } from "../../components/group-strip/group-strip.types";
 import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type {

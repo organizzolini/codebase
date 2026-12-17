@@ -8,12 +8,25 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { readCalendarTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
+import { toMetricInputQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-queries.utilities";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
+import type { GroupTree } from "../../../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
+
+/** The properties of a layout with the tree the load reads for them. */
+async function createLoadedProperties(
+  overrides: Partial<MetricLayoutProperties> = {},
+): Promise<MetricLayoutProperties> {
+  const properties = createProperties(overrides);
+
+  return { ...properties, tree: await readTree(properties) };
+}
 
 function createProperties(
   overrides: Partial<MetricLayoutProperties> = {},
@@ -22,14 +35,42 @@ function createProperties(
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     className: "charts",
     compare: false,
-    filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
-    metrics: ["events", "unique-names"],
+    loadedMetrics: createLoadedMetrics({
+      data: {
+        timezone: "America/New_York",
+        total: [
+          { metric: "events", previous: null, value: 10 },
+          { metric: "unique-names", previous: null, value: 20 },
+        ],
+      },
+      metrics: ["events", "unique-names"],
+      readMetrics: ["events", "unique-names"],
+    }),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
+    tree: null,
     ...overrides,
   };
+}
+
+/** The tree the load reads for a layout's properties, as the route hands it down. */
+async function readTree(
+  properties: MetricLayoutProperties,
+): Promise<GroupTree> {
+  const { days, readMetrics } = properties.loadedMetrics;
+
+  return readCalendarTree(
+    toMetricInputQuery({
+      compare: properties.compare,
+      days,
+      filter: null,
+      grouping: properties.grouping,
+      readMetrics,
+      sort: properties.sort,
+    }),
+  );
 }
 
 // Until a group opens, only the top-level group shows: 2026, and its months once it opens.
@@ -38,7 +79,9 @@ describe(LayoutDatabaseCharts, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
 
     await screen.findByRole("button", { name: "2026: 4" });
 
@@ -56,7 +99,9 @@ describe(LayoutDatabaseCharts, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
 
     await screen.findByRole("button", { name: "2026: 4" });
 
@@ -67,7 +112,9 @@ describe(LayoutDatabaseCharts, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
 
     await screen.findByRole("button", { name: "2026: 4" });
     fireEvent.click(screen.getByRole("button", { name: "2026: 4" }));
@@ -89,7 +136,9 @@ describe(LayoutDatabaseCharts, () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
 
     await screen.findByRole("button", { name: "2026: 4" });
 
@@ -98,38 +147,13 @@ describe(LayoutDatabaseCharts, () => {
     }
   });
 
-  it("draws only the metrics that are not dates, and the defaults when only dates are named", async () => {
-    expect.hasAssertions();
-
-    serveCalendarApi();
-
-    const { rerender } = renderWithCatalog(
-      <LayoutDatabaseCharts
-        {...createProperties({ metrics: ["first-start", "events"] })}
-      />,
-    );
-
-    await screen.findByRole("button", { name: "2026: 4" });
-
-    expect(screen.getAllByTestId("metric-chart")).toHaveLength(1);
-    expect(screen.queryByRole("heading", { name: "First start" })).toBeNull();
-
-    rerender(
-      <LayoutDatabaseCharts
-        {...createProperties({ metrics: ["last-start"] })}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId("metric-chart")).toHaveLength(3);
-    });
-  });
-
   it("has no sort buttons without a way to change the sorts", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
+    renderWithCatalog(
+      <LayoutDatabaseCharts {...await createLoadedProperties()} />,
+    );
 
     await screen.findByRole("button", { name: "2026: 4" });
 
@@ -151,9 +175,11 @@ describe(LayoutDatabaseCharts, () => {
       sortDirection: "DESC",
       sortKey: "NAME",
     };
+    const sorted = await createLoadedProperties({ onSortChange });
     const { rerender } = renderWithCatalog(
       <LayoutDatabaseCharts
-        {...createProperties({ onSortChange, sort: [name] })}
+        {...sorted}
+        sort={[name]}
       />,
     );
 
@@ -166,7 +192,8 @@ describe(LayoutDatabaseCharts, () => {
 
     rerender(
       <LayoutDatabaseCharts
-        {...createProperties({ onSortChange, sort: [name, ascending] })}
+        {...sorted}
+        sort={[name, ascending]}
       />,
     );
     fireEvent.click(
@@ -180,10 +207,8 @@ describe(LayoutDatabaseCharts, () => {
 
     rerender(
       <LayoutDatabaseCharts
-        {...createProperties({
-          onSortChange,
-          sort: [name, { ...ascending, sortDirection: "DESC" }],
-        })}
+        {...sorted}
+        sort={[name, { ...ascending, sortDirection: "DESC" }]}
       />,
     );
     fireEvent.click(
@@ -199,7 +224,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(
       <LayoutDatabaseCharts
-        {...createProperties({
+        {...await createLoadedProperties({
           groupColors: new Map([["2026", "rgb(255, 0, 0)"]]),
         })}
       />,
@@ -215,7 +240,8 @@ describe(LayoutDatabaseCharts, () => {
 
     serveCalendarApi();
 
-    const { className: _className, ...properties } = createProperties();
+    const { className: _className, ...properties } =
+      await createLoadedProperties();
     const { rerender } = renderWithCatalog(
       <LayoutDatabaseCharts {...properties} />,
     );
@@ -225,18 +251,21 @@ describe(LayoutDatabaseCharts, () => {
     rerender(
       <LayoutDatabaseCharts
         {...properties}
-        metrics={["progressive-events"]}
+        loadedMetrics={createLoadedMetrics({
+          metrics: ["progressive-events"],
+          readMetrics: ["progressive-events"],
+        })}
       />,
     );
 
     expect(screen.getByRole("button", { name: "2026: –" })).toBeDefined();
   });
 
-  it("applies its class name", () => {
+  it("applies its class name", async () => {
     serveCalendarApi();
     render(
       <LayoutDatabaseCharts
-        {...createProperties()}
+        {...await createLoadedProperties()}
         className="layout-database-charts"
       />,
     );
@@ -246,37 +275,24 @@ describe(LayoutDatabaseCharts, () => {
     );
   });
 
-  it("shows the bars while it loads", () => {
-    serveCalendarApi();
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
-
-    expect(screen.getAllByTestId("skeleton-chart-card")).toHaveLength(4);
-  });
-
-  it("says why it could not read the metrics, and tries again", async () => {
-    const api = serveCalendarApi();
-
-    api.fail("The metrics are down");
-    renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
-
-    await expect(
-      screen.findByText("The metrics are down"),
-    ).resolves.toBeDefined();
-
-    api.recover();
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-
-    await expect(
-      screen.findByRole("button", { name: "2026: 4" }),
-    ).resolves.toBeDefined();
-  });
-
-  it("says there is nothing to chart without a group", async () => {
+  it("says there is nothing to chart without a group", () => {
     serveCalendarApi();
     renderWithCatalog(
       <LayoutDatabaseCharts {...createProperties({ grouping: [] })} />,
     );
 
-    await expect(screen.findByText("Nothing to chart")).resolves.toBeDefined();
+    expect(screen.getByText("Nothing to chart")).toBeDefined();
+  });
+
+  it("hands the toolbar its navigation by the days of the load", async () => {
+    serveCalendarApi();
+
+    const properties = await createLoadedProperties();
+
+    renderWithCatalog(<LayoutDatabaseCharts {...properties} />);
+
+    expect(properties.onNavigationChange).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
+    );
   });
 });

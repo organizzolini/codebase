@@ -1,7 +1,7 @@
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
@@ -30,10 +30,6 @@ export interface UseLayoutMetricGroupsResult {
    * The groups loaded, every level sorted, which colors are shaped from.
    */
   groups: readonly MetricGroup[];
-  /**
-   * Whether any groups were read, now or before the query changed.
-   */
-  hasLoaded: boolean;
   /**
    * Opens a group and the one above it, so its subgroups show in its place, and names it for the Group strip.
    */

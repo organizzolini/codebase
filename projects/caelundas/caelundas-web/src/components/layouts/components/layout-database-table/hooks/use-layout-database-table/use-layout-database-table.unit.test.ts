@@ -8,7 +8,6 @@ import {
 import { useGroupLevels } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
 import { useLayoutOpen } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useTableColumns } from "../use-table-columns/use-table-columns";
-import { useTableQuery } from "../use-table-query/use-table-query";
 import { useTableRows } from "../use-table-rows/use-table-rows";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
@@ -16,7 +15,7 @@ import { useLayoutDatabaseTable } from "./use-layout-database-table";
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { TableLayoutProperties } from "../../layout-database-table.types";
 import type {
   UseLayoutDatabaseTableData,
@@ -28,7 +27,6 @@ const { LEVELS } = vi.hoisted(() => ({
     error: null,
     expandAll: vi.fn(),
     groups: [],
-    isLoading: false,
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),
     pages: new Map(),
@@ -65,8 +63,7 @@ function useTableParts(
 ): UseLayoutDatabaseTableData {
   const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
-  const { query } = useTableQuery(properties, columns);
-  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+  const levels = useGroupLevels(properties.tree, open.read, open.prune);
 
   return { columns, tableRows: useTableRows(properties, { levels, open }) };
 }
@@ -111,6 +108,7 @@ function renderTable(
       grouping: [],
       onNavigationChange: () => {},
       timeZone: "UTC",
+      tree: null,
       ...properties,
     }),
   );
@@ -125,6 +123,7 @@ describe(useLayoutDatabaseTable, () => {
       grouping: [],
       onNavigationChange: () => {},
       timeZone: "UTC",
+      tree: null,
     };
     const { result } = renderHook(() =>
       useLayoutDatabaseTable(options, useTableParts(options)),
@@ -153,6 +152,7 @@ describe(useLayoutDatabaseTable, () => {
         grouping,
         onNavigationChange,
         timeZone: "UTC",
+        tree: null,
       }),
     );
     const first = result.current;

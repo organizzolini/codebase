@@ -11,6 +11,7 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { readMetricTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
@@ -19,6 +20,7 @@ import {
 } from "../../../../../../../testing/calendar/calendar-page";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
+import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 import { LayoutGroupsProvider } from "../../../../../layout-groups-provider/layout-groups-provider";
@@ -35,12 +37,12 @@ function createProperties(): MetricLayoutProperties {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    filter: undefined,
     grouping: [{ field: "year" }, { field: "month" }],
-    metrics: ["events"],
+    loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
+    tree: null,
   };
 }
 
@@ -119,10 +121,11 @@ describe("charts layout", () => {
       serveCalendarApi();
 
       const onDispatch = vi.fn<() => void>();
-      const properties = {
+      const loaded = {
         ...createProperties(),
         grouping: [{ field: "year" }, { field: "month" }],
       };
+      const properties = { ...loaded, tree: await readMetricTree(loaded) };
       const { rerender } = renderWithCatalog(
         <LayoutGroupsSpy onDispatch={onDispatch}>
           <LayoutDatabaseCharts {...properties} />
@@ -151,6 +154,30 @@ describe("charts layout", () => {
 
       expect(onDispatch).toHaveBeenCalledTimes(written);
       expect(readServedApi().requests.groupPages).toHaveLength(read);
+    });
+
+    it("offers a Retry when a group's subgroups could not be read, and Retry reads only them again", async () => {
+      await renderCalendarRoute(
+        createLevelsLink("charts", { metrics: ["events"] }),
+      );
+
+      const bar = await findBar("2026: 4");
+
+      readServedApi().fail("blip");
+      fireEvent.click(bar);
+
+      await screen.findByText(
+        /Some of the charts could not be loaded: .*blip/u,
+      );
+      readServedApi().recover();
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+      await findBar("March 2026: 3");
+
+      expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+      expect(
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], ["/0:2026"], ["/0:2026"]]);
     });
 
     it("measures the period before when the link compares", async () => {
@@ -359,10 +386,22 @@ describe("charts layout", () => {
     "shares which groups are open with every layout under one provider",
     async () => {
       serveCalendarApi();
+
+      // Each chart list draws a tree read for it alone, so the two lists share no tree.
+      const properties = createProperties();
+      const first = await readMetricTree(properties);
+      const second = await readMetricTree(properties);
+
       renderWithCatalog(
         <LayoutGroupsProvider>
-          <LayoutDatabaseCharts {...createProperties()} />
-          <LayoutDatabaseCharts {...createProperties()} />
+          <LayoutDatabaseCharts
+            {...properties}
+            tree={first}
+          />
+          <LayoutDatabaseCharts
+            {...properties}
+            tree={second}
+          />
         </LayoutGroupsProvider>,
       );
 

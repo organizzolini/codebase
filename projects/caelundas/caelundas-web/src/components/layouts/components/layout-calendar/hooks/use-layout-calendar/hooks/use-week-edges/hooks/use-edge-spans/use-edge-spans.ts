@@ -7,7 +7,7 @@ import {
   SECONDS_PER_PART,
 } from "../../use-week-edges.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseEdgeSpansResult } from "./use-edge-spans.types";
 
 // 🧩 Hook

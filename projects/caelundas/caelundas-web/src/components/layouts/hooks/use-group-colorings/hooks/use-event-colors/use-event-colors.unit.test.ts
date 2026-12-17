@@ -5,7 +5,7 @@ import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
 import { useEventColors } from "./use-event-colors";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const { colorEvents, getEventColor } = renderHook(() => useEventColors()).result
   .current;

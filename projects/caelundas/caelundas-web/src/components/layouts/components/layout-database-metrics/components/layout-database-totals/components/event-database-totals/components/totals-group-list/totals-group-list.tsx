@@ -2,7 +2,7 @@ import { useTotals } from "../../../../hooks/use-totals/use-totals";
 import { EventGroupDatabaseTotals } from "../../../event-group-database-totals/event-group-database-totals";
 
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

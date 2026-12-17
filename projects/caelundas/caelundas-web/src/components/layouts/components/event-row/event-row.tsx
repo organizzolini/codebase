@@ -7,7 +7,7 @@ import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventMenu } from "../event-menu/event-menu";
 import { TagPills } from "../tag-pills/tag-pills";
 
-import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

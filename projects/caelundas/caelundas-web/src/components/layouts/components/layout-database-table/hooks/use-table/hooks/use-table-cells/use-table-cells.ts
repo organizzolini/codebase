@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { TIME_FORMATS } from "../../../../layout-database-table.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   TableColumn,
   TagCellEntry,

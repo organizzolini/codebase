@@ -23,7 +23,7 @@ export function useTableRows(
   const { colorOf, events, firstPosition, grouping } = options;
   const { levels, open } = data;
   const { dispatch, state } = open;
-  const { error, groups, loadMore, loadMoreEvents, pages } = levels;
+  const { groups, loadMore, loadMoreEvents, pages } = levels;
 
   // 🪝 Hooks
   const { colorEvents } = useEventColors();
@@ -72,12 +72,6 @@ export function useTableRows(
   );
 
   // ♻️ Lifecycle
-
-  // 🏁 Early Returns
-  // A failed first read shows as the page's error, as a failed load does; a failed Show more leaves the rows that are there.
-  if (error !== null && groups === null) {
-    throw error;
-  }
 
   // 🎁 Result
   return { levelIcons, more: handlers.more, rows, toggle: handlers.toggle };

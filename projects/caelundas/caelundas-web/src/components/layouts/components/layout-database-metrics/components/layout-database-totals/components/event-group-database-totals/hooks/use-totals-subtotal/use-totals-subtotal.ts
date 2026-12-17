@@ -4,7 +4,7 @@ import { useMetricValues } from "../../../../../../hooks/use-metric-values/use-m
 import { useTotals } from "../../../../hooks/use-totals/use-totals";
 
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { RowFigures } from "../../event-group-database-totals.types";
 import type { UseTotalsSubtotalResult } from "./use-totals-subtotal.types";
 

@@ -8,7 +8,7 @@ import {
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../../../../testing/calendar/calendar-facets";
 import { FIXTURE_TAGS } from "../../../../../../../../../testing/calendar/calendar-fixture";
-import { findFacets } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { findFacets } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import {
   createTagOptions,
   listOfferedValues,

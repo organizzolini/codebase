@@ -1,53 +1,51 @@
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef as useReference,
-  useState,
-} from "react";
+import { useLayoutEffect, useRef as useReference, useState } from "react";
 
-import { emptyStore } from "../../use-group-levels.utilities";
+import { startKept } from "../../use-group-levels.utilities";
 
 import type {
   GroupLevelsLatest,
-  GroupLevelsQuery,
-  GroupLevelsStore,
+  KeptStore,
 } from "../../use-group-levels.types";
+import type { GroupTree } from "./calendar-group-tree.types";
 import type { UseGroupLevelStoreResult } from "./use-group-level-store.types";
 
 // 🧩 Hook
 
 /**
- * Keeps what the levels hold for the current query, empty after the query changes, and follows the latest render in a ref.
+ * Keeps what the levels hold for the load's tree, starting over for each new tree.
  */
 export function useGroupLevelStore(
-  query: GroupLevelsQuery,
+  tree: GroupTree | null,
   open: ReadonlySet<string>,
   onOpenChange: ((open: string[]) => void) | undefined,
 ): UseGroupLevelStoreResult {
   // 🪝 Hooks
-  const [kept, setKept] = useState<GroupLevelsStore>(() => emptyStore(""));
+  const [kept, setKept] = useState<KeptStore>(() => startKept(tree, 0));
 
   // 🏗 Setup
-  const key = JSON.stringify(query);
+  // A tree that is not the one kept starts over at once, in this render, as it is not drawn from the levels of another.
+  const current = kept.tree === tree ? kept : startKept(tree, kept.serial + 1);
+  const { store } = current;
+  const key = String(current.serial);
   const openIds = [...open];
-  const store = useMemo(
-    () => (kept.key === key ? kept : emptyStore(key)),
-    [kept, key],
-  );
   const latest = useReference<GroupLevelsLatest>({
     key,
     onOpenChange,
     open: openIds,
-    query,
     store,
+    tree,
   });
+
+  if (current !== kept) {
+    setKept(current);
+  }
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
   // Before paint, so a press on rows just drawn reads the store they were drawn from.
   useLayoutEffect(() => {
-    latest.current = { key, onOpenChange, open: openIds, query, store };
+    latest.current = { key, onOpenChange, open: openIds, store, tree };
   });
 
   // 🎁 Result

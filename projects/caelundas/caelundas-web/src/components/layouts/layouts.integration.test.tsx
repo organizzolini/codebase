@@ -25,17 +25,15 @@ import {
 import { renderCalendarRoute } from "../../../testing/render-route";
 import { setViewportWidth } from "../../../testing/viewport";
 import { getRouter } from "../../router";
-import { loadCalendar } from "../layout-empty/hooks/use-grouped-emptiness/calendar-loader.utilities";
+
+import { loadCalendar } from "./calendar-loader.utilities";
 
 // The loader is spied on, to count the loads a width change asks for.
-vi.mock(
-  import("../layout-empty/hooks/use-grouped-emptiness/calendar-loader.utilities"),
-  async (importOriginal) => {
-    const original = await importOriginal();
+vi.mock(import("./calendar-loader.utilities"), async (importOriginal) => {
+  const original = await importOriginal();
 
-    return { ...original, loadCalendar: vi.fn(original.loadCalendar) };
-  },
-);
+  return { ...original, loadCalendar: vi.fn(original.loadCalendar) };
+});
 
 // The route helper builds its own router, so the one it built is kept to read the link from.
 vi.mock(import("../../router"), async (importOriginal) => {

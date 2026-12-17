@@ -9,7 +9,7 @@ import {
 
 import { usePageQuery } from "./hooks/use-page-query/use-page-query";
 
-import type { PageData } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { PageData } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type {
   UsePageStripProperties,

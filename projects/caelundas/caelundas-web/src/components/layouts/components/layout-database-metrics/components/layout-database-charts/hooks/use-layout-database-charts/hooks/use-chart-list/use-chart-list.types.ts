@@ -1,9 +1,7 @@
-import type { UseGroupLevelsResult } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { LoadedMetrics } from "../../../../../../../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
 import type { UseChartsResult } from "../../../../../../hooks/use-charts/use-charts.types";
 import type { UseLayoutMetricGroupsResult } from "../../../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseLayoutMetricsResult } from "../../../../../../hooks/use-layout-metrics/use-layout-metrics.types";
 import type { UseMetricCompactResult } from "../../../../../../hooks/use-metric-compact/use-metric-compact.types";
-import type { ChartsNoticeKind } from "../../../../layout-database-charts.types";
 import type {
   LayoutChart,
   UseLayoutDatabaseChartsOptions,
@@ -12,7 +10,7 @@ import type {
 // 🏷️ Types
 
 /**
- * What the charts are drawn from: properties, metrics and the reads.
+ * What the charts are drawn from: properties and the reads.
  */
 export interface UseChartListOptions {
   /**
@@ -23,11 +21,9 @@ export interface UseChartListOptions {
    * Writes a metric's value compactly, read beside this hook too.
    */
   formatMetricValueCompact: UseMetricCompactResult["formatMetricValueCompact"];
-  grouped: Pick<UseLayoutMetricGroupsResult, "groups" | "hasLoaded" | "rows">;
-  levels: Pick<UseGroupLevelsResult, "error" | "isLoading">;
-  metrics: readonly string[];
+  grouped: Pick<UseLayoutMetricGroupsResult, "groups" | "rows">;
   properties: UseLayoutDatabaseChartsOptions;
-  read: Pick<UseLayoutMetricsResult, "data" | "status">;
+  read: Pick<LoadedMetrics, "data" | "metrics">;
 }
 
 /**
@@ -36,7 +32,7 @@ export interface UseChartListOptions {
 export interface UseChartListResult {
   charts: readonly LayoutChart[];
   /**
-   * Why there is no chart: loading, unreadable metrics, or no group; absent when there are charts.
+   * Whether no group was read, so there is no chart.
    */
-  notice: ChartsNoticeKind | undefined;
+  isEmpty: boolean;
 }

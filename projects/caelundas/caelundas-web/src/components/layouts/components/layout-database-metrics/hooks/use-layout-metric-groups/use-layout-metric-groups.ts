@@ -45,5 +45,5 @@ export function useLayoutMetricGroups(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { expanded, groups, hasLoaded: loaded !== null, open, rows, toggle };
+  return { expanded, groups, open, rows, toggle };
 }

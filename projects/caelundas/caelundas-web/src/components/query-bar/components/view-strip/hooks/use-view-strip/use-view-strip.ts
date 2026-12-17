@@ -1,7 +1,7 @@
 import { Eye } from "lucide-react";
 import { createElement } from "react";
 
-import { toEventFilterInput } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { toEventFilterInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../../../filter-strip/hooks/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../../../group-strip/hooks/use-group-query/use-group-query";

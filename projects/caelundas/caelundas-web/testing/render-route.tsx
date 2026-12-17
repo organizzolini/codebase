@@ -4,12 +4,14 @@ import { vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
+import { resetFollowing } from "../src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
 import { getRouter } from "../src/router";
 
-import {
-  type CalendarApi,
-  type CalendarApiOptions,
-  serveCalendarApi,
+import { serveCalendarApi } from "./calendar/calendar-api/calendar-api";
+
+import type {
+  CalendarApi,
+  CalendarApiOptions,
 } from "./calendar/calendar-api/calendar-api";
 
 // The real root renders a whole `<html>` document, which cannot mount inside
@@ -80,6 +82,9 @@ export async function renderCalendarRoute(
   if (options.api === undefined || !("requests" in options.api)) {
     serveCalendarApi(options.api);
   }
+
+  // The loader remembers the link it last read, which a route of another test has no part in.
+  resetFollowing();
 
   const router = getRouter();
 

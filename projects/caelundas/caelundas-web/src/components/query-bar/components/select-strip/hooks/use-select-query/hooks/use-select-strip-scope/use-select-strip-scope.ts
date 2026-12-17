@@ -1,4 +1,4 @@
-import { getSelectedColumnIds } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { getSelectedColumnIds } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { SORT_OPTIONS } from "../../../../../sort-strip/sort-strip.constants";
 
 import type { EventGroupField } from "../../../../../group-strip/hooks/use-group-query/event-groups.types";

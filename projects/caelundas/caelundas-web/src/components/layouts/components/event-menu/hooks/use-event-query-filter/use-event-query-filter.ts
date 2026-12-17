@@ -9,7 +9,7 @@ import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags"
 
 import { useTimingPicks } from "./hooks/use-timing-picks/use-timing-picks";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   EventQueryItem,
   EventQueryPick,

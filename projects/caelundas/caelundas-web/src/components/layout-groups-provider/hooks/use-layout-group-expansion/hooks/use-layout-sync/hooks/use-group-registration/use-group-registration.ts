@@ -21,7 +21,7 @@ export function useGroupRegistration(
   const seenKey = useReference<null | string>(null);
 
   // 🏗 Setup
-  const queryKey = JSON.stringify(query);
+  const queryKey = query === undefined ? null : JSON.stringify(query);
   const { ids, levels } = useMemo(() => listLoadedGroups(groups), [groups]);
 
   // 💪 Handlers
@@ -29,9 +29,12 @@ export function useGroupRegistration(
   // ♻️ Lifecycle
   useEffect(() => {
     // A metric layout may have opened groups on these very ids.
-    const isSameData = seenKey.current === null || seenKey.current === queryKey;
+    const isSameData =
+      seenKey.current === null ||
+      queryKey === null ||
+      seenKey.current === queryKey;
 
-    seenKey.current = queryKey;
+    seenKey.current = queryKey ?? seenKey.current;
     dispatch({
       groupIds: ids,
       groupLevels: levels,

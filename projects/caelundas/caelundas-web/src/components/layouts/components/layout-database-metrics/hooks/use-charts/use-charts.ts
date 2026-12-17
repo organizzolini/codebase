@@ -24,8 +24,7 @@ export function useCharts(): UseChartsResult {
     toSegments,
   });
   const drawing = useChartDrawing();
-  const { cycleMetricSort, findChartsNotice, findMetricSortDirection } =
-    useChartState();
+  const { cycleMetricSort, findMetricSortDirection } = useChartState();
 
   // 🏗 Setup
 
@@ -38,7 +37,6 @@ export function useCharts(): UseChartsResult {
     buildChartBars,
     colorMetricGroups,
     cycleMetricSort,
-    findChartsNotice,
     findMetricSortDirection,
     ...drawing,
   };

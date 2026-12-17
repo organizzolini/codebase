@@ -1,14 +1,15 @@
 import type {
+  EventGroupLevelInput,
   MeasureFieldsFragment,
   MetricFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type {
-  MetricDirection,
-  PageData,
-} from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricDirection } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { LoadedMetrics } from "../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { MetricLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
-import type { UseLayoutMetricsOptions } from "./hooks/use-layout-metrics/use-layout-metrics.types";
+import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types
 
@@ -48,20 +49,41 @@ export interface MetricChange {
 }
 
 /**
+ * Days, grouping, comparison, sorts, loaded metrics, and toolbar actions.
+ */
+export interface MetricLayoutOptions {
+  anchor: Date;
+  compare: boolean;
+  grouping: readonly EventGroupLevelInput[];
+  /**
+   * The last day measured, as `YYYY-MM-DD`; the anchor's whole month when absent.
+   */
+  lastDay?: string | undefined;
+  /**
+   * What the load read.
+   */
+  loadedMetrics: LoadedMetrics;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
+  sort: readonly QuerySortLevel[] | undefined;
+  timeZone: string;
+}
+
+/**
  * The Charts' and Totals' properties: the table's query and the toolbar's hooks.
  */
-export interface MetricLayoutProperties extends UseLayoutMetricsOptions {
+export interface MetricLayoutProperties extends MetricLayoutOptions {
   className?: string;
   /**
    * Colors by group key; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
-   * Called with where the top level of groups stands, once it is read, for the notice of why nothing is listed.
-   */
-  onPageChange?: ((page: PageData) => void) | undefined;
-  /**
    * Sets the sorts the Charts' sort buttons change; the buttons are absent without it.
    */
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  /**
+   * The groups the load read for the grouped layout; none before it lands, and without a grouping.
+   */
+  tree: GroupTree | null;
 }

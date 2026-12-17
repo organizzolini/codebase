@@ -1,0 +1,134 @@
+import { CALENDAR_PAGE_SIZE } from "../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.constants";
+import {
+  getLayoutDays,
+  toDays,
+  toRangeDates,
+} from "../../../../../layouts/hooks/use-calendar-days/calendar-days.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/page-strip/page-strip.constants";
+import { toEventSelectInput } from "../../events-api.utilities";
+
+import { toGroupLevelsQuery } from "./calendar-group-store.utilities";
+
+import type {
+  EventFilterGroupInput,
+  EventGroupLevelInput,
+} from "../../../../../../graphql/generated/operations";
+import type { MetricLayoutOptions } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
+import type { LoadedMetrics } from "../../../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+import type {
+  GridLayoutName,
+  TimelineScale,
+} from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { ToTableQueryOptions } from "./calendar-group-queries.types";
+import type { GroupLevelsQuery } from "./calendar-group-tree.types";
+
+// 🌎 Public Functions
+
+/**
+ * What the month's groups are read by: the days, grouping and sort, counted days, and calendar-sized pages.
+ */
+export function toCalendarInputQuery(
+  options: Readonly<{
+    anchor: Date;
+    filter?: EventFilterGroupInput | null | undefined;
+    grouping: readonly EventGroupLevelInput[];
+    layout: GridLayoutName;
+    sort?: readonly QuerySortLevel[] | undefined;
+  }>,
+): GroupLevelsQuery {
+  const { anchor, filter, grouping, layout, sort } = options;
+  const { read } = getLayoutDays(layout, anchor);
+
+  return toGroupLevelsQuery({
+    days: toDays(read),
+    // Each group counts its events on every day, which draws its pill in each cell; an open one reads its events whole, without a selection.
+    extras: { days: true },
+    filter,
+    // The week and day read every event for the hour grid, and group the all-day ones themselves, so they read no groups.
+    grouping: layout === "month" ? grouping : [],
+    pageSize: CALENDAR_PAGE_SIZE,
+    select: undefined,
+    sort,
+  });
+}
+
+/**
+ * What a metric layout's groups are read by: days, grouping, API-orderable sorts, and the metrics to measure.
+ */
+export function toMetricInputQuery(
+  options: Readonly<
+    Pick<LoadedMetrics, "days" | "readMetrics"> &
+      Pick<MetricLayoutOptions, "compare" | "grouping" | "sort"> & {
+        filter?: EventFilterGroupInput | null | undefined;
+      }
+  >,
+): GroupLevelsQuery {
+  const { compare, days, filter, grouping, readMetrics, sort } = options;
+
+  return toGroupLevelsQuery({
+    days,
+    extras: { compareToPrevious: compare, metrics: [...readMetrics] },
+    filter,
+    grouping,
+    pageSize: CALENDAR_PAGE_SIZE,
+    select: undefined,
+    sort,
+  });
+}
+
+/**
+ * What the table's groups are read by: its days, grouping, filter, sort, the columns it counts and the page it stands on.
+ */
+export function toTableQuery(
+  options: Readonly<ToTableQueryOptions>,
+): GroupLevelsQuery {
+  const { anchor, columnIds, hasColors, lastDay, pageQuery, shown } = options;
+  const days = toRangeDates(anchor, lastDay);
+  const counted: string[] = [];
+
+  // A loop rather than a callback keeps the call stack shallow.
+  for (const column of shown) {
+    counted.push(column.id);
+  }
+
+  return toGroupLevelsQuery({
+    days: [days.first, days.last],
+    extras: { columns: counted },
+    filter: options.filter,
+    grouping: options.grouping,
+    page: pageQuery?.page,
+    pageSize: pageQuery?.limit ?? DEFAULT_PAGE_SIZE,
+    select: toEventSelectInput(columnIds, hasColors),
+    sort: options.sort,
+  });
+}
+
+/**
+ * What the timeline's groups are read by: the days, grouping and sort, and calendar-sized pages.
+ */
+export function toTimelineInputQuery(
+  options: Readonly<{
+    anchor: Date;
+    filter?: EventFilterGroupInput | null | undefined;
+    grouping: readonly EventGroupLevelInput[];
+    scale: TimelineScale;
+    sort?: readonly QuerySortLevel[] | undefined;
+  }>,
+): GroupLevelsQuery {
+  const { anchor, filter, grouping, scale, sort } = options;
+  const { read } = getLayoutDays("timeline", anchor, { scale });
+
+  return toGroupLevelsQuery({
+    days: toDays(read),
+    // The bars are drawn from every event, so the events are read as the loader reads them, without a selection or counts.
+    extras: undefined,
+    filter,
+    grouping,
+    pageSize: CALENDAR_PAGE_SIZE,
+    select: undefined,
+    sort,
+  });
+}
+
+// 🔏 Private Functions

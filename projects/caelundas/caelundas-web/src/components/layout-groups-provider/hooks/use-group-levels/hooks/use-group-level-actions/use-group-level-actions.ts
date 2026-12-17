@@ -1,7 +1,8 @@
 import { useCallback, useRef as useReference } from "react";
 
-import { TOP_LEVEL } from "../../use-group-levels.constants";
-import { readOpened, toParents } from "../../use-group-levels.utilities";
+import { readOpened } from "../../use-group-levels.utilities";
+import { toParents } from "../use-group-level-store/calendar-group-store.utilities";
+import { TOP_LEVEL } from "../use-group-level-store/calendar-group-tree.constants";
 
 import { useGroupLevelFailure } from "./hooks/use-group-level-failure/use-group-level-failure";
 

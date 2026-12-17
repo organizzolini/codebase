@@ -10,7 +10,7 @@ import {
   HEADER_MINUTES,
 } from "../../../../../../components/event-group-calendar/event-group-calendar.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { Span } from "../../../../../../components/event-group-calendar/event-group-calendar.types";
 import type {
   UseOpenBlocksProperties,

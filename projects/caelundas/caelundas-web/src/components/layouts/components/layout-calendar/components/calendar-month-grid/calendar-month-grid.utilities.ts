@@ -4,7 +4,7 @@ import { formatCalendarDate } from "../../../../hooks/use-calendar-days/calendar
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { BandedGroups, DayGroupsView } from "../../layout-calendar.types";
 

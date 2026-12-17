@@ -1,0 +1,69 @@
+import {
+  toCalendarInputQuery,
+  toMetricInputQuery,
+  toTableQuery,
+  toTimelineInputQuery,
+} from "./calendar-group-queries.utilities";
+
+import type { TreeInputs } from "../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.types";
+import type { CalendarSearch } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { GroupTreePlan } from "./calendar-group-tree.types";
+
+// 🌎 Public Functions
+
+/**
+ * The tree a layout reads, by the query that layout builds; none for the week, the day, or no grouping.
+ */
+export function planGroupTree(
+  search: CalendarSearch,
+  inputs: Readonly<TreeInputs>,
+): GroupTreePlan | null {
+  const { anchor, chosen, compare, days, filter, grouping, open } = inputs;
+  const { scale, sort, table } = inputs;
+  // A link that names no layout, and no window to measure, reads as the month.
+  const layout = search.layout ?? "month";
+
+  if (grouping.length === 0) {
+    return null;
+  }
+
+  if (layout === "month") {
+    return {
+      options: { isEveryPage: true, open },
+      query: toCalendarInputQuery({ anchor, filter, grouping, layout, sort }),
+    };
+  }
+
+  if (layout === "timeline") {
+    return {
+      options: { isEveryPage: true, open },
+      query: toTimelineInputQuery({ anchor, filter, grouping, scale, sort }),
+    };
+  }
+
+  if (layout === "table") {
+    return {
+      options: { isEveryPage: false, open },
+      query: toTableQuery({ ...table, anchor, filter, grouping, sort }),
+    };
+  }
+
+  // The metric layouts wait for the catalog, which the metrics asked for are named by, not for the numbers.
+  if (chosen === null) {
+    return null;
+  }
+
+  return {
+    options: { isEveryPage: false, open },
+    query: toMetricInputQuery({
+      compare,
+      days,
+      filter,
+      grouping,
+      readMetrics: chosen.readMetrics,
+      sort,
+    }),
+  };
+}
+
+// 🔏 Private Functions

@@ -5,7 +5,7 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 
 import { usePageStrip } from "./use-page-strip";
 
-import type { PageData } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { PageData } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const PAGE: PageData = { count: 4, limit: 25, page: 2, total: 90 };
 

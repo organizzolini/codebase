@@ -1,7 +1,5 @@
-import type {
-  GroupLevelsQuery,
-  RegisteredGroup,
-} from "../../../../../use-group-levels/use-group-levels.types";
+import type { GroupLevelsQuery } from "../../../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { RegisteredGroup } from "../../../../../use-group-levels/use-group-levels.types";
 import type { LayoutGroupsAction } from "../../../../use-layout-group-expansion.types";
 
 // 🏷️ Types
@@ -14,8 +12,8 @@ export interface UseGroupRegistrationProperties {
   dispatch: (action: LayoutGroupsAction) => void;
   /** The groups loaded at the top, with the levels read beneath them. */
   groups: readonly RegisteredGroup[];
-  /** What the groups were read by: a different read starts over. */
-  query: GroupLevelsQuery;
+  /** What the groups were read by: a different read starts over; none without a tree. */
+  query?: GroupLevelsQuery | undefined;
 }
 
 /**

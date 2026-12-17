@@ -14,7 +14,7 @@ import {
 } from "./layout-empty.constants";
 import { OutsideDataset } from "./outside-dataset";
 
-import type { CalendarEmptiness } from "./hooks/use-grouped-emptiness/calendar-loader.types";
+import type { CalendarEmptiness } from "../layouts/calendar-loader.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

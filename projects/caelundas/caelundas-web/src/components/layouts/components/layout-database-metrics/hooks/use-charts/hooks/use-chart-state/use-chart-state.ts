@@ -2,9 +2,6 @@ import { useCallback } from "react";
 
 import type { SortDirection } from "../../../../../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
-import type { ChartsNoticeKind } from "../../../../components/layout-database-charts/layout-database-charts.types";
-import type { UseLayoutMetricGroupsResult } from "../../../use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseLayoutMetricsResult } from "../../../use-layout-metrics/use-layout-metrics.types";
 import type { UseChartStateResult } from "./use-chart-state.types";
 
 // 🧩 Hook
@@ -66,25 +63,6 @@ export function useChartState(): UseChartStateResult {
     [findMetricSortDirection, isMetricSort],
   );
 
-  // Why there is no chart to draw: a failed read, metrics not read yet, or no group; nothing when there is one.
-  const findChartsNotice = useCallback(
-    (
-      layout: Pick<UseLayoutMetricGroupsResult, "rows"> &
-        Pick<UseLayoutMetricsResult, "status"> & { isLoaded: boolean },
-    ): ChartsNoticeKind | undefined => {
-      if (layout.status === "error") {
-        return "error";
-      }
-
-      if (!layout.isLoaded) {
-        return "loading";
-      }
-
-      return layout.rows.length === 0 ? "empty" : undefined;
-    },
-    [],
-  );
-
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -92,7 +70,6 @@ export function useChartState(): UseChartStateResult {
   // 🎁 Result
   return {
     cycleMetricSort,
-    findChartsNotice,
     findMetricSortDirection,
     isMetricSort,
   };

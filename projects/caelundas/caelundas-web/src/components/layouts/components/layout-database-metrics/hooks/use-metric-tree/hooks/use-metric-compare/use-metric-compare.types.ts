@@ -1,4 +1,4 @@
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
@@ -20,8 +20,4 @@ export interface UseMetricCompareResult {
   createGroupCompare: (
     sorts: readonly QuerySortLevel[],
   ) => (left: MetricGroup, right: MetricGroup) => number;
-  /**
-   * The metric a sort measures: its own, or the event count.
-   */
-  getSortMetric: (sort: QuerySortLevel) => string | undefined;
 }

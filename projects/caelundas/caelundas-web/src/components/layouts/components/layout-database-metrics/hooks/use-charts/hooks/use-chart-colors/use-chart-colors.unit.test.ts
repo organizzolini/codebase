@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useChartColors } from "./use-chart-colors";
 
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 describe(useChartColors, () => {
   it("returns the same function across a rerender", () => {
