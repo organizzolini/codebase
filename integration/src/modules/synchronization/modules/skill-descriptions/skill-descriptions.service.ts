@@ -75,15 +75,6 @@ export class SkillDescriptionsService {
       );
   }
 
-  /** Reads and validates the skills lockfile. */
-  private readSkillsLock(workspaceRoot: string): SkillsLock {
-    return SKILLS_LOCK_SCHEMA.parse(
-      JSON.parse(
-        readFileSync(path.join(workspaceRoot, SKILLS_LOCK_PATH), "utf8"),
-      ),
-    );
-  }
-
   // 🌎 Public Methods
 
   /** Counts words the way `wc -w` does: runs of non-whitespace. */
@@ -134,6 +125,15 @@ export class SkillDescriptionsService {
     const description: unknown = Reflect.get(fields, "description");
 
     return typeof description === "string" ? description : "";
+  }
+
+  /** Reads and validates the skills lockfile. */
+  public readSkillsLock(workspaceRoot: string): SkillsLock {
+    return SKILLS_LOCK_SCHEMA.parse(
+      JSON.parse(
+        readFileSync(path.join(workspaceRoot, SKILLS_LOCK_PATH), "utf8"),
+      ),
+    );
   }
 
   /** Every authored skill file's path, relative to the workspace root, sorted. */

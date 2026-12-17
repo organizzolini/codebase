@@ -1,7 +1,6 @@
 // 🛠️ Utilities
 
-import { runCspell } from "./spell-check.runner";
-import { chargedRoots } from "./spell-check.utilities";
+import { chargedRoots, runCspell } from "./spell-check.utilities";
 
 import type {
   BatchedTask,

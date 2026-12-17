@@ -1,6 +1,6 @@
 // 🛠️ Utilities
 
-import { runCspell } from "./spell-check.runner";
+import { runCspell } from "./spell-check.utilities";
 
 import type {
   SpellCheckExecutorContext,

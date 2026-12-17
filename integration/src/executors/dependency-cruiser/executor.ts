@@ -1,6 +1,6 @@
 // 🛠️ Utilities
 
-import { runDependencyCruiser } from "./dependency-cruiser.runner";
+import { runDependencyCruiser } from "./dependency-cruiser.utilities";
 
 import type {
   DependencyCruiserExecutorContext,

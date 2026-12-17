@@ -1,7 +1,10 @@
 // 🛠️ Utilities
 
-import { runEslintAlone, runEslintPool } from "./eslint.runner";
-import { resolveEslintOptions } from "./eslint.utilities";
+import {
+  resolveEslintOptions,
+  runEslintAlone,
+  runEslintPool,
+} from "./eslint.utilities";
 
 import type {
   BatchedEslintTask,

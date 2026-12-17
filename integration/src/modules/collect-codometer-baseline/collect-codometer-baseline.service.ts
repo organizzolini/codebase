@@ -9,6 +9,7 @@ import { ExecutionService, GithubService } from "@codebase/processes";
 import {
   BASELINE_ARTIFACT,
   BASELINE_DIRECTORY,
+  buildFindBaselineArguments,
   collectedMessage,
   NO_PREVIOUS_BASELINE_MESSAGE,
   NO_REPORTS_MESSAGE,
@@ -19,7 +20,6 @@ import {
   restoredMessage,
   SKIPPED_DIRECTORIES,
 } from "./collect-codometer-baseline.constants";
-import { buildFindBaselineArguments } from "./collect-codometer-baseline.utilities";
 
 import type { Environment } from "../../integration.types";
 import type { CollectCodometerBaselineReport } from "./collect-codometer-baseline.types";

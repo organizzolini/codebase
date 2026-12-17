@@ -2,10 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { AgentInstructionsCommand } from "./modules/agent-instructions/agent-instructions.command";
-import { AgentInstructionsModule } from "./modules/agent-instructions/agent-instructions.module";
-import { CatalogManifestsCommand } from "./modules/catalog-manifests/catalog-manifests.command";
-import { CatalogManifestsModule } from "./modules/catalog-manifests/catalog-manifests.module";
 import { ConventionalConfigCommand } from "./modules/conventional-config/conventional-config.command";
 import { ConventionalConfigModule } from "./modules/conventional-config/conventional-config.module";
 import { DevcontainerConfigurationCommand } from "./modules/devcontainer-configuration/devcontainer-configuration.command";
@@ -15,15 +11,18 @@ import { LockfileModule } from "./modules/lockfile/lockfile.module";
 import { PackageManifestsCommand } from "./modules/package-manifests/package-manifests.command";
 import { PackageManifestsModule } from "./modules/package-manifests/package-manifests.module";
 import { ProjectPortsModule } from "./modules/project-ports/project-ports.module";
+import { AgentInstructionsCommand } from "./modules/readme-projects/modules/agent-instructions/agent-instructions.command";
+import { AgentInstructionsModule } from "./modules/readme-projects/modules/agent-instructions/agent-instructions.module";
+import { CatalogManifestsCommand } from "./modules/readme-projects/modules/catalog-manifests/catalog-manifests.command";
+import { CatalogManifestsModule } from "./modules/readme-projects/modules/catalog-manifests/catalog-manifests.module";
 import { ReadmeProjectsCommand } from "./modules/readme-projects/readme-projects.command";
 import { ReadmeProjectsModule } from "./modules/readme-projects/readme-projects.module";
+import { SkillExclusionsCommand } from "./modules/skill-descriptions/modules/skill-exclusions/skill-exclusions.command";
+import { SkillExclusionsModule } from "./modules/skill-descriptions/modules/skill-exclusions/skill-exclusions.module";
 import { SkillDescriptionsCommand } from "./modules/skill-descriptions/skill-descriptions.command";
 import { SkillDescriptionsModule } from "./modules/skill-descriptions/skill-descriptions.module";
-import { SkillExclusionsCommand } from "./modules/skill-exclusions/skill-exclusions.command";
-import { SkillExclusionsModule } from "./modules/skill-exclusions/skill-exclusions.module";
 import { VscodeExtensionsCommand } from "./modules/vscode-extensions/vscode-extensions.command";
 import { VscodeExtensionsModule } from "./modules/vscode-extensions/vscode-extensions.module";
-import { SynchronizationMarkersService } from "./synchronization-markers.service";
 import { SynchronizationCommand } from "./synchronization.command";
 import { SYNCHRONIZABLE_COMMANDS } from "./synchronization.constants";
 import { SynchronizationService } from "./synchronization.service";
@@ -38,11 +37,7 @@ import type { SynchronizableCommand } from "./synchronization.types";
  */
 @Module({
   controllers: [],
-  exports: [
-    SynchronizationCommand,
-    SynchronizationMarkersService,
-    SynchronizationService,
-  ],
+  exports: [SynchronizationCommand, SynchronizationService],
   imports: [
     LoggerModule,
     AgentInstructionsModule,
@@ -59,7 +54,6 @@ import type { SynchronizableCommand } from "./synchronization.types";
   ],
   providers: [
     SynchronizationCommand,
-    SynchronizationMarkersService,
     SynchronizationService,
     {
       inject: [
