@@ -150,54 +150,41 @@ const TREE_EXCLUSIONS = [
   "**/migrations",
 ];
 
-/** Label of the statistic counting broad folders. */
-const BROAD_DIRECTORIES_LABEL = "Broad Directories";
+/** Entries a folder may hold by default: the end-of-refactor goal. */
+const DEFAULT_MAXIMUM_BREADTH = 8;
 
-/** Entries past which a folder counts as broad. */
-const BROAD_DIRECTORY_MAXIMUM_BREADTH = 8;
-
-/** Directory ceilings each project gates: entries per folder, broad folders, and depth. */
-const treeStatistics: CodometerCustomStatistic[] = [
-  {
-    label: "Directory Breadth",
-    tree: { exclude: TREE_EXCLUSIONS, exempt: ["."], maximumBreadth: 12 },
-  },
-  // Counts the folders over the end-of-refactor ceiling. Each project's limit
-  // is its own measured count, which only goes down as folders narrow.
-  // A GraphQL module (holding a resolver) answers only to Directory Breadth.
-  {
-    label: BROAD_DIRECTORIES_LABEL,
-    tree: {
-      exclude: TREE_EXCLUSIONS,
-      exempt: ["."],
-      exemptHolding: ["*.resolver.ts"],
-      maximumBreadth: BROAD_DIRECTORY_MAXIMUM_BREADTH,
+/** Directory ceilings each project gates: entries per folder, and depth. */
+function treeStatisticsFor(maximumBreadth: number): CodometerCustomStatistic[] {
+  return [
+    {
+      label: "Directory Breadth",
+      tree: { exclude: TREE_EXCLUSIONS, exempt: ["."], maximumBreadth },
     },
-  },
-  // Depth may rise in the commit that lowers a folder's breadth, so the
-  // ceiling sits well above the deepest folder rather than at it.
-  {
-    label: "Directory Depth",
-    tree: { exclude: TREE_EXCLUSIONS, maximumDepth: 12 },
-  },
-];
-
-/**
- * Every directory limit, with `broadDirectories` as the count of folders over
- * eight entries a project still holds. Spread it into `limits` when replacing them.
- */
-export function directoryLimitsFor(args: {
-  broadDirectories: number;
-}): NonNullable<CodometerConfiguration["limits"]> {
-  return treeStatistics.map((statistic) => ({
-    metric: `custom.${statistic.label}`,
-    value:
-      statistic.label === BROAD_DIRECTORIES_LABEL ? args.broadDirectories : 0,
-  }));
+    // Depth may rise in the commit that lowers a folder's breadth, so the
+    // ceiling sits well above the deepest folder rather than at it.
+    {
+      label: "Directory Depth",
+      tree: { exclude: TREE_EXCLUSIONS, maximumDepth: 12 },
+    },
+  ];
 }
 
-/** Directory limits with no broad folders: the end-of-refactor goal. */
-export const directoryLimits = directoryLimitsFor({ broadDirectories: 0 });
+/**
+ * Every counter a project measures, with its own folder breadth ceiling. A
+ * project's number above 8 is its broadest folder today, and only goes down.
+ */
+export function customStatisticsFor(args: {
+  maximumBreadth: number;
+}): CodometerCustomStatistic[] {
+  return [...customStatistics, ...treeStatisticsFor(args.maximumBreadth)];
+}
+
+/** Zero-breach limit per directory ceiling. Spread it into `limits`. */
+export const directoryLimits: NonNullable<CodometerConfiguration["limits"]> =
+  treeStatisticsFor(DEFAULT_MAXIMUM_BREADTH).map((statistic) => ({
+    metric: `custom.${statistic.label}`,
+    value: 0,
+  }));
 
 /** Zero-breach limit per comment-budget counter, derived from `commentBudgets`. */
 export const commentBudgetLimits: NonNullable<
@@ -211,7 +198,7 @@ export const commentBudgetLimits: NonNullable<
 export const codometerConfiguration = {
   // Measures every counter declared above, regardless of which output below
   // selects it — an output's own `custom` only picks labels back out of this.
-  custom: [...customStatistics, ...treeStatistics],
+  custom: customStatisticsFor({ maximumBreadth: DEFAULT_MAXIMUM_BREADTH }),
   // Target an unqualified limit's metric path belongs to, so the comment
   // budgets below can be written as `custom.<label>` rather than
   // `codebase.custom.<label>`.

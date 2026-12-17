@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
-import { ConfigurationFlagsService } from "./modules/flags/configuration-flags.service";
-import { ConfigurationLoaderService } from "./modules/loader/configuration-loader.service";
-import { ConfigurationResolverService } from "./modules/resolver/configuration-resolver.service";
+import { ConfigurationFlagsService } from "./modules/configuration-flags/configuration-flags.service";
+import { ConfigurationLoaderService } from "./modules/configuration-loader/configuration-loader.service";
+import { ConfigurationResolverService } from "./modules/configuration-resolver/configuration-resolver.service";
 
 import type {
   LoadConfigurationArguments,
@@ -13,7 +13,7 @@ import type {
 import type {
   LoadedConfiguration,
   ResolvedCodometerConfiguration,
-} from "./modules/resolver/resolved.types";
+} from "./modules/configuration-resolver/resolved.types";
 import type {
   CodometerConfiguration,
   CodometerFormat,

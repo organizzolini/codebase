@@ -6,8 +6,6 @@ export interface MeasureTreeArguments {
   exclude: string[];
   /** Directory globs whose own entries are not judged; `.` is the root. */
   exempt: string[];
-  /** File globs; a directory directly holding a match is not judged. */
-  exemptHolding: string[];
   /** Every discovered file, relative to the measured root. */
   files: string[];
   maximum: number;

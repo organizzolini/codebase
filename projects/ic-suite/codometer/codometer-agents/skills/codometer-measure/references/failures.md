@@ -30,8 +30,8 @@ evidence the check exists to produce. Reduce what is measured instead:
   Python's comments go unmeasured when the interpreter cannot run.
 - **Tree ceiling**: names a directory. For breadth, nest the parts under the
   unit that uses them, or extract a package, never a topic folder; a
-  `Broad Directories` count that rose is a folder to narrow, and its limit
-  only descends. See [tree-ceilings.md](counters/tree-ceilings.md). For depth, flatten the subtree or lift a nested
+  project's own `maximumBreadth` that rose is a folder to narrow, and it only
+  descends. See [tree-ceilings.md](counters/tree-ceilings.md). For depth, flatten the subtree or lift a nested
   part out as its own module. Use `exclude` only for a directory nobody
   arranges by hand (vendored code, generated migrations), and say why beside
   it.

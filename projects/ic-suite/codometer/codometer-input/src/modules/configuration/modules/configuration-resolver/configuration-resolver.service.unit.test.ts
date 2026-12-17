@@ -74,7 +74,6 @@ describe(ConfigurationResolverService, () => {
     expect(resolved.custom[0]?.tree).toStrictEqual({
       exclude: [],
       exempt: [],
-      exemptHolding: [],
       maximumBreadth: 12,
       maximumDepth: undefined,
     });
@@ -108,38 +107,6 @@ describe(ConfigurationResolverService, () => {
 
     expect(() => parse(["."])).not.toThrow();
     expect(() => parse([1])).toThrow(InvalidConfigurationError);
-  });
-
-  it("keeps the file globs whose holder a tree selector exempts", () => {
-    const resolved = service.resolveConfiguration({
-      custom: [
-        {
-          label: "Broad Directories",
-          tree: { exemptHolding: ["*.resolver.ts"], maximumBreadth: 8 },
-        },
-      ],
-      format: "markdown",
-    });
-
-    expect(resolved.custom[0]?.tree?.exemptHolding).toStrictEqual([
-      "*.resolver.ts",
-    ]);
-  });
-
-  it("accepts exemptHolding beside maximumBreadth and refuses an empty glob", () => {
-    const parse = (exemptHolding: string[]): unknown =>
-      service.parseConfiguration({
-        custom: [
-          {
-            label: "Broad Directories",
-            tree: { exemptHolding, maximumBreadth: 8 },
-          },
-        ],
-        format: "json",
-      });
-
-    expect(() => parse(["*.resolver.ts"])).not.toThrow();
-    expect(() => parse([""])).toThrow(InvalidConfigurationError);
   });
 
   it("accepts a statistic whose only selector is a tree", () => {

@@ -261,7 +261,6 @@ export class ConfigurationResolverService {
       : {
           exclude: tree.exclude ?? [],
           exempt: tree.exempt ?? [],
-          exemptHolding: tree.exemptHolding ?? [],
           maximumBreadth: tree.maximumBreadth,
           maximumDepth: tree.maximumDepth,
         };

@@ -43,7 +43,6 @@ describe(TreeService, () => {
         service.measureBreadth({
           exclude: [],
           exempt: [],
-          exemptHolding: [],
           files,
           maximum: 2,
         }),
@@ -59,7 +58,6 @@ describe(TreeService, () => {
         service.measureBreadth({
           exclude: ["**/migrations", "src/modules/alpha"],
           exempt: [],
-          exemptHolding: [],
           files,
           maximum: 2,
         }),
@@ -79,7 +77,6 @@ describe(TreeService, () => {
         service.measureBreadth({
           exclude: ["configuration"],
           exempt: [],
-          exemptHolding: [],
           files: configurationFiles,
           maximum: 2,
         }),
@@ -93,7 +90,6 @@ describe(TreeService, () => {
         service.measureBreadth({
           exclude: [],
           exempt: ["."],
-          exemptHolding: [],
           files: tenEntryFiles,
           maximum: 9,
         }),
@@ -108,7 +104,6 @@ describe(TreeService, () => {
         service.measureBreadth({
           exclude: [],
           exempt: ["src"],
-          exemptHolding: [],
           files: tenEntryFiles,
           maximum: 9,
         }),
@@ -118,79 +113,11 @@ describe(TreeService, () => {
       ]);
     });
 
-    describe("exemptHolding", () => {
-      const resolverFiles = [
-        ...Array.from({ length: 4 }, (_, index) => `holder/file-${index}.ts`),
-        "holder/graph.resolver.ts",
-        ...Array.from({ length: 5 }, (_, index) => `plain/file-${index}.ts`),
-        ...Array.from(
-          { length: 5 },
-          (_, index) => `holder/inner/file-${index}.ts`,
-        ),
-      ];
-      const breadth = (exemptHolding: string[]): unknown =>
-        service.measureBreadth({
-          exclude: [],
-          exempt: [],
-          exemptHolding,
-          files: resolverFiles,
-          maximum: 4,
-        });
-
-      it("does not judge a directory holding a matching file", () => {
-        expect(breadth(["*.resolver.ts"])).not.toContainEqual(
-          expect.objectContaining({ directory: "holder" }),
-        );
-      });
-
-      it("still judges a sibling holding no matching file", () => {
-        expect(breadth(["*.resolver.ts"])).toContainEqual({
-          directory: "plain",
-          measured: 5,
-        });
-      });
-
-      it("still judges a subdirectory of a holding directory", () => {
-        expect(breadth(["*.resolver.ts"])).toContainEqual({
-          directory: "holder/inner",
-          measured: 5,
-        });
-      });
-
-      it("judges the holding directory when nothing is exempt", () => {
-        expect(breadth([])).toContainEqual({
-          directory: "holder",
-          measured: 6,
-        });
-      });
-
-      it("ignores exemptHolding when measuring depth", () => {
-        expect(
-          service.measureDepth({
-            exclude: [],
-            exempt: [],
-            exemptHolding: ["*.resolver.ts"],
-            files: resolverFiles,
-            maximum: 0,
-          }),
-        ).toStrictEqual(
-          service.measureDepth({
-            exclude: [],
-            exempt: [],
-            exemptHolding: [],
-            files: resolverFiles,
-            maximum: 0,
-          }),
-        );
-      });
-    });
-
     it("reports nothing for a tree within its ceiling", () => {
       expect(
         service.measureBreadth({
           exclude: [],
           exempt: [],
-          exemptHolding: [],
           files,
           maximum: 3,
         }),
@@ -204,7 +131,6 @@ describe(TreeService, () => {
         service.measureDepth({
           exclude: [],
           exempt: [],
-          exemptHolding: [],
           files,
           maximum: 2,
         }),
@@ -219,7 +145,6 @@ describe(TreeService, () => {
         service.measureDepth({
           exclude: ["**/migrations", "**/alpha/modules"],
           exempt: [],
-          exemptHolding: [],
           files,
           maximum: 2,
         }),
@@ -234,7 +159,6 @@ describe(TreeService, () => {
         service.measureDepth({
           exclude: [],
           exempt: ["src/modules/alpha", "."],
-          exemptHolding: [],
           files,
           maximum: 2,
         }),
@@ -242,7 +166,6 @@ describe(TreeService, () => {
         service.measureDepth({
           exclude: [],
           exempt: [],
-          exemptHolding: [],
           files,
           maximum: 2,
         }),
@@ -254,7 +177,6 @@ describe(TreeService, () => {
         service.measureDepth({
           exclude: [],
           exempt: [],
-          exemptHolding: [],
           files: ["README.md"],
           maximum: 0,
         }),

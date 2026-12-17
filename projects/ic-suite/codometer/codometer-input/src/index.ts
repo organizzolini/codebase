@@ -35,4 +35,4 @@ export type {
   ResolvedCodometerOutput,
   ResolvedCodometerPythonConfiguration,
   ResolvedCodometerTreeSelector,
-} from "./modules/configuration/modules/resolver/resolved.types";
+} from "./modules/configuration/modules/configuration-resolver/resolved.types";
