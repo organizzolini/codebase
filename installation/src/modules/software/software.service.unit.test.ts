@@ -7,14 +7,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
-import { SoftwareLinuxService } from "./modules/platform/software-linux.service";
-import { SoftwareDockerService } from "./modules/runtimes/software-docker.service";
-import { SoftwareOllamaService } from "./modules/runtimes/software-ollama.service";
-import { SoftwarePythonService } from "./modules/runtimes/software-python.service";
-import { SoftwareDatabaseService } from "./modules/tooling/software-database.service";
-import { SoftwareGpgService } from "./modules/tooling/software-gpg.service";
-import { SoftwareInfraService } from "./modules/tooling/software-infra.service";
-import { SoftwareNamedService } from "./modules/tooling/software-named.service";
+import { SoftwareDatabaseService } from "./modules/software-database/software-database.service";
+import { SoftwareDockerService } from "./modules/software-docker/software-docker.service";
+import { SoftwareGpgService } from "./modules/software-gpg/software-gpg.service";
+import { SoftwareInfraService } from "./modules/software-infra/software-infra.service";
+import { SoftwareLinuxService } from "./modules/software-linux/software-linux.service";
+import { SoftwareNamedService } from "./modules/software-named/software-named.service";
+import { SoftwareOllamaService } from "./modules/software-ollama/software-ollama.service";
+import { SoftwarePythonService } from "./modules/software-python/software-python.service";
 import { SoftwareService } from "./software.service";
 
 import type { DeepMocked } from "@golevelup/ts-vitest";

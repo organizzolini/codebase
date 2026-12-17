@@ -7,8 +7,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
-import { SoftwarePythonService } from "../runtimes/software-python.service";
-import { SoftwareDatabaseService } from "../tooling/software-database.service";
+import { SoftwareDatabaseService } from "../software-database/software-database.service";
+import { SoftwarePythonService } from "../software-python/software-python.service";
 
 import { SoftwareLinuxService } from "./software-linux.service";
 

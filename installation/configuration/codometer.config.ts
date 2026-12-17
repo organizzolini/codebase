@@ -1,13 +1,9 @@
 import {
   codometerConfiguration,
-  commentBudgetLimits,
-  directoryLimitsFor,
+  customStatisticsFor,
 } from "../../configuration/ic-suite/codometer.config.js";
 
 export default {
   ...codometerConfiguration,
-  limits: [
-    ...commentBudgetLimits,
-    ...directoryLimitsFor({ broadDirectories: 7 }),
-  ],
+  custom: customStatisticsFor({ maximumBreadth: 12 }),
 };

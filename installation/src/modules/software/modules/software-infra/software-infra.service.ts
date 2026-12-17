@@ -4,7 +4,7 @@ import { LoggerService } from "@codebase/observability";
 import { ExecutionService } from "@codebase/processes";
 
 import { INFRASTRUCTURE_TOOLS } from "../../software.constants";
-import { SoftwareBrewService } from "../platform/software-brew.service";
+import { SoftwareBrewService } from "../software-brew/software-brew.service";
 
 /**
  * Installs the infrastructure and DevOps command-line tools, then prints the

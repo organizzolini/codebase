@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SoftwareBrewService } from "../platform/software-brew.service";
+import { SoftwareBrewService } from "../software-brew/software-brew.service";
 
 import { SoftwareOllamaService } from "./software-ollama.service";
 

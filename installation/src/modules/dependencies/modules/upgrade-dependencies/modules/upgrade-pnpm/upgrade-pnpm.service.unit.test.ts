@@ -24,6 +24,10 @@ describe(UpgradePnpmService, () => {
     service = await module.resolve(UpgradePnpmService);
     packageManifest = await module.resolve(PackageManifestService);
     execution = await module.resolve(ExecutionService);
+    // The words of a failure are pure, so the mock answers with the real ones.
+    vi.mocked(execution.stderrOf).mockImplementation((result) =>
+      new ExecutionService().stderrOf(result),
+    );
   });
 
   beforeEach(() => {

@@ -8,7 +8,7 @@ import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
-import { SoftwareBrewService } from "../platform/software-brew.service";
+import { SoftwareBrewService } from "../software-brew/software-brew.service";
 
 import { SoftwareGoToolsService } from "./software-go-tools.service";
 

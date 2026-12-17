@@ -6,8 +6,8 @@ import { ExecutionService } from "@codebase/processes";
 import { UV_WORKSPACE_PROJECT_PATH } from "../../../dependencies/dependencies.constants";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
-import { SoftwarePythonService } from "../runtimes/software-python.service";
-import { SoftwareDatabaseService } from "../tooling/software-database.service";
+import { SoftwareDatabaseService } from "../software-database/software-database.service";
+import { SoftwarePythonService } from "../software-python/software-python.service";
 
 /**
  * Installs the Linux developer tools a commit and the security gate need.

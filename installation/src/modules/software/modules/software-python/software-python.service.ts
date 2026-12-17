@@ -4,7 +4,7 @@ import { LoggerService } from "@codebase/observability";
 import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import { PYTHON_VERSION_CHECK } from "../../software.constants";
-import { SoftwareBrewService } from "../platform/software-brew.service";
+import { SoftwareBrewService } from "../software-brew/software-brew.service";
 
 /**
  * Installs uv and Python 3.14 or newer.

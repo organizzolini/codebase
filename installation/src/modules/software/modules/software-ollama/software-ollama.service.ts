@@ -8,7 +8,7 @@ import {
   OLLAMA_READINESS_ATTEMPTS,
   OLLAMA_VERSION_ENDPOINT,
 } from "../../software.constants";
-import { SoftwareBrewService } from "../platform/software-brew.service";
+import { SoftwareBrewService } from "../software-brew/software-brew.service";
 
 /**
  * Installs Ollama, makes sure its daemon is running, and pulls the default

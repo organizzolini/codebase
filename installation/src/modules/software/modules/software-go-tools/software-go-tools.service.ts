@@ -7,7 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService, LocatorService } from "@codebase/processes";
 
-import { SoftwareBrewService } from "../platform/software-brew.service";
+import { SoftwareBrewService } from "../software-brew/software-brew.service";
 
 import type { GoTool } from "../../software.types";
 
