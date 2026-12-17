@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ReleaseGroupService } from "../release-group/release-group.service";
+import { ReleaseGroupService } from "../../release-group.service";
 
-import { LinkPackagesService } from "./link-packages.service";
+import { PublishPackagesService } from "./publish-packages.service";
 
-describe(LinkPackagesService, () => {
+describe(PublishPackagesService, () => {
   const moduleOptions = {
     mocks: [ConfigService, ExecutionService, ReleaseGroupService],
   };
@@ -17,10 +17,10 @@ describe(LinkPackagesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(
-      LinkPackagesService,
+      PublishPackagesService,
       moduleOptions,
     );
 
-    expect(instance).toBeInstanceOf(LinkPackagesService);
+    expect(instance).toBeInstanceOf(PublishPackagesService);
   });
 });

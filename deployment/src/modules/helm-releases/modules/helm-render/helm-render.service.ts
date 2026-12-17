@@ -5,8 +5,8 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService, HelmService } from "@codebase/processes";
 
-import { WORKSPACE_ROOT } from "../helm-releases/helm-releases.constants";
-import { HelmReleasesService } from "../helm-releases/helm-releases.service";
+import { WORKSPACE_ROOT } from "../../helm-releases.constants";
+import { HelmReleasesService } from "../../helm-releases.service";
 
 import { TEMPLATE_COMMAND } from "./helm-render.constants";
 

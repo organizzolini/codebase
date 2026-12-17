@@ -19,8 +19,8 @@ import {
   scriptCommands,
   streamedLines,
   TEMPORARY_ROOT,
-} from "../../../testing/mocks";
-import { ReleaseGroupService } from "../release-group/release-group.service";
+} from "../../../../../testing/mocks";
+import { ReleaseGroupService } from "../../release-group.service";
 
 import { PublishPackagesCommand } from "./publish-packages.command";
 import { PublishPackagesService } from "./publish-packages.service";
@@ -29,7 +29,7 @@ import type {
   CommandCall,
   CommandEffect,
   ScriptedCommand,
-} from "../../../testing/mocks";
+} from "../../../../../testing/mocks";
 
 const PUBLISH =
   "pnpm -r --filter ./projects/ic-suite/tool/cli --filter ./projects/ic-suite/tool/core publish --provenance --no-git-checks --tag latest --registry https://registry.npmjs.org --report-summary";

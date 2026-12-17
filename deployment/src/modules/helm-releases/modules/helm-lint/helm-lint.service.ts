@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { HelmService } from "@codebase/processes";
 
-import { WORKSPACE_ROOT } from "../helm-releases/helm-releases.constants";
-import { HelmReleasesService } from "../helm-releases/helm-releases.service";
+import { WORKSPACE_ROOT } from "../../helm-releases.constants";
+import { HelmReleasesService } from "../../helm-releases.service";
 
 /** Runs `helm lint --strict` over every discovered Helm release. */
 @Injectable()

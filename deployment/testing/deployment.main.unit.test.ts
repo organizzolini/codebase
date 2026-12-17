@@ -1,14 +1,14 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { HelmLintModule } from "./modules/helm-lint/helm-lint.module";
-import type { HelmRenderModule } from "./modules/helm-render/helm-render.module";
-import type { LinkPackagesModule } from "./modules/link-packages/link-packages.module";
-import type { PublishPackagesModule } from "./modules/publish-packages/publish-packages.module";
-import type { PushImagesModule } from "./modules/push-images/push-images.module";
-import type { TagCodebaseModule } from "./modules/tag-codebase/tag-codebase.module";
-import type { TagPackagesModule } from "./modules/tag-packages/tag-packages.module";
-import type { VersionPackagesModule } from "./modules/version-packages/version-packages.module";
+import type { HelmLintModule } from "../src/modules/helm-releases/modules/helm-lint/helm-lint.module";
+import type { HelmRenderModule } from "../src/modules/helm-releases/modules/helm-render/helm-render.module";
+import type { PushImagesModule } from "../src/modules/push-images/push-images.module";
+import type { LinkPackagesModule } from "../src/modules/release-group/modules/link-packages/link-packages.module";
+import type { PublishPackagesModule } from "../src/modules/release-group/modules/publish-packages/publish-packages.module";
+import type { TagCodebaseModule } from "../src/modules/tag-codebase/tag-codebase.module";
+import type { TagPackagesModule } from "../src/modules/tag-packages/tag-packages.module";
+import type { VersionPackagesModule } from "../src/modules/version-packages/version-packages.module";
 import type { LoggerService } from "@codebase/observability";
 
 type CommandFactoryRun = (
@@ -54,49 +54,61 @@ vi.mock("@codebase/observability", () => ({
 // Mocked so that bootstrapping never reaches the real commands, which extend a
 // `nest-commander` class this suite has replaced.
 
-vi.mock("./modules/tag-codebase/tag-codebase.module", () => ({
+vi.mock("../src/modules/tag-codebase/tag-codebase.module", () => ({
   TagCodebaseModule: function TagCodebaseModule() {
     return tagCodebaseModuleMock;
   },
 }));
 
-vi.mock("./modules/helm-lint/helm-lint.module", () => ({
-  HelmLintModule: function HelmLintModule() {
-    return helmLintModuleMock;
-  },
-}));
+vi.mock(
+  "../src/modules/helm-releases/modules/helm-lint/helm-lint.module",
+  () => ({
+    HelmLintModule: function HelmLintModule() {
+      return helmLintModuleMock;
+    },
+  }),
+);
 
-vi.mock("./modules/helm-render/helm-render.module", () => ({
-  HelmRenderModule: function HelmRenderModule() {
-    return helmRenderModuleMock;
-  },
-}));
+vi.mock(
+  "../src/modules/helm-releases/modules/helm-render/helm-render.module",
+  () => ({
+    HelmRenderModule: function HelmRenderModule() {
+      return helmRenderModuleMock;
+    },
+  }),
+);
 
-vi.mock("./modules/link-packages/link-packages.module", () => ({
-  LinkPackagesModule: function LinkPackagesModule() {
-    return linkPackagesModuleMock;
-  },
-}));
+vi.mock(
+  "../src/modules/release-group/modules/link-packages/link-packages.module",
+  () => ({
+    LinkPackagesModule: function LinkPackagesModule() {
+      return linkPackagesModuleMock;
+    },
+  }),
+);
 
-vi.mock("./modules/publish-packages/publish-packages.module", () => ({
-  PublishPackagesModule: function PublishPackagesModule() {
-    return publishPackagesModuleMock;
-  },
-}));
+vi.mock(
+  "../src/modules/release-group/modules/publish-packages/publish-packages.module",
+  () => ({
+    PublishPackagesModule: function PublishPackagesModule() {
+      return publishPackagesModuleMock;
+    },
+  }),
+);
 
-vi.mock("./modules/push-images/push-images.module", () => ({
+vi.mock("../src/modules/push-images/push-images.module", () => ({
   PushImagesModule: function PushImagesModule() {
     return pushImagesModuleMock;
   },
 }));
 
-vi.mock("./modules/tag-packages/tag-packages.module", () => ({
+vi.mock("../src/modules/tag-packages/tag-packages.module", () => ({
   TagPackagesModule: function TagPackagesModule() {
     return tagPackagesModuleMock;
   },
 }));
 
-vi.mock("./modules/version-packages/version-packages.module", () => ({
+vi.mock("../src/modules/version-packages/version-packages.module", () => ({
   VersionPackagesModule: function VersionPackagesModule() {
     return versionPackagesModuleMock;
   },
@@ -120,7 +132,7 @@ describe("main bootstrap", () => {
   it("runs the command factory with a configured logger", async () => {
     expect.hasAssertions();
 
-    await import("./deployment.main");
+    await import("../src/deployment.main");
 
     expect(loggerServiceMock.setContext).toHaveBeenCalledWith("CommandFactory");
     expect(run).toHaveBeenCalledTimes(1);
@@ -136,7 +148,7 @@ describe("main bootstrap", () => {
   it("exits non-zero and logs when a command throws", async () => {
     expect.hasAssertions();
 
-    await import("./deployment.main");
+    await import("../src/deployment.main");
 
     const serviceErrorHandler = run.mock.calls[0]?.[1].serviceErrorHandler;
 

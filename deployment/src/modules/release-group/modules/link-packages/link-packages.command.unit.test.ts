@@ -16,13 +16,16 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ReleaseGroupService } from "../release-group/release-group.service";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { ReleaseGroupService } from "../../release-group.service";
 
 import { LinkPackagesCommand } from "./link-packages.command";
 import { LinkPackagesService } from "./link-packages.service";
 
-import type { CommandCall, ScriptedCommand } from "../../../testing/mocks";
+import type {
+  CommandCall,
+  ScriptedCommand,
+} from "../../../../../testing/mocks";
 
 /** The packages in the temporary workspace, by project. */
 const PACKAGES = { cli: "1.0.0", core: "2.0.0", fresh: "0.1.0" };

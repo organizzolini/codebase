@@ -15,7 +15,7 @@ vi.mock("@nestjs/core", () => ({
 // seconds to load on CI; the bootstrap only hands it to `repl`.
 const mainModule = { name: "MainModule" };
 
-vi.mock("./deployment.module", () => ({ MainModule: mainModule }));
+vi.mock("../src/deployment.module", () => ({ MainModule: mainModule }));
 
 describe("repl bootstrap", () => {
   beforeEach(() => {
@@ -26,7 +26,7 @@ describe("repl bootstrap", () => {
   it("starts the nest repl for the main module", async () => {
     expect.hasAssertions();
 
-    await import("./deployment.repl");
+    await import("../src/deployment.repl");
 
     expect(repl).toHaveBeenCalledExactlyOnceWith(mainModule);
   });

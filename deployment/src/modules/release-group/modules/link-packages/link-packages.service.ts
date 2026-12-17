@@ -7,8 +7,8 @@ import { ConfigService } from "@nestjs/config";
 
 import { ExecutionService } from "@codebase/processes";
 
-import { NEWLY_PUBLISHED_FILE } from "../release-group/release-group.constants";
-import { ReleaseGroupService } from "../release-group/release-group.service";
+import { NEWLY_PUBLISHED_FILE } from "../../release-group.constants";
+import { ReleaseGroupService } from "../../release-group.service";
 
 import {
   alreadyLinkedMessage,
@@ -19,8 +19,8 @@ import {
   TARBALL_DOWNLOAD_FLAGS,
 } from "./link-packages.constants";
 
-import type { Environment } from "../../deployment.types";
-import type { ParallelOutcome } from "../release-group/release-group.types";
+import type { Environment } from "../../../../deployment.types";
+import type { ParallelOutcome } from "../../release-group.types";
 import type {
   LinkContext,
   LinkInputs,

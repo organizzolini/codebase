@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
-import { ReleaseGroupModule } from "../release-group/release-group.module";
+import { ReleaseGroupModule } from "../../release-group.module";
 
 import { PublishPackagesCommand } from "./publish-packages.command";
 import { PublishPackagesService } from "./publish-packages.service";

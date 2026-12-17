@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
-import { HelmReleasesModule } from "../helm-releases/helm-releases.module";
+import { HelmReleasesModule } from "../../helm-releases.module";
 
 import { HelmRenderCommand } from "./helm-render.command";
 import { HelmRenderService } from "./helm-render.service";

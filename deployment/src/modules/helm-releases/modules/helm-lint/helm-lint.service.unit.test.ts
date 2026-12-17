@@ -8,12 +8,15 @@ import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
-import { HelmReleasesService } from "../helm-releases/helm-releases.service";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { HelmReleasesService } from "../../helm-releases.service";
 
-import { HelmRenderService } from "./helm-render.service";
+import { HelmLintService } from "./helm-lint.service";
 
-import type { ProcessesFake, ScriptedCommand } from "../../../testing/mocks";
+import type {
+  ProcessesFake,
+  ScriptedCommand,
+} from "../../../../../testing/mocks";
 
 /** Two charts, one with project values. */
 const charts = (): string => {
@@ -55,61 +58,48 @@ const arguments_ = (root: string): string[] => {
 /** Builds the service over the processes fake, answering from the script. */
 const build = async (
   script: Record<string, ScriptedCommand> = {},
-): Promise<{ fake: ProcessesFake; subject: HelmRenderService }> => {
-  const { fake, module } = await buildProcessesTestingModule(
-    HelmRenderService,
-    {
-      providers: [HelmReleasesService],
-    },
-  );
+): Promise<{ fake: ProcessesFake; subject: HelmLintService }> => {
+  const { fake, module } = await buildProcessesTestingModule(HelmLintService, {
+    providers: [HelmReleasesService],
+  });
 
   scriptCommands(fake, script);
 
-  return { fake, subject: await module.resolve(HelmRenderService) };
+  return { fake, subject: await module.resolve(HelmLintService) };
 };
 
-describe(HelmRenderService, () => {
+describe(HelmLintService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(HelmRenderService, {
+    const { instance } = await buildTestingModule(HelmLintService, {
       mocks: [ExecutionService, HelmReleasesService, HelmService],
     });
 
-    expect(instance).toBeInstanceOf(HelmRenderService);
+    expect(instance).toBeInstanceOf(HelmLintService);
   });
 
-  it("renders every release into its own file in the directory", async () => {
+  it("lints every discovered release strictly, with its values", async () => {
     expect.hasAssertions();
 
     const root = charts();
-    const directory = path.join(
-      createTemporaryDirectory("helm", TEMPORARY_ROOT),
-      "nested",
-    );
     const { fake, subject } = await build();
 
-    subject.render(directory, root);
-
-    expect(fs.existsSync(directory)).toBe(true);
+    expect(subject.lint(root)).toBe(0);
     expect(fake.commands).toStrictEqual(
-      ["alpha", "beta", "alpha-web"].map(
-        (release, index) =>
-          `helm template ${release} ${arguments_(root)[index] ?? ""}`,
-      ),
+      arguments_(root).map((line) => `helm lint --strict ${line}`),
     );
   });
 
-  it("fails a render that helm fails, naming the command", async () => {
+  it("stops linting at the first release that fails", async () => {
     expect.hasAssertions();
 
-    const directory = createTemporaryDirectory("helm", TEMPORARY_ROOT);
-    const { subject } = await build({
-      "helm template *": { status: 1, stderr: "bad chart" },
+    const root = charts();
+    const { fake, subject } = await build({
+      [`helm lint --strict ${root}/infrastructure/helm/alpha *`]: { status: 1 },
     });
 
-    expect(() => {
-      subject.render(directory, charts());
-    }).toThrow("bad chart");
+    expect(subject.lint(root)).toBe(1);
+    expect(fake.commands).toHaveLength(1);
   });
 });
