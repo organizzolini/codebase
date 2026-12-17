@@ -7,9 +7,9 @@ import { GrammaticalDeixis } from "./modules/grammar/modules/grammatical-deixis/
 import { GrammaticalFormExample } from "./modules/grammar/modules/grammatical-form/grammatical-form-example.entities";
 import { GRAMMATICAL_FORM_SEEDS } from "./modules/grammar/modules/grammatical-form/grammatical-form.constants";
 import { GrammaticalForm } from "./modules/grammar/modules/grammatical-form/grammatical-form.entities";
-import { GrammaticalMoodExample } from "./modules/grammar/modules/grammatical-mood/grammatical-mood-example.entities";
-import { GRAMMATICAL_MOOD_SEEDS } from "./modules/grammar/modules/grammatical-mood/grammatical-mood.constants";
-import { GrammaticalMood } from "./modules/grammar/modules/grammatical-mood/grammatical-mood.entities";
+import { GrammaticalMoodExample } from "./modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood-example.entities";
+import { GRAMMATICAL_MOOD_SEEDS } from "./modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.constants";
+import { GrammaticalMood } from "./modules/grammar/modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
 import { GrammaticalNumberExample } from "./modules/grammar/modules/grammatical-number/grammatical-number-example.entities";
 import { GRAMMATICAL_NUMBER_SEEDS } from "./modules/grammar/modules/grammatical-number/grammatical-number.constants";
 import { GrammaticalNumber } from "./modules/grammar/modules/grammatical-number/grammatical-number.entities";

@@ -20,35 +20,37 @@ A domain nests the domains and entities that belong to it under its own
 `modules` folder, one level at a time, and an entity folder holds
 `<name>.entities.ts` as the `nestjs-entity-module` template writes it. There
 are no grouping folders: nest a unit under the one that uses it, within the
-codometer Directory Breadth limit this project declares. The domains are:
+default codometer Directory Breadth limit of eight entries. Cross-domain and
+whole-schema integration suites for `database`, `grammar`, `music` and
+`subject` live under `testing/{database,grammar,music,subject}`. The domains are:
 
-- `astrology`: its entities, each nested under the one that uses it: the
-  sign holds the modalities, polarities and sign decans (which hold the
-  decans), the planet holds the weekdays, and the aspect holds the aspect
-  classes, beside the asteroids, nodes and houses.
-- `body`, with the nested `hand` and `chakra` domains.
-- `card`: the tarot and Lenormand cards and their lookups. It sits at the top,
-  not under astrology, because it links to astrology, Kabbalah and the chakras
-  and is none of their parts.
-- `christianity`: sins, virtues and the angelic choirs.
-- `database`: the data source, the number transformers, the migration test and
-  the full seeding test.
-- `element`: the element holds its compositions and operators, and the color
-  holds the gemstones, beside the directions, seasons, times of day, metals and
-  the number subject.
-- `grammar`: the grammars, which hold the nine grammatical axes they link to,
-  and the axis base, with the nested `generation` domain,
-  the affirmations, because an affirmation is generated in one grammar. It sits
-  at the top because the template checks `src/modules/<name>` there.
-- `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
-  nested `kabbalah-world` domain, because the elements link to the worlds.
-- `music`: pitches, hexachords and the Guidonian hand, with the nested
-  `solfeggio` domain, because the Solfeggio tones are musical.
-- `rune`: the runes, with the nested `rune` and `rune-aett` domains.
-- `subject`: the `Subject` base, the subject type list and the lookup base.
+- `database`: the data source and the number transformers.
+- `grammar`: the grammars, which hold the grammatical axes they link to (with
+  `grammatical-mood` nested under `grammatical-form`, since mood presupposes a
+  finite verb form), and the axis base, with the nested `generation` domain,
+  the affirmations, because an affirmation is generated in one grammar.
+- `subject`: the `Subject` base, the subject type list and the lookup base,
+  with the eight subject domains nested under `subject/modules/subject/modules`:
+  - `astrology`: its entities, each nested under the one that uses it: the
+    sign holds the modalities, polarities and sign decans (which co-locate the
+    decans), the planet holds the weekdays, and the aspect holds the aspect
+    classes, beside the asteroids, nodes and houses.
+  - `body`, with the nested `hand` and `chakra` domains.
+  - `card`: the tarot and Lenormand cards and their lookups. It sits beside the
+    other subject domains, not under astrology, because it links to astrology,
+    Kabbalah and the chakras and is none of their parts.
+  - `christianity`: sins, virtues and the angelic choirs.
+  - `element`: the element holds its compositions and operators, and the color
+    holds the gemstones, beside the directions, seasons, times of day, metals
+    and the number subject.
+  - `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
+    nested `kabbalah-world` domain, because the elements link to the worlds.
+  - `music`: pitches, hexachords and the Guidonian hand, with the nested
+    `solfeggio` domain, because the Solfeggio tones are musical.
+  - `rune`: the runes, with the nested `rune` and `rune-aett` domains.
 
-`src/modules` holds ten of these folders and its `.gitkeep`, which the template
-requires. `grammar` is the eleventh domain, nested under `database`.
+`src/modules` holds `database`, `grammar` and `subject`, plus its `.gitkeep`,
+which the template requires.
 
 ## Entity relationship diagram
 
@@ -190,7 +192,7 @@ disagree.
 
 ## Astrology
 
-`src/modules/astrology` holds the tables of the astrology sign, planet, node,
+`src/modules/subject/modules/subject/modules/astrology` holds the tables of the astrology sign, planet, node,
 asteroid, aspect and house subjects, and of the modality, polarity and weekday
 subjects, plus the `aspect_classes` lookup (Major, Minor), and of the
 `astrology_decans` (the First, Second and Third Decan) and `astrology_sign_decans`
@@ -224,7 +226,7 @@ selectors included).
 
 ## Elements, colors and materials
 
-`src/modules/element` holds the tables of the element, color, metal,
+`src/modules/subject/modules/subject/modules/element` holds the tables of the element, color, metal,
 gemstone and number subjects, the lookups `seasons`,
 `time_of_days` (the naming strategy pluralizes `time_of_day`), `directions` and
 `element_operators`, and `element_compositions`.
@@ -254,14 +256,14 @@ Five domains hold these tables, each with its own service and the same
 module; the seed modules were generated from the specification's data (keep
 emoji, Hebrew letters and rune glyphs byte-exact):
 
-- `src/modules/kabbalah` holds the Sefirah and Hebrew letter subjects and the
+- `src/modules/subject/modules/subject/modules/kabbalah` holds the Sefirah and Hebrew letter subjects and the
   lookup `hebrew_letter_classes` (Mother, Double, Simple), and nests
   `kabbalah-world` (`KabbalahWorldService`), whose four worlds the elements
   link to, so it seeds first.
-- `src/modules/body/modules/chakra` holds the chakras (`ChakraService`).
-- `src/modules/music/modules/solfeggio` holds the Solfeggio tones
+- `src/modules/subject/modules/subject/modules/body/modules/chakra` holds the chakras (`ChakraService`).
+- `src/modules/subject/modules/subject/modules/music/modules/solfeggio` holds the Solfeggio tones
   (`SolfeggioService`); the chakras link to them.
-- `src/modules/rune` holds the runes and the lookup `rune_aetts`
+- `src/modules/subject/modules/subject/modules/rune` holds the runes and the lookup `rune_aetts`
   (`RuneService`), nested as `rune` and `rune-aett`.
 
 - Table names come from the naming strategy, which pluralizes every name:
@@ -321,7 +323,7 @@ emoji, Hebrew letters and rune glyphs byte-exact):
 
 ## Tarot and Lenormand cards
 
-`src/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
+`src/modules/subject/modules/subject/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
 and the lookups `card_decks`, `card_suits` (the four suits and the Major
 Arcana), `playing_card_suits` and `card_ranks`; the decan subjects
 they link to live in the astrology module (see "Astrology").
@@ -370,8 +372,8 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
 - A pip card links to an astrology sign decan (`astrology_sign_decan_id`), and its
   sign and planet are the sign decan's. There are only three astrology decans: the
   First, Second and Third Decan (`astrology_decans`, ranked 1 to 3, roughly days 1
-  to 10, 11 to 20 and 21 to 30 of a sign), and they live in `src/modules/astrology`
-  beside the signs, as do the 36 astrology sign decans (`astrology_sign_decans`,
+  to 10, 11 to 20 and 21 to 30 of a sign), and they live in
+  `src/modules/subject/modules/subject/modules/astrology` beside the signs, as do the 36 astrology sign decans (`astrology_sign_decans`,
   named "First Decan of Aries" and so on, ranked 1 to 36 in zodiac order). A sign
   decan joins a sign, an astrology decan (`astrology_decan_id`) and a ruling planet,
   all not null, and a sign and a decan are unique together. They are the Golden Dawn
@@ -409,7 +411,7 @@ subject row also has the symbolic columns from `SymbolicEntity`; the
 workbook has no notes for these sheets, so the notes and
 any missing emoji are written for this project.
 
-- `src/modules/body`: `body_regions` (12 regions of the zodiac man). A region
+- `src/modules/subject/modules/subject/modules/body`: `body_regions` (12 regions of the zodiac man). A region
   links to the sign that rules it (not null, unique, RESTRICT): Aries head,
   Taurus neck, Gemini arms, Cancer chest, Leo heart, Virgo stomach, Libra lower
   back, Scorpio genitals, Sagittarius thighs, Capricorn knees, Aquarius ankles,
@@ -418,7 +420,7 @@ any missing emoji are written for this project.
   regions 5 and 6 were swapped, and this is the corrected order. Regions have
   no Latin name, so the table has no such column. `BodyService.seed` reads the
   signs with `loadSubjects` and never imports the astrology module.
-- `src/modules/body/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
+- `src/modules/subject/modules/subject/modules/body/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
   `hand_fingers` lookup (Thumb, Pointer, Middle, Ring, Pinky). `palm_lines` holds
   the 17 traditional lines (Life, Head and Heart first, then Fate, Sun, Mercury and
   the minor lines), ranked in that order. A region has a
@@ -439,7 +441,7 @@ any missing emoji are written for this project.
   Aquarius) and bases mutable (Gemini, Virgo, Sagittarius, Pisces); the thumb has
   no sign. The workbook has no emoji for phalanges or palm lines, so the seeds
   choose them. `HandService.seed` reads planets and signs with `loadSubjects`.
-- `src/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
+- `src/modules/subject/modules/subject/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
   `angelic_choir_spheres` lookup (First, Second, Third). A sin links to its virtue (not
   null, unique), and the pairs are the usual ones: Pride and Humility, Envy and
   Kindness, Wrath and Patience, Sloth and Diligence, Greed and Charity, Gluttony
@@ -454,7 +456,7 @@ any missing emoji are written for this project.
   Sins, choirs and virtues deliberately link to no planet, chakra or Sefirah:
   traditions disagree. `ChristianityService.seed` links only within its own
   tables and needs nothing from another module.
-- `src/modules/music`: `pitches`, `hexachords`, `guidonian_hand_positions` and the
+- `src/modules/subject/modules/subject/modules/music`: `pitches`, `hexachords`, `guidonian_hand_positions` and the
   join `guidonian_hand_position_syllables`, which is not a subject and is not in
   `SUBJECT_ENTITIES`. `pitches` has 128 rows, one per MIDI note number from 0
   (C-1) to 127 (G9), the standard scale: it covers the piano (A0 to C8), the

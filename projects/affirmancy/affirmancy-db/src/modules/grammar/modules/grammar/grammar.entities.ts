@@ -11,7 +11,7 @@ import {
 import type { GrammaticalAspect } from "./modules/grammatical-aspect/grammatical-aspect.entities";
 import type { GrammaticalDeixis } from "./modules/grammatical-deixis/grammatical-deixis.entities";
 import type { GrammaticalForm } from "./modules/grammatical-form/grammatical-form.entities";
-import type { GrammaticalMood } from "./modules/grammatical-mood/grammatical-mood.entities";
+import type { GrammaticalMood } from "./modules/grammatical-form/modules/grammatical-mood/grammatical-mood.entities";
 import type { GrammaticalNumber } from "./modules/grammatical-number/grammatical-number.entities";
 import type { GrammaticalPerson } from "./modules/grammatical-person/grammatical-person.entities";
 import type { GrammaticalPolarity } from "./modules/grammatical-polarity/grammatical-polarity.entities";

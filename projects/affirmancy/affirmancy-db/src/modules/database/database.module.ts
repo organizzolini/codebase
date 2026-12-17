@@ -2,20 +2,20 @@ import { Module } from "@nestjs/common";
 
 import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persistence";
 
-import { AstrologyModule } from "../astrology/astrology.module";
-import { BodyModule } from "../body/body.module";
-import { ChakraModule } from "../body/modules/chakra/chakra.module";
-import { HandModule } from "../body/modules/hand/hand.module";
-import { CardModule } from "../card/card.module";
-import { ChristianityModule } from "../christianity/christianity.module";
-import { ElementModule } from "../element/element.module";
 import { GrammarModule } from "../grammar/grammar.module";
 import { GenerationModule } from "../grammar/modules/generation/generation.module";
-import { KabbalahModule } from "../kabbalah/kabbalah.module";
-import { KabbalahWorldModule } from "../kabbalah/modules/kabbalah-world/kabbalah-world.module";
-import { SolfeggioModule } from "../music/modules/solfeggio/solfeggio.module";
-import { MusicModule } from "../music/music.module";
-import { RuneModule } from "../rune/rune.module";
+import { AstrologyModule } from "../subject/modules/subject/modules/astrology/astrology.module";
+import { BodyModule } from "../subject/modules/subject/modules/body/body.module";
+import { ChakraModule } from "../subject/modules/subject/modules/body/modules/chakra/chakra.module";
+import { HandModule } from "../subject/modules/subject/modules/body/modules/hand/hand.module";
+import { CardModule } from "../subject/modules/subject/modules/card/card.module";
+import { ChristianityModule } from "../subject/modules/subject/modules/christianity/christianity.module";
+import { ElementModule } from "../subject/modules/subject/modules/element/element.module";
+import { KabbalahModule } from "../subject/modules/subject/modules/kabbalah/kabbalah.module";
+import { KabbalahWorldModule } from "../subject/modules/subject/modules/kabbalah/modules/kabbalah-world/kabbalah-world.module";
+import { SolfeggioModule } from "../subject/modules/subject/modules/music/modules/solfeggio/solfeggio.module";
+import { MusicModule } from "../subject/modules/subject/modules/music/music.module";
+import { RuneModule } from "../subject/modules/subject/modules/rune/rune.module";
 import { SubjectModule } from "../subject/subject.module";
 
 import { DATABASE_ENTITIES } from "./data-source.constants";
