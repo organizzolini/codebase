@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-import { ParentModule, RunService } from "@conformetry/core";
+import { ParentModule, ParentService, RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -126,6 +126,54 @@ describe(GenerateCommand, () => {
         "🚫 Rejected the command line",
         undefined,
         { reason: expect.stringContaining("No unit named missing") as string },
+      );
+    });
+
+    it("refuses a directory that does not exist, naming it", async () => {
+      const scope = path.join(readScopeRoot(), "absent");
+
+      await command.run([], {
+        config: CONFIGURATION_PATH,
+        directory: scope,
+        parent: "use-query-strip",
+        template: "widget",
+      });
+
+      expect(runService.generate).not.toHaveBeenCalled();
+      expect(readExitCode()).toBe(1);
+      expect(commandLogger.error).toHaveBeenCalledWith(
+        "🚫 Rejected the command line",
+        undefined,
+        {
+          reason: expect.stringContaining(
+            `No unit named use-query-strip under ${scope}`,
+          ) as string,
+        },
+      );
+    });
+
+    it("reports a thrown value that is not an error", async () => {
+      const resolveParentDirectory = vi
+        .spyOn(ParentService.prototype, "resolveParentDirectory")
+        .mockImplementation(() => {
+          const reason: unknown = "unreadable";
+
+          throw reason;
+        });
+
+      await command.run([], {
+        config: CONFIGURATION_PATH,
+        directory: readScopeRoot(),
+        parent: "use-query-strip",
+        template: "widget",
+      });
+      resolveParentDirectory.mockRestore();
+
+      expect(readExitCode()).toBe(1);
+      expect(commandLogger.error).toHaveBeenCalledWith(
+        "🚫 Rejected the command line",
+        undefined,
+        { reason: "unreadable" },
       );
     });
 
