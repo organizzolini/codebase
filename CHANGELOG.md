@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.2.0](https://github.com/organizzolini/codebase/compare/v7.1.0...v7.2.0) (2026-12-17)
+
+### ✨ Features
+
+* **caelundas:** ✨ merge the aspect views and count picked parent tags ([#3292](https://github.com/organizzolini/codebase/issues/3292)) ([3ea7f27](https://github.com/organizzolini/codebase/commit/3ea7f2786d482edf760d50e9071950a29e1d075d)), closes [#3291](https://github.com/organizzolini/codebase/issues/3291) [organizzolini/codebase#3280](https://github.com/organizzolini/codebase/issues/3280)
+
 ## [7.1.0](https://github.com/organizzolini/codebase/compare/v7.0.1...v7.1.0) (2026-12-16)
 
 ### ✨ Features
