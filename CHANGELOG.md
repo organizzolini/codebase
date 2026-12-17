@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.2.1](https://github.com/organizzolini/codebase/compare/v7.2.0...v7.2.1) (2026-12-17)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ read everything the link names in the route loader ([#3324](https://github.com/organizzolini/codebase/issues/3324)) ([c3f4fb9](https://github.com/organizzolini/codebase/commit/c3f4fb96120a59ab6f2606d102417337dc870497)), closes [#3301](https://github.com/organizzolini/codebase/issues/3301) [#3288](https://github.com/organizzolini/codebase/issues/3288)
+
 ## [7.2.0](https://github.com/organizzolini/codebase/compare/v7.1.0...v7.2.0) (2026-12-17)
 
 ### ✨ Features

@@ -1,3 +1,9 @@
+## 0.0.50 (2026-12-17)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ read everything the link names in the route loader ([#3324](https://github.com/organizzolini/codebase/pull/3324), [#3301](https://github.com/organizzolini/codebase/issues/3301))
+
 ## 0.0.49 (2026-12-17)
 
 ### 🚀 Features
