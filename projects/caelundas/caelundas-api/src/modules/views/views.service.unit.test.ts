@@ -5,54 +5,21 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { DEFAULT_VIEW_ID, VIEWS } from "./views.constants";
 import { ViewsService } from "./views.service";
 
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { EventFilterRuleEntity } from "../filtering/modules/filterable/event-filter-rule.entities";
+import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
 import type { GraphQLData } from "@codebase/interface";
 
-/** A tag root with a tag for each path beneath it, each id `root:path`. */
-function facet(
-  id: string,
-  name: string,
-  paths: string[],
-): GraphQLData<EventFacetEntity> {
-  return {
-    icon: null,
-    id,
-    isDefaultGroup: true,
-    isFilterable: true,
-    isGroupable: true,
-    isSelectable: true,
-    isSortable: true,
-    name,
-    note: null,
-    slug: id,
-    values: paths.map((path) => ({
-      alsoUnder: [],
-      count: 1,
-      depth: path.split(" / ").length,
-      icon: null,
-      id: `${id}:${path}`,
-      isDefaultGroup: true,
-      isFilterable: true,
-      isGroupable: true,
-      isSelectable: true,
-      isSortable: true,
-      label: path.split(" / ").at(-1) ?? path,
-      name: path.split(" / ").at(-1) ?? path,
-      note: null,
-      path,
-      slug: (path.split(" / ").at(-1) ?? path).toLowerCase(),
-    })),
-  };
+/** Collects every rule nested inside a GraphQL filter group. */
+function collectRules(
+  group: GraphQLData<EventFilterGroupEntity>,
+): GraphQLData<EventFilterRuleEntity>[] {
+  return [
+    ...(group.rules ?? []),
+    ...(group.groups ?? []).flatMap((child) => collectRules(child)),
+  ];
 }
 
 const service = new ViewsService();
-
-const FACETS = [
-  facet("aspect", "Aspect", ["Simple / Major"]),
-  facet("body", "Body", ["Luminary / Moon", "Luminary / Sun"]),
-  facet("planetary", "Planetary", ["Direction"]),
-  facet("sign", "Sign", ["Transit", "Transit / Full"]),
-];
 
 describe(ViewsService, () => {
   it("resolves with its dependencies", async () => {
@@ -63,10 +30,10 @@ describe(ViewsService, () => {
     expect(instance).toBeInstanceOf(ViewsService);
   });
 
-  it("names the tags of the data in place of the names it was written with", () => {
+  it("builds Highlights with tag keys for major aspects, sign stays, long cycles, Moon exclusion, and boundary exclusion", () => {
     expect.hasAssertions();
 
-    const [highlights] = service.resolve(FACETS);
+    const [highlights] = service.resolve();
 
     expect(highlights).toMatchObject({
       filter: {
@@ -79,14 +46,16 @@ describe(ViewsService, () => {
                 combinator: "and",
                 rules: [
                   {
+                    negated: false,
                     operator: "is_any_of",
                     path: ["tag:aspect"],
-                    values: ["aspect:Simple / Major"],
+                    values: ["aspect_simple_major"],
                   },
                   {
+                    negated: false,
                     operator: "is_none_of",
                     path: ["tag:body"],
-                    values: ["body:Luminary / Moon"],
+                    values: ["body_luminary_moon"],
                   },
                 ],
               },
@@ -94,24 +63,99 @@ describe(ViewsService, () => {
                 combinator: "and",
                 rules: [
                   {
+                    negated: false,
                     operator: "is_any_of",
                     path: ["tag:sign"],
-                    values: ["sign:Transit / Full"],
+                    values: ["sign_transit_full"],
                   },
-                  { path: ["tag:body"] },
+                  {
+                    negated: false,
+                    operator: "is_none_of",
+                    path: ["tag:body"],
+                    values: ["body_luminary_moon"],
+                  },
                 ],
               },
               {
                 combinator: "or",
                 rules: [
                   {
+                    negated: false,
                     operator: "is_any_of",
                     path: ["tag:planetary"],
-                    values: ["planetary:Direction"],
+                    values: ["planetary_direction"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:planetary"],
+                    values: ["planetary_synodic"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:eclipse"],
+                    values: ["eclipse_solar"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:eclipse"],
+                    values: ["eclipse_lunar"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:lunar"],
+                    values: ["lunar_phase"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:lunar"],
+                    values: ["lunar_apsides"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_quarters"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_eighths"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_hexadecan"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_interval"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_helios"],
                   },
                 ],
               },
             ],
+          },
+        ],
+        rules: [
+          {
+            negated: false,
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            values: ["temporality_perfective_boundary"],
           },
         ],
       },
@@ -119,91 +163,65 @@ describe(ViewsService, () => {
     });
   });
 
-  it("leaves out the boundary moments the built-in views keep, when the data has them", () => {
+  it("lists every view in menu order without dropping any", () => {
     expect.hasAssertions();
 
-    const [highlights] = service.resolve([
-      ...FACETS,
-      facet("temporality", "Temporality", ["Perfective / Boundary"]),
+    expect(service.resolve().map(({ id }) => id)).toStrictEqual([
+      "highlights",
+      "major-aspects",
+      "aspects-without-the-moon",
+      "aspect-patterns",
+      "planet-sign-events",
+      "planetary-cycles",
+      "daily-cycles",
     ]);
+  });
 
-    expect(highlights?.filter).toMatchObject({
-      combinator: "and",
-      rules: [
-        {
-          operator: "is_none_of",
-          path: ["tag:temporality"],
-          values: ["temporality:Perfective / Boundary"],
-        },
+  it("resolves planet-sign events to Transit leaf tag keys", () => {
+    expect.hasAssertions();
+
+    const view = service
+      .resolve()
+      .find(({ id }) => id === "planet-sign-events");
+
+    expect(view?.filter.groups?.[0]?.rules?.[0]).toStrictEqual({
+      negated: false,
+      operator: "is_any_of",
+      path: ["tag:sign"],
+      values: [
+        "sign_transit_full",
+        "sign_transit_decan_first-decan",
+        "sign_transit_decan_second-decan",
+        "sign_transit_decan_third-decan",
+        "sign_transit_half_first-half",
+        "sign_transit_half_second-half",
       ],
     });
   });
 
-  it("lists the views the data can serve, in menu order", () => {
+  it("writes every rule across every view in tag keys rather than tag names", () => {
     expect.hasAssertions();
 
-    expect(service.resolve(FACETS).map(({ id }) => id)).toStrictEqual([
-      "highlights",
-      "major-aspects",
-      "planet-sign-events",
-      "planetary-cycles",
-    ]);
-  });
+    const rules = service
+      .resolve()
+      .flatMap((view) => collectRules(view.filter));
 
-  it("resolves planet-sign events to filterable Transit leaves", () => {
-    const sign = facet("sign", "Sign", [
-      "Transit",
-      "Transit / Full",
-      "Transit / Decan / First Decan",
-      "Transit / Decan / Second Decan",
-      "Transit / Decan / Third Decan",
-      "Transit / Half / First Half",
-      "Transit / Half / Second Half",
-    ]);
-    const view = service
-      .resolve([sign])
-      .find(({ id }) => id === "planet-sign-events");
+    expect(rules.length).toBeGreaterThan(0);
 
-    expect(view?.filter.groups?.[0]?.rules?.[0]?.values).toStrictEqual([
-      "sign:Transit / Full",
-      "sign:Transit / Decan / First Decan",
-      "sign:Transit / Decan / Second Decan",
-      "sign:Transit / Decan / Third Decan",
-      "sign:Transit / Half / First Half",
-      "sign:Transit / Half / Second Half",
-    ]);
-  });
+    for (const rule of rules) {
+      expect(rule.path).toHaveLength(1);
+      expect(rule.path[0]).toMatch(/^tag:[a-z]+$/u);
 
-  it("leaves out an and whose kept condition the data cannot name", () => {
-    expect.hasAssertions();
+      const root = rule.path[0]?.slice("tag:".length) ?? "";
 
-    expect(
-      service.resolve(FACETS.slice(1, 2)).map(({ id }) => id),
-    ).not.toContain("major-aspects");
-  });
+      expect(rule.values?.length).toBeGreaterThan(0);
 
-  it("keeps an and whose only missing condition is an exclusion", () => {
-    expect.hasAssertions();
-
-    expect(service.resolve(FACETS.slice(0, 1)).map(({ id }) => id)).toContain(
-      "major-aspects",
-    );
-  });
-
-  it("keeps the or's other conditions when one cannot be named", () => {
-    expect.hasAssertions();
-
-    const [highlights] = service.resolve(FACETS.slice(2, 3));
-
-    expect(highlights?.id).toBe(DEFAULT_VIEW_ID);
-    expect(highlights?.filter.groups).toHaveLength(1);
-    expect(highlights?.filter.rules).toStrictEqual([]);
-  });
-
-  it("answers nothing for data that has none of the tags", () => {
-    expect.hasAssertions();
-
-    expect(service.resolve([])).toStrictEqual([]);
+      for (const value of rule.values ?? []) {
+        expect(value).toMatch(
+          new RegExp(String.raw`^${root}(?:_[a-z\d-]+)+$`, "u"),
+        );
+      }
+    }
   });
 
   it("offers each view once, with a name and a description", () => {

@@ -1,8 +1,5 @@
 import { Query, Resolver } from "@nestjs/graphql";
 
-import { EventsService } from "../events/events.service";
-import { TagsService } from "../tags/tags.service";
-
 import { ViewEntity } from "./view.entities";
 import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsService } from "./views.service";
@@ -16,23 +13,7 @@ import type { GraphQLData } from "@codebase/interface";
 export class ViewsResolver {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly eventsService: EventsService,
-    private readonly tagsService: TagsService,
-    private readonly viewsService: ViewsService,
-  ) {}
-
-  // 🔏 Private Methods
-
-  /**
-   * The views the data can serve, in menu order.
-   */
-  private async resolveViews(): Promise<GraphQLData<ViewEntity>[]> {
-    const index = await this.tagsService.index();
-
-    // Which tags exist decides the views, so no event is read.
-    return this.viewsService.resolve(this.eventsService.rankFacets(index));
-  }
+  constructor(private readonly viewsService: ViewsService) {}
 
   // 🔎 Queries
 
@@ -45,10 +26,11 @@ export class ViewsResolver {
     name: "defaultView",
     nullable: true,
   })
-  public async defaultView(): Promise<GraphQLData<ViewEntity> | null> {
-    const views = await this.resolveViews();
-
-    return views.find(({ id }) => id === DEFAULT_VIEW_ID) ?? null;
+  public defaultView(): GraphQLData<ViewEntity> | null {
+    return (
+      this.viewsService.resolve().find(({ id }) => id === DEFAULT_VIEW_ID) ??
+      null
+    );
   }
 
   /**
@@ -59,8 +41,8 @@ export class ViewsResolver {
       "The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
     name: "views",
   })
-  public async views(): Promise<GraphQLData<ViewEntity>[]> {
-    return this.resolveViews();
+  public views(): GraphQLData<ViewEntity>[] {
+    return this.viewsService.resolve();
   }
 
   // 🖋️ Mutations

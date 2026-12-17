@@ -29,7 +29,7 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 
 Modules nest under the one that drives them: `paging`, `selecting`, `sorting`, `events-read` and `filtering-read` under `events`, `grouping-extras` and `group-pages-metrics` under `group-pages`, `facts` and `measures` under `metrics`; `filtering`, `grouping` and `tags` stay beside `events` and `metrics`, which both call them.
 
-Module edges run one way: `metrics` to `measures`, `facts`, `events` and `tags`; `facts` to `measures`; `views` reads `events`; `events` reads `filtering`, `grouping`, `sorting` and `tags`; `grouping` reads `filtering`; `group-pages` reads `events`, `grouping`, `metrics`, `paging` and `selecting`; `filtering`, `selecting` and `sorting` read `tags`.
+Module edges run one way: `metrics` to `measures`, `facts`, `events` and `tags`; `facts` to `measures`; `views` reads `filtering`; `events` reads `filtering`, `grouping`, `sorting` and `tags`; `grouping` reads `filtering`; `group-pages` reads `events`, `grouping`, `metrics`, `paging` and `selecting`; `filtering`, `selecting` and `sorting` read `tags`.
 
 ## Vocabulary
 

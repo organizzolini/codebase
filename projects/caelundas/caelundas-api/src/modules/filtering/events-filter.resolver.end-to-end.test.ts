@@ -643,7 +643,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       return body.data as never;
     }
 
-    it("serves the views the tags of the data can name, in menu order", async () => {
+    it("serves every built-in view in menu order", async () => {
       expect.hasAssertions();
 
       const { views } = await askViews();
@@ -652,12 +652,14 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
         "highlights",
         "major-aspects",
         "aspects-without-the-moon",
+        "aspect-patterns",
         "planet-sign-events",
         "planetary-cycles",
+        "daily-cycles",
       ]);
     });
 
-    it("names the data's tags in a view, leaving out those it lacks", async () => {
+    it("writes each view's filter directly in tag keys", async () => {
       expect.hasAssertions();
 
       const { views } = await askViews();
@@ -709,8 +711,68 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
                   {
                     negated: false,
                     operator: "is_any_of",
-                    path: [`tag:${tags.planetary.key}`],
-                    values: [tags.direction.key],
+                    path: ["tag:planetary"],
+                    values: ["planetary_direction"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:planetary"],
+                    values: ["planetary_synodic"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:eclipse"],
+                    values: ["eclipse_solar"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:eclipse"],
+                    values: ["eclipse_lunar"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:lunar"],
+                    values: ["lunar_phase"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:lunar"],
+                    values: ["lunar_apsides"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_quarters"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_eighths"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_hexadecan"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_interval"],
+                  },
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: ["tag:yearly"],
+                    values: ["yearly_helios"],
                   },
                 ],
               },
@@ -718,7 +780,14 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
             rules: [],
           },
         ],
-        rules: [],
+        rules: [
+          {
+            negated: false,
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            values: ["temporality_perfective_boundary"],
+          },
+        ],
       });
     });
 
@@ -752,16 +821,6 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
         "Mars Retrograde",
         "Sun Enters Aries",
       ]);
-    });
-
-    it("leaves out a view none of whose tags exist", async () => {
-      expect.hasAssertions();
-
-      const { views } = await askViews();
-      const ids = views.map(({ id }) => id);
-
-      expect(ids).not.toContain("aspect-patterns");
-      expect(ids).not.toContain("daily-cycles");
     });
 
     it("opens on the default view, which filters the events when sent back", async () => {

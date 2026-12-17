@@ -1,20 +1,12 @@
 import type { TAG_OPERATORS } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import type { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
 /**
- * What a group is resolved against.
- */
-export interface ResolveContext {
-  facets: readonly GraphQLData<EventFacetEntity>[];
-}
-
-/**
- * A view with its names resolved to the tags of one database.
+ * A view with its filter built for GraphQL.
  */
 export interface ResolvedView {
   description: string;
@@ -23,7 +15,7 @@ export interface ResolvedView {
   name: string;
 }
 
-/** A named query, written by tag names, not ids. */
+/** A named query written in tag keys. */
 export interface View {
   description: string;
   filter: ViewGroup;
@@ -39,9 +31,9 @@ export interface ViewGroup {
   rules: readonly (ViewGroup | ViewRule)[];
 }
 
-/** Events tagged with a listed tag path; is_none_of negates. */
+/** Events tagged with a listed tag key; is_none_of negates. */
 export interface ViewRule {
   operator: typeof TAG_OPERATORS.isAnyOf | typeof TAG_OPERATORS.isNoneOf;
-  paths: readonly string[];
   root: string;
+  tags: readonly string[];
 }
