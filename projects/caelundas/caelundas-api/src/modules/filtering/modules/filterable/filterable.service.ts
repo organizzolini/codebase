@@ -39,13 +39,14 @@ export class FilterableService {
   private dropBlocked(
     filter: GraphQLData<EventFilterGroupInputEntity>,
     blocked: ReadonlySet<string>,
+    index: TagIndex,
   ): GraphQLData<EventFilterGroupInputEntity> {
     const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
     const groups: GraphQLData<EventFilterGroupInputEntity>[] = [];
 
     // Loops rather than callbacks keep the call stacks shallow.
     for (const rule of filter.rules ?? []) {
-      const kept = this.keepRule(rule, blocked);
+      const kept = this.keepRule(rule, blocked, index);
 
       if (kept !== undefined) {
         rules.push(kept);
@@ -53,7 +54,7 @@ export class FilterableService {
     }
 
     for (const group of filter.groups ?? []) {
-      groups.push(this.dropBlocked(group, blocked));
+      groups.push(this.dropBlocked(group, blocked, index));
     }
 
     return { combinator: filter.combinator, groups, rules };
@@ -65,32 +66,23 @@ export class FilterableService {
   private findBranches(index: TagIndex): TagBranches {
     const branches = new Map<string, Map<string, string>>();
 
-    for (const [tagId, paths] of index.paths) {
-      const placed = paths
+    for (const paths of index.paths.values()) {
+      const [best] = paths
         .filter((path): path is BranchedPath => path.branchId !== null)
-        .toSorted((left, right) => left.depth - right.depth);
-      const [shortest] = placed;
+        .toSorted(
+          (left, right) =>
+            left.depth - right.depth ||
+            this.naturalOrder.compareText(left.rankPath, right.rankPath),
+        );
 
-      if (shortest === undefined) {
+      if (best === undefined) {
         continue;
       }
 
-      let best = shortest;
+      const branchOf = branches.get(best.rootKey) ?? new Map<string, string>();
 
-      for (const path of placed) {
-        if (
-          path.depth === shortest.depth &&
-          this.naturalOrder.compareText(path.rankPath, best.rankPath) < 0
-        ) {
-          best = path;
-        }
-      }
-
-      const branchOf =
-        branches.get(shortest.rootId) ?? new Map<string, string>();
-
-      branchOf.set(tagId, best.branchId);
-      branches.set(shortest.rootId, branchOf);
+      branchOf.set(best.tagKey, best.branchId);
+      branches.set(best.rootKey, branchOf);
     }
 
     return branches;
@@ -160,6 +152,7 @@ export class FilterableService {
   private keepRule(
     rule: GraphQLData<EventFilterRuleInputEntity>,
     blocked: ReadonlySet<string>,
+    index: TagIndex,
   ): GraphQLData<EventFilterRuleInputEntity> | undefined {
     const values = rule.values ?? [];
 
@@ -170,7 +163,11 @@ export class FilterableService {
       return rule;
     }
 
-    const kept = values.filter((value) => !blocked.has(value));
+    const kept = values.filter((value) => {
+      const id = index.idByKey.get(value);
+
+      return id === undefined || !blocked.has(id);
+    });
 
     return kept.length === 0 ? undefined : this.withValues(rule, kept);
   }
@@ -249,6 +246,7 @@ export class FilterableService {
     const kept = this.dropBlocked(
       filter,
       this.tagsService.findBlocked(index, "filter"),
+      index,
     );
 
     return this.hasBranchRule(kept)

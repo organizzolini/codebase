@@ -53,12 +53,25 @@ describe(GroupableService, () => {
     });
   });
 
-  it("drops silently what the flag keeps out of the levels and the color", async () => {
+  it("drops silently what the flag keeps out of the levels and the color, translating keys to ids", async () => {
     expect.hasAssertions();
 
+    const rootId = "0199b1a0-0000-7000-8000-000000000010";
+    const keptId = "0199b1a0-0000-7000-8000-000000000011";
+    const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
     const { index, service } = await build([
-      NO_GROUP,
-      { id: "kept", name: "Kept" },
+      {
+        flags: { isGroupable: false },
+        id: hiddenId,
+        key: "no-group",
+        name: "Hidden",
+      },
+      {
+        children: [{ id: keptId, key: "root_kept", name: "Kept" }],
+        id: rootId,
+        key: "root",
+        name: "Root",
+      },
     ]);
 
     expect(
@@ -66,13 +79,33 @@ describe(GroupableService, () => {
         index,
         [
           { field: "tag:root", parent: "no-group" },
-          { field: "tag:root", parent: "kept" },
+          { field: "tag:root", parent: "root_kept" },
+          { depth: 2, field: "tag:*" },
+          { field: "day" },
+          {
+            field: "tag:root",
+            tags: ["no-group", "root_kept", "sign_zodiac_nowhere"],
+          },
         ],
         { field: "tag:root", parent: "no-group" },
       ),
     ).toStrictEqual({
       colorBy: null,
-      levels: [{ field: "tag:root", parent: "kept" }],
+      levels: [
+        { field: `tag:${rootId}`, parent: keptId },
+        { depth: 2, field: "tag:*" },
+        { field: "day" },
+        { field: `tag:${rootId}`, tags: [keptId, ""] },
+      ],
+    });
+    expect(
+      service.sanitize(index, null, {
+        field: "tag:root",
+        parent: "root_kept",
+      }),
+    ).toStrictEqual({
+      colorBy: { field: `tag:${rootId}`, parent: keptId },
+      levels: null,
     });
   });
 

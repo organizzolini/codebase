@@ -22,6 +22,7 @@ export interface FacetRow {
   isGroupable: boolean;
   isSelectable: boolean;
   isSortable: boolean;
+  key: string;
   name: string;
   note: null | string;
   parentId: null | string;
@@ -47,6 +48,10 @@ export interface TagIndex {
   ancestors: ReadonlyMap<string, ReadonlySet<string>>;
   /** Each tag's children. */
   children: ReadonlyMap<string, readonly string[]>;
+  /** Each tag's id by its key. */
+  idByKey: ReadonlyMap<string, string>;
+  /** Each tag's key by its id. */
+  keyById: ReadonlyMap<string, string>;
   nodes: ReadonlyMap<string, TagNode>;
   /** Every path to each tag. */
   paths: ReadonlyMap<string, readonly TagPath[]>;
@@ -64,6 +69,7 @@ export interface TagNode {
   isGroupable: boolean;
   isSelectable: boolean;
   isSortable: boolean;
+  key: string;
   name: string;
   note: null | string;
   rank: number;
@@ -82,5 +88,7 @@ export interface TagPath {
   /** Each level's rank, zero-padded, then its name, joined by ' / '. */
   rankPath: string;
   rootId: string;
+  rootKey: string;
   tagId: string;
+  tagKey: string;
 }

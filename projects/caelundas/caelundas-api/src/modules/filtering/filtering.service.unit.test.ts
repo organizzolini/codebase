@@ -26,21 +26,26 @@ const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const HARMONIC_6 = "0199b1a0-0000-7000-8000-000000000003";
 const HARMONIC_12 = "0199b1a0-0000-7000-8000-000000000004";
 const SERIES = "0199b1a0-0000-7000-8000-000000000005";
-const TAG_PATH = `tag:${ROOT}`;
+const MARS_KEY = "planet_mars";
+const ROOT_KEY = "planet";
+const SERIES_KEY = "series";
+const TAG_PATH = `tag:${ROOT_KEY}`;
 
 /** The graph the tag rules read: a root, Mars under it, and two harmonics. */
 const INDEX: Promise<TagIndex> = createTagIndex([
   {
-    children: [{ id: MARS, name: "Mars" }],
+    children: [{ id: MARS, key: MARS_KEY, name: "Mars" }],
     id: ROOT,
+    key: ROOT_KEY,
     name: "Planet",
   },
   {
     children: [
-      { id: HARMONIC_6, name: "Harmonic 6" },
-      { id: HARMONIC_12, name: "Harmonic 12" },
+      { id: HARMONIC_6, key: "series_harmonic-6", name: "Harmonic 6" },
+      { id: HARMONIC_12, key: "series_harmonic-12", name: "Harmonic 12" },
     ],
     id: SERIES,
+    key: SERIES_KEY,
     name: "Series",
   },
 ]);
@@ -119,7 +124,7 @@ describe(FilteringService, () => {
       expect.hasAssertions();
 
       const index = await INDEX;
-      const mars = rule(TAG_PATH, "is_any_of", [MARS]);
+      const mars = rule(TAG_PATH, "is_any_of", [MARS_KEY]);
       const text = rule("text", "contains", ["retro"]);
       const both = service.compile(group("and", [mars, text]), index);
       const either = service.compile(group("or", [mars, text]), index);
@@ -141,7 +146,7 @@ describe(FilteringService, () => {
       const index = await INDEX;
       const unfinished = [
         rule(TAG_PATH, "is_any_of"),
-        rule(TAG_PATH, "unknown", [MARS]),
+        rule(TAG_PATH, "unknown", [MARS_KEY]),
         rule("text", "contains", [" "]),
         rule("date", "between", ["2026-03-02"]),
         rule("weekday", "is_any_of", ["9"]),
@@ -168,22 +173,22 @@ describe(FilteringService, () => {
         const marsEvent = event({}, MARS);
 
         await expect(
-          passes(rule(TAG_PATH, "is_any_of", [MARS, ROOT]), marsEvent),
+          passes(rule(TAG_PATH, "is_any_of", [MARS_KEY, ROOT_KEY]), marsEvent),
         ).resolves.toBe(true);
         await expect(
-          passes(rule(TAG_PATH, "has_all_of", [MARS, ROOT]), marsEvent),
+          passes(rule(TAG_PATH, "has_all_of", [MARS_KEY, ROOT_KEY]), marsEvent),
         ).resolves.toBe(false);
         await expect(
           passes(
-            rule(TAG_PATH, "has_all_of", [MARS, ROOT]),
+            rule(TAG_PATH, "has_all_of", [MARS_KEY, ROOT_KEY]),
             event({}, MARS, ROOT),
           ),
         ).resolves.toBe(true);
         await expect(
-          passes(rule(TAG_PATH, "is_none_of", [MARS]), marsEvent),
+          passes(rule(TAG_PATH, "is_none_of", [MARS_KEY]), marsEvent),
         ).resolves.toBe(false);
         await expect(
-          passes(rule(TAG_PATH, "is_none_of", [MARS]), event()),
+          passes(rule(TAG_PATH, "is_none_of", [MARS_KEY]), event()),
         ).resolves.toBe(true);
       });
 
@@ -191,24 +196,33 @@ describe(FilteringService, () => {
         expect.hasAssertions();
 
         await expect(
-          passes(rule(TAG_PATH, "has_any_of", [MARS, ROOT]), event({}, MARS)),
+          passes(
+            rule(TAG_PATH, "has_any_of", [MARS_KEY, ROOT_KEY]),
+            event({}, MARS),
+          ),
         ).resolves.toBe(true);
         await expect(
-          passes(rule(TAG_PATH, "has_any_of", [MARS]), event()),
+          passes(rule(TAG_PATH, "has_any_of", [MARS_KEY]), event()),
         ).resolves.toBe(false);
       });
 
-      it("keeps a pick that is no tag id out of the match but in the count", async () => {
+      it("keeps an unknown key or raw uuid out of the match", async () => {
         expect.hasAssertions();
 
         await expect(
           passes(
-            rule(TAG_PATH, "has_all_of", [MARS, "not-an-id"]),
+            rule(TAG_PATH, "has_all_of", [MARS_KEY, "sign_zodiac_nowhere"]),
             event({}, MARS),
           ),
         ).resolves.toBe(false);
         await expect(
-          passes(rule(TAG_PATH, "is_any_of", ["not-an-id"]), event({}, MARS)),
+          passes(
+            rule(TAG_PATH, "is_any_of", ["sign_zodiac_nowhere"]),
+            event({}, MARS),
+          ),
+        ).resolves.toBe(false);
+        await expect(
+          passes(rule(TAG_PATH, "is_any_of", [MARS]), event({}, MARS)),
         ).resolves.toBe(false);
       });
 
@@ -216,14 +230,17 @@ describe(FilteringService, () => {
         expect.hasAssertions();
 
         await expect(
-          passes(rule(TAG_PATH, "is_any_of", [MARS], true), event({}, MARS)),
+          passes(
+            rule(TAG_PATH, "is_any_of", [MARS_KEY], true),
+            event({}, MARS),
+          ),
         ).resolves.toBe(false);
       });
 
       it("compares the numbers its tags are named for", async () => {
         expect.hasAssertions();
 
-        const path = `tag:${SERIES}`;
+        const path = `tag:${SERIES_KEY}`;
 
         await expect(
           passes(rule(path, "gt", ["6"]), event({}, HARMONIC_12)),
@@ -242,7 +259,7 @@ describe(FilteringService, () => {
       it("flips a range that is not between", async () => {
         expect.hasAssertions();
 
-        const path = `tag:${SERIES}`;
+        const path = `tag:${SERIES_KEY}`;
 
         await expect(
           passes(rule(path, "not_between", ["5", "7"]), event({}, HARMONIC_6)),

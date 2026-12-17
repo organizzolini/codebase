@@ -3,11 +3,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
-import {
-  columnsSchema,
-  EVENT_COLUMNS,
-  tagIdSchema,
-} from "./selecting.constants";
+import { columnsSchema, EVENT_COLUMNS } from "./selecting.constants";
 
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
@@ -113,15 +109,17 @@ export class SelectingService {
       return { columns, tagPaths: null };
     }
 
-    const ids = [
-      ...new Set(
-        selection.tags
-          .map((tag) => tag.replace(TAG_ROOT_PREFIX, ""))
-          .filter((tag) => tagIdSchema.safeParse(tag).success),
-      ),
-    ];
+    const ids = new Set<string>();
 
-    if (ids.length === 0) {
+    for (const tag of selection.tags) {
+      const id = index.idByKey.get(tag.replace(TAG_ROOT_PREFIX, ""));
+
+      if (id !== undefined) {
+        ids.add(id);
+      }
+    }
+
+    if (ids.size === 0) {
       return { columns, tagPaths: [] };
     }
 

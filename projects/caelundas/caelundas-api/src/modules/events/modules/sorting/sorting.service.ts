@@ -132,7 +132,12 @@ export class SortingService {
     const blocked = this.tagsService.findBlocked(index, "sort");
 
     for (const { tag } of parsed) {
-      if (tag !== undefined && blocked.has(tag.replace(TAG_ROOT_PREFIX, ""))) {
+      const id =
+        tag === undefined
+          ? undefined
+          : index.idByKey.get(tag.replace(TAG_ROOT_PREFIX, ""));
+
+      if (id !== undefined && blocked.has(id)) {
         throw new BadRequestException(
           `The tag ${tag} cannot be sorted by: its isSortable flag is off.`,
         );

@@ -276,8 +276,8 @@ describe("group pages end-to-end suite", { timeout: 60_000 }, () => {
   it("counts a column's distinct values, tag roots and nested tags included", async () => {
     expect.hasAssertions();
 
-    const planet = base["planet"]?.id ?? "";
-    const mars = base["mars"]?.id ?? "";
+    const planet = base["planet"]?.key ?? "";
+    const mars = base["mars"]?.key ?? "";
     const [top] = await read({
       extras: { columns: ["name", "number", "start", planet, mars] },
       grouping: { levels: [{ field: "month" }] },

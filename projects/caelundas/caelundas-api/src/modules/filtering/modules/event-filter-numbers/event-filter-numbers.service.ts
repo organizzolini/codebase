@@ -101,7 +101,7 @@ export class EventFilterNumbersService {
    * A rule on a tag field's numbers: some tag the event carries beneath the root meets it.
    */
   public compileTagNumberRule(
-    rootId: string,
+    rootKey: string,
     rule: EventFilterRule,
     index: TagIndex,
   ): EventPredicate | null {
@@ -111,6 +111,8 @@ export class EventFilterNumbersService {
       return null;
     }
 
+    const rootId = index.idByKey.get(rootKey);
+
     return (event) => {
       let found = false;
 
@@ -118,6 +120,7 @@ export class EventFilterNumbersService {
         const number = this.readTagNumber(index.nodes.get(id)?.name);
 
         if (
+          rootId !== undefined &&
           index.primary.get(id)?.rootId === rootId &&
           number !== null &&
           condition.test(number)

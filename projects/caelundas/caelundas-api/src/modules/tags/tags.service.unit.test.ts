@@ -210,4 +210,46 @@ describe(TagsService, () => {
 
     expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Element"]);
   });
+
+  it("indexes tags by key and emits keys as facet ids while keeping uuids inside", async () => {
+    expect.hasAssertions();
+
+    const signId = "0199b1a0-0000-7000-8000-000000000010";
+    const zodiacId = "0199b1a0-0000-7000-8000-000000000011";
+    const ariesId = "0199b1a0-0000-7000-8000-000000000012";
+    const { index, service: instance } = await createTags([
+      {
+        children: [
+          {
+            children: [
+              { id: ariesId, key: "sign_zodiac_aries", name: "Aries" },
+            ],
+            id: zodiacId,
+            key: "sign_zodiac",
+            name: "Zodiac",
+          },
+        ],
+        id: signId,
+        key: "sign",
+        name: "Sign",
+      },
+    ]);
+    const rows = instance.toFacetRows(index, new Map([[ariesId, 2]]));
+    const facets = instance.toFacets(rows);
+    const offered = instance.offer(rows, "filter");
+
+    expect(index.idByKey.get("sign")).toBe(signId);
+    expect(index.idByKey.get("sign_zodiac_aries")).toBe(ariesId);
+    expect(index.keyById.get(signId)).toBe("sign");
+    expect(index.keyById.get(ariesId)).toBe("sign_zodiac_aries");
+    expect(facets[0]?.id).toBe("sign");
+    expect(facets[0]?.values.map(({ count, id }) => [id, count])).toStrictEqual(
+      [
+        ["sign_zodiac", 0],
+        ["sign_zodiac_aries", 2],
+      ],
+    );
+    expect(offered[0]?.tag.id).toBe("sign");
+    expect(offered[0]?.children[0]?.tag.id).toBe("sign_zodiac");
+  });
 });

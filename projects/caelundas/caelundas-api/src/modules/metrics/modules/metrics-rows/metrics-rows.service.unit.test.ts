@@ -152,16 +152,17 @@ describe(MetricsRowsService, () => {
         });
       });
 
-      it("labels a tag group with its tag and previews the child tags its events carry", async () => {
+      it("labels a tag group with its tag key and previews the child tags by key", async () => {
         expect.hasAssertions();
 
         const index = await createTagIndex([
           {
             children: [
-              { id: MARS, name: "Mars" },
-              { id: VENUS, name: "Venus" },
+              { id: MARS, key: "planet_mars", name: "Mars" },
+              { id: VENUS, key: "planet_venus", name: "Venus" },
             ],
             id: PLANET,
+            key: "planet",
             name: "Planet",
           },
         ]);
@@ -177,8 +178,8 @@ describe(MetricsRowsService, () => {
           [
             node({
               events: [first, second],
-              id: `/0:${PLANET}`,
-              key: PLANET,
+              id: "/0:planet",
+              key: "planet",
               label: "Planet",
               rank: "00000:Planet",
               tagPath: "Planet",
@@ -188,7 +189,7 @@ describe(MetricsRowsService, () => {
         );
 
         expect(levels[0]?.[0]).toMatchObject({
-          key: PLANET,
+          key: "planet",
           label: "Planet",
           path: "Planet",
           rank: "00000:Planet",
@@ -197,9 +198,9 @@ describe(MetricsRowsService, () => {
         expect(children).toStrictEqual([
           {
             id: "",
-            key: MARS,
+            key: "planet_mars",
             label: "Mars",
-            parentId: `/0:${PLANET}`,
+            parentId: "/0:planet",
             path: "Planet / Mars",
             rank: "00000:Planet / 00000:Mars",
             slot: 1,
@@ -213,8 +214,9 @@ describe(MetricsRowsService, () => {
 
         const index = await createTagIndex([
           {
-            children: [{ id: MARS, name: "Mars" }],
+            children: [{ id: MARS, key: "planet_mars", name: "Mars" }],
             id: PLANET,
+            key: "planet",
             name: "Planet",
           },
         ]);
@@ -233,8 +235,8 @@ describe(MetricsRowsService, () => {
               events: [
                 createEventRecord({ allTagIds: new Set([MARS]), id: "a" }),
               ],
-              id: `/0:${PLANET}`,
-              key: PLANET,
+              id: "/0:planet",
+              key: "planet",
               tagPath: "Planet",
             }),
             node({ id: "/0:none", key: null }),

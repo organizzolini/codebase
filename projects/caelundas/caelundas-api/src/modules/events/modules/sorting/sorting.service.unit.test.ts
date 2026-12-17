@@ -27,7 +27,8 @@ const SIGN: TagSpec = {
 };
 const HIDDEN: TagSpec = {
   flags: { isSortable: false },
-  id: "hidden",
+  id: "0199b1a0-0000-7000-8000-000000000099",
+  key: "hidden",
   name: "Hidden",
   rank: 2,
 };

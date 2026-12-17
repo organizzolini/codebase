@@ -161,12 +161,21 @@ describe(FilterableService, () => {
     ]);
   });
 
-  it("drops silently what the flag keeps out of the filter", async () => {
+  it("drops silently what the flag keeps out of the filter, matching by tag key", async () => {
     expect.hasAssertions();
 
     const { index, service } = await build([
-      { flags: { isFilterable: false }, id: "no-filter", name: "Hidden" },
-      { id: "kept", name: "Kept" },
+      {
+        flags: { isFilterable: false },
+        id: "0199b1a0-0000-7000-8000-000000000001",
+        key: "no_filter",
+        name: "Hidden",
+      },
+      {
+        id: "0199b1a0-0000-7000-8000-000000000002",
+        key: "kept_key",
+        name: "Kept",
+      },
     ]);
 
     expect(
@@ -177,7 +186,7 @@ describe(FilterableService, () => {
             {
               filterOperator: "is_any_of",
               path: ["tag:root"],
-              values: ["no-filter", "kept"],
+              values: ["no_filter", "kept_key"],
             },
           ],
         },
@@ -187,9 +196,72 @@ describe(FilterableService, () => {
       combinator: "and",
       groups: [],
       rules: [
-        { filterOperator: "is_any_of", path: ["tag:root"], values: ["kept"] },
+        {
+          filterOperator: "is_any_of",
+          path: ["tag:root"],
+          values: ["kept_key"],
+        },
       ],
     });
+  });
+
+  it("splits an any-of rule by branch when roots and values are named by key", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          {
+            id: "0199b1a0-0000-7000-8000-000000000011",
+            key: "sign_transit",
+            name: "Transit",
+            rank: 1,
+          },
+          {
+            children: [
+              {
+                id: "0199b1a0-0000-7000-8000-000000000013",
+                key: "sign_zodiac_aries",
+                name: "Aries",
+              },
+            ],
+            id: "0199b1a0-0000-7000-8000-000000000012",
+            key: "sign_zodiac",
+            name: "Zodiac",
+            rank: 2,
+          },
+        ],
+        id: "0199b1a0-0000-7000-8000-000000000010",
+        key: "sign",
+        name: "Sign",
+      },
+    ]);
+    const filter = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            filterOperator: "is_any_of",
+            path: ["tag:sign"],
+            values: ["sign_transit", "sign_zodiac_aries"],
+          },
+        ],
+      },
+      index,
+    );
+
+    expect(filter?.groups?.[0]?.rules).toStrictEqual([
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:sign"],
+        values: ["sign_transit"],
+      },
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:sign"],
+        values: ["sign_zodiac_aries"],
+      },
+    ]);
   });
 
   it("keeps the negation of a rule, splits rules in nested groups, and joins unknown tags to the first branch", async () => {

@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { DURATION_BUCKETS } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { UUID_PATTERN } from "../filtering/modules/event-filter-values/event-filter-values.constants";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
 import {
@@ -197,7 +196,7 @@ export class GroupingService {
     const picked: TagPath[] = [];
 
     for (const id of tags) {
-      const path = UUID_PATTERN.test(id) ? index.primary.get(id) : undefined;
+      const path = index.primary.get(id);
 
       if (path !== undefined && event.allTagIds.has(id)) {
         picked.push(path);
@@ -237,7 +236,7 @@ export class GroupingService {
    */
   private toKey(path: TagPath): GraphQLData<EventGroupKeyEntity> {
     return {
-      key: path.tagId,
+      key: path.tagKey,
       label: path.name,
       path: path.path,
       rank: path.rankPath,
@@ -318,11 +317,18 @@ export class GroupingService {
   public tree(
     events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
-    names: ReadonlyMap<string, string>,
+    names:
+      | ReadonlyMap<string, string>
+      | {
+          keys?: ReadonlyMap<string, string>;
+          names: ReadonlyMap<string, string>;
+        },
   ): GroupNode[] {
+    const labels = "names" in names ? names : { names };
+
     return this.treeService.buildGroupTree(events, grouping, {
+      ...labels,
       format: (field, key) => this.labelsService.formatDerivedKey(field, key),
-      names,
     });
   }
 }

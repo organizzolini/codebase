@@ -19,6 +19,7 @@ function row(
     isGroupable: true,
     isSelectable: true,
     isSortable: true,
+    key: fields.id,
     note: null,
     parentId: null,
     parentPath: null,
@@ -55,22 +56,28 @@ describe(FacetsService, () => {
     expect(ranked.map(({ id }) => id)).toStrictEqual(["d", "c", "a", "b"]);
   });
 
-  it("makes a root with no tags and a facet tag of a row", () => {
+  it("makes a root with no tags and a facet tag of a row, naming each by key", () => {
     expect.hasAssertions();
 
-    const mars = row({ icon: "orb", id: "mars", name: "Mars" });
+    const mars = row({
+      icon: "orb",
+      id: "0199b1a0-0000-7000-8000-000000000001",
+      key: "body_planet_mars",
+      name: "Mars",
+    });
 
     expect(service.toFacetRoot(mars)).toMatchObject({
       icon: "orb",
-      id: "mars",
+      id: "body_planet_mars",
       values: [],
     });
     expect(service.toFacetTag(mars)).toStrictEqual({
       icon: "orb",
-      id: "mars",
+      id: "body_planet_mars",
       name: "Mars",
       slug: "mars",
     });
+    expect(service.toFacetValue(mars, undefined).id).toBe("body_planet_mars");
   });
 
   it("names the other parents a tag sits under, sorted", () => {

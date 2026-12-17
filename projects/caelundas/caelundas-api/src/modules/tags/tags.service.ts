@@ -98,6 +98,45 @@ export class TagsService {
   }
 
   /**
+   * Records every node, key and path beneath one root's tree.
+   */
+  private recordTree(
+    tree: GraphDescendantsTree<Tag>,
+    found: {
+      ancestors: Map<string, Set<string>>;
+      children: Map<string, Set<string>>;
+      idByKey: Map<string, string>;
+      keyById: Map<string, string>;
+      nodes: Map<string, TagNode>;
+      paths: Map<string, TagPath[]>;
+    },
+  ): void {
+    const pending = [tree];
+
+    for (const node of pending) {
+      found.idByKey.set(node.key, node.id);
+      found.keyById.set(node.id, node.key);
+      found.nodes.set(node.id, {
+        icon: node.icon ?? null,
+        id: node.id,
+        isDefaultGroup: node.isDefaultGroup,
+        isFilterable: node.isFilterable,
+        isGroupable: node.isGroupable,
+        isSelectable: node.isSelectable,
+        isSortable: node.isSortable,
+        key: node.key,
+        name: node.name,
+        note: node.note ?? null,
+        rank: node.rank,
+        slug: node.slug,
+      });
+      pending.push(...node.children);
+    }
+
+    this.walk(tree, null, found);
+  }
+
+  /**
    * Walks one root's tree, recording each path, parent and child it holds.
    */
   private walk(
@@ -124,7 +163,9 @@ export class TagsService {
           ? `${rank}:${node.name}`
           : `${parent.rankPath}${PATH_SEPARATOR}${rank}:${node.name}`,
       rootId: parent?.rootId ?? node.id,
+      rootKey: parent?.rootKey ?? node.key,
       tagId: node.id,
+      tagKey: node.key,
     };
 
     found.paths.set(node.id, [...(found.paths.get(node.id) ?? []), path]);
@@ -207,32 +248,14 @@ export class TagsService {
     const found = {
       ancestors: new Map<string, Set<string>>(),
       children: new Map<string, Set<string>>(),
+      idByKey: new Map<string, string>(),
+      keyById: new Map<string, string>(),
+      nodes: new Map<string, TagNode>(),
       paths: new Map<string, TagPath[]>(),
     };
-    const nodes = new Map<string, TagNode>();
 
     for (const root of roots) {
-      const tree = await this.tags.findDescendantsTree(root);
-      const pending = [tree];
-
-      for (const node of pending) {
-        nodes.set(node.id, {
-          icon: node.icon ?? null,
-          id: node.id,
-          isDefaultGroup: node.isDefaultGroup,
-          isFilterable: node.isFilterable,
-          isGroupable: node.isGroupable,
-          isSelectable: node.isSelectable,
-          isSortable: node.isSortable,
-          name: node.name,
-          note: node.note ?? null,
-          rank: node.rank,
-          slug: node.slug,
-        });
-        pending.push(...node.children);
-      }
-
-      this.walk(tree, null, found);
+      this.recordTree(await this.tags.findDescendantsTree(root), found);
     }
 
     const primary = new Map<string, TagPath>();
@@ -252,7 +275,9 @@ export class TagsService {
     return {
       ancestors: found.ancestors,
       children: new Map([...found.children].map(([id, ids]) => [id, [...ids]])),
-      nodes,
+      idByKey: found.idByKey,
+      keyById: found.keyById,
+      nodes: found.nodes,
       paths: found.paths,
       primary,
       roots: roots.map(({ id }) => id),
@@ -353,6 +378,7 @@ export class TagsService {
           isGroupable: node.isGroupable,
           isSelectable: node.isSelectable,
           isSortable: node.isSortable,
+          key: node.key,
           name: node.name,
           note: node.note,
           parentId: path.parentId,
@@ -398,7 +424,7 @@ export class TagsService {
     for (const row of rows) {
       if (row.depth !== 0) {
         levelsByPath.set(
-          `${row.id}\u0000${row.pathBelowRoot}`,
+          `${row.key}\u0000${row.pathBelowRoot}`,
           this.naturalOrder.toRankedLevels(row.tagRank),
         );
         facets

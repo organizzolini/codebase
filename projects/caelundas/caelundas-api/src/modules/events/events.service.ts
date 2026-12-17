@@ -106,7 +106,7 @@ export class EventsService {
       )
       .map((path) => ({
         depth: path.depth,
-        id: path.tagId,
+        id: path.tagKey,
         name: path.name,
         path: path.path,
         slug: index.nodes.get(path.tagId)?.slug ?? "",
@@ -257,11 +257,10 @@ export class EventsService {
     }
 
     return this.sortingService.orderGroups(
-      this.groupingService.tree(
-        events,
-        grouping,
-        this.tagsService.nameTags(index),
-      ),
+      this.groupingService.tree(events, grouping, {
+        keys: index.keyById,
+        names: this.tagsService.nameTags(index),
+      }),
       sort,
       this.sortingService.rank(this.rankFacets(index)),
     );

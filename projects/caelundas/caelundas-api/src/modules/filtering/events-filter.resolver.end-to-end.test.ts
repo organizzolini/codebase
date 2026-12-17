@@ -106,7 +106,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     return {
       ...(negated === undefined ? {} : { negated }),
       filterOperator: operator,
-      path: [`tag:${root.id}`],
+      path: [`tag:${root.key}`],
       values,
     };
   }
@@ -160,20 +160,51 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
   });
 
   describe("tags", () => {
+    it("returns the Aries events for tag:sign is_any_of sign_zodiac_aries", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keepWhere({
+          filterOperator: "IS_ANY_OF",
+          path: ["tag:sign"],
+          values: ["sign_zodiac_aries"],
+        }),
+      ).resolves.toStrictEqual([SUN_ENTERS_ARIES, EQUINOX_WATCH]);
+    });
+
+    it("ignores an unknown key sign_zodiac_nowhere in a filter", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keepWhere({
+          filterOperator: "IS_ANY_OF",
+          path: ["tag:sign"],
+          values: ["sign_zodiac_aries", "sign_zodiac_nowhere"],
+        }),
+      ).resolves.toStrictEqual([SUN_ENTERS_ARIES, EQUINOX_WATCH]);
+      await expect(
+        keepWhere({
+          filterOperator: "IS_ANY_OF",
+          path: ["tag:sign"],
+          values: ["sign_zodiac_nowhere"],
+        }),
+      ).resolves.toStrictEqual([]);
+    });
+
     it("matches an event carrying the tag or any tag beneath it", async () => {
       expect.hasAssertions();
 
       const { aspect, direction, full, major, simple } = tags;
 
       await expect(
-        keepWhere(tagRule(aspect, "IS_ANY_OF", [major.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [major.key])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere(tagRule(aspect, "IS_ANY_OF", [simple.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [simple.key])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
         keepWhere(
-          tagRule(aspect, "IS_ANY_OF", [simple.id, full.id, direction.id]),
+          tagRule(aspect, "IS_ANY_OF", [simple.key, full.key, direction.key]),
         ),
       ).resolves.toStrictEqual([
         MARS_RETROGRADE,
@@ -188,10 +219,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const { aspect, major, moon, sign } = tags;
 
       await expect(
-        keepWhere(tagRule(aspect, "HAS_ALL_OF", [major.id, moon.id])),
+        keepWhere(tagRule(aspect, "HAS_ALL_OF", [major.key, moon.key])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere(tagRule(aspect, "HAS_ALL_OF", [major.id, sign.id])),
+        keepWhere(tagRule(aspect, "HAS_ALL_OF", [major.key, sign.key])),
       ).resolves.toStrictEqual([]);
     });
 
@@ -202,10 +233,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const withoutTheMoon = [MARS_RETROGRADE, SUN_ENTERS_ARIES, EQUINOX_WATCH];
 
       await expect(
-        keepWhere(tagRule(aspect, "IS_NONE_OF", [moon.id])),
+        keepWhere(tagRule(aspect, "IS_NONE_OF", [moon.key])),
       ).resolves.toStrictEqual(withoutTheMoon);
       await expect(
-        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id], true)),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.key], true)),
       ).resolves.toStrictEqual(withoutTheMoon);
     });
 
@@ -635,8 +666,8 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const notTheMoon = {
         negated: false,
         operator: "is_none_of",
-        path: [`tag:${tags.body.id}`],
-        values: [tags.luminaryMoon.id],
+        path: [`tag:${tags.body.key}`],
+        values: [tags.luminaryMoon.key],
       };
 
       expect(highlights?.filter).toStrictEqual({
@@ -652,8 +683,8 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
                   {
                     negated: false,
                     operator: "is_any_of",
-                    path: [`tag:${tags.aspect.id}`],
-                    values: [tags.major.id],
+                    path: [`tag:${tags.aspect.key}`],
+                    values: [tags.major.key],
                   },
                   notTheMoon,
                 ],
@@ -665,8 +696,8 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
                   {
                     negated: false,
                     operator: "is_any_of",
-                    path: [`tag:${tags.sign.id}`],
-                    values: [tags.full.id],
+                    path: [`tag:${tags.sign.key}`],
+                    values: [tags.full.key],
                   },
                   notTheMoon,
                 ],
@@ -678,8 +709,8 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
                   {
                     negated: false,
                     operator: "is_any_of",
-                    path: [`tag:${tags.planetary.id}`],
-                    values: [tags.direction.id],
+                    path: [`tag:${tags.planetary.key}`],
+                    values: [tags.direction.key],
                   },
                 ],
               },
@@ -694,30 +725,30 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     it("keeps the events of a tag and of a sign together, not either of them", async () => {
       expect.hasAssertions();
 
-      const sorted = async (...ids: string[]): Promise<string[]> => {
-        const names = await keepWhere(tagRule(tags.sign, "IS_ANY_OF", ids));
+      const sorted = async (...keys: string[]): Promise<string[]> => {
+        const names = await keepWhere(tagRule(tags.sign, "IS_ANY_OF", keys));
 
         return names.toSorted();
       };
 
-      await expect(sorted(tags.full.id, tags.aries.id)).resolves.toStrictEqual([
-        "Sun Enters Aries",
-      ]);
       await expect(
-        sorted(tags.full.id, tags.aries.id, tags.taurus.id),
+        sorted(tags.full.key, tags.aries.key),
+      ).resolves.toStrictEqual(["Sun Enters Aries"]);
+      await expect(
+        sorted(tags.full.key, tags.aries.key, tags.taurus.key),
       ).resolves.toStrictEqual(["Mars Retrograde", "Sun Enters Aries"]);
       await expect(
-        sorted(tags.aries.id, tags.taurus.id),
+        sorted(tags.aries.key, tags.taurus.key),
       ).resolves.toStrictEqual([
         "Equinox Watch",
         "Mars Retrograde",
         "Sun Enters Aries",
       ]);
-      await expect(sorted(tags.full.id)).resolves.toStrictEqual([
+      await expect(sorted(tags.full.key)).resolves.toStrictEqual([
         "Mars Retrograde",
         "Sun Enters Aries",
       ]);
-      await expect(sorted(tags.transit.id)).resolves.toStrictEqual([
+      await expect(sorted(tags.transit.key)).resolves.toStrictEqual([
         "Mars Retrograde",
         "Sun Enters Aries",
       ]);
@@ -778,13 +809,13 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     await refreshTagViews(application.database);
 
     await expect(
-      keepWhere(tagRule(duration, "IS_ANY_OF", [hours.id])),
+      keepWhere(tagRule(duration, "IS_ANY_OF", [hours.key])),
     ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
     await expect(
-      keepWhere(tagRule(duration, "IS_ANY_OF", [hours.id, days.id])),
+      keepWhere(tagRule(duration, "IS_ANY_OF", [hours.key, days.key])),
     ).resolves.toStrictEqual([MARS_RETROGRADE, MOON_CONJUNCT_MARS]);
     await expect(
-      keepWhere(tagRule(duration, "IS_NONE_OF", [days.id])),
+      keepWhere(tagRule(duration, "IS_NONE_OF", [days.key])),
     ).resolves.toContain(SUN_ENTERS_ARIES);
   });
 
@@ -795,19 +826,19 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     const repository = application.database.dataSource.getRepository("Tag");
 
     await expect(
-      keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id])),
+      keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.key])),
     ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
 
     await repository.update(moon.id, { isFilterable: false });
 
     try {
       await expect(
-        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.key])),
       ).resolves.toStrictEqual(EVERYTHING);
       await expect(
-        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id, major.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.key, major.key])),
       ).resolves.toStrictEqual(
-        await keepWhere(tagRule(aspect, "IS_ANY_OF", [major.id])),
+        await keepWhere(tagRule(aspect, "IS_ANY_OF", [major.key])),
       );
     } finally {
       await repository.update(moon.id, { isFilterable: true });

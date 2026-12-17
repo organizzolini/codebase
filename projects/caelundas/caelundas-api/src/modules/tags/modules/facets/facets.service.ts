@@ -40,7 +40,7 @@ export class FacetsService {
   public toFacetRoot(row: FacetRow): GraphQLData<EventFacetEntity> {
     return {
       icon: row.icon,
-      id: row.id,
+      id: row.key,
       isDefaultGroup: row.isDefaultGroup,
       isFilterable: row.isFilterable,
       isGroupable: row.isGroupable,
@@ -57,7 +57,7 @@ export class FacetsService {
    * The part of a tag a facet carries.
    */
   public toFacetTag(row: FacetRow): FacetTag {
-    return { icon: row.icon, id: row.id, name: row.name, slug: row.slug };
+    return { icon: row.icon, id: row.key, name: row.name, slug: row.slug };
   }
 
   /**
@@ -76,7 +76,7 @@ export class FacetsService {
       count: row.count,
       depth: row.depth,
       icon: row.icon,
-      id: row.id,
+      id: row.key,
       isDefaultGroup: row.isDefaultGroup,
       isFilterable: row.isFilterable,
       isGroupable: row.isGroupable,

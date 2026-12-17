@@ -143,9 +143,9 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     return tag;
   }
 
-  /** The id of a seeded tag by name. */
-  function idOf(name: string): string {
-    return tagOf(name).id;
+  /** The key of a seeded tag by name. */
+  function keyOf(name: string): string {
+    return tagOf(name).key;
   }
 
   /** The groups' keys and labels, in order. */
@@ -359,7 +359,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     const { groups, total } = await measure({
       days: ["2025-01-01", "2025-01-02"],
-      grouping: [{ field: `tag:${filterTags.planet.id}` }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }],
       metrics: EVERY_METRIC,
     });
 
@@ -374,7 +374,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const { groups } = await measure({
-      grouping: [{ field: `tag:${filterTags.planet.id}` }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }],
       metrics: [
         "events",
         "duration",
@@ -389,7 +389,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     const none = find(groups, "No Planet");
 
     expect(labels(groups)).toStrictEqual(["Mars", "Moon", "No Planet"]);
-    expect(mars).toMatchObject({ key: idOf("mars"), level: 0 });
+    expect(mars).toMatchObject({ key: keyOf("mars"), level: 0 });
     expect(none.key).toBeNull();
     expect(mars.values.map(({ value }) => value)).toStrictEqual([
       3, 210, 150, 1, 105, 2,
@@ -411,7 +411,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const { groups } = await measure({
-      grouping: [{ field: `tag:${filterTags.planet.id}` }, { field: "day" }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }, { field: "day" }],
       metrics: ["events"],
     });
     const mars = find(groups, "Mars");
@@ -432,7 +432,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
   it("adds the child tags beneath a group the grouping does not split, as previews one level deep", async () => {
     expect.hasAssertions();
 
-    const field = `tag:${filterTags.planet.id}`;
+    const field = `tag:${filterTags.planet.key}`;
     const { groups } = await measure({
       grouping: [{ field }],
       metrics: ["events"],
@@ -440,7 +440,12 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     const mars = find(groups, "Mars");
 
     expect(mars.children).toMatchObject([
-      { isPreview: true, label: "Retrograde", level: 1 },
+      {
+        isPreview: true,
+        key: keyOf("retrograde"),
+        label: "Retrograde",
+        level: 1,
+      },
     ]);
     expect(mars.children[0]?.id).toBe(`${mars.id}/1:${mars.children[0]?.key}`);
     // A tag with no tags beneath it, and the group of no tag, have none.
@@ -451,9 +456,9 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
   it("splits only the group of the parent tag when a level refines the one before", async () => {
     expect.hasAssertions();
 
-    const field = `tag:${filterTags.planet.id}`;
+    const field = `tag:${filterTags.planet.key}`;
     const { groups } = await measure({
-      grouping: [{ field }, { field, parent: idOf("mars") }, { field: "day" }],
+      grouping: [{ field }, { field, parent: keyOf("mars") }, { field: "day" }],
       metrics: ["events"],
     });
     const mars = find(groups, "Mars");
@@ -483,12 +488,12 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
         rules: [
           {
             filterOperator: "IS_ANY_OF",
-            path: [`tag:${temporality.id}`],
-            values: [progressive.id],
+            path: [`tag:${temporality.key}`],
+            values: [progressive.key],
           },
         ],
       },
-      grouping: [{ field: `tag:${filterTags.planet.id}` }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }],
       metrics: ["events", "duration"],
     });
 
@@ -503,9 +508,9 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     const unique = ["unique-tags"];
     const { groups, total } = await measure({
-      grouping: [{ field: `tag:${filterTags.planet.id}` }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }],
       metrics: unique,
-      tagRoot: filterTags.planet.id,
+      tagRoot: filterTags.planet.key,
     });
     const none = await measure({ metrics: unique, tagRoot: "not-a-tag" });
 
@@ -521,7 +526,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     const { groups, total } = await measure({
       compareToPrevious: true,
-      grouping: [{ field: `tag:${filterTags.planet.id}` }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }],
       metrics: EVERY_METRIC,
     });
 
@@ -565,12 +570,12 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     const { groups } = await measure({
       compareToPrevious: true,
-      grouping: [{ field: `tag:${filterTags.planet.id}` }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }],
       metrics: ["events", "average-duration"],
     });
     const gone = find(groups, "Venus");
 
-    expect(gone.key).toBe(venus.id);
+    expect(gone.key).toBe(venus.key);
     expect(gone.values).toStrictEqual([
       { metric: "events", previous: 1, value: 0 },
       { metric: "average-duration", previous: null, value: null },
@@ -582,7 +587,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     const { groups } = await measure({
       compareToPrevious: true,
-      grouping: [{ field: `tag:${filterTags.planet.id}` }, { field: "month" }],
+      grouping: [{ field: `tag:${filterTags.planet.key}` }, { field: "month" }],
       metrics: ["events"],
     });
     const mars = find(groups, "Mars");

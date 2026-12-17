@@ -10,7 +10,6 @@ import {
 } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
-import { UUID_PATTERN } from "./modules/event-filter-values/event-filter-values.constants";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
 import type { TagIndex } from "../tags/tags.types";
@@ -99,6 +98,7 @@ export class FilteringService {
         : this.compileTagRule(
             rule.operator,
             this.valuesService.readTexts(rule.values),
+            index,
           );
     } else {
       compiled = this.numbersService.isCalendarNumberRule(
@@ -119,23 +119,33 @@ export class FilteringService {
   }
 
   /**
-   * Compiles a tag rule. Picked tags also match their descendants; non-UUIDs
+   * Compiles a tag rule. Picked tags also match their descendants; unknown keys
    * match nothing.
    */
   private compileTagRule(
     operator: string,
-    tagIds: readonly string[],
+    tagKeys: readonly string[],
+    index: TagIndex,
   ): EventPredicate | null {
-    if (tagIds.length === 0 || !TAG_OPERATOR_NAMES.includes(operator)) {
+    if (tagKeys.length === 0 || !TAG_OPERATOR_NAMES.includes(operator)) {
       return null;
     }
 
-    const known = tagIds.filter((tagId) => UUID_PATTERN.test(tagId));
+    const known: string[] = [];
+
+    for (const key of tagKeys) {
+      const id = index.idByKey.get(key);
+
+      if (id !== undefined) {
+        known.push(id);
+      }
+    }
+
     const matched = (event: Parameters<EventPredicate>[0]): number =>
       new Set(known.filter((tagId) => event.allTagIds.has(tagId))).size;
 
     if (operator === TAG_OPERATORS.hasAllOf) {
-      return (event) => matched(event) === tagIds.length;
+      return (event) => matched(event) === tagKeys.length;
     }
 
     return operator === TAG_OPERATORS.isAnyOf ||

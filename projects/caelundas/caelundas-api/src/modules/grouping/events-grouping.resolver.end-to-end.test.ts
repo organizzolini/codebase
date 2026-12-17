@@ -12,6 +12,7 @@ import {
   startEventsApplication,
   tagCalendarEvent,
 } from "../../../testing/events-application";
+import { tagRepository } from "../../../testing/tags/tag-repository";
 
 import type {
   DateFilter,
@@ -61,9 +62,9 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
     return tag;
   }
 
-  /** The id of a tag the base fixture seeded. */
-  function idOf(name: string): string {
-    return tagOf(name).id;
+  /** The key of a tag the base fixture seeded. */
+  function keyOf(name: string): string {
+    return tagOf(name).key;
   }
 
   /** The group keys of every event, by name, one list per level. */
@@ -133,10 +134,27 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       tags: [],
     });
 
-    // Give Moon Conjunct Mars a second planet, so it falls under both.
+    const repository = tagRepository(application.database.dataSource);
+    const bodyPlanet = await repository.save(
+      repository.create({
+        name: "Planet",
+        parent: tags.body,
+        slug: "planet",
+      }),
+    );
+    const bodyVenus = await repository.save(
+      repository.create({
+        name: "Venus",
+        parent: bodyPlanet,
+        slug: "venus",
+      }),
+    );
+
+    // Give Moon Conjunct Mars a second planet, so it falls under both, and Equinox Watch Venus under Body.
     await tagCalendarEvent(application.database, MOON_CONJUNCT_MARS, [
       tagOf("mars"),
     ]);
+    await tagCalendarEvent(application.database, EQUINOX_WATCH, [bodyVenus]);
     await refreshTagViews(application.database);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -290,33 +308,106 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
   });
 
   describe("tag roots", () => {
+    it("groups by tag:body with tags [body_planet_venus], returning a group with key body_planet_venus and events naming it", async () => {
+      expect.hasAssertions();
+
+      const grouping = {
+        levels: [{ field: "tag:body", tags: ["body_planet_venus"] }],
+      };
+      const body = await application.query(
+        `query BodyVenus($filter: EventFilterGroupInput!, $grouping: EventGroupingInput) {
+          eventGroupPages(filter: $filter, grouping: $grouping) {
+            nodes { id key label count }
+          }
+          events(filter: $filter, grouping: $grouping) {
+            name
+            groups { key label path }
+          }
+        }`,
+        { filter: MARCH_FILTER, grouping },
+      );
+
+      expect(body.errors).toBeUndefined();
+
+      const data = (body.data ?? {}) as {
+        eventGroupPages: {
+          nodes: {
+            count: number;
+            id: string;
+            key: null | string;
+            label: string;
+          }[];
+        }[];
+        events: { groups: GroupKey[][]; name: string }[];
+      };
+
+      expect(data.eventGroupPages[0]?.nodes).toContainEqual({
+        count: 1,
+        id: "/0:body_planet_venus",
+        key: "body_planet_venus",
+        label: "Venus",
+      });
+      expect(
+        data.events.find(({ name }) => name === EQUINOX_WATCH)?.groups,
+      ).toStrictEqual([
+        [
+          {
+            key: "body_planet_venus",
+            label: "Venus",
+            path: "Body / Planet / Venus",
+          },
+        ],
+      ]);
+    });
+
+    it("ignores an unknown key sign_zodiac_nowhere in a grouping", async () => {
+      expect.hasAssertions();
+
+      const withUnknown = await group([
+        {
+          field: "tag:body",
+          tags: ["body_planet_venus", "sign_zodiac_nowhere"],
+        },
+      ]);
+      const onlyUnknown = await group([
+        { field: "tag:body", tags: ["sign_zodiac_nowhere"] },
+      ]);
+
+      expect(keysOf(withUnknown[EQUINOX_WATCH])).toStrictEqual([
+        ["body_planet_venus"],
+      ]);
+      expect(
+        Object.values(onlyUnknown).every(([keys]) => keys?.length === 0),
+      ).toBe(true);
+    });
+
     it("groups by a root's children, an event with two planets under both", async () => {
       expect.hasAssertions();
 
       const { moon } = tags;
       const mars = tagOf("mars");
-      const grouped = await group([{ field: `tag:${tags.planet.id}` }]);
+      const grouped = await group([{ field: `tag:${tags.planet.key}` }]);
 
       expect(keysOf(grouped[MOON_CONJUNCT_MARS])).toStrictEqual([
-        [mars.id, moon.id].toSorted(),
+        [mars.key, moon.key].toSorted(),
       ]);
-      expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([[mars.id]]);
+      expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([[mars.key]]);
     });
 
     it("names each tag and its path from the root down", async () => {
       expect.hasAssertions();
 
-      const grouped = await group([{ field: `tag:${tags.planet.id}` }]);
+      const grouped = await group([{ field: `tag:${tags.planet.key}` }]);
 
       expect(grouped[MARS_RETROGRADE]).toStrictEqual([
-        [{ key: idOf("mars"), label: "Mars", path: "Planet / Mars" }],
+        [{ key: keyOf("mars"), label: "Mars", path: "Planet / Mars" }],
       ]);
     });
 
     it("counts each group by the distinct events under it", async () => {
       expect.hasAssertions();
 
-      const grouped = await group([{ field: `tag:${tags.planet.id}` }]);
+      const grouped = await group([{ field: `tag:${tags.planet.key}` }]);
       const counts = new Map<string, Set<string>>();
 
       for (const [name, [keys = []]] of Object.entries(grouped)) {
@@ -337,7 +428,7 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
     it("gathers an event with no tag in the root under no group, for the client's last 'No …' group", async () => {
       expect.hasAssertions();
 
-      const grouped = await group([{ field: `tag:${tags.planet.id}` }]);
+      const grouped = await group([{ field: `tag:${tags.planet.key}` }]);
 
       expect(grouped[SUN_ENTERS_ARIES]).toStrictEqual([[]]);
       expect(grouped[EQUINOX_WATCH]).toStrictEqual([[]]);
@@ -346,18 +437,18 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
     it("goes down to the depth asked for, a tag that ends above it standing for itself", async () => {
       expect.hasAssertions();
 
-      const root = `tag:${tags.planet.id}`;
+      const root = `tag:${tags.planet.key}`;
       const deeper = await group([{ depth: 2, field: root }]);
       const deepest = await group([{ depth: 5, field: root }]);
 
       expect(keysOf(deeper[MARS_RETROGRADE])).toStrictEqual([
-        [idOf("retrograde")],
+        [keyOf("retrograde")],
       ]);
       expect(keysOf(deeper[MOON_CONJUNCT_MARS])).toStrictEqual([
-        [idOf("mars"), tags.moon.id].toSorted(),
+        [keyOf("mars"), tags.moon.key].toSorted(),
       ]);
       expect(keysOf(deepest[MARS_RETROGRADE])).toStrictEqual([
-        [idOf("retrograde")],
+        [keyOf("retrograde")],
       ]);
     });
 
@@ -366,17 +457,19 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
 
       const mars = tagOf("mars");
       const grouped = await group([
-        { field: `tag:${tags.planet.id}`, tags: [mars.id, tags.moon.id] },
+        { field: `tag:${tags.planet.key}`, tags: [mars.key, tags.moon.key] },
       ]);
 
-      expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([[mars.id]]);
+      expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([[mars.key]]);
       expect(keysOf(grouped[SUN_ENTERS_ARIES])).toStrictEqual([[]]);
 
       const planet = await group([
-        { field: `tag:${tags.planet.id}`, tags: [tags.planet.id] },
+        { field: `tag:${tags.planet.key}`, tags: [tags.planet.key] },
       ]);
 
-      expect(keysOf(planet[MARS_RETROGRADE])).toStrictEqual([[tags.planet.id]]);
+      expect(keysOf(planet[MARS_RETROGRADE])).toStrictEqual([
+        [tags.planet.key],
+      ]);
     });
 
     it("treats a root or pick that is no tag as a tag the data lacks", async () => {
@@ -384,7 +477,7 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
 
       const noRoot = await group([{ field: "tag:no-such-root" }]);
       const noPick = await group([
-        { field: `tag:${tags.planet.id}`, tags: ["no-such-tag"] },
+        { field: `tag:${tags.planet.key}`, tags: ["no-such-tag"] },
       ]);
 
       expect(Object.values(noRoot).every(([keys]) => keys?.length === 0)).toBe(
@@ -401,12 +494,12 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const grouped = await group(
-        [{ field: `tag:${tags.planet.id}` }, { field: "month" }],
+        [{ field: `tag:${tags.planet.key}` }, { field: "month" }],
         { colorBy: { field: "hour" } },
       );
 
       expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([
-        [idOf("mars")],
+        [keyOf("mars")],
         ["2026-03"],
         ["22"],
       ]);
@@ -424,15 +517,15 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const grouped = await group(
-        [{ field: `tag:${tags.planet.id}` }, { field: "weekday" }],
+        [{ field: `tag:${tags.planet.key}` }, { field: "weekday" }],
         {
           filter: {
             combinator: "AND",
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: [`tag:${tags.aspect.id}`],
-                values: [tags.aspect.id, tags.direction.id],
+                path: [`tag:${tags.aspect.key}`],
+                values: [tags.aspect.key, tags.direction.key],
               },
               { filterOperator: "CONTAINS", path: ["text"], values: ["mars"] },
             ],
@@ -473,7 +566,9 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
         }`,
         {
           filter: MARCH_FILTER,
-          grouping: { levels: [{ depth: 99, field: `tag:${tags.planet.id}` }] },
+          grouping: {
+            levels: [{ depth: 99, field: `tag:${tags.planet.key}` }],
+          },
         },
       );
 

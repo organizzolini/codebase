@@ -78,7 +78,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
           timezone
           startLocalDay
           startLocalHour
-          tags { depth name path slug }
+          tags { depth id name path slug }
         }
       }
     `;
@@ -102,6 +102,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
           tags: [
             {
               depth: 2,
+              id: "planet_mars_retrograde",
               name: "Retrograde",
               path: "Planet / Mars / Retrograde",
               slug: "retrograde",
@@ -120,6 +121,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
           tags: [
             {
               depth: 1,
+              id: "aspect_conjunct",
               name: "Conjunct",
               path: "Aspect / Conjunct",
               slug: "conjunct",
@@ -266,10 +268,10 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       expect(planet?.values.find(({ path }) => path === "Mars")).toMatchObject({
         alsoUnder: ["Benefic"],
         count: 1,
-        id: mars.id,
+        id: mars.key,
       });
       expect(under?.values).toMatchObject([
-        { alsoUnder: ["Planet"], count: 1, id: mars.id, path: "Mars" },
+        { alsoUnder: ["Planet"], count: 1, id: mars.key, path: "Mars" },
         { alsoUnder: [], path: "Mars / Retrograde" },
       ]);
     });
@@ -342,6 +344,52 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
         true,
         true,
       ]);
+    });
+
+    it("lists sign_zodiac_aries as a facet value id and emits no tag uuid", async () => {
+      expect.hasAssertions();
+
+      const repository = tagRepository(application.database.dataSource);
+      const sign = await repository.save({ name: "Sign", slug: "sign" });
+      const zodiac = await repository.save({
+        name: "Zodiac",
+        parent: sign,
+        slug: "zodiac",
+      });
+
+      await repository.save({
+        name: "Aries",
+        parent: zodiac,
+        slug: "aries",
+      });
+      await refreshTagViews(application.database);
+
+      const { tagRoots } = (await query(`
+        { tagRoots { id name values { id name path } } }
+      `)) as {
+        tagRoots: {
+          id: string;
+          name: string;
+          values: { id: string; name: string; path: string }[];
+        }[];
+      };
+      const signRoot = tagRoots.find(({ name }) => name === "Sign");
+      const allIds = tagRoots.flatMap((facet) => [
+        facet.id,
+        ...facet.values.map((value) => value.id),
+      ]);
+
+      expect(signRoot?.id).toBe("sign");
+      expect(signRoot?.values.map(({ id }) => id)).toContain(
+        "sign_zodiac_aries",
+      );
+      expect(
+        allIds.some((id) =>
+          /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu.test(
+            id,
+          ),
+        ),
+      ).toBe(false);
     });
   });
 
