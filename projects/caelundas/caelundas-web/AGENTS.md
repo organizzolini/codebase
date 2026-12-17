@@ -513,8 +513,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `answerReload`, in `calendar-follow.utilities.ts`, which alone holds what was loaded and asked for;
   `resetFollowing` clears it for a test, and `renderCalendarRoute` calls it). The
   route has one match id for every link, so the router hands such a link the running load's answer,
-  and the loader reads the last link asked for before it returns. Do not add `loaderDeps` or a timer
-  for this: `loaderDeps` would swap the page for its skeleton on every change.
+  and the loader reads the last link asked for before it returns. This holds only once the route has
+  loaded: the router asks `shouldReload` of a match that has succeeded, so a link asked for during
+  the first load is joined without being recorded and waits for the next reload. Recording it in
+  `beforeLoad` instead re-renders the page for a sky-only change that needs no load, so it is not
+  done. Do not add `loaderDeps` or a timer for this: `loaderDeps` would swap the page for its
+  skeleton on every change.
 - A load nobody waits for stops. `readFollowing` gives each read an `AbortSignal`, aborted when a
   link with another reload key is asked for, or when the router aborts its own controller;
   `loadCalendar` adds one aborted when any of its reads fails. `readEveryEvent` and the loops of

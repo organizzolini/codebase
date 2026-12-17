@@ -1119,25 +1119,49 @@ describe("index", () => {
       });
     });
 
-    it("ends on the second link's own data when the link changes during the first load", async () => {
+    it("leaves the first link's data on screen when the link changes during the first load, until the next reload reads it", async () => {
+      const original = await vi.importActual<typeof CalendarLoader>(
+        "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities",
+      );
+      const gate = createGate();
+
+      // The first load waits for the test, and nothing else navigates, so nothing reloads it.
+      vi.mocked(loadCalendar).mockImplementationOnce(async (search, signal) => {
+        await gate.wait;
+
+        return original.loadCalendar(search, signal);
+      });
       await renderCalendarRoute("/?layout=month&layout.date=2026-03-01", {
-        api: { eventPagesDelay: 400 },
         waitForLoad: false,
       });
       const router = getRenderedRouter();
 
       await screen.findByRole("status", {}, BUILDER_WAIT);
-      await router.navigate({
+      void router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
         to: "/",
       });
+      await waitFor(() => {
+        expect(router.state.location.search).toMatchObject({
+          "layout.date": "2026-04-01",
+        });
+      });
+      gate.open();
+      await settle();
 
-      await screen.findByRole("grid", { name: "April 2026" }, BUILDER_WAIT);
+      // The router asks `shouldReload` only of a match that has loaded, so April was joined unseen.
+      expect(
+        router.state.matches.at(-1)?.loaderData?.anchor.toISOString(),
+      ).toContain("2026-03");
+      expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
 
-      await expect(
-        findMonthEvent(/^Mars Square Saturn/u),
-      ).resolves.toBeDefined();
-      // The router starts the second link's own load, so this load reads no link twice.
+      await router.invalidate();
+      await waitFor(() => {
+        expect(
+          router.state.matches.at(-1)?.loaderData?.anchor.toISOString(),
+        ).toContain("2026-04");
+      }, BUILDER_WAIT);
+
       expect(
         vi
           .mocked(loadCalendar)

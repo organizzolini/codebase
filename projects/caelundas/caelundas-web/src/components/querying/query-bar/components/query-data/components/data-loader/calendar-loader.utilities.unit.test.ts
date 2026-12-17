@@ -1513,7 +1513,7 @@ describe(loadCalendar, () => {
         setTimeout(resolve, 400);
       });
 
-      // Only the page in flight when the groups failed was sent.
+      // Only the first page, already requested when the groups failed, was sent.
       expect(api.requests.eventPages).toHaveLength(1);
     });
   });

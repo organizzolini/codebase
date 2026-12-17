@@ -387,7 +387,7 @@ describe("charts layout", () => {
     async () => {
       serveCalendarApi();
 
-      // Each chart list draws from a tree of its own, as each reads its own groups.
+      // Each chart list draws a tree read for it alone, so the two lists share no tree.
       const properties = createProperties();
       const first = await readMetricTree(properties);
       const second = await readMetricTree(properties);
