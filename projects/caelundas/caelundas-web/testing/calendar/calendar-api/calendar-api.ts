@@ -1,5 +1,7 @@
 import { HttpResponse } from "msw";
 
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
+
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
@@ -18,7 +20,7 @@ import {
   ViewsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
-import { serveGraphqlApi, settleGraphqlApi } from "../../api/graphql-api";
+import { serveGraphqlApi } from "../../api/graphql-api";
 import {
   findMetrics,
   listMetricParts,
@@ -306,7 +308,7 @@ export function serveCalendarApi(
       tagRoots: [],
       views: 0,
     },
-    settle: async () => settleGraphqlApi(...handlers),
+    settle: settleGraphqlMockServer,
   };
   let failure: string | undefined;
   const answer = async (data: () => unknown): Promise<Response> => {
@@ -318,7 +320,8 @@ export function serveCalendarApi(
       ? HttpResponse.json({ data: data() })
       : HttpResponse.json({ errors: [{ message: failure }] });
   };
-  const handlers: Parameters<typeof serveGraphqlApi> = [
+
+  serveGraphqlApi(
     caelundasApi.query(DatasetDocument, async () =>
       answer(() => ({ dataset: summarize(events) })),
     ),
@@ -506,9 +509,7 @@ export function serveCalendarApi(
         skyfield: (options.skyfield ?? drawBareSky)(variables.input),
       }));
     }),
-  ];
-
-  serveGraphqlApi(...handlers);
+  );
   served = api;
 
   return api;
