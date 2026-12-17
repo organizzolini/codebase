@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.3.0](https://github.com/organizzolini/codebase/compare/v7.2.1...v7.3.0) (2026-12-17)
+
+### ✨ Features
+
+* **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/issues/3195)) ([e92c9fb](https://github.com/organizzolini/codebase/commit/e92c9fb8e7623d694833e06e68294c381c06d9bc)), closes [#2926](https://github.com/organizzolini/codebase/issues/2926) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185) [#3280](https://github.com/organizzolini/codebase/issues/3280) [#3292](https://github.com/organizzolini/codebase/issues/3292) [#3324](https://github.com/organizzolini/codebase/issues/3324) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3004](https://github.com/organizzolini/codebase/issues/3004) [#2999](https://github.com/organizzolini/codebase/issues/2999) [#3037](https://github.com/organizzolini/codebase/issues/3037) [#3044](https://github.com/organizzolini/codebase/issues/3044) [#3188](https://github.com/organizzolini/codebase/issues/3188) [#3189](https://github.com/organizzolini/codebase/issues/3189)
+
 ## [7.2.1](https://github.com/organizzolini/codebase/compare/v7.2.0...v7.2.1) (2026-12-17)
 
 ### ♻️ Code Refactoring

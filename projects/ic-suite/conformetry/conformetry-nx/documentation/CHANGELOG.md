@@ -1,3 +1,15 @@
+## 0.0.138 (2026-12-17)
+
+### 🚀 Features
+
+- **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/pull/3195), [#3004](https://github.com/organizzolini/codebase/issues/3004))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.130
+- Updated conformetry-input to 0.0.135
+- Updated conformetry-core to 0.0.134
+
 ## 0.0.137 (2026-12-16)
 
 ### 💅 Refactors

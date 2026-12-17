@@ -1,3 +1,16 @@
+## 0.0.134 (2026-12-17)
+
+### 🚀 Features
+
+- **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/pull/3195), [#3004](https://github.com/organizzolini/codebase/issues/3004))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.129
+- Updated callidescope-output to 0.0.133
+- Updated callidescope-input to 0.0.133
+- Updated callidescope-core to 0.0.133
+
 ## 0.0.133 (2026-12-16)
 
 ### 💅 Refactors
