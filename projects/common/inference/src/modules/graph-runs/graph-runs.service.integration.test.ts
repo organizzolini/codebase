@@ -24,6 +24,9 @@ import type {
 /** Items the fake command has to process, one a batch. */
 const ITEMS = 5;
 
+/** The hash already recorded for a limit of 7. */
+const RECORDED_HASH = "XglXP19zVT9sixygToT3iVdTzV7eNkByzSR2VJ7vxKQ";
+
 /** Items processed when the quota runs out on the first try. */
 const QUOTA_AFTER = 2;
 
@@ -165,7 +168,7 @@ describe(GraphRunsService, () => {
     const thread = await threads.getThread(outcome.threadId);
 
     expect(thread.metadata).toMatchObject({
-      argumentsKey: "XglXP19zVT9sixygToT3iVdTzV7eNkByzSR2VJ7vxKQ",
+      argumentsKey: RECORDED_HASH,
       command: "pinned",
     });
     expect(thread.values).toStrictEqual({
