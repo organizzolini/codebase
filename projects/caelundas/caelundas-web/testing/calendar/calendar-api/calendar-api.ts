@@ -18,7 +18,7 @@ import {
   ViewsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
-import { serveGraphqlApi } from "../../api/graphql-api";
+import { serveGraphqlApi, settleGraphqlApi } from "../../api/graphql-api";
 import {
   findMetrics,
   listMetricParts,
@@ -59,6 +59,13 @@ export interface CalendarApi {
    */
   fail: (message: string) => void;
   /**
+   * Holds the next page response until released; `requested` resolves on arrival.
+   */
+  hold: (kind: "eventPages" | "groupPages") => {
+    release: () => void;
+    requested: Promise<void>;
+  };
+  /**
    * How many page reads wait for an answer at once, and the most event page reads that ever did.
    */
   pending: {
@@ -81,6 +88,10 @@ export interface CalendarApi {
     tagRoots: TagRootsQueryVariables[];
     views: number;
   };
+  /**
+   * Waits for every request in flight or starting to finish.
+   */
+  settle: () => Promise<void>;
 }
 
 /**
@@ -241,9 +252,40 @@ export function serveCalendarApi(
   const roots = [...tree.byId.values()].filter(
     (tag) => tag.parentId === null && (tag.alsoParentIds ?? []).length === 0,
   );
+  const held: Record<
+    "eventPages" | "groupPages",
+    { arrive: () => void; wait: Promise<void> }[]
+  > = {
+    eventPages: [],
+    groupPages: [],
+  };
+  const waitForRelease = async (
+    kind: "eventPages" | "groupPages",
+  ): Promise<void> => {
+    const gate = held[kind].shift();
+
+    if (gate !== undefined) {
+      gate.arrive();
+      await gate.wait;
+    }
+  };
   const api: CalendarApi = {
     fail: (message) => {
       failure = message;
+    },
+    hold: (kind) => {
+      let arrive = (): void => {};
+      let release = (): void => {};
+      const requested = new Promise<void>((resolve) => {
+        arrive = resolve;
+      });
+      const wait = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      held[kind].push({ arrive, wait });
+
+      return { release, requested };
     },
     pending: {
       eventPages: 0,
@@ -264,6 +306,7 @@ export function serveCalendarApi(
       tagRoots: [],
       views: 0,
     },
+    settle: async () => settleGraphqlApi(...handlers),
   };
   let failure: string | undefined;
   const answer = async (data: () => unknown): Promise<Response> => {
@@ -275,8 +318,7 @@ export function serveCalendarApi(
       ? HttpResponse.json({ data: data() })
       : HttpResponse.json({ errors: [{ message: failure }] });
   };
-
-  serveGraphqlApi(
+  const handlers: Parameters<typeof serveGraphqlApi> = [
     caelundasApi.query(DatasetDocument, async () =>
       answer(() => ({ dataset: summarize(events) })),
     ),
@@ -301,6 +343,8 @@ export function serveCalendarApi(
         api.pending.maximumEventPages,
         api.pending.eventPages,
       );
+
+      await waitForRelease("eventPages");
 
       if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
         await new Promise((resolve) => {
@@ -354,6 +398,8 @@ export function serveCalendarApi(
     caelundasApi.query(GroupPagesDocument, async ({ variables }) => {
       api.requests.groupPages.push(variables);
       api.pending.groupPages += 1;
+
+      await waitForRelease("groupPages");
 
       if (api.requests.groupPages.length > 1 && (options.delay ?? 0) > 0) {
         await new Promise((resolve) => {
@@ -460,7 +506,9 @@ export function serveCalendarApi(
         skyfield: (options.skyfield ?? drawBareSky)(variables.input),
       }));
     }),
-  );
+  ];
+
+  serveGraphqlApi(...handlers);
   served = api;
 
   return api;

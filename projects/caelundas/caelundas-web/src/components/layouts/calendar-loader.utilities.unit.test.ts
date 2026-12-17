@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   readRequestedDays,
@@ -1477,41 +1477,41 @@ describe(loadCalendar, () => {
 
   describe("a load nobody waits for", () => {
     it("stops reading the pages that remain when its signal is aborted, and rejects", async () => {
-      const api = serveCalendarApi({
-        eventPagesDelay: 100,
-        events: WEEK_LONG_EVENTS,
-      });
+      const api = serveCalendarApi({ events: WEEK_LONG_EVENTS });
+      const firstPage = api.hold("eventPages");
       const controller = new AbortController();
       const loading = loadCalendar(MARCH_MONTH, controller.signal);
 
-      await vi.waitFor(() => {
-        expect(api.requests.eventPages).toHaveLength(1);
-      });
+      await firstPage.requested;
       controller.abort();
+      firstPage.release();
 
       await expect(loading).rejects.toMatchObject({ name: "AbortError" });
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      await api.settle();
 
       expect(api.requests.eventPages).toHaveLength(1);
     });
 
     it("stops the other reads of the load when one fails", async () => {
       const api = serveCalendarApi({
-        eventPagesDelay: 100,
         events: WEEK_LONG_EVENTS,
         groupPagesError: "The groups are down",
       });
+      const firstEventPage = api.hold("eventPages");
+      const firstGroupPage = api.hold("groupPages");
+      const loading = loadCalendar(MARCH_MONTH);
 
-      await expect(loadCalendar(MARCH_MONTH)).rejects.toThrow(
-        "The groups are down",
-      );
+      await Promise.all([firstEventPage.requested, firstGroupPage.requested]);
+      firstGroupPage.release();
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      try {
+        await expect(loading).rejects.toThrow("The groups are down");
+      } finally {
+        firstEventPage.release();
+      }
+
+      await api.settle();
 
       // Only the first page, already requested when the groups failed, was sent.
       expect(api.requests.eventPages).toHaveLength(1);
