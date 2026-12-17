@@ -170,8 +170,8 @@ function treeStatisticsFor(maximumBreadth: number): CodometerCustomStatistic[] {
 }
 
 /**
- * Every counter a project measures, with its own folder breadth ceiling. A
- * project's number above 8 is its broadest folder today, and only goes down.
+ * Every counter a project measures, with its own breadth ceiling. A number
+ * above 8 is its broadest folder today, and only goes down.
  */
 export function customStatisticsFor(args: {
   maximumBreadth: number;
