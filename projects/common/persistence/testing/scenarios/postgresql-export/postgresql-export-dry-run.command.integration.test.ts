@@ -85,14 +85,15 @@ describe("postgresql-export --dry-run", () => {
     "leaves an existing file as it was with --overwrite",
     async () => {
       fs.writeFileSync(file, "an earlier dump");
-      const before = fs.statSync(file).mtimeMs;
+      const modifiedAt = new Date("2020-01-01T00:00:00Z");
+      fs.utimesSync(file, modifiedAt, modifiedAt);
 
       const result = await runDryRun("--ddl", "--overwrite");
 
       expect(result.exitCode).toBe(0);
       expect(result.logs.join("\n")).toContain(`Planning to overwrite ${file}`);
       expect(fs.readFileSync(file, "utf8")).toBe("an earlier dump");
-      expect(fs.statSync(file).mtimeMs).toBe(before);
+      expect(fs.statSync(file).mtime).toStrictEqual(modifiedAt);
       expect(fs.readdirSync(directory()).toSorted()).toStrictEqual([
         "bin",
         "fixture.dump",
