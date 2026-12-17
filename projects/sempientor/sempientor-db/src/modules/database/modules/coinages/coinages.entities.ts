@@ -17,6 +17,8 @@ import { Survey } from "../surveys/surveys.entities";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** The judge's finding on a coinage's meaning; null means not judged. */
 export const assayVerdict = {
   failed: "failed",

@@ -7,6 +7,8 @@ import { Survey } from "../surveys/surveys.entities";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * A pronounceable sound sequence a phonotactic survey found, spelled in IPA.
  *

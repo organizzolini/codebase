@@ -8,6 +8,7 @@ import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
 } from "./data-source.constants";
+import { DatabaseService } from "./database.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -84,7 +85,8 @@ async function tableNames(): Promise<string[]> {
   return rows.map(({ table_name: tableName }) => tableName);
 }
 
-describe("sempientor migrations", () => {
+/** Boots the real migrations over a throwaway Postgres and proves the schema they leave. */
+describe(DatabaseService, () => {
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       entities: [...DATABASE_ENTITIES],

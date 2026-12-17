@@ -11,6 +11,8 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** Where a pronunciation came from. */
 export const pronunciationSource = {
   lexicon: "lexicon",

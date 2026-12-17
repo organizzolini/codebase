@@ -7,6 +7,8 @@ import { Morpheme, WordMorpheme } from "../morphemes/morphemes.entities";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * One distinct sense of a morpheme, discovered from the words split on it.
  *

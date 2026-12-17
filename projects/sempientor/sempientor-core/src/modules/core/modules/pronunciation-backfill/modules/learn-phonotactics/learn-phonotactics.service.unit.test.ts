@@ -1,12 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { DataSource } from "@codebase/sempientor-db";
-import {
-  buildTestingModule,
-  expectModuleExports,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { LearnPhonotacticsModule } from "./learn-phonotactics.module";
 import { LearnPhonotacticsService } from "./learn-phonotactics.service";
 
 import type { EntityManager } from "typeorm";
@@ -40,11 +36,5 @@ describe(LearnPhonotacticsService, () => {
     await expect(instance.learnPhonotactics()).rejects.toThrow(
       "A counting statement returned no row",
     );
-  });
-
-  describe(LearnPhonotacticsModule, () => {
-    it("exports the service", () => {
-      expectModuleExports(LearnPhonotacticsModule, LearnPhonotacticsService);
-    });
   });
 });

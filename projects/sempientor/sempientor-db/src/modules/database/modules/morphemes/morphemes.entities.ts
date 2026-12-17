@@ -6,6 +6,8 @@ import { Word } from "../lexicon/lexicon.entities";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** The kind of position a morpheme occupies in a word. */
 export const morphemeKind = {
   circumfix: "circumfix",

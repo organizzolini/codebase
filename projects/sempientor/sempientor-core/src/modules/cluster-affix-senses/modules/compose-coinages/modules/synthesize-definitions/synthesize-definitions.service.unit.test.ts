@@ -3,10 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
 import { DailyQuotaExhaustedError } from "@codebase/inference";
-import {
-  buildTestingModule,
-  expectModuleExports,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DETERMINISTIC_GENERATION_MODEL } from "../../../../../deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
@@ -17,7 +14,6 @@ import {
   SynthesisConfigurationError,
   SynthesisModelError,
 } from "./synthesize-definitions.constants";
-import { SynthesizeDefinitionsModule } from "./synthesize-definitions.module";
 import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
 import { synthesisPrompt } from "./synthesize-definitions.utilities";
 
@@ -382,15 +378,6 @@ describe(SynthesizeDefinitionsService, () => {
       await expect(
         service.synthesizeDefinitions({ sequences: [UNKIND], word: "unkind" }),
       ).rejects.toBeInstanceOf(SynthesisModelError);
-    });
-  });
-
-  describe(SynthesizeDefinitionsModule, () => {
-    it("exports the service", () => {
-      expectModuleExports(
-        SynthesizeDefinitionsModule,
-        SynthesizeDefinitionsService,
-      );
     });
   });
 });

@@ -2,6 +2,8 @@ import { Column, Entity, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+// 🧬 Entities
+
 /** The kind of gap a survey looks for. */
 export const surveyKind = {
   morphological: "morphological",

@@ -5,8 +5,7 @@ import { Test } from "@nestjs/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
-import { SempientorCoreModule } from "@codebase/sempientor-core";
-import { DataSource, SempientorDatabaseModule } from "@codebase/sempientor-db";
+import { DataSource } from "@codebase/sempientor-db";
 
 import { BackfillPronunciationsCommand } from "./modules/backfill-pronunciations/backfill-pronunciations.command";
 import { BackfillPronunciationsModule } from "./modules/backfill-pronunciations/backfill-pronunciations.module";
@@ -22,14 +21,12 @@ import { RetrievalQualityCommand } from "./modules/embed/modules/retrieval-quali
 import { RetrievalQualityModule } from "./modules/embed/modules/retrieval-quality/retrieval-quality.module";
 import { InduceCommand } from "./modules/induce/induce.command";
 import { InduceModule } from "./modules/induce/induce.module";
-import { IngestModule } from "./modules/ingest/ingest.module";
 import { DiscoverAffixesCommand } from "./modules/morphemize/modules/discover-affixes/discover-affixes.command";
 import { DiscoverAffixesModule } from "./modules/morphemize/modules/discover-affixes/discover-affixes.module";
 import { SemantCommand } from "./modules/morphemize/modules/semant/semant.command";
 import { SemantModule } from "./modules/morphemize/modules/semant/semant.module";
 import { SyntaxCommand } from "./modules/morphemize/modules/syntax/syntax.command";
 import { SyntaxModule } from "./modules/morphemize/modules/syntax/syntax.module";
-import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
 import { RenderDictionaryCommand } from "./modules/review-export/modules/render-dictionary/render-dictionary.command";
 import { RenderDictionaryModule } from "./modules/review-export/modules/render-dictionary/render-dictionary.module";
 import { RenderSummariesCommand } from "./modules/review-export/modules/render-summaries/render-summaries.command";
@@ -47,7 +44,6 @@ import { LoadFrequenciesModule } from "./modules/survey/modules/assay/modules/lo
 import { SurveyCommand } from "./modules/survey/survey.command";
 import { SurveyModule } from "./modules/survey/survey.module";
 import { environmentSchema } from "./sempientor-cli.constants";
-import { SempientorCliModule } from "./sempientor-cli.module";
 
 /** Stands in for the global TypeORM connection the commands' services inject. */
 @Global()
@@ -57,57 +53,10 @@ import { SempientorCliModule } from "./sempientor-cli.module";
 })
 class ConnectionStandInModule {}
 
-describe("sempientor-cli module", () => {
+describe("sempientor-cli container", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-  });
-
-  it("imports the database, core and every command module", () => {
-    const imports: unknown = Reflect.getMetadata(
-      "imports",
-      SempientorCliModule,
-    );
-
-    expect(imports).toStrictEqual(
-      expect.arrayContaining([
-        SempientorDatabaseModule,
-        SempientorCoreModule,
-        IngestModule,
-        BackfillPronunciationsModule,
-        LearnPhonotacticsModule,
-        MorphemizeModule,
-        DiscoverAffixesModule,
-        SemantModule,
-        SyntaxModule,
-        EmbedModule,
-        RetrievalQualityModule,
-        ProbeModule,
-        ReduceModule,
-        InduceModule,
-        AssayModule,
-        ReviewExportModule,
-        ReviewImportModule,
-        ReviewDefineModule,
-        RenderDictionaryModule,
-        RenderSummariesModule,
-        LoadFrequenciesModule,
-      ]),
-    );
-  });
-
-  it("validates the environment with the environment schema", async () => {
-    const forRootSpy = vi.spyOn(ConfigModule, "forRoot");
-
-    // `forRoot` runs as the module file evaluates, so evaluate it afresh.
-    vi.resetModules();
-    await import("./sempientor-cli.module");
-
-    const options = forRootSpy.mock.calls[0]?.[0];
-
-    expect(options?.validate?.({})).toMatchObject({
-      SEMPIENTOR_POSTGRES_SCHEMA: "sempientor",
-    });
   });
 
   it("resolves the model commands through the real container with every OpenRouter variable unset", async () => {

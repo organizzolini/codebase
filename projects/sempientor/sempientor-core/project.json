@@ -7,7 +7,6 @@
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",
-    "layout:nested",
     "name:sempientor-core",
     "type:package"
   ],
