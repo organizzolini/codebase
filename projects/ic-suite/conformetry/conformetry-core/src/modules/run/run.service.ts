@@ -1,3 +1,4 @@
+import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -8,6 +9,7 @@ import { InventoryService, ReportingService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
 
 import { GenerationService } from "../generation/generation.service";
+import { ParentService } from "../generation/modules/parent/parent.service";
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
 import { ValidationService } from "../validation/validation.service";
@@ -58,6 +60,7 @@ export class RunService {
     private readonly generationService: GenerationService,
     private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly inventoryService: InventoryService,
+    private readonly parentService: ParentService,
     private readonly reportingService: ReportingService,
     private readonly runSelectionService: RunSelectionService,
     private readonly templateDiscoveryService: TemplateDiscoveryService,
@@ -97,7 +100,7 @@ export class RunService {
       return definition;
     }
 
-    const directory = this.readDirectory(args.directory, definition.name);
+    const directory = this.readDirectory(args, definition);
 
     return typeof directory === "string"
       ? { definition, directory, templateName }
@@ -160,20 +163,43 @@ export class RunService {
   }
 
   /**
-   * The directory to write into, or a refusal when none was named.
+   * The directory to write into, beneath the parent when one is named, or a refusal.
    *
-   * Checked before any input is asked for.
+   * Checked before any input is asked for. A directory that does not exist reads as empty, so the refusal names it.
    */
   private readDirectory(
-    directory: string | undefined,
-    templateName: string,
+    args: GenerateRunArguments,
+    definition: ConformetryGeneratorDefinition,
   ): RejectedRun | string {
-    return (
-      directory ??
-      rejectCommandLine(
-        missingDirectoryError({ generatorName: templateName }).message,
-      )
-    );
+    if (args.directory === undefined) {
+      return rejectCommandLine(
+        missingDirectoryError({ generatorName: definition.name }).message,
+      );
+    }
+
+    if (args.parent === undefined) {
+      return args.directory;
+    }
+
+    try {
+      return this.parentService.resolveParentDirectory({
+        childFolder: this.parentService.resolveChildFolder(
+          definition.instances[0]?.patterns,
+        ),
+        parent: args.parent,
+        reader: {
+          children: (folder) => {
+            return existsSync(folder) ? readdirSync(folder) : [];
+          },
+          isFile: (entry) => statSync(entry).isFile(),
+        },
+        scopeRoot: args.directory,
+      });
+    } catch (error) {
+      return rejectCommandLine(
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   }
 
   /**

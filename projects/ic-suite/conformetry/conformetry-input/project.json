@@ -8,7 +8,6 @@
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:input",
-    "layout:nested",
     "name:conformetry-input",
     "type:package"
   ],

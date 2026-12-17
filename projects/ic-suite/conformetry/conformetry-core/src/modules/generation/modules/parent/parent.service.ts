@@ -3,6 +3,8 @@ import path from "node:path";
 import { InputError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
+import { GLOB_SEGMENT_PATTERN } from "../../../instance-discovery/modules/instance-discovery-directories/instance-discovery-directories.constants";
+
 import type { FolderReader } from "./parent.types";
 
 /**
@@ -27,8 +29,8 @@ export class ParentService {
     directory: string;
     parent: string;
     reader: FolderReader;
-    scopeName: string;
     scopeRoot: string;
+    unitFolders: readonly string[];
   }): string[] {
     const found: string[] = [];
 
@@ -42,7 +44,7 @@ export class ParentService {
       if (
         child === args.parent &&
         (args.directory === args.scopeRoot ||
-          path.posix.basename(args.directory) === args.scopeName)
+          args.unitFolders.includes(path.posix.basename(args.directory)))
       ) {
         found.push(childPath);
       }
@@ -56,21 +58,45 @@ export class ParentService {
   // 🌎 Public Methods
 
   /**
+   * The folder a generator's new units sit in, read from its first instance pattern.
+   *
+   * It is the last literal segment before a glob, such as `hooks` for hook folders kept inside components.
+   */
+  public resolveChildFolder(
+    patterns: readonly string[] | undefined,
+  ): string | undefined {
+    const segments = patterns?.[0]?.split("/") ?? [];
+
+    return segments.findLast((segment, index) => {
+      const next = segments[index + 1];
+
+      return (
+        next !== undefined &&
+        !GLOB_SEGMENT_PATTERN.test(segment) &&
+        GLOB_SEGMENT_PATTERN.test(next)
+      );
+    });
+  }
+
+  /**
    * Finds the unit named `parent` under the scope root and returns the folder its children go in.
    *
-   * A unit sits directly in the scope root, or in a folder named like it (`components/<a>/components/<b>`), at any depth. Refuses an unknown name and an ambiguous one, never choosing the first match.
+   * A unit sits in the scope root, or at any depth in a folder named like it or like `childFolder`. Refuses an unknown name and an ambiguous one, never choosing the first match.
    */
   public resolveParentDirectory(args: {
+    childFolder?: string | undefined;
     parent: string;
     reader: FolderReader;
     scopeRoot: string;
   }): string {
+    const scopeName = path.posix.basename(args.scopeRoot);
+    const childFolder = args.childFolder ?? scopeName;
     const matches = this.findUnits({
       directory: args.scopeRoot,
       parent: args.parent,
       reader: args.reader,
-      scopeName: path.posix.basename(args.scopeRoot),
       scopeRoot: args.scopeRoot,
+      unitFolders: [scopeName, childFolder],
     }).toSorted();
     const [match] = matches;
 
@@ -86,6 +112,6 @@ export class ParentService {
       );
     }
 
-    return path.posix.join(match, path.posix.basename(args.scopeRoot));
+    return path.posix.join(match, childFolder);
   }
 }

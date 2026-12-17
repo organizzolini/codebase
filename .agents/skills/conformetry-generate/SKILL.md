@@ -100,7 +100,9 @@ missing slash glues the folder and the name into one segment.
 ## Generating under a parent
 
 Modules, components and hooks nest the same way: `<kind>/<name>/<kind>/<child>`.
-Name the existing unit, and the new one lands in its `<kind>/` folder.
+Name the existing unit, and the new one lands in its `<kind>/` folder. The kind
+comes from the generator's first instance pattern, so a hook generator whose
+pattern is `src/components/**/hooks/use-*` writes to `hooks/` inside a component.
 
 - **Nx plugin:** pass `parent: <unit>` beside `project`. The unit is searched
   for under the generator's scoped directory, such as `src/components`.
@@ -109,9 +111,10 @@ Name the existing unit, and the new one lands in its `<kind>/` folder.
   `--directory` is the destination as before.
 
 Both entry points write the same tree: `parent: "events-calendar"` writes
-`src/components/events-calendar/components/<name>/`, and `--parent use-query-strip`
-writes `src/hooks/use-query-strip/hooks/<name>/`. The unit sits directly in the
-scope root, or in a folder named like it, at any depth. An unknown parent is an
+`src/components/events-calendar/components/<name>/` with a component generator
+and `src/components/events-calendar/hooks/<name>/` with a hook generator. The
+parent sits directly in the scope root, or at any depth in a folder named like
+the scope root or the new unit's kind. An unknown parent is an
 error naming the scope root, and a name matching two units is an error listing
 both paths: pass the generator a parent that is unique.
 

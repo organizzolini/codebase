@@ -1,6 +1,4 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
-
-import { ParentService, RunService } from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
@@ -13,7 +11,6 @@ import {
 } from "../../conformetry-cli.constants.js";
 
 import type { GenerateCommandOptions } from "./generate.types";
-import type { RunRejection } from "@conformetry/core";
 
 /**
  * Renders a conformetry template into a directory.
@@ -32,7 +29,6 @@ export class GenerateCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly parentService: ParentService,
     private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
@@ -45,34 +41,6 @@ export class GenerateCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * The folder beneath the unit `--parent` names, or why none could be settled.
-   *
-   * `--directory` is the scope root to search, as the Nx generator searches its scoped directory. A missing scope root reads as empty, so the refusal names it.
-   */
-  private resolveParentDirectory(args: {
-    parent: string;
-    scopeRoot: string;
-  }): RunRejection | string {
-    try {
-      return this.parentService.resolveParentDirectory({
-        parent: args.parent,
-        reader: {
-          children: (folder) => {
-            return existsSync(folder) ? readdirSync(folder) : [];
-          },
-          isFile: (entry) => statSync(entry).isFile(),
-        },
-        scopeRoot: args.scopeRoot,
-      });
-    } catch (error) {
-      return {
-        kind: "command-line",
-        reasons: [error instanceof Error ? error.message : String(error)],
-      };
-    }
-  }
 
   // 🌎 Public Methods
 
@@ -126,23 +94,10 @@ export class GenerateCommand extends CommandRunner {
     passedParameters: string[],
     options: GenerateCommandOptions,
   ): Promise<void> {
-    const directory =
-      options.parent === undefined || options.directory === undefined
-        ? options.directory
-        : this.resolveParentDirectory({
-            parent: options.parent,
-            scopeRoot: options.directory,
-          });
-
-    if (typeof directory === "object") {
-      reportRejection(this.logger, directory);
-
-      return;
-    }
-
     const outcome = await this.runService.generate({
       configurationPath: options.config,
-      directory,
+      directory: options.directory,
+      parent: options.parent,
       rawArguments: [...passedParameters, ...process.argv.slice(2)],
       template: options.template,
       workingDirectory: process.cwd(),

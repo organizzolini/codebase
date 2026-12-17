@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 import { ConfigurationService } from "@conformetry/input";
@@ -5,9 +6,11 @@ import { InputError } from "@conformetry/interface";
 import { InventoryService, ReportingService } from "@conformetry/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GenerationService } from "../generation/generation.service";
+import { ParentService } from "../generation/modules/parent/parent.service";
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
 import { ValidationService } from "../validation/validation.service";
@@ -151,7 +154,7 @@ describe(RunService, () => {
         TemplateDiscoveryService,
         ValidationService,
       ],
-      providers: [InventoryService],
+      providers: [InventoryService, ParentService],
     });
 
     service = built.instance;
@@ -221,7 +224,7 @@ describe(RunService, () => {
         TemplateDiscoveryService,
         ValidationService,
       ],
-      providers: [InventoryService],
+      providers: [InventoryService, ParentService],
     });
 
     expect(instance).toBeInstanceOf(RunService);
@@ -502,6 +505,60 @@ describe(RunService, () => {
         configurationService.resolveGeneratorInputs,
       ).not.toHaveBeenCalled();
       expect(generationService.runGenerator).not.toHaveBeenCalled();
+    });
+
+    describe("under a parent", () => {
+      const readRoot = useTemporaryDirectory("run-parent");
+
+      it("writes into the folder the template's units sit in", async () => {
+        const directory = path.join(readRoot(), "src/components");
+
+        await mkdir(path.join(directory, "search"), { recursive: true });
+        vi.mocked(
+          configurationService.loadConformetryConfiguration,
+        ).mockResolvedValue([
+          {
+            ...WIDGET_DEFINITION,
+            instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
+          },
+        ]);
+        await service.generate({ ...run, directory, parent: "search" });
+
+        expect(generationService.runGenerator).toHaveBeenCalledWith(
+          expect.objectContaining({
+            instancePath: path.join(directory, "search/hooks"),
+          }),
+        );
+      });
+
+      it("refuses a directory that does not exist, naming it", async () => {
+        const directory = path.join(readRoot(), "absent");
+
+        await expect(
+          service.generate({ ...run, directory, parent: "search" }),
+        ).resolves.toMatchObject(
+          commandLineRejection(
+            `No unit named search under ${directory}. Generate it first, or name an existing one.`,
+          ),
+        );
+        expect(generationService.runGenerator).not.toHaveBeenCalled();
+      });
+
+      it("reports a thrown value that is not an error", async () => {
+        const resolveParentDirectory = vi
+          .spyOn(ParentService.prototype, "resolveParentDirectory")
+          .mockImplementation(() => {
+            const reason: unknown = "unreadable";
+
+            throw reason;
+          });
+
+        await expect(
+          service.generate({ ...run, parent: "search" }),
+        ).resolves.toStrictEqual(commandLineRejection("unreadable"));
+
+        resolveParentDirectory.mockRestore();
+      });
     });
 
     // `allowUnknownOptions` is on, so commander accepts `--generator`. Left

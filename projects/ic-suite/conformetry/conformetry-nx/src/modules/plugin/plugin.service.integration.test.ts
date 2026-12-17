@@ -29,6 +29,19 @@ const GENERATORS = ["component", "module"].map((kind) => {
   };
 });
 
+/** Hooks, which live inside components and other hooks. */
+const HOOK_GENERATOR = {
+  ...GENERATORS[0],
+  instances: [
+    {
+      patterns: ["src/components/**/hooks/use-*"],
+      tags: ["type:application"],
+    },
+  ],
+  name: "hook",
+  templatePath: "templates/hook",
+};
+
 /** Files added to an existing component: the file pattern makes each component a file instance too. */
 const FILE_GENERATOR = {
   description: "A file in a component folder",
@@ -64,7 +77,7 @@ describe("generating under a parent", () => {
   /** Writes a workspace with `events-calendar` as a top-level component and module. */
   async function writeWorkspace(
     workspaceRoot: string,
-    generators: object[] = [FILE_GENERATOR, ...GENERATORS],
+    generators: object[] = [FILE_GENERATOR, HOOK_GENERATOR, ...GENERATORS],
   ): Promise<void> {
     const files: Record<string, string> = {
       "app/project.json": JSON.stringify({
@@ -99,6 +112,7 @@ describe("generating under a parent", () => {
       "templates/component/{{nameKebabCase}}/{{nameKebabCase}}.md":
         "# x{{parent}}\n",
       "templates/file/{{nameKebabCase}}.md": "# file\n",
+      "templates/hook/{{nameKebabCase}}/{{nameKebabCase}}.md": "# x\n",
       "templates/module/{{nameKebabCase}}/{{nameKebabCase}}.md": "# x\n",
     };
 
@@ -144,6 +158,18 @@ describe("generating under a parent", () => {
       }),
     ).resolves.toStrictEqual([
       "app/src/components/events-calendar/components/day-cell/day-cell.md",
+    ]);
+  });
+
+  it("writes a hook under its parent component", async () => {
+    await expect(
+      generate("hook", {
+        name: "use-day",
+        parent: "events-calendar",
+        project: "app",
+      }),
+    ).resolves.toStrictEqual([
+      "app/src/components/events-calendar/hooks/use-day/use-day.md",
     ]);
   });
 

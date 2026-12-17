@@ -23,7 +23,7 @@ describe("main end-to-end suite", () => {
   describe("generate under a parent", () => {
     const readFixtureRoot = useTemporaryDirectory("conformetry-cli-parent");
 
-    /** Writes a hook template, its config, and one `use-query-strip` hook. */
+    /** Writes a hook template, its config, and a component with one hook. */
     async function writeFixture(fixtureRoot: string): Promise<string> {
       const templatePath = path.join(fixtureRoot, "templates/hook");
       const configurationPath = path.join(
@@ -31,9 +31,12 @@ describe("main end-to-end suite", () => {
         "conformetry.config.json",
       );
 
-      await mkdir(path.join(fixtureRoot, "src/hooks/use-query-strip"), {
-        recursive: true,
-      });
+      await mkdir(
+        path.join(fixtureRoot, "src/components/search/hooks/use-query-strip"),
+        {
+          recursive: true,
+        },
+      );
       await mkdir(path.join(templatePath, "{{nameKebabCase}}"), {
         recursive: true,
       });
@@ -48,7 +51,7 @@ describe("main end-to-end suite", () => {
           {
             description: "A hook folder",
             inputs: { name: { description: "Name", type: "string" } },
-            instances: [{ patterns: ["src/hooks/*"] }],
+            instances: [{ patterns: ["src/components/**/hooks/use-*"] }],
             name: "react-hook-folder",
             templatePath,
           },
@@ -87,28 +90,39 @@ describe("main end-to-end suite", () => {
       });
     }
 
-    it("writes a hook under its parent hook, as the Nx generator does", async () => {
-      expect.hasAssertions();
+    it.each([
+      ["component", "search", "search/hooks/use-x/use-x.ts"],
+      [
+        "hook",
+        "use-query-strip",
+        "search/hooks/use-query-strip/hooks/use-x/use-x.ts",
+      ],
+    ])(
+      "writes a hook under its parent %s, as the Nx generator does",
+      async (_kind, parent, expected) => {
+        expect.hasAssertions();
 
-      const fixtureRoot = readFixtureRoot();
-      const scope = path.join(fixtureRoot, "src/hooks");
-      const written = path.join(scope, "use-query-strip/hooks/use-x/use-x.ts");
-      const result = await generate({
-        configurationPath: await writeFixture(fixtureRoot),
-        parent: "use-query-strip",
-        scope,
-      });
+        const fixtureRoot = readFixtureRoot();
+        const scope = path.join(fixtureRoot, "src/components");
+        const written = path.join(scope, expected);
+        const result = await generate({
+          configurationPath: await writeFixture(fixtureRoot),
+          parent,
+          scope,
+        });
 
-      expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain(written);
-      expect(existsSync(written)).toBe(true);
-    }, 120_000);
+        expect(result.exitCode).toBe(0);
+        expect(result.stdout).toContain(written);
+        expect(existsSync(written)).toBe(true);
+      },
+      120_000,
+    );
 
     it("refuses an unknown parent, naming the scope root, and writes nothing", async () => {
       expect.hasAssertions();
 
       const fixtureRoot = path.join(readFixtureRoot(), "unknown");
-      const scope = path.join(fixtureRoot, "src/hooks");
+      const scope = path.join(fixtureRoot, "src/components");
       const result = await generate({
         configurationPath: await writeFixture(fixtureRoot),
         parent: "use-missing",
@@ -126,9 +140,9 @@ describe("main end-to-end suite", () => {
       expect.hasAssertions();
 
       const fixtureRoot = path.join(readFixtureRoot(), "ambiguous");
-      const scope = path.join(fixtureRoot, "src/hooks");
+      const scope = path.join(fixtureRoot, "src/components");
       const configurationPath = await writeFixture(fixtureRoot);
-      const nested = path.join(scope, "use-other/hooks/use-query-strip");
+      const nested = path.join(scope, "other/hooks/use-query-strip");
 
       await mkdir(nested, { recursive: true });
 
@@ -140,9 +154,11 @@ describe("main end-to-end suite", () => {
 
       expect(result.exitCode).toBe(1);
       expect(`${result.stdout}${result.stderr}`).toContain(
-        `${nested}, ${path.join(scope, "use-query-strip")}`,
+        `${nested}, ${path.join(scope, "search/hooks/use-query-strip")}`,
       );
-      expect(existsSync(path.join(scope, "use-query-strip/hooks"))).toBe(false);
+      expect(
+        existsSync(path.join(scope, "search/hooks/use-query-strip/hooks")),
+      ).toBe(false);
     }, 120_000);
   });
 

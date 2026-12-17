@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { missingInputError } from "../../configuration.constants";
 import { InputPromptingService } from "../input-prompting/input-prompting.service";
 import { InputSchemaService } from "../input-schema/input-schema.service";
 
@@ -92,10 +91,6 @@ export class InputService {
   ): Promise<string | undefined> {
     if (!input.isRequired) {
       return undefined;
-    }
-
-    if (!this.inputPromptingService.isAtTerminal()) {
-      throw missingInputError(input.inputName);
     }
 
     const value = await this.inputPromptingService.promptForInput(input);

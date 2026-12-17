@@ -26,6 +26,7 @@ import {
 
 import type {
   AllowedDirectories,
+  GeneratorScope,
   ResolveGenerationPathArguments,
 } from "./paths.types";
 import type { Instance } from "@conformetry/core";
@@ -99,20 +100,18 @@ export class PathsService {
     tree: Tree;
     workspaceRoot: string;
   }): Promise<string> {
-    const scopedDirectory = await this.resolveScopedDirectory({
-      configurationPath: args.configurationPath,
-      generatorName: args.generatorName,
-    });
+    const scope = await this.resolveScope(args);
 
-    if (scopedDirectory === undefined) {
+    if (scope === undefined) {
       throw new Error(
         `Generator ${args.generatorName} has no scoped directory, so it cannot place ${args.parentName}'s children. Give the generator instances under one folder, or pass --directory.`,
       );
     }
 
     return this.resolveParentPath({
+      childFolder: scope.childFolder,
       parent: args.parentName,
-      scopeRoot: path.join(args.projectRootPath, scopedDirectory),
+      scopeRoot: path.join(args.projectRootPath, scope.directory),
       tree: args.tree,
       workspaceRoot: args.workspaceRoot,
     });
@@ -272,17 +271,15 @@ export class PathsService {
     tree: Tree;
     workspaceRoot: string;
   }): Promise<string | undefined> {
-    const scopedDirectory = await this.resolveScopedDirectory({
-      configurationPath: args.configurationPath,
-      generatorName: args.generatorName,
-    });
+    const scope = await this.resolveScope(args);
 
-    return scopedDirectory === undefined
+    return scope === undefined
       ? undefined
       : path.dirname(
           this.resolveParentPath({
+            childFolder: scope.childFolder,
             parent: args.moduleName,
-            scopeRoot: path.join(args.projectRootPath, scopedDirectory),
+            scopeRoot: path.join(args.projectRootPath, scope.directory),
             tree: args.tree,
             workspaceRoot: args.workspaceRoot,
           }),
@@ -341,12 +338,14 @@ export class PathsService {
    * Reads through the tree, so a unit generated earlier in the same run is found.
    */
   private resolveParentPath(args: {
+    childFolder: string | undefined;
     parent: string;
     scopeRoot: string;
     tree: Tree;
     workspaceRoot: string;
   }): string {
     const resolved = this.parentService.resolveParentDirectory({
+      childFolder: args.childFolder,
       parent: args.parent,
       reader: {
         children: (directory) => args.tree.children(directory),
@@ -368,13 +367,10 @@ export class PathsService {
     instances: Instance[];
     projectRootPath: string;
   }): Promise<string> {
-    const scopedDirectory = await this.resolveScopedDirectory({
-      configurationPath: args.configurationPath,
-      generatorName: args.generatorName,
-    });
+    const scope = await this.resolveScope(args);
 
-    if (scopedDirectory !== undefined) {
-      return path.join(args.projectRootPath, scopedDirectory);
+    if (scope !== undefined) {
+      return path.join(args.projectRootPath, scope.directory);
     }
 
     return (
@@ -390,10 +386,10 @@ export class PathsService {
    *
    * Preferred over inference, since the scope states where instances belong.
    */
-  private async resolveScopedDirectory(args: {
+  private async resolveScope(args: {
     configurationPath: string;
     generatorName: string | undefined;
-  }): Promise<string | undefined> {
+  }): Promise<GeneratorScope | undefined> {
     if (args.generatorName === undefined) {
       return undefined;
     }
@@ -406,9 +402,18 @@ export class PathsService {
       return generator.name === args.generatorName;
     });
 
-    return definition === undefined
+    const instances = definition?.instances ?? [];
+    const directory = this.scopeService.resolveScopedDirectory(instances);
+    const group = instances.find((entry) =>
+      this.instanceGroupService.isProjectScoped(entry),
+    );
+
+    return directory === undefined
       ? undefined
-      : this.scopeService.resolveScopedDirectory(definition.instances);
+      : {
+          childFolder: this.parentService.resolveChildFolder(group?.patterns),
+          directory,
+        };
   }
 
   /**

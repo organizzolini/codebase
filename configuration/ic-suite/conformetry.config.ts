@@ -3,19 +3,13 @@ import { z } from "zod";
 import type { ConformetryGeneratorInputDefinition } from "@conformetry/interface";
 import type { ConformetryNxConfiguration } from "@conformetry/nx";
 
-// The nested NestJS patterns sit behind this tag, which marks a project whose
-// nested modules conform. A project without it still holds modules that predate
-// the templates. Every React application is validated, with no tag.
-
-/** Opts a NestJS project into validating its nested modules. */
-const NESTED_LAYOUT_TAG = "layout:nested";
+/** A module, component or hook name. */
+const UNIT_NAME = z.string().regex(/^[a-z0-9-]+$/u);
 
 /** Names the unit a new one nests in. */
-const PARENT_INPUT = z
-  .string()
-  .regex(/^[a-z0-9-]+$/u)
-  .optional()
-  .describe("Existing unit to nest the new one in, in kebab-case");
+const PARENT_INPUT = UNIT_NAME.optional().describe(
+  "Existing unit to nest the new one in, in kebab-case",
+);
 
 export const CONFORMETRY_PATTERNS = [
   "configuration/ic-suite/conformetry.config.ts",
@@ -283,12 +277,8 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/modules/*"],
+        patterns: ["src/modules/*", "src/modules/**/modules/*"],
         tags: ["framework:nest-commander"],
-      },
-      {
-        patterns: ["src/modules/**/modules/*"],
-        tags: ["framework:nest-commander", NESTED_LAYOUT_TAG],
       },
     ],
     name: "nestjs-command-module",
@@ -305,12 +295,8 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/modules/*"],
+        patterns: ["src/modules/*", "src/modules/**/modules/*"],
         tags: ["framework:nestjs", "language:graphql"],
-      },
-      {
-        patterns: ["src/modules/**/modules/*"],
-        tags: ["framework:nestjs", "language:graphql", NESTED_LAYOUT_TAG],
       },
     ],
     name: "nestjs-dataloader-module",
@@ -327,17 +313,31 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/modules/*"],
+        patterns: ["src/modules/*", "src/modules/**/modules/*"],
         tags: ["framework:nestjs", "language:graphql"],
-      },
-      {
-        patterns: ["src/modules/**/modules/*"],
-        tags: ["framework:nestjs", "language:graphql", NESTED_LAYOUT_TAG],
       },
     ],
     name: "nestjs-graphql-module",
     templatePath:
       "configuration/ic-suite/conformetry-templates/nestjs-graphql-module",
+  },
+  {
+    description:
+      "An entity module template — a folder holding one TypeORM entities file — for an existing NestJS database project",
+    inputs: defineInputs({
+      name: z.string().describe("Entity module name in kebab-case"),
+      parent: PARENT_INPUT,
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: [
+      {
+        patterns: ["src/modules/*", "src/modules/**/modules/*"],
+        tags: ["framework:nestjs", "framework:typeorm"],
+      },
+    ],
+    name: "nestjs-entity-module",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/nestjs-entity-module",
   },
   {
     description:
@@ -352,15 +352,10 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         patterns: [
           "src/modules/*/*.service.ts",
           "src/modules/*/*.service.unit.test.ts",
-        ],
-        tags: ["framework:nestjs"],
-      },
-      {
-        patterns: [
           "src/modules/**/modules/*/*.service.ts",
           "src/modules/**/modules/*/*.service.unit.test.ts",
         ],
-        tags: ["framework:nestjs", NESTED_LAYOUT_TAG],
+        tags: ["framework:nestjs"],
       },
     ],
     name: "nestjs-service-file",
@@ -380,15 +375,10 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         patterns: [
           "src/modules/*/*.resolver.ts",
           "src/modules/*/*.resolver.unit.test.ts",
-        ],
-        tags: ["framework:nestjs", "language:graphql"],
-      },
-      {
-        patterns: [
           "src/modules/**/modules/*/*.resolver.ts",
           "src/modules/**/modules/*/*.resolver.unit.test.ts",
         ],
-        tags: ["framework:nestjs", "language:graphql", NESTED_LAYOUT_TAG],
+        tags: ["framework:nestjs", "language:graphql"],
       },
     ],
     name: "nestjs-resolver-file",
@@ -405,12 +395,8 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/modules/*"],
+        patterns: ["src/modules/*", "src/modules/**/modules/*"],
         tags: ["framework:nestjs"],
-      },
-      {
-        patterns: ["src/modules/**/modules/*"],
-        tags: ["framework:nestjs", NESTED_LAYOUT_TAG],
       },
     ],
     name: "nestjs-service-module",
@@ -465,26 +451,20 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application, directly or in a parent hook",
+      "A React hook folder — the hook, the result type it returns, and its unit test — in the component or hook that uses it, inside an existing React application",
     inputs: defineInputs({
       name: z
         .string()
         .regex(/^use-[a-z0-9-]+$/u)
         .describe("Hook name in kebab-case, starting with use-"),
-      parent: PARENT_INPUT,
+      parent: UNIT_NAME.describe(
+        "Component or hook that uses the new hook, in kebab-case",
+      ),
       project: z.string().describe("Parent project name in kebab-case"),
     }),
     instances: [
       {
-        exclude: ["src/hooks/*.*"],
-        patterns: ["src/hooks/use-*"],
-        tags: ["framework:react", "type:application"],
-      },
-      {
-        patterns: [
-          "src/hooks/**/hooks/use-+([a-z0-9-])",
-          "src/components/**/hooks/use-+([a-z0-9-])",
-        ],
+        patterns: ["src/components/**/hooks/use-+([a-z0-9-])"],
         tags: ["framework:react", "type:application"],
       },
     ],
@@ -507,14 +487,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/hooks/*/use-+([a-z0-9-]).ts"],
-        tags: ["framework:react", "type:application"],
-      },
-      {
-        patterns: [
-          "src/hooks/**/hooks/*/use-+([a-z0-9-]).ts",
-          "src/components/**/hooks/*/use-+([a-z0-9-]).ts",
-        ],
+        patterns: ["src/components/**/hooks/*/use-+([a-z0-9-]).ts"],
         tags: ["framework:react", "type:application"],
       },
     ],
@@ -538,11 +511,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
       },
       {
         exclude: ["**/examples/**"],
-        patterns: [
-          "src/components/**/*.types.ts",
-          "src/hooks/**/*.types.ts",
-          "testing/**/*.types.ts",
-        ],
+        patterns: ["src/components/**/*.types.ts", "testing/**/*.types.ts"],
         tags: ["framework:react"],
       },
       {
@@ -574,7 +543,6 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         exclude: ["**/examples/**"],
         patterns: [
           "src/components/**/*.constants.ts",
-          "src/hooks/**/*.constants.ts",
           "testing/**/*.constants.ts",
         ],
         tags: ["framework:react"],
@@ -603,10 +571,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
       },
       {
         exclude: ["**/examples/**"],
-        patterns: [
-          "src/components/**/*.utilities.ts",
-          "src/hooks/**/*.utilities.ts",
-        ],
+        patterns: ["src/components/**/*.utilities.ts"],
         tags: ["framework:react"],
       },
       {

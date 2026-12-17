@@ -8,7 +8,6 @@
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:nx",
-    "layout:nested",
     "name:conformetry-nx",
     "type:package"
   ],

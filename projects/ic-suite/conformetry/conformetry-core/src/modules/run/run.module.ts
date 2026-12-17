@@ -3,6 +3,7 @@ import { InventoryModule, ReportingModule } from "@conformetry/output";
 import { Module } from "@nestjs/common";
 
 import { GenerationModule } from "../generation/generation.module";
+import { ParentModule } from "../generation/modules/parent/parent.module";
 import { InstanceDiscoveryModule } from "../instance-discovery/instance-discovery.module";
 import { TemplateDiscoveryModule } from "../template-discovery/template-discovery.module";
 import { ValidationModule } from "../validation/validation.module";
@@ -23,6 +24,7 @@ import { RunService } from "./run.service";
     GenerationModule,
     InstanceDiscoveryModule,
     InventoryModule,
+    ParentModule,
     ReportingModule,
     TemplateDiscoveryModule,
     ValidationModule,

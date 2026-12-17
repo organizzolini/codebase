@@ -1,16 +1,9 @@
-import { mkdir } from "node:fs/promises";
-import path from "node:path";
-
-import { ParentModule, ParentService, RunService } from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import {
-  captureExitCode,
-  captureOutput,
-  useTemporaryDirectory,
-} from "@codebase/testing";
+import { captureExitCode, captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GenerateCommand } from "./generate.command";
@@ -31,11 +24,8 @@ describe(GenerateCommand, () => {
 
   let readExitCode: ReturnType<typeof captureExitCode>;
 
-  const readScopeRoot = useTemporaryDirectory("generate-command-parent");
-
   beforeAll(async () => {
     const built = await buildTestingModule(GenerateCommand, {
-      imports: [ParentModule],
       mocks: [ConfigurationService, RunService],
     });
 
@@ -60,7 +50,6 @@ describe(GenerateCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GenerateCommand, {
-      imports: [ParentModule],
       mocks: [ConfigurationService, RunService],
     });
 
@@ -69,7 +58,6 @@ describe(GenerateCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(GenerateCommand, {
-      imports: [ParentModule],
       mocks: [ConfigurationService, RunService],
     });
   });
@@ -79,102 +67,18 @@ describe(GenerateCommand, () => {
       await command.run(["--name=x"], {
         config: CONFIGURATION_PATH,
         directory: "/tmp/out",
+        parent: "gears",
         template: "widget",
       });
 
       expect(runService.generate).toHaveBeenCalledWith({
         configurationPath: CONFIGURATION_PATH,
         directory: "/tmp/out",
+        parent: "gears",
         rawArguments: ["--name=x", ...process.argv.slice(2)],
         template: "widget",
         workingDirectory: process.cwd(),
       });
-    });
-
-    it("writes into the folder beneath the parent, searched for under the directory", async () => {
-      const scope = path.join(readScopeRoot(), "hooks");
-
-      await mkdir(path.join(scope, "use-query-strip"), { recursive: true });
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        directory: scope,
-        parent: "use-query-strip",
-        template: "widget",
-      });
-
-      expect(runService.generate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          directory: path.join(scope, "use-query-strip/hooks"),
-        }),
-      );
-    });
-
-    it("refuses an unknown parent as a command-line rejection, before running", async () => {
-      const scope = path.join(readScopeRoot(), "hooks");
-
-      await mkdir(scope, { recursive: true });
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        directory: scope,
-        parent: "missing",
-        template: "widget",
-      });
-
-      expect(runService.generate).not.toHaveBeenCalled();
-      expect(readExitCode()).toBe(1);
-      expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected the command line",
-        undefined,
-        { reason: expect.stringContaining("No unit named missing") as string },
-      );
-    });
-
-    it("refuses a directory that does not exist, naming it", async () => {
-      const scope = path.join(readScopeRoot(), "absent");
-
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        directory: scope,
-        parent: "use-query-strip",
-        template: "widget",
-      });
-
-      expect(runService.generate).not.toHaveBeenCalled();
-      expect(readExitCode()).toBe(1);
-      expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected the command line",
-        undefined,
-        {
-          reason: expect.stringContaining(
-            `No unit named use-query-strip under ${scope}`,
-          ) as string,
-        },
-      );
-    });
-
-    it("reports a thrown value that is not an error", async () => {
-      const resolveParentDirectory = vi
-        .spyOn(ParentService.prototype, "resolveParentDirectory")
-        .mockImplementation(() => {
-          const reason: unknown = "unreadable";
-
-          throw reason;
-        });
-
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        directory: readScopeRoot(),
-        parent: "use-query-strip",
-        template: "widget",
-      });
-      resolveParentDirectory.mockRestore();
-
-      expect(readExitCode()).toBe(1);
-      expect(commandLogger.error).toHaveBeenCalledWith(
-        "🚫 Rejected the command line",
-        undefined,
-        { reason: "unreadable" },
-      );
     });
 
     it("writes the files it generated to stdout, and logs them as data", async () => {

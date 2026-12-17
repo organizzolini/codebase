@@ -49,6 +49,8 @@ export type GenerateOutcome = GeneratedRun | RejectedRun;
 export interface GenerateRunArguments {
   readonly configurationPath: string;
   readonly directory?: string | undefined;
+  /** Existing unit under the directory to nest the new one in. */
+  readonly parent?: string | undefined;
   /** The command line, unparsed, since a template's inputs are known only once it is chosen. */
   readonly rawArguments: string[];
   readonly template?: string | undefined;

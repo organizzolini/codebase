@@ -72,6 +72,32 @@ describe(ParentService, () => {
     );
   });
 
+  it("places a unit of another kind in that kind's folder", () => {
+    const mixed = readerOf([
+      "app/src/components/search/search.tsx",
+      "app/src/components/search/hooks/use-query/use-query.ts",
+    ]);
+    const shared = { childFolder: "hooks", reader: mixed, scopeRoot };
+
+    expect(
+      service.resolveParentDirectory({ ...shared, parent: "search" }),
+    ).toBe("app/src/components/search/hooks");
+    expect(
+      service.resolveParentDirectory({ ...shared, parent: "use-query" }),
+    ).toBe("app/src/components/search/hooks/use-query/hooks");
+  });
+
+  it.each([
+    [["src/components/*", "src/components/**/components/*"], "components"],
+    [["src/components/**/hooks/use-*"], "hooks"],
+    [["src/components/**/hooks/*/use-*.ts"], "hooks"],
+    [["src/components/card"], undefined],
+    [["*"], undefined],
+    [undefined, undefined],
+  ])("reads the folder new units sit in from %j", (patterns, expected) => {
+    expect(service.resolveChildFolder(patterns)).toBe(expected);
+  });
+
   it("refuses an unknown parent, naming the scope root", () => {
     expect(() =>
       service.resolveParentDirectory({ parent: "stray", reader, scopeRoot }),
