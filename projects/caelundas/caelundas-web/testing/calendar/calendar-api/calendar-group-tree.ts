@@ -7,21 +7,21 @@ import {
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
-} from "../../../src/hooks/use-group-query/event-groups.constants";
-import { createEventGroupFields } from "../../../src/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { createEventGroupFields } from "../../../src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
+import type { CalendarEventRecord } from "../../../src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type {
+  EventGroupField,
+  EventGroupNode,
+  GroupNodeOption,
+} from "../../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   EventGroupKeyFieldsFragment,
   EventGroupLevelInput,
   EventsQuery,
   TagRootsQuery,
 } from "../../../src/graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../src/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type {
-  EventGroupField,
-  EventGroupNode,
-  GroupNodeOption,
-} from "../../../src/hooks/use-group-query/event-groups.types";
 
 // 🏷️ Types
 

@@ -1,11 +1,11 @@
-import { isOpenAt } from "../../../../../../hooks/use-open-query/open-places.utilities";
+import { isOpenAt } from "../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
 import { formatCalendarDate } from "../../../../hooks/use-calendar-days/calendar-days.utilities";
 
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventGroupNode } from "../../../../../../hooks/use-group-query/event-groups.types";
+} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { BandedGroups, DayGroupsView } from "../../layout-calendar.types";
 
 // 🌎 Public Functions

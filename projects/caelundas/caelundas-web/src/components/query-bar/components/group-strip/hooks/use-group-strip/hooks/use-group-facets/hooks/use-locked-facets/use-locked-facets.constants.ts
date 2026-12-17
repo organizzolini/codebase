@@ -1,8 +1,8 @@
-import type { DerivedPeriodId } from "../../../../../../../../../../hooks/use-group-query/event-groups.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { DerivedPeriodId } from "../../../../../use-group-query/event-groups.types";
 
 // 🔐 Private Constants
 

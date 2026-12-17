@@ -15,7 +15,7 @@ import { useAllDay } from "../../hooks/use-all-day/use-all-day";
 
 import { useLayoutCalendarFittingCount } from "./hooks/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count";
 
-import type { EventGroupNode } from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

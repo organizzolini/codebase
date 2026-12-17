@@ -1,10 +1,6 @@
 import { Tags } from "lucide-react";
 import { createElement, use } from "react";
 
-import {
-  ALL_TAGS_FIELD,
-  DEFAULT_GROUP_LABEL,
-} from "../../../../../../../../hooks/use-group-query/event-groups.constants";
 import { LayoutGroupsContext } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
@@ -12,6 +8,10 @@ import {
   FIRST_FACET_KEY,
   GROUP_PLACEHOLDER,
 } from "../../../../group-strip.constants";
+import {
+  ALL_TAGS_FIELD,
+  DEFAULT_GROUP_LABEL,
+} from "../../../use-group-query/event-groups.constants";
 
 import { useLockedFacets } from "./hooks/use-locked-facets/use-locked-facets";
 

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { TagNode } from "../../../../../../calendar-color-schemes.types";
 import type { UseTagTopsResult } from "./use-tag-tops.types";
 

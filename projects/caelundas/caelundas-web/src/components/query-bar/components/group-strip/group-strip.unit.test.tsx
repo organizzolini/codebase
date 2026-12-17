@@ -16,17 +16,17 @@ import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../testing/render-with-search";
-import { LAYOUT_NAMES } from "../../../../hooks/use-layout-parameters/layout-names.constants";
 import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,
 } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LAYOUT_NAMES } from "../layout-strip/hooks/use-layout-parameters/layout-names.constants";
 
 import { GroupStrip } from "./group-strip";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 
 const FACETS = [

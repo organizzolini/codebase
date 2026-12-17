@@ -1,7 +1,20 @@
-import type { Body, Node } from "../caelundas/caelundas.types";
+import type {
+  symbolByAsteroid,
+  symbolByBody,
+  symbolByDecan,
+  symbolByLunarPhase,
+  symbolByNode,
+  symbolByPlanet,
+  symbolBySign,
+} from "./symbol-ephemeris.constants";
 import type { Moment } from "moment-timezone";
 
 // 🏷️ Types
+
+/**
+ * Asteroids (minor planets) tracked: Ceres, Pallas, Juno, Vesta, Chiron.
+ */
+export type Asteroid = keyof typeof symbolByAsteroid;
 
 /**
  * Time-indexed topocentric horizon positions by ISO timestamp, for rise, set and culmination.
@@ -9,9 +22,14 @@ import type { Moment } from "moment-timezone";
 export type AzimuthElevationEphemeris = Record<string, HorizonPosition>;
 
 /**
- * Sun and Moon. Keep the copy in `caelundas.constants.ts` in step.
+ * Sun and Moon.
  */
 export type AzimuthElevationEphemerisBody = Extract<Body, "moon" | "sun">;
+
+/**
+ * Every celestial body caelundas tracks: planets, asteroids, comets and calculated lunar points.
+ */
+export type Body = keyof typeof symbolByBody;
 
 /** Ecliptic longitude and latitude in degrees, by ISO timestamp. */
 export type CoordinateEphemeris = Record<
@@ -26,6 +44,9 @@ export type CoordinateEphemerisBody = Body;
 
 /** [longitude, latitude] in degrees on the celestial sphere. */
 export type Coordinates = [Longitude, Latitude];
+
+/** 10-degree subdivision of a sign, like "aries 1". */
+export type Decan = keyof typeof symbolByDecan;
 
 /** Distance (AU) and radial speed (AU/day); positive while receding. */
 export type DistanceEphemeris = Record<
@@ -146,6 +167,12 @@ export type Latitude = number;
 /** Ecliptic longitude in degrees, 0° to 360° from vernal equinox. */
 export type Longitude = number;
 
+/** Eight Moon phases, new (0°) through full (180°) and back. */
+export type LunarPhase = keyof typeof symbolByLunarPhase;
+
+/** Lunar nodes and apsides: Moon's orbit crossings and perigee/apogee points. */
+export type Node = keyof typeof symbolByNode;
+
 /**
  * Arguments for minute-level coordinate and feature computations.
  */
@@ -160,6 +187,14 @@ export interface NonNodeBodyMinuteProcessingArguments {
   readonly observerLongitude: number;
   readonly swissEphemerisConstant: number;
 }
+
+/**
+ * Classical and modern planets tracked for ephemeris calculations, including the luminaries.
+ */
+export type Planet = keyof typeof symbolByPlanet;
+
+/** Zodiac sign: a 30-degree tropical segment from the vernal equinox. */
+export type Sign = keyof typeof symbolBySign;
 
 /** Swiss Ephemeris call being computed, named in errors. */
 export interface SwissEphemerisSubject {

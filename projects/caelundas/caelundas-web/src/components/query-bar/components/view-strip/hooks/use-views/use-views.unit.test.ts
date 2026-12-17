@@ -5,7 +5,7 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
-import { EMPTY_EVENT_FILTER } from "../../../../../../hooks/use-filter-query/event-filters.constants";
+import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { useViews } from "./use-views";
 

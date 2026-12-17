@@ -1,10 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import {
-  bodyFromDisplayName,
-  isSign,
-} from "../../../caelundas/caelundas.types";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { TAG_EXTRA_PARENTS } from "../tags/modules/tag-metadata/tag-metadata-parents.constants";
 import { TAG_ROOT } from "../tags/tags.constants";
 
@@ -28,7 +25,9 @@ import type { ClassifiableEvent, TagMap, TagPath } from "../tags/tags.types";
 export class TagPathsService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -41,15 +40,21 @@ export class TagPathsService {
    */
   private dignityPaths(rawTags: ReadonlySet<string>): TagPath[] {
     const planet = [...rawTags]
-      .map((rawTag) => bodyFromDisplayName(rawTag))
+      .map((rawTag) =>
+        this.ephemerisConstantsService.bodyFromDisplayName(rawTag),
+      )
       .find((body) => body !== undefined && body in SIGNS_BY_DIGNITY_BY_PLANET);
     const sign = [...rawTags]
       .map((rawTag) => rawTag.toLowerCase())
-      .find((name) => isSign(name));
+      .find((name) => this.ephemerisConstantsService.isSign(name));
     const dignities =
       planet === undefined ? undefined : SIGNS_BY_DIGNITY_BY_PLANET[planet];
 
-    if (dignities === undefined || sign === undefined || !isSign(sign)) {
+    if (
+      dignities === undefined ||
+      sign === undefined ||
+      !this.ephemerisConstantsService.isSign(sign)
+    ) {
       return [];
     }
 

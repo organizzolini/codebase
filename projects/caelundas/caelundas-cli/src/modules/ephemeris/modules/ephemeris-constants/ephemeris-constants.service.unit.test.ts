@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisUnavailableError } from "../../ephemeris.constants";
+import { bodyDisplayName } from "../../ephemeris.utilities";
+import { bodies } from "../../symbol-ephemeris.constants";
 
 import { EphemerisConstantsService } from "./ephemeris-constants.service";
 
@@ -25,6 +27,35 @@ describe(EphemerisConstantsService, () => {
     it("returns false for other bodies", () => {
       expect(service.isHorizonBody("mars")).toBe(false);
       expect(service.isHorizonBody("north lunar node")).toBe(false);
+    });
+  });
+
+  describe("bodyFromDisplayName", () => {
+    it("inverts bodyDisplayName for every body", () => {
+      for (const body of bodies) {
+        expect(service.bodyFromDisplayName(bodyDisplayName(body))).toBe(body);
+      }
+    });
+
+    it("returns undefined for anything but a canonical display name", () => {
+      expect(service.bodyFromDisplayName("North lunar node")).toBeUndefined();
+      expect(service.bodyFromDisplayName("Forming")).toBeUndefined();
+    });
+  });
+
+  describe("celestial name guards", () => {
+    it("recognizes valid celestial keys", () => {
+      expect(service.isBody("sun")).toBe(true);
+      expect(service.isDecan("1")).toBe(true);
+      expect(service.isLunarPhase("full")).toBe(true);
+      expect(service.isSign("aries")).toBe(true);
+    });
+
+    it("rejects invalid celestial keys", () => {
+      expect(service.isBody("not-a-body")).toBe(false);
+      expect(service.isDecan("4")).toBe(false);
+      expect(service.isLunarPhase("not-a-phase")).toBe(false);
+      expect(service.isSign("not-a-sign")).toBe(false);
     });
   });
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useEventGroupFields } from "./use-event-group-fields";
 
-import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 
 const { getRootGrouping } = renderHook(() => useEventGroupFields()).result
   .current;

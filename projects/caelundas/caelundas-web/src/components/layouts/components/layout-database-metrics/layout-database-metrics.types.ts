@@ -5,8 +5,8 @@ import type {
 import type {
   MetricDirection,
   PageData,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { MetricLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+} from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricsOptions } from "./hooks/use-layout-metrics/use-layout-metrics.types";
 

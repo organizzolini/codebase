@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { usePickedGroup } from "./use-picked-group";
 
-import type { MetricGroup } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   return {

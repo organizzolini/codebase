@@ -1,4 +1,4 @@
-import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LevelPainter } from "../../../../calendar-color-schemes.types";
 
 // 🏷️ Types

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { WEEKDAY_LABELS } from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
+import { WEEKDAY_LABELS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   COLOR_PALETTE,
   HOURS,
@@ -8,7 +8,7 @@ import {
 
 import { useEventGroupLabels } from "./hooks/use-event-group-labels/use-event-group-labels";
 
-import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,

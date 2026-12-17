@@ -1,11 +1,11 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type { UseQueryStripFacetResult } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet.types";
+import type { LayoutName } from "../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   QueryFacetModel,
   QueryMenuModel,
 } from "../../../../../query-strip/query-strip.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { UseGroupStripReplaceResult } from "../use-group-strip-replace/use-group-strip-replace.types";
 import type { UseGroupStripRunsResult } from "../use-group-strip-runs/use-group-strip-runs.types";
 import type { CascaderNode } from "@codebase/presentation";

@@ -2,6 +2,8 @@ import { Check, Column, Entity, Index } from "typeorm";
 
 import { CatalogEntity } from "../facets/facets.entities";
 
+// 🧬 Entities
+
 /**
  * One row of the `measures` table: a thing measured about a group of events, in the catalog only.
  *

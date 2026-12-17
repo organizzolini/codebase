@@ -1,4 +1,4 @@
-import type { EventFilterOption } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterOption } from "../../../use-filter-query/event-filters.types";
 
 // 🏷️ Types
 

@@ -2,7 +2,7 @@ import type { EventGroupLevelInput } from "../../../../graphql/generated/operati
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TimelineRows } from "../../layout-timeline.types";
 import type { GanttColumn } from "@codebase/presentation";
 

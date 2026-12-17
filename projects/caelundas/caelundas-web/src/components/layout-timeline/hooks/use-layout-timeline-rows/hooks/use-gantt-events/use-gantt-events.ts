@@ -1,15 +1,15 @@
 import { useCallback } from "react";
 
-import type { EventLabel } from "../../../../../../hooks/use-event-label/use-event-label.types";
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type {
   PendingGroup,
   RowLayout,
 } from "../../../../layout-timeline.types";
+import type { EventLabel } from "../../../use-event-label/use-event-label.types";
 import type { UseGanttEventsResult } from "./use-gantt-events.types";
 import type { GanttEvent } from "@codebase/presentation";
 

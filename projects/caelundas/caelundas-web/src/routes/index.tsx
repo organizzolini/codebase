@@ -11,9 +11,16 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { loadedKeys } from "../components/layout-empty/hooks/use-grouped-emptiness/calendar-loader.constants";
+import { loadCalendar } from "../components/layout-empty/hooks/use-grouped-emptiness/calendar-loader.utilities";
+import { useGroupedEmptiness } from "../components/layout-empty/hooks/use-grouped-emptiness/use-grouped-emptiness";
 import { LayoutEmpty } from "../components/layout-empty/layout-empty";
 import { LayoutError } from "../components/layout-error/layout-error";
+import { useEventPages } from "../components/layout-groups-provider/hooks/use-event-pages/use-event-pages";
+import { useOpenQuery } from "../components/layout-groups-provider/hooks/use-open-query/use-open-query";
 import { LayoutGroupsProvider } from "../components/layout-groups-provider/layout-groups-provider";
+import { useWidthReload } from "../components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/hooks/use-width-reload/use-width-reload";
+import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
 import {
   CalendarSymbolsContext,
@@ -24,40 +31,33 @@ import { parseAllDayMode } from "../components/layouts/components/layout-calenda
 import { parseCalendarDate } from "../components/layouts/hooks/use-calendar-days/calendar-days.utilities";
 import { Layouts } from "../components/layouts/layouts";
 import { MetricCatalogProvider } from "../components/metric-catalog-provider/metric-catalog-provider";
-import { QueryBar } from "../components/query-bar/query-bar";
-import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
-import { useEventPages } from "../hooks/use-event-pages/use-event-pages";
-import { EMPTY_EVENT_FILTER } from "../hooks/use-filter-query/event-filters.constants";
-import { useFilterQuery } from "../hooks/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../hooks/use-group-query/use-group-query";
-import { loadedKeys } from "../hooks/use-grouped-emptiness/calendar-loader.constants";
-import { loadCalendar } from "../hooks/use-grouped-emptiness/calendar-loader.utilities";
-import { useGroupedEmptiness } from "../hooks/use-grouped-emptiness/use-grouped-emptiness";
-import { useWidthReload } from "../hooks/use-index-parts/hooks/use-wide-viewport/hooks/use-width-reload/use-width-reload";
-import { useIndexParts } from "../hooks/use-index-parts/use-index-parts";
+import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { useFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../components/query-bar/components/group-strip/hooks/use-group-query/use-group-query";
 import {
   createEventGroupFields,
   getCalendarReloadKey,
   validateCalendarSearch,
-} from "../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { LAYOUT_PERIODS } from "../hooks/use-layout-parameters/layout-names.constants";
-import { useLayoutParameters } from "../hooks/use-layout-parameters/use-layout-parameters";
-import { useOpenQuery } from "../hooks/use-open-query/use-open-query";
-import { useSelectQuery } from "../hooks/use-select-query/use-select-query";
-import { useSortQuery } from "../hooks/use-sort-query/use-sort-query";
-import { useUnofferedTags } from "../hooks/use-unoffered-tags/use-unoffered-tags";
+} from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { LAYOUT_PERIODS } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { useLayoutParameters } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
+import { useSelectQuery } from "../components/query-bar/components/select-strip/hooks/use-select-query/use-select-query";
+import { useSortQuery } from "../components/query-bar/components/sort-strip/hooks/use-sort-query/use-sort-query";
+import { useUnofferedTags } from "../components/query-bar/hooks/use-facet-tree/hooks/use-unoffered-tags/use-unoffered-tags";
+import { QueryBar } from "../components/query-bar/query-bar";
+import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
 
+import type { CalendarData } from "../components/layout-empty/hooks/use-grouped-emptiness/calendar-loader.types";
+import type { UseGroupedEmptinessResult } from "../components/layout-empty/hooks/use-grouped-emptiness/use-grouped-emptiness.types";
+import type { PageData } from "../components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { UseEventPagesResult } from "../components/layout-groups-provider/hooks/use-event-pages/use-event-pages.types";
 import type { FilterDateRange } from "../components/query-bar/components/filter-strip/filter-strip.types";
+import type { EventFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { LayoutName } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { UseLayoutParametersResult } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { QuerySortLevel } from "../components/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/query-bar/components/view-strip/view-strip.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { PageData } from "../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { UseEventPagesResult } from "../hooks/use-event-pages/use-event-pages.types";
-import type { EventFilterQuery } from "../hooks/use-filter-query/event-filters.types";
-import type { CalendarData } from "../hooks/use-grouped-emptiness/calendar-loader.types";
-import type { UseGroupedEmptinessResult } from "../hooks/use-grouped-emptiness/use-grouped-emptiness.types";
-import type { LayoutName } from "../hooks/use-layout-parameters/layout-names.types";
-import type { UseLayoutParametersResult } from "../hooks/use-layout-parameters/use-layout-parameters.types";
 
 // 🧭 Route
 

@@ -6,7 +6,7 @@ import { EventMenu } from "../../../../../event-menu/event-menu";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type

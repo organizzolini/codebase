@@ -1,6 +1,6 @@
 import { useTagOption } from "../../../../../../../layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-tag-option/use-tag-option";
 
-import type { EventFilterOption } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterOption } from "../../../use-filter-query/event-filters.types";
 import type {
   AlsoUnder,
   UseFilterTagEditorResult,

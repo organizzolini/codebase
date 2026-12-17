@@ -1,4 +1,4 @@
-import type { LoadedGroup } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { LoadedGroup } from "../../../use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseLayoutPagingProperties } from "./use-layout-paging.types";
 
 // 🌎 Public Functions

@@ -1,5 +1,3 @@
-import { TIMELINE_SCALES } from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.utilities";
 import { DAY_MILLISECONDS } from "../../../../../../../../../layouts/hooks/use-calendar-days/calendar-days.constants";
 import {
   addCalendarDays,
@@ -7,6 +5,8 @@ import {
   parseCalendarDate,
 } from "../../../../../../../../../layouts/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../../../layouts/hooks/use-calendar-days/use-calendar-days";
+import { TIMELINE_SCALES } from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import {
   DATE_PICKER_MODES,
@@ -19,7 +19,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,

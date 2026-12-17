@@ -23,6 +23,7 @@ import {
 } from "../../../testing/support/database";
 import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
 import { tagRepository } from "../../../testing/support/tag-repository";
+import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
@@ -70,7 +71,7 @@ function tagged(
 /** Two minutes: one upsert of over a batch of events took 23 s on a loaded CI run (temporary). */
 const BULK_UPSERT_TIMEOUT_MILLISECONDS = 120_000;
 
-const tagPaths = new TagPathsService();
+const tagPaths = new TagPathsService(new EphemerisConstantsService());
 
 /** Every upsert refreshes the views and facts, over twenty seconds on a loaded CI run. */
 const UPSERT_TIMEOUT_MILLISECONDS = 60_000;

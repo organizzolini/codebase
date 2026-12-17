@@ -1,7 +1,7 @@
 import { createElement, useCallback, useMemo, useState } from "react";
 
-import { useEventLabel } from "../../../../../../hooks/use-event-label/use-event-label";
 import { EventClusterDialog } from "../../../../components/event-cluster-dialog/event-cluster-dialog";
+import { useEventLabel } from "../../../use-event-label/use-event-label";
 
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type {

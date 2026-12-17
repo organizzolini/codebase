@@ -1,22 +1,22 @@
 import {
+  createRootIcon,
+  createTagOptions,
+  describeRoot,
+  listOfferedValues,
+} from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import {
   DERIVED_FIELDS,
   DERIVED_LABELS,
   NUMBER_FIELD_OPERATORS,
   NUMERIC_TAG_NAME,
   TAG_FIELD_OPERATORS,
-} from "../../../../../../../../hooks/use-filter-query/event-filter-fields.constants";
+} from "../../../use-filter-query/event-filter-fields.constants";
 import {
   NUMBER_OPERATORS,
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
   TAG_OPTIONS_EDITOR,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
-import {
-  createRootIcon,
-  createTagOptions,
-  describeRoot,
-  listOfferedValues,
-} from "../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../use-filter-query/event-filters.constants";
 import {
   TAG_ALSO_UNDER,
   TAG_NOTE,
@@ -26,7 +26,7 @@ import type { FacetFieldsFragment } from "../../../../../../../../graphql/genera
 import type {
   EventFilterField,
   EventFilterOption,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+} from "../../../use-filter-query/event-filters.types";
 import type { UseEventFilterFieldsResult } from "./use-event-filter-fields.types";
 
 // 🧩 Hook

@@ -1,24 +1,24 @@
 import { createElement } from "react";
 
-import {
-  DERIVED_PERIOD_ICONS,
-  DERIVED_PERIOD_LABELS,
-} from "../../../../../../../../../../hooks/use-group-query/event-groups.constants";
-import { useLayoutQuery } from "../../../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
+import { useLayoutQuery } from "../../../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import {
   DEFAULT_TIMELINE_SCALE,
   LAYOUT_LABELS,
-} from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.constants";
+} from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { TagIcon } from "../../../../../../../tag-icon/tag-icon";
+import {
+  DERIVED_PERIOD_ICONS,
+  DERIVED_PERIOD_LABELS,
+} from "../../../../../use-group-query/event-groups.constants";
 
 import {
   LOCKED_CALENDAR_GROUPS,
   LOCKED_TIMELINE_GROUPS,
 } from "./use-locked-facets.constants";
 
-import type { DerivedPeriodId } from "../../../../../../../../../../hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QueryFacetModel } from "../../../../../../../query-strip/query-strip.types";
+import type { DerivedPeriodId } from "../../../../../use-group-query/event-groups.types";
 import type { UseLockedFacetsResult } from "./use-locked-facets.types";
 
 // 🧩 Hook

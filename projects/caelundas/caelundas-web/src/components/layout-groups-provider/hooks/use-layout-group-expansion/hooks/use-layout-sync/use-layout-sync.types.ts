@@ -1,4 +1,4 @@
-import type { PageData } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { PageData } from "../../../use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   GroupLevelsQuery,
   RegisteredGroup,

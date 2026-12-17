@@ -5,7 +5,7 @@ import { DAYS_PER_WEEK } from "../../../layout-calendar-month/layout-calendar-mo
 
 import { useMonthFiles } from "./hooks/use-month-files/use-month-files";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   MonthGrid,
   MonthIndex,

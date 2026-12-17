@@ -1,14 +1,14 @@
 // 🏷️ Types
 
 import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../../hooks/use-filter-query/event-filters.types";
-import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   QueryStripModel,
   StripFold,
 } from "../../../query-strip/query-strip.types";
 import type { ResolvedView } from "../../../view-strip/view-strip.types";
 import type { FilterDateRange } from "../../filter-strip.types";
+import type { EventFilterQuery } from "../use-filter-query/event-filters.types";
 
 /**
  * The data's facets, layout, fold, and default filter.

@@ -17,6 +17,8 @@ import { Measure } from "../measures/measures.entities";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * One row of the `metrics` table: a number the interface shows for a group of events, and the root of its expression tree.
  *

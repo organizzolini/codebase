@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { usePickedGroup } from "./hooks/use-picked-group/use-picked-group";
 
-import type { MetricGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 

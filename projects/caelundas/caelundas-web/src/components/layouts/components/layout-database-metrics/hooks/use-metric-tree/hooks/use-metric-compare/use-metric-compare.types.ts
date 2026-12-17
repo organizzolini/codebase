@@ -1,4 +1,4 @@
-import type { MetricGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types

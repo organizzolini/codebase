@@ -20,6 +20,8 @@ import {
 import type { GraphEdgeRow } from "@codebase/persistence";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * The shape every facet shares, so the interface groups, sorts, filters and selects them alike: tags, dimensions, groups, measures and metrics.
  *

@@ -8,7 +8,7 @@ import {
 
 import { useFilterRules } from "./use-filter-rules";
 
-import type { EventFilterField } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterField } from "../../../use-filter-query/event-filters.types";
 
 const {
   canMoveRule,

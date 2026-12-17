@@ -3,7 +3,7 @@ import { QueryStripView } from "../query-strip/query-strip-view";
 import { useSortStrip } from "./hooks/use-sort-strip/use-sort-strip";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 import type { ReactNode } from "react";
 

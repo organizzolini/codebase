@@ -1,0 +1,185 @@
+// 🔐 Private Constants
+
+import { typedObjectKeys } from "../../caelundas-cli.utilities";
+
+import {
+  symbolByMajorAspect,
+  symbolByMinorAspect,
+  symbolBySpecialtyAspect,
+} from "./symbol-aspects.constants";
+
+import type { Body } from "../ephemeris/ephemeris.types";
+
+/** Union of all supported aspect keys from the combined aspect symbol map. */
+const aspectSymbols = {
+  ...symbolByMajorAspect,
+  ...symbolByMinorAspect,
+  ...symbolBySpecialtyAspect,
+} as const;
+
+/**
+ * Maps each major aspect to its exact angle in degrees.
+ */
+const angleByMajorAspect: Record<keyof typeof symbolByMajorAspect, number> = {
+  conjunct: 0,
+  opposite: 180,
+  sextile: 60,
+  square: 90,
+  trine: 120,
+};
+
+/**
+ * Maps each minor aspect to its exact angle in degrees.
+ */
+const angleByMinorAspect: Record<keyof typeof symbolByMinorAspect, number> = {
+  quincunx: 150,
+  semisextile: 30,
+  semisquare: 45,
+  sesquiquadrate: 135,
+};
+
+/** Exact angle in degrees of each specialty aspect. */
+const angleBySpecialtyAspect: Record<
+  keyof typeof symbolBySpecialtyAspect,
+  number
+> = {
+  biquintile: 144,
+  decile: 36,
+  novile: 40,
+  quintile: 72,
+  septile: 51.428_571_428_571_43,
+  tredecile: 108,
+  undecile: 32.727_272_727_272_73,
+};
+
+/** Allowed orb in degrees for each major aspect. */
+const orbByMajorAspect: Record<keyof typeof symbolByMajorAspect, number> = {
+  conjunct: 8,
+  opposite: 8,
+  sextile: 4,
+  square: 6,
+  trine: 6,
+};
+
+/** Allowed orb in degrees for each minor aspect. */
+const orbByMinorAspect: Record<keyof typeof symbolByMinorAspect, number> = {
+  quincunx: 3,
+  semisextile: 2,
+  semisquare: 2,
+  sesquiquadrate: 2,
+};
+
+/** Allowed orb in degrees for each specialty aspect. */
+const orbBySpecialtyAspect: Record<
+  keyof typeof symbolBySpecialtyAspect,
+  number
+> = {
+  biquintile: 2,
+  decile: 1,
+  novile: 1,
+  quintile: 2,
+  septile: 1,
+  tredecile: 1,
+  undecile: 1,
+};
+
+// 🔑 Public Constants
+
+/** Probe step, in minutes, of an aspect search with a fast body. */
+export const ASPECT_SEARCH_FAST_STEP_MINUTES = 360;
+
+/** Probe step, in minutes, when both bodies are slow. */
+export const ASPECT_SEARCH_SLOW_STEP_MINUTES = 1440;
+
+/** Degrees to shift a longitude out of every orb. */
+export const CLIPPED_NEIGHBOR_OFFSETS_DEGREES = [
+  20, 35, 50, 65, 80, 95, 110, 125, 140, 155, 170,
+] as const;
+
+/** Bodies slow enough to probe a day at a time. */
+export const SLOW_ASPECT_BODIES: readonly Body[] = [
+  "chiron",
+  "jupiter",
+  "neptune",
+  "north lunar node",
+  "pluto",
+  "saturn",
+  "uranus",
+];
+
+export const SIMPLE_ASPECT_DETECTORS_TOKEN = "SIMPLE_ASPECT_DETECTORS_TOKEN";
+export const COMPOSITE_ASPECT_DETECTORS_TOKEN =
+  "COMPOSITE_ASPECT_DETECTORS_TOKEN";
+export const PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
+  "PROGRESSIVE_ASPECT_DETECTORS_TOKEN";
+
+/** The three minutes a longitudes window samples, in time order. */
+export const LONGITUDES_WINDOW_INSTANTS = [
+  "previous",
+  "current",
+  "next",
+] as const;
+
+/** Phase word (forming, perfective, dissolving) in an aspect's description. */
+export const PHASE_WORD_PATTERN = / (?:forming|perfective|dissolving)(?= |$)/u;
+
+/**
+ * Aspect lifecycle: forming, perfective at peak, then dissolving.
+ */
+export const aspectPhases = ["forming", "perfective", "dissolving"] as const;
+
+/** Bodies used in aspect calculations; matches ingressBodies. */
+export const aspectBodies = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "lilith",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+  "north lunar node",
+  "lunar apogee",
+] as const;
+
+/** Major aspect names: the five Ptolemaic aspects. */
+export const majorAspects = typedObjectKeys(symbolByMajorAspect);
+
+/**
+ * Array of minor aspect names.
+ * Includes semi-sextile, semi-square, sesquiquadrate, quincunx.
+ */
+export const minorAspects = typedObjectKeys(symbolByMinorAspect);
+
+/** Specialty aspect names, harmonic divisions by 5, 7, 9. */
+export const specialtyAspects = typedObjectKeys(symbolBySpecialtyAspect);
+
+/**
+ * Array of all aspect names.
+ * Combines major, minor, and specialty aspects.
+ */
+export const aspects = typedObjectKeys(aspectSymbols);
+
+/**
+ * Complete mapping of all aspects to their exact angles in degrees.
+ */
+export const angleByAspect: Record<keyof typeof aspectSymbols, number> = {
+  ...angleByMajorAspect,
+  ...angleByMinorAspect,
+  ...angleBySpecialtyAspect,
+};
+
+/** Orb tolerance in degrees for every aspect, used in detection. */
+export const orbByAspect: Record<keyof typeof aspectSymbols, number> = {
+  ...orbByMajorAspect,
+  ...orbByMinorAspect,
+  ...orbBySpecialtyAspect,
+};

@@ -5,7 +5,7 @@ import { DAY_ZOOM, ZOOM } from "../../../../layout-timeline.constants";
 
 import { useLayoutTimelineScale } from "./use-layout-timeline-scale";
 
-import type { TimelineScale } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 describe(useLayoutTimelineScale, () => {
   it("returns its result", () => {

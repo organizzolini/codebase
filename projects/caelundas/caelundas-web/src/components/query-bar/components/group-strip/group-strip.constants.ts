@@ -1,4 +1,4 @@
-import { ALL_TAGS_FIELD } from "../../../../hooks/use-group-query/event-groups.constants";
+import { ALL_TAGS_FIELD } from "./hooks/use-group-query/event-groups.constants";
 
 // 🔐 Private Constants
 

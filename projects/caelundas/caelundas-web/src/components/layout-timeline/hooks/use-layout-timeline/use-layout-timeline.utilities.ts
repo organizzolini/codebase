@@ -1,4 +1,4 @@
-import { CALENDAR_PAGE_SIZE } from "../../../../hooks/use-grouped-emptiness/calendar-loader.constants";
+import { CALENDAR_PAGE_SIZE } from "../../../layout-empty/hooks/use-grouped-emptiness/calendar-loader.constants";
 import { toGroupLevelsQuery } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
 import {
   getLayoutDays,
@@ -6,9 +6,9 @@ import {
 } from "../../../layouts/hooks/use-calendar-days/calendar-days.utilities";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
-import type { TimelineScale } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { GroupLevelsQuery } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { TimelineScale } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🌎 Public Functions

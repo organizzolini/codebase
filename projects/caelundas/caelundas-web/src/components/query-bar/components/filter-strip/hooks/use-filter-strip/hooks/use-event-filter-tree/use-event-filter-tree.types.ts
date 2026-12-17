@@ -4,7 +4,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+} from "../../../use-filter-query/event-filters.types";
 
 /**
  * How a filter tree is read.

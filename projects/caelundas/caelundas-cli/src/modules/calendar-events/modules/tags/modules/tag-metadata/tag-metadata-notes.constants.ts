@@ -1,7 +1,7 @@
 // 🔐 Private Constants
 
-import { signs } from "../../../../../caelundas/caelundas.constants";
-import { SOLAR_INTERVAL_NAMES } from "../../../../../caelundas/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
+import { signs } from "../../../../../ephemeris/symbol-ephemeris.constants";
+import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import {
   ELEMENT_BY_SIGN,
   MARTIAN_SYNODIC_STAGE_BY_PHASE,
@@ -9,7 +9,7 @@ import {
   SYNODIC_STAGE_BY_PHASE,
 } from "../../../tag-paths/tag-dimensions.constants";
 
-import type { Sign } from "../../../../../caelundas/caelundas.types";
+import type { Sign } from "../../../../../ephemeris/ephemeris.types";
 
 /** The animal or figure each sign is drawn as, by sign. */
 const SIGN_FIGURES: Readonly<Record<Sign, string>> = {

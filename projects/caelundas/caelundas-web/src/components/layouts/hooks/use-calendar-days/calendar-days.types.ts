@@ -1,5 +1,5 @@
-import type { DateSpan } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { TimelineScale } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { DateSpan } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { TimelineScale } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

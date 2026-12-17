@@ -1,7 +1,7 @@
-import type { Input } from "../../src/modules/caelundas/modules/input/input.types";
-import type { DetectorFamily } from "../../src/modules/caelundas/modules/perfective/perfective.types";
 // 🏷️ Types
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
+import type { Input } from "../../src/modules/input/input.types";
+import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 
 /** What one sweep of the pipeline detected. */
 export interface PipelineWindow {

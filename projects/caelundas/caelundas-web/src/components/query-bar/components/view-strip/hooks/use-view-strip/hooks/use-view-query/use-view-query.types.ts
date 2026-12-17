@@ -1,4 +1,4 @@
-import type { QueryParameters } from "../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { QueryParameters } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { ViewSelection } from "../../../../view-strip.types";
 
 // 🏷️ Types

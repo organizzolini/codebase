@@ -5,8 +5,8 @@ import { useGanttEvents } from "../../../use-gantt-events/use-gantt-events";
 
 import { useUngroupedRows } from "./use-ungrouped-rows";
 
-import type { EventLabel } from "../../../../../../../../hooks/use-event-label/use-event-label.types";
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventLabel } from "../../../../../use-event-label/use-event-label.types";
 
 const replaced = vi.hoisted(() => ({
   getEventLabel: undefined as
@@ -15,7 +15,7 @@ const replaced = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../../../../../../hooks/use-event-label/use-event-label"),
+  import("../../../../../use-event-label/use-event-label"),
   async (importOriginal) => {
     const original = await importOriginal();
 

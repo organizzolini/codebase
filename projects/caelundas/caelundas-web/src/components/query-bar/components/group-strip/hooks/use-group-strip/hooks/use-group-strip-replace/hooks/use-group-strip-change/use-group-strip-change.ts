@@ -1,9 +1,9 @@
-import { TAG_FIELD_PREFIX } from "../../../../../../../../../../hooks/use-filter-query/event-filters.constants";
-import { resolveEventGrouping } from "../../../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
+import { resolveEventGrouping } from "../../../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useEventGroupFields } from "../../../use-event-group-fields/use-event-group-fields";
 
 import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../use-group-query/event-groups.types";
 import type { UseGroupStripChangeResult } from "./use-group-strip-change.types";
 
 // 🧩 Hook

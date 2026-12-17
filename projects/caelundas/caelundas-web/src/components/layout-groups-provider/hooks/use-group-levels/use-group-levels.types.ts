@@ -5,7 +5,7 @@ import type {
   GroupPageRead,
   LoadedGroup,
   PageData,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../use-event-pages/hooks/use-page-readers/events-api.types";
 
 // 🏷️ Types
 

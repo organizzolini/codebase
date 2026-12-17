@@ -1,9 +1,9 @@
+import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
+import type { UseGroupStripItemsResult } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 import type {
   EventFilterField,
   EventFilterQuery,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
-import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
-import type { UseGroupStripItemsResult } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
+} from "../../../use-filter-query/event-filters.types";
 import type { UseEventFilterFieldsResult } from "../use-event-filter-fields/use-event-filter-fields.types";
 import type { CascaderNode } from "@codebase/presentation";
 

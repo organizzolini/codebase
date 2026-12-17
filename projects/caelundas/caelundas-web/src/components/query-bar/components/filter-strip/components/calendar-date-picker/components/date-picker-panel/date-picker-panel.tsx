@@ -10,7 +10,7 @@ import { DatePickerPeriods } from "./components/date-picker-periods/date-picker-
 import { DatePickerWeeks } from "./components/date-picker-weeks/date-picker-weeks";
 import { useCalendarDatePicker } from "./hooks/use-calendar-date-picker/use-calendar-date-picker";
 
-import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,

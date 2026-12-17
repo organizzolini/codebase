@@ -1,10 +1,10 @@
 import { use, useCallback, useMemo, useReducer } from "react";
 
+import { useLayoutGroupsState } from "../../../../../layouts/components/layout-database-table/hooks/use-layout-groups-state/use-layout-groups-state";
 import {
   listReadGroups,
   readOpenEntry,
-} from "../../../../../../hooks/use-open-query/open-places.utilities";
-import { useLayoutGroupsState } from "../../../../../layouts/components/layout-database-table/hooks/use-layout-groups-state/use-layout-groups-state";
+} from "../../../use-open-query/open-places.utilities";
 import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,

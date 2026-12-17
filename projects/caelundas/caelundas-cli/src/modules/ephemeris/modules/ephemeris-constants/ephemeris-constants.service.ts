@@ -3,17 +3,26 @@ import { constants } from "sweph";
 
 import {
   azimuthElevationBodies,
-  nodes,
-} from "../../../caelundas/caelundas.constants";
-import {
   EphemerisUnavailableError,
   swissEphemerisConstantByAsteroid,
   swissEphemerisConstantByPlanet,
 } from "../../ephemeris.constants";
+import { bodyDisplayName } from "../../ephemeris.utilities";
+import {
+  bodies,
+  lunarPhases,
+  nodes,
+  signs,
+  symbolByDecan,
+} from "../../symbol-ephemeris.constants";
 
-import type { Body, Node } from "../../../caelundas/caelundas.types";
 import type {
   AzimuthElevationEphemerisBody,
+  Body,
+  Decan,
+  LunarPhase,
+  Node,
+  Sign,
   SwissEphemerisSubject,
 } from "../../ephemeris.types";
 
@@ -28,6 +37,9 @@ export class EphemerisConstantsService {
 
   // 🔐 Private Fields
 
+  private readonly bodyByDisplayName: ReadonlyMap<string, Body> = new Map(
+    bodies.map((body) => [bodyDisplayName(body), body]),
+  );
   private readonly horizonBodySet: ReadonlySet<string> = new Set<string>(
     azimuthElevationBodies,
   );
@@ -59,6 +71,14 @@ export class EphemerisConstantsService {
   }
 
   /**
+   * Inverts `bodyDisplayName`: returns the body a display name belongs to, or
+   * `undefined` when the name is not a body's canonical display name.
+   */
+  public bodyFromDisplayName(displayName: string): Body | undefined {
+    return this.bodyByDisplayName.get(displayName);
+  }
+
+  /**
    * Looks up the Swiss Ephemeris constant for a non-node body; throws when none
    * exists or comets are requested.
    */
@@ -81,6 +101,20 @@ export class EphemerisConstantsService {
   }
 
   /**
+   * Narrows an arbitrary string to the `Body` union at runtime.
+   */
+  public isBody(body: string): body is Body {
+    return (bodies as readonly string[]).includes(body);
+  }
+
+  /**
+   * Narrows an arbitrary string to the `Decan` union at runtime.
+   */
+  public isDecan(decan: string): decan is Decan {
+    return Object.hasOwn(symbolByDecan, decan);
+  }
+
+  /**
    * Checks whether a body gets a horizon (azimuth/elevation) ephemeris: the Sun or the Moon.
    */
   public isHorizonBody(body: string): body is AzimuthElevationEphemerisBody {
@@ -88,9 +122,23 @@ export class EphemerisConstantsService {
   }
 
   /**
+   * Narrows an arbitrary string to the `LunarPhase` union at runtime.
+   */
+  public isLunarPhase(lunarPhase: string): lunarPhase is LunarPhase {
+    return (lunarPhases as readonly string[]).includes(lunarPhase);
+  }
+
+  /**
    * Checks whether a body string represents a lunar node or other specialized node.
    */
   public isNode(body: string): body is Node {
     return this.nodeSet.has(body);
+  }
+
+  /**
+   * Narrows an arbitrary string to the `Sign` union at runtime.
+   */
+  public isSign(sign: string): sign is Sign {
+    return (signs as readonly string[]).includes(sign);
   }
 }

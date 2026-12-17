@@ -1,8 +1,8 @@
-import { isComparing } from "../../hooks/use-group-query/event-group-layouts.utilities";
-import { useLayouts } from "../../hooks/use-index-parts/hooks/use-layouts/use-layouts";
-import { DEFAULT_TIMELINE_SCALE } from "../../hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutTimeline } from "../layout-timeline/layout-timeline";
+import { useLayouts } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layouts/use-layouts";
+import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
+import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import {
   EDGE_CLASS_NAMES,
@@ -27,14 +27,14 @@ import type {
   CalendarEventRecord,
   PageData,
   PageQuery,
-} from "../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventFilterQuery } from "../../hooks/use-filter-query/event-filters.types";
+} from "../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
+import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
+import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../hooks/use-layout-parameters/layout-names.types";
-import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
+} from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";

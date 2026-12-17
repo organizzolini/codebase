@@ -1,13 +1,13 @@
 import type {
-  LayoutName,
-  TimelineScale,
-} from "../../../../hooks/use-layout-parameters/layout-names.types";
-import type {
   CalendarDatePickerBinding,
   DateRangeValue,
 } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { UseCalendarDatePickerResult } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker.types";
 import type { FilterDateRange } from "../../../query-bar/components/filter-strip/filter-strip.types";
+import type {
+  LayoutName,
+  TimelineScale,
+} from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 

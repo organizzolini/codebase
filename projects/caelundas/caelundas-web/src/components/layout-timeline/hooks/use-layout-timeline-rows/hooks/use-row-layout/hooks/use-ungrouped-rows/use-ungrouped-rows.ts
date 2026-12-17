@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
-import { useEventLabel } from "../../../../../../../../hooks/use-event-label/use-event-label";
 import { ALL_EVENTS_ROW } from "../../../../../../layout-timeline.constants";
+import { useEventLabel } from "../../../../../use-event-label/use-event-label";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TimelineBar } from "../../../../../../components/event-timeline/event-timeline.types";
 import type { TimelineRows } from "../../../../../../layout-timeline.types";
 import type {

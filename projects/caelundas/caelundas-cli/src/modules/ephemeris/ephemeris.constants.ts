@@ -3,25 +3,50 @@
 import { constants, set_ephe_path } from "sweph";
 
 import {
-  azimuthElevationBodies,
-  bodies,
-  distanceBodies,
-  illuminationBodies,
-} from "../caelundas/caelundas.constants";
-import {
   DOWNLOAD_COMMAND,
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
 } from "../ephemeris-download/ephemeris-download.constants";
 
-import type { Asteroid, Node, Planet } from "../caelundas/caelundas.types";
+import { bodies } from "./symbol-ephemeris.constants";
+
 import type {
+  Asteroid,
   AzimuthElevationEphemerisBody,
+  DistanceEphemerisBody,
   EphemerisNeeds,
+  IlluminationEphemerisBody,
+  Node,
+  Planet,
   SwissEphemerisSubject,
 } from "./ephemeris.types";
 
 // 🔑 Public Constants
+
+/** Bodies queried for azimuth/elevation, for rise, set, and culmination. */
+export const azimuthElevationBodies: AzimuthElevationEphemerisBody[] = [
+  "sun",
+  "moon",
+];
+
+/** Bodies queried for illumination; Moon phases use elongation instead. */
+export const illuminationBodies: IlluminationEphemerisBody[] = [
+  "mercury",
+  "venus",
+  "mars",
+];
+
+/**
+ * Bodies queried for distance ephemeris.
+ * Used for apsis, phase and eclipse detection.
+ */
+export const distanceBodies: DistanceEphemerisBody[] = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+];
 
 /** Every body, and every feature's bodies: what a sweep of all families needs. */
 export const allEphemerisNeeds: EphemerisNeeds = {

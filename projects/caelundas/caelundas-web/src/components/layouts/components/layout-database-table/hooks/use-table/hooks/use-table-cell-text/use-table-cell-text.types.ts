@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseDurationSpanResult } from "../../../../../../hooks/use-duration-span/use-duration-span.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { UseTableCellsResult } from "../use-table-cells/use-table-cells.types";

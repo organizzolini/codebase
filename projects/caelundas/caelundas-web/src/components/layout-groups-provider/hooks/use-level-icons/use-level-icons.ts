@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { DERIVED_GROUP_ICONS } from "../../../../hooks/use-group-query/event-groups.constants";
+import { DERIVED_GROUP_ICONS } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import type { UseLevelIconsResult } from "./use-level-icons.types";
 

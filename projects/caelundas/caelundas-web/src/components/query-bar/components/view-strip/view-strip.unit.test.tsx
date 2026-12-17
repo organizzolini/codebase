@@ -16,15 +16,15 @@ import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../../../../hooks/use-filter-query/event-filters.constants";
+import { EMPTY_EVENT_FILTER } from "../filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { useViewStrip } from "./hooks/use-view-strip/use-view-strip";
 import { useViews } from "./hooks/use-views/use-views";
 import { ViewStrip } from "./view-strip";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
-import type { UrlSort } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import type { EventFilterQuery } from "../filter-strip/hooks/use-filter-query/event-filters.types";
+import type { UrlSort } from "../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 const FACETS = [
   facet({

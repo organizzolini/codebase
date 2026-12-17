@@ -11,7 +11,7 @@ import { useFilterCascader } from "../use-filter-cascader/use-filter-cascader";
 
 import { useFilterValue } from "./use-filter-value";
 
-import type { EventFilterField } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterField } from "../../../use-filter-query/event-filters.types";
 
 const CASCADER = renderHook(() => useFilterCascader()).result.current;
 const { createValueMenu, createValueSegment } = renderHook(() =>

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { ALL_TAGS_FIELD } from "../../../../../../hooks/use-group-query/event-groups.constants";
+import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 import { useEventColors } from "../use-event-colors/use-event-colors";
 
@@ -11,7 +11,7 @@ import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
 import { useTagOption } from "./hooks/use-tag-option/use-tag-option";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   ColorScheme,
   LevelPainter,

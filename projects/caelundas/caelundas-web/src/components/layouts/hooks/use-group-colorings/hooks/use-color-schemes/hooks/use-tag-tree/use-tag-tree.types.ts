@@ -1,4 +1,4 @@
-import type { EventFilterOption } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterOption } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { TagNode } from "../../../../calendar-color-schemes.types";
 
 // 🏷️ Types

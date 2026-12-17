@@ -3,12 +3,12 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../../../../../hooks/use-group-query/event-groups.types";
-import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
+} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupsValue } from "../../layout-calendar.types";
 
 // 🏷️ Types

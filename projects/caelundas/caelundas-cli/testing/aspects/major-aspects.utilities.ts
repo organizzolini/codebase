@@ -1,13 +1,14 @@
 import { LoggerService } from "@codebase/observability";
 
-import { AspectsUtilitiesService } from "../../src/modules/caelundas/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
-import { AspectEphemerisService } from "../../src/modules/caelundas/modules/aspects/modules/aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
-import { ProgressiveAspectService } from "../../src/modules/caelundas/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
-import { MajorAspectsService } from "../../src/modules/caelundas/modules/aspects/modules/major-aspects/major-aspects.service";
-import { MajorAspectEventService } from "../../src/modules/caelundas/modules/aspects/modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
-import { MajorAspectProgressiveService } from "../../src/modules/caelundas/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service";
-import { ProgressiveUtilitiesService } from "../../src/modules/caelundas/modules/progressive-utilities/progressive-utilities.service";
+import { AspectsUtilitiesService } from "../../src/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
+import { AspectEphemerisService } from "../../src/modules/aspects/modules/aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { ProgressiveAspectService } from "../../src/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
+import { MajorAspectsService } from "../../src/modules/aspects/modules/major-aspects/major-aspects.service";
+import { MajorAspectEventService } from "../../src/modules/aspects/modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
+import { MajorAspectProgressiveService } from "../../src/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service";
+import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../src/modules/ephemeris/modules/math/math.service";
+import { ProgressiveUtilitiesService } from "../../src/modules/progressive-utilities/progressive-utilities.service";
 
 import type { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
 
@@ -30,6 +31,8 @@ export function createMajorAspectsService(
     new MajorAspectProgressiveService(
       new ProgressiveAspectService(new LoggerService()),
       new ProgressiveUtilitiesService(new LoggerService()),
+      new EphemerisConstantsService(),
+      aspectsUtilitiesService,
     ),
   );
 }

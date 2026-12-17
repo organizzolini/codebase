@@ -5,7 +5,7 @@ import { createSearchWrapper } from "../../../../../../../../../../../testing/re
 
 import { useLockedFacets } from "./use-locked-facets";
 
-import type { LayoutName } from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 async function renderLocked(
   layout: LayoutName,

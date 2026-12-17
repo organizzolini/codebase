@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef as useReference, useState } from "react";
 import { getLayoutDays } from "../use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
 
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { LayoutDaysOptions } from "../use-calendar-days/calendar-days.types";
 import type {
   ToolbarNavigation,

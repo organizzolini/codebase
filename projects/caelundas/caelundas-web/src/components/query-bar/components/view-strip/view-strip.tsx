@@ -4,7 +4,7 @@ import { useViewStrip } from "./hooks/use-view-strip/use-view-strip";
 import { useViews } from "./hooks/use-views/use-views";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterQuery } from "../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

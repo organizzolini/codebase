@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
+
 import { TagPathsService } from "./tag-paths.service";
 
 /**
@@ -9,7 +11,7 @@ import { TagPathsService } from "./tag-paths.service";
 @Module({
   controllers: [],
   exports: [TagPathsService],
-  imports: [],
+  imports: [EphemerisConstantsModule],
   providers: [TagPathsService],
 })
 export class TagPathsModule {}

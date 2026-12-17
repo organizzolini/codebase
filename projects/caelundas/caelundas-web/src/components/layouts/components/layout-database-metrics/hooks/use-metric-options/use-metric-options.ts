@@ -1,11 +1,11 @@
 import { createElement, useCallback } from "react";
 
-import { isMetricLayout } from "../../../../../../hooks/use-layout-parameters/layout-names.utilities";
+import { isMetricLayout } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { TagIcon } from "../../../../../query-bar/components/tag-icon/tag-icon";
 import { METRIC_BRANCHES } from "../../layout-database-metrics.constants";
 
 import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 import type { UseMetricOptionsResult } from "./use-metric-options.types";
 import type { CascaderNode } from "@codebase/presentation";

@@ -6,7 +6,7 @@ import { TagIconsContext } from "../../../../../tag-lead/tag-lead-icons.constant
 
 import { TableTagCell } from "./table-tag-cell";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
 const RECORD: CalendarEventRecord = {

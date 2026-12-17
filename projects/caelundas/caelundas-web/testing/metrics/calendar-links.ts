@@ -1,5 +1,5 @@
+import type { LayoutName } from "../../src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
-import type { LayoutName } from "../../src/hooks/use-layout-parameters/layout-names.types";
 
 /** What a grouped link holds beyond its layout. */
 export interface LevelsLinkOptions {

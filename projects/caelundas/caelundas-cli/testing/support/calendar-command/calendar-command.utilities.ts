@@ -7,15 +7,15 @@ import { vi } from "vitest";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "../../../src/caelundas-cli.constants";
-import { CaelundasCommand } from "../../../src/modules/caelundas/caelundas.command";
-import { InputModule } from "../../../src/modules/caelundas/modules/input/input.module";
-import { PerfectiveService } from "../../../src/modules/caelundas/modules/perfective/perfective.service";
-import { ProgressiveService } from "../../../src/modules/caelundas/modules/progressive/progressive.service";
 import { CalendarEventsModule } from "../../../src/modules/calendar-events/calendar-events.module";
+import { DetectEventsCommand } from "../../../src/modules/detect-events/detect-events.command";
 import { EphemerisService } from "../../../src/modules/ephemeris/ephemeris.service";
+import { InputModule } from "../../../src/modules/input/input.module";
+import { PerfectiveService } from "../../../src/modules/perfective/perfective.service";
+import { ProgressiveService } from "../../../src/modules/progressive/progressive.service";
 
-import type { Input } from "../../../src/modules/caelundas/modules/input/input.types";
 import type { DetectedCalendarEvent } from "../../../src/modules/calendar-events/calendar-events.types";
+import type { Input } from "../../../src/modules/input/input.types";
 import type { CalendarCommandRun } from "./calendar-command.types";
 import type { NestApplicationOptions } from "@nestjs/common";
 
@@ -62,7 +62,7 @@ export async function runCalendarCommand(
       InputModule,
     ],
     providers: [
-      CaelundasCommand,
+      DetectEventsCommand,
       {
         provide: EphemerisService,
         useValue: { verifyFiles: (): void => undefined },
@@ -97,7 +97,7 @@ export async function runCalendarCommand(
   );
 
   try {
-    await context.get(CaelundasCommand).run();
+    await context.get(DetectEventsCommand).run();
   } finally {
     await context.close();
   }

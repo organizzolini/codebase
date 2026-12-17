@@ -7,7 +7,7 @@ import { useTableCellText } from "./hooks/use-table-cell-text/use-table-cell-tex
 import { useTableCells } from "./hooks/use-table-cells/use-table-cells";
 import { useTableColumns } from "./hooks/use-table-columns/use-table-columns";
 
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { DayRange } from "../../layout-database-table.types";
 import type { UseTableResult } from "./use-table.types";
 

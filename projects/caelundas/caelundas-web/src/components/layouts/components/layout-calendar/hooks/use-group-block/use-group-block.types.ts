@@ -1,4 +1,4 @@
-import type { EventGroupNode } from "../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   GroupSpan,
   PlacedSpan,

@@ -1,7 +1,7 @@
 import { groupKey } from "./calendar-builders";
 
+import type { CalendarEventRecord } from "../../src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { EventGroupKeyFieldsFragment } from "../../src/graphql/generated/operations";
-import type { CalendarEventRecord } from "../../src/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 /**
  * An event record from its id, its span and the tag roots it falls under, for the views' tests.

@@ -1,6 +1,6 @@
 import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../../hooks/use-filter-query/event-filters.types";
-import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
+import type { LayoutName } from "../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   QueryStripModel,
   StripFold,

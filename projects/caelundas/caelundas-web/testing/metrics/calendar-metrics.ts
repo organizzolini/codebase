@@ -1,8 +1,8 @@
+import type { EventGroupNode } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   MetricsInput,
   MetricsQuery,
 } from "../../src/graphql/generated/operations";
-import type { EventGroupNode } from "../../src/hooks/use-group-query/event-groups.types";
 
 // A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1), and Alpha's first group in two more (3 and 1).
 

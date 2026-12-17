@@ -9,7 +9,7 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 
 import { CalendarMonthCell } from "./calendar-month-cell";
 
-import type { LoadedGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { LoadedGroup } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { BandedGroups } from "../../../../layout-calendar.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
 import type { ReactNode } from "react";

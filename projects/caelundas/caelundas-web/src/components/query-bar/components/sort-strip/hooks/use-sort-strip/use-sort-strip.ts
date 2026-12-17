@@ -1,12 +1,12 @@
 import { ArrowUpDown } from "lucide-react";
 import { useMemo } from "react";
 
-import { useSelectQuery } from "../../../../../../hooks/use-select-query/use-select-query";
-import { useSortQuery } from "../../../../../../hooks/use-sort-query/use-sort-query";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { useFacetTree } from "../../../../hooks/use-facet-tree/use-facet-tree";
 import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-query-strip-facet";
+import { useSelectQuery } from "../../../select-strip/hooks/use-select-query/use-select-query";
 import { DEFAULT_SORTS, TITLE } from "../../sort-strip.constants";
+import { useSortQuery } from "../use-sort-query/use-sort-query";
 
 import { useSortFacets } from "./hooks/use-sort-facets/use-sort-facets";
 import { useSortLevels } from "./hooks/use-sort-levels/use-sort-levels";

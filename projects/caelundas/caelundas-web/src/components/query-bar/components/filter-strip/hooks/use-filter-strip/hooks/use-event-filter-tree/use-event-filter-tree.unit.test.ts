@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useEventFilterTree } from "./use-event-filter-tree";
 
-import type { EventFilterQuery } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterQuery } from "../../../use-filter-query/event-filters.types";
 
 const { countActiveEventFilterRules, isSameEventFilter, omitDraftRules } =
   renderHook(() => useEventFilterTree()).result.current;

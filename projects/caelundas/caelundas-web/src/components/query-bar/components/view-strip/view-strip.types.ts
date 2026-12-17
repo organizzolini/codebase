@@ -2,8 +2,8 @@ import type {
   EventGroupLevelInput,
   ViewFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
-import type { UrlSort } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import type { EventFilterQuery } from "../filter-strip/hooks/use-filter-query/event-filters.types";
+import type { UrlSort } from "../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 // 🏷️ Types
 

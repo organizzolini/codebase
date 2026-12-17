@@ -4,7 +4,7 @@ import { NO_EVENTS } from "../../../../components/layout-calendar-week/layout-ca
 
 import { useCalendarLoader } from "./hooks/use-calendar-loader/use-calendar-loader";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { CalendarEventsContext } from "../../../../components/layout-calendar-week/layout-calendar-week.types";
 import type { UseEventCalendarEventsResult } from "./use-event-calendar-events.types";
 import type { CalendarEvent } from "@codebase/presentation";

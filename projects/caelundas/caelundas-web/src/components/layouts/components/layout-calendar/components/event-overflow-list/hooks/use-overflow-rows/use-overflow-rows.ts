@@ -4,7 +4,7 @@ import { useEventRowHeight } from "../../../../../../../layout-timeline/componen
 import { addCalendarDays } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { useTable } from "../../../../../layout-database-table/hooks/use-table/use-table";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { DayRange } from "../../../../../layout-database-table/layout-database-table.types";
 import type {
   OverflowRow,

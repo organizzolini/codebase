@@ -15,9 +15,9 @@ import { useFilterValue } from "../use-filter-value/use-filter-value";
 
 import { useFilterFacets } from "./use-filter-facets";
 
-import type { EventFilterQuery } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type { StripFold } from "../../../../../query-strip/query-strip.types";
 import type { FilterDateRange } from "../../../../filter-strip.types";
+import type { EventFilterQuery } from "../../../use-filter-query/event-filters.types";
 
 const CASCADER = renderHook(() => useFilterCascader()).result.current;
 const FIELDS = renderHook(() =>

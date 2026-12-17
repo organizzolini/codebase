@@ -1,6 +1,6 @@
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../caelundas/caelundas.types";
+import { bodyDisplayName } from "../../../ephemeris/ephemeris.utilities";
 import { TAG_ROOT } from "../tags/tags.constants";
 
 import {
@@ -11,7 +11,7 @@ import {
   SYNODIC_STAGE_BY_PHASE,
 } from "./tag-dimensions.constants";
 
-import type { Body, Sign } from "../../../caelundas/caelundas.types";
+import type { Body, Sign } from "../../../ephemeris/ephemeris.types";
 import type { TagMap, TagPath } from "../tags/tags.types";
 
 /** The one node a body's raw tag stands for, under its class. */

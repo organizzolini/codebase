@@ -10,7 +10,6 @@
     "generator:nestjs-graphql-application",
     "language:graphql",
     "language:typescript",
-    "layout:nested",
     "type:application"
   ],
   "targets": {

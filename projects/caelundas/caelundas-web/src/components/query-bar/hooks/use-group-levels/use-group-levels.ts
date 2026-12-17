@@ -1,20 +1,20 @@
 import { createElement, useCallback } from "react";
 
-import { isMetricLayout } from "../../../../hooks/use-layout-parameters/layout-names.utilities";
 import { useEventGroupTags } from "../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
 import {
   COLOR_HINT,
   TAG_PARENT,
 } from "../../components/group-strip/group-strip.constants";
+import { isMetricLayout } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { TagIcon } from "../../components/tag-icon/tag-icon";
 
 import type {
   EventGroupLevelInput,
   FacetValueFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
+import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
 

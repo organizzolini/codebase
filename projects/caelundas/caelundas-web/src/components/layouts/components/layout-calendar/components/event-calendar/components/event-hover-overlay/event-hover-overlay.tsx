@@ -1,6 +1,6 @@
 import { EventTooltip } from "./components/event-tooltip/event-tooltip";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

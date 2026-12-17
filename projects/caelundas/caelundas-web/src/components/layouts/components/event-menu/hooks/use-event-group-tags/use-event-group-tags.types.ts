@@ -2,7 +2,7 @@ import type { FacetValueFieldsFragment } from "../../../../../../graphql/generat
 import type {
   EventGroupField,
   TagSummary,
-} from "../../../../../../hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 
 // 🏷️ Types
 

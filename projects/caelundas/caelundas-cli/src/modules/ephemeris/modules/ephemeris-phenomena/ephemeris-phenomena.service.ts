@@ -5,8 +5,7 @@ import { SWISS_EPHEMERIS_FLAGS } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
 
-import type { Body, Node } from "../../../caelundas/caelundas.types";
-import type { IlluminationEphemeris } from "../../ephemeris.types";
+import type { Body, IlluminationEphemeris, Node } from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
 
 /**

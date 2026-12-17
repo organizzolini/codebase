@@ -1,6 +1,11 @@
 import { HttpResponse } from "msw";
 
 import {
+  CONSTANTS_CACHE,
+  FACETS_CACHE,
+  PAGES_CACHE,
+} from "../../../src/components/layout-empty/hooks/use-grouped-emptiness/calendar-loader.constants";
+import {
   DatasetDocument,
   EventPageDocument,
   EventsDocument,
@@ -11,11 +16,6 @@ import {
   TagRootsDocument,
   ViewsDocument,
 } from "../../../src/graphql/generated/operations";
-import {
-  CONSTANTS_CACHE,
-  FACETS_CACHE,
-  PAGES_CACHE,
-} from "../../../src/hooks/use-grouped-emptiness/calendar-loader.constants";
 import { caelundasApi } from "../../api/caelundas-api";
 import { serveGraphqlApi } from "../../api/graphql-api";
 import {
@@ -31,6 +31,7 @@ import { answerGroupEvents, answerGroupPages } from "./calendar-group-pages";
 import { buildGroupTree } from "./calendar-group-tree";
 import { orderFixtureEvents } from "./calendar-sort";
 
+import type { EventGroupNode } from "../../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
@@ -46,7 +47,6 @@ import type {
   TagRootsQueryVariables,
   ViewsQuery,
 } from "../../../src/graphql/generated/operations";
-import type { EventGroupNode } from "../../../src/hooks/use-group-query/event-groups.types";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
 
 /**

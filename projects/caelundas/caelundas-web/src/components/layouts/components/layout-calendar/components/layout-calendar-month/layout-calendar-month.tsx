@@ -9,7 +9,7 @@ import { WeekNavigation } from "../week-navigation/week-navigation";
 
 import { useSpanningEvents } from "./hooks/use-spanning-events/use-spanning-events";
 
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { GroupLevelsQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../hooks/use-layout-calendar/use-layout-calendar.types";

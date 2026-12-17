@@ -8,8 +8,8 @@ import type {
   EventPageRead,
   GroupNodeRead,
   GroupPageRead,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type * as EventsApi from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+} from "../use-event-pages/hooks/use-page-readers/events-api.types";
+import type * as EventsApi from "../use-event-pages/hooks/use-page-readers/events-api.utilities";
 import type { GroupLevelsQuery } from "./use-group-levels.types";
 import type * as GroupPagesApi from "./use-group-levels.utilities";
 
@@ -19,7 +19,7 @@ const { findEventPage, findGroupPages } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities"),
+  import("../use-event-pages/hooks/use-page-readers/events-api.utilities"),
   async (importOriginal) => ({ ...(await importOriginal()), findEventPage }),
 );
 

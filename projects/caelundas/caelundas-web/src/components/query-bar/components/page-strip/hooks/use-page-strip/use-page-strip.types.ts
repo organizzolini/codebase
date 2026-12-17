@@ -1,4 +1,4 @@
-import type { PageData } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { PageData } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { QueryMenuOptionChoice } from "../../../../../query-menu-tree/components/query-menu-option-button-group/query-menu-option-button-group.types";
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { ReactNode } from "react";

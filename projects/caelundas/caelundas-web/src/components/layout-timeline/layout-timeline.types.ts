@@ -1,4 +1,4 @@
-import type { LoadedGroup } from "../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { LoadedGroup } from "../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 

@@ -1,16 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
-import { typedFromEntries } from "../../../caelundas/caelundas.types";
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "../ephemeris-coordinate/ephemeris-coordinate.service";
 import { EphemerisHorizonService } from "../ephemeris-horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "../ephemeris-phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
 
-import type { Body, Node } from "../../../caelundas/caelundas.types";
 import type {
   AzimuthElevationEphemeris,
   AzimuthElevationEphemerisBody,
+  Body,
   CoordinateEphemeris,
   DistanceEphemeris,
   DistanceEphemerisBody,
@@ -19,6 +18,7 @@ import type {
   EphemerisFeatureSets,
   IlluminationEphemeris,
   IlluminationEphemerisBody,
+  Node,
   NonNodeBodyMinuteProcessingArguments,
 } from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
@@ -241,14 +241,25 @@ export class EphemerisAggregationService {
     illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
   } {
     return {
-      azimuthElevationEphemerisByBody: typedFromEntries(
+      azimuthElevationEphemerisByBody: this.entriesToRecord(
         allEntries.azimuthEntries,
       ),
-      coordinateEphemerisByBody: typedFromEntries(allEntries.coordinateEntries),
-      distanceEphemerisByBody: typedFromEntries(allEntries.distanceEntries),
-      illuminationEphemerisByBody: typedFromEntries(
+      coordinateEphemerisByBody: this.entriesToRecord(
+        allEntries.coordinateEntries,
+      ),
+      distanceEphemerisByBody: this.entriesToRecord(allEntries.distanceEntries),
+      illuminationEphemerisByBody: this.entriesToRecord(
         allEntries.illuminationEntries,
       ),
     };
+  }
+
+  /**
+   * A typed `Object.fromEntries` that keeps the key union; the cast lives here
+   * so callers need none.
+   */
+  public entriesToRecord<K extends string, V>(entries: [K, V][]): Record<K, V> {
+    // type-coverage:ignore-next-line
+    return Object.fromEntries(entries) as Record<K, V>;
   }
 }

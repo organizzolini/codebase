@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { createEventGroupFields } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   GROUP_COLUMN,
   NO_COLUMNS,

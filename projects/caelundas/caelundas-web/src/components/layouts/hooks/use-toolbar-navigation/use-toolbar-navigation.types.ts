@@ -1,7 +1,7 @@
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../hooks/use-layout-parameters/layout-names.types";
+} from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

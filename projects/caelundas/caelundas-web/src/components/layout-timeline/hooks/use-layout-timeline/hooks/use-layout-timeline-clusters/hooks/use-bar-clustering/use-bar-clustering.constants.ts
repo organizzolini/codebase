@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🔐 Private Constants
 

@@ -7,7 +7,7 @@ import {
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../testing/calendar/calendar-facets";
-import { ALL_TAGS_FIELD } from "../../../../hooks/use-group-query/event-groups.constants";
+import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import { useFacetTree } from "./use-facet-tree";
 
@@ -15,7 +15,7 @@ import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
 

@@ -24,6 +24,8 @@ import {
 import type { Moment } from "moment-timezone";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * One row of the `calendar_events` table: a single astronomical event as detected for one observer location, upserted on its natural key.
  */

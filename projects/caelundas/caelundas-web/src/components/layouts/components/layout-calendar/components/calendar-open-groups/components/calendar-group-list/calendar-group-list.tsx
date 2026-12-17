@@ -3,7 +3,7 @@ import { NAME_TINT_PERCENT } from "../../../../../../hooks/use-name-tint/use-nam
 import { useEventOutline } from "../../../../../../hooks/use-open-groups/hooks/use-event-outline/use-event-outline";
 import { EventCalendar } from "../../../event-calendar/event-calendar";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

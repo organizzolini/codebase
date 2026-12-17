@@ -2,7 +2,7 @@ import type { MetricFieldsFragment } from "../../../../../../../../graphql/gener
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   ChartBarOptions,
   ChartSegment,

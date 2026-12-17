@@ -1,4 +1,4 @@
-import { DERIVED_FIELD_IDS } from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
+import { DERIVED_FIELD_IDS } from "../../../use-filter-query/event-filters.constants";
 
 import type {
   EventFilterField,
@@ -7,7 +7,7 @@ import type {
   EventFilterQuery,
   EventFilterRule,
   EventFilterValue,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+} from "../../../use-filter-query/event-filters.types";
 import type {
   FilterOperatorChange,
   UseFilterRulesResult,

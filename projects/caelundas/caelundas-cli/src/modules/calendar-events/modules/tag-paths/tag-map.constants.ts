@@ -4,28 +4,32 @@ import _ from "lodash";
 
 import {
   aspects,
-  bodies,
-  lunarPhases,
   majorAspects,
   minorAspects,
-  signs,
   specialtyAspects,
-} from "../../../caelundas/caelundas.constants";
-import { bodyDisplayName } from "../../../caelundas/caelundas.types";
-import { MINIMUM_STELLIUM_BODIES } from "../../../caelundas/modules/aspects/modules/stellium/stellium.constants";
-import { SOLAR_INTERVAL_NAMES } from "../../../caelundas/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
-import { eclipseTypeLabelByType } from "../../../caelundas/modules/perfective/modules/eclipses/eclipses.constants";
-import { DECAN_TAG_BY_DECAN } from "../../../caelundas/modules/perfective/modules/ingresses/ingresses.constants";
+} from "../../../aspects/aspects.constants";
+import { MINIMUM_STELLIUM_BODIES } from "../../../aspects/modules/stellium/stellium.constants";
 import {
-  symbolByMartianPhase,
-  symbolByMercurianPhase,
   symbolByQuadrupleAspect,
   symbolByQuintupleAspect,
   symbolBySextupleAspect,
   symbolByStellium,
   symbolByTripleAspect,
+} from "../../../aspects/symbol-aspects.constants";
+import { bodyDisplayName } from "../../../ephemeris/ephemeris.utilities";
+import {
+  bodies,
+  lunarPhases,
+  signs,
+} from "../../../ephemeris/symbol-ephemeris.constants";
+import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
+import { eclipseTypeLabelByType } from "../../../perfective/modules/eclipses/eclipses.constants";
+import { DECAN_TAG_BY_DECAN } from "../../../perfective/modules/ingresses/ingresses.constants";
+import {
+  symbolByMartianPhase,
+  symbolByMercurianPhase,
   symbolByVenusianPhase,
-} from "../../../caelundas/symbol-caelundas.constants";
+} from "../../../perfective/symbol-perfective.constants";
 import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "../tags/tags.constants";
 
 import {

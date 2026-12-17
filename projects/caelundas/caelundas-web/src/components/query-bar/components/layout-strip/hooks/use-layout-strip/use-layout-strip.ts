@@ -1,14 +1,6 @@
 import { LayoutDashboard } from "lucide-react";
 import { createElement } from "react";
 
-import { useLayoutQuery } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import {
-  DEFAULT_TIMELINE_SCALE,
-  LAYOUT_LABELS,
-  TIMELINE_SCALE_LABELS,
-  TIMELINE_SCALES,
-} from "../../../../../../hooks/use-layout-parameters/layout-names.constants";
-import { parseLayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.utilities";
 import {
   LAYOUT_ICONS,
   LAYOUT_MENU_TITLE,
@@ -16,18 +8,26 @@ import {
   SCALE_ICONS,
   VIEW_DESCRIPTIONS,
 } from "../../layout-strip.constants";
+import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
+import {
+  DEFAULT_TIMELINE_SCALE,
+  LAYOUT_LABELS,
+  TIMELINE_SCALE_LABELS,
+  TIMELINE_SCALES,
+} from "../use-layout-parameters/layout-names.constants";
+import { parseLayoutName } from "../use-layout-parameters/layout-names.utilities";
 
 import {
   LAYOUT_GROUPS,
   LAYOUT_PLACEHOLDER,
 } from "./use-layout-strip.constants";
 
-import type { LayoutQueryChange } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query.types";
+import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
+import type { LayoutQueryChange } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../../hooks/use-layout-parameters/layout-names.types";
-import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
+} from "../use-layout-parameters/layout-names.types";
 import type {
   UseLayoutGroup,
   UseLayoutStripProperties,

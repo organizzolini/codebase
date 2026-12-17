@@ -6,10 +6,10 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
-import type { EventGroupField } from "../../../../hooks/use-group-query/event-groups.types";
-import type { GridLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+} from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { EventGroupField } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { GridLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";

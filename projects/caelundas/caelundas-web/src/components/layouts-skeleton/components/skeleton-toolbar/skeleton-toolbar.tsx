@@ -4,7 +4,7 @@ import { useListKeys } from "../../hooks/use-list-keys/use-list-keys";
 
 import { TOOLBAR_FACETS, TOOLBAR_HEIGHTS } from "./skeleton-toolbar.constants";
 
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

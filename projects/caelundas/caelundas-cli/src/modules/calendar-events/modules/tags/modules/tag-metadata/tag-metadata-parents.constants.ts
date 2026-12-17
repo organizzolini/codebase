@@ -3,12 +3,14 @@
 import _ from "lodash";
 
 import {
-  bodies,
   majorAspects,
   minorAspects,
-  signs,
   specialtyAspects,
-} from "../../../../../caelundas/caelundas.constants";
+} from "../../../../../aspects/aspects.constants";
+import {
+  bodies,
+  signs,
+} from "../../../../../ephemeris/symbol-ephemeris.constants";
 import {
   BODY_CLASS_BY_BODY,
   FORTUNE_BY_PLANET,

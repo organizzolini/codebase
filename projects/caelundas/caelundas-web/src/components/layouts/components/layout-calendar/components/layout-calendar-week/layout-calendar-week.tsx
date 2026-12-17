@@ -5,7 +5,7 @@ import {
 
 import { WeekNavigation } from "../week-navigation/week-navigation";
 
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { ReactNode } from "react";

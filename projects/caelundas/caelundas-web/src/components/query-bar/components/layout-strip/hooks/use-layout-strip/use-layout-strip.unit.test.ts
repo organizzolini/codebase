@@ -6,7 +6,7 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 import { useLayoutStrip } from "./use-layout-strip";
 
 import type { RenderedSearch } from "../../../../../../../testing/render-with-search";
-import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseLayoutStripResult } from "./use-layout-strip.types";
 
 /**

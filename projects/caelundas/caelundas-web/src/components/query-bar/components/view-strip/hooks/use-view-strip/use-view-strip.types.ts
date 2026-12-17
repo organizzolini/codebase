@@ -1,5 +1,5 @@
 import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { QueryStripModel } from "../../../query-strip/query-strip.types";
 import type { UseViewsResult } from "../use-views/use-views.types";
 

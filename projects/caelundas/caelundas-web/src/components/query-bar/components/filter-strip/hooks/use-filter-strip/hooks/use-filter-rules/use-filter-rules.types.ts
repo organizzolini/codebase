@@ -6,7 +6,7 @@ import type {
   EventFilterQuery,
   EventFilterRule,
   EventFilterValue,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+} from "../../../use-filter-query/event-filters.types";
 
 /**
  * The operator a rule takes on, and the field that offers it.

@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
-import { createEventGroupFields } from "../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
+import { createEventGroupFields } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useSortLevels } from "../use-sort-levels/use-sort-levels";
 
 import { useSortFacets } from "./use-sort-facets";

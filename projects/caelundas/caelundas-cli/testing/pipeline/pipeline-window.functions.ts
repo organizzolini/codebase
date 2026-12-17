@@ -1,8 +1,8 @@
 import { NestFactory } from "@nestjs/core";
 
-import { inputSchema } from "../../src/modules/caelundas/modules/input/input.constants";
-import { PerfectiveService } from "../../src/modules/caelundas/modules/perfective/perfective.service";
-import { ProgressiveService } from "../../src/modules/caelundas/modules/progressive/progressive.service";
+import { inputSchema } from "../../src/modules/input/input.constants";
+import { PerfectiveService } from "../../src/modules/perfective/perfective.service";
+import { ProgressiveService } from "../../src/modules/progressive/progressive.service";
 
 import { PipelineWindowModule } from "./pipeline-window.module";
 

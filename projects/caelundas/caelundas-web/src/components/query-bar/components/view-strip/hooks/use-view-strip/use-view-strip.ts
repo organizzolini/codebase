@@ -1,12 +1,12 @@
 import { Eye } from "lucide-react";
 import { createElement } from "react";
 
-import { toEventFilterInput } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
-import { EMPTY_EVENT_FILTER } from "../../../../../../hooks/use-filter-query/event-filters.constants";
-import { useFilterQuery } from "../../../../../../hooks/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../../../../../../hooks/use-group-query/use-group-query";
-import { toUrlSorts } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
-import { useSortQuery } from "../../../../../../hooks/use-sort-query/use-sort-query";
+import { toEventFilterInput } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
+import { useFilterQuery } from "../../../filter-strip/hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../../../group-strip/hooks/use-group-query/use-group-query";
+import { toUrlSorts } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { useSortQuery } from "../../../sort-strip/hooks/use-sort-query/use-sort-query";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import {
   CUSTOM_ID,
@@ -18,7 +18,7 @@ import {
 import { useViewQuery } from "./hooks/use-view-query/use-view-query";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
 import type {

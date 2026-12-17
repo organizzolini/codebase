@@ -1,6 +1,6 @@
 import { familyBySummaryPattern } from "./reference-families.constants";
 
-import type { DetectorFamily } from "../../../../src/modules/caelundas/modules/perfective/perfective.types";
+import type { DetectorFamily } from "../../../../src/modules/perfective/perfective.types";
 import type { ReferenceFixture } from "../../../reference/reference-fixtures.types";
 
 // 🌎 Public Functions

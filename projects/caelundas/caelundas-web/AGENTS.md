@@ -68,7 +68,7 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts` sends a generated
+`src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
@@ -81,8 +81,10 @@ The layouts add their data layer. A component folder is a conformetry instance
 renders or calls it: a component renders its children from
 `<component>/components/<child>/`, and a component or hook calls its hooks from
 `<unit>/hooks/<use-child>/`. A unit several others share sits at their nearest
-shared owner, and `src/components/` and `src/hooks/` hold what the route renders
-or calls. A hook never owns a component, and there are no topic folders.
+shared owner, and a hook the route calls sits with the component that most owns its
+concept (`use-filter-query` in the filter strip, `use-layout-parameters` in the layout
+strip). A hook never owns a component, and there are no topic folders: `src/` has no
+`hooks/` folder.
 
 ```text
 src/
@@ -105,11 +107,6 @@ src/
   graphql/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
-  hooks/                         # What the route calls: use-layout-parameters and the four
-                                 # use*Query hooks (filter, group, select, sort), use-event-pages,
-                                 # use-index-parts, use-unoffered-tags, and the hooks several
-                                 # subtrees share (use-event-label, use-display-strip), and
-                                 # use-grouped-emptiness and use-open-query, which only it reads
 testing/
   api/graphql-api.ts             # Serves handlers on the typed link over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
@@ -157,7 +154,7 @@ the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+the ecliptic, both drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
@@ -191,7 +188,7 @@ Page, Select, Group, Sort and Filter, each a labelled row of facets (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The layouts are month, week, day, timeline, table, charts and totals, listed in
-  `src/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
+  `src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
@@ -313,7 +310,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
-- Three widths are told apart, in `useWideViewport` (`src/hooks/use-index-parts/hooks/use-wide-viewport/`): a
+- Three widths are told apart, in `useWideViewport` (`src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/`): a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
@@ -655,7 +652,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
+  by the schemas in `src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -693,7 +690,7 @@ and the title shows whole. The Filter button opens its menu as a popover at each
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/hooks/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
+`src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region
@@ -712,7 +709,7 @@ before measuring: a background tab windows the timeline differently.
 
 ## Key files
 
-- [src/hooks/use-event-pages/hooks/use-page-readers/events-api.types.ts](src/hooks/use-event-pages/hooks/use-page-readers/events-api.types.ts): The event, facet, dataset and period types the views share
-- [src/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts](src/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types.ts](src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types.ts): The event, facet, dataset and period types the views share
+- [src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts](src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

@@ -3,7 +3,7 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
 /**
  * What caelundas is held to, measured rather than assumed.
  *
- * Sixteen frames down `CaelundasCommand.run`, the astronomical-event
+ * Sixteen frames down `DetectEventsCommand.run`, the astronomical-event
  * detection pipeline this application exists to run. Eight is the widest
  * callable: `AnnualSolarCycleEventsService.getSpringEvents` and the rest of
  * the eight-callee set each name the steps of one fixed sequence, so a

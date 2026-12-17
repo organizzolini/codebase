@@ -2,8 +2,8 @@ import { NestFactory } from "@nestjs/core";
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { MonthlyLunarCycleService } from "../../src/modules/caelundas/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
 import { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
+import { MonthlyLunarCycleService } from "../../src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
 import {
   assertReferenceEvents,
   loadReferenceFixture,

@@ -1,15 +1,14 @@
 import { useSyncExternalStore } from "react";
 
-import { useLayoutNames } from "../../hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
-import { useWideViewport } from "../../hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport";
-
 import { REDUCED_MOTION } from "./components/layout-skeleton/layout-skeleton.constants";
 import { SkeletonBody } from "./components/skeleton-body/skeleton-body";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
+import { useLayoutNames } from "./hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
+import { useWideViewport } from "./hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport";
 import { useSkeletonWidth } from "./hooks/use-skeleton-width/use-skeleton-width";
 import { LAYOUTS } from "./layouts-skeleton.constants";
 
-import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

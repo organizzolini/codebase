@@ -1,17 +1,17 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { createElement } from "react";
 
-import { DERIVED_FIELD_IDS } from "../../../../../../../../../../hooks/use-filter-query/event-filters.constants";
 import { FilterFacetDateRange } from "../../../../../../components/filter-facet-date-range/filter-facet-date-range";
+import { DERIVED_FIELD_IDS } from "../../../../../use-filter-query/event-filters.constants";
 import { useEventFilterTree } from "../../../use-event-filter-tree/use-event-filter-tree";
 import { useFilterRules } from "../../../use-filter-rules/use-filter-rules";
 
-import type { EventFilterQuery } from "../../../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type {
   QueryFacetModel,
   QueryMenuModel,
 } from "../../../../../../../query-strip/query-strip.types";
 import type { FilterDateRange } from "../../../../../../filter-strip.types";
+import type { EventFilterQuery } from "../../../../../use-filter-query/event-filters.types";
 import type { UseFilterDateRangeResult } from "./use-filter-date-range.types";
 
 // 🧩 Hook

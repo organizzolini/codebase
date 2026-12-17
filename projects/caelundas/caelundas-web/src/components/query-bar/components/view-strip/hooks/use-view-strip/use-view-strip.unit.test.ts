@@ -6,7 +6,7 @@ import {
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../../../../../../hooks/use-filter-query/event-filters.constants";
+import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { CUSTOM_VIEW_ICON, VIEWS } from "../../view-strip.constants";
 import { useViews } from "../use-views/use-views";
 
@@ -14,7 +14,7 @@ import { useViewStrip } from "./use-view-strip";
 
 import type { RenderedSearch } from "../../../../../../../testing/render-with-search";
 import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { UseViewStripResult } from "./use-view-strip.types";
 
 const FACETS = [

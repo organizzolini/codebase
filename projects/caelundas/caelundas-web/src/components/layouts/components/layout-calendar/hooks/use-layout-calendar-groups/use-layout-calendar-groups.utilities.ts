@@ -1,7 +1,7 @@
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
-} from "../../../../../../hooks/use-group-query/event-groups.constants";
+} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import {
   KEY_FORMATS_BY_FIELD,
@@ -14,11 +14,11 @@ import type {
   EventGroupKeyFieldsFragment,
   EventGroupLevelInput,
 } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../../../../../hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
   KeyedGroupsView,

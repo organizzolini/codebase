@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import { SOLAR_INTERVAL_NAMES } from "../../../caelundas/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
+import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
 /** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
 const SYNODIC_STAGES: readonly string[] = [

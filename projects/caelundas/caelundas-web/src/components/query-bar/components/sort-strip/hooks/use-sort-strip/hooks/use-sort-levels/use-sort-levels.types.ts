@@ -1,8 +1,8 @@
 // 🏷️ Types
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
+import type { LayoutName } from "../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type {
   QuerySortKey,

@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { CalendarEvent } from "@codebase/presentation";
 
 // 🔐 Private Constants

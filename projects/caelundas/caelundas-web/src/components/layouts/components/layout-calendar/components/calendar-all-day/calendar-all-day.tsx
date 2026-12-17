@@ -1,6 +1,6 @@
 import { use, useMemo } from "react";
 
-import { toPlace } from "../../../../../../hooks/use-open-query/open-places.utilities";
+import { toPlace } from "../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
 import { toKeyedGroups } from "../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { usePlaceMode } from "../../hooks/use-place-mode/use-place-mode";
@@ -15,7 +15,7 @@ import { CalendarAllDayControl } from "./components/calendar-all-day-control/cal
 import { CalendarAllDayIcons } from "./components/calendar-all-day-icons/calendar-all-day-icons";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { AllDayColumn, AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";

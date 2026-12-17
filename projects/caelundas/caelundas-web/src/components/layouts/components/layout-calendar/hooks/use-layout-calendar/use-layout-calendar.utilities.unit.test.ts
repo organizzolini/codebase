@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   toEventFilterInput,
   toEventGroupingInput,
-} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 
 import { toCalendarQuery } from "./use-layout-calendar.utilities";
 

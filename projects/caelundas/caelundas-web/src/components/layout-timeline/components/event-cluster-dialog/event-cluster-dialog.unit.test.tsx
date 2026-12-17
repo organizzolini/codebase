@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { EventClusterDialog } from "./event-cluster-dialog";
 
-import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const MEMBER: CalendarEventRecord = {
   color: "#f43f5e",

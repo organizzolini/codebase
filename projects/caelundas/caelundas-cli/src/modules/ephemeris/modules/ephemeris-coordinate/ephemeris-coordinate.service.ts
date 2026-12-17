@@ -12,10 +12,11 @@ import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-cons
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
 import { MathService } from "../math/math.service";
 
-import type { Body, Node } from "../../../caelundas/caelundas.types";
 import type {
+  Body,
   CoordinateEphemeris,
   DistanceEphemeris,
+  Node,
 } from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
 

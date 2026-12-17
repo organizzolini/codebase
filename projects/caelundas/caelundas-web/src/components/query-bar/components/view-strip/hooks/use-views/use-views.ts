@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import {
   EMPTY_EVENT_FILTER,
   TAG_FIELD_PREFIX,
-} from "../../../../../../hooks/use-filter-query/event-filters.constants";
+} from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { OPENING_VIEW_ID, VIEWS } from "../../view-strip.constants";
 
 import type {
@@ -14,8 +14,8 @@ import type {
 import type {
   EventFilterNode,
   EventFilterQuery,
-} from "../../../../../../hooks/use-filter-query/event-filters.types";
-import type { UrlSort } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+} from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
+import type { UrlSort } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type {
   ViewDefinition,
   ViewLevelReference,

@@ -1,8 +1,8 @@
+import type { QueryStripModel } from "../../../query-strip/query-strip.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../../hooks/use-layout-parameters/layout-names.types";
-import type { QueryStripModel } from "../../../query-strip/query-strip.types";
+} from "../use-layout-parameters/layout-names.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types

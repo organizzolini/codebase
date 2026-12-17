@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useEventFormat } from "./use-event-format";
 
-import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const {
   formatDuration,

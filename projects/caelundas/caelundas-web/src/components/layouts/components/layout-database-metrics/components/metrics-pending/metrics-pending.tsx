@@ -4,7 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { LayoutSkeleton } from "../../../../../layouts-skeleton/components/layout-skeleton/layout-skeleton";
 
-import type { MetricLayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { MetricLayoutName } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

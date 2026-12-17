@@ -5,7 +5,7 @@ import { EVENT_ROW_MINIMUM_HEIGHT } from "../../../../../layouts/components/even
 
 import { useClusterRows } from "./use-cluster-rows";
 
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const RECORD: CalendarEventRecord = {
   color: null,

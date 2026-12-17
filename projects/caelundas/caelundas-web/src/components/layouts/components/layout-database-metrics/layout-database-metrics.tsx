@@ -4,7 +4,7 @@ import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 import { useMetricCatalog } from "./hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricOptions } from "./hooks/use-metric-options/use-metric-options";
 
-import type { MetricLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { MetricLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { MetricLayoutProperties } from "./layout-database-metrics.types";
 import type { ReactNode } from "react";
 

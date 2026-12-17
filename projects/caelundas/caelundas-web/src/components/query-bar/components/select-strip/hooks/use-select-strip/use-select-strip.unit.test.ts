@@ -10,7 +10,7 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 import { useSelectStrip } from "./use-select-strip";
 
 import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../../../query-strip/query-strip.types";
 
 const FACETS: FacetFieldsFragment[] = [

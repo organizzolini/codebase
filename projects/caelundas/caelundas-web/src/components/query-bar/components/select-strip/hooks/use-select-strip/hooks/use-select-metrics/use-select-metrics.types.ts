@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   QueryFacetModel,
   QueryMenuModel,

@@ -1,4 +1,4 @@
-import { CALENDAR_PAGE_SIZE } from "../../../../../../hooks/use-grouped-emptiness/calendar-loader.constants";
+import { CALENDAR_PAGE_SIZE } from "../../../../../layout-empty/hooks/use-grouped-emptiness/calendar-loader.constants";
 import { toGroupLevelsQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
 
 import type { GroupLevelsQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";

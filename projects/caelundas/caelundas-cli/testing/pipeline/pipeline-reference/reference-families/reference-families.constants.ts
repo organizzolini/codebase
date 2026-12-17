@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import type { DetectorFamily } from "../../../../src/modules/caelundas/modules/perfective/perfective.types";
+import type { DetectorFamily } from "../../../../src/modules/perfective/perfective.types";
 
 // 🔑 Public Constants
 

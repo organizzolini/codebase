@@ -9,7 +9,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsAction } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type {

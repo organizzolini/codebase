@@ -5,7 +5,7 @@ import { createRecord } from "../../../../../../../testing/calendar/calendar-rec
 
 import { toBandedGroups, toDayGroups } from "./calendar-month-grid.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const DAY = "2026-03-10";
 const VIEW = {

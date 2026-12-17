@@ -4,7 +4,7 @@ import type { FacetFieldsFragment } from "../../../../../../../../graphql/genera
 import type {
   EventFilterField,
   EventFilterOption,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+} from "../../../use-filter-query/event-filters.types";
 
 /**
  * The filter fields and how a tag option reads.

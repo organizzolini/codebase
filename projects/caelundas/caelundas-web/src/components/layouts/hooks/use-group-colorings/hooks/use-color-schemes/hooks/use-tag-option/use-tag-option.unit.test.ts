@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useTagOption } from "./use-tag-option";
 
-import type { EventFilterOption } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterOption } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 
 const { readAlsoUnder, readDepth, readFolder, readName } = renderHook(() =>
   useTagOption(),

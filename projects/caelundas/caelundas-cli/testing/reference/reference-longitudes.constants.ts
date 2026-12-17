@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { aspectBodies } from "../../src/modules/caelundas/caelundas.constants";
+import { aspectBodies } from "../../src/modules/aspects/aspects.constants";
 
 import { referenceSourceSchema } from "./reference-fixtures.constants";
 

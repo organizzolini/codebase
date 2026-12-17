@@ -8,7 +8,7 @@ import { useEventQuerySort } from "../../hooks/use-event-query-sort/use-event-qu
 import { useMenuClick } from "../../hooks/use-menu-click/use-menu-click";
 import { EventMenuSubmenu } from "../event-menu-submenu/event-menu-submenu";
 
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { EventQueryValue } from "../../event-menu.types";
 import type { ReactNode } from "react";
 

@@ -1,4 +1,4 @@
-import { DEFAULT_TIMELINE_SCALE } from "../../../../hooks/use-layout-parameters/layout-names.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 
 import {
   BUFFER_DAYS,
@@ -11,11 +11,11 @@ import {
   WEEK_DAYS,
 } from "./calendar-days.constants";
 
-import type { DateSpan } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { DateSpan } from "../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../hooks/use-layout-parameters/layout-names.types";
+} from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { LayoutDays, LayoutDaysOptions } from "./calendar-days.types";
 
 // 🌎 Public Functions

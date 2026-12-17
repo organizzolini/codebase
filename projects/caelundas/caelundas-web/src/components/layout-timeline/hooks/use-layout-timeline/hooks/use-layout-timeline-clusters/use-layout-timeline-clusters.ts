@@ -1,6 +1,6 @@
 import { useBarClustering } from "./hooks/use-bar-clustering/use-bar-clustering";
 
-import type { TimelineScale } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type { UseLayoutTimelineClustersResult } from "./use-layout-timeline-clusters.types";
 import type { GanttEvent } from "@codebase/presentation";

@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 import { addCalendarDays } from "../../hooks/use-calendar-days/calendar-days.utilities";
 
-import type { DerivedPeriodId } from "../../../../hooks/use-group-query/event-groups.types";
+import type { DerivedPeriodId } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { EventQueryValue } from "./event-menu.types";
 
 // 🔐 Private Constants

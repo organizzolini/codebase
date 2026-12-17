@@ -2,15 +2,15 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
-import { findEventPage } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { findEventPage } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 
 import { useSpanningEvents } from "./use-spanning-events";
 
-import type { EventPageRead } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventPageRead } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { GroupLevelsQuery } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 
 vi.mock(
-  import("../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities"),
+  import("../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities"),
   async (importOriginal) => ({
     ...(await importOriginal()),
     findEventPage: vi.fn(),

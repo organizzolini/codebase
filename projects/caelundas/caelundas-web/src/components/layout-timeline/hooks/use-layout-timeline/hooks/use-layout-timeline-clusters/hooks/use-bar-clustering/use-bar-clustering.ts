@@ -8,7 +8,7 @@ import {
   TIMELINE_UNIT_WIDTHS,
 } from "./use-bar-clustering.constants";
 
-import type { TimelineScale } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { TimelineBar } from "../../../../../../components/event-timeline/event-timeline.types";
 import type { UseBarClusteringResult } from "./use-bar-clustering.types";
 import type { GanttEvent } from "@codebase/presentation";

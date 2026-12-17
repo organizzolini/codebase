@@ -10,7 +10,7 @@ import {
 import { useOutsideDataset } from "./hooks/use-outside-dataset/use-outside-dataset";
 import { SURFACE_CLASS_NAMES } from "./layout-empty.constants";
 
-import type { EventsDataset } from "../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventsDataset } from "../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

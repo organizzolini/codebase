@@ -8,13 +8,13 @@ import {
   stopGraphqlMockServer,
 } from "@codebase/interface/testing";
 
-import { METRICS_CACHE } from "../src/components/layouts/components/layout-database-metrics/hooks/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
-import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   PAGES_CACHE,
-} from "../src/hooks/use-grouped-emptiness/calendar-loader.constants";
+} from "../src/components/layout-empty/hooks/use-grouped-emptiness/calendar-loader.constants";
+import { METRICS_CACHE } from "../src/components/layouts/components/layout-database-metrics/hooks/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
+import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { installViewport } from "./viewport";
 

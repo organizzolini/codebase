@@ -13,7 +13,7 @@ import { TAG_PARENT_VALUE } from "./use-filter-cascader.constants";
 import type {
   EventFilterField,
   EventFilterQuery,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+} from "../../../use-filter-query/event-filters.types";
 
 const { createEventFilterFields } = renderHook(() => useEventFilterFields())
   .result.current;

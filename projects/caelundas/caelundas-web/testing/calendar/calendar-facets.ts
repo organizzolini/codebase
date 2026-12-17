@@ -1,4 +1,4 @@
-import { findFacets } from "../../src/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { findFacets } from "../../src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 
 import {
   type CalendarApiOptions,

@@ -7,7 +7,7 @@ Generate astronomical event calendars with Swiss Ephemeris (Output: rows in the 
 ```text
 src/caelundas-cli.main.ts
   └─ CommandFactory.run(MainModule)
-       └─ CaelundasCommand.run()
+       └─ DetectEventsCommand.run()
             ├─ Input (ENV) Validation      ← InputService.parse()
             ├─ Swiss Ephemeris             ← EphemerisService (via Perfective/Progressive)
             ├─ Perfective Event Detection  ← PerfectiveService.detectByDay(), stored a day at a time
@@ -19,13 +19,13 @@ src/caelundas-cli.main.ts
 
 ```text
 src/modules/
-  caelundas/                           # The caelundas command; the pipeline's units nest under it as child modules
-    modules/input/                     # Zod environmentSchema and config parsing
-    modules/boundary-search/           # Walks to the minute a state starts or stops holding
-    modules/perfective/                # Exact moment event detection; child modules: one per event family (eclipses/, phases/, ...), and calendar/, which builds the instant events they report
-    modules/progressive/               # Duration event synthesis; child modules: one edge finder per family (eclipses-edges/, ...), which completes the spans a window cuts off
-    modules/progressive-utilities/     # ProgressiveUtilitiesService, shared by aspects, perfective and progressive
-    modules/aspects/                   # Aspect detection; child modules: major-/minor-/triple-/.../specialty-aspects/, stellium/, utilities/ (including progressive-aspect/)
+  detect-events/                       # The detect-events command, the default way to run caelundas: the detection pipeline over the modules below
+  input/                               # Zod environmentSchema and config parsing
+  boundary-search/                     # Walks to the minute a state starts or stops holding
+  perfective/                          # Exact moment event detection; child modules: one per event family (eclipses/, phases/, ...), and calendar/, which builds the instant events they report
+  progressive/                         # Duration event synthesis; child modules: one edge finder per family (eclipses-edges/, ...), which completes the spans a window cuts off
+  progressive-utilities/               # ProgressiveUtilitiesService, shared by aspects, perfective and progressive
+  aspects/                             # Aspect detection; child modules: major-/minor-/triple-/.../specialty-aspects/, stellium/, utilities/ (including progressive-aspect/)
   skyfield/                            # The skyfield command: HYG stars and d3-celestial figures
   refresh-metrics/                     # The refresh-metrics command: refreshes the metrics materialized view
     modules/metric-expressions/        # The metric-expressions command: draws each metric's expression tree as Mermaid in a Markdown file
@@ -39,12 +39,13 @@ src/modules/
 
 **Key Domain Components**:
 
-- **Input Validation** ([input.constants.ts](src/modules/caelundas/modules/input/input.constants.ts)): Zod schema for environment variables
+- **Input Validation** ([input.constants.ts](src/modules/input/input.constants.ts)): Zod schema for environment variables
+- **Shared vocabulary**: bodies, signs, decans and lunar phases live in `ephemeris/` (`symbol-ephemeris.constants.ts`, `ephemeris.types.ts`), aspects in `aspects/`, the phases and directions of the detectors in `perfective/`, the type-guard predicates in `EphemerisConstantsService` and `AspectsUtilitiesService`, and `typedObjectKeys` in `src/caelundas-cli.utilities.ts` (plain because the symbol constants call it while loading)
 - **Ephemeris Retrieval** ([ephemeris/](src/modules/ephemeris/)): Swiss Ephemeris, computed locally
 - **Event Storage** ([calendar-events/](src/modules/calendar-events/)): Upserts detected events into Postgres
-- **Event Detection** ([perfective/](src/modules/caelundas/modules/perfective/) and domain modules): Aspects, phases, eclipses, retrogrades
-- **Progressive Synthesis** ([progressive/](src/modules/caelundas/modules/progressive/)): Pairs start/end moments into calendar events, and with the sweep's window completes the spans it cuts off (see [boundary-search/](src/modules/caelundas/modules/boundary-search/))
-- **Instant events** ([calendar/](src/modules/caelundas/modules/perfective/modules/calendar/)): `CalendarService.buildInstantEvent`, which the daily-cycle and lunar detectors use
+- **Event Detection** ([perfective/](src/modules/perfective/) and domain modules): Aspects, phases, eclipses, retrogrades
+- **Progressive Synthesis** ([progressive/](src/modules/progressive/)): Pairs start/end moments into calendar events, and with the sweep's window completes the spans it cuts off (see [boundary-search/](src/modules/boundary-search/))
+- **Instant events** ([calendar/](src/modules/perfective/modules/calendar/)): `CalendarService.buildInstantEvent`, which the daily-cycle and lunar detectors use
 
 ## Event Types
 
@@ -66,7 +67,7 @@ Astronomical concepts, event detection, and storage:
 - Detected events are stored in the `calendar_events` table, keyed by name, start, latitude, and longitude, so a re-run updates rows in place and a second location adds its own
 - The CLI's only output is the database: it writes no `.ics` or JSON files, and needs no writable directory
 
-1. **Implement the root command** — add logic to `caelundas.command.ts` `run()`, or delegate to injected services.
+1. **Implement the root command** — add logic to `detect-events.command.ts` `run()`, or delegate to injected services.
 2. **Add domain command modules** — create `src/modules/<domain>/` with a NestJS module, command, service, types, and constants.
 3. **Register in root module** — import the new module in `caelundas-cli.module.ts`.
 4. **Validate env vars** — extend `environmentSchema` in `caelundas-cli.constants.ts` with all required environment variables.
@@ -80,7 +81,7 @@ All optional:
 
 Nothing selects event types: a run detects every family.
 
-Full schema: [src/modules/caelundas/modules/input/input.constants.ts](src/modules/caelundas/modules/input/input.constants.ts)
+Full schema: [src/modules/input/input.constants.ts](src/modules/input/input.constants.ts)
 
 ### Database
 
@@ -163,7 +164,7 @@ module's glob finds. Keep `--platform linux/amd64`.
 
 **Project Files**:
 
-- `caelundas.command.ts` includes pipeline orchestration
+- `detect-events.command.ts` includes pipeline orchestration
 - `input.constants.ts` includes Zod validation
 - `ephemeris.service.ts` includes NASA API client
 - `calendar.service.ts` builds instant events

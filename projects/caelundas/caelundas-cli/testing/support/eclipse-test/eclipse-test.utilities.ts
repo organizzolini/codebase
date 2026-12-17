@@ -7,7 +7,7 @@ import {
   TEST_TRACK_SPEED,
 } from "./eclipse-test.constants";
 
-import type { EclipseCoordinates } from "../../../src/modules/caelundas/modules/perfective/modules/eclipses/eclipses.types";
+import type { EclipseCoordinates } from "../../../src/modules/perfective/modules/eclipses/eclipses.types";
 
 // 🌎 Public Functions
 

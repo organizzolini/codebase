@@ -483,9 +483,13 @@ src/
 ├── main.ts                  # CommandFactory bootstrap
 ├── constants.ts             # Environment schema (Zod)
 └── modules/
-    ├── caelundas/           # Root command — the pipeline; its child modules:
-    │                        #   input/, boundary-search/, perfective/ (with calendar/), progressive/,
-    │                        #   progressive-utilities/, aspects/ (a module per aspect family, plus stellium/)
+    ├── detect-events/       # The detect-events command, the default way to run caelundas: the pipeline
+    ├── input/               # Environment parsing
+    ├── boundary-search/     # Walks to the minute a state starts or stops holding
+    ├── perfective/          # Exact-moment detection (with calendar/)
+    ├── progressive/         # Span synthesis
+    ├── progressive-utilities/
+    ├── aspects/             # A module per aspect family, plus stellium/
     ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena;
     │                        #   child modules include datetime/, math/
     ├── ephemeris-download/  # The ephemeris download command and its application

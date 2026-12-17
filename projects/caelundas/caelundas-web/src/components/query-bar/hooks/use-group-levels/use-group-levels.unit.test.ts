@@ -6,8 +6,8 @@ import {
   facet,
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { INITIAL_LAYOUT_GROUPS } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { createEventGroupFields } from "../../components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useGroupLevels } from "./use-group-levels";
 

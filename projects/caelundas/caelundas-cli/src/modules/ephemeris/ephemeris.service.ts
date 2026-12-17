@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { typedFromEntries } from "../caelundas/caelundas.types";
 import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-download.service";
 
 import {
@@ -15,10 +14,10 @@ import { EphemerisHorizonService } from "./modules/ephemeris-horizon/ephemeris-h
 import { EphemerisPhenomenaService } from "./modules/ephemeris-phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "./modules/ephemeris-time/ephemeris-time.service";
 
-import type { Body } from "../caelundas/caelundas.types";
 import type {
   AzimuthElevationEphemeris,
   AzimuthElevationEphemerisBody,
+  Body,
   CoordinateEphemeris,
   Coordinates,
   DistanceEphemeris,
@@ -217,7 +216,7 @@ export class EphemerisService {
         }),
       ]);
     }
-    return typedFromEntries(entries);
+    return this.ephemerisAggregationService.entriesToRecord(entries);
   }
 
   /**
@@ -255,7 +254,7 @@ export class EphemerisService {
       ]);
     }
 
-    return typedFromEntries(entries);
+    return this.ephemerisAggregationService.entriesToRecord(entries);
   }
 
   /**
@@ -298,7 +297,7 @@ export class EphemerisService {
       ]);
     }
 
-    return typedFromEntries(entries);
+    return this.ephemerisAggregationService.entriesToRecord(entries);
   }
 
   /**
@@ -373,7 +372,7 @@ export class EphemerisService {
         }),
       ]);
     }
-    return typedFromEntries(entries);
+    return this.ephemerisAggregationService.entriesToRecord(entries);
   }
 
   /**

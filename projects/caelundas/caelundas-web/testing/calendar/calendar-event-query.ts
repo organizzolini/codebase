@@ -1,16 +1,16 @@
 import { vi } from "vitest";
 
-import { EMPTY_EVENT_FILTER } from "../../src/hooks/use-filter-query/event-filters.constants";
-import { createEventGroupFields } from "../../src/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { EMPTY_EVENT_FILTER } from "../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { createEventGroupFields } from "../../src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 
+import type { CalendarEventRecord } from "../../src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { EventQueryValue } from "../../src/components/layouts/components/event-menu/event-menu.types";
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../src/graphql/generated/operations";
-import type { CalendarEventRecord } from "../../src/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 /**
  * A tag of the fixture facets, one level beneath its parent's.

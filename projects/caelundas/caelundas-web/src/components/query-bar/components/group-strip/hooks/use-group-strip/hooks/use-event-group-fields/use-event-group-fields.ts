@@ -1,7 +1,7 @@
-import { TAG_FIELD_PREFIX } from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
+import { TAG_FIELD_PREFIX } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { UseEventGroupFieldsResult } from "./use-event-group-fields.types";
 
 // 🧩 Hook

@@ -3,14 +3,14 @@ import { useCallback, useMemo } from "react";
 import {
   isOpenAt,
   toBlockPlace,
-} from "../../../../../../../../../../hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
 import {
   BLOCK_MAXIMUM_MINUTES,
   CARD_MINIMUM_MINUTES,
   HEADER_MINUTES,
 } from "../../../../../../components/event-group-calendar/event-group-calendar.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { Span } from "../../../../../../components/event-group-calendar/event-group-calendar.types";
 import type {
   UseOpenBlocksProperties,

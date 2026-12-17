@@ -1,23 +1,17 @@
 import { createElement } from "react";
 
+import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
+import { OPERATOR_ICONS } from "../../../../filter-strip.constants";
 import {
   DERIVED_FIELD_IDS,
   FILTER_OPERATORS,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
-import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
-import { OPERATOR_ICONS } from "../../../../filter-strip.constants";
+} from "../../../use-filter-query/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../use-filter-cascader/use-filter-cascader.constants";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 
 import { useFilterDateRange } from "./hooks/use-filter-date-range/use-filter-date-range";
 import { useFilterFieldFacet } from "./hooks/use-filter-field-facet/use-filter-field-facet";
 
-import type {
-  EventFilterField,
-  EventFilterOperator,
-  EventFilterQuery,
-  EventFilterRule,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type { UseQueryStripFacetResult } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type {
@@ -25,6 +19,12 @@ import type {
   QueryFacetSegmentModel,
   QueryMenuModel,
 } from "../../../../../query-strip/query-strip.types";
+import type {
+  EventFilterField,
+  EventFilterOperator,
+  EventFilterQuery,
+  EventFilterRule,
+} from "../../../use-filter-query/event-filters.types";
 import type { UseFilterRulesResult } from "../use-filter-rules/use-filter-rules.types";
 import type {
   FilterFacetsContext,

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { LANE_GAP } from "../../../../components/event-group-calendar/event-group-calendar.constants";
 
-import type { EventGroupNode } from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   GroupSpan,
   PlacedSpan,

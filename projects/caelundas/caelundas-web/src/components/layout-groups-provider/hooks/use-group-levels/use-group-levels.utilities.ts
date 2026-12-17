@@ -1,4 +1,5 @@
 import { GroupPagesDocument } from "../../../../graphql/generated/operations";
+import { toSortLevelInputs } from "../../../query-bar/components/sort-strip/sort-strip.utilities";
 import {
   queryApi,
   toEventFilterInput,
@@ -6,12 +7,13 @@ import {
   toEventPageRead,
   toEventRecord,
   withDateRule,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
-import { toSortLevelInputs } from "../../../query-bar/components/sort-strip/sort-strip.utilities";
+} from "../use-event-pages/hooks/use-page-readers/events-api.utilities";
 
 import { TOP_LEVEL } from "./use-group-levels.constants";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   CalendarEventRecord,
   EventPageRead,
@@ -23,9 +25,7 @@ import type {
   GroupPagesOptions,
   LoadedGroup,
   PageData,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
-import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
+} from "../use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,

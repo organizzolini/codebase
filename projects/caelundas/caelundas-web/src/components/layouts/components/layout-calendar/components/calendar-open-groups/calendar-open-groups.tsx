@@ -1,12 +1,12 @@
 import { use } from "react";
 
-import { isOpenAt } from "../../../../../../hooks/use-open-query/open-places.utilities";
+import { isOpenAt } from "../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
 
 import { CalendarGroupList } from "./components/calendar-group-list/calendar-group-list";
 
-import type { EventGroupNode } from "../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

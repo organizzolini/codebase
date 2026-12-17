@@ -8,7 +8,7 @@ import {
 } from "../../../../../../sort-strip.constants";
 
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../group-strip/hooks/use-group-query/event-groups.types";
 import type {
   QuerySortKey,
   QuerySortLevel,

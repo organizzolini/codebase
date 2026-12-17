@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
-import { isOpenAt } from "../../../../../../../../../../hooks/use-open-query/open-places.utilities";
+import { isOpenAt } from "../../../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventGroupNode } from "../../../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupNode } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { UseAllDayGroupsResult } from "./use-all-day-groups.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 

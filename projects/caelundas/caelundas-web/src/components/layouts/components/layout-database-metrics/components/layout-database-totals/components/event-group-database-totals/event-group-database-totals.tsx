@@ -11,7 +11,7 @@ import { NEUTRAL_COLOR } from "./event-group-database-totals.constants";
 import { useTotalsSubtotal } from "./hooks/use-totals-subtotal/use-totals-subtotal";
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { MetricNode } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricNode } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

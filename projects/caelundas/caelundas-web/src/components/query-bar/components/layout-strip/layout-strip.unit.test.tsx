@@ -8,7 +8,7 @@ import {
 
 import { LayoutStrip } from "./layout-strip";
 
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 
 async function renderStrip(
   layout: LayoutName,

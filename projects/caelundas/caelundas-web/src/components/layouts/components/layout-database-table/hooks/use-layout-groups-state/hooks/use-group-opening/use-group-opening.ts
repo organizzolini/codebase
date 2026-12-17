@@ -4,7 +4,7 @@ import {
   isOpenAt,
   setOpenAt,
   setPlaces,
-} from "../../../../../../../../hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
 
 import type {
   LayoutGroupsAction,

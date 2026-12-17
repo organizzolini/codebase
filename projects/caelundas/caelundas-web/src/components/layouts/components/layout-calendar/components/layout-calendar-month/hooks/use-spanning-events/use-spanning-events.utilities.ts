@@ -1,5 +1,5 @@
-import { findEventPage } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
-import { DERIVED_FIELD_IDS } from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
+import { findEventPage } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { DERIVED_FIELD_IDS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import type {
   EventFilterGroupInput,
@@ -8,7 +8,7 @@ import type {
 import type {
   CalendarEventRecord,
   EventsReadQuery,
-} from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+} from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 // 🌎 Public Functions
 

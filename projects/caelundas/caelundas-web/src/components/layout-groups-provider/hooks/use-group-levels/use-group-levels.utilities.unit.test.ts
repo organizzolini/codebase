@@ -5,7 +5,7 @@ import { stubFetch } from "@codebase/testing";
 import {
   toEventFilterInput,
   toEventGroupingInput,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+} from "../use-event-pages/hooks/use-page-readers/events-api.utilities";
 
 import {
   applyEvents,
@@ -25,13 +25,13 @@ import {
   toParents,
 } from "./use-group-levels.utilities";
 
+import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventPageRead,
   GroupNodeRead,
   GroupPageRead,
   LoadedGroup,
-} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
+} from "../use-event-pages/hooks/use-page-readers/events-api.types";
 
 const EVENTS: EventPageRead = {
   events: [],

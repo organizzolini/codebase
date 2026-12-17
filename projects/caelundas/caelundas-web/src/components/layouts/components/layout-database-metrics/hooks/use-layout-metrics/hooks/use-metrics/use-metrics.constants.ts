@@ -1,4 +1,4 @@
-import type { MetricsData } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricsData } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { SettledMetrics } from "./use-metrics.types";
 
 // 🔐 Private Constants

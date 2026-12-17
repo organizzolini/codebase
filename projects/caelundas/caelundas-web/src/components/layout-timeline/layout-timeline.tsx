@@ -28,10 +28,10 @@ import type { EventGroupLevelInput } from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   PageData,
-} from "../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventFilterQuery } from "../../hooks/use-filter-query/event-filters.types";
-import type { TimelineScale } from "../../hooks/use-layout-parameters/layout-names.types";
+} from "../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ToolbarNavigation } from "../layouts/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { TimelineScale } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { ReactNode } from "react";

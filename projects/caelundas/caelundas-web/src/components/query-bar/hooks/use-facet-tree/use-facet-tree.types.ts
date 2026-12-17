@@ -1,6 +1,6 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
+import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

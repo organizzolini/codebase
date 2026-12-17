@@ -1,5 +1,5 @@
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventGroupNode } from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { AllDayMode } from "../../calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 

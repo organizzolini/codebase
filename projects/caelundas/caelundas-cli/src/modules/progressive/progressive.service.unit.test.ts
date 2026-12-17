@@ -1,0 +1,569 @@
+import moment from "moment-timezone";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { AspectsService } from "../aspects/aspects.service";
+import { BoundarySearchService } from "../boundary-search/boundary-search.service";
+import { AnnualSolarCycleService } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.service";
+import { DailyCyclesService } from "../perfective/modules/daily-cycles/daily-cycles.service";
+import { EclipsesService } from "../perfective/modules/eclipses/eclipses.service";
+import { IngressesService } from "../perfective/modules/ingresses/ingresses.service";
+import { MonthlyLunarCycleService } from "../perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
+import { PhasesService } from "../perfective/modules/phases/phases.service";
+import { RetrogradesService } from "../perfective/modules/retrogrades/retrogrades.service";
+import { TwilightsService } from "../perfective/modules/twilights/twilights.service";
+import { ProgressiveUtilitiesService } from "../progressive-utilities/progressive-utilities.service";
+
+import { EDGE_EVENTS_FINDERS_TOKEN } from "./progressive.constants";
+import { ProgressiveService } from "./progressive.service";
+
+import type { EdgeEventsFinder } from "../boundary-search/boundary-search.types";
+import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
+function makeEvent(summary: string): DetectedCalendarEvent {
+  return {
+    description: summary,
+    end: moment.utc("2025-06-15T12:00:00Z"),
+    start: moment.utc("2025-06-15T12:00:00Z"),
+    summary,
+    tags: [],
+  };
+}
+
+describe(ProgressiveService, () => {
+  let service: ProgressiveService;
+  let logger: BuiltTestingModule<ProgressiveService>["logger"];
+  let utilitiesService: ProgressiveUtilitiesService;
+
+  const annualSolarCycleMock = {
+    detectProgressive: vi.fn<AnnualSolarCycleService["detectProgressive"]>(),
+  };
+  const aspectsMock = {
+    detectProgressive: vi.fn<AspectsService["detectProgressive"]>(),
+  };
+  const dailyCyclesMock = {
+    detectProgressive: vi.fn<DailyCyclesService["detectProgressive"]>(),
+  };
+  const eclipsesMock = {
+    detectProgressive: vi.fn<EclipsesService["detectProgressive"]>(),
+  };
+  const ingressesMock = {
+    detectProgressive: vi.fn<IngressesService["detectProgressive"]>(),
+  };
+  const monthlyLunarCycleMock = {
+    detectProgressive: vi.fn<MonthlyLunarCycleService["detectProgressive"]>(),
+  };
+  const phasesMock = {
+    detectProgressive: vi.fn<PhasesService["detectProgressive"]>(),
+  };
+  const retrogradesMock = {
+    detectProgressive: vi.fn<RetrogradesService["detectProgressive"]>(),
+  };
+  const twilightsMock = {
+    detectProgressive: vi.fn<TwilightsService["detectProgressive"]>(),
+  };
+
+  const testingModuleOptions = {
+    providers: [
+      { provide: AnnualSolarCycleService, useValue: annualSolarCycleMock },
+      { provide: AspectsService, useValue: aspectsMock },
+      BoundarySearchService,
+      { provide: DailyCyclesService, useValue: dailyCyclesMock },
+      { provide: EclipsesService, useValue: eclipsesMock },
+      { provide: IngressesService, useValue: ingressesMock },
+      { provide: MonthlyLunarCycleService, useValue: monthlyLunarCycleMock },
+      { provide: PhasesService, useValue: phasesMock },
+      { provide: RetrogradesService, useValue: retrogradesMock },
+      { provide: TwilightsService, useValue: twilightsMock },
+      { provide: EDGE_EVENTS_FINDERS_TOKEN, useValue: [] },
+      ProgressiveUtilitiesService,
+    ],
+  };
+
+  beforeAll(async () => {
+    const {
+      instance,
+      logger: builtLogger,
+      module,
+    } = await buildTestingModule(ProgressiveService, testingModuleOptions);
+    logger = builtLogger;
+
+    service = instance;
+    utilitiesService = await module.resolve(ProgressiveUtilitiesService);
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe("detect", () => {
+    it("returns an empty array when all sub-services return nothing", () => {
+      for (const subMock of [
+        annualSolarCycleMock,
+        aspectsMock,
+        dailyCyclesMock,
+        eclipsesMock,
+        ingressesMock,
+        monthlyLunarCycleMock,
+        phasesMock,
+        retrogradesMock,
+        twilightsMock,
+      ]) {
+        subMock.detectProgressive.mockReturnValue([]);
+      }
+
+      const result = service.detect([]);
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("aggregates events from all sub-services into a single flat array", () => {
+      const aspectEvent = makeEvent("aspect");
+      const retrogradeEvent = makeEvent("retrograde");
+      const eclipseEvent = makeEvent("eclipse");
+
+      aspectsMock.detectProgressive.mockReturnValue([aspectEvent]);
+      retrogradesMock.detectProgressive.mockReturnValue([retrogradeEvent]);
+      eclipsesMock.detectProgressive.mockReturnValue([eclipseEvent]);
+      ingressesMock.detectProgressive.mockReturnValue([]);
+      monthlyLunarCycleMock.detectProgressive.mockReturnValue([]);
+      twilightsMock.detectProgressive.mockReturnValue([]);
+      phasesMock.detectProgressive.mockReturnValue([]);
+      annualSolarCycleMock.detectProgressive.mockReturnValue([]);
+
+      const result = service.detect([]);
+
+      expect(result).toContain(aspectEvent);
+      expect(result).toContain(retrogradeEvent);
+      expect(result).toContain(eclipseEvent);
+      expect(result).toHaveLength(3);
+    });
+
+    it("forwards the perfective events array to every sub-service", () => {
+      const perfectiveEvents = [makeEvent("perfective")];
+
+      for (const subMock of [
+        annualSolarCycleMock,
+        aspectsMock,
+        dailyCyclesMock,
+        eclipsesMock,
+        ingressesMock,
+        monthlyLunarCycleMock,
+        phasesMock,
+        retrogradesMock,
+        twilightsMock,
+      ]) {
+        subMock.detectProgressive.mockReturnValue([]);
+      }
+
+      service.detect(perfectiveEvents);
+
+      for (const subMock of [
+        annualSolarCycleMock,
+        dailyCyclesMock,
+        eclipsesMock,
+        monthlyLunarCycleMock,
+        phasesMock,
+        twilightsMock,
+      ]) {
+        expect(subMock.detectProgressive).toHaveBeenCalledWith(
+          perfectiveEvents,
+        );
+      }
+
+      for (const subMock of [aspectsMock, ingressesMock, retrogradesMock]) {
+        expect(subMock.detectProgressive).toHaveBeenCalledWith(
+          perfectiveEvents,
+          undefined,
+        );
+      }
+    });
+
+    it("hands the aspects, ingresses and retrogrades the whole local days the sweep covered", () => {
+      const perfectiveEvents = [makeEvent("perfective")];
+      for (const subMock of [
+        annualSolarCycleMock,
+        aspectsMock,
+        dailyCyclesMock,
+        eclipsesMock,
+        ingressesMock,
+        monthlyLunarCycleMock,
+        phasesMock,
+        retrogradesMock,
+        twilightsMock,
+      ]) {
+        subMock.detectProgressive.mockReturnValue([]);
+      }
+
+      service.detect(perfectiveEvents, {
+        end: moment.tz("2026-03-21", "America/New_York"),
+        latitude: 39.949_309,
+        longitude: -75.171_69,
+        start: moment.tz("2026-03-20", "America/New_York"),
+        timezone: "America/New_York",
+      });
+
+      for (const subMock of [aspectsMock, ingressesMock, retrogradesMock]) {
+        const [, window] = subMock.detectProgressive.mock.calls.at(-1) ?? [];
+
+        expect(window?.start.toISOString()).toBe("2026-03-20T04:00:00.000Z");
+        expect(window?.end.toISOString()).toBe("2026-03-22T03:59:00.000Z");
+      }
+    });
+
+    it("gives the span builders the edge events the finders add, without repeating one the sweep found", async () => {
+      const detected = makeEvent("detected");
+      const edge = { ...makeEvent("edge"), tags: ["Edge"] };
+      const finder = {
+        family: "lunarCycle" as const,
+        findEdgeEvents: vi
+          .fn<EdgeEventsFinder["findEdgeEvents"]>()
+          .mockReturnValue([edge, detected]),
+      };
+      const { instance: withFinders } = await buildTestingModule(
+        ProgressiveService,
+        {
+          providers: [
+            ...testingModuleOptions.providers,
+            { provide: EDGE_EVENTS_FINDERS_TOKEN, useValue: [finder] },
+          ],
+        },
+      );
+      for (const subMock of [
+        annualSolarCycleMock,
+        aspectsMock,
+        dailyCyclesMock,
+        eclipsesMock,
+        ingressesMock,
+        monthlyLunarCycleMock,
+        phasesMock,
+        retrogradesMock,
+        twilightsMock,
+      ]) {
+        subMock.detectProgressive.mockReturnValue([]);
+      }
+      const input = {
+        end: moment.tz("2026-03-21", "America/New_York"),
+        latitude: 39.949_309,
+        longitude: -75.171_69,
+        start: moment.tz("2026-03-20", "America/New_York"),
+        timezone: "America/New_York",
+      };
+
+      withFinders.detect([detected], input);
+
+      expect(finder.findEdgeEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ start: expect.anything() }),
+        input,
+      );
+      expect(monthlyLunarCycleMock.detectProgressive).toHaveBeenCalledWith([
+        detected,
+        edge,
+      ]);
+      expect(aspectsMock.detectProgressive).toHaveBeenCalledWith(
+        [detected],
+        expect.anything(),
+      );
+    });
+
+    it("runs only the families it is given, finders included", async () => {
+      const finders = (["eclipses", "lunarCycle"] as const).map((family) => ({
+        family,
+        findEdgeEvents: vi
+          .fn<EdgeEventsFinder["findEdgeEvents"]>()
+          .mockReturnValue([]),
+      }));
+      const { instance: limited } = await buildTestingModule(
+        ProgressiveService,
+        {
+          providers: [
+            ...testingModuleOptions.providers,
+            { provide: EDGE_EVENTS_FINDERS_TOKEN, useValue: finders },
+          ],
+        },
+      );
+      const allMocks = [
+        annualSolarCycleMock,
+        aspectsMock,
+        dailyCyclesMock,
+        eclipsesMock,
+        ingressesMock,
+        monthlyLunarCycleMock,
+        phasesMock,
+        retrogradesMock,
+        twilightsMock,
+      ];
+      for (const subMock of allMocks) {
+        subMock.detectProgressive.mockReturnValue([]);
+      }
+      const input = {
+        end: moment.tz("2026-03-21", "America/New_York"),
+        latitude: 39.949_309,
+        longitude: -75.171_69,
+        start: moment.tz("2026-03-20", "America/New_York"),
+        timezone: "America/New_York",
+      };
+
+      limited.detect([], input, { families: new Set(["eclipses"]) });
+
+      expect(eclipsesMock.detectProgressive).toHaveBeenCalledTimes(1);
+      expect(finders[0]?.findEdgeEvents).toHaveBeenCalledTimes(1);
+      expect(finders[1]?.findEdgeEvents).not.toHaveBeenCalled();
+
+      for (const subMock of allMocks.filter((mock) => mock !== eclipsesMock)) {
+        expect(subMock.detectProgressive).not.toHaveBeenCalled();
+      }
+    });
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      ProgressiveService,
+      testingModuleOptions,
+    );
+
+    expect(instance).toBeInstanceOf(ProgressiveService);
+  });
+
+  describe("pairProgressiveEvents", () => {
+    it("returns an empty array when both inputs are empty", () => {
+      const result = utilitiesService.pairProgressiveEvents([], [], "test");
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("pairs beginnings with their corresponding endings", () => {
+      const beginning1 = makeEvent("beginning-1");
+      const ending1 = makeEvent("ending-1");
+      const beginning2 = makeEvent("beginning-2");
+      const ending2 = makeEvent("ending-2");
+
+      const result = utilitiesService.pairProgressiveEvents(
+        [beginning1, beginning2],
+        [ending1, ending2],
+        "test",
+      );
+
+      expect(result).toStrictEqual([
+        [beginning1, ending1],
+        [beginning2, ending2],
+      ]);
+    });
+
+    it("truncates to the shorter list when counts differ", () => {
+      const beginning1 = makeEvent("beginning-1");
+      const beginning2 = makeEvent("beginning-2");
+      const ending1 = makeEvent("ending-1");
+
+      const result = utilitiesService.pairProgressiveEvents(
+        [beginning1, beginning2],
+        [ending1],
+        "test",
+      );
+
+      expect(result).toHaveLength(1);
+      expect(result[0]).toStrictEqual([beginning1, ending1]);
+    });
+
+    it("emits a warning when an event is left unpaired", () => {
+      const warnSpy = logger.warn.mockReturnValue(undefined);
+
+      utilitiesService.pairProgressiveEvents(
+        [makeEvent("a"), makeEvent("b")],
+        [makeEvent("c")],
+        "my-label",
+      );
+
+      expect(warnSpy).toHaveBeenCalledWith(
+        "🔀 Unpaired progressive events",
+        undefined,
+        {
+          label: "my-label",
+          paired: 1,
+          unpairedBeginnings: 1,
+          unpairedEndings: 0,
+        },
+      );
+
+      warnSpy.mockRestore();
+    });
+
+    it("does not warn when counts are equal", () => {
+      const warnSpy = logger.warn.mockReturnValue(undefined);
+
+      utilitiesService.pairProgressiveEvents(
+        [makeEvent("a")],
+        [makeEvent("b")],
+        "test",
+      );
+
+      expect(warnSpy).not.toHaveBeenCalled();
+
+      warnSpy.mockRestore();
+    });
+  });
+
+  describe("tagSpanBoundaries", () => {
+    const start = moment.utc("2025-06-15T12:00:00Z");
+    const end = moment.utc("2025-06-20T12:00:00Z");
+
+    /** An instant at the span's start, with its raw tags. */
+    function atStart(
+      tags: string[],
+      summary = "moment",
+    ): DetectedCalendarEvent {
+      return { description: summary, end: start, start, summary, tags };
+    }
+
+    /** A span from `start` to `end`, with its raw tags. */
+    function span(tags: string[]): DetectedCalendarEvent {
+      return { description: "span", end, start, summary: "span", tags };
+    }
+
+    it("tags a forming moment on a simple aspect span's start", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Simple Aspect", "Forming"])],
+        [span(["Simple Aspect"])],
+      );
+
+      expect(result.map((event) => event.tags)).toStrictEqual([
+        ["Simple Aspect", "Forming", "Boundary"],
+      ]);
+    });
+
+    it("tags a dissolving moment only on a span's end", () => {
+      const onEnd = {
+        ...atStart(["Compound Aspect", "Dissolving"]),
+        end,
+        start: end,
+      };
+      const onStart = atStart(["Compound Aspect", "Dissolving"]);
+
+      const result = service.tagSpanBoundaries(
+        [onEnd, onStart],
+        [span(["Compound Aspect"])],
+      );
+
+      expect(result).toHaveLength(1);
+      expect(result[0]?.start.valueOf()).toBe(end.valueOf());
+    });
+
+    it("tags a moon phase on a monthly lunar cycle span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Monthly Lunar Cycle", "Full"])],
+        [span(["Monthly Lunar Cycle"])],
+      );
+
+      expect(result.map((event) => event.tags)).toStrictEqual([
+        ["Monthly Lunar Cycle", "Full", "Boundary"],
+      ]);
+    });
+
+    it("tags a lunar apsis on a lunar apsides span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Lunar Apsides", "Perigee"])],
+        [span(["Lunar Apsides"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags a planetary rise on a planetary phase span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Evening Rise", "Venusian"])],
+        [span(["Planetary Phase"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags an eclipse beginning on an eclipse span's start and an ending on its end", () => {
+      const beginning = atStart(["Eclipse", "Beginning"]);
+      const ending = { ...atStart(["Eclipse", "Ending"]), end, start: end };
+
+      const result = service.tagSpanBoundaries(
+        [beginning, ending],
+        [span(["Eclipse"])],
+      );
+
+      expect(result).toHaveLength(2);
+    });
+
+    it("tags an ingress on a span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Ingress", "Sign", "Virgo"], "Moon ingress Virgo")],
+        [span(["Ingress"])],
+      );
+
+      expect(result.map((event) => event.summary)).toStrictEqual([
+        "Moon ingress Virgo",
+      ]);
+      expect(result[0]?.tags).toContain("Boundary");
+    });
+
+    it("tags a solar year point on a span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Annual Solar Cycle", "Solstice"])],
+        [span(["Annual Solar Cycle"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags a twilight boundary on a twilight span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Twilight", "Civil Dawn"])],
+        [span(["Twilight"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags a station whether or not a span bounds it", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Direction", "Retrograde"], "Mercury Retrograde")],
+        [],
+      );
+
+      expect(result.map((event) => event.tags)).toStrictEqual([
+        ["Direction", "Retrograde", "Boundary"],
+      ]);
+    });
+
+    it("leaves a moment with no matching span untagged", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Forming", "Simple Aspect"])],
+        [span(["Monthly Lunar Cycle"])],
+      );
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("leaves an exact aspect on a span's edge visible", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Simple Aspect", "Perfective"])],
+        [span(["Simple Aspect"])],
+      );
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("leaves a sunrise on a twilight span's edge visible", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Sunrise"])],
+        [span(["Twilight"])],
+      );
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("does not mutate the moments it was given", () => {
+      const moment = atStart(["Forming", "Simple Aspect"]);
+
+      service.tagSpanBoundaries([moment], [span(["Simple Aspect"])]);
+
+      expect(moment.tags).toStrictEqual(["Forming", "Simple Aspect"]);
+    });
+  });
+});

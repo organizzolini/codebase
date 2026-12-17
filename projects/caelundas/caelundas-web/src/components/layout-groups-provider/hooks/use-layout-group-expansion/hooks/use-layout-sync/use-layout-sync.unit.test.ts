@@ -5,7 +5,7 @@ import { INITIAL_LAYOUT_GROUPS } from "../../use-layout-group-expansion.constant
 
 import { useLayoutSync } from "./use-layout-sync";
 
-import type { PageData } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { PageData } from "../../../use-event-pages/hooks/use-page-readers/events-api.types";
 import type { LayoutGroupsAction } from "../../use-layout-group-expansion.types";
 import type { UseLayoutSyncProperties } from "./use-layout-sync.types";
 

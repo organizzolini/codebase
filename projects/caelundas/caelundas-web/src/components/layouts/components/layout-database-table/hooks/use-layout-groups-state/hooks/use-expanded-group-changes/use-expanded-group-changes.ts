@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import {
   clearPlaces,
   findPlaces,
-} from "../../../../../../../../hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
 
 import type {
   LayoutGroupsAction,

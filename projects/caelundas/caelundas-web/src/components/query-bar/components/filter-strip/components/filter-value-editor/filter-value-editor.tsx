@@ -3,7 +3,7 @@ import { Button, Input } from "@codebase/presentation";
 import { ENDS } from "./filter-value-editor.constants";
 import { useFilterValueEditor } from "./hooks/use-filter-value-editor/use-filter-value-editor";
 
-import type { EventFilterValue } from "../../../../../../hooks/use-filter-query/event-filters.types";
+import type { EventFilterValue } from "../../hooks/use-filter-query/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

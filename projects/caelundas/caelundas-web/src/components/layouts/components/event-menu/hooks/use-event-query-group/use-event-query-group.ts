@@ -1,10 +1,10 @@
 import { createElement, useCallback } from "react";
 
-import { isOfferedGroup } from "../../../../../../hooks/use-group-query/event-group-layouts.utilities";
+import { isOfferedGroup } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
-} from "../../../../../../hooks/use-group-query/event-groups.constants";
+} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { useEventGroupFields } from "../../../../../query-bar/components/group-strip/hooks/use-group-strip/hooks/use-event-group-fields/use-event-group-fields";
 import { useGroupStripChange } from "../../../../../query-bar/components/group-strip/hooks/use-group-strip/hooks/use-group-strip-replace/hooks/use-group-strip-change/use-group-strip-change";
 import { TagIcon } from "../../../../../query-bar/components/tag-icon/tag-icon";
@@ -14,8 +14,8 @@ import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu"
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { DerivedGroupDefinition } from "../../../../../../hooks/use-group-query/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { DerivedGroupDefinition } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryItem,
   EventQuerySections,

@@ -1,9 +1,9 @@
 import { MousePointer2 } from "lucide-react";
 
-import { isMetricLayout } from "../../../../../../hooks/use-layout-parameters/layout-names.utilities";
-import { useSelectQuery } from "../../../../../../hooks/use-select-query/use-select-query";
 import { useFacetTree } from "../../../../hooks/use-facet-tree/use-facet-tree";
+import { isMetricLayout } from "../../../layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { TITLE } from "../../select-strip.constants";
+import { useSelectQuery } from "../use-select-query/use-select-query";
 
 import { useSelectColumns } from "./hooks/use-select-columns/use-select-columns";
 import { useSelectMetrics } from "./hooks/use-select-metrics/use-select-metrics";

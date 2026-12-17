@@ -24,12 +24,12 @@ import {
 } from "../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../testing/render-route";
 import { setViewportWidth } from "../../../testing/viewport";
-import { loadCalendar } from "../../hooks/use-grouped-emptiness/calendar-loader.utilities";
 import { getRouter } from "../../router";
+import { loadCalendar } from "../layout-empty/hooks/use-grouped-emptiness/calendar-loader.utilities";
 
 // The loader is spied on, to count the loads a width change asks for.
 vi.mock(
-  import("../../hooks/use-grouped-emptiness/calendar-loader.utilities"),
+  import("../layout-empty/hooks/use-grouped-emptiness/calendar-loader.utilities"),
   async (importOriginal) => {
     const original = await importOriginal();
 

@@ -1,10 +1,10 @@
 // 🏷️ Types
 
+import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   EventFilterField,
   EventFilterQuery,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
-import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
+} from "../../../use-filter-query/event-filters.types";
 import type { UseFilterCascaderResult } from "../use-filter-cascader/use-filter-cascader.types";
 
 /**

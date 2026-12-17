@@ -1,12 +1,12 @@
 import { createElement, useCallback } from "react";
 
-import { useEventLabel } from "../../../../../../hooks/use-event-label/use-event-label";
 import { useTableGroupRow } from "../../../../../layouts/components/layout-database-table/hooks/use-table-group-row/use-table-group-row";
 import { useEventColors } from "../../../../../layouts/hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 import {
   COUNT_COLUMN_WIDTH,
   COUNT_PILL_CLASS_NAME,
 } from "../../../../layout-timeline.constants";
+import { useEventLabel } from "../../../use-event-label/use-event-label";
 import { useGanttEvents } from "../use-gantt-events/use-gantt-events";
 
 import { useUngroupedRows } from "./hooks/use-ungrouped-rows/use-ungrouped-rows";

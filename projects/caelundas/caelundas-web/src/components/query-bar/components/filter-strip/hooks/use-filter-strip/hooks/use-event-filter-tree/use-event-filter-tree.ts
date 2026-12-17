@@ -1,11 +1,11 @@
-import { toEventFilterInput } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
-import { normalizeEventFilter } from "../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { toEventFilterInput } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { normalizeEventFilter } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+} from "../../../use-filter-query/event-filters.types";
 import type { UseEventFilterTreeResult } from "./use-event-filter-tree.types";
 
 // 🧩 Hook

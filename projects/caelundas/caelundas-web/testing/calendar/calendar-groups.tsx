@@ -1,18 +1,18 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { CalendarGroupsContext } from "../../src/components/layouts/components/layout-calendar/layout-calendar.constants";
 import {
   isOpenAt,
   setOpenAt,
   setPlaces,
-} from "../../src/hooks/use-open-query/open-places.utilities";
+} from "../../src/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
+import { CalendarGroupsContext } from "../../src/components/layouts/components/layout-calendar/layout-calendar.constants";
 
-import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../src/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type { EventGroupField } from "../../src/hooks/use-group-query/event-groups.types";
+} from "../../src/components/layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 import type { ReactNode } from "react";
 
 const NO_FIELDS: readonly EventGroupField[] = [];

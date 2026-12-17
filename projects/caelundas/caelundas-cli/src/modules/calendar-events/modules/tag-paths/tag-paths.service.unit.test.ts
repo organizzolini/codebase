@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { aspects } from "../../../caelundas/caelundas.constants";
+import { aspects } from "../../../aspects/aspects.constants";
+import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
 import { TagPathsService } from "./tag-paths.service";
 
@@ -15,7 +16,7 @@ const LATER = "2026-03-21T12:00:00Z";
 
 /** The paths an event with these raw tags is classified under. */
 function classify(tags: string[], end = AT): TagPath[] {
-  return new TagPathsService().classifyEvent({
+  return new TagPathsService(new EphemerisConstantsService()).classifyEvent({
     end: moment.utc(end),
     start: moment.utc(AT),
     tags,
@@ -38,12 +39,14 @@ describe(TagPathsService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(TagPathsService);
+    const { instance } = await buildTestingModule(TagPathsService, {
+      providers: [EphemerisConstantsService],
+    });
 
     expect(instance).toBeInstanceOf(TagPathsService);
   });
 
-  const subject = new TagPathsService();
+  const subject = new TagPathsService(new EphemerisConstantsService());
 
   describe("classifyEvent", () => {
     it.each([

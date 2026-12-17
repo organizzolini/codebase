@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { COMPACT_SPAN } from "../../../../../../hooks/use-duration-span/use-duration-span.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type {
   UseTableCellTextInput,

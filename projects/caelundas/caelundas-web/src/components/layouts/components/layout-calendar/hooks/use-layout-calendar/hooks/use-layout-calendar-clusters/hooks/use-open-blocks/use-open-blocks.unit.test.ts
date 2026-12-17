@@ -3,12 +3,12 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
-import { CLUSTER_ID_PREFIX } from "../../../../../../../../../../hooks/use-event-label/use-event-label.constants";
 import {
   clearPlaces,
   isOpenAt,
   setOpenAt,
-} from "../../../../../../../../../../hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
+import { CLUSTER_ID_PREFIX } from "../../../../../../../../../layout-timeline/hooks/use-event-label/use-event-label.constants";
 import { useGroupBlock } from "../../../../../use-group-block/use-group-block";
 
 import { useOpenBlocks } from "./use-open-blocks";
