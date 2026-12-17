@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { graphqlMockServer } from "./graphql-mock-server.constants";
 import {
   resetGraphqlMockServer,
+  settleGraphqlMockServer,
   startGraphqlMockServer,
   stopGraphqlMockServer,
 } from "./graphql-mock-server.utilities";
@@ -97,6 +98,36 @@ describe("the GraphQL mock server", () => {
       body: JSON.stringify({ data: { greeting: "salve" } }),
       status: 200,
     });
+  });
+
+  it("waits for a request in flight to finish while keeping the test's handlers", async () => {
+    let answered = false;
+
+    graphqlMockServer.use(
+      api.query("Greeting", async () => {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 0);
+        });
+        answered = true;
+
+        return HttpResponse.json({ data: { greeting: "salve" } });
+      }),
+    );
+    const sent = query("Greeting");
+
+    await settleGraphqlMockServer();
+
+    expect(answered).toBe(true);
+    await expect(sent).resolves.toStrictEqual({
+      body: JSON.stringify({ data: { greeting: "salve" } }),
+      status: 200,
+    });
+    await expect(query("Greeting")).resolves.toStrictEqual({
+      body: JSON.stringify({ data: { greeting: "salve" } }),
+      status: 200,
+    });
+
+    await resetGraphqlMockServer();
   });
 
   it("resets even when a request in flight never answers", async () => {

@@ -14,8 +14,30 @@ import {
  * Await it first in the project's Vitest `afterEach`.
  */
 export async function resetGraphqlMockServer(): Promise<void> {
-  await settle();
+  await settleGraphqlMockServer();
   graphqlMockServer.resetHandlers();
+}
+
+/**
+ * Waits for the requests in flight or starting on {@link graphqlMockServer} to
+ * finish, keeping its handlers.
+ */
+export async function settleGraphqlMockServer(): Promise<void> {
+  let quiet = 0;
+
+  for (
+    let turn = 0;
+    turn < SETTLE_LIMIT_TURNS && quiet < SETTLED_TURNS;
+    turn += 1
+  ) {
+    const seen = REQUEST_EVENTS.count;
+
+    await nextTurn();
+    quiet =
+      seen === REQUEST_EVENTS.count && PENDING_REQUESTS.size === 0
+        ? quiet + 1
+        : 0;
+  }
 }
 
 /**
@@ -48,26 +70,4 @@ async function nextTurn(): Promise<void> {
   await new Promise((resolve) => {
     REAL_SET_TIMEOUT(resolve, 0);
   });
-}
-
-/**
- * Resolves once no request has started or ended for {@link SETTLED_TURNS}
- * turns with none pending, or after {@link SETTLE_LIMIT_TURNS} turns.
- */
-async function settle(): Promise<void> {
-  let quiet = 0;
-
-  for (
-    let turn = 0;
-    turn < SETTLE_LIMIT_TURNS && quiet < SETTLED_TURNS;
-    turn += 1
-  ) {
-    const seen = REQUEST_EVENTS.count;
-
-    await nextTurn();
-    quiet =
-      seen === REQUEST_EVENTS.count && PENDING_REQUESTS.size === 0
-        ? quiet + 1
-        : 0;
-  }
 }
