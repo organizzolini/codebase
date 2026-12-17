@@ -11,7 +11,7 @@ import type {
   ConstellationSegment,
   LineStyle,
   SkyGeometry,
-} from "../../../../skyfield.types";
+} from "../../../skyfield-catalog/skyfield-catalog.types";
 
 const STYLE: LineStyle = {
   lineColor: "#ffffff",

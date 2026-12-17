@@ -2,9 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { Layout } from "./layout.entities";
+import { Layout, TimelineScale } from "./layouts.entities";
 import { LayoutsService } from "./layouts.service";
-import { TimelineScale } from "./timeline-scale.entities";
 
 describe(LayoutsService, () => {
   let service: LayoutsService;

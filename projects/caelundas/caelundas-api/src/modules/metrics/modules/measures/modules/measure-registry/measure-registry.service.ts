@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { MILLISECONDS_PER_MINUTE } from "../../../../../events/events.constants";
-import { PROGRESSIVE_TAG_PATH } from "../../../../../tags/tags.constants";
+import { PROGRESSIVE_TAG_PATH } from "../../../../../events/modules/tags/tags.constants";
 
 import {
   EMPTY_VALUES,
@@ -9,7 +9,7 @@ import {
   PERIOD_AGGREGATES,
 } from "./measure-registry.constants";
 
-import type { EventRecord } from "../../../../../events/events.types";
+import type { EventRecord } from "../../../../../events/modules/calendar-events/calendar-events.types";
 import type {
   AggregateKind,
   CatalogMeasure,

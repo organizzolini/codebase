@@ -1,14 +1,5 @@
 import { Args as Arguments, ID, Query, Resolver } from "@nestjs/graphql";
 
-import { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
-import { GroupingService } from "../grouping/grouping.service";
-import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import {
-  EventFacetEntity,
-  EventTagRootEntity,
-} from "../tags/modules/facets/event-facet.entities";
-import { TagsService } from "../tags/tags.service";
-
 import {
   DERIVED_TAG_ROOTS,
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
@@ -20,16 +11,24 @@ import {
   EventsArguments,
   EventsDatasetEntity,
 } from "./events.entities";
-import { EventsService } from "./events.service";
+import { CalendarEventsService } from "./modules/calendar-events/calendar-events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
-import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
+import { EventFilterGroupInputEntity } from "./modules/filtering/modules/filterable/event-filter.entities";
+import { FilteringReadService } from "./modules/filtering/modules/filtering-read/filtering-read.service";
+import { GroupingService } from "./modules/grouping/grouping.service";
+import { GroupableService } from "./modules/grouping/modules/groupable/groupable.service";
 import { EventPageEntity } from "./modules/paging/event-page.entities";
 import { PagingService } from "./modules/paging/paging.service";
 import { SelectingService } from "./modules/selecting/selecting.service";
 import { SortingService } from "./modules/sorting/sorting.service";
+import {
+  EventFacetEntity,
+  EventTagRootEntity,
+} from "./modules/tags/modules/facets/event-facet.entities";
+import { TagsService } from "./modules/tags/tags.service";
 
-import type { TagIndex } from "../tags/tags.types";
-import type { ReadQuery } from "./events.types";
+import type { ReadQuery } from "./modules/calendar-events/calendar-events.types";
+import type { TagIndex } from "./modules/tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -41,7 +40,7 @@ export class EventsResolver {
 
   constructor(
     private readonly eventsReadService: EventsReadService,
-    private readonly eventsService: EventsService,
+    private readonly eventsService: CalendarEventsService,
     private readonly filteringReadService: FilteringReadService,
     private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,

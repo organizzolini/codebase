@@ -5,12 +5,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createEventRecord } from "../../../../../testing/event-record";
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
 import { CalendarEventTagEntity } from "../../../events/events.entities";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
+import { GroupingPeriodsService } from "../../../events/modules/grouping/modules/grouping-periods/grouping-periods.service";
 
 import { GroupingExtrasService } from "./grouping-extras.service";
 
-import type { EventRecord } from "../../../events/events.types";
-import type { GroupNode } from "../../../grouping/grouping.types";
+import type { EventRecord } from "../../../events/modules/calendar-events/calendar-events.types";
+import type { GroupNode } from "../../../events/modules/grouping/grouping.types";
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const PLANET = "0199b1a0-0000-7000-8000-000000000003";

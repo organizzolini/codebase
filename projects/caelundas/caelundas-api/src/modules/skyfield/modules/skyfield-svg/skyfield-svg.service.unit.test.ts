@@ -14,7 +14,7 @@ import { SkyfieldStarsService } from "./modules/skyfield-stars/skyfield-stars.se
 import { SkyfieldViewService } from "./modules/skyfield-view/skyfield-view.service";
 import { SkyfieldSvgService } from "./skyfield-svg.service";
 
-import type { StarRow } from "../../skyfield.types";
+import type { StarRow } from "../skyfield-catalog/skyfield-catalog.types";
 
 // A field of stars every half hour of right ascension and every four degrees
 // of declination, magnitudes 1 to 5 in turn, so every part of the sky the

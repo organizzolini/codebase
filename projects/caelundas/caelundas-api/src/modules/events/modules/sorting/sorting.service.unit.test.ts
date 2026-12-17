@@ -6,8 +6,8 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../testing/tags/tag-index";
-import { TagsService } from "../../../tags/tags.service";
 import { SortDirection, SortKey } from "../../events.entities";
+import { TagsService } from "../tags/tags.service";
 
 import { SortingOrderService } from "./modules/sorting-order/sorting-order.service";
 import { RESERVED_METRIC_SLUGS } from "./sorting.constants";

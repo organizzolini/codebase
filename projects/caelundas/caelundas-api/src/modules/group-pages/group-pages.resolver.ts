@@ -1,8 +1,10 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { EventGroupPageNumberedEntity } from "./group-pages.entities";
-import { EventGroupPagesArguments } from "./group-pages.inputs";
-import { GroupPagesService } from "./group-pages.service";
+import {
+  EventGroupPageNumberedEntity,
+  EventGroupPagesArguments,
+} from "./group-pages.entities";
+import { GroupPagesReadService } from "./modules/group-pages-read/group-pages-read.service";
 
 import type { GraphQLData } from "@codebase/interface";
 
@@ -13,7 +15,7 @@ import type { GraphQLData } from "@codebase/interface";
 export class GroupPagesResolver {
   // 🏗 Dependency Injection
 
-  constructor(private readonly groupPagesService: GroupPagesService) {}
+  constructor(private readonly groupPagesService: GroupPagesReadService) {}
 
   // 🔎 Queries
 

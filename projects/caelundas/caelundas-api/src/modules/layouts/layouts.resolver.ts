@@ -1,9 +1,7 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { Layout } from "./layout.entities";
-import { LayoutGridEntity } from "./layouts.entities";
+import { Layout, LayoutGridEntity, TimelineScale } from "./layouts.entities";
 import { LayoutsService } from "./layouts.service";
-import { TimelineScale } from "./timeline-scale.entities";
 
 import type { GraphQLData } from "@codebase/interface";
 

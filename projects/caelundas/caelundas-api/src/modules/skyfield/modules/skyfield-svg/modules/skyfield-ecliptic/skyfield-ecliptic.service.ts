@@ -7,7 +7,7 @@ import {
   ECLIPTIC_STEP_DEGREES,
   OBLIQUITY_DEGREES,
   RADIANS_PER_DEGREE,
-} from "../../../../skyfield.constants";
+} from "../../../skyfield-catalog/skyfield-catalog.constants";
 import { SkyfieldColorsService } from "../../../skyfield-colors/skyfield-colors.service";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
@@ -15,7 +15,7 @@ import type {
   EclipticStyle,
   SkyGeometry,
   SkyPoint,
-} from "../../../../skyfield.types";
+} from "../../../skyfield-catalog/skyfield-catalog.types";
 
 /**
  * Draws the ecliptic, the Sun's yearly path and the line the zodiac lies

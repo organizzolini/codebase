@@ -1,25 +1,24 @@
 import { Module } from "@nestjs/common";
 
-import { GroupingModule } from "../../../grouping/grouping.module";
-import { TagsModule } from "../../../tags/tags.module";
-import { EventsModule } from "../../events.module";
-import { EventsResolver } from "../../events.resolver";
-import { FilteringReadModule } from "../filtering-read/filtering-read.module";
+import { CalendarEventsModule } from "../calendar-events/calendar-events.module";
+import { FilteringReadModule } from "../filtering/modules/filtering-read/filtering-read.module";
+import { GroupingModule } from "../grouping/grouping.module";
 import { PagingModule } from "../paging/paging.module";
 import { SelectingModule } from "../selecting/selecting.module";
 import { SortingModule } from "../sorting/sorting.module";
+import { TagsModule } from "../tags/tags.module";
 
 import { EventsReadService } from "./events-read.service";
 
 /**
- * Events read module: reads the events of a paged query after cleaning it, and
- * serves the events queries, which need it and the events module both.
+ * Events read module: reads the events of a paged query after cleaning its
+ * sort, selection, filter, grouping and page.
  */
 @Module({
   controllers: [],
   exports: [EventsReadService],
   imports: [
-    EventsModule,
+    CalendarEventsModule,
     FilteringReadModule,
     GroupingModule,
     PagingModule,
@@ -27,6 +26,6 @@ import { EventsReadService } from "./events-read.service";
     SortingModule,
     TagsModule,
   ],
-  providers: [EventsReadService, EventsResolver],
+  providers: [EventsReadService],
 })
 export class EventsReadModule {}

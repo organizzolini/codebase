@@ -16,7 +16,7 @@ import {
 } from "./measure-registry.constants";
 import { MeasureRegistryService } from "./measure-registry.service";
 
-import type { EventRecord } from "../../../../../events/events.types";
+import type { EventRecord } from "../../../../../events/modules/calendar-events/calendar-events.types";
 import type { AggregateKind, CatalogMeasure } from "../../measures.types";
 import type { AggregateContext } from "./measure-registry.types";
 

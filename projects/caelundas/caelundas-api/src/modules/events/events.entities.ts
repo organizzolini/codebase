@@ -8,10 +8,6 @@ import {
   registerEnumType,
 } from "@nestjs/graphql";
 
-import { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
-import { EventGroupKeyEntity } from "../grouping/event-group-key.entities";
-import { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
-
 import {
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
   EVENT_GROUPING_ARGUMENT_DESCRIPTION,
@@ -19,6 +15,11 @@ import {
   EVENT_SELECT_ARGUMENT_DESCRIPTION,
   EVENT_SORT_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
+import { EventFilterGroupInputEntity } from "./modules/filtering/modules/filterable/event-filter.entities";
+import {
+  EventGroupKeyEntity,
+  EventGroupLevelEntity,
+} from "./modules/grouping/grouping.entities";
 import { EventPageInputEntity } from "./modules/paging/event-page-input.entities";
 import { EventSelectionEntity } from "./modules/selecting/event-selection.entities";
 

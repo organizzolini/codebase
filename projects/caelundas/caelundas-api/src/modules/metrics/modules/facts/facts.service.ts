@@ -19,8 +19,8 @@ import {
   FACTS_PRESENCE_MEASURE,
 } from "./facts.constants";
 
-import type { EventFilterGroup } from "../../../filtering/filtering.types";
-import type { EventGroupLevel } from "../../../grouping/grouping.types";
+import type { EventFilterGroup } from "../../../events/modules/filtering/filtering.types";
+import type { EventGroupLevel } from "../../../events/modules/grouping/grouping.types";
 import type {
   CatalogMeasure,
   ExpressionNode,

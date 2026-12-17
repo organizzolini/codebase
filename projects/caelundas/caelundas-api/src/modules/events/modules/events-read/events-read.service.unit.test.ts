@@ -3,17 +3,17 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
-import { GroupableService } from "../../../grouping/modules/groupable/groupable.service";
-import { TagsService } from "../../../tags/tags.service";
-import { EventsService } from "../../events.service";
-import { FilteringReadService } from "../filtering-read/filtering-read.service";
+import { CalendarEventsService } from "../calendar-events/calendar-events.service";
+import { FilteringReadService } from "../filtering/modules/filtering-read/filtering-read.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
+import { TagsService } from "../tags/tags.service";
 
 import { EventsReadService } from "./events-read.service";
 
-import type { TagIndex } from "../../../tags/tags.types";
+import type { TagIndex } from "../tags/tags.types";
 import type { Provider } from "@nestjs/common";
 
 const SELECTION = { columns: ["name"], tagPaths: null };
@@ -26,7 +26,7 @@ const readOrdered = vi
 function providersFor(index: TagIndex): Provider[] {
   return [
     PagingService,
-    { provide: EventsService, useValue: { readOrdered } },
+    { provide: CalendarEventsService, useValue: { readOrdered } },
     {
       provide: FilteringReadService,
       useValue: { read: () => ({ dates: DATES, filter: null }) },

@@ -1,26 +1,15 @@
 import { Module } from "@nestjs/common";
-import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
-
-import { SkyfieldInputModule } from "./modules/skyfield-input/skyfield-input.module";
-import { SkyfieldSiderealTimeModule } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.module";
-import { SkyfieldSvgModule } from "./modules/skyfield-svg/skyfield-svg.module";
+import { SkyfieldCatalogModule } from "./modules/skyfield-catalog/skyfield-catalog.module";
 import { SkyfieldResolver } from "./skyfield.resolver";
-import { SkyfieldService } from "./skyfield.service";
 
 /**
- * Skyfield module: holds the star catalog the skyfield is drawn from.
+ * Skyfield module: serves the `skyfield` query from `SkyfieldCatalogModule`.
  */
 @Module({
   controllers: [],
-  exports: [SkyfieldService],
-  imports: [
-    TypeOrmModule.forFeature([Star, Constellation]),
-    SkyfieldInputModule,
-    SkyfieldSiderealTimeModule,
-    SkyfieldSvgModule,
-  ],
-  providers: [SkyfieldResolver, SkyfieldService],
+  exports: [SkyfieldCatalogModule],
+  imports: [SkyfieldCatalogModule],
+  providers: [SkyfieldResolver],
 })
 export class SkyfieldModule {}

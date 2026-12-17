@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
+import { NATURAL_COLLATOR } from "../../../events/modules/tags/tags.constants";
 
 import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
 

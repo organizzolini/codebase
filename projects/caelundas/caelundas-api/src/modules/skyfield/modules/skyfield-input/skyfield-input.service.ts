@@ -7,13 +7,13 @@ import {
   MAXIMUM_SIZE_PIXELS,
   MILLISECONDS_PER_MINUTE,
   SIZE_BUCKET_PIXELS,
-} from "../../skyfield.constants";
+} from "../skyfield-catalog/skyfield-catalog.constants";
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import type {
   ConstellationSegment,
   ParsedSkyfieldInput,
-} from "../../skyfield.types";
+} from "../skyfield-catalog/skyfield-catalog.types";
 
 /**
  * Reads what a query asks for: checks it, fills what it left out, and snaps

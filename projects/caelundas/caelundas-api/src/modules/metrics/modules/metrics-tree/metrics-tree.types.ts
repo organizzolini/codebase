@@ -1,4 +1,4 @@
-import type { EventGroupLevel } from "../../../grouping/grouping.types";
+import type { EventGroupLevel } from "../../../events/modules/grouping/grouping.types";
 import type { MetricGroupEntity } from "../../metrics.entities";
 import type { CatalogMetric } from "../measures/measures.types";
 import type { MetricsRow } from "../metrics-rows/metrics-rows.types";

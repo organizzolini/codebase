@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { GroupingPeriodsModule } from "../../../grouping/modules/grouping-periods/grouping-periods.module";
+import { GroupingPeriodsModule } from "../../../events/modules/grouping/modules/grouping-periods/grouping-periods.module";
 
 import { GroupingExtrasService } from "./grouping-extras.service";
 

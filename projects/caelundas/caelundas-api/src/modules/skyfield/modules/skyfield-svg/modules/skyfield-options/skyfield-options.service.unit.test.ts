@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DEFAULT_OPTIONS } from "../../../../skyfield.constants";
+import { DEFAULT_OPTIONS } from "../../../skyfield-catalog/skyfield-catalog.constants";
 
 import { SkyfieldOptionsService } from "./skyfield-options.service";
 

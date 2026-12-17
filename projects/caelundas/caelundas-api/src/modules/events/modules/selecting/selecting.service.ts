@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
-import { TagsService } from "../../../tags/tags.service";
+import { TAG_ROOT_PREFIX } from "../tags/tags.constants";
+import { TagsService } from "../tags/tags.service";
 
 import {
   columnsSchema,
@@ -9,8 +9,8 @@ import {
   tagIdSchema,
 } from "./selecting.constants";
 
-import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
+import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSelectionEntity } from "./event-selection.entities";
 import type { EventSelection } from "./selecting.types";
 import type { GraphQLData } from "@codebase/interface";

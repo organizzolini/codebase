@@ -12,7 +12,7 @@ import { MeasuresService } from "../measures/measures.service";
 
 import { FactsService } from "./facts.service";
 
-import type { EventFilterGroup } from "../../../filtering/filtering.types";
+import type { EventFilterGroup } from "../../../events/modules/filtering/filtering.types";
 import type {
   CatalogMetric,
   ExpressionNode,

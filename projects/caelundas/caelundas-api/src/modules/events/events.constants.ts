@@ -1,4 +1,4 @@
-import type { EventTagRootEntity } from "../tags/modules/facets/event-facet.entities";
+import type { EventTagRootEntity } from "./modules/tags/modules/facets/event-facet.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🔐 Private Constants

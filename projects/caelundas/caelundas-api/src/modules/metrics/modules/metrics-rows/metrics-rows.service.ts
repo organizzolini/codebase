@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import { MILLISECONDS_PER_DAY } from "../../../grouping/grouping.constants";
+import { MILLISECONDS_PER_DAY } from "../../../events/modules/grouping/grouping.constants";
 
-import type { DateRange } from "../../../filtering/filtering.types";
-import type { GroupNode } from "../../../grouping/grouping.types";
-import type { TagIndex } from "../../../tags/tags.types";
+import type { DateRange } from "../../../events/modules/filtering/filtering.types";
+import type { GroupNode } from "../../../events/modules/grouping/grouping.types";
+import type { TagIndex } from "../../../events/modules/tags/tags.types";
 import type {
   MetricsMeasurer,
   MetricsRow,

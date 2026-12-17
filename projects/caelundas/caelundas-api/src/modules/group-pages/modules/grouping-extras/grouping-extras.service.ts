@@ -7,16 +7,16 @@ import {
   POSITION_COLUMN_IDS,
   START_COLUMN_ID,
   TAG_PATH_SEPARATOR,
-} from "../../../grouping/grouping.constants";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
+} from "../../../events/modules/grouping/grouping.constants";
+import { GroupingPeriodsService } from "../../../events/modules/grouping/modules/grouping-periods/grouping-periods.service";
 
-import type { EventRecord } from "../../../events/events.types";
+import type { EventRecord } from "../../../events/modules/calendar-events/calendar-events.types";
 import type {
   CellReader,
   DayCount,
   GroupNode,
-} from "../../../grouping/grouping.types";
-import type { TagIndex } from "../../../tags/tags.types";
+} from "../../../events/modules/grouping/grouping.types";
+import type { TagIndex } from "../../../events/modules/tags/tags.types";
 
 /**
  * Counts what a closed group's table and calendar show of its events: the

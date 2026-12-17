@@ -6,8 +6,8 @@ import {
   pageSchema,
 } from "./paging.constants";
 
-import type { GroupNode } from "../../../grouping/grouping.types";
 import type { CalendarEventEntity } from "../../events.entities";
+import type { GroupNode } from "../grouping/grouping.types";
 import type { EventPageInputEntity } from "./event-page-input.entities";
 import type { CutRows, Page, PagedRows } from "./paging.types";
 import type { GraphQLData } from "@codebase/interface";

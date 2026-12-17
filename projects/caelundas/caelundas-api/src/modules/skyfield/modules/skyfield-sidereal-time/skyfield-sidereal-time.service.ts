@@ -6,7 +6,7 @@ import {
   J2000_JULIAN_DAY,
   MILLISECONDS_PER_DAY,
   UNIX_EPOCH_JULIAN_DAY,
-} from "../../skyfield.constants";
+} from "../skyfield-catalog/skyfield-catalog.constants";
 
 /**
  * Tells where the sky stands for a place and moment, as sidereal time.

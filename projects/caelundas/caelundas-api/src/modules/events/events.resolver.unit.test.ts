@@ -4,35 +4,35 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
 import { createTagIndex } from "../../../testing/tags/tag-index";
-import { FilteringService } from "../filtering/filtering.service";
-import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
-import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
-import { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
-import { FilterOperator } from "../filtering/modules/filterable/event-filter-rule.entities";
-import { FilterableService } from "../filtering/modules/filterable/filterable.service";
-import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
-import { GroupingService } from "../grouping/grouping.service";
-import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
-import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
-import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
-import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
-import { TagsService } from "../tags/tags.service";
 
 import { EventsResolver } from "./events.resolver";
-import { EventsService } from "./events.service";
+import { CalendarEventsService } from "./modules/calendar-events/calendar-events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
-import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
+import { FilteringService } from "./modules/filtering/filtering.service";
+import { EventFilterCalendarFieldsService } from "./modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterNumbersService } from "./modules/filtering/modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterValuesService } from "./modules/filtering/modules/event-filter-values/event-filter-values.service";
+import { EventFilterCombinator } from "./modules/filtering/modules/filterable/event-filter-combinator.entities";
+import { FilterOperator } from "./modules/filtering/modules/filterable/event-filter-rule.entities";
+import { FilterableService } from "./modules/filtering/modules/filterable/filterable.service";
+import { FilteringReadService } from "./modules/filtering/modules/filtering-read/filtering-read.service";
+import { MAXIMUM_GROUP_LEVELS } from "./modules/grouping/grouping.constants";
+import { GroupingService } from "./modules/grouping/grouping.service";
+import { GroupableService } from "./modules/grouping/modules/groupable/groupable.service";
+import { GroupingLabelsService } from "./modules/grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "./modules/grouping/modules/grouping-periods/grouping-periods.service";
+import { GroupingTreeService } from "./modules/grouping/modules/grouping-tree/grouping-tree.service";
 import { PagingService } from "./modules/paging/paging.service";
 import { SelectingService } from "./modules/selecting/selecting.service";
 import { SortingService } from "./modules/sorting/sorting.service";
+import { NaturalOrderService } from "./modules/tags/modules/natural-order/natural-order.service";
+import { TagsService } from "./modules/tags/tags.service";
 
-import type { GroupNode } from "../grouping/grouping.types";
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-import type { TagIndex } from "../tags/tags.types";
 import type { EventsDatasetEntity } from "./events.entities";
-import type { EventRecord } from "./events.types";
+import type { EventRecord } from "./modules/calendar-events/calendar-events.types";
+import type { GroupNode } from "./modules/grouping/grouping.types";
+import type { EventFacetEntity } from "./modules/tags/modules/facets/event-facet.entities";
+import type { TagIndex } from "./modules/tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 
 const sanitizeFilter = vi.fn<(filter: unknown, index: unknown) => unknown>(
@@ -124,7 +124,7 @@ describe(EventsResolver, () => {
           },
         },
         {
-          provide: EventsService,
+          provide: CalendarEventsService,
           useValue: {
             describeDataset,
             findEvents,
@@ -144,7 +144,7 @@ describe(EventsResolver, () => {
     const { instance } = await buildTestingModule(EventsResolver, {
       providers: [
         { provide: EventsReadService, useValue: {} },
-        { provide: EventsService, useValue: {} },
+        { provide: CalendarEventsService, useValue: {} },
         { provide: FilteringReadService, useValue: {} },
         { provide: GroupableService, useValue: {} },
         { provide: GroupingService, useValue: {} },

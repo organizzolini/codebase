@@ -1,8 +1,8 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
+import { SkyfieldCatalogService } from "./modules/skyfield-catalog/skyfield-catalog.service";
 import { SkyfieldInput } from "./modules/skyfield-input/skyfield-input.entities";
 import { SkyfieldEntity } from "./skyfield.entities";
-import { SkyfieldService } from "./skyfield.service";
 
 import type { GraphQLData } from "@codebase/interface";
 
@@ -13,7 +13,7 @@ import type { GraphQLData } from "@codebase/interface";
 export class SkyfieldResolver {
   // 🏗 Dependency Injection
 
-  constructor(private readonly skyfieldService: SkyfieldService) {}
+  constructor(private readonly skyfieldService: SkyfieldCatalogService) {}
 
   // 🔎 Queries
 

@@ -1,4 +1,4 @@
-import { DURATION_BUCKETS } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { DURATION_BUCKETS } from "../../../events/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 // 🔐 Private Constants
 

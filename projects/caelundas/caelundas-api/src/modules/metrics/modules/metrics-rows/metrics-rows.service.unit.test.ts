@@ -5,8 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createEventRecord } from "../../../../../testing/event-record";
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
 
-import type { DateRange } from "../../../filtering/filtering.types";
-import type { GroupNode } from "../../../grouping/grouping.types";
+import type { DateRange } from "../../../events/modules/filtering/filtering.types";
+import type { GroupNode } from "../../../events/modules/grouping/grouping.types";
 import type { MetricsMeasurer } from "./metrics-rows.types";
 
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";

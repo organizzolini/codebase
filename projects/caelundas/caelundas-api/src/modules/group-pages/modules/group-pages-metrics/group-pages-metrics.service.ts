@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { GroupNode } from "../../../grouping/grouping.types";
+import type { GroupNode } from "../../../events/modules/grouping/grouping.types";
 import type { MetricGroupNode } from "../../../metrics/modules/metrics-tree/metrics-tree.types";
 
 /**

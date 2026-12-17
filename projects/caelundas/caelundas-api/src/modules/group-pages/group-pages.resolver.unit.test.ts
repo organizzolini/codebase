@@ -3,14 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GroupPagesResolver } from "./group-pages.resolver";
-import { GroupPagesService } from "./group-pages.service";
+import { GroupPagesReadService } from "./modules/group-pages-read/group-pages-read.service";
 
 describe(GroupPagesResolver, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(GroupPagesResolver, {
-      providers: [{ provide: GroupPagesService, useValue: {} }],
+      providers: [{ provide: GroupPagesReadService, useValue: {} }],
     });
 
     expect(instance).toBeInstanceOf(GroupPagesResolver);
@@ -26,7 +26,7 @@ describe(GroupPagesResolver, () => {
       .fn<(query: unknown) => Promise<typeof pages>>()
       .mockResolvedValue(pages);
     const { instance } = await buildTestingModule(GroupPagesResolver, {
-      providers: [{ provide: GroupPagesService, useValue: { read } }],
+      providers: [{ provide: GroupPagesReadService, useValue: { read } }],
     });
     const query = { depth: 2 };
 

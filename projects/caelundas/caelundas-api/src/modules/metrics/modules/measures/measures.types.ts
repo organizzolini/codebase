@@ -1,4 +1,4 @@
-import type { EventRecord } from "../../../events/events.types";
+import type { EventRecord } from "../../../events/modules/calendar-events/calendar-events.types";
 import type {
   AGGREGATE_KINDS,
   EXPRESSION_OPERATORS,

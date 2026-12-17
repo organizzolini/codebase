@@ -14,7 +14,7 @@ import {
   STAR_RADIUS_BASE,
   STAR_RADIUS_FLOOR,
   STAR_RADIUS_PER_MAGNITUDE,
-} from "../../../../skyfield.constants";
+} from "../../../skyfield-catalog/skyfield-catalog.constants";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
 import type {
@@ -23,7 +23,7 @@ import type {
   SelectedStars,
   SkyGeometry,
   StarRow,
-} from "../../../../skyfield.types";
+} from "../../../skyfield-catalog/skyfield-catalog.types";
 
 /**
  * Draws the stars: which are bright enough and on a ring the window crosses,

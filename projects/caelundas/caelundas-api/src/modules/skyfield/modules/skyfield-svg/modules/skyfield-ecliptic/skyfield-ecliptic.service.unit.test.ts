@@ -7,7 +7,10 @@ import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-proje
 
 import { SkyfieldEclipticService } from "./skyfield-ecliptic.service";
 
-import type { EclipticStyle, SkyGeometry } from "../../../../skyfield.types";
+import type {
+  EclipticStyle,
+  SkyGeometry,
+} from "../../../skyfield-catalog/skyfield-catalog.types";
 
 const STYLE: EclipticStyle = {
   eclipticColor: "#ffb877",

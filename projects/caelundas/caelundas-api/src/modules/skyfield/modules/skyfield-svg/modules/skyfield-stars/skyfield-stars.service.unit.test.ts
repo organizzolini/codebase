@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DEFAULT_OPTIONS } from "../../../../skyfield.constants";
+import { DEFAULT_OPTIONS } from "../../../skyfield-catalog/skyfield-catalog.constants";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
 import { SkyfieldStarsService } from "./skyfield-stars.service";
@@ -12,7 +12,7 @@ import type {
   ResolvedSkyfieldOptions,
   SkyGeometry,
   StarRow,
-} from "../../../../skyfield.types";
+} from "../../../skyfield-catalog/skyfield-catalog.types";
 
 const GEOMETRY: SkyGeometry = {
   fieldOfView: { clamped: false, degrees: 20, limitDegrees: 40 },

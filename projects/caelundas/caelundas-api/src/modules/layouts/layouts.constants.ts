@@ -1,4 +1,4 @@
-import { TimelineScale } from "./timeline-scale.entities";
+import { TimelineScale } from "./layouts.entities";
 
 // 🔐 Private Constants
 

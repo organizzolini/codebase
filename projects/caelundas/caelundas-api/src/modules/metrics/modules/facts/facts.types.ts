@@ -1,4 +1,4 @@
-import type { DateRange } from "../../../filtering/filtering.types";
+import type { DateRange } from "../../../events/modules/filtering/filtering.types";
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type { FACTS_FIELDS } from "./facts.constants";
 

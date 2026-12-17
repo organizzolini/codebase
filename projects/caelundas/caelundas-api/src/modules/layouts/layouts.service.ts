@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { Layout } from "./layout.entities";
 import { COLUMN_MINUTES, DEFAULT_TIMELINE_SCALE } from "./layouts.constants";
-import { TimelineScale } from "./timeline-scale.entities";
+import { Layout, TimelineScale } from "./layouts.entities";
 
 import type { LayoutGridEntity } from "./layouts.entities";
 import type { GraphQLData } from "@codebase/interface";

@@ -1,6 +1,6 @@
 import { Field, Float, ID, InputType, Int, ObjectType } from "@nestjs/graphql";
 
-import { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../events/modules/filtering/modules/filterable/event-filter.entities";
 
 // 📥 Inputs
 

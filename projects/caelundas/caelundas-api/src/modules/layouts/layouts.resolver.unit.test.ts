@@ -2,10 +2,9 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { Layout } from "./layout.entities";
+import { Layout, TimelineScale } from "./layouts.entities";
 import { LayoutsResolver } from "./layouts.resolver";
 import { LayoutsService } from "./layouts.service";
-import { TimelineScale } from "./timeline-scale.entities";
 
 const findGrid = vi.fn<(...parameters: unknown[]) => unknown>();
 

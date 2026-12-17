@@ -1,5 +1,5 @@
-import type { EventRecord } from "../../../events/events.types";
-import type { DateRange } from "../../../filtering/filtering.types";
+import type { EventRecord } from "../../../events/modules/calendar-events/calendar-events.types";
+import type { DateRange } from "../../../events/modules/filtering/filtering.types";
 
 // 🏷️ Types
 

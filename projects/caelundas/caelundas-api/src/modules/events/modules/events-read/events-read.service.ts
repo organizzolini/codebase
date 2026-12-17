@@ -1,15 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
-import { GroupableService } from "../../../grouping/modules/groupable/groupable.service";
-import { TagsService } from "../../../tags/tags.service";
-import { EventsService } from "../../events.service";
-import { FilteringReadService } from "../filtering-read/filtering-read.service";
+import { CalendarEventsService } from "../calendar-events/calendar-events.service";
+import { FilteringReadService } from "../filtering/modules/filtering-read/filtering-read.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
+import { TagsService } from "../tags/tags.service";
 
 import type { EventPageArguments } from "../../events.entities";
-import type { SanitizedRead, SanitizedReadOptions } from "../../events.types";
+import type {
+  SanitizedRead,
+  SanitizedReadOptions,
+} from "../calendar-events/calendar-events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -21,7 +24,7 @@ export class EventsReadService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly eventsService: EventsService,
+    private readonly eventsService: CalendarEventsService,
     private readonly filteringReadService: FilteringReadService,
     private readonly groupableService: GroupableService,
     private readonly pagingService: PagingService,

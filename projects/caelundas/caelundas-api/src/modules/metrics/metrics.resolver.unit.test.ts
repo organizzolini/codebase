@@ -5,12 +5,15 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTagIndex } from "../../../testing/tags/tag-index";
 
 import { MetricsResolver } from "./metrics.resolver";
-import { MetricsService } from "./metrics.service";
 import { MeasuresService } from "./modules/measures/measures.service";
+import { MetricsReadService } from "./modules/metrics-read/metrics-read.service";
 
 import type { MetricsInputEntity } from "./metrics.entities";
-import type { MeasuredMetrics, MetricsQuery } from "./metrics.types";
 import type { MetricCatalogEntity } from "./modules/measures/modules/catalog-builder/metric-catalog.entities";
+import type {
+  MeasuredMetrics,
+  MetricsQuery,
+} from "./modules/metrics-read/metrics-read.types";
 import type { GraphQLData } from "@codebase/interface";
 
 const findMetrics = vi.fn<(query: MetricsQuery) => Promise<MeasuredMetrics>>();
@@ -30,7 +33,7 @@ describe(MetricsResolver, () => {
   beforeAll(async () => {
     ({ instance: resolver } = await buildTestingModule(MetricsResolver, {
       providers: [
-        { provide: MetricsService, useValue: { findMetrics, toQuery } },
+        { provide: MetricsReadService, useValue: { findMetrics, toQuery } },
         { provide: MeasuresService, useValue: { describe: describeCatalog } },
       ],
     }));
@@ -42,7 +45,7 @@ describe(MetricsResolver, () => {
     const { instance } = await buildTestingModule(MetricsResolver, {
       providers: [
         { provide: MeasuresService, useValue: {} },
-        { provide: MetricsService, useValue: {} },
+        { provide: MetricsReadService, useValue: {} },
       ],
     });
 
