@@ -55,7 +55,7 @@
     "conformetry-review": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-review",
       "sourceType": "local",
-      "computedHash": "f38e4ee2e05006b4cb6ffe58fd3374d3842d3d6d49d8d8ec2bcec865b49774f8"
+      "computedHash": "7901f9616d005941e19d62f5d2ec51feafc571f06d3a71844cb658d196913738"
     },
     "conformetry-validate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-validate",

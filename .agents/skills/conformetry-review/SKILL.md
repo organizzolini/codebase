@@ -58,8 +58,8 @@ conformetry instances
 
 When the diff touches a pattern, a tag, or a project's tags, ask for proof that
 an instance the old pattern matched still fails when broken: one that stopped
-matching is an ignored instance, even in a green run. See
-[instances.md](../conformetry-validate/references/instances.md#patterns-exclude-tags).
+matching is an ignored instance, even in a green run. `conformetry-validate`
+says how to produce that proof.
 
 `templates --instances <path>` names which templates explain a path, so a new
 file with none is handwritten where a generator may exist. Run
