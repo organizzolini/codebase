@@ -4,7 +4,6 @@ import { signs } from "../../../../../ephemeris/symbol-ephemeris.constants";
 import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import {
   ELEMENT_BY_SIGN,
-  MARTIAN_SYNODIC_STAGE_BY_PHASE,
   MODALITY_BY_SIGN,
   SYNODIC_STAGE_BY_PHASE,
 } from "../../../tag-paths/tag-dimensions.constants";
@@ -330,31 +329,20 @@ export const TAG_NOTES: Readonly<Record<string, string>> = {
     ]),
   ),
   ...Object.fromEntries(
-    ["Martian", "Mercurian", "Venusian"].flatMap((marker) =>
-      Object.entries(STAGE_NOTES).map(
-        ([stage, note]) =>
-          [`Planetary / Synodic / ${marker} / ${stage}`, note] as const,
-      ),
+    Object.entries(STAGE_NOTES).map(
+      ([stage, note]) => [`Planetary / Synodic / ${stage}`, note] as const,
     ),
   ),
   // A phase named like its stage is that stage, so its own note replaces the stage's.
   ...Object.fromEntries(
-    ["Martian", "Mercurian", "Venusian"].flatMap((marker) =>
-      Object.entries(PHASE_NOTES).map(([phase, note]) => {
-        const key = phase.toLowerCase();
-        const stage =
-          (marker === "Martian"
-            ? MARTIAN_SYNODIC_STAGE_BY_PHASE[key]
-            : undefined) ??
-          SYNODIC_STAGE_BY_PHASE[key] ??
-          phase;
-        const stagePath = `Planetary / Synodic / ${marker} / ${stage}`;
-        return [
-          phase === stage ? stagePath : `${stagePath} / ${phase}`,
-          note,
-        ] as const;
-      }),
-    ),
+    Object.entries(PHASE_NOTES).map(([phase, note]) => {
+      const stage = SYNODIC_STAGE_BY_PHASE[phase.toLowerCase()] ?? phase;
+      const stagePath = `Planetary / Synodic / ${stage}`;
+      return [
+        phase === stage ? stagePath : `${stagePath} / ${phase}`,
+        note,
+      ] as const;
+    }),
   ),
   ...Object.fromEntries(
     signs.map((sign) => {

@@ -144,13 +144,12 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   Planetary: ["Direction", "Synodic"],
   "Planetary / Direction": ["Retrograde", "Prograde", "Station"],
   "Planetary / Direction / Station": ["Retrograde", "Prograde"],
-  "Planetary / Synodic": ["Mercurian", "Venusian", "Martian"],
-  ...Object.fromEntries(
-    ["Mercurian", "Venusian", "Martian"].map((marker) => [
-      `Planetary / Synodic / ${marker}`,
-      SYNODIC_STAGES,
-    ]),
-  ),
+  "Planetary / Synodic": [
+    "Mercurian",
+    "Venusian",
+    "Martian",
+    ...SYNODIC_STAGES,
+  ],
   Sign: ["Transit", "Zodiac", "Element", "Modality", "Polarity", "Dignity"],
   "Sign / Dignity": [
     "Domicile",

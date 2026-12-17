@@ -241,11 +241,13 @@ describe(TagMetadataService, () => {
         subject.tagMetadata([
           "Planetary",
           "Synodic",
-          "Venusian",
           "Rise and set",
           "Morning Rise",
-        ]).icon,
-      ).toBe("sunrise");
+        ]),
+      ).toStrictEqual({
+        icon: "sunrise",
+        note: "The planet rises in the morning.",
+      });
     });
 
     it("gives an empty path no icon and no note", () => {

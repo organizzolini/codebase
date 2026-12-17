@@ -293,7 +293,7 @@ describe(TagPathsService, () => {
       ["Martian", "Mars", "Morning Widening", "Widening"],
       ["Martian", "Mars", "Evening Closing", "Closing"],
     ])(
-      "files a %s %s event under Planetary Synodic, beneath its %s stage",
+      "files a %s %s event under Planetary Synodic, beneath its shared %s stage",
       (marker, planet, phase, stage) => {
         const paths = classify([
           "Astronomy",
@@ -302,9 +302,15 @@ describe(TagPathsService, () => {
           marker,
           phase,
         ]);
+        const planetary = under(paths, "Planetary");
 
-        expect(under(paths, "Planetary")).toStrictEqual([
-          ["Planetary", "Synodic", marker, stage, phase],
+        expect(planetary).toHaveLength(2);
+        expect(planetary).toContainEqual(["Planetary", "Synodic", marker]);
+        expect(planetary).toContainEqual([
+          "Planetary",
+          "Synodic",
+          stage,
+          phase,
         ]);
         expect(under(paths, "Body")).toStrictEqual([
           ["Body", "Planet", "Inner", "Personal", planet],
@@ -312,11 +318,21 @@ describe(TagPathsService, () => {
       },
     );
 
-    it("files Mars's opposition as the Opposition stage itself", () => {
+    it("files Mars's opposition as the shared Opposition stage itself", () => {
       const paths = classify(["Planetary Phase", "Martian", "Opposition"]);
 
       expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Synodic", "Martian", "Opposition"],
+        ["Planetary", "Synodic", "Martian"],
+        ["Planetary", "Synodic", "Opposition"],
+      ]);
+    });
+
+    it("files Mars's full phase under Planetary / Synodic / Opposition", () => {
+      const paths = classify(["Planetary Phase", "Martian", "Full"]);
+
+      expect(under(paths, "Planetary")).toStrictEqual([
+        ["Planetary", "Synodic", "Martian"],
+        ["Planetary", "Synodic", "Opposition", "Full"],
       ]);
     });
 
@@ -324,12 +340,9 @@ describe(TagPathsService, () => {
       const paths = classify(["Planetary Phase", "Venusian", "Full"]);
 
       expect(under(paths, "Lunar")).toStrictEqual([]);
-      expect(under(paths, "Planetary")).toContainEqual([
-        "Planetary",
-        "Synodic",
-        "Venusian",
-        "Conjunction",
-        "Full",
+      expect(under(paths, "Planetary")).toStrictEqual([
+        ["Planetary", "Synodic", "Conjunction", "Full"],
+        ["Planetary", "Synodic", "Venusian"],
       ]);
     });
 
@@ -491,11 +504,11 @@ describe(TagPathsService, () => {
       ],
       [
         ["Planetary Phase", "Venusian", "Evening Widening"],
-        ["Planetary", "Synodic", "Venusian", "Widening", "Evening Widening"],
+        ["Planetary", "Synodic", "Widening", "Evening Widening"],
       ],
       [
         ["Planetary Phase", "Mercurian", "Morning Closing"],
-        ["Planetary", "Synodic", "Mercurian", "Closing", "Morning Closing"],
+        ["Planetary", "Synodic", "Closing", "Morning Closing"],
       ],
       [
         ["Annual Solar Cycle", "Solar", "Perihelion"],
@@ -668,6 +681,28 @@ describe(TagPathsService, () => {
       expect(subject.tagRank(path)).toBe(rank);
     });
 
+    it("ranks the synodic stages in cycle order directly beneath Planetary / Synodic", () => {
+      const stages = [
+        "Conjunction",
+        "Rise and set",
+        "Visibility",
+        "Widening",
+        "Elongation",
+        "Brightest",
+        "Opposition",
+        "Closing",
+      ];
+      const ranks = stages.map((stage) =>
+        subject.tagRank(["Planetary", "Synodic", stage]),
+      );
+
+      expect(ranks[0]).toBeGreaterThan(0);
+      expect(ranks).toStrictEqual(
+        ranks.toSorted((first, second) => first - second),
+      );
+      expect(new Set(ranks).size).toBe(stages.length);
+    });
+
     it("gives a node its parent's list does not name 0", () => {
       expect(subject.tagRank(["Aspect", "Harmonic", "Harmonic 4"])).toBe(0);
       expect(subject.tagRank(["Unknown"])).toBe(0);
@@ -679,25 +714,31 @@ describe(TagPathsService, () => {
   });
 
   describe("tagKey", () => {
-    it("slugs a tag with one parent along its path", () => {
+    it("slugs a tag with one parent along its path, joined with underscores", () => {
       expect(subject.tagKey(["Temporality", "Progressive", "Minutes"])).toBe(
-        "temporality/progressive/minutes",
+        "temporality_progressive_minutes",
       );
     });
 
     it("takes the shortest path of a tag under several parents, whichever declares it", () => {
       expect(subject.tagKey(["Sign", "Zodiac", "Aries"])).toBe(
-        "sign/zodiac/aries",
+        "sign_zodiac_aries",
       );
       expect(subject.tagKey(["Sign", "Element", "Fire"])).toBe(
-        "sign/element/fire",
+        "sign_element_fire",
       );
+      expect(
+        subject.tagKey(["Body", "Planet", "Inner", "Personal", "Venus"]),
+      ).toBe("body_planet_venus");
     });
 
     it("breaks a tie between equally short paths by their text", () => {
       expect(
         subject.tagKey(["Aspect", "Compound", "Triple", "Grand Trine"]),
-      ).toBe("aspect/compound/triple/grand-trine");
+      ).toBe("aspect_compound_triple_grand-trine");
+      expect(subject.tagKey(["Aspect", "Simple", "Major", "Conjunct"])).toBe(
+        "aspect_harmonic_harmonic-1_conjunct",
+      );
     });
   });
 
