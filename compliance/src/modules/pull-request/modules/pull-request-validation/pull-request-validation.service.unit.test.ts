@@ -2,16 +2,17 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestBodyService } from "./modules/pull-request-body/pull-request-body.service";
-import { PullRequestGithubService } from "./modules/pull-request-github/pull-request-github.service";
-import { PullRequestLabelsAssigneesService } from "./modules/pull-request-labels/pull-request-labels-assignees.service";
-import { PullRequestAncestorIssuesService } from "./modules/pull-request-linked-issues/pull-request-ancestor-issues.service";
-import { PullRequestLinkedIssuesService } from "./modules/pull-request-linked-issues/pull-request-linked-issues.service";
-import { PullRequestReleaseSignificanceService } from "./modules/pull-request-release-significance/pull-request-release-significance.service";
-import { PullRequestTitleService } from "./modules/pull-request-title/pull-request-title.service";
+import { PullRequestBodyService } from "../pull-request-body/pull-request-body.service";
+import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
+import { PullRequestAncestorIssuesService } from "../pull-request-linked-issues/pull-request-ancestor-issues.service";
+import { PullRequestLinkedIssuesService } from "../pull-request-linked-issues/pull-request-linked-issues.service";
+import { PullRequestReleaseSignificanceService } from "../pull-request-release-significance/pull-request-release-significance.service";
+import { PullRequestTitleService } from "../pull-request-title/pull-request-title.service";
+
+import { PullRequestLabelsAssigneesService } from "./modules/pull-request-labels-assignees/pull-request-labels-assignees.service";
 import { PullRequestValidationService } from "./pull-request-validation.service";
 
-import type { PullRequestContext } from "./modules/pull-request-context/pull-request-context.types";
+import type { PullRequestContext } from "../pull-request-context/pull-request-context.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const context: PullRequestContext = {

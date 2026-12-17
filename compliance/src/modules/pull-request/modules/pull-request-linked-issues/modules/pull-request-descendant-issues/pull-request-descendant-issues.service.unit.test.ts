@@ -2,11 +2,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
+import { PullRequestGithubService } from "../../../pull-request-github/pull-request-github.service";
 
 import { PullRequestDescendantIssuesService } from "./pull-request-descendant-issues.service";
 
-import type { GithubCliResult } from "../pull-request-github/pull-request-github.types";
+import type { GithubCliResult } from "../../../pull-request-github/pull-request-github.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 function output(standardOutput: string): GithubCliResult {

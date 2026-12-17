@@ -6,8 +6,8 @@ import { LoggerService } from "@codebase/observability";
 import { PullRequestContextService } from "./modules/pull-request-context/pull-request-context.service";
 import { PullRequestLabelVocabularyService } from "./modules/pull-request-labels/pull-request-label-vocabulary.service";
 import { PullRequestAncestorIssuesService } from "./modules/pull-request-linked-issues/pull-request-ancestor-issues.service";
+import { PullRequestValidationService } from "./modules/pull-request-validation/pull-request-validation.service";
 import { PullRequestReportService } from "./pull-request-report.service";
-import { PullRequestValidationService } from "./pull-request-validation.service";
 
 import type { PullRequestContext } from "./modules/pull-request-context/pull-request-context.types";
 
