@@ -4,7 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, GithubService, stderrOf } from "@codebase/processes";
+import { ExecutionService, GithubService } from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,
@@ -134,7 +134,9 @@ export class CollectCodometerBaselineService {
     ]);
 
     if (listed.status !== 0) {
-      return previousBaselineSkippedMessage(stderrOf(listed).trim());
+      return previousBaselineSkippedMessage(
+        this.execution.stderrOf(listed).trim(),
+      );
     }
 
     const runId = listed.stdout.trim();
@@ -150,7 +152,9 @@ export class CollectCodometerBaselineService {
     );
 
     if (downloaded.status !== 0) {
-      return previousBaselineSkippedMessage(stderrOf(downloaded).trim());
+      return previousBaselineSkippedMessage(
+        this.execution.stderrOf(downloaded).trim(),
+      );
     }
 
     return restoredMessage(

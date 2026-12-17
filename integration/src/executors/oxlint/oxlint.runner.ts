@@ -2,7 +2,7 @@
 
 import path from "node:path";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { OXLINT_BINARY } from "./oxlint.constants";
 import { buildOxlintArguments } from "./oxlint.utilities";
@@ -14,7 +14,8 @@ import type { ExecutionResult } from "@codebase/processes";
 export async function runOxlint(
   args: BuildOxlintArguments,
 ): Promise<ExecutionResult> {
-  const result = await new ExecutionService().executeAsync(
+  const execution = new ExecutionService();
+  const result = await execution.executeAsync(
     [
       path.join(args.workspaceRoot, OXLINT_BINARY),
       ...buildOxlintArguments(args),
@@ -22,5 +23,5 @@ export async function runOxlint(
     { cwd: args.workspaceRoot },
   );
 
-  return { ...result, stderr: stderrOf(result) };
+  return { ...result, stderr: execution.stderrOf(result) };
 }

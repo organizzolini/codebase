@@ -1,4 +1,4 @@
-import { commandLine, ExecutionService, requireSuccess } from "../../src/index";
+import { ExecutionService } from "../../src/index";
 
 import { DEFAULT_RESULT } from "./fake-processes.constants";
 
@@ -33,7 +33,7 @@ export class FakeExecutionService extends ExecutionService {
     command: Command,
     options?: ExecutionOptions,
   ): ExecutionResult {
-    const line = commandLine(command);
+    const line = this.commandLine(command);
 
     this.calls.push({ command, options });
     this.commands.push(line);
@@ -68,19 +68,22 @@ export class FakeExecutionService extends ExecutionService {
   ): ExecutionResult {
     const result = this.answer(command, options);
 
-    requireSuccess(result, commandLine(command));
+    this.requireSuccess(result, this.commandLine(command));
 
     return result;
   }
 
   /** Answers a command line with the given result, merged over `DEFAULT_RESULT`. */
   public script(command: Command, result: Partial<ExecutionResult> = {}): void {
-    this.answers.set(commandLine(command), { ...DEFAULT_RESULT, ...result });
+    this.answers.set(this.commandLine(command), {
+      ...DEFAULT_RESULT,
+      ...result,
+    });
   }
 
   /** Records a detached command, which is never waited on. */
   public override startDetached(command: Command): void {
     this.calls.push({ command, options: undefined });
-    this.commands.push(commandLine(command));
+    this.commands.push(this.commandLine(command));
   }
 }

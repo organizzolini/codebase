@@ -58,7 +58,7 @@ function findMarkerBearingFiles(): string[] {
 
 // 🧪 Tests
 
-describe("sYNC_CONVENTIONAL_CONFIG_MARKDOWN_FILES", () => {
+describe("the markdown files the conventional-config synchronizer writes", () => {
   it.each(SYNC_CONVENTIONAL_CONFIG_MARKDOWN_FILES)(
     "gives the synchronizer somewhere to write in %s",
     (markdownFile) => {

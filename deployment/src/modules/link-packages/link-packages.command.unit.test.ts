@@ -6,6 +6,7 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -48,7 +49,10 @@ const recordsLine = (project: string): string =>
   `gh api orgs/owner/artifacts/sha256:${checksumOf(project)}/metadata/storage-records`;
 
 describe(LinkPackagesCommand, () => {
-  const moduleOptions = { mocks: [LinkPackagesService] };
+  const moduleOptions = {
+    mocks: [LinkPackagesService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
   let recordBodies: unknown[];
   let outputFile: string;

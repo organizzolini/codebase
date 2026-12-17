@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
 import { MainTipModule } from "../main-tip/main-tip.module";
 
@@ -12,7 +13,12 @@ import { TagCodebaseService } from "./tag-codebase.service";
 @Module({
   controllers: [],
   exports: [TagCodebaseCommand, TagCodebaseService],
-  imports: [LoggerModule, MainTipModule, SemanticReleaseModule],
+  imports: [
+    LoggerModule,
+    MainTipModule,
+    ProcessesModule,
+    SemanticReleaseModule,
+  ],
   providers: [TagCodebaseCommand, TagCodebaseService],
 })
 export class TagCodebaseModule {}

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-import { describeError } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { HelmRenderService } from "./helm-render.service";
 
@@ -23,6 +23,7 @@ export class HelmRenderCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly execution: ExecutionService,
     private readonly helmRenderService: HelmRenderService,
     private readonly logger: LoggerService,
   ) {
@@ -63,7 +64,7 @@ export class HelmRenderCommand extends CommandRunner {
       this.helmRenderService.render(options.directory);
       process.exitCode = 0;
     } catch (error: unknown) {
-      console.error(describeError(error));
+      console.error(this.execution.describeError(error));
       process.exitCode = 1;
     }
   }

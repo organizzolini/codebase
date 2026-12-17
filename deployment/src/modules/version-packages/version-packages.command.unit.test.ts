@@ -5,6 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -43,7 +44,10 @@ const NXIGNORE = "node_modules\n";
 const ROOT = "projects/ic-suite/tool/bumped";
 
 describe(VersionPackagesCommand, () => {
-  const moduleOptions = { mocks: [VersionPackagesService] };
+  const moduleOptions = {
+    mocks: [VersionPackagesService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
   let environmentFile: string;
   let reportLines: string[];

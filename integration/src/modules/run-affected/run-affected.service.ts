@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import {
   INCLUDE_TEMPLATES_VALUE,
@@ -63,7 +63,7 @@ export class RunAffectedService {
       return {
         exitCode: diff.status,
         kind: "failure",
-        message: stderrOf(diff).trim(),
+        message: this.execution.stderrOf(diff).trim(),
       };
     }
 

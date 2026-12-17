@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { HelmService, requireSuccess } from "@codebase/processes";
+import { ExecutionService, HelmService } from "@codebase/processes";
 
 import { WORKSPACE_ROOT } from "../helm-releases/helm-releases.constants";
 import { HelmReleasesService } from "../helm-releases/helm-releases.service";
@@ -16,6 +16,7 @@ export class HelmRenderService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly execution: ExecutionService,
     private readonly helmReleases: HelmReleasesService,
     private readonly helm: HelmService,
   ) {}
@@ -35,7 +36,7 @@ export class HelmRenderService {
     for (const release of this.helmReleases.discover(root)) {
       const chart = this.helmReleases.chartArguments(root, release);
 
-      requireSuccess(
+      this.execution.requireSuccess(
         this.helm.template(
           release.release,
           chart,

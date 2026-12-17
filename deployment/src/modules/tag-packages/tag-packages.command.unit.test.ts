@@ -5,6 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -39,7 +40,10 @@ const SHOW_PREFIX = "pnpm exec nx show projects --projects";
 const PUSH_LEFTOVERS = "env HUSKY=0 git push origin HEAD:refs/heads/main";
 
 describe(TagPackagesCommand, () => {
-  const moduleOptions = { mocks: [TagPackagesService] };
+  const moduleOptions = {
+    mocks: [TagPackagesService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
   let environmentFile: string;
   let reportLines: string[];

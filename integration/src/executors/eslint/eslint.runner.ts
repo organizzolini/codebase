@@ -3,7 +3,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { ESLINT_BINARY } from "./eslint.constants";
 import {
@@ -30,7 +30,8 @@ import type { SpawnOptionsWithStdioTuple, StdioPipe } from "node:child_process";
 export async function runEslintAlone(
   args: BuildEslintArguments & { projectRoot: string; workspaceRoot: string },
 ): Promise<ExecutionResult> {
-  const result = await new ExecutionService().executeAsync(
+  const execution = new ExecutionService();
+  const result = await execution.executeAsync(
     [
       path.join(args.workspaceRoot, ESLINT_BINARY),
       ...buildEslintArguments(args),
@@ -38,7 +39,7 @@ export async function runEslintAlone(
     { cwd: path.join(args.workspaceRoot, args.projectRoot) },
   );
 
-  return { ...result, stderr: stderrOf(result) };
+  return { ...result, stderr: execution.stderrOf(result) };
 }
 
 /**

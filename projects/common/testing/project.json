@@ -6,7 +6,6 @@
   "tags": [
     "generator:nestjs-service-project",
     "language:typescript",
-    "layout:nested",
     "name:testing",
     "type:package"
   ],

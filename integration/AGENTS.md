@@ -22,8 +22,8 @@ project's `name:integration` tag applies them; each reads the rendering that
 `deployment:helm-render` writes, or the Terraform roots, through its inputs, and
 is part of `lint-code`.
 
-Codometer caps a folder at 12 entries and counts the folders over 8 against a
-limit that only descends (its codometer configuration holds the numbers), so each check and
+Codometer caps a folder at 8 entries unless the project declares its own higher
+number, which only descends (its codometer configuration holds it), so each check and
 derivation lives under `src/modules/synchronization/modules/<command>/`, never
 beside the CI commands. To put one in the aggregate, import its module in
 `synchronization.module.ts` and add it to the `SYNCHRONIZABLE_COMMANDS` factory's
@@ -79,9 +79,8 @@ templates from Nx.
 
 Child processes run through `@codebase/processes`: `execute` captures the output,
 `output: "inherit"` streams it, `output: { file }` writes it to a file, and
-`stderrOf` in `src/integration.utilities.ts` keeps the reason a command never
-ran in the message a caller prints. The `deployment` project keeps its own copy
-for the release commands; the two are not shared through a library yet.
+`ExecutionService.stderrOf` keeps the reason a command never ran in the message
+a caller prints.
 `src/modules/task-database` holds the service the three
 task-database commands share; it reads `NX_WORKSPACE_DATA_DIRECTORY` and
 `MACHINE_ID_FILES`, and opens the databases with the built-in `node:sqlite`, so

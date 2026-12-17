@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { requireSuccess } from "../../processes.utilities";
 import { ExecutionService } from "../execution/execution.service";
 
 import type {
@@ -25,7 +24,7 @@ export class NxService {
 
   /** Writes the project graph to `file`. */
   public graph(file: string): void {
-    requireSuccess(
+    this.execution.requireSuccess(
       this.execution.execute(["pnpm", "exec", "nx", "graph", `--file=${file}`]),
       "pnpm exec nx graph",
     );
@@ -41,7 +40,7 @@ export class NxService {
 
   /** Names the projects matching a comma-separated pattern list. */
   public showProjects(patterns: string): string[] {
-    const shown = requireSuccess(
+    const shown = this.execution.requireSuccess(
       this.execution.execute([
         "pnpm",
         "exec",

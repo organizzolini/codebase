@@ -2,7 +2,7 @@
 
 import path from "node:path";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { CSPELL_BINARY } from "./spell-check.constants";
 import { buildCspellArguments } from "./spell-check.utilities";
@@ -17,11 +17,12 @@ import type { ExecutionResult } from "@codebase/processes";
 export async function runCspell(
   args: BuildCspellArguments & { workspaceRoot: string },
 ): Promise<ExecutionResult> {
-  const result = await new ExecutionService().executeAsync([
+  const execution = new ExecutionService();
+  const result = await execution.executeAsync([
     path.join(args.workspaceRoot, CSPELL_BINARY),
     ...buildCspellArguments(args),
   ]);
 
   // A binary that never started printed nothing, so its reason is all there is to show.
-  return { ...result, stderr: stderrOf(result) };
+  return { ...result, stderr: execution.stderrOf(result) };
 }

@@ -143,4 +143,43 @@ describe(ExecutionService, () => {
       expect(lastStdio()).toStrictEqual(["ignore", "pipe", "pipe"]);
     });
   });
+
+  describe("a real process", () => {
+    it("names why a command that is not installed never ran", () => {
+      expect.hasAssertions();
+
+      const result = service.execute(["processes-missing-executable"]);
+
+      expect(result.status).toBe(1);
+      expect(service.stderrOf(result)).toMatch(/^spawnSync .*ENOENT$/v);
+    });
+
+    it("writes a binary output to its file byte for byte", () => {
+      expect.hasAssertions();
+
+      const file = path.join(
+        createTemporaryDirectory("workspace", TEMPORARY_ROOT),
+        "output.bin",
+      );
+      const result = service.execute(
+        node(
+          "process.stdout.write(Buffer.from([0, 255, 128, 10])); process.stderr.write('warned'); process.exit(2)",
+        ),
+        { output: { file } },
+      );
+
+      expect(result).toMatchObject({ status: 2, stderr: "warned", stdout: "" });
+      expect([...fs.readFileSync(file)]).toStrictEqual([0, 255, 128, 10]);
+    });
+
+    it("closes standard input at once for a captured command", () => {
+      expect.hasAssertions();
+
+      const result = service.execute(
+        node("process.stdin.pipe(process.stdout)"),
+      );
+
+      expect(result).toMatchObject({ status: 0, stderr: "", stdout: "" });
+    });
+  });
 });

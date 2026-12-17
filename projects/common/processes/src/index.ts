@@ -21,10 +21,3 @@ export { NxService } from "./modules/nx/nx.service";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";
 export { SupervisorService } from "./modules/supervisor/supervisor.service";
 export { ProcessesModule } from "./processes.module";
-export {
-  commandLine,
-  describeError,
-  requireSuccess,
-  requireVariable,
-  stderrOf,
-} from "./processes.utilities";

@@ -2,7 +2,7 @@
 
 import path from "node:path";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { DEPENDENCY_CRUISER_BINARY } from "./dependency-cruiser.constants";
 import { buildDependencyCruiserArguments } from "./dependency-cruiser.utilities";
@@ -17,7 +17,8 @@ import type { ExecutionResult } from "@codebase/processes";
 export async function runDependencyCruiser(
   args: BuildDependencyCruiserArguments & { workspaceRoot: string },
 ): Promise<ExecutionResult> {
-  const result = await new ExecutionService().executeAsync(
+  const execution = new ExecutionService();
+  const result = await execution.executeAsync(
     [
       path.join(args.workspaceRoot, DEPENDENCY_CRUISER_BINARY),
       ...buildDependencyCruiserArguments(args),
@@ -26,5 +27,5 @@ export async function runDependencyCruiser(
   );
 
   // A binary that never started printed nothing, so its reason is all there is to show.
-  return { ...result, stderr: stderrOf(result) };
+  return { ...result, stderr: execution.stderrOf(result) };
 }

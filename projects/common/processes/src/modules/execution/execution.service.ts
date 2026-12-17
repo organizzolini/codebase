@@ -6,8 +6,6 @@ import { pipeline } from "node:stream/promises";
 
 import { Injectable } from "@nestjs/common";
 
-import { commandLine, requireSuccess } from "../../processes.utilities";
-
 import {
   ABNORMAL_EXIT_STATUS,
   MAXIMUM_CAPTURED_BYTES,
@@ -179,6 +177,19 @@ export class ExecutionService {
 
   // 🌎 Public Methods
 
+  /** Writes a command as one line, for messages. */
+  public commandLine(command: Command): string {
+    return command.join(" ");
+  }
+
+  /**
+   * Says what went wrong, from anything a failed step threw.
+   * @returns Its message, or the thrown value as text.
+   */
+  public describeError(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+  }
+
   /**
    * Runs a command to completion, returning its output and exit code. Never
    * throws. Calls no helper, as its callers sit deep.
@@ -340,9 +351,37 @@ export class ExecutionService {
   ): ExecutionResult {
     const result = this.execute(command, options);
 
-    requireSuccess(result, commandLine(command));
+    this.requireSuccess(result, this.commandLine(command));
 
     return result;
+  }
+
+  /**
+   * Returns a finished process's stdout, or throws naming the failed command,
+   * as `set -e` did in the shell scripts these commands replace.
+   */
+  public requireSuccess(result: ExecutionResult, line: string): string {
+    if (result.status !== 0) {
+      const detail = result.stderr.trim() || (result.failure?.message ?? "");
+
+      throw new Error(
+        `❌ ${line} exited ${String(result.status)}${detail === "" ? "" : `: ${detail}`}`,
+      );
+    }
+
+    return result.stdout;
+  }
+
+  /**
+   * Returns a required variable's value, or fails naming it when unset or
+   * empty, as the shell scripts' `${NAME:?}` did.
+   */
+  public requireVariable(name: string, value: string | undefined): string {
+    if (value === undefined || value === "") {
+      throw new Error(`❌ ${name} is unset`);
+    }
+
+    return value;
   }
 
   /**
@@ -363,5 +402,13 @@ export class ExecutionService {
     } catch {
       // Nothing is waiting on this process, so a failure to start it is not reported.
     }
+  }
+
+  /**
+   * What a command wrote to standard error, then why it never ran or was
+   * stopped, as a command that is not installed prints nothing.
+   */
+  public stderrOf(result: Pick<ExecutionResult, "failure" | "stderr">): string {
+    return `${result.stderr}${result.failure?.message ?? ""}`;
   }
 }

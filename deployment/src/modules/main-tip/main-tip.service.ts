@@ -3,12 +3,7 @@ import fs from "node:fs";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  ExecutionService,
-  requireSuccess,
-  requireVariable,
-  stderrOf,
-} from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { superseded, SUPERSEDED_LINE } from "./main-tip.constants";
 
@@ -53,7 +48,7 @@ export class MainTipService {
     ]);
 
     if (fetched.status !== 0) {
-      console.error(stderrOf(fetched).trim());
+      console.error(this.execution.stderrOf(fetched).trim());
     }
 
     const tip = this.execution.execute(["git", "rev-parse", "FETCH_HEAD"]);
@@ -67,10 +62,12 @@ export class MainTipService {
    * @returns Its full hash.
    */
   public head(): string {
-    return requireSuccess(
-      this.execution.execute(["git", "rev-parse", "HEAD"]),
-      "git rev-parse HEAD",
-    ).trim();
+    return this.execution
+      .requireSuccess(
+        this.execution.execute(["git", "rev-parse", "HEAD"]),
+        "git rev-parse HEAD",
+      )
+      .trim();
   }
 
   /**
@@ -79,7 +76,7 @@ export class MainTipService {
    * @param base - The commit this run started from.
    */
   public stepAsideFrom(base: string): void {
-    const environmentFile = requireVariable(
+    const environmentFile = this.execution.requireVariable(
       "GITHUB_ENV",
       this.configService.get("GITHUB_ENV", { infer: true }),
     );

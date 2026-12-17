@@ -51,7 +51,7 @@ src/
 - **Command**: `buildTestingModule`, `answerPrompts` (the setup already mocks
   `prompts`), `captureOutput`, `captureExitCode`, `mockProcessExit`,
   `expectProcessExitOne`, `mockFileSystem`.
-- **Module**: `bootModule`, `expectModuleProvides`/`Exports`/`Imports`.
+- **Module**: `bootModule`.
 - **Integration**: `createFileTree`, `createTemporaryDirectory`,
   `useWorkingDirectory`, `overrideEnvironment`, `mockDates`.
 - **End-to-end CLI**: `runSourceCommand` over a `createFileTree` root (core
