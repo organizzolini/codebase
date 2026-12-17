@@ -807,6 +807,15 @@
                   "ruleId": "non-bare-file"
                 }
               ],
+              "enforceExistence": "__a_hook_lives_in_the_component_that_uses_it__",
+              "name": "hooks"
+            },
+            {
+              "children": [
+                {
+                  "ruleId": "non-bare-file"
+                }
+              ],
               "enforceExistence": "__lib_folders_are_forbidden_in_web_applications__",
               "name": "lib"
             },
@@ -827,14 +836,6 @@
               ],
               "enforceExistence": "__utilities_folders_are_forbidden_in_web_applications__",
               "name": "utilities"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "hook-folder"
-                }
-              ],
-              "name": "hooks"
             },
             {
               "children": [

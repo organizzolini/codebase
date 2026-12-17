@@ -38,7 +38,6 @@ There is no `test` target. `vitest:end-to-end` runs end-to-end tests against sou
 | Job                                                | Helper                                                                                                                      |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Build a Nest class with its dependencies mocked    | `buildTestingModule` (`/nestjs`) — see [nestjs.md](references/nestjs.md)                                                    |
-| Assert a module's wiring                           | `expectModuleProvides`, `expectModuleExports`, `expectModuleImports`, `bootModule`                                          |
 | Assert a logger context                            | `expectLoggerContext` (`@codebase/observability/testing`)                                                                   |
 | Real files                                         | `createTemporaryDirectory`, `useTemporaryDirectory`, `createFileTree`, `useWorkingDirectory`                                |
 | Output, exit codes, environment, clock, fixtures   | `captureOutput`, `captureExitCode`, `mockProcessExit`, `overrideEnvironment`, `mockDates`, `loadFixture`                    |
@@ -48,6 +47,10 @@ There is no `test` target. `vitest:end-to-end` runs end-to-end tests against sou
 | GraphQL and Postgres                               | `@codebase/interface/testing`, `@codebase/persistence/testing`                                                              |
 
 List each package a test imports as a development dependency. Domain fixture builders stay in the suite's own `testing/` folder; only generic helpers belong in the shared package.
+
+## What Gets No Unit Test
+
+**A `*.module.ts` and a `*.constants.ts` have no unit test.** A module is wiring that its services' tests and the booted application prove, and a test of a constant repeats its value. When a constants file holds a function worth testing, the function belongs in the service that uses it: move it there as a method and test it there.
 
 ## The Mocking Standard
 
