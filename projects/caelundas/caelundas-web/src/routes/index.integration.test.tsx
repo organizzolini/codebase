@@ -119,6 +119,20 @@ async function findPillTrigger(): Promise<HTMLElement> {
 const YEAR = "/0:2026";
 
 /**
+ * How many reads the mock API has answered or is answering, of every kind the loader sends.
+ */
+function countRequests(): number {
+  const { requests } = readServedApi();
+
+  return (
+    requests.eventPages.length +
+    requests.events.length +
+    requests.groupPages.length +
+    requests.metrics.length
+  );
+}
+
+/**
  * The parents the group page requests named, the top level first.
  */
 function readGroupParents(): string[][] {
@@ -867,6 +881,75 @@ describe("index", () => {
     expect(api.requests.eventPages).toHaveLength(1);
   });
 
+  describe("what the layout reads decides a reload", () => {
+    it("draws the symbols and the colors turned on or off on the month at once, and sends no request", async () => {
+      await renderCalendarRoute("/?layout=month&layout.date=2026-03-01");
+      const router = getRenderedRouter();
+
+      await screen.findByRole("grid", { name: "March 2026" });
+      await settle();
+
+      const sent = countRequests();
+      const loads = vi.mocked(loadCalendar).mock.calls.length;
+
+      fireEvent.click(await findDisplayRow("Colors"));
+      await waitFor(() => {
+        expect(router.state.location.search).toMatchObject({
+          "layout.colors": false,
+        });
+      });
+      fireEvent.click(await findDisplaySymbol("Emojis"));
+      await findPickedDisplaySymbol("Emojis");
+      await waitFor(() => {
+        expect(
+          screen
+            .getByRole("treeitem", { name: /^Colors/u })
+            .getAttribute("aria-selected"),
+        ).toBe("false");
+      });
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400);
+      });
+
+      expect(screen.getByRole("grid", { name: "March 2026" })).toBeDefined();
+      expect(countRequests()).toBe(sent);
+      expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
+    });
+
+    it("reloads when the colors are picked on the table, which selects the tags they read", async () => {
+      await renderCalendarRoute("/?layout=table&layout.date=2026-03-01");
+      await settle();
+
+      const loads = vi.mocked(loadCalendar).mock.calls.length;
+
+      fireEvent.click(await findDisplayRow("Colors"));
+
+      await waitFor(() => {
+        expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads + 1);
+      }, BUILDER_WAIT);
+    });
+
+    it("reads a comparison set on the month once Charts is opened", async () => {
+      await renderCalendarRoute(
+        "/?layout=month&layout.date=2026-03-01&layout.compare=true",
+      );
+      await screen.findByRole("grid", { name: "March 2026" });
+      await settle();
+
+      expect(readServedApi().requests.metrics).toHaveLength(0);
+
+      await pickCalendarLayout("Charts");
+
+      await waitFor(() => {
+        expect(readServedApi().requests.metrics.length).toBeGreaterThan(0);
+      }, BUILDER_WAIT);
+
+      expect(readServedApi().requests.metrics.at(-1)?.compareToPrevious).toBe(
+        true,
+      );
+    });
+  });
+
   describe("a link that arrives while a load runs", () => {
     it("ends on the second month's own load after two steps in one load", async () => {
       await renderCalendarRoute("/?layout=month&layout.date=2026-03-01", {
@@ -927,6 +1010,51 @@ describe("index", () => {
       expect(
         vi.mocked(loadCalendar).mock.calls.length - first,
       ).toBeLessThanOrEqual(2);
+    });
+
+    it("asks for no further page of the week left behind when two weeks are stepped through in one load, and ends on the last week's data", async () => {
+      await renderCalendarRoute("/?layout=week&layout.date=2026-03-05", {
+        api: {
+          eventPagesDelay: 300,
+          events: [
+            ...FIXTURE_EVENTS,
+            ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
+          ],
+        },
+      });
+      const toolbar = await findToolbar();
+
+      // The next week holds the busy events, three pages of them; its first is on its way when the link moves on.
+      fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
+      await waitFor(() => {
+        expect(readServedApi().requests.eventPages).toHaveLength(2);
+      }, BUILDER_WAIT);
+      fireEvent.click(
+        within(screen.getByTestId("calendar-toolbar")).getByRole("button", {
+          name: /Next/u,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(
+          [
+            ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
+          ].some((drawn) => drawn.textContent.includes("Body")),
+        ).toBe(true);
+      }, BUILDER_WAIT);
+      await settle();
+
+      expect(
+        readServedApi().requests.eventPages.filter(
+          (request) => (request.page?.page ?? 1) > 1,
+        ),
+      ).toHaveLength(0);
+      // The busy events, with no tag, are the left week's alone.
+      expect(
+        [
+          ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
+        ].some((drawn) => drawn.textContent.includes("No Tags")),
+      ).toBe(false);
     });
 
     it("keeps the data of a load a change to the sky link arrives during, and sends no second load", async () => {

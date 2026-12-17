@@ -40,10 +40,7 @@ export async function readGroupTree(
   options: Readonly<GroupTreeOptions>,
 ): Promise<GroupTree> {
   const { isEveryPage, open } = options;
-  const held: HeldTree = {
-    isFailed: false,
-    store: emptyStore(JSON.stringify(query)),
-  };
+  const held = holdTree(query, options.signal);
   const levelCount = countGroupLevels(query.grouping);
 
   // A group the first read took for a parent may hold events, so what is still lacking is asked again, until nothing is.
@@ -80,7 +77,7 @@ export async function readGroupTree(
       reads.push(readEventPages(query, held, { isEveryPage, queue }));
     }
 
-    // The first failure rejects this, and the reads left are told to stop; each is still observed, so none fails unseen.
+    // The first failure rejects this, and the reads left are told to stop, and reject; each is still observed, so none fails unseen.
     await Promise.all(reads);
     holdEmpty(held, missing, query.pageSize ?? DEFAULT_PAGE_SIZE);
   }
@@ -153,6 +150,24 @@ function holdEmpty(
 }
 
 /**
+ * Starts a tree with nothing read, whose reads stop when one fails or the signal is aborted.
+ */
+function holdTree(
+  query: GroupLevelsQuery,
+  signal: AbortSignal | undefined,
+): HeldTree {
+  const failure = new AbortController();
+
+  return {
+    failure,
+    signal: AbortSignal.any(
+      signal === undefined ? [failure.signal] : [failure.signal, signal],
+    ),
+    store: emptyStore(JSON.stringify(query)),
+  };
+}
+
+/**
  * The page after the one asked, of each level an answer left with pages to read; the answer's own page number is not trusted.
  */
 function listLaterPages(
@@ -198,17 +213,17 @@ async function readEventPages(
   options: Readonly<{ isEveryPage: boolean; queue: string[] }>,
 ): Promise<void> {
   const { isEveryPage, queue } = options;
-  // A read of another worker may fail at any await, which narrowing the flag in place would hide.
-  const isStopped = (): boolean => held.isFailed;
 
   try {
     for (
       let parent = queue.shift();
-      parent !== undefined && !isStopped();
+      parent !== undefined;
       parent = queue.shift()
     ) {
       // The events of one group are read in order, as a page's place is only known from the one before; a read that failed elsewhere ends them.
-      for (let count = 1, page = 1; page <= count && !isStopped(); page += 1) {
+      for (let count = 1, page = 1; page <= count; page += 1) {
+        held.signal.throwIfAborted();
+
         const read = await findEventPage(
           toEventPageQuery(query, { page, parent }),
         );
@@ -218,7 +233,7 @@ async function readEventPages(
       }
     }
   } catch (error) {
-    held.isFailed = true;
+    held.failure.abort(error);
     throw error;
   }
 }
@@ -234,11 +249,9 @@ async function readLevelPages(
   const reads = [options.read];
 
   try {
-    for (
-      let read = reads.shift();
-      read !== undefined && !held.isFailed;
-      read = reads.shift()
-    ) {
+    for (let read = reads.shift(); read !== undefined; read = reads.shift()) {
+      held.signal.throwIfAborted();
+
       const answered = await findGroupPages(
         query,
         toGroupPagesOptions(query, {
@@ -255,7 +268,7 @@ async function readLevelPages(
       }
     }
   } catch (error) {
-    held.isFailed = true;
+    held.failure.abort(error);
     throw error;
   }
 }

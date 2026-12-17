@@ -48,6 +48,10 @@ export interface GroupTreeOptions {
    */
   isEveryPage: boolean;
   open: readonly string[];
+  /**
+   * Once aborted, the read rejects and sends no more requests.
+   */
+  signal?: AbortSignal | undefined;
 }
 
 /**
@@ -59,13 +63,17 @@ export interface GroupTreePlan {
 }
 
 /**
- * What a tree read so far, and whether a read failed.
+ * What a tree read so far, and what stops its reads.
  */
 export interface HeldTree {
   /**
-   * Whether a read has failed, so the others stop.
+   * Aborted by the first read that fails, so the others stop.
    */
-  isFailed: boolean;
+  failure: AbortController;
+  /**
+   * Aborted when a read fails or the caller no longer waits.
+   */
+  signal: AbortSignal;
   store: GroupLevelsStore;
 }
 

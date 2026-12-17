@@ -41,10 +41,11 @@ import type { DateSpan, EventsDataset } from "./calendar-records.types";
 // 🌎 Public Functions
 
 /**
- * Reads what the link's layout draws: events, groups, metrics and the empty notice, cached by period and filter.
+ * Reads what the link's layout draws: events, groups, metrics and the empty notice; rejects, reading no more, once aborted.
  */
 export async function loadCalendar(
   linkSearch: CalendarSearch,
+  wanted: AbortSignal = new AbortController().signal,
 ): Promise<CalendarData> {
   const {
     anchor,
@@ -57,6 +58,11 @@ export async function loadCalendar(
     views,
     visible,
   } = await readBasics(linkSearch);
+
+  wanted.throwIfAborted();
+
+  const failure = new AbortController();
+  const signal = AbortSignal.any([wanted, failure.signal]);
   const queries = resolveQueries(search, { defaultFilter, facets, read });
   const inputs = resolveTreeInputs(search, {
     ...queries,
@@ -69,10 +75,11 @@ export async function loadCalendar(
   const groups =
     plan === null
       ? Promise.resolve(null)
-      : readGroupTree(plan.query, plan.options);
+      : readGroupTree(plan.query, { ...plan.options, signal });
   const events = readEvents(search, queries.selected, {
     anchor,
     grouping: queries.grouping,
+    signal,
     visible,
   });
   const metrics =
@@ -85,6 +92,14 @@ export async function loadCalendar(
           filter: queries.filter,
           grouping: queries.grouping,
         });
+  const stopReads = (error: unknown): void => {
+    failure.abort(error);
+  };
+
+  // A read that fails stops the others at their next request; each is still waited on below.
+  groups.catch(stopReads);
+  events.catch(stopReads);
+
   const [eventRead, groupTree, metricRead, emptiness] = await Promise.all([
     events,
     groups,

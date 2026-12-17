@@ -87,7 +87,8 @@ export const Route = createFileRoute("/")({
     readFollowing(location.search, {
       abortController,
       isPreload: preload,
-      read: async (search) => loadCalendar(validateCalendarSearch(search)),
+      read: async (search, signal) =>
+        loadCalendar(validateCalendarSearch(search), signal),
     }),
 });
 

@@ -11,5 +11,6 @@ export const loadedKeys = { current: "" };
 export const askedLinks: AskedLinks = {
   count: 0,
   link: undefined,
+  reading: undefined,
   run: undefined,
 };

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../../testing/calendar/calendar-fixture";
@@ -43,6 +43,45 @@ describe("calendar events", () => {
         { flat: true, limit: 500, page: 2 },
         { flat: true, limit: 500, page: 3 },
       ]);
+    });
+  });
+
+  describe("an aborted read of every event", () => {
+    it("sends no further request once aborted, and rejects", async () => {
+      const api = serveCalendarApi({
+        eventPagesDelay: 50,
+        events: createBusyEvents("2026-03-12T14:00:00.000Z", 1001),
+        tags: [],
+      });
+      const controller = new AbortController();
+      const reading = readEveryEvent(
+        { days: ["2026-03-01", "2026-03-31"] },
+        500,
+        controller.signal,
+      );
+
+      await vi.waitFor(() => {
+        expect(api.requests.eventPages).toHaveLength(1);
+      });
+      controller.abort();
+
+      await expect(reading).rejects.toMatchObject({ name: "AbortError" });
+
+      expect(api.requests.eventPages).toHaveLength(1);
+    });
+
+    it("sends nothing when it is aborted before it begins", async () => {
+      const api = serveCalendarApi({ events: [], tags: [] });
+
+      await expect(
+        readEveryEvent(
+          { days: ["2026-03-01", "2026-03-31"] },
+          500,
+          AbortSignal.abort(),
+        ),
+      ).rejects.toMatchObject({ name: "AbortError" });
+
+      expect(api.requests.eventPages).toHaveLength(0);
     });
   });
 

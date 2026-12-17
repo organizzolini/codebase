@@ -499,18 +499,29 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   from the tree's top-level total when a tree was read, else from the events read; an ungrouped
   metric layout has none.
 - The route reads its search from the location and reloads when `shouldReload` finds that
-  `getCalendarReloadKey` changed: the link's calendar search without `fold`, `layout.ad` and `open`,
-  with `layout` as the layout the page opens on, so `layout.compare` and `select.metrics` reload.
-  A change to `open` alone never reloads, though the loader reads it. A later load runs in the background,
-  and the page it replaces stays on screen. With no `layout` in the link, a width change that changes
-  the layout it opens on reloads the route (`useWidthReload`), since the date groups a layout offers
-  follow that layout.
+  `getCalendarReloadKey` changed: the link's calendar search with `layout` as the layout the page
+  opens on, and without what that layout's load does not read. Never in the key: `fold`, `layout.ad`,
+  `layout.symbols` and `open` (a change to `open` alone never reloads, though the loader reads it).
+  Only on the table: `layout.colors`, `select.columns`, `page` and `limit`. Only on the timeline:
+  `layout.scale`. Only on Charts and Totals: `layout.compare` and `select.metrics`. With no window to
+  measure, the link reads as the month. The page draws each of these from the link, not from the
+  loaded data, so a change that does not reload is drawn at once. A later load runs in the
+  background, and the page it replaces stays on screen. With no `layout` in the link, a width change
+  that changes the layout it opens on reloads the route (`useWidthReload`), since the date groups a
+  layout offers follow that layout.
 - A link that arrives while a load runs is read before that load returns (`readFollowing`, with
   `answerReload`, in `calendar-follow.utilities.ts`, which alone holds what was loaded and asked for;
   `resetFollowing` clears it for a test, and `renderCalendarRoute` calls it). The
   route has one match id for every link, so the router hands such a link the running load's answer,
   and the loader reads the last link asked for before it returns. Do not add `loaderDeps` or a timer
   for this: `loaderDeps` would swap the page for its skeleton on every change.
+- A load nobody waits for stops. `readFollowing` gives each read an `AbortSignal`, aborted when a
+  link with another reload key is asked for, or when the router aborts its own controller;
+  `loadCalendar` adds one aborted when any of its reads fails. `readEveryEvent` and the loops of
+  `readGroupTree` check it before each request, so a request already sent finishes but no more
+  follow, and an aborted read rejects, with nothing partial kept in a cache. A read dropped for a
+  later link is read again for the last link asked for, even one with its own key (March, April,
+  then March ends on March's whole data), and its abort is never the page's error.
 
 - Every layout groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid

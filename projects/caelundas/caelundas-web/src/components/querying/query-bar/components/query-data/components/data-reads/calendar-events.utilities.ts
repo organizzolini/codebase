@@ -17,16 +17,19 @@ import type { CalendarEventRecord } from "../data-loader/calendar-records.types"
 // 🌎 Public Functions
 
 /**
- * Reads every page of a query's events, flat.
+ * Reads every page of a query's events, flat; rejects, sending no more requests, once the signal is aborted.
  */
 export async function readEveryEvent(
   query: EventsReadQuery,
   limit: number,
+  signal?: AbortSignal,
 ): Promise<CalendarEventRecord[]> {
   const events: CalendarEventRecord[] = [];
   let count = 1;
 
   for (let page = 1; page <= count; page += 1) {
+    signal?.throwIfAborted();
+
     const read = await findEventPage({
       ...query,
       page: { flat: true, limit, page },

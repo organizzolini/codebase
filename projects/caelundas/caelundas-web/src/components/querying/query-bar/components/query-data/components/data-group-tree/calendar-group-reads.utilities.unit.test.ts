@@ -1,5 +1,5 @@
 import { delay, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { caelundasApi } from "../../../../../../../../testing/caelundas-api";
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
@@ -481,5 +481,68 @@ describe(readGroupTree, () => {
         open: [FIFTH],
       }),
     ).rejects.toThrow("The groups are down");
+  });
+
+  it("sends no further group page request once aborted, and rejects", async () => {
+    const api = serveCalendarApi({
+      events: SEVERAL_MONTHS,
+      groupPagesDelay: 50,
+    });
+    const controller = new AbortController();
+    const reading = readGroupTree(toQuery(["month"], { pageSize: 1 }), {
+      isEveryPage: true,
+      open: [],
+      signal: controller.signal,
+    });
+
+    await vi.waitFor(() => {
+      expect(api.requests.groupPages).toHaveLength(1);
+    });
+    controller.abort();
+
+    await expect(reading).rejects.toMatchObject({ name: "AbortError" });
+
+    // Let any loop that did not stop read on.
+    await delay(200);
+
+    expect(api.requests.groupPages).toHaveLength(1);
+  });
+
+  it("sends no further event page request once aborted, and rejects", async () => {
+    const api = serveCalendarApi({
+      eventPagesDelay: 50,
+      events: SEVERAL_MONTHS,
+    });
+    const controller = new AbortController();
+    const reading = readGroupTree(toQuery(["month", "day"], { pageSize: 2 }), {
+      isEveryPage: true,
+      open: ["/0:2026-03", FIFTH],
+      signal: controller.signal,
+    });
+
+    await vi.waitFor(() => {
+      expect(api.requests.eventPages).toHaveLength(1);
+    });
+    controller.abort();
+
+    await expect(reading).rejects.toMatchObject({ name: "AbortError" });
+
+    await delay(200);
+
+    expect(api.requests.eventPages).toHaveLength(1);
+  });
+
+  it("sends nothing when it is aborted before it begins", async () => {
+    const api = serveCalendarApi({ events: SEVERAL_MONTHS });
+
+    await expect(
+      readGroupTree(toQuery(["month"]), {
+        isEveryPage: true,
+        open: [],
+        signal: AbortSignal.abort(),
+      }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+
+    expect(api.requests.groupPages).toHaveLength(0);
   });
 });

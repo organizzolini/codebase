@@ -62,6 +62,7 @@ export async function readEvents(
   context: Readonly<{
     anchor: Date;
     grouping: readonly EventGroupLevelInput[];
+    signal?: AbortSignal | undefined;
     visible: DateSpan;
   }>,
 ): Promise<{
@@ -81,6 +82,7 @@ export async function readEvents(
             sort: selected.sort,
           }),
           CALENDAR_PAGE_SIZE,
+          context.signal,
         )
       : [];
 
@@ -104,7 +106,7 @@ export async function readEvents(
   }
 
   return {
-    events: await readEveryEvent(selected, CALENDAR_PAGE_SIZE),
+    events: await readEveryEvent(selected, CALENDAR_PAGE_SIZE, context.signal),
     page: null,
     spanning,
   };

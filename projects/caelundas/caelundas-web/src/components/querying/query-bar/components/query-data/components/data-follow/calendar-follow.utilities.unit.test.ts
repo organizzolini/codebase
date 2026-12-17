@@ -14,14 +14,16 @@ const JUNE: LinkSearch = { layout: "month", "layout.date": "2026-05-01" };
 const MARCH_ON_A_SKY: LinkSearch = { ...MARCH, "skyfield.lat": 51.5 };
 
 /**
- * A read that answers its link's date, once the test lets it, and a way to let it.
+ * A read answering its link's date once the test lets it, which rejects when aborted if told to.
  */
-function holdReads(): {
-  readonly read: (search: LinkSearch) => Promise<string>;
+function holdReads(options: Readonly<{ isAbortable?: boolean }> = {}): {
+  readonly read: (search: LinkSearch, signal: AbortSignal) => Promise<string>;
   readonly reads: string[];
   readonly release: () => void;
+  readonly signals: AbortSignal[];
 } {
   const reads: string[] = [];
+  const signals: AbortSignal[] = [];
   let release: () => void = () => {
     // Replaced when a read waits.
   };
@@ -30,11 +32,21 @@ function holdReads(): {
   });
 
   return {
-    read: async (search) => {
+    read: async (search, signal) => {
       const date = String(search["layout.date"]);
 
       reads.push(date);
-      await gate;
+      signals.push(signal);
+      await (options.isAbortable === true
+        ? Promise.race([
+            gate,
+            new Promise<never>((_resolve, reject) => {
+              signal.addEventListener("abort", () => {
+                reject(new Error("The read was aborted"));
+              });
+            }),
+          ])
+        : gate);
 
       return date;
     },
@@ -45,6 +57,7 @@ function holdReads(): {
         release = resolve;
       });
     },
+    signals,
   };
 }
 
@@ -58,10 +71,12 @@ function isReloading(search: LinkSearch): boolean {
 /**
  * The options of a run that is no preload and is not aborted.
  */
-function runOf(read: (search: LinkSearch) => Promise<string>): {
+function runOf(
+  read: (search: LinkSearch, signal: AbortSignal) => Promise<string>,
+): {
   abortController: AbortController;
   isPreload: boolean;
-  read: (search: LinkSearch) => Promise<string>;
+  read: (search: LinkSearch, signal: AbortSignal) => Promise<string>;
 } {
   return { abortController: new AbortController(), isPreload: false, read };
 }
@@ -74,7 +89,7 @@ describe("calendar follow utilities", () => {
 
     it("reads a link once when no navigation asks for another", async () => {
       const read = vi
-        .fn<(search: LinkSearch) => Promise<string>>()
+        .fn<(search: LinkSearch, signal: AbortSignal) => Promise<string>>()
         .mockResolvedValue("March");
 
       await expect(readFollowing(MARCH, runOf(read))).resolves.toBe("March");
@@ -163,6 +178,76 @@ describe("calendar follow utilities", () => {
       expect(held.reads).toStrictEqual(["2026-03-01"]);
     });
 
+    it("aborts the read of the link when a navigation asks for a link with another key", async () => {
+      const held = holdReads({ isAbortable: true });
+      const running = readFollowing(MARCH, runOf(held.read));
+
+      answerReload(APRIL, { isPreload: false });
+
+      expect(held.signals[0]?.aborted).toBe(true);
+
+      await vi.waitFor(() => {
+        expect(held.reads).toHaveLength(2);
+      });
+      held.release();
+
+      await expect(running).resolves.toBe("2026-04-01");
+    });
+
+    it("does not abort the read for a link with its own key, or for a preload", async () => {
+      const held = holdReads({ isAbortable: true });
+      const running = readFollowing(MARCH, runOf(held.read));
+
+      answerReload(MARCH_ON_A_SKY, { isPreload: false });
+      answerReload(APRIL, { isPreload: true });
+
+      expect(held.signals[0]?.aborted).toBe(false);
+
+      held.release();
+
+      await expect(running).resolves.toBe("2026-03-01");
+    });
+
+    it("aborts the read when the router aborts its own controller", async () => {
+      const held = holdReads({ isAbortable: true });
+      const options = runOf(held.read);
+      const running = readFollowing(MARCH, options);
+
+      options.abortController.abort();
+
+      expect(held.signals[0]?.aborted).toBe(true);
+      await expect(running).rejects.toThrow("The read was aborted");
+    });
+
+    it("returns the later link's data, not the abort of the first read", async () => {
+      const held = holdReads({ isAbortable: true });
+      const running = readFollowing(MARCH, runOf(held.read));
+
+      answerReload(APRIL, { isPreload: false });
+      await vi.waitFor(() => {
+        expect(held.reads).toStrictEqual(["2026-03-01", "2026-04-01"]);
+      });
+      held.release();
+
+      await expect(running).resolves.toBe("2026-04-01");
+      expect(held.signals[1]?.aborted).toBe(false);
+    });
+
+    it("ends on the first link's data when the links go forward and come back during its read", async () => {
+      const held = holdReads({ isAbortable: true });
+      const running = readFollowing(MARCH, runOf(held.read));
+
+      answerReload(APRIL, { isPreload: false });
+      answerReload(MARCH, { isPreload: false });
+      await vi.waitFor(() => {
+        expect(held.reads).toStrictEqual(["2026-03-01", "2026-03-01"]);
+      });
+      held.release();
+
+      await expect(running).resolves.toBe("2026-03-01");
+      expect(isReloading(MARCH)).toBe(false);
+    });
+
     it("follows no link for a preload that no navigation joined", async () => {
       const held = holdReads();
       // A link asked for before the preload began, which it has no part in.
@@ -199,7 +284,7 @@ describe("calendar follow utilities", () => {
 
     it("reads the later link rather than show the error of the earlier", async () => {
       const read = vi
-        .fn<(search: LinkSearch) => Promise<string>>()
+        .fn<(search: LinkSearch, signal: AbortSignal) => Promise<string>>()
         .mockRejectedValueOnce(new Error("March is down"))
         .mockResolvedValueOnce("April");
       const running = readFollowing(MARCH, runOf(read));
@@ -208,12 +293,12 @@ describe("calendar follow utilities", () => {
       answerReload(APRIL, { isPreload: false });
 
       await expect(running).resolves.toBe("April");
-      expect(read).toHaveBeenNthCalledWith(2, APRIL);
+      expect(read).toHaveBeenNthCalledWith(2, APRIL, expect.any(AbortSignal));
     });
 
     it("shows the error of the last read when no other link was asked for", async () => {
       const read = vi
-        .fn<(search: LinkSearch) => Promise<string>>()
+        .fn<(search: LinkSearch, signal: AbortSignal) => Promise<string>>()
         .mockRejectedValue(new Error("March is down"));
       const running = readFollowing(MARCH, runOf(read));
 
@@ -233,7 +318,7 @@ describe("calendar follow utilities", () => {
       expect(isReloading(MARCH)).toBe(false);
 
       const failing = vi
-        .fn<(search: LinkSearch) => Promise<string>>()
+        .fn<(search: LinkSearch, signal: AbortSignal) => Promise<string>>()
         .mockRejectedValue(new Error("down"));
 
       await expect(readFollowing(MARCH, runOf(failing))).rejects.toThrow(
@@ -285,7 +370,7 @@ describe("calendar follow utilities", () => {
      */
     async function load(search: LinkSearch): Promise<void> {
       const read = vi
-        .fn<(search: LinkSearch) => Promise<string>>()
+        .fn<(search: LinkSearch, signal: AbortSignal) => Promise<string>>()
         .mockResolvedValue("loaded");
 
       await readFollowing(search, runOf(read));

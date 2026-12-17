@@ -13,6 +13,10 @@ export interface AskedLinks {
    */
   link: KeyedLink | undefined;
   /**
+   * The read running, aborted for a link with another key.
+   */
+  reading: ReadingLink | undefined;
+  /**
    * The loader run in progress, if any; only that run clears it.
    */
   run: object | undefined;
@@ -31,9 +35,9 @@ export interface FollowOptions<TLoaded> {
    */
   isPreload: boolean;
   /**
-   * Reads one link.
+   * Reads one link, and rejects once the signal is aborted.
    */
-  read: (search: LinkSearch) => Promise<TLoaded>;
+  read: (search: LinkSearch, signal: AbortSignal) => Promise<TLoaded>;
 }
 
 /**
@@ -53,8 +57,17 @@ export interface KeyedLink {
 export type LinkSearch = Readonly<Record<string, unknown>>;
 
 /**
- * How one read of a link ended.
+ * A read in progress, and what aborts it.
  */
-export type ReadOutcome<TLoaded> =
+export interface ReadingLink {
+  controller: AbortController;
+  key: string;
+}
+
+/**
+ * How a read ended, and whether a later link dropped it.
+ */
+export type ReadOutcome<TLoaded> = (
   | { error: unknown; isFailed: true }
-  | { isFailed: false; value: TLoaded };
+  | { isFailed: false; value: TLoaded }
+) & { isDropped: boolean };

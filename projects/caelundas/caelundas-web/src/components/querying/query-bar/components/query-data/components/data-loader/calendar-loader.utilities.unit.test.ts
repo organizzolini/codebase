@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   readRequestedDays,
@@ -43,6 +43,13 @@ const HIGHLIGHTS = {
 };
 // A week, whose events are read flat; a grouped month reads none.
 const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
+
+// Events that run through whole weeks of March, so the month's bars read them page after page.
+const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
+  "2026-03-01T12:00:00.000Z",
+  1100,
+).map((event) => ({ ...event, end: "2026-03-30T12:00:00.000Z" }));
+const MARCH_MONTH = { layout: "month", "layout.date": "2026-03-15" } as const;
 
 describe(loadCalendar, () => {
   it("opens on the default view when the link names no filter", async () => {
@@ -1465,6 +1472,49 @@ describe(loadCalendar, () => {
 
         expect(data.emptiness).toMatchObject({ kind: "range" });
       });
+    });
+  });
+
+  describe("a load nobody waits for", () => {
+    it("stops reading the pages that remain when its signal is aborted, and rejects", async () => {
+      const api = serveCalendarApi({
+        eventPagesDelay: 100,
+        events: WEEK_LONG_EVENTS,
+      });
+      const controller = new AbortController();
+      const loading = loadCalendar(MARCH_MONTH, controller.signal);
+
+      await vi.waitFor(() => {
+        expect(api.requests.eventPages).toHaveLength(1);
+      });
+      controller.abort();
+
+      await expect(loading).rejects.toMatchObject({ name: "AbortError" });
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400);
+      });
+
+      expect(api.requests.eventPages).toHaveLength(1);
+    });
+
+    it("stops the other reads of the load when one fails", async () => {
+      const api = serveCalendarApi({
+        eventPagesDelay: 100,
+        events: WEEK_LONG_EVENTS,
+        groupPagesError: "The groups are down",
+      });
+
+      await expect(loadCalendar(MARCH_MONTH)).rejects.toThrow(
+        "The groups are down",
+      );
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400);
+      });
+
+      // Only the page in flight when the groups failed was sent.
+      expect(api.requests.eventPages).toHaveLength(1);
     });
   });
 });
