@@ -103,6 +103,18 @@ export class MainModule {}
 
 A command-line project's `<name>.main.ts` only calls `CommandFactory.run`, and a server's only calls `NestFactory.create`: no logic lives there. A library has neither, and exports its public surface from `src/index.ts` only.
 
+## Nesting a Module
+
+A module used by one other module sits in that module's `modules/`, and one used by several sits under their nearest shared owner. Read the callers from the [callidescope trace](../callidescope-trace/SKILL.md) or the imports, not from the subject the names share.
+
+- **Correct placement outranks folder breadth.** Never park a module above its owner to free a slot, and never add a parent that only groups or re-exports. A parent has a service of its own that calls its children.
+- **Shrink a full folder in this order**: delete empty scaffolding; turn `*.utilities.ts` into service methods, porting each test case to the service's test; then move a secondary service or dataloader, with its tests, into a child module. Never combine the tests of different units.
+- **Ask before splitting a GraphQL module** only to lower its file count: one module with its resolver and service together is preferred.
+- **Name the folder for the service it holds**, and never after its parent, because conformetry derives the class names from it.
+- **In a published package, a provider exported through a module has that module as its caller.** Split out, it becomes the module's direct child, and the module re-exports it so the public contract holds.
+
+After a move, search for the old path where no typecheck looks: `vi.mock` specifiers, `import.meta.glob` patterns, callidescope entry points, codependix rules, conformetry patterns, `project.json`, Dockerfiles, and `AGENTS.md`. Then boot the real container, since a missing provider passes the unit tests.
+
 ## When Injection Fails
 
 | Symptom                                      | Check                                                                                                                |
