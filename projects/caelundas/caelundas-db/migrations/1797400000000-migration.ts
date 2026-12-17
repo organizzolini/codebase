@@ -1,0 +1,59 @@
+import type { MigrationInterface, QueryRunner } from "typeorm";
+
+const SCOPED_PATTERN = "^planetary/synodic/(mercurian|venusian|martian)/.+";
+const SCOPED_PREFIX = "^planetary/synodic/(mercurian|venusian|martian)/";
+
+/** Common table expressions mapping every per-cycle stage tag (and any pre-existing target) to one survivor per target key. */
+function stageMergeQuery(): string {
+  return `WITH "scoped" AS (SELECT t."id", t."key", regexp_replace(t."key", '${SCOPED_PREFIX}', 'planetary/synodic/') AS "target_key" FROM "tags" AS t WHERE t."key" ~ '${SCOPED_PATTERN}'), "candidates" AS (SELECT "id", "key", "target_key" FROM "scoped" UNION ALL SELECT t."id", t."key", t."key" AS "target_key" FROM "tags" AS t WHERE t."key" IN (SELECT s."target_key" FROM "scoped" AS s)), "survivors" AS (SELECT DISTINCT ON ("target_key") "target_key", "id" AS "survivor_id" FROM "candidates" ORDER BY "target_key" ASC, ("key" = "target_key") DESC, "key" COLLATE "C" ASC, "id" ASC)`;
+}
+
+/**
+ * Merges per-cycle synodic stages beneath `planetary_synodic`, drops their stale filters, refreshes the tag views, and rewrites `/` tag keys to `_`. `down` restores `/` keys only; the stage merge is one-way.
+ */
+export class Migration1797400000000 implements MigrationInterface {
+  name = "Migration1797400000000";
+
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    const mergeQuery = stageMergeQuery();
+
+    await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
+    await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
+    await queryRunner.query(
+      `DELETE FROM "filters" WHERE "tag_id" IN (SELECT t."id" FROM "tags" AS t WHERE t."key" ~ '${SCOPED_PATTERN}' OR t."key" IN (SELECT regexp_replace(s."key", '${SCOPED_PREFIX}', 'planetary/synodic/') FROM "tags" AS s WHERE s."key" ~ '${SCOPED_PATTERN}'))`,
+    );
+    await queryRunner.query(
+      `${mergeQuery} INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT et."calendar_event_id", s."survivor_id" FROM "calendar_event_tags" AS et INNER JOIN "candidates" AS c ON et."tag_id" = c."id" INNER JOIN "survivors" AS s ON c."target_key" = s."target_key" WHERE c."id" <> s."survivor_id" ON CONFLICT DO NOTHING`,
+    );
+    await queryRunner.query(
+      `${mergeQuery} DELETE FROM "calendar_event_tags" AS et USING "candidates" AS c, "survivors" AS s WHERE et."tag_id" = c."id" AND c."target_key" = s."target_key" AND c."id" <> s."survivor_id"`,
+    );
+    await queryRunner.query(
+      `${mergeQuery} DELETE FROM "tags" AS t USING "candidates" AS c, "survivors" AS s WHERE t."id" = c."id" AND c."target_key" = s."target_key" AND c."id" <> s."survivor_id"`,
+    );
+    await queryRunner.query(
+      `UPDATE "tags" SET "key" = regexp_replace("key", '${SCOPED_PREFIX}', 'planetary/synodic/') WHERE "key" ~ '${SCOPED_PATTERN}'`,
+    );
+    await queryRunner.query(
+      `DELETE FROM "tag_edges" AS e USING "tags" AS p, "tags" AS c WHERE e."source_node" = p."id" AND e."target_node" = c."id" AND (p."key" IN ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian') OR (c."key" ~ '^planetary/synodic/[^/]+$' AND c."key" NOT IN ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian') AND p."key" <> 'planetary/synodic'))`,
+    );
+    await queryRunner.query(
+      `INSERT INTO "tag_edges" ("source_node", "target_node") SELECT p."id" AS "source_node", c."id" AS "target_node" FROM "tags" AS c INNER JOIN "tags" AS p ON regexp_replace(c."key", '/[^/]+$', '') = p."key" WHERE c."key" ~ '^planetary/synodic/.+' AND c."key" NOT IN ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian') ON CONFLICT DO NOTHING`,
+    );
+    await queryRunner.query(`REFRESH MATERIALIZED VIEW "tag_trees"`);
+    await queryRunner.query(
+      `REFRESH MATERIALIZED VIEW "calendar_event_tag_sets"`,
+    );
+    await queryRunner.query(
+      `UPDATE "tags" SET "key" = replace("key", '/', '_')`,
+    );
+  }
+
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
+    await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
+    await queryRunner.query(
+      `UPDATE "tags" SET "key" = replace("key", '_', '/')`,
+    );
+  }
+}

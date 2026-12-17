@@ -1,0 +1,297 @@
+import moment from "moment-timezone";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+
+import {
+  CAELUNDAS_DATABASE_MIGRATIONS,
+  DATABASE_ENTITIES,
+} from "./data-source.constants";
+import { DatabaseModule } from "./database.module";
+import { CalendarEvent } from "./modules/calendar-events/calendar-events.entities";
+
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { Repository } from "typeorm";
+
+// 🧪 Tests
+
+/** Starting Postgres and running the migrations takes longer than a test. */
+const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
+
+/**
+ * Verifies the tag-key and synodic-stage migration against a real Postgres
+ * container booted through `DatabaseModule`.
+ */
+describe(DatabaseModule, () => {
+  let database: DatabaseTestingModule;
+  let events: Repository<CalendarEvent>;
+
+  const detected = (overrides: Partial<CalendarEvent> = {}): CalendarEvent =>
+    Object.assign(new CalendarEvent(), {
+      end: moment.utc("2026-03-04T15:20:00.000Z"),
+      latitude: "40.712800",
+      longitude: "-74.006000",
+      name: "Venus Conjunction",
+      note: "Conjunction with the Sun",
+      start: moment.utc("2026-03-04T14:00:00.000Z"),
+      timezone: "America/New_York",
+      ...overrides,
+    });
+
+  beforeAll(async () => {
+    database = await startDatabaseTestingModule({
+      database: DatabaseModule,
+      entities: [...DATABASE_ENTITIES],
+      migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
+      project: "caelundas",
+    });
+    events = database.repository(CalendarEvent);
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await database.close();
+  });
+
+  it("merges per-cycle synodic stages under planetary_synodic, drops their stale filters, and rewrites keys between / and _", async () => {
+    expect.hasAssertions();
+
+    const idsByKey = new Map<string, string>();
+    const addPath = async (
+      path: readonly [name: string, slug: string][],
+      leaf: { note?: string; rank?: number } = {},
+    ): Promise<string> => {
+      let parentId: string | undefined;
+      let currentKey = "";
+      for (const [index, [name, slug]] of path.entries()) {
+        currentKey = currentKey === "" ? slug : `${currentKey}/${slug}`;
+        const existing = idsByKey.get(currentKey);
+        if (existing === undefined) {
+          const isLeaf = index === path.length - 1;
+          const [row] = await database.dataSource.query<{ id: string }[]>(
+            `insert into tags ("key", name, slug, note, rank) values ($1, $2, $3, $4, $5) returning id`,
+            [
+              currentKey,
+              name,
+              slug,
+              isLeaf ? (leaf.note ?? null) : null,
+              isLeaf ? (leaf.rank ?? 0) : 0,
+            ],
+          );
+          const id = row?.id ?? "";
+          if (parentId !== undefined) {
+            await database.dataSource.query(
+              `insert into tag_edges (source_node, target_node) values ($1, $2)`,
+              [parentId, id],
+            );
+          }
+          idsByKey.set(currentKey, id);
+          parentId = id;
+        } else {
+          parentId = existing;
+        }
+      }
+      return parentId ?? "";
+    };
+    const addTagFact = async (tagId: string): Promise<void> => {
+      const [filter] = await database.dataSource.query<{ id: string }[]>(
+        `insert into filters (group_id, "date", tag_id) select id, '2026-03-04', $1 from groups where slug = 'tag' returning id`,
+        [tagId],
+      );
+      await database.dataSource.query(
+        `insert into calendar_event_facts (filter_id, measure_id, measurement) select $1, id, 1 from measures where slug = 'events'`,
+        [filter?.id ?? ""],
+      );
+    };
+
+    await database.dataSource.undoLastMigration();
+    const firstStage = await addPath([
+      ["Planetary", "planetary"],
+      ["Synodic", "synodic"],
+      ["Venusian", "venusian"],
+      ["Conjunction", "conjunction"],
+    ]);
+    const firstPhase = await addPath([
+      ["Planetary", "planetary"],
+      ["Synodic", "synodic"],
+      ["Venusian", "venusian"],
+      ["Conjunction", "conjunction"],
+      ["Inferior Conjunction", "inferior-conjunction"],
+    ]);
+    await addPath([
+      ["Planetary", "planetary"],
+      ["Synodic", "synodic"],
+      ["Venusian", "venusian"],
+      ["Conjunction", "conjunction"],
+      ["Full", "full"],
+    ]);
+    const secondStage = await addPath([
+      ["Planetary", "planetary"],
+      ["Synodic", "synodic"],
+      ["Mercurian", "mercurian"],
+      ["Conjunction", "conjunction"],
+    ]);
+    const secondPhase = await addPath([
+      ["Planetary", "planetary"],
+      ["Synodic", "synodic"],
+      ["Mercurian", "mercurian"],
+      ["Conjunction", "conjunction"],
+      ["Inferior Conjunction", "inferior-conjunction"],
+    ]);
+    const thirdStage = await addPath([
+      ["Planetary", "planetary"],
+      ["Synodic", "synodic"],
+      ["Martian", "martian"],
+      ["Opposition", "opposition"],
+    ]);
+    const untouchedTag = await addPath(
+      [
+        ["Aspect", "aspect"],
+        ["Simple", "simple"],
+        ["Major", "major"],
+        ["Conjunction", "conjunction"],
+      ],
+      { note: "Zero degrees.", rank: 1 },
+    );
+    const firstEvent = await events.save(
+      detected({ name: "Venus Conjunction" }),
+    );
+    const secondEvent = await events.save(
+      detected({ name: "Mercury Conjunction" }),
+    );
+    const thirdEvent = await events.save(detected({ name: "Mars Opposition" }));
+    await database.dataSource.query(
+      `insert into calendar_event_tags (calendar_event_id, tag_id) values ($1, $2), ($1, $3), ($4, $5), ($4, $6), ($7, $8)`,
+      [
+        firstEvent.id,
+        firstStage,
+        firstPhase,
+        secondEvent.id,
+        secondStage,
+        secondPhase,
+        thirdEvent.id,
+        thirdStage,
+      ],
+    );
+    await addTagFact(firstStage);
+    await addTagFact(secondStage);
+    await addTagFact(thirdStage);
+    await addTagFact(untouchedTag);
+    await database.dataSource.query(`refresh materialized view tag_trees`);
+    await database.dataSource.query(
+      `refresh materialized view calendar_event_tag_sets`,
+    );
+
+    await database.dataSource.runMigrations();
+
+    const keys = await database.dataSource.query<{ key: string }[]>(
+      `select "key" from tags order by "key"`,
+    );
+    const stageEvents = await database.dataSource.query<{ name: string }[]>(
+      `select e.name from calendar_events as e inner join calendar_event_tags as et on e.id = et.calendar_event_id inner join tags as t on et.tag_id = t.id where t."key" = 'planetary_synodic_conjunction' order by e.name`,
+    );
+    const phaseEvents = await database.dataSource.query<{ name: string }[]>(
+      `select e.name from calendar_events as e inner join calendar_event_tags as et on e.id = et.calendar_event_id inner join tags as t on et.tag_id = t.id where t."key" = 'planetary_synodic_conjunction_inferior-conjunction' order by e.name`,
+    );
+    const stageParents = await database.dataSource.query<{ key: string }[]>(
+      `select p."key" from tag_edges as e inner join tags as p on e.source_node = p.id inner join tags as c on e.target_node = c.id where c."key" in ('planetary_synodic_conjunction', 'planetary_synodic_opposition') order by c."key"`,
+    );
+    const treeAncestors = await database.dataSource.query<{ key: string }[]>(
+      `select a."key" from tag_trees as tt inner join tags as a on tt.ancestor_id = a.id inner join tags as d on tt.descendant_id = d.id where d."key" = 'planetary_synodic_conjunction_full' order by a."key"`,
+    );
+    const tagSetMatches = await database.dataSource.query<{ total: string }[]>(
+      `select count(*)::text as total from calendar_event_tag_sets as s inner join tags as t on t."key" = 'planetary_synodic_conjunction' where s.calendar_event_id in ($1, $2) and s.tag_ids @> array[t.id]`,
+      [firstEvent.id, secondEvent.id],
+    );
+    const untouchedRows = await database.dataSource.query<
+      { id: string; name: string; note: null | string; rank: number }[]
+    >(
+      `select id, name, note, rank from tags where "key" = 'aspect_simple_major_conjunction'`,
+    );
+    const remainingFactTags = await database.dataSource.query<
+      { key: string }[]
+    >(
+      `select t."key" from calendar_event_facts as f inner join filters as fl on f.filter_id = fl.id inner join tags as t on fl.tag_id = t.id`,
+    );
+
+    expect(keys.map(({ key }) => key)).toStrictEqual([
+      "aspect",
+      "aspect_simple",
+      "aspect_simple_major",
+      "aspect_simple_major_conjunction",
+      "planetary",
+      "planetary_synodic",
+      "planetary_synodic_conjunction",
+      "planetary_synodic_conjunction_full",
+      "planetary_synodic_conjunction_inferior-conjunction",
+      "planetary_synodic_martian",
+      "planetary_synodic_mercurian",
+      "planetary_synodic_opposition",
+      "planetary_synodic_venusian",
+    ]);
+    expect(keys.every(({ key }) => !key.includes("/"))).toBe(true);
+    expect(stageEvents.map(({ name }) => name)).toStrictEqual([
+      "Mercury Conjunction",
+      "Venus Conjunction",
+    ]);
+    expect(phaseEvents.map(({ name }) => name)).toStrictEqual([
+      "Mercury Conjunction",
+      "Venus Conjunction",
+    ]);
+    expect(stageParents).toStrictEqual([
+      { key: "planetary_synodic" },
+      { key: "planetary_synodic" },
+    ]);
+    expect(treeAncestors.map(({ key }) => key)).toStrictEqual([
+      "planetary",
+      "planetary_synodic",
+      "planetary_synodic_conjunction",
+      "planetary_synodic_conjunction_full",
+    ]);
+    expect(tagSetMatches).toStrictEqual([{ total: "2" }]);
+    expect(untouchedRows).toStrictEqual([
+      {
+        id: untouchedTag,
+        name: "Conjunction",
+        note: "Zero degrees.",
+        rank: 1,
+      },
+    ]);
+    expect(remainingFactTags).toStrictEqual([
+      { key: "aspect_simple_major_conjunction" },
+    ]);
+
+    await database.dataSource.undoLastMigration();
+
+    const revertedKeys = await database.dataSource.query<{ key: string }[]>(
+      `select "key" from tags order by "key"`,
+    );
+
+    expect(revertedKeys.map(({ key }) => key)).toStrictEqual([
+      "aspect",
+      "aspect/simple",
+      "aspect/simple/major",
+      "aspect/simple/major/conjunction",
+      "planetary",
+      "planetary/synodic",
+      "planetary/synodic/conjunction",
+      "planetary/synodic/conjunction/full",
+      "planetary/synodic/conjunction/inferior-conjunction",
+      "planetary/synodic/martian",
+      "planetary/synodic/mercurian",
+      "planetary/synodic/opposition",
+      "planetary/synodic/venusian",
+    ]);
+
+    await database.dataSource.query(
+      `delete from calendar_events where id in ($1, $2, $3)`,
+      [firstEvent.id, secondEvent.id, thirdEvent.id],
+    );
+    await database.dataSource.query(`delete from filters`);
+    await database.dataSource.query(`delete from tags`);
+    await database.dataSource.query(`refresh materialized view tag_trees`);
+    await database.dataSource.query(
+      `refresh materialized view calendar_event_tag_sets`,
+    );
+    await database.dataSource.runMigrations();
+  });
+});

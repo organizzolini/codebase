@@ -25,6 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
+- **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
 - **plpgsql**:
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **progressive**:

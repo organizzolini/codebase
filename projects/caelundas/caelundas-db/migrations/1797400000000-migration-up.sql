@@ -1,0 +1,217 @@
+set local lock_timeout = '10s';
+
+set local statement_timeout = '5min';
+
+delete from filters
+where tag_id in (
+    select t.id
+    from tags as t
+    where
+        t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'
+        or t."key" in (
+            select
+                regexp_replace(
+                    s."key",
+                    '^planetary/synodic/(mercurian|venusian|martian)/',
+                    'planetary/synodic/'
+                )
+            from tags as s
+            where s."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'
+        )
+);
+
+with scoped as (
+    select
+        t.id,
+        t."key",
+        regexp_replace(
+            t."key",
+            '^planetary/synodic/(mercurian|venusian|martian)/',
+            'planetary/synodic/'
+        ) as target_key
+    from tags as t
+    where t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'
+),
+
+candidates as (
+    select
+        id,
+        "key",
+        target_key
+    from scoped
+    union all
+    select
+        t.id,
+        t."key",
+        t."key" as target_key
+    from tags as t
+    where t."key" in (select s.target_key from scoped as s)
+),
+
+survivors as (
+    select distinct on (target_key)
+        target_key,
+        id as survivor_id
+    from candidates
+    order by
+        target_key asc,
+        ("key" = target_key) desc,
+        "key" collate "C" asc,
+        id asc
+)
+
+insert into calendar_event_tags (calendar_event_id, tag_id)
+select
+    et.calendar_event_id,
+    s.survivor_id
+from calendar_event_tags as et
+inner join candidates as c on et.tag_id = c.id
+inner join survivors as s on c.target_key = s.target_key
+where c.id <> s.survivor_id
+on conflict do nothing;
+
+with scoped as (
+    select
+        t.id,
+        t."key",
+        regexp_replace(
+            t."key",
+            '^planetary/synodic/(mercurian|venusian|martian)/',
+            'planetary/synodic/'
+        ) as target_key
+    from tags as t
+    where t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'
+),
+
+candidates as (
+    select
+        id,
+        "key",
+        target_key
+    from scoped
+    union all
+    select
+        t.id,
+        t."key",
+        t."key" as target_key
+    from tags as t
+    where t."key" in (select s.target_key from scoped as s)
+),
+
+survivors as (
+    select distinct on (target_key)
+        target_key,
+        id as survivor_id
+    from candidates
+    order by
+        target_key asc,
+        ("key" = target_key) desc,
+        "key" collate "C" asc,
+        id asc
+)
+
+delete from calendar_event_tags as et
+using candidates as c, survivors as s
+where
+    et.tag_id = c.id
+    and c.target_key = s.target_key
+    and c.id <> s.survivor_id;
+
+with scoped as (
+    select
+        t.id,
+        t."key",
+        regexp_replace(
+            t."key",
+            '^planetary/synodic/(mercurian|venusian|martian)/',
+            'planetary/synodic/'
+        ) as target_key
+    from tags as t
+    where t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'
+),
+
+candidates as (
+    select
+        id,
+        "key",
+        target_key
+    from scoped
+    union all
+    select
+        t.id,
+        t."key",
+        t."key" as target_key
+    from tags as t
+    where t."key" in (select s.target_key from scoped as s)
+),
+
+survivors as (
+    select distinct on (target_key)
+        target_key,
+        id as survivor_id
+    from candidates
+    order by
+        target_key asc,
+        ("key" = target_key) desc,
+        "key" collate "C" asc,
+        id asc
+)
+
+delete from tags as t
+using candidates as c, survivors as s
+where
+    t.id = c.id
+    and c.target_key = s.target_key
+    and c.id <> s.survivor_id;
+
+update tags
+set
+    "key" = regexp_replace(
+        "key",
+        '^planetary/synodic/(mercurian|venusian|martian)/',
+        'planetary/synodic/'
+    )
+where "key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+';
+
+delete from tag_edges as e
+using tags as p, tags as c
+where
+    e.source_node = p.id
+    and e.target_node = c.id
+    and (
+        p."key" in (
+            'planetary/synodic/mercurian',
+            'planetary/synodic/venusian',
+            'planetary/synodic/martian'
+        )
+        or (
+            c."key" ~ '^planetary/synodic/[^/]+$'
+            and c."key" not in (
+                'planetary/synodic/mercurian',
+                'planetary/synodic/venusian',
+                'planetary/synodic/martian'
+            )
+            and p."key" <> 'planetary/synodic'
+        )
+    );
+
+insert into tag_edges (source_node, target_node)
+select
+    p.id as source_node,
+    c.id as target_node
+from tags as c
+inner join tags as p on regexp_replace(c."key", '/[^/]+$', '') = p."key"
+where
+    c."key" ~ '^planetary/synodic/.+'
+    and c."key" not in (
+        'planetary/synodic/mercurian',
+        'planetary/synodic/venusian',
+        'planetary/synodic/martian'
+    )
+on conflict do nothing;
+
+refresh materialized view tag_trees;
+
+refresh materialized view calendar_event_tag_sets;
+
+update tags set "key" = replace("key", '/', '_');

@@ -253,6 +253,7 @@ describe(DatabaseService, () => {
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
 
     await expect(naturalKeys()).resolves.toStrictEqual([
       "calendar_events_natural_key",
@@ -282,6 +283,7 @@ describe(DatabaseService, () => {
 
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     const sign = await tag("Sign", "sign");
     const zodiac = await tag("Zodiac", "zodiac");
     const element = await tag("Element", "element");
@@ -301,10 +303,10 @@ describe(DatabaseService, () => {
 
     expect(keys.map(({ key }) => key)).toStrictEqual([
       "sign",
-      "sign/element",
-      "sign/element/fire",
-      "sign/zodiac",
-      "sign/zodiac/aries",
+      "sign_element",
+      "sign_element_fire",
+      "sign_zodiac",
+      "sign_zodiac_aries",
     ]);
 
     await database.dataSource.query(`delete from tags`);
@@ -313,6 +315,7 @@ describe(DatabaseService, () => {
   it("refuses, naming the count, to key tags that share a key, and keeps the rows", async () => {
     expect.hasAssertions();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.query(
@@ -337,7 +340,7 @@ describe(DatabaseService, () => {
       `alter table tags enable trigger tags_root_guard`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(2);
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(3);
   });
 
   it("renames a filter's period to date where the column was never renamed, keeping the rows and the natural key", async () => {
@@ -351,6 +354,7 @@ describe(DatabaseService, () => {
     };
     const expected = await naturalKey();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.query(
       `alter table filters rename column "date" to "period"`,
@@ -375,11 +379,12 @@ describe(DatabaseService, () => {
     expect.hasAssertions();
 
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     await database.dataSource.query(
       `insert into filters (group_id, "date") select id, '2026-12-06' from groups where slug = 'day'`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(1);
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(2);
 
     const rows = await database.dataSource.query<{ day: string }[]>(
       `select "date"::text as day from filters`,
