@@ -7,6 +7,7 @@ import { CharacteristicsModule } from "../characteristics/characteristics.module
 import { EnumerationModule } from "../enumeration/enumeration.module";
 
 import { CorpusService } from "./corpus.service";
+import { HistoricalCorpusModule } from "./modules/historical-corpus/historical-corpus.module";
 
 /**
  * Registers `CorpusService`: the generic decoder, Characteristic computation,
@@ -15,12 +16,13 @@ import { CorpusService } from "./corpus.service";
  */
 @Module({
   controllers: [],
-  exports: [CorpusService],
+  exports: [CorpusService, HistoricalCorpusModule],
   imports: [
     CharacteristicsModule,
     CodeModule,
     MeanderawDatabaseModule,
     EnumerationModule,
+    HistoricalCorpusModule,
   ],
   providers: [CorpusService],
 })

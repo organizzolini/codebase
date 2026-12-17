@@ -17,6 +17,7 @@ import { AggregateCommand } from "../src/modules/aggregate/aggregate.command";
 import { CharacteristicsModule } from "../src/modules/characteristics/characteristics.module";
 import { CharacteristicsService } from "../src/modules/characteristics/characteristics.service";
 import { CorpusService } from "../src/modules/corpus/corpus.service";
+import { HistoricalCorpusService } from "../src/modules/corpus/modules/historical-corpus/historical-corpus.service";
 import { DrawCommand } from "../src/modules/draw/draw.command";
 import { DrawEnumerationService } from "../src/modules/draw/modules/draw-enumeration/draw-enumeration.service";
 import { DrawPoolService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
@@ -83,6 +84,7 @@ export async function startDrawRun(
       DrawRecordService,
       DrawWorkerService,
       CorpusService,
+      HistoricalCorpusService,
       ...mocks,
     ],
     validate: (config) =>

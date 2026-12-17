@@ -1,11 +1,11 @@
+import { DEFAULT_FILTER_LINK } from "../../gallery-controls.constants";
 import {
   DEFAULT_GALLERY_VIEW,
   DEFAULT_GROUP_FIELD,
   DEFAULT_SORTS,
-} from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
-import { DEFAULT_FILTER_LINK } from "../../gallery-controls.constants";
+} from "../../hooks/use-gallery-search/use-gallery-search.constants";
 
-import type { ViewState } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { ViewState } from "../../hooks/use-gallery-search/use-gallery-search.types";
 import type { ViewPreset } from "./gallery-view.types";
 
 // 🔐 Private Constants

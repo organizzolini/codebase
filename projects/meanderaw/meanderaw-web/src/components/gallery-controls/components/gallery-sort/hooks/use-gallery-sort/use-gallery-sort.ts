@@ -3,13 +3,13 @@ import { useMemo } from "react";
 import {
   MAXIMUM_SORTS,
   SHAPE_SORT_FIELDS,
-} from "../../../../../../hooks/use-gallery-search/use-gallery-search.constants";
+} from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
 
 import type {
   PickerField,
   SortEntry,
-} from "../../../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../../../../../../hooks/use-meanders/use-meanders.types";
+} from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryCharacteristic } from "../../../../hooks/use-meanders/use-meanders.types";
 import type { UseGallerySortResult } from "./use-gallery-sort.types";
 
 // 🧩 Hook

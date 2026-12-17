@@ -5,7 +5,7 @@ import {
   DropdownMenuRadioItem,
 } from "@codebase/presentation";
 
-import { PAGE_SIZES } from "../../../../../../hooks/use-gallery-search/use-gallery-search.constants";
+import { PAGE_SIZES } from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
 
 import type { ReactNode } from "react";
 

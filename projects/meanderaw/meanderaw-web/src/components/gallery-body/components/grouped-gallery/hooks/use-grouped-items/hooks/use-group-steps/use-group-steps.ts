@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import type { GroupField } from "../../../../../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryMeander } from "../../../../../../../../hooks/use-meanders/use-meanders.types";
+import type { GroupField } from "../../../../../../../gallery-controls/hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryMeander } from "../../../../../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { GroupStep } from "../../../../grouped-gallery.types";
 import type { UseGroupStepsResult } from "./use-group-steps.types";
 

@@ -1,4 +1,4 @@
-import type { PickerField } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { PickerField } from "../use-gallery-search/use-gallery-search.types";
 
 // 🏷️ Types
 

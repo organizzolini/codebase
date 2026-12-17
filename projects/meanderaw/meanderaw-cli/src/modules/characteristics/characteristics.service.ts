@@ -14,7 +14,7 @@ import {
   PATTERN_CHARACTERISTIC_KEY_SET,
 } from "./characteristics.constants";
 import { CharacteristicContextService } from "./modules/characteristic-context/characteristic-context.service";
-import { TileCrossingComponentDeltaCountCharacteristicService } from "./modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service";
+import { TileCrossingComponentDeltaCountCharacteristicService } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-characteristic/tile-crossing-component-delta-count-characteristic.service";
 
 import type {
   BooleanCharacteristicKey,

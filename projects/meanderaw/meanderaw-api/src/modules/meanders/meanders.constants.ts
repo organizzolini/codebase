@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SortDirection } from "./modules/sorting/sort-direction.entities";
+import { SortDirection } from "./modules/meander-sort/sort-direction.entities";
 
 // 🔐 Private Constants
 
@@ -33,16 +33,6 @@ export const MAXIMUM_SORTS = 8;
 
 /** The most meanders one query may skip. */
 export const MAXIMUM_OFFSET = 2_000_000_000;
-
-/** The shape fields a sort may name besides a characteristic key. */
-export const SHAPE_SORT_FIELDS = [
-  "code",
-  "columns",
-  "isHardcoded",
-  "lattice",
-  "repeats",
-  "rows",
-] as const;
 
 /** What the `meanders` query describes, for the schema. */
 export const MEANDERS_QUERY_DESCRIPTION =

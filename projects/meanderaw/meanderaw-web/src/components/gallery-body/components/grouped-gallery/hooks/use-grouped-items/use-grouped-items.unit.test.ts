@@ -6,8 +6,8 @@ import { useGroupIndex } from "../use-group-index/use-group-index";
 
 import { useGroupedItems } from "./use-grouped-items";
 
-import type { GroupField } from "../../../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryGroup } from "../../../../../../hooks/use-meanders/use-meanders.types";
+import type { GroupField } from "../../../../../gallery-controls/hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryGroup } from "../../../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { GroupedItem } from "../../grouped-gallery.types";
 
 const { buildGroupedItems } = renderHook(() => useGroupedItems()).result

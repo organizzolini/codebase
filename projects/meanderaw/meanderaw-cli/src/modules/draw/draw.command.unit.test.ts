@@ -20,6 +20,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CharacteristicsService } from "../characteristics/characteristics.service";
 import { CorpusService } from "../corpus/corpus.service";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
 import { DrawCommand } from "./draw.command";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
@@ -98,6 +99,10 @@ describe(DrawCommand, () => {
       {
         provide: CorpusService,
         useValue: createMock<CorpusService>({ ingest }),
+      },
+      {
+        provide: HistoricalCorpusService,
+        useValue: createMock<HistoricalCorpusService>({ entries: () => [] }),
       },
       {
         provide: MeanderawDatabaseAggregatesService,

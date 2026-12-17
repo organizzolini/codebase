@@ -1,25 +1,24 @@
 import { useMemo } from "react";
 
-import { useGallerySearch } from "../../hooks/use-gallery-search/use-gallery-search";
-
 import { GalleryFilters } from "./components/gallery-filters/gallery-filters";
 import { GalleryGroupBy } from "./components/gallery-group-by/gallery-group-by";
 import { GalleryPager } from "./components/gallery-pager/gallery-pager";
 import { GallerySort } from "./components/gallery-sort/gallery-sort";
 import { GalleryView as GalleryViewControl } from "./components/gallery-view/gallery-view";
 import { createFilterFields } from "./gallery-controls.utilities";
+import { useGallerySearch } from "./hooks/use-gallery-search/use-gallery-search";
 
+import type { FilterLink } from "./gallery-controls.types";
 import type {
   GalleryView,
   GroupField,
   SortEntry,
-} from "../../hooks/use-gallery-search/use-gallery-search.types";
+} from "./hooks/use-gallery-search/use-gallery-search.types";
 import type {
   GalleryCharacteristic,
   MeandersPage,
   UseMeandersResult,
-} from "../../hooks/use-meanders/use-meanders.types";
-import type { FilterLink } from "./gallery-controls.types";
+} from "./hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

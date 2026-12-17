@@ -1,8 +1,8 @@
+import type { FilterGroup } from "../../../gallery-controls/gallery-controls.types";
 import type {
   GalleryView,
   SortEntry,
-} from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { FilterGroup } from "../../../gallery-controls/gallery-controls.types";
+} from "../../../gallery-controls/hooks/use-gallery-search/use-gallery-search.types";
 
 // 🏷️ Types
 

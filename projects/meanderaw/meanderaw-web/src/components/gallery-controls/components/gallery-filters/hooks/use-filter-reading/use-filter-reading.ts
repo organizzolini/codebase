@@ -1,10 +1,6 @@
 import { useMemo } from "react";
 
 import {
-  MAXIMUM_REPEATS,
-  MINIMUM_REPEATS,
-} from "../../../../../../hooks/use-gallery-search/use-gallery-search.constants";
-import {
   DEFAULT_REPEATS,
   REPEATS_FIELDS,
   ROWS_FIELDS,
@@ -13,6 +9,10 @@ import {
   isWithinLimits,
   sanitizeRows,
 } from "../../../../gallery-controls.utilities";
+import {
+  MAXIMUM_REPEATS,
+  MINIMUM_REPEATS,
+} from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
 import { useLinkNodes } from "../use-link-nodes/use-link-nodes";
 import { useRequiredRules } from "../use-required-rules/use-required-rules";
 

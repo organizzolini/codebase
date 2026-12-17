@@ -5,11 +5,11 @@ import { GalleryEmpty } from "../gallery-empty/gallery-empty";
 import { Masonry } from "../masonry/masonry";
 import { MeanderCard } from "../meander-card/meander-card";
 
-import type { GalleryView } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryView } from "../../../gallery-controls/hooks/use-gallery-search/use-gallery-search.types";
 import type {
   GalleryCharacteristic,
   GalleryMeander,
-} from "../../../../hooks/use-meanders/use-meanders.types";
+} from "../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -13,7 +13,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { CharacteristicsService } from "../characteristics/characteristics.service";
 import { CorpusService } from "../corpus/corpus.service";
-import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
 import { IncompleteCodeDrawingError } from "./draw.constants";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
@@ -52,6 +52,8 @@ export class DrawCommand extends CommandRunner {
     private readonly characteristicsService: CharacteristicsService,
     @Inject(CorpusService)
     private readonly corpusService: CorpusService,
+    @Inject(HistoricalCorpusService)
+    private readonly historicalCorpusService: HistoricalCorpusService,
     @Inject(MeanderawDatabaseService)
     private readonly databaseService: MeanderawDatabaseService,
     @Inject(MeanderawDatabaseAggregatesService)
@@ -76,7 +78,9 @@ export class DrawCommand extends CommandRunner {
 
     // `ingest` hands back one row per corpus entry, and entries that share a
     // Code share a row, so the rows are counted by id rather than by entry.
-    const ingested = await this.corpusService.ingest(HISTORICAL_CORPUS);
+    const ingested = await this.corpusService.ingest(
+      this.historicalCorpusService.entries(),
+    );
     const hardcoded = new Set(ingested.map(({ id }) => id)).size;
 
     this.logger.log("✨ Ingested the historical corpus", undefined, {

@@ -18,25 +18,25 @@ import {
   sanitizeRows,
   toFilterInput,
 } from "../components/gallery-controls/gallery-controls.utilities";
-import { GalleryError } from "../components/gallery-error/gallery-error";
-import { MeanderawLogo } from "../components/meanderaw-logo/meanderaw-logo";
 import {
   createGroupFields,
   resolveGrouping,
   resolveSorts,
   toSequenceSorts,
-} from "../hooks/use-gallery-search/sequence-model.utilities";
-import { useGallerySearch } from "../hooks/use-gallery-search/use-gallery-search";
+} from "../components/gallery-controls/hooks/use-gallery-search/sequence-model.utilities";
+import { useGallerySearch } from "../components/gallery-controls/hooks/use-gallery-search/use-gallery-search";
 import {
   DEFAULT_PAGE_SIZE,
   gallerySearchSchema,
-} from "../hooks/use-gallery-search/use-gallery-search.constants";
-import { toSortInput } from "../hooks/use-gallery-search/use-gallery-search.utilities";
-import { useMeanders } from "../hooks/use-meanders/use-meanders";
+} from "../components/gallery-controls/hooks/use-gallery-search/use-gallery-search.constants";
+import { toSortInput } from "../components/gallery-controls/hooks/use-gallery-search/use-gallery-search.utilities";
+import { useMeanders } from "../components/gallery-controls/hooks/use-meanders/use-meanders";
 import {
   findCharacteristics,
   findGallery,
-} from "../hooks/use-meanders/use-meanders.utilities";
+} from "../components/gallery-controls/hooks/use-meanders/use-meanders.utilities";
+import { GalleryError } from "../components/gallery-error/gallery-error";
+import { MeanderawLogo } from "../components/meanderaw-logo/meanderaw-logo";
 
 import type { ReactNode } from "react";
 

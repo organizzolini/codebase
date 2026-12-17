@@ -3,8 +3,8 @@ import { useMemo } from "react";
 
 import { Button, ButtonGroup } from "@codebase/presentation";
 
-import { MAXIMUM_GROUP_LEVELS } from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
 import { useFieldNodes } from "../../hooks/use-field-nodes/use-field-nodes";
+import { MAXIMUM_GROUP_LEVELS } from "../../hooks/use-gallery-search/use-gallery-search.constants";
 import { useMoveItem } from "../../hooks/use-move-item/use-move-item";
 import { GalleryCascader } from "../gallery-cascader/gallery-cascader";
 import {
@@ -20,7 +20,7 @@ import { GallerySurface } from "../gallery-surface/gallery-surface";
 
 import { GROUP_TITLE } from "./gallery-group-by.constants";
 
-import type { GroupField } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GroupField } from "../../hooks/use-gallery-search/use-gallery-search.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

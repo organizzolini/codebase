@@ -1,10 +1,6 @@
 import { useMemo } from "react";
 
 import {
-  MAXIMUM_REPEATS,
-  MINIMUM_REPEATS,
-} from "../../../../../../hooks/use-gallery-search/use-gallery-search.constants";
-import {
   BOOLEAN_FIELD_OPERATORS,
   DEFAULT_OPERATORS,
   NUMBER_FIELD_OPERATORS,
@@ -16,6 +12,10 @@ import {
 } from "../../../../gallery-controls.constants";
 import { useBranchNesting } from "../../../../hooks/use-branch-nesting/use-branch-nesting";
 import { useCategoryTrails } from "../../../../hooks/use-category-trails/use-category-trails";
+import {
+  MAXIMUM_REPEATS,
+  MINIMUM_REPEATS,
+} from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
 
 import type {
   FilterField,

@@ -1,7 +1,7 @@
 import type {
   GalleryCharacteristic,
   GalleryMeander,
-} from "../../../../../../../../hooks/use-meanders/use-meanders.types";
+} from "../../../../../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { CharacteristicPill } from "../../meander-characteristics.types";
 
 // 🏷️ Types

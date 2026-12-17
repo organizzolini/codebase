@@ -12,7 +12,6 @@ import type {
   MeanderFilterGroupInput,
   MeanderFilterRuleInput,
 } from "../../graphql/generated/operations";
-import type { GalleryCharacteristic } from "../../hooks/use-meanders/use-meanders.types";
 import type {
   FilterField,
   FilterFieldType,
@@ -22,6 +21,7 @@ import type {
   FilterValue,
   RowsFilter,
 } from "./gallery-controls.types";
+import type { GalleryCharacteristic } from "./hooks/use-meanders/use-meanders.types";
 
 // 🌎 Public Functions
 

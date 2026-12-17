@@ -14,7 +14,7 @@ import {
 } from "./characteristics.constants";
 import { CharacteristicsService } from "./characteristics.service";
 import { CharacteristicContextService } from "./modules/characteristic-context/characteristic-context.service";
-import { TileCrossingComponentDeltaCountCharacteristicService } from "./modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service";
+import { TileCrossingComponentDeltaCountCharacteristicService } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-characteristic/tile-crossing-component-delta-count-characteristic.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { ModuleMetadata } from "@nestjs/common";

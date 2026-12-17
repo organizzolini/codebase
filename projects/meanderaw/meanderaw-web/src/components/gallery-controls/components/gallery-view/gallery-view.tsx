@@ -14,8 +14,8 @@ import { GallerySurface } from "../gallery-surface/gallery-surface";
 import { DisplayStrip } from "./components/display-strip/display-strip";
 import { useGalleryView } from "./hooks/use-gallery-view/use-gallery-view";
 
-import type { ViewState } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../../../../hooks/use-meanders/use-meanders.types";
+import type { ViewState } from "../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryCharacteristic } from "../../hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

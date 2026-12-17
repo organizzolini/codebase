@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useFieldNodes } from "./use-field-nodes";
 
-import type { PickerField } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { PickerField } from "../use-gallery-search/use-gallery-search.types";
 
 const FIELD = { description: "d", label: "L" };
 const FIELDS: PickerField[] = [

@@ -1,4 +1,4 @@
-import type { GalleryGroup } from "../../../../../../hooks/use-meanders/use-meanders.types";
+import type { GalleryGroup } from "../../../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { GroupExtent } from "../../grouped-gallery.types";
 
 // 🏷️ Types

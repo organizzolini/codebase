@@ -12,12 +12,12 @@ import { useGroupedItems } from "./hooks/use-grouped-items/use-grouped-items";
 import type {
   GalleryView,
   GroupField,
-} from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+} from "../../../gallery-controls/hooks/use-gallery-search/use-gallery-search.types";
 import type {
   GalleryCharacteristic,
   GalleryGroup,
   GalleryMeander,
-} from "../../../../hooks/use-meanders/use-meanders.types";
+} from "../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

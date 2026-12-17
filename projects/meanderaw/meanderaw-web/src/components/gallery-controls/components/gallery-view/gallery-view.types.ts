@@ -1,4 +1,4 @@
-import type { ViewState } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { ViewState } from "../../hooks/use-gallery-search/use-gallery-search.types";
 
 // 🏷️ Types
 

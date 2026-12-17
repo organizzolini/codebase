@@ -3,7 +3,7 @@ import { MeanderCard } from "../../../meander-card/meander-card";
 
 import { HEADINGS } from "./grouped-item.constants";
 
-import type { GalleryCharacteristic } from "../../../../../../hooks/use-meanders/use-meanders.types";
+import type { GalleryCharacteristic } from "../../../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { GroupedItem as GroupedRow } from "../../grouped-gallery.types";
 import type { ReactNode } from "react";
 

@@ -4,8 +4,8 @@ import {
   FILTER_ARGUMENT_DESCRIPTION,
   SORT_ARGUMENT_DESCRIPTION,
 } from "./meanders.constants";
-import { MeanderFilterGroupInput } from "./modules/filters/meander-filter.entities";
-import { MeanderSortInput } from "./modules/sorting/meander-sort.entities";
+import { MeanderFilterGroupInput } from "./modules/meander-filter/meander-filter.entities";
+import { MeanderSortInput } from "./modules/meander-sort/meander-sort.entities";
 
 /** What a `meanders` query asks for. */
 @ArgumentsType()

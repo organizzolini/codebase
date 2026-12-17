@@ -5,20 +5,20 @@ import { CodeModule } from "@codebase/meanderaw-core";
 
 import { CharacteristicsService } from "./characteristics.service";
 import { CharacteristicContextModule } from "./modules/characteristic-context/characteristic-context.module";
-import { PatternCharacteristicsModule } from "./modules/compound/modules/pattern/pattern-characteristics.module";
-import { StructureCharacteristicsModule } from "./modules/compound/modules/structure/structure-characteristics.module";
-import { EndCharacteristicsModule } from "./modules/path/modules/end/end-characteristics.module";
-import { TileCrossingCharacteristicsModule } from "./modules/path/modules/tile-crossing/tile-crossing-characteristics.module";
-import { TopologyCharacteristicsModule } from "./modules/path/modules/topology/topology-characteristics.module";
-import { TurnCharacteristicsModule } from "./modules/path/modules/turn/turn-characteristics.module";
-import { CornerCharacteristicsModule } from "./modules/submatrix/modules/corner/corner-characteristics.module";
-import { CrossCharacteristicsModule } from "./modules/submatrix/modules/cross/cross-characteristics.module";
-import { EmbeddedCharacteristicsModule } from "./modules/submatrix/modules/embedded/embedded-characteristics.module";
-import { ForkCharacteristicsModule } from "./modules/submatrix/modules/fork/fork-characteristics.module";
-import { LetterCharacteristicsModule } from "./modules/submatrix/modules/letter/letter-characteristics.module";
-import { PointCharacteristicsModule } from "./modules/submatrix/modules/point/point-characteristics.module";
-import { RectangleCharacteristicsModule } from "./modules/submatrix/modules/rectangle/rectangle-characteristics.module";
-import { RunCharacteristicsModule } from "./modules/submatrix/modules/run/run-characteristics.module";
+import { IsClosedLoopCharacteristicModule } from "./modules/compound-utilities/modules/is-closed-loop-characteristic/is-closed-loop-characteristic.module";
+import { PatternCharacteristicsModule } from "./modules/compound-utilities/modules/strand-utilities/pattern-characteristics.module";
+import { BettiNumber0CountCharacteristicModule } from "./modules/path-utilities/modules/betti-number-0-count-characteristic/betti-number-0-count-characteristic.module";
+import { EndUtilitiesModule } from "./modules/path-utilities/modules/end-utilities/end-utilities.module";
+import { InflectionCountCharacteristicModule } from "./modules/path-utilities/modules/inflection-count-characteristic/inflection-count-characteristic.module";
+import { TileCrossingComponentDeltaCountCharacteristicModule } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-characteristic/tile-crossing-component-delta-count-characteristic.module";
+import { CornerCountCharacteristicModule } from "./modules/submatrix-utilities/modules/corner-count-characteristic/corner-count-characteristic.module";
+import { CrossCountCharacteristicModule } from "./modules/submatrix-utilities/modules/cross-count-characteristic/cross-count-characteristic.module";
+import { EmbeddedUCountCharacteristicModule } from "./modules/submatrix-utilities/modules/embedded-u-count-characteristic/embedded-u-count-characteristic.module";
+import { ForkCountCharacteristicModule } from "./modules/submatrix-utilities/modules/fork-count-characteristic/fork-count-characteristic.module";
+import { LetterCharacteristicsModule } from "./modules/submatrix-utilities/modules/letter-utilities/letter-characteristics.module";
+import { PointCharacteristicsModule } from "./modules/submatrix-utilities/modules/point-utilities/point-characteristics.module";
+import { RectangleUtilitiesModule } from "./modules/submatrix-utilities/modules/rectangle-utilities/rectangle-utilities.module";
+import { RunUtilitiesModule } from "./modules/submatrix-utilities/modules/run-utilities/run-utilities.module";
 
 /**
  * Computes Characteristics from a Code alone, with no grid, SVG, filesystem or database.
@@ -32,39 +32,39 @@ import { RunCharacteristicsModule } from "./modules/submatrix/modules/run/run-ch
   exports: [
     CharacteristicContextModule,
     CharacteristicsService,
-    CornerCharacteristicsModule,
-    CrossCharacteristicsModule,
-    EmbeddedCharacteristicsModule,
-    EndCharacteristicsModule,
+    CornerCountCharacteristicModule,
+    CrossCountCharacteristicModule,
+    EmbeddedUCountCharacteristicModule,
+    EndUtilitiesModule,
     PatternCharacteristicsModule,
-    ForkCharacteristicsModule,
+    ForkCountCharacteristicModule,
     LetterCharacteristicsModule,
     PointCharacteristicsModule,
-    RectangleCharacteristicsModule,
-    RunCharacteristicsModule,
-    StructureCharacteristicsModule,
-    TileCrossingCharacteristicsModule,
-    TopologyCharacteristicsModule,
-    TurnCharacteristicsModule,
+    RectangleUtilitiesModule,
+    RunUtilitiesModule,
+    IsClosedLoopCharacteristicModule,
+    TileCrossingComponentDeltaCountCharacteristicModule,
+    BettiNumber0CountCharacteristicModule,
+    InflectionCountCharacteristicModule,
   ],
   imports: [
     CharacteristicContextModule,
     CodeModule,
-    CornerCharacteristicsModule,
-    CrossCharacteristicsModule,
+    CornerCountCharacteristicModule,
+    CrossCountCharacteristicModule,
     DiscoveryModule,
-    EmbeddedCharacteristicsModule,
-    EndCharacteristicsModule,
+    EmbeddedUCountCharacteristicModule,
+    EndUtilitiesModule,
     PatternCharacteristicsModule,
-    ForkCharacteristicsModule,
+    ForkCountCharacteristicModule,
     LetterCharacteristicsModule,
     PointCharacteristicsModule,
-    RectangleCharacteristicsModule,
-    RunCharacteristicsModule,
-    StructureCharacteristicsModule,
-    TileCrossingCharacteristicsModule,
-    TopologyCharacteristicsModule,
-    TurnCharacteristicsModule,
+    RectangleUtilitiesModule,
+    RunUtilitiesModule,
+    IsClosedLoopCharacteristicModule,
+    TileCrossingComponentDeltaCountCharacteristicModule,
+    BettiNumber0CountCharacteristicModule,
+    InflectionCountCharacteristicModule,
   ],
   providers: [CharacteristicsService],
 })

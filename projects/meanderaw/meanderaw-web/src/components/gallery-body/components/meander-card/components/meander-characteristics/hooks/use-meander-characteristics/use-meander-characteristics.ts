@@ -5,7 +5,7 @@ import { MAXIMUM_PILLS } from "../../meander-characteristics.constants";
 import type {
   GalleryCharacteristic,
   GalleryMeander,
-} from "../../../../../../../../hooks/use-meanders/use-meanders.types";
+} from "../../../../../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { CharacteristicPill } from "../../meander-characteristics.types";
 import type { UseMeanderCharacteristicsResult } from "./use-meander-characteristics.types";
 

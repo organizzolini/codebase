@@ -3,17 +3,17 @@ import { MeanderGallery } from "./components/meander-gallery/meander-gallery";
 import { useEndReached } from "./hooks/use-end-reached/use-end-reached";
 import { useMeanderGallery } from "./hooks/use-meander-gallery/use-meander-gallery";
 
+import type { FilterGroup } from "../gallery-controls/gallery-controls.types";
 import type {
   GalleryView,
   GroupField,
   SortEntry,
-} from "../../hooks/use-gallery-search/use-gallery-search.types";
+} from "../gallery-controls/hooks/use-gallery-search/use-gallery-search.types";
 import type {
   GalleryCharacteristic,
   GalleryGroup,
   UseMeandersResult,
-} from "../../hooks/use-meanders/use-meanders.types";
-import type { FilterGroup } from "../gallery-controls/gallery-controls.types";
+} from "../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

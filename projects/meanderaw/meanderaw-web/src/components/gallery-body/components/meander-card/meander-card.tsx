@@ -7,7 +7,7 @@ import { COPIED_MILLISECONDS, COPY_LABELS } from "./meander-card.constants";
 import type {
   GalleryCharacteristic,
   GalleryMeander,
-} from "../../../../hooks/use-meanders/use-meanders.types";
+} from "../../../gallery-controls/hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

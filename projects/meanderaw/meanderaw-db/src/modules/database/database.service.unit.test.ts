@@ -1,11 +1,14 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
+import { getMetadataArgsStorage } from "typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { expectNaturalKeys } from "@codebase/persistence/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { meanderRecord } from "../../../testing/meanders";
 
+import { DATABASE_ENTITIES } from "./data-source.constants";
 import { DatabaseService } from "./database.service";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
@@ -71,6 +74,31 @@ describe(DatabaseService, () => {
       expect(meanderRepository.findOneBy).toHaveBeenCalledWith({
         code: "02x03y3c9a",
       });
+    });
+  });
+
+  describe("entities", () => {
+    it("gives every entity with a surrogate id a natural key", () => {
+      expect(() => {
+        expectNaturalKeys(DATABASE_ENTITIES);
+      }).not.toThrow();
+    });
+
+    it("exempts only entities whose primary key has no generated id", () => {
+      const surrogate = new Set<unknown>([Characteristic, Meander]);
+      const withGeneratedKey = DATABASE_ENTITIES.filter(
+        (entity) => !surrogate.has(entity),
+      )
+        .filter((entity) =>
+          getMetadataArgsStorage().columns.some(
+            (column) =>
+              column.target === entity &&
+              column.options.generated !== undefined,
+          ),
+        )
+        .map((entity) => entity.name);
+
+      expect(withGeneratedKey).toStrictEqual([]);
     });
   });
 });

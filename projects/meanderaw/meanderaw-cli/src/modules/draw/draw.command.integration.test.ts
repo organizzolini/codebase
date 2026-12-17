@@ -32,6 +32,7 @@ import {
 import { storedCharacteristics } from "../../../testing/bridge";
 import { CharacteristicsModule } from "../characteristics/characteristics.module";
 import { CorpusService } from "../corpus/corpus.service";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
 import { DrawCommand } from "./draw.command";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
@@ -88,6 +89,10 @@ describe("drawCommand --code mode", () => {
           useValue: createMock<CorpusService>({
             ingest: vi.fn<() => Promise<Meander[]>>().mockResolvedValue([]),
           }),
+        },
+        {
+          provide: HistoricalCorpusService,
+          useValue: createMock<HistoricalCorpusService>({ entries: () => [] }),
         },
       ],
     });

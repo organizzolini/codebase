@@ -5,11 +5,11 @@ import {
   GAP_PIXELS,
 } from "../../components/meander-gallery/meander-gallery.constants";
 
+import type { FilterGroup } from "../../../gallery-controls/gallery-controls.types";
 import type {
   GalleryView,
   SortEntry,
-} from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { FilterGroup } from "../../../gallery-controls/gallery-controls.types";
+} from "../../../gallery-controls/hooks/use-gallery-search/use-gallery-search.types";
 import type { UseMeanderGalleryResult } from "./use-meander-gallery.types";
 
 // 🧩 Hook

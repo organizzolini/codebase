@@ -2,16 +2,22 @@ import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CharacteristicContextService } from "../src/modules/characteristics/modules/characteristic-context/characteristic-context.service";
-import { LETTER_ORIENTATION_NAMES } from "../src/modules/characteristics/modules/submatrix/modules/letter/letter.constants";
-import { LetterUtilitiesService } from "../src/modules/characteristics/modules/submatrix/modules/letter/modules/letter-utilities/letter-utilities.service";
-import { SubmatrixUtilitiesService } from "../src/modules/characteristics/modules/submatrix/submatrix-utilities.service";
+import { LetterUtilitiesService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service";
+import { LETTER_ORIENTATION_NAMES } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/letter.constants";
+import { ArabicLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/arabic-letter-characteristics/arabic-letter-characteristics.service";
+import { GreekLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/greek-letter-characteristics/greek-letter-characteristics.service";
+import { HangulLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/hangul-letter-characteristics/hangul-letter-characteristics.service";
+import { HanziLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/hanzi-letter-characteristics/hanzi-letter-characteristics.service";
+import { HebrewKatakanaLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/hebrew-katakana-letter-characteristics/hebrew-katakana-letter-characteristics.service";
+import { LatinLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/latin-letter-characteristics/latin-letter-characteristics.service";
+import { SubmatrixUtilitiesService } from "../src/modules/characteristics/modules/submatrix-utilities/submatrix-utilities.service";
 
 import type {
   CharacteristicEvaluator,
   CharacteristicEvaluatorGroup,
   SubmatrixWindow,
 } from "../src/modules/characteristics/characteristics.types";
-import type { LetterOrientationName } from "../src/modules/characteristics/modules/submatrix/modules/letter/letter.types";
+import type { LetterOrientationName } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/letter.types";
 import type { Type } from "@nestjs/common";
 
 /**
@@ -94,6 +100,12 @@ export function letterHarness(
       providers: [
         CharacteristicContextService,
         LetterUtilitiesService,
+        ArabicLetterCharacteristicsService,
+        GreekLetterCharacteristicsService,
+        HangulLetterCharacteristicsService,
+        HanziLetterCharacteristicsService,
+        HebrewKatakanaLetterCharacteristicsService,
+        LatinLetterCharacteristicsService,
         SubmatrixUtilitiesService,
       ],
     });

@@ -6,8 +6,8 @@ import {
   VIEW_STATE_KEYS,
 } from "../../gallery-view.constants";
 
-import type { ViewState } from "../../../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../../../../../../hooks/use-meanders/use-meanders.types";
+import type { ViewState } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryCharacteristic } from "../../../../hooks/use-meanders/use-meanders.types";
 import type { ViewPreset } from "../../gallery-view.types";
 import type { UseGalleryViewResult } from "./use-gallery-view.types";
 import type { CascaderNode } from "@codebase/presentation";

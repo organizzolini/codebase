@@ -2,16 +2,16 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
-import { createGroupFields } from "../../hooks/use-gallery-search/sequence-model.utilities";
-import { useGallerySearch } from "../../hooks/use-gallery-search/use-gallery-search";
 
 import { GalleryControls } from "./gallery-controls";
 import { DEFAULT_ROWS_FILTER } from "./gallery-controls.constants";
+import { createGroupFields } from "./hooks/use-gallery-search/sequence-model.utilities";
+import { useGallerySearch } from "./hooks/use-gallery-search/use-gallery-search";
 
-import type { UseGallerySearchResult } from "../../hooks/use-gallery-search/use-gallery-search.types";
 import type { GalleryControlsProperties } from "./gallery-controls";
+import type { UseGallerySearchResult } from "./hooks/use-gallery-search/use-gallery-search.types";
 
-vi.mock(import("../../hooks/use-gallery-search/use-gallery-search"));
+vi.mock(import("./hooks/use-gallery-search/use-gallery-search"));
 
 /** The properties the controls need, over the fixture catalog and no state. */
 function properties(

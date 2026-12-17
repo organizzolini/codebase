@@ -9,8 +9,8 @@ import { createElement, useMemo } from "react";
 
 import { Button, ButtonGroup } from "@codebase/presentation";
 
-import { MAXIMUM_SORTS } from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
 import { useFieldNodes } from "../../hooks/use-field-nodes/use-field-nodes";
+import { MAXIMUM_SORTS } from "../../hooks/use-gallery-search/use-gallery-search.constants";
 import { useMoveItem } from "../../hooks/use-move-item/use-move-item";
 import { GalleryCascader } from "../gallery-cascader/gallery-cascader";
 import {
@@ -27,8 +27,8 @@ import { GallerySurface } from "../gallery-surface/gallery-surface";
 import { DIRECTION_ARROWS } from "./gallery-sort.constants";
 import { useGallerySort } from "./hooks/use-gallery-sort/use-gallery-sort";
 
-import type { SortEntry } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../../../../hooks/use-meanders/use-meanders.types";
+import type { SortEntry } from "../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryCharacteristic } from "../../hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

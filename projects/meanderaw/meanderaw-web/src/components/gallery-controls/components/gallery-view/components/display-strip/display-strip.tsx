@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Button, ButtonGroup } from "@codebase/presentation";
 
-import { GALLERY_VIEWS } from "../../../../../../hooks/use-gallery-search/use-gallery-search.constants";
+import { GALLERY_VIEWS } from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
 import { GalleryCascader } from "../../../gallery-cascader/gallery-cascader";
 import {
   DESCRIPTION_CLASS,
@@ -14,7 +14,7 @@ import { GallerySurface } from "../../../gallery-surface/gallery-surface";
 
 import { LAYOUT_NAMES, LAYOUT_NODES } from "./display-strip.constants";
 
-import type { GalleryView } from "../../../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryView } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
