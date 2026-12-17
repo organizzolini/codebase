@@ -6,10 +6,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
 
-import {
-  EMPTY_TRACE_REPORT,
-  reportUnreadProjects,
-} from "../../modules/plugin/plugin.constants";
+import { EMPTY_TRACE_REPORT } from "../../modules/plugin/plugin.constants";
 import { ProjectsService } from "../../modules/projects/projects.service";
 
 import gateExecutor from "./executor";
@@ -368,9 +365,10 @@ describe("the gate executor, against a workspace on disk", () => {
       const report = output.stdout();
 
       expect(result).toStrictEqual({ success: false });
-      // The exact rendering, so the project this gate never read is named back
-      // rather than the reader being left to work out which one it was.
-      expect(report.trim()).toBe(reportUnreadProjects([UNREAD_PROJECT_ROOT]));
+      // The project this gate never read is named back, rather than the
+      // reader being left to work out which one it was.
+      expect(report).toContain("## Read nothing of its own (0 files)");
+      expect(report).toContain(`- \`${UNREAD_PROJECT_ROOT}\``);
       // And not the whole-run rule: this project's closure holds the breaching
       // project, so the run read three callables and the old question — did
       // the *run* read anything — answers yes. That is the door this closes.

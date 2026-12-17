@@ -1,10 +1,7 @@
 import { ProjectReportsService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
-import {
-  EMPTY_TRACE_REPORT,
-  reportUnreadProjects,
-} from "../../plugin.constants";
+import { EMPTY_TRACE_REPORT } from "../../plugin.constants";
 
 import type { RunVerdict } from "../../plugin.types";
 import type { ProjectLimitsLookup } from "@callidescope/input";
@@ -27,6 +24,28 @@ export class VerdictService {
 
   // 🔏 Private Methods
 
+  /** Judged project's files were never read. Gates fail; traces pass. */
+  private reportUnreadProjects(projectNames: readonly string[]): string {
+    return [
+      "## Read nothing of its own (0 files)",
+      "",
+      `This run judged ${projectNames.length === 1 ? "a project" : "projects"} whose own code it never read:`,
+      "",
+      ...projectNames.map((projectName) => `- \`${projectName}\``),
+      "",
+      "A `gate` fails on this and a `trace` does not: a gate that never looked",
+      "cannot tell a clean project from an unread one, where a trace decides",
+      "nothing and is a report for a reader to open. The run itself was not",
+      "empty — the dependencies it traced were read — so only the judged",
+      "project's own sources went missing.",
+      "",
+      "Check `exclude` and `excludeFrom` in the workspace callidescope",
+      "configuration and `exclude` in the project's own configuration for a",
+      "pattern matching everything that project holds, and check that the",
+      "project still holds sources its tsconfig includes.",
+    ].join("\n");
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -35,7 +54,7 @@ export class VerdictService {
    */
   public explain(verdict: RunVerdict): string | undefined {
     if (verdict.unreadProjectNames.length > 0) {
-      return reportUnreadProjects(verdict.unreadProjectNames);
+      return this.reportUnreadProjects(verdict.unreadProjectNames);
     }
 
     return verdict.reason;

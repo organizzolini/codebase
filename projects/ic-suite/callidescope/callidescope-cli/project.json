@@ -9,7 +9,6 @@
     "generator:nestjs-command-project",
     "language:typescript",
     "layer:cli",
-    "layout:nested",
     "name:callidescope-cli",
     "type:package"
   ],

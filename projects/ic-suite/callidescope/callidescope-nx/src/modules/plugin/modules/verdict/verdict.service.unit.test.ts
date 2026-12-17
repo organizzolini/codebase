@@ -217,5 +217,29 @@ describe(VerdictService, () => {
       expect(explanation).toContain("Read nothing of its own");
       expect(explanation).toContain("packages/alpha");
     });
+
+    it("names one unread project in the singular", () => {
+      const explanation = service.explain({
+        findings: FINDINGS,
+        ok: false,
+        reason: undefined,
+        unreadProjectNames: ["alpha"],
+      });
+
+      expect(explanation).toContain("judged a project whose own code");
+      expect(explanation).toContain("- `alpha`");
+    });
+
+    it("names several unread projects in the plural", () => {
+      const explanation = service.explain({
+        findings: FINDINGS,
+        ok: false,
+        reason: undefined,
+        unreadProjectNames: ["alpha", "beta"],
+      });
+
+      expect(explanation).toContain("judged projects whose own code");
+      expect(explanation).toContain("- `beta`");
+    });
   });
 });

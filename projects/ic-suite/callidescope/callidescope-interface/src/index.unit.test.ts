@@ -94,4 +94,67 @@ describe("@callidescope/interface", () => {
     >().toEqualTypeOf<WriteMarkdownArguments>();
     expectTypeOf<WriteMarkdownArguments["check"]>().toEqualTypeOf<boolean>();
   });
+
+  it("names an input error for the command line it refuses", () => {
+    const error = new core.InputError("Retype the flags.");
+
+    expect(error.name).toBe("InputError");
+    expect(error.message).toBe("Retype the flags.");
+  });
+
+  it("raises each error with its subject in the message", () => {
+    const errors: Error[] = [
+      new core.UnknownConfigurationFileTypeError("a.txt"),
+      new core.ConfigurationFileNotFoundError("a.ts"),
+      new core.ConfigurationPathRequiredError("--config flag"),
+      new core.ProjectConfigurationPathRequiredError("executor option"),
+      new core.ProjectTsconfigPathRequiredError("plugin option"),
+      new core.ProjectConfigurationPathMissingError("workspace.config.ts"),
+      new core.ProjectConfigurationMissingError({
+        filePath: "packages/a/callidescope.config.ts",
+        project: "packages/a",
+      }),
+      new core.ProjectConfigurationIncompleteError({
+        field: "write.mermaid",
+        project: "packages/a",
+      }),
+      new core.ProjectConfigurationFieldNotPermittedError({
+        field: "excludeFrom",
+        permittedFields: "limits and exclude",
+        project: "packages/a",
+      }),
+      new core.ProjectConfigurationError({
+        cause: new Error("unreadable"),
+        configurationPath: "packages/a/callidescope.config.ts",
+        project: "packages/a",
+      }),
+    ];
+
+    expect(errors.map((error) => error.name)).toStrictEqual([
+      "UnknownConfigurationFileTypeError",
+      "ConfigurationFileNotFoundError",
+      "ConfigurationPathRequiredError",
+      "ProjectConfigurationPathRequiredError",
+      "ProjectTsconfigPathRequiredError",
+      "ProjectConfigurationPathMissingError",
+      "ProjectConfigurationMissingError",
+      "ProjectConfigurationIncompleteError",
+      "ProjectConfigurationFieldNotPermittedError",
+      "ProjectConfigurationError",
+    ]);
+    expect(errors[2]?.message).toContain("--config flag");
+    expect(errors[8]?.message).toContain("may set limits and exclude");
+    expect(errors[9]?.message).toContain("unreadable");
+    expect(errors[9]?.cause).toBeInstanceOf(Error);
+  });
+
+  it("explains a project error that has no cause message", () => {
+    const error = new core.ProjectConfigurationError({
+      cause: "boom",
+      configurationPath: "a.ts",
+      project: "packages/a",
+    });
+
+    expect(error.message).toContain("It could not be read");
+  });
 });

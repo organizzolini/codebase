@@ -17,8 +17,6 @@ import { AddressService } from "../../../callables/modules/address/address.servi
 import { readRejection } from "../../callidescope.constants";
 import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
-import { joinUnresolvedDescriptions } from "./run.constants";
-
 import type { RenderResult, RunRejection } from "../../callidescope.types";
 import type { UnresolvedEntryPointAddress } from "../entries/entries.types";
 import type {
@@ -81,6 +79,24 @@ export class RunService {
     return `${label} declares an entryPoints.addresses entry that matches more than one declaration: "${address}". ${this.addressService.describeCandidates(
       { address, candidates: resolution.candidates },
     )}`;
+  }
+
+  /**
+   * Joins one sentence per unresolved address into one refusal, numbered so each
+   * problem is distinct. A lone problem stays unnumbered.
+   */
+  private joinUnresolvedDescriptions(descriptions: readonly string[]): string {
+    const [only] = descriptions;
+
+    if (only !== undefined && descriptions.length === 1) {
+      return only;
+    }
+
+    const numbered = descriptions
+      .map((description, index) => `(${String(index + 1)}) ${description}`)
+      .join(" ");
+
+    return `${String(descriptions.length)} declared entry points did not resolve. ${numbered}`;
   }
 
   /** Reads the command line and its configuration into one run, throwing what it refuses. */
@@ -200,7 +216,7 @@ export class RunService {
         rejection: {
           kind: "configuration",
           reasons: [
-            joinUnresolvedDescriptions(
+            this.joinUnresolvedDescriptions(
               outcome.unresolvedAddresses.map((unresolvedAddress) =>
                 this.describeUnresolvedAddress(unresolvedAddress),
               ),

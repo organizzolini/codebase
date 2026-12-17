@@ -8,7 +8,6 @@
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:output",
-    "layout:nested",
     "name:callidescope-output",
     "type:package"
   ],
