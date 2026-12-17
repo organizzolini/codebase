@@ -5,7 +5,7 @@ import { LayoutDatabaseTotals } from "../layout-database-totals/layout-database-
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 
 import type { MetricLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
-import type { LoadedMetrics } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
+import type { LoadedMetrics } from "../../querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
 import type { MetricLayoutProperties } from "./metrics-layout.types";
 import type { ReactNode } from "react";
 

@@ -3,8 +3,8 @@ import { useEffect, useRef as useReference } from "react";
 import {
   countGroupLevels,
   findMissing,
-  toLevelReads,
-} from "../../use-group-levels.utilities";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-store.utilities";
+import { toLevelReads } from "../../use-group-levels.utilities";
 
 import { EVENTS_READ } from "./use-open-group-loader.constants";
 import { queueRead, settle } from "./use-open-group-loader.utilities";
@@ -17,7 +17,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads what the levels lack: each open group's children, and each open leaf's events, each once per tree; drops the open ids a tree's levels lack.
+ * Reads what the levels lack: each open group's children and each open leaf's events, once per tree.
  */
 export function useOpenGroupLoader(
   input: Readonly<OpenGroupLoaderInput>,

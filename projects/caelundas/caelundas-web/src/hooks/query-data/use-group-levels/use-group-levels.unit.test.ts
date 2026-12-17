@@ -1,8 +1,12 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  applyPages,
+  emptyStore,
+} from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-store.utilities";
+
 import { useGroupLevels } from "./use-group-levels";
-import { applyPages, emptyStore } from "./use-group-levels.utilities";
 
 import type {
   EventPageRead,
@@ -11,9 +15,11 @@ import type {
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type * as EventsApi from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import type * as GroupPagesApi from "../../../components/querying/query-bar/components/query-data/components/data-api/group-pages-api.utilities";
-import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type {
+  GroupLevelsQuery,
+  GroupTree,
+} from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { GroupLevelsQuery } from "./use-group-levels.types";
 
 const { findEventPage, findGroupPages } = vi.hoisted(() => ({
   findEventPage: vi.fn<typeof EventsApi.findEventPage>(),
@@ -526,7 +532,7 @@ describe(useGroupLevels, () => {
     expect(result.current.error).toBeNull();
   });
 
-  it("ignores an answer that arrives after a newer tree", async () => {
+  it("ignores an answer that arrives after a later tree", async () => {
     expect.hasAssertions();
 
     const late = defer<GroupPageRead[]>();
@@ -551,7 +557,7 @@ describe(useGroupLevels, () => {
     expect(result.current.pages.get(A)?.total).toBe(0);
   });
 
-  it("ignores a failure that arrives after a newer tree", async () => {
+  it("ignores a failure that arrives after a later tree", async () => {
     expect.hasAssertions();
 
     const late = defer<GroupPageRead[]>();

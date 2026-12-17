@@ -1,6 +1,6 @@
 import type { ChartBar } from "../../../components/layouts/layout-database-charts/layout-database-charts.types";
 import type { MetricLayoutProperties } from "../../../components/layouts/layout-database-metrics/metrics-layout.types";
-import type { LoadedMetrics } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
+import type { LoadedMetrics } from "../../../components/querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
 import type {
   MetricFieldsFragment,
   SortDirection,

@@ -1,17 +1,18 @@
-import { toCalendarInputQuery } from "../../../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
-import { toTimelineInputQuery } from "../../../../../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
+import {
+  toCalendarInputQuery,
+  toMetricInputQuery,
+  toTableQuery,
+  toTimelineInputQuery,
+} from "./calendar-group-queries.utilities";
 
-import { toMetricInputQuery } from "./calendar-metric-query.utilities";
-import { toTableQuery } from "./calendar-table-query.utilities";
-
+import type { TreeInputs } from "../data-reads/calendar-reads.types";
 import type { CalendarSearch } from "../data-search/calendar-search.types";
-import type { GroupTreePlan } from "./calendar-groups.types";
-import type { TreeInputs } from "./calendar-reads.types";
+import type { GroupTreePlan } from "./calendar-group-tree.types";
 
 // 🌎 Public Functions
 
 /**
- * The tree a layout reads: by the query that layout builds, so its own read has the key this one is kept by; none for the week, the day, or no grouping.
+ * The tree a layout reads, by the query that layout builds; none for the week, the day, or no grouping.
  */
 export function planGroupTree(
   search: CalendarSearch,

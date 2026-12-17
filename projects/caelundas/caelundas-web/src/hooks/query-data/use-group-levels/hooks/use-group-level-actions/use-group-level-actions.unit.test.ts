@@ -6,7 +6,7 @@ import { useGroupLevelStore } from "../use-group-level-store/use-group-level-sto
 
 import { useGroupLevelActions } from "./use-group-level-actions";
 
-import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { GroupLevelReaders } from "../../use-group-levels.types";
 import type { UseGroupLevelActionsResult } from "./use-group-level-actions.types";
 import type { RenderHookResult } from "@testing-library/react";

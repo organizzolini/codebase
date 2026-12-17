@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../../testing/calendar/calendar-fixture";
-import { TOP_LEVEL } from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.constants";
-import { emptyStore } from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.utilities";
+import { emptyStore } from "../data-group-tree/calendar-group-store.utilities";
+import { TOP_LEVEL } from "../data-group-tree/calendar-group-tree.constants";
 
 import { describeLoad } from "./calendar-emptiness.utilities";
 
-import type { GroupTree } from "./calendar-groups.types";
+import type { GroupTree } from "../data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "./calendar-records.types";
 
 const SETTLE = {

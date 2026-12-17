@@ -1,4 +1,4 @@
-import { TOP_LEVEL } from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.constants";
+import { TOP_LEVEL } from "../data-group-tree/calendar-group-tree.constants";
 
 import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { PageData } from "../data-api/events-api.types";

@@ -11,9 +11,9 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
+import { readMetricTree } from "../../../../testing/calendar/calendar-group-tree";
 import { createLevelsLink } from "../../../../testing/calendar/calendar-links";
 import { BUILDER_WAIT } from "../../../../testing/calendar/calendar-page";
-import { readMetricTree } from "../../../../testing/calendar/calendar-tree";
 import { LayoutGroupsSpy } from "../../../../testing/layout-groups-spy";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import {

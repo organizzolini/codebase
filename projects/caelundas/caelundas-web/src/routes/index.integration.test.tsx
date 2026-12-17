@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
@@ -37,6 +37,7 @@ import {
 } from "../../testing/event-filters";
 import { readOpenLink, renderCalendarRoute } from "../../testing/render-route";
 import { setViewportWidth } from "../../testing/viewport";
+import { resetFollowing } from "../components/querying/query-bar/components/query-data/components/data-follow/calendar-follow.utilities";
 import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
 import { getRouter } from "../router";
 
@@ -127,7 +128,7 @@ function readGroupParents(): string[][] {
 }
 
 /**
- * Waits for the load to land and the reads in flight to answer, then pauses to catch a late read.
+ * Waits for the load to land and the reads pending to answer, then pauses to catch a late read.
  */
 async function settle(): Promise<void> {
   await waitFor(() => {
@@ -136,9 +137,9 @@ async function settle(): Promise<void> {
     );
   }, BUILDER_WAIT);
   await waitFor(() => {
-    const { inFlight } = readServedApi();
+    const { pending } = readServedApi();
 
-    expect(inFlight.eventPages + inFlight.groupPages).toBe(0);
+    expect(pending.eventPages + pending.groupPages).toBe(0);
   }, BUILDER_WAIT);
 
   // The mocked API cannot say that no read is still to come, so this pause is there to catch a late one.
@@ -148,6 +149,10 @@ async function settle(): Promise<void> {
 }
 
 describe("index", () => {
+  beforeEach(() => {
+    resetFollowing();
+  });
+
   it("renders its page", async () => {
     serveCalendarApi();
 

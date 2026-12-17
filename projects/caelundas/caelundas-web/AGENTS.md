@@ -102,9 +102,11 @@ src/
     controls/                    # The pill, the query menu tree (the tag tree every strip and the
                                  # event menu share), the query strip and its facets, the state box
     querying/query-bar/          # The query bar, its strips and their facet buttons; its
-                                 # components/query-data holds data-api, data-loader, data-days,
-                                 # data-search, data-groups, data-colors, data-color-schemes and
-                                 # data-format
+                                 # components/query-data holds data-api, data-loader (the load
+                                 # and the page's records), data-follow (the links that arrive during a load), data-reads (the events,
+                                 # metrics and caches it reads), data-group-tree (the plan, queries,
+                                 # store and reading of the group tree), data-days, data-search,
+                                 # data-groups, data-colors, data-color-schemes and data-format
     page/                        # Page chrome: toolbar, date picker and the skyfield backdrop
   graphql/
     operations/                  # One .graphql document per query
@@ -466,16 +468,20 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
   a range by its own length.
 - The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `limit`.
-- **The loader reads the group tree.** `planGroupTree` (`calendar-group-plan.utilities.ts`) plans
+- **The loader reads the group tree.** The tree's code is in `data-group-tree`, which the hooks
+  import from and which imports nothing from them. `planGroupTree` (`calendar-group-plan.utilities.ts`) plans
   the query each layout's tree is read by, and none for the week, the day or an ungrouped load: the
   month's is read every page, with its days' counts (`toCalendarInputQuery`); the timeline's every
   page (`toTimelineInputQuery`); the table's only its top-level page (`toTableQuery`); the metric
-  layouts' only their first pages, once the catalog names their metrics (`toMetricInputQuery`). The
+  layouts' only their first pages, once the catalog names their metrics (`toMetricInputQuery`); all
+  four are in `calendar-group-queries.utilities.ts`. The
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
-  (`calendar-groups.utilities.ts`) reads the top level, the children of each open group the link's
+  (`calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
   `open` names, and the events of each open leaf; the top level and the children are each read one
   request at a time, at most `MAXIMUM_EVENT_READS` (6) groups' events are read at once, and the pages of one list
-  are read one after another, until nothing a group needs is missing.
+  are read one after another, until nothing a group needs is missing. A page of groups and a page of
+  events are each read by one function (`readGroupPage`, `readEventPage`), which `useGroupLevels` uses too. The store
+  the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts`.
 - `useGroupLevels` (`src/hooks/query-data/use-group-levels/`) draws that tree, and the client reads
   only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
   Expand all, which reads every level beneath the top in one request (`useExpandAllAnswer`), and
@@ -483,7 +489,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
   what is drawn. The top level's page is the Page strip's (`findPagePlace`).
-- **The route loader reads the period.** `loadCalendar` (`calendar-loader.utilities.ts`) reads, for
+- **The route loader reads the period.** `loadCalendar` (`calendar-loader.utilities.ts`) starts every
+  read, asking the metric catalog beside the facets and the views, and reads, for
   the layout the link names, what that layout draws: the month and timeline their group tree; the
   table its top-level page of groups over the table's days, or its page of events when nothing is
   grouped; the week and day every page of their events over the days shown and a day either side; the
@@ -498,7 +505,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   and the page it replaces stays on screen. With no `layout` in the link, a width change that changes
   the layout it opens on reloads the route (`useWidthReload`), since the date groups a layout offers
   follow that layout.
-- A link that arrives while a load runs is read before that load returns (`readFollowing`). The
+- A link that arrives while a load runs is read before that load returns (`readFollowing`, with
+  `answerReload`, in `calendar-follow.utilities.ts`, which alone holds what was loaded and asked for;
+  `resetFollowing` clears it for a test, and `renderCalendarRoute` calls it). The
   route has one match id for every link, so the router hands such a link the running load's answer,
   and the loader reads the last link asked for before it returns. Do not add `loaderDeps` or a timer
   for this: `loaderDeps` would swap the page for its skeleton on every change.

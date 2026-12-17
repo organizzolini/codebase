@@ -8,6 +8,8 @@ import {
   NO_GROUP_RANK,
   PATH_SEPARATOR,
 } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
+import { toMetricInputQuery } from "../../src/components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-queries.utilities";
+import { readGroupTree } from "../../src/components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-reads.utilities";
 import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 
 import type {
@@ -15,7 +17,14 @@ import type {
   EventGroupNode,
   GroupNodeOption,
 } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type {
+  GroupLevelsQuery,
+  GroupTree,
+  GroupTreeOptions,
+} from "../../src/components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { LoadedMetrics } from "../../src/components/querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
+import type { QuerySortLevel } from "../../src/components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventGroupKeyFieldsFragment,
   EventGroupLevelInput,
@@ -133,6 +142,43 @@ export function buildGroupTree(
       tags: [...(level.tags ?? [])],
     })),
     createEventGroupFields(context.facets),
+  );
+}
+
+/**
+ * Reads the tree the load would read for a query from the mocked API; serve the API first.
+ */
+export async function readCalendarTree(
+  query: GroupLevelsQuery,
+  options: Readonly<Partial<GroupTreeOptions>> = {},
+): Promise<GroupTree> {
+  return readGroupTree(query, { isEveryPage: false, open: [], ...options });
+}
+
+/**
+ * Reads the tree the load would read for a metric layout over the metrics it read; serve the API first.
+ */
+export async function readMetricTree(
+  layout: Readonly<{
+    compare: boolean;
+    grouping: readonly EventGroupLevelInput[];
+    loadedMetrics: LoadedMetrics;
+    sort?: readonly QuerySortLevel[] | undefined;
+  }>,
+  options: Readonly<Partial<GroupTreeOptions>> = {},
+): Promise<GroupTree> {
+  const { days, readMetrics } = layout.loadedMetrics;
+
+  return readCalendarTree(
+    toMetricInputQuery({
+      compare: layout.compare,
+      days,
+      filter: null,
+      grouping: layout.grouping,
+      readMetrics,
+      sort: layout.sort,
+    }),
+    options,
   );
 }
 

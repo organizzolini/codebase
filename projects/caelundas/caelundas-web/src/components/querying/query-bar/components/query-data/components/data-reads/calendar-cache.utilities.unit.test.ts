@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { CACHED_READS } from "../data-api/events-api.constants";
+
 import { readCached } from "./calendar-cache.utilities";
-import { CACHED_READS } from "./calendar-loader.constants";
 
 describe(readCached, () => {
   it("reads once for the same key, and answers the next from memory", async () => {

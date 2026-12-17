@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
-import { toCalendarInputQuery } from "../../../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
-import { toTimelineInputQuery } from "../../../../../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { toEventFilterInput } from "../data-api/events-api.utilities";
 import { parseCalendarDate } from "../data-days/calendar-days.utilities";
+import { chooseMetrics } from "../data-reads/calendar-metrics.utilities";
+import { resolveTreeInputs } from "../data-reads/calendar-reads.utilities";
+import { toSortLevels } from "../data-search/calendar-search.schemas";
 
 import { planGroupTree } from "./calendar-group-plan.utilities";
-import { toMetricInputQuery } from "./calendar-metric-query.utilities";
-import { resolveTreeInputs } from "./calendar-reads.utilities";
+import {
+  toCalendarInputQuery,
+  toMetricInputQuery,
+  toTimelineInputQuery,
+} from "./calendar-group-queries.utilities";
 
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarSearch } from "../data-search/calendar-search.types";
@@ -19,7 +23,7 @@ const GROUPING = [{ field: "year" }, { field: "month" }];
 const MARCH = { "layout.date": "2026-03-15" } as const;
 const METRICS = ["unique-names", "duration"];
 
-/** The tree a load plans for a link: its inputs, which read the catalog for a metric layout, then the plan. */
+/** The tree a load plans for a link: the metrics chosen from the catalog for a metric layout, its inputs, then the plan. */
 async function plan(
   search: CalendarSearch,
   context: Readonly<{
@@ -29,8 +33,14 @@ async function plan(
 ): Promise<ReturnType<typeof planGroupTree>> {
   serveCalendarApi();
 
-  const { inputs } = await resolveTreeInputs(search, {
+  const chosen = await chooseMetrics({
+    layout: search.layout,
+    linked: search["select.metrics"],
+    sort: toSortLevels(search.sort),
+  });
+  const inputs = resolveTreeInputs(search, {
     anchor: ANCHOR,
+    chosen,
     facets: [],
     filter: context.filter ?? null,
     grouping: context.grouping ?? GROUPING,
@@ -170,10 +180,10 @@ describe(planGroupTree, () => {
     const comparable = await plan(compared, {
       grouping: [{ field: "weekday" }],
     });
-    const incomparable = await plan(compared);
+    const ruledOut = await plan(compared);
 
     expect(comparable?.query.extras).toMatchObject({ compareToPrevious: true });
-    expect(incomparable?.query.extras).toMatchObject({
+    expect(ruledOut?.query.extras).toMatchObject({
       compareToPrevious: false,
     });
   });

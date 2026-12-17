@@ -1,8 +1,8 @@
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
-import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
-import type { LoadedMetrics } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
+import type { LoadedMetrics } from "../../querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types

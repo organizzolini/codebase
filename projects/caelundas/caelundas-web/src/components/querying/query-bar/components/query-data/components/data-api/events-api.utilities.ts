@@ -17,13 +17,11 @@ import {
 } from "../../../filter-strip/components/event-filter-model/event-filter-input.constants";
 import { DERIVED_FIELD_IDS } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
 import { toSortLevelInputs } from "../../../sort-strip/sort-strip.utilities";
-import {
-  CACHED_READS,
-  PAGES_CACHE,
-} from "../data-loader/calendar-loader.constants";
 
 import {
+  CACHED_READS,
   DEFAULT_CAELUNDAS_API_URL,
+  PAGES_CACHE,
   responseSchema,
 } from "./events-api.constants";
 

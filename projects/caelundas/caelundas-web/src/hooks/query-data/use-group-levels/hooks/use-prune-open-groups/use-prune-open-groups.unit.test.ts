@@ -7,7 +7,7 @@ import { useGroupLevelStore } from "../use-group-level-store/use-group-level-sto
 import { usePruneOpenGroups } from "./use-prune-open-groups";
 
 import type { GroupPageRead } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 
 const TREE: GroupTree = {
   query: { days: ["2026-03-01", "2026-03-31"] },

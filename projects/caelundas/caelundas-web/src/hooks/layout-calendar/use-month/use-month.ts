@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 
+import { getMonthGrid } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
+
 import { useMonthFiles } from "./hooks/use-month-files/use-month-files";
-import { getMonthGrid } from "./use-month.utilities";
 
 import type {
   MonthGrid,

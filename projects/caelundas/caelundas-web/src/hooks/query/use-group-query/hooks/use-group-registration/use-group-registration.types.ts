@@ -1,8 +1,6 @@
+import type { GroupLevelsQuery } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { LayoutGroupsAction } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
-import type {
-  GroupLevelsQuery,
-  RegisteredGroup,
-} from "../../../../query-data/use-group-levels/use-group-levels.types";
+import type { RegisteredGroup } from "../../../../query-data/use-group-levels/use-group-levels.types";
 
 // 🏷️ Types
 

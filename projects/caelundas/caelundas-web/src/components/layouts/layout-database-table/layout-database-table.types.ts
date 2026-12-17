@@ -7,7 +7,7 @@ import type {
 import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 

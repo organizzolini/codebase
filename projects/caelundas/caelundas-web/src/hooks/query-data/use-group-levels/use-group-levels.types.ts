@@ -1,12 +1,12 @@
 import type {
-  EventsReadQuery,
-  GroupExtras,
-  GroupNodeRead,
   GroupPageRead,
   LoadedGroup,
   PageData,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type {
+  GroupLevelsStore,
+  GroupTree,
+} from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 
 // 🏷️ Types
 
@@ -36,46 +36,13 @@ export interface GroupLevelsLatest {
 }
 
 /**
- * What a read of the group tree is by.
- */
-export type GroupLevelsQuery = EventsReadQuery & {
-  extras?: GroupExtras | undefined;
-  /** The page of the top level to read, from 1; the first when absent. */
-  page?: number | undefined;
-  /** The rows a page holds, for groups and events alike; the page strip's default when absent. */
-  pageSize?: number | undefined;
-};
-
-/**
- * Every answer kept for one query: levels by parent, events by group.
- */
-export interface GroupLevelsStore {
-  events: ReadonlyMap<string, LoadedEvents>;
-  key: string;
-  levels: ReadonlyMap<string, LoadedLevel>;
-}
-
-/**
- * What a hook keeps of a tree: its levels and events, and which tree it started from.
+ * What the hook keeps: a store, and its starting tree.
  */
 export interface KeptStore {
   /** Counts the trees the hook has started from, which tells one tree from another of the same query. */
   serial: number;
   store: GroupLevelsStore;
   tree: GroupTree | null;
-}
-
-/**
- * A group's first page of events as kept.
- */
-export type LoadedEvents = NonNullable<LoadedGroup["events"]>;
-
-/**
- * The groups loaded beneath a parent, and their pages.
- */
-export interface LoadedLevel {
-  nodes: readonly GroupNodeRead[];
-  page: PageData;
 }
 
 /**
@@ -88,7 +55,7 @@ export interface RegisteredGroup {
 }
 
 /**
- * The groups of the tree the load read, with the levels read since, and what a layout needs to read more.
+ * The load's tree, levels read since, and actions to read more.
  */
 export interface UseGroupLevelsResult {
   /** The error of the last read that failed, cleared when the tree changes. */

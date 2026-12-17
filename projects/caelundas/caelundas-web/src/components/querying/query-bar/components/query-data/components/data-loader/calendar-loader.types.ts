@@ -5,9 +5,9 @@ import type {
 import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
-import type { PageData, PageQuery } from "../data-api/events-api.types";
-import type { GroupTree } from "./calendar-groups.types";
-import type { LoadedMetrics } from "./calendar-metrics.types";
+import type { PageData } from "../data-api/events-api.types";
+import type { GroupTree } from "../data-group-tree/calendar-group-tree.types";
+import type { LoadedMetrics } from "../data-reads/calendar-metrics.types";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -37,10 +37,6 @@ export interface CalendarData {
    */
   filter: EventFilterQuery | undefined;
   /**
-   * Whether a filter with at least one finished rule narrowed the events.
-   */
-  filtered: boolean;
-  /**
    * The levels each event's `groups` were read for; the first colors events.
    */
   grouping: EventGroupLevelInput[];
@@ -60,10 +56,6 @@ export interface CalendarData {
    * The ungrouped table's page place; null on other layouts and grouped tables.
    */
   page: null | PageData;
-  /**
-   * The page of the table's top level the link asks for, whichever layout shows.
-   */
-  pageQuery: PageQuery;
   /**
    * Whole-week events the grouped month's bars draw; none elsewhere.
    */

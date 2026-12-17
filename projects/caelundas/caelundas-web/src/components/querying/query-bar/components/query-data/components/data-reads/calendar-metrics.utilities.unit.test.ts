@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
 import { CATALOG } from "../../../../../../../../testing/metrics/metric-catalog";
+import { CACHED_READS } from "../data-api/events-api.constants";
 
-import { CACHED_READS } from "./calendar-loader.constants";
 import { chooseMetrics, readLayoutMetrics } from "./calendar-metrics.utilities";
 
 import type { ReadLayoutMetricsOptions } from "./calendar-metrics.types";

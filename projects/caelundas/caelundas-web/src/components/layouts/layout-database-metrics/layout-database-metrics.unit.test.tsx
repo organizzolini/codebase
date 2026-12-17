@@ -5,10 +5,10 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
-import { readCalendarTree } from "../../../../testing/calendar/calendar-tree";
+import { readCalendarTree } from "../../../../testing/calendar/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metric-query.utilities";
+import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-queries.utilities";
 
 import {
   EMPTY_CATALOG,

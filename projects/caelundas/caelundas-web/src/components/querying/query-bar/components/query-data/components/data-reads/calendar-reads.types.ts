@@ -12,7 +12,7 @@ import type { ChosenMetrics } from "./calendar-metrics.types";
 // 🏷️ Types
 
 /**
- * What a load asks of the events: the filter in both forms, the grouping, and the events' query.
+ * What a load asks: filters, grouping, and the events' query.
  */
 export interface LoadQueries {
   /**
@@ -28,7 +28,7 @@ export interface LoadQueries {
 }
 
 /**
- * What the table's tree is read by, beside the filter, grouping and sort every tree has.
+ * What the table's tree adds: columns, colors, last day, page, shown.
  */
 export interface TableInputs {
   columnIds: readonly string[] | undefined;
@@ -42,7 +42,7 @@ export interface TableInputs {
 }
 
 /**
- * What every layout's tree is planned from: its filter, grouping and sort, the open groups it reads, and what its own layout adds.
+ * What every layout's tree is planned from, and what its layout adds.
  */
 export interface TreeInputs {
   anchor: Date;

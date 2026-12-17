@@ -5,7 +5,7 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
-import { readMetricTree } from "../../../../testing/calendar/calendar-tree";
+import { readMetricTree } from "../../../../testing/calendar/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 

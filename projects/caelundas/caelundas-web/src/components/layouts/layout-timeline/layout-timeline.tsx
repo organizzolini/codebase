@@ -27,7 +27,7 @@ import type { EventGroupLevelInput } from "../../../graphql/generated/operations
 import type { TimelineScale } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
-import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
@@ -104,7 +104,7 @@ export function LayoutTimeline(
   } = properties;
 
   // 🪝 Hooks
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the timeline.
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the timeline.
   const open = useLayoutOpen();
   const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutSync({ levels, open, query: tree?.query });

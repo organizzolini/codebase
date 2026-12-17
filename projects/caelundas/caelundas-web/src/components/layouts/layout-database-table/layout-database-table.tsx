@@ -44,7 +44,7 @@ export function LayoutDatabaseTable(
   } = properties;
 
   // 🪝 Hooks
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the table.
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the table.
   const columns = useTableColumns(properties);
   const open = useLayoutOpen();
   const levels = useGroupLevels(tree, open.read, open.prune);

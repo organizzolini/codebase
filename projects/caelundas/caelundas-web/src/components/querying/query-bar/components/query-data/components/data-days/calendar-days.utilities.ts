@@ -1,4 +1,5 @@
 import { DEFAULT_TIMELINE_SCALE } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.constants";
+import { DAYS_PER_WEEK } from "../../../../../../layouts/layout-calendar/components/layout-calendar-month/layout-calendar-month.constants";
 
 import {
   BUFFER_DAYS,
@@ -12,9 +13,11 @@ import {
 } from "./calendar-days.constants";
 
 import type {
+  GridLayoutName,
   LayoutName,
   TimelineScale,
 } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
+import type { MonthGrid } from "../../../../../../layouts/layout-calendar/components/layout-calendar-month/layout-calendar-month.types";
 import type { DateSpan } from "../data-loader/calendar-records.types";
 import type { LayoutDays, LayoutDaysOptions } from "./calendar-days.types";
 
@@ -67,13 +70,16 @@ export function getLayoutDays(
     };
   }
 
+  let visible: DateSpan;
+
   // Each kind of layout is read from here, not through another, so a caller's call stack stays shallow.
-  const visible = {
-    grid: () => getVisibleDays(layout, anchor),
-    range: () => getRangeDays(anchor, options.lastDay),
-    timeline: () =>
-      getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor),
-  }[findLayoutKind(layout)]();
+  if (layout === "timeline") {
+    visible = getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor);
+  } else if (layout === "month" || layout === "week" || layout === "day") {
+    visible = getVisibleDays(layout, anchor);
+  } else {
+    visible = getRangeDays(anchor, options.lastDay);
+  }
 
   return {
     read: {
@@ -82,6 +88,33 @@ export function getLayoutDays(
     },
     visible,
   };
+}
+
+/**
+ * Sunday-to-Saturday weeks covering the month's first through last day.
+ */
+export function getMonthGrid(anchor: Date): MonthGrid {
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const first = new Date(Date.UTC(year, month, 1));
+  const last = new Date(Date.UTC(year, month + 1, 0));
+  const firstDay = first.toISOString().slice(0, DAY_LENGTH);
+  const lastDay = last.toISOString().slice(0, DAY_LENGTH);
+  const weeks: string[][] = [];
+  let sunday = addCalendarDays(firstDay, -first.getUTCDay());
+
+  while (sunday <= lastDay) {
+    const week: string[] = [];
+
+    for (let offset = 0; offset < DAYS_PER_WEEK; offset += 1) {
+      week.push(addCalendarDays(sunday, offset));
+    }
+
+    weeks.push(week);
+    sunday = addCalendarDays(sunday, DAYS_PER_WEEK);
+  }
+
+  return { firstDay, lastDay, weeks };
 }
 
 /**
@@ -171,19 +204,6 @@ function anchorDay(year: number, monthIndex: number, day: number): Date {
 }
 
 /**
- * Whether a layout is the month's grid, the week or day, the timeline, or a range.
- */
-function findLayoutKind(layout: LayoutName): "grid" | "range" | "timeline" {
-  if (layout === "timeline") {
-    return "timeline";
-  }
-
-  return layout === "month" || layout === "week" || layout === "day"
-    ? "grid"
-    : "range";
-}
-
-/**
  * The timeline's axis days at a scale, from Sunday for weeks.
  */
 function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
@@ -222,7 +242,7 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
 /**
  * The days a layout shows, from UTC midnight to UTC midnight.
  */
-function getVisibleDays(layout: LayoutName, anchor: Date): DateSpan {
+function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
   const day = new Date(
     Date.UTC(
       anchor.getUTCFullYear(),

@@ -1,4 +1,4 @@
-import type { LoadedMetrics } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
+import type { LoadedMetrics } from "../../../../../components/querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
 import type { UseChartsResult } from "../../../use-charts/use-charts.types";
 import type { UseLayoutMetricGroupsResult } from "../../../use-layout-metric-groups/use-layout-metric-groups.types";
 import type { UseMetricCompactResult } from "../../../use-metric-compact/use-metric-compact.types";

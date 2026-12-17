@@ -8,7 +8,7 @@ import {
   groupKey,
 } from "../../../../testing/calendar/calendar-builders";
 import { LayoutGroupsContext } from "../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { emptyStore } from "../../../hooks/query-data/use-group-levels/use-group-levels.utilities";
+import { emptyStore } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-store.utilities";
 import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provider/layout-groups-provider";
 
 import { LayoutDatabaseTable } from "./layout-database-table";
@@ -20,7 +20,7 @@ import type {
   LoadedGroup,
   PageData,
 } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 

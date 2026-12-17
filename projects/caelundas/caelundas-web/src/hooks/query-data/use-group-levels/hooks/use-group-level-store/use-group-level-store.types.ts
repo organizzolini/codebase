@@ -1,6 +1,6 @@
+import type { GroupLevelsStore } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type {
   GroupLevelsLatest,
-  GroupLevelsStore,
   KeptStore,
 } from "../../use-group-levels.types";
 import type {

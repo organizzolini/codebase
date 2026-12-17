@@ -32,7 +32,7 @@ export interface LayoutCalendarProperties extends CalendarLayoutProperties {
 // 🧩 Component
 
 /**
- * Renders the month, week or day in the vendored event calendar; its cells draw the groups, read a level at a time, as pills.
+ * Renders the month, week or day in the vendored event calendar; its cells draw the loader's groups as pills.
  */
 export function LayoutCalendar(
   properties: Readonly<LayoutCalendarProperties>,
@@ -55,7 +55,7 @@ export function LayoutCalendar(
   } = properties;
 
   // 🪝 Hooks
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the calendar.
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
   const open = useLayoutOpen(layout === "month");
   const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutPaging({ ...levels, open: open.read });

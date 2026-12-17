@@ -8,15 +8,15 @@ import {
   EventPageDocument,
   GroupPagesDocument,
 } from "../../../../../../../graphql/generated/operations";
+
+import { readGroupTree } from "./calendar-group-reads.utilities";
 import {
   findMissing,
   toGroupLevelsQuery,
-} from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.utilities";
-
-import { readGroupTree } from "./calendar-groups.utilities";
+} from "./calendar-group-store.utilities";
 
 import type { FixtureEvent } from "../../../../../../../../testing/calendar/calendar-fixture";
-import type { GroupLevelsQuery } from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.types";
+import type { GroupLevelsQuery } from "./calendar-group-tree.types";
 
 /**
  * An event at noon, New York time, on a day of 2026.
@@ -62,7 +62,7 @@ const SEVERAL_MONTHS = [
   ...MARCH_DAYS,
   ...FIFTH_DAY,
   onDay("2026-04-10", "april"),
-  onDay("2026-05-10", "may"),
+  onDay("2026-05-10", "spring"),
 ];
 const FIFTH = "/0:2026-03/1:2026-03-05";
 
@@ -149,7 +149,7 @@ describe(readGroupTree, () => {
     expect(api.requests.eventPages).toHaveLength(1);
   });
 
-  it("has at most six open groups' events in flight at once, however many are open", async () => {
+  it("has at most six open groups' events read at once, however many are open", async () => {
     const days = Array.from({ length: 8 }, (_, index) =>
       onDay(`2026-03-0${String(index + 1)}`, `day-${String(index + 1)}`),
     );
@@ -161,7 +161,7 @@ describe(readGroupTree, () => {
     });
 
     expect(api.requests.eventPages).toHaveLength(8);
-    expect(api.inFlight.maximumEventPages).toBe(6);
+    expect(api.pending.maximumEventPages).toBe(6);
     expect(tree.store.events.size).toBe(8);
   });
 

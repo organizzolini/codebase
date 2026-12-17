@@ -25,13 +25,15 @@ import { LayoutsSkeleton } from "../components/layouts/layouts/components/layout
 import { Layouts } from "../components/layouts/layouts/layouts";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { parseCalendarDate } from "../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { readFollowing } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-follow.utilities";
+import {
+  answerReload,
+  readFollowing,
+} from "../components/querying/query-bar/components/query-data/components/data-follow/calendar-follow.utilities";
 import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
 import {
   findLoadedFor,
   findPagePlace,
 } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-page-place.utilities";
-import { answerReload } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-reload.utilities";
 import {
   createEventGroupFields,
   validateCalendarSearch,

@@ -7,8 +7,10 @@ import { usePruneOpenGroups } from "../use-prune-open-groups/use-prune-open-grou
 
 import { useOpenGroupLoader } from "./use-open-group-loader";
 
-import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
-import type { GroupLevelsQuery } from "../../use-group-levels.types";
+import type {
+  GroupLevelsQuery,
+  GroupTree,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { OpenGroupLoaderInput } from "./use-open-group-loader.types";
 
 /**

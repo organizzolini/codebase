@@ -24,8 +24,7 @@ import { keepOpenGroups } from "../data-search/open-groups.utilities";
 import { listReadGroups } from "../data-search/open-places.utilities";
 
 import { readEveryEvent, toSpanningQuery } from "./calendar-events.utilities";
-import { CALENDAR_PAGE_SIZE } from "./calendar-loader.constants";
-import { chooseMetrics, readLayoutMetrics } from "./calendar-metrics.utilities";
+import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
 
 import type {
   EventFilterGroupInput,
@@ -35,20 +34,27 @@ import type {
 import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
-import type { EventsReadQuery, PageData } from "../data-api/events-api.types";
+import type {
+  EventsReadQuery,
+  PageData,
+  PageQuery,
+} from "../data-api/events-api.types";
+import type {
+  CalendarEventRecord,
+  DateSpan,
+} from "../data-loader/calendar-records.types";
 import type { CalendarSearch } from "../data-search/calendar-search.types";
-import type { LoadedMetrics } from "./calendar-metrics.types";
+import type { ChosenMetrics } from "./calendar-metrics.types";
 import type {
   LoadQueries,
   TableInputs,
   TreeInputs,
 } from "./calendar-reads.types";
-import type { CalendarEventRecord, DateSpan } from "./calendar-records.types";
 
 // 🌎 Public Functions
 
 /**
- * Reads the period's events: the table's page, or every page of a flat layout's; a month's bars too. None for a layout that reads groups or metrics.
+ * Reads the period's events: the table's page, or every page of a flat layout; a month's bars too.
  */
 export async function readEvents(
   search: CalendarSearch,
@@ -91,10 +97,7 @@ export async function readEvents(
       ...(await findEventPage({
         ...selected,
         days: toDays(context.visible),
-        page: {
-          limit: search.limit ?? DEFAULT_PAGE_SIZE,
-          page: search.page ?? 1,
-        },
+        page: toPageQuery(search),
       })),
       spanning,
     };
@@ -140,67 +143,44 @@ export function resolveQueries(
 }
 
 /**
- * What every layout's tree is planned from, once the catalog names the metrics of a metric layout; and the read of their numbers, started.
+ * What every layout's tree is planned from: the days, the open groups and the table's inputs, with the metrics chosen.
  */
-export async function resolveTreeInputs(
+export function resolveTreeInputs(
   search: CalendarSearch,
   context: Readonly<{
     anchor: Date;
+    chosen: ChosenMetrics | null;
     facets: readonly FacetFieldsFragment[];
     filter: EventFilterGroupInput | null;
     grouping: readonly EventGroupLevelInput[];
   }>,
-): Promise<{
-  inputs: TreeInputs;
-  metrics: Promise<LoadedMetrics | null>;
-}> {
-  const { anchor, facets, filter, grouping } = context;
-  const sort = toSortLevels(search.sort);
+): TreeInputs {
+  const { anchor, chosen, facets, filter, grouping } = context;
   const { first, last } = toRangeDates(anchor, search["layout.end"]);
-  const days = [first, last] as const;
-  const chosen = await chooseMetrics({
-    layout: search.layout,
-    linked: search["select.metrics"],
-    sort,
-  });
-  // The numbers are read beside the groups, which wait for the names of the metrics alone; the caller waits on both.
-  const metrics =
-    chosen === null
-      ? Promise.resolve(null)
-      : readLayoutMetrics({
-          chosen,
-          compare: search["layout.compare"],
-          days,
-          filter,
-          grouping,
-        });
 
   return {
-    inputs: {
-      anchor,
-      chosen,
-      compare: isComparing(search["layout.compare"], grouping),
-      days,
-      filter,
-      grouping,
-      open: [
-        ...listReadGroups(
-          new Set(keepOpenGroups(search.open ?? [])),
-          (search.layout ?? "month") === "month",
-        ),
-      ],
-      scale: search["layout.scale"] ?? DEFAULT_TIMELINE_SCALE,
-      sort,
-      table: resolveTableInputs(search, facets),
-    },
-    metrics,
+    anchor,
+    chosen,
+    compare: isComparing(search["layout.compare"], grouping),
+    days: [first, last],
+    filter,
+    grouping,
+    open: [
+      ...listReadGroups(
+        new Set(keepOpenGroups(search.open ?? [])),
+        (search.layout ?? "month") === "month",
+      ),
+    ],
+    scale: search["layout.scale"] ?? DEFAULT_TIMELINE_SCALE,
+    sort: toSortLevels(search.sort),
+    table: resolveTableInputs(search, facets),
   };
 }
 
 // 🔏 Private Functions
 
 /**
- * Whether the layout reads its own groups a level at a time: table, timeline, month, charts, totals.
+ * Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals.
  */
 function isGroupedLayout(
   search: CalendarSearch,
@@ -256,14 +236,21 @@ function resolveTableInputs(
     columnIds,
     hasColors: search["layout.colors"] !== false,
     lastDay: search["layout.end"],
-    pageQuery: {
-      limit: search.limit ?? DEFAULT_PAGE_SIZE,
-      page: search.page ?? 1,
-    },
+    pageQuery: toPageQuery(search),
     shown: [
       GROUP_COLUMN,
       ...resolveColumns(columnIds, createEventGroupFields(facets)),
     ],
+  };
+}
+
+/**
+ * The page of a list the link asks for: the rows a page holds, and which.
+ */
+function toPageQuery(search: CalendarSearch): PageQuery {
+  return {
+    limit: search.limit ?? DEFAULT_PAGE_SIZE,
+    page: search.page ?? 1,
   };
 }
 

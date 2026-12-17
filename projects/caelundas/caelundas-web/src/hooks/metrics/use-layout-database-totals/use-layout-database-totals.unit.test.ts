@@ -2,10 +2,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
-import { readCalendarTree } from "../../../../testing/calendar/calendar-tree";
+import { readCalendarTree } from "../../../../testing/calendar/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-metric-query.utilities";
+import { toMetricInputQuery } from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-queries.utilities";
 import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
@@ -14,7 +14,7 @@ import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-me
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
 
 import type { MetricLayoutOptions } from "../../../components/layouts/layout-database-metrics/metrics-layout.types";
-import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { UseLayoutDatabaseTotalsData } from "./use-layout-database-totals.types";
 
 function createOptions(): MetricLayoutOptions {

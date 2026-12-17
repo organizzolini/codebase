@@ -1,4 +1,4 @@
-import { countGroupLevels } from "../../../../query-data/use-group-levels/use-group-levels.utilities";
+import { countGroupLevels } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-store.utilities";
 import { useGroupRegistration } from "../../../../query/use-group-query/hooks/use-group-registration/use-group-registration";
 
 import { useExpandAllAnswer } from "./hooks/use-expand-all-answer/use-expand-all-answer";

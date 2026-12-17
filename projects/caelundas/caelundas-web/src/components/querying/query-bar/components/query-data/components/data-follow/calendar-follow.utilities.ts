@@ -1,6 +1,6 @@
 import { getCalendarReloadKey } from "../data-search/calendar-search.utilities";
 
-import { askedLinks, loadedKeys } from "./calendar-loader.constants";
+import { askedLinks, loadedKeys } from "./calendar-follow.constants";
 
 import type {
   FollowOptions,
@@ -12,7 +12,24 @@ import type {
 // 🌎 Public Functions
 
 /**
- * Reads the link, then each newer link a navigation asked for, until the last read is the last link asked for.
+ * Records the link a navigation asked for, and answers whether to reload: for another link, or while a load runs.
+ */
+export function answerReload(
+  search: LinkSearch,
+  options: Readonly<{ isPreload: boolean }>,
+): boolean {
+  const key = getCalendarReloadKey(search);
+
+  if (!options.isPreload) {
+    askedLinks.count += 1;
+    askedLinks.link = { key, search };
+  }
+
+  return key !== loadedKeys.current || askedLinks.run !== undefined;
+}
+
+/**
+ * Reads the link, then each later link a navigation asked for, until the last read is the last link asked for.
  */
 export async function readFollowing<TLoaded>(
   first: LinkSearch,
@@ -36,7 +53,7 @@ export async function readFollowing<TLoaded>(
       throw outcome.error;
     }
 
-    // Only the run in progress says what is loaded: a run replaced, as by a reload, leaves the key of the newer one.
+    // Only the run in progress says what is loaded: a run replaced, as by a reload, leaves the key of the later one.
     if (
       askedLinks.run === run &&
       (!options.isPreload || askedLinks.count !== startCount)
@@ -46,11 +63,21 @@ export async function readFollowing<TLoaded>(
 
     return outcome.value;
   } finally {
-    // An older run that ends after a newer one began must leave it running.
+    // An older run that ends after a later one began must leave it running.
     if (askedLinks.run === run) {
       askedLinks.run = undefined;
     }
   }
+}
+
+/**
+ * Forgets the links asked for, the one loaded and the run in progress, so a test starts as a page just opened does.
+ */
+export function resetFollowing(): void {
+  loadedKeys.current = "";
+  askedLinks.count = 0;
+  askedLinks.link = undefined;
+  askedLinks.run = undefined;
 }
 
 // 🔏 Private Functions
@@ -58,7 +85,7 @@ export async function readFollowing<TLoaded>(
 /**
  * The link a navigation asked for since the count, when its reload key is not the one read; otherwise undefined.
  */
-function findNewerLink(read: KeyedLink, count: number): KeyedLink | undefined {
+function findLaterLink(read: KeyedLink, count: number): KeyedLink | undefined {
   const { link } = askedLinks;
 
   return link === undefined ||
@@ -81,11 +108,11 @@ async function readUntilCurrent<TLoaded>(
   let outcome = await settleRead(read, link.search);
 
   for (
-    let newer = findNewerLink(link, count);
-    newer !== undefined && !abortController.signal.aborted;
-    newer = findNewerLink(link, count)
+    let later = findLaterLink(link, count);
+    later !== undefined && !abortController.signal.aborted;
+    later = findLaterLink(link, count)
   ) {
-    link = newer;
+    link = later;
     count = askedLinks.count;
     outcome = await settleRead(read, link.search);
   }

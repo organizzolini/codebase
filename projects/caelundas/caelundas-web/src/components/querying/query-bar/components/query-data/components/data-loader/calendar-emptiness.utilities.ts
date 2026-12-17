@@ -1,10 +1,10 @@
 import { isMetricLayout } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
-import { TOP_LEVEL } from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.constants";
 import { findEventPage } from "../data-api/events-api.utilities";
 import { toDays } from "../data-days/calendar-days.utilities";
+import { TOP_LEVEL } from "../data-group-tree/calendar-group-tree.constants";
 
+import type { GroupTree } from "../data-group-tree/calendar-group-tree.types";
 import type { CalendarSearch } from "../data-search/calendar-search.types";
-import type { GroupTree } from "./calendar-groups.types";
 import type {
   CalendarEmptiness,
   EmptinessContext,
@@ -14,7 +14,7 @@ import type { CalendarEventRecord, DateSpan } from "./calendar-records.types";
 // 🌎 Public Functions
 
 /**
- * Explains why the load's days hold no events, once its events and its groups are read: from the top level's total for a layout that reads groups, from the events for one that does not.
+ * Explains why the load's days hold no events: from the top level's total on a grouped layout, from the events on another.
  */
 export async function describeLoad(
   search: CalendarSearch,
@@ -22,20 +22,20 @@ export async function describeLoad(
     events: Promise<{ events: readonly CalendarEventRecord[] }>;
     groups: Promise<GroupTree | null>;
   }>,
-  settle: EmptinessContext,
+  context: EmptinessContext,
 ): Promise<CalendarEmptiness | null> {
   const [{ events }, groups] = await Promise.all([reads.events, reads.groups]);
 
   if (groups !== null) {
     // A top level without groups lists no events, as for any empty load.
     return groups.store.levels.get(TOP_LEVEL)?.page.total === 0
-      ? describeEmptiness({ ...settle, events: [] })
+      ? describeEmptiness({ ...context, events: [] })
       : null;
   }
 
   return isMetricLayout(search.layout)
     ? null
-    : describeEmptiness({ ...settle, events });
+    : describeEmptiness({ ...context, events });
 }
 
 // 🔏 Private Functions

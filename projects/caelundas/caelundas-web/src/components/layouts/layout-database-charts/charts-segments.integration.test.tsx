@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
-import { readMetricTree } from "../../../../testing/calendar/calendar-tree";
+import { readMetricTree } from "../../../../testing/calendar/calendar-group-tree";
 import { stubChartSize } from "../../../../testing/chart-size";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithSearch } from "../../../../testing/render-with-search";

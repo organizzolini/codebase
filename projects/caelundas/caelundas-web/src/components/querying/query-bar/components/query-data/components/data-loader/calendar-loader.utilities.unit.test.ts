@@ -6,15 +6,18 @@ import {
 } from "../../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../../testing/calendar/calendar-fixture";
 import { setViewportWidth } from "../../../../../../../../testing/viewport";
-import { findMissing } from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
+import {
+  CONSTANTS_CACHE,
+  FACETS_CACHE,
+} from "../data-api/events-api.constants";
 import {
   getLayoutDays,
   parseCalendarDate,
   toDays,
 } from "../data-days/calendar-days.utilities";
+import { findMissing } from "../data-group-tree/calendar-group-store.utilities";
 
-import { CONSTANTS_CACHE, FACETS_CACHE } from "./calendar-loader.constants";
 import { loadCalendar } from "./calendar-loader.utilities";
 
 import type { FixtureEvent } from "../../../../../../../../testing/calendar/calendar-fixture";
@@ -47,7 +50,6 @@ describe(loadCalendar, () => {
 
     const data = await loadCalendar(MARCH);
 
-    expect(data.filtered).toBe(true);
     expect(data.filter?.rules).toHaveLength(1);
     expect(data.events.map((event) => event.id)).toStrictEqual([
       "event-mercury-retrograde",
@@ -62,14 +64,12 @@ describe(loadCalendar, () => {
 
     expect(data.views).toHaveLength(1);
     expect(data.filter).toBeUndefined();
-    expect(data.filtered).toBe(false);
   });
 
   it("shows every event when the link holds an empty filter", async () => {
     const api = serveCalendarApi();
     const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
 
-    expect(data.filtered).toBe(false);
     expect(data.events.length).toBeGreaterThan(1);
     expect(api.requests.eventPages[0]?.filter?.rules).toHaveLength(1);
     expect(readRequestedDays(api.requests.eventPages[0]?.filter)).toHaveLength(
@@ -98,7 +98,6 @@ describe(loadCalendar, () => {
       "layout.date": "2026-03-04",
     });
 
-    expect(data.filtered).toBe(true);
     expect(api.requests.eventPages[0]?.filter).toStrictEqual({
       combinator: "AND",
       rules: [
@@ -148,7 +147,6 @@ describe(loadCalendar, () => {
     const data = await loadCalendar(MARCH);
 
     expect(data.filter).toBeUndefined();
-    expect(data.filtered).toBe(false);
     expect(api.requests.views).toBe(1);
   });
 
@@ -191,7 +189,7 @@ describe(loadCalendar, () => {
 
     await expect(loadCalendar(MARCH)).rejects.toThrow("The API answered 500");
 
-    // The reads still in flight forget themselves as they fail.
+    // The reads still running forget themselves as they fail.
     await Promise.allSettled([
       ...CONSTANTS_CACHE.values(),
       ...FACETS_CACHE.values(),
@@ -1379,7 +1377,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...GROUPED, layout: "month" });
 
-      expect(api.inFlight.groupPagesAtEventPage[0]).toBeGreaterThan(0);
+      expect(api.pending.groupPagesAtEventPage[0]).toBeGreaterThan(0);
     });
 
     it("fails the load when the groups could not be read", async () => {

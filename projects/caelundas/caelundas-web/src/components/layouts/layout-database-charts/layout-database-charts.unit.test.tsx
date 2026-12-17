@@ -8,14 +8,14 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
-import { readCalendarTree } from "../../../../testing/calendar/calendar-tree";
+import { readCalendarTree } from "../../../../testing/calendar/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metric-query.utilities";
+import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-queries.utilities";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { MetricLayoutProperties } from "../layout-database-metrics/metrics-layout.types";
 

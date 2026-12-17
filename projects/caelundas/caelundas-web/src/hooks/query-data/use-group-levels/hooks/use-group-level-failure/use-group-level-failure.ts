@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { TOP_LEVEL } from "../../use-group-levels.constants";
+import { TOP_LEVEL } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.constants";
 import { toError } from "../../use-group-levels.utilities";
 
 import { askAgain } from "./use-group-level-failure.utilities";

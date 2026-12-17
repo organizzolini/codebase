@@ -5,7 +5,7 @@ import {
   FACETS_CACHE,
   METRICS_CACHE,
   PAGES_CACHE,
-} from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+} from "../../src/components/querying/query-bar/components/query-data/components/data-api/events-api.constants";
 import {
   DatasetDocument,
   EventPageDocument,
@@ -61,7 +61,7 @@ export interface CalendarApi {
   /**
    * How many page reads wait for an answer at once, and the most event page reads that ever did.
    */
-  inFlight: {
+  pending: {
     eventPages: number;
     groupPages: number;
     /**
@@ -245,7 +245,7 @@ export function serveCalendarApi(
     fail: (message) => {
       failure = message;
     },
-    inFlight: {
+    pending: {
       eventPages: 0,
       groupPages: 0,
       groupPagesAtEventPage: [],
@@ -295,11 +295,11 @@ export function serveCalendarApi(
     }),
     caelundasApi.query(EventPageDocument, async ({ variables }) => {
       api.requests.eventPages.push(variables);
-      api.inFlight.eventPages += 1;
-      api.inFlight.groupPagesAtEventPage.push(api.inFlight.groupPages);
-      api.inFlight.maximumEventPages = Math.max(
-        api.inFlight.maximumEventPages,
-        api.inFlight.eventPages,
+      api.pending.eventPages += 1;
+      api.pending.groupPagesAtEventPage.push(api.pending.groupPages);
+      api.pending.maximumEventPages = Math.max(
+        api.pending.maximumEventPages,
+        api.pending.eventPages,
       );
 
       if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
@@ -314,7 +314,7 @@ export function serveCalendarApi(
         });
       }
 
-      api.inFlight.eventPages -= 1;
+      api.pending.eventPages -= 1;
 
       return answer(() => {
         const found = findEvents(events, tree, variables);
@@ -353,7 +353,7 @@ export function serveCalendarApi(
     }),
     caelundasApi.query(GroupPagesDocument, async ({ variables }) => {
       api.requests.groupPages.push(variables);
-      api.inFlight.groupPages += 1;
+      api.pending.groupPages += 1;
 
       if (api.requests.groupPages.length > 1 && (options.delay ?? 0) > 0) {
         await new Promise((resolve) => {
@@ -367,7 +367,7 @@ export function serveCalendarApi(
         });
       }
 
-      api.inFlight.groupPages -= 1;
+      api.pending.groupPages -= 1;
 
       if (options.groupPagesError !== undefined) {
         return HttpResponse.json({

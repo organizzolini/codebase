@@ -4,6 +4,7 @@ import { vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
+import { resetFollowing } from "../src/components/querying/query-bar/components/query-data/components/data-follow/calendar-follow.utilities";
 import { getRouter } from "../src/router";
 
 import {
@@ -80,6 +81,9 @@ export async function renderCalendarRoute(
   if (options.api === undefined || !("requests" in options.api)) {
     serveCalendarApi(options.api);
   }
+
+  // The loader remembers the link it last read, which a route of another test has no part in.
+  resetFollowing();
 
   const router = getRouter();
 

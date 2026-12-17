@@ -1,14 +1,17 @@
 import { useCallback, useMemo } from "react";
 
-import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 import { findEventPage } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { findGroupPages } from "../../../components/querying/query-bar/components/query-data/components/data-api/group-pages-api.utilities";
+import {
+  toEventPageQuery,
+  toGroupPagesOptions,
+} from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-reads.utilities";
+import { TOP_LEVEL } from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.constants";
 
 import { useGroupLevelActions } from "./hooks/use-group-level-actions/use-group-level-actions";
 import { useGroupLevelStore } from "./hooks/use-group-level-store/use-group-level-store";
 import { useOpenGroupLoader } from "./hooks/use-open-group-loader/use-open-group-loader";
 import { usePruneOpenGroups } from "./hooks/use-prune-open-groups/use-prune-open-groups";
-import { TOP_LEVEL } from "./use-group-levels.constants";
 import {
   keepEvents,
   keepPages,
@@ -17,7 +20,7 @@ import {
 } from "./use-group-levels.utilities";
 
 import type { GroupPageRead } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type {
   GroupLevelReaders,
   UseGroupLevelsResult,
@@ -59,15 +62,10 @@ export function useGroupLevels(
       }
 
       try {
-        const answered = await findGroupPages(asked.query, {
-          depth: options.depth,
-          extras: asked.query.extras,
-          page: {
-            limit: asked.query.pageSize ?? DEFAULT_PAGE_SIZE,
-            page: options.page,
-          },
-          parents: options.parents,
-        });
+        const answered = await findGroupPages(
+          asked.query,
+          toGroupPagesOptions(asked.query, options),
+        );
 
         if (latest.current.key === key) {
           setKept((previous) => keepPages(previous, asked, answered));
@@ -99,11 +97,9 @@ export function useGroupLevels(
       }
 
       try {
-        const read = await findEventPage({
-          ...asked.query,
-          page: { limit: asked.query.pageSize ?? DEFAULT_PAGE_SIZE, page },
-          parent,
-        });
+        const read = await findEventPage(
+          toEventPageQuery(asked.query, { page, parent }),
+        );
 
         if (latest.current.key === key) {
           setKept((previous) => keepEvents(previous, asked, { parent, read }));

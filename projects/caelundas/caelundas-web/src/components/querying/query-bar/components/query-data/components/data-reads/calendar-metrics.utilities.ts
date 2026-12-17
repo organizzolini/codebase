@@ -5,10 +5,10 @@ import { askMetricCatalog } from "../../../../../../../hooks/metrics/use-catalog
 import { resolveMetrics } from "../../../../../../../hooks/metrics/use-metric-options/use-metric-options.utilities";
 import { getSortMetric } from "../../../../../../../hooks/metrics/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
 import { isComparing } from "../../../group-strip/components/event-group-model/event-group-layouts.utilities";
+import { METRICS_CACHE } from "../data-api/events-api.constants";
 import { queryApi, withDateRule } from "../data-api/events-api.utilities";
 
 import { readCached } from "./calendar-cache.utilities";
-import { METRICS_CACHE } from "./calendar-loader.constants";
 
 import type { MetricsInput } from "../../../../../../../graphql/generated/operations";
 import type { MetricsData } from "../data-api/events-api.types";

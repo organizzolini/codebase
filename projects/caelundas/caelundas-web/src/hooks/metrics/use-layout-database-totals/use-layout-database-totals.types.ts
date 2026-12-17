@@ -1,5 +1,5 @@
 import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
-import type { LoadedMetrics } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-metrics.types";
+import type { LoadedMetrics } from "../../../components/querying/query-bar/components/query-data/components/data-reads/calendar-metrics.types";
 import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
 import type { UseLayoutMetricGroupsResult } from "../use-layout-metric-groups/use-layout-metric-groups.types";
 

@@ -1,5 +1,8 @@
 import { readOpeningLayout } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
-import { DEFAULT_PAGE_SIZE } from "../../../page-strip/page-strip.constants";
+import {
+  CONSTANTS_CACHE,
+  FACETS_CACHE,
+} from "../data-api/events-api.constants";
 import {
   describeDataset,
   findFacets,
@@ -11,21 +14,26 @@ import {
   parseCalendarDate,
   toDays,
 } from "../data-days/calendar-days.utilities";
-
-import { readCached } from "./calendar-cache.utilities";
-import { describeLoad } from "./calendar-emptiness.utilities";
-import { planGroupTree } from "./calendar-group-plan.utilities";
-import { readGroupTree } from "./calendar-groups.utilities";
-import { CONSTANTS_CACHE, FACETS_CACHE } from "./calendar-loader.constants";
+import { planGroupTree } from "../data-group-tree/calendar-group-plan.utilities";
+import { readGroupTree } from "../data-group-tree/calendar-group-reads.utilities";
+import { readCached } from "../data-reads/calendar-cache.utilities";
+import {
+  chooseMetrics,
+  readLayoutMetrics,
+} from "../data-reads/calendar-metrics.utilities";
 import {
   readEvents,
   resolveQueries,
   resolveTreeInputs,
-} from "./calendar-reads.utilities";
+} from "../data-reads/calendar-reads.utilities";
+import { toSortLevels } from "../data-search/calendar-search.schemas";
+
+import { describeLoad } from "./calendar-emptiness.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
+import type { ChosenMetrics } from "../data-reads/calendar-metrics.types";
 import type { CalendarSearch } from "../data-search/calendar-search.types";
 import type { CalendarData } from "./calendar-loader.types";
 import type { DateSpan, EventsDataset } from "./calendar-records.types";
@@ -33,23 +41,30 @@ import type { DateSpan, EventsDataset } from "./calendar-records.types";
 // 🌎 Public Functions
 
 /**
- * Reads the events in the view's period, plus a buffer, that pass the filter, with the groups and metrics its layout shows.
- * Reads are cached by period and filter.
+ * Reads what the link's layout draws: events, groups, metrics and the empty notice, cached by period and filter.
  */
 export async function loadCalendar(
   linkSearch: CalendarSearch,
 ): Promise<CalendarData> {
-  const { anchor, read, search, visible } = resolveWindow(linkSearch);
-  const { dataset, defaultFilter, facets, views } = await readBasics(visible);
+  const {
+    anchor,
+    chosen,
+    dataset,
+    defaultFilter,
+    facets,
+    read,
+    search,
+    views,
+    visible,
+  } = await readBasics(linkSearch);
   const queries = resolveQueries(search, { defaultFilter, facets, read });
-  // The catalog read, which the groups of a metric layout wait on, needs none of the rest, and a failure of it leaves no read started.
-  const { inputs, metrics } = await resolveTreeInputs(search, {
+  const inputs = resolveTreeInputs(search, {
     ...queries,
     anchor,
+    chosen,
     facets,
   });
   const plan = planGroupTree(search, inputs);
-  const settle = { dataset, filtered: queries.filter !== null, visible };
   // Every read starts here and is waited on below, so one that fails leaves none to fail unseen.
   const groups =
     plan === null
@@ -60,12 +75,25 @@ export async function loadCalendar(
     grouping: queries.grouping,
     visible,
   });
-  const explanation = describeLoad(search, { events, groups }, settle);
+  const metrics =
+    chosen === null
+      ? Promise.resolve(null)
+      : readLayoutMetrics({
+          chosen,
+          compare: search["layout.compare"],
+          days: inputs.days,
+          filter: queries.filter,
+          grouping: queries.grouping,
+        });
   const [eventRead, groupTree, metricRead, emptiness] = await Promise.all([
     events,
     groups,
     metrics,
-    explanation,
+    describeLoad(
+      search,
+      { events, groups },
+      { dataset, filtered: queries.filter !== null, visible },
+    ),
   ]);
 
   return {
@@ -75,16 +103,11 @@ export async function loadCalendar(
     events: eventRead.events,
     facets,
     filter: queries.effectiveFilter,
-    filtered: settle.filtered,
     grouping: queries.grouping,
     groups: groupTree,
     layout: search.layout,
     metrics: metricRead,
     page: eventRead.page,
-    pageQuery: {
-      limit: search.limit ?? DEFAULT_PAGE_SIZE,
-      page: search.page ?? 1,
-    },
     spanning: eventRead.spanning,
     views,
   };
@@ -93,23 +116,33 @@ export async function loadCalendar(
 // 🔏 Private Functions
 
 /**
- * Reads the view's facets, plus the dataset and views, which hold for any
- * period.
+ * Resolves the link's days, then reads the facets, dataset and views, and asks the catalog beside them for the layout's metrics.
  */
-async function readBasics(visible: DateSpan): Promise<{
+async function readBasics(linkSearch: CalendarSearch): Promise<{
+  anchor: Date;
+  chosen: ChosenMetrics | null;
   dataset: EventsDataset | null;
   defaultFilter: EventFilterQuery | undefined;
   facets: FacetFieldsFragment[];
+  read: DateSpan;
+  search: CalendarSearch;
   views: ResolvedView[];
+  visible: DateSpan;
 }> {
-  const [facets, constants] = await Promise.all([
+  const { anchor, read, search, visible } = resolveWindow(linkSearch);
+  const [facets, constants, chosen] = await Promise.all([
     readCached(FACETS_CACHE, JSON.stringify(toDays(visible)), async () =>
       findFacets(toDays(visible)),
     ),
     readCached(CONSTANTS_CACHE, "constants", readConstants),
+    chooseMetrics({
+      layout: search.layout,
+      linked: search["select.metrics"],
+      sort: toSortLevels(search.sort),
+    }),
   ]);
 
-  return { ...constants, facets };
+  return { ...constants, anchor, chosen, facets, read, search, visible };
 }
 
 /**

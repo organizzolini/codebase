@@ -6,7 +6,7 @@ import { startKept } from "../../use-group-levels.utilities";
 
 import { useGroupLevelStore } from "./use-group-level-store";
 
-import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 
 function createTree(): GroupTree {
   return {

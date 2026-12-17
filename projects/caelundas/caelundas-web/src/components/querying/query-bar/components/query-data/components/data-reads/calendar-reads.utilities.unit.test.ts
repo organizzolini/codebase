@@ -34,38 +34,39 @@ describe("calendar reads", () => {
   });
 
   describe(resolveTreeInputs, () => {
-    it("reads no catalog for a layout that is not a metric one", async () => {
-      const api = serveCalendarApi();
-      const { inputs, metrics } = await resolveTreeInputs(
-        { layout: "table", "layout.date": "2026-03-15" },
-        { anchor: ANCHOR, facets: [], filter: null, grouping: GROUPING },
-      );
+    const CHOSEN = { metrics: ["unique-names"], readMetrics: ["unique-names"] };
 
-      expect(inputs.chosen).toBeNull();
-      expect(api.requests.catalog).toBe(0);
-      await expect(metrics).resolves.toBeNull();
+    it("carries the metrics chosen, and none for a layout that has none", () => {
+      const context = {
+        anchor: ANCHOR,
+        facets: [],
+        filter: null,
+        grouping: GROUPING,
+      };
+
+      expect(
+        resolveTreeInputs({ layout: "totals" }, { ...context, chosen: CHOSEN })
+          .chosen,
+      ).toBe(CHOSEN);
+      expect(
+        resolveTreeInputs({ layout: "table" }, { ...context, chosen: null })
+          .chosen,
+      ).toBeNull();
     });
 
-    it("waits for the catalog on a metric layout, and names the metrics it reads", async () => {
-      const api = serveCalendarApi();
-      const { inputs } = await resolveTreeInputs(
-        { layout: "totals", "select.metrics": ["unique-names"] },
-        { anchor: ANCHOR, facets: [], filter: null, grouping: GROUPING },
+    it("reads the days from the anchor through the last day the link names", () => {
+      const inputs = resolveTreeInputs(
+        { layout: "totals", "layout.end": "2026-03-20" },
+        {
+          anchor: ANCHOR,
+          chosen: CHOSEN,
+          facets: [],
+          filter: null,
+          grouping: GROUPING,
+        },
       );
 
-      expect(inputs.chosen?.readMetrics).toStrictEqual(["unique-names"]);
-      expect(api.requests.catalog).toBe(1);
-    });
-
-    it("rejects when the catalog could not be read", async () => {
-      serveCalendarApi({ catalogError: "The catalog is down" });
-
-      await expect(
-        resolveTreeInputs(
-          { layout: "charts" },
-          { anchor: ANCHOR, facets: [], filter: null, grouping: GROUPING },
-        ),
-      ).rejects.toThrow("The catalog is down");
+      expect(inputs.days).toStrictEqual(["2026-03-15", "2026-03-20"]);
     });
   });
 
@@ -117,24 +118,6 @@ describe("calendar reads", () => {
 
       expect(read.events.length).toBeGreaterThan(0);
       expect(read.page).toBeNull();
-    });
-  });
-
-  describe("the numbers of the metrics", () => {
-    it("reads those chosen over the days of the link, beside the tree's inputs", async () => {
-      const api = serveCalendarApi();
-      const { metrics } = await resolveTreeInputs(
-        {
-          layout: "totals",
-          "layout.end": "2026-03-20",
-          "select.metrics": ["unique-names"],
-        },
-        { anchor: ANCHOR, facets: [], filter: null, grouping: GROUPING },
-      );
-      const loaded = await metrics;
-
-      expect(loaded?.days).toStrictEqual(["2026-03-15", "2026-03-20"]);
-      expect(api.requests.metrics).toHaveLength(1);
     });
   });
 });

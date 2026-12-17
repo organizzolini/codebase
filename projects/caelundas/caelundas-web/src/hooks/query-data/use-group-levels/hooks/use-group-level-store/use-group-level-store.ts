@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef as useReference, useState } from "react";
 
 import { startKept } from "../../use-group-levels.utilities";
 
-import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../../../../components/querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type {
   GroupLevelsLatest,
   KeptStore,
@@ -12,7 +12,7 @@ import type { UseGroupLevelStoreResult } from "./use-group-level-store.types";
 // 🧩 Hook
 
 /**
- * Keeps what the levels hold for the tree the load read, starting over for each new tree, and follows the latest render in a ref.
+ * Keeps what the levels hold for the load's tree, starting over for each new tree.
  */
 export function useGroupLevelStore(
   tree: GroupTree | null,

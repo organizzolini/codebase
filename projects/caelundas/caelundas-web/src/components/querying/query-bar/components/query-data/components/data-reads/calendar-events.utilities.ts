@@ -1,9 +1,9 @@
-import { getMonthGrid } from "../../../../../../../hooks/layout-calendar/use-month/use-month.utilities";
 import { DERIVED_FIELD_IDS } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
 import {
   findEventPage,
   toEventGroupingInput,
 } from "../data-api/events-api.utilities";
+import { getMonthGrid } from "../data-days/calendar-days.utilities";
 
 import type {
   EventFilterGroupInput,
@@ -12,7 +12,7 @@ import type {
 } from "../../../../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
 import type { EventsReadQuery } from "../data-api/events-api.types";
-import type { CalendarEventRecord } from "./calendar-records.types";
+import type { CalendarEventRecord } from "../data-loader/calendar-records.types";
 
 // 🌎 Public Functions
 

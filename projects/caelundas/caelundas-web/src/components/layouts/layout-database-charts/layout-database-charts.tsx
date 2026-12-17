@@ -42,7 +42,7 @@ export function LayoutDatabaseCharts(
     onRangeChange: properties.onRangeChange,
     timeZone: properties.timeZone,
   });
-  // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the layout.
   const levels = useGroupLevels(tree, shared.read, shared.prune);
   useLayoutSync({ levels, open: shared, query: tree?.query });
 

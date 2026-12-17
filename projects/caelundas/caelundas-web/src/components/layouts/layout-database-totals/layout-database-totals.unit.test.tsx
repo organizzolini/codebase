@@ -2,14 +2,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
-import { readCalendarTree } from "../../../../testing/calendar/calendar-tree";
+import { readCalendarTree } from "../../../../testing/calendar/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-metric-query.utilities";
+import { toMetricInputQuery } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-queries.utilities";
 
 import { LayoutDatabaseTotals } from "./layout-database-totals";
 
-import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-groups.types";
+import type { GroupTree } from "../../querying/query-bar/components/query-data/components/data-group-tree/calendar-group-tree.types";
 import type { LayoutDatabaseTotalsProperties } from "./layout-database-totals";
 
 function clickFirstYear(): void {

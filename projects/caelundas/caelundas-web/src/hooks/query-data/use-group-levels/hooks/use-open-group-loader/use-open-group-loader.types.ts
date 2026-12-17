@@ -15,7 +15,7 @@ export interface Asked {
 }
 
 /**
- * The events reads in flight, and those waiting for one to end.
+ * The events reads running, and those waiting for one to end.
  */
 export interface Gate {
   active: number;
