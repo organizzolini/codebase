@@ -122,14 +122,14 @@ src/
                                  # and the color hooks
     events/                      # The hooks under event drawing and its time labels
     layouts/                     # The routed page: use-layouts, use-wide-viewport,
-                                 # use-event-pages, use-layout-group-expansion, the link's
+                                 # use-layout-group-expansion, the link's
                                  # layout keys and names (use-layout-parameters, use-layout-names)
                                  # and use-layout-timeline, whose rows, tree, scale, window,
                                  # clusters, lanes and bar dialog sit in its hooks/
     layout-calendar/             # use-layout-calendar, whose scale, grid and week hooks sit in
                                  # its hooks/, and the cluster, month, week-edge and all-day hooks
     metrics/                     # The metric hooks (catalog, values, options, charts, totals),
-                                 # among them use-layout-metrics and use-metric-catalog
+                                 # among them use-layout-metric-groups and use-metric-catalog
     layout-database-table/       # The table hooks every layout reads (use-table and its cells,
                                  # groups, group row and navigation) and use-layout-database-table
     controls/                    # The hooks under the pills and the tag icons and leads
@@ -225,16 +225,15 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   returns their groups, so the same grouping gives the labels the tree has, and a
   metric group exists even with no event.
   The route loader reads the `metrics` query (`chooseMetrics` picks the metrics, from the catalog,
-  and `readLayoutMetrics` reads their numbers, once for the same input), so the layouts draw
-  what the load passes down as `loadedMetrics`; it holds the whole set's totals only, as the
-  groups are not read with it, and `layout.compare` and `select.metrics` run the loader again.
-  `useLayoutMetrics` hands the load's metrics to the layout, with the navigation by days. Each layout's top hook reads the
-  groups through `useGroupLevels` with the `metrics` extra (`toMetricQuery`), one level at a time
-  and none open at first: a closed group draws its own bar or card from its `values`,
-  stacked by the child tags it `previews`, and opening it (`LayoutGroupsContext`, written to
-  the link's `open`, so groups open everywhere carry across every layout) reads its subgroups, which
-  `useLayoutMetricGroups` takes in the group's place; a group the API has no values for
-  draws as having no data. The loader reads no events for a grouped Charts or Totals.
+  and `readLayoutMetrics` reads their numbers, once for the same input) and the groups of the same
+  days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
+  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` run the loader again.
+  Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
+  bar or card from its `values`, stacked by the child tags it `previews`, and opening it
+  (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
+  layout) shows its subgroups, which `useLayoutMetricGroups` takes in the group's place, reading any
+  the load did not. A group the API has no values for draws as having no data. The loader reads no
+  events for a grouped Charts or Totals.
   The metric
   catalog is not in this app: `MetricCatalogProvider` (mounted on the page beside
   the other providers) reads the API's `metricCatalog` query once, keeps it in
@@ -248,7 +247,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
   `layout.compare` asks for the period before, except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
-  reads its groups from the API a level at a time, so a group
+  draws its groups from the loader's tree, which the API answers a level at a time, so a group
   exists only if an event in the days shown has its key, while the metric layouts
   also show groups the API returns with no event, empty ones too (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
@@ -330,11 +329,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes
   the page back to the first.
 - **Deviations from the query spec (#2755).** The `select` argument is sent only
-  for the table layout (`toQueriedSelect`), since month, week and timeline need
-  names, times and tags whatever the Select strip says. A `metric` sort is not
-  applied on the table, timeline or month until the metrics read lands (13c): the
-  API rejects the metric key on events, so the loader (`calendar-loader.utilities.ts`) leaves it out of
-  the sent sort. The Sort strip offers a metric sort only on the metric layouts
+  for the table layout (`toQueries`), since month, week and timeline need
+  names, times and tags whatever the Select strip says. A `metric` sort is applied
+  only on the metric layouts: the API rejects the metric key on events and on the
+  other layouts' groups, so `toQueriedSort` and `toGroupSort` leave it out of those
+  reads. The Sort strip offers a metric sort only on the metric layouts
   (charts, totals), never on those three; a link carrying one keeps it in the
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
@@ -365,8 +364,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
   Every layout groups its events by the API's keys: the table, timeline and
-  metric layouts and the month's cells read group pages through `useGroupLevels`
-  a level at a time (see below), while an All day or All week bar and the
+  metric layouts and the month's cells draw the group tree the loader read (see
+  below), while an All day or All week bar and the
   week and day's all-day row group the events they hold from each event's own
   keys (`toKeyedGroups`, in the event group tree utilities), and an event falls in
   every group it has a key for, so a pill's count is its group's distinct events
@@ -466,25 +465,43 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
   a range by its own length.
-- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): `layout=table` sends `eventPage` a `page` (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. A grouped table reads its top level's page through `useGroupLevels`, which the page strip steps between; its headers and Show more rows show the API's counts, and an open group's children and events are read when it opens. A group's own Show more row loads its events `DEFAULT_PAGE_SIZE` at a time.
-- **Groups load one level at a time.** `useGroupLevels` (`src/hooks/query-data/use-group-levels/`)
-  reads the API's `eventGroupPages` for the top level and the children of each open group, keeps
-  each level by its parent id, and reads `eventPage` with a `parent` for an open leaf's events; it
-  sends no whole-tree request (the API has none). Nothing is open
-  at first: the open ids live in `LayoutGroupsContext`, written to the link's `open` and shared by every
-  layout (`useLayoutOpen`, whose `read` names the groups to read, with no place), and `useLayoutSync` registers the groups drawn, answers Expand all with one read of
-  every level beneath the top, and hands the top level's page to the page strip. A failed read is
+- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `limit`.
+- **The loader reads the group tree.** `planGroupTree` (`calendar-group-plan.utilities.ts`) plans
+  the query each layout's tree is read by, and none for the week, the day or an ungrouped load: the
+  month's is read every page, with its days' counts (`toCalendarInputQuery`); the timeline's every
+  page (`toTimelineInputQuery`); the table's only its top-level page (`toTableQuery`); the metric
+  layouts' only their first pages, once the catalog names their metrics (`toMetricInputQuery`). The
+  layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
+  (`calendar-groups.utilities.ts`) reads the top level, the children of each open group the link's
+  `open` names, and the events of each open leaf; the top level and the children are each read one
+  request at a time, at most `MAXIMUM_EVENT_READS` (6) groups' events are read at once, and the pages of one list
+  are read one after another, until nothing a group needs is missing.
+- `useGroupLevels` (`src/hooks/query-data/use-group-levels/`) draws that tree, and the client reads
+  only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
+  Expand all, which reads every level beneath the top in one request (`useExpandAllAnswer`), and
+  Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
+  live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
-  what is drawn. Each layout reads what it draws: the table's rows and the timeline's bars from the
-  groups and an open leaf's events, the month's pills from day counts, the week and day's hour grid
-  from the flat read of the days' events, and the charts and totals from the metrics extra.
-- The route reads its search from the location and reloads when `shouldReload`
-  finds that `getCalendarReloadKey` changed: the link's calendar search without
-  `fold`, `layout.ad`, `layout.compare`, `open` and `select.metrics`, which no load
-  reads, plus the layout the page opens on. A later load runs in the background, and
-  the page it replaces stays on screen. With no `layout` in the link, a width change
-  that changes the layout it opens on reloads the route (`useWidthReload`), since the
-  date groups a layout offers follow that layout.
+  what is drawn. The top level's page is the Page strip's (`findPagePlace`).
+- **The route loader reads the period.** `loadCalendar` (`calendar-loader.utilities.ts`) reads, for
+  the layout the link names, what that layout draws: the month and timeline their group tree; the
+  table its top-level page of groups over the table's days, or its page of events when nothing is
+  grouped; the week and day every page of their events over the days shown and a day either side; the
+  month also its spanning bars, every page of the events running through each whole week; the
+  charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice
+  from the tree's top-level total when a tree was read, else from the events read; an ungrouped
+  metric layout has none.
+- The route reads its search from the location and reloads when `shouldReload` finds that
+  `getCalendarReloadKey` changed: the link's calendar search without `fold`, `layout.ad` and `open`,
+  with `layout` as the layout the page opens on, so `layout.compare` and `select.metrics` reload.
+  A change to `open` alone never reloads, though the loader reads it. A later load runs in the background,
+  and the page it replaces stays on screen. With no `layout` in the link, a width change that changes
+  the layout it opens on reloads the route (`useWidthReload`), since the date groups a layout offers
+  follow that layout.
+- A link that arrives while a load runs is read before that load returns (`readFollowing`). The
+  route has one match id for every link, so the router hands such a link the running load's answer,
+  and the loader reads the last link asked for before it returns. Do not add `loaderDeps` or a timer
+  for this: `loaderDeps` would swap the page for its skeleton on every change.
 
 - Every layout groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
@@ -498,7 +515,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toEventGroupingInput` in `events-api.utilities.ts` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
-  in its `groups`, which the hour grid, the timeline's bars and the all-day row read; the groups themselves come from `useGroupLevels`. An event
+  in its `groups`, which the hour grid, the timeline's bars and the all-day row read; the groups themselves come from the loader's tree, which `useGroupLevels` draws. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. A
   tag above the chosen depth stands for itself, and events with no key at a
@@ -558,10 +575,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   row's events. The `layout.scale` search parameter holds the span it shows, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
-  A grouped timeline reads its rows one level at a time through `useGroupLevels`
-  (the loader reads no flat page for it): a closed group is its
-  title and count with no bars, an open leaf's events come from its own
-  `eventPage` and are read on page by page until every one is drawn.
+  A grouped timeline's rows come from the loader's tree, which reads every page of every level over
+  the span the scale shows and no flat page: a closed group is its title and count with no bars, and
+  an open leaf's events are all read before the load lands.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
   true length, and markers closer than one marker's width at the scale and
   zoom shown are clustered into a count
@@ -662,7 +678,8 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `LayoutError`, announced as an alert, with Retry.
+  `LayoutError`, announced as an alert, with Retry; a read that fails in the loader fails the load,
+  and Retry runs the loader again (`IndexError` in `src/routes/index.tsx`).
 - Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
   first covered day, or "No events this month" (or week, or day) inside the
