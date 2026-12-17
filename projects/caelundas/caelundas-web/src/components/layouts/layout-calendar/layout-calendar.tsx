@@ -53,6 +53,7 @@ export function LayoutCalendar(
     onOpenDay,
     onPageChange,
     sort,
+    spanning,
     timeZone,
   } = properties;
 
@@ -130,7 +131,7 @@ export function LayoutCalendar(
             onDateChange={onDateChange}
             onNavigationChange={onNavigationChange}
             onOpenDay={onOpenDay}
-            query={query}
+            spanning={spanning}
             timeZone={timeZone}
           />
         ) : (

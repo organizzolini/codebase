@@ -19,6 +19,7 @@ describe(Layouts, () => {
         facets={[]}
         grouping={[]}
         onDateChange={() => {}}
+        spanning={[]}
         timeZone="America/New_York"
       />,
     );
@@ -34,6 +35,7 @@ describe(Layouts, () => {
       filters: () => <button type="button">Filters</button>,
       grouping: [],
       onDateChange: () => {},
+      spanning: [],
       timeZone: "America/New_York",
     };
     const { rerender } = renderWithCatalog(
@@ -83,6 +85,7 @@ describe(Layouts, () => {
           layout={layout}
           metrics={["events"]}
           onDateChange={() => {}}
+          spanning={[]}
           timeZone="America/New_York"
           compare
         />,
@@ -124,6 +127,7 @@ describe(Layouts, () => {
           grouping={[]}
           layout={layout}
           onDateChange={onDateChange}
+          spanning={[]}
           timeZone="America/New_York"
         />,
       );
@@ -168,6 +172,7 @@ describe(Layouts, () => {
           grouping={[]}
           layout="week"
           onDateChange={() => {}}
+          spanning={[]}
           timeZone="America/New_York"
         />,
       );

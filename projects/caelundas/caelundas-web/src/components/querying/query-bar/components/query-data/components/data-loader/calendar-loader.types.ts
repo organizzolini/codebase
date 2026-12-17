@@ -54,6 +54,10 @@ export interface CalendarData {
    */
   pageQuery: PageQuery;
   /**
+   * Whole-week events the grouped month's bars draw; none elsewhere.
+   */
+  spanning: CalendarEventRecord[];
+  /**
    * The named filters the calendar offers, resolved against the data's tags
    * by the API.
    */

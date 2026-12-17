@@ -142,6 +142,10 @@ export interface LayoutsProperties {
    * How the table and timeline order their groups; as the API gives them when absent.
    */
   sort?: readonly QuerySortLevel[] | undefined;
+  /**
+   * Whole-week events the grouped month's bars draw.
+   */
+  spanning: readonly CalendarEventRecord[];
   timeZone: string;
 }
 
@@ -270,6 +274,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
             sort={sort}
+            spanning={properties.spanning}
           />
         )}
       </div>

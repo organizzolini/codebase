@@ -111,6 +111,10 @@ export interface CalendarLayoutProperties {
    * How the groups are ordered; as the API gives them when absent.
    */
   sort?: readonly QuerySortLevel[] | undefined;
+  /**
+   * Whole-week events the grouped month's bars draw.
+   */
+  spanning: readonly CalendarEventRecord[];
   timeZone: string;
 }
 

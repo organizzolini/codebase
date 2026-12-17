@@ -34,6 +34,7 @@ function renderGrid(
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={onNavigationChange}
       onOpenDay={properties.onOpenDay}
+      spanning={[]}
       timeZone="UTC"
     />,
   );
@@ -57,6 +58,7 @@ describe(LayoutCalendar, () => {
         layout="month"
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        spanning={[]}
         timeZone="America/New_York"
       />,
     );

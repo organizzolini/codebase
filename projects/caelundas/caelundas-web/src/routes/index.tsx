@@ -208,6 +208,7 @@ function IndexCalendar(
                   pageQuery={loaded.pageQuery}
                   scale={search["layout.scale"]}
                   sort={sort}
+                  spanning={loaded.spanning}
                   timeZone={timeZone}
                 />
               </EventQueryContext>

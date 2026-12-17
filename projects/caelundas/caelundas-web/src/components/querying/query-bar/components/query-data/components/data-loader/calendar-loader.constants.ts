@@ -23,8 +23,9 @@ export const FACETS_CACHE = new Map<string, Promise<FacetFieldsFragment[]>>();
 
 export const PAGES_CACHE = new Map<string, Promise<EventPageQuery>>();
 
-// The events a calendar layout reads at first, and in each page after, so the
-// first paint waits on one page and not on the whole period.
+// The events a flat calendar layout reads in each page. A flat layout reads
+// every page before the calendar paints, so this sets how many requests a
+// period takes, not when it paints.
 export const CALENDAR_PAGE_SIZE = 500;
 
 // Enough recent windows to step back and forth through a few months, or

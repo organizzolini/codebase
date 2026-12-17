@@ -283,25 +283,26 @@ describe(loadCalendar, () => {
       },
     );
 
-    it("reads no events and no group order for a month that is grouped, as its groups are read one level at a time by the month", async () => {
+    it("reads no events of its own for a month that is grouped, only the bars' events, sorted as the link sorts, as its groups are read one level at a time by the month", async () => {
       const api = serveCalendarApi({});
       const data = await loadCalendar({ ...SORTED, layout: "month" });
 
-      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.eventPages).toHaveLength(1);
+      expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
       expect(data.events).toStrictEqual([]);
       // The month explains an empty top level itself, from this context.
       expect(data.emptiness).toBeNull();
       expect(data.groupsSettle).toMatchObject({ filtered: false });
     });
 
-    it("reads no events and no group order when the link names no layout, which opens on the grouped month", async () => {
+    it("reads no events of its own when the link names no layout, which opens on the grouped month, only the bars' events", async () => {
       const api = serveCalendarApi({});
       const data = await loadCalendar({
         ...SORTED,
         layout: undefined,
       });
 
-      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.eventPages).toHaveLength(1);
       expect(data.events).toStrictEqual([]);
       expect(data.groupsSettle).toMatchObject({ filtered: false });
     });
@@ -389,6 +390,80 @@ describe(loadCalendar, () => {
       await loadCalendar({ ...SORTED, layout: "week", sort: [] });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual([]);
+    });
+  });
+
+  describe("the month's bars", () => {
+    const GROUPED_MONTH = {
+      group: [{ field: "tag:tag-body" }],
+      layout: "month",
+      "layout.date": "2026-03-10",
+    } as const;
+    // Sunday the 8th to Saturday the 14th, which it runs through whole.
+    const WHOLE_WEEK: FixtureEvent = {
+      end: "2026-03-15T16:00:00.000Z",
+      id: "event-whole-week",
+      name: "Whole Week",
+      note: "Runs through every day of a week",
+      start: "2026-03-07T16:00:00.000Z",
+      tagIds: [],
+      timezone: "America/New_York",
+    };
+    // Starts on the 9th and ends on the 11th, so it misses the week's first and last days.
+    const THREE_DAYS: FixtureEvent = {
+      ...WHOLE_WEEK,
+      end: "2026-03-11T16:00:00.000Z",
+      id: "event-three-days",
+      name: "Three Days",
+      start: "2026-03-09T16:00:00.000Z",
+    };
+
+    it("resolves a grouped month's bars with the events through a whole week, and not those through three days", async () => {
+      const api = serveCalendarApi({ events: [WHOLE_WEEK, THREE_DAYS] });
+      const data = await loadCalendar(GROUPED_MONTH);
+
+      expect(data.spanning.map((event) => event.id)).toStrictEqual([
+        "event-whole-week",
+      ]);
+      expect(api.requests.eventPages).toHaveLength(1);
+      expect(api.requests.eventPages[0]?.grouping?.levels).toHaveLength(1);
+    });
+
+    it.each([
+      ["a grouped week", { layout: "week" }],
+      ["a grouped table", { layout: "table" }],
+    ] as const)(
+      "resolves no bars for %s, and sends no read with the week's span",
+      async (_, options) => {
+        const api = serveCalendarApi({ events: [WHOLE_WEEK, THREE_DAYS] });
+        const data = await loadCalendar({ ...GROUPED_MONTH, ...options });
+
+        expect(data.spanning).toStrictEqual([]);
+        expect(
+          api.requests.eventPages.filter((request) =>
+            (request.filter?.groups ?? []).some(
+              (group) => group.combinator === "OR",
+            ),
+          ),
+        ).toHaveLength(0);
+      },
+    );
+
+    it("resolves no bars for an ungrouped month, and sends no read with the week's span", async () => {
+      const api = serveCalendarApi({
+        events: [WHOLE_WEEK, THREE_DAYS],
+        tags: [],
+      });
+      const data = await loadCalendar({ ...GROUPED_MONTH, layout: "month" });
+
+      expect(data.spanning).toStrictEqual([]);
+      expect(
+        api.requests.eventPages.filter((request) =>
+          (request.filter?.groups ?? []).some(
+            (group) => group.combinator === "OR",
+          ),
+        ),
+      ).toHaveLength(0);
     });
   });
 
@@ -921,7 +996,8 @@ describe(loadCalendar, () => {
 
       expect(plain.grouping).toStrictEqual(month.grouping);
       expect(plain.groupsSettle).toStrictEqual(month.groupsSettle);
-      expect(api.requests.eventPages).toHaveLength(0);
+      expect(plain.spanning).toStrictEqual(month.spanning);
+      expect(api.requests.eventPages).toHaveLength(1);
     });
 
     it("loads a link with no layout as the table a phone opens on, which groups by it", async () => {

@@ -26,7 +26,7 @@ import {
   resolveEventGrouping,
 } from "../data-search/calendar-search.utilities";
 
-import { readEveryEvent } from "./calendar-events.utilities";
+import { readEveryEvent, toSpanningQuery } from "./calendar-events.utilities";
 import {
   CACHED_READS,
   CALENDAR_PAGE_SIZE,
@@ -111,7 +111,7 @@ export async function loadCalendar(
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
   const { grouping, isDefaultGrouping } = resolveGrouping(search, facets);
-  const { events, page } = await readEvents(
+  const { events, page, spanning } = await readEvents(
     search,
     toQueries(search, {
       filter,
@@ -120,7 +120,7 @@ export async function loadCalendar(
       layout: search.layout,
       read,
     }),
-    { grouping, visible },
+    { anchor, grouping, visible },
   );
   const settle = { dataset, filtered: filter !== null, visible };
   const emptiness = await describeLoadedEmptiness(
@@ -148,6 +148,7 @@ export async function loadCalendar(
       limit: search.limit ?? DEFAULT_PAGE_SIZE,
       page: search.page ?? 1,
     },
+    spanning,
     views,
   };
 }
@@ -287,33 +288,52 @@ async function readConstants(): Promise<{
 }
 
 /**
- * Reads the period's events: the table's page, every page of a flat layout's
- * events, or the first page of a metric layout's, which lists none.
+ * Reads the period's events: the table's page, every page of a flat layout's, or a metric layout's first page; a month's bars too.
  */
 async function readEvents(
   search: CalendarSearch,
   selected: EventsReadQuery,
   context: Readonly<{
+    anchor: Date;
     grouping: readonly EventGroupLevelInput[];
     visible: DateSpan;
   }>,
 ): Promise<{
   events: CalendarEventRecord[];
   page: null | PageData;
+  spanning: CalendarEventRecord[];
 }> {
+  // An ungrouped month has no groups to draw bars for, so it reads none.
+  const spanning =
+    search.layout === "month" && context.grouping.length > 0
+      ? await readEveryEvent(
+          toSpanningQuery({
+            anchor: context.anchor,
+            days: selected.days,
+            filter: selected.filter,
+            grouping: context.grouping,
+            sort: selected.sort,
+          }),
+          CALENDAR_PAGE_SIZE,
+        )
+      : [];
+
   if (isGroupedLayout(search, context.grouping)) {
-    return { events: [], page: null };
+    return { events: [], page: null, spanning };
   }
 
   if (search.layout === "table") {
-    return findEventPage({
-      ...selected,
-      days: toDays(context.visible),
-      page: {
-        limit: search.limit ?? DEFAULT_PAGE_SIZE,
-        page: search.page ?? 1,
-      },
-    });
+    return {
+      ...(await findEventPage({
+        ...selected,
+        days: toDays(context.visible),
+        page: {
+          limit: search.limit ?? DEFAULT_PAGE_SIZE,
+          page: search.page ?? 1,
+        },
+      })),
+      spanning,
+    };
   }
 
   if (isMetricLayout(search.layout)) {
@@ -322,12 +342,13 @@ async function readEvents(
       page: { flat: true, limit: CALENDAR_PAGE_SIZE, page: 1 },
     });
 
-    return { events: first.events, page: null };
+    return { events: first.events, page: null, spanning };
   }
 
   return {
     events: await readEveryEvent(selected, CALENDAR_PAGE_SIZE),
     page: null,
+    spanning,
   };
 }
 
@@ -357,9 +378,7 @@ function resolveGrouping(
 }
 
 /**
- * The search with the layout the page opens on, which every read follows; the
- * day it anchors on, today without one; and the days the view shows around
- * that day, with the buffer read beyond it.
+ * The search with the opening layout, the day it anchors on (today if none), and the days it shows and reads around it.
  */
 function resolveWindow(linkSearch: CalendarSearch): {
   anchor: Date;

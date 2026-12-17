@@ -69,7 +69,17 @@ vi.setConfig({ testTimeout: 45_000 });
  * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the pill.
  */
 async function findPillTrigger(): Promise<HTMLElement> {
-  const event = await findMonthEvent(/^Mars Conjunct Venus/u);
+  const event = await waitFor(() => {
+    const dayPill = queryMonthEvents(/^Mars Conjunct Venus/u).find(
+      (pill) => pill.closest("[data-testid$=-bar]") === null,
+    );
+
+    if (dayPill === undefined) {
+      throw new Error("No day pill matches Mars Conjunct Venus");
+    }
+
+    return dayPill;
+  });
 
   return within(event.closest("li") ?? document.body).getByTestId(
     "event-query-trigger",
@@ -104,6 +114,38 @@ describe("index", () => {
     expect(
       within(toolbar).getByRole("group", { name: "Display" }).textContent,
     ).toBe("DisplayGlyphs");
+  });
+
+  it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
+    await renderCalendarRoute("/?layout.date=2026-03-01");
+
+    await screen.findByTestId("layout-calendar-month");
+
+    const section = document.querySelector("section");
+
+    expect(section?.className).toContain("h-dvh");
+    expect(section?.className).not.toContain("min-h-dvh");
+  });
+
+  it("draws the month's week bars in the same paint as the grid, from the load, with no event page read after it", async () => {
+    await renderCalendarRoute("/?layout.date=2026-03-01");
+    const api = readServedApi();
+
+    // Checked without waiting, as a read of the bars' own would still be
+    // pending now. Mercury Retrograde runs through March 1's and March 8's weeks whole.
+    expect(
+      screen.getAllByTestId("calendar-all-week-bar").length,
+    ).toBeGreaterThan(0);
+
+    const loads = api.requests.eventPages.length;
+
+    await waitFor(() => {
+      expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
+        "false",
+      );
+    }, BUILDER_WAIT);
+
+    expect(api.requests.eventPages).toHaveLength(loads);
   });
 
   it("shows each event at its time in the observer's zone", async () => {
@@ -256,7 +298,9 @@ describe("index", () => {
     await expect(
       findMonthEvent(/^Venus Ingress Aries/u),
     ).resolves.toBeDefined();
-    expect(queryMonthEvent(/^Mars Conjunct Venus/u) ?? undefined).toBeDefined();
+    await expect(
+      findMonthEvent(/^Mars Conjunct Venus/u),
+    ).resolves.toBeDefined();
     expect(queryMonthEvent(/^Sun Ingress Aries/u)).toBeNull();
     expect(queryMonthEvents(/^Mercury/u)).toHaveLength(0);
   });
@@ -672,6 +716,8 @@ describe("index", () => {
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Filter by" }));
+    const readsBeforeFilter = readServedApi().requests.eventPages.length;
+
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
 
     await waitFor(() => {
@@ -679,6 +725,17 @@ describe("index", () => {
         "tag-mars",
       );
     });
+    // The filtered reads are new queries, so they reach the API only once the reload runs.
+    await waitFor(() => {
+      expect(readServedApi().requests.eventPages.length).toBeGreaterThan(
+        readsBeforeFilter,
+      );
+    }, BUILDER_WAIT);
+    await waitFor(() => {
+      expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
+        "false",
+      );
+    }, BUILDER_WAIT);
 
     fireEvent.keyDown(document.activeElement ?? document.body, {
       key: "Escape",
@@ -801,7 +858,7 @@ describe("index", () => {
   });
 
   describe("loading every page", () => {
-    it("reads every page of a week before it paints, so the week draws every event", async () => {
+    it("reads a week's pages in order and draws the events of all of them", async () => {
       await renderCalendarRoute("/?layout=week&layout.date=2026-03-12", {
         api: {
           events: [
@@ -830,17 +887,6 @@ describe("index", () => {
         1, 2, 3,
       ]);
       expect(pages.every((request) => request.page?.flat === true)).toBe(true);
-    });
-
-    it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01");
-
-      await screen.findByTestId("layout-calendar-month");
-
-      const section = document.querySelector("section");
-
-      expect(section?.className).toContain("h-dvh");
-      expect(section?.className).not.toContain("min-h-dvh");
     });
 
     it("draws the week with the events of every page, and reads no page once it has settled", async () => {
