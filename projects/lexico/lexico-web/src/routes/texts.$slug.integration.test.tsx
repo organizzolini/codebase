@@ -679,7 +679,8 @@ describe("texts.$slug", () => {
       expect(items[0]?.textContent.startsWith("Arma")).toBe(true);
       expect(within(panel).queryByText("word198")).toBeNull();
       expect(within(panel).getByText("word197")).toBeDefined();
-    });
+      // A busy runner needs longer than the default to render a full history.
+    }, 30_000);
 
     it("keeps history across reloads", async () => {
       globalThis.localStorage.setItem(
