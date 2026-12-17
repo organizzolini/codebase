@@ -5,6 +5,8 @@ import {
   Sluggable,
 } from "@codebase/persistence";
 
+// 🧬 Entities
+
 /** The width of every grammatical axis `name` and `slug`, in characters. */
 const AXIS_TEXT_LENGTH = 32;
 

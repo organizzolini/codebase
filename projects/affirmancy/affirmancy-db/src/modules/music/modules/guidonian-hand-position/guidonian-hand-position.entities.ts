@@ -1,11 +1,13 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/database.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entities";
 
 import type { HandPhalanx } from "../../../body/modules/hand/modules/hand-phalanx/hand-phalanx.entities";
 import type { Pitch } from "../pitch/pitch.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * The 20 Guidonian hand positions: a note of the gamut, its place on the left

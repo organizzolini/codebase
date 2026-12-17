@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { HEXACHORD_SEEDS } from "./modules/hexachord/hexachord.constants";
-import { buildPitchSeed } from "./modules/pitch/pitch.utilities";
+import { PitchService } from "./modules/pitch/pitch.service";
 import { deriveHexachordSyllables } from "./music.utilities";
 
 const NATURAL_LETTERS: readonly string[] = ["C", "D", "E", "F", "G", "A", "B"];
@@ -36,7 +36,7 @@ const GAMUT_NOTES = [
 
 /** The letter of a MIDI note number, spelled flat where it is a black key (B flat, not A sharp). */
 function letterOf(midiNoteNumber: number): string {
-  return buildPitchSeed(midiNoteNumber).flatName.slice(0, 1);
+  return new PitchService().buildSeed(midiNoteNumber).flatName.slice(0, 1);
 }
 
 /** The position of a letter among the natural letters starting from C. */

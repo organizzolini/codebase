@@ -10,12 +10,14 @@ import {
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../database/database.constants";
 import { SUBJECT_TYPES } from "../../../../../subject/subject.constants";
 
 import type { SubjectType } from "../../../../../subject/modules/subject/subject-type.types";
 import type { Grammar } from "../../../grammar/grammar.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * An affirmation that passed validation, for one grammar of a subject. The

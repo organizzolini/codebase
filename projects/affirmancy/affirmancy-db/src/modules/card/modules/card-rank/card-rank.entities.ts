@@ -5,6 +5,8 @@ import { LookupBase } from "../../../subject/modules/lookup-base/lookup-base.ent
 import type { Sefirah } from "../../../kabbalah/modules/sefirah/sefirah.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** A card rank (Ace to King), with its numeral and Sefirah. */
 @Entity({
   comment: "A card rank, with its Latin name, numeral and Sefirah",

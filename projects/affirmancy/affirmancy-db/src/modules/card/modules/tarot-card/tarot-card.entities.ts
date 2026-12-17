@@ -2,18 +2,20 @@ import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../subject/modules/subject/subject.entities";
 
-import type { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import type { AstrologySignDecan } from "../../../astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entities";
-import type { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
-import type { Modality } from "../../../astrology/modules/zodiac/modules/modality/modality.entities";
-import type { Polarity } from "../../../astrology/modules/zodiac/modules/polarity/polarity.entities";
+import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entities";
+import type { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entities";
+import type { AstrologySignDecan } from "../../../astrology/modules/astrology-sign/modules/astrology-sign-decan/astrology-sign-decan.entities";
+import type { Modality } from "../../../astrology/modules/astrology-sign/modules/modality/modality.entities";
+import type { Polarity } from "../../../astrology/modules/astrology-sign/modules/polarity/polarity.entities";
 import type { Chakra } from "../../../body/modules/chakra/chakra.entities";
-import type { Element } from "../../../element/modules/elemental/modules/element/element.entities";
+import type { Element } from "../../../element/modules/element/element.entities";
 import type { HebrewLetter } from "../../../kabbalah/modules/hebrew-letter/hebrew-letter.entities";
 import type { CardDeck } from "../card-deck/card-deck.entities";
 import type { CardRank } from "../card-rank/card-rank.entities";
 import type { CardSuit } from "../card-suit/card-suit.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * The tarot card subjects. Every card stores its own element, modality,

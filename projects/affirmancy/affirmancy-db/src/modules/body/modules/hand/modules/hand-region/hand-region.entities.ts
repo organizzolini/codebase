@@ -2,9 +2,11 @@ import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../../subject/modules/subject/subject.entities";
 
-import type { AstrologyPlanet } from "../../../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import type { AstrologyPlanet } from "../../../../../astrology/modules/astrology-planet/astrology-planet.entities";
 import type { HandFinger } from "../hand-finger/hand-finger.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * The hand region subjects: five mounts, the Side, the Palm and the Back. A

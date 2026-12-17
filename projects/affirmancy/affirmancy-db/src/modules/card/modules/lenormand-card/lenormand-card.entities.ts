@@ -2,18 +2,20 @@ import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
 import { Subject } from "../../../subject/modules/subject/subject.entities";
 
-import type { AstrologyAsteroid } from "../../../astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entities";
-import type { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
-import type { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
-import type { Modality } from "../../../astrology/modules/zodiac/modules/modality/modality.entities";
-import type { Polarity } from "../../../astrology/modules/zodiac/modules/polarity/polarity.entities";
+import type { AstrologyAsteroid } from "../../../astrology/modules/astrology-asteroid/astrology-asteroid.entities";
+import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entities";
+import type { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entities";
+import type { Modality } from "../../../astrology/modules/astrology-sign/modules/modality/modality.entities";
+import type { Polarity } from "../../../astrology/modules/astrology-sign/modules/polarity/polarity.entities";
 import type { Chakra } from "../../../body/modules/chakra/chakra.entities";
-import type { Element } from "../../../element/modules/elemental/modules/element/element.entities";
+import type { Element } from "../../../element/modules/element/element.entities";
 import type { Sefirah } from "../../../kabbalah/modules/sefirah/sefirah.entities";
 import type { CardDeck } from "../card-deck/card-deck.entities";
 import type { CardRank } from "../card-rank/card-rank.entities";
 import type { PlayingCardSuit } from "../playing-card-suit/playing-card-suit.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * The Lenormand card subjects. Each carries a playing card, Sefirah, element,

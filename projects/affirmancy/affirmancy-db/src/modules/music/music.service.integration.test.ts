@@ -13,6 +13,7 @@ import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position
 import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entities";
 import { Hexachord } from "./modules/hexachord/hexachord.entities";
 import { Pitch } from "./modules/pitch/pitch.entities";
+import { PitchService } from "./modules/pitch/pitch.service";
 import { SolfeggioService } from "./modules/solfeggio/solfeggio.service";
 import { MusicService } from "./music.service";
 
@@ -88,6 +89,7 @@ describe(MusicService, () => {
         HandService,
         KabbalahWorldService,
         MusicService,
+        PitchService,
         SolfeggioService,
       ],
     });

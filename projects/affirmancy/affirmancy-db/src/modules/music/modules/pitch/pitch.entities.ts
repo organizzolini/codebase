@@ -1,8 +1,12 @@
 import { Check, Column, Entity } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
-import { NUMERIC_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/numeric-number-transformer.constants";
+import {
+  BIGINT_NUMBER_TRANSFORMER,
+  NUMERIC_NUMBER_TRANSFORMER,
+} from "../../../database/database.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entities";
+
+// 🧬 Entities
 
 /**
  * The pitch subjects: the 128 MIDI notes, 0 (C-1) to 127 (G9), in equal

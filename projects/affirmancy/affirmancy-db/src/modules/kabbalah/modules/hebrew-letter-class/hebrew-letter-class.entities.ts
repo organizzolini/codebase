@@ -4,6 +4,8 @@ import { LookupBase } from "../../../subject/modules/lookup-base/lookup-base.ent
 
 import type { GovernedKind } from "../../kabbalah.types";
 
+// 🧬 Entities
+
 /**
  * The class of a Hebrew letter: Mother, Double or Simple. The class says what
  * its letters govern, and a letter repeats that in its own `governs` column so

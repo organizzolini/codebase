@@ -8,12 +8,18 @@ import { SubjectService } from "../subject/subject.service";
 
 import { GUIDONIAN_HAND_POSITION_SEEDS } from "./modules/guidonian-hand-position/guidonian-hand-position.constants";
 import { HEXACHORD_SEEDS } from "./modules/hexachord/hexachord.constants";
-import { PITCH_SEEDS } from "./modules/pitch/pitch.constants";
+import { PitchService } from "./modules/pitch/pitch.service";
 import { MusicService } from "./music.service";
 
 import type { EntityManager } from "typeorm";
 
-const moduleOptions = { mocks: [SubjectService] };
+const moduleOptions = {
+  mocks: [SubjectService],
+  providers: [PitchService],
+};
+
+/** The pitches the pitch service builds. */
+const PITCH_SEEDS = new PitchService().buildSeeds();
 
 describe(MusicService, () => {
   it("resolves with its dependencies", async () => {

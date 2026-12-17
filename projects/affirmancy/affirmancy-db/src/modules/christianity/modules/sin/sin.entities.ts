@@ -5,6 +5,8 @@ import { Subject } from "../../../subject/modules/subject/subject.entities";
 import type { Virtue } from "../virtue/virtue.entities";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /** The sin subjects, each paired with the one virtue that opposes it. */
 @Entity({ comment: "A sin subject", name: "sins" })
 @Unique("sin_virtue", ["virtue"])

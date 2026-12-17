@@ -1,13 +1,9 @@
 import {
   codometerConfiguration,
-  commentBudgetLimits,
-  directoryLimitsFor,
+  customStatisticsFor,
 } from "@codebase/configuration/codometer.config";
 
 export default {
   ...codometerConfiguration,
-  limits: [
-    ...commentBudgetLimits,
-    ...directoryLimitsFor({ broadDirectories: 8 }),
-  ],
+  custom: customStatisticsFor({ maximumBreadth: 12 }),
 };

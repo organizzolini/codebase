@@ -11,8 +11,8 @@ import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammarService } from "./grammar.service";
 import { GrammarExample } from "./modules/grammar/grammar-example.entities";
 import { Grammar } from "./modules/grammar/grammar.entities";
-import { GrammaticalMood } from "./modules/verbal-axes/modules/grammatical-mood/grammatical-mood.entities";
-import { GrammaticalVoice } from "./modules/verbal-axes/modules/grammatical-voice/grammatical-voice.entities";
+import { GrammaticalMood } from "./modules/grammar/modules/grammatical-mood/grammatical-mood.entities";
+import { GrammaticalVoice } from "./modules/grammar/modules/grammatical-voice/grammatical-voice.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

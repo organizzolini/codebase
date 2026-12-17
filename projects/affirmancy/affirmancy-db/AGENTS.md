@@ -17,28 +17,27 @@ service, constants, types and service unit test, because the conformetry
 `nestjs-service-module` template reads each one as a module instance and the
 `nestjs-database-project` template fixes `database` and its data source file.
 A domain nests the domains and entities that belong to it under its own
-`modules` folder, one level at a time, and a plain grouping folder may sit
-between them. Keep every folder to the eight entries the codometer Directory
-Breadth limit allows, counting `.gitkeep`, by nesting a unit under what uses
-it. Eight folders stay wider because each of their units is required by a
-template, shared by its siblings or a test of their service: `src/modules`,
-`music`, `database`, `grammar`, `card`, `kabbalah`, `element`
-and `subject`. The domains are:
+`modules` folder, one level at a time, and an entity folder holds
+`<name>.entities.ts` as the `nestjs-entity-module` template writes it. There
+are no grouping folders: nest a unit under the one that uses it, within the
+codometer Directory Breadth limit this project declares. The domains are:
 
-- `astrology`: its entities grouped as `zodiac` (signs, decans, modality,
-  polarity), `celestial-body` (planets, asteroids, nodes, weekdays) and `chart`
-  (houses, aspects, aspect classes).
+- `astrology`: its entities, each nested under the one that uses it: the
+  sign holds the modalities, polarities and sign decans (which hold the
+  decans), the planet holds the weekdays, and the aspect holds the aspect
+  classes, beside the asteroids, nodes and houses.
 - `body`, with the nested `hand` and `chakra` domains.
 - `card`: the tarot and Lenormand cards and their lookups. It sits at the top,
   not under astrology, because it links to astrology, Kabbalah and the chakras
   and is none of their parts.
 - `christianity`: sins, virtues and the angelic choirs.
-- `database`: the data source and its tests, the number transformers, the full
-  seeding test.
-- `element`: the elements grouped as `elemental`, `material` and `cycle`, plus
+- `database`: the data source, the number transformers, the migration test and
+  the full seeding test.
+- `element`: the element holds its compositions and operators, and the color
+  holds the gemstones, beside the directions, seasons, times of day, metals and
   the number subject.
-- `grammar`: the nine grammatical axes and the grammars (the axes are grouped
-  as `verbal-axes` and `clausal-axes`), with the nested `generation` domain,
+- `grammar`: the grammars, which hold the nine grammatical axes they link to,
+  and the axis base, with the nested `generation` domain,
   the affirmations, because an affirmation is generated in one grammar. It sits
   at the top because the template checks `src/modules/<name>` there.
 - `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
@@ -107,7 +106,7 @@ are unique, and so is the `rank` (a deferrable constraint, checked at commit, so
 a seed in a transaction may shift or swap ranks). The `emoji` is not null and
 unique in each table the same way. No emoji repeats across subject tables either:
 a database constraint cannot span tables, so
-`full-seeding.service.integration.test.ts` asserts it over every seeded subject
+`database-seeding.service.integration.test.ts` asserts it over every seeded subject
 (ignoring the variation selector U+FE0F), and that every subject has a non-empty
 emoji and `note`. Where Unicode has no spare emoji, a subject uses a pair (a
 keycap digit pair for numbers 11 to 32, a suit emoji and a keycap for the minor
@@ -122,7 +121,7 @@ each class states `static readonly subjectType`, its kebab case singular name
 the seeding order, the CLI `--type` flag, the address `<type>/<slug>`, the
 prompts and the thread metadata `subjectType`. A new kind of subject is a new
 class that extends `Subject`, listed in `SUBJECT_ENTITIES` and
-`DATABASE_ENTITIES`; `subject.constants.unit.test.ts` fails when the two lists
+`DATABASE_ENTITIES`; `subject.service.unit.test.ts` fails when the two lists
 disagree.
 
 - `SymbolicEntity` declares the nullable columns `note` and `symbol`,
@@ -138,7 +137,7 @@ disagree.
   followed by U+FE0E (U+2648 to U+2653 and U+26CE, Ophiuchus, are such glyphs: the
   text selector is the only way to ask for text, and no other zodiac code points
   exist). It is null where Unicode has no real character for the subject;
-  `full-seeding.service.integration.test.ts` asserts all of this over every table
+  `database-seeding.service.integration.test.ts` asserts all of this over every table
   with a `symbol`, lookups included, not only the subject tables. A coloured circle or
   square is an emoji only for a color, never for a weekday or anything else.
 - Postgres checks the text columns, declared with `@Check` on the base classes so
@@ -173,7 +172,7 @@ disagree.
   of, on, or, the, to and up stay lower case unless first or last), and the slug is
   `slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
   chakras, runes and sefirot do to keep a short slug. `toTitleCase` and `slugify`
-  live in `database.utilities.ts`; `full-seeding.service.integration.test.ts` fails
+  live in `database.utilities.ts`; `database-seeding.service.integration.test.ts` fails
   on a name that is not Title Case, unless the allow-list there gives a reason.
   Both match an existing row (subjects by slug within their table, lookups by
   slug), write only what differs, never delete, and treat an omitted symbolic
@@ -548,7 +547,7 @@ astrology tables link to elements and metals, and the chakras link to the
 Solfeggio tones, so the seed order is not the module order. Every module's
 service has a public `seed(entityManager)`, and the CLI seed command runs all
 thirteen in one transaction, in this order (the full-database test
-`full-seeding.service.integration.test.ts` runs exactly this twice and
+`database-seeding.service.integration.test.ts` runs exactly this twice and
 compares every table):
 
 1. `KabbalahWorldService.seed` (the four worlds; reads nothing).

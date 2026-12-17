@@ -3,9 +3,11 @@ import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 import { Subject } from "../../../subject/modules/subject/subject.entities";
 
 import type { Chakra } from "../../../body/modules/chakra/chakra.entities";
-import type { Color } from "../../../element/modules/material/modules/color/color.entities";
+import type { Color } from "../../../element/modules/color/color.entities";
 import type { KabbalahWorld } from "../kabbalah-world/kabbalah-world.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /** The ten Sefirot of the Tree of Life, each with a world, a color and a chakra. */
 @Entity({ comment: "A Sefirah subject", name: "sefirahs" })
