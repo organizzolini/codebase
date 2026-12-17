@@ -15,7 +15,7 @@
     "callidescope-trace": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
       "sourceType": "local",
-      "computedHash": "2a93326f3c743a1b41eee4d4058c461ab4839eba30be15ca24fa160aa8260e7f"
+      "computedHash": "a981143d248f8e9eef7c579cb02928e2dabd32f0b2134fa17d2ecf4f157fc44c"
     },
     "codependix-map": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
@@ -30,7 +30,7 @@
     "codometer-measure": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local",
-      "computedHash": "42d28a32f1b24987c02d65c0e3d801ca5ada5a82ccb5f3ba285a11fc64681da2"
+      "computedHash": "a4f3d211997c667e2012a95ee1504cc2989695085586892950c302e4ec27346f"
     },
     "codometer-review": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
@@ -55,12 +55,12 @@
     "conformetry-review": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-review",
       "sourceType": "local",
-      "computedHash": "9dfb9d834de7618b3b6c58b4bbb2c0209778a5757f89e0d9329d708e7429d8c5"
+      "computedHash": "7901f9616d005941e19d62f5d2ec51feafc571f06d3a71844cb658d196913738"
     },
     "conformetry-validate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-validate",
       "sourceType": "local",
-      "computedHash": "57cd8f4d14ec06210e11ca9c5ab8b3d2374ba5ac380ab05a00f759b88f9cf111"
+      "computedHash": "2ca7227268f8085dfd45d40e361e1fd577536981a740dfc1a7e788c67c85d682"
     },
     "dispatching-parallel-agents": {
       "source": "obra/superpowers",

@@ -25,11 +25,15 @@ Nothing was traced. The message lists every reason; the usual ones:
 
 ## A refused project configuration
 
-The file at `projectConfigurationPath` under a traced project's root was
-missing or refused. Nothing was printed or written. `limits` prints the same
+The workspace configuration file, or the file at `projectConfigurationPath`
+under a traced project's root, was missing or refused. Nothing was printed or written. `limits` prints the same
 failures under the same headline.
 
-**No file at all.** Every traced project needs one. Add it at the configured
+**No workspace configuration file.** `Configuration file not found: <path>` or
+`Unknown configuration file type: <path>`: nothing was read. Point `--config`
+at an existing configuration file of a supported type.
+
+**No project file at all.** Every traced project needs one. Add it at the configured
 path, spreading `projectDefaults` and overriding what it means to:
 
 ```ts

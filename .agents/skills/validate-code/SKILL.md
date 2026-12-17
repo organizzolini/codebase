@@ -130,6 +130,10 @@ pnpm exec nx run integration:conventional-config:check
 
 Everything outside those markers is hand-written and needs no synchronization run.
 
+### Code moved across many projects
+
+A large move that should change no behavior can also change the gates and tests that judge it, so a green run is not proof. Compare the branch with `main` side by side, as [comparing-with-main.md](references/comparing-with-main.md) describes.
+
 ## Resources
 
 - [triage-integration skill](../triage-integration/SKILL.md) — Detailed per-tool fix instructions for pre-commit failures
