@@ -85,7 +85,8 @@ describe("charts layout", () => {
       expect(
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
-      expect(groupPages).toHaveLength(1);
+      // The route loader reads the top level once, and the layout reads it again until it takes the loader's tree.
+      expect(groupPages).toHaveLength(2);
       expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
       expect(groupPages[0]?.extras?.metrics).toContain("events");
       expect(eventPages).toHaveLength(0);
@@ -99,8 +100,10 @@ describe("charts layout", () => {
       await findBar("March 2026: 3");
 
       expect(
-        readServedApi().requests.groupPages.map((read) => read.parents),
-      ).toStrictEqual([[], [year]]);
+        readServedApi()
+          .requests.groupPages.map((read) => read.parents ?? [])
+          .toSorted((left, right) => left.length - right.length),
+      ).toStrictEqual([[], [], [year]]);
       expect(screen.queryAllByRole("button", { name: /^2026:/u })).toHaveLength(
         0,
       );
@@ -112,8 +115,10 @@ describe("charts layout", () => {
       await findBar("March 2026: 3");
 
       expect(
-        readServedApi().requests.groupPages.map((read) => read.parents),
-      ).toStrictEqual([[], [year]]);
+        readServedApi()
+          .requests.groupPages.map((read) => read.parents ?? [])
+          .toSorted((left, right) => left.length - right.length),
+      ).toStrictEqual([[], [], [year], [year]]);
     });
 
     it("renders without writing the open groups again on a rerender that changes nothing", async () => {

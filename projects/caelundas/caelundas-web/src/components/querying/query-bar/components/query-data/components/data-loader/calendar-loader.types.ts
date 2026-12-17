@@ -6,6 +6,7 @@ import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-p
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
 import type { PageData, PageQuery } from "../data-api/events-api.types";
+import type { GroupTree } from "./calendar-groups.types";
 import type { LoadedMetrics } from "./calendar-metrics.types";
 import type {
   CalendarEventRecord,
@@ -44,9 +45,9 @@ export interface CalendarData {
    */
   grouping: EventGroupLevelInput[];
   /**
-   * What explains an empty top level of a grouped table, timeline or month, which the layout reports; null on every other layout.
+   * The open groups of a grouped month, timeline, table, charts or totals, read as the layout reads them; null on every other layout.
    */
-  groupsSettle: EmptinessContext | null;
+  groups: GroupTree | null;
   /**
    * The layout the load was for, whichever the page shows.
    */

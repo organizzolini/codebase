@@ -25,16 +25,16 @@ import { LayoutsSkeleton } from "../components/layouts/layouts/components/layout
 import { Layouts } from "../components/layouts/layouts/layouts";
 import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { parseCalendarDate } from "../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { loadedKeys } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+import { readFollowing } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-follow.utilities";
 import { loadCalendar } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
+import { findPagePlace } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-page-place.utilities";
+import { answerReload } from "../components/querying/query-bar/components/query-data/components/data-loader/calendar-reload.utilities";
 import {
   createEventGroupFields,
-  getCalendarReloadKey,
   validateCalendarSearch,
 } from "../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useGroupedEmptiness } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness";
 import { LAYOUT_PERIODS } from "../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-layout-parameters";
 import { useIndexParts } from "../hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts";
@@ -53,7 +53,6 @@ import type { CalendarData } from "../components/querying/query-bar/components/q
 import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { UseGroupedEmptinessResult } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness.types";
 import type { LayoutName } from "../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layouts/use-layout-parameters/use-layout-parameters.types";
 
@@ -72,19 +71,19 @@ export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "Caelundas" }] }),
   pendingComponent: IndexPending,
   pendingMs: 200,
-  // A change to the backdrop's keys alone skips even the reload.
-  shouldReload: ({ location }) =>
-    getCalendarReloadKey(location.search) !== loadedKeys.current,
+  // A change to the backdrop's keys alone skips even the reload, unless a load runs, which it joins.
+  shouldReload: ({ location, preload }) =>
+    answerReload(location.search, { isPreload: preload }),
   ssr: false,
   validateSearch: validateCalendarSearch,
 
-  loader: async ({ location, preload }) => {
-    if (!preload) {
-      loadedKeys.current = getCalendarReloadKey(location.search);
-    }
-
-    return loadCalendar(validateCalendarSearch(location.search));
-  },
+  // A link that arrives while this runs is read before it returns, as the router hands that link the running load's answer.
+  loader: async ({ abortController, location, preload }) =>
+    readFollowing(location.search, {
+      abortController,
+      isPreload: preload,
+      read: async (search) => loadCalendar(validateCalendarSearch(search)),
+    }),
 });
 
 // 🧩 Component
@@ -95,7 +94,6 @@ export const Route = createFileRoute("/")({
 // The day and layout follow the link at once; the events they show catch up when the reload behind them lands.
 function IndexCalendar(
   properties: Readonly<{
-    grouped: UseGroupedEmptinessResult;
     isWide: boolean;
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
@@ -103,8 +101,7 @@ function IndexCalendar(
     timeZone: string;
   }>,
 ): ReactNode {
-  const { grouped, isWide, layout, layoutHandlers, loaded, timeZone } =
-    properties;
+  const { isWide, layout, layoutHandlers, loaded, timeZone } = properties;
 
   // 🪝 Hooks
   const filtering = useFilterQuery({ effectiveFilter: loaded.filter });
@@ -184,10 +181,7 @@ function IndexCalendar(
                       effectiveFilter={loaded.filter}
                       facets={loaded.facets}
                       layout={layout}
-                      page={
-                        loaded.page ??
-                        (layout === "table" ? grouped.topPage : null)
-                      }
+                      page={findPagePlace(loaded, layout)}
                       views={loaded.views}
                     />
                   )}
@@ -202,7 +196,6 @@ function IndexCalendar(
                   onColumnsChange={selecting.onChange}
                   onDateChange={layoutHandlers.handleDateChange}
                   onDayOpen={layoutHandlers.handleDayOpen}
-                  onPageChange={grouped.onTopPageChange}
                   onRangeChange={(range) => {
                     layoutHandlers.handleRangeChange(layout, range);
                   }}
@@ -285,7 +278,6 @@ function IndexPage(): ReactNode {
   const isFetching = Route.useMatch({
     select: (match) => match.isFetching !== false,
   });
-  const grouped = useGroupedEmptiness(loaded.groupsSettle, isFetching);
   const { columns, filter, group, sort } = Route.useSearch({
     select: (search) => ({
       columns: search["select.columns"],
@@ -316,7 +308,7 @@ function IndexPage(): ReactNode {
     [columns, dropUnofferedTags, filter, group, loaded.facets, sort],
   );
 
-  const emptiness = grouped.emptiness ?? loaded.emptiness;
+  const { emptiness } = loaded;
 
   // 💪 Handlers
 
@@ -341,7 +333,6 @@ function IndexPage(): ReactNode {
     >
       <h1 className="sr-only">Caelundas</h1>
       <IndexCalendar
-        grouped={grouped}
         isWide={isWide}
         layout={layout}
         layoutHandlers={layoutHandlers}

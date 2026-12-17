@@ -61,6 +61,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dignity**:
 - **dimension**:
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
+- **drain**:
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
 - **earth**: Earth-centered reference in the Eclipse Frame filter, and the element name of earth signs in the Element filter.
@@ -76,6 +77,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **few**:
 - **filterable**:
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
+- **flight**:
 - **forget**:
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
@@ -97,6 +99,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hourglass**: The ⏳ emoji event glyph, mapped to its PNG icon in the calendar icon table.
 - **hygiea**: A main-belt asteroid no source or test file names, so this headword lives only in the glossary.
 - **imbolc**: The cross-quarter festival of early February, mapped to its PNG icon in the event glyph table.
+- **incomparable**:
 - **inert**:
 - **ingress**: A planet's entry into a new zodiac sign, tagged Type / Ingress so the calendar can color and filter it.
 - **instant**: A zero-length event: a moment with no duration, which the duration filter and legend list as Instant.
@@ -122,6 +125,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **makemake**: A dwarf planet of the Kuiper belt that no source or test file names, leaving only this glossary entry.
 - **mantissa**:
 - **martian**: Marker tag of Mars's synodic cycle, drawn with the Mars glyph.
+- **may**:
 - **median**:
 - **mercurian**: Marker tag of Mercury's synodic cycle, drawn with the Mercury glyph.
 - **mercury**: The innermost planet, named in the calendar's color scheme tests and in a Mercury retrograde filter fixture.
@@ -134,6 +138,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nautical**: Sun-altitude twilight events, the Dawn, Dusk and Evening variants, each mapped to its own SVG icon.
 - **neptune**: A planet whose glyph and icon label its events, as in Moon sextile Neptune.
 - **nessus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
+- **newer**:
 - **nonuple**: Stellium label for a cluster of nine bodies, mapped to a symbol in the stellium constants.
 - **north**: The lunar north node glyph, mapped to its own SVG icon, and the north pole facing the sky view.
 - **november**:

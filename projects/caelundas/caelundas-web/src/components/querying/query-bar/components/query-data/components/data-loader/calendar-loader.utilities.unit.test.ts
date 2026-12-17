@@ -6,10 +6,12 @@ import {
 } from "../../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../../testing/calendar/calendar-fixture";
 import { setViewportWidth } from "../../../../../../../../testing/viewport";
+import { findMissing } from "../../../../../../../hooks/query-data/use-group-levels/use-group-levels.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import {
   getLayoutDays,
   parseCalendarDate,
+  toDays,
 } from "../data-days/calendar-days.utilities";
 
 import { CONSTANTS_CACHE, FACETS_CACHE } from "./calendar-loader.constants";
@@ -240,9 +242,10 @@ describe(loadCalendar, () => {
 
       expect(api.requests.eventPages).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
-      // The timeline explains an empty top level itself, from this context.
       expect(data.emptiness).toBeNull();
-      expect(data.groupsSettle).toMatchObject({ filtered: false });
+      expect(data.groups?.query.days).toStrictEqual(
+        readRequestedDays(api.requests.groupPages[0]?.filter),
+      );
     });
 
     it("sends the link's sort with an ungrouped timeline's events, with no group order", async () => {
@@ -250,7 +253,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar({ ...SORTED, layout: "timeline" });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
-      expect(data.groupsSettle).toBeNull();
+      expect(data.groups).toBeNull();
     });
 
     it("sends the link's sort with the table's page, which lists the events itself, with no group order", async () => {
@@ -290,9 +293,8 @@ describe(loadCalendar, () => {
       expect(api.requests.eventPages).toHaveLength(1);
       expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
       expect(data.events).toStrictEqual([]);
-      // The month explains an empty top level itself, from this context.
       expect(data.emptiness).toBeNull();
-      expect(data.groupsSettle).toMatchObject({ filtered: false });
+      expect(data.groups?.query.extras).toStrictEqual({ days: true });
     });
 
     it("reads no events of its own when the link names no layout, which opens on the grouped month, only the bars' events", async () => {
@@ -304,7 +306,7 @@ describe(loadCalendar, () => {
 
       expect(api.requests.eventPages).toHaveLength(1);
       expect(data.events).toStrictEqual([]);
-      expect(data.groupsSettle).toMatchObject({ filtered: false });
+      expect(data.groups?.query.extras).toStrictEqual({ days: true });
     });
 
     it.each(["charts", "totals"] as const)(
@@ -316,28 +318,31 @@ describe(loadCalendar, () => {
         expect(api.requests.eventPages).toHaveLength(0);
         expect(data.events).toStrictEqual([]);
         expect(data.emptiness).toBeNull();
-        expect(data.groupsSettle).toMatchObject({ filtered: false });
+        expect(data.groups?.query.extras).toMatchObject({
+          metrics: expect.arrayContaining(["events"]),
+        });
       },
     );
 
     it.each(["charts", "totals"] as const)(
-      "reads %s without a grouping as before: a first page of events, and no settle",
+      "reads no events and no tree for %s without a grouping",
       async (layout) => {
         const api = serveCalendarApi({ tags: [] });
         const data = await loadCalendar({ ...MARCH, layout });
 
-        expect(api.requests.eventPages).toHaveLength(1);
-        expect(data.groupsSettle).toBeNull();
+        expect(api.requests.eventPages).toHaveLength(0);
+        expect(data.events).toStrictEqual([]);
+        expect(data.groups).toBeNull();
       },
     );
 
-    it("reads a month without a grouping as before: its events, and no settle", async () => {
+    it("reads a month without a grouping as before: its events, and no tree", async () => {
       const api = serveCalendarApi({ tags: [] });
       const data = await loadCalendar({ ...MARCH, layout: "month" });
 
       expect(api.requests.eventPages.length).toBeGreaterThan(0);
       expect(data.events.length).toBeGreaterThan(0);
-      expect(data.groupsSettle).toBeNull();
+      expect(data.groups).toBeNull();
     });
 
     it.each([
@@ -492,7 +497,11 @@ describe(loadCalendar, () => {
     it("selects the default columns and no tag on a table whose link names none", async () => {
       const api = serveCalendarApi({ tags: [] });
 
-      await loadCalendar({ ...MARCH, layout: "table", "layout.colors": false });
+      await loadCalendar({
+        ...MARCH,
+        layout: "table",
+        "layout.colors": false,
+      });
 
       expect(api.requests.eventPages[0]?.select).toStrictEqual({
         columns: ["name", "start", "end"],
@@ -507,9 +516,10 @@ describe(loadCalendar, () => {
       expect(api.requests.eventPages).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
       expect(data.page).toBeNull();
-      // The table explains an empty top level itself, from this context.
       expect(data.emptiness).toBeNull();
-      expect(data.groupsSettle).toMatchObject({ filtered: false });
+      expect(data.groups?.query.extras).toMatchObject({
+        columns: ["group", "name", "start", "end"],
+      });
     });
 
     it("drops the tags no column shows once colors are off", async () => {
@@ -685,7 +695,7 @@ describe(loadCalendar, () => {
         expect(data.emptiness).toBeNull();
       });
 
-      it("reads only the first page on a metric layout, whatever it shows", async () => {
+      it("reads no events on a metric layout, whatever it holds", async () => {
         const api = serveCalendarApi({
           events: createBusyEvents("2026-03-11T01:00:00.000Z", 1100),
           tags: [],
@@ -697,10 +707,10 @@ describe(loadCalendar, () => {
           "layout.date": "2026-03-12",
         });
 
-        expect(api.requests.eventPages).toHaveLength(1);
+        expect(api.requests.eventPages).toHaveLength(0);
       });
 
-      it("draws no empty notice on a metric layout whose first page holds only buffer events", async () => {
+      it("draws no empty notice on a metric layout with no groups, which reads no events", async () => {
         const { visible } = getLayoutDays(
           "charts",
           new Date("2026-03-01T00:00:00.000Z"),
@@ -958,7 +968,7 @@ describe(loadCalendar, () => {
       });
 
       expect(dormant.grouping).toStrictEqual(plain.grouping);
-      expect(dormant.groupsSettle).toStrictEqual(plain.groupsSettle);
+      expect(dormant.groups?.query).toStrictEqual(plain.groups?.query);
     });
 
     it("keeps the tag levels beside it", async () => {
@@ -995,7 +1005,7 @@ describe(loadCalendar, () => {
       });
 
       expect(plain.grouping).toStrictEqual(month.grouping);
-      expect(plain.groupsSettle).toStrictEqual(month.groupsSettle);
+      expect(plain.groups?.query).toStrictEqual(month.groups?.query);
       expect(plain.spanning).toStrictEqual(month.spanning);
       expect(api.requests.eventPages).toHaveLength(1);
     });
@@ -1183,6 +1193,280 @@ describe(loadCalendar, () => {
       serveCalendarApi({ catalogError: "The catalog is down" });
 
       await expect(loadCalendar(TOTALS)).rejects.toThrow("The catalog is down");
+    });
+  });
+
+  describe("the group tree", () => {
+    const LEVELS = [{ field: "year" }, { field: "month" }];
+    const GROUPED = {
+      group: LEVELS,
+      "layout.date": "2026-03-15",
+    } as const;
+    const VENUS = {
+      combinator: "and" as const,
+      id: "group",
+      rules: [
+        {
+          id: "rule",
+          operator: "is_any_of",
+          path: ["tag:tag-body"],
+          type: "rule" as const,
+          value: ["tag-venus"],
+        },
+      ],
+      type: "group" as const,
+    };
+
+    it.each(["month", "timeline", "table", "charts", "totals"] as const)(
+      "reads the tree of a grouped %s, the top level alone when nothing is open",
+      async (layout) => {
+        const api = serveCalendarApi();
+        const data = await loadCalendar({ ...GROUPED, layout });
+
+        expect(api.requests.groupPages).toHaveLength(1);
+        expect(api.requests.groupPages[0]?.parents).toStrictEqual([]);
+        expect(data.groups?.store.key).toBe(JSON.stringify(data.groups?.query));
+        expect(data.groups?.store.levels.get("")?.nodes.length).toBeGreaterThan(
+          0,
+        );
+      },
+    );
+
+    it.each(["week", "day"] as const)(
+      "reads no tree for a grouped %s",
+      async (layout) => {
+        const api = serveCalendarApi();
+        const data = await loadCalendar({ ...GROUPED, layout });
+
+        expect(data.groups).toBeNull();
+        expect(api.requests.groupPages).toHaveLength(0);
+      },
+    );
+
+    it("reads the month's tree by the month's request: every day counted, calendar-sized pages", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({ ...GROUPED, layout: "month" });
+
+      expect(api.requests.groupPages[0]).toMatchObject({
+        extras: { days: true },
+        page: { limit: 500, page: 1 },
+      });
+      expect(
+        readRequestedDays(api.requests.groupPages[0]?.filter),
+      ).toStrictEqual(
+        toDays(
+          getLayoutDays("month", parseCalendarDate("2026-03-15", new Date()))
+            .read,
+        ),
+      );
+    });
+
+    it("reads the table's tree over the whole month, by the page and rows the link names, with the columns counted", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({
+        ...GROUPED,
+        layout: "table",
+        limit: 1,
+        page: 1,
+        "select.columns": ["name", "duration"],
+      });
+
+      expect(api.requests.groupPages[0]).toMatchObject({
+        extras: { columns: ["group", "name", "duration"] },
+        page: { limit: 1, page: 1 },
+        select: { columns: ["name", "duration"] },
+      });
+      expect(
+        readRequestedDays(api.requests.groupPages[0]?.filter),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+    });
+
+    it("reads only the table's first page of groups, where the month's and the timeline's read every page", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...GROUPED,
+        group: [{ field: "month" }],
+        layout: "table",
+        limit: 1,
+      });
+
+      expect(api.requests.groupPages).toHaveLength(1);
+      expect(data.groups?.store.levels.get("")?.page.count).toBeGreaterThan(1);
+    });
+
+    it("reads the metric layouts' tree with the metrics they read, those a sort orders by too, from one catalog read", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...GROUPED,
+        layout: "charts",
+        "select.metrics": ["unique-names"],
+        sort: [{ direction: "asc", key: "metric", metric: "duration" }],
+      });
+
+      expect(api.requests.groupPages[0]?.extras).toStrictEqual({
+        compareToPrevious: false,
+        metrics: ["unique-names", "duration"],
+      });
+      expect(data.metrics?.readMetrics).toStrictEqual([
+        "unique-names",
+        "duration",
+      ]);
+      expect(api.requests.catalog).toBe(1);
+    });
+
+    it("reads the table's tree for a link with no layout at a phone's width, and the month's on a desktop", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({ ...GROUPED });
+      setViewportWidth(375);
+      await loadCalendar({ ...GROUPED });
+
+      expect(api.requests.groupPages[0]?.extras).toStrictEqual({
+        days: true,
+      });
+      expect(api.requests.groupPages[1]?.extras).toStrictEqual({
+        columns: ["group", "name", "start", "end"],
+      });
+    });
+
+    it("reads no tree without a grouping", async () => {
+      const api = serveCalendarApi({ tags: [] });
+      const data = await loadCalendar({
+        ...GROUPED,
+        group: [],
+        layout: "table",
+      });
+
+      expect(data.groups).toBeNull();
+      expect(api.requests.groupPages).toHaveLength(0);
+    });
+
+    it("reads the groups open everywhere, and those open on a day for the month alone", async () => {
+      const api = serveCalendarApi();
+      const open = ["/0:2026", "2026-03-04/0:2026/1:2026-03"];
+
+      await loadCalendar({ ...GROUPED, layout: "month", open });
+      await loadCalendar({ ...GROUPED, layout: "table", open });
+
+      expect(
+        api.requests.groupPages.map(({ parents }) => parents),
+      ).toStrictEqual([[], ["/0:2026", "/0:2026/1:2026-03"], [], ["/0:2026"]]);
+    });
+
+    it("reads an open group the data lacks once, and keeps it as a level with no groups", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...GROUPED,
+        layout: "timeline",
+        open: ["/0:2026", "/0:2026/1:2027-01"],
+      });
+
+      expect(api.requests.groupPages).toHaveLength(2);
+      expect(
+        data.groups?.store.levels.get("/0:2026/1:2027-01")?.nodes,
+      ).toHaveLength(0);
+      expect(
+        data.groups === null
+          ? null
+          : findMissing(data.groups.store, ["/0:2026", "/0:2026/1:2027-01"], 4),
+      ).toStrictEqual({ events: [], parents: [] });
+    });
+
+    it("sends the bars' events while the tree is still being read, not after it", async () => {
+      const api = serveCalendarApi({ groupPagesDelay: 50 });
+
+      await loadCalendar({ ...GROUPED, layout: "month" });
+
+      expect(api.inFlight.groupPagesAtEventPage[0]).toBeGreaterThan(0);
+    });
+
+    it("fails the load when the groups could not be read", async () => {
+      serveCalendarApi({ groupPagesError: "The groups are down" });
+
+      await expect(
+        loadCalendar({ ...GROUPED, layout: "month" }),
+      ).rejects.toThrow("The groups are down");
+    });
+
+    it("fails the load once when the groups and the metrics both fail, with no read left unhandled", async () => {
+      serveCalendarApi({
+        groupPagesError: "The groups are down",
+        metricsError: "The metrics are down",
+      });
+
+      await expect(
+        loadCalendar({ ...GROUPED, layout: "charts" }),
+      ).rejects.toThrow(/are down/u);
+
+      // A failure the load did not wait for would surface as an unhandled rejection by now.
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
+    });
+
+    it("fails the load when the bars' events fail, with the groups read beside them", async () => {
+      const api = serveCalendarApi();
+
+      api.fail("The events are down");
+
+      await expect(
+        loadCalendar({ ...GROUPED, layout: "month" }),
+      ).rejects.toThrow("The events are down");
+    });
+
+    describe("the empty notice of a tree with no groups", () => {
+      it("names the filter when the filter emptied the groups and events were there without it", async () => {
+        serveCalendarApi({
+          events: createBusyEvents("2026-03-12T14:00:00.000Z", 3),
+        });
+
+        const data = await loadCalendar({
+          ...GROUPED,
+          filter: VENUS,
+          layout: "month",
+        });
+
+        expect(data.groups?.store.levels.get("")?.page.total).toBe(0);
+        expect(data.emptiness).toStrictEqual({ kind: "filter" });
+      });
+
+      it("names no match when there are no events at all in the days", async () => {
+        serveCalendarApi();
+
+        const data = await loadCalendar({
+          ...GROUPED,
+          filter: VENUS,
+          layout: "table",
+          "layout.date": "2026-05-10",
+        });
+
+        expect(data.emptiness).toStrictEqual({ kind: "match" });
+      });
+
+      it.each(["month", "timeline", "table", "charts", "totals"] as const)(
+        "names nothing for a %s whose top level has groups",
+        async (layout) => {
+          serveCalendarApi();
+
+          const data = await loadCalendar({ ...GROUPED, layout });
+
+          expect(data.emptiness).toBeNull();
+        },
+      );
+
+      it("names a month outside the data's range, as for any empty days", async () => {
+        serveCalendarApi();
+
+        const data = await loadCalendar({
+          ...GROUPED,
+          layout: "month",
+          "layout.date": "2026-09-10",
+        });
+
+        expect(data.emptiness).toMatchObject({ kind: "range" });
+      });
     });
   });
 });

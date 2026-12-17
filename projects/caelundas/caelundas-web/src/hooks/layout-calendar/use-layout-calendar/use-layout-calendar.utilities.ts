@@ -1,3 +1,4 @@
+import { toEventFilterInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import {
   getLayoutDays,
   toDays,
@@ -7,19 +8,22 @@ import { toGroupLevelsQuery } from "../../query-data/use-group-levels/use-group-
 
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
-import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type {
+  EventFilterGroupInput,
+  EventGroupLevelInput,
+} from "../../../graphql/generated/operations";
 import type { GridLayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { GroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.types";
 
 // 🌎 Public Functions
 
 /**
- * What the calendar's groups are read by: the days read, the filter, grouping and sort, counted days, and calendar-sized pages. None without a grouping.
+ * What the calendar's groups are read by, given the filter as the API reads it: the days read, the grouping and sort, counted days, and calendar-sized pages.
  */
-export function toCalendarQuery(
+export function toCalendarInputQuery(
   options: Readonly<{
     anchor: Date;
-    filter?: EventFilterQuery | undefined;
+    filter?: EventFilterGroupInput | null | undefined;
     grouping: readonly EventGroupLevelInput[];
     layout: GridLayoutName;
     sort?: readonly QuerySortLevel[] | undefined;
@@ -38,6 +42,24 @@ export function toCalendarQuery(
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
     sort,
+  });
+}
+
+/**
+ * What the calendar's groups are read by: the days read, the filter, grouping and sort, counted days, and calendar-sized pages. None without a grouping.
+ */
+export function toCalendarQuery(
+  options: Readonly<{
+    anchor: Date;
+    filter?: EventFilterQuery | undefined;
+    grouping: readonly EventGroupLevelInput[];
+    layout: GridLayoutName;
+    sort?: readonly QuerySortLevel[] | undefined;
+  }>,
+): GroupLevelsQuery {
+  return toCalendarInputQuery({
+    ...options,
+    filter: toEventFilterInput(options.filter),
   });
 }
 

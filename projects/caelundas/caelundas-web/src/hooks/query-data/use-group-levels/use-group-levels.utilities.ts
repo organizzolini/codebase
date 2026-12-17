@@ -1,11 +1,7 @@
-import {
-  toEventFilterInput,
-  toEventGroupingInput,
-} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { toEventGroupingInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 
 import { TOP_LEVEL } from "./use-group-levels.constants";
 
-import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventsReadQuery,
   GroupNodeRead,
@@ -14,7 +10,10 @@ import type {
   PageData,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
-import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type {
+  EventFilterGroupInput,
+  EventGroupLevelInput,
+} from "../../../graphql/generated/operations";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
@@ -213,7 +212,8 @@ export function toGroupLevelsQuery(
   options: Readonly<{
     days: readonly [string, string];
     extras: GroupLevelsQuery["extras"];
-    filter?: EventFilterQuery | undefined;
+    /** The filter as the API reads it: written by the caller, so its call stack is not under every read. */
+    filter?: EventFilterGroupInput | null | undefined;
     grouping: readonly EventGroupLevelInput[];
     /** The top level's page, from 1; the first when absent. */
     page?: number | undefined;
@@ -228,7 +228,7 @@ export function toGroupLevelsQuery(
     days: options.days,
     disabled: options.grouping.length === 0,
     extras: options.extras,
-    filter: toEventFilterInput(options.filter),
+    filter: options.filter ?? null,
     grouping: toEventGroupingInput(options.grouping),
     page: options.page ?? 1,
     pageSize: options.pageSize,

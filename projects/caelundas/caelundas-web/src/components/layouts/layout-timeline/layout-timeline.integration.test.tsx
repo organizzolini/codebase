@@ -295,7 +295,8 @@ describe("calendar timeline", () => {
         screen.queryAllByRole("button", { name: /^Mercury/u }),
       ).toHaveLength(0);
       expect(eventPages).toHaveLength(0);
-      expect(groupPages).toHaveLength(1);
+      // The route loader reads the top level once, and the layout reads it again until it takes the loader's tree.
+      expect(groupPages).toHaveLength(2);
       expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
     });
 

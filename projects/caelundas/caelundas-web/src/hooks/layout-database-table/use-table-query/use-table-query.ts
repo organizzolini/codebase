@@ -1,7 +1,6 @@
-import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
-import { toEventSelectInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
-import { toGroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.utilities";
-import { useRangeDates } from "../../query-data/use-range-dates/use-range-dates";
+import { toEventFilterInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+
+import { toTableQuery } from "./use-table-query.utilities";
 
 import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table";
 import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
@@ -20,25 +19,18 @@ export function useTableQuery(
     properties;
 
   // 🪝 Hooks
-  const { getRangeDates } = useRangeDates();
 
   // 🏗 Setup
-  const days = getRangeDates(anchor, lastDay);
-  const columnIds: string[] = [];
-
-  // A loop rather than a callback keeps the call stack shallow.
-  for (const column of columns) {
-    columnIds.push(column.id);
-  }
   // The read is named by its value, so it needs no stable identity.
-  const query = toGroupLevelsQuery({
-    days: [days.first, days.last],
-    extras: { columns: columnIds },
-    filter,
+  const query = toTableQuery({
+    anchor,
+    columnIds: properties.columns,
+    filter: toEventFilterInput(filter),
     grouping,
-    page: pageQuery?.page,
-    pageSize: pageQuery?.limit ?? DEFAULT_PAGE_SIZE,
-    select: toEventSelectInput(properties.columns, colorOf !== undefined),
+    hasColors: colorOf !== undefined,
+    lastDay,
+    pageQuery,
+    shown: columns,
     sort,
   });
 

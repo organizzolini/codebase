@@ -1,0 +1,240 @@
+import { describe, expect, it } from "vitest";
+
+import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
+import { toCalendarInputQuery } from "../../../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
+import { toTimelineInputQuery } from "../../../../../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
+import { toMetricInputQuery } from "../../../../../../../hooks/metrics/use-layout-metrics/use-layout-metrics.utilities";
+import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { toEventFilterInput } from "../data-api/events-api.utilities";
+import { parseCalendarDate } from "../data-days/calendar-days.utilities";
+
+import { planGroupTree } from "./calendar-group-plan.utilities";
+import { resolveTreeInputs } from "./calendar-reads.utilities";
+
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
+import type { CalendarSearch } from "../data-search/calendar-search.types";
+
+const ANCHOR = parseCalendarDate("2026-03-15", new Date());
+const GROUPING = [{ field: "year" }, { field: "month" }];
+const MARCH = { "layout.date": "2026-03-15" } as const;
+const METRICS = ["unique-names", "duration"];
+
+/** The tree a load plans for a link: its inputs, which read the catalog for a metric layout, then the plan. */
+async function plan(
+  search: CalendarSearch,
+  context: Readonly<{
+    filter?: ReturnType<typeof toEventFilterInput>;
+    grouping?: readonly EventGroupLevelInput[];
+  }> = {},
+): Promise<ReturnType<typeof planGroupTree>> {
+  serveCalendarApi();
+
+  const { inputs } = await resolveTreeInputs(search, {
+    anchor: ANCHOR,
+    facets: [],
+    filter: context.filter ?? null,
+    grouping: context.grouping ?? GROUPING,
+  });
+
+  return planGroupTree(search, inputs);
+}
+
+describe(planGroupTree, () => {
+  it.each([undefined, "month"] as const)(
+    "reads the month's tree by the month's query, to the last page, for %s",
+    async (layout) => {
+      const planned = await plan({ ...MARCH, layout });
+
+      expect(planned?.query).toStrictEqual(
+        toCalendarInputQuery({
+          anchor: ANCHOR,
+          filter: null,
+          grouping: GROUPING,
+          layout: "month",
+          sort: [],
+        }),
+      );
+      expect(planned?.query).toMatchObject({
+        extras: { days: true },
+        pageSize: 500,
+      });
+      expect(planned?.options.isEveryPage).toBe(true);
+    },
+  );
+
+  it("reads the timeline's tree by the timeline's query, over its scale, to the last page", async () => {
+    const planned = await plan({
+      ...MARCH,
+      layout: "timeline",
+      "layout.scale": "week",
+    });
+
+    expect(planned?.query).toStrictEqual(
+      toTimelineInputQuery({
+        anchor: ANCHOR,
+        filter: null,
+        grouping: GROUPING,
+        scale: "week",
+        sort: [],
+      }),
+    );
+    expect(planned?.options.isEveryPage).toBe(true);
+
+    const monthly = await plan({ ...MARCH, layout: "timeline" });
+
+    expect(monthly?.query).toStrictEqual(
+      toTimelineInputQuery({
+        anchor: ANCHOR,
+        filter: null,
+        grouping: GROUPING,
+        scale: "month",
+        sort: [],
+      }),
+    );
+  });
+
+  it("reads the table's tree by the table's query, with its columns, page and rows, to the first page", async () => {
+    const planned = await plan({
+      ...MARCH,
+      layout: "table",
+      limit: 25,
+      page: 2,
+      "select.columns": ["name", "duration"],
+    });
+
+    expect(planned?.query).toStrictEqual({
+      days: ["2026-03-01", "2026-03-31"],
+      disabled: false,
+      extras: { columns: ["group", "name", "duration"] },
+      filter: null,
+      grouping: { levels: GROUPING },
+      page: 2,
+      pageSize: 25,
+      select: { columns: ["name", "duration"] },
+      sort: undefined,
+    });
+    expect(planned?.options.isEveryPage).toBe(false);
+  });
+
+  it("selects every tag for the table's colors only while they are on, and counts the default columns when the link names none", async () => {
+    const planned = await plan({
+      ...MARCH,
+      layout: "table",
+      "layout.colors": false,
+    });
+
+    expect(planned?.query.select).toStrictEqual({
+      columns: ["name", "start", "end"],
+      tags: [],
+    });
+    expect(planned?.query.extras).toStrictEqual({
+      columns: ["group", "name", "start", "end"],
+    });
+  });
+
+  it.each(["charts", "totals"] as const)(
+    "reads the %s tree by the metric query, over the days to the last the link names, to the first page",
+    async (layout) => {
+      const planned = await plan({
+        ...MARCH,
+        layout,
+        "layout.end": "2026-03-20",
+        "select.metrics": METRICS,
+      });
+
+      expect(planned?.query).toStrictEqual(
+        toMetricInputQuery({
+          compare: false,
+          days: ["2026-03-15", "2026-03-20"],
+          filter: null,
+          grouping: GROUPING,
+          readMetrics: METRICS,
+          sort: [],
+        }),
+      );
+      expect(planned?.query).toMatchObject({
+        extras: { compareToPrevious: false, metrics: METRICS },
+        pageSize: 500,
+      });
+      expect(planned?.options.isEveryPage).toBe(false);
+    },
+  );
+
+  it("compares only when the link compares and the grouping allows", async () => {
+    const compared = {
+      ...MARCH,
+      layout: "totals",
+      "layout.compare": true,
+      "select.metrics": METRICS,
+    } as const;
+
+    const comparable = await plan(compared, {
+      grouping: [{ field: "weekday" }],
+    });
+    const incomparable = await plan(compared);
+
+    expect(comparable?.query.extras).toMatchObject({ compareToPrevious: true });
+    expect(incomparable?.query.extras).toMatchObject({
+      compareToPrevious: false,
+    });
+  });
+
+  it("reads by the filter as the API's input and the sorts it orders, none by a metric", async () => {
+    const filter = toEventFilterInput(EMPTY_EVENT_FILTER);
+    const search: CalendarSearch = {
+      ...MARCH,
+      layout: "month",
+      sort: [
+        { direction: "asc", key: "name" },
+        { direction: "desc", key: "metric", metric: "events" },
+      ],
+    };
+    const planned = await plan(search, { filter });
+
+    expect(planned?.query.filter).toStrictEqual(filter);
+    expect(planned?.query.sort).toHaveLength(1);
+  });
+
+  it.each(["week", "day"] as const)(
+    "reads no tree for the %s",
+    async (layout) => {
+      await expect(plan({ ...MARCH, layout })).resolves.toBeNull();
+    },
+  );
+
+  it.each(["month", "timeline", "table", "charts", "totals"] as const)(
+    "reads no tree for the %s without a grouping",
+    async (layout) => {
+      await expect(
+        plan({ ...MARCH, layout }, { grouping: [] }),
+      ).resolves.toBeNull();
+    },
+  );
+
+  describe("the open groups", () => {
+    const OPEN = ["/0:2026", "2026-03-04/0:2026/1:2026-03"];
+
+    it("holds the groups open on a day for the month alone, which draws them there", async () => {
+      const month = await plan({ ...MARCH, layout: "month", open: OPEN });
+      const table = await plan({ ...MARCH, layout: "table", open: OPEN });
+      const timeline = await plan({ ...MARCH, layout: "timeline", open: OPEN });
+
+      expect(month?.options.open).toStrictEqual([
+        "/0:2026",
+        "/0:2026/1:2026-03",
+      ]);
+      expect(table?.options.open).toStrictEqual(["/0:2026"]);
+      expect(timeline?.options.open).toStrictEqual(["/0:2026"]);
+    });
+
+    it("leaves out a group whose parent the link does not hold open, which the page never seeds", async () => {
+      const planned = await plan({
+        ...MARCH,
+        layout: "month",
+        open: ["/0:2026/1:2026-03"],
+      });
+
+      expect(planned?.options.open).toStrictEqual([]);
+    });
+  });
+});

@@ -5,6 +5,7 @@ import type {
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
 import type { MetricsData } from "../data-api/events-api.types";
+import type { AskedLinks } from "./calendar-follow.types";
 import type { EventsDataset } from "./calendar-records.types";
 
 // 🔐 Private Constants
@@ -39,3 +40,12 @@ export const CACHED_READS = 24;
 // change to the link that leaves it the same, such as one to the backdrop's
 // `skyfield.*` keys, has nothing for the loader to reload.
 export const loadedKeys = { current: "" };
+
+// The links asked for and the loader run in progress, so a link
+// that arrives while a load runs, which the router hands the running load's
+// answer to, is read by that load before it returns.
+export const askedLinks: AskedLinks = {
+  count: 0,
+  link: undefined,
+  run: undefined,
+};
