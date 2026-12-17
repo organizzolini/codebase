@@ -252,4 +252,153 @@ describe(TagsService, () => {
     expect(offered[0]?.tag.id).toBe("sign");
     expect(offered[0]?.children[0]?.tag.id).toBe("sign_zodiac");
   });
+
+  it("labels same-named tags apart using each tag's primary-path parent", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([
+      {
+        children: [
+          {
+            children: [
+              {
+                id: "0199b1a0-0000-7000-8000-000000000021",
+                key: "planetary_synodic_conjunction",
+                name: "Conjunction",
+              },
+            ],
+            id: "0199b1a0-0000-7000-8000-000000000020",
+            key: "planetary_synodic",
+            name: "Synodic",
+          },
+        ],
+        id: "0199b1a0-0000-7000-8000-000000000019",
+        key: "planetary",
+        name: "Planetary",
+        rank: 1,
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                children: [
+                  {
+                    id: "0199b1a0-0000-7000-8000-000000000025",
+                    key: "aspect_simple_major_conjunction",
+                    name: "Conjunction",
+                  },
+                ],
+                id: "0199b1a0-0000-7000-8000-000000000024",
+                key: "aspect_simple_major",
+                name: "Major",
+              },
+            ],
+            id: "0199b1a0-0000-7000-8000-000000000023",
+            key: "aspect_simple",
+            name: "Simple",
+          },
+        ],
+        id: "0199b1a0-0000-7000-8000-000000000022",
+        key: "aspect",
+        name: "Aspect",
+        rank: 2,
+      },
+    ]);
+    const facets = instance.toFacets(instance.toFacetRows(index));
+
+    expect(facets[0]?.values).toMatchObject([
+      { id: "planetary_synodic", label: "Synodic", name: "Synodic" },
+      {
+        id: "planetary_synodic_conjunction",
+        label: "Synodic Conjunction",
+        name: "Conjunction",
+      },
+    ]);
+    expect(facets[1]?.values).toMatchObject([
+      { id: "aspect_simple", label: "Simple", name: "Simple" },
+      { id: "aspect_simple_major", label: "Major", name: "Major" },
+      {
+        id: "aspect_simple_major_conjunction",
+        label: "Major Conjunction",
+        name: "Conjunction",
+      },
+    ]);
+  });
+
+  it("labels a unique tag by its name even when it sits under two parents", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([SIGN, ZODIAC]);
+    const facets = instance.toFacets(instance.toFacetRows(index));
+
+    expect(facets[0]?.values).toMatchObject([
+      { id: "aries", label: "Aries", name: "Aries" },
+      { id: "taurus", label: "Taurus", name: "Taurus" },
+    ]);
+    expect(facets[1]?.values).toMatchObject([
+      { id: "aries", label: "Aries", name: "Aries" },
+      { id: "taurus", label: "Taurus", name: "Taurus" },
+    ]);
+  });
+
+  it("walks further up primary paths when same-named tags share their immediate parent", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([
+      {
+        children: [
+          {
+            children: [
+              { id: "sign-full", key: "sign_transit_full", name: "Full" },
+            ],
+            id: "sign-transit",
+            key: "sign_transit",
+            name: "Transit",
+          },
+        ],
+        id: "sign-root",
+        key: "sign",
+        name: "Sign",
+        rank: 1,
+      },
+      {
+        children: [
+          {
+            children: [
+              { id: "house-full", key: "house_transit_full", name: "Full" },
+            ],
+            id: "house-transit",
+            key: "house_transit",
+            name: "Transit",
+          },
+        ],
+        id: "house-root",
+        key: "house",
+        name: "House",
+        rank: 2,
+      },
+      {
+        children: [{ id: "transit-child", key: "transit_span", name: "Span" }],
+        id: "transit-root",
+        key: "transit",
+        name: "Transit",
+        rank: 3,
+      },
+    ]);
+    const facets = instance.toFacets(instance.toFacetRows(index));
+
+    expect(facets[0]?.values).toMatchObject([
+      { id: "sign_transit", label: "Sign Transit", name: "Transit" },
+      { id: "sign_transit_full", label: "Sign Full", name: "Full" },
+    ]);
+    expect(facets[1]?.values).toMatchObject([
+      { id: "house_transit", label: "House Transit", name: "Transit" },
+      { id: "house_transit_full", label: "House Full", name: "Full" },
+    ]);
+    expect(index.nodes.get("transit-root")).toMatchObject({
+      label: "Transit",
+      name: "Transit",
+    });
+  });
 });

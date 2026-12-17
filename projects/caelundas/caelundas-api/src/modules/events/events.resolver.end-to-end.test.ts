@@ -391,6 +391,78 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
         ),
       ).toBe(false);
     });
+
+    it("labels same-named tags apart in tagRoots without counting a multi-parent tag twice", async () => {
+      expect.hasAssertions();
+
+      const repository = tagRepository(application.database.dataSource);
+      const planetary = await repository.save({
+        name: "Planetary",
+        slug: "planetary",
+      });
+      const synodic = await repository.save({
+        name: "Synodic",
+        parent: planetary,
+        slug: "synodic",
+      });
+
+      await repository.save({
+        name: "Conjunction",
+        parent: synodic,
+        slug: "conjunction",
+      });
+
+      const aspect = await repository.findOneByOrFail({ key: "aspect" });
+      const simple = await repository.save({
+        name: "Simple",
+        parent: aspect,
+        slug: "simple",
+      });
+      const major = await repository.save({
+        name: "Major",
+        parent: simple,
+        slug: "major",
+      });
+
+      await repository.save({
+        name: "Conjunction",
+        parent: major,
+        slug: "conjunction",
+      });
+      await refreshTagViews(application.database);
+
+      const { tagRoots } = (await query(`
+        { tagRoots { name values { id name label path } } }
+      `)) as {
+        tagRoots: {
+          name: string;
+          values: { id: string; label: string; name: string; path: string }[];
+        }[];
+      };
+      const planetaryRoot = tagRoots.find(({ name }) => name === "Planetary");
+      const aspectRoot = tagRoots.find(({ name }) => name === "Aspect");
+      const planetRoot = tagRoots.find(({ name }) => name === "Planet");
+      const beneficRoot = tagRoots.find(({ name }) => name === "Benefic");
+
+      expect(planetaryRoot?.values).toContainEqual({
+        id: "planetary_synodic_conjunction",
+        label: "Synodic Conjunction",
+        name: "Conjunction",
+        path: "Synodic / Conjunction",
+      });
+      expect(aspectRoot?.values).toContainEqual({
+        id: "aspect_simple_major_conjunction",
+        label: "Major Conjunction",
+        name: "Conjunction",
+        path: "Simple / Major / Conjunction",
+      });
+      expect(
+        planetRoot?.values.find(({ name }) => name === "Mars")?.label,
+      ).toBe("Mars");
+      expect(
+        beneficRoot?.values.find(({ name }) => name === "Mars")?.label,
+      ).toBe("Mars");
+    });
   });
 
   it("rejects the query for the whole group tree, which pages of groups replaced", async () => {

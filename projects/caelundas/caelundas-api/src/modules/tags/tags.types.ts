@@ -23,6 +23,7 @@ export interface FacetRow {
   isSelectable: boolean;
   isSortable: boolean;
   key: string;
+  label: string;
   name: string;
   note: null | string;
   parentId: null | string;
@@ -70,6 +71,7 @@ export interface TagNode {
   isSelectable: boolean;
   isSortable: boolean;
   key: string;
+  label: string;
   name: string;
   note: null | string;
   rank: number;

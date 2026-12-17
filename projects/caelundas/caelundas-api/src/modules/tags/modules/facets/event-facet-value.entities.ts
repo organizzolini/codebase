@@ -64,6 +64,12 @@ export class EventFacetValueEntity {
   })
   isSortable!: boolean;
 
+  @Field(() => String, {
+    description:
+      "The tag's label, prefixed with its primary parent's name when another tag shares its name.",
+  })
+  label!: string;
+
   @Field(() => String, { description: "The tag's own label." })
   name!: string;
 

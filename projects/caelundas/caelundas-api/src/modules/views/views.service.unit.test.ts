@@ -36,6 +36,7 @@ function facet(
       isGroupable: true,
       isSelectable: true,
       isSortable: true,
+      label: path.split(" / ").at(-1) ?? path,
       name: path.split(" / ").at(-1) ?? path,
       note: null,
       path,

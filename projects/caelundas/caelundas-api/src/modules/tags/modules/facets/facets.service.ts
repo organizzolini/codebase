@@ -82,6 +82,7 @@ export class FacetsService {
       isGroupable: row.isGroupable,
       isSelectable: row.isSelectable,
       isSortable: row.isSortable,
+      label: row.label,
       name: row.name,
       note: row.note,
       path: row.pathBelowRoot,

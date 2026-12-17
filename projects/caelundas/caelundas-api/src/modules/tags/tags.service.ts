@@ -71,6 +71,41 @@ export class TagsService {
   }
 
   /**
+   * Labels tags that share a name using the nearest primary-path ancestor that tells them apart.
+   */
+  private labelDuplicates(
+    primary: ReadonlyMap<string, TagPath>,
+  ): Map<string, string> {
+    const byName = new Map<
+      string,
+      { ancestors: string[]; name: string; tagId: string }[]
+    >();
+
+    for (const path of primary.values()) {
+      const ancestors = path.path
+        .split(PATH_SEPARATOR)
+        .slice(0, -1)
+        .toReversed();
+      const group = byName.get(path.name) ?? [];
+
+      group.push({ ancestors, name: path.name, tagId: path.tagId });
+      byName.set(path.name, group);
+    }
+
+    const labels = new Map<string, string>();
+
+    for (const group of byName.values()) {
+      if (group.length > 1) {
+        for (const entry of group) {
+          labels.set(entry.tagId, this.pickLabel(entry, group));
+        }
+      }
+    }
+
+    return labels;
+  }
+
+  /**
    * Moves Element, Modality and Polarity, listed beside Zodiac, inside it after its signs; without Zodiac, unchanged.
    */
   private nestDimensions(facets: readonly Facet[]): Facet[] {
@@ -95,6 +130,28 @@ export class TagsService {
     kept[index] = { ...zodiac, children: [...zodiac.children, ...moved] };
 
     return kept;
+  }
+
+  /**
+   * Picks the nearest primary-path ancestor whose name differs from every colliding tag's.
+   */
+  private pickLabel(
+    entry: { ancestors: readonly string[]; name: string },
+    group: readonly { ancestors: readonly string[]; name: string }[],
+  ): string {
+    let chosen = entry.ancestors[0];
+    let peers = group.filter((other) => other !== entry);
+
+    for (const [step, ancestor] of entry.ancestors.entries()) {
+      chosen = ancestor;
+      peers = peers.filter((other) => other.ancestors[step] === ancestor);
+
+      if (peers.length === 0) {
+        break;
+      }
+    }
+
+    return chosen === undefined ? entry.name : `${chosen} ${entry.name}`;
   }
 
   /**
@@ -125,6 +182,7 @@ export class TagsService {
         isSelectable: node.isSelectable,
         isSortable: node.isSortable,
         key: node.key,
+        label: node.name,
         name: node.name,
         note: node.note ?? null,
         rank: node.rank,
@@ -272,6 +330,12 @@ export class TagsService {
       }
     }
 
+    const labels = this.labelDuplicates(primary);
+
+    for (const node of found.nodes.values()) {
+      node.label = labels.get(node.id) ?? node.name;
+    }
+
     return {
       ancestors: found.ancestors,
       children: new Map([...found.children].map(([id, ids]) => [id, [...ids]])),
@@ -379,6 +443,7 @@ export class TagsService {
           isSelectable: node.isSelectable,
           isSortable: node.isSortable,
           key: node.key,
+          label: node.label,
           name: node.name,
           note: node.note,
           parentId: path.parentId,

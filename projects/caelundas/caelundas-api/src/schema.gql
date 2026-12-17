@@ -108,6 +108,11 @@ type EventFacetValue {
   """
   isSortable: Boolean!
 
+  """
+  The tag's label, prefixed with its primary parent's name when another tag shares its name.
+  """
+  label: String!
+
   """The tag's own label."""
   name: String!
 

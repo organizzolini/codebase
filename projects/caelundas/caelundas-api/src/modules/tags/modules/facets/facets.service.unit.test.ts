@@ -20,6 +20,7 @@ function row(
     isSelectable: true,
     isSortable: true,
     key: fields.id,
+    label: fields.name,
     note: null,
     parentId: null,
     parentPath: null,
@@ -63,6 +64,7 @@ describe(FacetsService, () => {
       icon: "orb",
       id: "0199b1a0-0000-7000-8000-000000000001",
       key: "body_planet_mars",
+      label: "Planet Mars",
       name: "Mars",
     });
 
@@ -77,7 +79,11 @@ describe(FacetsService, () => {
       name: "Mars",
       slug: "mars",
     });
-    expect(service.toFacetValue(mars, undefined).id).toBe("body_planet_mars");
+    expect(service.toFacetValue(mars, undefined)).toMatchObject({
+      id: "body_planet_mars",
+      label: "Planet Mars",
+      name: "Mars",
+    });
   });
 
   it("names the other parents a tag sits under, sorted", () => {
