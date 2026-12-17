@@ -46,14 +46,15 @@ function countTags(picked: number, beneath: number): string {
 }
 
 /**
- * The names the paths of the rows all begin with, from beneath the root.
+ * The names the paths above the rows all begin with, from beneath the root, so no row is its own shared tag.
  */
 function findCommonPath(rows: readonly FacetValueFieldsFragment[]): string[] {
   const [first, ...rest] = rows;
-  const common = first === undefined ? [] : first.path.split(" / ");
+  const common =
+    first === undefined ? [] : first.path.split(" / ").slice(0, -1);
 
   for (const row of rest) {
-    const names = row.path.split(" / ");
+    const names = row.path.split(" / ").slice(0, -1);
     let shared = 0;
 
     while (
@@ -90,37 +91,20 @@ function includeRoot(
 }
 
 /**
- * What a facet says of several tags: parents by name, then leaves by name or count and plural.
+ * Several tags as a count and their nearest shared tag's plural, out of its leaves, or of their siblings when a parent is picked.
  */
 function labelRows(
   field: Pick<EventGroupField, "label" | "values">,
   rows: readonly FacetValueFieldsFragment[],
 ): string {
-  const { leaves, parents } = splitRows(
-    rows,
-    new Set(listLeafIds(field.values, "")),
-  );
-  const [only] = leaves;
-
-  if (only === undefined) {
-    return parents.join(", ");
-  }
-
-  if (leaves.length === 1) {
-    return [...parents, only.name].join(", ");
-  }
-
-  const above = findCommonPath(leaves).join(" / ");
+  const leafIds = new Set(listLeafIds(field.values, ""));
+  const above = findCommonPath(rows).join(" / ");
   const parent = field.values.find((value) => value.path === above);
-  const count = countTags(
-    leaves.length,
-    listLeafIds(field.values, above).length,
-  );
+  const beneath = rows.every((row) => leafIds.has(row.id))
+    ? listLeafIds(field.values, above).length
+    : listSiblingIds(field, rows).length;
 
-  return [
-    ...parents,
-    `${count} ${pluralize(parent?.name ?? field.label)}`,
-  ].join(", ");
+  return `${countTags(rows.length, beneath)} ${pluralize(parent?.name ?? field.label)}`;
 }
 
 /**
@@ -206,6 +190,27 @@ function listParentRows(
 }
 
 /**
+ * The ids of the tags beside each row, its own among them: its parent's children, or the root's.
+ */
+function listSiblingIds(
+  field: Pick<EventGroupField, "values">,
+  rows: readonly FacetValueFieldsFragment[],
+): string[] {
+  const siblings = new Set<string>();
+
+  for (const row of rows) {
+    const above = row.path.split(" / ").slice(0, -1).join(" / ");
+    const parent = field.values.find((value) => value.path === above);
+
+    for (const id of listChildTags(field, parent?.id)) {
+      siblings.add(id);
+    }
+  }
+
+  return [...siblings];
+}
+
+/**
  * The row of each tag asked for, in tree order, a tag under several parents by its shortest path.
  */
 function pickShortestRows(
@@ -239,36 +244,6 @@ function pluralize(word: string): string {
   return /[b-df-hj-np-tv-z]y$/i.test(word)
     ? `${word.slice(0, -1)}ies`
     : `${word}s`;
-}
-
-/**
- * The rows split into leaves and the names of the parents picked; a parent beneath another picked is left to the tooltip.
- */
-function splitRows(
-  rows: readonly FacetValueFieldsFragment[],
-  leafIds: ReadonlySet<string>,
-): { leaves: FacetValueFieldsFragment[]; parents: string[] } {
-  const leaves: FacetValueFieldsFragment[] = [];
-  const parents: string[] = [];
-
-  for (const row of rows) {
-    if (leafIds.has(row.id)) {
-      leaves.push(row);
-      continue;
-    }
-
-    let covered = false;
-
-    for (const other of rows) {
-      covered ||= other !== row && row.path.startsWith(`${other.path} / `);
-    }
-
-    if (!covered) {
-      parents.push(row.name);
-    }
-  }
-
-  return { leaves, parents };
 }
 
 /**

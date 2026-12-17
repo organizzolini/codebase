@@ -52,6 +52,13 @@ const ALL_FACETS: FacetFieldsFragment[] = [
         name: "Major",
         path: "Simple / Major",
       }),
+      facetValue({
+        count: 4,
+        depth: 3,
+        id: "trine",
+        name: "Trine",
+        path: "Simple / Major / Trine",
+      }),
     ],
   }),
   facet({
@@ -344,20 +351,19 @@ describe(useViewStrip, () => {
     it("keeps the views whose tags the data has, then All Events", () => {
       expect(views.map((view) => view.id)).toStrictEqual([
         "aspects",
-        "aspects-by-body",
         "lunar",
         "all-events",
       ]);
     });
 
-    it("filters to the tags, groups by the kinds the data has and sorts by the root's order", () => {
+    it("filters to the tags, groups by the patterns the data has and sorts by the root's order", () => {
       expect(views[0]).toMatchObject({
         filter: {
           rules: [
             { operator: "is_any_of", path: ["tag:aspect"], value: ["simple"] },
           ],
         },
-        group: [{ field: "tag:aspect", tags: ["major"] }],
+        group: [{ field: "tag:aspect", tags: ["trine"] }],
         sort: [{ direction: "asc", key: "tag", tag: "tag:aspect" }],
       });
     });
@@ -637,7 +643,6 @@ describe(useViewStrip, () => {
 
     expect(result.current.menu.items.map((item) => item.label)).toStrictEqual([
       "Aspects",
-      "Aspects by Body",
       "Lunar",
       "All Events",
     ]);

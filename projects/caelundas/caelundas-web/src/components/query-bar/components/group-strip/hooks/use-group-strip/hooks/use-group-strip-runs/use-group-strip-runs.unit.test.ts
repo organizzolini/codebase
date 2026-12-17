@@ -241,15 +241,13 @@ describe(useGroupStripRuns, () => {
         );
       });
 
-      it("names a parent picked itself beside the leaves, and counts no tag between", () => {
-        expect(labelGroupRun(run(every), FIELDS)).toBe(
-          "Simple, Compound, 2 Aspects",
-        );
+      it("counts picked parents out of the tags beside them, never as their own plural", () => {
+        expect(labelGroupRun(run(every), FIELDS)).toBe("5 Aspects");
         expect(
           labelGroupRun(run(["simple", "major", "conjunct"]), FIELDS),
-        ).toBe("Simple, Conjunct");
+        ).toBe("3 of 4 Aspects");
         expect(labelGroupRun(run(["compound", "stellium"]), FIELDS)).toBe(
-          "Compound, Stellium",
+          "2 of 3 Aspects",
         );
       });
 

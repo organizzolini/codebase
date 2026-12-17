@@ -175,13 +175,91 @@ describe(useEventGroupTags, () => {
         expect(summarizeTags(lunar, ["phase"]).label).toBe("Phase");
       });
 
-      it("names a parent picked itself beside the leaves picked", () => {
+      it("counts picked parents out of the tags beside them, as leaves are counted", () => {
+        const [aspect] = createEventGroupFields([
+          facet({
+            id: "aspect",
+            name: "Aspect",
+            values: [
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "simple",
+                name: "Simple",
+                path: "Simple",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "major",
+                name: "Major",
+                path: "Simple / Major",
+              }),
+              facetValue({
+                count: 1,
+                depth: 3,
+                id: "trine",
+                name: "Trine",
+                path: "Simple / Major / Trine",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "minor",
+                name: "Minor",
+                path: "Simple / Minor",
+              }),
+              facetValue({
+                count: 1,
+                depth: 3,
+                id: "quintile",
+                name: "Quintile",
+                path: "Simple / Minor / Quintile",
+              }),
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "compound",
+                name: "Compound",
+                path: "Compound",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "triple",
+                name: "Triple",
+                path: "Compound / Triple",
+              }),
+              facetValue({
+                count: 1,
+                depth: 3,
+                id: "yod",
+                name: "Yod",
+                path: "Compound / Triple / Yod",
+              }),
+            ],
+          }),
+        ]);
+
+        if (aspect === undefined) {
+          throw new Error("The fixture has a field.");
+        }
+
+        expect(
+          summarizeTags(aspect, ["major", "minor", "triple"]),
+        ).toMatchObject({
+          label: "3 Aspects",
+          names: ["Major", "Minor", "Triple"],
+        });
+        expect(summarizeTags(aspect, ["major", "triple"]).label).toBe(
+          "2 of 3 Aspects",
+        );
+        expect(summarizeTags(BODY, ["inner", "neptune"]).label).toBe(
+          "2 Planets",
+        );
         expect(
           summarizeTags(BODY, ["planet", "jupiter", "neptune"]).label,
-        ).toBe("Planet, 2 Bodies");
-        expect(summarizeTags(BODY, ["inner", "neptune"]).label).toBe(
-          "Inner, Neptune",
-        );
+        ).toBe("3 of 5 Bodies");
       });
 
       it("lists the leaves under each tag, once", () => {
