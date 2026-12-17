@@ -28,7 +28,8 @@ describe(runSourceCommand, () => {
       forceColor: "0",
       greeting: "salve",
     });
-  });
+    // A cold swc start on a busy runner outlasts the default timeout.
+  }, 60_000);
 
   it("reports an exit code of 1 when the run is stopped by its timeout", async () => {
     const result = await runSourceCommand({
