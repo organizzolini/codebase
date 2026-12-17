@@ -311,7 +311,7 @@ export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
     DAILY_CYCLES.map(([name, points]): [string, TagMap] => {
       const cycle: TagPath = [
         TAG_ROOT.daily,
-        name.replaceAll(/^Daily | Cycle$/gu, ""),
+        name.replace(/^Daily /u, "").replace(/ Cycle$/u, ""),
       ];
       return [
         name,
