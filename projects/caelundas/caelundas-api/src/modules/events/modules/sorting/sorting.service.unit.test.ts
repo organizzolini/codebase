@@ -62,23 +62,6 @@ describe(SortingService, () => {
     expect(instance).toBeInstanceOf(SortingService);
   });
 
-  it("offers the sort facets of the tags the isSortable flag allows", async () => {
-    expect.hasAssertions();
-
-    const { service, tags } = await create();
-    const index = await createTagIndex([SIGN, HIDDEN]);
-    const facets = service.facets(tags.toFacetRows(index));
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Sign"]);
-    expect(facets[0]?.operation).toBe("sort");
-    expect(facets[0]?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Zodiac",
-    ]);
-    expect(
-      facets[0]?.children[0]?.children.map((child) => child.tag.name),
-    ).toStrictEqual(["Element", "Polarity"]);
-  });
-
   describe("sanitize", () => {
     it("is no levels for no sort", async () => {
       expect.hasAssertions();

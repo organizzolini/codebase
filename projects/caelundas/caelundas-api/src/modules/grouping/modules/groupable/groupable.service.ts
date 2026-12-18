@@ -4,12 +4,12 @@ import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calend
 import { TagsService } from "../../../tags/tags.service";
 import { ALL_TAGS_FIELD } from "../../grouping.constants";
 
-import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
+import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevelEntity } from "../../event-group-level.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the isGroupable and isDefaultGroup flags: it drops, silently, the tags the Group menu leaves out, and offers the rest as group facets.
+ * Reads the isGroupable flag: it drops, silently, the tags the Group menu leaves out.
  */
 @Injectable()
 export class GroupableService {
@@ -68,23 +68,6 @@ export class GroupableService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * The facets an event is grouped by when no level is picked.
-   */
-  public defaultFacets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(
-      rows.filter((row) => row.isDefaultGroup),
-      "group",
-    );
-  }
-
-  /**
-   * The group facets: the tag roots the flag offers, with the tags beneath them.
-   */
-  public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "group");
-  }
 
   /**
    * One level without the tags a menu leaves out, or nothing when it names only such tags.

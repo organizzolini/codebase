@@ -10,10 +10,8 @@ import { FACET_FLAGS, PATH_SEPARATOR, RANK_WIDTH } from "./tags.constants";
 import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
 import type { RankedName } from "./modules/natural-order/natural-order.types";
 import type {
-  Facet,
   FacetOperation,
   FacetRow,
-  FacetTag,
   TagIndex,
   TagNode,
   TagPath,
@@ -25,8 +23,8 @@ import type {
 } from "@codebase/persistence";
 
 /**
- * Owns the tag graph's reading: the index of every tag and path, the facet
- * rows it makes, and the facet a tag and an operation make.
+ * Owns the tag graph's reading: the index of every tag and path, and the facet
+ * rows and facets it makes.
  */
 @Injectable()
 export class TagsService {
@@ -43,38 +41,6 @@ export class TagsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Groups offered depth-1 and depth-2 rows by their parent id.
-   */
-  private collectOffered(
-    rows: readonly FacetRow[],
-    operation: FacetOperation,
-  ): {
-    nested: Map<string, FacetRow[]>;
-    roots: FacetRow[];
-    steps: Map<string, FacetRow[]>;
-  } {
-    const roots: FacetRow[] = [];
-    const steps = new Map<string, FacetRow[]>();
-    const nested = new Map<string, FacetRow[]>();
-
-    for (const row of rows) {
-      if (!row[FACET_FLAGS[operation]]) {
-        continue;
-      }
-
-      if (row.depth === 0) {
-        roots.push(row);
-      } else if (row.depth === 1) {
-        steps.set(row.rootId, [...(steps.get(row.rootId) ?? []), row]);
-      } else if (row.depth === 2 && row.parentId !== null) {
-        nested.set(row.parentId, [...(nested.get(row.parentId) ?? []), row]);
-      }
-    }
-
-    return { nested, roots, steps };
-  }
 
   /**
    * Each tag's parents, by id, with the path of one appearance of each.
@@ -154,18 +120,6 @@ export class TagsService {
   }
 
   /**
-   * Sorts sibling rows in their ranked tree order.
-   */
-  private rankRows(rows: readonly FacetRow[]): FacetRow[] {
-    return rows.toSorted((left, right) =>
-      this.naturalOrder.compareRankedPaths(
-        this.naturalOrder.toRankedLevels(left.tagRank),
-        this.naturalOrder.toRankedLevels(right.tagRank),
-      ),
-    );
-  }
-
-  /**
    * Records every node, key and path beneath one root's tree.
    */
   private recordTree(
@@ -221,6 +175,7 @@ export class TagsService {
     const path: TagPath = {
       branchId: parent === null ? null : (parent.branchId ?? node.id),
       depth: parent === null ? 0 : parent.depth + 1,
+      ids: parent === null ? [node.id] : [...parent.ids, node.id],
       name: node.name,
       parentId: parent?.tagId ?? null,
       path:
@@ -360,47 +315,12 @@ export class TagsService {
   }
 
   /**
-   * Each tag's name by its id.
+   * Each tag's disambiguated display name by its id.
    */
   public nameTags(index: TagIndex): Map<string, string> {
     return new Map(
-      [...index.nodes.values()].map((node) => [node.id, node.name]),
+      [...index.nodes.values()].map((node) => [node.id, node.label]),
     );
-  }
-
-  /**
-   * The facets of one operation: each offered root, its offered children, and any offered grandchildren beneath each child.
-   */
-  public offer(rows: readonly FacetRow[], operation: FacetOperation): Facet[] {
-    const { nested, roots, steps } = this.collectOffered(rows, operation);
-    const facets: Facet[] = [];
-
-    for (const root of this.facets.rankRoots(roots)) {
-      const children = this.rankRows(steps.get(root.id) ?? []).map((step) =>
-        this.pair(
-          this.facets.toFacetTag(step),
-          operation,
-          this.rankRows(nested.get(step.id) ?? []).map((child) =>
-            this.pair(this.facets.toFacetTag(child), operation),
-          ),
-        ),
-      );
-
-      facets.push(this.pair(this.facets.toFacetTag(root), operation, children));
-    }
-
-    return facets;
-  }
-
-  /**
-   * Pairs a tag with an operation, the nested facets beneath it if any.
-   */
-  public pair(
-    tag: FacetTag,
-    operation: FacetOperation,
-    children: readonly Facet[] = [],
-  ): Facet {
-    return { children, operation, tag };
   }
 
   /**

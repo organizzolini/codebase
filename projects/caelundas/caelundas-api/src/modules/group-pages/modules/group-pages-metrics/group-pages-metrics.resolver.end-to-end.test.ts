@@ -290,7 +290,7 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect(previews?.[0]?.values).toStrictEqual(
       await measure(base["retrograde"]?.key ?? null),
     );
-    expect(find(page, "Moon").previews).toStrictEqual([]);
+    expect(find(page, "Planet Moon").previews).toStrictEqual([]);
   });
 
   it("includes a group only the previous days had, with no events, when compared", async () => {

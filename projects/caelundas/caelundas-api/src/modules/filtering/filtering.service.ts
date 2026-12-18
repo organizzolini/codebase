@@ -145,7 +145,9 @@ export class FilteringService {
       new Set(known.filter((tagId) => event.allTagIds.has(tagId))).size;
 
     if (operator === TAG_OPERATORS.hasAllOf) {
-      return (event) => matched(event) === tagKeys.length;
+      const required = new Set(tagKeys).size;
+
+      return (event) => matched(event) === required;
     }
 
     return operator === TAG_OPERATORS.isAnyOf ||

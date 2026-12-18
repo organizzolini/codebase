@@ -74,42 +74,6 @@ describe(SelectingService, () => {
     expect(instance).toBeInstanceOf(SelectingService);
   });
 
-  it("offers the select facets of the tags the isSelectable flag allows, with offered nested children from the tag graph", async () => {
-    expect.hasAssertions();
-
-    const built = await build([
-      { id: "sign", name: "Sign" },
-      { flags: { isSelectable: false }, id: "hidden", name: "Hidden" },
-      {
-        children: [
-          {
-            children: [
-              { id: "element", name: "Element", rank: 1 },
-              { id: "polarity", name: "Polarity", rank: 2 },
-            ],
-            id: "zodiac",
-            name: "Zodiac",
-            rank: 1,
-          },
-        ],
-        id: "astro",
-        name: "Astro",
-        rank: 1,
-      },
-    ]);
-    const facets = built.service.facets(built.tags.toFacetRows(built.index));
-    const astro = facets.find((facet) => facet.tag.name === "Astro");
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
-      "Astro",
-      "Sign",
-    ]);
-    expect(astro?.operation).toBe("select");
-    expect(
-      astro?.children[0]?.children.map((child) => child.tag.name),
-    ).toStrictEqual(["Element", "Polarity"]);
-  });
-
   describe("sanitize", () => {
     it("selects everything for no selection", () => {
       expect.hasAssertions();

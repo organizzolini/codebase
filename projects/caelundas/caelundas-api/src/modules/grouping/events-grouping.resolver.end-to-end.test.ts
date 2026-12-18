@@ -422,7 +422,9 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect(counts.get("Mars")).toStrictEqual(
         new Set([MARS_RETROGRADE, MOON_CONJUNCT_MARS]),
       );
-      expect(counts.get("Moon")).toStrictEqual(new Set([MOON_CONJUNCT_MARS]));
+      expect(counts.get("Planet Moon")).toStrictEqual(
+        new Set([MOON_CONJUNCT_MARS]),
+      );
     });
 
     it("gathers an event with no tag in the root under no group, for the client's last 'No …' group", async () => {

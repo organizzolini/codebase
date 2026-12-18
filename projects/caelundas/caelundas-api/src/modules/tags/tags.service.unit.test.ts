@@ -22,7 +22,6 @@ const SECRET: TagSpec = {
   name: "Secret",
   rank: 3,
 };
-const ELEMENT: TagSpec = { id: "element", name: "Element", rank: 2 };
 const ZODIAC: TagSpec = {
   children: [ARIES, TAURUS],
   id: "zodiac",
@@ -140,87 +139,6 @@ describe(TagsService, () => {
     });
   });
 
-  it("pairs a tag with an operation and the facets nested beneath it", async () => {
-    expect.hasAssertions();
-
-    const { service: instance } = await createTags([]);
-    const element = instance.pair(
-      { icon: null, id: "e", name: "Element", slug: "element" },
-      "group",
-    );
-    const zodiac = instance.pair(
-      { icon: null, id: "z", name: "Zodiac", slug: "zodiac" },
-      "group",
-      [element],
-    );
-
-    expect(zodiac.children).toStrictEqual([element]);
-    expect(element.children).toStrictEqual([]);
-    expect(zodiac.operation).toBe("group");
-  });
-
-  it("offers the roots an operation keeps, ranked, with the tags one step beneath", async () => {
-    expect.hasAssertions();
-
-    const { index, service: instance } = await createTags([SECRET, SIGN, DEEP]);
-    const facets = instance.offer(instance.toFacetRows(index), "sort");
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
-      "Sign",
-      "Root",
-    ]);
-    expect(facets[0]?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Aries",
-      "Taurus",
-    ]);
-    expect(facets[1]?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Mid",
-    ]);
-    expect(facets[0]?.operation).toBe("sort");
-  });
-
-  it("nests offered grandchildren beneath their parent facet generically from the tag graph", async () => {
-    expect.hasAssertions();
-
-    const { index, service: instance } = await createTags([
-      {
-        children: [
-          { children: [ELEMENT], id: "zodiac", name: "Zodiac", rank: 1 },
-        ],
-        id: "astro",
-        name: "Astro",
-        rank: 1,
-      },
-    ]);
-    const [astro] = instance.offer(instance.toFacetRows(index), "group");
-
-    expect(astro?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Zodiac",
-    ]);
-    expect(
-      astro?.children[0]?.children.map((child) => child.tag.name),
-    ).toStrictEqual(["Element"]);
-  });
-
-  it("lists sibling depth-1 tags side by side without special-casing any tag name", async () => {
-    expect.hasAssertions();
-
-    const { index, service: instance } = await createTags([
-      {
-        children: [{ id: "zodiac", name: "Zodiac", rank: 1 }, ELEMENT],
-        id: "astro",
-        name: "Astro",
-        rank: 1,
-      },
-    ]);
-    const [astro] = instance.offer(instance.toFacetRows(index), "group");
-
-    expect(astro?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Zodiac",
-      "Element",
-    ]);
-  });
-
   it("indexes tags by key and emits keys as facet ids while keeping uuids inside", async () => {
     expect.hasAssertions();
 
@@ -246,7 +164,6 @@ describe(TagsService, () => {
     ]);
     const rows = instance.toFacetRows(index, new Map([[ariesId, 2]]));
     const facets = instance.toFacets(rows);
-    const offered = instance.offer(rows, "filter");
 
     expect(index.idByKey.get("sign")).toBe(signId);
     expect(index.idByKey.get("sign_zodiac_aries")).toBe(ariesId);
@@ -259,8 +176,32 @@ describe(TagsService, () => {
         ["sign_zodiac_aries", 2],
       ],
     );
-    expect(offered[0]?.tag.id).toBe("sign");
-    expect(offered[0]?.children[0]?.tag.id).toBe("sign_zodiac");
+  });
+
+  it("names same-named tags apart in both facets and nameTags", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([
+      {
+        children: [
+          { id: "daily-solar-rise", key: "daily_solar_rise", name: "Rise" },
+        ],
+        id: "daily-solar",
+        key: "daily_solar",
+        name: "Solar",
+      },
+      {
+        children: [
+          { id: "daily-lunar-rise", key: "daily_lunar_rise", name: "Rise" },
+        ],
+        id: "daily-lunar",
+        key: "daily_lunar",
+        name: "Lunar",
+      },
+    ]);
+
+    expect(instance.nameTags(index).get("daily-solar-rise")).toBe("Solar Rise");
+    expect(instance.nameTags(index).get("daily-lunar-rise")).toBe("Lunar Rise");
   });
 
   it("labels same-named tags apart using each tag's primary-path parent", async () => {

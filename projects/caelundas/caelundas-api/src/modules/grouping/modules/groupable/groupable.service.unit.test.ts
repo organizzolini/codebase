@@ -12,11 +12,6 @@ import type { TagSpec } from "../../../../../testing/tags/tag-index";
 import type { TagIndex } from "../../../tags/tags.types";
 
 const BLOCKED = new Set(["header"]);
-const NO_GROUP: TagSpec = {
-  flags: { isGroupable: false },
-  id: "no-group",
-  name: "Hidden",
-};
 
 /** The service over a graph of the given roots. */
 async function build(
@@ -107,56 +102,6 @@ describe(GroupableService, () => {
       colorBy: { field: `tag:${rootId}`, parent: keptId },
       levels: null,
     });
-  });
-
-  it("offers the group facets of the roots the flag allows, with offered nested children from the tag graph", async () => {
-    expect.hasAssertions();
-
-    const { index, service, tags } = await build([
-      { id: "sign", name: "Sign" },
-      NO_GROUP,
-      {
-        children: [
-          {
-            children: [
-              { id: "element", name: "Element", rank: 1 },
-              { id: "polarity", name: "Polarity", rank: 2 },
-            ],
-            id: "zodiac",
-            name: "Zodiac",
-            rank: 1,
-          },
-        ],
-        id: "astro",
-        name: "Astro",
-        rank: 1,
-      },
-    ]);
-    const facets = service.facets(tags.toFacetRows(index));
-    const astro = facets.find((facet) => facet.tag.name === "Astro");
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
-      "Astro",
-      "Sign",
-    ]);
-    expect(astro?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Zodiac",
-    ]);
-    expect(
-      astro?.children[0]?.children.map((child) => child.tag.name),
-    ).toStrictEqual(["Element", "Polarity"]);
-  });
-
-  it("offers as default only the roots a default grouping uses", async () => {
-    expect.hasAssertions();
-
-    const { index, service, tags } = await build([
-      { id: "planet", name: "Planet" },
-      { flags: { isDefaultGroup: false }, id: "body", name: "Body" },
-    ]);
-    const facets = service.defaultFacets(tags.toFacetRows(index));
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Planet"]);
   });
 
   describe("level filtering", () => {

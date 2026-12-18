@@ -226,6 +226,17 @@ describe(FilteringService, () => {
         ).resolves.toBe(false);
       });
 
+      it("deduplicates repeated tag keys in a has_all_of rule", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          passes(
+            rule(TAG_PATH, "has_all_of", [MARS_KEY, MARS_KEY]),
+            event({}, MARS),
+          ),
+        ).resolves.toBe(true);
+      });
+
       it("flips a negated rule", async () => {
         expect.hasAssertions();
 

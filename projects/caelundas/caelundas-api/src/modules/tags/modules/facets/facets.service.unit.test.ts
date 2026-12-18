@@ -57,7 +57,7 @@ describe(FacetsService, () => {
     expect(ranked.map(({ id }) => id)).toStrictEqual(["d", "c", "a", "b"]);
   });
 
-  it("makes a root with no tags and a facet tag of a row, naming each by key", () => {
+  it("makes a root and a facet value of a row, naming each by key", () => {
     expect.hasAssertions();
 
     const mars = row({
@@ -72,12 +72,6 @@ describe(FacetsService, () => {
       icon: "orb",
       id: "body_planet_mars",
       values: [],
-    });
-    expect(service.toFacetTag(mars)).toStrictEqual({
-      icon: "orb",
-      id: "body_planet_mars",
-      name: "Mars",
-      slug: "mars",
     });
     expect(service.toFacetValue(mars, undefined)).toMatchObject({
       id: "body_planet_mars",

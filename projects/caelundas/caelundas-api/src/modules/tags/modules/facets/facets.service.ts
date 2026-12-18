@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { FacetRow, FacetTag } from "../../tags.types";
+import type { FacetRow } from "../../tags.types";
 import type { EventFacetValueEntity } from "./event-facet-value.entities";
 import type { EventFacetEntity } from "./event-facet.entities";
 import type { GraphQLData } from "@codebase/interface";
@@ -51,13 +51,6 @@ export class FacetsService {
       slug: row.slug,
       values: [],
     };
-  }
-
-  /**
-   * The part of a tag a facet carries.
-   */
-  public toFacetTag(row: FacetRow): FacetTag {
-    return { icon: row.icon, id: row.key, name: row.name, slug: row.slug };
   }
 
   /**

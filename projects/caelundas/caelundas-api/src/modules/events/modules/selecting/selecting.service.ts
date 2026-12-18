@@ -5,16 +5,15 @@ import { TagsService } from "../../../tags/tags.service";
 
 import { columnsSchema, EVENT_COLUMNS } from "./selecting.constants";
 
-import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
+import type { TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
 import type { EventSelectionEntity } from "./event-selection.entities";
 import type { EventSelection } from "./selecting.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the isSelectable flag and the selection a query was given: it offers
- * the select facets, checks the columns and tags wanted, and leaves out of an
- * event what is not.
+ * Reads the isSelectable flag and the selection a query was given: it checks
+ * the columns and tags wanted, and leaves out of an event what is not.
  */
 @Injectable()
 export class SelectingService {
@@ -85,13 +84,6 @@ export class SelectingService {
             ),
       timezone: event.timezone,
     }));
-  }
-
-  /**
-   * The select facets: the tag roots the flag offers, with the tags beneath them.
-   */
-  public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "select");
   }
 
   /**

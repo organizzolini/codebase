@@ -9,14 +9,14 @@ import {
 
 import { EventFilterCombinator } from "./event-filter-combinator.entities";
 
-import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
+import type { TagIndex } from "../../../tags/tags.types";
 import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
 import type { EventFilterGroupInputEntity } from "./event-filter.entities";
 import type { BranchedPath, TagBranches } from "./filterable.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the isFilterable flag: it drops, silently, the tags the Filter menu leaves out, and offers the rest as filter facets. It also splits an any-of rule on a tag field by branch.
+ * Reads the isFilterable flag: it drops, silently, the tags the Filter menu leaves out, and splits an any-of rule on a tag field by branch.
  */
 @Injectable()
 export class FilterableService {
@@ -61,10 +61,11 @@ export class FilterableService {
   }
 
   /**
-   * Each tag's branch under each root: the root's child on its shortest path, the lowest rank first when paths tie.
+   * Each tag's branch under each root: the root's child (or nested classifying branch) on its shortest path, the lowest rank first when paths tie.
    */
   private findBranches(index: TagIndex): TagBranches {
     const branches = new Map<string, Map<string, string>>();
+    const nested = this.findNestedBranches(index);
 
     for (const paths of index.paths.values()) {
       const [best] = paths
@@ -80,12 +81,39 @@ export class FilterableService {
       }
 
       const branchOf = branches.get(best.rootKey) ?? new Map<string, string>();
+      const step = best.ids[2];
 
-      branchOf.set(best.tagKey, best.branchId);
+      branchOf.set(
+        best.tagKey,
+        step !== undefined && nested.has(step) ? step : best.branchId,
+      );
       branches.set(best.rootKey, branchOf);
     }
 
     return branches;
+  }
+
+  /**
+   * Depth-2 nodes whose descendants include one of their own siblings: orthogonal sub-branches such as Element under Zodiac or Polarity under Planet.
+   */
+  private findNestedBranches(index: TagIndex): Set<string> {
+    const nested = new Set<string>();
+
+    for (const rootId of index.roots) {
+      for (const branchId of index.children.get(rootId) ?? []) {
+        const siblings = index.children.get(branchId) ?? [];
+
+        for (const childId of siblings) {
+          if (
+            siblings.some((other) => index.ancestors.get(other)?.has(childId))
+          ) {
+            nested.add(childId);
+          }
+        }
+      }
+    }
+
+    return nested;
   }
 
   /**
@@ -224,13 +252,6 @@ export class FilterableService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * The filter facets: the tag roots the flag offers, with the tags beneath them.
-   */
-  public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "filter");
-  }
 
   /**
    * The same filter without the tags a flag keeps out, its any-of rules split by branch.

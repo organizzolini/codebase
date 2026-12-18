@@ -385,10 +385,10 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
       ],
     });
     const mars = find(groups, "Mars");
-    const moon = find(groups, "Moon");
+    const moon = find(groups, "Planet Moon");
     const none = find(groups, "No Planet");
 
-    expect(labels(groups)).toStrictEqual(["Mars", "Moon", "No Planet"]);
+    expect(labels(groups)).toStrictEqual(["Mars", "Planet Moon", "No Planet"]);
     expect(mars).toMatchObject({ key: keyOf("mars"), level: 0 });
     expect(none.key).toBeNull();
     expect(mars.values.map(({ value }) => value)).toStrictEqual([
@@ -423,9 +423,9 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect(
       mars.children.map(({ values }) => read(values, "events")),
     ).toStrictEqual([2, 1]);
-    expect(find(groups, "Moon").children.map(({ key }) => key)).toStrictEqual([
-      "2026-03-10",
-    ]);
+    expect(
+      find(groups, "Planet Moon").children.map(({ key }) => key),
+    ).toStrictEqual(["2026-03-10"]);
     expect(mars.children[0]?.id).toBe(`${mars.id}/1:2026-03-04`);
   });
 
@@ -449,7 +449,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     ]);
     expect(mars.children[0]?.id).toBe(`${mars.id}/1:${mars.children[0]?.key}`);
     // A tag with no tags beneath it, and the group of no tag, have none.
-    expect(find(groups, "Moon").children).toStrictEqual([]);
+    expect(find(groups, "Planet Moon").children).toStrictEqual([]);
     expect(find(groups, "No Planet").children).toStrictEqual([]);
   });
 
@@ -462,7 +462,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
       metrics: ["events"],
     });
     const mars = find(groups, "Mars");
-    const moon = find(groups, "Moon");
+    const moon = find(groups, "Planet Moon");
 
     // Mars is split by its own children, with the event that has none apart.
     expect(labels(mars.children)).toStrictEqual(["Retrograde", "No Mars"]);
@@ -555,7 +555,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     });
 
     const mars = find(groups, "Mars");
-    const moon = find(groups, "Moon");
+    const moon = find(groups, "Planet Moon");
 
     expect(readPrevious(mars.values, "events")).toBe(1);
     expect(readPrevious(mars.values, "duration")).toBe(120);

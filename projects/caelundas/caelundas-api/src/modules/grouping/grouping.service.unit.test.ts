@@ -412,6 +412,69 @@ describe(GroupingService, () => {
         [`/0:${PLANET_KEY}/1:${MARS_KEY}`, MARS_KEY],
       ]);
     });
+
+    it("labels same-named group keys with their disambiguated tag display names", async () => {
+      expect.hasAssertions();
+
+      const index = await createTagIndex([
+        {
+          children: [
+            {
+              children: [
+                {
+                  id: "0199b1a0-0000-7000-8000-000000000211",
+                  key: "daily_solar_rise",
+                  name: "Rise",
+                },
+              ],
+              id: "0199b1a0-0000-7000-8000-000000000210",
+              key: "daily_solar",
+              name: "Solar",
+            },
+            {
+              children: [
+                {
+                  id: "0199b1a0-0000-7000-8000-000000000221",
+                  key: "daily_lunar_rise",
+                  name: "Rise",
+                },
+              ],
+              id: "0199b1a0-0000-7000-8000-000000000220",
+              key: "daily_lunar",
+              name: "Lunar",
+            },
+          ],
+          id: "0199b1a0-0000-7000-8000-000000000200",
+          key: "daily",
+          name: "Daily",
+        },
+      ]);
+      const subject = event(
+        {},
+        "0199b1a0-0000-7000-8000-000000000211",
+        "0199b1a0-0000-7000-8000-000000000221",
+      );
+      const levels = [
+        level("tag:0199b1a0-0000-7000-8000-000000000200", {
+          tags: [
+            "0199b1a0-0000-7000-8000-000000000211",
+            "0199b1a0-0000-7000-8000-000000000221",
+          ],
+        }),
+      ];
+
+      service.annotate([subject], levels, { index });
+
+      const tree = service.tree([subject], levels, {
+        keys: index.keyById,
+        names: new Map(),
+      });
+
+      expect(tree.map(({ key, label }) => [key, label])).toStrictEqual([
+        ["daily_lunar_rise", "Lunar Rise"],
+        ["daily_solar_rise", "Solar Rise"],
+      ]);
+    });
   });
 
   describe("locate", () => {
