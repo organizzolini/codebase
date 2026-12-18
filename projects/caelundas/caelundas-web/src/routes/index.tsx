@@ -75,7 +75,7 @@ export const Route = createFileRoute("/")({
   pendingMs: 200,
   // A change to the backdrop's keys alone skips even the reload, unless a load runs, which it joins.
   shouldReload: ({ location, preload }) =>
-    answerReload(location.search, { isPreload: preload }),
+    answerReload(toOpeningSearch(location.search), { isPreload: preload }),
   ssr: false,
   validateSearch: validateCalendarSearch,
 

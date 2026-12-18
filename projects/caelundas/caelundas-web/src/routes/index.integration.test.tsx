@@ -1,4 +1,11 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
@@ -1863,6 +1870,94 @@ describe("index", () => {
           (request) => request.parent === "/0:body_planet_mars",
         ),
       ).toBe(true);
+    });
+
+    it("does not abort an in-flight bare opening Signs load or reload when a skyfield update arrives", async () => {
+      expect.hasAssertions();
+
+      const original = await vi.importActual<typeof CalendarLoader>(
+        "../components/layouts/calendar-loader.utilities",
+      );
+      const gate = createGate();
+      const signals: AbortSignal[] = [];
+
+      serveCalendarApi();
+      forgetCachedReads();
+
+      const router = getRouter();
+
+      router.update({
+        ...router.options,
+        history: createMemoryHistory({
+          initialEntries: [
+            "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
+          ],
+        }),
+        scrollRestoration: false,
+      });
+
+      // Preloading caches a ready match without recording a loaded key, so shouldReload runs during the opening load.
+      await router.preloadRoute({
+        search: {
+          layout: "table",
+          "layout.date": "2026-03-01",
+          "layout.end": "2026-03-30",
+        },
+        to: "/",
+      });
+
+      vi.mocked(loadCalendar).mockClear();
+      vi.mocked(loadCalendar).mockImplementationOnce(async (search, signal) => {
+        if (signal !== undefined) {
+          signals.push(signal);
+        }
+
+        await gate.wait;
+
+        return original.loadCalendar(search, signal);
+      });
+
+      const loading = router.load();
+
+      await waitFor(() => {
+        expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
+      });
+
+      void router.navigate({
+        search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
+        to: "/",
+      });
+      await waitFor(() => {
+        expect(router.state.location.search).toMatchObject({
+          "skyfield.lat": 51.5,
+        });
+      });
+
+      gate.open();
+      await loading;
+      render(<RouterProvider router={router} />);
+      await waitFor(() => {
+        expect(router.state.location.search.filter).toBeDefined();
+      }, BUILDER_WAIT);
+      await settle();
+
+      expect({
+        aborted: signals[0]?.aborted,
+        calls: vi.mocked(loadCalendar).mock.calls.length,
+      }).toStrictEqual({
+        aborted: false,
+        calls: 1,
+      });
+      expect(router.state.location.search).toMatchObject({
+        "skyfield.lat": 51.5,
+      });
+      expect(
+        within(await findToolbar()).getByRole("group", { name: "View" })
+          .textContent,
+      ).toBe("ViewSigns");
+      expect(screen.getByTestId("layout-database-table").textContent).toContain(
+        "Aries",
+      );
     });
   });
 });
