@@ -2,8 +2,8 @@ import { Module } from "@nestjs/common";
 
 import { EventsModule } from "../events/events.module";
 import { EventsReadModule } from "../events/modules/events-read/events-read.module";
-import { PagingModule } from "../events/modules/paging/paging.module";
-import { SelectingModule } from "../events/modules/selecting/selecting.module";
+import { PaginationModule } from "../events/modules/pagination/pagination.module";
+import { SelectionModule } from "../events/modules/selection/selection.module";
 import { GroupingModule } from "../grouping/grouping.module";
 import { MetricsModule } from "../metrics/metrics.module";
 
@@ -26,8 +26,8 @@ import { GroupingExtrasModule } from "./modules/grouping-extras/grouping-extras.
     GroupingModule,
     GroupPagesMetricsModule,
     MetricsModule,
-    PagingModule,
-    SelectingModule,
+    PaginationModule,
+    SelectionModule,
   ],
   providers: [GroupPagesResolver, GroupPagesService],
 })

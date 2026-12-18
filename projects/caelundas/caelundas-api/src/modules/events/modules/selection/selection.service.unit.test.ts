@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTags } from "../../../../../testing/tags/tag-index";
 import { TagsService } from "../../../tags/tags.service";
 
-import { SelectingService } from "./selecting.service";
+import { SelectionService } from "./selection.service";
 
 import type { TagSpec } from "../../../../../testing/tags/tag-index";
 import type { TagIndex } from "../../../tags/tags.types";
@@ -37,14 +37,14 @@ const EVENT: GraphQLData<CalendarEventEntity> = {
 /** The service over a graph of the given roots. */
 async function build(
   roots: readonly TagSpec[],
-): Promise<{ index: TagIndex; service: SelectingService; tags: TagsService }> {
+): Promise<{ index: TagIndex; service: SelectionService; tags: TagsService }> {
   const { index, service: tags } = await createTags(roots);
 
-  return { index, service: new SelectingService(tags), tags };
+  return { index, service: new SelectionService(tags), tags };
 }
 
-describe(SelectingService, () => {
-  let service: SelectingService;
+describe(SelectionService, () => {
+  let service: SelectionService;
   let index: TagIndex;
 
   beforeEach(async () => {
@@ -67,11 +67,11 @@ describe(SelectingService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(SelectingService, {
+    const { instance } = await buildTestingModule(SelectionService, {
       providers: [{ provide: TagsService, useValue: {} }],
     });
 
-    expect(instance).toBeInstanceOf(SelectingService);
+    expect(instance).toBeInstanceOf(SelectionService);
   });
 
   describe("sanitize", () => {

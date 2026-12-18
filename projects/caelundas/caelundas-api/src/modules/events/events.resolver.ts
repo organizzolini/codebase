@@ -23,9 +23,9 @@ import {
 import { EventsService } from "./events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
 import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
-import { EventPageEntity } from "./modules/paging/event-page.entities";
-import { PagingService } from "./modules/paging/paging.service";
-import { SelectingService } from "./modules/selecting/selecting.service";
+import { EventPageEntity } from "./modules/pagination/event-page.entities";
+import { PaginationService } from "./modules/pagination/pagination.service";
+import { SelectionService } from "./modules/selection/selection.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { TagIndex } from "../tags/tags.types";
@@ -45,8 +45,8 @@ export class EventsResolver {
     private readonly filteringReadService: FilteringReadService,
     private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
-    private readonly pagingService: PagingService,
-    private readonly selectingService: SelectingService,
+    private readonly paginationService: PaginationService,
+    private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
@@ -61,7 +61,7 @@ export class EventsResolver {
     index: TagIndex,
   ): ReadQuery {
     const levels = this.sortingService.sanitize(query.sort, index);
-    const selection = this.selectingService.sanitize(query.select, index);
+    const selection = this.selectionService.sanitize(query.select, index);
     const { dates, filter } = this.filteringReadService.read(query, index, {
       required: true,
     });
@@ -138,10 +138,14 @@ export class EventsResolver {
               this.groupingService.locate(ordered.groups, parent)?.events ?? [],
             groups: [],
           };
-    const paged = this.pagingService.apply(scope.events, scope.groups, page);
+    const paged = this.paginationService.apply(
+      scope.events,
+      scope.groups,
+      page,
+    );
 
     return {
-      nodes: this.selectingService.apply(paged.events, selection),
+      nodes: this.selectionService.apply(paged.events, selection),
       pageInfo: { count: paged.count, limit: paged.limit, page: paged.page },
       totalCount: paged.total,
     };
@@ -169,7 +173,7 @@ export class EventsResolver {
       index,
     });
 
-    return this.selectingService.apply(
+    return this.selectionService.apply(
       levels.length === 0
         ? events
         : this.eventsService.orderEvents(events, levels, index),

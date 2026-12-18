@@ -4,12 +4,12 @@ import {
   DEFAULT_PAGE_SIZE,
   MAXIMUM_PAGE_SIZE,
   pageSchema,
-} from "./paging.constants";
+} from "./pagination.constants";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { CalendarEventEntity } from "../../events.entities";
 import type { EventPageInputEntity } from "./event-page-input.entities";
-import type { CutRows, Page, PagedRows } from "./paging.types";
+import type { CutRows, Page, PagedRows } from "./pagination.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -18,7 +18,7 @@ import type { GraphQLData } from "@codebase/interface";
  * and group, so the sort decides which rows each page holds.
  */
 @Injectable()
-export class PagingService {
+export class PaginationService {
   // 🏗 Dependency Injection
 
   constructor() {}

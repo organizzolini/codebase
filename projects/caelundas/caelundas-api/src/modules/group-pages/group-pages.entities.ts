@@ -3,7 +3,7 @@ import { Field, ID, ObjectType } from "@nestjs/graphql";
 import { Numbered } from "@codebase/interface";
 
 import { EventGroupNodeEntity } from "../events/events.entities";
-import { EventPageEntity } from "../events/modules/paging/event-page.entities";
+import { EventPageEntity } from "../events/modules/pagination/event-page.entities";
 import {
   MetricGroupEntity,
   MetricValueEntity,

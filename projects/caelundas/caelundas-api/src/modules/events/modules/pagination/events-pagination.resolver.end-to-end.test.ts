@@ -21,7 +21,7 @@ interface PageAnswer {
  * built by the real migration, reading that a page counts top-level rows and
  * follows the sort.
  */
-describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
+describe("events pagination end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
 
   /** One page of the seeded events under the variables. */

@@ -7,8 +7,8 @@ import { GroupableService } from "../../../grouping/modules/groupable/groupable.
 import { TagsService } from "../../../tags/tags.service";
 import { EventsService } from "../../events.service";
 import { FilteringReadService } from "../filtering-read/filtering-read.service";
-import { PagingService } from "../paging/paging.service";
-import { SelectingService } from "../selecting/selecting.service";
+import { PaginationService } from "../pagination/pagination.service";
+import { SelectionService } from "../selection/selection.service";
 import { SortingService } from "../sorting/sorting.service";
 
 import { EventsReadService } from "./events-read.service";
@@ -25,7 +25,7 @@ const readOrdered = vi
 /** The providers the service reads through, each answering as the test needs. */
 function providersFor(index: TagIndex): Provider[] {
   return [
-    PagingService,
+    PaginationService,
     { provide: EventsService, useValue: { readOrdered } },
     {
       provide: FilteringReadService,
@@ -36,7 +36,7 @@ function providersFor(index: TagIndex): Provider[] {
       useValue: { sanitize: () => ({ levels: [] }) },
     },
     {
-      provide: SelectingService,
+      provide: SelectionService,
       useValue: { sanitize: () => SELECTION },
     },
     { provide: SortingService, useValue: { sanitize: () => [] } },

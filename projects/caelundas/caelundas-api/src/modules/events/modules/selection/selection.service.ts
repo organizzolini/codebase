@@ -3,12 +3,12 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
-import { columnsSchema, EVENT_COLUMNS } from "./selecting.constants";
+import { columnsSchema, EVENT_COLUMNS } from "./selection.constants";
 
 import type { TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
 import type { EventSelectionEntity } from "./event-selection.entities";
-import type { EventSelection } from "./selecting.types";
+import type { EventSelection } from "./selection.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -16,7 +16,7 @@ import type { GraphQLData } from "@codebase/interface";
  * the columns and tags wanted, and leaves out of an event what is not.
  */
 @Injectable()
-export class SelectingService {
+export class SelectionService {
   // 🏗 Dependency Injection
 
   constructor(private readonly tagsService: TagsService) {}

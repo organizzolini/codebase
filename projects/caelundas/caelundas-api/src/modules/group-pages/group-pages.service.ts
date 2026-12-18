@@ -2,8 +2,8 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
 import { EventsReadService } from "../events/modules/events-read/events-read.service";
-import { PagingService } from "../events/modules/paging/paging.service";
-import { SelectingService } from "../events/modules/selecting/selecting.service";
+import { PaginationService } from "../events/modules/pagination/pagination.service";
+import { SelectionService } from "../events/modules/selection/selection.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { MetricsService } from "../metrics/metrics.service";
@@ -42,8 +42,8 @@ export class GroupPagesService {
     private readonly groupingService: GroupingService,
     private readonly metricsService: MetricsService,
     private readonly groupPagesMetricsService: GroupPagesMetricsService,
-    private readonly pagingService: PagingService,
-    private readonly selectingService: SelectingService,
+    private readonly paginationService: PaginationService,
+    private readonly selectionService: SelectionService,
   ) {}
 
   // 🔐 Private Fields
@@ -71,14 +71,14 @@ export class GroupPagesService {
       };
     }
 
-    const cut = this.pagingService.cut(node.events, {
+    const cut = this.paginationService.cut(node.events, {
       limit: context.page.limit,
       page: 1,
     });
 
     return {
       eventPage: {
-        nodes: this.selectingService.apply(cut.rows, context.selection),
+        nodes: this.selectionService.apply(cut.rows, context.selection),
         pageInfo: { count: cut.count, limit: cut.limit, page: cut.page },
         totalCount: cut.total,
       },
@@ -196,7 +196,7 @@ export class GroupPagesService {
     context: GroupPagesContext,
     where: Readonly<{ depth: number; parent: null | string; place: number }>,
   ): GraphQLData<EventGroupPageNumberedEntity> {
-    const cut = this.pagingService.cut(nodes, {
+    const cut = this.paginationService.cut(nodes, {
       limit: context.page.limit,
       page: where.place,
     });

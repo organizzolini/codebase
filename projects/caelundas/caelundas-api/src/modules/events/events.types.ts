@@ -3,8 +3,8 @@ import type { EventGroupLevelEntity } from "../grouping/event-group-level.entiti
 import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
-import type { Page } from "./modules/paging/paging.types";
-import type { EventSelection } from "./modules/selecting/selecting.types";
+import type { Page } from "./modules/pagination/pagination.types";
+import type { EventSelection } from "./modules/selection/selection.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 

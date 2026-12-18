@@ -23,7 +23,7 @@ interface SelectedEvent {
  * events module on a Postgres built by the real migration, reading what each
  * event keeps and that the groups do not change.
  */
-describe("events selecting end-to-end suite", { timeout: 60_000 }, () => {
+describe("events selection end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
   let base: Record<string, Tag>;
 

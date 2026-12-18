@@ -7,8 +7,8 @@ import { createTagIndex } from "../../../testing/tags/tag-index";
 import { EventsService } from "../events/events.service";
 import { EventsReadService } from "../events/modules/events-read/events-read.service";
 import { FilteringReadService } from "../events/modules/filtering-read/filtering-read.service";
-import { PagingService } from "../events/modules/paging/paging.service";
-import { SelectingService } from "../events/modules/selecting/selecting.service";
+import { PaginationService } from "../events/modules/pagination/pagination.service";
+import { SelectionService } from "../events/modules/selection/selection.service";
 import { SortingService } from "../events/modules/sorting/sorting.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
@@ -71,7 +71,7 @@ describe(GroupPagesService, () => {
         GroupPagesMetricsService,
         GroupingExtrasService,
         GroupingPeriodsService,
-        PagingService,
+        PaginationService,
         {
           provide: MetricsService,
           useValue: { findMetrics, toQuery },
@@ -114,7 +114,7 @@ describe(GroupPagesService, () => {
           },
         },
         {
-          provide: SelectingService,
+          provide: SelectionService,
           useValue: {
             apply: (events: unknown[]) => events,
             sanitize: () => ({ columns: null, tagPaths: null }),
@@ -142,8 +142,8 @@ describe(GroupPagesService, () => {
         { provide: GroupingService, useValue: {} },
         { provide: GroupPagesMetricsService, useValue: {} },
         { provide: MetricsService, useValue: {} },
-        { provide: PagingService, useValue: {} },
-        { provide: SelectingService, useValue: {} },
+        { provide: PaginationService, useValue: {} },
+        { provide: SelectionService, useValue: {} },
       ],
     });
 

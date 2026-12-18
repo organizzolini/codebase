@@ -1,4 +1,4 @@
-import type { EVENT_COLUMNS } from "./selecting.constants";
+import type { EVENT_COLUMNS } from "./selection.constants";
 
 // 🏷️ Types
 

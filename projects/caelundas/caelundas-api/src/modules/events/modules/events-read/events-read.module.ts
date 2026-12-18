@@ -5,8 +5,8 @@ import { TagsModule } from "../../../tags/tags.module";
 import { EventsModule } from "../../events.module";
 import { EventsResolver } from "../../events.resolver";
 import { FilteringReadModule } from "../filtering-read/filtering-read.module";
-import { PagingModule } from "../paging/paging.module";
-import { SelectingModule } from "../selecting/selecting.module";
+import { PaginationModule } from "../pagination/pagination.module";
+import { SelectionModule } from "../selection/selection.module";
 import { SortingModule } from "../sorting/sorting.module";
 
 import { EventsReadService } from "./events-read.service";
@@ -22,8 +22,8 @@ import { EventsReadService } from "./events-read.service";
     EventsModule,
     FilteringReadModule,
     GroupingModule,
-    PagingModule,
-    SelectingModule,
+    PaginationModule,
+    SelectionModule,
     SortingModule,
     TagsModule,
   ],

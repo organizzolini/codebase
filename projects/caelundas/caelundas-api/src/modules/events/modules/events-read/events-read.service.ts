@@ -4,8 +4,8 @@ import { GroupableService } from "../../../grouping/modules/groupable/groupable.
 import { TagsService } from "../../../tags/tags.service";
 import { EventsService } from "../../events.service";
 import { FilteringReadService } from "../filtering-read/filtering-read.service";
-import { PagingService } from "../paging/paging.service";
-import { SelectingService } from "../selecting/selecting.service";
+import { PaginationService } from "../pagination/pagination.service";
+import { SelectionService } from "../selection/selection.service";
 import { SortingService } from "../sorting/sorting.service";
 
 import type { EventPageArguments } from "../../events.entities";
@@ -24,8 +24,8 @@ export class EventsReadService {
     private readonly eventsService: EventsService,
     private readonly filteringReadService: FilteringReadService,
     private readonly groupableService: GroupableService,
-    private readonly pagingService: PagingService,
-    private readonly selectingService: SelectingService,
+    private readonly paginationService: PaginationService,
+    private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
@@ -48,7 +48,7 @@ export class EventsReadService {
   ): Promise<SanitizedRead> {
     const index = await this.tagsService.index();
     const sort = this.sortingService.sanitize(query.sort, index);
-    const selection = this.selectingService.sanitize(query.select, index);
+    const selection = this.selectionService.sanitize(query.select, index);
     const { dates, filter } = this.filteringReadService.read(query, index, {
       required: true,
     });
@@ -57,7 +57,7 @@ export class EventsReadService {
       query.grouping?.levels,
       query.grouping?.colorBy,
     );
-    const page = this.pagingService.sanitize(query.page);
+    const page = this.paginationService.sanitize(query.page);
     // A flat page counts events, so it needs no group tree.
     const ordered = await this.eventsService.readOrdered({ dates }, filter, {
       grouping,

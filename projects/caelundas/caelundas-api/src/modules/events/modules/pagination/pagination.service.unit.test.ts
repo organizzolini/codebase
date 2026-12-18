@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../testing/event-record";
 
-import { PagingService } from "./paging.service";
+import { PaginationService } from "./pagination.service";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventRecord } from "../../events.types";
@@ -34,17 +34,17 @@ const d = toEvent("d");
 const e = toEvent("e");
 const events = [a, b, c, d, e];
 
-describe(PagingService, () => {
-  let service: PagingService;
+describe(PaginationService, () => {
+  let service: PaginationService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(PagingService));
+    ({ instance: service } = await buildTestingModule(PaginationService));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PagingService);
+    const { instance } = await buildTestingModule(PaginationService);
 
-    expect(instance).toBeInstanceOf(PagingService);
+    expect(instance).toBeInstanceOf(PaginationService);
   });
 
   describe("cut", () => {

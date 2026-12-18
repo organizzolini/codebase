@@ -19,8 +19,8 @@ import {
   EVENT_SELECT_ARGUMENT_DESCRIPTION,
   EVENT_SORT_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
-import { EventPageInputEntity } from "./modules/paging/event-page-input.entities";
-import { EventSelectionEntity } from "./modules/selecting/event-selection.entities";
+import { EventPageInputEntity } from "./modules/pagination/event-page-input.entities";
+import { EventSelectionEntity } from "./modules/selection/event-selection.entities";
 
 // 🧬 Entities
 

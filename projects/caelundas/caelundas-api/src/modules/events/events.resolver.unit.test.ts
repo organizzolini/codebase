@@ -24,8 +24,8 @@ import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
 import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
-import { PagingService } from "./modules/paging/paging.service";
-import { SelectingService } from "./modules/selecting/selecting.service";
+import { PaginationService } from "./modules/pagination/pagination.service";
+import { SelectionService } from "./modules/selection/selection.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { GroupNode } from "../grouping/grouping.types";
@@ -103,10 +103,10 @@ describe(EventsResolver, () => {
         GroupingTreeService,
         NaturalOrderService,
         GroupingService,
-        PagingService,
+        PaginationService,
         { provide: SortingService, useValue: { sanitize: sanitizeSort } },
         {
-          provide: SelectingService,
+          provide: SelectionService,
           useValue: { apply: applySelection, sanitize: sanitizeSelection },
         },
         {
@@ -148,8 +148,8 @@ describe(EventsResolver, () => {
         { provide: FilteringReadService, useValue: {} },
         { provide: GroupableService, useValue: {} },
         { provide: GroupingService, useValue: {} },
-        { provide: PagingService, useValue: {} },
-        { provide: SelectingService, useValue: {} },
+        { provide: PaginationService, useValue: {} },
+        { provide: SelectionService, useValue: {} },
         { provide: SortingService, useValue: {} },
         { provide: TagsService, useValue: {} },
       ],
