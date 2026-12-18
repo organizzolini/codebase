@@ -8,6 +8,13 @@ import { Field, Float, InputType, Int } from "@nestjs/graphql";
  */
 @InputType()
 export class SkyfieldInput {
+  @Field(() => [String], {
+    description:
+      "Planetary aspects to draw between plotted bodies: aspect names, or all, major, minor, or none. Defaults to none.",
+    nullable: true,
+  })
+  aspects?: string[];
+
   @Field(() => String, {
     description: "Hexadecimal color at the bottom of the background.",
     nullable: true,
@@ -19,6 +26,13 @@ export class SkyfieldInput {
     nullable: true,
   })
   backgroundTopColor?: string;
+
+  @Field(() => [String], {
+    description:
+      "Celestial bodies to plot: body names such as sun or mars, or all or none. Defaults to none.",
+    nullable: true,
+  })
+  bodies?: string[];
 
   @Field(() => Float, {
     description: "Altitude at the bottom edge, from -45 to 89. Defaults to 0.",
@@ -70,6 +84,13 @@ export class SkyfieldInput {
   })
   faintestMagnitude?: number;
 
+  @Field(() => Boolean, {
+    description:
+      "Draws the full sky dome around the pole for interactive exploration.",
+    nullable: true,
+  })
+  fullDome?: boolean;
+
   @Field(() => Int, { description: "Pixel height of the area the SVG fills." })
   height!: number;
 
@@ -112,6 +133,26 @@ export class SkyfieldInput {
     nullable: true,
   })
   pixelsPerSecond?: number;
+
+  @Field(() => Boolean, {
+    description: "Draws catalog stars on the skyfield. Defaults to true.",
+    nullable: true,
+  })
+  showStars?: boolean;
+
+  @Field(() => Boolean, {
+    description:
+      "Extends zodiac sign boundary divisions across the entire skyfield like a pie.",
+    nullable: true,
+  })
+  signPie?: boolean;
+
+  @Field(() => [String], {
+    description:
+      "Zodiac signs whose perpendicular ecliptic boundaries and glyphs to draw: sign names, or all or none. Defaults to none.",
+    nullable: true,
+  })
+  signs?: string[];
 
   @Field(() => Float, {
     description: "Multiplier on dot size, up to 10. Defaults to 1.",

@@ -101,29 +101,66 @@ export class SkyfieldLinesService {
   // 🌎 Public Methods
 
   /**
-   * Draws the figures as one group of polylines, cut at the window's ring.
-   * Answers nothing when no segment shows.
+   * Draws constellation figures as polylines, grouped per constellation when interactive.
    */
   public formatConstellationLines(
     geometry: SkyGeometry,
     segments: readonly ConstellationSegment[],
-    style: LineStyle,
+    style: LineStyle & { interactive?: boolean },
   ): { markup: string; segmentsDrawn: number } {
-    const drawn = segments
-      .map((segment) =>
-        this.projection.splitIntoRuns(geometry, this.interpolate(segment)),
-      )
-      .filter((runs) => runs.length > 0);
+    const interactive = style.interactive ?? false;
+    const entries = segments
+      .map((segment) => ({
+        runs: this.projection.splitIntoRuns(
+          geometry,
+          this.interpolate(segment),
+        ),
+        segment,
+      }))
+      .filter((entry) => entry.runs.length > 0);
+
+    if (entries.length === 0) {
+      return { markup: "", segmentsDrawn: 0 };
+    }
+
+    if (!interactive) {
+      return {
+        markup: `<g ${this.formatStroke(style)} ${CONSTELLATION_LINE_ATTRIBUTES}>${entries
+          .flatMap((entry) => entry.runs)
+          .map((run) => this.projection.formatPolyline(run))
+          .join("")}</g>`,
+        segmentsDrawn: entries.length,
+      };
+    }
+
+    const grouped = new Map<string, string[]>();
+
+    for (const entry of entries) {
+      const key = entry.segment.designation ?? entry.segment.name;
+      const list = grouped.get(key) ?? [];
+
+      for (const run of entry.runs) {
+        list.push(this.projection.formatPolyline(run));
+      }
+
+      grouped.set(key, list);
+    }
+
+    const groups = [...grouped.entries()]
+      .map(([key, polylines]) => {
+        const joined = polylines.join("");
+
+        return (
+          `<g data-constellation="${key}">${joined}</g>` +
+          `<g data-constellation-hit="${key}" stroke="transparent" stroke-width="18" ` +
+          `stroke-opacity="1" style="pointer-events:stroke">${joined}</g>`
+        );
+      })
+      .join("");
 
     return {
-      markup:
-        drawn.length > 0
-          ? `<g ${this.formatStroke(style)} ${CONSTELLATION_LINE_ATTRIBUTES}>${drawn
-              .flat()
-              .map((run) => this.projection.formatPolyline(run))
-              .join("")}</g>`
-          : "",
-      segmentsDrawn: drawn.length,
+      markup: `<g ${this.formatStroke(style)} ${CONSTELLATION_LINE_ATTRIBUTES}>${groups}</g>`,
+      segmentsDrawn: entries.length,
     };
   }
 }

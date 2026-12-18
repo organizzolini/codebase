@@ -26,10 +26,15 @@ const GEOMETRY: SkyGeometry = {
 function optionsFor(stars: readonly StarRow[]): ResolvedSkyfieldOptions {
   return {
     ...DEFAULT_OPTIONS,
+    aspects: [],
+    bodies: [],
     constellationSegments: [],
     height: 700,
     latitudeDegrees: 40,
     localSiderealDegrees: 0,
+    showStars: true,
+    signPie: false,
+    signs: [],
     stars,
     width: 1100,
   };

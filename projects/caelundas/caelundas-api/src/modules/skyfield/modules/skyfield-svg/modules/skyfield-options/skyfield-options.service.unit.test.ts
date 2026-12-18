@@ -35,7 +35,10 @@ describe(SkyfieldOptionsService, () => {
     expect(service.withDefaults(required)).toStrictEqual({
       ...DEFAULT_OPTIONS,
       ...required,
+      aspects: [],
+      bodies: [],
       constellationSegments: [],
+      signs: [],
     });
   });
 
@@ -44,8 +47,10 @@ describe(SkyfieldOptionsService, () => {
 
     const given = {
       ...required,
+      aspects: [],
       backgroundBottomColor: "#111111",
       backgroundTopColor: "#222222",
+      bodies: [],
       bottomAltitudeDegrees: 5,
       constellationSegments: [],
       debug: true,
@@ -54,10 +59,14 @@ describe(SkyfieldOptionsService, () => {
       eclipticOpacity: 0.5,
       eclipticWidth: 2,
       faintestMagnitude: 4,
+      fullDome: true,
       lineColor: "#444444",
       lineOpacity: 0.6,
       lineWidth: 3,
       pixelsPerSecond: 9,
+      showStars: false,
+      signPie: true,
+      signs: ["aries"],
       starScale: 2,
       still: true,
       verticalFieldOfViewDegrees: 30,

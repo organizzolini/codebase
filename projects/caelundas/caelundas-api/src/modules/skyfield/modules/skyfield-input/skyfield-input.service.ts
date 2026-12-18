@@ -51,8 +51,28 @@ export class SkyfieldInputService {
     const strokeWidth = z.number().min(0).max(10);
 
     return z.object({
+      aspects: z
+        .array(z.string())
+        .default([])
+        .transform((names) => {
+          const slugs = names
+            .map((name) => this.toSlug(name))
+            .filter((name) => name !== "");
+
+          return slugs.includes("none") ? [] : slugs;
+        }),
       backgroundBottomColor: this.color(DEFAULT_OPTIONS.backgroundBottomColor),
       backgroundTopColor: this.color(DEFAULT_OPTIONS.backgroundTopColor),
+      bodies: z
+        .array(z.string())
+        .default([])
+        .transform((names) => {
+          const slugs = names
+            .map((name) => this.toSlug(name))
+            .filter((name) => name !== "");
+
+          return slugs.includes("none") ? [] : slugs;
+        }),
       bottomAltitudeDegrees: z
         .number()
         .min(-45)
@@ -78,6 +98,7 @@ export class SkyfieldInputService {
         .min(-2)
         .max(12)
         .default(DEFAULT_OPTIONS.faintestMagnitude),
+      fullDome: z.boolean().default(DEFAULT_OPTIONS.fullDome),
       height: z.number().int().min(1).max(MAXIMUM_SIZE_PIXELS),
       latitudeDegrees: z.number().gt(0).max(90).default(90),
       lineColor: this.color(DEFAULT_OPTIONS.lineColor),
@@ -89,6 +110,18 @@ export class SkyfieldInputService {
         .positive()
         .max(1000)
         .default(DEFAULT_OPTIONS.pixelsPerSecond),
+      showStars: z.boolean().default(DEFAULT_OPTIONS.showStars),
+      signPie: z.boolean().default(DEFAULT_OPTIONS.signPie),
+      signs: z
+        .array(z.string())
+        .default([])
+        .transform((names) => {
+          const slugs = names
+            .map((name) => this.toSlug(name))
+            .filter((name) => name !== "");
+
+          return slugs.includes("none") ? [] : slugs;
+        }),
       starScale: z
         .number()
         .positive()
@@ -149,8 +182,10 @@ export class SkyfieldInputService {
 
     return {
       ...input,
+      bodies: [...new Set(input.bodies)].toSorted(),
       constellations: [...new Set(input.constellations)].toSorted(),
       height: bucket(input.height),
+      signs: [...new Set(input.signs)].toSorted(),
       time: new Date(
         Math.floor(input.time.getTime() / MILLISECONDS_PER_MINUTE) *
           MILLISECONDS_PER_MINUTE,

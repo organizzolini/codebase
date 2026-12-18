@@ -12,6 +12,8 @@ export interface ColorSegment {
 
 /** One segment of a constellation's figure, between two stars. */
 export interface ConstellationSegment {
+  /** The IAU three-letter designation, such as `UMa`. */
+  designation?: string;
   from: SkyPoint;
   /** The constellation's Latin name, such as `Ursa Major`. */
   name: string;
@@ -62,8 +64,14 @@ export interface Motion {
 /** Parsed query input with defaults applied, plus longitude. */
 export type ParsedSkyfieldInput = Omit<
   ResolvedSkyfieldOptions,
-  "constellationSegments" | "localSiderealDegrees" | "stars"
+  | "aspects"
+  | "bodies"
+  | "constellationSegments"
+  | "localSiderealDegrees"
+  | "stars"
 > & {
+  aspects: readonly string[];
+  bodies: readonly string[];
   constellations: readonly string[];
   longitudeDegrees: number;
   time: Date;
@@ -103,14 +111,86 @@ export interface SelectedStars {
  * A finished backdrop: a standalone animated SVG and what it measured.
  */
 export interface Skyfield {
+  bodies: SkyfieldBodyPlacement[];
+  constellations: SkyfieldConstellationSummary[];
   measurements: SkyfieldMeasurements;
   svg: string;
 }
 
-/** Skyfield stars, brightest first, and constellation segments. */
+/** Static metadata for a planetary aspect drawn on the skyfield. */
+export interface SkyfieldAspectDefinition {
+  angleDegrees: number;
+  color: string;
+  glyph: string;
+  group: "major" | "minor";
+  name: string;
+  orbDegrees: number;
+  slug: string;
+}
+
+/** One active planetary aspect connecting two plotted bodies. */
+export interface SkyfieldAspectPlacement {
+  actualAngleDegrees: number;
+  bodyA: SkyfieldBodyPlacement;
+  bodyB: SkyfieldBodyPlacement;
+  color: string;
+  exactAngleDegrees: number;
+  glyph: string;
+  group: "major" | "minor";
+  name: string;
+  orbDegrees: number;
+  slug: string;
+}
+
+/** Static metadata for a celestial body plotted on the skyfield. */
+export interface SkyfieldBodyDefinition {
+  color: string;
+  glyph: string;
+  name: string;
+  radius: number;
+  slug: string;
+}
+
+/** Computed position of a celestial body at the skyfield's time. */
+export interface SkyfieldBodyPlacement {
+  color: string;
+  declinationDegrees: number;
+  eclipticLongitudeDegrees: number;
+  glyph: string;
+  name: string;
+  radius: number;
+  rightAscensionHours: number;
+  signDegrees: number;
+  signName: string;
+  slug: string;
+}
+
+/** Skyfield stars, brightest first, constellation segments, and summaries. */
 export interface SkyfieldCatalog {
+  constellations: SkyfieldConstellationSummary[];
   segments: readonly ConstellationSegment[];
   stars: readonly StarRow[];
+}
+
+/** One catalog star belonging to a constellation figure. */
+export interface SkyfieldConstellationStar {
+  colorIndex: number;
+  declinationDegrees: number;
+  hipparcosNumber: number;
+  magnitude: number;
+  rightAscensionHours: number;
+}
+
+/** Summary data for one constellation, used by hover cards in the explorer. */
+export interface SkyfieldConstellationSummary {
+  brightestMagnitude: number | undefined;
+  designation: string;
+  edgeCount: number;
+  faintestMagnitude: number | undefined;
+  isZodiac: boolean;
+  name: string;
+  starCount: number;
+  stars: SkyfieldConstellationStar[];
 }
 
 /**
@@ -139,10 +219,14 @@ export interface SkyfieldMeasurements {
  * What the builder needs to draw one skyfield.
  */
 export interface SkyfieldOptions {
+  /** Active planetary aspects drawn between plotted bodies. Defaults to none. */
+  aspects?: readonly SkyfieldAspectPlacement[];
   /** Hexadecimal color at the bottom of the background. Defaults to #0d1533. */
   backgroundBottomColor?: string;
   /** Hexadecimal color at the top of the background. Defaults to #04060f. */
   backgroundTopColor?: string;
+  /** Celestial body placements drawn on the skyfield. Defaults to none. */
+  bodies?: readonly SkyfieldBodyPlacement[];
   /** Altitude at the bottom edge of the window. Defaults to 0. */
   bottomAltitudeDegrees?: number;
   /** Figure segments drawn beneath the stars. Defaults to none. */
@@ -159,6 +243,8 @@ export interface SkyfieldOptions {
   eclipticWidth?: number;
   /** Faintest star drawn. Defaults to 6.5. */
   faintestMagnitude?: number;
+  /** Draws the full catalog sky dome around the pole for interactive pan and zoom. Defaults to false. */
+  fullDome?: boolean;
   /** Pixel height of the area the SVG fills. */
   height: number;
   /** Observer latitude, north positive. The view faces north. */
@@ -173,6 +259,12 @@ export interface SkyfieldOptions {
   localSiderealDegrees: number;
   /** On-screen drift speed at the window center. Defaults to 12. */
   pixelsPerSecond?: number;
+  /** Draws the catalog stars. Defaults to true. */
+  showStars?: boolean;
+  /** Draws zodiac sign divisions all the way across the sky like a pie. Defaults to false. */
+  signPie?: boolean;
+  /** Zodiac sign slugs whose perpendicular boundaries and glyphs are drawn. */
+  signs?: readonly string[];
   /** Catalog rows, brightest first. */
   stars: readonly StarRow[];
   /** Multiplier on dot size. Defaults to 1. */
@@ -207,12 +299,13 @@ export type SkyPoint = readonly [
 /** A sky direction as a vector from Earth's center. */
 export type SkyVector = readonly [x: number, y: number, z: number];
 
-/** One catalog star: right ascension, declination, magnitude, color index. */
+/** One star: right ascension, declination, magnitude, color, optional Hipparcos number. */
 export type StarRow = readonly [
   rightAscensionHours: number,
   declinationDegrees: number,
   magnitude: number,
   colorIndex: number,
+  hipparcosNumber?: number,
 ];
 
 /** The SVG frame: view box, fit, ground and overlay. */
@@ -221,4 +314,13 @@ export interface Viewport {
   ground: string;
   overlay: string;
   viewBox: string;
+}
+
+/** Static metadata for one tropical zodiac sign along the ecliptic. */
+export interface ZodiacSignDefinition {
+  glyph: string;
+  midpointLongitude: number;
+  name: string;
+  slug: string;
+  startLongitude: number;
 }

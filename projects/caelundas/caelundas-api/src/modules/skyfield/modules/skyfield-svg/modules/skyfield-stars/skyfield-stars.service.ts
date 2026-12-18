@@ -96,8 +96,13 @@ export class SkyfieldStarsService {
     star: StarRow,
     options: ResolvedSkyfieldOptions,
   ): RenderedStar | undefined {
-    const [rightAscensionHours, declinationDegrees, magnitude, colorIndex] =
-      star;
+    const [
+      rightAscensionHours,
+      declinationDegrees,
+      magnitude,
+      colorIndex,
+      hipparcosNumber,
+    ] = star;
     const { radius, x, y } = this.projection.project(geometry, [
       rightAscensionHours,
       declinationDegrees,
@@ -109,9 +114,12 @@ export class SkyfieldStarsService {
 
     const center = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`;
     const size = this.starRadius(magnitude, options);
+    const data = options.fullDome
+      ? ` data-star="${String(hipparcosNumber ?? 0)}|${magnitude.toFixed(2)}|${rightAscensionHours.toFixed(3)}|${declinationDegrees.toFixed(2)}|${colorIndex.toFixed(2)}"`
+      : "";
 
     return {
-      circle: `<circle ${center} r="${size.toFixed(2)}"/>`,
+      circle: `<circle ${center} r="${size.toFixed(2)}"${data}/>`,
       colorBucket: this.colorBucketOf(colorIndex),
       glow:
         magnitude < GLOW_MAGNITUDE_LIMIT

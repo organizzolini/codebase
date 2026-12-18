@@ -124,10 +124,10 @@ describe(SkyfieldService, () => {
     expect.hasAssertions();
 
     expect(service.catalog.stars).toStrictEqual([
-      [6.75, -16.7, -1.46, 0],
-      [14.26, 19.2, -0.05, 1.2],
-      [12.9, 56.4, 1.77, 0.3],
-      [11.06, 61.7, 1.8, 0.6],
+      [6.75, -16.7, -1.46, 0, 32_349],
+      [14.26, 19.2, -0.05, 1.2, 69_673],
+      [12.9, 56.4, 1.77, 0.3, 62_956],
+      [11.06, 61.7, 1.8, 0.6, 54_061],
     ]);
   });
 
@@ -136,6 +136,7 @@ describe(SkyfieldService, () => {
 
     expect(service.catalog.segments).toStrictEqual([
       {
+        designation: "UMa",
         from: [11.06, 61.7],
         name: "Ursa Major",
         to: [12.9, 56.4],
@@ -209,5 +210,23 @@ describe(SkyfieldService, () => {
     }
 
     expect(service.build({ height: 64, width: 8192 })).toBe(kept);
+  });
+
+  it("hides stars when showStars is false and draws active aspects with angles", () => {
+    expect.hasAssertions();
+
+    const built = service.build({
+      aspects: ["all"],
+      bodies: ["all"],
+      fullDome: true,
+      height: 700,
+      showStars: false,
+      time: new Date("2026-12-17T12:00:00Z"),
+      width: 1100,
+    });
+
+    expect(built.measurements.starsDrawn).toBe(0);
+    expect(built.svg).toContain('data-layer="aspects"');
+    expect(built.svg).toContain("°</text>");
   });
 });
