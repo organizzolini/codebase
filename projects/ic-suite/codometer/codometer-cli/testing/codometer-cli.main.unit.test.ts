@@ -47,7 +47,7 @@ vi.mock("nest-commander", () => {
   };
 });
 
-vi.mock("./codometer-cli.module", () => {
+vi.mock("../src/codometer-cli.module", () => {
   function MockMainModule(): void {}
 
   return {
@@ -84,7 +84,7 @@ describe("main", () => {
   });
 
   it("bootstraps the command factory with a buffered stderr logger", async () => {
-    await import("./codometer-cli.main");
+    await import("../src/codometer-cli.main");
 
     expect(mockLogToStandardError).toHaveBeenCalledTimes(1);
     expect(mockLoggerSetContext).toHaveBeenCalledWith("CommandFactory");
@@ -98,7 +98,7 @@ describe("main", () => {
   });
 
   it("exits non-zero and logs when a command throws", async () => {
-    await import("./codometer-cli.main");
+    await import("../src/codometer-cli.main");
 
     const { serviceErrorHandler } = getRunOptions();
 

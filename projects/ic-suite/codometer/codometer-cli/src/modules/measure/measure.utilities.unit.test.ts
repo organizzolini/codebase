@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { withDefaultCommand } from "./codometer-cli.utilities";
+import { withDefaultCommand } from "./measure.utilities";
 
 describe(withDefaultCommand, () => {
   it("inserts measure ahead of a bare flag", () => {

@@ -6,7 +6,7 @@ vi.mock("@nestjs/core", () => ({
   repl: replMock,
 }));
 
-vi.mock("./codometer-cli.module.js", () => ({
+vi.mock("../src/codometer-cli.module.js", () => ({
   CodometerCliModule: (): void => {},
 }));
 
@@ -16,7 +16,7 @@ describe("repl bootstrap", () => {
   });
 
   it("starts NestJS repl with main module", async () => {
-    await import("./codometer-cli.repl.js");
+    await import("../src/codometer-cli.repl.js");
 
     await vi.waitFor(() => {
       expect(replMock).toHaveBeenCalledTimes(1);
