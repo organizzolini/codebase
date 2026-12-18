@@ -11,7 +11,7 @@ import {
   symbolByBody,
   symbolByDecan,
   symbolBySign,
-} from "../../../../../../../ephemeris/symbol-ephemeris.constants";
+} from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { ingressBodies as signIngressBodies } from "../../../../../../perfective.constants";
 import { DECAN_TAG_BY_DECAN, PEAK_SYMBOL } from "../../ingresses.constants";
 

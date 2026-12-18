@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { azimuthElevationBodies } from "../ephemeris/ephemeris.constants";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
-import { bodies } from "../ephemeris/symbol-ephemeris.constants";
+import { bodies } from "../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
 import { AspectsService } from "./modules/aspects/aspects.service";
 import { DailyCyclesService } from "./modules/daily-cycles/daily-cycles.service";

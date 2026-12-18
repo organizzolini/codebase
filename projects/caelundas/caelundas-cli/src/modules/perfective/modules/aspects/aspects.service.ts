@@ -3,7 +3,7 @@ import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bodies } from "../../../ephemeris/symbol-ephemeris.constants";
+import { bodies } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
 import {
   PROGRESSIVE_ASPECT_DETECTORS_TOKEN,

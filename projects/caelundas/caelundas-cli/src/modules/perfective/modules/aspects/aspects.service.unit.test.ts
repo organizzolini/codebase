@@ -13,6 +13,7 @@ import { ProgressiveUtilitiesService } from "../../../progressive-utilities/prog
 
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
+  COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
   PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
   SIMPLE_ASPECT_DETECTORS_TOKEN,
 } from "./aspects.constants";
@@ -149,26 +150,34 @@ describe(AspectsService, () => {
           MajorAspectsService,
           MinorAspectsService,
           SpecialtyAspectsService,
-          TripleAspectsService,
-          QuadrupleAspectsService,
-          QuintupleAspectsService,
-          SextupleAspectsService,
-          StelliumService,
         ],
         provide: PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
         useFactory: (
           majorAspectsService: MajorAspectsService,
           minorAspectsService: MinorAspectsService,
           specialtyAspectsService: SpecialtyAspectsService,
+        ) => [
+          majorAspectsService,
+          minorAspectsService,
+          specialtyAspectsService,
+        ],
+      },
+      {
+        inject: [
+          TripleAspectsService,
+          QuadrupleAspectsService,
+          QuintupleAspectsService,
+          SextupleAspectsService,
+          StelliumService,
+        ],
+        provide: COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
+        useFactory: (
           tripleAspectsService: TripleAspectsService,
           quadrupleAspectsService: QuadrupleAspectsService,
           quintupleAspectsService: QuintupleAspectsService,
           sextupleAspectsService: SextupleAspectsService,
           stelliumService: StelliumService,
         ) => [
-          majorAspectsService,
-          minorAspectsService,
-          specialtyAspectsService,
           tripleAspectsService,
           quadrupleAspectsService,
           quintupleAspectsService,
@@ -499,7 +508,7 @@ describe(AspectsService, () => {
       };
       const delegatedService = new AspectsService(
         [],
-        new CompositeAspectsService([repeatingDetector, repeatingDetector]),
+        new CompositeAspectsService([repeatingDetector, repeatingDetector], []),
         [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
@@ -542,12 +551,19 @@ describe(AspectsService, () => {
         summary: "Composite",
         tags: ["Astronomy", "Astrology", "Composite"],
       } satisfies DetectedCalendarEvent;
-      const progressiveEvent = {
-        description: "Progressive",
+      const simpleProgressiveEvent = {
+        description: "Simple Progressive",
         end: minute,
         start: minute,
-        summary: "Progressive",
-        tags: ["Astronomy", "Astrology", "Progressive"],
+        summary: "Simple Progressive",
+        tags: ["Astronomy", "Astrology", "Simple Aspect", "Progressive"],
+      } satisfies DetectedCalendarEvent;
+      const compositeProgressiveEvent = {
+        description: "Composite Progressive",
+        end: minute,
+        start: minute,
+        summary: "Composite Progressive",
+        tags: ["Astronomy", "Astrology", "Compound Aspect", "Progressive"],
       } satisfies DetectedCalendarEvent;
 
       const mockSimpleAspectDetector = {
@@ -561,15 +577,23 @@ describe(AspectsService, () => {
           .fn<CompositeAspectDetector["detect"]>()
           .mockReturnValue([compositeEvent]),
       };
-      const mockProgressiveAspectDetector = {
+      const mockSimpleProgressiveDetector = {
         detectProgressive: vi
           .fn<ProgressiveAspectDetector["detectProgressive"]>()
-          .mockReturnValue([progressiveEvent]),
+          .mockReturnValue([simpleProgressiveEvent]),
+      };
+      const mockCompositeProgressiveDetector = {
+        detectProgressive: vi
+          .fn<ProgressiveAspectDetector["detectProgressive"]>()
+          .mockReturnValue([compositeProgressiveEvent]),
       };
       const delegatedService = new AspectsService(
         [mockSimpleAspectDetector],
-        new CompositeAspectsService([mockCompositeAspectDetector]),
-        [mockProgressiveAspectDetector],
+        new CompositeAspectsService(
+          [mockCompositeAspectDetector],
+          [mockCompositeProgressiveDetector],
+        ),
+        [mockSimpleProgressiveDetector],
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -593,12 +617,15 @@ describe(AspectsService, () => {
       });
       expect(detectResult.events).toStrictEqual([simpleEvent, compositeEvent]);
 
-      expect(delegatedService.detectProgressive([simpleEvent])).toStrictEqual([
-        progressiveEvent,
-      ]);
       expect(
-        mockProgressiveAspectDetector.detectProgressive,
-      ).toHaveBeenCalledWith([simpleEvent]);
+        delegatedService.detectProgressive([simpleEvent, compositeEvent]),
+      ).toStrictEqual([simpleProgressiveEvent, compositeProgressiveEvent]);
+      expect(
+        mockSimpleProgressiveDetector.detectProgressive,
+      ).toHaveBeenCalledExactlyOnceWith([simpleEvent, compositeEvent]);
+      expect(
+        mockCompositeProgressiveDetector.detectProgressive,
+      ).toHaveBeenCalledExactlyOnceWith([simpleEvent, compositeEvent]);
     });
   });
 
@@ -616,20 +643,102 @@ describe(AspectsService, () => {
       start: moment.utc("2026-01-01T00:00:00Z"),
     };
 
+    it("pairs simple and composite spans without duplicating either across DI tokens", () => {
+      const start = moment.utc("2026-01-10T00:00:00Z");
+      const end = moment.utc("2026-01-12T00:00:00Z");
+      const progressiveEvents = service.detectProgressive([
+        {
+          description: "Sun forming conjunct Moon",
+          end: start,
+          start,
+          summary: "☀️☌🌙 Sun conjunct Moon",
+          tags: [
+            "Astronomy",
+            "Astrology",
+            "Major Aspect",
+            "Sun",
+            "Moon",
+            "Conjunct",
+            "Forming",
+          ],
+        },
+        {
+          description: "Sun dissolving conjunct Moon",
+          end,
+          start: end,
+          summary: "☀️☌🌙 Sun conjunct Moon",
+          tags: [
+            "Astronomy",
+            "Astrology",
+            "Major Aspect",
+            "Sun",
+            "Moon",
+            "Conjunct",
+            "Dissolving",
+          ],
+        },
+        {
+          description: "Mars, Mercury, Sun, Venus stellium forming",
+          end: start,
+          start,
+          summary: "🌟♂️☿☀️♀️ Mars, Mercury, Sun, Venus stellium",
+          tags: [
+            "Astronomy",
+            "Astrology",
+            "Compound Aspect",
+            "Stellium",
+            "4 Body",
+            "Forming",
+            "Mars",
+            "Mercury",
+            "Sun",
+            "Venus",
+          ],
+        },
+        {
+          description: "Mars, Mercury, Sun, Venus stellium dissolving",
+          end,
+          start: end,
+          summary: "🌟♂️☿☀️♀️ Mars, Mercury, Sun, Venus stellium",
+          tags: [
+            "Astronomy",
+            "Astrology",
+            "Compound Aspect",
+            "Stellium",
+            "4 Body",
+            "Dissolving",
+            "Mars",
+            "Mercury",
+            "Sun",
+            "Venus",
+          ],
+        },
+      ]);
+
+      expect(progressiveEvents.map((event) => event.description)).toStrictEqual(
+        ["Sun conjunct Moon", "Mars, Mercury, Sun, Venus stellium"],
+      );
+    });
+
     it("hands the detectors the events the aspect edges add", () => {
       const detected = buildEvent("detected");
       const edge = buildEvent("edge");
       const edges = createMock<AspectEdgesService>();
       edges.complete.mockReturnValue([edge]);
-      const detector = {
+      const simpleDetector = {
+        detectProgressive: vi
+          .fn<ProgressiveAspectDetector["detectProgressive"]>()
+          .mockReturnValue([]),
+      };
+      const compositeDetector = {
         detectProgressive: vi
           .fn<ProgressiveAspectDetector["detectProgressive"]>()
           .mockReturnValue([]),
       };
       const edgeService = new AspectsService(
         [],
-        new CompositeAspectsService([]),
-        [detector],
+        new CompositeAspectsService([], [compositeDetector]),
+        [simpleDetector],
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -638,7 +747,13 @@ describe(AspectsService, () => {
       edgeService.detectProgressive([detected], window);
 
       expect(edges.complete).toHaveBeenCalledWith([detected], window);
-      expect(detector.detectProgressive).toHaveBeenCalledWith([detected, edge]);
+      expect(simpleDetector.detectProgressive).toHaveBeenCalledExactlyOnceWith([
+        detected,
+        edge,
+      ]);
+      expect(
+        compositeDetector.detectProgressive,
+      ).toHaveBeenCalledExactlyOnceWith([detected, edge]);
     });
 
     describe("compound aspects", () => {
@@ -715,8 +830,8 @@ describe(AspectsService, () => {
         };
         const service = new AspectsService(
           [],
-          new CompositeAspectsService([compositeDetector]),
-          [detector],
+          new CompositeAspectsService([compositeDetector], [detector]),
+          [],
           edges,
           new LoggerService(),
           new AspectsUtilitiesService(new MathService()),
@@ -811,15 +926,20 @@ describe(AspectsService, () => {
     it("adds no edges without a window", () => {
       const detected = buildEvent("detected");
       const edges = createMock<AspectEdgesService>();
-      const detector = {
+      const simpleDetector = {
+        detectProgressive: vi
+          .fn<ProgressiveAspectDetector["detectProgressive"]>()
+          .mockReturnValue([]),
+      };
+      const compositeDetector = {
         detectProgressive: vi
           .fn<ProgressiveAspectDetector["detectProgressive"]>()
           .mockReturnValue([]),
       };
       const plainService = new AspectsService(
         [],
-        new CompositeAspectsService([]),
-        [detector],
+        new CompositeAspectsService([], [compositeDetector]),
+        [simpleDetector],
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
@@ -828,7 +948,12 @@ describe(AspectsService, () => {
       plainService.detectProgressive([detected]);
 
       expect(edges.complete).not.toHaveBeenCalled();
-      expect(detector.detectProgressive).toHaveBeenCalledWith([detected]);
+      expect(simpleDetector.detectProgressive).toHaveBeenCalledExactlyOnceWith([
+        detected,
+      ]);
+      expect(
+        compositeDetector.detectProgressive,
+      ).toHaveBeenCalledExactlyOnceWith([detected]);
     });
   });
 
@@ -868,7 +993,7 @@ describe(AspectsService, () => {
       };
       const seedingService = new AspectsService(
         [mockMajorDetector, mockMinorDetector],
-        new CompositeAspectsService([mockCompositeAspectDetector]),
+        new CompositeAspectsService([mockCompositeAspectDetector], []),
         [],
         createMock<AspectEdgesService>(),
         new LoggerService(),
@@ -896,7 +1021,7 @@ describe(AspectsService, () => {
       };
       const seedingService = new AspectsService(
         [mockSimpleAspectDetector],
-        new CompositeAspectsService([]),
+        new CompositeAspectsService([], []),
         [],
         createMock<AspectEdgesService>(),
         new LoggerService(),

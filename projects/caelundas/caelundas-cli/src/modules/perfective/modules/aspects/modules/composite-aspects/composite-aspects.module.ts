@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
-  PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
+  COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
 } from "../../aspects.constants";
 
 import { CompositeAspectsService } from "./composite-aspects.service";
@@ -68,7 +68,7 @@ import type {
         SextupleAspectsService,
         StelliumService,
       ],
-      provide: PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
+      provide: COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
       useFactory: (
         tripleAspectsService: TripleAspectsService,
         quadrupleAspectsService: QuadrupleAspectsService,

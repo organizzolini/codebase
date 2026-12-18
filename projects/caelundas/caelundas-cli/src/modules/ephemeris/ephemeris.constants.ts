@@ -2,12 +2,12 @@
 
 import { constants, set_ephe_path } from "sweph";
 
+import { bodies } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   DOWNLOAD_COMMAND,
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
 } from "./modules/ephemeris-download/ephemeris-download.constants";
-import { bodies } from "./symbol-ephemeris.constants";
 
 import type {
   Asteroid,

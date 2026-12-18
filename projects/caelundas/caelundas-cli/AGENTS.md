@@ -40,7 +40,7 @@ src/modules/
 **Key Domain Components**:
 
 - **Input Validation** ([input.constants.ts](src/modules/input/input.constants.ts)): Zod schema for environment variables
-- **Shared vocabulary**: bodies, signs, decans and lunar phases live in `ephemeris/` (`symbol-ephemeris.constants.ts`, `ephemeris.types.ts`), aspects in `perfective/modules/aspects/`, the phases and directions of the detectors in `perfective/`, the type-guard predicates in `EphemerisConstantsService` and `AspectsUtilitiesService`, and `typedObjectKeys` in `src/modules/ephemeris/modules/ephemeris-constants/symbol-keys.utilities.ts` (plain because the symbol constants call it while loading)
+- **Shared vocabulary**: bodies, signs, decans and lunar phases live in `ephemeris/` (`modules/ephemeris-constants/symbol-ephemeris.constants.ts`, `ephemeris.types.ts`), aspects in `perfective/modules/aspects/`, the phases and directions of the detectors in `perfective/`, the type-guard predicates in `EphemerisConstantsService` and `AspectsUtilitiesService`, and `typedObjectKeys` in `src/modules/ephemeris/modules/ephemeris-constants/symbol-keys.utilities.ts` (plain because the symbol constants call it while loading)
 - **Ephemeris Retrieval** ([ephemeris/](src/modules/ephemeris/)): Swiss Ephemeris, computed locally
 - **Event Storage** ([calendar-events/](src/modules/calendar-events/)): Upserts detected events into Postgres
 - **Event Detection** ([perfective/](src/modules/perfective/) and domain modules): Aspects, phases, eclipses, retrogrades

@@ -5,7 +5,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
-import { symbolByBody } from "../../../../../../../ephemeris/symbol-ephemeris.constants";
+import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import {
   aspectBodies as minorAspectBodies,

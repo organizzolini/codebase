@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
-  PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
+  COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
 } from "../../aspects.constants";
 
 import { CompositeAspectsService } from "./composite-aspects.service";
@@ -21,7 +21,7 @@ describe(CompositeAspectsService, () => {
     const { instance } = await buildTestingModule(CompositeAspectsService, {
       providers: [
         { provide: COMPOSITE_ASPECT_DETECTORS_TOKEN, useValue: [] },
-        { provide: PROGRESSIVE_ASPECT_DETECTORS_TOKEN, useValue: [] },
+        { provide: COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN, useValue: [] },
       ],
     });
 
@@ -54,7 +54,7 @@ describe(CompositeAspectsService, () => {
           kite(["Moon", "Jupiter", "Mars", "Venus"]),
         ]),
     };
-    const service = new CompositeAspectsService([detector, detector]);
+    const service = new CompositeAspectsService([detector, detector], []);
 
     expect(
       service.detect({

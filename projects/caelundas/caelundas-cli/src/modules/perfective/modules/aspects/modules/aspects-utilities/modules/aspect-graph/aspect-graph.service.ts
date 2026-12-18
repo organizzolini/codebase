@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { bodies } from "../../../../../../../ephemeris/symbol-ephemeris.constants";
+import { bodies } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
 import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
 import type { Aspect, AspectBodies } from "../../../../aspects.types";

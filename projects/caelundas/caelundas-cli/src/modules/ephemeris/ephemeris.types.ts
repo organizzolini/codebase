@@ -6,7 +6,7 @@ import type {
   symbolByNode,
   symbolByPlanet,
   symbolBySign,
-} from "./symbol-ephemeris.constants";
+} from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 import type { Moment } from "moment-timezone";
 
 // 🏷️ Types

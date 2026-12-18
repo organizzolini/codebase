@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
-import { signs } from "../../../../../ephemeris/symbol-ephemeris.constants";
+import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   ingressBodies as decanIngressBodies,
   ingressBodies as peakIngressBodies,

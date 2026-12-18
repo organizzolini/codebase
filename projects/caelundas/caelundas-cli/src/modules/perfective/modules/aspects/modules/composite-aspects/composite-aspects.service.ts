@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import {
   COMPOSITE_ASPECT_DETECTORS_TOKEN,
-  PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
+  COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
 } from "../../aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
@@ -23,8 +23,8 @@ export class CompositeAspectsService {
   constructor(
     @Inject(COMPOSITE_ASPECT_DETECTORS_TOKEN)
     private readonly compositeAspectDetectors: CompositeAspectDetector[],
-    @Inject(PROGRESSIVE_ASPECT_DETECTORS_TOKEN)
-    private readonly progressiveAspectDetectors: ProgressiveAspectDetector[] = [],
+    @Inject(COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN)
+    private readonly progressiveAspectDetectors: ProgressiveAspectDetector[],
   ) {}
 
   // 🔐 Private Fields

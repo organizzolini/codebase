@@ -8,7 +8,7 @@ import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephe
 import {
   lunarPhases,
   symbolByLunarPhase,
-} from "../../../../../ephemeris/symbol-ephemeris.constants";
+} from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { CalendarService } from "../../../calendar/calendar.service";
 
 import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";

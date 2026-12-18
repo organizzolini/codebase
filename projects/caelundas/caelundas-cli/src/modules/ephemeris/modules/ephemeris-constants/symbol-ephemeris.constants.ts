@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import { typedObjectKeys } from "./modules/ephemeris-constants/symbol-keys.utilities";
+import { typedObjectKeys } from "./symbol-keys.utilities";
 
 // 🔑 Public Constants
 

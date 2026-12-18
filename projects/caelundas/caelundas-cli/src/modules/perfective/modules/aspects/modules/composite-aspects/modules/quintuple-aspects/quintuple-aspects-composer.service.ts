@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
-import { symbolByBody } from "../../../../../../../ephemeris/symbol-ephemeris.constants";
 import {
   PHASE_WORD_PATTERN,
   aspectBodies as quintupleAspectBodies,

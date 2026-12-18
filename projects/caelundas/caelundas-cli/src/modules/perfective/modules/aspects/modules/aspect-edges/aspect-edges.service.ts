@@ -5,7 +5,7 @@ import { LoggerService } from "@codebase/observability";
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodies } from "../../../../../ephemeris/symbol-ephemeris.constants";
+import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   ASPECT_SEARCH_FAST_STEP_MINUTES,
   ASPECT_SEARCH_SLOW_STEP_MINUTES,

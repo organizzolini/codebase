@@ -5,7 +5,7 @@ import _ from "lodash";
 import {
   bodies,
   signs,
-} from "../../../../../ephemeris/symbol-ephemeris.constants";
+} from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   majorAspects,
   minorAspects,

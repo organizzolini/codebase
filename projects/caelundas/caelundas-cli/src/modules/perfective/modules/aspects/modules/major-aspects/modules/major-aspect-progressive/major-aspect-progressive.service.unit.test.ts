@@ -5,8 +5,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
-import { symbolByBody } from "../../../../../../../ephemeris/symbol-ephemeris.constants";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { symbolByMajorAspect } from "../../../../symbol-aspects.constants";
 import { AspectsUtilitiesService } from "../../../aspects-utilities/aspects-utilities.service";

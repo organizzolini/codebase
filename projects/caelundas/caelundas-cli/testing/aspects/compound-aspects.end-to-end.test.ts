@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bodies } from "../../src/modules/ephemeris/symbol-ephemeris.constants";
+import { bodies } from "../../src/modules/ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.constants";
 import { runPipelineWindow } from "../pipeline/pipeline-window.functions";
 

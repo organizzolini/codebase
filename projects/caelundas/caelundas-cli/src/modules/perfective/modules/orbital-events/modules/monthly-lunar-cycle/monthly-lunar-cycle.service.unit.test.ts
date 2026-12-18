@@ -6,8 +6,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { symbolByLunarPhase } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { symbolByLunarPhase } from "../../../../../ephemeris/symbol-ephemeris.constants";
 import { CalendarService } from "../../../calendar/calendar.service";
 
 import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";

@@ -7,8 +7,8 @@ import { LoggerService } from "@codebase/observability";
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { symbolByBody } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { symbolByBody } from "../../../../../ephemeris/symbol-ephemeris.constants";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import {
   MARGIN_MINUTES,

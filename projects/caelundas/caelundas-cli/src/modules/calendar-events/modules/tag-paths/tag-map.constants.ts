@@ -7,7 +7,7 @@ import {
   bodies,
   lunarPhases,
   signs,
-} from "../../../ephemeris/symbol-ephemeris.constants";
+} from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   aspects,
   majorAspects,
