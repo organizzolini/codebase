@@ -35,6 +35,7 @@ export function useLayoutCalendar(
     onAllDayModeChange,
     onOpenDay,
     opening,
+    tags,
     timeZone,
   } = properties;
 
@@ -49,6 +50,7 @@ export function useLayoutCalendar(
     grouping,
     layout,
     opening,
+    tags,
     timeZone,
     tuning: scale.tuning,
   });

@@ -160,7 +160,7 @@ describe(useLayoutCalendarClusters, () => {
           anchor: ANCHOR,
           events,
           fields: NO_FIELDS,
-          grouping: [{ field: "tag:*", tags: ["Aspect", "Sign"] }],
+          grouping: [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }],
           layout: "week",
           opening: OPENING,
           timeZone: "UTC",

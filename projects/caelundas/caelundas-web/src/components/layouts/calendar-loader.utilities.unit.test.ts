@@ -14,6 +14,11 @@ import {
 } from "../layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import { findMissing } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 import { EMPTY_EVENT_FILTER } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import {
+  createTagTree,
+  readGroupKeys,
+} from "../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import { createEventGroupFields } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 import {
@@ -203,7 +208,13 @@ describe(loadCalendar, () => {
       levels: [{ field: "tag:body" }],
     });
     expect(
-      conjunction?.groups[0]?.map(({ key }) => key).toSorted(),
+      conjunction === undefined
+        ? []
+        : readGroupKeys(
+            conjunction,
+            ["body"],
+            createTagTree(createEventGroupFields(data.facets)),
+          ),
     ).toStrictEqual(["body_planet_mars", "body_planet_venus"]);
   });
 

@@ -214,9 +214,8 @@ describe("events api", () => {
       sort: [],
     });
     expect(event?.start).toStrictEqual(new Date(period.start));
-    expect(event?.groups).toStrictEqual([
-      [{ key: "k", label: "L", path: null, rank: null }],
-    ]);
+    expect(event?.startLocalDay).toBe("2026-01-01");
+    expect(event?.startLocalHour).toBe(0);
   });
 
   it("sends the selection and reads an unselected name and duration as empty", async () => {

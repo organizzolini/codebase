@@ -368,7 +368,7 @@ function listLevelKeys(
   for (const event of events) {
     const keys: EventGroupKeyFieldsFragment[] = [];
 
-    for (const key of event.groups[level] ?? []) {
+    for (const key of event.groups?.[level] ?? []) {
       if (within === undefined || key.path?.startsWith(within) === true) {
         keys.push(key);
       }

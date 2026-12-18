@@ -30,6 +30,7 @@ export function useLayoutCalendarClusters(
     grouping,
     layout,
     opening,
+    tags,
     timeZone,
     tuning,
   } = properties;
@@ -56,6 +57,7 @@ export function useLayoutCalendarClusters(
     firstDay,
     grouping,
     lastDay,
+    tags,
     timeZone,
   });
   const clustered = useMemo(

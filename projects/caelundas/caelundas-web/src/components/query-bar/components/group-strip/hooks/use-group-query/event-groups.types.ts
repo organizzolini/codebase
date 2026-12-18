@@ -187,3 +187,22 @@ export interface TagSummary {
    */
   names: readonly string[];
 }
+
+/**
+ * Client tag hierarchy: direct children, ancestors, and display labels.
+ */
+export interface TagTree {
+  ancestors: ReadonlyMap<string, ReadonlySet<string>>;
+  nodes: ReadonlyMap<string, TagTreeNode>;
+}
+
+/**
+ * One tag node: label, path, rank, and direct children.
+ */
+export interface TagTreeNode {
+  children: readonly string[];
+  key: string;
+  label: string;
+  path: string;
+  rank: string;
+}

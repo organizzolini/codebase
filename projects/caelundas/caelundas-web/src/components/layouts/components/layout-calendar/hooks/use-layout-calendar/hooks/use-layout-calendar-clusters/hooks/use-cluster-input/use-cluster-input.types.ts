@@ -1,6 +1,9 @@
 import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type {
+  EventGroupField,
+  TagTree,
+} from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { UseWeekEdgesResult } from "../../../use-week-edges/use-week-edges.types";
 
@@ -23,6 +26,7 @@ export interface UseClusterInputOptions {
   firstDay: string;
   grouping: readonly EventGroupLevelInput[];
   lastDay: string;
+  tags?: TagTree | undefined;
   timeZone: string;
 }
 

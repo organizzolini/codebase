@@ -43,13 +43,21 @@ export interface CalendarEventRecord {
   durationMinutes: number;
   end: Date;
   /**
-   * The groups an event falls in, one list per grouping level: several for several tags, none for no tag.
+   * Legacy API group keys; callers derive keys on the client via `readGroupKeys`.
    */
-  groups: EventGroupKeyFieldsFragment[][];
+  groups?: EventGroupKeyFieldsFragment[][];
   id: string;
   name: string;
   note: string;
   start: Date;
+  /**
+   * Local `YYYY-MM-DD` day the event starts on in its own zone.
+   */
+  startLocalDay?: string;
+  /**
+   * Local hour `0..23` the event starts in within its own zone.
+   */
+  startLocalHour?: number;
   tags: EventTagFieldsFragment[];
   timezone: string;
 }

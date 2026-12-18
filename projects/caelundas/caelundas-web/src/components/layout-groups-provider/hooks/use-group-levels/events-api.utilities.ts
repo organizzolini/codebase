@@ -241,11 +241,12 @@ export function toEventRecord(
     color: null,
     durationMinutes: event.durationMinutes ?? 0,
     end: new Date(event.end),
-    groups: event.groups,
     id: event.id,
     name: event.name ?? "",
     note: event.note,
     start: new Date(event.start),
+    startLocalDay: event.startLocalDay,
+    startLocalHour: event.startLocalHour,
     tags: event.tags,
     timezone: event.timezone,
   };

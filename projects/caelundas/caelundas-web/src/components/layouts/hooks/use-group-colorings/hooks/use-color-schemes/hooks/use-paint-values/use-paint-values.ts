@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 
 import { WEEKDAY_LABELS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { readGroupKeys } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import { EMPTY_TAG_TREE } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import {
   COLOR_PALETTE,
   HOURS,
@@ -59,26 +61,22 @@ export function usePaintValues(): UsePaintValuesResult {
    */
   const listValues = useCallback(
     (field: EventGroupField): ColorLegendEntry[] => {
+      const normalized = field.id.replace("-", "_");
+      const prefix = normalized.startsWith("end_") ? "end_" : "";
+      const period = normalized.slice(prefix.length);
       const keys: { key: string; label: string }[] = [];
 
-      switch (field.id) {
-        case "end-hour":
-        case "hour": {
-          for (const hour of HOURS) {
-            keys.push({ key: hour, label: formatDerivedKey("hour", hour) });
-          }
-
-          break;
+      if (period === "hour") {
+        for (const hour of HOURS) {
+          keys.push({
+            key: `${prefix}hour_${hour}`,
+            label: formatDerivedKey("hour", hour),
+          });
         }
-        case "end-weekday":
-        case "weekday": {
-          for (const [day, label] of WEEKDAY_LABELS.entries()) {
-            keys.push({ key: String(day), label });
-          }
-
-          break;
+      } else if (period === "weekday") {
+        for (const [day, label] of WEEKDAY_LABELS.entries()) {
+          keys.push({ key: `${prefix}weekday_${String(day)}`, label });
         }
-        // No default
       }
 
       const legend: ColorLegendEntry[] = [];
@@ -93,18 +91,19 @@ export function usePaintValues(): UsePaintValuesResult {
   );
 
   /**
-   * Colors a derived field by value, keys read at the level's index.
+   * Colors a derived field by value, computing keys on the client.
    */
   const paintValues = useCallback(
-    (field: EventGroupField, index: number): LevelPainter => {
+    (field: EventGroupField): LevelPainter => {
       const legend = listValues(field);
+      const level = [field.id];
 
       return {
         colorOf: (event) => {
-          const keys = event.groups[index] ?? [];
+          const keys = readGroupKeys(event, level, EMPTY_TAG_TREE);
 
           for (const entry of legend) {
-            if (keys.some(({ key }) => key === entry.key)) {
+            if (keys.includes(entry.key)) {
               return entry.color;
             }
           }
@@ -114,7 +113,7 @@ export function usePaintValues(): UsePaintValuesResult {
           const [first] = keys;
 
           return legend.length === 0 && first !== undefined
-            ? hashColor(first.key)
+            ? hashColor(first)
             : null;
         },
         legend,

@@ -1,0 +1,358 @@
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
+import { createEventGroupFields } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+
+import {
+  createTagTree,
+  formatTimeKey,
+  readGroupKeys,
+  toLevelKeys,
+} from "./event-group-keys.utilities";
+
+import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { TagTree } from "./event-groups.types";
+
+let TAGS: TagTree = { ancestors: new Map(), nodes: new Map() };
+
+function makeEvent(
+  overrides: Partial<CalendarEventRecord> & {
+    end?: Date;
+    start?: Date;
+    tagIds?: readonly string[];
+  } = {},
+): CalendarEventRecord {
+  const start = overrides.start ?? new Date("2026-03-04T15:20:00.000Z");
+  const end = overrides.end ?? start;
+  const { tagIds = [], ...rest } = overrides;
+
+  return {
+    color: null,
+    durationMinutes: Math.floor((end.getTime() - start.getTime()) / 60_000),
+    end,
+    id: "event-1",
+    name: "Event",
+    note: "",
+    start,
+    tags: tagIds.map((id, depth) => ({
+      depth,
+      id,
+      name: id,
+      path: id,
+    })),
+    timezone: "UTC",
+    ...rest,
+  };
+}
+
+describe("event group keys utilities", () => {
+  beforeAll(async () => {
+    TAGS = createTagTree(createEventGroupFields(await findFixtureFacets()));
+  });
+
+  describe(readGroupKeys, () => {
+    describe("tag levels", () => {
+      it("expands a parent tag to its direct children matched by an event's tags", () => {
+        const conjunction = makeEvent({
+          tagIds: [
+            "aspect_harmonic_harmonic-1_conjunct",
+            "body_planet_venus",
+            "body_planet_mars",
+          ],
+        });
+
+        expect(readGroupKeys(conjunction, ["body"], TAGS)).toStrictEqual([
+          "body_planet_mars",
+          "body_planet_venus",
+        ]);
+        expect(readGroupKeys(conjunction, ["aspect"], TAGS)).toStrictEqual([
+          "aspect_simple",
+        ]);
+        expect(
+          readGroupKeys(conjunction, ["aspect_simple"], TAGS),
+        ).toStrictEqual(["aspect_simple_major"]);
+        expect(
+          readGroupKeys(conjunction, ["aspect_simple_major"], TAGS),
+        ).toStrictEqual(["aspect_harmonic_harmonic-1_conjunct"]);
+      });
+
+      it("returns empty when an event carries only the parent tag and no child beneath it", () => {
+        const parentOnly = makeEvent({ tagIds: ["body"] });
+
+        expect(readGroupKeys(parentOnly, ["body"], TAGS)).toStrictEqual([]);
+      });
+
+      it("matches a leaf tag directly when the entry has no children", () => {
+        const mars = makeEvent({ tagIds: ["body_planet_mars"] });
+        const venus = makeEvent({ tagIds: ["body_planet_venus"] });
+
+        expect(readGroupKeys(mars, ["body_planet_mars"], TAGS)).toStrictEqual([
+          "body_planet_mars",
+        ]);
+        expect(readGroupKeys(venus, ["body_planet_mars"], TAGS)).toStrictEqual(
+          [],
+        );
+      });
+    });
+
+    describe("time levels on every edge", () => {
+      it("emits start-edge period keys using the event's local day, hour, and duration", () => {
+        // 2026-03-04 is a Wednesday (weekday 3); Sunday of that week is 2026-03-01.
+        const event = makeEvent({
+          durationMinutes: 90,
+          end: new Date("2026-03-04T16:50:00.000Z"),
+          start: new Date("2026-03-04T15:20:00.000Z"),
+          startLocalDay: "2026-03-04",
+          startLocalHour: 10,
+          timezone: "America/New_York",
+        });
+
+        expect(readGroupKeys(event, ["year"], TAGS)).toStrictEqual([
+          "year_2026",
+        ]);
+        expect(readGroupKeys(event, ["month"], TAGS)).toStrictEqual([
+          "month_2026_03",
+        ]);
+        expect(readGroupKeys(event, ["week"], TAGS)).toStrictEqual([
+          "week_2026_03_01",
+        ]);
+        expect(readGroupKeys(event, ["day"], TAGS)).toStrictEqual([
+          "day_2026_03_04",
+        ]);
+        expect(readGroupKeys(event, ["weekday"], TAGS)).toStrictEqual([
+          "weekday_3",
+        ]);
+        expect(readGroupKeys(event, ["hour"], TAGS)).toStrictEqual(["hour_10"]);
+        expect(readGroupKeys(event, ["duration"], TAGS)).toStrictEqual([
+          "duration_hours",
+        ]);
+      });
+
+      it("derives local start day and hour from start and timezone when startLocalDay/Hour are absent", () => {
+        // 2026-03-05T02:30Z is 2026-03-04 21:30 EST in America/New_York.
+        const event = makeEvent({
+          end: new Date("2026-03-05T05:15:00.000Z"),
+          start: new Date("2026-03-05T02:30:00.000Z"),
+          timezone: "America/New_York",
+        });
+
+        expect(readGroupKeys(event, ["day"], TAGS)).toStrictEqual([
+          "day_2026_03_04",
+        ]);
+        expect(readGroupKeys(event, ["hour"], TAGS)).toStrictEqual(["hour_21"]);
+        // 2026-03-05T05:15Z is 2026-03-05 00:15 EST in America/New_York (midnight hour = 00).
+        expect(readGroupKeys(event, ["end_day"], TAGS)).toStrictEqual([
+          "end_day_2026_03_05",
+        ]);
+        expect(readGroupKeys(event, ["end_hour"], TAGS)).toStrictEqual([
+          "end_hour_00",
+        ]);
+      });
+
+      it("emits end-edge period keys and accepts legacy hyphenated prefixes", () => {
+        // Spans from Wed 2026-03-04 to Sun 2026-04-05 (weekday 0, week of 2026-04-05) in UTC.
+        const event = makeEvent({
+          end: new Date("2026-04-05T23:45:00.000Z"),
+          start: new Date("2026-03-04T15:20:00.000Z"),
+          timezone: "UTC",
+        });
+
+        expect(readGroupKeys(event, ["end_year"], TAGS)).toStrictEqual([
+          "end_year_2026",
+        ]);
+        expect(readGroupKeys(event, ["end_month"], TAGS)).toStrictEqual([
+          "end_month_2026_04",
+        ]);
+        expect(readGroupKeys(event, ["end-month"], TAGS)).toStrictEqual([
+          "end_month_2026_04",
+        ]);
+        expect(readGroupKeys(event, ["end_week"], TAGS)).toStrictEqual([
+          "end_week_2026_04_05",
+        ]);
+        expect(readGroupKeys(event, ["end_day"], TAGS)).toStrictEqual([
+          "end_day_2026_04_05",
+        ]);
+        expect(readGroupKeys(event, ["end_weekday"], TAGS)).toStrictEqual([
+          "end_weekday_0",
+        ]);
+        expect(readGroupKeys(event, ["end_hour"], TAGS)).toStrictEqual([
+          "end_hour_23",
+        ]);
+      });
+
+      it("emits every covered period for during_* levels across multi-day, multi-week, multi-month, and multi-year spans", () => {
+        const acrossMonths = makeEvent({
+          end: new Date("2026-03-02T12:00:00.000Z"),
+          start: new Date("2026-02-27T12:00:00.000Z"),
+          timezone: "UTC",
+        });
+
+        expect(
+          readGroupKeys(acrossMonths, ["during_month"], TAGS),
+        ).toStrictEqual(["during_month_2026_02", "during_month_2026_03"]);
+        expect(
+          readGroupKeys(acrossMonths, ["during_week"], TAGS),
+        ).toStrictEqual(["during_week_2026_02_22", "during_week_2026_03_01"]);
+        expect(readGroupKeys(acrossMonths, ["during_day"], TAGS)).toStrictEqual(
+          [
+            "during_day_2026_02_27",
+            "during_day_2026_02_28",
+            "during_day_2026_03_01",
+            "during_day_2026_03_02",
+          ],
+        );
+        expect(readGroupKeys(acrossMonths, ["during-day"], TAGS)).toStrictEqual(
+          [
+            "during_day_2026_02_27",
+            "during_day_2026_02_28",
+            "during_day_2026_03_01",
+            "during_day_2026_03_02",
+          ],
+        );
+
+        const acrossYears = makeEvent({
+          end: new Date("2027-01-02T00:00:00.000Z"),
+          start: new Date("2026-12-30T00:00:00.000Z"),
+          timezone: "UTC",
+        });
+
+        expect(readGroupKeys(acrossYears, ["during_year"], TAGS)).toStrictEqual(
+          ["during_year_2026", "during_year_2027"],
+        );
+      });
+
+      it("classifies every duration bucket", () => {
+        const cases: readonly [number, string][] = [
+          [0, "duration_instant"],
+          [45, "duration_minutes"],
+          [120, "duration_hours"],
+          [2880, "duration_days"],
+          [20_000, "duration_weeks"],
+          [50_000, "duration_months"],
+        ];
+
+        for (const [durationMinutes, expected] of cases) {
+          expect(
+            readGroupKeys(makeEvent({ durationMinutes }), ["duration"], TAGS),
+          ).toStrictEqual([expected]);
+        }
+      });
+
+      it("matches a specific single time key when the event falls in it, else empty", () => {
+        const event = makeEvent({
+          end: new Date("2026-03-04T15:20:00.000Z"),
+          start: new Date("2026-03-04T15:20:00.000Z"),
+          timezone: "UTC",
+        });
+
+        expect(readGroupKeys(event, ["month_2026_03"], TAGS)).toStrictEqual([
+          "month_2026_03",
+        ]);
+        expect(readGroupKeys(event, ["month_2026_04"], TAGS)).toStrictEqual([]);
+      });
+    });
+
+    describe("multi-entry levels", () => {
+      it("returns matched entries from a multi-tag level in path order", () => {
+        const event = makeEvent({
+          tagIds: ["body_planet_venus", "body_planet_mars"],
+        });
+
+        expect(
+          readGroupKeys(
+            event,
+            ["body_planet_venus", "body_planet_mars", "body_planet_saturn"],
+            TAGS,
+          ),
+        ).toStrictEqual(["body_planet_mars", "body_planet_venus"]);
+      });
+
+      it("matches ancestors in a multi-entry tag level", () => {
+        const event = makeEvent({
+          tagIds: ["aspect_harmonic_harmonic-1_conjunct", "body_planet_mars"],
+        });
+
+        expect(
+          readGroupKeys(event, ["aspect", "body", "sign"], TAGS),
+        ).toStrictEqual(["aspect", "body"]);
+      });
+
+      it("returns matched entries from a multi-time-key level", () => {
+        const spanning = makeEvent({
+          end: new Date("2026-04-02T00:00:00.000Z"),
+          start: new Date("2026-03-30T00:00:00.000Z"),
+          timezone: "UTC",
+        });
+
+        expect(
+          readGroupKeys(spanning, ["month_2026_03", "month_2026_04"], TAGS),
+        ).toStrictEqual(["month_2026_03"]);
+        expect(
+          readGroupKeys(
+            spanning,
+            ["during_month_2026_03", "during_month_2026_04"],
+            TAGS,
+          ),
+        ).toStrictEqual(["during_month_2026_03", "during_month_2026_04"]);
+      });
+    });
+
+    describe("unmatched events", () => {
+      it("returns an empty list when an event matches none of the level entries", () => {
+        const untagged = makeEvent({ tagIds: [] });
+
+        expect(readGroupKeys(untagged, ["body"], TAGS)).toStrictEqual([]);
+        expect(
+          readGroupKeys(
+            untagged,
+            ["body_planet_mars", "body_planet_venus"],
+            TAGS,
+          ),
+        ).toStrictEqual([]);
+        expect(readGroupKeys(untagged, [], TAGS)).toStrictEqual([]);
+        expect(readGroupKeys(untagged, ["unknown_tag"], TAGS)).toStrictEqual(
+          [],
+        );
+      });
+    });
+  });
+
+  describe(formatTimeKey, () => {
+    it("formats canonical derived time keys across all periods and edges", () => {
+      expect(formatTimeKey("year_2026")).toBe("2026");
+      expect(formatTimeKey("month_2026_03")).toBe("March 2026");
+      expect(formatTimeKey("end_month_2026_04")).toBe("April 2026");
+      expect(formatTimeKey("week_2026_03_01")).toBe("Week of March 1, 2026");
+      expect(formatTimeKey("day_2026_03_04")).toBe("Wednesday, March 4, 2026");
+      expect(formatTimeKey("during_day_2026_03_04")).toBe(
+        "Wednesday, March 4, 2026",
+      );
+      expect(formatTimeKey("weekday_3")).toBe("Wednesday");
+      expect(formatTimeKey("end_weekday_0")).toBe("Sunday");
+      expect(formatTimeKey("hour_00")).toBe("12 AM");
+      expect(formatTimeKey("hour_15")).toBe("3 PM");
+      expect(formatTimeKey("end_hour_12")).toBe("12 PM");
+      expect(formatTimeKey("duration_hours")).toBe("hours");
+      expect(formatTimeKey("body_planet_mars")).toBe("body_planet_mars");
+    });
+  });
+
+  describe(toLevelKeys, () => {
+    it("normalizes field, parent, and tags into level entries", () => {
+      expect(toLevelKeys({ field: "tag:body" })).toStrictEqual(["body"]);
+      expect(
+        toLevelKeys({ field: "tag:aspect", parent: "aspect_simple" }),
+      ).toStrictEqual(["aspect_simple"]);
+      expect(
+        toLevelKeys({
+          field: "tag:*",
+          tags: ["aspect", "body"],
+        }),
+      ).toStrictEqual(["aspect", "body"]);
+      expect(toLevelKeys({ field: "end-month" })).toStrictEqual(["end_month"]);
+      expect(toLevelKeys({ field: "during-day" })).toStrictEqual([
+        "during_day",
+      ]);
+    });
+  });
+});

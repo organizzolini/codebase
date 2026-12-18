@@ -38,9 +38,9 @@ const NESTED = [
       event: {
         data: {
           ...record,
-          groups: [
-            record.groups[0] ?? [],
-            [{ key: `sub-${key}`, label: key, path: key, rank: key }],
+          tags: [
+            ...record.tags,
+            { depth: 1, id: `sub-${key}`, name: key, path: key },
           ],
         },
       },
@@ -48,7 +48,7 @@ const NESTED = [
   } as never;
 });
 
-const FLAT = [{ field: "tag:*", tags: ["a"] }];
+const FLAT = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
 
 /**
  * Gives the row the layout's shared groups.
@@ -82,7 +82,10 @@ function renderAllDay(
 function renderNested(mode: AllDayMode): void {
   render(
     ui({
-      grouping: [{ field: "tag:aspect" }, { field: "tag:sign" }],
+      grouping: [
+        { field: "tag:*", tags: ["id-Aspect", "id-Sign"] },
+        { field: "tag:sign", tags: ["sub-Fire", "sub-Earth"] },
+      ],
       mode,
       segments: NESTED,
     }),

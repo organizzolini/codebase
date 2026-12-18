@@ -1,6 +1,9 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type {
+  EventGroupField,
+  TagTree,
+} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterTuning } from "./calendar-clusters.types";
@@ -32,6 +35,10 @@ export interface UseLayoutCalendarClustersProperties {
    * The open groups the calendar shares, and what toggles one in a place.
    */
   opening: UseOpenBlocksProperties["opening"];
+  /**
+   * Prebuilt tag hierarchy for client group key derivation.
+   */
+  tags?: TagTree | undefined;
   timeZone: string;
   /**
    * How close, and how many, events merge; none when the layout merges nothing, as the month does.

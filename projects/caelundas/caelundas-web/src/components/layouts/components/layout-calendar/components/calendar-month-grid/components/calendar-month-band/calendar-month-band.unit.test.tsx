@@ -9,7 +9,7 @@ import { CalendarMonthBand } from "./calendar-month-band";
 import type { CalendarMonthBandProperties } from "./calendar-month-band";
 import type { ReactNode } from "react";
 
-const GROUPING = [{ field: "tag:*", tags: ["a"] }];
+const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
 const EVENTS = [
   createRecord("a", "2026-03-10T10:00:00Z"),
   createRecord("b", "2026-03-10T11:00:00Z"),

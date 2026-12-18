@@ -44,7 +44,7 @@ export function useColorSchemes(): UseColorSchemesResult {
       const seen = new Set<string>();
       let used = 0;
 
-      for (const [index, level] of grouping.entries()) {
+      for (const level of grouping) {
         const field = fields.find((candidate) => candidate.id === level.field);
         let painter: LevelPainter | undefined;
 
@@ -56,7 +56,7 @@ export function useColorSchemes(): UseColorSchemesResult {
           painter =
             field.options.length > 0
               ? paintTags(level, field, { offset: used, readDepth })
-              : paintValues(field, index);
+              : paintValues(field);
         }
 
         if (painter !== undefined) {

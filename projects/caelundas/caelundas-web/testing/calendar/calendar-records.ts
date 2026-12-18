@@ -24,7 +24,12 @@ export function createRecord(
     name: id,
     note: id,
     start: from,
-    tags: [],
+    tags: roots.map((root) => ({
+      depth: 0,
+      id: `id-${root}`,
+      name: root,
+      path: root,
+    })),
     timezone: "UTC",
   };
 }

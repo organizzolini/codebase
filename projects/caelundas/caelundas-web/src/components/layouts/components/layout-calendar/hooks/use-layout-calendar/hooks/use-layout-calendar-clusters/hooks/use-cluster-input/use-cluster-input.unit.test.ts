@@ -11,7 +11,7 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Sign",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [{ field: "tag:*", tags: ["a"] }];
+const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -54,26 +54,22 @@ describe(useClusterInput, () => {
     ).toStrictEqual(["Aspect", "Sign"]);
   });
 
-  it("names a group by its key, and by its label when it has one", () => {
-    const keyed = {
-      ...BOTH,
-      groups: [[{ key: "2026-03", label: null, path: null, rank: null }]],
-    };
+  it("names a derived time group by its formatted heading", () => {
     const { result } = renderHook(() =>
       useClusterInput({
         ...OPTIONS,
-        events: [keyed],
+        events: [BOTH],
         grouping: [{ field: "month" }],
       }),
     );
 
-    expect(result.current.groupsOf(keyed)).toStrictEqual([
-      { id: "/0:2026-03", key: "2026-03", label: "March 2026" },
+    expect(result.current.groupsOf(BOTH)).toStrictEqual([
+      { id: "/0:month_2026_03", key: "month_2026_03", label: "March 2026" },
     ]);
   });
 
   it("puts an event with no key at the first level in the group the table names it, not Other", () => {
-    const keyless = { ...BOTH, groups: [[]] };
+    const keyless = createRecord("none", "2026-03-04T10:00:00Z", undefined, []);
     const { result } = renderHook(() =>
       useClusterInput({ ...OPTIONS, events: [keyless] }),
     );

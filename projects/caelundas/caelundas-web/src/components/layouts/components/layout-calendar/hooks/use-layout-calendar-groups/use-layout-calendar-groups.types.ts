@@ -1,5 +1,4 @@
 import type {
-  EventGroupKeyFieldsFragment,
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
@@ -18,7 +17,17 @@ import type { CalendarGroupsValue } from "../../layout-calendar.types";
  */
 export interface KeyedBucket {
   events: CalendarEventRecord[];
-  key: EventGroupKeyFieldsFragment | null;
+  key: KeyedGroupMeta | null;
+}
+
+/**
+ * Client group key metadata: label, tag path, and rank.
+ */
+export interface KeyedGroupMeta {
+  key: string;
+  label: string;
+  path: null | string;
+  rank: string;
 }
 
 /**

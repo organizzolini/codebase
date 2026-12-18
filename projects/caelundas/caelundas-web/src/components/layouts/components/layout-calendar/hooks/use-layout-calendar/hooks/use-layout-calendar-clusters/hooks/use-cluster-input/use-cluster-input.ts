@@ -1,13 +1,15 @@
 import { useMemo } from "react";
 
-import { KEY_FORMATS_BY_FIELD } from "../../../../../use-layout-calendar-groups/use-layout-calendar-groups.constants";
+import {
+  formatTimeKey,
+  readGroupKeys,
+  toLevelKeys,
+} from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import { EMPTY_TAG_TREE } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { nameKeyless } from "../../../../../use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 
-import type {
-  EventGroupKeyFieldsFragment,
-  EventGroupLevelInput,
-} from "../../../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { TagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   UseClusterInputOptions,
@@ -17,7 +19,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the events with edge blocks, and each one's first-level groups, as its own `groups` name them.
+ * Gives the events with edge blocks, and each one's first-level groups, derived on the client.
  */
 export function useClusterInput(
   options: Readonly<UseClusterInputOptions>,
@@ -30,6 +32,7 @@ export function useClusterInput(
     firstDay,
     grouping,
     lastDay,
+    tags = EMPTY_TAG_TREE,
     timeZone,
   } = options;
 
@@ -50,11 +53,15 @@ export function useClusterInput(
   );
   // Named here, not in the callback, which would add a frame to every stack beneath.
   const keyless = level === undefined ? undefined : nameKeyless(level, fields);
+  const levelKeys = useMemo(
+    () => (level === undefined ? [] : toLevelKeys(level)),
+    [level],
+  );
   const groupsOf = useMemo(
     () =>
       (event: CalendarEventRecord): readonly CalendarGroupReference[] =>
-        enabled ? listGroups(event, level, keyless) : [],
-    [enabled, keyless, level],
+        enabled ? listGroups(event, { keyless, levelKeys, tags }) : [],
+    [enabled, keyless, levelKeys, tags],
   );
 
   // 💪 Handlers
@@ -68,21 +75,31 @@ export function useClusterInput(
 // 🔏 Private Functions
 
 /**
- * The groups of the first level an event falls in, from its API keys, or "No …" when it has none.
+ * The groups of the first level an event falls in, derived on the client, or "No …" when it has none.
  */
 function listGroups(
   event: CalendarEventRecord,
-  level: EventGroupLevelInput | undefined,
-  keyless: string | undefined,
+  context: Readonly<{
+    keyless: string | undefined;
+    levelKeys: readonly string[];
+    tags: TagTree;
+  }>,
 ): CalendarGroupReference[] {
+  const { keyless, levelKeys, tags } = context;
+  const tagNames = new Map<string, string>();
   const groups: CalendarGroupReference[] = [];
 
+  for (const tag of event.tags) {
+    tagNames.set(tag.id, tag.name);
+  }
+
   // A loop rather than a mapping callback keeps the call stack shallow.
-  for (const key of event.groups[0] ?? []) {
+  for (const key of readGroupKeys(event, levelKeys, tags)) {
     groups.push({
-      id: `/0:${key.key}`,
-      key: key.key,
-      label: readLabel(key, level?.field),
+      id: `/0:${key}`,
+      key,
+      label:
+        tags.nodes.get(key)?.label ?? tagNames.get(key) ?? formatTimeKey(key),
     });
   }
 
@@ -91,17 +108,4 @@ function listGroups(
   }
 
   return groups;
-}
-
-/**
- * A group's name: its label, or its key as a heading of the field reads it.
- */
-function readLabel(
-  { key, label, path }: Readonly<EventGroupKeyFieldsFragment>,
-  field: string | undefined,
-): string {
-  const format =
-    field === undefined ? undefined : KEY_FORMATS_BY_FIELD.get(field);
-
-  return label ?? (path === null ? (format?.(key) ?? key) : key);
 }

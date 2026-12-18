@@ -1,26 +1,30 @@
 import {
+  createTagTree,
+  formatTimeKey,
+  readGroupKeys,
+  toLevelKeys,
+} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import {
-  KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
   NO_GROUP_RANK,
   PATH_SEPARATOR,
 } from "./use-layout-calendar-groups.constants";
 
-import type {
-  EventGroupKeyFieldsFragment,
-  EventGroupLevelInput,
-} from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,
+  TagTree,
 } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
+  KeyedGroupMeta,
   KeyedGroupsView,
   KeyedParent,
 } from "./use-layout-calendar-groups.types";
@@ -50,13 +54,14 @@ export function nameKeyless(
 }
 
 /**
- * Groups events by their own keys, a level at a time: every keyed group holds an event, else "No …".
+ * Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "No …".
  */
 export function toKeyedGroups(
   events: readonly CalendarEventRecord[],
   view: Readonly<KeyedGroupsView>,
 ): EventGroupNode[] {
   const roots: EventGroupNode[] = [];
+  const tags = createTagTree(view.fields);
   let parents: KeyedParent[] = [{ children: roots, events, id: "", key: null }];
 
   // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
@@ -65,14 +70,24 @@ export function toKeyedGroups(
       view.grouping[level - 1]?.field === current.field
         ? current.parent
         : undefined;
+    const levelKeys = toLevelKeys(current);
+    const metaByEvent = new Map<CalendarEventRecord, KeyedGroupMeta[]>();
+
+    for (const event of events) {
+      metaByEvent.set(
+        event,
+        describeKeys(readGroupKeys(event, levelKeys, tags), event, tags),
+      );
+    }
+
     const next: KeyedParent[] = [];
 
     for (const parent of parents) {
       // A level that refines one group leaves the others whole.
-      if (only !== undefined && only !== null && parent.key !== only) {
+      if (typeof only === "string" && parent.key !== only) {
         next.push(parent);
       } else {
-        next.push(...splitKeyed(parent, level, view));
+        next.push(...splitKeyed(parent, { level, metaByEvent, view }));
       }
     }
 
@@ -91,15 +106,15 @@ function addKeyed(
   buckets: Map<string, KeyedBucket>,
   event: CalendarEventRecord,
   at: Readonly<{
-    keys: readonly EventGroupKeyFieldsFragment[];
+    keys: readonly KeyedGroupMeta[];
     within: string | undefined;
   }>,
 ): boolean {
   let hasKey = false;
 
-  for (const key of at.keys) {
-    if (at.within === undefined || key.path?.startsWith(at.within) === true) {
-      const bucket = buckets.get(key.key) ?? { events: [], key };
+  for (const meta of at.keys) {
+    if (at.within === undefined || meta.path?.startsWith(at.within) === true) {
+      const bucket = buckets.get(meta.key) ?? { events: [], key: meta };
 
       hasKey = true;
 
@@ -108,7 +123,7 @@ function addKeyed(
         bucket.events.push(event);
       }
 
-      buckets.set(key.key, bucket);
+      buckets.set(meta.key, bucket);
     }
   }
 
@@ -120,7 +135,7 @@ function addKeyed(
  */
 function collectKeyed(
   events: readonly CalendarEventRecord[],
-  level: number,
+  metaByEvent: ReadonlyMap<CalendarEventRecord, readonly KeyedGroupMeta[]>,
   within: string | undefined,
 ): KeyedBucket[] {
   const buckets = new Map<string, KeyedBucket>();
@@ -128,7 +143,10 @@ function collectKeyed(
 
   for (const event of events) {
     if (
-      !addKeyed(buckets, event, { keys: event.groups[level] ?? [], within })
+      !addKeyed(buckets, event, {
+        keys: metaByEvent.get(event) ?? [],
+        within,
+      })
     ) {
       lacking.push(event);
     }
@@ -158,6 +176,42 @@ function colorEvents(
 }
 
 /**
+ * Resolves a list of client-derived keys into display metadata.
+ */
+function describeKeys(
+  keys: readonly string[],
+  event: CalendarEventRecord,
+  tags: TagTree,
+): KeyedGroupMeta[] {
+  const tagById = new Map<string, CalendarEventRecord["tags"][number]>();
+  const resolved: KeyedGroupMeta[] = [];
+
+  for (const tag of event.tags) {
+    tagById.set(tag.id, tag);
+  }
+
+  for (const key of keys) {
+    const node = tags.nodes.get(key);
+    const tag = tagById.get(key);
+
+    if (node !== undefined) {
+      resolved.push({
+        key,
+        label: node.label,
+        path: node.path,
+        rank: node.rank,
+      });
+    } else if (tag === undefined) {
+      resolved.push({ key, label: formatTimeKey(key), path: null, rank: key });
+    } else {
+      resolved.push({ key, label: tag.name, path: tag.path, rank: tag.path });
+    }
+  }
+
+  return resolved;
+}
+
+/**
  * Where a level splits a parent, by path and label; null when it cannot, as a scoped level under a group with no tag.
  */
 function getScope(
@@ -181,26 +235,6 @@ function getScope(
           ? {}
           : { within: `${parent.tagPath}${PATH_SEPARATOR}` }),
       };
-}
-
-/**
- * What a group reads, from its key or, with none, "No …".
- */
-function labelKeyed(
-  key: EventGroupKeyFieldsFragment | null,
-  field: string | undefined,
-  name: string,
-): string {
-  if (key === null) {
-    return `No ${name}`;
-  }
-
-  const format =
-    field === undefined ? undefined : KEY_FORMATS_BY_FIELD.get(field);
-
-  return (
-    key.label ?? (key.path === null ? (format?.(key.key) ?? key.key) : key.key)
-  );
 }
 
 /**
@@ -231,18 +265,8 @@ function linkKeyed(
 /**
  * The path a group shows: its key's below the root, or its label alone.
  */
-function pathKeyed(
-  key: EventGroupKeyFieldsFragment | null,
-  label: string,
-): string[] {
+function pathKeyed(key: KeyedGroupMeta | null, label: string): string[] {
   return key?.path?.split(PATH_SEPARATOR).slice(1).filter(Boolean) ?? [label];
-}
-
-/**
- * What a group sorts by: its key's rank, path or key; last when it has no key.
- */
-function rankKeyed(key: EventGroupKeyFieldsFragment | null): string {
-  return key === null ? NO_GROUP_RANK : (key.rank ?? key.path ?? key.key);
 }
 
 /**
@@ -250,9 +274,13 @@ function rankKeyed(key: EventGroupKeyFieldsFragment | null): string {
  */
 function splitKeyed(
   parent: KeyedParent,
-  level: number,
-  view: Readonly<KeyedGroupsView>,
+  context: Readonly<{
+    level: number;
+    metaByEvent: ReadonlyMap<CalendarEventRecord, readonly KeyedGroupMeta[]>;
+    view: Readonly<KeyedGroupsView>;
+  }>,
 ): KeyedParent[] {
+  const { level, metaByEvent, view } = context;
   const current = view.grouping[level];
   const scope = getScope(current, parent);
 
@@ -260,7 +288,7 @@ function splitKeyed(
     return [];
   }
 
-  const buckets = collectKeyed(parent.events, level, scope.within);
+  const buckets = collectKeyed(parent.events, metaByEvent, scope.within);
 
   // A group none of whose events have a tag beneath its own stays whole.
   if (scope.isScoped && buckets[0]?.key === null) {
@@ -297,18 +325,20 @@ function toKeyedNode(
   }>,
 ): { node: EventGroupNode; rank: string } {
   const { level, name, view } = at;
-  const key = bucket.key?.key ?? null;
-  const field = view.grouping[level]?.field;
-  const label = labelKeyed(bucket.key, field, name);
-  const rank = rankKeyed(bucket.key);
+  const { key, label, rank } = bucket.key ?? {
+    key: null,
+    label: `No ${name}`,
+    rank: NO_GROUP_RANK,
+  };
+  const idSuffix = key ?? "";
 
   return {
     node: {
       children: [],
-      color: view.colors?.get(key ?? "") ?? parent.color,
+      color: view.colors?.get(idSuffix) ?? parent.color,
       count: bucket.events.length,
       events: colorEvents(bucket.events, view.colorOf),
-      id: `${parent.id}/${String(level)}:${key ?? ""}`,
+      id: `${parent.id}/${String(level)}:${idSuffix}`,
       key,
       label,
       level,
