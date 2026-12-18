@@ -146,9 +146,12 @@ export interface GroupBatchRead {
 }
 
 /**
- * What each group counts or measures beyond its events: the API's extras.
+ * Extra counts, metrics, and chart preview keys for a group read.
  */
-export type GroupExtras = EventGroupExtrasInput;
+export type GroupExtras = EventGroupExtrasInput & {
+  /** Groupable parent tag keys whose child tags Charts previews. */
+  previews?: readonly string[] | undefined;
+};
 
 /**
  * One group of a level as the API answered.

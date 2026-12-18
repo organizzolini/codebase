@@ -49,6 +49,7 @@ function readBars(): string[] {
 
 async function renderChartWithStrip(
   grouping: EventGroupLevelInput[] = GROUPING,
+  previews?: readonly string[],
 ): Promise<void> {
   serveCalendarApi();
 
@@ -57,6 +58,7 @@ async function renderChartWithStrip(
     compare: false,
     grouping,
     loadedMetrics,
+    previews,
   });
 
   await renderWithSearch(
@@ -120,7 +122,10 @@ describe("charts segments", () => {
   });
 
   it("stacks a closed tag group's bar by the child tags the API previews", async () => {
-    await renderChartWithStrip([{ field: "tag:*", tags: ["aspect", "body"] }]);
+    await renderChartWithStrip(
+      [{ field: "tag:*", tags: ["aspect", "body"] }],
+      ["aspect", "body"],
+    );
 
     await waitFor(() => {
       expect(readBars()).toStrictEqual(["Aspect: 1", "Body: 4"]);

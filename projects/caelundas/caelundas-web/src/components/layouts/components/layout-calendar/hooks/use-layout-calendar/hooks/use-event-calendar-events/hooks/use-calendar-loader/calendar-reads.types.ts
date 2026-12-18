@@ -61,6 +61,10 @@ export interface TreeInputs {
    * The open groups the layout reads.
    */
   open: readonly string[];
+  /**
+   * Groupable parent tag keys whose child tags Charts previews.
+   */
+  previews?: readonly string[] | undefined;
   scale: TimelineScale;
   sort: readonly QuerySortLevel[];
   table: TableInputs;

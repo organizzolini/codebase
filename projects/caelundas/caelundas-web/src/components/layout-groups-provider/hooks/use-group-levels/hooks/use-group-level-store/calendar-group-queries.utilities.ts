@@ -61,14 +61,20 @@ export function toMetricInputQuery(
     Pick<LoadedMetrics, "days" | "readMetrics"> &
       Pick<MetricLayoutOptions, "compare" | "grouping" | "sort"> & {
         filter?: EventFilterGroupInput | null | undefined;
+        previews?: readonly string[] | undefined;
       }
   >,
 ): GroupLevelsQuery {
-  const { compare, days, filter, grouping, readMetrics, sort } = options;
+  const { compare, days, filter, grouping, previews, readMetrics, sort } =
+    options;
 
   return toGroupLevelsQuery({
     days,
-    extras: { compareToPrevious: compare, metrics: [...readMetrics] },
+    extras: {
+      compareToPrevious: compare,
+      metrics: [...readMetrics],
+      ...(previews && previews.length > 0 ? { previews: [...previews] } : {}),
+    },
     filter,
     grouping,
     pageSize: CALENDAR_PAGE_SIZE,

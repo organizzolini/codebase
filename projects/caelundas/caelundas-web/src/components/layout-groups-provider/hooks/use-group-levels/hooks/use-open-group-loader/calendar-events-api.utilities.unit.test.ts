@@ -153,6 +153,61 @@ describe("calendar events api", () => {
       expect(toCalendarEventsInput({})).toStrictEqual({});
     });
 
+    it("preserves identical bounds on BETWEEN / NOT_BETWEEN rules and uses rule.path[0] for multi-segment paths", () => {
+      expect(
+        toCalendarEventsInput({
+          filter: {
+            combinator: "AND",
+            rules: [
+              {
+                filterOperator: "BETWEEN",
+                path: ["hour"],
+                values: ["12", "12"],
+              },
+              {
+                filterOperator: "NOT_BETWEEN",
+                path: ["duration-minutes"],
+                values: ["0", "0"],
+              },
+              {
+                filterOperator: "BETWEEN",
+                path: ["date"],
+                values: ["2026-03-04", "2026-03-04"],
+              },
+              {
+                filterOperator: "IS_ANY_OF",
+                path: ["tag:body", "nested", "segment"],
+                values: ["tag:body_planet_mars"],
+              },
+            ],
+          },
+        }),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "hour",
+            operator: "BETWEEN",
+            values: ["12", "12"],
+          },
+          {
+            field: "duration-minutes",
+            operator: "NOT_BETWEEN",
+            values: ["0", "0"],
+          },
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-04", "2026-03-04"],
+          },
+          {
+            field: "body",
+            operator: "IS_ANY_OF",
+            values: ["body_planet_mars"],
+          },
+        ],
+      });
+    });
+
     it("maps grouping levels into string arrays with stripped prefixes and normalized period ids", () => {
       expect(
         toCalendarEventsInput({
@@ -179,15 +234,36 @@ describe("calendar events api", () => {
       ]);
     });
 
-    it("maps sorting levels, stripping tag prefixes and mapping reserved metric slugs", () => {
+    it("maps sorting levels, stripping tag prefixes and mapping reserved metric slugs without leaking stale fields", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
           sort: [
-            { sortDirection: "ASC", sortKey: "ORDER" },
-            { sortDirection: "DESC", sortKey: "TAG", tag: "tag:body" },
-            { sortDirection: "DESC", sortKey: "COUNT" },
-            { metric: "duration", sortDirection: "ASC", sortKey: "METRIC" },
+            {
+              metric: "duration",
+              sortDirection: "ASC",
+              sortKey: "ORDER",
+              tag: "tag:body",
+            },
+            {
+              metric: "duration",
+              sortDirection: "DESC",
+              sortKey: "TAG",
+              tag: "tag:body",
+            },
+            { sortDirection: "DESC", sortKey: "COUNT", tag: "tag:body" },
+            {
+              metric: "duration",
+              sortDirection: "ASC",
+              sortKey: "METRIC",
+              tag: "tag:body",
+            },
+            {
+              metric: "duration",
+              sortDirection: "ASC",
+              sortKey: "NAME",
+              tag: "tag:body",
+            },
           ],
         }).sorting,
       ).toStrictEqual([
@@ -195,6 +271,7 @@ describe("calendar events api", () => {
         { sortDirection: "DESC", sortKey: "TAG", tag: "body" },
         { metric: "count", sortDirection: "DESC", sortKey: "METRIC" },
         { metric: "duration", sortDirection: "ASC", sortKey: "METRIC" },
+        { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
       ]);
     });
 

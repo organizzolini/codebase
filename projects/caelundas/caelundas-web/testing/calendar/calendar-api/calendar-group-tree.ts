@@ -163,6 +163,7 @@ export async function readMetricTree(
     compare: boolean;
     grouping: readonly EventGroupLevelInput[];
     loadedMetrics: LoadedMetrics;
+    previews?: readonly string[] | undefined;
     sort?: readonly QuerySortLevel[] | undefined;
   }>,
   options: Readonly<Partial<GroupTreeOptions>> = {},
@@ -175,6 +176,7 @@ export async function readMetricTree(
       days,
       filter: null,
       grouping: layout.grouping,
+      previews: layout.previews,
       readMetrics,
       sort: layout.sort,
     }),

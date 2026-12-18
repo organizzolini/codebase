@@ -6,7 +6,6 @@ import {
   findMissing,
 } from "../use-group-level-store/calendar-group-store.utilities";
 
-import { EVENTS_READ } from "./use-open-group-loader.constants";
 import { settle } from "./use-open-group-loader.utilities";
 
 import type {
@@ -75,17 +74,13 @@ export function useOpenGroupLoader(
     }
 
     const allIds = [...parents, ...events];
-    const read =
-      parents.length > 0
-        ? ({ depth: 1, kind: "levels", page: 1 } as const)
-        : EVENTS_READ;
 
     settle(readOpen({ events, parents }), {
       clear,
       fail,
       key,
       parents: allIds,
-      read,
+      read: { events, kind: "open", parents },
       release: () => {
         for (const id of parents) {
           claimed.delete(`level\n${id}`);

@@ -591,6 +591,7 @@ describe("group pages api", () => {
           extras: {
             compareToPrevious: true,
             metrics: ["events", "unique-names"],
+            previews: ["aspect_compound", "aspect_simple"],
           },
           page: { limit: 100, page: 1 },
           parents: [],
@@ -745,7 +746,10 @@ describe("group pages api", () => {
         },
         {
           depth: 1,
-          extras: { metrics: ["events", "duration"] },
+          extras: {
+            metrics: ["events", "duration"],
+            previews: ["body_planet_mars"],
+          },
           page: { limit: 100, page: 1 },
           parents: ["/0:aspect_simple"],
         },

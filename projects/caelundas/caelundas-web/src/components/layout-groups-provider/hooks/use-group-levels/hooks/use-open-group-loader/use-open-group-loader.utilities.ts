@@ -121,11 +121,12 @@ export function buildExtraCalls(
   dayTargets: GroupNodeRead[];
   previewSlots: PreviewSlot[];
 } {
-  const { days, metrics } = extras ?? {};
+  const { days, metrics, previews } = extras ?? {};
   const calls: CalendarEventsCall[] = [];
   const dayTargets: GroupNodeRead[] = [];
   const previewSlots: PreviewSlot[] = [];
   const selection = buildMetricSelection(metrics);
+  const previewKeys = new Set(previews);
 
   for (const page of levels) {
     for (const node of page.nodes) {
@@ -139,7 +140,7 @@ export function buildExtraCalls(
         });
       }
 
-      if (isPreviewTag(node.key, selection.length)) {
+      if (isPreviewTag(node.key, selection.length, previewKeys)) {
         const path = parseNodePath(node.id);
 
         previewSlots.push(
@@ -347,8 +348,14 @@ function indexPreviewPrevious(
 function isPreviewTag(
   key: null | string,
   selectionLength: number,
+  previewKeys: ReadonlySet<string>,
 ): key is string {
-  return selectionLength > 0 && key !== null && !TIME_KEY_PATTERN.test(key);
+  return (
+    selectionLength > 0 &&
+    key !== null &&
+    previewKeys.has(key) &&
+    !TIME_KEY_PATTERN.test(key)
+  );
 }
 
 /** Parses `/<n>:<key>` segments of a client group id into steps. */

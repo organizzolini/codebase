@@ -30,7 +30,7 @@ export function useGroupLevelActions(
 
   // 🏗 Setup
   const { key, latest } = held;
-  const { readEvents, readLevels } = readers;
+  const { readEvents, readLevels, readOpen } = readers;
 
   // 💪 Handlers
   const readParents = useCallback(
@@ -40,6 +40,12 @@ export function useGroupLevelActions(
         { depth, page, parents },
       ),
     [clear, fail, latest, readLevels],
+  );
+
+  const retryOpen = useCallback(
+    async (options: Parameters<GroupLevelReaders["readOpen"]>[0]) =>
+      readOpenOf({ clear, fail, latest, readOpen }, options),
+    [clear, fail, latest, readOpen],
   );
 
   const expandAll = useCallback(
@@ -111,8 +117,14 @@ export function useGroupLevelActions(
   );
 
   const retry = useCallback(
-    (): string[] => retryFailed({ loadMore, loadMoreEvents, readParents }),
-    [loadMore, loadMoreEvents, readParents, retryFailed],
+    (): string[] =>
+      retryFailed({
+        loadMore,
+        loadMoreEvents,
+        readOpen: retryOpen,
+        readParents,
+      }),
+    [loadMore, loadMoreEvents, readParents, retryFailed, retryOpen],
   );
 
   // ♻️ Lifecycle
@@ -130,6 +142,36 @@ export function useGroupLevelActions(
 }
 
 // 🔏 Private Functions
+
+/**
+ * Retries a failed open-group batch of parents and leaf events in one request.
+ */
+async function readOpenOf(
+  deps: Readonly<
+    Pick<GroupLevelReaders, "readOpen"> &
+      Pick<UseGroupLevelActionsResult, "clear" | "fail"> &
+      Pick<UseGroupLevelStoreResult, "latest">
+  >,
+  read: Readonly<{
+    events: readonly string[];
+    parents: readonly string[];
+  }>,
+): Promise<void> {
+  const { clear, fail, latest, readOpen } = deps;
+  const asked = latest.current.key;
+  const allIds = [...read.parents, ...read.events];
+
+  try {
+    await readOpen(read);
+    clear(asked, allIds);
+  } catch (error_) {
+    fail(error_, allIds, {
+      events: read.events,
+      kind: "open",
+      parents: read.parents,
+    });
+  }
+}
 
 /**
  * Reads every parent named in one request, at one depth and page; a failure names them all.

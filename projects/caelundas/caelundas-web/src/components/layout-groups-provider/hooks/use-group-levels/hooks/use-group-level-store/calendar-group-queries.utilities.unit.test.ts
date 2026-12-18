@@ -127,6 +127,25 @@ describe("calendar group queries utilities", () => {
       });
     });
 
+    it("includes previews in extras only when preview keys are provided", () => {
+      expect(
+        toMetricInputQuery({
+          ...METRIC_OPTIONS,
+          previews: ["aspect", "body"],
+        }).extras,
+      ).toStrictEqual({
+        compareToPrevious: false,
+        metrics: ["events", "duration"],
+        previews: ["aspect", "body"],
+      });
+      expect(
+        toMetricInputQuery({ ...METRIC_OPTIONS, previews: [] }).extras,
+      ).toStrictEqual({
+        compareToPrevious: false,
+        metrics: ["events", "duration"],
+      });
+    });
+
     it("reads pages as large as a calendar's, so no group of a level is cut off", () => {
       expect(toMetricInputQuery(METRIC_OPTIONS).pageSize).toBe(500);
     });

@@ -511,7 +511,7 @@ describe(useGroupLevels, () => {
     expect.hasAssertions();
 
     readGroupBatch.mockRejectedValueOnce(new Error("no api"));
-    servePages([level(A, [node(A_X, false)])]);
+    serveBatch({ events: [], levels: [level(A, [node(A_X, false)])] });
 
     const loaded = tree(GROUPED, level("", [node(A, true)]));
     const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])));
@@ -533,7 +533,7 @@ describe(useGroupLevels, () => {
 
     expect(retried).toStrictEqual([A]);
     expect(result.current.error).toBeNull();
-    expect(findGroupPages).toHaveBeenCalledTimes(1);
+    expect(readGroupBatch).toHaveBeenCalledTimes(2);
   });
 
   it("shows no error of a tree it has left", async () => {
@@ -717,5 +717,59 @@ describe(useGroupLevels, () => {
     });
 
     expect(result.current.error?.message).toBe("events page failed");
+  });
+
+  it("retries a failed mixed open batch via readOpen and populates both child levels and leaf events", async () => {
+    expect.hasAssertions();
+
+    const twoLevels: GroupLevelsQuery = {
+      ...QUERY,
+      grouping: { levels: [{ field: "tag:body" }, { field: "tag:sign" }] },
+    };
+    const B_Y = "/0:b/1:y";
+
+    readGroupBatch
+      .mockRejectedValueOnce(new Error("mixed blip"))
+      .mockResolvedValueOnce({
+        events: [
+          {
+            parent: B_Y,
+            read: { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO },
+          },
+        ],
+        levels: [level(A, [node(A_X, false)])],
+      });
+
+    const loaded = tree(
+      twoLevels,
+      level("", [node(A, true), node(B, true)]),
+      level(B, [node(B_Y, false)]),
+    );
+    const { result } = renderHook(() =>
+      useGroupLevels(loaded, new Set([A, B, B_Y])),
+    );
+
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe("mixed blip");
+    });
+
+    act(() => {
+      result.current.retry();
+    });
+
+    await waitFor(() => {
+      expect(result.current.error).toBeNull();
+    });
+
+    expect(findGroupPages).not.toHaveBeenCalled();
+    expect(readGroupBatch).toHaveBeenCalledTimes(2);
+    expect(readGroupBatch.mock.calls[1]?.[1]).toStrictEqual({
+      events: [{ page: 1, parent: B_Y }],
+      levels: [{ page: 1, parent: A }],
+    });
+    expect(result.current.groups?.[0]?.children?.[0]?.id).toBe(A_X);
+    expect(
+      result.current.groups?.[1]?.children?.[0]?.events?.events,
+    ).toStrictEqual([EVENT_ONE]);
   });
 });

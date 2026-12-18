@@ -18,7 +18,8 @@ export function planGroupTree(
   search: CalendarSearch,
   inputs: Readonly<TreeInputs>,
 ): GroupTreePlan | null {
-  const { anchor, chosen, compare, days, filter, grouping, open } = inputs;
+  const { anchor, chosen, compare, days, filter, grouping, open, previews } =
+    inputs;
   const { scale, sort, table } = inputs;
   // A link that names no layout, and no window to measure, reads as the month.
   const layout = search.layout ?? "month";
@@ -60,6 +61,7 @@ export function planGroupTree(
       days,
       filter,
       grouping,
+      previews,
       readMetrics: chosen.readMetrics,
       sort,
     }),

@@ -93,7 +93,7 @@ export function toCalendarEventsInput(
     next = filterState.stack.pop()
   ) {
     for (const rule of next.rules) {
-      const item = toFilterRuleItem(rule, next.skipDate);
+      const item = toFilterRuleItem(rule, next.skippedField);
 
       if (item !== null) {
         next.into.push(item);
@@ -200,7 +200,7 @@ function pushChildGroups(
       groups: readonly EventFilterGroupInput[];
       into: FilterItemInput[];
       rules: readonly EventFilterRuleInput[];
-      skipDate: boolean;
+      skippedField: string | undefined;
     }[];
   }>,
 ): void {
@@ -217,7 +217,7 @@ function pushChildGroups(
       groups: child.groups ?? [],
       into: nested,
       rules: child.rules ?? [],
-      skipDate: false,
+      skippedField: undefined,
     });
   }
 }
@@ -308,7 +308,7 @@ function startFilterState(
     groups: readonly EventFilterGroupInput[];
     into: FilterItemInput[];
     rules: readonly EventFilterRuleInput[];
-    skipDate: boolean;
+    skippedField: string | undefined;
   }[];
 } {
   const items: FilterItemInput[] = days
@@ -324,7 +324,7 @@ function startFilterState(
     groups: readonly EventFilterGroupInput[];
     into: FilterItemInput[];
     rules: readonly EventFilterRuleInput[];
-    skipDate: boolean;
+    skippedField: string | undefined;
   }[] = [];
 
   if (filter) {
@@ -337,7 +337,7 @@ function startFilterState(
       groups: root.groups ?? [],
       into: items,
       rules: root.rules ?? [],
-      skipDate: days !== undefined,
+      skippedField: days === undefined ? undefined : DERIVED_FIELD_IDS.date,
     });
   }
 
@@ -347,11 +347,11 @@ function startFilterState(
 /** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
 function toFilterRuleItem(
   rule: EventFilterRuleInput,
-  skipDate: boolean,
+  skippedField: string | undefined,
 ): FilterItemInput | null {
-  const rawField = rule.path.join("");
+  const rawField = rule.path.slice(0, 1).join("");
 
-  if (skipDate && rawField === DERIVED_FIELD_IDS.date) {
+  if (rawField === skippedField) {
     return null;
   }
 
@@ -362,7 +362,7 @@ function toFilterRuleItem(
   const isLiteral = /^(?:text|duration-minutes)$/u.test(cleanedField);
   const values: string[] = [];
 
-  for (const value of new Set(rule.values)) {
+  for (const value of rule.values ?? []) {
     values.push(
       isLiteral
         ? value
@@ -429,9 +429,14 @@ function toSortingPart(
   const result: SortLevelInput[] = [];
 
   for (const level of new Set(sort)) {
-    const metric = METRIC_SLUGS[level.sortKey] ?? level.metric;
-    const tag = (level.tag ?? "").replace(/^tag:/u, "");
     const item: SortLevelInput = { sortKey: API_KEYS[level.sortKey] };
+    const metrics: Partial<
+      Record<typeof level.sortKey, null | string | undefined>
+    > = {
+      ...METRIC_SLUGS,
+      METRIC: level.metric,
+    };
+    const metric = metrics[level.sortKey];
 
     if (metric) {
       item.metric = metric;
@@ -441,8 +446,8 @@ function toSortingPart(
       item.sortDirection = level.sortDirection;
     }
 
-    if (tag) {
-      item.tag = tag;
+    if (level.sortKey === "TAG" && level.tag) {
+      item.tag = level.tag.replace(/^tag:/u, "");
     }
 
     result.push(item);

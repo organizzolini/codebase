@@ -121,7 +121,9 @@ describe(useOpenGroupLoader, () => {
 
       await waitFor(() => {
         expect(fail).toHaveBeenCalledExactlyOnceWith(error, ["/0:tag-venus"], {
-          kind: "events",
+          events: ["/0:tag-venus"],
+          kind: "open",
+          parents: [],
         });
       });
     });
@@ -138,7 +140,32 @@ describe(useOpenGroupLoader, () => {
         expect(fail).toHaveBeenCalledExactlyOnceWith(
           error,
           expect.arrayContaining(["/0:a", "/0:b"]),
-          { depth: 1, kind: "levels", page: 1 },
+          {
+            events: [],
+            kind: "open",
+            parents: ["/0:a", "/0:b"],
+          },
+        );
+      });
+    });
+
+    it("preserves both parents and leaf events when a mixed open batch fails", async () => {
+      const error = new Error("mixed down");
+      const { fail } = load(
+        makeReaders({ readOpen: vi.fn().mockRejectedValue(error) }),
+        ["/0:a", "/0:a/1:x", "/0:b/1:y"],
+        BODY_SIGN,
+      );
+
+      await waitFor(() => {
+        expect(fail).toHaveBeenCalledExactlyOnceWith(
+          error,
+          ["/0:a", "/0:a/1:x", "/0:b/1:y"],
+          {
+            events: ["/0:a/1:x", "/0:b/1:y"],
+            kind: "open",
+            parents: ["/0:a"],
+          },
         );
       });
     });

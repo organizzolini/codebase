@@ -158,6 +158,8 @@ export function resolveTreeInputs(
 ): TreeInputs {
   const { anchor, chosen, facets, filter, grouping } = context;
   const { first, last } = toRangeDates(anchor, search["layout.end"]);
+  const previews =
+    search.layout === "charts" ? listPreviewKeys(facets) : undefined;
 
   return {
     anchor,
@@ -172,6 +174,7 @@ export function resolveTreeInputs(
         (search.layout ?? "month") === "month",
       ),
     ],
+    ...(previews && previews.length > 0 ? { previews } : {}),
     scale: search["layout.scale"] ?? DEFAULT_TIMELINE_SCALE,
     sort: toSortLevels(search.sort),
     table: resolveTableInputs(search, facets),
@@ -179,6 +182,34 @@ export function resolveTreeInputs(
 }
 
 // 🔏 Private Functions
+
+/**
+ * Adds groupable parent tag keys from one non-derived facet into `keys`.
+ */
+function collectFacetPreviewKeys(
+  facet: FacetFieldsFragment,
+  keys: Set<string>,
+): void {
+  if (facet.isGroupable && facet.values.length > 0) {
+    keys.add(facet.id);
+  }
+
+  const parentPaths = new Set<string>();
+
+  for (const value of facet.values) {
+    const slash = value.path.lastIndexOf(" / ");
+
+    if (slash > 0) {
+      parentPaths.add(value.path.slice(0, slash));
+    }
+  }
+
+  for (const value of facet.values) {
+    if (value.isGroupable && parentPaths.has(value.path)) {
+      keys.add(value.id);
+    }
+  }
+}
 
 /**
  * Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals.
@@ -195,6 +226,21 @@ function isGroupedLayout(
       isMetricLayout(search.layout)) &&
     grouping.length > 0
   );
+}
+
+/**
+ * Tag keys from `facets` that are groupable and have at least one child tag.
+ */
+function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
+  const keys = new Set<string>();
+
+  for (const facet of facets) {
+    if (!facet.isDerived) {
+      collectFacetPreviewKeys(facet, keys);
+    }
+  }
+
+  return [...keys];
 }
 
 /**

@@ -68,6 +68,120 @@ describe("calendar reads", () => {
 
       expect(inputs.days).toStrictEqual(["2026-03-15", "2026-03-20"]);
     });
+
+    it("populates previews on Charts only, containing only groupable parent tags from facets", () => {
+      const value = (
+        id: string,
+        path: string,
+        isGroupable = true,
+      ): {
+        alsoUnder: string[];
+        count: number;
+        depth: number;
+        icon: null;
+        id: string;
+        isDefaultGroup: boolean;
+        isFilterable: boolean;
+        isGroupable: boolean;
+        isSelectable: boolean;
+        isSortable: boolean;
+        label: string;
+        name: string;
+        note: null;
+        path: string;
+      } => ({
+        alsoUnder: [],
+        count: 1,
+        depth: path.split(" / ").length,
+        icon: null,
+        id,
+        isDefaultGroup: false,
+        isFilterable: true,
+        isGroupable,
+        isSelectable: true,
+        isSortable: true,
+        label: id,
+        name: id,
+        note: null,
+        path,
+      });
+      const facets = [
+        {
+          icon: null,
+          id: "aspect",
+          isDefaultGroup: true,
+          isDerived: false,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+          name: "Aspect",
+          note: null,
+          values: [
+            value("aspect_simple", "Simple", true),
+            value("aspect_simple_major", "Simple / Major", false),
+            value(
+              "aspect_harmonic_conjunct",
+              "Simple / Major / Conjunct",
+              true,
+            ),
+          ],
+        },
+        {
+          icon: null,
+          id: "hidden",
+          isDefaultGroup: false,
+          isDerived: false,
+          isFilterable: true,
+          isGroupable: false,
+          isSelectable: true,
+          isSortable: true,
+          name: "Hidden",
+          note: null,
+          values: [value("hidden_child", "Child", true)],
+        },
+        {
+          icon: null,
+          id: "empty_root",
+          isDefaultGroup: false,
+          isDerived: false,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+          name: "Empty",
+          note: null,
+          values: [],
+        },
+        {
+          icon: null,
+          id: "year",
+          isDefaultGroup: false,
+          isDerived: true,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+          name: "Year",
+          note: null,
+          values: [value("year_2026", "2026", true)],
+        },
+      ];
+      const context = {
+        anchor: ANCHOR,
+        chosen: CHOSEN,
+        facets,
+        filter: null,
+        grouping: GROUPING,
+      };
+
+      expect(
+        resolveTreeInputs({ layout: "charts" }, context).previews,
+      ).toStrictEqual(["aspect", "aspect_simple"]);
+      expect(
+        resolveTreeInputs({ layout: "totals" }, context).previews,
+      ).toBeUndefined();
+    });
   });
 
   describe(readEvents, () => {
