@@ -85,20 +85,17 @@ describe(FilterStrip, () => {
       name: "Planet-sign events",
     };
 
-    it("goes back to the default view when the link's filter is dropped", async () => {
+    it("clears the filter facets when the link's filter is dropped", async () => {
       const { setSearch } = await renderWithSearch(
         <FilterStrip
           facets={[]}
           layout="month"
-          views={[VIEW]}
         />,
         { filter: VIEW.filter },
       );
 
       await setSearch({});
 
-      // The view offered is not the default one, so nothing is left
-      // filtered.
       expect(screen.getByRole("button", { name: "Filter" }).textContent).toBe(
         "Filter",
       );

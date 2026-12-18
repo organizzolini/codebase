@@ -48,7 +48,6 @@ async function renderBar(
     <QueryBar
       facets={FACETS}
       layout="timeline"
-      views={[]}
       {...properties}
     />,
     search,
@@ -70,7 +69,6 @@ describe(QueryBar, () => {
         className="query-bar"
         facets={FACETS}
         layout="timeline"
-        views={[]}
       />,
       {
         wrapper,

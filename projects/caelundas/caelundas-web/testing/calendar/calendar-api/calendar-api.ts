@@ -15,7 +15,6 @@ import {
   MetricsDocument,
   SkyfieldDocument,
   TagRootsDocument,
-  ViewsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
 import { serveGraphqlApi } from "../../api/graphql-api";
@@ -46,7 +45,6 @@ import type {
   SkyfieldQuery,
   TagRootsQuery,
   TagRootsQueryVariables,
-  ViewsQuery,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
 
@@ -79,7 +77,6 @@ export interface CalendarApi {
     metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
     tagRoots: TagRootsQueryVariables[];
-    views: number;
   };
 }
 
@@ -96,7 +93,6 @@ export interface CalendarApiOptions {
    * Adds a group only the previous period had, with no events now.
    */
   compareOnlyGroups?: boolean;
-  defaultId?: string;
   /**
    * How long every events, page or group page read after the first takes, as a slow connection
    * would.
@@ -149,11 +145,6 @@ export interface CalendarApiOptions {
    */
   skyfieldError?: string;
   tags?: readonly FixtureTag[];
-  /**
-   * The views the API offers, the one with the `defaultId` the
-   * view the calendar opens on; none by default.
-   */
-  views?: readonly View[];
 }
 
 /**
@@ -178,11 +169,6 @@ interface Tree {
   path: (id: string) => string;
   root: (id: string) => string;
 }
-
-/**
- * One filter view as the API answers it.
- */
-type View = ViewsQuery["views"][number];
 
 let served: CalendarApi | undefined;
 
@@ -262,7 +248,6 @@ export function serveCalendarApi(
       metrics: [],
       skyfield: [],
       tagRoots: [],
-      views: 0,
     },
   };
   let failure: string | undefined;
@@ -436,15 +421,6 @@ export function serveCalendarApi(
 
       return answer(() => ({
         tagRoots: findFacets(events, tree, roots, variables),
-      }));
-    }),
-    caelundasApi.query(ViewsDocument, async () => {
-      api.requests.views += 1;
-
-      return answer(() => ({
-        defaultView:
-          options.views?.find(({ id }) => id === options.defaultId) ?? null,
-        views: [...(options.views ?? [])],
       }));
     }),
     caelundasApi.query(SkyfieldDocument, async ({ variables }) => {

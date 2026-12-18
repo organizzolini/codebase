@@ -611,12 +611,6 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   generated `FilterOperator` enum's), and the value button a tree searched as
   "Search signs..." or an input panel for a number, text or day. The date range
   is pinned: it shows while the strip is folded and cannot be folded or removed.
-- The API's views (the `views` and `defaultView` queries) are named
-  filters written directly in `_`-joined tag keys, such as `aspect_simple_major`
-  on `tag:aspect`. A link that names `group` or `sort` with no `filter` opens on
-  the default view, Highlights: major aspects and sign ingresses without the Moon,
-  plus eclipses and the long cycles, never the boundary moments (below). "No filter" is therefore
-  written to the link as an empty group, never left out.
 - The View strip's views (`view-strip.constants.ts`: Aspects,
   Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
   All Events) are constant links in `_`-joined tag keys (`search: { filter, group, sort }`,
@@ -631,9 +625,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   then each body, sorted by their tag orders. The date, layout and display are
   untouched; a menu item is active and the facet shows its name while the link's
   three equal the view's, else Custom. A link with none of `filter`, `group` and
-  `sort` opens on Signs (`OPENING_VIEW_ID`) at once, with no wait for the facets
-  (`toOpeningSearch` expands the first load and `useViewQuery` replaces the bare
-  history entry).
+  `sort` redirects in place to Signs (`OPENING_VIEW_SEARCH`) inside the route's
+  `beforeLoad`, with no wait for facets or API views; an omitted `filter` when
+  `group` or `sort` is set means unfiltered.
 - Tags are named by their `_`-joined key everywhere in the link (`tag:<root>`
   fields, filter values, `group` `parent` and `tags`, `sort` `tag`,
   `select.columns` and `open` group ids), and display `name`s come from the

@@ -127,7 +127,7 @@ export function createTagOptions(
       icon: createElement(TagLead, {
         icon: value.icon ?? undefined,
         id: value.id,
-        label: value.path.split(" / ").at(-1) ?? value.name,
+        label: value.path,
       }),
       keywords: [value.name, value.path],
       label: value.name,
@@ -363,7 +363,7 @@ function listGroupNodes(
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
-          label: value.path.replace(/^.* \/ /, ""),
+          label: value.path,
         }),
         id: value.id,
         name: value.name,

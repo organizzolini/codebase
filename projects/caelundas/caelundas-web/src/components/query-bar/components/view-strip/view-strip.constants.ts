@@ -276,13 +276,6 @@ export const VIEWS: readonly ViewLink[] = [
                 type: "rule",
                 value: ["yearly_helios"],
               },
-              {
-                id: "view-solar-5",
-                operator: "is_any_of",
-                path: ["tag:yearly"],
-                type: "rule",
-                value: ["yearly_season"],
-              },
             ],
             type: "group",
           },
@@ -475,8 +468,3 @@ export const VIEWS: readonly ViewLink[] = [
     },
   },
 ];
-
-/**
- * The view opened when the link names no filter.
- */
-export const DEFAULT_VIEW_ID = "highlights";

@@ -223,19 +223,11 @@ describe(ViewStrip, () => {
     );
   });
 
-  it("opens a link with none of filter, group and sort on Signs at once", async () => {
-    const { getSearch } = await renderStrip({});
-
-    await waitFor(() => {
-      expect(getSearch()).toMatchObject({
-        filter: SIGNS?.search.filter,
-        group: SIGNS?.search.group,
-        sort: SIGNS?.search.sort,
-      });
-    });
+  it("names Custom when rendered directly with an empty search", async () => {
+    await renderStrip({});
 
     expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
-      "ViewSigns",
+      "ViewCustom",
     );
   });
 

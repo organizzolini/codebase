@@ -6,7 +6,6 @@ import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query
 import {
   CUSTOM_VIEW_ICON,
   OPENING_VIEW_ID,
-  OPENING_VIEW_SEARCH,
   VIEWS,
 } from "../../view-strip.constants";
 
@@ -163,38 +162,11 @@ describe(useViewStrip, () => {
     });
   });
 
-  it("renders Signs on the first pre-effect render of a bare link without flashing Custom", async () => {
-    const labels: (string | undefined)[] = [];
-    const { wrapper } = await createSearchWrapper({});
+  it("names Custom when no filter, group or sort is set in the search directly", async () => {
+    const { result } = await renderStrip({});
 
-    renderHook(
-      () => {
-        const strip = useViewStrip({ views: VIEWS });
-
-        labels.push(strip.facets[0]?.label);
-
-        return strip;
-      },
-      { wrapper },
-    );
-
-    expect(labels[0]).toBe("Signs");
-  });
-
-  it("opens a link with no filter, group or sort on Signs at once, in place of its entry", async () => {
-    const { getHistoryLength, getSearch, result } = await renderStrip({});
-    const before = getHistoryLength();
-
-    await waitFor(() => {
-      expect(getSearch()).toMatchObject({
-        filter: OPENING_VIEW_SEARCH.filter,
-        group: OPENING_VIEW_SEARCH.group,
-        sort: OPENING_VIEW_SEARCH.sort,
-      });
-    });
-
-    expect(result.current.facets[0]?.label).toBe("Signs");
-    expect(getHistoryLength()).toBe(before);
+    expect(result.current.facets[0]?.label).toBe("Custom");
+    expect(result.current.menu.value).toStrictEqual([]);
   });
 
   it("leaves a link that names a filter as it is", async () => {
@@ -207,17 +179,6 @@ describe(useViewStrip, () => {
     });
 
     expect(getSearch().group).toBeUndefined();
-  });
-
-  it("names Custom when the views list lacks the opening view and the link is bare", async () => {
-    const withoutSigns = VIEWS.filter((view) => view.id !== OPENING_VIEW_ID);
-    const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(() => useViewStrip({ views: withoutSigns }), {
-      wrapper,
-    });
-
-    expect(result.current.facets[0]?.label).toBe("Custom");
-    expect(result.current.menu.value).toStrictEqual([]);
   });
 
   it("gives every view an icon, a description and a name", () => {

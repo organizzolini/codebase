@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   answerReload,
-  hasLoaded,
   readFollowing,
   resetFollowing,
 } from "./calendar-follow.utilities";
@@ -422,24 +421,6 @@ describe("calendar follow utilities", () => {
 
       await expect(running).resolves.toBe("2026-03-01");
       expect(held.reads).toStrictEqual(["2026-03-01"]);
-    });
-  });
-
-  describe(hasLoaded, () => {
-    beforeEach(() => {
-      resetFollowing();
-    });
-
-    it("is false before any load settles and true once one does", async () => {
-      expect(hasLoaded()).toBe(false);
-
-      const read = vi
-        .fn<(search: LinkSearch, signal: AbortSignal) => Promise<string>>()
-        .mockResolvedValue("loaded");
-
-      await readFollowing(MARCH, runOf(read));
-
-      expect(hasLoaded()).toBe(true);
     });
   });
 });

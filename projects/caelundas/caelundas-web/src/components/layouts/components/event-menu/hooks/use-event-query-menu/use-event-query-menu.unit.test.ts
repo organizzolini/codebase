@@ -128,7 +128,7 @@ describe(useEventQueryMenu, () => {
         "Fire",
       ]);
       expect(conjunction?.icon).toMatchObject({
-        props: { label: "Conjunction" },
+        props: { label: "Major / Conjunction" },
       });
       expect(element?.value?.depth).toBe(2);
     });

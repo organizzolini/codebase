@@ -403,7 +403,7 @@ function toTagItemRows(
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
-          label: value.path.split(" / ").at(-1) ?? value.name,
+          label: value.path,
         }),
         keywords: [value.name, value.path],
         label: value.name,

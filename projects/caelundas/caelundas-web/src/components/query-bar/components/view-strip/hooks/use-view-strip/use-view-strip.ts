@@ -6,7 +6,6 @@ import { TagIcon } from "../../../tag-icon/tag-icon";
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
-  OPENING_VIEW_ID,
   SEARCH_PLACEHOLDER,
   TITLE,
 } from "../../view-strip.constants";
@@ -25,15 +24,14 @@ import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
-/** Lists the constant view links, names the one matching the link's filter, group and sort, else Custom, and opens bare links on Signs. */
+/** Lists the constant view links and names the one matching the link's filter, group and sort, else Custom. */
 export function useViewStrip(
   properties: Readonly<UseViewStripProperties>,
 ): UseViewStripResult {
   const { views } = properties;
 
   // 🪝 Hooks
-  const opening = findOpeningView(views);
-  const { value: current } = useViewQuery(opening?.search);
+  const { value: current } = useViewQuery();
 
   // 🏗 Setup
   const target = toSelectionKey(current);
@@ -120,17 +118,6 @@ function deriveViewStrip(
   }
 
   return { active, activeIcon, items, links, value };
-}
-
-/** The view a bare link opens on, if present among the views. */
-function findOpeningView(views: readonly ViewLink[]): undefined | ViewLink {
-  for (const view of views) {
-    if (view.id === OPENING_VIEW_ID) {
-      return view;
-    }
-  }
-
-  return undefined;
 }
 
 /** Serializes a view's filter, group and sort independent of key order. */

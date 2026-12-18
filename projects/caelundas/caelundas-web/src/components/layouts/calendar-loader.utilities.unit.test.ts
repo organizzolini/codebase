@@ -11,14 +11,9 @@ import {
   FACETS_CACHE,
 } from "../layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import { findMissing } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
-import {
-  readFollowing,
-  resetFollowing,
-} from "../query-bar/calendar-follow.utilities";
 import { EMPTY_EVENT_FILTER } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { OPENING_VIEW_SEARCH } from "../query-bar/components/view-strip/view-strip.constants";
 
-import { loadCalendar, toOpeningSearch } from "./calendar-loader.utilities";
+import { loadCalendar } from "./calendar-loader.utilities";
 import {
   getLayoutDays,
   parseCalendarDate,
@@ -27,24 +22,19 @@ import {
 
 import type { FixtureEvent } from "../../../testing/calendar/calendar-fixture";
 
-// The view the API resolved against the fixture's tags, as it answers:
-// the events that stand still.
-const HIGHLIGHTS = {
-  description: "The events most worth a look.",
-  filter: {
-    combinator: "AND" as const,
-    groups: null,
-    rules: [
-      {
-        negated: false,
-        operator: "is_any_of",
-        path: ["tag:planetary"],
-        values: ["planetary_direction_retrograde"],
-      },
-    ],
-  },
-  id: "highlights",
-  name: "Highlights",
+const RETROGRADE_FILTER = {
+  combinator: "and" as const,
+  id: "retrograde-filter",
+  rules: [
+    {
+      id: "retrograde-rule",
+      operator: "is_any_of",
+      path: ["tag:planetary"],
+      type: "rule" as const,
+      value: ["planetary_direction_retrograde"],
+    },
+  ],
+  type: "group" as const,
 };
 // A week, whose events are read flat; a grouped month reads none.
 const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
@@ -57,25 +47,13 @@ const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
 const MARCH_MONTH = { layout: "month", "layout.date": "2026-03-15" } as const;
 
 describe(loadCalendar, () => {
-  it("opens on the default view when the link names no filter", async () => {
-    serveCalendarApi({ defaultId: "highlights", views: [HIGHLIGHTS] });
+  it("reads unfiltered events when the link names no filter", async () => {
+    serveCalendarApi();
 
     const data = await loadCalendar(MARCH);
 
-    expect(data.filter?.rules).toHaveLength(1);
-    expect(data.events.map((event) => event.id)).toStrictEqual([
-      "event-mercury-retrograde",
-    ]);
-    expect(data.views.map((view) => view.id)).toStrictEqual(["highlights"]);
-  });
-
-  it("offers the views without opening on one the API has none default", async () => {
-    serveCalendarApi({ views: [HIGHLIGHTS] });
-
-    const data = await loadCalendar(MARCH);
-
-    expect(data.views).toHaveLength(1);
     expect(data.filter).toBeUndefined();
+    expect(data.events.length).toBeGreaterThan(1);
   });
 
   it("shows every event when the link holds an empty filter", async () => {
@@ -151,15 +129,6 @@ describe(loadCalendar, () => {
 
     expect(data.dataset).toBeNull();
     expect(data.emptiness).toStrictEqual({ kind: "database" });
-  });
-
-  it("applies no filter when the data has none of the default's tags", async () => {
-    const api = serveCalendarApi();
-
-    const data = await loadCalendar(MARCH);
-
-    expect(data.filter).toBeUndefined();
-    expect(api.requests.views).toBe(1);
   });
 
   it("counts each tag's events only in the days the view shows", async () => {
@@ -1079,12 +1048,10 @@ describe(loadCalendar, () => {
     });
 
     it("reads the days through the last the link names, and under the filter the events are read through", async () => {
-      const api = serveCalendarApi({
-        defaultId: "highlights",
-        views: [HIGHLIGHTS],
-      });
+      const api = serveCalendarApi();
       const data = await loadCalendar({
         ...TOTALS,
+        filter: RETROGRADE_FILTER,
         "layout.end": "2026-03-07",
       });
 
@@ -1521,32 +1488,6 @@ describe(loadCalendar, () => {
 
       // Only the first page, already requested when the groups failed, was sent.
       expect(api.requests.eventPages).toHaveLength(1);
-    });
-  });
-
-  describe(toOpeningSearch, () => {
-    it("expands a bare opening link to Signs before any load has run, and leaves named or post-load links unchanged", async () => {
-      resetFollowing();
-
-      expect(toOpeningSearch(MARCH)).toStrictEqual({
-        ...MARCH,
-        ...OPENING_VIEW_SEARCH,
-      });
-
-      const withSort = {
-        ...MARCH,
-        sort: [{ direction: "asc", key: "name" }],
-      };
-
-      expect(toOpeningSearch(withSort)).toBe(withSort);
-
-      await readFollowing(MARCH, {
-        abortController: new AbortController(),
-        isPreload: false,
-        read: vi.fn<() => Promise<string>>().mockResolvedValue("loaded"),
-      });
-
-      expect(toOpeningSearch(MARCH_MONTH)).toBe(MARCH_MONTH);
     });
   });
 });

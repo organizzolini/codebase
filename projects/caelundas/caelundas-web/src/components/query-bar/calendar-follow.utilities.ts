@@ -35,13 +35,6 @@ export function answerReload(
 }
 
 /**
- * Whether any calendar load has settled yet.
- */
-export function hasLoaded(): boolean {
-  return loadedKeys.current !== "";
-}
-
-/**
  * Reads the link, then each later link a navigation asked for, until the last read is the last link asked for.
  */
 export async function readFollowing<TLoaded>(

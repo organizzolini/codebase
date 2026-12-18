@@ -552,7 +552,7 @@ describe(useFacetTree, () => {
         "Major / Conjunction",
       ]);
       expect(majorConjunction?.icon).toMatchObject({
-        props: { label: "Conjunction" },
+        props: { label: "Major / Conjunction" },
       });
       expect(synodicConjunction?.label).toBe("Synodic Conjunction");
     });
