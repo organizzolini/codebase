@@ -26,7 +26,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
-- **dimension**:
 - **divide**:
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.

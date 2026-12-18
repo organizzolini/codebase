@@ -66,11 +66,8 @@ export class EventFacetValueEntity {
 
   @Field(() => String, {
     description:
-      "The tag's label, prefixed with its primary parent's name when another tag shares its name.",
+      "The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.",
   })
-  label!: string;
-
-  @Field(() => String, { description: "The tag's own label." })
   name!: string;
 
   @Field(() => String, {

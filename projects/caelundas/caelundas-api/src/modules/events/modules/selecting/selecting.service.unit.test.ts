@@ -74,7 +74,7 @@ describe(SelectingService, () => {
     expect(instance).toBeInstanceOf(SelectingService);
   });
 
-  it("offers the select facets of the tags the isSelectable flag allows, Element, Modality and Polarity inside Zodiac", async () => {
+  it("offers the select facets of the tags the isSelectable flag allows, with offered nested children from the tag graph", async () => {
     expect.hasAssertions();
 
     const built = await build([
@@ -82,9 +82,15 @@ describe(SelectingService, () => {
       { flags: { isSelectable: false }, id: "hidden", name: "Hidden" },
       {
         children: [
-          { id: "element", name: "Element", rank: 1 },
-          { id: "zodiac", name: "Zodiac", rank: 2 },
-          { id: "polarity", name: "Polarity", rank: 3 },
+          {
+            children: [
+              { id: "element", name: "Element", rank: 1 },
+              { id: "polarity", name: "Polarity", rank: 2 },
+            ],
+            id: "zodiac",
+            name: "Zodiac",
+            rank: 1,
+          },
         ],
         id: "astro",
         name: "Astro",

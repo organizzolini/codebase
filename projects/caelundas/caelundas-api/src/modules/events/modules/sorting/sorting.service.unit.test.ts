@@ -17,9 +17,15 @@ import type { TagSpec } from "../../../../../testing/tags/tag-index";
 
 const SIGN: TagSpec = {
   children: [
-    { id: "element", name: "Element", rank: 1 },
-    { id: "zodiac", name: "Zodiac", rank: 2 },
-    { id: "polarity", name: "Polarity", rank: 3 },
+    {
+      children: [
+        { id: "element", name: "Element", rank: 1 },
+        { id: "polarity", name: "Polarity", rank: 2 },
+      ],
+      id: "zodiac",
+      name: "Zodiac",
+      rank: 1,
+    },
   ],
   id: "sign",
   name: "Sign",

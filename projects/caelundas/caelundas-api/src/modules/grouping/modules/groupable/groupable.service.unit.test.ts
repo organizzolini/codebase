@@ -109,7 +109,7 @@ describe(GroupableService, () => {
     });
   });
 
-  it("offers the group facets of the roots the flag allows, Element, Modality and Polarity inside Zodiac", async () => {
+  it("offers the group facets of the roots the flag allows, with offered nested children from the tag graph", async () => {
     expect.hasAssertions();
 
     const { index, service, tags } = await build([
@@ -117,9 +117,15 @@ describe(GroupableService, () => {
       NO_GROUP,
       {
         children: [
-          { id: "element", name: "Element", rank: 1 },
-          { id: "zodiac", name: "Zodiac", rank: 2 },
-          { id: "polarity", name: "Polarity", rank: 3 },
+          {
+            children: [
+              { id: "element", name: "Element", rank: 1 },
+              { id: "polarity", name: "Polarity", rank: 2 },
+            ],
+            id: "zodiac",
+            name: "Zodiac",
+            rank: 1,
+          },
         ],
         id: "astro",
         name: "Astro",

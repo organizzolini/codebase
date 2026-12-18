@@ -81,8 +81,7 @@ describe(FacetsService, () => {
     });
     expect(service.toFacetValue(mars, undefined)).toMatchObject({
       id: "body_planet_mars",
-      label: "Planet Mars",
-      name: "Mars",
+      name: "Planet Mars",
     });
   });
 

@@ -598,8 +598,16 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
         ],
       });
 
-      expect(everything).toMatchObject({ Conjunct: 1, Mars: 1, Moon: 1 });
-      expect(tuesdays).toMatchObject({ Conjunct: 1, Mars: 0, Moon: 1 });
+      expect(everything).toMatchObject({
+        Conjunct: 1,
+        "Luminary Moon": 1,
+        Mars: 1,
+      });
+      expect(tuesdays).toMatchObject({
+        Conjunct: 1,
+        "Luminary Moon": 1,
+        Mars: 0,
+      });
     });
   });
 

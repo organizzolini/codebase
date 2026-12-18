@@ -2,16 +2,6 @@
 
 // 🔑 Public Constants
 
-/** Tags the data lists beside Zodiac that a facet menu draws inside it. */
-export const ZODIAC_DIMENSIONS: readonly string[] = [
-  "Element",
-  "Modality",
-  "Polarity",
-];
-
-/** The name of the tag the dimensions nest inside. */
-export const ZODIAC_NAME = "Zodiac";
-
 /** Prefix of a tag root's field id. */
 export const TAG_ROOT_PREFIX = "tag:";
 

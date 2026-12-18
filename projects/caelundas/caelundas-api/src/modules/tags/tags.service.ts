@@ -5,13 +5,7 @@ import { Tag } from "@codebase/caelundas-db";
 
 import { FacetsService } from "./modules/facets/facets.service";
 import { NaturalOrderService } from "./modules/natural-order/natural-order.service";
-import {
-  FACET_FLAGS,
-  PATH_SEPARATOR,
-  RANK_WIDTH,
-  ZODIAC_DIMENSIONS,
-  ZODIAC_NAME,
-} from "./tags.constants";
+import { FACET_FLAGS, PATH_SEPARATOR, RANK_WIDTH } from "./tags.constants";
 
 import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
 import type { RankedName } from "./modules/natural-order/natural-order.types";
@@ -49,6 +43,38 @@ export class TagsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * Groups offered depth-1 and depth-2 rows by their parent id.
+   */
+  private collectOffered(
+    rows: readonly FacetRow[],
+    operation: FacetOperation,
+  ): {
+    nested: Map<string, FacetRow[]>;
+    roots: FacetRow[];
+    steps: Map<string, FacetRow[]>;
+  } {
+    const roots: FacetRow[] = [];
+    const steps = new Map<string, FacetRow[]>();
+    const nested = new Map<string, FacetRow[]>();
+
+    for (const row of rows) {
+      if (!row[FACET_FLAGS[operation]]) {
+        continue;
+      }
+
+      if (row.depth === 0) {
+        roots.push(row);
+      } else if (row.depth === 1) {
+        steps.set(row.rootId, [...(steps.get(row.rootId) ?? []), row]);
+      } else if (row.depth === 2 && row.parentId !== null) {
+        nested.set(row.parentId, [...(nested.get(row.parentId) ?? []), row]);
+      }
+    }
+
+    return { nested, roots, steps };
+  }
 
   /**
    * Each tag's parents, by id, with the path of one appearance of each.
@@ -106,33 +132,6 @@ export class TagsService {
   }
 
   /**
-   * Moves Element, Modality and Polarity, listed beside Zodiac, inside it after its signs; without Zodiac, unchanged.
-   */
-  private nestDimensions(facets: readonly Facet[]): Facet[] {
-    const kept: Facet[] = [];
-    const moved: Facet[] = [];
-
-    for (const facet of facets) {
-      if (ZODIAC_DIMENSIONS.includes(facet.tag.name)) {
-        moved.push(facet);
-      } else {
-        kept.push(facet);
-      }
-    }
-
-    const index = kept.findIndex((facet) => facet.tag.name === ZODIAC_NAME);
-    const zodiac = kept[index];
-
-    if (zodiac === undefined || moved.length === 0) {
-      return [...facets];
-    }
-
-    kept[index] = { ...zodiac, children: [...zodiac.children, ...moved] };
-
-    return kept;
-  }
-
-  /**
    * Picks the nearest primary-path ancestor whose name differs from every colliding tag's.
    */
   private pickLabel(
@@ -152,6 +151,18 @@ export class TagsService {
     }
 
     return chosen === undefined ? entry.name : `${chosen} ${entry.name}`;
+  }
+
+  /**
+   * Sorts sibling rows in their ranked tree order.
+   */
+  private rankRows(rows: readonly FacetRow[]): FacetRow[] {
+    return rows.toSorted((left, right) =>
+      this.naturalOrder.compareRankedPaths(
+        this.naturalOrder.toRankedLevels(left.tagRank),
+        this.naturalOrder.toRankedLevels(right.tagRank),
+      ),
+    );
   }
 
   /**
@@ -358,46 +369,24 @@ export class TagsService {
   }
 
   /**
-   * The facets of one operation: each tag root a row offers, with the tags one step beneath it that a row offers, Element, Modality and Polarity inside Zodiac.
+   * The facets of one operation: each offered root, its offered children, and any offered grandchildren beneath each child.
    */
   public offer(rows: readonly FacetRow[], operation: FacetOperation): Facet[] {
-    const roots: FacetRow[] = [];
-    const steps = new Map<string, FacetRow[]>();
-
-    for (const row of rows) {
-      if (!row[FACET_FLAGS[operation]]) {
-        continue;
-      }
-
-      if (row.depth === 0) {
-        roots.push(row);
-      } else if (row.depth === 1) {
-        steps.set(row.rootId, [...(steps.get(row.rootId) ?? []), row]);
-      }
-    }
-
+    const { nested, roots, steps } = this.collectOffered(rows, operation);
     const facets: Facet[] = [];
 
     for (const root of this.facets.rankRoots(roots)) {
-      const children: Facet[] = [];
-      const ranked = (steps.get(root.id) ?? []).toSorted((left, right) =>
-        this.naturalOrder.compareRankedPaths(
-          this.naturalOrder.toRankedLevels(left.tagRank),
-          this.naturalOrder.toRankedLevels(right.tagRank),
-        ),
-      );
-
-      for (const step of ranked) {
-        children.push(this.pair(this.facets.toFacetTag(step), operation));
-      }
-
-      facets.push(
+      const children = this.rankRows(steps.get(root.id) ?? []).map((step) =>
         this.pair(
-          this.facets.toFacetTag(root),
+          this.facets.toFacetTag(step),
           operation,
-          this.nestDimensions(children),
+          this.rankRows(nested.get(step.id) ?? []).map((child) =>
+            this.pair(this.facets.toFacetTag(child), operation),
+          ),
         ),
       );
+
+      facets.push(this.pair(this.facets.toFacetTag(root), operation, children));
     }
 
     return facets;

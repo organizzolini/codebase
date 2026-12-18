@@ -109,11 +109,8 @@ type EventFacetValue {
   isSortable: Boolean!
 
   """
-  The tag's label, prefixed with its primary parent's name when another tag shares its name.
+  The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.
   """
-  label: String!
-
-  """The tag's own label."""
   name: String!
 
   """What the tag means, if it says."""

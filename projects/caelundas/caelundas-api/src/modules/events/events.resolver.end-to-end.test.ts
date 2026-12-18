@@ -432,11 +432,11 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       await refreshTagViews(application.database);
 
       const { tagRoots } = (await query(`
-        { tagRoots { name values { id name label path } } }
+        { tagRoots { name values { id name path } } }
       `)) as {
         tagRoots: {
           name: string;
-          values: { id: string; label: string; name: string; path: string }[];
+          values: { id: string; name: string; path: string }[];
         }[];
       };
       const planetaryRoot = tagRoots.find(({ name }) => name === "Planetary");
@@ -446,21 +446,19 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
 
       expect(planetaryRoot?.values).toContainEqual({
         id: "planetary_synodic_conjunction",
-        label: "Synodic Conjunction",
-        name: "Conjunction",
+        name: "Synodic Conjunction",
         path: "Synodic / Conjunction",
       });
       expect(aspectRoot?.values).toContainEqual({
         id: "aspect_simple_major_conjunction",
-        label: "Major Conjunction",
-        name: "Conjunction",
+        name: "Major Conjunction",
         path: "Simple / Major / Conjunction",
       });
+      expect(planetRoot?.values.find(({ path }) => path === "Mars")?.name).toBe(
+        "Mars",
+      );
       expect(
-        planetRoot?.values.find(({ name }) => name === "Mars")?.label,
-      ).toBe("Mars");
-      expect(
-        beneficRoot?.values.find(({ name }) => name === "Mars")?.label,
+        beneficRoot?.values.find(({ path }) => path === "Mars")?.name,
       ).toBe("Mars");
     });
   });
