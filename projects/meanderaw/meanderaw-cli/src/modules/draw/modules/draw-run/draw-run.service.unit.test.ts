@@ -20,12 +20,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CorpusService } from "../../../corpus/corpus.service";
 import { HistoricalCorpusService } from "../../../corpus/modules/historical-corpus/historical-corpus.service";
-import { DrawEnumerationService } from "../draw-enumeration/draw-enumeration.service";
-import { DrawIndexService } from "../draw-index/draw-index.service";
 
 import { DrawRunService } from "./draw-run.service";
+import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
+import { DrawIndexService } from "./modules/draw-index/draw-index.service";
 
-import type { MeanderPageContent } from "../draw-index/draw-index.types";
+import type { MeanderPageContent } from "./modules/draw-index/draw-index.types";
 import type { Meander } from "@codebase/meanderaw-db";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type {

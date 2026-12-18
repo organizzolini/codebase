@@ -11,8 +11,9 @@ import { LoggerService } from "@codebase/observability";
 
 import { CorpusService } from "../../../corpus/corpus.service";
 import { HistoricalCorpusService } from "../../../corpus/modules/historical-corpus/historical-corpus.service";
-import { DrawEnumerationService } from "../draw-enumeration/draw-enumeration.service";
-import { DrawIndexService } from "../draw-index/draw-index.service";
+
+import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
+import { DrawIndexService } from "./modules/draw-index/draw-index.service";
 
 /**
  * Executes a full draw run: clears existing meander rows, ingests the

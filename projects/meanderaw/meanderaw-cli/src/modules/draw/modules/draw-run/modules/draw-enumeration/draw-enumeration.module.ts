@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 
-import { EnumerationModule } from "../../../enumeration/enumeration.module";
+import { EnumerationModule } from "../../../../../enumeration/enumeration.module";
 
 import { DrawEnumerationService } from "./draw-enumeration.service";
 import { DrawPoolModule } from "./modules/draw-pool/draw-pool.module";

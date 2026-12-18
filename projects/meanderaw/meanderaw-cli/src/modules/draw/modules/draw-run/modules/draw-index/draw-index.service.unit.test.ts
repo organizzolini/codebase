@@ -8,8 +8,8 @@ import {
 import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { meanderRecord } from "../../../../../testing/meanders";
-import { PATTERN_CHARACTERISTIC_KEYS } from "../../../characteristics/characteristics.constants";
+import { meanderRecord } from "../../../../../../../testing/meanders";
+import { PATTERN_CHARACTERISTIC_KEYS } from "../../../../../characteristics/characteristics.constants";
 
 import { DrawIndexService } from "./draw-index.service";
 

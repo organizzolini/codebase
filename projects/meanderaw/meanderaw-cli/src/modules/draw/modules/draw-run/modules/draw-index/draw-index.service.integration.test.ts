@@ -19,7 +19,7 @@ import {
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
 
-import { meanderRecord } from "../../../../../testing/meanders";
+import { meanderRecord } from "../../../../../../../testing/meanders";
 
 import { DrawIndexService } from "./draw-index.service";
 

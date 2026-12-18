@@ -21,23 +21,23 @@ import {
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
 
-import { storedCharacteristics } from "../../../../../testing/bridge";
+import { storedCharacteristics } from "../../../../../../../testing/bridge";
 import {
   DRAW_TEST_EDGE_BUDGET,
   DRAW_TEST_WORKERS,
-} from "../../../../../testing/draw-run-budget";
-import { environmentSchema } from "../../../../meanderaw-cli.constants";
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
-import { EnumerationService } from "../../../enumeration/enumeration.service";
-import { TileEnumerationService } from "../../../enumeration/tile-enumeration.service";
-import { DrawRecordService } from "../draw-record/draw-record.service";
+} from "../../../../../../../testing/draw-run-budget";
+import { environmentSchema } from "../../../../../../meanderaw-cli.constants";
+import { CharacteristicsModule } from "../../../../../characteristics/characteristics.module";
+import { CharacteristicsService } from "../../../../../characteristics/characteristics.service";
+import { EnumerationService } from "../../../../../enumeration/enumeration.service";
+import { TileEnumerationService } from "../../../../../enumeration/tile-enumeration.service";
+import { DrawRecordService } from "../../../draw-record/draw-record.service";
 
 import { DrawEnumerationService } from "./draw-enumeration.service";
 import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 import { DrawWorkerService } from "./modules/draw-pool/modules/draw-worker/draw-worker.service";
 
-import type { Environment } from "../../../enumeration/enumeration.types";
+import type { Environment } from "../../../../../enumeration/enumeration.types";
 import type { Repository } from "typeorm";
 
 // 🔧 Configuration

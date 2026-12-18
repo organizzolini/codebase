@@ -4,10 +4,10 @@ import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 import { LoggerModule } from "@codebase/observability";
 
 import { CorpusModule } from "../../../corpus/corpus.module";
-import { DrawEnumerationModule } from "../draw-enumeration/draw-enumeration.module";
-import { DrawIndexModule } from "../draw-index/draw-index.module";
 
 import { DrawRunService } from "./draw-run.service";
+import { DrawEnumerationModule } from "./modules/draw-enumeration/draw-enumeration.module";
+import { DrawIndexModule } from "./modules/draw-index/draw-index.module";
 
 /**
  * Owns the full draw run: corpus ingestion, budgeted enumeration, index pages,

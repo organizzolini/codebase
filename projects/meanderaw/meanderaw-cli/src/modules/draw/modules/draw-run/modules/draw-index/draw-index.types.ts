@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { PatternCharacteristicKey } from "../../../characteristics/characteristics.types";
+import type { PatternCharacteristicKey } from "../../../../../characteristics/characteristics.types";
 import type {
   MeanderHolding,
   MeanderPatternShapeCount,

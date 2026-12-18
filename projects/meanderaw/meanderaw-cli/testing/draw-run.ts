@@ -19,12 +19,12 @@ import { CharacteristicsService } from "../src/modules/characteristics/character
 import { CorpusService } from "../src/modules/corpus/corpus.service";
 import { HistoricalCorpusService } from "../src/modules/corpus/modules/historical-corpus/historical-corpus.service";
 import { DrawCommand } from "../src/modules/draw/draw.command";
-import { DrawEnumerationService } from "../src/modules/draw/modules/draw-enumeration/draw-enumeration.service";
-import { DrawPoolService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
-import { DrawWorkerService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
-import { DrawIndexService } from "../src/modules/draw/modules/draw-index/draw-index.service";
 import { DrawRecordService } from "../src/modules/draw/modules/draw-record/draw-record.service";
 import { DrawRunService } from "../src/modules/draw/modules/draw-run/draw-run.service";
+import { DrawEnumerationService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service";
+import { DrawPoolService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
+import { DrawWorkerService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
+import { DrawIndexService } from "../src/modules/draw/modules/draw-run/modules/draw-index/draw-index.service";
 import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
 import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
 

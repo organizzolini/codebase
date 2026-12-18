@@ -14,11 +14,11 @@ import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import {
   PATTERN_CHARACTERISTIC_KEYS,
   STORED_BOOLEAN_KEYS,
-} from "../../../characteristics/characteristics.constants";
+} from "../../../../../characteristics/characteristics.constants";
 
 import { BAND_REPEAT_COUNT, PAGE_STYLES } from "./draw-index.constants";
 
-import type { PatternCharacteristicKey } from "../../../characteristics/characteristics.types";
+import type { PatternCharacteristicKey } from "../../../../../characteristics/characteristics.types";
 import type {
   MeanderPageContent,
   MeanderPageSource,
