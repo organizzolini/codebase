@@ -2,8 +2,8 @@
 
 import { Field, Int, ObjectType } from "@nestjs/graphql";
 
-import { AuthorType } from "../../../authors/author.entities";
-import { TextType } from "../../../texts/texts.entities";
+import { AuthorType } from "../../../authors/modules/author-queries/author-queries.entities";
+import { TextType } from "../../../texts/modules/text-queries/text-queries.entities";
 
 /** One matched span of a field, as offsets into the field's value. */
 @ObjectType("LibraryMatch")

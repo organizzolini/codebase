@@ -11,7 +11,7 @@ import {
 import {
   LIBRARY_SORT_COLUMNS,
   LIBRARY_WORKS_PER_AUTHOR,
-} from "./library.constants";
+} from "./modules/library-query/library-query.constants";
 import { LibraryQueryService } from "./modules/library-query/library-query.service";
 import {
   andClauses,
@@ -42,7 +42,7 @@ import type {
   LibraryTextsPageRecord,
   ParsedLibraryArguments,
   ParsedLibraryChildrenArguments,
-} from "./library.types";
+} from "./modules/library-query/library-query.types";
 
 /**
  * Service behind the library queries. Authors are filtered, sorted, paged, and

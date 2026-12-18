@@ -11,7 +11,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../testing/mappers";
 
-import { SearchLiteratureArguments } from "./literature-search.entities";
 import { LiteratureResolver } from "./literature.resolver";
 import { LiteratureService } from "./literature.service";
 import { AuthorsResolver } from "./modules/authors/authors.resolver";
@@ -20,6 +19,7 @@ import { LinesResolver } from "./modules/lines/lines.resolver";
 import { LinesService } from "./modules/lines/lines.service";
 import { LiteratureMappingService } from "./modules/literature-mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "./modules/literature-relations/literature-relations.loader";
+import { SearchLiteratureArguments } from "./modules/literature-search/literature-search.entities";
 import { TextsResolver } from "./modules/texts/texts.resolver";
 import { TextsService } from "./modules/texts/texts.service";
 import { TokensResolver } from "./modules/tokens/tokens.resolver";

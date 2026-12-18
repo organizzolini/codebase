@@ -8,8 +8,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createRepositoryMock } from "../../../../../testing/mocks";
 import { PaginationService } from "../../../pagination/pagination.service";
 
-import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsService } from "./literature-relations.service";
+import { LiteratureRelationsPagingService } from "./modules/literature-relations-paging/literature-relations-paging.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { Repository } from "typeorm";

@@ -1,7 +1,6 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { LIBRARY_WORKS_PAGE_SIZE } from "./library.constants";
 import { LibraryService } from "./library.service";
 import {
   LibraryPageType,
@@ -13,6 +12,7 @@ import {
   LibraryFacetsType,
   LibraryWorksArguments,
 } from "./modules/filtering/filtering.entities";
+import { LIBRARY_WORKS_PAGE_SIZE } from "./modules/library-query/library-query.constants";
 import { LibraryQueryService } from "./modules/library-query/library-query.service";
 
 /**

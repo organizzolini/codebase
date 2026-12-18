@@ -9,6 +9,8 @@ import {
 
 import { PaginationService } from "../../../pagination/pagination.service";
 
+import { TextQueriesService } from "./modules/text-queries/text-queries.service";
+
 import type { PaginationParameters } from "../../../pagination/pagination.types";
 import type { Connection } from "@codebase/interface";
 
@@ -24,6 +26,8 @@ export class TextsService {
     private readonly textRepository: Repository<Text>,
     @Inject(PaginationService)
     private readonly paginationService: PaginationService,
+    @Inject(TextQueriesService)
+    private readonly textQueriesService: TextQueriesService,
   ) {}
 
   // 🔐 Private Fields
@@ -39,25 +43,7 @@ export class TextsService {
     id?: null | string,
     slug?: null | string,
   ): Promise<null | Text> {
-    if (id) {
-      return this.textRepository.findOne({
-        relations: {
-          author: true,
-          parentText: true,
-        },
-        where: { id },
-      });
-    }
-    if (slug) {
-      return this.textRepository.findOne({
-        relations: {
-          author: true,
-          parentText: true,
-        },
-        where: { slug },
-      });
-    }
-    return null;
+    return this.textQueriesService.findTextByLookup(id, slug);
   }
 
   /**
@@ -99,29 +85,6 @@ export class TextsService {
     authorId?: null | string,
     pagination?: PaginationParameters,
   ): Promise<Connection<Text>> {
-    const clean = query.trim();
-    if (clean.length === 0) {
-      return this.paginationService.createEmptyConnection<Text>();
-    }
-
-    return this.paginationService.paginateQuery(
-      {
-        filter: () => {
-          const texts = this.textRepository
-            .createQueryBuilder("text")
-            .where(
-              "(LOWER(text.title) LIKE :query OR LOWER(text.slug) LIKE :query)",
-              { query: `%${clean.toLowerCase()}%` },
-            );
-          if (authorId) {
-            texts.andWhere("text.author_id = :authorId", { authorId });
-          }
-          return texts;
-        },
-        load: async (ids) => this.textRepository.findBy({ id: In(ids) }),
-        sortKey: "text.title",
-      },
-      pagination,
-    );
+    return this.textQueriesService.searchTexts(query, authorId, pagination);
   }
 }

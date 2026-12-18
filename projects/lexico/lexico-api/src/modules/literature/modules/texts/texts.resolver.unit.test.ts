@@ -16,7 +16,7 @@ import {
   TextArguments,
   TextLookupInput,
   TextsArguments,
-} from "./texts.entities";
+} from "./modules/text-queries/text-queries.entities";
 import { TextsResolver } from "./texts.resolver";
 import { TextsService } from "./texts.service";
 

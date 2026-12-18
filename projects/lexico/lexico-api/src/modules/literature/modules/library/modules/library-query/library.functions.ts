@@ -1,15 +1,16 @@
+import { LibrarySortDirection } from "../sort/sort.entities";
+
 import {
   LIBRARY_SORT_COLUMNS,
   LIBRARY_SORT_RANKS,
   LIBRARY_TEXT_SEARCH_COLUMNS,
-} from "../../library.constants";
-import { LibrarySortDirection } from "../sort/sort.entities";
+} from "./library-query.constants";
 
 import type {
   LibraryFilters,
   LibraryRange,
   LibrarySort,
-} from "../../library.types";
+} from "./library-query.types";
 
 /** A SQL condition, and the named parameters its placeholders take. */
 export interface LibrarySqlClause {

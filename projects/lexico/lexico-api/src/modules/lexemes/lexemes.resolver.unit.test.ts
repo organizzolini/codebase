@@ -5,17 +5,14 @@ import {
 } from "@nestjs/graphql";
 import { describe, expect, it, vi } from "vitest";
 
-import { GraphqlServerService } from "@codebase/interface";
 import { Lexeme } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createRepositoryMock } from "../../../testing/mocks";
+import { createLexemesMapper } from "../../../testing/mappers";
 
 import { ORPHANED_GRAPHQL_TYPES } from "./lexemes.constants";
 import { LexemesResolver } from "./lexemes.resolver";
 import { LexemesService } from "./lexemes.service";
-import { FormsService } from "./modules/forms/forms.service";
-import { InflectionsService } from "./modules/inflections/inflections.service";
 import {
   LexemeArguments,
   LexemesArguments,
@@ -23,12 +20,7 @@ import {
 } from "./modules/lexeme-queries/lexeme-queries.entities";
 
 describe(LexemesResolver, () => {
-  const mapper = new LexemesService(
-    createRepositoryMock<Lexeme>(),
-    new FormsService(),
-    new InflectionsService(),
-    new GraphqlServerService(),
-  );
+  const mapper = createLexemesMapper();
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LexemesResolver, {

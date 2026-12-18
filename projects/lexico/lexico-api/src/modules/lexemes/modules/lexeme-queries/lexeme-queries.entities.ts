@@ -22,7 +22,7 @@ import {
 import type {
   LexemeDatabaseOnlyField,
   LexemeRelationField,
-} from "../../lexemes.types";
+} from "./lexeme-queries.types";
 import type { Connection, GraphQLObjectOf } from "@codebase/interface";
 import type { Lexeme, PartOfSpeech } from "@codebase/lexico-db";
 

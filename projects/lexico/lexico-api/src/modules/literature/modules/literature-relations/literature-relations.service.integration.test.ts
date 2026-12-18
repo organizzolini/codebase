@@ -19,8 +19,8 @@ import {
 } from "../../../../../testing/database";
 import { PaginationService } from "../../../pagination/pagination.service";
 
-import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsService } from "./literature-relations.service";
+import { LiteratureRelationsPagingService } from "./modules/literature-relations-paging/literature-relations-paging.service";
 
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

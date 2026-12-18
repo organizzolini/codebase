@@ -18,6 +18,11 @@ import {
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { ENTITY_ID_PATTERN } from "../../../pagination/pagination.constants";
 import {
+  LexemeSearchResult,
+  SearchMatchSource,
+} from "../search-results/search-results.entities";
+
+import {
   ENCLITIC_FALSE_POSITIVES,
   ENCLITIC_SUFFIXES,
   ENGLISH_TIER_SOURCES,
@@ -26,11 +31,7 @@ import {
   LATIN_TIER_SOURCES,
   SCORE_FUZZY,
   SCORE_FUZZY_STEP,
-} from "../../search.constants";
-import {
-  LexemeSearchResult,
-  SearchMatchSource,
-} from "../search-results/search-results.entities";
+} from "./search-matching.constants";
 
 import type { CursorClaim } from "../../../pagination/pagination.types";
 import type {

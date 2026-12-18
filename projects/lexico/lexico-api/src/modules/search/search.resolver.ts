@@ -7,12 +7,12 @@ import {
   SearchEnglishArguments,
   SearchLatinArguments,
 } from "./modules/search-arguments/search-arguments.entities";
+import { ENGLISH_SEARCH_RESULT_LIMIT } from "./modules/search-matching/search-matching.constants";
 import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
 import {
   LexemeSearchConnection,
   LexemeSearchResult,
 } from "./modules/search-results/search-results.entities";
-import { ENGLISH_SEARCH_RESULT_LIMIT } from "./search.constants";
 import { SearchService } from "./search.service";
 
 import type { Connection } from "@codebase/interface";

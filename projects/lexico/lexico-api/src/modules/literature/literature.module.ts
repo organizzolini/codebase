@@ -2,8 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { GraphqlServerModule } from "@codebase/interface";
 
-import { PaginationModule } from "../pagination/pagination.module";
-
 import { LiteratureResolver } from "./literature.resolver";
 import { LiteratureService } from "./literature.service";
 import { AuthorsModule } from "./modules/authors/authors.module";
@@ -13,18 +11,18 @@ import { LinesModule } from "./modules/lines/lines.module";
 import { LinesResolver } from "./modules/lines/lines.resolver";
 import { LiteratureMappingModule } from "./modules/literature-mapping/literature-mapping.module";
 import { LiteratureRelationsModule } from "./modules/literature-relations/literature-relations.module";
+import { LiteratureSearchModule } from "./modules/literature-search/literature-search.module";
 import { TextsModule } from "./modules/texts/texts.module";
 import { TextsResolver } from "./modules/texts/texts.resolver";
 import { TokensModule } from "./modules/tokens/tokens.module";
 import { TokensResolver } from "./modules/tokens/tokens.resolver";
-import { WordCandidatesModule } from "./modules/word-candidates/word-candidates.module";
 
 /**
  * Module providing literature browsing, hierarchy, and search endpoints.
  */
 @Module({
   controllers: [],
-  exports: [LiteratureMappingModule, LiteratureService],
+  exports: [LiteratureMappingModule, LiteratureSearchModule, LiteratureService],
   imports: [
     AuthorsModule,
     GraphqlServerModule,
@@ -32,10 +30,9 @@ import { WordCandidatesModule } from "./modules/word-candidates/word-candidates.
     LinesModule,
     LiteratureMappingModule,
     LiteratureRelationsModule,
-    PaginationModule,
+    LiteratureSearchModule,
     TextsModule,
     TokensModule,
-    WordCandidatesModule,
   ],
   providers: [
     AuthorsResolver,
