@@ -1,13 +1,8 @@
 import { Inject, Injectable, Optional } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  postgresConnection,
-  postgresDataSourceOptions,
-  postgresEnvironmentKeys,
-  withGeneratedEntities,
-} from "./modules/postgresql-connection/postgresql-connection.utilities";
-import { DATABASE_OPTIONS, MigrationFailedError } from "./postgresql.constants";
+import { PostgresqlConnectionService } from "./modules/postgresql-connection/postgresql-connection.service";
+import { DATABASE_OPTIONS } from "./postgresql.constants";
 
 import type {
   PostgresConnection,
@@ -32,6 +27,7 @@ export class PostgresqlService implements TypeOrmOptionsFactory {
 
   constructor(
     private readonly configurationService: ConfigService,
+    private readonly postgresqlConnection: PostgresqlConnectionService,
     @Inject(DATABASE_OPTIONS)
     @Optional()
     private readonly options?: PostgresqlModuleOptions,
@@ -63,29 +59,15 @@ export class PostgresqlService implements TypeOrmOptionsFactory {
   connection(): PostgresConnection {
     const { project } = this.databaseOptions();
 
-    return postgresConnection({
-      environment: Object.fromEntries(
-        postgresEnvironmentKeys(project).map((key) => [
-          key,
-          this.configurationService.get<unknown>(key),
-        ]),
-      ),
-      project,
-    });
+    return this.postgresqlConnection.readConnection(project, (key) =>
+      this.configurationService.get<unknown>(key),
+    );
   }
 
   /** TypeORM's options for the project's connection, with the migrations it was given, if any. */
   createTypeOrmOptions(): TypeOrmModuleOptions {
     const options = this.databaseOptions();
 
-    return {
-      ...postgresDataSourceOptions(this.connection(), {
-        ...options,
-        entities: withGeneratedEntities(options.entities),
-        migrations: options.migrations ?? [],
-      }),
-      // Connection errors are retried while Postgres starts; a failed migration is not.
-      toRetry: (error: unknown) => !(error instanceof MigrationFailedError),
-    };
+    return this.postgresqlConnection.typeOrmOptions(this.connection(), options);
   }
 }

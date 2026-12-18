@@ -11,7 +11,7 @@ import { RenderEntitiesService } from "./render-entities.service";
  */
 @Module({
   controllers: [],
-  exports: [RenderEntitiesGeneratedModule, RenderEntitiesService],
+  exports: [RenderEntitiesService],
   imports: [RenderEntitiesGeneratedModule, RenderOptionsModule],
   providers: [RenderEntitiesService],
 })

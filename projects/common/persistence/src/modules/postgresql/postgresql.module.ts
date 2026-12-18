@@ -22,7 +22,7 @@ import type { DynamicModule } from "@nestjs/common";
  */
 @Module({
   controllers: [],
-  exports: [PostgresqlConnectionModule, PostgresqlService],
+  exports: [PostgresqlService],
   imports: [PostgresqlConnectionModule],
   providers: [PostgresqlService],
 })
@@ -43,6 +43,7 @@ export class PostgresqlModule {
             return openDataSource(dataSourceOptions);
           },
           extraProviders: [optionsProvider],
+          imports: [PostgresqlConnectionModule],
           useClass: PostgresqlService,
         }),
       ],
