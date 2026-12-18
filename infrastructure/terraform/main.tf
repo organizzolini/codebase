@@ -24,7 +24,7 @@ terraform {
     # Pinned exactly: a v5 minor can rename attributes, and the tunnel config depends on them.
     cloudflare = {
       source  = "cloudflare/cloudflare"
-      version = "5.29.0"
+      version = "5.30.0"
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
