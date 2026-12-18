@@ -2,7 +2,7 @@
 
 import type { SkyfieldInput } from "../../../../graphql/generated/operations";
 
-/** Settings the API draws from, plus pause state, filter slugs, and optional date. */
+/** Settings the API draws from, plus pause state and filter slugs. */
 export type SkyfieldDrawing = Omit<
   SkyfieldOverrides,
   "constellationCards" | "skyOpacity" | "starCards"
