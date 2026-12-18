@@ -6,7 +6,7 @@ vi.mock("@nestjs/core", () => ({
   repl: replMock,
 }));
 
-vi.mock("./sempientor-cli.module", () => ({
+vi.mock("../src/sempientor-cli.module", () => ({
   SempientorCliModule: function SempientorCliModule() {
     return undefined;
   },
@@ -22,7 +22,7 @@ describe("repl bootstrap", () => {
   });
 
   it("starts NestJS repl with the main module", async () => {
-    await import("./sempientor-cli.repl");
+    await import("../src/sempientor-cli.repl");
 
     await vi.waitFor(() => {
       expect(replMock).toHaveBeenCalledTimes(1);

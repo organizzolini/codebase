@@ -8,7 +8,7 @@ const loggerConstructorMock = vi.fn<() => void>();
 const errorMock = vi.fn<(message: string, trace?: string) => void>();
 const logToStandardErrorMock = vi.fn<() => void>();
 
-vi.mock("./sempientor-cli.module", () => ({
+vi.mock("../src/sempientor-cli.module", () => ({
   SempientorCliModule: function SempientorCliModule() {
     return undefined;
   },
@@ -41,7 +41,7 @@ describe("main bootstrap", () => {
   it("boots command factory with buffered logs", async () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
 
-    await import("./sempientor-cli.main");
+    await import("../src/sempientor-cli.main");
 
     await vi.waitFor(() => {
       expect(runSpy).toHaveBeenCalledTimes(1);
@@ -58,7 +58,7 @@ describe("main bootstrap", () => {
   it("sends logs to standard error before the first log, so standard output carries only a command's result", async () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
 
-    await import("./sempientor-cli.main");
+    await import("../src/sempientor-cli.main");
 
     await vi.waitFor(() => {
       expect(runSpy).toHaveBeenCalledTimes(1);
@@ -74,7 +74,7 @@ describe("main bootstrap", () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
     const readExitCode = captureExitCode();
 
-    await import("./sempientor-cli.main");
+    await import("../src/sempientor-cli.main");
 
     await vi.waitFor(() => {
       expect(runSpy).toHaveBeenCalledTimes(1);
