@@ -4,8 +4,8 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { writeFileTree } from "../../../file-tree/file-tree.utilities";
-import { useTemporaryDirectory } from "../../../temporary-directory/temporary-directory.utilities";
+import { useTemporaryDirectory } from "../../../../temporary-directory.utilities";
+import { writeFileTree } from "../../file-tree.utilities";
 
 import {
   DEVELOPMENT_STORE_PREFIXES,

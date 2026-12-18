@@ -6,8 +6,8 @@ import path from "node:path";
 import runServer from "verdaccio";
 import { parse } from "yaml";
 
-import { createCommand } from "../command/command.utilities";
-import { makeDirectory } from "../temporary-directory/temporary-directory.utilities";
+import { makeDirectory } from "../../../temporary-directory/temporary-directory.utilities";
+import { createCommand } from "../../command.utilities";
 
 import { TARBALL_DIRECTORY } from "./modules/tarball-sandbox/tarball-sandbox.constants";
 import { findTarballs } from "./modules/tarball-sandbox/tarball-sandbox.utilities";

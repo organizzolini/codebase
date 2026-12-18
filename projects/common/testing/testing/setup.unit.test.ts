@@ -3,7 +3,7 @@ import fs from "node:fs";
 import prompts from "prompts";
 import { describe, expect, it, vi } from "vitest";
 
-import { promptsMock } from "./modules/mocks/mocks.constants";
+import { promptsMock } from "../src/modules/mocks/mocks.constants";
 
 // 🧪 Tests
 

@@ -1,4 +1,4 @@
-import type { Command, CommandResult } from "../../../command/command.types";
+import type { Command, CommandResult } from "../../../../command.types";
 import type { VerdaccioPluginRunner } from "../../nx-plugin-sandbox.types";
 import type {
   TarballSandboxOptions,

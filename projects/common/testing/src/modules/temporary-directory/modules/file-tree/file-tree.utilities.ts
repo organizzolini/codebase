@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { createTemporaryDirectory } from "../temporary-directory/temporary-directory.utilities";
+import { createTemporaryDirectory } from "../../temporary-directory.utilities";
 
 import type { FileTreeOptions } from "./file-tree.types";
 

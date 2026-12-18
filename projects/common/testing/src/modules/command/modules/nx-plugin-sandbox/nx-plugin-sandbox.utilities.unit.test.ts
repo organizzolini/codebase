@@ -3,8 +3,8 @@ import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { createFixtureTarball } from "../../../testing/tarball-fixture";
-import { useTemporaryDirectory } from "../temporary-directory/temporary-directory.utilities";
+import { createFixtureTarball } from "../../../../../testing/tarball-fixture";
+import { useTemporaryDirectory } from "../../../temporary-directory/temporary-directory.utilities";
 
 import { startVerdaccioPluginRunner } from "./nx-plugin-sandbox.utilities";
 

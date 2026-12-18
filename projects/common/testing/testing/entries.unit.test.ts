@@ -50,7 +50,7 @@ describe("entries", () => {
       "react",
       "react-setup",
       "setup",
-    ].map((name) => path.join(import.meta.dirname, `${name}.ts`));
+    ].map((name) => path.join(import.meta.dirname, `../src/${name}.ts`));
 
     for (const entry of entries) {
       expect(
@@ -61,7 +61,7 @@ describe("entries", () => {
 
   it("does reach them from end-to-end, so the walk can tell", () => {
     const reached = reachablePackages(
-      path.join(import.meta.dirname, "end-to-end.ts"),
+      path.join(import.meta.dirname, "../src/end-to-end.ts"),
     );
 
     expect(reached).toContain("@codebase/processes");

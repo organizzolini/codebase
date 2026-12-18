@@ -9,7 +9,7 @@ import {
   usePackedSandbox,
 } from "./packed-sandbox.utilities";
 
-import type { Command } from "../../../command/command.types";
+import type { Command } from "../../../../command.types";
 import type { VerdaccioPluginRunner } from "../../nx-plugin-sandbox.types";
 
 vi.mock("../../nx-plugin-sandbox.utilities");

@@ -1,4 +1,4 @@
-import type { Command } from "../../../command/command.types";
+import type { Command } from "../../../../command.types";
 
 // 🏷️ Types
 

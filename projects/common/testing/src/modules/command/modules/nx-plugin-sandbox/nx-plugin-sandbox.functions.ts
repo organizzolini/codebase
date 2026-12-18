@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { createCommand } from "../command/command.utilities";
+import { createCommand } from "../../command.utilities";
 
 import { REGISTRY_OPERATION_TIMEOUT_MS } from "./nx-plugin-sandbox.constants";
 
-import type { Command } from "../command/command.types";
+import type { Command } from "../../command.types";
 import type {
   ConsumerWorkspace,
   ConsumerWorkspaceOptions,

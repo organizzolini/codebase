@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import "./react-setup";
+import "../src/react-setup";
 
 // 🧪 Tests
 

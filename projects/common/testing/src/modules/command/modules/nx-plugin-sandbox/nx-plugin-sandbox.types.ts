@@ -1,4 +1,4 @@
-import type { Command, CommandResult } from "../command/command.types";
+import type { Command, CommandResult } from "../../command.types";
 import type { TarballSandboxOptions } from "./modules/tarball-sandbox/tarball-sandbox.types";
 
 // 🏷️ Types
