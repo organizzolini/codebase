@@ -9,10 +9,10 @@ import { CalendarEventsService } from "../calendar-events/calendar-events.servic
 import { EphemerisService } from "../ephemeris/ephemeris.service";
 import { InputService } from "../input/input.service";
 import { PerfectiveService } from "../perfective/perfective.service";
-import { ProgressiveService } from "../progressive/progressive.service";
 
 import { DetectEventsCommand } from "./detect-events.command";
 import { PROGRESSIVE_CHUNK_SIZE } from "./detect-events.constants";
+import { ProgressiveService } from "./modules/progressive/progressive.service";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type { Input } from "../input/input.types";

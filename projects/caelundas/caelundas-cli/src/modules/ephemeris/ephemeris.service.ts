@@ -1,7 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-download.service";
-
 import {
   allEphemerisNeeds,
   initializeSwissEphemeris,
@@ -10,6 +8,7 @@ import {
 import { EphemerisAggregationService } from "./modules/ephemeris-aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/ephemeris-constants/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/ephemeris-coordinate/ephemeris-coordinate.service";
+import { EphemerisDownloadService } from "./modules/ephemeris-download/ephemeris-download.service";
 import { EphemerisHorizonService } from "./modules/ephemeris-horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/ephemeris-phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "./modules/ephemeris-time/ephemeris-time.service";

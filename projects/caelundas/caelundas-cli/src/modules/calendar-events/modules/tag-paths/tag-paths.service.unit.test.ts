@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { aspects } from "../../../aspects/aspects.constants";
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
 import { TagPathsService } from "./tag-paths.service";
 

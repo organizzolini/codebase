@@ -60,7 +60,7 @@
       "inputs": [
         "!{projectRoot}/**/*.test.ts",
         "{projectRoot}/src/ephemeris-download-cli.*",
-        "{projectRoot}/src/modules/ephemeris-download/**/*"
+        "{projectRoot}/src/modules/ephemeris/modules/ephemeris-download/**/*"
       ],
       "options": {
         "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/ephemeris-download-cli.main.ts ephemeris-download",

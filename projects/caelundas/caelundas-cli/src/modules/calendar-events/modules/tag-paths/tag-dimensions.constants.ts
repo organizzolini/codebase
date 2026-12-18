@@ -1,7 +1,7 @@
 // 🔐 Private Constants
 
-import type { Aspect } from "../../../aspects/aspects.types";
 import type { Body, Sign } from "../../../ephemeris/ephemeris.types";
+import type { Aspect } from "../../../perfective/modules/aspects/aspects.types";
 import type { TagElement } from "../tags/tags.types";
 
 const MINUTES_PER_HOUR = 60;

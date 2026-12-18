@@ -9,10 +9,10 @@ import { LoggerModule } from "@codebase/observability";
 import { environmentSchema } from "../../../src/caelundas-cli.constants";
 import { CalendarEventsModule } from "../../../src/modules/calendar-events/calendar-events.module";
 import { DetectEventsCommand } from "../../../src/modules/detect-events/detect-events.command";
+import { ProgressiveService } from "../../../src/modules/detect-events/modules/progressive/progressive.service";
 import { EphemerisService } from "../../../src/modules/ephemeris/ephemeris.service";
 import { InputModule } from "../../../src/modules/input/input.module";
 import { PerfectiveService } from "../../../src/modules/perfective/perfective.service";
-import { ProgressiveService } from "../../../src/modules/progressive/progressive.service";
 
 import type { DetectedCalendarEvent } from "../../../src/modules/calendar-events/calendar-events.types";
 import type { Input } from "../../../src/modules/input/input.types";

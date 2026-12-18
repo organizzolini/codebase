@@ -6,8 +6,7 @@ import {
   DOWNLOAD_COMMAND,
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
-} from "../ephemeris-download/ephemeris-download.constants";
-
+} from "./modules/ephemeris-download/ephemeris-download.constants";
 import { bodies } from "./symbol-ephemeris.constants";
 
 import type {

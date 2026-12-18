@@ -1,6 +1,6 @@
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../ephemeris/ephemeris.utilities";
+import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { TAG_ROOT } from "../tags/tags.constants";
 
 import {

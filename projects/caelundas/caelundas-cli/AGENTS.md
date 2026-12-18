@@ -20,31 +20,31 @@ src/caelundas-cli.main.ts
 ```text
 src/modules/
   detect-events/                       # The detect-events command, the default way to run caelundas: the detection pipeline over the modules below
+    modules/progressive/               # Duration event synthesis; child modules: one edge finder per family (eclipses-edges/, ...), which completes the spans a window cuts off
   input/                               # Zod environmentSchema and config parsing
   boundary-search/                     # Walks to the minute a state starts or stops holding
-  perfective/                          # Exact moment event detection; child modules: one per event family (eclipses/, phases/, ...), and calendar/, which builds the instant events they report
-  progressive/                         # Duration event synthesis; child modules: one edge finder per family (eclipses-edges/, ...), which completes the spans a window cuts off
-  progressive-utilities/               # ProgressiveUtilitiesService, shared by aspects, perfective and progressive
-  aspects/                             # Aspect detection; child modules: major-/minor-/triple-/.../specialty-aspects/, stellium/, utilities/ (including progressive-aspect/)
+  perfective/                          # Exact moment event detection; child modules: aspects/, orbital-events/, observational families (eclipses/, daily-cycles/, twilights/), calendar/, and datetime/
+    modules/aspects/                   # Aspect detection; child modules: major-/minor-/specialty-aspects/, composite-aspects/ (triple through stellium), aspect-edges/, aspects-utilities/
+    modules/orbital-events/            # Orbital event detection; child modules: annual-solar-cycle/, ingresses/, monthly-lunar-cycle/, phases/, retrogrades/
+  progressive-utilities/               # ProgressiveUtilitiesService, shared by aspects and perfective
   skyfield/                            # The skyfield command: HYG stars and d3-celestial figures
-  refresh-metrics/                     # The refresh-metrics command: refreshes the metrics materialized view
-    modules/metric-expressions/        # The metric-expressions command: draws each metric's expression tree as Mermaid in a Markdown file
   calendar-events/                     # Upsert over the calendar_events table
     modules/facts/                     # FactsService: refreshes the filters and facts
+    modules/refresh-metrics/           # The refresh-metrics command: refreshes the metrics materialized view
+      modules/metric-expressions/      # The metric-expressions command: draws each metric's expression tree as Mermaid in a Markdown file
     modules/tag-paths/                 # TagPathsService: classifies raw tags into tag-tree paths
     modules/tags/                      # Resolving raw tag strings to nodes of the tag tree
-  ephemeris/                           # Swiss Ephemeris access; child modules: datetime/, math/, and the rest
-  ephemeris-download/                  # The ephemeris-download command, and the second application that runs only it
+  ephemeris/                           # Swiss Ephemeris access; child modules: math/, ephemeris-constants/, ephemeris-download/, and the rest
 ```
 
 **Key Domain Components**:
 
 - **Input Validation** ([input.constants.ts](src/modules/input/input.constants.ts)): Zod schema for environment variables
-- **Shared vocabulary**: bodies, signs, decans and lunar phases live in `ephemeris/` (`symbol-ephemeris.constants.ts`, `ephemeris.types.ts`), aspects in `aspects/`, the phases and directions of the detectors in `perfective/`, the type-guard predicates in `EphemerisConstantsService` and `AspectsUtilitiesService`, and `typedObjectKeys` in `src/caelundas-cli.utilities.ts` (plain because the symbol constants call it while loading)
+- **Shared vocabulary**: bodies, signs, decans and lunar phases live in `ephemeris/` (`symbol-ephemeris.constants.ts`, `ephemeris.types.ts`), aspects in `perfective/modules/aspects/`, the phases and directions of the detectors in `perfective/`, the type-guard predicates in `EphemerisConstantsService` and `AspectsUtilitiesService`, and `typedObjectKeys` in `src/modules/ephemeris/modules/ephemeris-constants/symbol-keys.utilities.ts` (plain because the symbol constants call it while loading)
 - **Ephemeris Retrieval** ([ephemeris/](src/modules/ephemeris/)): Swiss Ephemeris, computed locally
 - **Event Storage** ([calendar-events/](src/modules/calendar-events/)): Upserts detected events into Postgres
 - **Event Detection** ([perfective/](src/modules/perfective/) and domain modules): Aspects, phases, eclipses, retrogrades
-- **Progressive Synthesis** ([progressive/](src/modules/progressive/)): Pairs start/end moments into calendar events, and with the sweep's window completes the spans it cuts off (see [boundary-search/](src/modules/boundary-search/))
+- **Progressive Synthesis** ([progressive/](src/modules/detect-events/modules/progressive/)): Pairs start/end moments into calendar events, and with the sweep's window completes the spans it cuts off (see [boundary-search/](src/modules/boundary-search/))
 - **Instant events** ([calendar/](src/modules/perfective/modules/calendar/)): `CalendarService.buildInstantEvent`, which the daily-cycle and lunar detectors use
 
 ## Event Types
@@ -155,7 +155,7 @@ module's glob finds. Keep `--platform linux/amd64`.
 - Temporal margins: Fetch beyond date boundaries to catch edge events
 - Lazy evaluation: Minute-resolution only for detected event windows
 - Detector families: `PerfectiveService.detect` and `ProgressiveService.detect` both take `options.families`, and a sweep of some families computes only the bodies and features `familyEphemerisNeeds` (`perfective.constants.ts`) names for them, so a new detector adds its inputs to that table. A test harness passes its families to both passes, or the second one does everything.
-- Per-minute loops: key an ephemeris with `toEphemerisTimestamp` (`ephemeris.utilities.ts`), never a moment's `toISOString()`, which clones and validates the moment on every call; a sweep makes millions of them, and `EphemerisService` remembers the keys of a few hundred minutes
+- Per-minute loops: key an ephemeris with `toEphemerisTimestamp` (`ephemeris-time.service.ts`), never a moment's `toISOString()`, which clones and validates the moment on every call; a sweep makes millions of them, and `EphemerisService` remembers the keys of a few hundred minutes
 
 **Project-Specific Gotchas**:
 

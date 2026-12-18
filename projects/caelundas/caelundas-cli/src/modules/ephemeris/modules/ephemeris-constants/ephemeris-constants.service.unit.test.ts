@@ -4,10 +4,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisUnavailableError } from "../../ephemeris.constants";
-import { bodyDisplayName } from "../../ephemeris.utilities";
 import { bodies } from "../../symbol-ephemeris.constants";
 
 import { EphemerisConstantsService } from "./ephemeris-constants.service";
+import { bodyDisplayName } from "./ephemeris-constants.utilities";
 
 describe(EphemerisConstantsService, () => {
   let service: EphemerisConstantsService;

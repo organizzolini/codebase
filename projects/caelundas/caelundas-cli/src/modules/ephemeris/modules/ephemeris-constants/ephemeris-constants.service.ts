@@ -7,7 +7,6 @@ import {
   swissEphemerisConstantByAsteroid,
   swissEphemerisConstantByPlanet,
 } from "../../ephemeris.constants";
-import { bodyDisplayName } from "../../ephemeris.utilities";
 import {
   bodies,
   lunarPhases,
@@ -15,6 +14,8 @@ import {
   signs,
   symbolByDecan,
 } from "../../symbol-ephemeris.constants";
+
+import { bodyDisplayName } from "./ephemeris-constants.utilities";
 
 import type {
   AzimuthElevationEphemerisBody,

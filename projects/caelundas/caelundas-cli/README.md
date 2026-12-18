@@ -480,22 +480,17 @@ Measured against a local Postgres 18 with the Job's limits (`--memory 1536m --cp
 
 ```text
 src/
-├── main.ts                  # CommandFactory bootstrap
-├── constants.ts             # Environment schema (Zod)
+├── caelundas-cli.main.ts    # CommandFactory bootstrap
+├── caelundas-cli.constants.ts # Environment schema (Zod)
 └── modules/
-    ├── detect-events/       # The detect-events command, the default way to run caelundas: the pipeline
+    ├── detect-events/       # The detect-events command: the pipeline, with child module progressive/
     ├── input/               # Environment parsing
     ├── boundary-search/     # Walks to the minute a state starts or stops holding
-    ├── perfective/          # Exact-moment detection (with calendar/)
-    ├── progressive/         # Span synthesis
+    ├── perfective/          # Exact-moment detection: aspects/, orbital-events/, observational families, calendar/, datetime/
     ├── progressive-utilities/
-    ├── aspects/             # A module per aspect family, plus stellium/
-    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena;
-    │                        #   child modules include datetime/, math/
-    ├── ephemeris-download/  # The ephemeris download command and its application
+    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena, math/, ephemeris-download/
     ├── skyfield/            # Stars and constellation figures for the web's skyfield
-    ├── refresh-metrics/     # Refreshing the metrics materialized view
-    └── calendar-events/     # Upserting stored calendar events; child modules facts/, tag-paths/, tags/
+    └── calendar-events/     # Upserting stored calendar events; child modules facts/, refresh-metrics/, tag-paths/, tags/
 ```
 
 ## Start

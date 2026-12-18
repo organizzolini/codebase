@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import { typedObjectKeys } from "../../caelundas-cli.utilities";
+import { typedObjectKeys } from "./modules/ephemeris-constants/symbol-keys.utilities";
 
 // 🔑 Public Constants
 

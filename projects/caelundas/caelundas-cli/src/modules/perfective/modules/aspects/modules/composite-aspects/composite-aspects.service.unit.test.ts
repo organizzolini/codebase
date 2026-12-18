@@ -1,0 +1,86 @@
+import moment from "moment-timezone";
+import { describe, expect, it, vi } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import {
+  COMPOSITE_ASPECT_DETECTORS_TOKEN,
+  PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
+} from "../../aspects.constants";
+
+import { CompositeAspectsService } from "./composite-aspects.service";
+
+import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
+import type {
+  CompositeAspectDetector,
+  ProgressiveAspectDetector,
+} from "../../aspects.types";
+
+describe(CompositeAspectsService, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(CompositeAspectsService, {
+      providers: [
+        { provide: COMPOSITE_ASPECT_DETECTORS_TOKEN, useValue: [] },
+        { provide: PROGRESSIVE_ASPECT_DETECTORS_TOKEN, useValue: [] },
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(CompositeAspectsService);
+  });
+
+  it("deduplicates compound events emitted under different body orderings", () => {
+    const minute = moment.utc("2026-10-20T12:00:00Z");
+    const kite = (order: string[]): DetectedCalendarEvent => ({
+      description: "Jupiter, Mars, Moon, Venus kite forming (Venus focal)",
+      end: minute,
+      start: minute,
+      summary: ` 🪁 ${order.join("-")} kite forming`,
+      tags: [
+        "Astronomy",
+        "Astrology",
+        "Compound Aspect",
+        "Quadruple Aspect",
+        "Kite",
+        "Forming",
+        ...order,
+        "Venus Focal",
+      ],
+    });
+    const detector: CompositeAspectDetector = {
+      detect: vi
+        .fn<CompositeAspectDetector["detect"]>()
+        .mockReturnValue([
+          kite(["Moon", "Mars", "Jupiter", "Venus"]),
+          kite(["Moon", "Jupiter", "Mars", "Venus"]),
+        ]),
+    };
+    const service = new CompositeAspectsService([detector, detector]);
+
+    expect(
+      service.detect({
+        currentAspectBodies: [],
+        minute,
+        previousAspectBodies: [],
+      }),
+    ).toStrictEqual([kite(["Moon", "Mars", "Jupiter", "Venus"])]);
+  });
+
+  it("aggregates progressive events across composite detectors", () => {
+    const minute = moment.utc("2026-01-21T12:00:00Z");
+    const span: DetectedCalendarEvent = {
+      description: "Grand Trine",
+      end: minute,
+      start: minute,
+      summary: "Grand Trine",
+      tags: ["Astronomy", "Astrology", "Compound Aspect"],
+    };
+    const progressiveDetector: ProgressiveAspectDetector = {
+      detectProgressive: vi
+        .fn<ProgressiveAspectDetector["detectProgressive"]>()
+        .mockReturnValue([span]),
+    };
+    const service = new CompositeAspectsService([], [progressiveDetector]);
+
+    expect(service.detectProgressive([])).toStrictEqual([span]);
+  });
+});

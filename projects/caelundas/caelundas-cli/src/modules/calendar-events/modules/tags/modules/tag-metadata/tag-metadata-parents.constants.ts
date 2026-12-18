@@ -3,14 +3,14 @@
 import _ from "lodash";
 
 import {
-  majorAspects,
-  minorAspects,
-  specialtyAspects,
-} from "../../../../../aspects/aspects.constants";
-import {
   bodies,
   signs,
 } from "../../../../../ephemeris/symbol-ephemeris.constants";
+import {
+  majorAspects,
+  minorAspects,
+  specialtyAspects,
+} from "../../../../../perfective/modules/aspects/aspects.constants";
 import {
   BODY_CLASS_BY_BODY,
   FORTUNE_BY_PLANET,

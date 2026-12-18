@@ -8,9 +8,9 @@ import { EphemerisModule } from "../ephemeris/ephemeris.module";
 import { MathModule } from "../ephemeris/modules/math/math.module";
 import { InputModule } from "../input/input.module";
 import { PerfectiveModule } from "../perfective/perfective.module";
-import { ProgressiveModule } from "../progressive/progressive.module";
 
 import { DetectEventsCommand } from "./detect-events.command";
+import { ProgressiveModule } from "./modules/progressive/progressive.module";
 
 /**
  * Runs the detection pipeline: imports the modules it draws on, and provides
