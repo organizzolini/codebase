@@ -1,14 +1,13 @@
 import { Module } from "@nestjs/common";
 
 import { CalendarEventsModule } from "../calendar-events/calendar-events.module";
-import { FilteringReadModule } from "../filtering/modules/filtering-read/filtering-read.module";
 import { GroupingModule } from "../grouping/grouping.module";
 import { PagingModule } from "../paging/paging.module";
 import { SelectingModule } from "../selecting/selecting.module";
-import { SortingModule } from "../sorting/sorting.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { EventsReadService } from "./events-read.service";
+import { FilteringReadModule } from "./modules/filtering-read/filtering-read.module";
 
 /**
  * Events read module: reads the events of a paged query after cleaning its
@@ -23,7 +22,6 @@ import { EventsReadService } from "./events-read.service";
     GroupingModule,
     PagingModule,
     SelectingModule,
-    SortingModule,
     TagsModule,
   ],
   providers: [EventsReadService],

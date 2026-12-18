@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { CalendarEventsModule } from "../../../calendar-events/calendar-events.module";
-import { TagsModule } from "../../../tags/tags.module";
+import { CalendarEventsModule } from "../calendar-events/calendar-events.module";
+import { TagsModule } from "../tags/tags.module";
 
 import { ViewsResolver } from "./views.resolver";
 import { ViewsService } from "./views.service";

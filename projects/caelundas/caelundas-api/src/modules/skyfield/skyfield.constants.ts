@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import type { ColorSegment } from "./skyfield-catalog.types";
+import type { ColorSegment } from "./skyfield.types";
 
 // 🌍 Astronomy
 

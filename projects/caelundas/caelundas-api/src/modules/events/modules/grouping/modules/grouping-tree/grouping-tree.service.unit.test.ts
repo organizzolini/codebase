@@ -9,7 +9,7 @@ import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.ser
 
 import { GroupingTreeService } from "./grouping-tree.service";
 
-import type { EventRecord } from "../../../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../../../events.types";
 import type { EventGroupKeyEntity } from "../../grouping.entities";
 import type { EventGroupLevel, GroupNode } from "../../grouping.types";
 import type { GraphQLData } from "@codebase/interface";

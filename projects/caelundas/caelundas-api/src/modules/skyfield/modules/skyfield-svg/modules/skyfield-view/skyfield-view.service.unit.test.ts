@@ -2,12 +2,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DEFAULT_OPTIONS } from "../../../skyfield-catalog/skyfield-catalog.constants";
+import { DEFAULT_OPTIONS } from "../../../../skyfield.constants";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
 import { SkyfieldViewService } from "./skyfield-view.service";
 
-import type { ResolvedSkyfieldOptions } from "../../../skyfield-catalog/skyfield-catalog.types";
+import type { ResolvedSkyfieldOptions } from "../../../../skyfield.types";
 
 const OPTIONS: ResolvedSkyfieldOptions = {
   ...DEFAULT_OPTIONS,

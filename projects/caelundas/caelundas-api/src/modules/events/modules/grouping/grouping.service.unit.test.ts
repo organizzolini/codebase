@@ -13,7 +13,7 @@ import { GroupingLabelsService } from "./modules/grouping-labels/grouping-labels
 import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
-import type { EventRecord } from "../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../events.types";
 import type { EventGroupLevel, GroupNode } from "./grouping.types";
 
 const naturalOrder = new NaturalOrderService();

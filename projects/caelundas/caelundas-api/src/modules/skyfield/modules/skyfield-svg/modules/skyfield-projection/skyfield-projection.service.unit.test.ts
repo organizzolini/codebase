@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SkyfieldProjectionService } from "./skyfield-projection.service";
 
-import type { SkyGeometry } from "../../../skyfield-catalog/skyfield-catalog.types";
+import type { SkyGeometry } from "../../../../skyfield.types";
 
 const GEOMETRY: SkyGeometry = {
   fieldOfView: { clamped: false, degrees: 20, limitDegrees: 40 },

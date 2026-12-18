@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
@@ -15,7 +16,6 @@ import { SkyfieldStarsService } from "../skyfield-svg/modules/skyfield-stars/sky
 import { SkyfieldViewService } from "../skyfield-svg/modules/skyfield-view/skyfield-view.service";
 import { SkyfieldSvgService } from "../skyfield-svg/skyfield-svg.service";
 
-import { SKYFIELD_CACHE_SIZE } from "./skyfield-catalog.constants";
 import { SkyfieldCatalogService } from "./skyfield-catalog.service";
 
 import type { GraphQLData } from "@codebase/interface";

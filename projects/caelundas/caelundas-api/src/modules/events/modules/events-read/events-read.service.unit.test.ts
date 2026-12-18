@@ -4,14 +4,13 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
 import { CalendarEventsService } from "../calendar-events/calendar-events.service";
-import { FilteringReadService } from "../filtering/modules/filtering-read/filtering-read.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
-import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsReadService } from "./events-read.service";
+import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
 
 import type { TagIndex } from "../tags/tags.types";
 import type { Provider } from "@nestjs/common";
@@ -26,7 +25,10 @@ const readOrdered = vi
 function providersFor(index: TagIndex): Provider[] {
   return [
     PagingService,
-    { provide: CalendarEventsService, useValue: { readOrdered } },
+    {
+      provide: CalendarEventsService,
+      useValue: { readOrdered, sanitizeSort: () => [] },
+    },
     {
       provide: FilteringReadService,
       useValue: { read: () => ({ dates: DATES, filter: null }) },
@@ -39,7 +41,6 @@ function providersFor(index: TagIndex): Provider[] {
       provide: SelectingService,
       useValue: { sanitize: () => SELECTION },
     },
-    { provide: SortingService, useValue: { sanitize: () => [] } },
     {
       provide: TagsService,
       useValue: {
@@ -80,6 +81,10 @@ describe(EventsReadService, () => {
       ordered: { events: [], groups: [] },
       page: { limit: 100, page: 1 },
       selection: SELECTION,
+    });
+    expect(service.readFilter({}, index, { required: false })).toStrictEqual({
+      dates: DATES,
+      filter: null,
     });
   });
 

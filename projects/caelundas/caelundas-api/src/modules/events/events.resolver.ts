@@ -14,20 +14,18 @@ import {
 import { CalendarEventsService } from "./modules/calendar-events/calendar-events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
 import { EventFilterGroupInputEntity } from "./modules/filtering/modules/filterable/event-filter.entities";
-import { FilteringReadService } from "./modules/filtering/modules/filtering-read/filtering-read.service";
 import { GroupingService } from "./modules/grouping/grouping.service";
 import { GroupableService } from "./modules/grouping/modules/groupable/groupable.service";
 import { EventPageEntity } from "./modules/paging/event-page.entities";
 import { PagingService } from "./modules/paging/paging.service";
 import { SelectingService } from "./modules/selecting/selecting.service";
-import { SortingService } from "./modules/sorting/sorting.service";
 import {
   EventFacetEntity,
   EventTagRootEntity,
 } from "./modules/tags/modules/facets/event-facet.entities";
 import { TagsService } from "./modules/tags/tags.service";
 
-import type { ReadQuery } from "./modules/calendar-events/calendar-events.types";
+import type { ReadQuery } from "./events.types";
 import type { TagIndex } from "./modules/tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -41,12 +39,10 @@ export class EventsResolver {
   constructor(
     private readonly eventsReadService: EventsReadService,
     private readonly eventsService: CalendarEventsService,
-    private readonly filteringReadService: FilteringReadService,
     private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
     private readonly pagingService: PagingService,
     private readonly selectingService: SelectingService,
-    private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -59,9 +55,9 @@ export class EventsResolver {
     query: GraphQLData<EventsArguments>,
     index: TagIndex,
   ): ReadQuery {
-    const levels = this.sortingService.sanitize(query.sort, index);
+    const levels = this.eventsService.sanitizeSort(query.sort, index);
     const selection = this.selectingService.sanitize(query.select, index);
-    const { dates, filter } = this.filteringReadService.read(query, index, {
+    const { dates, filter } = this.eventsReadService.readFilter(query, index, {
       required: true,
     });
     const cleanGrouping = this.groupableService.sanitize(
@@ -80,7 +76,7 @@ export class EventsResolver {
     filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
     const index = await this.tagsService.index();
-    const read = this.filteringReadService.read({ filter }, index, {
+    const read = this.eventsReadService.readFilter({ filter }, index, {
       required: false,
     });
 

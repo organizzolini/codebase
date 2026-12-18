@@ -1,4 +1,4 @@
-import type { EventRecord } from "../src/modules/events/modules/calendar-events/calendar-events.types";
+import type { EventRecord } from "../src/modules/events/events.types";
 
 /** An event record, the fields a test does not set left at one midnight instant. */
 export function createEventRecord(

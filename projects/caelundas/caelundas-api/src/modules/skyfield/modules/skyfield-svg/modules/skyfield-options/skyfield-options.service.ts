@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import { DEFAULT_OPTIONS } from "../../../skyfield-catalog/skyfield-catalog.constants";
+import { DEFAULT_OPTIONS } from "../../../../skyfield.constants";
 
 import type {
   EclipticStyle,
   LineStyle,
   ResolvedSkyfieldOptions,
   SkyfieldOptions,
-} from "../../../skyfield-catalog/skyfield-catalog.types";
+} from "../../../../skyfield.types";
 
 /**
  * Fills the options a caller left out with their defaults.

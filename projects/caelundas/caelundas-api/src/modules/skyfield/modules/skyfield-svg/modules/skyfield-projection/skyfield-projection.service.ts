@@ -3,13 +3,13 @@ import { Injectable } from "@nestjs/common";
 import {
   DEGREES_PER_HOUR,
   RADIANS_PER_DEGREE,
-} from "../../../skyfield-catalog/skyfield-catalog.constants";
+} from "../../../../skyfield.constants";
 
 import type {
   ProjectedPoint,
   SkyGeometry,
   SkyPoint,
-} from "../../../skyfield-catalog/skyfield-catalog.types";
+} from "../../../../skyfield.types";
 
 /**
  * Projects points of the sky onto the plane the SVG is drawn on, and cuts

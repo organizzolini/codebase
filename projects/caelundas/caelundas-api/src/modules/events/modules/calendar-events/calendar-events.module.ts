@@ -5,10 +5,10 @@ import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
 import { FilteringModule } from "../filtering/filtering.module";
 import { GroupingModule } from "../grouping/grouping.module";
-import { SortingModule } from "../sorting/sorting.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { CalendarEventsService } from "./calendar-events.service";
+import { SortingModule } from "./modules/sorting/sorting.module";
 
 /**
  * Calendar events module: reads the calendar's events, tag facets and dataset

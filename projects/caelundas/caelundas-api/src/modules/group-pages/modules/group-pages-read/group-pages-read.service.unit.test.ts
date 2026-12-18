@@ -6,14 +6,13 @@ import { createEventRecord } from "../../../../../testing/event-record";
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
 import { CalendarEventsService } from "../../../events/modules/calendar-events/calendar-events.service";
 import { EventsReadService } from "../../../events/modules/events-read/events-read.service";
-import { FilteringReadService } from "../../../events/modules/filtering/modules/filtering-read/filtering-read.service";
+import { FilteringReadService } from "../../../events/modules/events-read/modules/filtering-read/filtering-read.service";
 import { MAXIMUM_GROUP_LEVELS } from "../../../events/modules/grouping/grouping.constants";
 import { GroupingService } from "../../../events/modules/grouping/grouping.service";
 import { GroupableService } from "../../../events/modules/grouping/modules/groupable/groupable.service";
 import { GroupingPeriodsService } from "../../../events/modules/grouping/modules/grouping-periods/grouping-periods.service";
 import { PagingService } from "../../../events/modules/paging/paging.service";
 import { SelectingService } from "../../../events/modules/selecting/selecting.service";
-import { SortingService } from "../../../events/modules/sorting/sorting.service";
 import { TagsService } from "../../../events/modules/tags/tags.service";
 import { MetricsReadService } from "../../../metrics/modules/metrics-read/metrics-read.service";
 import { MAXIMUM_GROUP_PARENTS } from "../../group-pages.constants";
@@ -83,6 +82,7 @@ describe(GroupPagesReadService, () => {
             readOrdered: vi
               .fn<() => Promise<{ events: unknown[]; groups: GroupNode[] }>>()
               .mockResolvedValue({ events: [], groups: [TOP] }),
+            sanitizeSort: () => [],
           },
         },
         {
@@ -120,7 +120,6 @@ describe(GroupPagesReadService, () => {
             sanitize: () => ({ columns: null, tagPaths: null }),
           },
         },
-        { provide: SortingService, useValue: { sanitize: () => [] } },
         {
           provide: TagsService,
           useValue: {

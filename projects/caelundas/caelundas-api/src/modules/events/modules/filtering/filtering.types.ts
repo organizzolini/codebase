@@ -1,4 +1,4 @@
-import type { EventRecord } from "../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../events.types";
 
 // 🏷️ Types
 

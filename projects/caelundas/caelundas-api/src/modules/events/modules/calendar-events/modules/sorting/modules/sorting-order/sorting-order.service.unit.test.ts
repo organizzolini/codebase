@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createEventRecord } from "../../../../../../../testing/event-record";
-import { GroupingLabelsService } from "../../../grouping/modules/grouping-labels/grouping-labels.service";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
-import { GroupingTreeService } from "../../../grouping/modules/grouping-tree/grouping-tree.service";
+import { createEventRecord } from "../../../../../../../../../testing/event-record";
+import { GroupingLabelsService } from "../../../../../grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../../../../../grouping/modules/grouping-periods/grouping-periods.service";
+import { GroupingTreeService } from "../../../../../grouping/modules/grouping-tree/grouping-tree.service";
 
-import type { EventRecord } from "../../../calendar-events/calendar-events.types";
-import type { GroupNode } from "../../../grouping/grouping.types";
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
+import type { EventRecord } from "../../../../../../events.types";
+import type { GroupNode } from "../../../../../grouping/grouping.types";
+import type { EventFacetEntity } from "../../../../../tags/modules/facets/event-facet.entities";
 import type { SortLevel } from "../../sorting.types";
 
 /** The fields a test sets of an event, instants written as text. */
@@ -71,7 +71,7 @@ const desc = (key: SortLevel["key"], tagId?: string): SortLevel => ({
   tag: tagId,
 });
 
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
+import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 
 import { SortingOrderService } from "./sorting-order.service";
 

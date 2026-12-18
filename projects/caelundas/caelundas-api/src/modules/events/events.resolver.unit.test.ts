@@ -8,6 +8,7 @@ import { createTagIndex } from "../../../testing/tags/tag-index";
 import { EventsResolver } from "./events.resolver";
 import { CalendarEventsService } from "./modules/calendar-events/calendar-events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
+import { FilteringReadService } from "./modules/events-read/modules/filtering-read/filtering-read.service";
 import { FilteringService } from "./modules/filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "./modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/filtering/modules/event-filter-numbers/event-filter-numbers.service";
@@ -15,7 +16,6 @@ import { EventFilterValuesService } from "./modules/filtering/modules/event-filt
 import { EventFilterCombinator } from "./modules/filtering/modules/filterable/event-filter-combinator.entities";
 import { FilterOperator } from "./modules/filtering/modules/filterable/event-filter-rule.entities";
 import { FilterableService } from "./modules/filtering/modules/filterable/filterable.service";
-import { FilteringReadService } from "./modules/filtering/modules/filtering-read/filtering-read.service";
 import { MAXIMUM_GROUP_LEVELS } from "./modules/grouping/grouping.constants";
 import { GroupingService } from "./modules/grouping/grouping.service";
 import { GroupableService } from "./modules/grouping/modules/groupable/groupable.service";
@@ -24,12 +24,11 @@ import { GroupingPeriodsService } from "./modules/grouping/modules/grouping-peri
 import { GroupingTreeService } from "./modules/grouping/modules/grouping-tree/grouping-tree.service";
 import { PagingService } from "./modules/paging/paging.service";
 import { SelectingService } from "./modules/selecting/selecting.service";
-import { SortingService } from "./modules/sorting/sorting.service";
 import { NaturalOrderService } from "./modules/tags/modules/natural-order/natural-order.service";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type { EventsDatasetEntity } from "./events.entities";
-import type { EventRecord } from "./modules/calendar-events/calendar-events.types";
+import type { EventRecord } from "./events.types";
 import type { GroupNode } from "./modules/grouping/grouping.types";
 import type { EventFacetEntity } from "./modules/tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "./modules/tags/tags.types";
@@ -104,7 +103,6 @@ describe(EventsResolver, () => {
         NaturalOrderService,
         GroupingService,
         PagingService,
-        { provide: SortingService, useValue: { sanitize: sanitizeSort } },
         {
           provide: SelectingService,
           useValue: { apply: applySelection, sanitize: sanitizeSelection },
@@ -132,6 +130,7 @@ describe(EventsResolver, () => {
             orderEvents,
             orderGroups,
             readOrdered,
+            sanitizeSort,
           },
         },
       ],
@@ -145,12 +144,10 @@ describe(EventsResolver, () => {
       providers: [
         { provide: EventsReadService, useValue: {} },
         { provide: CalendarEventsService, useValue: {} },
-        { provide: FilteringReadService, useValue: {} },
         { provide: GroupableService, useValue: {} },
         { provide: GroupingService, useValue: {} },
         { provide: PagingService, useValue: {} },
         { provide: SelectingService, useValue: {} },
-        { provide: SortingService, useValue: {} },
         { provide: TagsService, useValue: {} },
       ],
     });

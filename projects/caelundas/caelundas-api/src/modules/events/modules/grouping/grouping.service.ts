@@ -14,7 +14,7 @@ import { GroupingLabelsService } from "./modules/grouping-labels/grouping-labels
 import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
-import type { EventRecord } from "../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../events.types";
 import type { DateRange } from "../filtering/filtering.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./grouping.entities";

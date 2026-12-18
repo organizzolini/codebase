@@ -1,11 +1,17 @@
-import type { CalendarEventEntity } from "../../events.entities";
-import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
-import type { EventGroupLevelEntity } from "../grouping/grouping.entities";
-import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
-import type { Page } from "../paging/paging.types";
-import type { EventSelection } from "../selecting/selecting.types";
-import type { SortLevel } from "../sorting/sorting.types";
-import type { TagIndex } from "../tags/tags.types";
+import type { CalendarEventEntity } from "./events.entities";
+import type { SortLevel } from "./modules/calendar-events/modules/sorting/sorting.types";
+import type {
+  DateRange,
+  EventFilterGroup,
+} from "./modules/filtering/filtering.types";
+import type { EventGroupLevelEntity } from "./modules/grouping/grouping.entities";
+import type {
+  EventGroupLevel,
+  GroupNode,
+} from "./modules/grouping/grouping.types";
+import type { Page } from "./modules/paging/paging.types";
+import type { EventSelection } from "./modules/selecting/selecting.types";
+import type { TagIndex } from "./modules/tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types

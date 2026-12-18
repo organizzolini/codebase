@@ -29,7 +29,7 @@ import { MetricsTreeService } from "../metrics-tree/metrics-tree.service";
 
 import { MetricsReadService } from "./metrics-read.service";
 
-import type { EventRecord } from "../../../events/modules/calendar-events/calendar-events.types";
+import type { EventRecord } from "../../../events/events.types";
 import type { EventFilterGroup } from "../../../events/modules/filtering/filtering.types";
 import type { MetricsQuery } from "./metrics-read.types";
 

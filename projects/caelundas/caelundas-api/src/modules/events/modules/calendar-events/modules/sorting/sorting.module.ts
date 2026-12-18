@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { TagsModule } from "../tags/tags.module";
+import { TagsModule } from "../../../tags/tags.module";
 
 import { SortingOrderModule } from "./modules/sorting-order/sorting-order.module";
 import { SortingService } from "./sorting.service";

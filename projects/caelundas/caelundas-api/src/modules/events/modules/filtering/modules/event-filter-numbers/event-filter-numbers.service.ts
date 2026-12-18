@@ -7,7 +7,7 @@ import {
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
-import type { EventRecord } from "../../../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../../../events.types";
 import type { TagIndex } from "../../../tags/tags.types";
 import type {
   EventFilterRule,

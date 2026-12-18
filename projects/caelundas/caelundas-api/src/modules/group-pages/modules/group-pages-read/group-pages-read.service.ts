@@ -14,7 +14,7 @@ import {
 import { GroupPagesMetricsService } from "../group-pages-metrics/group-pages-metrics.service";
 import { GroupingExtrasService } from "../grouping-extras/grouping-extras.service";
 
-import type { SanitizedRead } from "../../../events/modules/calendar-events/calendar-events.types";
+import type { SanitizedRead } from "../../../events/events.types";
 import type { GroupNode } from "../../../events/modules/grouping/grouping.types";
 import type { MetricGroupNode } from "../../../metrics/modules/metrics-tree/metrics-tree.types";
 import type {

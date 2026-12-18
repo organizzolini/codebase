@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { FilteringModule } from "../../filtering.module";
-import { FilterableModule } from "../filterable/filterable.module";
+import { FilteringModule } from "../../../filtering/filtering.module";
+import { FilterableModule } from "../../../filtering/modules/filterable/filterable.module";
 
 import { FilteringReadService } from "./filtering-read.service";
 

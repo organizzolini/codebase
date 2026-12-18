@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { DEFAULT_VIEW_ID, VIEWS } from "./views.constants";
 import { ViewsService } from "./views.service";
 
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /** A tag root with a tag for each path beneath it, each id `root:path`. */

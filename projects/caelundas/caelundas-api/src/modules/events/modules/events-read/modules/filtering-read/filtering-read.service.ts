@@ -1,11 +1,14 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { FilteringService } from "../../filtering.service";
-import { FilterableService } from "../filterable/filterable.service";
+import { FilteringService } from "../../../filtering/filtering.service";
+import { FilterableService } from "../../../filtering/modules/filterable/filterable.service";
 
+import type {
+  DateRange,
+  EventFilterGroup,
+} from "../../../filtering/filtering.types";
+import type { EventFilterGroupInputEntity } from "../../../filtering/modules/filterable/event-filter.entities";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { DateRange, EventFilterGroup } from "../../filtering.types";
-import type { EventFilterGroupInputEntity } from "../filterable/event-filter.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**

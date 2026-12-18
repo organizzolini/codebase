@@ -6,7 +6,7 @@ import {
   DEFAULT_OPTIONS,
   DEGREES_PER_HOUR,
   RADIANS_PER_DEGREE,
-} from "../../../skyfield-catalog/skyfield-catalog.constants";
+} from "../../../../skyfield.constants";
 import { SkyfieldColorsService } from "../../../skyfield-colors/skyfield-colors.service";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
@@ -16,7 +16,7 @@ import type {
   SkyGeometry,
   SkyPoint,
   SkyVector,
-} from "../../../skyfield-catalog/skyfield-catalog.types";
+} from "../../../../skyfield.types";
 
 /**
  * Draws the constellation figures as lines along the sky's great circles.

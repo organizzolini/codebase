@@ -10,7 +10,7 @@ import {
 } from "../../../events/modules/grouping/grouping.constants";
 import { GroupingPeriodsService } from "../../../events/modules/grouping/modules/grouping-periods/grouping-periods.service";
 
-import type { EventRecord } from "../../../events/modules/calendar-events/calendar-events.types";
+import type { EventRecord } from "../../../events/events.types";
 import type {
   CellReader,
   DayCount,

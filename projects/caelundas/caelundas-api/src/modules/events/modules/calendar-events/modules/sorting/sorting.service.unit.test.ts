@@ -5,15 +5,15 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   createTagIndex,
   TAGS_PROVIDERS,
-} from "../../../../../testing/tags/tag-index";
-import { SortDirection, SortKey } from "../../events.entities";
-import { TagsService } from "../tags/tags.service";
+} from "../../../../../../../testing/tags/tag-index";
+import { SortDirection, SortKey } from "../../../../events.entities";
+import { TagsService } from "../../../tags/tags.service";
 
 import { SortingOrderService } from "./modules/sorting-order/sorting-order.service";
 import { RESERVED_METRIC_SLUGS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
-import type { TagSpec } from "../../../../../testing/tags/tag-index";
+import type { TagSpec } from "../../../../../../../testing/tags/tag-index";
 
 const SIGN: TagSpec = {
   children: [

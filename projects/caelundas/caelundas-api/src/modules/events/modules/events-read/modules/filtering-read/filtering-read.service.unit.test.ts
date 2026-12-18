@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createTagIndex } from "../../../../../../../testing/tags/tag-index";
-import { FilteringService } from "../../filtering.service";
-import { EventFilterCombinator } from "../filterable/event-filter-combinator.entities";
-import { FilterOperator } from "../filterable/event-filter-rule.entities";
-import { FilterableService } from "../filterable/filterable.service";
+import { FilteringService } from "../../../filtering/filtering.service";
+import { EventFilterCombinator } from "../../../filtering/modules/filterable/event-filter-combinator.entities";
+import { FilterOperator } from "../../../filtering/modules/filterable/event-filter-rule.entities";
+import { FilterableService } from "../../../filtering/modules/filterable/filterable.service";
 
 import { FilteringReadService } from "./filtering-read.service";
 

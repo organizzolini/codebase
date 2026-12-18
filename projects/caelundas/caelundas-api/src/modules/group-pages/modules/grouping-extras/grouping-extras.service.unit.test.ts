@@ -9,7 +9,7 @@ import { GroupingPeriodsService } from "../../../events/modules/grouping/modules
 
 import { GroupingExtrasService } from "./grouping-extras.service";
 
-import type { EventRecord } from "../../../events/modules/calendar-events/calendar-events.types";
+import type { EventRecord } from "../../../events/events.types";
 import type { GroupNode } from "../../../events/modules/grouping/grouping.types";
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";

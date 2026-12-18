@@ -11,7 +11,6 @@ import { LoggerModule } from "@codebase/observability";
 import { environmentSchema } from "./caelundas-api.constants";
 import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
-import { ViewsModule } from "./modules/events/modules/filtering/modules/views/views.module";
 import { GroupPagesModule } from "./modules/group-pages/group-pages.module";
 import { HealthModule } from "./modules/health/health.module";
 import { LayoutsModule } from "./modules/layouts/layouts.module";
@@ -47,7 +46,6 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     LayoutsModule,
     MetricsModule,
     SkyfieldModule,
-    ViewsModule,
   ],
 })
 export class CaelundasApiModule implements NestModule {

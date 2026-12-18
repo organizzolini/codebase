@@ -2,16 +2,16 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTagIndex } from "../../../../../../../testing/tags/tag-index";
-import { CalendarEventsService } from "../../../calendar-events/calendar-events.service";
-import { TagsService } from "../../../tags/tags.service";
-import { EventFilterCombinator } from "../filterable/event-filter-combinator.entities";
+import { createTagIndex } from "../../../../../testing/tags/tag-index";
+import { CalendarEventsService } from "../calendar-events/calendar-events.service";
+import { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
+import { TagsService } from "../tags/tags.service";
 
 import { ViewsResolver } from "./views.resolver";
 import { ViewsService } from "./views.service";
 
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
-import type { TagIndex } from "../../../tags/tags.types";
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { TagIndex } from "../tags/tags.types";
 import type { ResolvedView } from "./views.types";
 
 const rankFacets = vi.fn<(index: TagIndex) => EventFacetEntity[]>();

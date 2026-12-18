@@ -1,18 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
 import { CalendarEventsService } from "../calendar-events/calendar-events.service";
-import { FilteringReadService } from "../filtering/modules/filtering-read/filtering-read.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
-import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
+import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
+
 import type { EventPageArguments } from "../../events.entities";
-import type {
-  SanitizedRead,
-  SanitizedReadOptions,
-} from "../calendar-events/calendar-events.types";
+import type { SanitizedRead, SanitizedReadOptions } from "../../events.types";
+import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
+import type { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
+import type { TagIndex } from "../tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -29,7 +29,6 @@ export class EventsReadService {
     private readonly groupableService: GroupableService,
     private readonly pagingService: PagingService,
     private readonly selectingService: SelectingService,
-    private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -42,6 +41,20 @@ export class EventsReadService {
   // 🌎 Public Methods
 
   /**
+   * The cleaned filter with the days its date rule names; a missing required
+   * date rule is a bad request.
+   */
+  public readFilter(
+    query: Readonly<{
+      filter?: GraphQLData<EventFilterGroupInputEntity> | null | undefined;
+    }>,
+    index: TagIndex,
+    options: Readonly<{ required: boolean }>,
+  ): { dates: DateRange | null; filter: EventFilterGroup | null } {
+    return this.filteringReadService.read(query, index, options);
+  }
+
+  /**
    * A paged query's cleaned pieces and its ordered events, with the group tree
    * unless the page is flat and none is required.
    */
@@ -50,7 +63,7 @@ export class EventsReadService {
     options: SanitizedReadOptions,
   ): Promise<SanitizedRead> {
     const index = await this.tagsService.index();
-    const sort = this.sortingService.sanitize(query.sort, index);
+    const sort = this.eventsService.sanitizeSort(query.sort, index);
     const selection = this.selectingService.sanitize(query.select, index);
     const { dates, filter } = this.filteringReadService.read(query, index, {
       required: true,

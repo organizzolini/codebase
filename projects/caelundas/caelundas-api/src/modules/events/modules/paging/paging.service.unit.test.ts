@@ -6,7 +6,7 @@ import { createEventRecord } from "../../../../../testing/event-record";
 
 import { PagingService } from "./paging.service";
 
-import type { EventRecord } from "../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../events.types";
 import type { GroupNode } from "../grouping/grouping.types";
 
 function toEvent(id: string): EventRecord {

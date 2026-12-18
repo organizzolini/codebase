@@ -9,7 +9,7 @@ import {
   POLE_MARGIN_DEGREES,
   RING_MARGIN,
   SIDEREAL_DAY_SECONDS,
-} from "../../../skyfield-catalog/skyfield-catalog.constants";
+} from "../../../../skyfield.constants";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
 import type {
@@ -18,7 +18,7 @@ import type {
   ResolvedSkyfieldOptions,
   SkyGeometry,
   Viewport,
-} from "../../../skyfield-catalog/skyfield-catalog.types";
+} from "../../../../skyfield.types";
 
 /**
  * Frames the sky: how it is projected for the window, how fast it turns, and

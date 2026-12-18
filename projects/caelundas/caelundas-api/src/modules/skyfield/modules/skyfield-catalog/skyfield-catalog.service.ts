@@ -4,19 +4,18 @@ import { Repository } from "typeorm";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
+import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
 import { SkyfieldSvgService } from "../skyfield-svg/skyfield-svg.service";
 
-import { SKYFIELD_CACHE_SIZE } from "./skyfield-catalog.constants";
-
-import type { SkyfieldInput } from "../skyfield-input/skyfield-input.entities";
 import type {
   ParsedSkyfieldInput,
   Skyfield,
   SkyfieldCatalog,
   StarRow,
-} from "./skyfield-catalog.types";
+} from "../../skyfield.types";
+import type { SkyfieldInput } from "../skyfield-input/skyfield-input.entities";
 import type { GraphQLData } from "@codebase/interface";
 import type { OnModuleInit } from "@nestjs/common";
 

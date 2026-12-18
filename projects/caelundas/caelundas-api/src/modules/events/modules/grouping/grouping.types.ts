@@ -1,4 +1,4 @@
-import type { EventRecord } from "../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../events.types";
 import type { DateRange } from "../filtering/filtering.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { COVERED_PERIODS } from "./grouping.constants";

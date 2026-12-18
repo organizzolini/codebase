@@ -9,7 +9,7 @@ import {
   PERIOD_AGGREGATES,
 } from "./measure-registry.constants";
 
-import type { EventRecord } from "../../../../../events/modules/calendar-events/calendar-events.types";
+import type { EventRecord } from "../../../../../events/events.types";
 import type {
   AggregateKind,
   CatalogMeasure,

@@ -21,7 +21,7 @@ import type {
   SkyfieldOptions,
   SkyGeometry,
   Viewport,
-} from "../skyfield-catalog/skyfield-catalog.types";
+} from "../../skyfield.types";
 
 /**
  * Builds the skyfield's SVG from the services that frame, draw and color

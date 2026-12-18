@@ -10,7 +10,7 @@ import { EventFilterCalendarFieldsService } from "./modules/event-filter-calenda
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
-import type { EventRecord } from "../calendar-events/calendar-events.types";
+import type { EventRecord } from "../../events.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventFilterGroup, EventFilterRule } from "./filtering.types";
 

@@ -19,15 +19,15 @@ import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
 import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
-import { SortingOrderService } from "../sorting/modules/sorting-order/sorting-order.service";
-import { SortingService } from "../sorting/sorting.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { CalendarEventsService } from "./calendar-events.service";
+import { SortingOrderService } from "./modules/sorting/modules/sorting-order/sorting-order.service";
+import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { CalendarEventRowFields } from "../../../../../testing/calendar-event-rows";
-import type { EventRecord } from "./calendar-events.types";
+import type { EventRecord } from "../../events.types";
 import type { Repository } from "typeorm";
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
@@ -372,6 +372,7 @@ describe(CalendarEventsService, () => {
       const { index, service } = await build([]);
 
       expect(service.orderGroups([], [], { index })).toStrictEqual([]);
+      expect(service.sanitizeSort(null, index)).toStrictEqual([]);
     });
   });
 });

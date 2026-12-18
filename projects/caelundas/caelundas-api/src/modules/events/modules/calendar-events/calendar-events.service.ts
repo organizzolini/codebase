@@ -11,23 +11,27 @@ import {
 } from "../../events.constants";
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { SortingService } from "../sorting/sorting.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
-import type { EventsDatasetEntity } from "../../events.entities";
-import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { GroupNode } from "../grouping/grouping.types";
-import type { SortLevel } from "../sorting/sorting.types";
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-import type { TagIndex } from "../tags/tags.types";
+import { SortingService } from "./modules/sorting/sorting.service";
+
+import type {
+  EventsDatasetEntity,
+  EventSortLevelEntity,
+} from "../../events.entities";
 import type {
   EventRecord,
   EventsRange,
   EventsReadOptions,
   OrderedEvents,
   OrderedReadOptions,
-} from "./calendar-events.types";
+} from "../../events.types";
+import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { GroupNode } from "../grouping/grouping.types";
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { TagIndex } from "../tags/tags.types";
+import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 import type { FindOptionsWhere } from "typeorm";
 
@@ -300,5 +304,15 @@ export class CalendarEventsService {
       : [];
 
     return { events, groups };
+  }
+
+  /**
+   * The sort levels a query was given, checked against the sortable tags.
+   */
+  public sanitizeSort(
+    levels: null | readonly GraphQLData<EventSortLevelEntity>[] | undefined,
+    index: TagIndex,
+  ): SortLevel[] {
+    return this.sortingService.sanitize(levels, index);
   }
 }

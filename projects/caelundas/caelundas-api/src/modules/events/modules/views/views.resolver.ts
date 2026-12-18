@@ -1,7 +1,7 @@
 import { Query, Resolver } from "@nestjs/graphql";
 
-import { CalendarEventsService } from "../../../calendar-events/calendar-events.service";
-import { TagsService } from "../../../tags/tags.service";
+import { CalendarEventsService } from "../calendar-events/calendar-events.service";
+import { TagsService } from "../tags/tags.service";
 
 import { ViewEntity } from "./view.entities";
 import { DEFAULT_VIEW_ID } from "./views.constants";

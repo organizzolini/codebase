@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
-import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
+import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
+import { NATURAL_COLLATOR } from "../../../../../tags/tags.constants";
 import { EVENT_SORT_KEYS, NO_PLACE, SORT_SIGNS } from "../../sorting.constants";
 
-import type { CalendarEventEntity } from "../../../../events.entities";
-import type { GroupNode } from "../../../grouping/grouping.types";
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
+import type { CalendarEventEntity } from "../../../../../../events.entities";
+import type { GroupNode } from "../../../../../grouping/grouping.types";
+import type { EventFacetEntity } from "../../../../../tags/modules/facets/event-facet.entities";
 import type { SortLevel, TagRanks } from "../../sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 

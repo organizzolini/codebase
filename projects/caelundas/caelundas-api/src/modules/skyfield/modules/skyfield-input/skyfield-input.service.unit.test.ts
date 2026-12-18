@@ -6,7 +6,7 @@ import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.servic
 
 import { SkyfieldInputService } from "./skyfield-input.service";
 
-import type { ConstellationSegment } from "../skyfield-catalog/skyfield-catalog.types";
+import type { ConstellationSegment } from "../../skyfield.types";
 
 const URSA_MAJOR: ConstellationSegment = {
   from: [11.0621, 61.751],
