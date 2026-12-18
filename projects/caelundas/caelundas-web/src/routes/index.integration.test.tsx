@@ -45,7 +45,7 @@ import { createLevelsLink } from "../../testing/metrics/calendar-links";
 import { readOpenLink, renderCalendarRoute } from "../../testing/render-route";
 import { setViewportWidth } from "../../testing/viewport";
 import { loadCalendar } from "../components/layouts/calendar-loader.utilities";
-import { resetFollowing } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
+import { resetFollowing } from "../components/query-bar/calendar-follow.utilities";
 import { getRouter } from "../router";
 
 import { Route } from "./index";

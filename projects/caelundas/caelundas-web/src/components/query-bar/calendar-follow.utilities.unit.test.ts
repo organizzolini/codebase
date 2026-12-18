@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { OPENING_VIEW_SEARCH } from "../../../../../view-strip/view-strip.constants";
-
 import {
   answerReload,
   readFollowing,
   resetFollowing,
   toOpeningSearch,
 } from "./calendar-follow.utilities";
+import { OPENING_VIEW_SEARCH } from "./components/view-strip/view-strip.constants";
 
 import type { LinkSearch } from "./calendar-follow.types";
 

@@ -22,14 +22,14 @@ import { parseAllDayMode } from "../components/layouts/components/layout-calenda
 import { parseCalendarDate } from "../components/layouts/hooks/use-calendar-days/calendar-days.utilities";
 import { Layouts } from "../components/layouts/layouts";
 import { MetricCatalogProvider } from "../components/metric-catalog-provider/metric-catalog-provider";
-import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { useFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../components/query-bar/components/group-strip/hooks/use-group-query/use-group-query";
 import {
   answerReload,
   readFollowing,
   toOpeningSearch,
-} from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
+} from "../components/query-bar/calendar-follow.utilities";
+import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { useFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../components/query-bar/components/group-strip/hooks/use-group-query/use-group-query";
 import {
   createEventGroupFields,
   validateCalendarSearch,

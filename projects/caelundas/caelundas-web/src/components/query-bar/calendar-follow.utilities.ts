@@ -1,7 +1,6 @@
-import { OPENING_VIEW_SEARCH } from "../../../../../view-strip/view-strip.constants";
-
 import { askedLinks, loadedKeys } from "./calendar-follow.constants";
-import { getCalendarReloadKey } from "./calendar-search.utilities";
+import { getCalendarReloadKey } from "./components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { OPENING_VIEW_SEARCH } from "./components/view-strip/view-strip.constants";
 
 import type {
   FollowOptions,
