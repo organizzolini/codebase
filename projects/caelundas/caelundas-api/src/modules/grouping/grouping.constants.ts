@@ -12,8 +12,8 @@ export const TAG_PREFIX = "tag:";
 /** The field that groups by the tags of every root, at a depth. */
 export const ALL_TAGS_FIELD = "tag:*";
 
-/** What the "No ..." group of the all-tags field is named after. */
-export const DEFAULT_GROUP_LABEL = "Tags";
+/** The group of events matching no group at a level. */
+export const OTHER_GROUP_LABEL = "Other";
 
 /** The prefix that makes a derived field read an event's end, not its start. */
 export const END_FIELD_PREFIX = "end_";

@@ -43,6 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **instant**: An event whose start and end are equal, the `Instant` value of the temporality field.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
+- **jupiter**: The fifth planet from the Sun, used as an astronomical body tag in event fixtures.
 - **lack**:
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
 - **leo**:

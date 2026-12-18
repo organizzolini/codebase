@@ -577,6 +577,182 @@ describe(GroupingService, () => {
         ["daily_solar_rise", "Solar Rise"],
       ]);
     });
+
+    it("puts unmatched events for single-entry, multi-entry, and time-key levels into Other and matches them with negated has_any_of", async () => {
+      expect.hasAssertions();
+
+      const bodyId = "0199b1a0-0000-7000-8000-000000000010";
+      const planetId = "0199b1a0-0000-7000-8000-000000000011";
+      const marsId = "0199b1a0-0000-7000-8000-000000000012";
+      const venusId = "0199b1a0-0000-7000-8000-000000000013";
+      const jupiterId = "0199b1a0-0000-7000-8000-000000000014";
+      const luminaryId = "0199b1a0-0000-7000-8000-000000000015";
+      const moonId = "0199b1a0-0000-7000-8000-000000000016";
+      const { createTagIndex } =
+        await import("../../../testing/tags/tag-index");
+      const bodyIndex = await createTagIndex([
+        {
+          children: [
+            {
+              children: [
+                { id: marsId, key: "body_planet_mars", name: "Mars" },
+                { id: venusId, key: "body_planet_venus", name: "Venus" },
+                { id: jupiterId, key: "body_planet_jupiter", name: "Jupiter" },
+              ],
+              id: planetId,
+              key: "body_planet",
+              name: "Planet",
+            },
+            {
+              children: [
+                { id: moonId, key: "body_luminary_moon", name: "Moon" },
+              ],
+              id: luminaryId,
+              key: "body_luminary",
+              name: "Luminary",
+            },
+          ],
+          id: bodyId,
+          key: "body",
+          name: "Body",
+        },
+      ]);
+      const values = new EventFilterValuesService();
+      const filtering = new FilteringService(
+        new EventFilterCalendarFieldsService(values),
+        new EventFilterNumbersService(values),
+        values,
+      );
+      const marsEvent = createEventRecord({
+        allTagIds: new Set([bodyId, marsId, planetId]),
+        directTagIds: [marsId],
+        id: "mars-event",
+        startLocalDay: "2026-03-10",
+      });
+      const venusEvent = createEventRecord({
+        allTagIds: new Set([bodyId, planetId, venusId]),
+        directTagIds: [venusId],
+        id: "venus-event",
+        startLocalDay: "2026-04-10",
+      });
+      const jupiterEvent = createEventRecord({
+        allTagIds: new Set([bodyId, jupiterId, planetId]),
+        directTagIds: [jupiterId],
+        id: "jupiter-event",
+        startLocalDay: "2026-05-10",
+      });
+      const moonEvent = createEventRecord({
+        allTagIds: new Set([bodyId, luminaryId, moonId]),
+        directTagIds: [moonId],
+        id: "moon-event",
+        startLocalDay: "2026-05-15",
+      });
+      const filterIds = (
+        events: readonly EventRecord[],
+        path: string[],
+        ruleValues: string[],
+      ): string[] => {
+        const predicate = filtering.compile(
+          {
+            combinator: "and",
+            groups: [],
+            rules: [
+              {
+                negated: true,
+                operator: "has_any_of",
+                path,
+                values: ruleValues,
+              },
+            ],
+          },
+          bodyIndex,
+        );
+
+        return events
+          .filter((candidate) => predicate?.(candidate) === true)
+          .map(({ id }) => id);
+      };
+
+      const planetLevel = [level(`tag:${bodyId}`, { tags: [planetId] })];
+      const marsAndMoon = [marsEvent, moonEvent];
+
+      service.annotate(marsAndMoon, planetLevel, { index: bodyIndex });
+
+      const planetAndOther = service.tree(marsAndMoon, planetLevel, new Map());
+
+      expect(
+        planetAndOther.map(({ key, label }) => [key, label]),
+      ).toStrictEqual([
+        ["body_planet", "Planet"],
+        [null, "Other"],
+      ]);
+      expect(planetAndOther[1]?.events.map(({ id }) => id)).toStrictEqual([
+        "moon-event",
+      ]);
+      expect(filterIds(marsAndMoon, [], ["body_planet"])).toStrictEqual([
+        "moon-event",
+      ]);
+      expect(
+        filterIds(marsAndMoon, ["tag:body"], ["body_planet"]),
+      ).toStrictEqual(["moon-event"]);
+
+      const planetsOnly = [marsEvent, venusEvent];
+
+      service.annotate(planetsOnly, planetLevel, { index: bodyIndex });
+
+      const noOther = service.tree(planetsOnly, planetLevel, new Map());
+
+      expect(noOther.map(({ key, label }) => [key, label])).toStrictEqual([
+        ["body_planet", "Planet"],
+      ]);
+
+      const marsVenusLevel = [
+        level(`tag:${bodyId}`, { tags: [marsId, venusId] }),
+      ];
+      const threePlanets = [marsEvent, venusEvent, jupiterEvent];
+
+      service.annotate(threePlanets, marsVenusLevel, { index: bodyIndex });
+
+      const marsVenusTree = service.tree(
+        threePlanets,
+        marsVenusLevel,
+        new Map(),
+      );
+
+      expect(marsVenusTree.map(({ key, label }) => [key, label])).toStrictEqual(
+        [
+          ["body_planet_mars", "Mars"],
+          ["body_planet_venus", "Venus"],
+          [null, "Other"],
+        ],
+      );
+      expect(marsVenusTree[2]?.events.map(({ id }) => id)).toStrictEqual([
+        "jupiter-event",
+      ]);
+      expect(
+        filterIds(threePlanets, [], ["body_planet_mars", "body_planet_venus"]),
+      ).toStrictEqual(["jupiter-event"]);
+
+      const monthLevel = [
+        level("month", { tags: ["month_2026_03", "month_2026_04"] }),
+      ];
+
+      service.annotate(threePlanets, monthLevel, { index: bodyIndex });
+
+      const monthTree = service.tree(threePlanets, monthLevel, new Map());
+
+      expect(monthTree.map(({ key, label }) => [key, label])).toStrictEqual([
+        ["month_2026_03", "March 2026"],
+        ["month_2026_04", "April 2026"],
+        [null, "Other"],
+      ]);
+      expect(monthTree[2]?.events.map(({ id }) => id)).toStrictEqual([
+        "jupiter-event",
+      ]);
+      expect(
+        filterIds(threePlanets, [], ["month_2026_03", "month_2026_04"]),
+      ).toStrictEqual(["jupiter-event"]);
+    });
   });
 
   describe("locate", () => {
@@ -734,7 +910,7 @@ describe(GroupingService, () => {
       ).toStrictEqual([{ nodes: [], parent: "/0:year_1999" }]);
     });
 
-    it("answers the children of a No group named by its trailing colon", async () => {
+    it("answers the children of an Other group named by its trailing colon", async () => {
       expect.hasAssertions();
 
       const events = [event({ startLocalDay: "2026-03-01" })];

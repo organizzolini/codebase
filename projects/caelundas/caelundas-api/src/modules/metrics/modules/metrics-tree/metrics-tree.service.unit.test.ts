@@ -217,7 +217,7 @@ describe(MetricsTreeService, () => {
           source(
             [
               [
-                row({ id: "/0:", key: null, label: "No Planet" }),
+                row({ id: "/0:", key: null, label: "Other" }),
                 row({
                   id: "/0:a",
                   key: "a",
@@ -231,10 +231,7 @@ describe(MetricsTreeService, () => {
           ),
         );
 
-        expect(tree.map(({ label }) => label)).toStrictEqual([
-          "A",
-          "No Planet",
-        ]);
+        expect(tree.map(({ label }) => label)).toStrictEqual(["A", "Other"]);
         expect(tree[1]).toMatchObject({ key: null, rank: null });
       });
 

@@ -55,7 +55,7 @@ export class MetricGroupEntity {
 
   @Field(() => String, {
     description:
-      "A tag's name, a derived value as text, or No followed by the field for the group with no key.",
+      "A tag's name, a derived value as text, or Other for the group with no key.",
   })
   label!: string;
 

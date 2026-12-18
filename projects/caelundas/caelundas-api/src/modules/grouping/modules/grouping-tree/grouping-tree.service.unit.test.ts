@@ -103,7 +103,7 @@ describe(GroupingTreeService, () => {
       expect(tree[0]).toMatchObject({ key: "mars", label: "Mars" });
     });
 
-    it("puts the events with no key last, in a group named after the root", () => {
+    it("puts the events with no key last, in an Other group", () => {
       expect.hasAssertions();
 
       const tree = service.buildGroupTree(
@@ -113,10 +113,10 @@ describe(GroupingTreeService, () => {
       );
 
       expect(tree.map(({ key }) => key)).toStrictEqual(["mars", null]);
-      expect(tree[1]).toMatchObject({ id: "/0:", label: "No Planet" });
+      expect(tree[1]).toMatchObject({ id: "/0:", label: "Other" });
     });
 
-    it("names the group of a level by the parent tag, the field, or the all-tags field", () => {
+    it("names the group of unmatched events Other regardless of parent tag, field, or all-tags field", () => {
       expect.hasAssertions();
 
       const lacking = [event("a", [[]])];
@@ -127,15 +127,15 @@ describe(GroupingTreeService, () => {
           [level("tag:planet", { parent: "mars" })],
           TREE_LABELS,
         )[0]?.label,
-      ).toBe("No Mars");
+      ).toBe("Other");
       expect(
         service.buildGroupTree(lacking, [level("tag:other")], TREE_LABELS)[0]
           ?.label,
-      ).toBe("No tag:other");
+      ).toBe("Other");
       expect(
         service.buildGroupTree(lacking, [level("tag:*")], TREE_LABELS)[0]
           ?.label,
-      ).toBe("No Tags");
+      ).toBe("Other");
     });
 
     it("nests a level inside each group of the one before", () => {
@@ -207,7 +207,7 @@ describe(GroupingTreeService, () => {
       expect(tree[0]?.children.map(({ key }) => key)).toStrictEqual([
         "retrograde",
       ]);
-      // The "No Tags" group has no tag to look beneath.
+      // The "Other" group has no tag to look beneath.
       expect(tree[1]?.children).toStrictEqual([]);
     });
 
@@ -224,7 +224,7 @@ describe(GroupingTreeService, () => {
       expect(tree[0]?.children).toStrictEqual([]);
     });
 
-    it("names a no group beneath a scoped parent after the parent", () => {
+    it("names an unmatched group beneath a scoped parent Other", () => {
       expect.hasAssertions();
 
       const mars = tagKey("mars", "Planet / Mars");
@@ -237,7 +237,7 @@ describe(GroupingTreeService, () => {
 
       expect(tree[0]?.children.map(({ label }) => label)).toStrictEqual([
         "Retrograde",
-        "No Mars",
+        "Other",
       ]);
     });
 
@@ -256,7 +256,7 @@ describe(GroupingTreeService, () => {
         TREE_LABELS,
       );
 
-      expect(lacking.map(({ label }) => label)).toStrictEqual(["No Planet"]);
+      expect(lacking.map(({ label }) => label)).toStrictEqual(["Other"]);
       expect(scoped[0]?.children).toStrictEqual([]);
     });
 
@@ -319,6 +319,38 @@ describe(GroupingTreeService, () => {
       expect(
         service.buildGroupTree([event("a", [])], [], TREE_LABELS),
       ).toStrictEqual([]);
+    });
+
+    it("labels unmatched events at any level as Other and omits Other when empty", () => {
+      expect.hasAssertions();
+
+      const mars = tagKey("body_planet_mars", "Body / Planet / Mars");
+      const withUnmatched = service.buildGroupTree(
+        [event("mars", [[mars]]), event("moon", [[]])],
+        [level("tag:body")],
+        { format, names: NAMES },
+      );
+      const allMatched = service.buildGroupTree(
+        [event("mars", [[mars]])],
+        [level("tag:body")],
+        { format, names: NAMES },
+      );
+
+      expect(withUnmatched.map(({ key, label }) => [key, label])).toStrictEqual(
+        [
+          ["body_planet_mars", "Mars"],
+          [null, "Other"],
+        ],
+      );
+      expect(withUnmatched[1]).toMatchObject({
+        events: [expect.objectContaining({ id: "moon" })],
+        id: "/0:",
+        key: null,
+        label: "Other",
+      });
+      expect(allMatched.map(({ key, label }) => [key, label])).toStrictEqual([
+        ["body_planet_mars", "Mars"],
+      ]);
     });
   });
 

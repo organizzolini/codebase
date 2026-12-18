@@ -369,7 +369,7 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
         });
         const none = compared?.nodes.find(({ key }) => key === null);
 
-        expect(none).toMatchObject({ count: 0, label: "No Tags" });
+        expect(none).toMatchObject({ count: 0, label: "Other" });
         expect(previous?.nodes.find(({ key }) => key === null)?.label).toBe(
           none?.label,
         );

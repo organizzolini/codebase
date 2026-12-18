@@ -386,9 +386,9 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     });
     const mars = find(groups, "Mars");
     const moon = find(groups, "Planet Moon");
-    const none = find(groups, "No Planet");
+    const none = find(groups, "Other");
 
-    expect(labels(groups)).toStrictEqual(["Mars", "Planet Moon", "No Planet"]);
+    expect(labels(groups)).toStrictEqual(["Mars", "Planet Moon", "Other"]);
     expect(mars).toMatchObject({ key: keyOf("mars"), level: 0 });
     expect(none.key).toBeNull();
     expect(mars.values.map(({ value }) => value)).toStrictEqual([
@@ -450,7 +450,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect(mars.children[0]?.id).toBe(`${mars.id}/1:${mars.children[0]?.key}`);
     // A tag with no tags beneath it, and the group of no tag, have none.
     expect(find(groups, "Planet Moon").children).toStrictEqual([]);
-    expect(find(groups, "No Planet").children).toStrictEqual([]);
+    expect(find(groups, "Other").children).toStrictEqual([]);
   });
 
   it("splits only the group of the parent tag when a level refines the one before", async () => {
@@ -465,7 +465,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     const moon = find(groups, "Planet Moon");
 
     // Mars is split by its own children, with the event that has none apart.
-    expect(labels(mars.children)).toStrictEqual(["Retrograde", "No Mars"]);
+    expect(labels(mars.children)).toStrictEqual(["Retrograde", "Other"]);
     expect(mars.children.map(({ level }) => level)).toStrictEqual([1, 1]);
     expect(
       mars.children.map(({ values }) => read(values, "events")),
@@ -498,9 +498,9 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     });
 
     expect(read(total, "events")).toBe(3);
-    expect(labels(groups)).toStrictEqual(["Mars", "No Planet"]);
+    expect(labels(groups)).toStrictEqual(["Mars", "Other"]);
     expect(read(find(groups, "Mars").values, "events")).toBe(2);
-    expect(read(find(groups, "No Planet").values, "events")).toBe(1);
+    expect(read(find(groups, "Other").values, "events")).toBe(1);
   });
 
   it("counts the tags beneath a root only", async () => {
@@ -517,7 +517,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     // Retrograde, the Moon and Mars, none of them the root itself.
     expect(read(total, "unique-tags")).toBe(3);
     expect(read(find(groups, "Mars").values, "unique-tags")).toBe(3);
-    expect(read(find(groups, "No Planet").values, "unique-tags")).toBe(0);
+    expect(read(find(groups, "Other").values, "unique-tags")).toBe(0);
     expect(read(none.total, "unique-tags")).toBe(0);
   });
 

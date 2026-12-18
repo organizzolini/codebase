@@ -43,8 +43,8 @@ export interface GroupLabels {
   /** Writes a derived key as its heading. */
   format: (field: string, key: string) => string;
   /** Each tag's key by its id. */
-  keys: ReadonlyMap<string, string>;
-  /** Tag ids and their names, for a "No ..." group's label. */
+  keys?: ReadonlyMap<string, string> | undefined;
+  /** Tag ids and their names. */
   names: ReadonlyMap<string, string>;
 }
 
@@ -80,7 +80,7 @@ export interface GroupNode {
   level: number;
   /** What orders the group among its siblings by default. */
   rank: string;
-  /** The group's tag path; null for a "No ..." group, undefined at the top. */
+  /** The group's tag path; null for the Other group, undefined at the top. */
   tagPath?: null | string;
 }
 

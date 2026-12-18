@@ -107,7 +107,7 @@ export class EventGroupNodeEntity {
   key!: null | string;
 
   @Field(() => String, {
-    description: "The group's name: a tag's own, the key, or No <field>.",
+    description: "The group's name: a tag's own, the key, or Other.",
   })
   label!: string;
 

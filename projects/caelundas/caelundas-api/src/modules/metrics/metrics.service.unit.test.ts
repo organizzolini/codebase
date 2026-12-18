@@ -274,6 +274,48 @@ describe(MetricsService, () => {
     ]);
   });
 
+  it("labels an unmatched group from the previous days as Other when comparing", async () => {
+    expect.hasAssertions();
+
+    const { findEvents, query, service } = await build([]);
+    const current = event("a", "02", MARS);
+    const previous = event("b", "02");
+
+    current.groups = [
+      [
+        {
+          key: "planet_mars",
+          label: "Mars",
+          path: "Planet / Mars",
+          rank: "Mars",
+        },
+      ],
+    ];
+    previous.groups = [[]];
+    findEvents
+      .mockResolvedValueOnce([current])
+      .mockResolvedValueOnce([previous]);
+
+    const { groups } = await service.findMetrics(
+      query({
+        compareToPrevious: true,
+        grouping: [{ field: `tag:${PLANET}`, tags: [] }],
+      }),
+    );
+
+    expect(
+      groups.map(({ key, label, values }) => [
+        key,
+        label,
+        values[0]?.value,
+        values[0]?.previous,
+      ]),
+    ).toStrictEqual([
+      ["planet_mars", "Mars", 1, 0],
+      [null, "Other", 0, 1],
+    ]);
+  });
+
   it("measures the days of equal length before when comparing, moving the date rule", async () => {
     expect.hasAssertions();
 

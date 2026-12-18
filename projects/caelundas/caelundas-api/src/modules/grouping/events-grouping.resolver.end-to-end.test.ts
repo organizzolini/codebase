@@ -352,12 +352,20 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
         events: { groups: GroupKey[][]; name: string }[];
       };
 
-      expect(data.eventGroupPages[0]?.nodes).toContainEqual({
-        count: 1,
-        id: "/0:body_planet_venus",
-        key: "body_planet_venus",
-        label: "Venus",
-      });
+      expect(data.eventGroupPages[0]?.nodes).toStrictEqual([
+        {
+          count: 1,
+          id: "/0:body_planet_venus",
+          key: "body_planet_venus",
+          label: "Venus",
+        },
+        {
+          count: 3,
+          id: "/0:",
+          key: null,
+          label: "Other",
+        },
+      ]);
       expect(
         data.events.find(({ name }) => name === EQUINOX_WATCH)?.groups,
       ).toStrictEqual([
@@ -369,6 +377,32 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
           },
         ],
       ]);
+
+      const otherBody = await application.query(
+        `query OtherBody($filter: EventFilterGroupInput!) {
+          events(filter: $filter) { name }
+        }`,
+        {
+          filter: inMarch({
+            combinator: "AND",
+            rules: [
+              {
+                filterOperator: "HAS_ANY_OF",
+                negated: true,
+                path: [],
+                values: ["body_planet_venus"],
+              },
+            ],
+          }),
+        },
+      );
+
+      expect(otherBody.errors).toBeUndefined();
+      expect(
+        (otherBody.data as { events: { name: string }[] }).events.map(
+          ({ name }) => name,
+        ),
+      ).toStrictEqual([MARS_RETROGRADE, MOON_CONJUNCT_MARS, SUN_ENTERS_ARIES]);
     });
 
     it("ignores an unknown key sign_zodiac_nowhere in a grouping", async () => {
@@ -438,7 +472,7 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       );
     });
 
-    it("gathers an event with no tag in the root under no group, for the client's last 'No …' group", async () => {
+    it("gathers an event with no tag in the root under no group, for the client's last 'Other' group", async () => {
       expect.hasAssertions();
 
       const grouped = await group([{ field: `tag:${tags.planet.key}` }]);

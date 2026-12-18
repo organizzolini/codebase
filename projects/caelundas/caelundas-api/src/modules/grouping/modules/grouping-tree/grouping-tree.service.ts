@@ -3,9 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import {
   ALL_TAGS_FIELD,
-  DEFAULT_GROUP_LABEL,
   NO_GROUP_RANK,
-  TAG_PREFIX,
+  OTHER_GROUP_LABEL,
 } from "../../grouping.constants";
 import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.service";
 
@@ -90,14 +89,13 @@ export class GroupingTreeService {
     return this.periodsService.intersect(own, parentDays);
   }
 
-  /** A group's heading: its "No ..." name, a tag's label, or a derived key as the web writes it. */
+  /** A group's heading: "Other" for no key, a tag's label, or a derived key as the web writes it. */
   private labelGroup(
     groupKey: EventGroupKeyEntity | null,
     context: GroupLevelContext,
-    named: string,
   ): string {
     if (groupKey === null) {
-      return `No ${named}`;
+      return OTHER_GROUP_LABEL;
     }
 
     return groupKey.path === null
@@ -124,21 +122,6 @@ export class GroupingTreeService {
     }
 
     return keys;
-  }
-
-  /** What a "No ..." group is named after: the level's parent tag, root or field. */
-  private nameLevel(context: GroupLevelContext): string {
-    const { level, names } = context;
-
-    if (level.field === ALL_TAGS_FIELD) {
-      return DEFAULT_GROUP_LABEL;
-    }
-
-    return (
-      names.get(level.parent ?? "") ??
-      names.get(level.field.slice(TAG_PREFIX.length)) ??
-      level.field
-    );
   }
 
   /** Whether a During key's days reach the parent's days; any other key does. */
@@ -204,13 +187,6 @@ export class GroupingTreeService {
   ): GroupNode {
     const { events, groupKey } = bucket;
     const key = groupKey?.key ?? null;
-    const named =
-      context.level.field === ALL_TAGS_FIELD &&
-      context.level.depth !== undefined &&
-      parent.label !== ""
-        ? parent.label
-        : this.nameLevel(context);
-
     const days = this.daysOf(context.level.field, key, parent.days);
 
     return {
@@ -221,7 +197,7 @@ export class GroupingTreeService {
       hasChildren: false,
       id: `${parent.id}/${String(context.index)}:${key ?? ""}`,
       key,
-      label: this.labelGroup(groupKey, context, named),
+      label: this.labelGroup(groupKey, context),
       level: context.index,
       rank:
         groupKey === null
@@ -236,7 +212,7 @@ export class GroupingTreeService {
   /**
    * Groups events into a tree, a level each; an event falls in every group it
    * has a key for, and the groups of a level are in their default order. The
-   * `labels` name a derived key and a "No ..." group.
+   * `labels` format derived keys and map parent tags.
    */
   public buildGroupTree(
     events: readonly EventRecord[],
