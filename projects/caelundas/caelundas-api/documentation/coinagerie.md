@@ -89,6 +89,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **under**:
 - **unlabelled**:
 - **unnamed**:
+- **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
+- **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.
 - **ursa**: First word of Ursa Major, written `ursa_major` when naming a constellation to draw.
 - **vega**: A bright star of Lyra, used as a fixture when no database is present.
 - **visible**: The period of days a calendar view shows, as opposed to the wider period read around it.

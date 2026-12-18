@@ -47,6 +47,17 @@ export class SortingService {
   // 🌎 Public Methods
 
   /**
+   * How two groups order under one sort level.
+   */
+  public compareGroup(
+    level: SortLevel,
+    pair: readonly [GroupNode, GroupNode],
+    ranks: TagRanks,
+  ): number {
+    return this.orderService.compareGroups(level, pair, ranks);
+  }
+
+  /**
    * The events ordered by the levels, ties kept in the order they came in.
    */
   public orderEvents<Event extends GraphQLData<CalendarEventEntity>>(

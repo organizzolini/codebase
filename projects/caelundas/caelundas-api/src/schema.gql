@@ -59,6 +59,57 @@ type CalendarEventTag {
 }
 
 """
+Filtered calendar events result: dataset timezone, whole-set metric values, and either a groupPage or an eventPage.
+"""
+type CalendarEventsResult {
+  """One page of filtered events when grouping is empty; null when grouped."""
+  eventPage: EventPage
+
+  """
+  One page of first-level groups when grouping is non-empty; null when ungrouped.
+  """
+  groupPage: CalendarGroupPage
+
+  """The dataset's IANA time zone, or UTC when the dataset holds no events."""
+  timezone: String!
+
+  """
+  Selected metric values over the whole filtered set, in requested order.
+  """
+  values: [MetricValue!]!
+}
+
+"""
+One first-level group of calendar events, carrying its key, label and measured values.
+"""
+type CalendarGroup {
+  """
+  The group's tag or time key; null for the Other group of unmatched events.
+  """
+  key: String
+
+  """The group's display label, or Other for unmatched events."""
+  label: String!
+
+  """
+  Selected metric values over the group's events, followed by selected column and tag distinct counts.
+  """
+  values: [MetricValue!]!
+}
+
+"""One page of first-level calendar groups."""
+type CalendarGroupPage {
+  """The page's nodes."""
+  nodes: [CalendarGroup!]!
+
+  """Where this page sits among the pages."""
+  pageInfo: NumberedPageInfo!
+
+  """How many rows the whole list holds, across every page."""
+  totalCount: Int!
+}
+
+"""
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
@@ -466,6 +517,31 @@ type EventsDataset {
   timezone: String!
 }
 
+"""
+Either a filter rule (operator, optional field, values, negated) or a group (combinator, items, negated).
+"""
+input FilterItemInput {
+  """Group combinator joining items with AND or OR."""
+  combinator: EventFilterCombinator
+
+  """
+  Optional rule field: a calendar field, time period, or tag key without prefix.
+  """
+  field: String
+
+  """Child rules and groups when this item is a group."""
+  items: [FilterItemInput!]
+
+  """Negates this rule or group when true."""
+  negated: Boolean
+
+  """Comparison operator when this item is a rule."""
+  operator: FilterOperator
+
+  """Rule operands such as tag keys, time keys, dates, or text."""
+  values: [String!]
+}
+
 """The operator a filter rule compares with."""
 enum FilterOperator {
   BETWEEN
@@ -654,7 +730,38 @@ type NumberedPageInfo {
   page: Int!
 }
 
+"""One-based page number and page size from 1 to 1000 (default 100)."""
+input PaginationInput {
+  """The most rows a page holds; the API's default when absent."""
+  limit: Int
+
+  """The page's place among the pages, from 1; the first when absent."""
+  page: Int
+}
+
 type Query {
+  """
+  Filters, groups, sorts, selects and pages calendar events, returning dataset timezone, whole-set metric values, and either a first-level groupPage or an eventPage.
+  """
+  calendarEvents(
+    """Top-level filter rules and nested groups, joined with AND."""
+    filtering: [FilterItemInput!]
+
+    """
+    Ordered grouping levels of tag or time keys; only the first level is paged.
+    """
+    grouping: [[String!]!]
+
+    """One-based page number and page size for groups or events."""
+    pagination: PaginationInput
+
+    """Columns, tags, and metrics to include in the result."""
+    selection: [SelectionItemInput!]
+
+    """Ordered sort levels applied to events or first-level groups."""
+    sorting: [SortLevelInput!]
+  ): CalendarEventsResult!
+
   """
   The span the whole dataset covers and the zone its events were computed in, or null when it is empty.
   """
@@ -809,6 +916,18 @@ type Query {
   views: [View!]!
 }
 
+"""Selects exactly one event column, tag key, or catalog metric slug."""
+input SelectionItemInput {
+  """Event column to select: name, start, end, or duration."""
+  column: String
+
+  """Catalog metric slug to measure."""
+  metric: String
+
+  """Selectable tag key without prefix."""
+  tag: String
+}
+
 type Skyfield {
   """
   What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
@@ -930,6 +1049,25 @@ enum SortDirection {
 enum SortKey {
   METRIC
   TAG
+}
+
+"""
+One sort level by tag or metric, with optional ascending or descending direction.
+"""
+input SortLevelInput {
+  """
+  Metric slug to sort by when sortKey is METRIC (reserved or catalog slug).
+  """
+  metric: String
+
+  """Sort direction, ASC or DESC; defaults to ASC."""
+  sortDirection: SortDirection
+
+  """Whether this level orders by TAG or METRIC."""
+  sortKey: SortKey!
+
+  """Tag key without prefix when sortKey is TAG; omit for group tag order."""
+  tag: String
 }
 
 """

@@ -16,6 +16,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/caelundas-api.constants";
 import { EventsModule } from "../src/modules/events/events.module";
+import { CalendarEventsModule } from "../src/modules/events/modules/calendar-events/calendar-events.module";
 import { FilteringModule } from "../src/modules/filtering/filtering.module";
 import { GroupPagesModule } from "../src/modules/group-pages/group-pages.module";
 import { GroupingModule } from "../src/modules/grouping/grouping.module";
@@ -381,6 +382,7 @@ export async function startEventsApplication(): Promise<EventsApplication> {
         driver: ApolloDriver,
         playground: false,
       }),
+      CalendarEventsModule,
       EventsModule,
       FilteringModule,
       GroupingModule,

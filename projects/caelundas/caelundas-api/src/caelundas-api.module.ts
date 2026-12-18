@@ -11,6 +11,7 @@ import { LoggerModule } from "@codebase/observability";
 import { environmentSchema } from "./caelundas-api.constants";
 import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
+import { CalendarEventsModule } from "./modules/events/modules/calendar-events/calendar-events.module";
 import { EventsReadModule } from "./modules/events/modules/events-read/events-read.module";
 import { FilteringModule } from "./modules/filtering/filtering.module";
 import { GroupPagesModule } from "./modules/group-pages/group-pages.module";
@@ -43,6 +44,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
       sortSchema: true,
     }),
     CaelundasDatabaseModule,
+    CalendarEventsModule,
     CorsModule,
     LoggerModule,
     EventsModule,

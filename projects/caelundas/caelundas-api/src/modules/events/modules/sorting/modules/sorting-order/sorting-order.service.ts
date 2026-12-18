@@ -58,43 +58,6 @@ export class SortingOrderService {
     return new Date(leftTime).getTime() - new Date(rightTime).getTime();
   }
 
-  /** How two groups order under one level. */
-  private compareGroups(
-    level: SortLevel,
-    pair: readonly [GroupNode, GroupNode],
-    ranks: TagRanks,
-  ): number {
-    const [left, right] = pair;
-    const sign = SORT_SIGNS[level.direction];
-
-    if (level.key === "name") {
-      return (
-        sign * this.naturalOrder.compareNaturalPaths(left.label, right.label)
-      );
-    }
-
-    if (level.key === "order") {
-      return (
-        sign * this.naturalOrder.compareNaturalPaths(left.rank, right.rank)
-      );
-    }
-
-    if (level.key === "tag") {
-      const prefix = ranks.prefixes.get(level.tag ?? "");
-      return (
-        sign *
-        (this.placeGroup(left, prefix, ranks) -
-          this.placeGroup(right, prefix, ranks))
-      );
-    }
-
-    // A metric orders the metrics query's groups; these have none to read.
-    return (
-      sign *
-      (this.measureGroup(level.key, left) - this.measureGroup(level.key, right))
-    );
-  }
-
   /** A group's number for a key: its count, start or end, or total duration. */
   private measureGroup(key: SortLevel["key"], node: GroupNode): number {
     const first = node.events[0];
@@ -148,6 +111,44 @@ export class SortingOrderService {
   // 🌎 Public Methods
 
   /**
+   * How two groups order under one sort level.
+   */
+  public compareGroups(
+    level: SortLevel,
+    pair: readonly [GroupNode, GroupNode],
+    ranks: TagRanks,
+  ): number {
+    const [left, right] = pair;
+    const sign = SORT_SIGNS[level.direction];
+
+    if (level.key === "name") {
+      return (
+        sign * this.naturalOrder.compareNaturalPaths(left.label, right.label)
+      );
+    }
+
+    if (level.key === "order") {
+      return (
+        sign * this.naturalOrder.compareNaturalPaths(left.rank, right.rank)
+      );
+    }
+
+    if (level.key === "tag") {
+      const prefix = ranks.prefixes.get(level.tag ?? "");
+      return (
+        sign *
+        (this.placeGroup(left, prefix, ranks) -
+          this.placeGroup(right, prefix, ranks))
+      );
+    }
+
+    return (
+      sign *
+      (this.measureGroup(level.key, left) - this.measureGroup(level.key, right))
+    );
+  }
+
+  /**
    * How tags rank when sorting by a tag: each tag's place in tree order, and
    * the path prefix beneath each root and tag.
    */
@@ -159,6 +160,7 @@ export class SortingOrderService {
     let rank = 0;
 
     for (const facet of facets) {
+      prefixes.set(facet.id, `${facet.name} / `);
       prefixes.set(`tag:${facet.id}`, `${facet.name} / `);
 
       for (const value of facet.values) {
