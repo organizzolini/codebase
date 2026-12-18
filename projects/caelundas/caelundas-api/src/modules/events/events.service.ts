@@ -211,8 +211,16 @@ export class EventsService {
           this.naturalOrder.compareText(left.id, right.id),
       );
 
+    const dates =
+      filter === null || filter === undefined
+        ? (range.dates ?? null)
+        : (this.filteringService.readOverlapDateRange(filter) ??
+          (this.filteringService.readBoundingDateRange(filter) === null
+            ? (range.dates ?? null)
+            : null));
+
     this.groupingService.annotate(events, grouping, {
-      dates: range.dates ?? null,
+      dates,
       index,
     });
 

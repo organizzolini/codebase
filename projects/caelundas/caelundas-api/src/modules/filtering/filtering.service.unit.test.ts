@@ -562,7 +562,7 @@ describe(FilteringService, () => {
       ).toBeNull();
     });
 
-    it("reads bounding dates from positive top-level time-key rules when no date rule is present", () => {
+    it("reads none from time-key-only rules so moveDateRange and metrics require an explicit date rule", () => {
       expect.hasAssertions();
 
       expect(
@@ -576,9 +576,53 @@ describe(FilteringService, () => {
             },
           ]),
         ),
-      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      ).toBeNull();
       expect(
         service.readDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["during_month_2026_03"],
+            },
+          ]),
+        ),
+      ).toBeNull();
+    });
+  });
+
+  describe("readBoundingDateRange", () => {
+    it("reads explicit date rules first, then positive top-level time-key rules for SQL pre-filtering", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.readBoundingDateRange(
+          group("and", [
+            rule("date", "between", ["2026-03-02", "2026-03-09"]),
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_04"],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
+      expect(
+        service.readBoundingDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readBoundingDateRange(
           group("and", [
             {
               negated: false,
@@ -590,7 +634,19 @@ describe(FilteringService, () => {
         ),
       ).toStrictEqual(["2026-03-01", "2026-04-30"]);
       expect(
-        service.readDateRange(
+        service.readBoundingDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_all_of",
+              path: [],
+              values: ["month_2026_03", MARS_KEY],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readBoundingDateRange(
           group("and", [
             {
               negated: true,
@@ -602,7 +658,7 @@ describe(FilteringService, () => {
         ),
       ).toBeNull();
       expect(
-        service.readDateRange(
+        service.readBoundingDateRange(
           group("and", [
             {
               negated: false,
@@ -613,6 +669,68 @@ describe(FilteringService, () => {
           ]),
         ),
       ).toBeNull();
+      expect(service.readBoundingDateRange(null)).toBeNull();
+    });
+  });
+
+  describe("readOverlapDateRange", () => {
+    it("reads explicit date rules and during time-key rules, but not start or end edge keys", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.readOverlapDateRange(
+          group("and", [rule("date", "between", ["2026-03-02", "2026-03-09"])]),
+        ),
+      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["during_month_2026_03"],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_all_of",
+              path: [],
+              values: ["during_month_2026_03", MARS_KEY],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ]),
+        ),
+      ).toBeNull();
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["end_month_2026_03", "during_month_2026_04"],
+            },
+          ]),
+        ),
+      ).toBeNull();
+      expect(service.readOverlapDateRange(null)).toBeNull();
     });
   });
 

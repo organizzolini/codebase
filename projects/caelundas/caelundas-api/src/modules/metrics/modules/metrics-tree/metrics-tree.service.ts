@@ -143,9 +143,13 @@ export class MetricsTreeService {
       return row.rank ?? row.path;
     }
 
-    return source.levels[level]?.field === "duration"
-      ? (DURATION_RANKS.get(row.key) ?? "-1")
-      : row.key;
+    const durationRank = DURATION_RANKS.get(row.key);
+
+    if (durationRank !== undefined) {
+      return durationRank;
+    }
+
+    return source.levels[level]?.field === "duration" ? "-1" : row.key;
   }
 
   /**

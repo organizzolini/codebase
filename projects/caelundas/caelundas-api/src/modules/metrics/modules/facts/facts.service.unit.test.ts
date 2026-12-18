@@ -153,10 +153,18 @@ describe(FactsService, () => {
 
   it.each([
     [DATE_RULE, [], null],
-    [DATE_RULE, [{ field: "month" }], "month"],
-    [DATE_RULE, [{ field: "tag:x" }], undefined],
-    [DATE_RULE, [{ field: "during-month" }], undefined],
-    [DATE_RULE, [{ field: "month" }, { field: "day" }], undefined],
+    [DATE_RULE, [{ field: "month", tags: [] }], "month"],
+    [DATE_RULE, [{ field: "month", tags: ["month_2026_03"] }], undefined],
+    [DATE_RULE, [{ field: "tag:x", tags: [] }], undefined],
+    [DATE_RULE, [{ field: "during_month", tags: [] }], undefined],
+    [
+      DATE_RULE,
+      [
+        { field: "month", tags: [] },
+        { field: "day", tags: [] },
+      ],
+      undefined,
+    ],
     [null, [], undefined],
     [{ ...DATE_RULE, combinator: "or" }, [], undefined],
     [
@@ -165,6 +173,111 @@ describe(FactsService, () => {
       undefined,
     ],
     [{ ...DATE_RULE, groups: [DATE_RULE] }, [], undefined],
+    [
+      {
+        ...DATE_RULE,
+        rules: [
+          {
+            negated: true,
+            operator: "between",
+            path: ["date"],
+            values: ["a", "b"],
+          },
+        ],
+      },
+      [],
+      undefined,
+    ],
+    [
+      {
+        ...DATE_RULE,
+        rules: [
+          {
+            negated: false,
+            operator: "not_between",
+            path: ["date"],
+            values: ["a", "b"],
+          },
+        ],
+      },
+      [],
+      undefined,
+    ],
+    [
+      {
+        ...DATE_RULE,
+        rules: [
+          {
+            negated: false,
+            operator: "has_any_of",
+            path: [],
+            values: ["month_2026_03"],
+          },
+        ],
+      },
+      [],
+      undefined,
+    ],
+    [
+      {
+        ...DATE_RULE,
+        rules: [
+          {
+            negated: false,
+            operator: "has_any_of",
+            path: [],
+            values: ["end_month_2026_03"],
+          },
+        ],
+      },
+      [],
+      undefined,
+    ],
+    [
+      {
+        ...DATE_RULE,
+        rules: [
+          {
+            negated: false,
+            operator: "has_any_of",
+            path: [],
+            values: ["month_2026_03", "month_2026_05"],
+          },
+        ],
+      },
+      [],
+      undefined,
+    ],
+    [
+      {
+        ...DATE_RULE,
+        rules: [
+          {
+            negated: false,
+            operator: "has_all_of",
+            path: [],
+            values: ["month_2026_03", "body_planet_mars"],
+          },
+        ],
+      },
+      [],
+      undefined,
+    ],
+    [
+      {
+        ...DATE_RULE,
+        rules: [
+          {
+            negated: false,
+            operator: "has_any_of",
+            path: [],
+            values: ["during_month_2026_03"],
+          },
+        ],
+      },
+      [],
+      undefined,
+    ],
   ] as const)(
     "reads the field of grouping %#",
     async (filter, grouping, expected) => {

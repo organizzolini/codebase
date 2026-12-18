@@ -293,14 +293,21 @@ export class EventFilterCalendarFieldsService {
   }
 
   /** The hull of every value's date span for an any-of rule, or null if any value has none. */
-  private readAnyOfDateRange(texts: readonly string[]): DateRange | null {
+  private readAnyOfDateRange(
+    texts: readonly string[],
+    duringOnly: boolean,
+  ): DateRange | null {
     let first: string | undefined;
     let last: string | undefined;
 
     for (const value of texts) {
       const parsed = this.parseTimeKey(value);
 
-      if (parsed === null || !("range" in parsed)) {
+      if (
+        parsed === null ||
+        !("range" in parsed) ||
+        (duringOnly && parsed.edge !== "during")
+      ) {
         return null;
       }
 
@@ -458,7 +465,10 @@ export class EventFilterCalendarFieldsService {
   }
 
   /** The bounding local days of a positive time-key rule, or null when it does not bound dates. */
-  public readTimeKeyDateRange(rule: EventFilterRule): DateRange | null {
+  public readTimeKeyDateRange(
+    rule: EventFilterRule,
+    duringOnly = false,
+  ): DateRange | null {
     const fieldId = rule.path.join(".");
     const isTimePath =
       fieldId === "" ||
@@ -477,7 +487,11 @@ export class EventFilterCalendarFieldsService {
       for (const value of texts) {
         const parsed = this.parseTimeKey(value);
 
-        if (parsed !== null && "range" in parsed) {
+        if (
+          parsed !== null &&
+          "range" in parsed &&
+          (!duringOnly || parsed.edge === "during")
+        ) {
           return parsed.range;
         }
       }
@@ -487,7 +501,7 @@ export class EventFilterCalendarFieldsService {
 
     return rule.operator === TAG_OPERATORS.hasAnyOf ||
       rule.operator === TAG_OPERATORS.isAnyOf
-      ? this.readAnyOfDateRange(texts)
+      ? this.readAnyOfDateRange(texts, duringOnly)
       : null;
   }
 }

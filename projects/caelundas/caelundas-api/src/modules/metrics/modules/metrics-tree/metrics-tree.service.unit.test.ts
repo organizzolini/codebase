@@ -266,20 +266,48 @@ describe(MetricsTreeService, () => {
           source(
             [
               [
-                row({ id: "1", key: "days" }),
-                row({ id: "2", key: "instant" }),
-                row({ id: "3", key: "strange" }),
+                row({ id: "1", key: "duration_days" }),
+                row({ id: "2", key: "duration_instant" }),
+                row({ id: "3", key: "duration_minutes" }),
+                row({ id: "4", key: "duration_strange" }),
               ],
             ],
             { levels: [{ field: "duration", tags: [] }] },
           ),
         );
+        const pickedDurations = service.buildMetricTree(
+          source(
+            [
+              [
+                row({ id: "1", key: "duration_days" }),
+                row({ id: "2", key: "duration_instant" }),
+                row({ id: "3", key: "duration_hours" }),
+              ],
+            ],
+            {
+              levels: [
+                {
+                  field: `tag:${ROOT}`,
+                  tags: ["duration_days", "duration_instant", "duration_hours"],
+                },
+              ],
+            },
+          ),
+        );
 
         expect(tags.map(({ id }) => id)).toStrictEqual(["2", "1", "3"]);
         expect(durations.map(({ key, rank }) => [key, rank])).toStrictEqual([
-          ["strange", "-1"],
-          ["instant", "00"],
-          ["days", "03"],
+          ["duration_strange", "-1"],
+          ["duration_instant", "00"],
+          ["duration_minutes", "01"],
+          ["duration_days", "03"],
+        ]);
+        expect(
+          pickedDurations.map(({ key, rank }) => [key, rank]),
+        ).toStrictEqual([
+          ["duration_instant", "00"],
+          ["duration_hours", "02"],
+          ["duration_days", "03"],
         ]);
       });
 

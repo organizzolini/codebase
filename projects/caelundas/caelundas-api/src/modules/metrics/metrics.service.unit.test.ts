@@ -508,6 +508,25 @@ describe(MetricsService, () => {
     await expect(service.findMetrics(query({ filter: null }))).rejects.toThrow(
       /date filter/u,
     );
+    await expect(
+      service.findMetrics(
+        query({
+          compareToPrevious: true,
+          filter: {
+            combinator: "and",
+            groups: [],
+            rules: [
+              {
+                negated: false,
+                operator: "has_any_of",
+                path: [],
+                values: ["month_2026_03"],
+              },
+            ],
+          },
+        }),
+      ),
+    ).rejects.toThrow(/date filter/u);
   });
 
   it("refuses a metric the catalog lacks", async () => {

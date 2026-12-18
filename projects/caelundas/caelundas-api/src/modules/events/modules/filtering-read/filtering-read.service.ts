@@ -46,7 +46,7 @@ export class FilteringReadService {
     const filter = this.filteringService.parse(
       this.filterableService.sanitize(query.filter, index),
     );
-    const dates = this.filteringService.readDateRange(filter);
+    const dates = this.filteringService.readBoundingDateRange(filter);
 
     if (options.required && dates === null) {
       throw new BadRequestException(

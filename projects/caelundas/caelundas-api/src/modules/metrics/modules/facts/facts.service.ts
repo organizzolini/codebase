@@ -9,6 +9,10 @@ import {
   Group,
 } from "@codebase/caelundas-db";
 
+import {
+  CALENDAR_FIELD_IDS,
+  CALENDAR_OPERATORS,
+} from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { MeasuresService } from "../measures/measures.service";
 
 import {
@@ -293,26 +297,38 @@ export class FactsService {
 
   /**
    * The calendar field a grouping asks the facts for, `null` for none, and
-   * `undefined` when the facts cannot answer: more than the date rule in the
-   * filter, or a grouping that is not one calendar field.
+   * `undefined` when the facts cannot answer: anything other than one date
+   * between rule in the filter, or a grouping that is not one plain calendar field.
    */
   public readField(
     filter: EventFilterGroup | null,
     grouping: readonly EventGroupLevel[],
   ): FactsField | null | undefined {
-    const [level] = grouping;
+    const [only] =
+      filter?.combinator === "and" &&
+      filter.rules.length === 1 &&
+      filter.groups.length === 0
+        ? filter.rules
+        : [];
 
     if (
-      filter?.combinator !== "and" ||
-      filter.rules.length !== 1 ||
-      filter.groups.length > 0 ||
+      only === undefined ||
+      only.negated ||
+      only.operator !== CALENDAR_OPERATORS.between ||
+      only.path.join(".") !== CALENDAR_FIELD_IDS.date ||
       grouping.length > 1
     ) {
       return undefined;
     }
 
+    const [level] = grouping;
+
     if (level === undefined) {
       return null;
+    }
+
+    if (level.tags.length > 0) {
+      return undefined;
     }
 
     return FACTS_FIELDS.find((field) => field === level.field);

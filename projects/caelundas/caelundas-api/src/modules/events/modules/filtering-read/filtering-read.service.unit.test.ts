@@ -26,7 +26,7 @@ function build(dates: [string, string] | null): FilteringReadService {
     } as unknown as FilterableService,
     {
       parse: vi.fn<(filter: unknown) => unknown>((filter) => filter),
-      readDateRange: vi.fn<(filter: unknown) => unknown>(() => dates),
+      readBoundingDateRange: vi.fn<(filter: unknown) => unknown>(() => dates),
     } as unknown as FilteringService,
   );
 }

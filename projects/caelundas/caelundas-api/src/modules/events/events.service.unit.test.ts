@@ -298,6 +298,89 @@ describe(EventsService, () => {
 
       expect(event?.groups[0]?.[0]?.key).toBe("month_2026_03");
     });
+
+    it("preserves full during_day keys for start and end time-key filters, and clips for during time keys", async () => {
+      expect.hasAssertions();
+
+      const { index, service } = await build([
+        {
+          ...row("late-march", "2026-03-31T12:00:00Z", "2026-04-02T12:00:00Z"),
+          endLocalDay: "2026-04-02",
+          startLocalDay: "2026-03-31",
+        },
+        {
+          ...row("early-march", "2026-02-28T12:00:00Z", "2026-03-02T12:00:00Z"),
+          endLocalDay: "2026-03-02",
+          startLocalDay: "2026-02-28",
+        },
+      ]);
+      const grouping = [{ field: "during_day", tags: [] }];
+      const startEvents = await service.findEvents(
+        { dates: ["2026-03-01", "2026-03-31"] },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ],
+        },
+        { grouping, index },
+      );
+      const endEvents = await service.findEvents(
+        { dates: ["2026-03-01", "2026-03-31"] },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["end_month_2026_03"],
+            },
+          ],
+        },
+        { grouping, index },
+      );
+      const duringEvents = await service.findEvents(
+        { dates: ["2026-03-01", "2026-03-31"] },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["during_month_2026_03"],
+            },
+          ],
+        },
+        { grouping, index },
+      );
+
+      expect(ids(startEvents)).toStrictEqual(["late-march"]);
+      expect(startEvents[0]?.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_03_31",
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+      ]);
+      expect(ids(endEvents)).toStrictEqual(["early-march"]);
+      expect(endEvents[0]?.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_02_28",
+        "during_day_2026_03_01",
+        "during_day_2026_03_02",
+      ]);
+      expect(ids(duringEvents)).toStrictEqual(["early-march", "late-march"]);
+      expect(duringEvents[1]?.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_03_31",
+      ]);
+    });
   });
 
   describe("findFacets", () => {

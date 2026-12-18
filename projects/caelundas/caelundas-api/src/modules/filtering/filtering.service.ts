@@ -213,8 +213,32 @@ export class FilteringService {
   }
 
   /**
-   * The days of the filter's date facet: the first finished `between` rule or
-   * bounding time-key rule of its top level; none when it has none.
+   * The days bounding SQL pre-filtering: the explicit `between` rule first,
+   * else the first positive top-level time-key rule; none when none bounds dates.
+   */
+  public readBoundingDateRange(
+    filter: EventFilterGroup | null,
+  ): DateRange | null {
+    const explicit = this.readDateRange(filter);
+
+    if (explicit !== null || filter?.combinator !== "and") {
+      return explicit;
+    }
+
+    for (const rule of filter.rules) {
+      const range = this.calendarFieldsService.readTimeKeyDateRange(rule);
+
+      if (range !== null) {
+        return range;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * The days of the filter's date facet: the first finished `between` rule of
+   * its top level; none when it has none.
    */
   public readDateRange(filter: EventFilterGroup | null): DateRange | null {
     if (filter?.combinator !== "and") {
@@ -235,8 +259,24 @@ export class FilteringService {
       }
     }
 
+    return null;
+  }
+
+  /**
+   * The overlap window for clipping `during_*` groups: the explicit `between`
+   * rule or a positive top-level `during_*` time-key rule; never start/end edges.
+   */
+  public readOverlapDateRange(
+    filter: EventFilterGroup | null,
+  ): DateRange | null {
+    const explicit = this.readDateRange(filter);
+
+    if (explicit !== null || filter?.combinator !== "and") {
+      return explicit;
+    }
+
     for (const rule of filter.rules) {
-      const range = this.calendarFieldsService.readTimeKeyDateRange(rule);
+      const range = this.calendarFieldsService.readTimeKeyDateRange(rule, true);
 
       if (range !== null) {
         return range;
