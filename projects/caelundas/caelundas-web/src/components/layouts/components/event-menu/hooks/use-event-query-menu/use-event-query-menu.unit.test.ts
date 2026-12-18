@@ -33,7 +33,7 @@ describe(useEventQueryMenu, () => {
       ]);
     });
 
-    it("draws disambiguated API labels while keeping lead symbols and zodiac nesting on canonical names", () => {
+    it("keeps canonical names, lead symbols, and zodiac nesting while carrying disambiguated API labels on values", () => {
       const fields = createEventGroupFields([
         facet({
           id: "root-aspect",
@@ -122,13 +122,15 @@ describe(useEventQueryMenu, () => {
       expect(listed.map((tag) => tag.name)).toStrictEqual([
         "Aspect",
         "Major",
-        "Major Conjunction",
+        "Conjunction",
         "Sign",
         "Zodiac",
         "Aries",
-        "Sign Element",
+        "Element",
         "Fire",
       ]);
+      expect(conjunction?.value?.label).toBe("Major Conjunction");
+      expect(element?.value?.label).toBe("Sign Element");
       expect(conjunction?.icon).toMatchObject({
         props: { label: "Conjunction" },
       });

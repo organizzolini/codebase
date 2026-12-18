@@ -129,6 +129,57 @@ describe(useEventQueryTags, () => {
       expect(sort.find((item) => item.label === "Leo")?.disabled).toBe(true);
     });
 
+    it("draws disambiguated API labels on menu items while keeping root labels unchanged", () => {
+      const fields = createEventGroupFields([
+        facet({
+          id: "root-aspect",
+          name: "Aspect",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "tag-major",
+              name: "Major",
+              path: "Major",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "tag-conjunction",
+              label: "Major Conjunction",
+              name: "Conjunction",
+              path: "Major / Conjunction",
+            }),
+          ],
+        }),
+      ]);
+      const event: CalendarEventRecord = {
+        ...QUERY_EVENT,
+        tags: [
+          {
+            depth: 2,
+            id: "tag-conjunction",
+            name: "Conjunction",
+            path: "Aspect / Major / Conjunction",
+          },
+        ],
+      };
+      const items = buildTagItems(listEventTags(event, fields), {
+        describe: (tag) => ({
+          checked: false,
+          id: tag.id,
+          onSelect: vi.fn<() => void>(),
+        }),
+        isEnabled: () => true,
+      });
+
+      expect(items.map((item) => item.label)).toStrictEqual([
+        "Aspect",
+        "Major",
+        "Major Conjunction",
+      ]);
+    });
+
     it("returns its result", () => {
       const { result } = renderHook(() => useEventQueryTags());
 
