@@ -119,6 +119,27 @@ describe(useGroupStripItems, () => {
       ]);
     });
 
+    it("nests a dimension whose label differs from its canonical name", () => {
+      const zodiac: CascaderNode = {
+        children: [node("Aries")],
+        data: { name: "Zodiac" },
+        label: "Zodiac",
+        value: "sign_zodiac",
+      };
+      const dimension: CascaderNode = {
+        data: { name: "Polarity" },
+        label: "Sign Polarity",
+        value: "sign_polarity",
+      };
+      const nested = nestZodiacNodes([zodiac, dimension, node("Transit")]);
+
+      expect(labels(nested)).toStrictEqual(["Zodiac", "Transit"]);
+      expect(labels(nested[0]?.children ?? [])).toStrictEqual([
+        "Aries",
+        "Sign Polarity",
+      ]);
+    });
+
     it("leaves the rows as they are without Zodiac", () => {
       const rows = [node("Element"), node("Transit")];
 

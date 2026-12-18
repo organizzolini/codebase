@@ -280,6 +280,57 @@ describe(useFilterCascader, () => {
       });
     });
 
+    it("nests a disambiguated Sign Polarity option inside Zodiac by its canonical name", () => {
+      const signFields = createEventFilterFields([
+        facet({
+          id: "sign",
+          name: "Sign",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "sign_transit",
+              name: "Transit",
+              path: "Transit",
+            }),
+            facetValue({
+              count: 2,
+              depth: 1,
+              id: "sign_zodiac",
+              name: "Zodiac",
+              path: "Zodiac",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "sign_zodiac_aries",
+              name: "Aries",
+              path: "Zodiac / Aries",
+            }),
+            facetValue({
+              count: 2,
+              depth: 1,
+              id: "sign_polarity",
+              label: "Sign Polarity",
+              name: "Polarity",
+              path: "Polarity",
+            }),
+          ],
+        }),
+      ]);
+      const sign = createFilterItems(signFields)[0]?.children?.[0];
+      const zodiac = sign?.children?.find((child) => child.label === "Zodiac");
+
+      expect(sign?.children?.map((child) => child.label)).toStrictEqual([
+        "Transit",
+        "Zodiac",
+      ]);
+      expect(zodiac?.children?.map((child) => child.label)).toStrictEqual([
+        "Aries",
+        "Sign Polarity",
+      ]);
+    });
+
     it("nests the zodiac's dimensions in the Sign root, and writes a rule with no default operator as blank", () => {
       const sign = createFilterItems(DESCRIBED)[0]?.children?.[0];
       const zodiac = sign?.children?.find((child) => child.label === "Zodiac");

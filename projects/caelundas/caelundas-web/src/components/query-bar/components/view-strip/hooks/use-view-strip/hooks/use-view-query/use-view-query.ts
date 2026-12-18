@@ -79,6 +79,9 @@ export function useViewQuery(
     isDefault,
     onChange,
     onReset,
-    value,
+    value:
+      openedBare.current && isDefault && opening !== undefined
+        ? opening
+        : value,
   };
 }

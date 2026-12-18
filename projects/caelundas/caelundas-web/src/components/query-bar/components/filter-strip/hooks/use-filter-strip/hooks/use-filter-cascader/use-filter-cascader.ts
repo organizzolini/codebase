@@ -17,7 +17,7 @@ import {
   COMBINATOR,
   OPTION_DEPTH,
   TAG_ALSO_UNDER,
-  TAG_FOLDER,
+  TAG_NODE_DATA,
   TAG_PARENT_VALUE,
   VALUE_SEPARATOR,
 } from "./use-filter-cascader.constants";
@@ -260,10 +260,10 @@ function toCascaderNode(
   value: string,
 ): CascaderNode {
   const description = describeOption(option) ?? option.description;
-  const isFolder = TAG_FOLDER.safeParse(option.data).data?.folder === true;
+  const data = TAG_NODE_DATA.safeParse(option.data).data;
 
   return {
-    ...(isFolder ? { data: { folder: true } } : {}),
+    ...(data === undefined ? {} : { data }),
     ...(description === undefined ? {} : { description }),
     ...(option.icon === undefined ? {} : { icon: option.icon }),
     ...(option.keywords === undefined ? {} : { keywords: option.keywords }),

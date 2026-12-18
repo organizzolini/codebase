@@ -1,10 +1,13 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { EMPTY_EVENT_FILTER } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { useViewQuery } from "./use-view-query";
+
+import type { ViewSearch } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import type { ViewQuery } from "./use-view-query.types";
 
 describe(useViewQuery, () => {
   it("returns its result", async () => {
@@ -103,6 +106,45 @@ describe(useViewQuery, () => {
     expect(search.sort).toBeUndefined();
     expect(search.page).toBeUndefined();
     expect(search.fold).toBe("group");
+  });
+
+  it("returns the opening view on the first pre-effect render of a bare link, and clears on reset", async () => {
+    const opening: ViewSearch = {
+      filter: EMPTY_EVENT_FILTER,
+      group: [{ field: "tag:sign" }],
+      sort: [{ direction: "asc", key: "name" }],
+    };
+    const seen: ViewQuery[] = [];
+    const { getSearch, wrapper } = await createSearchWrapper();
+    const { result } = renderHook(
+      () => {
+        const query = useViewQuery(opening);
+
+        seen.push(query.value);
+
+        return query;
+      },
+      { wrapper },
+    );
+
+    expect(seen[0]).toStrictEqual(opening);
+
+    await waitFor(() => {
+      expect(getSearch()).toMatchObject(opening);
+    });
+
+    await act(async () => {
+      result.current.onReset();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      expect(result.current.value).toStrictEqual({
+        filter: undefined,
+        group: undefined,
+        sort: undefined,
+      });
+    });
   });
 
   it("adds a history entry for a view", async () => {

@@ -1,5 +1,8 @@
 import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
-import { TAG_FOLDER } from "../../components/filter-strip/hooks/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader.constants";
+import {
+  TAG_FOLDER,
+  TAG_NODE_DATA,
+} from "../../components/filter-strip/hooks/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { SHARED_SEPARATOR } from "../../components/group-strip/group-strip.constants";
 import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
 
@@ -57,11 +60,13 @@ function nestZodiacNodes(nodes: readonly CascaderNode[]): CascaderNode[] {
   let zodiac = -1;
 
   for (const node of nodes) {
-    if (ZODIAC_DIMENSIONS.includes(node.label)) {
+    const name = readNodeName(node);
+
+    if (ZODIAC_DIMENSIONS.includes(name)) {
       moved.push(node);
     } else {
       kept.push(node);
-      zodiac = node.label === "Zodiac" ? kept.length - 1 : zodiac;
+      zodiac = name === "Zodiac" ? kept.length - 1 : zodiac;
     }
   }
 
@@ -77,6 +82,13 @@ function nestZodiacNodes(nodes: readonly CascaderNode[]): CascaderNode[] {
   };
 
   return kept;
+}
+
+/**
+ * The tag's own name when carried on the node, else its label.
+ */
+function readNodeName(node: Readonly<CascaderNode>): string {
+  return TAG_NODE_DATA.safeParse(node.data).data?.name ?? node.label;
 }
 
 /**

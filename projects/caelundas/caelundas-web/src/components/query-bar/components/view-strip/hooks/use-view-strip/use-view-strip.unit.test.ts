@@ -163,6 +163,24 @@ describe(useViewStrip, () => {
     });
   });
 
+  it("renders Signs on the first pre-effect render of a bare link without flashing Custom", async () => {
+    const labels: (string | undefined)[] = [];
+    const { wrapper } = await createSearchWrapper({});
+
+    renderHook(
+      () => {
+        const strip = useViewStrip({ views: VIEWS });
+
+        labels.push(strip.facets[0]?.label);
+
+        return strip;
+      },
+      { wrapper },
+    );
+
+    expect(labels[0]).toBe("Signs");
+  });
+
   it("opens a link with no filter, group or sort on Signs at once, in place of its entry", async () => {
     const { getHistoryLength, getSearch, result } = await renderStrip({});
     const before = getHistoryLength();
