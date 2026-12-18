@@ -72,11 +72,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         className="contents"
         layout={layout}
       />
-      <ViewStrip
-        className="contents"
-        effectiveFilter={effectiveFilter}
-        facets={facets}
-      />
+      <ViewStrip className="contents" />
       <PageStrip
         className="contents"
         layout={layout}

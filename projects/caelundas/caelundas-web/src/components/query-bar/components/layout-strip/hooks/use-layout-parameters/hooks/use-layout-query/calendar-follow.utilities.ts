@@ -1,3 +1,5 @@
+import { OPENING_VIEW_SEARCH } from "../../../../../view-strip/view-strip.constants";
+
 import { askedLinks, loadedKeys } from "./calendar-follow.constants";
 import { getCalendarReloadKey } from "./calendar-search.utilities";
 
@@ -47,10 +49,6 @@ export async function readFollowing<TLoaded>(
 
   askedLinks.run = run;
 
-  if (!options.isPreload) {
-    loadedKeys.current = firstLink.key;
-  }
-
   try {
     const { link, outcome } = await readUntilCurrent(firstLink, options);
 
@@ -86,6 +84,18 @@ export function resetFollowing(): void {
   askedLinks.link = undefined;
   askedLinks.reading = undefined;
   askedLinks.run = undefined;
+}
+
+/**
+ * Expands a bare opening link to Signs's parameters before the first load begins.
+ */
+export function toOpeningSearch(search: LinkSearch): LinkSearch {
+  return loadedKeys.current === "" &&
+    search["filter"] === undefined &&
+    search["group"] === undefined &&
+    search["sort"] === undefined
+    ? { ...search, ...OPENING_VIEW_SEARCH }
+    : search;
 }
 
 // 🔏 Private Functions

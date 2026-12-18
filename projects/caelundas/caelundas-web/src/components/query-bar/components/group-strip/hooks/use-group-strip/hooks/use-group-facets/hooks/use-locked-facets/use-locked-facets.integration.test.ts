@@ -25,7 +25,7 @@ vi.setConfig({ testTimeout: 30_000 });
 
 const encode = (group: readonly { field: string }[]): string =>
   encodeURIComponent(JSON.stringify(group));
-const BODY = `&group=${encode([{ field: "tag:tag-body" }])}`;
+const BODY = `&group=${encode([{ field: "tag:body" }])}`;
 const DAYS = "layout.date=2026-03-04";
 
 async function findLocked(label: string): Promise<HTMLElement> {
@@ -139,9 +139,9 @@ describe("the Group strip's locked facets", () => {
 
   it("allows three groups beside the locked ones", async () => {
     const three = encode([
-      { field: "tag:tag-body" },
-      { field: "tag:tag-aspect" },
-      { field: "tag:tag-zodiac" },
+      { field: "tag:body" },
+      { field: "tag:aspect" },
+      { field: "tag:sign" },
     ]);
 
     await renderCalendarRoute(`/?layout=month&${DAYS}&group=${three}`);
@@ -168,7 +168,7 @@ describe("the Group strip's locked facets", () => {
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
 
     expect(router.state.location.search.group).toStrictEqual([
-      { field: "tag:tag-body" },
+      { field: "tag:body" },
     ]);
   });
 });

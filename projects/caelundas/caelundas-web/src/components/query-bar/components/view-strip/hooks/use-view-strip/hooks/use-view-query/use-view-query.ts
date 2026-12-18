@@ -1,16 +1,16 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef as useReference } from "react";
 
-import type { ViewSelection } from "../../../../view-strip.types";
+import type { ViewSearch } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { UseViewQueryResult, ViewQuery } from "./use-view-query.types";
 
 // 🧩 Hook
 
 /**
- * Reads the link's filter, group and sort, writes a picked view's three in one entry, and opens a link holding none on `opening`.
+ * Reads the link's filter, group and sort, writes a picked view's three in one entry, and opens a bare link on `opening`.
  */
 export function useViewQuery(
-  opening?: Readonly<ViewSelection>,
+  opening?: Readonly<ViewSearch>,
 ): UseViewQueryResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -19,6 +19,11 @@ export function useViewQuery(
     select: ({ filter, group, sort }) => ({ filter, group, sort }),
     structuralSharing: true,
   });
+  const isDefault =
+    value.filter === undefined &&
+    value.group === undefined &&
+    value.sort === undefined;
+  const openedBare = useReference(isDefault);
 
   // 🏗 Setup
 
@@ -52,15 +57,11 @@ export function useViewQuery(
     });
   };
 
-  const isDefault =
-    value.filter === undefined &&
-    value.group === undefined &&
-    value.sort === undefined;
-
   // ♻️ Lifecycle
   // The opening view takes the link's own entry, so Back leaves the page rather than returning to it.
   useEffect(() => {
-    if (isDefault && opening !== undefined) {
+    if (openedBare.current && isDefault && opening !== undefined) {
+      openedBare.current = false;
       void navigate({
         replace: true,
         search: (previous) => ({

@@ -28,15 +28,19 @@ const DERIVED_FIELDS = [
 // it: as tags, with no change to the app.
 const MOTION_TAGS = [
   ...FIXTURE_TAGS,
-  { id: "tag-motion", name: "Motion", parentId: null },
-  { id: "tag-direct", name: "Direct", parentId: "tag-motion" },
+  { id: "motion", name: "Motion", parentId: null },
+  { id: "motion_direct", name: "Direct", parentId: "motion" },
 ];
 
 // A root whose tags are named for the numbers they stand for.
 const HARMONIC_TAGS = [
   ...FIXTURE_TAGS,
-  { id: "tag-harmonic", name: "Aspect Harmonic", parentId: null },
-  { id: "tag-harmonic-4", name: "Harmonic 4", parentId: "tag-harmonic" },
+  { id: "aspect-harmonic", name: "Aspect Harmonic", parentId: null },
+  {
+    id: "aspect-harmonic_harmonic-4",
+    name: "Harmonic 4",
+    parentId: "aspect-harmonic",
+  },
 ];
 
 // A root named like Temporality, which is a tag root like any other.
@@ -64,36 +68,37 @@ describe(useEventFilterFields, () => {
     const fields = createEventFilterFields(facets);
 
     expect(fields.map((field) => [field.id, field.label])).toStrictEqual([
-      ["tag:tag-aspect", "Aspect"],
-      ["tag:tag-body", "Body"],
-      ["tag:tag-element", "Element"],
-      ["tag:tag-planetary", "Planetary"],
-      ["tag:tag-zodiac", "Sign"],
+      ["tag:aspect", "Aspect"],
+      ["tag:body", "Body"],
+      ["tag:element", "Element"],
+      ["tag:planetary", "Planetary"],
+      ["tag:sign", "Sign"],
       ...DERIVED_FIELDS,
     ]);
     expect(
       fields
-        .find((field) => field.id === "tag:tag-aspect")
+        .find((field) => field.id === "tag:aspect")
         ?.options?.map((option) => [option.value, option.label]),
     ).toStrictEqual([
-      ["tag-simple", "Simple"],
-      ["tag-major", "Major"],
-      ["tag-conjunct", "Conjunct"],
-      ["tag-square", "Square"],
+      ["aspect_simple", "Simple"],
+      ["aspect_simple_major", "Major"],
+      ["aspect_harmonic_harmonic-1_conjunct", "Conjunct"],
+      ["aspect_harmonic_harmonic-4_square", "Square"],
     ]);
   });
 
   it("counts the events each tag matches, its descendants' included", async () => {
     const facets = await findFixtureFacets();
     const typeField = createEventFilterFields(facets).find(
-      (field) => field.id === "tag:tag-aspect",
+      (field) => field.id === "tag:aspect",
     );
 
     expect(
       typeField?.options
         ?.filter(
           (option) =>
-            option.value === "tag-simple" || option.value === "tag-conjunct",
+            option.value === "aspect_simple" ||
+            option.value === "aspect_harmonic_harmonic-1_conjunct",
         )
         .map((option) => option.description),
     ).toStrictEqual(["2 events", "1 event"]);
@@ -119,7 +124,7 @@ describe(useEventFilterFields, () => {
       (candidate) => candidate.label === "Aspect Harmonic",
     );
 
-    expect(field).toMatchObject({ id: "tag:tag-harmonic", type: "number" });
+    expect(field).toMatchObject({ id: "tag:aspect-harmonic", type: "number" });
     expect(field?.operators).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({ label: "equals", value: "eq" }),
@@ -144,7 +149,10 @@ describe(useEventFilterFields, () => {
       createEventFilterFields(facets).find((field) => field.label === "Motion")
         ?.options,
     ).toStrictEqual([
-      expect.objectContaining({ description: "0 events", value: "tag-direct" }),
+      expect.objectContaining({
+        description: "0 events",
+        value: "motion_direct",
+      }),
     ]);
   });
 
@@ -155,7 +163,7 @@ describe(useEventFilterFields, () => {
       createEventFilterFields(facets)
         .filter((field) => field.label === "Temporality")
         .map((field) => field.id),
-    ).toStrictEqual(["tag:tag-motion"]);
+    ).toStrictEqual(["tag:motion"]);
   });
 
   it("makes only the derived fields for an empty database", async () => {
@@ -168,23 +176,26 @@ describe(useEventFilterFields, () => {
 
   it("picks the tags with the checkbox editor, each indented by its depth", async () => {
     const fields = createEventFilterFields(await findFixtureFacets());
-    const type = fields.find((field) => field.id === "tag:tag-aspect");
+    const type = fields.find((field) => field.id === "tag:aspect");
 
     expect(type?.editor).toBe("tag-options");
     expect(
       type?.options?.map((option) => [option.value, option.data]),
     ).toStrictEqual([
       [
-        "tag-simple",
+        "aspect_simple",
         { alsoUnder: [], depth: 0, folder: false, name: "Simple" },
       ],
-      ["tag-major", { alsoUnder: [], depth: 1, folder: false, name: "Major" }],
       [
-        "tag-conjunct",
+        "aspect_simple_major",
+        { alsoUnder: [], depth: 1, folder: false, name: "Major" },
+      ],
+      [
+        "aspect_harmonic_harmonic-1_conjunct",
         { alsoUnder: [], depth: 2, folder: false, name: "Conjunct" },
       ],
       [
-        "tag-square",
+        "aspect_harmonic_harmonic-4_square",
         { alsoUnder: [], depth: 2, folder: false, name: "Square" },
       ],
     ]);
@@ -258,10 +269,10 @@ describe(useEventFilterFields, () => {
 
     // The seed's Mars conjunct Venus is on 4 March; the retrograde runs from
     // 26 February to 20 March, so it overlaps too.
-    expect(counts["tag-conjunct"]).toBe(1);
-    expect(counts["tag-retrograde"]).toBe(1);
-    expect(counts["tag-square"]).toBe(0);
-    expect(counts["tag-transit"]).toBe(0);
+    expect(counts["aspect_harmonic_harmonic-1_conjunct"]).toBe(1);
+    expect(counts["planetary_direction_retrograde"]).toBe(1);
+    expect(counts["aspect_harmonic_harmonic-4_square"]).toBe(0);
+    expect(counts["sign_transit_full"]).toBe(0);
   });
 
   it("describes every field, those of the data's roots and the derived ones", async () => {

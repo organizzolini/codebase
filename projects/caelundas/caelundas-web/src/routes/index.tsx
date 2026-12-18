@@ -28,6 +28,7 @@ import { useGroupQuery } from "../components/query-bar/components/group-strip/ho
 import {
   answerReload,
   readFollowing,
+  toOpeningSearch,
 } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
 import {
   createEventGroupFields,
@@ -80,7 +81,7 @@ export const Route = createFileRoute("/")({
 
   // A link that arrives while this runs is read before it returns, as the router hands that link the running load's answer.
   loader: async ({ abortController, location, preload }) =>
-    readFollowing(location.search, {
+    readFollowing(toOpeningSearch(location.search), {
       abortController,
       isPreload: preload,
       read: async (search, signal) =>

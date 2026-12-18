@@ -450,11 +450,11 @@ describe("calendar search", () => {
     describe(createEventGroupFields, () => {
       it("offers each tag root with the names at each depth, then the derived fields", () => {
         expect(fields.map(({ id }) => id)).toStrictEqual([
-          "tag:tag-aspect",
-          "tag:tag-body",
-          "tag:tag-element",
-          "tag:tag-planetary",
-          "tag:tag-zodiac",
+          "tag:aspect",
+          "tag:body",
+          "tag:element",
+          "tag:planetary",
+          "tag:sign",
           "year",
           "month",
           "week",
@@ -474,7 +474,7 @@ describe("calendar search", () => {
           "duration",
         ]);
         expect(
-          fields.find(({ id }) => id === "tag:tag-aspect")?.levels,
+          fields.find(({ id }) => id === "tag:aspect")?.levels,
         ).toStrictEqual([["Simple"], ["Major"], ["Conjunct", "Square"]]);
       });
     });
@@ -609,8 +609,8 @@ describe("calendar search", () => {
         );
         expect(grouping[0]?.tags).toStrictEqual(roots);
         expect(grouping[2]?.tags).toStrictEqual([
-          "tag-major",
-          "tag-retrograde",
+          "aspect_simple_major",
+          "planetary_direction_retrograde",
         ]);
       });
 
@@ -626,11 +626,11 @@ describe("calendar search", () => {
             .find((field) => field.id === id)
             ?.nodes.map((node) => node.id) ?? [];
 
-        expect(nodesOf("tag:tag-aspect")).toStrictEqual([
-          "tag-simple",
-          "tag-major",
+        expect(nodesOf("tag:aspect")).toStrictEqual([
+          "aspect_simple",
+          "aspect_simple_major",
         ]);
-        expect(nodesOf("tag:tag-body")).toStrictEqual([]);
+        expect(nodesOf("tag:body")).toStrictEqual([]);
         expect(nodesOf("month")).toStrictEqual([]);
       });
 
@@ -672,10 +672,10 @@ describe("calendar search", () => {
         expect(
           resolveEventGrouping(
             [
-              { field: "tag:tag-moon" },
+              { field: "tag:moon" },
               { field: "month" },
               { field: "month" },
-              { field: "tag:tag-body" },
+              { field: "tag:body" },
               { field: "hour" },
               { field: "year" },
             ],
@@ -683,7 +683,7 @@ describe("calendar search", () => {
           ),
         ).toStrictEqual([
           { field: "month" },
-          { field: "tag:tag-body" },
+          { field: "tag:body" },
           { field: "hour" },
           { field: "year" },
         ]);
@@ -692,22 +692,29 @@ describe("calendar search", () => {
       it("keeps a parent only when it is a tag with tags beneath it", () => {
         expect(
           resolveEventGrouping(
-            [{ field: "tag:tag-aspect", parent: "tag-conjunct" }],
+            [
+              {
+                field: "tag:aspect",
+                parent: "aspect_harmonic_harmonic-1_conjunct",
+              },
+            ],
             fields,
           ),
         ).toStrictEqual([]);
         expect(
           resolveEventGrouping(
-            [{ field: "tag:tag-aspect", parent: "tag-major" }],
+            [{ field: "tag:aspect", parent: "aspect_simple_major" }],
             fields,
           ),
-        ).toStrictEqual([{ field: "tag:tag-aspect", parent: "tag-major" }]);
+        ).toStrictEqual([
+          { field: "tag:aspect", parent: "aspect_simple_major" },
+        ]);
       });
 
       it("gives a derived field no parent", () => {
         expect(
           resolveEventGrouping(
-            [{ field: "day", parent: "tag-simple" }],
+            [{ field: "day", parent: "aspect_simple" }],
             fields,
           ),
         ).toStrictEqual([{ field: "day" }]);
@@ -717,9 +724,9 @@ describe("calendar search", () => {
         expect(
           resolveEventGrouping(
             [
-              { field: "tag:tag-aspect" },
-              { field: "tag:tag-aspect", parent: "tag-simple" },
-              { field: "tag:tag-aspect", parent: "tag-major" },
+              { field: "tag:aspect" },
+              { field: "tag:aspect", parent: "aspect_simple" },
+              { field: "tag:aspect", parent: "aspect_simple_major" },
             ],
             fields,
           ),
@@ -727,34 +734,34 @@ describe("calendar search", () => {
         expect(
           resolveEventGrouping(
             [
-              { field: "tag:tag-aspect" },
+              { field: "tag:aspect" },
               { field: "month" },
-              { field: "tag:tag-aspect", parent: "tag-simple" },
+              { field: "tag:aspect", parent: "aspect_simple" },
             ],
             fields,
           ),
-        ).toStrictEqual([{ field: "tag:tag-aspect" }, { field: "month" }]);
+        ).toStrictEqual([{ field: "tag:aspect" }, { field: "month" }]);
         expect(
           resolveEventGrouping(
             [
-              { field: "tag:tag-aspect" },
-              { field: "tag:tag-aspect", parent: "tag-major" },
+              { field: "tag:aspect" },
+              { field: "tag:aspect", parent: "aspect_simple_major" },
             ],
             fields,
           ),
-        ).toStrictEqual([{ field: "tag:tag-aspect" }]);
+        ).toStrictEqual([{ field: "tag:aspect" }]);
       });
 
       it("drops the same level twice", () => {
         expect(
           resolveEventGrouping(
             [
-              { field: "tag:tag-aspect", parent: "tag-simple" },
-              { field: "tag:tag-aspect", parent: "tag-simple" },
+              { field: "tag:aspect", parent: "aspect_simple" },
+              { field: "tag:aspect", parent: "aspect_simple" },
             ],
             fields,
           ),
-        ).toStrictEqual([{ field: "tag:tag-aspect", parent: "tag-simple" }]);
+        ).toStrictEqual([{ field: "tag:aspect", parent: "aspect_simple" }]);
       });
     });
   });

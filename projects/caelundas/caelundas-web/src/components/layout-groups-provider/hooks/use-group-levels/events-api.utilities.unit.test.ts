@@ -168,7 +168,7 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "and",
-            tagRule("body", "has_any_of", ["planet", "asteroid"]),
+            tagRule("body", "has_any_of", ["body_planet", "body_asteroid"]),
           ),
         ),
       ).toStrictEqual({
@@ -176,8 +176,8 @@ describe("events api", () => {
         rules: [
           {
             filterOperator: "HAS_ANY_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-planet", "tag-asteroid"],
+            path: ["tag:body"],
+            values: ["body_planet", "body_asteroid"],
           },
         ],
       });
@@ -188,7 +188,7 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "or",
-            tagRule("body", "is_any_of", ["mars"]),
+            tagRule("body", "is_any_of", ["body_planet_mars"]),
             fieldRule("hour", "between", [22, 23]),
             fieldRule("duration-minutes", "gt", 90),
             fieldRule("text", "contains", "ingress"),
@@ -199,8 +199,8 @@ describe("events api", () => {
         rules: [
           {
             filterOperator: "IS_ANY_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-mars"],
+            path: ["tag:body"],
+            values: ["body_planet_mars"],
           },
           { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
           { filterOperator: "GT", path: ["duration-minutes"], values: ["90"] },
@@ -214,9 +214,12 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "and",
-            filterGroup("or", tagRule("body", "is_any_of", ["sun"])),
+            filterGroup(
+              "or",
+              tagRule("body", "is_any_of", ["body_luminary_sun"]),
+            ),
             {
-              ...tagRule("aspect", "is_any_of", ["simple"]),
+              ...tagRule("aspect", "is_any_of", ["aspect_simple"]),
               negated: true,
             },
           ),
@@ -229,8 +232,8 @@ describe("events api", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tag:tag-body"],
-                values: ["tag-sun"],
+                path: ["tag:body"],
+                values: ["body_luminary_sun"],
               },
             ],
           },
@@ -239,8 +242,8 @@ describe("events api", () => {
           {
             filterOperator: "IS_ANY_OF",
             negated: true,
-            path: ["tag:tag-aspect"],
-            values: ["tag-simple"],
+            path: ["tag:aspect"],
+            values: ["aspect_simple"],
           },
         ],
       });
@@ -249,13 +252,13 @@ describe("events api", () => {
     it("leaves out the rules that are not finished, and the groups they empty", () => {
       const unfinished = filterGroup(
         "and",
-        fieldRule("tag:tag-body", "", ["tag-mars"]),
-        fieldRule("tag:tag-body", "bogus", ["tag-mars"]),
-        fieldRule("tag:tag-body", "constructor", ["tag-mars"]),
-        fieldRule("tag:tag-body", "__proto__", ["tag-mars"]),
-        fieldRule("tag:tag-body", "is_any_of", []),
-        fieldRule("tag:tag-body", "is_any_of", undefined),
-        fieldRule("tag:tag-body", "is_any_of", [null]),
+        fieldRule("tag:body", "", ["body_planet_mars"]),
+        fieldRule("tag:body", "bogus", ["body_planet_mars"]),
+        fieldRule("tag:body", "constructor", ["body_planet_mars"]),
+        fieldRule("tag:body", "__proto__", ["body_planet_mars"]),
+        fieldRule("tag:body", "is_any_of", []),
+        fieldRule("tag:body", "is_any_of", undefined),
+        fieldRule("tag:body", "is_any_of", [null]),
         fieldRule("hour", "between", [22, null]),
         fieldRule("text", "contains", ""),
         filterGroup("or"),
@@ -266,8 +269,8 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "or",
-            fieldRule("tag:tag-body", "is_any_of", []),
-            tagRule("body", "is_any_of", ["saturn"]),
+            fieldRule("tag:body", "is_any_of", []),
+            tagRule("body", "is_any_of", ["body_planet_saturn"]),
           ),
         ),
       ).toStrictEqual({
@@ -275,8 +278,8 @@ describe("events api", () => {
         rules: [
           {
             filterOperator: "IS_ANY_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-saturn"],
+            path: ["tag:body"],
+            values: ["body_planet_saturn"],
           },
         ],
       });
@@ -284,14 +287,16 @@ describe("events api", () => {
 
     it("writes a lone rule as a group of one", () => {
       expect(
-        toEventFilterInput(tagRule("body", "is_none_of", ["moon"])),
+        toEventFilterInput(
+          tagRule("body", "is_none_of", ["body_luminary_moon"]),
+        ),
       ).toStrictEqual({
         combinator: "AND",
         rules: [
           {
             filterOperator: "IS_NONE_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-moon"],
+            path: ["tag:body"],
+            values: ["body_luminary_moon"],
           },
         ],
       });
@@ -302,7 +307,10 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "or",
-            filterGroup("and", tagRule("body", "is_any_of", ["sun"])),
+            filterGroup(
+              "and",
+              tagRule("body", "is_any_of", ["body_luminary_sun"]),
+            ),
           ),
         ),
       ).toStrictEqual({
@@ -313,8 +321,8 @@ describe("events api", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tag:tag-body"],
-                values: ["tag-sun"],
+                path: ["tag:body"],
+                values: ["body_luminary_sun"],
               },
             ],
           },

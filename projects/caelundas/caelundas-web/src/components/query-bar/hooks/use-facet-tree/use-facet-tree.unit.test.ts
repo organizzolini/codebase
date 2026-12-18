@@ -135,7 +135,7 @@ describe(useFacetTree, () => {
       "shared@@Shared / Shared",
     );
     expect(JSON.stringify(outline(build("group", fixture)))).toContain(
-      "tag-sun",
+      "body_luminary_sun",
     );
   });
 
@@ -147,8 +147,8 @@ describe(useFacetTree, () => {
     expect(roots.map((root) => root.value)).toStrictEqual(
       fixture.filter((root) => !root.isDerived).map((root) => `tag:${root.id}`),
     );
-    expect(JSON.stringify(outline(roots))).not.toContain("tag-sun");
-    expect(JSON.stringify(outline(roots))).toContain("tag-major");
+    expect(JSON.stringify(outline(roots))).not.toContain("body_luminary_sun");
+    expect(JSON.stringify(outline(roots))).toContain("aspect_simple_major");
   });
 
   it("offers Select the same tag roots as Sort, with no derived period", () => {
@@ -158,11 +158,14 @@ describe(useFacetTree, () => {
   });
 
   it("limits the roots to those a selected column names or holds", () => {
-    const [tags] = build("sort", fixture, ["tag:tag-aspect", "tag-direction"]);
+    const [tags] = build("sort", fixture, [
+      "tag:aspect",
+      "planetary_direction",
+    ]);
 
     expect(tags?.children?.map((root) => root.value)).toStrictEqual([
-      "tag:tag-aspect",
-      "tag:tag-planetary",
+      "tag:aspect",
+      "tag:planetary",
     ]);
   });
 

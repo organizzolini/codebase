@@ -1,5 +1,5 @@
+import type { ViewSearch } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { QueryParameters } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { ViewSelection } from "../../../../view-strip.types";
 
 // 🏷️ Types
 
@@ -10,7 +10,7 @@ export interface UseViewQueryResult {
   /** Whether the link holds the default. */
   isDefault: boolean;
   /** Writes a change to the link. */
-  onChange: (selection: Readonly<ViewSelection>) => void;
+  onChange: (selection: Readonly<ViewSearch>) => void;
   /** Clears the link to the default. */
   onReset: () => void;
   /** What the link holds now. */
