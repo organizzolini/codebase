@@ -173,6 +173,30 @@ set
     )
 where "key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+';
 
+update tags
+set
+    rank = case "key"
+        when 'planetary/synodic/conjunction' then 4
+        when 'planetary/synodic/rise-and-set' then 5
+        when 'planetary/synodic/visibility' then 6
+        when 'planetary/synodic/widening' then 7
+        when 'planetary/synodic/elongation' then 8
+        when 'planetary/synodic/brightest' then 9
+        when 'planetary/synodic/opposition' then 10
+        when 'planetary/synodic/closing' then 11
+    end
+where
+    "key" in (
+        'planetary/synodic/conjunction',
+        'planetary/synodic/rise-and-set',
+        'planetary/synodic/visibility',
+        'planetary/synodic/widening',
+        'planetary/synodic/elongation',
+        'planetary/synodic/brightest',
+        'planetary/synodic/opposition',
+        'planetary/synodic/closing'
+    );
+
 delete from tag_edges as e
 using tags as p, tags as c
 where

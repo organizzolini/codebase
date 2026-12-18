@@ -35,6 +35,9 @@ export class Migration1797400000000 implements MigrationInterface {
       `UPDATE "tags" SET "key" = regexp_replace("key", '${SCOPED_PREFIX}', 'planetary/synodic/') WHERE "key" ~ '${SCOPED_PATTERN}'`,
     );
     await queryRunner.query(
+      `UPDATE "tags" SET "rank" = CASE "key" WHEN 'planetary/synodic/conjunction' THEN 4 WHEN 'planetary/synodic/rise-and-set' THEN 5 WHEN 'planetary/synodic/visibility' THEN 6 WHEN 'planetary/synodic/widening' THEN 7 WHEN 'planetary/synodic/elongation' THEN 8 WHEN 'planetary/synodic/brightest' THEN 9 WHEN 'planetary/synodic/opposition' THEN 10 WHEN 'planetary/synodic/closing' THEN 11 END WHERE "key" IN ('planetary/synodic/conjunction', 'planetary/synodic/rise-and-set', 'planetary/synodic/visibility', 'planetary/synodic/widening', 'planetary/synodic/elongation', 'planetary/synodic/brightest', 'planetary/synodic/opposition', 'planetary/synodic/closing')`,
+    );
+    await queryRunner.query(
       `DELETE FROM "tag_edges" AS e USING "tags" AS p, "tags" AS c WHERE e."source_node" = p."id" AND e."target_node" = c."id" AND (p."key" IN ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian') OR (c."key" ~ '^planetary/synodic/[^/]+$' AND c."key" NOT IN ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian') AND p."key" <> 'planetary/synodic'))`,
     );
     await queryRunner.query(

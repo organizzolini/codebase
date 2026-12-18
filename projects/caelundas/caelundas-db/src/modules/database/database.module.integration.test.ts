@@ -104,12 +104,39 @@ describe(DatabaseModule, () => {
     };
 
     await database.dataSource.undoLastMigration();
-    const firstStage = await addPath([
-      ["Planetary", "planetary"],
-      ["Synodic", "synodic"],
-      ["Venusian", "venusian"],
-      ["Conjunction", "conjunction"],
-    ]);
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Mercurian", "mercurian"],
+      ],
+      { rank: 1 },
+    );
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Venusian", "venusian"],
+      ],
+      { rank: 2 },
+    );
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Martian", "martian"],
+      ],
+      { rank: 3 },
+    );
+    const firstStage = await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Venusian", "venusian"],
+        ["Conjunction", "conjunction"],
+      ],
+      { rank: 1 },
+    );
     const firstPhase = await addPath([
       ["Planetary", "planetary"],
       ["Synodic", "synodic"],
@@ -124,12 +151,15 @@ describe(DatabaseModule, () => {
       ["Conjunction", "conjunction"],
       ["Full", "full"],
     ]);
-    const secondStage = await addPath([
-      ["Planetary", "planetary"],
-      ["Synodic", "synodic"],
-      ["Mercurian", "mercurian"],
-      ["Conjunction", "conjunction"],
-    ]);
+    const secondStage = await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Mercurian", "mercurian"],
+        ["Conjunction", "conjunction"],
+      ],
+      { rank: 1 },
+    );
     const secondPhase = await addPath([
       ["Planetary", "planetary"],
       ["Synodic", "synodic"],
@@ -137,12 +167,69 @@ describe(DatabaseModule, () => {
       ["Conjunction", "conjunction"],
       ["Inferior Conjunction", "inferior-conjunction"],
     ]);
-    const thirdStage = await addPath([
-      ["Planetary", "planetary"],
-      ["Synodic", "synodic"],
-      ["Martian", "martian"],
-      ["Opposition", "opposition"],
-    ]);
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Venusian", "venusian"],
+        ["Rise and set", "rise-and-set"],
+      ],
+      { rank: 2 },
+    );
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Venusian", "venusian"],
+        ["Visibility", "visibility"],
+      ],
+      { rank: 3 },
+    );
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Venusian", "venusian"],
+        ["Widening", "widening"],
+      ],
+      { rank: 4 },
+    );
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Venusian", "venusian"],
+        ["Elongation", "elongation"],
+      ],
+      { rank: 5 },
+    );
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Venusian", "venusian"],
+        ["Brightest", "brightest"],
+      ],
+      { rank: 6 },
+    );
+    const thirdStage = await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Martian", "martian"],
+        ["Opposition", "opposition"],
+      ],
+      { rank: 7 },
+    );
+    await addPath(
+      [
+        ["Planetary", "planetary"],
+        ["Synodic", "synodic"],
+        ["Martian", "martian"],
+        ["Closing", "closing"],
+      ],
+      { rank: 8 },
+    );
     const untouchedTag = await addPath(
       [
         ["Aspect", "aspect"],
@@ -212,6 +299,11 @@ describe(DatabaseModule, () => {
     >(
       `select t."key" from calendar_event_facts as f inner join filters as fl on f.filter_id = fl.id inner join tags as t on fl.tag_id = t.id`,
     );
+    const stageRanks = await database.dataSource.query<
+      { key: string; rank: number }[]
+    >(
+      `select c."key", c.rank from tag_edges as e inner join tags as p on e.source_node = p.id inner join tags as c on e.target_node = c.id where p."key" = 'planetary_synodic' order by c.rank, c."key"`,
+    );
 
     expect(keys.map(({ key }) => key)).toStrictEqual([
       "aspect",
@@ -220,15 +312,34 @@ describe(DatabaseModule, () => {
       "aspect_simple_major_conjunction",
       "planetary",
       "planetary_synodic",
+      "planetary_synodic_brightest",
+      "planetary_synodic_closing",
       "planetary_synodic_conjunction",
       "planetary_synodic_conjunction_full",
       "planetary_synodic_conjunction_inferior-conjunction",
+      "planetary_synodic_elongation",
       "planetary_synodic_martian",
       "planetary_synodic_mercurian",
       "planetary_synodic_opposition",
+      "planetary_synodic_rise-and-set",
       "planetary_synodic_venusian",
+      "planetary_synodic_visibility",
+      "planetary_synodic_widening",
     ]);
     expect(keys.every(({ key }) => !key.includes("/"))).toBe(true);
+    expect(stageRanks).toStrictEqual([
+      { key: "planetary_synodic_mercurian", rank: 1 },
+      { key: "planetary_synodic_venusian", rank: 2 },
+      { key: "planetary_synodic_martian", rank: 3 },
+      { key: "planetary_synodic_conjunction", rank: 4 },
+      { key: "planetary_synodic_rise-and-set", rank: 5 },
+      { key: "planetary_synodic_visibility", rank: 6 },
+      { key: "planetary_synodic_widening", rank: 7 },
+      { key: "planetary_synodic_elongation", rank: 8 },
+      { key: "planetary_synodic_brightest", rank: 9 },
+      { key: "planetary_synodic_opposition", rank: 10 },
+      { key: "planetary_synodic_closing", rank: 11 },
+    ]);
     expect(stageEvents.map(({ name }) => name)).toStrictEqual([
       "Mercury Conjunction",
       "Venus Conjunction",
@@ -273,13 +384,19 @@ describe(DatabaseModule, () => {
       "aspect/simple/major/conjunction",
       "planetary",
       "planetary/synodic",
+      "planetary/synodic/brightest",
+      "planetary/synodic/closing",
       "planetary/synodic/conjunction",
       "planetary/synodic/conjunction/full",
       "planetary/synodic/conjunction/inferior-conjunction",
+      "planetary/synodic/elongation",
       "planetary/synodic/martian",
       "planetary/synodic/mercurian",
       "planetary/synodic/opposition",
+      "planetary/synodic/rise-and-set",
       "planetary/synodic/venusian",
+      "planetary/synodic/visibility",
+      "planetary/synodic/widening",
     ]);
 
     await database.dataSource.query(
