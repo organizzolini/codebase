@@ -11,6 +11,10 @@ vi.mock(import("./hooks/use-skyfield-opacity/use-skyfield-opacity"), () => ({
   useSkyfieldOpacity: () => ({ skyOpacity: 0.4 }),
 }));
 
+vi.mock(import("./hooks/use-skyfield-camera/use-skyfield-camera"), () => ({
+  useSkyfieldCamera: () => ({ contentRef: { current: null } }),
+}));
+
 describe(SkyfieldBackdropMount, () => {
   it("applies its class name", () => {
     render(<SkyfieldBackdropMount className="skyfield-backdrop-mount" />);

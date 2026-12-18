@@ -51,6 +51,7 @@ export class SkyfieldSvgService {
    * SVG.
    */
   private assemble(parts: {
+    bodies: string;
     geometry: SkyGeometry;
     /** The figures, drawn beneath the stars. */
     lines: string;
@@ -59,22 +60,66 @@ export class SkyfieldSvgService {
     rendered: readonly RenderedStar[];
     viewport: Viewport;
   }): string {
-    const { geometry, lines, motion, options, rendered, viewport } = parts;
+    const { bodies, geometry, lines, motion, options, rendered, viewport } =
+      parts;
     const spin = options.still
       ? ""
       : this.formatSpin(options.localSiderealDegrees, motion.periodSeconds);
     const start = `rotate(${(-options.localSiderealDegrees).toFixed(3)})`;
-    const sky = `${spin}${lines}${this.stars.formatGlowGroup(rendered)}${this.stars.formatStarGroups(rendered)}`;
+    const sky = `${spin}${lines}${this.stars.formatGlowGroup(rendered)}${this.stars.formatStarGroups(rendered)}${bodies}`;
+
+    const cameraAttributes = options.fullDome
+      ? ` data-skyfield-camera="" data-skyfield-scale="${geometry.scale.toFixed(3)}"`
+      : "";
+    const spinAttributes = options.fullDome
+      ? ` data-skyfield-spin="" data-skyfield-lst="${options.localSiderealDegrees.toFixed(3)}"`
+      : "";
+
+    const fullDomeStyle = options.fullDome
+      ? "<style>[data-layer] polyline,[data-layer] circle,[data-constellation] polyline{vector-effect:non-scaling-stroke}</style>"
+      : "";
 
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewport.viewBox}" ` +
       `preserveAspectRatio="${viewport.aspectRatio}" role="img" ` +
-      `aria-label="Slowly rotating star field">${this.colors.formatSkyDefinitions(options.backgroundTopColor, options.backgroundBottomColor)}${
+      `aria-label="Slowly rotating star field">${fullDomeStyle}${this.colors.formatSkyDefinitions(options.backgroundTopColor, options.backgroundBottomColor)}${
         viewport.ground
-      }<g transform="translate(${geometry.poleX} ${geometry.poleY.toFixed(1)})"><g${options.still ? ` transform="${start}"` : ""}>${sky}</g></g>${
+      }<g${cameraAttributes} transform="translate(${geometry.poleX} ${geometry.poleY.toFixed(1)})"><g${spinAttributes}${options.still ? ` transform="${start}"` : ""}>${sky}</g></g>${
         viewport.overlay
       }</svg>`
     );
+  }
+
+  /**
+   * Formats the sky overlays (map boundary, ecliptic, signs, constellations, bodies).
+   */
+  private formatLayers(
+    geometry: SkyGeometry,
+    resolved: ResolvedSkyfieldOptions,
+  ): { bodies: string; lines: string; segmentsDrawn: number } {
+    const lines = this.lines.formatConstellationLines(
+      geometry,
+      resolved.constellationSegments,
+      { ...resolved, interactive: resolved.fullDome },
+    );
+    const mapBoundary = resolved.fullDome
+      ? this.ecliptic.formatMapBoundary(geometry, resolved)
+      : "";
+    const eclipticMarkup = resolved.ecliptic
+      ? this.ecliptic.formatEcliptic(geometry, resolved)
+      : "";
+    const signBoundaries = this.ecliptic.formatSignBoundaries(
+      geometry,
+      resolved,
+    );
+    const aspects = this.ecliptic.formatAspects(geometry, resolved.aspects);
+    const bodies = `${aspects}${this.ecliptic.formatBodies(geometry, resolved.bodies)}`;
+
+    return {
+      bodies,
+      lines: `${mapBoundary}${eclipticMarkup}${signBoundaries}${lines.markup}`,
+      segmentsDrawn: lines.segmentsDrawn,
+    };
   }
 
   /**
@@ -105,14 +150,11 @@ export class SkyfieldSvgService {
     const { inCatalog, rendered } = this.stars.select(geometry, resolved);
     const motion = this.view.computeMotion(geometry, resolved);
     const viewport = this.view.buildViewport(geometry, resolved);
-    const lines = this.lines.formatConstellationLines(
-      geometry,
-      resolved.constellationSegments,
-      resolved,
-    );
+    const layers = this.formatLayers(geometry, resolved);
     const svg = this.assemble({
+      bodies: layers.bodies,
       geometry,
-      lines: `${resolved.ecliptic ? this.ecliptic.formatEcliptic(geometry, resolved) : ""}${lines.markup}`,
+      lines: layers.lines,
       motion,
       options: resolved,
       rendered,
@@ -120,6 +162,8 @@ export class SkyfieldSvgService {
     });
 
     return {
+      bodies: [...resolved.bodies],
+      constellations: [],
       measurements: {
         bottomAltitudeDegrees: resolved.bottomAltitudeDegrees,
         fieldOfViewClamped: geometry.fieldOfView.clamped,
@@ -127,7 +171,7 @@ export class SkyfieldSvgService {
         periodSeconds: motion.periodSeconds,
         poleDistanceAboveScreen: -geometry.poleY,
         realTimeMultiple: motion.realTimeMultiple,
-        segmentsDrawn: lines.segmentsDrawn,
+        segmentsDrawn: layers.segmentsDrawn,
         starsDrawn: rendered.length,
         starsInCatalog: inCatalog,
         svgLength: svg.length,

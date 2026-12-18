@@ -101,11 +101,19 @@ describe(SkyfieldInputService, () => {
 
       expect(
         service.parse({
+          aspects: ["major", "none"],
+          bodies: ["sun", "none"],
           constellations: ["zodiac", "none"],
           height: 600,
+          signs: ["aries", "none"],
           width: 800,
-        }).constellations,
-      ).toStrictEqual([]);
+        }),
+      ).toMatchObject({
+        aspects: [],
+        bodies: [],
+        constellations: [],
+        signs: [],
+      });
     });
 
     it.each([

@@ -25,7 +25,7 @@ import type { CascaderNode } from "@codebase/presentation";
 /**
  * Gives the Skyfield's branch of the Display menu: its switches, figures and each setting as a slider or color picker, written to the link.
  */
-export function useDisplaySky(): UseDisplaySkyResult {
+export function useDisplaySky(isSkyfield = false): UseDisplaySkyResult {
   // 🪝 Hooks
   const sky = useSkyfieldSettings();
   const controls = useSkyfieldControls();
@@ -61,7 +61,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
       icon: createElement(Galaxy, { "aria-hidden": "true" }),
     },
     onPick,
-    value: listTicked(tools),
+    value: listTicked(tools, isSkyfield),
   };
 }
 
@@ -81,7 +81,7 @@ function describeFigures(words: readonly string[]): string {
 /**
  * The rows ticked: the switches, the figures chosen and each figure drawn.
  */
-function listTicked(tools: SkyTools): string[] {
+function listTicked(tools: SkyTools, isSkyfield: boolean): string[] {
   const { controls, sky } = tools;
   const { constellations, settings } = sky;
   const ticked = [`constellations:${describeFigures(settings.constellations)}`];
@@ -92,6 +92,13 @@ function listTicked(tools: SkyTools): string[] {
 
   if (settings.ecliptic) {
     ticked.push("sky:ecliptic");
+  }
+
+  if (isSkyfield) {
+    ticked.push(
+      ...(settings.constellationCards ? ["sky:constellationCards"] : []),
+      ...(settings.starCards ? ["sky:starCards"] : []),
+    );
   }
 
   for (const name of controls.listShownFigures(
@@ -113,11 +120,21 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
   const name = leaf.slice(leaf.indexOf(":") + 1);
   const choice = CONSTELLATION_CHOICES.find((entry) => entry.value === name);
   const actions: Readonly<Record<string, (() => void) | undefined>> = {
+    "sky:constellationCards": () => {
+      change({
+        "skyfield.constellationCards": settings.constellationCards
+          ? false
+          : undefined,
+      });
+    },
     "sky:ecliptic": () => {
       change(controls.toEclipticChange(!settings.ecliptic));
     },
     "sky:reset": () => {
       change(controls.toResetChange());
+    },
+    "sky:starCards": () => {
+      change({ "skyfield.starCards": settings.starCards ? undefined : true });
     },
     "sky:visible": () => {
       change(controls.toVisibilityChange(settings.off));

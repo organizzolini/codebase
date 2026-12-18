@@ -12,17 +12,18 @@ export const COLUMN_COUNTS = {
 } as const;
 
 /**
- * Each layout's skeleton layout: grid, columns, list, bars, cards, or timeline.
+ * Each layout's skeleton layout: grid, columns, list, bars, cards, timeline, or skyfield.
  */
 export const LAYOUTS: Readonly<
   Record<
     LayoutName,
-    "bars" | "cards" | "columns" | "grid" | "list" | "timeline"
+    "bars" | "cards" | "columns" | "grid" | "list" | "skyfield" | "timeline"
   >
 > = {
   charts: "bars",
   day: "columns",
   month: "grid",
+  skyfield: "skyfield",
   table: "list",
   timeline: "timeline",
   totals: "cards",

@@ -3,6 +3,7 @@ import { useLayouts } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-
 import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { LayoutSkyfield } from "../skyfield-backdrop/components/layout-skyfield/layout-skyfield";
 
 import {
   EDGE_CLASS_NAMES,
@@ -152,21 +153,15 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const {
     anchor,
     className,
-    colors = true,
-    columns,
-    compact = false,
     events: loadedEvents,
     facets,
     grouping,
     layout = "month",
-    onColumnsChange,
-    onDateChange,
-    onSortChange,
     scale = DEFAULT_TIMELINE_SCALE,
-    sort,
     timeZone,
     tree,
   } = properties;
+  const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
   const { handleNavigationChange, navigation } = useToolbarNavigation({
@@ -183,26 +178,25 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     scale,
   });
   const { colorOf, events, groupColors } = useGroupColorings({
-    colors,
+    colors: properties.colors !== false,
     events: loadedEvents,
     facets,
     grouping,
   });
+
   // 🏗 Setup
-  const groups = {
-    facets,
-    groupColors,
-    grouping,
-    sort,
-  };
+  const groups = { facets, groupColors, grouping, sort: properties.sort };
   const shared = {
     anchor,
     className: getLayoutClassName(compact),
-    onDateChange,
+    onDateChange: properties.onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,
   };
-  // The layouts that list events also color them.
+  const range = {
+    lastDay: properties.lastDay,
+    onRangeChange: properties.onRangeChange,
+  };
   const listed = { ...shared, colorOf };
   // 💪 Handlers
   // ♻️ Lifecycle
@@ -220,17 +214,21 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           compact={compact}
           filters={toolbarFilters}
         />
-        {layout === "table" ? (
+        {layout === "skyfield" ? (
+          <LayoutSkyfield
+            {...shared}
+            {...range}
+          />
+        ) : layout === "table" ? (
           <LayoutDatabaseTable
             {...listed}
-            columns={columns}
+            {...groups}
+            {...range}
+            columns={properties.columns}
             events={events}
             firstPosition={properties.firstPosition}
-            {...groups}
-            lastDay={properties.lastDay}
-            onColumnsChange={onColumnsChange}
-            onRangeChange={properties.onRangeChange}
-            onSortChange={onSortChange}
+            onColumnsChange={properties.onColumnsChange}
+            onSortChange={properties.onSortChange}
             tree={tree}
           />
         ) : layout === "timeline" ? (
@@ -246,13 +244,12 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
             {...shared}
-            compare={isComparing(properties.compare, grouping)}
             {...groups}
-            lastDay={properties.lastDay}
+            {...range}
+            compare={isComparing(properties.compare, grouping)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
-            onRangeChange={properties.onRangeChange}
-            onSortChange={onSortChange}
+            onSortChange={properties.onSortChange}
             tree={tree}
           />
         ) : (

@@ -26,10 +26,15 @@ const GEOMETRY: SkyGeometry = {
 function optionsFor(stars: readonly StarRow[]): ResolvedSkyfieldOptions {
   return {
     ...DEFAULT_OPTIONS,
+    aspects: [],
+    bodies: [],
     constellationSegments: [],
     height: 700,
     latitudeDegrees: 40,
     localSiderealDegrees: 0,
+    showStars: true,
+    signPie: false,
+    signs: [],
     stars,
     width: 1100,
   };
@@ -68,6 +73,21 @@ describe(SkyfieldStarsService, () => {
 
       expect(inCatalog).toBe(1);
       expect(rendered).toHaveLength(1);
+    });
+
+    it("attaches data-star metadata in full-dome mode with optional Hipparcos numbers", () => {
+      expect.hasAssertions();
+
+      const { rendered } = service.select(GEOMETRY, {
+        ...optionsFor([
+          [3, 55, 1, 0.6, 54_061],
+          [3, 55, 2, 0.3],
+        ]),
+        fullDome: true,
+      });
+
+      expect(rendered[0]?.circle).toContain('data-star="54061|1.00|');
+      expect(rendered[1]?.circle).toContain('data-star="0|2.00|');
     });
   });
 

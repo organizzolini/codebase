@@ -5,6 +5,7 @@ import {
   DEBUG_LINE_ATTRIBUTES,
   DEBUG_MARGIN,
   EARTH_ROTATION_RADIANS_PER_SECOND,
+  FULL_DOME_OUTER_POLAR_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
   POLE_MARGIN_DEGREES,
   RING_MARGIN,
@@ -135,6 +136,25 @@ export class SkyfieldViewService {
    * Projects the sky about the pole, scaled so the window fits the SVG height.
    */
   public computeGeometry(options: ResolvedSkyfieldOptions): SkyGeometry {
+    if (options.fullDome) {
+      const scale =
+        options.height /
+        (this.projection.tangentOfHalfAngle(90) -
+          this.projection.tangentOfHalfAngle(POLE_MARGIN_DEGREES));
+
+      return {
+        fieldOfView: { clamped: false, degrees: 90, limitDegrees: 90 },
+        innerRadius: 0,
+        outerRadius:
+          scale *
+            this.projection.tangentOfHalfAngle(FULL_DOME_OUTER_POLAR_DEGREES) +
+          RING_MARGIN,
+        poleX: options.width / 2,
+        poleY: -scale * this.projection.tangentOfHalfAngle(POLE_MARGIN_DEGREES),
+        scale,
+      };
+    }
+
     const fieldOfView = this.limitFieldOfView(options);
     const bottomPolarDegrees =
       options.latitudeDegrees - options.bottomAltitudeDegrees;

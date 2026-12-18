@@ -11,7 +11,7 @@ import type {
  */
 export type GridLayoutName = Exclude<
   LayoutName,
-  "table" | "timeline" | MetricLayoutName
+  "skyfield" | "table" | "timeline" | MetricLayoutName
 >;
 
 /**

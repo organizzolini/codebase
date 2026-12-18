@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SkyfieldCompoundAspectsService } from "./modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
+import { SkyfieldAspectsService } from "./modules/skyfield-aspects/skyfield-aspects.service";
 import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
@@ -89,6 +91,8 @@ const repositories = [
 ];
 
 const PROVIDERS = [
+  SkyfieldAspectsService,
+  SkyfieldCompoundAspectsService,
   SkyfieldColorsService,
   SkyfieldEclipticService,
   SkyfieldInputService,
@@ -124,10 +128,10 @@ describe(SkyfieldService, () => {
     expect.hasAssertions();
 
     expect(service.catalog.stars).toStrictEqual([
-      [6.75, -16.7, -1.46, 0],
-      [14.26, 19.2, -0.05, 1.2],
-      [12.9, 56.4, 1.77, 0.3],
-      [11.06, 61.7, 1.8, 0.6],
+      [6.75, -16.7, -1.46, 0, 32_349],
+      [14.26, 19.2, -0.05, 1.2, 69_673],
+      [12.9, 56.4, 1.77, 0.3, 62_956],
+      [11.06, 61.7, 1.8, 0.6, 54_061],
     ]);
   });
 
@@ -136,6 +140,7 @@ describe(SkyfieldService, () => {
 
     expect(service.catalog.segments).toStrictEqual([
       {
+        designation: "UMa",
         from: [11.06, 61.7],
         name: "Ursa Major",
         to: [12.9, 56.4],
@@ -209,5 +214,47 @@ describe(SkyfieldService, () => {
     }
 
     expect(service.build({ height: 64, width: 8192 })).toBe(kept);
+  });
+
+  it("hides stars when showStars is false and draws active aspects with angles", () => {
+    expect.hasAssertions();
+
+    const built = service.build({
+      aspects: ["all"],
+      bodies: ["all"],
+      fullDome: true,
+      height: 700,
+      showStars: false,
+      time: new Date("2026-12-17T12:00:00Z"),
+      width: 1100,
+    });
+
+    expect(built.measurements.starsDrawn).toBe(0);
+    expect(built.svg).toContain('data-layer="aspects"');
+    expect(built.svg).toContain("°</text>");
+
+    const filtered = service.build({
+      aspects: ["major"],
+      bodies: ["sun", "moon", "unknown"],
+      fullDome: true,
+      height: 700,
+      signs: ["aries"],
+      time: new Date("2026-12-17T12:00:00Z"),
+      width: 1100,
+    });
+
+    expect(filtered.bodies).toHaveLength(2);
+    expect(filtered.svg).toContain('data-sign="aries"');
+
+    const singleBody = service.build({
+      aspects: ["major"],
+      bodies: ["sun"],
+      fullDome: true,
+      height: 700,
+      time: new Date("2026-12-17T12:00:00Z"),
+      width: 1100,
+    });
+
+    expect(singleBody.svg).not.toContain('data-layer="aspects"');
   });
 });

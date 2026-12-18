@@ -97,4 +97,148 @@ describe(SkyfieldEclipticService, () => {
       );
     });
   });
+
+  describe("formatMapBoundary", () => {
+    it("draws the outer full-dome boundary circle", () => {
+      const markup = service.formatMapBoundary(WIDE, STYLE);
+
+      expect(markup).toContain('data-layer="map-boundary"');
+      expect(markup).toContain("<circle");
+    });
+  });
+
+  describe("formatSignBoundaries", () => {
+    it("draws perpendicular boundary ticks and upright sign glyphs for all signs", () => {
+      const markup = service.formatSignBoundaries(WIDE, {
+        ...STYLE,
+        signs: ["all"],
+      });
+
+      expect(markup).toContain('data-layer="sign-boundaries"');
+      expect(markup).toContain('data-sign="aries"');
+      expect(markup).toContain("<polyline");
+    });
+
+    it("draws full-sky dashed pie divisions for selected signs and omits empty sets", () => {
+      expect(service.formatSignBoundaries(WIDE, { ...STYLE, signs: [] })).toBe(
+        "",
+      );
+
+      const pie = service.formatSignBoundaries(WIDE, {
+        ...STYLE,
+        signPie: true,
+        signs: ["aries"],
+      });
+
+      expect(pie).toContain('stroke-dasharray="4 6"');
+      expect(pie).toContain('data-sign="aries"');
+      expect(pie).not.toContain('data-sign="taurus"');
+    });
+
+    it("skips glyphs that fall outside the visible ring", () => {
+      const markup = service.formatSignBoundaries(
+        { ...WIDE, outerRadius: 10 },
+        { ...STYLE, signs: ["aries"] },
+      );
+
+      expect(markup).not.toContain('data-sign="aries"');
+    });
+  });
+
+  describe("formatBodies and formatAspects", () => {
+    const sun = {
+      color: "#ffd166",
+      declinationDegrees: 20,
+      eclipticLongitudeDegrees: 90,
+      glyph: "☉\uFE0E",
+      name: "Sun",
+      radius: 7,
+      rightAscensionHours: 6,
+      signDegrees: 0,
+      signName: "Cancer",
+      slug: "sun",
+    };
+    const moon = {
+      color: "#e2e8f0",
+      declinationDegrees: 20,
+      eclipticLongitudeDegrees: 210,
+      glyph: "☽\uFE0E",
+      name: "Moon",
+      radius: 6,
+      rightAscensionHours: 14,
+      signDegrees: 0,
+      signName: "Scorpio",
+      slug: "moon",
+    };
+
+    it("draws upright body markers and skips bodies outside the visible ring", () => {
+      expect(service.formatBodies(WIDE, [])).toBe("");
+      expect(service.formatBodies({ ...WIDE, outerRadius: 10 }, [sun])).toBe(
+        "",
+      );
+
+      const markup = service.formatBodies(WIDE, [sun, moon]);
+
+      expect(markup).toContain('data-layer="bodies"');
+      expect(markup).toContain('data-body="sun"');
+      expect(markup).toContain('data-body="moon"');
+    });
+
+    it("draws major and minor aspects with body references and skips off-ring pairs", () => {
+      const major = {
+        actualAngleDegrees: 120.2,
+        bodyA: sun,
+        bodyB: moon,
+        color: "#60a5fa",
+        exactAngleDegrees: 120,
+        glyph: "△\uFE0E",
+        group: "major" as const,
+        name: "Trine",
+        orbDegrees: 0.2,
+        slug: "trine",
+      };
+      const minor = {
+        ...major,
+        actualAngleDegrees: 150.1,
+        exactAngleDegrees: 150,
+        group: "minor" as const,
+        name: "Quincunx",
+        slug: "quincunx",
+      };
+
+      const specialty = {
+        ...major,
+        actualAngleDegrees: 72.1,
+        exactAngleDegrees: 72,
+        group: "specialty" as const,
+        name: "Quintile",
+        slug: "quintile",
+      };
+      const compound = {
+        ...major,
+        group: "compound" as const,
+      };
+
+      expect(service.formatAspects(WIDE, [])).toBe("");
+      expect(service.formatAspects({ ...WIDE, outerRadius: 10 }, [major])).toBe(
+        "",
+      );
+
+      const markup = service.formatAspects(WIDE, [
+        major,
+        minor,
+        specialty,
+        compound,
+      ]);
+
+      expect(markup).toContain('data-layer="aspects"');
+      expect(markup).toContain('data-aspect="trine" data-aspect-name="Trine"');
+      expect(markup).toContain('data-angle="120.2"');
+      expect(markup).toContain('data-body-a="sun"');
+      expect(markup).toContain('data-body-b="moon"');
+      expect(markup).toContain('stroke-dasharray="4 4"');
+      expect(markup).toContain('stroke-dasharray="2 3"');
+      expect(markup).toContain('stroke-width="2"');
+    });
+  });
 });

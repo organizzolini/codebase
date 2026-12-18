@@ -1,3 +1,8 @@
+import {
+  PLAIN_ACTION,
+  PLAIN_FOLDER,
+} from "../../../../use-query-menu-tree.constants";
+
 import type {
   BranchState,
   PickModel,
@@ -24,6 +29,20 @@ export function useQueryMenuPicks(): UseQueryMenuPicksResult {
 }
 
 // 🔏 Private Functions
+
+/** Collects direct child targets from the accumulated target map. */
+function collectChildTargets(
+  node: CascaderNode,
+  targets: ReadonlyMap<string, string[]>,
+): string[] {
+  const below: string[] = [];
+
+  for (const child of node.children ?? []) {
+    below.push(...(targets.get(child.value) ?? []));
+  }
+
+  return below;
+}
 
 /**
  * Whether the rows directly beneath a node that can be ticked are all ticked, some are not, or none can be.
@@ -109,7 +128,7 @@ function findFullBranches(
     const own = ticked.has(node.value);
     const offered = isOffered(node);
 
-    if (offered && !own && covered === "covered") {
+    if (offered && !own && covered === "covered" && node.radio !== true) {
       full.add(node.value);
     }
 
@@ -117,6 +136,17 @@ function findFullBranches(
   }
 
   return full;
+}
+
+/** Whether a node is a plain folder, radio branch, or action row excluded from branch boxes. */
+function isBranchBoxExcluded(node: CascaderNode): {
+  action: boolean;
+  structural: boolean;
+} {
+  const action = PLAIN_ACTION.safeParse(node.data).data?.action === true;
+  const folder = PLAIN_FOLDER.safeParse(node.data).data?.folder === true;
+
+  return { action, structural: folder || node.radio === true };
 }
 
 /**
@@ -130,19 +160,16 @@ function listBranchTargets(
   const targets = new Map<string, string[]>();
 
   for (const node of listPostOrder(items)) {
-    const below: string[] = [];
+    const flags = isBranchBoxExcluded(node);
+    const below = collectChildTargets(node, targets);
 
-    for (const child of node.children ?? []) {
-      below.push(...(targets.get(child.value) ?? []));
-    }
-
-    if (below.length > 0) {
+    if (below.length > 0 && !flags.structural) {
       branches.set(node.value, below);
     }
 
     targets.set(
       node.value,
-      below.length === 0 && canPick(node) ? [node.value] : below,
+      resolveNodeTargets({ below, canPick, flags, node }),
     );
   }
 
@@ -171,6 +198,24 @@ function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
   }
 
   return ordered;
+}
+
+/** Resolves the selectable targets propagated upward from a single node. */
+function resolveNodeTargets(
+  context: Readonly<{
+    below: string[];
+    canPick: (node: CascaderNode) => boolean;
+    flags: Readonly<{ action: boolean; structural: boolean }>;
+    node: CascaderNode;
+  }>,
+): string[] {
+  if (context.flags.action || context.flags.structural) {
+    return [];
+  }
+
+  return context.below.length === 0 && context.canPick(context.node)
+    ? [context.node.value]
+    : context.below;
 }
 
 /**

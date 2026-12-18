@@ -88,7 +88,7 @@ export function useFilterDateRange(): UseFilterDateRangeResult {
  */
 function toDateFacet(
   date: Readonly<FilterDateRange>,
-  weekday: QueryMenuModel | undefined,
+  weekday?: QueryMenuModel,
 ): QueryFacetModel {
   const { navigation, picker } = date;
 

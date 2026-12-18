@@ -318,6 +318,48 @@ describe(useQueryMenuTree, () => {
 
       expect(tree.modelOf(rowAt(rows, 0)).ellipsis).toBeUndefined();
     });
+
+    it("omits controls on action rows and keeps radio branches free of indeterminate states", () => {
+      const { result } = renderHook(() => useQueryMenuTree());
+      const items: CascaderNode[] = [
+        {
+          children: [{ label: "Pie divisions", value: "signs:pie" }],
+          label: "All signs",
+          radio: true,
+          value: "signs:all",
+        },
+        {
+          children: [
+            { data: { action: true }, label: "Focus Sun", value: "focus:sun" },
+          ],
+          data: { folder: true },
+          label: "Focus",
+          value: "branch:focus",
+        },
+      ];
+      const tree = result.current.createTreeModel(items, {
+        branchBoxes: true,
+        cascade: false,
+        multiple: true,
+        onValueChange: vi.fn<(value: string[]) => void>(),
+        selectable: (node) =>
+          node.value === "signs:all" || (node.children ?? []).length === 0,
+        value: ["signs:pie"],
+      });
+      const rows = result.current.listRows(items, {
+        keep: tree.keep,
+        open: ["signs:all", "branch:focus"],
+        query: "",
+      });
+
+      expect(tree.modelOf(rowAt(rows, 0)).control).toStrictEqual({
+        isRadio: true,
+        onToggle: undefined,
+        state: "unchecked",
+      });
+      expect(tree.modelOf(rowAt(rows, 2)).control).toBeUndefined();
+      expect(tree.modelOf(rowAt(rows, 3)).control).toBeUndefined();
+    });
   });
 
   describe("keys", () => {

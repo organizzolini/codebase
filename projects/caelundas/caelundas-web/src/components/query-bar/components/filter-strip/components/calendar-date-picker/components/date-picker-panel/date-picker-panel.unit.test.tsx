@@ -187,4 +187,11 @@ describe(DatePickerPanel, () => {
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.getByTestId("date-picker-weeks")).toBeDefined();
   });
+
+  it("offers the full range picker in the skyfield layout", () => {
+    renderPanel("skyfield");
+
+    expect(screen.getByRole("button", { name: "Day" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Month" })).toBeDefined();
+  });
 });

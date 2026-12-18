@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SkyfieldCompoundAspectsService } from "./modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
+import { SkyfieldAspectsService } from "./modules/skyfield-aspects/skyfield-aspects.service";
 import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
@@ -24,6 +26,8 @@ const EMPTY_DATABASE = [Star, Constellation].map((entity) => ({
 }));
 
 const PROVIDERS = [
+  SkyfieldAspectsService,
+  SkyfieldCompoundAspectsService,
   SkyfieldColorsService,
   SkyfieldEclipticService,
   SkyfieldInputService,

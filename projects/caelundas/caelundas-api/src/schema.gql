@@ -808,6 +808,12 @@ type Query {
 }
 
 type Skyfield {
+  """Requested celestial bodies and their sky positions."""
+  bodies: [SkyfieldBody!]!
+
+  """Metadata for every constellation in the skyfield catalog."""
+  constellations: [SkyfieldConstellation!]!
+
   """
   What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
   """
@@ -817,12 +823,97 @@ type Skyfield {
   svg: String!
 }
 
+type SkyfieldBody {
+  """Color used to draw the body."""
+  color: String!
+
+  """Geocentric declination in degrees."""
+  declinationDegrees: Float!
+
+  """Tropical ecliptic longitude in degrees."""
+  eclipticLongitudeDegrees: Float!
+
+  """Astronomical glyph for the body."""
+  glyph: String!
+
+  """Display name of the body."""
+  name: String!
+
+  """Base SVG marker radius."""
+  radius: Float!
+
+  """Geocentric right ascension in hours."""
+  rightAscensionHours: Float!
+
+  """Degrees elapsed within the body's current tropical sign."""
+  signDegrees: Float!
+
+  """Current tropical zodiac sign name."""
+  signName: String!
+
+  """Lowercase slug for the body."""
+  slug: String!
+}
+
+type SkyfieldConstellation {
+  """Magnitude of the brightest star in the constellation figure."""
+  brightestMagnitude: Float
+
+  """Three-letter IAU designation."""
+  designation: String!
+
+  """Number of segments in the figure."""
+  edgeCount: Int!
+
+  """Magnitude of the faintest star in the constellation figure."""
+  faintestMagnitude: Float
+
+  """Whether the constellation is one of the twelve zodiac figures."""
+  isZodiac: Boolean!
+
+  """Latin name of the constellation."""
+  name: String!
+
+  """Count of distinct stars in the figure."""
+  starCount: Int!
+
+  """Distinct stars of the figure, sorted brightest first."""
+  stars: [SkyfieldConstellationStar!]!
+}
+
+type SkyfieldConstellationStar {
+  """B-V color index."""
+  colorIndex: Float!
+
+  """Declination in degrees."""
+  declinationDegrees: Float!
+
+  """Hipparcos catalog number."""
+  hipparcosNumber: Int!
+
+  """Apparent visual magnitude."""
+  magnitude: Float!
+
+  """Right ascension in hours."""
+  rightAscensionHours: Float!
+}
+
 input SkyfieldInput {
+  """
+  Planetary aspects to draw between plotted bodies: aspect names, or all, major, minor, or none. Defaults to none.
+  """
+  aspects: [String!]
+
   """Hexadecimal color at the bottom of the background."""
   backgroundBottomColor: String
 
   """Hexadecimal color at the top of the background."""
   backgroundTopColor: String
+
+  """
+  Celestial bodies to plot: body names such as sun or mars, or all or none. Defaults to none.
+  """
+  bodies: [String!]
 
   """Altitude at the bottom edge, from -45 to 89. Defaults to 0."""
   bottomAltitudeDegrees: Float
@@ -850,6 +941,9 @@ input SkyfieldInput {
   """Faintest star drawn, from -2 to 12. Defaults to 6.5."""
   faintestMagnitude: Float
 
+  """Draws the full sky dome around the pole for interactive exploration."""
+  fullDome: Boolean
+
   """Pixel height of the area the SVG fills."""
   height: Int!
 
@@ -872,6 +966,19 @@ input SkyfieldInput {
 
   """On-screen drift speed at the window center, up to 1000. Defaults to 3."""
   pixelsPerSecond: Float
+
+  """Draws catalog stars on the skyfield. Defaults to true."""
+  showStars: Boolean
+
+  """
+  Extends zodiac sign boundary divisions across the entire skyfield like a pie.
+  """
+  signPie: Boolean
+
+  """
+  Zodiac signs whose perpendicular ecliptic boundaries and glyphs to draw: sign names, or all or none. Defaults to none.
+  """
+  signs: [String!]
 
   """Multiplier on dot size, up to 10. Defaults to 1."""
   starScale: Float

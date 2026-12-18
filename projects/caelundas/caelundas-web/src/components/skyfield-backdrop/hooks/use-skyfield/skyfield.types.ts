@@ -6,5 +6,144 @@
 export interface ConstellationListing {
   /** The Latin name, such as `Ursa Major`. */
   name: string;
+  region: ConstellationRegion;
   zodiac: boolean;
+}
+
+/** Astronomical sky region grouping for the 88 IAU constellations. */
+export type ConstellationRegion =
+  | "equatorial"
+  | "northern"
+  | "south-polar"
+  | "southern"
+  | "zodiac";
+
+/** Computed position of a celestial body returned by the skyfield query. */
+export interface SkyfieldBodyDetail {
+  color: string;
+  declinationDegrees: number;
+  eclipticLongitudeDegrees: number;
+  glyph: string;
+  name: string;
+  radius: number;
+  rightAscensionHours: number;
+  signDegrees: number;
+  signName: string;
+  slug: string;
+}
+
+/** Static listing for a celestial body offered in the Skyfield toolbar. */
+export interface SkyfieldBodyListing {
+  glyph: string;
+  name: string;
+  slug: string;
+}
+
+/** Live altitude, longitude, and zoom pose for the Skyfield camera preview. */
+export interface SkyfieldCameraPose {
+  altitudeDegrees: number;
+  longitudeDegrees: number;
+  zoom: number;
+}
+
+/** Constellation metadata returned by the skyfield query for hover cards. */
+export interface SkyfieldConstellationDetail {
+  brightestMagnitude?: null | number | undefined;
+  designation: string;
+  edgeCount: number;
+  faintestMagnitude?: null | number | undefined;
+  isZodiac: boolean;
+  name: string;
+  starCount: number;
+  stars: readonly SkyfieldConstellationStarDetail[];
+}
+
+/** One catalog star in a constellation's figure. */
+export interface SkyfieldConstellationStarDetail {
+  colorIndex: number;
+  declinationDegrees: number;
+  hipparcosNumber: number;
+  magnitude: number;
+  rightAscensionHours: number;
+}
+
+/** Latest bodies and constellation metadata loaded for the Skyfield explorer. */
+export interface SkyfieldDetailsSnapshot {
+  bodies: readonly SkyfieldBodyDetail[];
+  constellations: readonly SkyfieldConstellationDetail[];
+}
+
+/** Camera parameters that center a target point in the viewport. */
+export interface SkyfieldFocusTarget {
+  altBottom: number;
+  lon: number;
+  vFov: number;
+}
+
+/** Input target for building a skyfield hover card view. */
+export interface SkyfieldHoverCardTarget {
+  body?: SkyfieldBodyDetail | undefined;
+  constellation?: SkyfieldConstellationDetail | undefined;
+  star?:
+    | Readonly<
+        SkyfieldConstellationStarDetail & {
+          constellationName?: string | undefined;
+        }
+      >
+    | undefined;
+  x?: number | undefined;
+  y?: number | undefined;
+}
+
+/** Formatted display lines for a constellation, star, or body hover card. */
+export interface SkyfieldHoverCardView {
+  footer?: string | undefined;
+  glyph?: string | undefined;
+  glyphColor?: string | undefined;
+  left: number;
+  lineOne: string;
+  lineTwo?: string | undefined;
+  stars: readonly {
+    hipparcosNumber: number;
+    magnitude: number;
+    name?: string | undefined;
+  }[];
+  tags: readonly string[];
+  title: string;
+  top: number;
+}
+
+/** One sampled Skyfield ephemeris frame for constant-speed playback interpolation. */
+export interface SkyfieldPlaybackKeyframe {
+  aspectsMarkup: string;
+  bodies: readonly SkyfieldBodyDetail[];
+  timeMs: number;
+}
+
+/** Simulated time-per-second playback speeds for the Skyfield date range. */
+export type SkyfieldPlaybackSpeed =
+  | "1d"
+  | "1h"
+  | "1m"
+  | "3d"
+  | "6h"
+  | "7d"
+  | "15m";
+
+/** Reactive playback state advancing across the selected Skyfield date range. */
+export interface SkyfieldPlaybackState {
+  currentTimeMs: number;
+  loop: boolean;
+  playing: boolean;
+  rangeEndMs: number;
+  rangeStartMs: number;
+  speed: SkyfieldPlaybackSpeed;
+}
+
+/** Static listing for one tropical zodiac sign along the ecliptic. */
+export interface ZodiacSignListing {
+  glyph: string;
+  midpointLongitude: number;
+  name: string;
+  slug: string;
 }

@@ -7,6 +7,7 @@ export interface SkyfieldParameters {
   skyfield?: SkySearchValue | undefined;
   "skyfield.altBottom"?: SkySearchValue | undefined;
   "skyfield.bottom"?: SkySearchValue | undefined;
+  "skyfield.constellationCards"?: SkySearchValue | undefined;
   "skyfield.constellations"?: SkySearchValue | undefined;
   "skyfield.debug"?: SkySearchValue | undefined;
   "skyfield.ecliptic"?: SkySearchValue | undefined;
@@ -21,6 +22,9 @@ export interface SkyfieldParameters {
   "skyfield.maxMag"?: SkySearchValue | undefined;
   "skyfield.opacity"?: SkySearchValue | undefined;
   "skyfield.pixelsPerSecond"?: SkySearchValue | undefined;
+  "skyfield.signPie"?: SkySearchValue | undefined;
+  "skyfield.starCards"?: SkySearchValue | undefined;
+  "skyfield.stars"?: SkySearchValue | undefined;
   "skyfield.starScale"?: SkySearchValue | undefined;
   "skyfield.top"?: SkySearchValue | undefined;
   "skyfield.vFov"?: SkySearchValue | undefined;
