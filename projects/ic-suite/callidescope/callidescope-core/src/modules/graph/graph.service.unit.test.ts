@@ -14,19 +14,20 @@ import {
 import { GraphService } from "./graph.service";
 import { CallableBreadthService } from "./modules/callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "./modules/callable-graph/callable-graph.service";
-import { ComponentChildrenService } from "./modules/component-children/component-children.service";
-import { ComponentGraphService } from "./modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "./modules/component-measurement/component-measurement.service";
-import { ComponentTreeService } from "./modules/component-measurement/modules/component-tree/component-tree.service";
 import { ComponentTemplatesService } from "./modules/component-templates/component-templates.service";
-import { DomGraphService } from "./modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "./modules/dom-measurement/dom-measurement.service";
-import { DomTreeService } from "./modules/dom-measurement/modules/dom-tree/dom-tree.service";
 import { EdgesModule } from "./modules/edges/edges.module";
 import { EdgesService } from "./modules/edges/edges.service";
 import { CallSitesService } from "./modules/edges/modules/call-sites/call-sites.service";
 import { SymbolResolutionService } from "./modules/edges/modules/symbol-resolution/symbol-resolution.service";
 import { GraphDepthService } from "./modules/graph-depth/graph-depth.service";
+import { ComponentChildrenService } from "./modules/react-graph/modules/component-children/component-children.service";
+import { ComponentGraphService } from "./modules/react-graph/modules/component-graph/component-graph.service";
+import { ComponentMeasurementService } from "./modules/react-graph/modules/component-measurement/component-measurement.service";
+import { ComponentTreeService } from "./modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
+import { DomGraphService } from "./modules/react-graph/modules/dom-graph/dom-graph.service";
+import { DomMeasurementService } from "./modules/react-graph/modules/dom-measurement/dom-measurement.service";
+import { DomTreeService } from "./modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { ReactGraphService } from "./modules/react-graph/react-graph.service";
 import { StronglyConnectedComponentsService } from "./modules/strongly-connected-components/strongly-connected-components.service";
 
 import type {
@@ -48,27 +49,33 @@ function assemble(files: Record<string, string>): AssembledCallableGraph {
     new StronglyConnectedComponentsService();
   const depthService = new GraphDepthService();
   const childrenService = new ComponentChildrenService();
+  const componentGraphService = new ComponentGraphService(
+    depthService,
+    stronglyConnectedComponentsService,
+  );
+  const domGraphService = new DomGraphService(
+    stronglyConnectedComponentsService,
+  );
   const subject = new GraphService(
     new CallableGraphService(
       new CallableBreadthService(),
       depthService,
       stronglyConnectedComponentsService,
     ),
-    new ComponentGraphService(depthService, stronglyConnectedComponentsService),
-    new ComponentMeasurementService(
-      new ComponentGraphService(
-        depthService,
-        stronglyConnectedComponentsService,
-      ),
-      new ComponentTreeService(childrenService),
-    ),
     createMock<ComponentTemplatesService>(),
-    new DomGraphService(stronglyConnectedComponentsService),
-    new DomMeasurementService(
-      new DomGraphService(stronglyConnectedComponentsService),
-      new DomTreeService(childrenService),
-    ),
     fixture.edges,
+    new ReactGraphService(
+      componentGraphService,
+      new ComponentMeasurementService(
+        componentGraphService,
+        new ComponentTreeService(childrenService),
+      ),
+      domGraphService,
+      new DomMeasurementService(
+        domGraphService,
+        new DomTreeService(childrenService),
+      ),
+    ),
   );
 
   return subject.assembleCallables({
@@ -225,6 +232,7 @@ describe(GraphService, () => {
         DomMeasurementService,
         DomTreeService,
         GraphDepthService,
+        ReactGraphService,
         StronglyConnectedComponentsService,
         { provide: ComponentTemplatesService, useValue: templatesService },
       ],

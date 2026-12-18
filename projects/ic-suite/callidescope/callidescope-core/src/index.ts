@@ -111,25 +111,6 @@ export type {
   CallableBreadth,
   MeasureBreadthArguments,
 } from "./modules/graph/modules/callable-graph/callable-graph.types";
-export { ComponentChildrenService } from "./modules/graph/modules/component-children/component-children.service";
-export { ComponentGraphService } from "./modules/graph/modules/component-graph/component-graph.service";
-export type {
-  CollectComponentTemplateArguments,
-  ComponentChildrenPathSegment,
-  ComponentChildrenSearchStack,
-  ComponentExpansionState,
-  ComponentGraphContext,
-  ComponentMetricValue,
-  ComponentNodeSummary,
-  ComponentWalkFrame,
-  MeasureComponentRootArguments,
-} from "./modules/graph/modules/component-graph/component-graph.types";
-export {
-  COMPONENT_METRIC_LIMITS,
-  EMPTY_COMPONENT_NODES,
-} from "./modules/graph/modules/component-measurement/component-measurement.constants";
-export { ComponentMeasurementService } from "./modules/graph/modules/component-measurement/component-measurement.service";
-export { ComponentTreeService } from "./modules/graph/modules/component-measurement/modules/component-tree/component-tree.service";
 export { ComponentTemplatesService } from "./modules/graph/modules/component-templates/component-templates.service";
 export { TagsModule } from "./modules/graph/modules/component-templates/modules/tags/tags.module";
 export { TagsService } from "./modules/graph/modules/component-templates/modules/tags/tags.service";
@@ -137,20 +118,6 @@ export type {
   ClassifyTagArguments,
   TagClassification,
 } from "./modules/graph/modules/component-templates/modules/tags/tags.types";
-export { DomGraphService } from "./modules/graph/modules/dom-graph/dom-graph.service";
-export type {
-  DomExpansionState,
-  DomGraphContext,
-  DomMetricValue,
-  DomNodeSummary,
-  MeasureDomRootArguments,
-} from "./modules/graph/modules/dom-graph/dom-graph.types";
-export {
-  DOM_METRIC_LIMITS,
-  EMPTY_DOM_NODES,
-} from "./modules/graph/modules/dom-measurement/dom-measurement.constants";
-export { DomMeasurementService } from "./modules/graph/modules/dom-measurement/dom-measurement.service";
-export { DomTreeService } from "./modules/graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
 export {
   COMPUTED_MEMBER_CALL,
   DYNAMIC_CALL,
@@ -174,6 +141,39 @@ export type {
 export { CallSitesService } from "./modules/graph/modules/edges/modules/call-sites/call-sites.service";
 export { SymbolResolutionService } from "./modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service";
 export { GraphDepthService } from "./modules/graph/modules/graph-depth/graph-depth.service";
+export { ComponentChildrenService } from "./modules/graph/modules/react-graph/modules/component-children/component-children.service";
+export { ComponentGraphService } from "./modules/graph/modules/react-graph/modules/component-graph/component-graph.service";
+export type {
+  CollectComponentTemplateArguments,
+  ComponentChildrenPathSegment,
+  ComponentChildrenSearchStack,
+  ComponentExpansionState,
+  ComponentGraphContext,
+  ComponentMetricValue,
+  ComponentNodeSummary,
+  ComponentWalkFrame,
+  MeasureComponentRootArguments,
+} from "./modules/graph/modules/react-graph/modules/component-graph/component-graph.types";
+export {
+  COMPONENT_METRIC_LIMITS,
+  EMPTY_COMPONENT_NODES,
+} from "./modules/graph/modules/react-graph/modules/component-measurement/component-measurement.constants";
+export { ComponentMeasurementService } from "./modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service";
+export { ComponentTreeService } from "./modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
+export { DomGraphService } from "./modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service";
+export type {
+  DomExpansionState,
+  DomGraphContext,
+  DomMetricValue,
+  DomNodeSummary,
+  MeasureDomRootArguments,
+} from "./modules/graph/modules/react-graph/modules/dom-graph/dom-graph.types";
+export {
+  DOM_METRIC_LIMITS,
+  EMPTY_DOM_NODES,
+} from "./modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.constants";
+export { DomMeasurementService } from "./modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service";
+export { DomTreeService } from "./modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
 export { INITIAL_LOW_LINK } from "./modules/graph/modules/strongly-connected-components/strongly-connected-components.constants";
 export { StronglyConnectedComponentsService } from "./modules/graph/modules/strongly-connected-components/strongly-connected-components.service";
 export type {
