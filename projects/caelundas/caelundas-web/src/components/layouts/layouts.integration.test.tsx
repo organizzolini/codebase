@@ -8,6 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  readCalendarEventsDays,
   readRequestedDays,
   readServedApi,
 } from "../../../testing/calendar/calendar-api/calendar-api";
@@ -235,26 +236,27 @@ describe("calendar views", () => {
     await renderCalendarRoute(`/?layout=${expected.link}${ALL_EVENTS}`);
     const api = readServedApi();
 
-    // A grouped layout reads its days as group pages, once it has drawn; a week and a day read their events flat instead, for the hour grid and the all-day row.
+    // A grouped layout reads its days as calendarEvents calls, once it has drawn; a week and a day read their events flat instead, for the hour grid and the all-day row.
     await waitFor(() => {
       expect(
         api.requests.events.length +
           api.requests.eventPages.length +
-          api.requests.groupPages.length,
+          api.requests.calendarEvents.length,
       ).toBeGreaterThan(0);
     });
 
-    const reads = [
-      ...api.requests.events,
-      ...api.requests.eventPages,
-      ...api.requests.groupPages,
+    const days = [
+      ...[...api.requests.events, ...api.requests.eventPages].map(
+        ({ filter }) => readRequestedDays(filter)?.join(" to "),
+      ),
+      ...api.requests.calendarEvents.map(({ filtering }) =>
+        readCalendarEventsDays(filtering)?.join(" to "),
+      ),
     ];
 
-    expect(
-      new Set(
-        reads.map(({ filter }) => readRequestedDays(filter)?.join(" to ")),
-      ),
-    ).toStrictEqual(new Set([`${expected.first} to ${expected.last}`]));
+    expect(new Set(days)).toStrictEqual(
+      new Set([`${expected.first} to ${expected.last}`]),
+    );
   });
 
   it("never reads more than a year of the table at once", async () => {
@@ -264,12 +266,12 @@ describe("calendar views", () => {
     const api = readServedApi();
 
     await waitFor(() => {
-      expect(api.requests.groupPages).toHaveLength(1);
+      expect(api.requests.calendarEvents).toHaveLength(1);
     });
 
-    expect(readRequestedDays(api.requests.groupPages[0]?.filter)?.[1]).toBe(
-      "2027-03-04",
-    );
+    expect(
+      readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering)?.[1],
+    ).toBe("2027-03-04");
   });
 
   it("keeps the calendar on screen while a slow move reloads", async () => {

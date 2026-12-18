@@ -110,12 +110,16 @@ describe(Layouts, () => {
       expect(screen.getByTestId(testId)).toBeDefined();
       expect(screen.getByTestId("calendar-toolbar")).toBeDefined();
 
-      // The groups were read comparing, by the load, and nothing is read again.
-      expect(readServedApi().requests.groupPages).toHaveLength(1);
-      expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
-        compareToPrevious: true,
-        metrics: ["events"],
-      });
+      // The groups were read comparing (current + previous period in one batch), by the load, and nothing is read again.
+      const batchesAfterLoad = readServedApi().requests.calendarEventsBatches;
+
+      expect(batchesAfterLoad).toBeGreaterThan(0);
+      expect(
+        readServedApi().requests.calendarEvents.length,
+      ).toBeGreaterThanOrEqual(2);
+      expect(
+        readServedApi().requests.calendarEvents[0]?.selection,
+      ).toContainEqual({ metric: "events" });
 
       await waitFor(() => {
         expect(
@@ -124,7 +128,9 @@ describe(Layouts, () => {
         ).toBeGreaterThan(0);
       });
 
-      expect(readServedApi().requests.groupPages).toHaveLength(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(
+        batchesAfterLoad,
+      );
       expect(readServedApi().requests.metrics).toHaveLength(0);
     },
   );

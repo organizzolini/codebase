@@ -8,6 +8,8 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  readCalendarEventsDays,
+  readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
@@ -32,7 +34,7 @@ vi.setConfig({ testTimeout: 30_000 });
 // with the mocked API's one small tree of metrics.
 describe("totals layout", () => {
   describe("totals read their groups one level at a time", () => {
-    const year = "/0:2026";
+    const year = "/0:year_2026";
 
     it("draws each group's own card closed on first load, reading no events and no group order", async () => {
       await renderCalendarRoute(
@@ -49,13 +51,15 @@ describe("totals layout", () => {
         { name: /2026/u },
         BUILDER_WAIT,
       );
-      const { eventPages, groupPages } = readServedApi().requests;
+      const { calendarEvents, eventPages, groupPages } =
+        readServedApi().requests;
 
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
-      expect(groupPages).toHaveLength(1);
-      expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
-      expect(groupPages[0]?.extras?.metrics).toContain("events");
+      expect(groupPages).toHaveLength(0);
+      expect(calendarEvents).toHaveLength(1);
+      expect(calendarEvents[0]?.grouping).toStrictEqual([["year"], ["month"]]);
+      expect(calendarEvents[0]?.selection).toContainEqual({ metric: "events" });
       expect(eventPages).toHaveLength(0);
     });
 
@@ -77,8 +81,10 @@ describe("totals layout", () => {
       await within(events).findByText("March 2026", {}, BUILDER_WAIT);
 
       expect(
-        readServedApi().requests.groupPages.map((read) => read.parents),
-      ).toStrictEqual([[], [year]]);
+        readServedApi().requests.calendarEvents.map((call) =>
+          readCalendarEventsOpenKeys(call.filtering),
+        ),
+      ).toStrictEqual([[], ["year_2026"]]);
     });
 
     it("offers a Retry when a group's subgroups could not be read, and Retry reads only them again", async () => {
@@ -108,8 +114,10 @@ describe("totals layout", () => {
 
       expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
       expect(
-        readServedApi().requests.groupPages.map((read) => read.parents),
-      ).toStrictEqual([[], [year], [year]]);
+        readServedApi().requests.calendarEvents.map((call) =>
+          readCalendarEventsOpenKeys(call.filtering),
+        ),
+      ).toStrictEqual([[], ["year_2026"], ["year_2026"]]);
     });
 
     it("shows the groups a link holds open, read with the first level", async () => {
@@ -125,9 +133,12 @@ describe("totals layout", () => {
 
       await within(events).findByText("March 2026", {}, BUILDER_WAIT);
 
+      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
       expect(
-        readServedApi().requests.groupPages.map((read) => read.parents),
-      ).toStrictEqual([[], [year]]);
+        readServedApi().requests.calendarEvents.map((call) =>
+          readCalendarEventsOpenKeys(call.filtering),
+        ),
+      ).toStrictEqual([[], ["year_2026"]]);
     });
 
     it("renders without writing the open groups again on a rerender that changes nothing", async () => {
@@ -154,12 +165,15 @@ describe("totals layout", () => {
       // The loaded group registers in an effect after it draws, so the count is taken once it has.
       await waitFor(() => {
         expect(onDispatch).toHaveBeenCalledWith(
-          expect.objectContaining({ groupIds: ["/0:2026"], type: "register" }),
+          expect.objectContaining({
+            groupIds: [year],
+            type: "register",
+          }),
         );
       });
 
       const written = onDispatch.mock.calls.length;
-      const read = readServedApi().requests.groupPages.length;
+      const read = readServedApi().requests.calendarEvents.length;
 
       rerender(
         <LayoutGroupsSpy onDispatch={onDispatch}>
@@ -171,7 +185,7 @@ describe("totals layout", () => {
       });
 
       expect(onDispatch).toHaveBeenCalledTimes(written);
-      expect(readServedApi().requests.groupPages).toHaveLength(read);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(read);
     });
 
     it("shows each group's change against the period before when the link compares", async () => {
@@ -198,12 +212,18 @@ describe("totals layout", () => {
         throw new Error("No group under Events");
       }
 
-      expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
-        compareToPrevious: true,
-      });
-      // The first weekday, Wednesday: two events against the one before.
+      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(
+        readServedApi().requests.calendarEvents.map((call) =>
+          readCalendarEventsDays(call.filtering),
+        ),
+      ).toStrictEqual([
+        ["2026-03-01", "2026-03-30"],
+        ["2026-01-30", "2026-02-28"],
+      ]);
+      // The first weekday, Wednesday: two events against none in the prior window.
       expect(within(group).getByTestId("totals-change").textContent).toContain(
-        "+100%",
+        "+2",
       );
     });
   });

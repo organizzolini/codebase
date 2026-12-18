@@ -25,7 +25,9 @@ import { serveGraphqlApi } from "../../api/graphql-api";
 import {
   findMetrics,
   listMetricParts,
+  readPreviousShare,
   toMetricGroupNodes,
+  toValues,
 } from "../../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 import { DERIVED_FACETS } from "../calendar-builders";
@@ -220,6 +222,48 @@ export function forgetCachedReads(): void {
 }
 
 /**
+ * The first and last day a `calendarEvents` call asked for: the values of its top-level date rule.
+ */
+export function readCalendarEventsDays(
+  filtering: CalendarEventsQueryVariables["filtering"],
+): string[] | undefined {
+  const items = Array.isArray(filtering)
+    ? filtering
+    : filtering === undefined || filtering === null
+      ? []
+      : [filtering];
+  const rule = items.find(
+    (item) => item.field === "date" && item.operator === "BETWEEN",
+  );
+
+  return rule?.values ?? undefined;
+}
+
+/**
+ * The open-group filter keys (`HAS_ANY_OF` without a field) a `calendarEvents` call carries.
+ */
+export function readCalendarEventsOpenKeys(
+  filtering: CalendarEventsQueryVariables["filtering"],
+): string[] {
+  const items = Array.isArray(filtering)
+    ? filtering
+    : filtering === undefined || filtering === null
+      ? []
+      : [filtering];
+
+  return items
+    .filter(
+      (item) =>
+        (item.field === undefined ||
+          item.field === null ||
+          item.field === "") &&
+        item.operator === "HAS_ANY_OF" &&
+        item.negated !== true,
+    )
+    .flatMap((item) => item.values ?? []);
+}
+
+/**
  * The first and last day a request asked for: the values of its filter's top-level date rule.
  */
 export function readRequestedDays(
@@ -336,14 +380,52 @@ export function serveCalendarApi(
       api.requests.calendarEvents.push(call.variables);
     }
 
+    const hasGrouped = calls.some(
+      (call) =>
+        Array.isArray(call.variables.grouping) &&
+        call.variables.grouping.length > 0,
+    );
+    const hasUngrouped = calls.some(
+      (call) =>
+        !Array.isArray(call.variables.grouping) ||
+        call.variables.grouping.length === 0,
+    );
+
     if (api.requests.calendarEventsBatches > 1 && (options.delay ?? 0) > 0) {
       await new Promise((resolve) => {
         setTimeout(resolve, options.delay);
       });
     }
 
+    if (hasGrouped && (options.groupPagesDelay ?? 0) > 0) {
+      api.pending.groupPages += 1;
+      await new Promise((resolve) => {
+        setTimeout(resolve, options.groupPagesDelay);
+      });
+      api.pending.groupPages -= 1;
+    }
+
+    if (hasUngrouped && (options.eventPagesDelay ?? 0) > 0) {
+      api.pending.eventPages += 1;
+      api.pending.groupPagesAtEventPage.push(api.pending.groupPages);
+      api.pending.maximumEventPages = Math.max(
+        api.pending.maximumEventPages,
+        api.pending.eventPages,
+      );
+      await new Promise((resolve) => {
+        setTimeout(resolve, options.eventPagesDelay);
+      });
+      api.pending.eventPages -= 1;
+    }
+
     if (options.hang === true) {
       await new Promise(() => {});
+    }
+
+    if (hasGrouped && options.groupPagesError !== undefined) {
+      return HttpResponse.json({
+        errors: [{ message: options.groupPagesError }],
+      });
     }
 
     if (failure !== undefined) {
@@ -354,7 +436,12 @@ export function serveCalendarApi(
       const data: Record<string, unknown> = {};
 
       for (const call of calls) {
-        data[call.alias] = answerCalendarEvents(events, tree, call.variables);
+        data[call.alias] =
+          options.groupsLikeMetrics === true &&
+          Array.isArray(call.variables.grouping) &&
+          call.variables.grouping.length > 0
+            ? answerMetricCalendarEvents(call.variables, options)
+            : answerCalendarEvents(events, tree, call.variables);
       }
 
       return HttpResponse.json({ data });
@@ -554,6 +641,133 @@ export function serveCalendarApi(
   served = api;
 
   return api;
+}
+
+/**
+ * Answers one grouped `calendarEvents` call over the synthetic metrics tree.
+ */
+function answerMetricCalendarEvents(
+  variables: CalendarEventsQueryVariables,
+  options: CalendarApiOptions,
+): {
+  eventPage: null;
+  groupPage: {
+    nodes: {
+      key: string;
+      label: string;
+      values: {
+        metric: string;
+        previous: null | number;
+        value: null | number;
+      }[];
+    }[];
+    pageInfo: { count: number; limit: number; page: number };
+    totalCount: number;
+  };
+  timezone: string;
+  values: never[];
+} {
+  const filtering = Array.isArray(variables.filtering)
+    ? variables.filtering
+    : variables.filtering === undefined || variables.filtering === null
+      ? []
+      : [variables.filtering];
+  const selection = Array.isArray(variables.selection)
+    ? variables.selection
+    : variables.selection === undefined || variables.selection === null
+      ? []
+      : [variables.selection];
+  const metrics = selection
+    .map((item) => item.metric)
+    .filter((metric): metric is string => typeof metric === "string");
+  const dateRule = filtering.find(
+    (item) => item.field === "date" && item.operator === "BETWEEN",
+  );
+  const isPrevious = (dateRule?.values?.[0] ?? "2026-03-01") < "2026-03-01";
+  const openKeys = filtering
+    .filter(
+      (item) =>
+        (item.field === undefined ||
+          item.field === null ||
+          item.field === "") &&
+        item.operator === "HAS_ANY_OF" &&
+        item.negated !== true,
+    )
+    .flatMap((item) => item.values ?? []);
+  const firstLevel = Array.isArray(variables.grouping?.[0])
+    ? variables.grouping[0]
+    : [];
+  const isPreviewCall =
+    firstLevel.length === 1 &&
+    firstLevel[0] !== undefined &&
+    openKeys.includes(firstLevel[0]);
+  const limit = variables.pagination?.limit ?? 100;
+
+  if (isPreviewCall) {
+    return {
+      eventPage: null,
+      groupPage: {
+        nodes: [],
+        pageInfo: { count: 1, limit, page: 1 },
+        totalCount: 0,
+      },
+      timezone: "America/New_York",
+      values: [],
+    };
+  }
+
+  let current = listMetricParts(options.emptyGroups, options.compareOnlyGroups);
+
+  for (const key of openKeys) {
+    const match = current.find((part) => part.id.split(":").at(-1) === key);
+
+    current = match?.parts ?? [];
+  }
+
+  const metricSlugs = metrics.length > 0 ? metrics : ["events"];
+  const nodes: {
+    key: string;
+    label: string;
+    values: { metric: string; previous: null | number; value: null | number }[];
+  }[] = [];
+
+  for (const part of current) {
+    const key = part.id.split(":").at(-1) ?? "";
+    const previousShare = readPreviousShare(part.id);
+
+    if (!isPrevious && previousShare !== undefined && part.share === 0) {
+      continue;
+    }
+
+    const values = isPrevious
+      ? previousShare === undefined
+        ? toValues(metricSlugs, { compare: true, share: part.share }).map(
+            (item) => ({
+              metric: item.metric,
+              previous: null,
+              value: item.previous,
+            }),
+          )
+        : toValues(metricSlugs, { compare: false, share: previousShare })
+      : toValues(metricSlugs, { compare: false, share: part.share });
+
+    nodes.push({ key, label: part.label, values });
+  }
+
+  const count = Math.max(1, Math.ceil(nodes.length / limit));
+  const page = Math.min(variables.pagination?.page ?? 1, count);
+  const from = (page - 1) * limit;
+
+  return {
+    eventPage: null,
+    groupPage: {
+      nodes: nodes.slice(from, from + limit),
+      pageInfo: { count, limit, page },
+      totalCount: nodes.length,
+    },
+    timezone: "America/New_York",
+    values: [],
+  };
 }
 
 /**

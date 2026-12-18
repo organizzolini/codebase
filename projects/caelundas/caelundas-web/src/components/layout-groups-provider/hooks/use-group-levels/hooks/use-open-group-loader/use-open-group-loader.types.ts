@@ -10,16 +10,7 @@ import type { UsePruneOpenGroupsResult } from "../use-prune-open-groups/use-prun
  */
 export interface Asked {
   claimed: Set<string>;
-  gate: Gate;
   key: string;
-}
-
-/**
- * The events reads running, and those waiting for one to end.
- */
-export interface Gate {
-  active: number;
-  waiting: (() => void)[];
 }
 
 /**

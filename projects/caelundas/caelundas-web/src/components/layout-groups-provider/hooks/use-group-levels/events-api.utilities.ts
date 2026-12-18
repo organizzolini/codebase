@@ -71,7 +71,7 @@ export async function describeDataset(): Promise<EventsDataset | null> {
  * Reads one page of events with its place, once per query.
  */
 export async function findEventPage(
-  query: EventsReadQuery & { page: PageQuery; parent?: string },
+  query: EventsReadQuery & { page: PageQuery },
 ): Promise<EventPageRead> {
   const key = JSON.stringify(query);
   // Kept without a callback, so the call stack beneath a page read stays short.
@@ -81,7 +81,6 @@ export async function findEventPage(
       filter: withDateRule(query.filter, query.days),
       grouping: query.grouping ?? null,
       page: query.page,
-      ...(query.parent === undefined ? {} : { parent: query.parent }),
       select: query.select ?? null,
       sort: toSortLevelInputs(query.sort ?? []),
     });

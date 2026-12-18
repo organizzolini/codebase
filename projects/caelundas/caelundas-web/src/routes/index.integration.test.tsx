@@ -12,6 +12,7 @@ import { renderRoute } from "@codebase/testing/react";
 
 import {
   forgetCachedReads,
+  readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api/calendar-api";
@@ -123,7 +124,7 @@ async function findPillTrigger(): Promise<HTMLElement> {
 }
 
 // The year the levels link opens, when it opens one: its first level's id.
-const YEAR = "/0:2026";
+const YEAR = "/0:year_2026";
 const ALL_EVENTS = `&filter=${encodeURIComponent(
   JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
 )}`;
@@ -135,6 +136,7 @@ function countRequests(): number {
   const { requests } = readServedApi();
 
   return (
+    requests.calendarEventsBatches +
     requests.eventPages.length +
     requests.events.length +
     requests.groupPages.length +
@@ -143,11 +145,31 @@ function countRequests(): number {
 }
 
 /**
- * The parents the group page requests named, the top level first.
+ * The open-group filter key chains the grouped `calendarEvents` calls named (excluding `during_day` and preview calls).
  */
-function readGroupParents(): string[][] {
+function readGroupOpenKeys(): string[][] {
   return readServedApi()
-    .requests.groupPages.map((read) => [read.parents ?? []].flat())
+    .requests.calendarEvents.filter((call) => {
+      const first = Array.isArray(call.grouping) ? call.grouping[0] : undefined;
+
+      if (!Array.isArray(first) || first.length === 0) {
+        return false;
+      }
+
+      if (first[0] === "during_day") {
+        return false;
+      }
+
+      const openKeys = readCalendarEventsOpenKeys(call.filtering);
+
+      return !(
+        call.grouping?.length === 1 &&
+        first.length === 1 &&
+        first[0] !== undefined &&
+        openKeys.includes(first[0])
+      );
+    })
+    .map((call) => readCalendarEventsOpenKeys(call.filtering))
     .toSorted((left, right) => left.length - right.length);
 }
 
@@ -1415,11 +1437,11 @@ describe("index", () => {
 
       await screen.findByRole("grid", { name: "March 2026" });
       await waitFor(() => {
-        expect(api.requests.groupPages.length).toBeGreaterThan(0);
+        expect(api.requests.calendarEventsBatches).toBeGreaterThan(0);
       });
 
       forgetCachedReads();
-      const loads = api.requests.groupPages.length;
+      const loads = api.requests.calendarEventsBatches;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
@@ -1427,7 +1449,7 @@ describe("index", () => {
       });
 
       await waitFor(() => {
-        expect(api.requests.groupPages.length).toBeGreaterThan(loads);
+        expect(api.requests.calendarEventsBatches).toBeGreaterThan(loads);
       });
     });
   });
@@ -1565,8 +1587,11 @@ describe("index", () => {
         }, BUILDER_WAIT);
         await settle();
 
-        // One request for the top level and one for the open group, the loader's: the layout's own would add more.
-        expect(readGroupParents()).toStrictEqual([[], [opened]]);
+        // One batched request for the top level and the open group, the loader's: the layout's own would add more.
+        const openKey = opened.split(":").at(-1) ?? "";
+
+        expect(readGroupOpenKeys()).toStrictEqual([[], [openKey]]);
+        expect(readServedApi().requests.groupPages).toHaveLength(0);
         expect(
           readServedApi().requests.eventPages.filter(
             (read) => read.parent !== null && read.parent !== undefined,
@@ -1591,7 +1616,7 @@ describe("index", () => {
         );
         await settle();
 
-        expect(readGroupParents()).toStrictEqual([[], [SIMPLE]]);
+        expect(readGroupOpenKeys()).toStrictEqual([[], ["aspect_simple"]]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
         await waitFor(() => {
@@ -1599,7 +1624,13 @@ describe("index", () => {
         }, BUILDER_WAIT);
         await settle();
 
-        expect(readGroupParents()).toStrictEqual([[], [], [SIMPLE], [SIMPLE]]);
+        // Current-period calls are cached from the first load, so Compare only sends the two shifted previous-period calls.
+        expect(readGroupOpenKeys()).toStrictEqual([
+          [],
+          [],
+          ["aspect_simple"],
+          ["aspect_simple"],
+        ]);
 
         fireEvent.click(
           screen.getByRole("button", { name: "Unique names options" }),
@@ -1612,13 +1643,15 @@ describe("index", () => {
         }, BUILDER_WAIT);
         await settle();
 
-        expect(readGroupParents()).toStrictEqual([
+        expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
           [],
-          [SIMPLE],
-          [SIMPLE],
-          [SIMPLE],
+          [],
+          ["aspect_simple"],
+          ["aspect_simple"],
+          ["aspect_simple"],
+          ["aspect_simple"],
         ]);
       },
       BUILDER_TEST.timeout,
@@ -1629,10 +1662,10 @@ describe("index", () => {
       await settle();
 
       const { tagRoots } = readServedApi().requests;
-      const reads = readServedApi().requests.groupPages.length;
+      const reads = readServedApi().requests.calendarEventsBatches;
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
-      expect(readGroupParents()).toStrictEqual([[]]);
+      expect(readGroupOpenKeys()).toStrictEqual([[]]);
 
       fireEvent.click(
         await within(screen.getByTestId("layout-database-table")).findByRole(
@@ -1646,8 +1679,8 @@ describe("index", () => {
       );
       await settle();
 
-      expect(readGroupParents()).toStrictEqual([[], [YEAR]]);
-      expect(readServedApi().requests.groupPages).toHaveLength(reads + 1);
+      expect(readGroupOpenKeys()).toStrictEqual([[], ["year_2026"]]);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(reads + 1);
       expect(readServedApi().requests.tagRoots).toStrictEqual(tagRoots);
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
       expect(readOpenLink()).toStrictEqual([YEAR]);
@@ -1682,8 +1715,12 @@ describe("index", () => {
 
       // The group's events are read once after that load, by the page, not again by the layout.
       expect(
-        readServedApi().requests.eventPages.filter(
-          (read) => read.parent === "/0:body_planet_mercury",
+        readServedApi().requests.calendarEvents.filter(
+          (call) =>
+            call.grouping === undefined &&
+            readCalendarEventsOpenKeys(call.filtering).includes(
+              "body_planet_mercury",
+            ),
         ),
       ).toHaveLength(1);
 
@@ -1741,7 +1778,9 @@ describe("index", () => {
       await settle();
 
       expect(
-        readServedApi().requests.groupPages.map((read) => read.page?.page),
+        readServedApi().requests.calendarEvents.map(
+          (read) => read.pagination?.page,
+        ),
       ).toStrictEqual([1, 2]);
     });
   });
@@ -1866,8 +1905,12 @@ describe("index", () => {
       expect(table.textContent).toContain("Mars Conjunct Venus");
       expect(table.textContent).not.toContain("Sun Ingress Aries");
       expect(
-        readServedApi().requests.eventPages.some(
-          (request) => request.parent === "/0:body_planet_mars",
+        readServedApi().requests.calendarEvents.some(
+          (call) =>
+            call.grouping === undefined &&
+            readCalendarEventsOpenKeys(call.filtering).includes(
+              "body_planet_mars",
+            ),
         ),
       ).toBe(true);
     });

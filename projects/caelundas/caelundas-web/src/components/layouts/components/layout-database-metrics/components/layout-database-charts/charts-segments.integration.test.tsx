@@ -120,10 +120,10 @@ describe("charts segments", () => {
   });
 
   it("stacks a closed tag group's bar by the child tags the API previews", async () => {
-    await renderChartWithStrip([{ field: "tag:aspect" }]);
+    await renderChartWithStrip([{ field: "tag:*", tags: ["aspect", "body"] }]);
 
     await waitFor(() => {
-      expect(readBars()).toStrictEqual(["Simple: 1", "No Aspect: 3"]);
+      expect(readBars()).toStrictEqual(["Aspect: 1", "Body: 4"]);
     });
     await waitFor(() => {
       expect(findPieces().length).toBeGreaterThan(readBars().length);

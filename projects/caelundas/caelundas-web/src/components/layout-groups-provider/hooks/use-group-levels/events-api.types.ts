@@ -22,6 +22,14 @@ import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/so
 // 🏷️ Types
 
 /**
+ * One level or event page target for a batched read.
+ */
+export interface BatchTarget {
+  page: number;
+  parent: string;
+}
+
+/**
  * An astronomical event; equal start and end mark an instant.
  */
 export interface CalendarEventRecord {
@@ -130,16 +138,17 @@ export interface EventsReadQuery {
 }
 
 /**
+ * Group-level and leaf-event answers from one batched read.
+ */
+export interface GroupBatchRead {
+  events: { parent: string; read: EventPageRead }[];
+  levels: GroupPageRead[];
+}
+
+/**
  * What each group counts or measures beyond its events: the API's extras.
  */
 export type GroupExtras = EventGroupExtrasInput;
-
-/**
- * One group as the API answered, with the next level when opened.
- */
-export type GroupNodeAnswered = GroupPageNodeFieldsFragment & {
-  childPage?: GroupPageAnswered | null;
-};
 
 /**
  * One group of a level as the API answered.
@@ -157,16 +166,6 @@ export interface GroupNodeRead {
   level: number;
   previews?: NonNullable<GroupPageNodeFieldsFragment["previews"]>;
   values?: NonNullable<GroupPageNodeFieldsFragment["values"]>;
-}
-
-/**
- * One page of a level as the API answered.
- */
-export interface GroupPageAnswered {
-  nodes: GroupNodeAnswered[];
-  pageInfo: PageInfoFieldsFragment;
-  parent: null | string;
-  totalCount: number;
 }
 
 /**
@@ -260,6 +259,23 @@ export interface OfferedValue {
 }
 
 /**
+ * Input query accepted when building an open-group `calendarEvents` call.
+ */
+export type OpenGroupCallQuery = EventsReadQuery & {
+  extras?: GroupExtras | undefined;
+  page?: number | PageQuery | undefined;
+  pageSize?: number | undefined;
+  pagination?: PaginationInput | undefined;
+};
+
+/**
+ * One opened group ancestor key, or null for Other.
+ */
+export interface OpenGroupStep {
+  key: null | string;
+}
+
+/**
  * Where a page sits among the pages, and the total rows.
  */
 export type PageData = PageInfoFieldsFragment & { total: number };
@@ -271,6 +287,15 @@ export interface PageQuery {
   flat?: boolean;
   limit: number;
   page: number;
+}
+
+/**
+ * Tracks a tag node's preview call indices in a batch.
+ */
+export interface PreviewSlot {
+  currentIndex: number;
+  node: GroupNodeRead;
+  previousIndex?: number;
 }
 
 /**

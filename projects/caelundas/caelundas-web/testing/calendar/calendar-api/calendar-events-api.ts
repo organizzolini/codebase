@@ -4,8 +4,10 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
+import { VIEWS } from "../../../src/components/query-bar/components/view-strip/view-strip.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
+import type { EventFilterNode } from "../../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
   CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
@@ -122,7 +124,12 @@ const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
 );
 
-// 🌎 Public Functions
+const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
+const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
+const TIMESTAMP_FORMATS = new Map<string, Intl.DateTimeFormat>();
+
+/** Tag keys referenced by built-in `VIEWS` beyond the small `FIXTURE_TAGS` tree. */
+const VIEW_TAG_KEYS = collectViewTagKeys();
 
 /**
  * Evaluates one `calendarEvents` call against the fixture events and tag tree.
@@ -204,6 +211,8 @@ export function answerCalendarEvents(
   };
 }
 
+// 🌎 Public Functions
+
 /**
  * Extracts every `calendarEvents` field selection (with alias and resolved
  * variables) from a GraphQL query document.
@@ -249,8 +258,6 @@ export function extractCalendarEventsCalls(
   return calls;
 }
 
-// 🔏 Private Functions
-
 /**
  * Validates that a tag rule field is allowed by flags or permitted descendants.
  */
@@ -263,6 +270,10 @@ function assertTagAllowed(
   const tag = tree.byId.get(field);
 
   if (tag === undefined) {
+    if (VIEW_TAG_KEYS.has(field)) {
+      return;
+    }
+
     throw new Error(`Unknown tag "${field}".`);
   }
 
@@ -289,6 +300,8 @@ function assertTagAllowed(
     );
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * Builds first-level group buckets from one grouping level's entries.
@@ -361,15 +374,21 @@ function buildPeriodBuckets(
         const days = field.startsWith("during_")
           ? parseDuringKeyDays(key, overlapDates)
           : undefined;
-        const formattedInput = field.startsWith("during_")
-          ? key.slice(field.length + 1).replaceAll("_", "-")
+        const rawValue = key.startsWith(`${field}_`)
+          ? key.slice(field.length + 1)
           : key;
+        const formattedInput = rawValue.replaceAll("_", "-");
 
         buckets.set(key, {
           ...(days === undefined ? {} : { days }),
           events: [event],
           key,
-          label: format === undefined ? key : format(formattedInput),
+          label:
+            format === undefined
+              ? field === "duration"
+                ? rawValue
+                : key
+              : format(formattedInput),
           rank: key,
         });
       } else if (existing.events.at(-1) !== event) {
@@ -445,6 +464,62 @@ function buildPickedBuckets(
   return ordered;
 }
 
+/** Collects every bare tag key named in built-in view filters, groups, and sorts. */
+function collectViewTagKeys(): Set<string> {
+  const keys = new Set<string>();
+  const strip = (raw: string): string =>
+    raw.startsWith("tag:") ? raw.slice("tag:".length) : raw;
+  const walkFilter = (node: EventFilterNode | undefined): void => {
+    if (node === undefined) {
+      return;
+    }
+
+    if (node.type === "group") {
+      for (const child of node.rules) {
+        walkFilter(child);
+      }
+
+      return;
+    }
+
+    for (const part of node.path) {
+      keys.add(strip(part));
+    }
+
+    const values = Array.isArray(node.value) ? node.value : [node.value];
+
+    for (const value of values) {
+      if (typeof value === "string") {
+        keys.add(strip(value));
+      }
+    }
+  };
+
+  for (const view of VIEWS) {
+    walkFilter(view.search.filter);
+
+    for (const level of view.search.group ?? []) {
+      keys.add(strip(level.field));
+
+      if (level.parent !== undefined) {
+        keys.add(strip(level.parent));
+      }
+
+      for (const tag of level.tags ?? []) {
+        keys.add(strip(tag));
+      }
+    }
+
+    for (const sort of view.search.sort ?? []) {
+      if (sort.tag !== undefined) {
+        keys.add(strip(sort.tag));
+      }
+    }
+  }
+
+  return keys;
+}
+
 /**
  * Compares two group buckets by a reserved or catalog metric slug.
  */
@@ -514,11 +589,16 @@ function countColumnDistinct(
     return events.length;
   }
 
-  const format = new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timezone,
-  });
+  let format = TIMESTAMP_FORMATS.get(timezone);
+
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: timezone,
+    });
+    TIMESTAMP_FORMATS.set(timezone, format);
+  }
   const distinct = new Set<string>();
 
   for (const event of events) {
@@ -1278,6 +1358,7 @@ function readDerivedKeys(
   }
 
   const isEnd = field.startsWith("end_");
+  const prefix = isEnd ? "end_" : "";
   const period = isEnd ? field.slice("end_".length) : field;
   const instant = isEnd ? event.end : event.start;
   const day = readLocalDay(instant, event.timezone);
@@ -1285,7 +1366,7 @@ function readDerivedKeys(
 
   switch (period) {
     case "day": {
-      return [day];
+      return [`${prefix}day_${day.replaceAll("-", "_")}`];
     }
     case "duration": {
       const minutes = Math.round(
@@ -1296,24 +1377,26 @@ function readDerivedKeys(
         ({ maximum, minimum }) => minutes >= minimum && minutes <= maximum,
       );
 
-      return [bucket?.value ?? "instant"];
+      return [`duration_${bucket?.value ?? "instant"}`];
     }
     case "hour": {
-      return [readLocalHour(instant, event.timezone)];
+      return [`${prefix}hour_${readLocalHour(instant, event.timezone)}`];
     }
     case "month": {
-      return [day.slice(0, 7)];
+      return [`${prefix}month_${day.slice(0, 7).replaceAll("-", "_")}`];
     }
     case "week": {
       date.setUTCDate(date.getUTCDate() - date.getUTCDay());
 
-      return [date.toISOString().slice(0, 10)];
+      return [
+        `${prefix}week_${date.toISOString().slice(0, 10).replaceAll("-", "_")}`,
+      ];
     }
     case "weekday": {
-      return [String(date.getUTCDay())];
+      return [`${prefix}weekday_${String(date.getUTCDay())}`];
     }
     default: {
-      return [day.slice(0, 4)];
+      return [`${prefix}year_${day.slice(0, 4)}`];
     }
   }
 }
@@ -1386,23 +1469,37 @@ function readEventMetricValue(
  * Local day `YYYY-MM-DD` in the event's timezone.
  */
 function readLocalDay(instant: string, timezone: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: timezone,
-    year: "numeric",
-  }).format(new Date(instant));
+  let format = DAY_FORMATS.get(timezone);
+
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: timezone,
+      year: "numeric",
+    });
+    DAY_FORMATS.set(timezone, format);
+  }
+
+  return format.format(new Date(instant));
 }
 
 /**
  * Local hour `00..23` in the event's timezone.
  */
 function readLocalHour(instant: string, timezone: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    hourCycle: "h23",
-    timeZone: timezone,
-  }).format(new Date(instant));
+  let format = HOUR_FORMATS.get(timezone);
+
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      hourCycle: "h23",
+      timeZone: timezone,
+    });
+    HOUR_FORMATS.set(timezone, format);
+  }
+
+  return format.format(new Date(instant));
 }
 
 /**
@@ -1666,6 +1763,10 @@ function validateGrouping(
       const tag = tree.byId.get(entry);
 
       if (tag === undefined) {
+        if (VIEW_TAG_KEYS.has(entry)) {
+          continue;
+        }
+
         throw new Error(`Unknown grouping entry "${entry}".`);
       }
 

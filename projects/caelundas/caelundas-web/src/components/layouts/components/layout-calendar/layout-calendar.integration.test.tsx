@@ -1,7 +1,10 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import {
+  readCalendarEventsOpenKeys,
+  readServedApi,
+} from "../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   createBusyEvents,
   FIXTURE_EVENTS,
@@ -89,12 +92,12 @@ describe("calendar layouts read their groups one level at a time", () => {
       0,
     );
 
-    const { eventPages, groupPages } = readServedApi().requests;
+    const { calendarEvents, eventPages, groupPages } = readServedApi().requests;
 
     expect(eventPages).toHaveLength(1);
     expect(eventPages[0]?.page).toMatchObject({ flat: true });
-    expect(groupPages).toHaveLength(1);
-    expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
+    expect(groupPages).toHaveLength(0);
+    expect(calendarEvents[0]).toMatchObject({ grouping: [["body"]] });
   });
 
   it("counts a day's events alone in a group that runs over several", async () => {
@@ -131,8 +134,14 @@ describe("calendar layouts read their groups one level at a time", () => {
     expect(readPills(busy)).toContain("Mars, 1 events");
     expect(readPills(busy)).toContain("Venus, 1 events");
     expect(
-      readServedApi().requests.eventPages.map(({ parent }) => parent),
-    ).toStrictEqual(expect.arrayContaining(["/0:body_planet_mercury"]));
+      readServedApi().requests.calendarEvents.some(
+        (call) =>
+          call.grouping === undefined &&
+          readCalendarEventsOpenKeys(call.filtering).includes(
+            "body_planet_mercury",
+          ),
+      ),
+    ).toBe(true);
   });
 
   it("opens a group when its pill is pressed, in its own day alone", async () => {
@@ -207,8 +216,8 @@ describe("calendar layouts read their groups one level at a time", () => {
     }, BUILDER_WAIT);
 
     expect(
-      readServedApi().requests.groupPages.filter(({ parents }) =>
-        (parents ?? []).includes("/0:aspect_simple"),
+      readServedApi().requests.calendarEvents.filter((call) =>
+        readCalendarEventsOpenKeys(call.filtering).includes("aspect_simple"),
       ),
     ).not.toHaveLength(0);
   });

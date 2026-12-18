@@ -27,6 +27,7 @@ describe(useGroupLevelActions, () => {
       useGroupLevelActions(useGroupLevelStore(tree, new Set(), undefined), {
         readEvents: vi.fn(),
         readLevels: vi.fn(),
+        readOpen: vi.fn(),
       }),
     );
 
@@ -50,6 +51,7 @@ describe(useGroupLevelActions, () => {
           useGroupLevelActions(useGroupLevelStore(tree, new Set(), undefined), {
             readEvents: vi.fn(),
             readLevels,
+            readOpen: vi.fn(),
           }),
         { initialProps: { tree: createTree() } },
       );
@@ -133,13 +135,15 @@ describe(useGroupLevelActions, () => {
 
     // The open ids are what the latest render held: "P" unless a test names others.
     const setup = (
-      readers: GroupLevelReaders,
+      readers: Pick<GroupLevelReaders, "readEvents" | "readLevels">,
       holder: Parameters<typeof useGroupLevelActions>[0] = held,
       open: string[] = ["P"],
     ): RenderHookResult<UseGroupLevelActionsResult, unknown> => {
       holder.latest.current.open = open;
 
-      return renderHook(() => useGroupLevelActions(holder, readers));
+      return renderHook(() =>
+        useGroupLevelActions(holder, { ...readers, readOpen: vi.fn() }),
+      );
     };
 
     it("reads the next page of a level again, and clears the failure it left", async () => {

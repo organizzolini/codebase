@@ -1,31 +1,25 @@
-import { z } from "zod";
-
 import {
   DERIVED_FIELD_IDS,
   TAG_FIELD_PREFIX,
 } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import {
   API_KEYS,
   METRIC_SLUGS,
 } from "../../../../../query-bar/components/sort-strip/sort-strip.constants";
 import {
-  batchedCalendarEventsSchema,
   CACHED_READS,
-  CALENDAR_ARGUMENT_SPECS,
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_EVENTS_CACHE,
-  CALENDAR_EVENTS_FRAGMENTS,
   CALENDAR_NON_TAG_COLUMNS,
-  DEFAULT_CAELUNDAS_API_URL,
-  LEGACY_DURING_PREFIX,
-  LEGACY_END_PREFIX,
-  responseSchema,
 } from "../../events-api.constants";
-import { toEventPageRead, toEventRecord } from "../../events-api.utilities";
+
+import {
+  buildBatchDocument,
+  postBatchRequest,
+  readBatchAlias,
+} from "./use-open-group-loader.utilities";
 
 import type {
-  CalendarEventsResultFieldsFragment,
   EventFilterGroupInput,
   EventFilterRuleInput,
   FilterItemInput,
@@ -34,7 +28,6 @@ import type {
   SortLevelInput,
 } from "../../../../../../graphql/generated/operations";
 import type {
-  CalendarEventRecord,
   CalendarEventsCall,
   CalendarEventsInputQuery,
   CalendarEventsRead,
@@ -54,32 +47,36 @@ export async function readCalendarEvents(
     return [];
   }
 
-  const uncached: { call: CalendarEventsCall; key: string }[] = [];
-  const uncachedIndexByKey = new Map<string, number>();
+  const pending = {
+    batchLength: calls.length,
+    uncached: [] as { call: CalendarEventsCall; key: string }[],
+    uncachedIndexByKey: new Map<string, number>(),
+  };
   const slots: ({ cached: Promise<CalendarEventsRead> } | { index: number })[] =
     [];
 
   for (const call of calls) {
-    slots.push(
-      planCallSlot(call, {
-        batchLength: calls.length,
-        uncached,
-        uncachedIndexByKey,
-      }),
-    );
+    slots.push(planCallSlot(call, pending));
   }
 
-  const batchEntries = startUncachedBatch(uncached, calls.length);
-  const resolved: Promise<CalendarEventsRead>[] = [];
+  const batchEntries: Promise<CalendarEventsRead>[] = [];
 
-  for (const slot of slots) {
-    resolved.push(
-      ("cached" in slot ? slot.cached : batchEntries[slot.index]) ??
-        Promise.reject(new Error("Missing batched calendarEvents promise.")),
-    );
+  if (pending.uncached.length > 0) {
+    const batchPromise = postBatchRequest(buildBatchDocument(pending.uncached));
+
+    for (const [index, { key }] of pending.uncached.entries()) {
+      const target: { key: string; promise?: Promise<CalendarEventsRead> } = {
+        key,
+      };
+      const entry = readBatchAlias(batchPromise, index, target);
+
+      target.promise = entry;
+      keepInCache(key, entry, calls.length);
+      batchEntries.push(entry);
+    }
   }
 
-  return Promise.all(resolved);
+  return Promise.all(resolveBatchSlots(slots, batchEntries));
 }
 
 /**
@@ -88,80 +85,47 @@ export async function readCalendarEvents(
 export function toCalendarEventsInput(
   query: CalendarEventsInputQuery,
 ): CalendarEventsVariables {
-  const filtering = toFiltering(query.days, query.filter);
-  const grouping = toGrouping(query.grouping);
-  const sortLevels = query.sort ?? [];
-  const sorting =
-    sortLevels.length === 0
-      ? undefined
-      : sortLevels.map((level) => toSortLevel(level));
-  const selection = toSelection(query);
-  const pagination = toPagination(query);
+  const filterState = startFilterState(query.days, query.filter);
+
+  for (
+    let next = filterState.stack.pop();
+    next !== undefined;
+    next = filterState.stack.pop()
+  ) {
+    for (const rule of next.rules) {
+      const item = toFilterRuleItem(rule, next.skipDate);
+
+      if (item !== null) {
+        next.into.push(item);
+      }
+    }
+
+    pushChildGroups(next.groups, next.into, filterState);
+  }
+
+  for (const item of filterState.created.toReversed()) {
+    if (item.nested.length === 0) {
+      item.parent.splice(item.parent.indexOf(item.entry), 1);
+    }
+  }
+
+  const { columns, metrics } = readColumnsAndMetrics(query);
+  const tags: SelectionItemInput[] = [];
+
+  pushSelectedTags(query, tags);
+
+  const selection = [...columns, ...tags, ...metrics];
 
   return {
-    ...(filtering === undefined ? {} : { filtering }),
-    ...(grouping === undefined ? {} : { grouping }),
-    ...(pagination === undefined ? {} : { pagination }),
-    ...(selection === undefined ? {} : { selection }),
-    ...(sorting === undefined ? {} : { sorting }),
+    ...(filterState.items.length > 0 ? { filtering: filterState.items } : {}),
+    ...toGroupingPart(query.grouping),
+    ...toPaginationPart(query),
+    ...(selection.length > 0 ? { selection } : {}),
+    ...toSortingPart(query.sort),
   };
 }
 
 // 🔏 Private Functions
-
-/** Appends deduplicated items built from `rawValues` to `items`. */
-function appendSelectionItems(
-  rawValues: null | readonly string[] | undefined,
-  toItem: (value: string) => SelectionItemInput | undefined,
-  items: SelectionItemInput[],
-): void {
-  for (const value of new Set(rawValues)) {
-    const item = toItem(value);
-
-    if (item !== undefined) {
-      items.push(item);
-    }
-  }
-}
-
-/** Builds one aliased GraphQL document and combined variables for a batch. */
-function buildBatchDocument(
-  batch: readonly { call: CalendarEventsCall; key: string }[],
-): { query: string; variables: Record<string, unknown> } {
-  const declarations: string[] = [];
-  const selections: string[] = [];
-  const variables: Record<string, unknown> = {};
-
-  for (const [index, { call }] of batch.entries()) {
-    const args: string[] = [];
-
-    for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
-      const value = call[name];
-
-      if (value !== undefined && value !== null) {
-        const variableName = `${name}${String(index)}`;
-
-        declarations.push(`$${variableName}: ${graphQlType}`);
-        args.push(`${name}: $${variableName}`);
-        variables[variableName] = value;
-      }
-    }
-
-    selections.push(
-      `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
-    );
-  }
-
-  const header =
-    declarations.length === 0
-      ? "query CalendarEvents"
-      : `query CalendarEvents(${declarations.join(", ")})`;
-
-  return {
-    query: `${header} {\n${selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
-    variables,
-  };
-}
 
 /** Moves a key to the end of the cache and evicts the oldest past the limit. */
 function keepInCache(
@@ -183,26 +147,6 @@ function keepInCache(
   }
 }
 
-/** Collects stripped tag keys from `select.tags` and non-base `extras.columns`. */
-function listSelectionTags(query: CalendarEventsInputQuery): string[] {
-  const extraTags = (query.extras?.columns ?? []).filter(
-    (column) => !CALENDAR_NON_TAG_COLUMNS.has(column),
-  );
-
-  return [...(query.select?.tags ?? []), ...extraTags]
-    .map((raw) => stripTagPrefix(raw))
-    .filter((tag) => tag.length > 0 && tag !== "*");
-}
-
-/** Normalizes legacy hyphenated `end-` / `during-` prefixes to underscore form. */
-function normalizePeriodPrefix(value: string): string {
-  return value.startsWith(LEGACY_END_PREFIX)
-    ? `end_${value.slice(LEGACY_END_PREFIX.length)}`
-    : value.startsWith(LEGACY_DURING_PREFIX)
-      ? `during_${value.slice(LEGACY_DURING_PREFIX.length)}`
-      : value;
-}
-
 /** Resolves a call's cache slot or queues it into the uncached batch. */
 function planCallSlot(
   call: CalendarEventsCall,
@@ -222,7 +166,8 @@ function planCallSlot(
   const cached = CALENDAR_EVENTS_CACHE.get(key);
 
   if (cached !== undefined) {
-    keepInCache(key, cached, context.batchLength);
+    CALENDAR_EVENTS_CACHE.delete(key);
+    CALENDAR_EVENTS_CACHE.set(key, cached);
 
     return { cached };
   }
@@ -241,269 +186,267 @@ function planCallSlot(
   return { index };
 }
 
-/** Executes the GraphQL HTTP POST request and returns validated aliased data. */
-async function postBatchRequest(
-  batch: readonly { call: CalendarEventsCall; key: string }[],
-): Promise<Record<string, CalendarEventsResultFieldsFragment>> {
-  const environment: Record<string, unknown> = import.meta.env;
-  const url = z
-    .string()
-    .min(1)
-    .catch(DEFAULT_CAELUNDAS_API_URL)
-    .parse(environment["VITE_CAELUNDAS_API_URL"]);
-  const response = await fetch(url, {
-    body: JSON.stringify(buildBatchDocument(batch)),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  });
-  const body = responseSchema.parse(await response.json());
-
-  if (body.errors?.[0] !== undefined) {
-    throw new Error(body.errors[0].message);
-  }
-
-  return batchedCalendarEventsSchema.parse(body.data);
-}
-
-/** Extracts and maps one alias from the batched GraphQL response. */
-async function readBatchAlias(
-  batchPromise: Promise<Record<string, CalendarEventsResultFieldsFragment>>,
-  index: number,
-  target: { key: string; promise?: Promise<CalendarEventsRead> },
-): Promise<CalendarEventsRead> {
-  try {
-    const data = await batchPromise;
-    const result = data[`c${String(index)}`];
-
-    if (result === undefined) {
-      throw new Error(`Missing calendarEvents result for c${String(index)}.`);
-    }
-
-    return toCalendarEventsRead(result);
-  } catch (error) {
-    if (CALENDAR_EVENTS_CACHE.get(target.key) === target.promise) {
-      CALENDAR_EVENTS_CACHE.delete(target.key);
-    }
-
-    throw error;
-  }
-}
-
-/** Starts one HTTP batch for uncached calls and caches every derived promise. */
-function startUncachedBatch(
-  uncached: readonly { call: CalendarEventsCall; key: string }[],
-  batchLength: number,
-): Promise<CalendarEventsRead>[] {
-  if (uncached.length === 0) {
-    return [];
-  }
-
-  const batchPromise = postBatchRequest(uncached);
-  const promises: Promise<CalendarEventsRead>[] = [];
-
-  // Loops rather than mapping callbacks keep the call stack shallow.
-  for (const [index, { key }] of uncached.entries()) {
-    const target: { key: string; promise?: Promise<CalendarEventsRead> } = {
-      key,
+/** Queues nested filter child groups onto the iterative filter traversal stack. */
+function pushChildGroups(
+  children: readonly EventFilterGroupInput[],
+  into: FilterItemInput[],
+  state: Readonly<{
+    created: {
+      entry: FilterItemInput;
+      nested: FilterItemInput[];
+      parent: FilterItemInput[];
+    }[];
+    stack: {
+      groups: readonly EventFilterGroupInput[];
+      into: FilterItemInput[];
+      rules: readonly EventFilterRuleInput[];
+      skipDate: boolean;
+    }[];
+  }>,
+): void {
+  for (const child of children) {
+    const nested: FilterItemInput[] = [];
+    const entry: FilterItemInput = {
+      combinator: child.combinator,
+      items: nested,
     };
-    const entryPromise = readBatchAlias(batchPromise, index, target);
 
-    target.promise = entryPromise;
-    keepInCache(key, entryPromise, batchLength);
-    promises.push(entryPromise);
+    into.push(entry);
+    state.created.push({ entry, nested, parent: into });
+    state.stack.push({
+      groups: child.groups ?? [],
+      into: nested,
+      rules: child.rules ?? [],
+      skipDate: false,
+    });
+  }
+}
+
+/** Appends deduplicated stripped tag keys to `items`. */
+function pushSelectedTags(
+  query: CalendarEventsInputQuery,
+  items: SelectionItemInput[],
+): void {
+  const tags = new Set<string>();
+
+  for (const raw of new Set(query.select?.tags)) {
+    tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
   }
 
-  return promises;
-}
-
-/** Strips any legacy `tag:` prefix from a field or tag key. */
-function stripTagPrefix(value: string): string {
-  return value.startsWith(TAG_FIELD_PREFIX)
-    ? value.slice(TAG_FIELD_PREFIX.length)
-    : value;
-}
-
-/** Maps one raw GraphQL result to `CalendarEventsRead`. */
-function toCalendarEventsRead(
-  raw: CalendarEventsResultFieldsFragment,
-): CalendarEventsRead {
-  const events: CalendarEventRecord[] = [];
-
-  // A loop rather than a mapping callback keeps the call stack shallow.
-  for (const event of raw.eventPage?.nodes ?? []) {
-    events.push(toEventRecord(event));
+  for (const raw of new Set(query.extras?.columns)) {
+    if (!CALENDAR_NON_TAG_COLUMNS.has(raw)) {
+      tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
+    }
   }
 
-  return {
-    eventPage:
-      raw.eventPage === null ? null : toEventPageRead(raw.eventPage, events),
-    groupPage:
-      raw.groupPage === null
-        ? null
-        : {
-            nodes: raw.groupPage.nodes,
-            page: {
-              ...raw.groupPage.pageInfo,
-              total: raw.groupPage.totalCount,
-            },
-          },
-    timezone: raw.timezone,
-    values: raw.values,
-  };
+  for (const tag of tags) {
+    if (!/^$|^\*$/u.test(tag)) {
+      items.push({ tag });
+    }
+  }
 }
 
-/** Converts `days` and a nested filter tree into top-level AND-ed `FilterItemInput`s. */
-function toFiltering(
-  days: readonly [string, string] | undefined,
-  filter: EventFilterGroupInput | null | undefined,
-): FilterItemInput[] | undefined {
-  const items: FilterItemInput[] =
-    days === undefined
-      ? []
-      : [
-          {
-            field: DERIVED_FIELD_IDS.date,
-            operator: "BETWEEN",
-            values: [...days],
-          },
-        ];
+/** Reads deduplicated event columns and metric slugs into separate lists. */
+function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
+  columns: SelectionItemInput[];
+  metrics: SelectionItemInput[];
+} {
+  const extras = query.extras ?? {};
+  const select = query.select ?? {};
+  const columns: SelectionItemInput[] = [];
 
-  if (filter !== null && filter !== undefined) {
-    toGroupItems(
-      filter.combinator === "AND"
-        ? filter
-        : { combinator: "AND", groups: [filter] },
-      days !== undefined,
-      items,
+  for (const column of new Set(select.columns ?? extras.columns)) {
+    if (CALENDAR_EVENT_COLUMNS.has(column)) {
+      columns.push({ column });
+    }
+  }
+
+  const metrics: SelectionItemInput[] = [];
+  const metricSet = new Set(query.metrics ?? extras.metrics);
+
+  metricSet.delete("");
+
+  for (const metric of metricSet) {
+    metrics.push({ metric });
+  }
+
+  return { columns, metrics };
+}
+
+/** Maps planned cache and batch slots into ordered read promises. */
+function resolveBatchSlots(
+  slots: readonly (
+    | { cached: Promise<CalendarEventsRead> }
+    | { index: number }
+  )[],
+  batchEntries: readonly Promise<CalendarEventsRead>[],
+): Promise<CalendarEventsRead>[] {
+  const resolved: Promise<CalendarEventsRead>[] = [];
+
+  for (const slot of slots) {
+    resolved.push(
+      ("cached" in slot ? slot.cached : batchEntries[slot.index]) ??
+        Promise.reject(new Error("Missing batched calendarEvents promise.")),
     );
   }
 
-  return items.length === 0 ? undefined : items;
+  return resolved;
 }
 
-/** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule. */
-function toFilterRuleItem(rule: EventFilterRuleInput): FilterItemInput {
-  const field = toRuleField(rule.path[0]);
-  const isLiteral =
-    field === DERIVED_FIELD_IDS.text ||
-    field === DERIVED_FIELD_IDS.durationMinutes;
-  const values = (rule.values ?? []).map((value) =>
-    isLiteral ? value : normalizePeriodPrefix(stripTagPrefix(value)),
-  );
+/** Initializes the iterative filter-flattening state from `days` and `filter`. */
+function startFilterState(
+  days: readonly [string, string] | undefined,
+  filter: EventFilterGroupInput | null | undefined,
+): {
+  created: {
+    entry: FilterItemInput;
+    nested: FilterItemInput[];
+    parent: FilterItemInput[];
+  }[];
+  items: FilterItemInput[];
+  stack: {
+    groups: readonly EventFilterGroupInput[];
+    into: FilterItemInput[];
+    rules: readonly EventFilterRuleInput[];
+    skipDate: boolean;
+  }[];
+} {
+  const items: FilterItemInput[] = days
+    ? [
+        {
+          field: DERIVED_FIELD_IDS.date,
+          operator: "BETWEEN",
+          values: [...days],
+        },
+      ]
+    : [];
+  const stack: {
+    groups: readonly EventFilterGroupInput[];
+    into: FilterItemInput[];
+    rules: readonly EventFilterRuleInput[];
+    skipDate: boolean;
+  }[] = [];
+
+  if (filter) {
+    const root: EventFilterGroupInput =
+      filter.combinator === "AND"
+        ? filter
+        : { combinator: "AND", groups: [filter] };
+
+    stack.push({
+      groups: root.groups ?? [],
+      into: items,
+      rules: root.rules ?? [],
+      skipDate: days !== undefined,
+    });
+  }
+
+  return { created: [], items, stack };
+}
+
+/** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
+function toFilterRuleItem(
+  rule: EventFilterRuleInput,
+  skipDate: boolean,
+): FilterItemInput | null {
+  const rawField = rule.path.join("");
+
+  if (skipDate && rawField === DERIVED_FIELD_IDS.date) {
+    return null;
+  }
+
+  const cleanedField = rawField
+    .replace(/^tag:/u, "")
+    .replace(/^end-/u, "end_")
+    .replace(/^during-/u, "during_");
+  const isLiteral = /^(?:text|duration-minutes)$/u.test(cleanedField);
+  const values: string[] = [];
+
+  for (const value of new Set(rule.values)) {
+    values.push(
+      isLiteral
+        ? value
+        : value
+            .replace(/^tag:/u, "")
+            .replace(/^end-/u, "end_")
+            .replace(/^during-/u, "during_"),
+    );
+  }
 
   return {
-    ...(field === undefined ? {} : { field }),
-    ...(rule.negated === true ? { negated: true } : {}),
+    ...(/^$|^\*$/u.test(cleanedField) ? {} : { field: cleanedField }),
+    ...(rule.negated ? { negated: true } : {}),
     operator: rule.filterOperator,
-    ...(values.length === 0 ? {} : { values }),
+    ...(values.length > 0 ? { values } : {}),
   };
 }
 
-/** Converts `EventGroupingInput` levels into `string[][]`. */
-function toGrouping(
+/** Converts `EventGroupingInput` levels into a partial `{ grouping }` object. */
+function toGroupingPart(
   grouping: CalendarEventsInputQuery["grouping"],
-): string[][] | undefined {
-  const levels = grouping?.levels ?? [];
+): Pick<CalendarEventsVariables, "grouping"> {
+  const result: string[][] = [];
 
-  return levels.length === 0
-    ? undefined
-    : levels.map((level) =>
-        (level.tags ?? []).length === 0
-          ? [normalizePeriodPrefix(stripTagPrefix(level.parent ?? level.field))]
-          : (level.tags ?? []).map((entry) =>
-              normalizePeriodPrefix(stripTagPrefix(entry)),
-            ),
+  for (const level of new Set(grouping?.levels)) {
+    const raw = level.tags?.length ? level.tags : [level.parent ?? level.field];
+    const entries: string[] = [];
+
+    for (const entry of raw) {
+      entries.push(
+        entry
+          .replace(/^tag:/u, "")
+          .replace(/^end-/u, "end_")
+          .replace(/^during-/u, "during_"),
       );
-}
-
-/** Appends a filter group's rules and non-empty child groups to `items`. */
-function toGroupItems(
-  group: EventFilterGroupInput,
-  skipDate: boolean,
-  items: FilterItemInput[],
-): FilterItemInput[] {
-  for (const rule of group.rules ?? []) {
-    if (!skipDate || rule.path[0] !== DERIVED_FIELD_IDS.date) {
-      items.push(toFilterRuleItem(rule));
     }
+
+    result.push(entries);
   }
 
-  for (const child of group.groups ?? []) {
-    const nested = toGroupItems(child, false, []);
-
-    if (nested.length > 0) {
-      items.push({ combinator: child.combinator, items: nested });
-    }
-  }
-
-  return items;
+  return result.length > 0 ? { grouping: result } : {};
 }
 
-/** Converts page / limit fields into `PaginationInput`. */
-function toPagination(
+/** Converts page / limit fields into a partial `{ pagination }` object. */
+function toPaginationPart(
   query: CalendarEventsInputQuery,
-): PaginationInput | undefined {
-  if (typeof query.page === "object") {
-    return { limit: query.page.limit, page: query.page.page };
-  }
-
-  const raw = query.pagination ?? { limit: query.pageSize, page: query.page };
-  const result: PaginationInput = {
+): Pick<CalendarEventsVariables, "pagination"> {
+  const raw =
+    typeof query.page === "object"
+      ? query.page
+      : (query.pagination ?? { limit: query.pageSize, page: query.page });
+  const pagination: PaginationInput = {
     ...(typeof raw.limit === "number" ? { limit: raw.limit } : {}),
     ...(typeof raw.page === "number" ? { page: raw.page } : {}),
   };
 
-  return result.limit === undefined && result.page === undefined
-    ? undefined
-    : result;
+  return Object.keys(pagination).length > 0 ? { pagination } : {};
 }
 
-/** Normalizes a rule's field path entry into `FilterItemInput.field`. */
-function toRuleField(rawField: string | undefined): string | undefined {
-  return rawField === undefined ||
-    rawField === "" ||
-    rawField === ALL_TAGS_FIELD
-    ? undefined
-    : normalizePeriodPrefix(stripTagPrefix(rawField));
-}
+/** Converts `QuerySortLevel[]` into a partial `{ sorting }` object. */
+function toSortingPart(
+  sort: CalendarEventsInputQuery["sort"],
+): Pick<CalendarEventsVariables, "sorting"> {
+  const result: SortLevelInput[] = [];
 
-/** Converts selected columns, tags, and metric slugs into `SelectionItemInput[]`. */
-function toSelection(
-  query: CalendarEventsInputQuery,
-): SelectionItemInput[] | undefined {
-  const items: SelectionItemInput[] = [];
+  for (const level of new Set(sort)) {
+    const metric = METRIC_SLUGS[level.sortKey] ?? level.metric;
+    const tag = (level.tag ?? "").replace(/^tag:/u, "");
+    const item: SortLevelInput = { sortKey: API_KEYS[level.sortKey] };
 
-  appendSelectionItems(
-    query.select?.columns ?? query.extras?.columns,
-    (column) => (CALENDAR_EVENT_COLUMNS.has(column) ? { column } : undefined),
-    items,
-  );
-  appendSelectionItems(listSelectionTags(query), (tag) => ({ tag }), items);
-  appendSelectionItems(
-    query.metrics ?? query.extras?.metrics,
-    (metric) => (metric.length > 0 ? { metric } : undefined),
-    items,
-  );
+    if (metric) {
+      item.metric = metric;
+    }
 
-  return items.length === 0 ? undefined : items;
-}
+    if (level.sortDirection) {
+      item.sortDirection = level.sortDirection;
+    }
 
-/** Converts one `QuerySortLevel` into a `SortLevelInput`. */
-function toSortLevel(
-  level: NonNullable<CalendarEventsInputQuery["sort"]>[number],
-): SortLevelInput {
-  const metric =
-    level.sortKey === "METRIC" ? level.metric : METRIC_SLUGS[level.sortKey];
-  const tag = level.sortKey === "TAG" ? level.tag : undefined;
+    if (tag) {
+      item.tag = tag;
+    }
 
-  return {
-    ...(typeof metric === "string" ? { metric } : {}),
-    ...(level.sortDirection === undefined || level.sortDirection === null
-      ? {}
-      : { sortDirection: level.sortDirection }),
-    sortKey: API_KEYS[level.sortKey],
-    ...(typeof tag === "string" && tag.length > 0
-      ? { tag: stripTagPrefix(tag) }
-      : {}),
-  };
+    result.push(item);
+  }
+
+  return result.length > 0 ? { sorting: result } : {};
 }

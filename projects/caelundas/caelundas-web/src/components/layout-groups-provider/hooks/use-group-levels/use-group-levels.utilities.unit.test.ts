@@ -6,9 +6,11 @@ import {
 } from "./hooks/use-group-level-store/calendar-group-store.utilities";
 import {
   expandDepth,
+  keepBatch,
   listLoadedGroups,
   readOpened,
   toError,
+  toGroupPages,
   toLoadedGroups,
   toPages,
 } from "./use-group-levels.utilities";
@@ -171,6 +173,94 @@ describe("use-group-levels utilities", () => {
 
     it("lists nothing when no group is loaded", () => {
       expect(listLoadedGroups([])).toStrictEqual({ ids: [], levels: [] });
+    });
+  });
+
+  describe(keepBatch, () => {
+    it("ignores answers belonging to a different tree and merges both levels and events for the active tree", () => {
+      const first = {
+        query: { days: ["2026-03-01", "2026-03-31"] as const },
+        store: emptyStore("a"),
+      };
+      const other = {
+        query: { days: ["2026-04-01", "2026-04-30"] as const },
+        store: emptyStore("b"),
+      };
+      const kept = { serial: 1, store: first.store, tree: first };
+
+      expect(keepBatch(kept, other, { events: [], levels: [] })).toBe(kept);
+
+      const updated = keepBatch(kept, first, {
+        events: [{ parent: "/0:a", read: EVENTS }],
+        levels: [level("", [node("/0:a", false)])],
+      });
+
+      expect(updated.store.levels.has("")).toBe(true);
+      expect(updated.store.events.has("/0:a")).toBe(true);
+    });
+  });
+
+  describe(toGroupPages, () => {
+    it("skips null group pages and appends trailing compare-only groups", () => {
+      const pages = toGroupPages(
+        [
+          { eventPage: null, groupPage: null, timezone: "UTC", values: [] },
+          {
+            eventPage: null,
+            groupPage: {
+              nodes: [
+                {
+                  key: "alpha",
+                  label: "Alpha",
+                  values: [{ metric: "events", previous: null, value: 1 }],
+                },
+              ],
+              page: { count: 1, limit: 100, page: 1, total: 1 },
+            },
+            timezone: "UTC",
+            values: [],
+          },
+          {
+            eventPage: null,
+            groupPage: {
+              nodes: [
+                {
+                  key: "zeta",
+                  label: "Zeta",
+                  values: [{ metric: "events", previous: null, value: 2 }],
+                },
+                {
+                  key: null,
+                  label: "Other",
+                  values: [],
+                },
+              ],
+              page: { count: 1, limit: 100, page: 1, total: 2 },
+            },
+            timezone: "UTC",
+            values: [],
+          },
+        ],
+        [
+          { currentIndex: 0, parent: "" },
+          { currentIndex: 1, parent: "", previousIndex: 2 },
+        ],
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          extras: { compareToPrevious: true, metrics: ["events"] },
+          grouping: { levels: [{ field: "tag:body" }] },
+        },
+      );
+
+      expect(pages).toHaveLength(1);
+      expect(pages[0]?.nodes.map((item) => item.key)).toStrictEqual([
+        "alpha",
+        "zeta",
+        null,
+      ]);
+      expect(pages[0]?.nodes[0]?.values).toStrictEqual([
+        { metric: "events", previous: 0, value: 1 },
+      ]);
     });
   });
 });

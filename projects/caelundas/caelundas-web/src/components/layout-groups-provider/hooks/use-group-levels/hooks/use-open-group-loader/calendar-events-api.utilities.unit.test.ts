@@ -452,5 +452,65 @@ describe("calendar events api", () => {
       expect(caught).not.toBeInstanceOf(TypeError);
       expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
     });
+
+    it("supports bare no-argument calls, prunes empty nested filter groups, and rejects missing aliases", async () => {
+      expect.hasAssertions();
+
+      expect(
+        toCalendarEventsInput({
+          filter: {
+            combinator: "AND",
+            groups: [{ combinator: "OR", rules: [] }],
+            rules: [],
+          },
+        }),
+      ).toStrictEqual({});
+
+      stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: {
+                nodes: [
+                  {
+                    durationMinutes: null,
+                    end: "2026-03-04T16:20:00.000Z",
+                    groups: [],
+                    id: "e-bare",
+                    name: null,
+                    note: "",
+                    start: "2026-03-04T15:20:00.000Z",
+                    startLocalDay: "2026-03-04",
+                    startLocalHour: 10,
+                    tags: [],
+                    timezone: "UTC",
+                  },
+                ],
+                pageInfo: PAGE_INFO,
+                totalCount: 1,
+              },
+              groupPage: null,
+              timezone: "UTC",
+              values: [],
+            },
+          },
+        }),
+      );
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const [bare] = await readCalendarEvents([{}]);
+
+      expect(bare?.eventPage?.events[0]).toMatchObject({
+        durationMinutes: 0,
+        name: "",
+      });
+
+      CALENDAR_EVENTS_CACHE.clear();
+      stubFetch(Response.json({ data: {} }));
+
+      await expect(
+        readCalendarEvents([{ pagination: { limit: 1, page: 1 } }]),
+      ).rejects.toThrow("Missing calendarEvents result for c0");
+    });
   });
 });

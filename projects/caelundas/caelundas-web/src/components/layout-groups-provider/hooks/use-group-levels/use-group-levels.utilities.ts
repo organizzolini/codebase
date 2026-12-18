@@ -1,4 +1,9 @@
+import { NATURAL_COLLATOR } from "../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
+import { TAG_FIELD_PREFIX } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+
+import { CALENDAR_EVENT_COLUMNS } from "./events-api.constants";
 import {
+  countGroupLevels,
   emptyStore,
   mergeEvents,
   mergePages,
@@ -6,12 +11,18 @@ import {
 import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
+  CalendarGroupFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../../graphql/generated/operations";
+import type {
+  CalendarEventsRead,
   GroupNodeRead,
   GroupPageRead,
   LoadedGroup,
   PageData,
 } from "./events-api.types";
 import type {
+  GroupLevelsQuery,
   GroupLevelsStore,
   GroupTree,
   LoadedEvents,
@@ -26,6 +37,34 @@ import type { KeptStore, RegisteredGroup } from "./use-group-levels.types";
  */
 export function expandDepth(levelCount: number, parentId: string): number {
   return levelCount - countLevels(parentId) + 1;
+}
+
+/**
+ * What is kept with both pages and leaf event pages added from a batch.
+ */
+export function keepBatch(
+  previous: KeptStore,
+  tree: GroupTree,
+  batch: Readonly<{
+    events: readonly { parent: string; read: LoadedEvents }[];
+    levels: readonly GroupPageRead[];
+  }>,
+): KeptStore {
+  if (previous.tree !== tree) {
+    return previous;
+  }
+
+  let { store } = previous;
+
+  if (batch.levels.length > 0) {
+    store = mergePages(store, batch.levels);
+  }
+
+  for (const entry of batch.events) {
+    store = mergeEvents(store, entry);
+  }
+
+  return { ...previous, store };
 }
 
 /**
@@ -118,6 +157,78 @@ export function toError(reason: unknown): Error {
 }
 
 /**
+ * Maps all wave level answers (and optional previous-period answers) into `GroupPageRead[]`.
+ */
+export function toGroupPages(
+  answers: readonly CalendarEventsRead[],
+  levelSlots: readonly {
+    currentIndex: number;
+    parent: string;
+    previousIndex?: number;
+  }[],
+  query: GroupLevelsQuery,
+): GroupPageRead[] {
+  const levels: GroupPageRead[] = [];
+
+  for (const slot of levelSlots) {
+    const groupPage = answers[slot.currentIndex]?.groupPage;
+
+    if (groupPage) {
+      const previousNodes = readPreviousNodes(
+        answers,
+        slot.previousIndex,
+        query.extras,
+      );
+      const level = slot.parent.split("/").length - 1;
+      const previousByKey = indexPreviousValues(previousNodes);
+      const nodes: GroupNodeRead[] = [];
+
+      for (const raw of groupPage.nodes) {
+        nodes.push({
+          count: readEventsCount(raw.values),
+          events: null,
+          hasChildren: level + 1 < countGroupLevels(query.grouping),
+          id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
+          key: raw.key,
+          label: raw.label,
+          level,
+          ...readColumnCountsEntry(raw.values, query.extras),
+          ...readMetricValuesEntry(raw, query.extras, previousByKey),
+        });
+      }
+
+      for (const previous of new Set(previousNodes)) {
+        const at = findInsertIndex(nodes, previous.key);
+
+        if (at !== -1) {
+          nodes.splice(
+            at,
+            0,
+            buildCompareOnlyNode(previous, {
+              extras: query.extras,
+              hasChildren: level + 1 < countGroupLevels(query.grouping),
+              level,
+              parent: slot.parent,
+            }),
+          );
+        }
+      }
+
+      levels.push({
+        nodes,
+        page: {
+          ...groupPage.page,
+          total: Math.max(groupPage.page.total, nodes.length),
+        },
+        parent: slot.parent,
+      });
+    }
+  }
+
+  return levels;
+}
+
+/**
  * Each level a store holds, as the read that brought it: its parent, groups and page.
  */
 export function toLevelReads(store: GroupLevelsStore): GroupPageRead[] {
@@ -162,11 +273,188 @@ export function toPages(store: GroupLevelsStore): Map<string, PageData> {
 
 // 🔏 Private Functions
 
+/** Builds a compare-only group node for a previous-period entry absent now. */
+function buildCompareOnlyNode(
+  previous: CalendarGroupFieldsFragment,
+  context: Readonly<{
+    extras: GroupLevelsQuery["extras"];
+    hasChildren: boolean;
+    level: number;
+    parent: string;
+  }>,
+): GroupNodeRead {
+  const byMetric = new Map<string, null | number>([["events", 0]]);
+  const emptyValues = new Map<string, number>([["events", 0]]);
+
+  for (const item of previous.values) {
+    byMetric.set(item.metric, item.value);
+  }
+
+  const values: MetricValueFieldsFragment[] = [];
+
+  for (const metric of new Set(context.extras?.metrics)) {
+    values.push({
+      metric,
+      previous: byMetric.get(metric) ?? null,
+      value: emptyValues.get(metric) ?? null,
+    });
+  }
+
+  return {
+    count: 0,
+    events: null,
+    hasChildren: context.hasChildren,
+    id: `${context.parent}/${String(context.level)}:${previous.key ?? ""}`,
+    key: previous.key,
+    label: previous.label,
+    level: context.level,
+    values,
+  };
+}
+
 /**
  * How many levels an id names: one for each `/<n>:` segment.
  */
 function countLevels(id: string): number {
   return id.match(/\/\d+:/gu)?.length ?? 0;
+}
+
+/** Finds natural key insertion position for a compare-only node, or -1 if already present. */
+function findInsertIndex(
+  nodes: readonly GroupNodeRead[],
+  key: null | string,
+): number {
+  let insertAt = nodes.length;
+
+  for (const [index, existing] of nodes.entries()) {
+    if (existing.key === key) {
+      return -1;
+    }
+
+    if (
+      existing.key === null ||
+      NATURAL_COLLATOR.compare(key ?? "\uFFFD", existing.key) < 0
+    ) {
+      insertAt = Math.min(insertAt, index);
+    }
+  }
+
+  return insertAt;
+}
+
+/** Indexes previous-period group metric maps by nullable key, with an empty or zero-events fallback. */
+function indexPreviousValues(
+  previousNodes: readonly CalendarGroupFieldsFragment[] | undefined,
+): {
+  byKey: Map<null | string, Map<string, null | number>>;
+  fallback: Map<string, null | number>;
+} {
+  const byKey = new Map<null | string, Map<string, null | number>>();
+
+  if (previousNodes === undefined) {
+    return { byKey, fallback: new Map() };
+  }
+
+  for (const node of previousNodes) {
+    const values = new Map<string, null | number>([["events", 0]]);
+
+    for (const item of node.values) {
+      values.set(item.metric, item.value);
+    }
+
+    byKey.set(node.key, values);
+  }
+
+  return { byKey, fallback: new Map<string, null | number>([["events", 0]]) };
+}
+
+/** Reads `{ columnCounts }` in the exact order of `extras.columns`, or `{}`. */
+function readColumnCountsEntry(
+  values: readonly MetricValueFieldsFragment[],
+  extras: GroupLevelsQuery["extras"],
+): Pick<GroupNodeRead, "columnCounts"> {
+  const columns = extras?.columns ?? [];
+
+  if (columns.length === 0) {
+    return {};
+  }
+
+  const byMetric = new Map<string, number>();
+
+  for (const item of values) {
+    byMetric.set(item.metric, Number(item.value));
+  }
+
+  const columnCounts: number[] = [];
+
+  for (const column of columns) {
+    const metricKey = CALENDAR_EVENT_COLUMNS.has(column)
+      ? `column:${column}`
+      : `tag:${column.replace(TAG_FIELD_PREFIX, "")}`;
+
+    columnCounts.push(byMetric.get(metricKey) ?? 0);
+  }
+
+  return { columnCounts };
+}
+
+/** Reads the `events` count from a group node's metric values. */
+function readEventsCount(values: readonly MetricValueFieldsFragment[]): number {
+  for (const item of values) {
+    if (item.metric === "events") {
+      return item.value ?? 0;
+    }
+  }
+
+  return 0;
+}
+
+/** Reads `{ values }` for a current node, merging optional previous values. */
+function readMetricValuesEntry(
+  raw: CalendarGroupFieldsFragment,
+  extras: GroupLevelsQuery["extras"],
+  previousMap: Readonly<{
+    byKey: Map<null | string, Map<string, null | number>>;
+    fallback: Map<string, null | number>;
+  }>,
+): Pick<GroupNodeRead, "values"> {
+  const metricSet = new Set(extras?.metrics);
+
+  if (metricSet.size === 0) {
+    return {};
+  }
+
+  const current = new Map<string, null | number>();
+
+  for (const item of raw.values) {
+    current.set(item.metric, item.value);
+  }
+
+  const previous = previousMap.byKey.get(raw.key) ?? previousMap.fallback;
+  const mapped: MetricValueFieldsFragment[] = [];
+
+  for (const metric of metricSet) {
+    mapped.push({
+      metric,
+      previous: previous.get(metric) ?? null,
+      value: current.get(metric) ?? null,
+    });
+  }
+
+  return { values: mapped };
+}
+
+/** Reads previous-period group nodes when comparing metrics, else undefined. */
+function readPreviousNodes(
+  answers: readonly CalendarEventsRead[],
+  previousIndex: number | undefined,
+  extras: GroupLevelsQuery["extras"],
+): readonly CalendarGroupFieldsFragment[] | undefined {
+  if (previousIndex === undefined || !extras?.metrics?.length) {
+    return undefined;
+  }
+
+  return answers[previousIndex]?.groupPage?.nodes;
 }
 
 /**

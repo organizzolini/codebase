@@ -61,15 +61,15 @@ export const CALENDAR_NON_TAG_COLUMNS = new Set([
   "number",
 ]);
 
-/**
- * Legacy hyphenated prefix for covered-period fields.
- */
-export const LEGACY_DURING_PREFIX = "during-";
+/** Milliseconds in one UTC calendar day. */
+export const DAY_MILLISECONDS = 86_400_000;
 
-/**
- * Legacy hyphenated prefix for end-edge period fields.
- */
-export const LEGACY_END_PREFIX = "end-";
+/** Page limit for batched day-count and preview calls. */
+export const EXTRA_CALL_LIMIT = 100;
+
+/** Pattern matching derived time-period keys on any edge. */
+export const TIME_KEY_PATTERN =
+  /^(?:(?:end_|during_)?(?:year|month|week|day|weekday|hour)|duration)_.+/u;
 
 /**
  * Printed fragment definitions shared by batched `calendarEvents` requests.

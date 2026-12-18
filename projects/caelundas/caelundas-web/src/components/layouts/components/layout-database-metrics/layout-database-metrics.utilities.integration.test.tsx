@@ -61,10 +61,14 @@ describe("metric layouts", () => {
       ]);
       expect(request?.compareToPrevious).toBe(false);
 
-      const [page] = readServedApi().requests.groupPages;
+      const [page] = readServedApi().requests.calendarEvents;
 
-      expect(page?.grouping?.levels?.length).toBeGreaterThan(0);
-      expect(page?.extras?.metrics).toStrictEqual([...CATALOG.defaults[view]]);
+      expect(page?.grouping?.length).toBeGreaterThan(0);
+      expect(page?.selection).toStrictEqual(
+        expect.arrayContaining(
+          CATALOG.defaults[view].map((metric) => ({ metric })),
+        ),
+      );
     },
     BUILDER_TEST.timeout,
   );
@@ -288,7 +292,9 @@ describe("metric layouts", () => {
       await screen.findAllByTestId(LOADED_TEST_ID[view]);
       // Settled: the groups are read, and then a while passes with no more reads.
       await waitFor(() => {
-        expect(readServedApi().requests.groupPages.length).toBeGreaterThan(0);
+        expect(readServedApi().requests.calendarEvents.length).toBeGreaterThan(
+          0,
+        );
       }, BUILDER_WAIT);
       await act(async () => {
         await new Promise((resolve) => {

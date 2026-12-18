@@ -7,7 +7,7 @@ import {
 } from "../use-group-level-store/calendar-group-store.utilities";
 
 import { EVENTS_READ } from "./use-open-group-loader.constants";
-import { queueRead, settle } from "./use-open-group-loader.utilities";
+import { settle } from "./use-open-group-loader.utilities";
 
 import type {
   Asked,
@@ -18,7 +18,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads what the levels lack: each open group's children and each open leaf's events, once per tree.
+ * Reads what the levels lack: each open group's children and each open leaf's events in one batched request, once per tree.
  */
 export function useOpenGroupLoader(
   input: Readonly<OpenGroupLoaderInput>,
@@ -26,13 +26,12 @@ export function useOpenGroupLoader(
   // 🪝 Hooks
   const asked = useReference<Asked>({
     claimed: new Set<string>(),
-    gate: { active: 0, waiting: [] },
     key: "",
   });
 
   // 🏗 Setup
   const { clear, fail, held, pruneOpenGroups, readers } = input;
-  const { readEvents, readLevels } = readers;
+  const { readOpen } = readers;
   const { key, latest, openKey, store } = held;
 
   // 💪 Handlers
@@ -49,13 +48,12 @@ export function useOpenGroupLoader(
     if (asked.current.key !== key) {
       asked.current = {
         claimed: new Set<string>(),
-        gate: { active: 0, waiting: [] },
         key,
       };
       pruneOpenGroups(toLevelReads(tree.store));
     }
 
-    const { claimed, gate } = asked.current;
+    const { claimed } = asked.current;
 
     const claim = (id: string, what: string): boolean => {
       const isNew = !claimed.has(`${what}\n${id}`);
@@ -70,48 +68,35 @@ export function useOpenGroupLoader(
       countGroupLevels(tree.query.grouping),
     );
     const parents = missing.parents.filter((id) => claim(id, "level"));
+    const events = missing.events.filter((id) => claim(id, "events"));
 
-    if (parents.length > 0) {
-      settle(readLevels({ depth: 1, page: 1, parents }), {
-        clear,
-        fail,
-        key,
-        parents,
-        read: { depth: 1, kind: "levels", page: 1 },
-        release: () => {
-          for (const id of parents) {
-            claimed.delete(`level\n${id}`);
-          }
-        },
-      });
+    if (parents.length === 0 && events.length === 0) {
+      return;
     }
 
-    for (const id of missing.events.filter((id_) => claim(id_, "events"))) {
-      settle(
-        queueRead(gate, async () => readEvents(id)),
-        {
-          clear,
-          fail,
-          key,
-          parents: [id],
-          read: EVENTS_READ,
-          release: () => {
-            claimed.delete(`events\n${id}`);
-          },
-        },
-      );
-    }
-  }, [
-    clear,
-    fail,
-    key,
-    latest,
-    openKey,
-    pruneOpenGroups,
-    readEvents,
-    readLevels,
-    store,
-  ]);
+    const allIds = [...parents, ...events];
+    const read =
+      parents.length > 0
+        ? ({ depth: 1, kind: "levels", page: 1 } as const)
+        : EVENTS_READ;
+
+    settle(readOpen({ events, parents }), {
+      clear,
+      fail,
+      key,
+      parents: allIds,
+      read,
+      release: () => {
+        for (const id of parents) {
+          claimed.delete(`level\n${id}`);
+        }
+
+        for (const id of events) {
+          claimed.delete(`events\n${id}`);
+        }
+      },
+    });
+  }, [clear, fail, key, latest, openKey, pruneOpenGroups, readOpen, store]);
 
   // 🎁 Result
   return {};

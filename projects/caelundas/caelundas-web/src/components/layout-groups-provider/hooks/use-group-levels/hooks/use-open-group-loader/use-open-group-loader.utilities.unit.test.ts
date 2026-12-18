@@ -1,41 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { MAXIMUM_EVENT_READS } from "../use-group-level-store/calendar-group-tree.constants";
+import { settle } from "./use-open-group-loader.utilities";
 
-import { queueRead, settle } from "./use-open-group-loader.utilities";
-
-import type { Gate } from "./use-open-group-loader.types";
 import type { Mock } from "vitest";
 
 describe("use open group loader utilities", () => {
-  describe(queueRead, () => {
-    it("runs a read at once while fewer than the most are running, and frees its slot", async () => {
-      const gate: Gate = { active: 0, waiting: [] };
-
-      await expect(
-        queueRead(gate, vi.fn().mockResolvedValue("read")),
-      ).resolves.toBe("read");
-
-      expect(gate.active).toBe(0);
-    });
-
-    it("holds a read past the most until one running ends", async () => {
-      const gate: Gate = { active: MAXIMUM_EVENT_READS, waiting: [] };
-      const read = vi.fn().mockResolvedValue("late");
-      const waiting = queueRead(gate, read);
-
-      await Promise.resolve();
-
-      expect(read).not.toHaveBeenCalled();
-      expect(gate.waiting).toHaveLength(1);
-
-      gate.waiting.shift()?.();
-
-      await expect(waiting).resolves.toBe("late");
-      expect(gate.active).toBe(MAXIMUM_EVENT_READS - 1);
-    });
-  });
-
   describe(settle, () => {
     const outcome = (): {
       clear: Mock;
