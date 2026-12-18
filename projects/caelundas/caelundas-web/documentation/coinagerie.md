@@ -35,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **brightness**: Glyph for the maximum brightness event, keyed by a bright emoji and drawn from maximum-brightness-icon.svg.
 - **butterfly**: Emoji-keyed icon image, butterfly-icon.png, the calendar shows for one of its event label symbols.
 - **cancer**: Zodiac sign whose ingress event, such as event-sun-ingress-cancer, the filter tests and collections reference by id.
+- **capacity**: Maximum number of batched calendar-event read promises retained in the in-memory LRU cache.
 - **capricorn**: Zodiac sign whose glyph maps to capricorn-icon.svg, which the calendar icon utilities test checks by name.
 - **cardinal**: Modality value for a zodiac sign, one of cardinal, fixed or mutable, offered as a filter value.
 - **cartesian**:
@@ -215,11 +216,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
 - **twin**:
 - **typhon**: Centaur body name that no code in this project uses, so it survives only as a glossary entry.
+- **uncached**: Batched `calendarEvents` call not yet present in `CALENDAR_EVENTS_CACHE`, queued into the single HTTP request.
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
 - **under**:
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
 - **unoffered**:
+- **untyped**: GraphQL AST argument evaluation via `valueFromASTUntyped` in the mocked API handler.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **venusian**: Marker tag of Venus's synodic cycle, drawn with the Venus glyph.
 - **verb**: The word a Start or End row's description uses for its event time, starts or ends.

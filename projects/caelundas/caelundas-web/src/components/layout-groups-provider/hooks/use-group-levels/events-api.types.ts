@@ -1,4 +1,6 @@
 import type {
+  CalendarEventsQueryVariables,
+  CalendarGroupFieldsFragment,
   EventFilterGroupInput,
   EventGroupExtrasInput,
   EventGroupingInput,
@@ -6,10 +8,14 @@ import type {
   EventSelectionInput,
   EventTagFieldsFragment,
   FacetValueFieldsFragment,
+  FilterItemInput,
   GroupPageNodeFieldsFragment,
   MetricGroupFieldsFragment,
   MetricValueFieldsFragment,
   PageInfoFieldsFragment,
+  PaginationInput,
+  SelectionItemInput,
+  SortLevelInput,
 } from "../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 
@@ -38,6 +44,52 @@ export interface CalendarEventRecord {
   start: Date;
   tags: EventTagFieldsFragment[];
   timezone: string;
+}
+
+/**
+ * One `calendarEvents` call's GraphQL variables.
+ */
+export type CalendarEventsCall = CalendarEventsQueryVariables;
+
+/**
+ * Input query accepted when building `calendarEvents` variables.
+ */
+export type CalendarEventsInputQuery = Omit<EventsReadQuery, "days"> & {
+  days?: readonly [string, string] | undefined;
+  extras?: GroupExtras | undefined;
+  metrics?: readonly string[] | undefined;
+  page?: number | PageQuery | undefined;
+  pageSize?: number | undefined;
+  pagination?: PaginationInput | undefined;
+};
+
+/**
+ * Answered `calendarEvents` result: timezone, whole-set values, and page.
+ */
+export interface CalendarEventsRead {
+  eventPage: EventPageRead | null;
+  groupPage: CalendarGroupPageRead | null;
+  timezone: string;
+  values: readonly MetricValueFieldsFragment[];
+}
+
+/**
+ * Narrowed GraphQL variables produced for `calendarEvents`.
+ */
+export interface CalendarEventsVariables {
+  filtering?: FilterItemInput[];
+  grouping?: string[][];
+  pagination?: PaginationInput;
+  selection?: SelectionItemInput[];
+  sorting?: SortLevelInput[];
+}
+
+/**
+ * One page of first-level groups answered by `calendarEvents`.
+ */
+export interface CalendarGroupPageRead {
+  nodes: readonly CalendarGroupFieldsFragment[];
+  page: PageData;
 }
 
 /**

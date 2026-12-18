@@ -1,0 +1,50 @@
+query CalendarEvents(
+  $filtering: [FilterItemInput!]
+  $grouping: [[String!]!]
+  $sorting: [SortLevelInput!]
+  $selection: [SelectionItemInput!]
+  $pagination: PaginationInput
+) {
+  calendarEvents(
+    filtering: $filtering
+    grouping: $grouping
+    sorting: $sorting
+    selection: $selection
+    pagination: $pagination
+  ) {
+    ...CalendarEventsResultFields
+  }
+}
+
+fragment CalendarEventsResultFields on CalendarEventsResult {
+  timezone
+  values {
+    ...MetricValueFields
+  }
+  groupPage {
+    totalCount
+    pageInfo {
+      ...PageInfoFields
+    }
+    nodes {
+      ...CalendarGroupFields
+    }
+  }
+  eventPage {
+    totalCount
+    pageInfo {
+      ...PageInfoFields
+    }
+    nodes {
+      ...CalendarEventFields
+    }
+  }
+}
+
+fragment CalendarGroupFields on CalendarGroup {
+  key
+  label
+  values {
+    ...MetricValueFields
+  }
+}

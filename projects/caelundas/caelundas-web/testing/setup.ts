@@ -9,6 +9,7 @@ import {
 } from "@codebase/interface/testing";
 
 import {
+  CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
   METRICS_CACHE,
@@ -68,6 +69,7 @@ afterEach(async () => {
   await resetGraphqlMockServer();
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.
+  CALENDAR_EVENTS_CACHE.clear();
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
   PAGES_CACHE.clear();

@@ -1,0 +1,402 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { stubFetch } from "@codebase/testing";
+
+import {
+  CACHED_READS,
+  CALENDAR_EVENTS_CACHE,
+} from "../../events-api.constants";
+
+import {
+  readCalendarEvents,
+  toCalendarEventsInput,
+} from "./calendar-events-api.utilities";
+
+import type { CalendarEventsResultFieldsFragment } from "../../../../../../graphql/generated/operations";
+
+const PAGE_INFO = { count: 1, limit: 10, page: 1 };
+
+describe("calendar events api", () => {
+  afterEach(() => {
+    CALENDAR_EVENTS_CACHE.clear();
+    vi.unstubAllEnvs();
+  });
+
+  describe(toCalendarEventsInput, () => {
+    it("maps filtering from days and nested filter rules, stripping tag prefixes and normalizing period ids", () => {
+      expect(
+        toCalendarEventsInput({
+          days: ["2026-03-01", "2026-03-31"],
+          filter: {
+            combinator: "AND",
+            groups: [
+              {
+                combinator: "OR",
+                rules: [
+                  {
+                    filterOperator: "IS_ANY_OF",
+                    negated: true,
+                    path: ["tag:body"],
+                    values: ["tag:body_planet_mars"],
+                  },
+                  {
+                    filterOperator: "HAS_ANY_OF",
+                    path: ["end-month"],
+                    values: ["end-month_2026_03"],
+                  },
+                ],
+              },
+            ],
+            rules: [
+              {
+                filterOperator: "BETWEEN",
+                path: ["date"],
+                values: ["2026-01-01", "2026-01-31"],
+              },
+              {
+                filterOperator: "GT",
+                path: ["duration-minutes"],
+                values: ["60"],
+              },
+              {
+                filterOperator: "CONTAINS",
+                path: ["text"],
+                values: ["ingress"],
+              },
+              {
+                filterOperator: "HAS_ALL_OF",
+                path: ["during-day"],
+                values: ["during-day_2026_03_20"],
+              },
+            ],
+          },
+        }),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          {
+            field: "duration-minutes",
+            operator: "GT",
+            values: ["60"],
+          },
+          {
+            field: "text",
+            operator: "CONTAINS",
+            values: ["ingress"],
+          },
+          {
+            field: "during_day",
+            operator: "HAS_ALL_OF",
+            values: ["during_day_2026_03_20"],
+          },
+          {
+            combinator: "OR",
+            items: [
+              {
+                field: "body",
+                negated: true,
+                operator: "IS_ANY_OF",
+                values: ["body_planet_mars"],
+              },
+              {
+                field: "end_month",
+                operator: "HAS_ANY_OF",
+                values: ["end_month_2026_03"],
+              },
+            ],
+          },
+        ],
+      });
+
+      expect(
+        toCalendarEventsInput({
+          filter: {
+            combinator: "OR",
+            rules: [
+              {
+                filterOperator: "CONTAINS",
+                path: ["text"],
+                values: ["mars"],
+              },
+            ],
+          },
+        }),
+      ).toStrictEqual({
+        filtering: [
+          {
+            combinator: "OR",
+            items: [{ field: "text", operator: "CONTAINS", values: ["mars"] }],
+          },
+        ],
+      });
+
+      expect(toCalendarEventsInput({})).toStrictEqual({});
+    });
+
+    it("maps grouping levels into string arrays with stripped prefixes and normalized period ids", () => {
+      expect(
+        toCalendarEventsInput({
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: {
+            levels: [
+              { field: "tag:body" },
+              { field: "tag:aspect", parent: "tag:aspect_simple" },
+              {
+                field: "tag:*",
+                tags: ["tag:body_planet_mars", "body_luminary_sun"],
+              },
+              { field: "end-month" },
+              { field: "during-day" },
+            ],
+          },
+        }).grouping,
+      ).toStrictEqual([
+        ["body"],
+        ["aspect_simple"],
+        ["body_planet_mars", "body_luminary_sun"],
+        ["end_month"],
+        ["during_day"],
+      ]);
+    });
+
+    it("maps sorting levels, stripping tag prefixes and mapping reserved metric slugs", () => {
+      expect(
+        toCalendarEventsInput({
+          days: ["2026-03-01", "2026-03-31"],
+          sort: [
+            { sortDirection: "ASC", sortKey: "ORDER" },
+            { sortDirection: "DESC", sortKey: "TAG", tag: "tag:body" },
+            { sortDirection: "DESC", sortKey: "COUNT" },
+            { metric: "duration", sortDirection: "ASC", sortKey: "METRIC" },
+          ],
+        }).sorting,
+      ).toStrictEqual([
+        { sortDirection: "ASC", sortKey: "TAG" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "body" },
+        { metric: "count", sortDirection: "DESC", sortKey: "METRIC" },
+        { metric: "duration", sortDirection: "ASC", sortKey: "METRIC" },
+      ]);
+    });
+
+    it("maps selection columns, stripped tags, and metric slugs", () => {
+      expect(
+        toCalendarEventsInput({
+          days: ["2026-03-01", "2026-03-31"],
+          metrics: ["events", "duration"],
+          select: {
+            columns: ["name", "start", "group", "duration"],
+            tags: ["tag:body", "aspect_simple"],
+          },
+        }).selection,
+      ).toStrictEqual([
+        { column: "name" },
+        { column: "start" },
+        { column: "duration" },
+        { tag: "body" },
+        { tag: "aspect_simple" },
+        { metric: "events" },
+        { metric: "duration" },
+      ]);
+    });
+
+    it("maps pagination from pagination, page object, or page/pageSize fields", () => {
+      expect(
+        toCalendarEventsInput({
+          pagination: { limit: 15, page: 4 },
+        }).pagination,
+      ).toStrictEqual({ limit: 15, page: 4 });
+
+      expect(
+        toCalendarEventsInput({
+          days: ["2026-03-01", "2026-03-31"],
+          page: { limit: 25, page: 2 },
+        }).pagination,
+      ).toStrictEqual({ limit: 25, page: 2 });
+
+      expect(
+        toCalendarEventsInput({
+          days: ["2026-03-01", "2026-03-31"],
+          page: 3,
+          pageSize: 50,
+        }).pagination,
+      ).toStrictEqual({ limit: 50, page: 3 });
+    });
+  });
+
+  describe(readCalendarEvents, () => {
+    it("returns empty array without sending an HTTP request when calls is empty", async () => {
+      expect.hasAssertions();
+
+      const stub = stubFetch(Response.json({ data: {} }));
+
+      await expect(readCalendarEvents([])).resolves.toStrictEqual([]);
+      expect(stub).not.toHaveBeenCalled();
+    });
+
+    it("sends three calls in one aliased HTTP request, answers in call order, and caches by input", async () => {
+      expect.hasAssertions();
+
+      const makeResult = (
+        label: string,
+        totalCount: number,
+      ): CalendarEventsResultFieldsFragment => ({
+        eventPage: null,
+        groupPage: {
+          nodes: [{ key: label.toLowerCase(), label, values: [] }],
+          pageInfo: PAGE_INFO,
+          totalCount,
+        },
+        timezone: "America/New_York",
+        values: [{ metric: "events", previous: null, value: totalCount }],
+      });
+      const stub = stubFetch(
+        Response.json({
+          data: {
+            c0: makeResult("First", 1),
+            c1: makeResult("Second", 2),
+            c2: {
+              eventPage: {
+                nodes: [
+                  {
+                    durationMinutes: 60,
+                    end: "2026-03-04T16:20:00.000Z",
+                    groups: [],
+                    id: "e-third",
+                    name: "Third Event",
+                    note: "Details",
+                    start: "2026-03-04T15:20:00.000Z",
+                    startLocalDay: "2026-03-04",
+                    startLocalHour: 10,
+                    tags: [],
+                    timezone: "America/New_York",
+                  },
+                ],
+                pageInfo: PAGE_INFO,
+                totalCount: 1,
+              },
+              groupPage: null,
+              timezone: "America/New_York",
+              values: [],
+            },
+          },
+        }),
+      );
+
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const calls = [
+        { grouping: [["body"]], pagination: { limit: 10, page: 1 } },
+        { grouping: [["aspect"]], pagination: { limit: 10, page: 1 } },
+        { pagination: { limit: 10, page: 1 } },
+      ];
+      const firstRead = await readCalendarEvents(calls);
+
+      expect(stub).toHaveBeenCalledTimes(1);
+
+      const [firstCall, secondCall] = calls;
+
+      if (firstCall === undefined || secondCall === undefined) {
+        throw new Error("Expected calls");
+      }
+
+      const [, init] = stub.mock.calls[0] ?? [];
+      const bodyText = typeof init?.body === "string" ? init.body : "";
+      const body = JSON.parse(bodyText) as {
+        query: string;
+        variables: Record<string, unknown>;
+      };
+
+      expect(body.query).toContain("c0: calendarEvents");
+      expect(body.query).toContain("c1: calendarEvents");
+      expect(body.query).toContain("c2: calendarEvents");
+      expect(firstRead[0]?.groupPage?.nodes[0]?.label).toBe("First");
+      expect(firstRead[1]?.groupPage?.nodes[0]?.label).toBe("Second");
+      expect(firstRead[2]?.eventPage?.events[0]?.start).toStrictEqual(
+        new Date("2026-03-04T15:20:00.000Z"),
+      );
+      expect(firstRead[2]?.eventPage?.page).toStrictEqual({
+        count: 1,
+        limit: 10,
+        page: 1,
+        total: 1,
+      });
+
+      const cachedRead = await readCalendarEvents([secondCall, firstCall]);
+
+      expect(stub).toHaveBeenCalledTimes(1);
+      expect(cachedRead[0]?.groupPage?.nodes[0]?.label).toBe("Second");
+      expect(cachedRead[1]?.groupPage?.nodes[0]?.label).toBe("First");
+    });
+
+    it("deduplicates identical calls inside one batch and evicts oldest cache entries past limit", async () => {
+      expect.hasAssertions();
+
+      const stub = stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [{ metric: "events", previous: null, value: 5 }],
+            },
+          },
+        }),
+      );
+
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const duplicate = { pagination: { limit: 1, page: 1 } };
+      const results = await readCalendarEvents([duplicate, duplicate]);
+
+      expect(stub).toHaveBeenCalledTimes(1);
+      expect(results).toHaveLength(2);
+      expect(results[0]).toStrictEqual(results[1]);
+
+      for (let index = 2; index <= CACHED_READS + 2; index += 1) {
+        CALENDAR_EVENTS_CACHE.set(
+          `extra-${String(index)}`,
+          Promise.resolve({
+            eventPage: null,
+            groupPage: null,
+            timezone: "UTC",
+            values: [],
+          }),
+        );
+      }
+
+      stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [],
+            },
+          },
+        }),
+      );
+
+      await readCalendarEvents([{ pagination: { limit: 2, page: 99 } }]);
+
+      expect(CALENDAR_EVENTS_CACHE.size).toBe(CACHED_READS);
+    });
+
+    it("evicts failed entries from cache so retries ask the API again", async () => {
+      expect.hasAssertions();
+
+      stubFetch(Response.json({ errors: [{ message: "boom" }] }));
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const call = { pagination: { limit: 5, page: 1 } };
+
+      await expect(readCalendarEvents([call])).rejects.toThrow("boom");
+      expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
+    });
+  });
+});

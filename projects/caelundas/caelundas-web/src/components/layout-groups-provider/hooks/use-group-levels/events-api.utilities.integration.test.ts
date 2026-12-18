@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { caelundasApi } from "../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../testing/api/graphql-api";
+import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import { FIXTURE_TAGS } from "../../../../../testing/calendar/calendar-fixture";
 import {
   DatasetDocument,
   EventPageDocument,
@@ -17,6 +19,7 @@ import {
   findFacets,
   queryApi,
 } from "./events-api.utilities";
+import { readCalendarEvents } from "./hooks/use-open-group-loader/calendar-events-api.utilities";
 
 const PAGE = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
@@ -318,5 +321,103 @@ describe("events api", () => {
     await findFacets();
 
     expect(filters).toStrictEqual([DATE_FILTER, null]);
+  });
+
+  it("batches multiple calendarEvents calls through the mocked API with grouping, selection, and filtering", async () => {
+    expect.hasAssertions();
+
+    const api = serveCalendarApi({
+      tags: [
+        ...FIXTURE_TAGS,
+        {
+          hiddenFrom: ["filter", "group"],
+          id: "hidden_tag",
+          name: "Hidden",
+          parentId: null,
+        },
+        {
+          hiddenFrom: ["filter"],
+          id: "group_only_tag",
+          name: "Group Only",
+          parentId: null,
+        },
+      ],
+    });
+    const results = await readCalendarEvents([
+      {
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+        ],
+        grouping: [["body"]],
+        selection: [{ column: "name" }, { tag: "sign" }, { metric: "events" }],
+        sorting: [
+          { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
+        ],
+      },
+      {
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+        ],
+        grouping: [["aspect_simple"]],
+        selection: [{ metric: "events" }],
+      },
+      {
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          {
+            field: "group_only_tag",
+            operator: "IS_NONE_OF",
+            values: ["group_only_tag"],
+          },
+        ],
+        pagination: { limit: 2, page: 1 },
+        selection: [{ column: "start" }, { tag: "body" }],
+      },
+    ]);
+
+    expect(api.requests.calendarEventsBatches).toBe(1);
+    expect(api.requests.calendarEvents).toHaveLength(3);
+    expect(results[0]?.values).toStrictEqual([
+      { metric: "events", previous: null, value: 4 },
+    ]);
+    expect(results[0]?.groupPage?.nodes[0]?.values).toStrictEqual([
+      { metric: "events", previous: null, value: 2 },
+      { metric: "column:name", previous: null, value: 2 },
+      { metric: "tag:sign", previous: null, value: 2 },
+    ]);
+    expect(results[0]?.groupPage?.nodes.some((node) => node.key === null)).toBe(
+      false,
+    );
+    expect(results[1]?.groupPage?.nodes.some((node) => node.key === null)).toBe(
+      true,
+    );
+    expect(results[2]?.eventPage?.events).toHaveLength(2);
+    expect(results[2]?.eventPage?.events[0]?.name).toBe("");
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "hidden_tag",
+              operator: "IS_ANY_OF",
+              values: ["hidden_tag"],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow("isFilterable and isGroupable flags are off");
   });
 });

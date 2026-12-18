@@ -1,10 +1,18 @@
+import { Kind, print } from "graphql";
 import { z } from "zod";
 
+import { CalendarEventsDocument } from "../../../../graphql/generated/operations";
+
 import type {
+  CalendarEventsResultFieldsFragment,
   EventPageQuery,
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { EventsDataset, MetricsData } from "./events-api.types";
+import type {
+  CalendarEventsRead,
+  EventsDataset,
+  MetricsData,
+} from "./events-api.types";
 
 // 🔐 Private Constants
 
@@ -23,9 +31,66 @@ export const responseSchema = z.object({
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
 
+/**
+ * Validates a batched `calendarEvents` data map keyed by alias.
+ */
+export const batchedCalendarEventsSchema = z.record(
+  z.string(),
+  z.custom<CalendarEventsResultFieldsFragment>(),
+);
+
+/**
+ * Event column names accepted by `SelectionItemInput.column`.
+ */
+export const CALENDAR_EVENT_COLUMNS = new Set([
+  "duration",
+  "end",
+  "name",
+  "start",
+]);
+
+/**
+ * Legacy hyphenated prefix for covered-period fields.
+ */
+export const LEGACY_DURING_PREFIX = "during-";
+
+/**
+ * Legacy hyphenated prefix for end-edge period fields.
+ */
+export const LEGACY_END_PREFIX = "end-";
+
+/**
+ * Printed fragment definitions shared by batched `calendarEvents` requests.
+ */
+export const CALENDAR_EVENTS_FRAGMENTS = print({
+  definitions: CalendarEventsDocument.definitions.filter(
+    (definition) => definition.kind === Kind.FRAGMENT_DEFINITION,
+  ),
+  kind: Kind.DOCUMENT,
+});
+
+/**
+ * GraphQL argument names and input types for aliased `calendarEvents` calls.
+ */
+export const CALENDAR_ARGUMENT_SPECS: readonly (readonly [
+  "filtering" | "grouping" | "pagination" | "selection" | "sorting",
+  string,
+])[] = [
+  ["filtering", "[FilterItemInput!]"],
+  ["grouping", "[[String!]!]"],
+  ["sorting", "[SortLevelInput!]"],
+  ["selection", "[SelectionItemInput!]"],
+  ["pagination", "PaginationInput"],
+];
+
 // Enough recent windows to step back and forth through a few months, or
 // views, without reading any of them twice.
 export const CACHED_READS = 24;
+
+export const CALENDAR_EVENTS_CACHE = new Map<
+  string,
+  Promise<CalendarEventsRead>
+>();
 
 export const CONSTANTS_CACHE = new Map<string, Promise<EventsDataset | null>>();
 

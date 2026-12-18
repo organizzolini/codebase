@@ -3,12 +3,14 @@ import { HttpResponse } from "msw";
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
 import {
+  CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
   METRICS_CACHE,
   PAGES_CACHE,
 } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import {
+  CalendarEventsDocument,
   DatasetDocument,
   EventPageDocument,
   EventsDocument,
@@ -29,12 +31,17 @@ import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 import { DERIVED_FACETS } from "../calendar-builders";
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "../calendar-fixture";
 
+import {
+  answerCalendarEvents,
+  extractCalendarEventsCalls,
+} from "./calendar-events-api";
 import { answerGroupEvents, answerGroupPages } from "./calendar-group-pages";
 import { buildGroupTree } from "./calendar-group-tree";
 import { orderFixtureEvents } from "./calendar-sort";
 
 import type { EventGroupNode } from "../../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
+  CalendarEventsQueryVariables,
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupLevelInput,
@@ -79,6 +86,8 @@ export interface CalendarApi {
   };
   recover: () => void;
   requests: {
+    calendarEvents: CalendarEventsQueryVariables[];
+    calendarEventsBatches: number;
     catalog: number;
     eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
@@ -203,6 +212,7 @@ interface GroupKey {
  * the requests count the loads.
  */
 export function forgetCachedReads(): void {
+  CALENDAR_EVENTS_CACHE.clear();
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
   METRICS_CACHE.clear();
@@ -288,6 +298,8 @@ export function serveCalendarApi(
       failure = undefined;
     },
     requests: {
+      calendarEvents: [],
+      calendarEventsBatches: 0,
       catalog: 0,
       eventPages: [],
       events: [],
@@ -308,8 +320,55 @@ export function serveCalendarApi(
       ? HttpResponse.json({ data: data() })
       : HttpResponse.json({ errors: [{ message: failure }] });
   };
+  const handleCalendarEvents = async (
+    query: string,
+    variables: Record<string, unknown>,
+  ): Promise<Response | undefined> => {
+    const calls = extractCalendarEventsCalls(query, variables);
+
+    if (calls.length === 0) {
+      return undefined;
+    }
+
+    api.requests.calendarEventsBatches += 1;
+
+    for (const call of calls) {
+      api.requests.calendarEvents.push(call.variables);
+    }
+
+    if (api.requests.calendarEventsBatches > 1 && (options.delay ?? 0) > 0) {
+      await new Promise((resolve) => {
+        setTimeout(resolve, options.delay);
+      });
+    }
+
+    if (options.hang === true) {
+      await new Promise(() => {});
+    }
+
+    if (failure !== undefined) {
+      return HttpResponse.json({ errors: [{ message: failure }] });
+    }
+
+    try {
+      const data: Record<string, unknown> = {};
+
+      for (const call of calls) {
+        data[call.alias] = answerCalendarEvents(events, tree, call.variables);
+      }
+
+      return HttpResponse.json({ data });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+
+      return HttpResponse.json({ errors: [{ message }] });
+    }
+  };
 
   serveGraphqlApi(
+    caelundasApi.query(CalendarEventsDocument, async ({ query, variables }) =>
+      handleCalendarEvents(query, variables),
+    ),
     caelundasApi.query(DatasetDocument, async () =>
       answer(() => ({ dataset: summarize(events) })),
     ),
@@ -488,6 +547,9 @@ export function serveCalendarApi(
         skyfield: (options.skyfield ?? drawBareSky)(variables.input),
       }));
     }),
+    caelundasApi.operation(async ({ query, variables }) =>
+      handleCalendarEvents(query, variables),
+    ),
   );
   served = api;
 
