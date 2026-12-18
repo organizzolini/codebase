@@ -9,11 +9,13 @@ import { DATABASE_PROJECT } from "./database.constants";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
-import { AggregateMarker } from "./modules/meanderaw-database-aggregates/aggregate-marker.entities";
-import { CharacteristicPairCount } from "./modules/meanderaw-database-aggregates/characteristic-pair-count.entities";
-import { CharacteristicShapeCount } from "./modules/meanderaw-database-aggregates/characteristic-shape-count.entities";
-import { CharacteristicValueCount } from "./modules/meanderaw-database-aggregates/characteristic-value-count.entities";
-import { ShapeCount } from "./modules/meanderaw-database-aggregates/shape-count.entities";
+import {
+  AggregateMarker,
+  CharacteristicPairCount,
+  CharacteristicShapeCount,
+  CharacteristicValueCount,
+  ShapeCount,
+} from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
 
 // 🔐 Private Constants
 

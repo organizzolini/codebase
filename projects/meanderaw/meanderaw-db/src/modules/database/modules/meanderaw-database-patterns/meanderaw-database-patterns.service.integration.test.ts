@@ -5,22 +5,21 @@ import {
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
 
-import { characteristicRecords } from "../../../testing/characteristics";
-import { meanderRecord } from "../../../testing/meanders";
+import { characteristicRecords } from "../../../../../testing/characteristics";
+import { meanderRecord } from "../../../../../testing/meanders";
+import { MEANDERAW_DATABASE_MIGRATIONS } from "../../data-source.constants";
+import { DatabaseModule } from "../../database.module";
+import { DatabaseService } from "../../database.service";
+import { Meander } from "../meander/meander.entities";
 
-import { MEANDERAW_DATABASE_MIGRATIONS } from "./data-source.constants";
-import { DatabaseModule } from "./database.module";
-import { DatabaseService } from "./database.service";
-import { Meander } from "./modules/meander/meander.entities";
+import { MeanderawDatabasePatternsService } from "./meanderaw-database-patterns.service";
 
 // 🧪 Tests
 
 /**
- * Drives `DatabaseService`'s pattern queries — how many rows each
- * pattern characteristic holds for, and those rows a batch at a time —
- * against a real Postgres database `startDatabaseTestingModule` boots,
- * beside `database.service.integration.test.ts`, which covers the
- * rest of the service. They live apart so neither file outgrows the line cap.
+ * Drives `MeanderawDatabasePatternsService` through `DatabaseService` — how many
+ * rows each pattern characteristic holds for, and those rows a batch at a time —
+ * against a real Postgres database `startDatabaseTestingModule` boots.
  */
 /** The characteristics these cases hold, registered before any row is written. */
 const CATALOG_KEYS = [
@@ -37,7 +36,7 @@ const CATALOG_KEYS = [
   "isWhirl",
 ];
 
-describe(DatabaseService, () => {
+describe(MeanderawDatabasePatternsService, () => {
   let database: DatabaseTestingModule;
   let service: DatabaseService;
 
