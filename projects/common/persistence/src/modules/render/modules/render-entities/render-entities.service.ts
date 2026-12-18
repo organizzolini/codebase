@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
 
-import { generatedEdgeOf } from "./render-entities-generated.utilities";
+import { generatedEdgeOf } from "./modules/render-entities-generated/render-entities-generated.utilities";
 import {
   COMMAND_OF_KIND,
   DECORATOR_OF_KIND,

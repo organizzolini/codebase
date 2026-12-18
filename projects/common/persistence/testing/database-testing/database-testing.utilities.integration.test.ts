@@ -2,12 +2,12 @@ import { ConfigService } from "@nestjs/config";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { postgresEnvironmentSchema } from "../../src/modules/postgresql/postgresql.utilities";
-import { FixtureDatabaseModule } from "../fixtures/fixture-persistence.module";
+import { postgresEnvironmentSchema } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import { CreateWidgets1767225600000 } from "../fixtures/migrations/1767225600000-create-widgets";
 import { Widget } from "../fixtures/widget.entities";
 
 import { startDatabaseTestingModule } from "./database-testing.utilities";
+import { FixtureDatabaseModule } from "./fixtures/fixture-persistence.module";
 import { SAMPLE_GREETING } from "./fixtures/sample-greeting.constants";
 import { SampleGreetingModule } from "./fixtures/sample-greeting.module";
 import { SampleWidgetsModule } from "./fixtures/sample-widgets.module";

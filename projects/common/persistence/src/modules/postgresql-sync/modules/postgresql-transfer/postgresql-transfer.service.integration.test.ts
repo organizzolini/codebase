@@ -17,7 +17,7 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../../../../testing/fixture-persistence";
+} from "../../../../../testing/fixtures/fixture-persistence";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "../../../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
@@ -31,7 +31,7 @@ import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgre
 
 import { PostgresqlTransferService } from "./postgresql-transfer.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
 import type { PostgresqlTransferPlan } from "./postgresql-transfer.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

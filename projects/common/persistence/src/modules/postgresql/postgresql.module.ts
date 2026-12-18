@@ -1,9 +1,10 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
+import { PostgresqlConnectionModule } from "./modules/postgresql-connection/postgresql-connection.module";
+import { openDataSource } from "./modules/postgresql-connection/postgresql-connection.utilities";
 import { DATABASE_OPTIONS } from "./postgresql.constants";
 import { PostgresqlService } from "./postgresql.service";
-import { openDataSource } from "./postgresql.utilities";
 
 import type { PostgresqlModuleOptions } from "./postgresql.types";
 import type { DynamicModule } from "@nestjs/common";
@@ -21,8 +22,8 @@ import type { DynamicModule } from "@nestjs/common";
  */
 @Module({
   controllers: [],
-  exports: [PostgresqlService],
-  imports: [],
+  exports: [PostgresqlConnectionModule, PostgresqlService],
+  imports: [PostgresqlConnectionModule],
   providers: [PostgresqlService],
 })
 export class PostgresqlModule {

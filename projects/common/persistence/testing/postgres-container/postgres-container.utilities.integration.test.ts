@@ -1,7 +1,7 @@
 import { DataSource } from "typeorm";
 import { describe, expect, it } from "vitest";
 
-import { postgresDataSourceOptions } from "../../src/modules/postgresql/postgresql.utilities";
+import { postgresDataSourceOptions } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import { CreateWidgets1767225600000 } from "../fixtures/migrations/1767225600000-create-widgets";
 
 import { POSTGRES_CONTAINER_IMAGES } from "./postgres-container.constants";

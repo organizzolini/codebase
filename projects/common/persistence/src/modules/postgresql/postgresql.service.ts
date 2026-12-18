@@ -1,13 +1,13 @@
 import { Inject, Injectable, Optional } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { DATABASE_OPTIONS, MigrationFailedError } from "./postgresql.constants";
 import {
   postgresConnection,
   postgresDataSourceOptions,
   postgresEnvironmentKeys,
   withGeneratedEntities,
-} from "./postgresql.utilities";
+} from "./modules/postgresql-connection/postgresql-connection.utilities";
+import { DATABASE_OPTIONS, MigrationFailedError } from "./postgresql.constants";
 
 import type {
   PostgresConnection,

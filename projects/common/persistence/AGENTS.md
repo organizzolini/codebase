@@ -31,6 +31,7 @@ already depend on it; lexico-db gains it only transitively.
 ```text
 src/
   index.ts                          # Public API, the library only
+  persistence.constants.ts          # CommandFactory logger and error handler options
   persistence.main.ts               # The command line's entry point
   persistence.module.ts             # MainModule: the command line's root, not PostgresqlModule
   persistence.repl.ts               # NestJS REPL over MainModule
@@ -40,12 +41,13 @@ src/
       postgresql.module.ts            # PostgresqlModule.forRoot over TypeOrmModule.forRootAsync
       postgresql.service.ts           # The TypeORM options factory forRoot hands TypeORM
       postgresql.types.ts
-      postgresql.utilities.ts         # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/base-entities/        # identifiable → creatable → updatable → deletable
+      modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
-      postgresql-container.*.ts       # startPostgresContainer, the testing entry's harness
-    postgresql-export/              # The postgresql-export command: options, plan, dry run, atomic write
-    postgresql-import/              # The postgresql-import command: options, plan, --clean (no prompt), dry run
+    postgresql-erd/                 # The postgresql-erd command and module
+      modules/postgresql-erd-model/   # PostgresqlErdModelService (exported as PostgresqlErdService): reads TypeORM entity metadata into the validated ERD model
+      modules/postgresql-erd-render/  # Renders the ERD model as Mermaid and splices it between Markdown anchors
+      modules/postgresql-erd-sections/  # Groups ERD tables into sections
     postgresql-sync/                # The postgresql-sync command: --source and --target, each local, production, or staging
       modules/postgresql-merge/     # Matches rows on the `<table>_natural_key` index (else the primary key), translates child foreign keys through each parent's source-to-target id map, upserts through JSON, in one transaction, deleting none
         modules/postgresql-merge-catalog/  # Reads both sides' columns and match key, refuses an unusable natural key
@@ -56,29 +58,35 @@ src/
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
     graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
+      modules/postgresql-credentials/
+      modules/postgresql-dump/
+      modules/postgresql-export/    # The postgresql-export command: options, plan, dry run, atomic write
+      modules/postgresql-import/    # The postgresql-import command: options, plan, --clean (no prompt), dry run
+      modules/postgresql-tables/
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
       modules/render-command/       # RenderCommandService: the run flow every drawing command shares
-      modules/render-entities/      # @DirectedAcyclicGraph, @Graph (two forms), the endpoint and reverse-relation decorators, the generated edge entity; globs to entity classes; the @Tree pick
+        modules/render-tree-data/   # The render-tree-data command: draws a @Tree entity
+          modules/render-trees/     # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
+        modules/render-directed-acyclic-graph-data/  # The render-directed-acyclic-graph-data command: refuses a @Graph entity
+        modules/render-graph-data/  # The render-graph-data command: refuses a @DirectedAcyclicGraph entity
+      modules/render-entities/      # @DirectedAcyclicGraph, @Graph (two forms), the endpoint and reverse-relation decorators; globs to entity classes; the @Tree pick
+        modules/render-entities-generated/  # The generated edge entity, reverse relations, and decorator metadata records up the class chain
       modules/render-options/       # Options every drawing command shares: connection, filter, sort, paging, caps, outputs
       modules/render-edges/         # Reads an edge table, finds roots and cycles, then pages and caps the edges
       modules/render-nodes/         # Reads the labels of only the drawn nodes and owners, and relabels them through the edge's relations
       modules/render-mermaid/       # Pure renderer: a graph model to Mermaid text, with its limit warnings
-      modules/render-tree-data/     # The render-tree-data command: draws a @Tree entity
-        modules/render-trees/       # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
-      modules/render-directed-acyclic-graph-data/      # The render-directed-acyclic-graph-data command: refuses a @Graph entity
-      modules/render-graph-data/    # The render-graph-data command: refuses a @DirectedAcyclicGraph entity
     typeorm-migration-sql/          # The typeorm-migration-sql command: check or write each migration's SQL
 testing/
   index.ts                          # The @codebase/persistence/testing entry
-  persistence-testing.*.ts          # startDatabaseTestingModule, the entry's Nest helper
   command-line-runner.ts            # runCliCommandLine: argv through the real nest-commander runner
-  fixture-persistence.ts            # A migrated container for the command line's integration tests
-  fixtures/                         # Entities and the widgets and parts migrations several suites share
+  database-testing/                 # startDatabaseTestingModule, the entry's Nest helper, and its sample fixtures
+  fixtures/                         # Entities, migrations, and fixture-persistence.ts (a migrated container for integration tests)
   fixtures/postgresql-erd/          # The postgresql-erd suites' entities (external/ holds the chain of external references)
-  database-testing/fixtures/        # The sample modules and service only startDatabaseTestingModule's test boots
-  natural-key/fixtures/             # The expectNaturalKeys test's entities (invalid/ holds the ones it rejects)
+  natural-key/                      # expectNaturalKeys and its entity fixtures (invalid/ holds the ones it rejects)
+  postgres-container/               # startPostgresContainer, the testing entry's harness
   fixtures/graphs/, fixtures/trees/ # @DirectedAcyclicGraph and @Graph edge entities (graphs/generated/ for the generated form), and @Tree entities, for the drawing commands
-  setup.ts, mocks.ts                # Vitest setup and mocks
+  scenarios/                        # Entry bootstrap unit tests and postgresql-export, postgresql-import (clean/ for --clean), and render CLI scenarios
+  mocks.ts                          # Vitest mocks
 ```
 
 ## Infrastructure

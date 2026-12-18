@@ -229,4 +229,36 @@ describe(RenderMermaidService, () => {
       ).toThrow('Edge source "gone" is not a node');
     });
   });
+
+  it("delegates single and multi-page markdown rendering to sections", async () => {
+    const { instance } = await buildTestingModule(RenderMermaidService, {
+      providers: [RenderMermaidFlowchartService, RenderMermaidSectionsService],
+    });
+    const rendering = {
+      diagram: "flowchart LR",
+      language: "mermaid",
+      warnings: [],
+    } as const;
+
+    expect(instance.renderGraphMarkdown(rendering)).toBe(
+      "```mermaid\nflowchart LR\n```\n",
+    );
+    expect(instance.renderGraphPagesMarkdown([rendering], [])).toBe(
+      "```mermaid\nflowchart LR\n```\n",
+    );
+    expect(
+      instance.renderGraphPagesMarkdown(
+        [
+          {
+            ...rendering,
+            sections: [
+              { diagram: "flowchart LR", titles: ["Alpha"] },
+              { diagram: "flowchart LR", titles: ["Beta"] },
+            ],
+          },
+        ],
+        [],
+      ),
+    ).toContain("[Alpha](#alpha) · [Beta](#beta)");
+  });
 });

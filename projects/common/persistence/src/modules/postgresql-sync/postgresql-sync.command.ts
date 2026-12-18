@@ -3,7 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { postgresConnection } from "../postgresql/postgresql.utilities";
+import { postgresConnection } from "../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
 import { PostgresqlTransferService } from "./modules/postgresql-transfer/postgresql-transfer.service";
 import {

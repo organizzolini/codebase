@@ -10,9 +10,9 @@ export type {
   GraphRepository,
 } from "./modules/graph-repository/graph-repository.types";
 export { createGraphRepository } from "./modules/graph-repository/graph-repository.utilities";
+export { PostgresqlErdModelService as PostgresqlErdService } from "./modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service";
 export { POSTGRESQL_ERD_MODEL_SCHEMA } from "./modules/postgresql-erd/postgresql-erd.constants";
 export { PostgresqlErdModule } from "./modules/postgresql-erd/postgresql-erd.module";
-export { PostgresqlErdService } from "./modules/postgresql-erd/postgresql-erd.service";
 export type {
   PostgresqlErdEntityClass,
   PostgresqlErdEntityDetails,
@@ -24,6 +24,16 @@ export {
   PostgresqlIdentifiableEntity,
   PostgresqlUpdatableEntity,
 } from "./modules/postgresql/modules/base-entities/base-entities.entities";
+export {
+  createDataSource,
+  postgresConnection,
+  postgresDataSourceOptions,
+  postgresEnvironment,
+  postgresEnvironmentKey,
+  postgresEnvironmentKeys,
+  postgresEnvironmentSchema,
+  refreshMaterializedViews,
+} from "./modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 export {
   EMOJI_CHECK_EXPRESSION,
   EMOJI_CHECK_NAME,
@@ -84,20 +94,10 @@ export type {
   PostgresqlOptions,
 } from "./modules/postgresql/postgresql.types";
 export {
-  createDataSource,
-  postgresConnection,
-  postgresDataSourceOptions,
-  postgresEnvironment,
-  postgresEnvironmentKey,
-  postgresEnvironmentKeys,
-  postgresEnvironmentSchema,
-  refreshMaterializedViews,
-} from "./modules/postgresql/postgresql.utilities";
-export {
   GraphIncomingEdges,
   GraphOutgoingEdges,
   withGeneratedEdges,
-} from "./modules/render/modules/render-entities/render-entities-generated.utilities";
+} from "./modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 export { RenderEntitiesEdgeError as GraphEdgeError } from "./modules/render/modules/render-entities/render-entities.constants";
 export type {
   GraphEdgeKind,
