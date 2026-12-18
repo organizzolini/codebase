@@ -1,4 +1,4 @@
-import type { GroupPageRead } from "../../../use-kept-groups/events-api.types";
+import type { GroupPageRead } from "../../../../../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 

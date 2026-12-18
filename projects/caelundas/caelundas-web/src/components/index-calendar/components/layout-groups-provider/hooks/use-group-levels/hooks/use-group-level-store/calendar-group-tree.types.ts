@@ -4,7 +4,7 @@ import type {
   GroupNodeRead,
   LoadedGroup,
   PageData,
-} from "../../../use-kept-groups/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 

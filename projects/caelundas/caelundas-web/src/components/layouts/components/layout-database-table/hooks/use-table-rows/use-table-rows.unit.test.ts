@@ -5,12 +5,12 @@ import { INITIAL_LAYOUT_GROUPS } from "../../../../../index-calendar/components/
 
 import { useTableRows } from "./use-table-rows";
 
-import type { UseGroupLevelsResult } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
+import type { UseGroupLevelsResult } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsAction } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type {
   UseTableRowsData,

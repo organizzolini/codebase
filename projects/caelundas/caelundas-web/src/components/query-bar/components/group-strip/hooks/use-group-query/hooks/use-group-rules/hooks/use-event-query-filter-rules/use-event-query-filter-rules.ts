@@ -1,4 +1,4 @@
-import type { EventQueryPick } from "../../../../../../../../../layouts/components/event-menu/event-menu.types";
+import type { EventQueryPick } from "../../../../../../../../../index-calendar/components/event-menu/event-menu.types";
 import type {
   EventFilterNode,
   EventFilterQuery,

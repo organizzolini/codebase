@@ -6,12 +6,12 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.constants";
+import { DEFAULT_CALENDAR_SYMBOLS } from "../../../index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { isComparable } from "../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { useGroupQuery } from "../../components/group-strip/hooks/use-group-query/use-group-query";
-import { useDisplayQuery } from "../../components/layout-strip/hooks/use-layout-parameters/hooks/use-display-query/use-display-query";
-import { useLayoutQuery } from "../../components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { isMetricLayout } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { useDisplayQuery } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-display-query/use-display-query";
+import { useLayoutQuery } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
+import { isMetricLayout } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import { useDisplaySky } from "./hooks/use-display-sky/use-display-sky";
 import {
@@ -22,7 +22,7 @@ import {
   SYMBOL_CHOICES,
 } from "./use-display-strip.constants";
 
-import type { CalendarSymbols } from "../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.types";
+import type { CalendarSymbols } from "../../../index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { QueryMenuInput } from "../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
 import type { QueryMenuModel } from "../../components/query-strip/query-strip.types";
 import type {

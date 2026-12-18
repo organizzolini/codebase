@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type { GanttOccurrence } from "@codebase/presentation";
 import type { ReactNode } from "react";

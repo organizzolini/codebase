@@ -4,10 +4,10 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { QueryFacetButton } from "../../../../../query-facet-button/query-facet-button";
 import { QUERY_STRIP_MENU_CLASS_NAME } from "../../../../query-strip.constants";
-import { QueryFacetButton } from "../../../query-facet-button/query-facet-button";
 
-import type { QueryFacetButtonProperties } from "../../../query-facet-button/query-facet-button";
+import type { QueryFacetButtonProperties } from "../../../../../query-facet-button/query-facet-button";
 import type { ReactNode } from "react";
 
 // 🔖 Type

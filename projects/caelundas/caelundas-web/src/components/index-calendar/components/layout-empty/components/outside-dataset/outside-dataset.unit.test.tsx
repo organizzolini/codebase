@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OutsideDataset } from "./outside-dataset";
 
-import type { EventsDataset } from "../../../layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { EventsDataset } from "../../../../../calendar-frame/events-api.types";
 
 const DATASET: EventsDataset = {
   count: 2,

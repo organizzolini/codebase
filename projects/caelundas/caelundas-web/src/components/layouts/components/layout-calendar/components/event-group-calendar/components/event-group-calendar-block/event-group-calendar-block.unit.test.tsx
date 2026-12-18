@@ -8,7 +8,7 @@ import {
 
 import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const GROUPING = [{ field: "tag:*", tags: ["a"] }, { field: "tag:s" }];
 

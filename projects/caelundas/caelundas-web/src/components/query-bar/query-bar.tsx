@@ -2,21 +2,18 @@ import { useMemo } from "react";
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
-import { DisplayStrip } from "./components/layout-strip/display-strip";
-import { LayoutStrip } from "./components/layout-strip/layout-strip";
-import { PageStrip } from "./components/page-strip/page-strip";
+import { LayoutStrips } from "./components/layout-strips/layout-strips";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
-import { ViewStrip } from "./components/view-strip/view-strip";
 import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
 import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
-import type { PageData } from "../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { PageData } from "../calendar-frame/events-api.types";
 import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
 import type { EventFilterQuery } from "./components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { LayoutName } from "./components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { ResolvedView } from "./components/view-strip/view-strip.types";
+import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { ResolvedView } from "./components/layout-strips/components/view-strip/view-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -64,21 +61,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       className={className}
       data-testid="query-bar"
     >
-      <LayoutStrip
-        className="contents"
-        layout={layout}
-      />
-      <DisplayStrip
-        className="contents"
-        layout={layout}
-      />
-      <ViewStrip
+      <LayoutStrips
         className="contents"
         effectiveFilter={effectiveFilter}
         facets={facets}
-      />
-      <PageStrip
-        className="contents"
         layout={layout}
         page={page}
       />

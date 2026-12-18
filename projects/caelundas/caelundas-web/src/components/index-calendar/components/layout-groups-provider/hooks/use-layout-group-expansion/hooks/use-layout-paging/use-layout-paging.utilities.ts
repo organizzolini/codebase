@@ -1,4 +1,4 @@
-import type { LoadedGroup } from "../../../use-kept-groups/events-api.types";
+import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutPagingProperties } from "./use-layout-paging.types";
 
 // 🌎 Public Functions

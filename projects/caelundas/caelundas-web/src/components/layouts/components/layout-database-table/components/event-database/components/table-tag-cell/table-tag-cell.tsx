@@ -1,9 +1,9 @@
-import { Pill } from "../../../../../event-row/components/tag-pills/components/pill/pill";
-import { usePill } from "../../../../../event-row/components/tag-pills/hooks/use-pill/use-pill";
+import { usePill } from "../../../../../../hooks/use-pill/use-pill";
+import { Pill } from "../../../../../pill/pill";
 import { useTable } from "../../../../hooks/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

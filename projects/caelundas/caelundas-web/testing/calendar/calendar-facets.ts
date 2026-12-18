@@ -1,4 +1,4 @@
-import { findFacets } from "../../src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities";
+import { findFacets } from "../../src/components/calendar-frame/events-api.utilities";
 
 import { serveCalendarApi } from "./calendar-api/calendar-api";
 

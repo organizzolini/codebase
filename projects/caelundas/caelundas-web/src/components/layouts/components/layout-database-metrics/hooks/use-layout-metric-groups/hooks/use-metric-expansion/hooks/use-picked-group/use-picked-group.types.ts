@@ -1,4 +1,4 @@
-import type { MetricGroup } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricGroup } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { PickedGroup } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 
 // 🏷️ Types

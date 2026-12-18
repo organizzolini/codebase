@@ -5,14 +5,14 @@ import { buildGroupTree } from "../../../../../../../testing/calendar/calendar-a
 import { groupKey } from "../../../../../../../testing/calendar/calendar-builders";
 import { EventPageDocument } from "../../../../../../graphql/generated/operations";
 import {
-  createEventGroupFields,
-  getDefaultGrouping,
-} from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
   findFacets,
   queryApi,
   withDateRule,
-} from "../use-kept-groups/events-api.utilities";
+} from "../../../../../calendar-frame/events-api.utilities";
+import {
+  createEventGroupFields,
+  getDefaultGrouping,
+} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type {
   EventGroupLevelInput,

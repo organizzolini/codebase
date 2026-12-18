@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useVirtualWindow } from "../../../../../../components/event-cluster-dialog/components/virtual-list/hooks/use-virtual-window/use-virtual-window";
+import { useVirtualWindow } from "../../../../../../../event-row-list/components/virtual-list/hooks/use-virtual-window/use-virtual-window";
 
 import { TIMELINE_OVERSCAN } from "./use-window-rows.constants";
 

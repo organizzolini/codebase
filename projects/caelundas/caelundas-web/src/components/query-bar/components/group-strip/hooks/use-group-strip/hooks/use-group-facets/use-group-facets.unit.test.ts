@@ -7,7 +7,7 @@ import {
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useFacetTree } from "../../../../../../hooks/use-facet-tree/use-facet-tree";
-import { useQueryStripFacet } from "../../../../../query-strip/components/query-strip-facet/hooks/use-query-strip-facet/use-query-strip-facet";
+import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useGroupStripReplace } from "../use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "../use-group-strip-runs/use-group-strip-runs";

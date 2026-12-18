@@ -2,17 +2,17 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../graphql/generated/operations";
-import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { LayoutName } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { ResolvedView } from "../query-bar/components/view-strip/view-strip.types";
-import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type {
   CalendarEventRecord,
   DateSpan,
   EventsDataset,
   PageData,
-} from "./components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { LoadedMetrics } from "./components/metric-catalog-provider/calendar-metrics.types";
+} from "../calendar-frame/events-api.types";
+import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { LayoutName } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { ResolvedView } from "../query-bar/components/layout-strips/components/view-strip/view-strip.types";
+import type { LoadedMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
+import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
 // 🏷️ Types
 

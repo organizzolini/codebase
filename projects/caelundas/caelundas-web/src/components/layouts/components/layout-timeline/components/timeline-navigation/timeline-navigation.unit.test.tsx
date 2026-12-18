@@ -5,7 +5,7 @@ import { Gantt } from "@codebase/presentation";
 
 import { TimelineNavigation } from "./timeline-navigation";
 
-import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 /**

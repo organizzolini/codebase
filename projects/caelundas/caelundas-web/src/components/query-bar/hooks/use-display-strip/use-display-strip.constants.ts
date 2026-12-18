@@ -10,7 +10,7 @@ import {
   STAR_SLIDERS,
 } from "./hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
 
-import type { CalendarSymbols } from "../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.types";
+import type { CalendarSymbols } from "../../../index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { DisplayBranch } from "./use-display-strip.types";
 import type { LucideIcon } from "lucide-react";
 

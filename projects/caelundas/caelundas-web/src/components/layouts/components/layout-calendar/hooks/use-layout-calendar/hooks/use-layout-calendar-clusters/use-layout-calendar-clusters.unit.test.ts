@@ -6,13 +6,13 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 import {
   isOpenAt,
   setOpenAt,
-} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { LayoutName } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutCalendarClustersProperties } from "./use-layout-calendar-clusters.types";
 
 const NO_FIELDS: UseLayoutCalendarClustersProperties["fields"] = [];

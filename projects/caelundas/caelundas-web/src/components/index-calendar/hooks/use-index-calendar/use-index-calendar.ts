@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from "react";
 
 import { parseAllDayMode } from "../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.constants";
-import { parseCalendarDate } from "../../../layouts/hooks/use-calendar-days/calendar-days.utilities";
-import { createEventGroupFields } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useSortQuery } from "../../../query-bar/components/sort-strip/hooks/use-sort-query/use-sort-query";
+import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/event-glyphs/calendar-symbols.constants";
+import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type {

@@ -2,7 +2,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import { createEventGroupFields } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import {
   mergeDormantGroups,
@@ -15,7 +15,7 @@ import type {
   FacetFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
-import type { QueryParameters } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { QueryParameters } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { EventGroupField } from "./event-groups.types";
 import type { UseGroupRulesResult } from "./hooks/use-group-rules/use-group-rules.types";
 import type {

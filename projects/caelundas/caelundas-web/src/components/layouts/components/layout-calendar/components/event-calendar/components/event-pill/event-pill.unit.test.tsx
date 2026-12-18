@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CalendarSymbolsContext } from "../../../../../tag-lead/components/event-glyphs/calendar-symbols.constants";
+import { CalendarSymbolsContext } from "../../../../../../../index-calendar/components/event-glyphs/calendar-symbols.constants";
 
 import { EventPill } from "./event-pill";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const EVENT: CalendarEventRecord = {
   color: null,

@@ -4,7 +4,7 @@ import { useEventLabel } from "../../../../../../../layout-timeline/hooks/use-ev
 
 import { MINUTE_MILLISECONDS } from "./use-calendar-loader.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseCalendarLoaderResult } from "./use-calendar-loader.types";
 import type { CalendarEvent } from "@codebase/presentation";
 

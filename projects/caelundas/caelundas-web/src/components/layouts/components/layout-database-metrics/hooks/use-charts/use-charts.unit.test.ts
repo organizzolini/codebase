@@ -15,7 +15,7 @@ import type { MetricFieldsFragment } from "../../../../../../graphql/generated/o
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 const {

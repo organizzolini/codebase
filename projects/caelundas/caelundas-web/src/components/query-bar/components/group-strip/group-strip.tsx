@@ -4,7 +4,7 @@ import { useGroupStrip } from "./hooks/use-group-strip/use-group-strip";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../filter-strip/hooks/use-filter-query/event-filters.types";
-import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 import type { ReactNode } from "react";
 

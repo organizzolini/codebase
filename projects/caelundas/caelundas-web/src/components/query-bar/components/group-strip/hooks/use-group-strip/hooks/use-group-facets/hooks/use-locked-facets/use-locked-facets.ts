@@ -1,11 +1,11 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../../../../../../../layouts/components/tag-lead/components/tag-icon/tag-icon";
-import { useLayoutQuery } from "../../../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
+import { TagIcon } from "../../../../../../../../../index-calendar/components/tag-icon/tag-icon";
+import { useLayoutQuery } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import {
   DEFAULT_TIMELINE_SCALE,
   LAYOUT_LABELS,
-} from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.constants";
+} from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import {
   DERIVED_PERIOD_ICONS,
   DERIVED_PERIOD_LABELS,
@@ -16,7 +16,7 @@ import {
   LOCKED_TIMELINE_GROUPS,
 } from "./use-locked-facets.constants";
 
-import type { LayoutName } from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QueryFacetModel } from "../../../../../../../query-strip/query-strip.types";
 import type { DerivedPeriodId } from "../../../../../use-group-query/event-groups.types";
 import type { UseLockedFacetsResult } from "./use-locked-facets.types";

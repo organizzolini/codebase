@@ -6,7 +6,7 @@ import { useRowLayout } from "./use-row-layout";
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { GanttResource } from "@codebase/presentation";
 
 const { toTimelineRows } = renderHook(() => useRowLayout()).result.current;

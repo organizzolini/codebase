@@ -1,5 +1,5 @@
-import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { CalendarGroupReference } from "../../../../../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarGroupsValue } from "../../../../../../layout-calendar.types";
 import type { UseGroupBlockResult } from "../../../../../use-group-block/use-group-block.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";

@@ -2,8 +2,8 @@ import { useCallback } from "react";
 
 import { NO_GROUP } from "../../../use-layout-calendar-clusters/calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { CalendarGroupReference } from "../../../../../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterOptions } from "../../../use-layout-calendar-clusters/calendar-clusters.types";
 import type {
   Runs,

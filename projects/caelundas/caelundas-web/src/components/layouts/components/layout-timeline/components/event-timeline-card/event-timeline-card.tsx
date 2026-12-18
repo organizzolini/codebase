@@ -1,4 +1,4 @@
-import { EventCard } from "./components/event-card/event-card";
+import { EventCard } from "../../../event-card/event-card";
 
 import type { TimelineBar } from "../event-timeline/event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";

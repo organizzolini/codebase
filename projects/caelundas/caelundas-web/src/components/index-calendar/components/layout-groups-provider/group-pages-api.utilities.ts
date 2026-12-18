@@ -1,12 +1,11 @@
 import { GroupPagesDocument } from "../../../../graphql/generated/operations";
-import { toSortLevelInputs } from "../../../query-bar/components/sort-strip/sort-strip.utilities";
-
 import {
   queryApi,
   toEventPageRead,
   toEventRecord,
   withDateRule,
-} from "./hooks/use-kept-groups/events-api.utilities";
+} from "../../../calendar-frame/events-api.utilities";
+import { toSortLevelInputs } from "../../../query-bar/components/sort-strip/sort-strip.utilities";
 
 import type {
   CalendarEventRecord,
@@ -17,7 +16,7 @@ import type {
   GroupPageAnswered,
   GroupPageRead,
   GroupPagesOptions,
-} from "./hooks/use-kept-groups/events-api.types";
+} from "../../../calendar-frame/events-api.types";
 
 // 🌎 Public Functions
 

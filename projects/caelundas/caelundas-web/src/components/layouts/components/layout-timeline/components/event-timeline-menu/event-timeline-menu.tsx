@@ -1,10 +1,10 @@
 import { use } from "react";
 
-import { EventQueryContext } from "../../../event-menu/event-menu.constants";
+import { EventQueryContext } from "../../../../../index-calendar/components/event-menu/event-menu.constants";
 
 import { EventMenuItems } from "./components/event-menu-items/event-menu-items";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -6,7 +6,7 @@ import {
   WORD_START,
 } from "./use-event-label.constants";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { EventLabel, UseEventLabelResult } from "./use-event-label.types";
 
 // 🧩 Hook

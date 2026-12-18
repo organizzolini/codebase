@@ -18,7 +18,7 @@ import type {
   GroupNodeRead,
   GroupPageRead,
   LoadedGroup,
-} from "../use-kept-groups/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 
 const EVENTS: EventPageRead = {
   events: [],

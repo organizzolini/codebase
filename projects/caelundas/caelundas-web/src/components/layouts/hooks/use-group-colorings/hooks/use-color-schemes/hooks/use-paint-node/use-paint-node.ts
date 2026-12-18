@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
+import { useColorDerive } from "../../../../../use-color-derive/use-color-derive";
 import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
-import { useColorDerive } from "../../../use-color-derive/use-color-derive";
 
 import type {
   PaintContext,

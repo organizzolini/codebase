@@ -7,8 +7,8 @@ import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hook
 
 import { describeLoad } from "./calendar-emptiness.utilities";
 
+import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { CalendarEventRecord } from "../layout-groups-provider/hooks/use-kept-groups/events-api.types";
 
 const SETTLE = {
   dataset: {

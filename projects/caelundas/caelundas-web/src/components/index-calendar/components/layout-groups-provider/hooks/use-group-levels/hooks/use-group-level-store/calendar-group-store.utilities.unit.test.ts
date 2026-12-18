@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   toEventFilterInput,
   toEventGroupingInput,
-} from "../../../use-kept-groups/events-api.utilities";
+} from "../../../../../../../calendar-frame/events-api.utilities";
 
 import {
   applyEvents,
@@ -16,12 +16,12 @@ import {
   toParents,
 } from "./calendar-group-store.utilities";
 
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventPageRead,
   GroupNodeRead,
   GroupPageRead,
-} from "../../../use-kept-groups/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
+import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 const EVENTS: EventPageRead = {
   events: [],

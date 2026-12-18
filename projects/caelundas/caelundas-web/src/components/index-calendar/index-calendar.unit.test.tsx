@@ -6,7 +6,7 @@ import { createSearchWrapper } from "../../../testing/render-with-search";
 
 import { IndexCalendar } from "./index-calendar";
 
-import type { UseLayoutParametersResult } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { UseLayoutParametersResult } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { CalendarData } from "./calendar-loader.types";
 
 const HANDLERS: UseLayoutParametersResult = {

@@ -3,7 +3,7 @@ import {
   createTagOptions,
   describeRoot,
   listOfferedValues,
-} from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   DERIVED_FIELDS,
   DERIVED_LABELS,

@@ -1,4 +1,4 @@
-import type { ConstellationListing } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { ConstellationListing } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type {
   SkyParameterKey,
   SkySearchChange,

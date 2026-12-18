@@ -7,7 +7,7 @@ import {
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
-import { createEventGroupFields } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useGroupStripChange } from "../use-group-strip-replace/hooks/use-group-strip-change/use-group-strip-change";
 
 import { useGroupStripRuns } from "./use-group-strip-runs";

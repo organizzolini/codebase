@@ -6,7 +6,7 @@ import { createRecord } from "../../../../../../../testing/calendar/calendar-rec
 import { parseAllDayMode, toAllDaySearch } from "./calendar-all-day.utilities";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 
 const {

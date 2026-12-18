@@ -1,8 +1,8 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { CalendarGroupReference } from "../../../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
+import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterTuning } from "./calendar-clusters.types";
 import type { UseOpenBlocksProperties } from "./hooks/use-open-blocks/use-open-blocks.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";

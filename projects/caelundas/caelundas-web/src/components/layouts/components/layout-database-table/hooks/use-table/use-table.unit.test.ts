@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useTable } from "./use-table";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../layout-database-table.types";
 
@@ -17,7 +17,7 @@ const replaced = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../../hooks/use-calendar-days/use-calendar-days"),
+  import("../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days"),
   async (importOriginal) => {
     const actual = await importOriginal();
 
@@ -36,7 +36,7 @@ vi.mock(
   },
 );
 vi.mock(
-  import("../../../layout-database-metrics/hooks/use-metric-values/hooks/use-duration-span/use-duration-span"),
+  import("../../../../hooks/use-duration-span/use-duration-span"),
   async (importOriginal) => {
     const actual = await importOriginal();
 

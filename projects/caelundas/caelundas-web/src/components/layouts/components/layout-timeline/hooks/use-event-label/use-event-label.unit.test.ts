@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useEventLabel } from "./use-event-label";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 
 const { getEventLabel } = renderHook(() => useEventLabel()).result.current;
 

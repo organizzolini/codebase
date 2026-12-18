@@ -22,7 +22,7 @@ import {
   readOpenLink,
   renderCalendarRoute,
 } from "../../../../../testing/render-route";
-import { getRangeDays } from "../../hooks/use-calendar-days/calendar-days.utilities";
+import { getRangeDays } from "../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
 vi.setConfig({ testTimeout: 30_000 });

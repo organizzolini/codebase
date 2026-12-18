@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { TimelineBar } from "../../components/event-timeline/event-timeline.types";
 import type { UseLayoutTimelineRowsResult } from "../use-layout-timeline-rows/use-layout-timeline-rows.types";
 import type { UseLayoutTimelineBarDialogResult } from "./hooks/use-layout-timeline-bar-dialog/use-layout-timeline-bar-dialog.types";

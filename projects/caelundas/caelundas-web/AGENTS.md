@@ -68,7 +68,7 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities.ts` sends a generated
+`src/components/calendar-frame/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
@@ -89,16 +89,18 @@ strip). A hook never owns a component, and there are no topic folders: `src/` ha
 ```text
 src/
   components/                    # What the routes render, each with its own tree beneath it
+    calendar-frame/              # The root document shell holding skyfield-backdrop and events-api
     index-calendar/              # The calendar view rendered by `/`, its loader (calendar-loader),
-                                 # emptiness notice (layout-empty), and context providers
-                                 # (layout-groups-provider, metric-catalog-provider, tag-icons-provider)
-    layouts/                     # The routed layout switcher; its components/ hold calendar-toolbar,
+                                 # providers (calendar-providers, layout-groups-provider), content
+                                 # (calendar-content), emptiness notice (layout-empty), and shared
+                                 # primitives (event-glyphs, event-menu, tag-icon, tag-lead)
+    layouts/                     # The routed layout switcher and toolbar; its components/ hold
                                  # layout-calendar, layout-database-table, layout-database-metrics,
-                                 # layout-timeline, event-menu, event-row, and tag-lead
+                                 # layout-timeline, event-card, event-row-list, pill, and tag-pills
     layouts-skeleton/            # The skeleton each layout shows while it loads
-    layout-error/, page-not-found/, skyfield-backdrop/
-    query-bar/                   # The query bar: its strips (filter, group, layout + display, page,
-                                 # select, sort, view), query-strip and its facet buttons
+    layout-error/, page-not-found/
+    query-bar/                   # The query bar: layout-strips (layout, display, view, page),
+                                 # filter, group, select, sort, query-strip and query-facet-button
     query-menu-tree/             # The tag tree every strip and the event menu share
   graphql/
     operations/                  # One .graphql document per query
@@ -184,7 +186,7 @@ Page, Select, Group, Sort and Filter, each a labelled row of facets (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The layouts are month, week, day, timeline, table, charts and totals, listed in
-  `src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
+  `src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
@@ -373,11 +375,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - Right clicking an event (a pill, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
   has: its tags with the tags above them, then its timings. `EventMenu`
-  (`src/components/layouts/components/event-menu/`) wraps each event in a
+  (`src/components/index-calendar/components/event-menu/`) wraps each event in a
   `display: contents` box, whose trigger box (`triggerClassName`) must fill the
   whole surface the event is drawn on (a grid event's button, a pill's padding),
   as a right click outside it opens nothing, and reads the link's query from `EventQueryContext`,
-  which `routes/index.tsx` provides; with no provider it only holds its
+  which `EventQueryProvider` provides; with no provider it only holds its
   children, so tests and standalone uses are unchanged. Group appends the item
   as the innermost level through `toGroupingChange` (one already grouped moves
   to the end), Sort appends an ascending sort or flips one, and Filter adds the
@@ -428,7 +430,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getLayoutDays` in `src/components/layouts/hooks/use-calendar-days/calendar-days.utilities.ts`), through a cache
+  (`getLayoutDays` in `src/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), through a cache
   keyed by days and filter. The table, Charts and Totals show the whole month
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
@@ -653,7 +655,7 @@ remove selections without replacing the facet or unrelated selections.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for those days and cached per range of days), not of
   the whole dataset.
-- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules`, under `useViews` in `src/components/query-bar/components/view-strip/hooks/use-views/use-views.ts`).
+- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules`, under `useViews` in `src/components/query-bar/components/layout-strips/components/view-strip/hooks/use-views/use-views.ts`).
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and
@@ -688,7 +690,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
+  by the schemas in `src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -726,7 +728,7 @@ and the title shows whole. The Filter button opens its menu as a popover at each
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
+`src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region
@@ -745,7 +747,7 @@ before measuring: a background tab windows the timeline differently.
 
 ## Key files
 
-- [src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types.ts](src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types.ts): The event, facet, dataset and period types the views share
-- [src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities.ts](src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/components/calendar-frame/events-api.types.ts](src/components/calendar-frame/events-api.types.ts): The event, facet, dataset and period types the views share
+- [src/components/calendar-frame/events-api.utilities.ts](src/components/calendar-frame/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

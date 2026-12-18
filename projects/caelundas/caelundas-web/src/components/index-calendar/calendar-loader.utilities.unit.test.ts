@@ -7,18 +7,18 @@ import {
 import { createBusyEvents } from "../../../testing/calendar/calendar-fixture";
 import { setViewportWidth } from "../../../testing/viewport";
 import {
-  getLayoutDays,
-  parseCalendarDate,
-  toDays,
-} from "../layouts/hooks/use-calendar-days/calendar-days.utilities";
+  CONSTANTS_CACHE,
+  FACETS_CACHE,
+} from "../calendar-frame/events-api.constants";
 import { EMPTY_EVENT_FILTER } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 import { findMissing } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 import {
-  CONSTANTS_CACHE,
-  FACETS_CACHE,
-} from "./components/layout-groups-provider/hooks/use-kept-groups/events-api.constants";
+  getLayoutDays,
+  parseCalendarDate,
+  toDays,
+} from "./hooks/use-calendar-days/calendar-days.utilities";
 
 import type { FixtureEvent } from "../../../testing/calendar/calendar-fixture";
 

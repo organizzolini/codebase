@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 
+import { useDurationSpan } from "../../../../hooks/use-duration-span/use-duration-span";
+import { COMPACT_SPAN } from "../../../../hooks/use-duration-span/use-duration-span.constants";
 import {
   COUNT_FORMAT,
   EMPTY_VALUE,
@@ -7,8 +9,6 @@ import {
   SHARE_FORMAT,
 } from "../../layout-database-metrics.constants";
 
-import { useDurationSpan } from "./hooks/use-duration-span/use-duration-span";
-import { COMPACT_SPAN } from "./hooks/use-duration-span/use-duration-span.constants";
 import { useMetricFormats } from "./hooks/use-metric-formats/use-metric-formats";
 
 import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";

@@ -1,5 +1,5 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { AllDayMode } from "../../../../components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../../components/time-label/time-label.types";

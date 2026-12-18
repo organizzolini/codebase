@@ -1,9 +1,9 @@
-import { useQueryMenuItems } from "../../../use-query-menu-items/use-query-menu-items";
+import { useQueryMenuItems } from "../../../../../index-calendar/hooks/use-query-menu-items/use-query-menu-items";
 
 import { useQueryMenuParent } from "./hooks/use-query-menu-parent/use-query-menu-parent";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 
-import type { PickModel } from "../../../use-query-menu-items/use-query-menu-items.types";
+import type { PickModel } from "../../../../../index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type {
   CascaderTools,
   UseQueryMenuPressResult,

@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CalendarSymbolsContext } from "../../../../../tag-lead/components/event-glyphs/calendar-symbols.constants";
-import { TagIconsContext } from "../../../../../tag-lead/tag-lead-icons.constants";
+import { CalendarSymbolsContext } from "../../../../../../../index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { TagIconsContext } from "../../../../../../../index-calendar/components/tag-lead/tag-lead-icons.constants";
 
 import { TableTagCell } from "./table-tag-cell";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
 const RECORD: CalendarEventRecord = {

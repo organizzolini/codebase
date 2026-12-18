@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { EventGroupDatabase } from "./event-group-database";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   TableColumn,
   TableRowModel,

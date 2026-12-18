@@ -2,7 +2,7 @@ import { useLayoutEffect } from "react";
 
 import { useGanttNavigation } from "@codebase/presentation";
 
-import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

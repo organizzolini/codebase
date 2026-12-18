@@ -4,13 +4,13 @@ import {
   isOpenAt,
   setOpenAt,
   setPlaces,
-} from "../../src/components/index-calendar/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
+} from "../../src/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../src/components/layouts/components/layout-calendar/layout-calendar.constants";
 
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../src/components/calendar-frame/events-api.types";
 import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 import type { ReactNode } from "react";

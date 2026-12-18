@@ -1,4 +1,4 @@
-import type { LoadedGroup } from "./events-api.types";
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 

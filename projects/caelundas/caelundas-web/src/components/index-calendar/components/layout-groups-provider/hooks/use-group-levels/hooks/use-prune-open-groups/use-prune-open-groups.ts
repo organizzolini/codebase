@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
-import { pruneOpenChildren } from "../../../use-open-query/open-groups.utilities";
+import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 
-import type { GroupPageRead } from "../../../use-kept-groups/events-api.types";
+import type { GroupPageRead } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-group-level-store.types";
 import type { UsePruneOpenGroupsResult } from "./use-prune-open-groups.types";
 

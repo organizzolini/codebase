@@ -1,4 +1,5 @@
-import { DEFAULT_PAGE_SIZE } from "../../../query-bar/components/page-strip/page-strip.constants";
+import { findEventPage } from "../../../calendar-frame/events-api.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
 
 import { findGroupPages } from "./group-pages-api.utilities";
 import {
@@ -13,8 +14,13 @@ import {
   MAXIMUM_EVENT_READS,
   TOP_LEVEL,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import { findEventPage } from "./hooks/use-kept-groups/events-api.utilities";
 
+import type {
+  EventsReadQuery,
+  GroupPageRead,
+  GroupPagesOptions,
+  PageQuery,
+} from "../../../calendar-frame/events-api.types";
 import type {
   GroupLevelsQuery,
   GroupTree,
@@ -23,12 +29,6 @@ import type {
   LevelRead,
   MissingReads,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type {
-  EventsReadQuery,
-  GroupPageRead,
-  GroupPagesOptions,
-  PageQuery,
-} from "./hooks/use-kept-groups/events-api.types";
 
 // 🌎 Public Functions
 

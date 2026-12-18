@@ -8,7 +8,7 @@ import { useTotals } from "./use-totals";
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
 
 const { findGroupColor, findGroupValue, getSharePercent, toTotalsCards } =
   renderHook(() => useTotals()).result.current;

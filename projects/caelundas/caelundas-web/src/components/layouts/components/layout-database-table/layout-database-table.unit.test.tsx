@@ -13,14 +13,14 @@ import { LayoutGroupsProvider } from "../../../index-calendar/components/layout-
 
 import { LayoutDatabaseTable } from "./layout-database-table";
 
-import type { GroupTree } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { useGroupLevels as UseGroupLevels } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import type { UseGroupLevelsResult } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../calendar-frame/events-api.types";
+import type { GroupTree } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { useGroupLevels as UseGroupLevels } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import type { UseGroupLevelsResult } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsValue } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { ReactNode } from "react";
 

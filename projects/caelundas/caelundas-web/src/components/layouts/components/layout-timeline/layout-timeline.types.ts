@@ -1,4 +1,4 @@
-import type { LoadedGroup } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { LoadedGroup } from "../../../calendar-frame/events-api.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 

@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 
-import { useColorDerive } from "../../../../../../hooks/use-group-colorings/hooks/use-color-derive/use-color-derive";
+import { useColorDerive } from "../../../../../../hooks/use-color-derive/use-color-derive";
 
 import { queueColored, seedPending } from "./use-chart-colors.utilities";
 
-import type { MetricGroup } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseChartColorsResult } from "./use-chart-colors.types";
 
 // 🧩 Hook

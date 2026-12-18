@@ -10,7 +10,7 @@ import type {
   GroupPageRead,
   LoadedGroup,
   PageData,
-} from "../use-kept-groups/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   GroupLevelsStore,
   GroupTree,

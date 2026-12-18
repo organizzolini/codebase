@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { LoadedGroup } from "./events-api.types";
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { UseKeptGroupsResult } from "./use-kept-groups.types";
 
 // 🧩 Hook

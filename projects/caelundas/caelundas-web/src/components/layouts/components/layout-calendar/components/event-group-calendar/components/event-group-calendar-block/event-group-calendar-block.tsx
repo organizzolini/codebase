@@ -1,6 +1,6 @@
 import { use } from "react";
 
-import { toBlockPlace } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
+import { toBlockPlace } from "../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { GROUP_BLOCK_CLASS_NAME } from "../../event-group-calendar.constants";
@@ -9,12 +9,12 @@ import { EventGroupCalendarCard } from "../event-group-calendar-card/event-group
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { CalendarGroupReference } from "../../../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
+import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -1,4 +1,4 @@
-import { toEventGroupingInput } from "../../../use-kept-groups/events-api.utilities";
+import { toEventGroupingInput } from "../../../../../../../calendar-frame/events-api.utilities";
 
 import { TOP_LEVEL } from "./calendar-group-tree.constants";
 
@@ -6,11 +6,11 @@ import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
 } from "../../../../../../../../graphql/generated/operations";
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventsReadQuery,
   GroupPageRead,
-} from "../../../use-kept-groups/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
+import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,

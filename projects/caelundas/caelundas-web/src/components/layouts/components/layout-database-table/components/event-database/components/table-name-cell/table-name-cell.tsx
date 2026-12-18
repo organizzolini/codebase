@@ -1,12 +1,12 @@
 import { useContext } from "react";
 
+import { CalendarSymbolsContext } from "../../../../../../../index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { EventGlyphs } from "../../../../../../../index-calendar/components/event-glyphs/event-glyphs";
 import { useNameTint } from "../../../../../../hooks/use-name-tint/use-name-tint";
 import { useEventLabel } from "../../../../../layout-timeline/hooks/use-event-label/use-event-label";
-import { CalendarSymbolsContext } from "../../../../../tag-lead/components/event-glyphs/calendar-symbols.constants";
-import { EventGlyphs } from "../../../../../tag-lead/components/event-glyphs/event-glyphs";
 import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

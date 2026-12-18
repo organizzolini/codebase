@@ -6,7 +6,7 @@ import { useGroupLevelStore } from "../use-group-level-store/use-group-level-sto
 
 import { usePruneOpenGroups } from "./use-prune-open-groups";
 
-import type { GroupPageRead } from "../../../use-kept-groups/events-api.types";
+import type { GroupPageRead } from "../../../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../use-group-level-store/calendar-group-tree.types";
 
 const TREE: GroupTree = {

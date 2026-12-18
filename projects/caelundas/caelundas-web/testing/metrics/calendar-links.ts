@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 
 /** What a grouped link holds beyond its layout. */

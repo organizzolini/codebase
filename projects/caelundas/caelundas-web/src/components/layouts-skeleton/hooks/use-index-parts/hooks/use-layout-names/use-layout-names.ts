@@ -1,6 +1,6 @@
-import { getDefaultLayout } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { getDefaultLayout } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
-import type { GridLayoutName } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { GridLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutNamesResult } from "./use-layout-names.types";
 import type { CalendarView } from "@codebase/presentation";
 

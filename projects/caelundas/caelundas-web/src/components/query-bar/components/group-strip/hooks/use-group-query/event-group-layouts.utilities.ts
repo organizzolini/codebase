@@ -6,7 +6,7 @@ import {
 } from "./event-groups.constants";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🌎 Public Functions
 

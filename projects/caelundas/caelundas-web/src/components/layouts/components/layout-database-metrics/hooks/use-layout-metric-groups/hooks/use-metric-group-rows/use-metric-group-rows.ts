@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { MetricGroup } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
 import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
 

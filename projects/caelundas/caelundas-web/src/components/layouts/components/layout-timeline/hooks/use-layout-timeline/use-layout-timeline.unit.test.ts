@@ -5,7 +5,7 @@ import { useLayoutTimelineRows } from "../use-layout-timeline-rows/use-layout-ti
 
 import { useLayoutTimeline } from "./use-layout-timeline";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   UseLayoutTimelineOptions,
   UseLayoutTimelineResult,

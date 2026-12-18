@@ -15,7 +15,7 @@ import { useLayoutDatabaseTable } from "./use-layout-database-table";
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 import type { TableLayoutProperties } from "../../layout-database-table.types";
 import type {
   UseLayoutDatabaseTableData,

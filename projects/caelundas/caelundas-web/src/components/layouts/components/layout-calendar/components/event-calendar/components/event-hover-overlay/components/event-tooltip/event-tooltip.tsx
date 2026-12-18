@@ -4,9 +4,9 @@ import {
   TooltipTrigger,
 } from "@codebase/presentation";
 
-import { EventCard } from "../../../../../../../layout-timeline/components/event-timeline-card/components/event-card/event-card";
+import { EventCard } from "../../../../../../../event-card/event-card";
 
-import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -18,9 +18,9 @@ import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton
 import {
   createEventGroupFields,
   validateCalendarSearch,
-} from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useLayoutParameters } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
-import { findLoadedFor } from "../components/query-bar/components/page-strip/calendar-page-place.utilities";
+} from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { useLayoutParameters } from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
+import { findLoadedFor } from "../components/query-bar/components/layout-strips/components/page-strip/calendar-page-place.utilities";
 import { useUnofferedTags } from "../components/query-bar/hooks/use-facet-tree/hooks/use-unoffered-tags/use-unoffered-tags";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";

@@ -4,7 +4,7 @@ import { useLayoutGroupsState } from "../../../../../../../layouts/components/la
 import {
   listReadGroups,
   readOpenEntry,
-} from "../../../use-open-query/open-places.utilities";
+} from "../../../../../calendar-providers/hooks/use-open-query/open-places.utilities";
 import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,

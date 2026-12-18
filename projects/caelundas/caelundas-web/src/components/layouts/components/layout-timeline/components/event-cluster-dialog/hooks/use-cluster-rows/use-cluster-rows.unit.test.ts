@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { EVENT_ROW_MINIMUM_HEIGHT } from "../../../../../event-row/event-row.constants";
+import { EVENT_ROW_MINIMUM_HEIGHT } from "../../../../../event-row-list/components/event-row/event-row.constants";
 
 import { useClusterRows } from "./use-cluster-rows";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const RECORD: CalendarEventRecord = {
   color: null,

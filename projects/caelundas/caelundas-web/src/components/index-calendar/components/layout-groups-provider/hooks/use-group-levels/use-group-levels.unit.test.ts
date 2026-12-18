@@ -7,14 +7,14 @@ import {
 } from "./hooks/use-group-level-store/calendar-group-store.utilities";
 import { useGroupLevels } from "./use-group-levels";
 
-import type * as GroupPagesApi from "../../group-pages-api.utilities";
 import type {
   CalendarEventRecord,
   EventPageRead,
   GroupNodeRead,
   GroupPageRead,
-} from "../use-kept-groups/events-api.types";
-import type * as EventsApi from "../use-kept-groups/events-api.utilities";
+} from "../../../../../calendar-frame/events-api.types";
+import type * as EventsApi from "../../../../../calendar-frame/events-api.utilities";
+import type * as GroupPagesApi from "../../group-pages-api.utilities";
 import type {
   GroupLevelsQuery,
   GroupTree,
@@ -26,7 +26,7 @@ const { findEventPage, findGroupPages } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../use-kept-groups/events-api.utilities"),
+  import("../../../../../calendar-frame/events-api.utilities"),
   async (importOriginal) => ({
     ...(await importOriginal()),
     findEventPage,

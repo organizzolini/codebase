@@ -4,7 +4,7 @@ import type { MetricFieldsFragment } from "../../../../../../../../graphql/gener
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
 import type {
   ChartBar,
   ChartBarOptions,

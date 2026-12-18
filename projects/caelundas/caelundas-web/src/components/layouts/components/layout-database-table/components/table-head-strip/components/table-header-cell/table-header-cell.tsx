@@ -15,7 +15,7 @@ import {
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
-import { TagLead } from "../../../../../tag-lead/tag-lead";
+import { TagLead } from "../../../../../../../index-calendar/components/tag-lead/tag-lead";
 import { useTable } from "../../../../hooks/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 

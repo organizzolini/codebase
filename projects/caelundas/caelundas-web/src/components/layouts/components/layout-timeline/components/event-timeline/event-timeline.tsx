@@ -1,4 +1,4 @@
-import { EventQueryNestedContext } from "../../../event-menu/event-menu.constants";
+import { EventQueryNestedContext } from "../../../../../index-calendar/components/event-menu/event-menu.constants";
 import { EventPill } from "../../../layout-calendar/components/event-calendar/components/event-pill/event-pill";
 
 import type { TimelineBar } from "./event-timeline.types";

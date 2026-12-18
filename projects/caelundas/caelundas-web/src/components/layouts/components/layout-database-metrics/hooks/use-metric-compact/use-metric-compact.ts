@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { useDurationSpan } from "../use-metric-values/hooks/use-duration-span/use-duration-span";
-import { COMPACT_SPAN } from "../use-metric-values/hooks/use-duration-span/use-duration-span.constants";
+import { useDurationSpan } from "../../../../hooks/use-duration-span/use-duration-span";
+import { COMPACT_SPAN } from "../../../../hooks/use-duration-span/use-duration-span.constants";
 import { useMetricValues } from "../use-metric-values/use-metric-values";
 
 import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";

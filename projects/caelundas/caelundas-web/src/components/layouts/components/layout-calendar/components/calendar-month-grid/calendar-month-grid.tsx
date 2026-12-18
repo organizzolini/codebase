@@ -1,13 +1,13 @@
 import { use, useMemo } from "react";
 
-import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { toKeyedGroups } from "../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import {
   MONTH_CLASS_NAME,
   NO_BANDED,
-} from "../layout-calendar-month/layout-calendar-month.constants";
+} from "../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 
 import { toBandedGroups } from "./calendar-month-grid.utilities";
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
@@ -15,7 +15,7 @@ import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-mon
 import { useMonthBands } from "./hooks/use-month-bands/use-month-bands";
 import { useMonth } from "./hooks/use-month/use-month";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { BandedGroups } from "../../layout-calendar.types";
 import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../time-label/time-label.types";

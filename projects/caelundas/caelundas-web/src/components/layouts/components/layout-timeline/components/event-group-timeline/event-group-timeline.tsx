@@ -1,4 +1,4 @@
-import { TagLead } from "../../../tag-lead/tag-lead";
+import { TagLead } from "../../../../../index-calendar/components/tag-lead/tag-lead";
 
 import { useEventGroupTimeline } from "./hooks/use-event-group-timeline/use-event-group-timeline";
 

@@ -5,7 +5,7 @@ import { useMetricTree } from "../../../use-metric-tree/use-metric-tree";
 
 import { useMetricGroupRows } from "./use-metric-group-rows";
 
-import type { MetricGroup } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 
 function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   return {

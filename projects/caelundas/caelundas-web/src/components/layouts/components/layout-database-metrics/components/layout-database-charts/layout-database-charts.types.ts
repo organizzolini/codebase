@@ -1,5 +1,5 @@
 import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricGroup } from "../../../../../calendar-frame/events-api.types";
 import type { MetricChange } from "../../layout-database-metrics.types";
 
 // 🏷️ Types

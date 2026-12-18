@@ -6,9 +6,9 @@ import { createRecord } from "../../../../../testing/calendar/calendar-records";
 
 import { LayoutCalendar } from "./layout-calendar";
 
-import type { CalendarEventRecord } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { GridLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
+import type { GridLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DayOpener } from "./components/time-label/time-label.types";
 
 const GROUPING = [{ field: "tag:*", tags: ["a"] }];

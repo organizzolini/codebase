@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 import { DAY_ZOOM, ZOOM } from "../../../../layout-timeline.constants";
 
-import type { TimelineScale } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutTimelineScaleResult } from "./use-layout-timeline-scale.types";
 
 // 🧩 Hook

@@ -6,7 +6,7 @@ import { useMetricValues } from "../../../use-metric-values/use-metric-values";
 
 import { useChartBars } from "./use-chart-bars";
 
-import type { MetricNode } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricNode } from "../../../../../../../calendar-frame/events-api.types";
 
 const { findMetricValue, formatMetricChange } = renderHook(() =>
   useMetricValues(),

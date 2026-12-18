@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { formatCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
+import { formatCalendarDate } from "../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import {
   MINUTE_MILLISECONDS,
   NO_GROUP,
@@ -9,8 +9,8 @@ import {
 import { useCollectRuns } from "./hooks/use-collect-runs/use-collect-runs";
 import { useMergeRuns } from "./hooks/use-merge-runs/use-merge-runs";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { CalendarGroupReference } from "../../../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   ClusteredEvents,
   ClusterOptions,

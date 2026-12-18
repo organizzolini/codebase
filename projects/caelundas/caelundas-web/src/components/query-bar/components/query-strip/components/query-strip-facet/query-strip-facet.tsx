@@ -1,8 +1,8 @@
 import { QueryMenuTree } from "../../../../../query-menu-tree/query-menu-tree";
+import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import { QueryFacet } from "../query-facet/query-facet";
 
 import { QueryFacetLocked } from "./components/query-facet-locked/query-facet-locked";
-import { useQueryStripFacet } from "./hooks/use-query-strip-facet/use-query-strip-facet";
 
 import type { QueryFacetModel, QueryMenuModel } from "../../query-strip.types";
 import type { QueryFacetSegmentProperties } from "../query-facet/components/query-facet-segment/query-facet-segment";

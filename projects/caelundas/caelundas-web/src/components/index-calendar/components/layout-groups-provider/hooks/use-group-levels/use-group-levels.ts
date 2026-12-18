@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from "react";
 
+import { findEventPage } from "../../../../../calendar-frame/events-api.utilities";
 import {
   toEventPageQuery,
   toGroupPagesOptions,
 } from "../../calendar-group-reads.utilities";
 import { findGroupPages } from "../../group-pages-api.utilities";
-import { findEventPage } from "../use-kept-groups/events-api.utilities";
 
 import { useGroupLevelActions } from "./hooks/use-group-level-actions/use-group-level-actions";
 import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
@@ -19,7 +19,7 @@ import {
   toPages,
 } from "./use-group-levels.utilities";
 
-import type { GroupPageRead } from "../use-kept-groups/events-api.types";
+import type { GroupPageRead } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "./hooks/use-group-level-store/calendar-group-tree.types";
 import type {
   GroupLevelReaders,

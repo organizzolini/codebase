@@ -8,8 +8,8 @@ import { LayoutGroupsProvider } from "../../../../../index-calendar/components/l
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
 
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
-import type { LoadedGroup } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricGroupsResult } from "./use-layout-metric-groups.types";
 import type { ReactNode } from "react";

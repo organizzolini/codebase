@@ -5,7 +5,7 @@ import { LayoutSkeleton } from "../layout-skeleton/layout-skeleton";
 import { LayoutTimelineSkeleton } from "../layout-timeline-skeleton/layout-timeline-skeleton";
 import { SkeletonColumns } from "../skeleton-columns/skeleton-columns";
 
-import type { LayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

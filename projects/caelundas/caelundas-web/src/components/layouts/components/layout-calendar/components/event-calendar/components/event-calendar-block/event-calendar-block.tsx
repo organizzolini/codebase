@@ -1,12 +1,12 @@
-import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
+import { EventMenu } from "../../../../../../../index-calendar/components/event-menu/event-menu";
+import { useEventFormat } from "../../../../../../../index-calendar/hooks/use-event-format/use-event-format";
 import { useNameTint } from "../../../../../../hooks/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../../../../../hooks/use-name-tint/use-name-tint.constants";
 import { useEventOutline } from "../../../../../../hooks/use-open-groups/hooks/use-event-outline/use-event-outline";
-import { EventMenu } from "../../../../../event-menu/event-menu";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type

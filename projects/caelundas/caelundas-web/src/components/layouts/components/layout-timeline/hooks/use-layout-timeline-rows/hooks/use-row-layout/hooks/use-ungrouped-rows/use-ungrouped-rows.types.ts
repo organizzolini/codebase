@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TimelineRows } from "../../../../../../layout-timeline.types";
 import type { UseGanttEventsResult } from "../../../use-gantt-events/use-gantt-events.types";
 

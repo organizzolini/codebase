@@ -8,7 +8,7 @@ const replaced = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../../hooks/use-group-colorings/hooks/use-color-derive/use-color-derive"),
+  import("../../../../hooks/use-color-derive/use-color-derive"),
   async (importOriginal) => {
     const actual = await importOriginal();
 

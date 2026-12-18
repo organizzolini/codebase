@@ -2,7 +2,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { TableRowModel } from "../../layout-database-table.types";
 import type { Pending } from "./use-table-rows.types";

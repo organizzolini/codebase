@@ -8,11 +8,11 @@ import {
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../../../../testing/calendar/calendar-facets";
 import { FIXTURE_TAGS } from "../../../../../../../../../testing/calendar/calendar-fixture";
-import { findFacets } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities";
+import { findFacets } from "../../../../../../../calendar-frame/events-api.utilities";
 import {
   createTagOptions,
   listOfferedValues,
-} from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventFilterFields } from "./use-event-filter-fields";
 

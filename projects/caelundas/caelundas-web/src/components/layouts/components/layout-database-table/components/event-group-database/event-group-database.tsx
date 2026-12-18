@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { TagLead } from "../../../tag-lead/tag-lead";
+import { TagLead } from "../../../../../index-calendar/components/tag-lead/tag-lead";
 import { useTableGroupRow } from "../../hooks/use-table-group-row/use-table-group-row";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 

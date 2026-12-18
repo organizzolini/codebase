@@ -1,5 +1,5 @@
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
-import type { LoadedGroup } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { LayoutDatabaseTableProperties } from "../../layout-database-table";
 import type { TableRowModel } from "../../layout-database-table.types";

@@ -1,5 +1,5 @@
-import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { MonthIndex } from "../../../../../layout-calendar-month/layout-calendar-month.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { MonthIndex } from "../../../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";
 
 // 🏷️ Types
 

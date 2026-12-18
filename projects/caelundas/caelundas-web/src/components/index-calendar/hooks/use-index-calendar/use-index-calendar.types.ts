@@ -1,10 +1,10 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type { PageData } from "../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
-import type { CalendarSymbols } from "../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.types";
 import type { EventGroupField } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { CalendarSearch } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
-import type { PageData } from "../../components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types
 

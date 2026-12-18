@@ -6,11 +6,9 @@ import { useLayoutOpen } from "../../../index-calendar/components/layout-groups-
 import { useLayoutPaging } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 
-import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
-import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
+import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
 import { toKeyedGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
-import { useLayoutCalendar } from "./hooks/use-layout-calendar/use-layout-calendar";
 import {
   CalendarGroupsContext,
   NO_FACETS,
@@ -38,7 +36,6 @@ export function LayoutCalendar(
   properties: Readonly<LayoutCalendarProperties>,
 ): ReactNode {
   const {
-    anchor,
     className,
     colorOf,
     events,
@@ -46,11 +43,6 @@ export function LayoutCalendar(
     groupColors,
     grouping = NO_GROUPING,
     layout,
-    onDateChange,
-    onNavigationChange,
-    onOpenDay,
-    spanning,
-    timeZone,
     tree,
   } = properties;
 
@@ -87,11 +79,6 @@ export function LayoutCalendar(
     open,
     query: tree?.query,
   });
-  const calendar = useLayoutCalendar({
-    ...properties,
-    fields,
-    opening: shared,
-  });
 
   // 🏗 Setup
 
@@ -112,26 +99,12 @@ export function LayoutCalendar(
         subject="calendar"
       />
       <CalendarGroupsContext value={shared}>
-        {layout === "month" ? (
-          <LayoutCalendarMonth
-            anchor={anchor}
-            calendar={calendar}
-            groupColors={groupColors}
-            mode={properties.allDayMode}
-            onDateChange={onDateChange}
-            onNavigationChange={onNavigationChange}
-            onOpenDay={onOpenDay}
-            spanning={spanning}
-            timeZone={timeZone}
-          />
-        ) : (
-          <LayoutCalendarWeek
-            calendar={calendar}
-            onDateChange={onDateChange}
-            onNavigationChange={onNavigationChange}
-            scale={layout}
-          />
-        )}
+        <LayoutCalendarFrame
+          {...properties}
+          className="contents"
+          fields={fields}
+          opening={shared}
+        />
       </CalendarGroupsContext>
     </div>
   );

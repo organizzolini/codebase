@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CalendarSymbolsContext } from "../../../tag-lead/components/event-glyphs/calendar-symbols.constants";
-import { TagIconsContext } from "../../../tag-lead/tag-lead-icons.constants";
+import { CalendarSymbolsContext } from "../../../../../index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { TagIconsContext } from "../../../../../index-calendar/components/tag-lead/tag-lead-icons.constants";
 
 import { EventGroupTimeline } from "./event-group-timeline";
 

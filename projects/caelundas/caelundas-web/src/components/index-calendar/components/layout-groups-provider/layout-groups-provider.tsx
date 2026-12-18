@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 
+import { keepOpenGroups } from "../calendar-providers/hooks/use-open-query/open-groups.utilities";
+
 import { useLayoutGroupExpansion } from "./hooks/use-layout-group-expansion/use-layout-group-expansion";
 import { LayoutGroupsContext } from "./hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { keepOpenGroups } from "./hooks/use-open-query/open-groups.utilities";
 
 import type { ReactNode } from "react";
 

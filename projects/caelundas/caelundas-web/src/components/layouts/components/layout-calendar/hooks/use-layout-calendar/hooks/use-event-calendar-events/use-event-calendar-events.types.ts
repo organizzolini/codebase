@@ -1,5 +1,5 @@
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { CalendarEventsContext } from "../../../../components/layout-calendar-week/layout-calendar-week.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { CalendarEventsContext } from "../../../../components/layout-calendar-frame/components/layout-calendar-week/layout-calendar-week.types";
 import type { CalendarEvent } from "@codebase/presentation";
 
 // 🏷️ Types

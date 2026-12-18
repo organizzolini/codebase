@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useGroupRegistration } from "./use-group-registration";
 
-import type { LoadedGroup } from "../../../../../use-kept-groups/events-api.types";
+import type { LoadedGroup } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LayoutGroupsAction } from "../../../../use-layout-group-expansion.types";
 
 const GROUPS: LoadedGroup[] = [

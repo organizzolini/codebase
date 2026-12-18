@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { ALL_EVENTS_ROW } from "../../../../../../layout-timeline.constants";
 import { useEventLabel } from "../../../../../use-event-label/use-event-label";
 
-import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TimelineBar } from "../../../../../../components/event-timeline/event-timeline.types";
 import type { TimelineRows } from "../../../../../../layout-timeline.types";
 import type {

@@ -1,4 +1,4 @@
-import { toRangeDates } from "../../../use-calendar-days/calendar-days.utilities";
+import { toRangeDates } from "../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type { UseRangeDatesResult } from "./use-range-dates.types";
 

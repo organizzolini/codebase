@@ -1,6 +1,6 @@
 import { createElement, useCallback } from "react";
 
-import { TagIcon } from "../../../tag-lead/components/tag-icon/tag-icon";
+import { TagIcon } from "../../../../../index-calendar/components/tag-icon/tag-icon";
 import { METRIC_BRANCHES } from "../../layout-database-metrics.constants";
 
 import {
@@ -9,7 +9,7 @@ import {
 } from "./use-metric-options.utilities";
 
 import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 import type { UseMetricOptionsResult } from "./use-metric-options.types";
 import type { CascaderNode } from "@codebase/presentation";

@@ -1,5 +1,5 @@
+import { TagIcon } from "../../../../../../../index-calendar/components/tag-icon/tag-icon";
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
-import { TagIcon } from "../../../../../tag-lead/components/tag-icon/tag-icon";
 import { useMetricValues } from "../../../../hooks/use-metric-values/use-metric-values";
 import { useTotals } from "../../hooks/use-totals/use-totals";
 import { TotalsChange } from "../totals-change/totals-change";
@@ -11,7 +11,7 @@ import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,
 } from "../../../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

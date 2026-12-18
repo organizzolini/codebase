@@ -11,7 +11,7 @@ import { SURFACE_CLASS_NAMES } from "../../layout-empty.constants";
 
 import { useOutsideDataset } from "./hooks/use-outside-dataset/use-outside-dataset";
 
-import type { EventsDataset } from "../../../layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { EventsDataset } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

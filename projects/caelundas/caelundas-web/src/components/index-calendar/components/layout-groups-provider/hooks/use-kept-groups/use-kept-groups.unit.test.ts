@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useKeptGroups } from "./use-kept-groups";
 
-import type { LoadedGroup } from "./events-api.types";
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 
 const GROUP: LoadedGroup = {
   children: [],

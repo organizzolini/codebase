@@ -5,7 +5,7 @@ import { useLayoutOpen } from "../../../../../../../index-calendar/components/la
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
-import type { MetricGroup } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 
 const TREE: readonly MetricGroup[] = [
   {

@@ -1,18 +1,18 @@
-import { toDays } from "../../../layouts/hooks/use-calendar-days/calendar-days.utilities";
-import { isMetricLayout } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { findEventPage } from "../../../calendar-frame/events-api.utilities";
+import { isMetricLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { toDays } from "../../hooks/use-calendar-days/calendar-days.utilities";
 import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import { findEventPage } from "../layout-groups-provider/hooks/use-kept-groups/events-api.utilities";
 
-import type { CalendarSearch } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type {
+  CalendarEventRecord,
+  DateSpan,
+} from "../../../calendar-frame/events-api.types";
+import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   CalendarEmptiness,
   EmptinessContext,
 } from "../../calendar-loader.types";
 import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type {
-  CalendarEventRecord,
-  DateSpan,
-} from "../layout-groups-provider/hooks/use-kept-groups/events-api.types";
 
 // 🌎 Public Functions
 

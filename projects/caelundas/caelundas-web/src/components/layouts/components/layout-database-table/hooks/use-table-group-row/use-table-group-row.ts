@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useColorDerive } from "../../../../hooks/use-group-colorings/hooks/use-color-derive/use-color-derive";
+import { useColorDerive } from "../../../../hooks/use-color-derive/use-color-derive";
 import { useNameTint } from "../../../../hooks/use-name-tint/use-name-tint";
 import { GROUP_TINT_PERCENT } from "../../../../hooks/use-name-tint/use-name-tint.constants";
 

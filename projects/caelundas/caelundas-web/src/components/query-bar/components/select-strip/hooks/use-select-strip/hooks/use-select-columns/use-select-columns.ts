@@ -1,11 +1,11 @@
 import { createElement, useCallback, useMemo } from "react";
 
+import { TagIcon } from "../../../../../../../index-calendar/components/tag-icon/tag-icon";
+import { TagLead } from "../../../../../../../index-calendar/components/tag-lead/tag-lead";
 import { useTable } from "../../../../../../../layouts/components/layout-database-table/hooks/use-table/use-table";
 import { DEFAULT_COLUMN_IDS } from "../../../../../../../layouts/components/layout-database-table/layout-database-table.constants";
-import { TagIcon } from "../../../../../../../layouts/components/tag-lead/components/tag-icon/tag-icon";
-import { TagLead } from "../../../../../../../layouts/components/tag-lead/tag-lead";
+import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import { ALL_TAGS_FIELD } from "../../../../../group-strip/hooks/use-group-query/event-groups.constants";
-import { useQueryStripFacet } from "../../../../../query-strip/components/query-strip-facet/hooks/use-query-strip-facet/use-query-strip-facet";
 import {
   COLUMN_OPTIONS,
   COLUMNS_PLACEHOLDER,

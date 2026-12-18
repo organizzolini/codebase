@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 
-import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
-import { useDurationSpan } from "../../../layout-database-metrics/hooks/use-metric-values/hooks/use-duration-span/use-duration-span";
+import { useCalendarDays } from "../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useDurationSpan } from "../../../../hooks/use-duration-span/use-duration-span";
 
 import { useTableCellText } from "./hooks/use-table-cell-text/use-table-cell-text";
 import { useTableCells } from "./hooks/use-table-cells/use-table-cells";
 import { useTableColumns } from "./hooks/use-table-columns/use-table-columns";
 
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { DayRange } from "../../layout-database-table.types";
 import type { UseTableResult } from "./use-table.types";
 

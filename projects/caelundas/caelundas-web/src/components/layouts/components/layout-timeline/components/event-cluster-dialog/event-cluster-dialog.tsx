@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+
 import {
   Dialog,
   DialogContent,
@@ -6,12 +8,9 @@ import {
   DialogTitle,
 } from "@codebase/presentation";
 
-import { EventRow } from "../../../event-row/event-row";
+import { EventRowList } from "../../../event-row-list/event-row-list";
 
-import { VirtualList } from "./components/virtual-list/virtual-list";
-import { useClusterRows } from "./hooks/use-cluster-rows/use-cluster-rows";
-
-import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -45,18 +44,14 @@ export function EventClusterDialog(
   const { className, members, onClose, timeZone, title } = properties;
 
   // 🪝 Hooks
-  const { getRowHeight, getRowKey } = useClusterRows();
+  const rows = useMemo(
+    () => (members ?? []).map((record) => ({ record })),
+    [members],
+  );
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const renderRow = (record: CalendarEventRecord): ReactNode => (
-    <EventRow
-      className="h-full"
-      record={record}
-      timeZone={timeZone}
-    />
-  );
 
   // ♻️ Lifecycle
 
@@ -83,13 +78,12 @@ export function EventClusterDialog(
               The events that run together here, in order of start.
             </DialogDescription>
           </DialogHeader>
-          <VirtualList
-            className="h-96 max-h-[60dvh]"
-            getRowHeight={getRowHeight}
-            getRowKey={getRowKey}
+          <EventRowList
+            className="contents"
             label={title}
-            renderRow={renderRow}
-            rows={members ?? []}
+            listClassName="h-96 max-h-[60dvh]"
+            rows={rows}
+            timeZone={timeZone}
           />
         </DialogContent>
       </Dialog>

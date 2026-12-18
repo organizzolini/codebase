@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { formatCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
+import { formatCalendarDate } from "../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import { useEdgeSpans } from "./hooks/use-edge-spans/use-edge-spans";
 import {
@@ -9,7 +9,7 @@ import {
   MINUTE_MILLISECONDS,
 } from "./use-week-edges.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EdgeBlocks,
   EdgeOptions,

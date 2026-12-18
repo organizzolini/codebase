@@ -1,45 +1,45 @@
 import {
-  readEvents,
-  resolveQueries,
-  resolveTreeInputs,
-} from "../layouts-skeleton/hooks/use-index-parts/calendar-reads.utilities";
-import { readCached } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/calendar-cache.utilities";
-import {
-  getLayoutDays,
-  parseCalendarDate,
-  toDays,
-} from "../layouts/hooks/use-calendar-days/calendar-days.utilities";
-import { toSortLevels } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
-import { readOpeningLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-
-import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
-import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
-import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
-} from "./components/layout-groups-provider/hooks/use-kept-groups/events-api.constants";
+} from "../calendar-frame/events-api.constants";
 import {
   describeDataset,
   findFacets,
   findViews,
   toView,
-} from "./components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities";
-import { planGroupTree } from "./components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/calendar-group-plan.utilities";
+} from "../calendar-frame/events-api.utilities";
+import { toSortLevels } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { readOpeningLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+
+import {
+  readEvents,
+  resolveQueries,
+  resolveTreeInputs,
+} from "./components/calendar-content/calendar-reads.utilities";
+import { readCached } from "./components/calendar-providers/calendar-cache.utilities";
+import { planGroupTree } from "./components/calendar-providers/components/event-query-provider/calendar-group-plan.utilities";
 import {
   chooseMetrics,
   readLayoutMetrics,
-} from "./components/metric-catalog-provider/calendar-metrics.utilities";
+} from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
+import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
+import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
+import {
+  getLayoutDays,
+  parseCalendarDate,
+  toDays,
+} from "./hooks/use-calendar-days/calendar-days.utilities";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
-import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { CalendarSearch } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { ResolvedView } from "../query-bar/components/view-strip/view-strip.types";
-import type { CalendarData } from "./calendar-loader.types";
 import type {
   DateSpan,
   EventsDataset,
-} from "./components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
-import type { ChosenMetrics } from "./components/metric-catalog-provider/calendar-metrics.types";
+} from "../calendar-frame/events-api.types";
+import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { CalendarSearch } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { ResolvedView } from "../query-bar/components/layout-strips/components/view-strip/view-strip.types";
+import type { CalendarData } from "./calendar-loader.types";
+import type { ChosenMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 
 // 🌎 Public Functions
 

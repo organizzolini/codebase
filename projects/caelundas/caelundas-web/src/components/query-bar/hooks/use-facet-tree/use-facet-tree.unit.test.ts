@@ -15,7 +15,7 @@ import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
 

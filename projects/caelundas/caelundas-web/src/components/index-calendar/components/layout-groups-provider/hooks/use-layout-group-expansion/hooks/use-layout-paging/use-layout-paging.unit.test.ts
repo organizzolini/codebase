@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useLayoutPaging } from "./use-layout-paging";
 
-import type { LoadedGroup } from "../../../use-kept-groups/events-api.types";
+import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
 
 /**
  * A group, with the first page of events it has read, of `count` pages.

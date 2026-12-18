@@ -4,7 +4,7 @@ import {
   isOpenAt,
   setOpenAt,
   setPlaces,
-} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import type {
   LayoutGroupsAction,
