@@ -429,7 +429,7 @@ metric's expression tree from the database as a small Mermaid subgraph, grouped 
 Markdown file, with a table of the expressions in infix form. Run it through
 `nx run caelundas-db:metric-expressions` (add `:check` to compare without writing), which
 writes
-[`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/metric-expressions.md).
+[`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/diagrams/metric-expressions.md).
 
 ## Skyfield
 

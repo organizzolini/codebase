@@ -38,6 +38,9 @@
         {
           "children": [
             {
+              "ruleId": "kebab-case-folder"
+            },
+            {
               "ruleId": "restricted-file"
             }
           ],
@@ -325,6 +328,9 @@
         },
         {
           "children": [
+            {
+              "ruleId": "kebab-case-folder"
+            },
             {
               "ruleId": "restricted-file"
             }
@@ -631,6 +637,9 @@
         {
           "children": [
             {
+              "ruleId": "kebab-case-folder"
+            },
+            {
               "ruleId": "restricted-file"
             }
           ],
@@ -768,6 +777,9 @@
         },
         {
           "children": [
+            {
+              "ruleId": "kebab-case-folder"
+            },
             {
               "ruleId": "restricted-file"
             }
