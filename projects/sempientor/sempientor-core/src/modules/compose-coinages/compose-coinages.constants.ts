@@ -6,6 +6,18 @@ import type { MorphemeKind } from "@codebase/sempientor-db";
 
 // 🔑 Public Constants
 
+/** Candidates written per statement. */
+export const BATCH_SIZE = 1000;
+
+// $1 is the survey's parameters; its natural key makes the key order irrelevant.
+/** The survey for the parameters, created once and touched on a rerun. */
+export const SURVEY_SQL = `
+  insert into surveys (kind, parameters)
+  values ('morphological', $1::jsonb)
+  on conflict on constraint surveys_kind_parameters
+  do update set updated_at = now()
+  returning id`;
+
 /** A letter three times in a row, which English never writes. */
 export const BREAKS_SPELLING = /(.)\1\1/u;
 

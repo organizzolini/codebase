@@ -23,20 +23,13 @@ import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../testing/line-files";
-import { addSingWord } from "../../../../../testing/surveys/review-survey";
-import { DiscoverAffixesModule } from "../../../core/modules/discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../../../core/modules/discover-affixes/discover-affixes.service";
+import { addSingWord } from "../../../../../testing/review-survey";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import {
-  emptyCounts,
-  parseTranscription,
-  tally,
-  toRows,
-} from "../../../core/modules/learn-phonotactics/learn-phonotactics.utilities";
 import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
 import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
-import { ScoreWordlikenessService } from "../../../core/modules/score-wordlikeness/score-wordlikeness.service";
+import { DiscoverAffixesModule } from "../../../discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../discover-affixes/discover-affixes.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { ClusterAffixSensesModule } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
@@ -44,6 +37,14 @@ import { NO_USAGE } from "../../../model/model.constants";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import { MatchMorphemesService } from "../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
+import {
+  emptyCounts,
+  parseTranscription,
+  tally,
+  toRows,
+} from "../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.utilities";
+import { ScoreWordlikenessService } from "../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service";
+import { ComposeReadingsService } from "../compose-readings/compose-readings.service";
 
 import { ComposeCandidatesFromMatchesService } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
 import { RankCandidatesService } from "./modules/rank-candidates/rank-candidates.service";
@@ -242,6 +243,7 @@ describe(SyntaxService, () => {
       new ComposeCandidatesFromMatchesService(
         database.dataSource,
         over,
+        new ComposeReadingsService(),
         new ScoreWordlikenessService(database.dataSource),
         similar,
       ),
@@ -427,7 +429,7 @@ describe(SyntaxService, () => {
     service = serviceOver(model);
 
     const { output } = await model.embed([DESCRIPTION, "something else"]);
-    const words = await lines("affix-sense-lexicon.jsonl");
+    const words = await lines("wiktionary/affix-sense-lexicon.jsonl");
 
     [described = [], aside = []] = output.vectors;
     await database.module
@@ -436,8 +438,8 @@ describe(SyntaxService, () => {
         await writeStreamFile(
           stream([
             ...words,
-            ...(await lines("affix-entry-lexicon.jsonl")),
-            ...(await lines("composition-lexicon.jsonl")),
+            ...(await lines("wiktionary/affix-entry-lexicon.jsonl")),
+            ...(await lines("wiktionary/composition-lexicon.jsonl")),
             SYNTHETIC_ER_ENTRY,
           ]),
           "jsonl",

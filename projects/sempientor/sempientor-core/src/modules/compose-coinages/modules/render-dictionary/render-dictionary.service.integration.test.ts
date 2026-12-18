@@ -12,7 +12,7 @@ import {
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../testing/surveys/coinages";
+} from "../../../../../testing/coinages";
 
 import { RenderDictionaryModule } from "./render-dictionary.module";
 import { RenderDictionaryService } from "./render-dictionary.service";

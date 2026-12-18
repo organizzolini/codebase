@@ -33,7 +33,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** A genuine slice of the kaikki.org English extract. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/english-lexicon.jsonl",
+  "../../../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
 );
 const FIXTURE_ENTRIES = 36;
 const FIXTURE_WORDS = 35;
@@ -121,7 +121,10 @@ describe(IngestionService, () => {
     etymologyNumber = 0,
   ): Promise<Word> {
     const word = await database.repository(Word).findOneOrFail({
-      order: { senses: { position: "ASC" } },
+      order: {
+        pronunciations: { ipa: "ASC" },
+        senses: { position: "ASC" },
+      },
       relations: { pronunciations: true, senses: true },
       where: { etymologyNumber, lemma, partOfSpeech },
     });

@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 
 import {
   CheckpointerModule,
+  DailyQuotaExhaustedError,
   GraphRunsModule,
   GraphRunsService,
   InferenceMissError,
@@ -14,14 +15,14 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { forgetRuns } from "../../../../../testing/forget-runs";
-import { DraftingModel } from "../../../../../testing/models/drafting-model";
 import {
   seedMorpheme,
   seedReading,
   seedSurvey,
-} from "../../../../../testing/surveys/coinages";
+} from "../../../../../testing/coinages";
+import { forgetRuns } from "../../../../../testing/forget-runs";
 import { NO_USAGE } from "../../../model/model.constants";
+import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 
 import { FAILURE_REASONS } from "./define-coinages.constants";
 import { DefineCoinagesModule } from "./define-coinages.module";
@@ -38,6 +39,60 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** A definition a person wrote, which a run must never replace. */
 const HUMAN = "Not new in the way that matters: worn into familiarity.";
+
+/** The candidate headings in a prompt: its number and its form. */
+const CANDIDATE_TAG = /<candidate n="(\d+)">\n(.*)\n/gu;
+
+/**
+ * A writer that answers from the prompt it is sent, one definition per
+ * candidate it finds. These replies are synthetic, written for the test:
+ * none was captured from a hosted model.
+ */
+class DraftingModel extends DeterministicModelService {
+  /** Forms the reply leaves out. */
+  omitted = new Set<string>();
+
+  /** The prompts it was sent, in order. */
+  prompts: string[] = [];
+
+  /** Requests it answers before the daily quota is spent, or none. */
+  quotaAfter: number | undefined;
+
+  /** Raw replies by form, in place of the usual definition. */
+  raw: Record<string, unknown> = {};
+
+  /** Answers each candidate in the prompt, or throws the quota error once spent. */
+  override async generateStructured<Output extends Record<string, unknown>>(
+    _tier: InferenceTier,
+    schema: z.ZodType<Output>,
+    prompt: string,
+  ): Promise<ModelResult<Output>> {
+    // A real call is asynchronous, so the replay yields before it answers.
+    await Promise.resolve();
+
+    if (
+      this.quotaAfter !== undefined &&
+      this.prompts.length >= this.quotaAfter
+    ) {
+      throw new DailyQuotaExhaustedError(1000);
+    }
+
+    this.prompts.push(prompt);
+
+    const definitions = [...prompt.matchAll(CANDIDATE_TAG)]
+      .map((tag) => ({ form: tag[2] ?? "", number: Number(tag[1]) }))
+      .filter(({ form }) => !this.omitted.has(form))
+      .map(({ form, number }) => ({
+        candidate: number,
+        definition: this.raw[form] ?? `Describes what ${form} would be.`,
+      }));
+
+    return {
+      output: schema.parse({ definitions }),
+      usage: NO_USAGE,
+    };
+  }
+}
 
 /** A writer that has a person define the reading in the database before it replies. */
 class DefinedDuringReply extends DraftingModel {

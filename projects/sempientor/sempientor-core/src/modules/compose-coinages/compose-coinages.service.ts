@@ -2,10 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { BATCH_SIZE, SURVEY_SQL } from "../core/core.constants";
-
 import {
   ANALYZE_READINGS_SQL,
+  BATCH_SIZE,
   composeCoinagesInputSchema,
   READING_BASES_SQL,
   READING_COUNT_SQL,
@@ -13,6 +12,7 @@ import {
   READING_SENSES_SQL,
   READINGS_SQL,
   REPEATED_PAIRS_SQL,
+  SURVEY_SQL,
 } from "./compose-coinages.constants";
 import { ComposeReadingsService } from "./modules/compose-readings/compose-readings.service";
 

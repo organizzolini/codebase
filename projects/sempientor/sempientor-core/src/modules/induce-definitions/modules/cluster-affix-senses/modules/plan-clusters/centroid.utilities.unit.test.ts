@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { referenceMerge } from "../../../../../../../testing/vectors/reference-clustering";
-import {
-  seededBlobs,
-  seededRandom,
-} from "../../../../../../../testing/vectors/seeded-vectors";
-
 import {
   add,
   centroidOf,
@@ -18,9 +12,126 @@ import {
 
 import type { LabelledVector } from "../../cluster-affix-senses.types";
 
+/** The most similar pair of cluster sums, the lowest labels first on a tie. */
+function closest(
+  vectors: readonly (readonly number[])[],
+  labels: readonly number[],
+): undefined | { left: number; right: number; similarity: number } {
+  const sorted = [...sums(vectors, labels).entries()].toSorted(
+    ([left], [right]) => left - right,
+  );
+  let best: undefined | { left: number; right: number; similarity: number };
+
+  for (const [at, [left, leftSum]] of sorted.entries()) {
+    for (const [right, rightSum] of sorted.slice(at + 1)) {
+      const similarity = cosine(leftSum, rightSum);
+
+      if (best === undefined || similarity > best.similarity) {
+        best = { left, right, similarity };
+      }
+    }
+  }
+
+  return best;
+}
+
+/** The cosine of two vectors, zero when either has no length. */
+function cosine(left: readonly number[], right: readonly number[]): number {
+  let total = 0;
+  let leftSquares = 0;
+  let rightSquares = 0;
+
+  for (const [index, value] of left.entries()) {
+    total += value * (right[index] ?? 0);
+    leftSquares += value * value;
+  }
+
+  for (const value of right) {
+    rightSquares += value * value;
+  }
+
+  const length = Math.sqrt(leftSquares) * Math.sqrt(rightSquares);
+
+  return length === 0 ? 0 : total / length;
+}
+
 /** One labelled unit vector per entry. */
 function labelled(entries: [number, number[]][]): LabelledVector[] {
   return entries.map(([label, unit]) => ({ label, unit }));
+}
+
+/** Merges the closest pair of cluster sums while one reaches `threshold`; returns each vector's label. */
+function referenceMerge(
+  vectors: readonly (readonly number[])[],
+  labels: readonly number[],
+  threshold: number,
+): number[] {
+  let current = [...labels];
+
+  for (;;) {
+    const pair = closest(vectors, current);
+
+    if (pair === undefined || pair.similarity < threshold) {
+      return current;
+    }
+
+    current = current.map((label) =>
+      label === pair.right ? pair.left : label,
+    );
+  }
+}
+
+/** Vectors scattered around seeded centers: `spread` of 1 puts each at about 45 degrees. */
+function seededBlobs(options: {
+  blobs: number;
+  dimensions: number;
+  perBlob: number;
+  seed: number;
+  spread: number;
+}): number[][] {
+  const { blobs, dimensions, perBlob, seed, spread } = options;
+  const centerNext = seededRandom(seed);
+  const centers = Array.from({ length: blobs }, () =>
+    Array.from({ length: dimensions }, () => centerNext()),
+  );
+  const next = seededRandom(seed + 1);
+
+  return centers.flatMap((center) =>
+    Array.from({ length: perBlob }, () =>
+      center.map((value) => value + next() * spread),
+    ),
+  );
+}
+
+/** A deterministic generator of numbers in minus one to one, from a seed. */
+function seededRandom(seed: number): () => number {
+  let state = seed;
+
+  return () => {
+    state = (state * 1_664_525 + 1_013_904_223) % 4_294_967_296;
+
+    return (state / 4_294_967_296) * 2 - 1;
+  };
+}
+
+/** The sum of each label's vectors, by label. */
+function sums(
+  vectors: readonly (readonly number[])[],
+  labels: readonly number[],
+): Map<number, number[]> {
+  const result = new Map<number, number[]>();
+
+  for (const [index, vector] of vectors.entries()) {
+    const sum = result.get(labels[index] ?? 0) ?? [];
+
+    for (const [at, value] of vector.entries()) {
+      sum[at] = (sum[at] ?? 0) + value;
+    }
+
+    result.set(labels[index] ?? 0, sum);
+  }
+
+  return result;
 }
 
 describe("centroid utilities", () => {

@@ -13,8 +13,8 @@ import {
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../../../testing/surveys/coinages";
-import { isPlainExistingWord } from "../../../compose-readings/compose-readings.utilities";
+} from "../../../../../../../testing/coinages";
+import { SelectShownService } from "../../../syntax/modules/select-shown/select-shown.service";
 
 import { SurveyNotFoundError } from "./export-coinages.constants";
 import { ExportCoinagesModule } from "./export-coinages.module";
@@ -252,6 +252,7 @@ describe(ExportCoinagesService, () => {
       });
     }
 
+    const selectShown = new SelectShownService();
     const kept = readings
       .map((reading, index) => ({
         form: `form${String.fromCodePoint(97 + index)}`,
@@ -260,7 +261,7 @@ describe(ExportCoinagesService, () => {
       .filter(
         ({ reading }) =>
           !reading.breaksSpelling &&
-          !isPlainExistingWord({
+          !selectShown.isPlainExistingWord({
             newSense: reading.newSense,
             wordId: reading.existing,
           }),

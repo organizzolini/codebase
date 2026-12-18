@@ -4,11 +4,16 @@ import { describe, expect, it } from "vitest";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
+
 import { MorphemizeWordService } from "./morphemize-word.service";
 
 import type { Affix, PlainRootPiece } from "./morphemize-word.types";
 
-const service = new MorphemizeWordService(createMock<DataSource>());
+const service = new MorphemizeWordService(
+  createMock<DataSource>(),
+  new ComposeReadingsService(),
+);
 
 /** An affix of a form and kind, used `usage` times. */
 function affix(form: string, kind: "prefix" | "suffix", usage = 1): Affix {
@@ -37,6 +42,7 @@ describe(MorphemizeWordService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MorphemizeWordService, {
       mocks: [DataSource],
+      providers: [ComposeReadingsService],
     });
 
     expect(instance).toBeInstanceOf(MorphemizeWordService);

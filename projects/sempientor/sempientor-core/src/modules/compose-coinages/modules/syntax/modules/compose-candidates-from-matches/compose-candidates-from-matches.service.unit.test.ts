@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ScoreWordlikenessService } from "../../../../../core/modules/score-wordlikeness/score-wordlikeness.service";
 import { MODEL } from "../../../../../model/model.constants";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
+import { ScoreWordlikenessService } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service";
+import { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
 
 import { ComposeCandidatesFromMatchesService } from "./compose-candidates-from-matches.service";
 
@@ -18,7 +19,10 @@ describe(ComposeCandidatesFromMatchesService, () => {
       ComposeCandidatesFromMatchesService,
       {
         mocks: [DataSource, ScoreWordlikenessService, SimilarSensesService],
-        providers: [{ provide: MODEL, useValue: createMock<Model>() }],
+        providers: [
+          ComposeReadingsService,
+          { provide: MODEL, useValue: createMock<Model>() },
+        ],
       },
     );
 

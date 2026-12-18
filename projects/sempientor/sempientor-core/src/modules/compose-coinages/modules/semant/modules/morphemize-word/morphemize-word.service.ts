@@ -2,12 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { AFFIX_PARTS_OF_SPEECH } from "../../../../../core/core.constants";
+import { AFFIX_PARTS_OF_SPEECH } from "../../../../../discover-affixes/discover-affixes.constants";
 import { DEPTH_LIMIT } from "../../../../compose-coinages.constants";
-import {
-  adjoin,
-  compareForms,
-} from "../../../compose-readings/compose-readings.utilities";
+import { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
 
 import {
   AFFIX_SENSES_SQL,
@@ -44,7 +41,10 @@ import type { EntityManager } from "typeorm";
 export class MorphemizeWordService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly readings: ComposeReadingsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -191,7 +191,7 @@ export class MorphemizeWordService {
     }
 
     return candidates.filter(
-      (base) => adjoin(base, suffix.form, "suffix") === form,
+      (base) => this.readings.adjoin(base, suffix.form, "suffix") === form,
     );
   }
 
@@ -378,7 +378,7 @@ export class MorphemizeWordService {
         Number(b.stated) - Number(a.stated) ||
         a.morphemes.length - b.morphemes.length ||
         b.affixUsage - a.affixUsage ||
-        compareForms(this.sequenceKey(a), this.sequenceKey(b)),
+        this.readings.compareForms(this.sequenceKey(a), this.sequenceKey(b)),
     );
   }
 

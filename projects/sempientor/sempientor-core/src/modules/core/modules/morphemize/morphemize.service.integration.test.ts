@@ -190,8 +190,8 @@ describe(MorphemizeService, () => {
 
   beforeAll(async () => {
     lexiconLines = [
-      ...(await readLines("english-lexicon.jsonl")),
-      ...(await readLines("morphemization-lexicon.jsonl")),
+      ...(await readLines("wiktionary/english-lexicon.jsonl")),
+      ...(await readLines("wiktionary/morphemization-lexicon.jsonl")),
     ];
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
@@ -668,7 +668,7 @@ describe(MorphemizeService, () => {
     expect.hasAssertions();
 
     const summary = await morphemize.morphemizeFile(
-      path.join(FIXTURES, "morphemization-lexicon.jsonl"),
+      path.join(FIXTURES, "wiktionary/morphemization-lexicon.jsonl"),
     );
 
     expect(summary).toMatchObject({

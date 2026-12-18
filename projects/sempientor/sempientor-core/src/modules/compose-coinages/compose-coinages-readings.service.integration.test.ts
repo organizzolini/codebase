@@ -7,8 +7,8 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { DiscoverAffixesModule } from "../core/modules/discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../core/modules/discover-affixes/discover-affixes.service";
+import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
 
 import { ComposeCoinagesModule } from "./compose-coinages.module";
 import { ComposeCoinagesService } from "./compose-coinages.service";

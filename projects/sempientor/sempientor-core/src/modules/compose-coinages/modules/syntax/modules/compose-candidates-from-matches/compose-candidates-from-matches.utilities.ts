@@ -1,21 +1,20 @@
-import { AFFIX_PARTS_OF_SPEECH } from "../../../../../core/core.constants";
-import { parseTranscription } from "../../../../../core/modules/learn-phonotactics/learn-phonotactics.utilities";
+import { AFFIX_PARTS_OF_SPEECH } from "../../../../../discover-affixes/discover-affixes.constants";
 import {
-  compareForms,
-  deriveCandidates,
-  stackCandidates,
-} from "../../../compose-readings/compose-readings.utilities";
+  compareText,
+  parseTranscription,
+} from "../../../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.utilities";
 
 import { COMPOSABLE_ROOT } from "./compose-candidates-from-matches.constants";
 
-import type { Syllable } from "../../../../../core/modules/learn-phonotactics/learn-phonotactics.types";
 import type {
   MatchedAffix,
   MatchedRoot,
 } from "../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
 import type { SimilarSense } from "../../../../../similar-senses/similar-senses.types";
+import type { Syllable } from "../../../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.types";
 import type {
   AffixSenseProfile,
+  Base,
   Derivation,
   PartDescription,
 } from "../../../../compose-coinages.types";
@@ -46,7 +45,7 @@ export function compareProfiles(
   return (
     b.weight - a.weight ||
     a.position - b.position ||
-    compareForms(a.affixId, b.affixId)
+    compareText(a.affixId, b.affixId)
   );
 }
 
@@ -54,9 +53,19 @@ export function compareProfiles(
 export function composeDerivations(request: {
   maximumDepth: number;
   profiles: readonly AffixSenseProfile[];
+  readings: {
+    deriveCandidates: (
+      profile: AffixSenseProfile,
+      bases: readonly Base[],
+    ) => Derivation[];
+    stackCandidates: (
+      profile: AffixSenseProfile,
+      frontier: readonly Derivation[],
+    ) => Derivation[];
+  };
   roots: readonly MatchedRoot[];
 }): Derivation[] {
-  const { maximumDepth, profiles, roots } = request;
+  const { maximumDepth, profiles, readings, roots } = request;
   const bases = roots.filter(({ form }) => COMPOSABLE_ROOT.test(form));
   const reached = new Map<string, Derivation>();
   let frontier: readonly Derivation[] = [];
@@ -67,13 +76,13 @@ export function composeDerivations(request: {
     for (const profile of profiles) {
       const derived =
         depth === 1
-          ? deriveCandidates(
+          ? readings.deriveCandidates(
               profile,
               bases.filter(({ partOfSpeech }) =>
                 profile.selects.includes(partOfSpeech),
               ),
             )
-          : stackCandidates(profile, basesFor(profile, frontier));
+          : readings.stackCandidates(profile, basesFor(profile, frontier));
 
       for (const derivation of derived) {
         if (!reached.has(derivation.form) && !next.has(derivation.form)) {
@@ -175,7 +184,7 @@ export function rankCandidates(request: {
       (a, b) =>
         b.fit - a.fit ||
         a.parts.length - b.parts.length ||
-        compareForms(a.form, b.form),
+        compareText(a.form, b.form),
     );
 }
 
@@ -256,7 +265,7 @@ function basesFor(
           profile.selects.includes(partOfSpeech),
         ) && parts.every(({ affixId }) => affixId !== profile.affixId),
     )
-    .toSorted((a, b) => compareForms(a.form, b.form));
+    .toSorted((a, b) => compareText(a.form, b.form));
 }
 
 /** One part of a derivation with what the matches and the induced sense say of it; none when it is of neither. */

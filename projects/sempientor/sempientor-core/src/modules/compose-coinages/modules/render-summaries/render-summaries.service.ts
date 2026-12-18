@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { escapeMarkdown } from "../compose-readings/compose-readings.utilities";
+import { escapeMarkdown } from "../render-dictionary/render-dictionary.utilities";
 
 import {
   EMPTY_INDEX_LINE,

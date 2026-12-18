@@ -142,24 +142,8 @@ export type {
   SyntaxResult,
   SyntaxScores,
 } from "./modules/compose-coinages/modules/syntax/syntax.types";
-export { AFFIX_KINDS as SEMPIENTOR_AFFIX_KINDS } from "./modules/core/core.constants";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
-export { DiffAffixSensesModule as SempientorDiffAffixSensesModule } from "./modules/core/modules/diff-affix-senses/diff-affix-senses.module";
-export { DiffAffixSensesService as SempientorDiffAffixSensesService } from "./modules/core/modules/diff-affix-senses/diff-affix-senses.service";
-export type {
-  AffixDiff,
-  DiffAffixSensesInput,
-  DiffAffixSensesSummary,
-  InducedSense,
-  SenseMatch,
-} from "./modules/core/modules/diff-affix-senses/diff-affix-senses.types";
-export { DiscoverAffixesModule as SempientorDiscoverAffixesModule } from "./modules/core/modules/discover-affixes/discover-affixes.module";
-export { DiscoverAffixesService as SempientorDiscoverAffixesService } from "./modules/core/modules/discover-affixes/discover-affixes.service";
-export type {
-  DiscoverAffixesInput,
-  DiscoverAffixesSummary,
-} from "./modules/core/modules/discover-affixes/discover-affixes.types";
 export { IngestionModule as SempientorIngestionModule } from "./modules/core/modules/ingestion/ingestion.module";
 export { IngestionService as SempientorIngestionService } from "./modules/core/modules/ingestion/ingestion.service";
 export type {
@@ -172,12 +156,6 @@ export type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./modules/core/modules/ingestion/modules/load-frequencies/load-frequencies.types";
-export { LearnPhonotacticsModule as SempientorLearnPhonotacticsModule } from "./modules/core/modules/learn-phonotactics/learn-phonotactics.module";
-export { LearnPhonotacticsService as SempientorLearnPhonotacticsService } from "./modules/core/modules/learn-phonotactics/learn-phonotactics.service";
-export type {
-  LearnPhonotacticsInput,
-  LearnPhonotacticsSummary,
-} from "./modules/core/modules/learn-phonotactics/learn-phonotactics.types";
 export { MorphemizeModule as SempientorMorphemizeModule } from "./modules/core/modules/morphemize/morphemize.module";
 export { MorphemizeService as SempientorMorphemizeService } from "./modules/core/modules/morphemize/morphemize.service";
 export type {
@@ -190,28 +168,13 @@ export type {
   PronunciationBackfillOptions,
   PronunciationBackfillSummary,
 } from "./modules/core/modules/pronunciation-backfill/pronunciation-backfill.types";
-export { FLOOR_PROBABILITY as SEMPIENTOR_WORDLIKENESS_FLOOR } from "./modules/core/modules/score-wordlikeness/score-wordlikeness.constants";
-export { ScoreWordlikenessModule as SempientorScoreWordlikenessModule } from "./modules/core/modules/score-wordlikeness/score-wordlikeness.module";
-export { ScoreWordlikenessService as SempientorScoreWordlikenessService } from "./modules/core/modules/score-wordlikeness/score-wordlikeness.service";
+export { AFFIX_KINDS as SEMPIENTOR_AFFIX_KINDS } from "./modules/discover-affixes/discover-affixes.constants";
+export { DiscoverAffixesModule as SempientorDiscoverAffixesModule } from "./modules/discover-affixes/discover-affixes.module";
+export { DiscoverAffixesService as SempientorDiscoverAffixesService } from "./modules/discover-affixes/discover-affixes.service";
 export type {
-  BiphoneProbability,
-  ModelOptions,
-  SegmentProbability,
-  WordlikenessModel,
-  WordlikenessScore,
-} from "./modules/core/modules/score-wordlikeness/score-wordlikeness.types";
-export {
-  buildWordlikenessModel as buildSempientorWordlikenessModel,
-  scoreSyllables as scoreSempientorSyllables,
-  scoreTranscription as scoreSempientorTranscription,
-} from "./modules/core/modules/score-wordlikeness/score-wordlikeness.utilities";
-export { SurveyPhonotacticModule as SempientorSurveyPhonotacticModule } from "./modules/core/modules/survey-phonotactic/survey-phonotactic.module";
-export { SurveyPhonotacticService as SempientorSurveyPhonotacticService } from "./modules/core/modules/survey-phonotactic/survey-phonotactic.service";
-export type {
-  RankedGap,
-  SurveyPhonotacticInput,
-  SurveyPhonotacticSummary,
-} from "./modules/core/modules/survey-phonotactic/survey-phonotactic.types";
+  DiscoverAffixesInput,
+  DiscoverAffixesSummary,
+} from "./modules/discover-affixes/discover-affixes.types";
 export { EmbeddingWidthError as SempientorEmbeddingWidthError } from "./modules/embed-senses/embed-senses.constants";
 export { EmbedSensesModule as SempientorEmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
 export { EmbedSensesService as SempientorEmbedSensesService } from "./modules/embed-senses/embed-senses.service";
@@ -233,6 +196,15 @@ export type {
   ClusterAffixSensesInput,
   ClusterAffixSensesSummary,
 } from "./modules/induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.types";
+export { DiffAffixSensesModule as SempientorDiffAffixSensesModule } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.module";
+export { DiffAffixSensesService as SempientorDiffAffixSensesService } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service";
+export type {
+  AffixDiff,
+  DiffAffixSensesInput,
+  DiffAffixSensesSummary,
+  InducedSense,
+  SenseMatch,
+} from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.types";
 export {
   MODEL as SEMPIENTOR_MODEL,
   sempientorModelEnvironmentSchema,
@@ -246,14 +218,14 @@ export type {
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/model/modules/deterministic-model/deterministic-model.module";
 export { DeterministicModelService as SempientorDeterministicModelService } from "./modules/model/modules/deterministic-model/deterministic-model.service";
 export type { DeterministicModelOptions } from "./modules/model/modules/deterministic-model/deterministic-model.types";
-export { RetrievalQualityModule as SempientorRetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
-export { RetrievalQualityService as SempientorRetrievalQualityService } from "./modules/retrieval-quality/retrieval-quality.service";
+export { RetrievalQualityModule as SempientorRetrievalQualityModule } from "./modules/model/modules/retrieval-quality/retrieval-quality.module";
+export { RetrievalQualityService as SempientorRetrievalQualityService } from "./modules/model/modules/retrieval-quality/retrieval-quality.service";
 export type {
   QualityGate,
   QualityReport,
   QualitySample,
   RetrievalMetrics,
-} from "./modules/retrieval-quality/retrieval-quality.types";
+} from "./modules/model/modules/retrieval-quality/retrieval-quality.types";
 export { MatchMorphemesModule as SempientorMatchMorphemesModule } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.module";
 export { MatchMorphemesService as SempientorMatchMorphemesService } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.service";
 export type {
@@ -263,43 +235,36 @@ export type {
   MorphemeMatches,
   MorphemeMatchesReason,
 } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.types";
-export { SenseNotEmbeddedError as SempientorSenseNotEmbeddedError } from "./modules/similar-senses/similar-senses.constants";
-export { SimilarSensesModule as SempientorSimilarSensesModule } from "./modules/similar-senses/similar-senses.module";
-export { SimilarSensesService as SempientorSimilarSensesService } from "./modules/similar-senses/similar-senses.service";
-export type {
-  SimilarSense,
-  SimilarSensesInput,
-} from "./modules/similar-senses/similar-senses.types";
-export { parseAxis as parseSempientorAxis } from "./modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.utilities";
+export { parseAxis as parseSempientorAxis } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.utilities";
 export {
   AmbiguousSenseError as SempientorAmbiguousSenseError,
   ProbeExpressionError as SempientorProbeExpressionError,
   UnknownSenseError as SempientorUnknownSenseError,
   ZeroPointError as SempientorZeroPointError,
-} from "./modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.constants";
-export { ProbePointsModule as SempientorProbePointsModule } from "./modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.module";
-export { ProbePointsService as SempientorProbePointsService } from "./modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service";
+} from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.constants";
+export { ProbePointsModule as SempientorProbePointsModule } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.module";
+export { ProbePointsService as SempientorProbePointsService } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.service";
 export type {
   ProbeMatch,
   ProbeOperand,
   ProbePointsInput,
-} from "./modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.types";
-export { parseProbeExpression as parseSempientorProbeExpression } from "./modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.utilities";
+} from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.types";
+export { parseProbeExpression as parseSempientorProbeExpression } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.utilities";
 export {
   EmptyDomainError as SempientorEmptyDomainError,
   ZeroAxisError as SempientorZeroAxisError,
-} from "./modules/survey-semantic/modules/reduce-domain/reduce-domain.constants";
-export { ReduceDomainModule as SempientorReduceDomainModule } from "./modules/survey-semantic/modules/reduce-domain/reduce-domain.module";
-export { ReduceDomainService as SempientorReduceDomainService } from "./modules/survey-semantic/modules/reduce-domain/reduce-domain.service";
+} from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.constants";
+export { ReduceDomainModule as SempientorReduceDomainModule } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.module";
+export { ReduceDomainService as SempientorReduceDomainService } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.service";
 export type {
   ReducedAxis,
   AxisInput as ReduceDomainAxisInput,
   ReduceDomainInput,
   ReducedPoint,
   ReducedSubspace,
-} from "./modules/survey-semantic/modules/reduce-domain/reduce-domain.types";
-export { SurveySemanticModule as SempientorSurveySemanticModule } from "./modules/survey-semantic/survey-semantic.module";
-export { SurveySemanticService as SempientorSurveySemanticService } from "./modules/survey-semantic/survey-semantic.service";
+} from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/reduce-domain.types";
+export { SurveySemanticModule as SempientorSurveySemanticModule } from "./modules/similar-senses/modules/survey-semantic/survey-semantic.module";
+export { SurveySemanticService as SempientorSurveySemanticService } from "./modules/similar-senses/modules/survey-semantic/survey-semantic.service";
 export type {
   BinnedAxis,
   CellBound,
@@ -308,4 +273,39 @@ export type {
   RankedCell,
   SurveySemanticInput,
   SurveySemanticSummary,
-} from "./modules/survey-semantic/survey-semantic.types";
+} from "./modules/similar-senses/modules/survey-semantic/survey-semantic.types";
+export { SenseNotEmbeddedError as SempientorSenseNotEmbeddedError } from "./modules/similar-senses/similar-senses.constants";
+export { SimilarSensesModule as SempientorSimilarSensesModule } from "./modules/similar-senses/similar-senses.module";
+export { SimilarSensesService as SempientorSimilarSensesService } from "./modules/similar-senses/similar-senses.service";
+export type {
+  SimilarSense,
+  SimilarSensesInput,
+} from "./modules/similar-senses/similar-senses.types";
+export { LearnPhonotacticsModule as SempientorLearnPhonotacticsModule } from "./modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.module";
+export { LearnPhonotacticsService as SempientorLearnPhonotacticsService } from "./modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service";
+export type {
+  LearnPhonotacticsInput,
+  LearnPhonotacticsSummary,
+} from "./modules/survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.types";
+export { FLOOR_PROBABILITY as SEMPIENTOR_WORDLIKENESS_FLOOR } from "./modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.constants";
+export { ScoreWordlikenessModule as SempientorScoreWordlikenessModule } from "./modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.module";
+export { ScoreWordlikenessService as SempientorScoreWordlikenessService } from "./modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service";
+export type {
+  BiphoneProbability,
+  ModelOptions,
+  SegmentProbability,
+  WordlikenessModel,
+  WordlikenessScore,
+} from "./modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.types";
+export {
+  buildWordlikenessModel as buildSempientorWordlikenessModel,
+  scoreSyllables as scoreSempientorSyllables,
+  scoreTranscription as scoreSempientorTranscription,
+} from "./modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.utilities";
+export { SurveyPhonotacticModule as SempientorSurveyPhonotacticModule } from "./modules/survey-phonotactic/survey-phonotactic.module";
+export { SurveyPhonotacticService as SempientorSurveyPhonotacticService } from "./modules/survey-phonotactic/survey-phonotactic.service";
+export type {
+  RankedGap,
+  SurveyPhonotacticInput,
+  SurveyPhonotacticSummary,
+} from "./modules/survey-phonotactic/survey-phonotactic.types";

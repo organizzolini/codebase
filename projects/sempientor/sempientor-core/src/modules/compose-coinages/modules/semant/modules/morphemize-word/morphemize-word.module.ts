@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ComposeReadingsModule } from "../../../compose-readings/compose-readings.module";
+
 import { MorphemizeWordService } from "./morphemize-word.service";
 
 /**
@@ -9,7 +11,7 @@ import { MorphemizeWordService } from "./morphemize-word.service";
 @Module({
   controllers: [],
   exports: [MorphemizeWordService],
-  imports: [],
+  imports: [ComposeReadingsModule],
   providers: [MorphemizeWordService],
 })
 export class MorphemizeWordModule {}

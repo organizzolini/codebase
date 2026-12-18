@@ -36,7 +36,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine lexicon slice whose senses are searched. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/english-lexicon.jsonl",
+  "../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
 );
 
 /** Building and indexing a thousand full-width vectors takes longer than the default. */

@@ -22,11 +22,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../testing/line-files";
-import { splitWordsByAffix } from "../../../../../testing/surveys/affix-splits";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
@@ -194,7 +194,7 @@ describe(MatchMorphemesService, () => {
     const { output } = await model.embed([DESCRIPTION, "something else"]);
 
     [described = [], aside = []] = output.vectors;
-    words = await lines("affix-sense-lexicon.jsonl");
+    words = await lines("wiktionary/affix-sense-lexicon.jsonl");
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
@@ -208,8 +208,8 @@ describe(MatchMorphemesService, () => {
         await writeStreamFile(
           stream([
             ...words,
-            ...(await lines("affix-entry-lexicon.jsonl")),
-            ...(await lines("composition-lexicon.jsonl")),
+            ...(await lines("wiktionary/affix-entry-lexicon.jsonl")),
+            ...(await lines("wiktionary/composition-lexicon.jsonl")),
             SYNTHETIC_ER_ENTRY,
           ]),
           "jsonl",

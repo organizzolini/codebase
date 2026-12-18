@@ -5,6 +5,8 @@ import {
   GraphRunsService,
 } from "@codebase/inference";
 
+import { isConfigurationFailure } from "../../../model/model.utilities";
+
 import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import { SelectReadingsService } from "./modules/select-readings/select-readings.service";
 import {
@@ -181,7 +183,7 @@ export class SemantService {
         };
       }
 
-      throw this.readings.isConfigurationFailure(error.cause)
+      throw isConfigurationFailure(error.cause)
         ? new SemantConfigurationError(error.cause)
         : new SemantModelError(error.cause);
     }

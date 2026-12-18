@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { AFFIX_KINDS } from "../core/core.constants";
+import { AFFIX_KINDS } from "../discover-affixes/discover-affixes.constants";
 
 import { DEFAULT_MAXIMUM_SENSES } from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
 

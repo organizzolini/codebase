@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { AFFIX_KINDS } from "../../../core/core.constants";
+import { AFFIX_KINDS } from "../../../discover-affixes/discover-affixes.constants";
 
 // 🔐 Private Constants
 

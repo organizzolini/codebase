@@ -7,24 +7,17 @@ import {
   SEMANT_SYNTHESIS_KEYS,
 } from "../../semant.constants";
 
-import {
-  groupDictionary,
-  isConfigurationFailure,
-  isWholeWord,
-  renderSemant,
-  toReadings,
-  verdictsOf,
-} from "./select-readings.utilities";
+import { SelectReadingsService } from "./select-readings.service";
+import { renderSemant } from "./select-readings.utilities";
 
 import type { SemantReading, SemantResult } from "../../semant.types";
 import type {
   MorphemeSequence,
   WordSense,
 } from "../morphemize-word/morphemize-word.types";
-import type {
-  Synthesis,
-  SynthesizedDefinitions,
-} from "../synthesize-definitions/synthesize-definitions.types";
+import type { Synthesis } from "../synthesize-definitions/synthesize-definitions.types";
+
+const readings = new SelectReadingsService();
 
 /** A lexicon sense with the given gloss, position and entry. */
 function wordSense(
@@ -103,7 +96,10 @@ const SYNTHESIZED: SemantResult = {
   model: "vendor/model:free",
   note: null,
   quotaExhausted: false,
-  readings: toReadings([SEQUENCE], [{ failure: null, synthesis: SYNTHESIS }]),
+  readings: readings.toReadings(
+    [SEQUENCE],
+    [{ failure: null, synthesis: SYNTHESIS }],
+  ),
   requests: 1,
   sequencesFound: 2,
   source: "synthesis",
@@ -112,122 +108,7 @@ const SYNTHESIZED: SemantResult = {
   word: "unkindness",
 };
 
-describe("semant utilities", () => {
-  describe(groupDictionary, () => {
-    it("groups senses by part of speech and etymology in the order given", () => {
-      expect(
-        groupDictionary([
-          wordSense("a", 0),
-          wordSense("b", 1),
-          wordSense("c", 0, "noun"),
-          wordSense("d", 0, "adj", 1),
-          wordSense("e", 2),
-        ]),
-      ).toStrictEqual([
-        {
-          etymologyNumber: 0,
-          partOfSpeech: "adj",
-          senses: [
-            { examples: [], gloss: "a", position: 0 },
-            { examples: [], gloss: "b", position: 1 },
-            { examples: [], gloss: "e", position: 2 },
-          ],
-        },
-        {
-          etymologyNumber: 0,
-          partOfSpeech: "noun",
-          senses: [{ examples: [], gloss: "c", position: 0 }],
-        },
-        {
-          etymologyNumber: 1,
-          partOfSpeech: "adj",
-          senses: [{ examples: [], gloss: "d", position: 0 }],
-        },
-      ]);
-    });
-
-    it("is empty for no senses", () => {
-      expect(groupDictionary([])).toStrictEqual([]);
-    });
-  });
-
-  describe(isConfigurationFailure, () => {
-    it("is true for a missing OpenRouter variable", () => {
-      expect(
-        isConfigurationFailure(
-          new TypeError('Configuration key "OPENROUTER_MODEL" does not exist'),
-        ),
-      ).toBe(true);
-    });
-
-    it("is false for any other failure", () => {
-      expect(isConfigurationFailure(new Error("timeout"))).toBe(false);
-      expect(
-        isConfigurationFailure(
-          new Error('Configuration key "OTHER" is missing'),
-        ),
-      ).toBe(false);
-      expect(isConfigurationFailure("OPENROUTER_API_KEY")).toBe(false);
-    });
-  });
-
-  describe(toReadings, () => {
-    it("numbers readings from 1 and leaves the verdict empty when none was sought", () => {
-      expect(toReadings([SEQUENCE, SEQUENCE])).toMatchObject([
-        {
-          affixUsage: 2,
-          failure: null,
-          sequence: 1,
-          stated: true,
-          synthesis: null,
-        },
-        { failure: null, sequence: 2, synthesis: null },
-      ]);
-    });
-  });
-
-  describe(verdictsOf, () => {
-    it("places each synthesis and failure at its 0-based index and flags a reading left out", () => {
-      const base: SynthesizedDefinitions = {
-        failed: [{ reason: "bad", sequence: 2 }],
-        model: "m",
-        outcome: "synthesized",
-        requests: 1,
-        synthesized: [{ ...SYNTHESIS, sequence: 0 }],
-        version: "v",
-        word: "w",
-      };
-
-      expect(verdictsOf(base, 3)).toStrictEqual([
-        { failure: null, synthesis: SYNTHESIS },
-        {
-          failure: "The synthesizer returned nothing for the reading",
-          synthesis: null,
-        },
-        { failure: "bad", synthesis: null },
-      ]);
-    });
-
-    it("ignores an index outside the readings given", () => {
-      const stray: SynthesizedDefinitions = {
-        failed: [{ reason: "bad", sequence: 5 }],
-        model: "m",
-        outcome: "synthesized",
-        requests: 1,
-        synthesized: [{ ...SYNTHESIS, sequence: -1 }],
-        version: "v",
-        word: "w",
-      };
-
-      expect(verdictsOf(stray, 1)).toStrictEqual([
-        {
-          failure: "The synthesizer returned nothing for the reading",
-          synthesis: null,
-        },
-      ]);
-    });
-  });
-
+describe(renderSemant, () => {
   describe("the JSON key lists", () => {
     it("name every key of a result, a reading and an inference", () => {
       expectTypeOf<keyof SemantResult>().toEqualTypeOf<
@@ -244,31 +125,7 @@ describe("semant utilities", () => {
     });
   });
 
-  describe(isWholeWord, () => {
-    it("is true for a single root and false for any other reading", () => {
-      expect(
-        isWholeWord({
-          affixUsage: 0,
-          morphemes: [
-            { form: "a", kind: "root", morphemeId: null, senses: [] },
-          ],
-          stated: false,
-        }),
-      ).toBe(true);
-      expect(isWholeWord(SEQUENCE)).toBe(false);
-      expect(
-        isWholeWord({
-          affixUsage: 0,
-          morphemes: [
-            { form: "a", kind: "prefix", morphemeId: null, senses: [] },
-          ],
-          stated: false,
-        }),
-      ).toBe(false);
-    });
-  });
-
-  describe(renderSemant, () => {
+  describe("output", () => {
     describe("as JSON", () => {
       it("is pretty printed with the keys in a fixed order and no ANSI codes", () => {
         const text = renderSemant(SYNTHESIZED, "json");
@@ -351,7 +208,7 @@ describe("semant utilities", () => {
         const bare = renderSemant(
           {
             ...SYNTHESIZED,
-            readings: toReadings(
+            readings: readings.toReadings(
               [SEQUENCE],
               [
                 {
@@ -371,7 +228,7 @@ describe("semant utilities", () => {
         const failed = renderSemant(
           {
             ...SYNTHESIZED,
-            readings: toReadings(
+            readings: readings.toReadings(
               [SEQUENCE],
               [{ failure: "The reply gave nothing", synthesis: null }],
             ),
@@ -389,7 +246,7 @@ describe("semant utilities", () => {
         const failed = renderSemant(
           {
             ...SYNTHESIZED,
-            readings: toReadings(
+            readings: readings.toReadings(
               [SEQUENCE],
               [{ failure: "The reading did not fit.", synthesis: null }],
             ),
@@ -421,7 +278,7 @@ describe("semant utilities", () => {
         const hostile = renderSemant(
           {
             ...SYNTHESIZED,
-            readings: toReadings(
+            readings: readings.toReadings(
               [
                 {
                   ...SEQUENCE,
@@ -467,12 +324,12 @@ describe("semant utilities", () => {
           {
             ...SYNTHESIZED,
             attested: true,
-            dictionary: groupDictionary([
+            dictionary: readings.groupDictionary([
               wordSense("Gentle.", 0),
               wordSense("Sort.", 1, "noun", 1),
             ]),
             model: null,
-            readings: toReadings([SEQUENCE]),
+            readings: readings.toReadings([SEQUENCE]),
             requests: 0,
             source: "dictionary",
             truncated: false,

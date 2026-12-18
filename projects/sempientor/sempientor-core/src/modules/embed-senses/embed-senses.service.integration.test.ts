@@ -30,7 +30,7 @@ import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 import { hashVector } from "../model/modules/deterministic-model/deterministic-model.utilities";
-import { cosineSimilarity } from "../retrieval-quality/retrieval-quality.utilities";
+import { cosineSimilarity } from "../model/modules/retrieval-quality/retrieval-quality.utilities";
 
 import { EmbeddingWidthError } from "./embed-senses.constants";
 import { EmbedSensesService } from "./embed-senses.service";
@@ -46,7 +46,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine lexicon slice whose senses the run embeds. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/english-lexicon.jsonl",
+  "../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
 );
 
 /** The senses per request that makes the fixture take several requests. */

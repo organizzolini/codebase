@@ -33,7 +33,7 @@ const FIXTURES = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures",
 );
-const DICTIONARY = path.join(FIXTURES, "corpus/pronunciation-dictionary.dict");
+const DICTIONARY = path.join(FIXTURES, "pronunciation-dictionary.dict");
 const DICTIONARY_ENTRIES = 43;
 
 /** The rows the backfill must write, in query order. */
@@ -63,7 +63,9 @@ describe(PronunciationBackfillService, () => {
    * 3) and `august` (noun), so two more words need a backfill besides `winter`.
    */
   async function readLexiconLines(): Promise<string[]> {
-    const lines = await readLines(path.join(FIXTURES, "english-lexicon.jsonl"));
+    const lines = await readLines(
+      path.join(FIXTURES, "wiktionary/english-lexicon.jsonl"),
+    );
 
     return lines.map((line) => {
       const entry = JSON.parse(line) as Record<string, unknown>;

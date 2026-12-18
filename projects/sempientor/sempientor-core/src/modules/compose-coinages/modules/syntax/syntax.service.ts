@@ -4,8 +4,8 @@ import { ZodError } from "zod";
 import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
+import { isConfigurationFailure } from "../../../model/model.utilities";
 import { MatchMorphemesService } from "../../../similar-senses/modules/match-morphemes/match-morphemes.service";
-import { isConfigurationFailure } from "../semant/modules/select-readings/select-readings.utilities";
 
 import { ComposeCandidatesFromMatchesService } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
 import {

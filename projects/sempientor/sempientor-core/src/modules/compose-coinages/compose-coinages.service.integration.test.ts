@@ -14,13 +14,13 @@ import {
 } from "@codebase/sempientor-db";
 
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
-import { addSingWord } from "../../../testing/surveys/review-survey";
-import { DiscoverAffixesModule } from "../core/modules/discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../core/modules/discover-affixes/discover-affixes.service";
+import { addSingWord } from "../../../testing/review-survey";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
 import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
+import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 import { ClusterAffixSensesModule } from "../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
@@ -36,13 +36,13 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine entries of nine words that bear `un-` or `-er`. */
 const WORDS_FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/affix-sense-lexicon.jsonl",
+  "../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
 );
 
 /** The genuine entries of five bases: fair, kind, new, wrap and singe. */
 const BASES_FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/composition-lexicon.jsonl",
+  "../../../testing/fixtures/wiktionary/composition-lexicon.jsonl",
 );
 
 /** The model the controlled vectors claim to come from. */

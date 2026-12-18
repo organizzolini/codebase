@@ -1,7 +1,6 @@
-import { escapeMarkdown } from "../../../compose-readings/compose-readings.utilities";
+import { escapeMarkdown } from "../../../render-dictionary/render-dictionary.utilities";
 import {
   MARKDOWN_SENSES_SHOWN,
-  SEMANT_NOTES,
   SEMANT_READING_KEYS,
   SEMANT_RESULT_KEYS,
   SEMANT_SYNTHESIS_KEYS,
@@ -12,65 +11,14 @@ import type {
   SemantFormat,
   SemantReading,
   SemantResult,
-  SemantVerdict,
 } from "../../semant.types";
 import type {
   AffixSense,
   MorphemeInSequence,
-  MorphemeSequence,
-  MorphemizedWord,
   WordSense,
 } from "../morphemize-word/morphemize-word.types";
-import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesize-definitions.types";
 
 // 🌎 Public Functions
-
-/** The attested senses grouped by entry, in the order given; an entry is a part of speech and etymology number. */
-export function groupDictionary(
-  senses: readonly WordSense[],
-): SemantDictionaryEntry[] {
-  const entries: { entry: SemantDictionaryEntry; key: string }[] = [];
-
-  for (const sense of senses) {
-    const key = `${String(sense.etymologyNumber)}|${sense.partOfSpeech}`;
-    const found = entries.find((candidate) => candidate.key === key);
-    const shown = {
-      examples: sense.examples,
-      gloss: sense.gloss,
-      position: sense.position,
-    };
-
-    if (found === undefined) {
-      entries.push({
-        entry: {
-          etymologyNumber: sense.etymologyNumber,
-          partOfSpeech: sense.partOfSpeech,
-          senses: [shown],
-        },
-        key,
-      });
-    } else {
-      found.entry.senses.push(shown);
-    }
-  }
-
-  return entries.map(({ entry }) => entry);
-}
-
-/** Whether a model error is a missing variable: a configuration key Nest cannot read. */
-export function isConfigurationFailure(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    error.message.startsWith('Configuration key "OPENROUTER_')
-  );
-}
-
-/** Whether a reading is a single root, which for a word of the lexicon is the word itself. */
-export function isWholeWord(sequence: MorphemeSequence): boolean {
-  return (
-    sequence.morphemes.length === 1 && sequence.morphemes[0]?.kind === "root"
-  );
-}
 
 /** The result as pretty JSON in one key order for every source, or as Markdown with every dynamic text escaped. */
 export function renderSemant(
@@ -80,66 +28,6 @@ export function renderSemant(
   return format === "json"
     ? JSON.stringify(orderedResult(result), undefined, 2)
     : renderMarkdown(result);
-}
-
-/** The readings to answer with, after skipping `offset` and limited, without an attested word's own unless the dictionary answers; says if it was dropped. */
-export function selectReadings(
-  morphemized: MorphemizedWord,
-  answeredByDictionary: boolean,
-  { limit, offset }: { limit: number; offset: number },
-): { found: number; note: null | string; sequences: MorphemeSequence[] } {
-  const forced = morphemized.attested && !answeredByDictionary;
-  const usable = forced
-    ? morphemized.sequences.filter((sequence) => !isWholeWord(sequence))
-    : morphemized.sequences;
-  const dropped = morphemized.sequences.length - usable.length;
-
-  return {
-    found: morphemized.sequencesFound - dropped,
-    note: dropped > 0 ? SEMANT_NOTES.dropped : null,
-    sequences: usable.slice(offset, offset + limit),
-  };
-}
-
-/** The sequences as readings numbered from `offset` + 1, each with the verdict at its index; a sequence with no verdict was not sought. */
-export function toReadings(
-  sequences: readonly MorphemeSequence[],
-  verdicts: readonly SemantVerdict[] = [],
-  offset = 0,
-): SemantReading[] {
-  return sequences.map(({ affixUsage, morphemes, stated }, index) => ({
-    affixUsage,
-    failure: verdicts[index]?.failure ?? null,
-    morphemes,
-    sequence: offset + index + 1,
-    stated,
-    synthesis: verdicts[index]?.synthesis ?? null,
-  }));
-}
-
-/** One verdict per sequence given to the synthesizer, by its 0-based index; an index outside them is ignored. */
-export function verdictsOf(
-  definitions: SynthesizedDefinitions,
-  size: number,
-): SemantVerdict[] {
-  const verdicts: SemantVerdict[] = Array.from({ length: size }, () => ({
-    failure: "The synthesizer returned nothing for the reading",
-    synthesis: null,
-  }));
-
-  for (const { sequence, ...synthesis } of definitions.synthesized) {
-    if (sequence >= 0 && sequence < size) {
-      verdicts[sequence] = { failure: null, synthesis };
-    }
-  }
-
-  for (const { reason, sequence } of definitions.failed) {
-    if (sequence >= 0 && sequence < size) {
-      verdicts[sequence] = { failure: reason, synthesis: null };
-    }
-  }
-
-  return verdicts;
 }
 
 // 🔏 Private Functions

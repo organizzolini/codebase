@@ -6,7 +6,6 @@ import {
   DESCRIPTION_PARTS_SQL,
   ROOT_GLOSS_LIMIT,
 } from "../../compose-coinages.constants";
-import { escapeMarkdown } from "../compose-readings/compose-readings.utilities";
 
 import {
   COINAGES_SQL,
@@ -14,6 +13,7 @@ import {
   DICTIONARY_NOTE,
   EMPTY_DICTIONARY_LINE,
 } from "./render-dictionary.constants";
+import { escapeMarkdown } from "./render-dictionary.utilities";
 
 import type { PartRow } from "../../compose-coinages.types";
 import type {

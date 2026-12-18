@@ -5,18 +5,19 @@ import { DataSource } from "@codebase/sempientor-db";
 import {
   AFFIX_KINDS,
   AFFIX_PARTS_OF_SPEECH,
-} from "../../../../../core/core.constants";
-import { ScoreWordlikenessService } from "../../../../../core/modules/score-wordlikeness/score-wordlikeness.service";
-import { scoreSyllables } from "../../../../../core/modules/score-wordlikeness/score-wordlikeness.utilities";
+} from "../../../../../discover-affixes/discover-affixes.constants";
 import { EMBEDDING_COLUMN_WIDTH } from "../../../../../embed-senses/embed-senses.constants";
 import { assertVectorWidth } from "../../../../../embed-senses/embed-senses.utilities";
 import { EMBED_BATCH_SIZE, MODEL } from "../../../../../model/model.constants";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
+import { ScoreWordlikenessService } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service";
+import { scoreSyllables } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.utilities";
 import {
   AFFIX_SENSE_PROFILES_SQL,
   MeaningEmbeddingCountError,
 } from "../../../../compose-coinages.constants";
-import { describeParts } from "../../../compose-readings/compose-readings.utilities";
+import { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
+import { describeParts } from "../../../define-coinages/define-coinages.utilities";
 
 import {
   ATTESTED_SQL,
@@ -41,9 +42,9 @@ import {
   transcribe,
 } from "./compose-candidates-from-matches.utilities";
 
-import type { WordlikenessModel } from "../../../../../core/modules/score-wordlikeness/score-wordlikeness.types";
 import type { Model } from "../../../../../model/model.types";
 import type { SimilarSense } from "../../../../../similar-senses/similar-senses.types";
+import type { WordlikenessModel } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.types";
 import type { AffixSenseProfile } from "../../../../compose-coinages.types";
 import type {
   CandidateMeaning,
@@ -69,6 +70,7 @@ export class ComposeCandidatesFromMatchesService {
   constructor(
     private readonly dataSource: DataSource,
     @Inject(MODEL) private readonly model: Model,
+    private readonly readings: ComposeReadingsService,
     private readonly scoreWordlikeness: ScoreWordlikenessService,
     private readonly similarSenses: SimilarSensesService,
   ) {}
@@ -216,6 +218,7 @@ export class ComposeCandidatesFromMatchesService {
     const derivations = composeDerivations({
       maximumDepth,
       profiles: request.profiles,
+      readings: this.readings,
       roots: request.roots,
     });
 

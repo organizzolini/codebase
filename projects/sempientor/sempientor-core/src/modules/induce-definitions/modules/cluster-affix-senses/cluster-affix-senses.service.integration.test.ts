@@ -13,11 +13,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../testing/line-files";
-import { splitWordsByAffix } from "../../../../../testing/surveys/affix-splits";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
@@ -33,7 +33,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine entries of nine words that bear `un-` or `-er`. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/affix-sense-lexicon.jsonl",
+  "../../../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
 );
 
 /** The model the controlled vectors claim to come from. */

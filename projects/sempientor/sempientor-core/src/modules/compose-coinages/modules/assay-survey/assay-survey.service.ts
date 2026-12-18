@@ -3,11 +3,9 @@ import { Inject, Injectable } from "@nestjs/common";
 import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
-import {
-  SEMANTIC_SURVEY_MARKER,
-  SURVEY_MARKER,
-} from "../../../core/core.constants";
 import { EMBED_BATCH_SIZE, MODEL } from "../../../model/model.constants";
+import { SEMANTIC_SURVEY_MARKER } from "../../../similar-senses/modules/survey-semantic/survey-semantic.constants";
+import { SURVEY_MARKER } from "../../../survey-phonotactic/survey-phonotactic.constants";
 
 import {
   ASSAY_PHASES,

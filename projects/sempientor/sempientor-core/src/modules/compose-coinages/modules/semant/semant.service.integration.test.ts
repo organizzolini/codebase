@@ -27,10 +27,7 @@ import { DeterministicModelService } from "../../../model/modules/deterministic-
 import { MorphemizeWordModule } from "./modules/morphemize-word/morphemize-word.module";
 import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import { SelectReadingsService } from "./modules/select-readings/select-readings.service";
-import {
-  isWholeWord,
-  renderSemant,
-} from "./modules/select-readings/select-readings.utilities";
+import { renderSemant } from "./modules/select-readings/select-readings.utilities";
 import { SynthesizeDefinitionsService } from "./modules/synthesize-definitions/synthesize-definitions.service";
 import { synthesisPrompt } from "./modules/synthesize-definitions/synthesize-definitions.utilities";
 import {
@@ -237,9 +234,14 @@ describe(SemantService, () => {
       limit: 3,
       word: "happiness",
     });
+    const selectReadings = new SelectReadingsService();
     const others = sequences.filter(
       ({ morphemes }) =>
-        !isWholeWord({ affixUsage: 0, morphemes, stated: false }),
+        !selectReadings.isWholeWord({
+          affixUsage: 0,
+          morphemes,
+          stated: false,
+        }),
     );
     const { generate, service } = serviceWith({
       [synthesisPrompt("happiness", others)]: REPLY,
@@ -269,9 +271,14 @@ describe(SemantService, () => {
       limit: 3,
       word: "happiness",
     });
+    const selectReadings = new SelectReadingsService();
     const others = sequences.filter(
       ({ morphemes }) =>
-        !isWholeWord({ affixUsage: 0, morphemes, stated: false }),
+        !selectReadings.isWholeWord({
+          affixUsage: 0,
+          morphemes,
+          stated: false,
+        }),
     );
     const { service } = serviceWith({
       [synthesisPrompt("happiness", others.slice(0, 1))]: REPLY,

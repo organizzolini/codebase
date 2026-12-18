@@ -23,7 +23,7 @@ The integration test runs it over the ingestion fixture lexicon and the genuine 
 
 ## Phonotactic learning
 
-`SempientorLearnPhonotacticsService` (in `core/modules/learn-phonotactics`) learns English phonotactics from the stored pronunciations rather than from written rules. Import `SempientorLearnPhonotacticsModule`; it reads and writes only the database and never calls the model.
+`SempientorLearnPhonotacticsService` (in `survey-phonotactic/modules/learn-phonotactics`) learns English phonotactics from the stored pronunciations rather than from written rules. Import `SempientorLearnPhonotacticsModule`; it reads and writes only the database and never calls the model.
 
 - `learnPhonotactics()` reads every distinct phonemic (`/…/`) transcription of an English word, from the lexicon and the backfill alike, and counts each lemma once per transcription however many parts of speech share it. Phonetic (`[…]`) transcriptions are not read.
 - A transcription is split at its stress marks and dots into syllables, each with an onset, a nucleus and a coda. Adjacent vowels with no dot (`/ɹiəl/`, `/laɪən/`) merge into one multi-vowel nucleus and are learned as one syllable. One that is optional (`(ɪ)`), partial (`ɛn-`) or has a consonant between vowels with no dot is skipped and counted in `wordTranscriptionsSkipped`, which under-represents polysyllabic statistics. The backfill's conversion always writes the breaks.
@@ -36,7 +36,7 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 
 ## Wordlikeness scoring
 
-`SempientorScoreWordlikenessService.loadModel()` (in `core/modules/score-wordlikeness`) reads `phonotactic_segments` and `phonotactic_biphones` into an in-memory model, and fails when nothing is learned. `scoreSempientorTranscription(model, "/ˈkæt/")` and `scoreSempientorSyllables(model, syllables)` are pure functions of that model, unit tested directly with no database: the one named exception to the command seam.
+`SempientorScoreWordlikenessService.loadModel()` (in `survey-phonotactic/modules/score-wordlikeness`) reads `phonotactic_segments` and `phonotactic_biphones` into an in-memory model, and fails when nothing is learned. `scoreSempientorTranscription(model, "/ˈkæt/")` and `scoreSempientorSyllables(model, syllables)` are pure functions of that model, unit tested directly with no database: the one named exception to the command seam.
 
 - A transcription is split by the learner's own parser, so a candidate lands on the same syllable slots, positions and `^`/`$` pairs as the corpus, after NFD normalisation. An empty one or one without slashes is a `ZodError`; one the parser cannot split is a `RangeError`.
 - The result has `logProbability`, `score` and `unseen`. `logProbability` is the mean log probability of the positioned segments averaged with the mean of the pairs, so length alone does not move it. `score` is its exponential, between 0 and 1, and only compares scores of one model.
@@ -46,7 +46,7 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 
 ## Phonotactic survey
 
-`SempientorSurveyPhonotacticService` (in `core/modules/survey-phonotactic`) surveys monosyllables: it enumerates the sound sequences the learned statistics permit, scores each with the wordlikeness model, and records them as the gaps of a survey in `surveys` and `phonotactic_gaps`. It needs `learnPhonotactics` run first (the `learn-phonotactics` command; the survey fails, naming it, when nothing is learned, and never learns on demand), and never calls a hosted model.
+`SempientorSurveyPhonotacticService` (in `survey-phonotactic`) surveys monosyllables: it enumerates the sound sequences the learned statistics permit, scores each with the wordlikeness model, and records them as the gaps of a survey in `surveys` and `phonotactic_gaps`. It needs `learnPhonotactics` run first (the `learn-phonotactics` command; the survey fails, naming it, when nothing is learned, and never learns on demand), and never calls a hosted model.
 
 - `surveyPhonotactic({ minimumCount, maximumOnset, maximumNucleus, maximumCoda, limit })` enumerates every onset, nucleus and coda whose segments the corpus shows at that position at least `minimumCount` times (default 5, untuned), whose adjacent pairs, `^` and `$` included, it shows as often, and whose slots fit the bounds (defaults 3, 2, 3). Segments are the learner's, so a diphthong is two nucleus segments.
 - A sequence is attested when an English word has a single-syllable phonemic transcription equal to it, stress marks aside, from the lexicon or the backfill. A transcription that parses as one syllable occupies a monosyllable, which includes a vowel-only polysyllable with no break between its vowels (such as `/ɹiəl/`); other polysyllables never do. A transcription the parser rejects (an optional segment such as `(ɪ)`, a partial form, a consonant between vowels with no break) occupies nothing, so an attested monosyllable whose only transcription is rejected can be reported as a gap; `occupantsSkipped` counts the distinct English transcriptions rejected.
@@ -71,7 +71,7 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 
 ## Affix discovery
 
-`SempientorDiscoverAffixesService` (in `core/modules/discover-affixes`, a sibling stage after `morphemize`; `MorphemizeModule` does not import it) finds the affixes the etymology templates never state: every prefix and suffix that several words of a language share. Import `SempientorDiscoverAffixesModule`; it reads and writes only the database, never calls a model, and the `discover-affixes` command is its caller (see the [CLI README](../sempientor-cli/README.md#discover-affixes)).
+`SempientorDiscoverAffixesService` (in `discover-affixes`, a sibling stage after `morphemize`; `MorphemizeModule` does not import it) finds the affixes the etymology templates never state: every prefix and suffix that several words of a language share. Import `SempientorDiscoverAffixesModule`; it reads and writes only the database, never calls a model, and the `discover-affixes` command is its caller (see the [CLI README](../sempientor-cli/README.md#discover-affixes)).
 
 - `discoverAffixes({ language, minimumAffixLength, minimumStemLength, minimumWords }, onProgress)` scans the language's distinct single-token lemmas of lower-case letters, counts each beginning and ending of at least `minimumAffixLength` letters (2) that leaves a stem of at least `minimumStemLength` letters (2), and keeps those at least `minimumWords` distinct lemmas share (2). Bad input is a `ZodError`. It returns the affixes, prefixes, suffixes, declared affixes, splits written, split words, stems, words scanned, affixes removed and the ten affixes with the most words (`topAffixes`: form, kind, word count and whether declared).
 - A split is real only where a restored stem is itself another scanned word (see below). Each kept affix is upserted into `morphemes` (unique on language, form and kind) with `word_count`, the real splits it has; each stem word becomes a root morpheme; and each word is split in `word_morphemes` with `in_wiktionary` false, unless it already has a split naming that affix. A declared affix with no real split keeps its row.
@@ -171,7 +171,7 @@ The integration test induces definitions for the two `un-` clusters of the clust
 
 ## Affix sense diff
 
-`SempientorDiffAffixSensesService` (in `core/modules/diff-affix-senses`) compares each induced affix's senses with the glosses of the dictionary's own entries for it, so agreement validates the method and disagreement is visible. It reads only; it never calls the model, so import `SempientorDiffAffixSensesModule` without any OpenRouter variable.
+`SempientorDiffAffixSensesService` (in `induce-definitions/modules/diff-affix-senses`) compares each induced affix's senses with the glosses of the dictionary's own entries for it, so agreement validates the method and disagreement is visible. It reads only; it never calls the model, so import `SempientorDiffAffixSensesModule` without any OpenRouter variable.
 
 - `diffAffixSenses({ form, kind, language })` reports every affix that has induced senses. The dictionary side is the glosses of the words whose lemma, with hyphens stripped, is the affix's form and whose part of speech is its kind, in etymology then sense order.
 - Agreement is the share of content words two texts have in common (lowercase words of three letters or more, minus a short stop list); a pair agrees at 0.2 or more. Pairs are taken strongest first, each induced sense and each gloss once, ties to the earlier one. The threshold and word lists are untuned.
@@ -321,7 +321,7 @@ The integration test runs over the genuine fixtures, with senses placed at known
 
 ## Semantic survey
 
-`SempientorSurveySemanticService` (in `survey-semantic`) records the empty cells of a [reduced space](#domain-reduction) as gaps: meanings no word holds, one `semantic_gaps` row per cell. It reads embedded senses and writes gaps; like a probe it makes no model call but reads `OPENROUTER_EMBEDDING_MODEL`. It never searches the high-dimensional space for sparse regions.
+`SempientorSurveySemanticService` (in `similar-senses/modules/survey-semantic`) records the empty cells of a [reduced space](#domain-reduction) as gaps: meanings no word holds, one `semantic_gaps` row per cell. It reads embedded senses and writes gaps; like a probe it makes no model call but reads `OPENROUTER_EMBEDDING_MODEL`. It never searches the high-dimensional space for sparse regions.
 
 - **Input.** `surveySemantic({ seeds, axes, bins?, size?, partOfSpeech?, limit? })`: the `reduceDomain` input plus `bins` (equal-width bins per axis, 2 to 10, default 5) and `limit` (the most empty cells recorded, 1 to 10000, default 200). A `ZodError` refuses anything else; an absent part of speech throws `SempientorEmptyDomainError`.
 - **Cells.** Each axis is cut into `bins` equal-width bins between the minimum and maximum the reduction found, so gaps show where they are; quantile bins would put equal numbers of senses in every bin and hide them. A coordinate on an inner edge falls in the upper bin (within 1e-9 of the edge, so float noise cannot move it) and the maximum in the last. An axis on which every sense has the same coordinate has one bin. A cell is one bin per axis, occupied when a domain sense falls in it, empty otherwise. Because bins run between the extremes of the domain, every empty cell lies inside its occupied range on every axis.

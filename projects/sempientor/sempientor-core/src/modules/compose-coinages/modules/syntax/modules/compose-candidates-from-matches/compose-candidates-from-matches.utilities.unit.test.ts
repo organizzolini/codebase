@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
+
 import {
   chunk,
   compareProfiles,
-  composeDerivations,
+  composeDerivations as composeDerivationsWithReadings,
   meanFit,
   partRows,
   rankCandidates,
@@ -16,12 +18,17 @@ import type {
   MatchedAffix,
   MatchedRoot,
 } from "../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
-import type { AffixSenseProfile } from "../../../../compose-coinages.types";
+import type {
+  AffixSenseProfile,
+  Derivation,
+} from "../../../../compose-coinages.types";
 import type {
   CandidatePart,
   Neighbor,
   RawCandidate,
 } from "./compose-candidates-from-matches.types";
+
+const readings = new ComposeReadingsService();
 
 /** A matched affix of the given spelling and kind. */
 function affix(form: string, kind: string, similarity = 0.4): MatchedAffix {
@@ -34,6 +41,15 @@ function affix(form: string, kind: string, similarity = 0.4): MatchedAffix {
     senseId: id(`sense-${form}`),
     similarity,
   };
+}
+
+/** Composes derivations through the readings service for unit assertions. */
+function composeDerivations(request: {
+  maximumDepth: number;
+  profiles: readonly AffixSenseProfile[];
+  roots: readonly MatchedRoot[];
+}): Derivation[] {
+  return composeDerivationsWithReadings({ ...request, readings });
 }
 
 /** An id that is no one's: the functions under test never read ids as uuids. */

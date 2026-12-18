@@ -9,7 +9,6 @@ import {
   DESCRIPTION_PARTS_SQL,
   ROOT_GLOSS_LIMIT,
 } from "../../compose-coinages.constants";
-import { groupDescriptions } from "../compose-readings/compose-readings.utilities";
 
 import {
   AWAITING_SQL,
@@ -23,6 +22,7 @@ import {
   MAX_DEFINITION_LENGTH,
   SET_DEFINITION_SQL,
 } from "./define-coinages.constants";
+import { groupDescriptions } from "./define-coinages.utilities";
 
 import type { Model } from "../../../model/model.types";
 import type { PartRow } from "../../compose-coinages.types";

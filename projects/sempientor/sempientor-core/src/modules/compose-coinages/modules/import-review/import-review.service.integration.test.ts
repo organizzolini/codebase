@@ -11,7 +11,7 @@ import {
   seedMorpheme,
   seedReading,
   seedSurvey,
-} from "../../../../../testing/surveys/coinages";
+} from "../../../../../testing/coinages";
 
 import { ImportReviewModule } from "./import-review.module";
 import { ImportReviewService } from "./import-review.service";
