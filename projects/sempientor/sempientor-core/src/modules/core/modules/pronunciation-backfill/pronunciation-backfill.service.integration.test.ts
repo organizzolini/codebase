@@ -33,7 +33,7 @@ const FIXTURES = path.join(
   import.meta.dirname,
   "../../../../../testing/fixtures",
 );
-const DICTIONARY = path.join(FIXTURES, "pronunciation-dictionary.dict");
+const DICTIONARY = path.join(FIXTURES, "corpus/pronunciation-dictionary.dict");
 const DICTIONARY_ENTRIES = 43;
 
 /** The rows the backfill must write, in query order. */

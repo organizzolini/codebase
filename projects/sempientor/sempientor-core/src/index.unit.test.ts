@@ -5,9 +5,14 @@ import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 import {
   SempientorCoreModule,
   SempientorCoreService,
+  SempientorDiffAffixSensesModule,
+  SempientorDiscoverAffixesModule,
   SempientorIngestionModule,
+  SempientorLearnPhonotacticsModule,
   SempientorMorphemizeModule,
   SempientorPronunciationBackfillModule,
+  SempientorScoreWordlikenessModule,
+  SempientorSurveyPhonotacticModule,
 } from "./index";
 
 describe("sempientor-core public API", () => {
@@ -19,9 +24,14 @@ describe("sempientor-core public API", () => {
 
     expect(imports).toStrictEqual([
       SempientorDatabaseModule,
+      SempientorDiffAffixSensesModule,
+      SempientorDiscoverAffixesModule,
       SempientorIngestionModule,
+      SempientorLearnPhonotacticsModule,
       SempientorMorphemizeModule,
       SempientorPronunciationBackfillModule,
+      SempientorScoreWordlikenessModule,
+      SempientorSurveyPhonotacticModule,
     ]);
   });
 
@@ -33,9 +43,14 @@ describe("sempientor-core public API", () => {
 
     expect(exported).toStrictEqual([
       SempientorCoreService,
+      SempientorDiffAffixSensesModule,
+      SempientorDiscoverAffixesModule,
       SempientorIngestionModule,
+      SempientorLearnPhonotacticsModule,
       SempientorMorphemizeModule,
       SempientorPronunciationBackfillModule,
+      SempientorScoreWordlikenessModule,
+      SempientorSurveyPhonotacticModule,
     ]);
   });
 });

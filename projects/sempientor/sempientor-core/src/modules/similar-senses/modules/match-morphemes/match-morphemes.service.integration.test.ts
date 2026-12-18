@@ -22,22 +22,22 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../testing/line-files";
-import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
-import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
+import { splitWordsByAffix } from "../../../../../testing/surveys/affix-splits";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
 import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
-import { DeterministicModelService } from "../../../deterministic-model/deterministic-model.service";
 import { EmbeddingWidthError } from "../../../embed-senses/embed-senses.constants";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { ClusterAffixSensesModule } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
+import { ClusterAffixSensesService } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { NO_USAGE } from "../../../model/model.constants";
 import { ModelService } from "../../../model/model.service";
+import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import { SimilarSensesService } from "../../similar-senses.service";
 
 import { MatchMorphemesService } from "./match-morphemes.service";

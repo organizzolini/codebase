@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { SimilarSensesModule } from "../../../similar-senses/similar-senses.module";
 
+import { PlaceAxesModule } from "./modules/place-axes/place-axes.module";
 import { ProbePointsModule } from "./modules/probe-points/probe-points.module";
 import { ReduceDomainService } from "./reduce-domain.service";
 
@@ -12,7 +13,7 @@ import { ReduceDomainService } from "./reduce-domain.service";
 @Module({
   controllers: [],
   exports: [ReduceDomainService],
-  imports: [ProbePointsModule, SimilarSensesModule],
+  imports: [PlaceAxesModule, ProbePointsModule, SimilarSensesModule],
   providers: [ReduceDomainService],
 })
 export class ReduceDomainModule {}

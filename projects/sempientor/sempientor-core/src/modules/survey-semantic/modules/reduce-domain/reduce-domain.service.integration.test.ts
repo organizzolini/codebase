@@ -19,14 +19,15 @@ import {
 } from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import { DeterministicModelService } from "../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import {
   buildSimilarSensesSql,
   SenseNotEmbeddedError,
 } from "../../../similar-senses/similar-senses.constants";
 import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
 
+import { PlaceAxesService } from "./modules/place-axes/place-axes.service";
 import { UnknownSenseError } from "./modules/probe-points/probe-points.constants";
 import { ProbePointsService } from "./modules/probe-points/probe-points.service";
 import { EmptyDomainError, ZeroAxisError } from "./reduce-domain.constants";
@@ -148,6 +149,7 @@ describe(ReduceDomainService, () => {
 
     reduce = new ReduceDomainService(
       database.dataSource,
+      new PlaceAxesService(),
       new ProbePointsService(database.dataSource, model, similar),
       similar,
     );

@@ -28,8 +28,8 @@ import { forgetRuns } from "../../../testing/forget-runs";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
-import { hashVector } from "../deterministic-model/deterministic-model.utilities";
+import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
+import { hashVector } from "../model/modules/deterministic-model/deterministic-model.utilities";
 import { cosineSimilarity } from "../retrieval-quality/retrieval-quality.utilities";
 
 import { EmbeddingWidthError } from "./embed-senses.constants";

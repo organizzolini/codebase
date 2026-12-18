@@ -19,8 +19,8 @@ import {
 } from "../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../../../core/modules/ingestion/ingestion.service";
-import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
+import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
 import { SenseNotEmbeddedError } from "../../../../../similar-senses/similar-senses.constants";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
 

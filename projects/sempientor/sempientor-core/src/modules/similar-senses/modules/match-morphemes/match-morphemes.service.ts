@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { AFFIX_PARTS_OF_SPEECH } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
+import { AFFIX_PARTS_OF_SPEECH } from "../../../core/core.constants";
 import {
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,

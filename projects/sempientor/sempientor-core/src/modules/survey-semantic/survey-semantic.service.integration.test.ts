@@ -15,19 +15,20 @@ import {
 } from "@codebase/sempientor-db";
 
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
-import { AssaySurveyService } from "../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/assay-survey.service";
+import { AssaySurveyService } from "../compose-coinages/modules/assay-survey/assay-survey.service";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 import { SimilarSensesService } from "../similar-senses/similar-senses.service";
 
+import { PlaceAxesService } from "./modules/reduce-domain/modules/place-axes/place-axes.service";
 import { ProbePointsService } from "./modules/reduce-domain/modules/probe-points/probe-points.service";
 import { EmptyDomainError } from "./modules/reduce-domain/reduce-domain.constants";
 import { ReduceDomainService } from "./modules/reduce-domain/reduce-domain.service";
 import { SurveySemanticService } from "./survey-semantic.service";
 
-import type { AssayPhasesService } from "../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/modules/assay-phases/assay-phases.service";
+import type { AssayPhasesService } from "../compose-coinages/modules/assay-survey/modules/assay-phases/assay-phases.service";
 import type { Model } from "../model/model.types";
 import type { AxisInput } from "./modules/reduce-domain/reduce-domain.types";
 import type { SurveySemanticInput } from "./survey-semantic.types";
@@ -209,6 +210,7 @@ describe(SurveySemanticService, () => {
       database.dataSource,
       new ReduceDomainService(
         database.dataSource,
+        new PlaceAxesService(),
         new ProbePointsService(database.dataSource, model, similar),
         similar,
       ),

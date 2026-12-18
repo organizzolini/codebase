@@ -4,6 +4,7 @@ import { DataSource } from "@codebase/sempientor-db";
 
 import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
 
+import { PlaceAxesService } from "./modules/place-axes/place-axes.service";
 import { ProbePointsService } from "./modules/probe-points/probe-points.service";
 import {
   DOMAIN_SENSES_SQL,
@@ -12,7 +13,6 @@ import {
   reduceDomainInputSchema,
   ZeroAxisError,
 } from "./reduce-domain.constants";
-import { axisFrame, coordinateOf, summarize } from "./reduce-domain.utilities";
 
 import type {
   CheckedAxis,
@@ -33,6 +33,7 @@ export class ReduceDomainService {
 
   constructor(
     private readonly dataSource: DataSource,
+    private readonly placeAxes: PlaceAxesService,
     private readonly probePoints: ProbePointsService,
     private readonly similarSenses: SimilarSensesService,
   ) {}
@@ -49,7 +50,7 @@ export class ReduceDomainService {
       this.probePoints.pointOfOperands(axis.positive),
       this.probePoints.pointOfOperands(axis.negative),
     ]);
-    const frame = axisFrame(positive, negative);
+    const frame = this.placeAxes.axisFrame(positive, negative);
 
     if (frame === null) {
       throw new ZeroAxisError(axis.name);
@@ -59,9 +60,9 @@ export class ReduceDomainService {
       axis,
       frame,
       poles: {
-        negativeCoordinate: coordinateOf(negative, frame),
+        negativeCoordinate: this.placeAxes.coordinateOf(negative, frame),
         poleDistance: frame.separation ** 2 / 2,
-        positiveCoordinate: coordinateOf(positive, frame),
+        positiveCoordinate: this.placeAxes.coordinateOf(positive, frame),
       },
     };
   }
@@ -90,7 +91,9 @@ export class ReduceDomainService {
 
       return {
         ...sense,
-        coordinates: placed.map(({ frame }) => coordinateOf(parsed, frame)),
+        coordinates: placed.map(({ frame }) =>
+          this.placeAxes.coordinateOf(parsed, frame),
+        ),
       };
     });
 
@@ -105,7 +108,7 @@ export class ReduceDomainService {
         negative: axis.negative,
         positive: axis.positive,
         ...poles,
-        ...summarize(
+        ...this.placeAxes.summarize(
           points.flatMap(({ coordinates }) =>
             coordinates.slice(index, index + 1),
           ),

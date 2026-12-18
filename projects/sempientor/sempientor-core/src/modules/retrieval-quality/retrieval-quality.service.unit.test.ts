@@ -7,9 +7,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DeterministicModelModule } from "../deterministic-model/deterministic-model.module";
 import { MODEL } from "../model/model.constants";
 import { ModelModule } from "../model/model.module";
+import { DeterministicModelModule } from "../model/modules/deterministic-model/deterministic-model.module";
 
 import { qualitySampleSchema } from "./retrieval-quality.constants";
 import { RetrievalQualityModule } from "./retrieval-quality.module";

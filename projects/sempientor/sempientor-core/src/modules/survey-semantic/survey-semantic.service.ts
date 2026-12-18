@@ -6,7 +6,7 @@ import {
   BATCH_SIZE,
   SEMANTIC_SURVEY_MARKER,
   SURVEY_SQL,
-} from "../cluster-affix-senses/modules/compose-coinages/compose-coinages.constants";
+} from "../core/core.constants";
 
 import { ReduceDomainService } from "./modules/reduce-domain/reduce-domain.service";
 import {

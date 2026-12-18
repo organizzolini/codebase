@@ -15,24 +15,24 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { splitWordsByAffix } from "../../../testing/affix-splits";
+import { forgetRuns } from "../../../testing/forget-runs";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import { RecordingModel } from "../../../testing/models/recording-model";
+import { splitWordsByAffix } from "../../../testing/surveys/affix-splits";
 import {
   directionOf,
   vectorOf,
   WIDTH,
-} from "../../../testing/controlled-directions";
-import { forgetRuns } from "../../../testing/forget-runs";
-import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
-import { RecordingModel } from "../../../testing/recording-model";
-import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
-import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
+} from "../../../testing/vectors/controlled-directions";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 
 import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
+import { ClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
+import { ClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 
 import type { Model } from "../model/model.types";
 import type { AffixEvidence } from "./induce-definitions.types";

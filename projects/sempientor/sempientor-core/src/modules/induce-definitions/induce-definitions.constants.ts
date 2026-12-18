@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-import {
-  AFFIX_KINDS,
-  DEFAULT_MAXIMUM_SENSES,
-} from "../cluster-affix-senses/cluster-affix-senses.constants";
+import { AFFIX_KINDS } from "../core/core.constants";
+
+import { DEFAULT_MAXIMUM_SENSES } from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
 
 // 🔐 Private Constants
 

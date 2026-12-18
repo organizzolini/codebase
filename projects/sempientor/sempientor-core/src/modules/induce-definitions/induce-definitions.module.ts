@@ -2,10 +2,10 @@ import { Module } from "@nestjs/common";
 
 import { GraphRunsModule } from "@codebase/inference";
 
-import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ModelModule } from "../model/model.module";
 
 import { InduceDefinitionsService } from "./induce-definitions.service";
+import { ClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
 
 /**
  * Registers the induce definitions service over the cluster service, the graph

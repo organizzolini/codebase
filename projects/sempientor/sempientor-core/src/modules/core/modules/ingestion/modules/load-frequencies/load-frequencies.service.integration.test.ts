@@ -38,7 +38,7 @@ const FIXTURES = path.join(
 );
 
 /** Genuine counts of the words in the glosses of the fixture lexicon. */
-const CORPUS_FILE = path.join(FIXTURES, "corpus-frequencies.tsv");
+const CORPUS_FILE = path.join(FIXTURES, "corpus/corpus-frequencies.tsv");
 
 describe(LoadFrequenciesService, () => {
   let database: DatabaseTestingModule;

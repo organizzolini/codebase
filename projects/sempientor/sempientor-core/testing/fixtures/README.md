@@ -10,7 +10,7 @@ The entries were picked for what the ingestion integration test asserts: homogra
 
 ## Fixture pronunciation dictionary
 
-`pronunciation-dictionary.dict` is 43 genuine lines of the CMU Pronouncing Dictionary (CMUdict), unmodified, in the file's order: the first five lines, then lines picked for the words of the fixture lexicon and for words it lacks.
+`corpus/pronunciation-dictionary.dict` is 43 genuine lines of the CMU Pronouncing Dictionary (CMUdict), unmodified, in the file's order: the first five lines, then lines picked for the words of the fixture lexicon and for words it lacks.
 
 - **Source**: [cmusphinx/cmudict `cmudict.dict`](https://raw.githubusercontent.com/cmusphinx/cmudict/master/cmudict.dict), the CMU Pronouncing Dictionary (commit `74790861f652b15e4ac49015a90074ad62a27690`).
 - **Fetched**: 2026-12-07.
@@ -60,7 +60,7 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 
 ## Fixture corpus frequencies
 
-`corpus-frequencies.tsv` is the count of every token in the glosses of `affix-sense-lexicon.jsonl`, one `word<TAB>count` line per distinct token (117 lines), most frequent first and alphabetical on a tie. A token is a run of ASCII letters, kept in the case the gloss spells it, so `Unseemly` and a lower-case twin would be two rows.
+`corpus/corpus-frequencies.tsv` is the count of every token in the glosses of `affix-sense-lexicon.jsonl`, one `word<TAB>count` line per distinct token (117 lines), most frequent first and alphabetical on a tie. A token is a run of ASCII letters, kept in the case the gloss spells it, so `Unseemly` and a lower-case twin would be two rows.
 
 - **Source**: derived from the fixture lexicon above, which is unmodified Wiktionary data; no corpus was downloaded. The counts are genuine for that text but tiny: it is a stand-in for the large frequency corpus a user supplies, which is derived data left out of version control.
 - **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
