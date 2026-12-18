@@ -317,15 +317,11 @@ export class GroupingService {
   public tree(
     events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
-    names:
-      | ReadonlyMap<string, string>
-      | {
-          keys?: ReadonlyMap<string, string>;
-          names: ReadonlyMap<string, string>;
-        },
+    labels: {
+      keys: ReadonlyMap<string, string>;
+      names: ReadonlyMap<string, string>;
+    },
   ): GroupNode[] {
-    const labels = "names" in names ? names : { names };
-
     return this.treeService.buildGroupTree(events, grouping, {
       ...labels,
       format: (field, key) => this.labelsService.formatDerivedKey(field, key),

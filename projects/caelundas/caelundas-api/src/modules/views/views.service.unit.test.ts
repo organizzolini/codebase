@@ -33,7 +33,7 @@ describe(ViewsService, () => {
   it("builds Highlights with tag keys for major aspects, sign stays, long cycles, Moon exclusion, and boundary exclusion", () => {
     expect.hasAssertions();
 
-    const [highlights] = service.resolve();
+    const [highlights] = service.listViews();
 
     expect(highlights).toMatchObject({
       filter: {
@@ -166,7 +166,7 @@ describe(ViewsService, () => {
   it("lists every view in menu order without dropping any", () => {
     expect.hasAssertions();
 
-    expect(service.resolve().map(({ id }) => id)).toStrictEqual([
+    expect(service.listViews().map(({ id }) => id)).toStrictEqual([
       "highlights",
       "major-aspects",
       "aspects-without-the-moon",
@@ -181,7 +181,7 @@ describe(ViewsService, () => {
     expect.hasAssertions();
 
     const view = service
-      .resolve()
+      .listViews()
       .find(({ id }) => id === "planet-sign-events");
 
     expect(view?.filter.groups?.[0]?.rules?.[0]).toStrictEqual({
@@ -203,7 +203,7 @@ describe(ViewsService, () => {
     expect.hasAssertions();
 
     const rules = service
-      .resolve()
+      .listViews()
       .flatMap((view) => collectRules(view.filter));
 
     expect(rules.length).toBeGreaterThan(0);

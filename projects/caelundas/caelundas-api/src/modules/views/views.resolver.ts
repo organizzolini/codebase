@@ -28,7 +28,7 @@ export class ViewsResolver {
   })
   public defaultView(): GraphQLData<ViewEntity> | null {
     return (
-      this.viewsService.resolve().find(({ id }) => id === DEFAULT_VIEW_ID) ??
+      this.viewsService.listViews().find(({ id }) => id === DEFAULT_VIEW_ID) ??
       null
     );
   }
@@ -42,7 +42,7 @@ export class ViewsResolver {
     name: "views",
   })
   public views(): GraphQLData<ViewEntity>[] {
-    return this.viewsService.resolve();
+    return this.viewsService.listViews();
   }
 
   // 🖋️ Mutations

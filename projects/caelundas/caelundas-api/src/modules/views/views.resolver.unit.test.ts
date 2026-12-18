@@ -91,7 +91,7 @@ describe(ViewsResolver, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(ViewsResolver, {
-      providers: [{ provide: ViewsService, useValue: { resolve: () => [] } }],
+      providers: [{ provide: ViewsService, useValue: { listViews: () => [] } }],
     });
 
     expect(instance.defaultView()).toBeNull();

@@ -59,7 +59,7 @@ export class ViewsService {
   /**
    * Builds every view in menu order from its tag keys.
    */
-  public resolve(): ResolvedView[] {
+  public listViews(): ResolvedView[] {
     const resolved: ResolvedView[] = [];
 
     // A loop rather than a mapping callback keeps the call stacks shallow.

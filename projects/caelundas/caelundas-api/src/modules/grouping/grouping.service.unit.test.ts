@@ -72,7 +72,7 @@ async function datedTree(): Promise<GroupNode[]> {
 
   service.annotate(events, levels, { index: await INDEX });
 
-  return service.tree(events, levels, new Map());
+  return service.tree(events, levels, { keys: new Map(), names: new Map() });
 }
 
 /** An event carrying the tags put on it, and the fields a test sets. */
@@ -383,7 +383,10 @@ describe(GroupingService, () => {
       service.annotate([subject], [level("year")], { index: await INDEX });
 
       expect(
-        service.tree([subject], [level("year")], new Map())[0],
+        service.tree([subject], [level("year")], {
+          keys: new Map(),
+          names: new Map(),
+        })[0],
       ).toMatchObject({ count: 1, key: "2026", label: "2026" });
     });
 
@@ -572,7 +575,10 @@ describe(GroupingService, () => {
 
       service.annotate(events, levels, { index: await INDEX });
 
-      const tree = service.tree(events, levels, new Map());
+      const tree = service.tree(events, levels, {
+        keys: new Map(),
+        names: new Map(),
+      });
 
       expect(service.level(tree, { depth: 1, parents: ["/0:"] })).toMatchObject(
         [
