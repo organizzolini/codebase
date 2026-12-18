@@ -886,7 +886,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     ).resolves.toContain(SUN_ENTERS_ARIES);
   });
 
-  it("silently drops a rule whose only tag a menu leaves out, and keeps the tags it still offers", async () => {
+  it("accepts a groupable non-filterable tag, and rejects a rule naming a tag with neither flag", async () => {
     expect.hasAssertions();
 
     const { aspect, major, moon } = tags;
@@ -901,14 +901,41 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     try {
       await expect(
         keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.key])),
-      ).resolves.toStrictEqual(EVERYTHING);
-      await expect(
-        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.key, major.key])),
-      ).resolves.toStrictEqual(
-        await keepWhere(tagRule(aspect, "IS_ANY_OF", [major.key])),
+      ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
+
+      await repository.update(moon.id, { isGroupable: false });
+
+      const single = await application.query(
+        `query Events($filter: EventFilterGroupInput!) {
+          events(filter: $filter) { name }
+        }`,
+        {
+          filter: inMarch({
+            combinator: "AND",
+            rules: [tagRule(aspect, "IS_ANY_OF", [moon.key])],
+          }),
+        },
       );
+      const mixed = await application.query(
+        `query Events($filter: EventFilterGroupInput!) {
+          events(filter: $filter) { name }
+        }`,
+        {
+          filter: inMarch({
+            combinator: "AND",
+            rules: [tagRule(aspect, "IS_ANY_OF", [moon.key, major.key])],
+          }),
+        },
+      );
+      const pattern = new RegExp(`${moon.key}.*isFilterable.*isGroupable`, "u");
+
+      expect(single.errors?.at(0)?.message).toMatch(pattern);
+      expect(mixed.errors?.at(0)?.message).toMatch(pattern);
     } finally {
-      await repository.update(moon.id, { isFilterable: true });
+      await repository.update(moon.id, {
+        isFilterable: true,
+        isGroupable: true,
+      });
     }
   });
 });

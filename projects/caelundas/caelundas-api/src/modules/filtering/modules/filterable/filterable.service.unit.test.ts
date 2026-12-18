@@ -161,12 +161,12 @@ describe(FilterableService, () => {
     ]);
   });
 
-  it("drops silently what the flag keeps out of the filter, matching by tag key", async () => {
+  it("rejects a rule naming a tag with neither isFilterable nor isGroupable, naming its key and the flags", async () => {
     expect.hasAssertions();
 
     const { index, service } = await build([
       {
-        flags: { isFilterable: false },
+        flags: { isFilterable: false, isGroupable: false },
         id: "0199b1a0-0000-7000-8000-000000000001",
         key: "no_filter",
         name: "Hidden",
@@ -178,7 +178,7 @@ describe(FilterableService, () => {
       },
     ]);
 
-    expect(
+    expect(() =>
       service.sanitize(
         {
           combinator: "and",
@@ -192,14 +192,43 @@ describe(FilterableService, () => {
         },
         index,
       ),
+    ).toThrow(/no_filter.*isFilterable.*isGroupable/u);
+  });
+
+  it("passes through a rule naming a groupable, non-filterable tag unchanged", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        flags: { isFilterable: false, isGroupable: true },
+        id: "0199b1a0-0000-7000-8000-000000000003",
+        key: "group_only",
+        name: "GroupOnly",
+      },
+    ]);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: ["tag:root"],
+              values: ["group_only"],
+            },
+          ],
+        },
+        index,
+      ),
     ).toStrictEqual({
       combinator: "and",
       groups: [],
       rules: [
         {
-          filterOperator: "is_any_of",
+          filterOperator: "has_any_of",
           path: ["tag:root"],
-          values: ["kept_key"],
+          values: ["group_only"],
         },
       ],
     });

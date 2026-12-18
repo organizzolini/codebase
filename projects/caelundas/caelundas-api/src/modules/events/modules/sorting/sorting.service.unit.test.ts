@@ -142,10 +142,10 @@ describe(SortingService, () => {
 
       expect(() =>
         service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:hidden" }], index),
-      ).toThrow("isSortable");
+      ).toThrow(/hidden.*isSortable/u);
       expect(() =>
         service.sanitize([{ sortKey: SortKey.TAG, tag: "hidden" }], index),
-      ).toThrow("isSortable");
+      ).toThrow(/hidden.*isSortable/u);
     });
 
     it("rejects an invalid sort key or direction", async () => {

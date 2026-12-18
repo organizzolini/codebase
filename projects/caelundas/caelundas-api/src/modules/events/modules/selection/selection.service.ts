@@ -48,6 +48,41 @@ export class SelectionService {
     return [...new Set(result.data)];
   }
 
+  /**
+   * The paths of the selected tags, rejecting any kept out by isSelectable.
+   */
+  private resolveTagPaths(tags: readonly string[], index: TagIndex): string[] {
+    const ids = new Map<string, string>();
+
+    for (const tag of tags) {
+      const key = tag.replace(TAG_ROOT_PREFIX, "");
+      const id = index.idByKey.get(key);
+
+      if (id !== undefined) {
+        ids.set(id, key);
+      }
+    }
+
+    if (ids.size === 0) {
+      return [];
+    }
+
+    const blocked = this.tagsService.findBlocked(index, "select");
+    const tagPaths: string[] = [];
+
+    for (const [id, key] of ids) {
+      if (blocked.has(id)) {
+        throw new BadRequestException(
+          `The tag ${key} cannot be selected: its isSelectable flag is off.`,
+        );
+      }
+
+      tagPaths.push(...(index.paths.get(id) ?? []).map(({ path }) => path));
+    }
+
+    return tagPaths;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -87,9 +122,8 @@ export class SelectionService {
   }
 
   /**
-   * The selection checked: a column an event lacks is a bad request, a tag the
-   * isSelectable flag keeps out, or that is no id, is dropped. Reads the flags
-   * only when tags are named.
+   * The selection checked: an unknown column or a tag kept out by
+   * isSelectable is a bad request. Reads the flags only when tags are named.
    */
   public sanitize(
     selection: GraphQLData<EventSelectionEntity> | null | undefined,
@@ -101,29 +135,6 @@ export class SelectionService {
       return { columns, tagPaths: null };
     }
 
-    const ids = new Set<string>();
-
-    for (const tag of selection.tags) {
-      const id = index.idByKey.get(tag.replace(TAG_ROOT_PREFIX, ""));
-
-      if (id !== undefined) {
-        ids.add(id);
-      }
-    }
-
-    if (ids.size === 0) {
-      return { columns, tagPaths: [] };
-    }
-
-    const blocked = this.tagsService.findBlocked(index, "select");
-    const tagPaths: string[] = [];
-
-    for (const id of ids) {
-      if (!blocked.has(id)) {
-        tagPaths.push(...(index.paths.get(id) ?? []).map(({ path }) => path));
-      }
-    }
-
-    return { columns, tagPaths };
+    return { columns, tagPaths: this.resolveTagPaths(selection.tags, index) };
   }
 }

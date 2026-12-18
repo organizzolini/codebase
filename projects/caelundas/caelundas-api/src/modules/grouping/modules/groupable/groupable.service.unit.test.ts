@@ -48,7 +48,7 @@ describe(GroupableService, () => {
     });
   });
 
-  it("drops silently what the flag keeps out of the levels and the color, translating keys to ids", async () => {
+  it("translates tag keys to ids, keeping calendar fields, unknown keys, and groupable picks", async () => {
     expect.hasAssertions();
 
     const rootId = "0199b1a0-0000-7000-8000-000000000010";
@@ -73,71 +73,103 @@ describe(GroupableService, () => {
       service.sanitize(
         index,
         [
-          { field: "tag:root", parent: "no-group" },
           { field: "tag:root", parent: "root_kept" },
           { field: "tag:root", parent: "sign_zodiac_nowhere" },
           { depth: 2, field: "tag:*" },
           { field: "day" },
           {
             field: "tag:root",
-            tags: ["no-group", "root_kept", "sign_zodiac_nowhere"],
+            tags: ["root_kept", "sign_zodiac_nowhere"],
           },
+          { field: "tag:no-group", tags: ["root_kept"] },
         ],
-        { field: "tag:root", parent: "no-group" },
+        { field: "tag:root", parent: "root_kept" },
       ),
     ).toStrictEqual({
-      colorBy: null,
+      colorBy: { field: `tag:${rootId}`, parent: keptId },
       levels: [
         { field: `tag:${rootId}`, parent: keptId },
         { field: `tag:${rootId}`, parent: "" },
         { depth: 2, field: "tag:*" },
         { field: "day" },
         { field: `tag:${rootId}`, tags: [keptId, ""] },
+        { field: `tag:${hiddenId}`, tags: [keptId] },
       ],
     });
-    expect(
-      service.sanitize(index, null, {
-        field: "tag:root",
-        parent: "root_kept",
-      }),
-    ).toStrictEqual({
-      colorBy: { field: `tag:${rootId}`, parent: keptId },
-      levels: null,
-    });
+  });
+
+  it("rejects a level or colorBy naming a tag the isGroupable flag keeps out, naming its key", async () => {
+    expect.hasAssertions();
+
+    const rootId = "0199b1a0-0000-7000-8000-000000000010";
+    const keptId = "0199b1a0-0000-7000-8000-000000000011";
+    const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
+    const { index, service } = await build([
+      {
+        flags: { isGroupable: false },
+        id: hiddenId,
+        key: "no-group",
+        name: "Hidden",
+      },
+      {
+        children: [{ id: keptId, key: "root_kept", name: "Kept" }],
+        id: rootId,
+        key: "root",
+        name: "Root",
+      },
+    ]);
+
+    expect(() => service.sanitize(index, [{ field: "tag:no-group" }])).toThrow(
+      /no-group.*isGroupable/u,
+    );
+    expect(() =>
+      service.sanitize(index, [{ field: "tag:root", parent: "no-group" }]),
+    ).toThrow(/no-group.*isGroupable/u);
+    expect(() =>
+      service.sanitize(index, [
+        { field: "tag:root", tags: ["no-group", "root_kept"] },
+      ]),
+    ).toThrow(/no-group.*isGroupable/u);
+    expect(() =>
+      service.sanitize(index, null, { field: "tag:root", parent: "no-group" }),
+    ).toThrow(/no-group.*isGroupable/u);
   });
 
   describe("level filtering", () => {
     const service = new GroupableService(createMock<TagsService>());
 
     describe("keepLevel", () => {
-      it("drops a level whose parent or root is blocked", () => {
-        expect(
+      it("rejects a level whose parent or root is blocked", () => {
+        expect(() =>
           service.keepLevel({ field: "tag:root", parent: "header" }, BLOCKED),
-        ).toBeUndefined();
-        expect(
+        ).toThrow(/header.*isGroupable/u);
+        expect(() =>
           service.keepLevel({ field: "tag:header" }, BLOCKED),
-        ).toBeUndefined();
+        ).toThrow(/header.*isGroupable/u);
         expect(service.keepLevel(null, BLOCKED)).toBeUndefined();
       });
 
-      it("drops a blocked tag from a level's picks, and the level when none is left", () => {
-        expect(
+      it("rejects a level naming a blocked tag in its picks", () => {
+        expect(() =>
           service.keepLevel(
             { field: "tag:root", tags: ["header", "leaf"] },
             BLOCKED,
           ),
-        ).toStrictEqual({ field: "tag:root", tags: ["leaf"] });
-        expect(
+        ).toThrow(/header.*isGroupable/u);
+        expect(() =>
           service.keepLevel({ field: "tag:root", tags: ["header"] }, BLOCKED),
-        ).toBeUndefined();
-      });
-
-      it("keeps explicitly groupable children of a blocked root", () => {
-        expect(
+        ).toThrow(/header.*isGroupable/u);
+        expect(() =>
           service.keepLevel(
             { field: "tag:header", tags: ["header", "leaf"] },
             BLOCKED,
           ),
+        ).toThrow(/header.*isGroupable/u);
+      });
+
+      it("keeps explicitly groupable children of a blocked root", () => {
+        expect(
+          service.keepLevel({ field: "tag:header", tags: ["leaf"] }, BLOCKED),
         ).toStrictEqual({ field: "tag:header", tags: ["leaf"] });
       });
 
@@ -152,8 +184,8 @@ describe(GroupableService, () => {
     });
 
     describe("sanitizeLevels", () => {
-      it("drops the levels that name a blocked tag and keeps the others in order", () => {
-        expect(
+      it("rejects levels that name a blocked tag", () => {
+        expect(() =>
           service.sanitizeLevels(
             [
               { field: "day" },
@@ -162,7 +194,7 @@ describe(GroupableService, () => {
             ],
             BLOCKED,
           ),
-        ).toStrictEqual([{ field: "day" }, { field: "tag:root" }]);
+        ).toThrow(/header.*isGroupable/u);
       });
 
       it("passes none, or nothing blocked, through", () => {

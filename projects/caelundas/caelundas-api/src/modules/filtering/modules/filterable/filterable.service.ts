@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
@@ -20,7 +20,8 @@ import type {
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the isFilterable flag: it drops, silently, the tags the Filter menu leaves out, and splits an any-of rule on a tag field by branch.
+ * Reads the isFilterable and isGroupable flags: rejects a filter naming a tag
+ * both keep out, and splits any-of rules by branch.
  */
 @Injectable()
 export class FilterableService {
@@ -38,9 +39,9 @@ export class FilterableService {
   // 🔏 Private Methods
 
   /**
-   * The filter without the tags a menu leaves out: a rule left with none of its values is dropped, silently.
+   * Normalizes the filter while rejecting any rule naming a tag both flags keep out.
    */
-  private dropBlocked(
+  private assertAllowed(
     filter: GraphQLData<EventFilterGroupInputEntity>,
     blocked: ReadonlySet<string>,
     index: TagIndex,
@@ -50,18 +51,60 @@ export class FilterableService {
 
     // Loops rather than callbacks keep the call stacks shallow.
     for (const rule of filter.rules ?? []) {
-      const kept = this.keepRule(rule, blocked, index);
-
-      if (kept !== undefined) {
-        rules.push(kept);
-      }
+      this.assertRuleAllowed(rule, blocked, index);
+      rules.push(rule);
     }
 
     for (const group of filter.groups ?? []) {
-      groups.push(this.dropBlocked(group, blocked, index));
+      groups.push(this.assertAllowed(group, blocked, index));
     }
 
     return { combinator: filter.combinator, groups, rules };
+  }
+
+  /**
+   * Rejects a tag rule naming any tag kept out by both isFilterable and isGroupable.
+   */
+  private assertRuleAllowed(
+    rule: GraphQLData<EventFilterRuleInputEntity>,
+    blocked: ReadonlySet<string>,
+    index: TagIndex,
+  ): void {
+    const values = rule.values ?? [];
+
+    if (
+      !rule.path.join(".").startsWith(TAG_FIELD_PREFIX) ||
+      values.length === 0
+    ) {
+      return;
+    }
+
+    for (const value of values) {
+      const id = index.idByKey.get(value);
+
+      if (id !== undefined && blocked.has(id)) {
+        throw new BadRequestException(
+          `The tag ${value} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
+        );
+      }
+    }
+  }
+
+  /**
+   * Tag ids kept out of filters: neither isFilterable nor isGroupable.
+   */
+  private findBlocked(index: TagIndex): Set<string> {
+    const filterBlocked = this.tagsService.findBlocked(index, "filter");
+    const groupBlocked = this.tagsService.findBlocked(index, "group");
+    const blocked = new Set<string>();
+
+    for (const id of filterBlocked) {
+      if (groupBlocked.has(id)) {
+        blocked.add(id);
+      }
+    }
+
+    return blocked;
   }
 
   /**
@@ -177,32 +220,6 @@ export class FilterableService {
   }
 
   /**
-   * A tag rule without the tags a menu leaves out, or nothing when it had values and none are left.
-   */
-  private keepRule(
-    rule: GraphQLData<EventFilterRuleInputEntity>,
-    blocked: ReadonlySet<string>,
-    index: TagIndex,
-  ): GraphQLData<EventFilterRuleInputEntity> | undefined {
-    const values = rule.values ?? [];
-
-    if (
-      !rule.path.join(".").startsWith(TAG_FIELD_PREFIX) ||
-      values.length === 0
-    ) {
-      return rule;
-    }
-
-    const kept = values.filter((value) => {
-      const id = index.idByKey.get(value);
-
-      return id === undefined || !blocked.has(id);
-    });
-
-    return kept.length === 0 ? undefined : this.withValues(rule, kept);
-  }
-
-  /**
    * The filter with each any-of rule on a tag field split by branch, the branch being the child of the field's root a tag sits under: a tag of one branch is an alternative, every branch must hold.
    */
   private splitByBranch(
@@ -256,7 +273,7 @@ export class FilterableService {
   // 🌎 Public Methods
 
   /**
-   * The same filter without the tags a flag keeps out, its any-of rules split by branch.
+   * The filter checked against isFilterable and isGroupable, with any-of rules split by branch.
    */
   public sanitize(
     filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
@@ -266,14 +283,14 @@ export class FilterableService {
       return filter;
     }
 
-    const kept = this.dropBlocked(
+    const normalized = this.assertAllowed(
       filter,
-      this.tagsService.findBlocked(index, "filter"),
+      this.findBlocked(index),
       index,
     );
 
-    return this.hasBranchRule(kept)
-      ? this.splitByBranch(kept, this.findBranches(index))
-      : kept;
+    return this.hasBranchRule(normalized)
+      ? this.splitByBranch(normalized, this.findBranches(index))
+      : normalized;
   }
 }

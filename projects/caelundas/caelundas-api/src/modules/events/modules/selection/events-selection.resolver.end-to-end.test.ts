@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { Tag } from "@codebase/caelundas-db";
+
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   MARCH_FILTER,
@@ -8,7 +10,6 @@ import {
 } from "../../../../../testing/events-application";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
-import type { Tag } from "@codebase/caelundas-db";
 
 /** One event as the select tests read it. */
 interface SelectedEvent {
@@ -135,5 +136,40 @@ describe("events selection end-to-end suite", { timeout: 60_000 }, () => {
     await expect(
       groups({ columns: ["name"], tags: [] }),
     ).resolves.toStrictEqual(await groups(null));
+  });
+
+  describe("a tag the isSelectable flag keeps out", () => {
+    it("rejects a selection that names it, naming the tag key and the flag", async () => {
+      expect.hasAssertions();
+
+      const mars = base["mars"];
+
+      if (mars === undefined) {
+        throw new Error("The fixture seeds no tag mars");
+      }
+
+      const repository = application.database.repository(Tag);
+
+      await repository.update({ id: mars.id }, { isSelectable: false });
+
+      try {
+        const body = await application.query(
+          `query Events($filter: EventFilterGroupInput!, $select: EventSelectionInput) {
+            events(filter: $filter, select: $select) { name }
+            eventGroupPages(filter: $filter, select: $select) { totalCount }
+          }`,
+          {
+            filter: MARCH_FILTER,
+            select: { tags: [mars.key] },
+          },
+        );
+
+        expect(body.errors?.at(0)?.message).toMatch(
+          new RegExp(`${mars.key}.*isSelectable`, "u"),
+        );
+      } finally {
+        await repository.update({ id: mars.id }, { isSelectable: true });
+      }
+    });
   });
 });

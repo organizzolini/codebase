@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { TagsService } from "../../../tags/tags.service";
@@ -9,7 +9,7 @@ import type { EventGroupLevelEntity } from "../../event-group-level.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the isGroupable flag: it drops, silently, the tags the Group menu leaves out.
+ * Reads the isGroupable flag: rejects inputs naming a tag the Group menu leaves out.
  */
 @Injectable()
 export class GroupableService {
@@ -24,12 +24,41 @@ export class GroupableService {
   // 🔏 Private Methods
 
   /**
+   * Rejects any picked tag id kept out by isGroupable.
+   */
+  private assertTagsAllowed(
+    tags: readonly string[],
+    blocked: ReadonlySet<string>,
+    keyById?: ReadonlyMap<string, string>,
+  ): void {
+    for (const tag of tags) {
+      if (blocked.has(tag)) {
+        this.rejectBlocked(tag, keyById);
+      }
+    }
+  }
+
+  /**
    * The tag a level names that is a root: the one its field holds, or none for a calendar field.
    */
   private readRoot(level: GraphQLData<EventGroupLevelEntity>): string {
     return level.field.startsWith(TAG_FIELD_PREFIX)
       ? level.field.slice(TAG_FIELD_PREFIX.length)
       : "";
+  }
+
+  /**
+   * Rejects a tag id kept out by isGroupable, naming its key in the message.
+   */
+  private rejectBlocked(
+    id: string,
+    keyById?: ReadonlyMap<string, string>,
+  ): never {
+    const key = keyById?.get(id) ?? id;
+
+    throw new BadRequestException(
+      `The tag ${key} cannot be grouped by: its isGroupable flag is off.`,
+    );
   }
 
   /**
@@ -70,46 +99,38 @@ export class GroupableService {
   // 🌎 Public Methods
 
   /**
-   * One level without the tags a menu leaves out, or nothing when it names only such tags.
+   * Checks one level against isGroupable, rejecting blocked roots, parents, or picks.
    */
   public keepLevel(
     level: GraphQLData<EventGroupLevelEntity> | null | undefined,
     blocked: ReadonlySet<string>,
+    keyById?: ReadonlyMap<string, string>,
   ): GraphQLData<EventGroupLevelEntity> | undefined {
-    if (
-      level === null ||
-      level === undefined ||
-      ((level.tags === null || level.tags === undefined) &&
-        blocked.has(this.readRoot(level))) ||
-      blocked.has(level.parent ?? "")
-    ) {
+    if (level === null || level === undefined) {
       return undefined;
     }
 
-    if (level.tags === null || level.tags === undefined) {
+    if (level.parent && blocked.has(level.parent)) {
+      this.rejectBlocked(level.parent, keyById);
+    }
+
+    if (level.tags && level.tags.length > 0) {
+      this.assertTagsAllowed(level.tags, blocked, keyById);
+
       return level;
     }
 
-    const tags: string[] = [];
+    const root = this.readRoot(level);
 
-    for (const tag of level.tags) {
-      if (!blocked.has(tag)) {
-        tags.push(tag);
-      }
+    if (blocked.has(root)) {
+      this.rejectBlocked(root, keyById);
     }
 
-    return tags.length === 0
-      ? undefined
-      : {
-          ...(level.depth === undefined ? {} : { depth: level.depth }),
-          field: level.field,
-          ...(level.parent === undefined ? {} : { parent: level.parent }),
-          tags,
-        };
+    return level;
   }
 
   /**
-   * The levels and the color level without the tags a flag keeps out.
+   * Resolves tag keys to ids and rejects levels or colorBy kept out by isGroupable.
    */
   public sanitize(
     index: TagIndex,
@@ -144,17 +165,18 @@ export class GroupableService {
     }
 
     return {
-      colorBy: this.keepLevel(resolvedColor, blocked) ?? null,
-      levels: this.sanitizeLevels(resolvedLevels, blocked),
+      colorBy: this.keepLevel(resolvedColor, blocked, index.keyById) ?? null,
+      levels: this.sanitizeLevels(resolvedLevels, blocked, index.keyById),
     };
   }
 
   /**
-   * The levels without those that name a tag a menu leaves out: a level left with none of its tags is dropped.
+   * Checks each level against isGroupable, rejecting any that name a blocked tag.
    */
   public sanitizeLevels(
     levels: null | readonly GraphQLData<EventGroupLevelEntity>[] | undefined,
     blocked: ReadonlySet<string>,
+    keyById?: ReadonlyMap<string, string>,
   ): GraphQLData<EventGroupLevelEntity>[] | null | undefined {
     if (levels === null || levels === undefined) {
       return levels;
@@ -163,7 +185,7 @@ export class GroupableService {
     const kept: GraphQLData<EventGroupLevelEntity>[] = [];
 
     for (const level of levels) {
-      const next = this.keepLevel(level, blocked);
+      const next = this.keepLevel(level, blocked, keyById);
 
       if (next !== undefined) {
         kept.push(next);

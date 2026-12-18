@@ -115,13 +115,24 @@ describe(SelectionService, () => {
 
       expect(
         service.sanitize(
-          { tags: [`tag:${TAG_KEY}`, TAG_KEY, "not-a-key", HIDDEN_KEY, TAG] },
+          { tags: [`tag:${TAG_KEY}`, TAG_KEY, "not-a-key", TAG] },
           index,
         ),
       ).toStrictEqual({
         columns: null,
         tagPaths: ["Sign / Aries"],
       });
+    });
+
+    it("rejects a tag the isSelectable flag keeps out, naming its key and the flag", () => {
+      expect.hasAssertions();
+
+      expect(() => service.sanitize({ tags: [HIDDEN_KEY] }, index)).toThrow(
+        /hidden.*isSelectable/u,
+      );
+      expect(() =>
+        service.sanitize({ tags: [`tag:${HIDDEN_KEY}`, TAG_KEY] }, index),
+      ).toThrow(/hidden.*isSelectable/u);
     });
 
     it("selects no path for a tag key the graph lacks or a raw uuid", () => {

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { Tag } from "@codebase/caelundas-db";
+
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   dateFilter,
@@ -19,7 +21,6 @@ import type {
   EventsApplication,
   FilterTags,
 } from "../../../testing/events-application";
-import type { Tag } from "@codebase/caelundas-db";
 
 /** One group key as the events query returns it. */
 interface GroupKey {
@@ -575,6 +576,38 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       );
 
       expect(body.errors?.at(0)?.message).toContain("too_big");
+    });
+  });
+
+  describe("a tag the isGroupable flag keeps out", () => {
+    it("rejects a grouping that names it, naming the tag key and the flag", async () => {
+      expect.hasAssertions();
+
+      const mars = tagOf("mars");
+      const repository = application.database.repository(Tag);
+
+      await repository.update({ id: mars.id }, { isGroupable: false });
+
+      try {
+        const body = await application.query(
+          `query Events($filter: EventFilterGroupInput!, $grouping: EventGroupingInput) {
+            events(filter: $filter, grouping: $grouping) { id }
+            eventGroupPages(filter: $filter, grouping: $grouping) { totalCount }
+          }`,
+          {
+            filter: MARCH_FILTER,
+            grouping: {
+              levels: [{ field: `tag:${tags.planet.key}`, tags: [mars.key] }],
+            },
+          },
+        );
+
+        expect(body.errors?.at(0)?.message).toMatch(
+          new RegExp(`${mars.key}.*isGroupable`, "u"),
+        );
+      } finally {
+        await repository.update({ id: mars.id }, { isGroupable: true });
+      }
     });
   });
 });
