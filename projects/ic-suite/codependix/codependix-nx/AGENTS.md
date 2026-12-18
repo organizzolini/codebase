@@ -56,10 +56,9 @@ Each task is still hashed, cached and replayed on its own.
 This plugin departs from the other NestJS packages in one way: it has no environment schema, no bootstrap file, and no logger module. Nx calls plugins from bare module-level functions, which bootstrap the context and hand back a service.
 
 ```text
-src/index.ts — createNodes
-  ├─ resolveToolInputs (plugin-inputs.utilities.ts)   ← the run's cache inputs
-  ├─ resolveTsconfigInputs (plugin-tsconfig.utilities.ts) ← the hooks' tsconfig chain
-  └─ PluginService.inferTargets                       ← one gate per project.json
+src/index.ts — createNodes → PluginService.inferTargets
+  ├─ ToolInputsService.resolveToolInputs         ← the run's cache inputs
+  └─ TsconfigInputsService.resolveTsconfigInputs ← the hooks' tsconfig chain
 
 src/executors/gate/executor.ts → RunService.mapWorkspace → GateService.judgeRun
 
@@ -80,8 +79,9 @@ src/
     gate/                           # GateService: run options, selection, verdict; the swc hooks
     plugin/                         # PluginService: options and inference
       plugin-context.utilities.ts   # Caches the plugin context; opens a run context
-      plugin-inputs.utilities.ts    # resolveToolInputs: the run's inputs
-      plugin-tsconfig.utilities.ts  # resolveTsconfigInputs: the root tsconfig's extends chain
+      modules/
+        tool-inputs/                # ToolInputsService: the run's inputs
+        tsconfig-inputs/            # TsconfigInputsService: the root tsconfig's extends chain
 testing/                            # Shared test setup
 ```
 
@@ -129,8 +129,8 @@ resolves bare specifiers by climbing parent directories, so a consumer under
 - [src/index.ts](src/index.ts): Plugin entry Nx loads
 - [src/modules/gate/gate.service.ts](src/modules/gate/gate.service.ts): The run's options and verdict
 - [src/modules/batch/batch.service.ts](src/modules/batch/batch.service.ts): The batched gate run
-- [src/modules/plugin/plugin-inputs.utilities.ts](src/modules/plugin/plugin-inputs.utilities.ts): Tool inputs
-- [src/modules/plugin/plugin-tsconfig.utilities.ts](src/modules/plugin/plugin-tsconfig.utilities.ts): Tsconfig inputs
+- [src/modules/plugin/modules/tool-inputs/tool-inputs.service.ts](src/modules/plugin/modules/tool-inputs/tool-inputs.service.ts): Tool inputs
+- [src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts](src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts): Tsconfig inputs
 - [src/modules/gate/gate-transpiler.utilities.ts](src/modules/gate/gate-transpiler.utilities.ts): The swc hooks for a run
 - [executors.json](executors.json): Executor and schema
 - [project.json](project.json): Nx targets

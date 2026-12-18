@@ -1,4 +1,4 @@
-import { fenceJson } from "../document";
+import { fenceJson } from "../document/document";
 import { EXAMPLE_ROOT_MODULES } from "../graphs/nestjs-graphs";
 import { renderWorkspaceGraph } from "../graphs/nx-graphs";
 import { EXAMPLES_DIRECTORY } from "../paths";

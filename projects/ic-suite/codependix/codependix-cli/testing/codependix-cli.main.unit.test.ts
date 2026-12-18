@@ -47,7 +47,7 @@ vi.mock("nest-commander", () => {
   };
 });
 
-vi.mock("./codependix-cli.module", () => {
+vi.mock("../src/codependix-cli.module", () => {
   function MockMainModule(): void {}
 
   return {
@@ -78,7 +78,7 @@ describe("main", () => {
   });
 
   it("bootstraps the command factory with a buffered stderr logger", async () => {
-    await import("./codependix-cli.main");
+    await import("../src/codependix-cli.main");
 
     expect(mockLogToStandardError).toHaveBeenCalledTimes(1);
     expect(mockLoggerSetContext).toHaveBeenCalledWith("CommandFactory");
@@ -91,7 +91,7 @@ describe("main", () => {
   });
 
   it("exits non-zero and logs when a command throws", async () => {
-    await import("./codependix-cli.main");
+    await import("../src/codependix-cli.main");
 
     const { serviceErrorHandler } = getRunOptions();
 

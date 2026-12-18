@@ -2,7 +2,8 @@ import { buildBootFailureDocuments } from "./boundaries/boundary-boot-failures";
 import { buildChargeDocuments } from "./boundaries/boundary-charges";
 import { buildBoundaryDocuments } from "./boundaries/boundary-rules";
 import { closeConfigurationService } from "./builders";
-import { deliverDocuments } from "./document";
+import { deliverDocuments } from "./document/document";
+import { EXAMPLE_ORDER } from "./document/reading-order";
 import { buildAnchorDocuments } from "./exports/anchor-placement";
 import { buildConfigurationDocuments } from "./exports/configuration";
 import { buildDeliveryDocuments } from "./exports/export-delivery";
@@ -13,7 +14,6 @@ import { buildPathQueriesDocuments } from "./graphs/path-queries";
 import { buildPythonDocuments } from "./graphs/python-imports";
 import { buildTypescriptDocuments } from "./graphs/typescript-imports";
 import { EXAMPLES_DIRECTORY } from "./paths";
-import { EXAMPLE_ORDER } from "./reading-order";
 
 import type { ExampleDocument, ExampleRunMode } from "./render.types";
 

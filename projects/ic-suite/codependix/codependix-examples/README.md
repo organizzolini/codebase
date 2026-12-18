@@ -39,7 +39,7 @@ directory.
 Every guide is **rendered**, so each one opens with the same `## Run it` command
 and closes with a `## Next` link — the reading order below is the same list the
 renderer chains them with, declared once in
-[`testing/render/reading-order.ts`](testing/render/reading-order.ts).
+[`testing/render/document/reading-order.ts`](testing/render/document/reading-order.ts).
 
 ### The four levels
 

@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import { mermaidService, typescriptService } from "../builders";
-import { fence, table } from "../document";
+import { fence, table } from "../document/document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../render.types";

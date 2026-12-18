@@ -5,7 +5,7 @@ import { ConfigurationPathRequiredError } from "@codependix/interface";
 import { z } from "zod";
 
 import { getConfigurationService } from "../builders";
-import { fence, fenceJson, table } from "../document";
+import { fence, fenceJson, table } from "../document/document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";

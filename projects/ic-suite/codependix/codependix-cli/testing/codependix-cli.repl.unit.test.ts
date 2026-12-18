@@ -6,7 +6,7 @@ vi.mock("@nestjs/core", () => ({
   repl: replMock,
 }));
 
-vi.mock("./codependix-cli.module.js", () => ({
+vi.mock("../src/codependix-cli.module.js", () => ({
   CodependixCliModule: (): void => {},
 }));
 
@@ -16,7 +16,7 @@ describe("repl bootstrap", () => {
   });
 
   it("starts NestJS repl with main module", async () => {
-    await import("./codependix-cli.repl.js");
+    await import("../src/codependix-cli.repl.js");
 
     await vi.waitFor(() => {
       expect(replMock).toHaveBeenCalledTimes(1);

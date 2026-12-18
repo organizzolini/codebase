@@ -5,15 +5,16 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { resolveToolInputs } from "./plugin-inputs.utilities";
+import { ToolInputsService } from "./tool-inputs.service";
 
-import type { ToolInputsLogger } from "./plugin.types";
+import type { InferredInput, ToolInputsLogger } from "../../plugin.types";
 
 /** This repository's root, which holds `@codependix/core` as a workspace package. */
 const WORKSPACE_ROOT = path.resolve(
   import.meta.dirname,
-  "../../../../../../..",
+  "../../../../../../../../..",
 );
 
 /** Whether any input glob names a workspace-relative file. */
@@ -123,13 +124,15 @@ function writeWorkspace(root: string): void {
   }
 }
 
-describe(resolveToolInputs, () => {
+describe(ToolInputsService, () => {
   const fixtures = useTemporaryDirectory("plugin-inputs");
+  let service: ToolInputsService;
   let workspaceRoot: string;
   let consumerRoot: string;
   let brokenRoot: string;
 
-  beforeAll(() => {
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(ToolInputsService));
     workspaceRoot = path.join(fixtures(), "workspace");
     consumerRoot = path.join(fixtures(), "consumer");
     brokenRoot = path.join(fixtures(), "broken");
@@ -148,11 +151,11 @@ describe(resolveToolInputs, () => {
 
   /** Resolves the inputs as a plugin installed at `root` would. */
   function resolveFrom(root: string): {
-    inputs: ReturnType<typeof resolveToolInputs>;
+    inputs: InferredInput[];
     logger: ToolInputsLogger;
   } {
     const logger = createMock<ToolInputsLogger>();
-    const inputs = resolveToolInputs({
+    const inputs = service.resolveToolInputs({
       logger,
       resolveFrom: path.join(root, "index.js"),
       workspaceRoot: root,
@@ -160,6 +163,12 @@ describe(resolveToolInputs, () => {
 
     return { inputs, logger };
   }
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(ToolInputsService);
+
+    expect(instance).toBeInstanceOf(ToolInputsService);
+  });
 
   it("names the analysis and every workspace package it reaches, each once, in a stable order", () => {
     expect.hasAssertions();
@@ -186,7 +195,7 @@ describe(resolveToolInputs, () => {
     expect(isInput(inputs, "packages/logging/src/index.ts")).toBe(true);
   });
 
-  it("leaves test files out, and leaves every tsconfig to resolveTsconfigInputs", () => {
+  it("leaves test files out, and leaves every tsconfig to TsconfigInputsService", () => {
     expect.hasAssertions();
 
     const { inputs } = resolveFrom(workspaceRoot);
@@ -243,7 +252,7 @@ describe(resolveToolInputs, () => {
     const logger = createMock<ToolInputsLogger>();
 
     expect(
-      resolveToolInputs({
+      service.resolveToolInputs({
         logger,
         resolveFrom: path.join(workspaceRoot, "index.js"),
         workspaceRoot: path.join(fixtures(), "absent"),
@@ -258,7 +267,7 @@ describe(resolveToolInputs, () => {
     expect.hasAssertions();
 
     expect(
-      resolveToolInputs({
+      service.resolveToolInputs({
         logger: createMock<ToolInputsLogger>(),
         workspaceRoot: WORKSPACE_ROOT,
       }),
@@ -270,7 +279,7 @@ describe(resolveToolInputs, () => {
   it("covers the source of codependix-core, and of the packages it reaches, but not its tests, by default", () => {
     expect.hasAssertions();
 
-    const inputs = resolveToolInputs({
+    const inputs = service.resolveToolInputs({
       logger: createMock<ToolInputsLogger>(),
       workspaceRoot: WORKSPACE_ROOT,
     });

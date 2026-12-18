@@ -1,21 +1,32 @@
 import path from "node:path";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { createFileTree } from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { resolveTsconfigInputs } from "./plugin-tsconfig.utilities";
+import { ToolInputsModule } from "../tool-inputs/tool-inputs.module";
 
-import type { ToolInputsLogger } from "./plugin.types";
+import { TsconfigInputsService } from "./tsconfig-inputs.service";
+
+import type { InferredInput, ToolInputsLogger } from "../../plugin.types";
 
 /** This repository's root, whose tsconfig extends `configuration/`'s. */
 const WORKSPACE_ROOT = path.resolve(
   import.meta.dirname,
-  "../../../../../../..",
+  "../../../../../../../../..",
 );
 
-describe(resolveTsconfigInputs, () => {
+describe(TsconfigInputsService, () => {
+  let service: TsconfigInputsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(TsconfigInputsService, {
+      imports: [ToolInputsModule],
+    }));
+  });
+
   /**
    * Writes a workspace holding the given files, linking each `links` key as pnpm links a package.
    */
@@ -23,7 +34,7 @@ describe(resolveTsconfigInputs, () => {
     files: Record<string, string>,
     links: Record<string, string> = {},
   ): {
-    inputs: ReturnType<typeof resolveTsconfigInputs>;
+    inputs: InferredInput[];
     logger: ToolInputsLogger;
   } {
     const workspaceRoot = createFileTree(files, {
@@ -33,8 +44,19 @@ describe(resolveTsconfigInputs, () => {
 
     const logger = createMock<ToolInputsLogger>();
 
-    return { inputs: resolveTsconfigInputs({ logger, workspaceRoot }), logger };
+    return {
+      inputs: service.resolveTsconfigInputs({ logger, workspaceRoot }),
+      logger,
+    };
   }
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(TsconfigInputsService, {
+      imports: [ToolInputsModule],
+    });
+
+    expect(instance).toBeInstanceOf(TsconfigInputsService);
+  });
 
   it("names the root tsconfig alone when it extends nothing", () => {
     expect.hasAssertions();
@@ -438,7 +460,7 @@ describe(resolveTsconfigInputs, () => {
     const logger = createMock<ToolInputsLogger>();
 
     expect(
-      resolveTsconfigInputs({
+      service.resolveTsconfigInputs({
         logger,
         workspaceRoot: path.join(createFileTree({}), "absent"),
       }),
@@ -454,7 +476,7 @@ describe(resolveTsconfigInputs, () => {
     // Contained rather than equal, so reshaping this repository's tsconfig
     // layout does not fail a test of the plugin.
     expect(
-      resolveTsconfigInputs({
+      service.resolveTsconfigInputs({
         logger: createMock<ToolInputsLogger>(),
         workspaceRoot: WORKSPACE_ROOT,
       }),

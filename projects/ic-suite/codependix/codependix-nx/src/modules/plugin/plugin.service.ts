@@ -3,6 +3,8 @@ import path from "node:path";
 import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
+import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
+import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import {
   CODEPENDIX_NX_PLUGIN_NAME,
   DEFAULT_GATE_TARGET_NAME,
@@ -15,9 +17,11 @@ import {
 
 import type {
   CodependixPluginOptions,
+  InferredInput,
   InferredTargets,
   InferTargetsArguments,
   ResolvePluginOptionsArguments,
+  ToolInputsLogger,
 } from "./plugin.types";
 
 /**
@@ -28,7 +32,11 @@ import type {
 export class PluginService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly configurationService: ConfigurationService) {}
+  constructor(
+    private readonly configurationService: ConfigurationService,
+    private readonly toolInputsService: ToolInputsService,
+    private readonly tsconfigInputsService: TsconfigInputsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -49,6 +57,17 @@ export class PluginService {
     const value = args.record[args.key];
 
     return typeof value === "string" && value !== "" ? value : undefined;
+  }
+
+  /** Cache inputs for the analysis packages and root tsconfig chain. */
+  private resolveCacheInputs(args: {
+    logger: ToolInputsLogger;
+    workspaceRoot: string;
+  }): InferredInput[] {
+    return [
+      ...this.toolInputsService.resolveToolInputs(args),
+      ...this.tsconfigInputsService.resolveTsconfigInputs(args),
+    ];
   }
 
   /**
@@ -85,6 +104,10 @@ export class PluginService {
     const pluginOptions = this.resolvePluginOptions({
       options: args.options,
     });
+    const cacheInputs = this.resolveCacheInputs({
+      logger: args.logger,
+      workspaceRoot: args.workspaceRoot,
+    });
     const targets: InferredTargets = {
       [pluginOptions.gateTargetName]: {
         cache: true,
@@ -95,7 +118,7 @@ export class PluginService {
           `{workspaceRoot}/${pluginOptions.configurationPath}`,
           `{projectRoot}/${pluginOptions.projectConfigurationPath}`,
           `{projectRoot}/${pluginOptions.projectTsconfigPath}`,
-          ...args.toolInputs,
+          ...cacheInputs,
         ],
         options: {},
       },
