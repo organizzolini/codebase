@@ -911,6 +911,28 @@ type Query {
   ): [EventTagRoot!]!
 
   """
+  Every tag root and the tags beneath it, each counting the events that meet filtering, or every event when none is given, then the fields derived from each event's times.
+  """
+  tags(
+    """Top-level filter rules and nested groups, joined with AND."""
+    filtering: [FilterItemInput!]
+
+    """
+    Ordered grouping levels of tag or time keys; only the first level is paged.
+    """
+    grouping: [[String!]!]
+
+    """One-based page number and page size for groups or events."""
+    pagination: PaginationInput
+
+    """Columns, tags, and metrics to include in the result."""
+    selection: [SelectionItemInput!]
+
+    """Ordered sort levels applied to events or first-level groups."""
+    sorting: [SortLevelInput!]
+  ): [EventTagRoot!]!
+
+  """
   The constant named filters the calendar offers, each written directly in tag keys.
   """
   views: [View!]!

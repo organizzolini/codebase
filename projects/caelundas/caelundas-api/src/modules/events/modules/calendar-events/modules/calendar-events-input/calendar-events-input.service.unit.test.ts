@@ -149,23 +149,27 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
+      const index = await createTagIndex(TAGS);
 
       expect(() =>
-        service.toFilterGroup([
-          {
-            combinator: EventFilterCombinator.AND,
-            operator: FilterOperator.HAS_ANY_OF,
-          },
-        ]),
+        service.toFilterGroup(
+          [
+            {
+              combinator: EventFilterCombinator.AND,
+              operator: FilterOperator.HAS_ANY_OF,
+            },
+          ],
+          index,
+        ),
       ).toThrow(/either a rule or a group/u);
 
-      expect(() => service.toFilterGroup([{}])).toThrow(
+      expect(() => service.toFilterGroup([{}], index)).toThrow(
         /operator.*combinator/u,
       );
-      expect(() => service.toFilterGroup([{ field: "date" }])).toThrow(
+      expect(() => service.toFilterGroup([{ field: "date" }], index)).toThrow(
         /requires an operator/u,
       );
-      expect(() => service.toFilterGroup([{ items: [] }])).toThrow(
+      expect(() => service.toFilterGroup([{ items: [] }], index)).toThrow(
         /requires a combinator/u,
       );
     });
@@ -174,40 +178,44 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const group = service.toFilterGroup([
-        {
-          combinator: EventFilterCombinator.OR,
-          items: [
-            {
-              operator: FilterOperator.HAS_ANY_OF,
-              values: ["body_planet_mars"],
-            },
-            {
-              negated: true,
-              operator: FilterOperator.HAS_ANY_OF,
-              values: ["body_planet_venus"],
-            },
-          ],
-          negated: true,
-        },
-        {
-          combinator: EventFilterCombinator.AND,
-          items: [
-            {
-              operator: FilterOperator.HAS_ANY_OF,
-              values: ["body_planet_mars"],
-            },
-          ],
-          negated: true,
-        },
-        {
-          combinator: EventFilterCombinator.OR,
-          items: [{ operator: FilterOperator.HAS_ANY_OF }],
-        },
-        {
-          combinator: EventFilterCombinator.AND,
-        },
-      ]);
+      const index = await createTagIndex(TAGS);
+      const group = service.toFilterGroup(
+        [
+          {
+            combinator: EventFilterCombinator.OR,
+            items: [
+              {
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["body_planet_mars"],
+              },
+              {
+                negated: true,
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["body_planet_venus"],
+              },
+            ],
+            negated: true,
+          },
+          {
+            combinator: EventFilterCombinator.AND,
+            items: [
+              {
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["body_planet_mars"],
+              },
+            ],
+            negated: true,
+          },
+          {
+            combinator: EventFilterCombinator.OR,
+            items: [{ operator: FilterOperator.HAS_ANY_OF }],
+          },
+          {
+            combinator: EventFilterCombinator.AND,
+          },
+        ],
+        index,
+      );
 
       expect(group).toStrictEqual({
         combinator: EventFilterCombinator.AND,
@@ -266,23 +274,27 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const group = service.toFilterGroup([
-        {
-          field: "date",
-          operator: FilterOperator.BETWEEN,
-          values: ["2026-03-01", "2026-03-31"],
-        },
-        {
-          field: "during_month",
-          operator: FilterOperator.HAS_ANY_OF,
-          values: ["during_month_2026_03"],
-        },
-        {
-          field: "body",
-          operator: FilterOperator.IS_ANY_OF,
-          values: ["body_planet_mars"],
-        },
-      ]);
+      const index = await createTagIndex(TAGS);
+      const group = service.toFilterGroup(
+        [
+          {
+            field: "date",
+            operator: FilterOperator.BETWEEN,
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          {
+            field: "during_month",
+            operator: FilterOperator.HAS_ANY_OF,
+            values: ["during_month_2026_03"],
+          },
+          {
+            field: "body",
+            operator: FilterOperator.IS_ANY_OF,
+            values: ["body_planet_mars"],
+          },
+        ],
+        index,
+      );
 
       expect(group?.rules?.map((rule) => rule.path)).toStrictEqual([
         ["date"],

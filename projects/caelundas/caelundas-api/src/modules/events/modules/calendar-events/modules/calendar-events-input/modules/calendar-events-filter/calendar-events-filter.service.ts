@@ -49,7 +49,7 @@ export class CalendarEventsFilterService {
     },
     item: GraphQLData<FilterItemInputEntity>,
     context: Readonly<{
-      index?: TagIndex | undefined;
+      index: TagIndex;
       inheritedNegate: boolean;
     }>,
   ): void {
@@ -173,7 +173,7 @@ export class CalendarEventsFilterService {
   private toFilterPath(
     field: null | string | undefined,
     options: Readonly<{
-      index?: TagIndex | undefined;
+      index: TagIndex;
       isTagOperator: boolean;
       values: readonly string[];
     }>,
@@ -195,13 +195,11 @@ export class CalendarEventsFilterService {
       return [field];
     }
 
-    if (options.index !== undefined) {
-      this.assertTagFieldAllowed(field, {
-        index: options.index,
-        isTagOperator: options.isTagOperator,
-        values: options.values,
-      });
-    }
+    this.assertTagFieldAllowed(field, {
+      index: options.index,
+      isTagOperator: options.isTagOperator,
+      values: options.values,
+    });
 
     return [`${TAG_FIELD_PREFIX}${field}`];
   }
@@ -212,7 +210,7 @@ export class CalendarEventsFilterService {
   private toFilterRule(
     item: GraphQLData<FilterItemInputEntity>,
     negated: boolean,
-    index?: TagIndex,
+    index: TagIndex,
   ): GraphQLData<EventFilterRuleInputEntity> {
     if (item.operator === null || item.operator === undefined) {
       throw new BadRequestException("A filter rule requires an operator.");
@@ -241,7 +239,7 @@ export class CalendarEventsFilterService {
   private toNestedGroup(
     item: GraphQLData<FilterItemInputEntity>,
     negated: boolean,
-    index?: TagIndex,
+    index: TagIndex,
   ): GraphQLData<EventFilterGroupInputEntity> {
     if (item.combinator === null || item.combinator === undefined) {
       throw new BadRequestException("A filter group requires a combinator.");
@@ -275,7 +273,7 @@ export class CalendarEventsFilterService {
    */
   public toFilterGroup(
     items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
-    index?: TagIndex,
+    index: TagIndex,
   ): GraphQLData<EventFilterGroupInputEntity> | null {
     if (items === null || items === undefined || items.length === 0) {
       return null;

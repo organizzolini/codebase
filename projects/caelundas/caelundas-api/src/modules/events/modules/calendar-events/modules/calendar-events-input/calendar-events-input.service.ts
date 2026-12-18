@@ -335,7 +335,7 @@ export class CalendarEventsInputService {
    */
   public toFilterGroup(
     items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
-    index?: TagIndex,
+    index: TagIndex,
   ): GraphQLData<EventFilterGroupInputEntity> | null {
     return this.filterService.toFilterGroup(items, index);
   }

@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { GroupingModule } from "../../../grouping/grouping.module";
 import { MeasuresModule } from "../../../metrics/modules/measures/measures.module";
 import { TagsModule } from "../../../tags/tags.module";
+import { TagsResolver } from "../../../tags/tags.resolver";
 import { EventsModule } from "../../events.module";
 import { PaginationModule } from "../pagination/pagination.module";
 import { SelectionModule } from "../selection/selection.module";
@@ -14,7 +15,7 @@ import { CalendarEventsInputModule } from "./modules/calendar-events-input/calen
 import { CalendarEventsMeasureModule } from "./modules/calendar-events-measure/calendar-events-measure.module";
 
 /**
- * Calendar events module: serves the calendarEvents GraphQL query.
+ * Calendar events module: serves the calendarEvents and tags GraphQL queries.
  */
 @Module({
   controllers: [],
@@ -30,6 +31,6 @@ import { CalendarEventsMeasureModule } from "./modules/calendar-events-measure/c
     SortingModule,
     TagsModule,
   ],
-  providers: [CalendarEventsResolver, CalendarEventsService],
+  providers: [CalendarEventsResolver, CalendarEventsService, TagsResolver],
 })
 export class CalendarEventsModule {}
