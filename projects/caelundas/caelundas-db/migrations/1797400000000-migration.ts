@@ -1,13 +1,5 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
-const SCOPED_PATTERN = "^planetary/synodic/(mercurian|venusian|martian)/.+";
-const SCOPED_PREFIX = "^planetary/synodic/(mercurian|venusian|martian)/";
-
-/** Common table expressions mapping every per-cycle stage tag (and any pre-existing target) to one survivor per target key. */
-function stageMergeQuery(): string {
-  return `WITH "scoped" AS (SELECT t."id", t."key", regexp_replace(t."key", '${SCOPED_PREFIX}', 'planetary/synodic/') AS "target_key" FROM "tags" AS t WHERE t."key" ~ '${SCOPED_PATTERN}'), "candidates" AS (SELECT "id", "key", "target_key" FROM "scoped" UNION ALL SELECT t."id", t."key", t."key" AS "target_key" FROM "tags" AS t WHERE t."key" IN (SELECT s."target_key" FROM "scoped" AS s)), "survivors" AS (SELECT DISTINCT ON ("target_key") "target_key", "id" AS "survivor_id" FROM "candidates" ORDER BY "target_key" ASC, ("key" = "target_key") DESC, "key" COLLATE "C" ASC, "id" ASC)`;
-}
-
 /**
  * Merges per-cycle synodic stages beneath `planetary_synodic`, drops their stale filters, refreshes the tag views, and rewrites `/` tag keys to `_`. `down` restores `/` keys only; the stage merge is one-way.
  */
@@ -15,24 +7,22 @@ export class Migration1797400000000 implements MigrationInterface {
   name = "Migration1797400000000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    const mergeQuery = stageMergeQuery();
-
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(
-      `DELETE FROM "filters" WHERE "tag_id" IN (SELECT t."id" FROM "tags" AS t WHERE t."key" ~ '${SCOPED_PATTERN}' OR t."key" IN (SELECT regexp_replace(s."key", '${SCOPED_PREFIX}', 'planetary/synodic/') FROM "tags" AS s WHERE s."key" ~ '${SCOPED_PATTERN}'))`,
+      `DELETE FROM "filters" WHERE "tag_id" IN (SELECT t."id" FROM "tags" AS t WHERE t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+' OR t."key" IN (SELECT regexp_replace(s."key", '^planetary/synodic/(mercurian|venusian|martian)/', 'planetary/synodic/') FROM "tags" AS s WHERE s."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'))`,
     );
     await queryRunner.query(
-      `${mergeQuery} INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT et."calendar_event_id", s."survivor_id" FROM "calendar_event_tags" AS et INNER JOIN "candidates" AS c ON et."tag_id" = c."id" INNER JOIN "survivors" AS s ON c."target_key" = s."target_key" WHERE c."id" <> s."survivor_id" ON CONFLICT DO NOTHING`,
+      `WITH "scoped" AS (SELECT t."id", t."key", regexp_replace(t."key", '^planetary/synodic/(mercurian|venusian|martian)/', 'planetary/synodic/') AS "target_key" FROM "tags" AS t WHERE t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'), "candidates" AS (SELECT "id", "key", "target_key" FROM "scoped" UNION ALL SELECT t."id", t."key", t."key" AS "target_key" FROM "tags" AS t WHERE t."key" IN (SELECT s."target_key" FROM "scoped" AS s)), "survivors" AS (SELECT DISTINCT ON ("target_key") "target_key", "id" AS "survivor_id" FROM "candidates" ORDER BY "target_key" ASC, ("key" = "target_key") DESC, "key" COLLATE "C" ASC, "id" ASC) INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT et."calendar_event_id", s."survivor_id" FROM "calendar_event_tags" AS et INNER JOIN "candidates" AS c ON et."tag_id" = c."id" INNER JOIN "survivors" AS s ON c."target_key" = s."target_key" WHERE c."id" <> s."survivor_id" ON CONFLICT DO NOTHING`,
     );
     await queryRunner.query(
-      `${mergeQuery} DELETE FROM "calendar_event_tags" AS et USING "candidates" AS c, "survivors" AS s WHERE et."tag_id" = c."id" AND c."target_key" = s."target_key" AND c."id" <> s."survivor_id"`,
+      `WITH "scoped" AS (SELECT t."id", t."key", regexp_replace(t."key", '^planetary/synodic/(mercurian|venusian|martian)/', 'planetary/synodic/') AS "target_key" FROM "tags" AS t WHERE t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'), "candidates" AS (SELECT "id", "key", "target_key" FROM "scoped" UNION ALL SELECT t."id", t."key", t."key" AS "target_key" FROM "tags" AS t WHERE t."key" IN (SELECT s."target_key" FROM "scoped" AS s)), "survivors" AS (SELECT DISTINCT ON ("target_key") "target_key", "id" AS "survivor_id" FROM "candidates" ORDER BY "target_key" ASC, ("key" = "target_key") DESC, "key" COLLATE "C" ASC, "id" ASC) DELETE FROM "calendar_event_tags" AS et USING "candidates" AS c, "survivors" AS s WHERE et."tag_id" = c."id" AND c."target_key" = s."target_key" AND c."id" <> s."survivor_id"`,
     );
     await queryRunner.query(
-      `${mergeQuery} DELETE FROM "tags" AS t USING "candidates" AS c, "survivors" AS s WHERE t."id" = c."id" AND c."target_key" = s."target_key" AND c."id" <> s."survivor_id"`,
+      `WITH "scoped" AS (SELECT t."id", t."key", regexp_replace(t."key", '^planetary/synodic/(mercurian|venusian|martian)/', 'planetary/synodic/') AS "target_key" FROM "tags" AS t WHERE t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'), "candidates" AS (SELECT "id", "key", "target_key" FROM "scoped" UNION ALL SELECT t."id", t."key", t."key" AS "target_key" FROM "tags" AS t WHERE t."key" IN (SELECT s."target_key" FROM "scoped" AS s)), "survivors" AS (SELECT DISTINCT ON ("target_key") "target_key", "id" AS "survivor_id" FROM "candidates" ORDER BY "target_key" ASC, ("key" = "target_key") DESC, "key" COLLATE "C" ASC, "id" ASC) DELETE FROM "tags" AS t USING "candidates" AS c, "survivors" AS s WHERE t."id" = c."id" AND c."target_key" = s."target_key" AND c."id" <> s."survivor_id"`,
     );
     await queryRunner.query(
-      `UPDATE "tags" SET "key" = regexp_replace("key", '${SCOPED_PREFIX}', 'planetary/synodic/') WHERE "key" ~ '${SCOPED_PATTERN}'`,
+      `UPDATE "tags" SET "key" = regexp_replace("key", '^planetary/synodic/(mercurian|venusian|martian)/', 'planetary/synodic/') WHERE "key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'`,
     );
     await queryRunner.query(
       `UPDATE "tags" SET "rank" = CASE "key" WHEN 'planetary/synodic/conjunction' THEN 4 WHEN 'planetary/synodic/rise-and-set' THEN 5 WHEN 'planetary/synodic/visibility' THEN 6 WHEN 'planetary/synodic/widening' THEN 7 WHEN 'planetary/synodic/elongation' THEN 8 WHEN 'planetary/synodic/brightest' THEN 9 WHEN 'planetary/synodic/opposition' THEN 10 WHEN 'planetary/synodic/closing' THEN 11 END WHERE "key" IN ('planetary/synodic/conjunction', 'planetary/synodic/rise-and-set', 'planetary/synodic/visibility', 'planetary/synodic/widening', 'planetary/synodic/elongation', 'planetary/synodic/brightest', 'planetary/synodic/opposition', 'planetary/synodic/closing')`,
