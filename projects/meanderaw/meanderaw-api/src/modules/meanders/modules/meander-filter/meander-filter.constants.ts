@@ -1,12 +1,13 @@
 import { z } from "zod";
 
-import { MeanderFilterOperator } from "./meander-filter-rule.entities";
+import { MeanderFilterOperator } from "../meander-filter-plan/meander-filter-plan.constants";
 
 import type {
   MeanderFilterGroup,
-  MeanderFilterKind,
+  MeanderFilterOperator as MeanderFilterOperatorValue,
   MeanderFilterRule,
-} from "./meander-filter.types";
+} from "../meander-filter-plan/meander-filter-plan.types";
+import type { MeanderFilterKind } from "./meander-filter.types";
 
 // 🔐 Private Constants
 
@@ -76,7 +77,7 @@ export const SHAPE_FILTER_FIELDS: ReadonlyMap<string, MeanderFilterKind> =
   ]);
 
 /** SQL for each comparison operator. */
-export const COMPARISON_SQL: ReadonlyMap<MeanderFilterOperator, string> =
+export const COMPARISON_SQL: ReadonlyMap<MeanderFilterOperatorValue, string> =
   new Map([
     [MeanderFilterOperator.EQ, "="],
     [MeanderFilterOperator.GT, ">"],

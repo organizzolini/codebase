@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import { CharacteristicValueCount } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { MeanderFilterOperator } from "./meander-filter-plan.constants";
 import { MeanderFilterPlanService } from "./meander-filter-plan.service";
-import { MeanderFilterOperator } from "./meander-filter-rule.entities";
 
 import type {
   MeanderFilterGroup,
+  MeanderFilterOperator as MeanderFilterOperatorValue,
   MeanderFilterRule,
-} from "./meander-filter.types";
+} from "./meander-filter-plan.types";
 import type { Characteristic } from "@codebase/meanderaw-db";
 
 /** Three characteristics, `common` held by 90 meanders and `rare` by 4. */
@@ -45,7 +46,7 @@ async function buildService(): Promise<MeanderFilterPlanService> {
 /** A rule on a field, with the operator and numbers it compares. */
 function rule(
   field: string,
-  operator: MeanderFilterOperator,
+  operator: MeanderFilterOperatorValue,
   numbers: number[] = [],
   flag: boolean | null = null,
 ): MeanderFilterRule {

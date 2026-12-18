@@ -1,9 +1,7 @@
 // 🏷️ Types
 
-import type {
-  CompiledMeanderFilter,
-  MeanderFilterRule,
-} from "../meander-filter/meander-filter.types";
+import type { MeanderFilterRule } from "../meander-filter-plan/meander-filter-plan.types";
+import type { CompiledMeanderFilter } from "../meander-filter/meander-filter.types";
 import type { Characteristic } from "@codebase/meanderaw-db";
 
 /** A compiled filter, or none. */

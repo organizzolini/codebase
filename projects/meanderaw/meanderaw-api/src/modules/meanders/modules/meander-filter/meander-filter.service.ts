@@ -7,8 +7,9 @@ import { z } from "zod";
 
 import { Characteristic, MeanderCharacteristic } from "@codebase/meanderaw-db";
 
-import { MeanderFilterPlanService } from "./meander-filter-plan.service";
-import { MeanderFilterOperator } from "./meander-filter-rule.entities";
+import { MeanderFilterOperator } from "../meander-filter-plan/meander-filter-plan.constants";
+import { MeanderFilterPlanService } from "../meander-filter-plan/meander-filter-plan.service";
+
 import {
   COMPARISON_SQL,
   MEANDER_FILTER_MAXIMUM_DEPTH,
@@ -19,11 +20,13 @@ import {
 } from "./meander-filter.constants";
 
 import type {
+  MeanderFilterGroup,
+  MeanderFilterRule,
+} from "../meander-filter-plan/meander-filter-plan.types";
+import type {
   CompiledMeanderFilter,
   MeanderFilterContext as Context,
-  MeanderFilterGroup,
   MeanderFilterKind,
-  MeanderFilterRule,
 } from "./meander-filter.types";
 import type { DataSource, Repository } from "typeorm";
 

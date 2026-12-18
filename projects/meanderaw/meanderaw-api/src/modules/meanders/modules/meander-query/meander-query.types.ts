@@ -1,8 +1,8 @@
 // 🏷️ Types
 
-import type { cursorSchema } from "./meanders.constants";
-import type { MeanderFilterGroupInput } from "./modules/meander-filter/meander-filter.entities";
-import type { MeanderSortInput } from "./modules/meander-sort/meander-sort.entities";
+import type { MeanderFilterGroupInput } from "../meander-filter/meander-filter.entities";
+import type { MeanderSortInput } from "../meander-sort/meander-sort.entities";
+import type { cursorSchema } from "./meander-query.constants";
 import type { GraphQLData } from "@codebase/interface";
 import type { z } from "zod";
 

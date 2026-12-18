@@ -4,12 +4,12 @@ import { In } from "typeorm";
 
 import { CharacteristicValueCount } from "@codebase/meanderaw-db";
 
-import { MeanderFilterOperator } from "./meander-filter-rule.entities";
+import { MeanderFilterOperator } from "./meander-filter-plan.constants";
 
 import type {
   MeanderFilterGroup,
   MeanderFilterRule,
-} from "./meander-filter.types";
+} from "./meander-filter-plan.types";
 import type { Characteristic } from "@codebase/meanderaw-db";
 import type { Repository } from "typeorm";
 

@@ -1,6 +1,9 @@
 // 🏷️ Types
 
-import type { MeanderFilterOperator } from "./meander-filter-rule.entities";
+import type {
+  MeanderFilterGroup,
+  MeanderFilterRule,
+} from "../meander-filter-plan/meander-filter-plan.types";
 import type { Characteristic } from "@codebase/meanderaw-db";
 
 /** A boolean SQL expression over the meanders table, aliased `meander`. */
@@ -20,21 +23,5 @@ export interface MeanderFilterContext {
   readonly parameters: Record<string, unknown>;
 }
 
-/** Rules and nested groups joined under one combinator, validated. */
-export interface MeanderFilterGroup {
-  combinator: "and" | "or";
-  groups: MeanderFilterGroup[];
-  rules: MeanderFilterRule[];
-}
-
 /** The kind of value a field holds. */
 export type MeanderFilterKind = "boolean" | "number" | "text";
-
-/** One validated condition of a filter. */
-export interface MeanderFilterRule {
-  field: string;
-  flag: boolean | null;
-  numbers: number[];
-  operator: MeanderFilterOperator;
-  text: null | string;
-}

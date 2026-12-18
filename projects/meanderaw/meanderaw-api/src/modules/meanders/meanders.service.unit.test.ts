@@ -10,10 +10,14 @@ import {
 } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MAXIMUM_SORTS, meandersArgumentsSchema } from "./meanders.constants";
 import { MeandersService } from "./meanders.service";
 import { MeanderAggregateService } from "./modules/meander-aggregate/meander-aggregate.service";
 import { MeanderFilterService } from "./modules/meander-filter/meander-filter.service";
+import {
+  MAXIMUM_SORTS,
+  meandersArgumentsSchema,
+} from "./modules/meander-query/meander-query.constants";
+import { MeanderQueryService } from "./modules/meander-query/meander-query.service";
 import { MeanderSortService } from "./modules/meander-sort/meander-sort.service";
 import { SortDirection } from "./modules/meander-sort/sort-direction.entities";
 
@@ -28,6 +32,7 @@ async function buildService(): Promise<MeandersService> {
     ],
     providers: [
       GraphqlServerService,
+      MeanderQueryService,
       MeanderSortService,
       { provide: getRepositoryToken(Meander), useValue: {} },
       { provide: getRepositoryToken(Characteristic), useValue: {} },
@@ -48,6 +53,7 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderQueryService,
         MeanderSortService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
@@ -79,6 +85,7 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderQueryService,
         MeanderSortService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
@@ -116,6 +123,7 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderQueryService,
         MeanderSortService,
         { provide: getRepositoryToken(Meander), useValue: {} },
         { provide: getRepositoryToken(Characteristic), useValue: {} },
@@ -180,6 +188,7 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderQueryService,
         MeanderSortService,
         {
           provide: getRepositoryToken(Meander),
@@ -281,6 +290,7 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderQueryService,
         MeanderSortService,
         {
           provide: getRepositoryToken(Meander),
@@ -352,6 +362,7 @@ describe(MeandersService, () => {
       ],
       providers: [
         GraphqlServerService,
+        MeanderQueryService,
         MeanderSortService,
         {
           provide: getRepositoryToken(Meander),
