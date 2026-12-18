@@ -2,8 +2,8 @@ import { useCallback } from "react";
 
 import { PHONE_LAYOUT_CLASS_NAME } from "../../../../../layouts/layouts.constants";
 
-import type { EventsDataset } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { CreateDatePicker } from "../../../../../layouts/hooks/use-toolbar-filters/use-toolbar-filters.types";
+import type { EventsDataset } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CreateDatePicker } from "../../../../../layouts/components/calendar-toolbar/hooks/use-toolbar-filters/use-toolbar-filters.types";
 import type { UseLayoutsResult } from "./use-layouts.types";
 
 // 🧩 Hook

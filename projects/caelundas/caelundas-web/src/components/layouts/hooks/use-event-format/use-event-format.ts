@@ -7,7 +7,7 @@ import {
 } from "./calendar-format.constants";
 import { useEventStamps } from "./hooks/use-event-stamps/use-event-stamps";
 
-import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { UseEventFormatResult } from "./use-event-format.types";
 
 // 🧩 Hook

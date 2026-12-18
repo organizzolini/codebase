@@ -1,7 +1,7 @@
 import { Tags } from "lucide-react";
 import { createElement, use } from "react";
 
-import { LayoutGroupsContext } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsContext } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import {

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useLevelIcons } from "../../../../../layout-groups-provider/hooks/use-level-icons/use-level-icons";
+import { useLevelIcons } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons";
 import { useEventColors } from "../../../../hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 
 import { toFlatRows, toLevelRows } from "./use-table-rows.utilities";

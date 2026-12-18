@@ -8,11 +8,11 @@ import {
 import { readCalendarTree } from "../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-queries.utilities";
+import { toMetricInputQuery } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/calendar-group-queries.utilities";
 import {
   EMPTY_CATALOG,
   MetricCatalogContext,
-} from "../../../metric-catalog-provider/metric-catalog-provider.constants";
+} from "../../../index-calendar/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { LayoutDatabaseMetrics } from "./layout-database-metrics";
 

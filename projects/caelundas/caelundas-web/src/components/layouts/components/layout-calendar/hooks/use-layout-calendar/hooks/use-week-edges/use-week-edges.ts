@@ -9,7 +9,7 @@ import {
   MINUTE_MILLISECONDS,
 } from "./use-week-edges.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type {
   EdgeBlocks,
   EdgeOptions,

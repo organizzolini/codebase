@@ -1,4 +1,4 @@
-import type { TagMenuFlag } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { TagMenuFlag } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
 // 🔐 Private Constants

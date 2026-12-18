@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { createLoadedMetrics } from "../../../../../testing/metrics/loaded-metrics";
-import { emptyStore } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
-import { TOP_LEVEL } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { emptyStore } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { TOP_LEVEL } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 
 import { findLoadedFor, findPagePlace } from "./calendar-page-place.utilities";
 
-import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
 describe("calendar page place", () => {
   describe(findPagePlace, () => {

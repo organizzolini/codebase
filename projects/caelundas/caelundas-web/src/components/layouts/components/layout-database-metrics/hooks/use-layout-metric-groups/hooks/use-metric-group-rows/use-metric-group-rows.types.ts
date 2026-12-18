@@ -1,4 +1,4 @@
-import type { MetricNode } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { MetricNode } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 
 // 🏷️ Types
 

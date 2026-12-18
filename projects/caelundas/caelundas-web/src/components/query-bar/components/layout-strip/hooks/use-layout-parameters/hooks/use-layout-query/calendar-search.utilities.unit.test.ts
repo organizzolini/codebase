@@ -7,7 +7,7 @@ import {
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { setViewportWidth } from "../../../../../../../../../testing/viewport";
-import { findFacets } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
+import { findFacets } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities";
 import { ALL_TAGS_FIELD } from "../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 

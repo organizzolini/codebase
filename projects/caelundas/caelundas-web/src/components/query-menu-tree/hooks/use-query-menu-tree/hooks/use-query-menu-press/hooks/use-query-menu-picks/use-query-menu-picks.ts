@@ -1,7 +1,7 @@
 import type {
   BranchState,
   PickModel,
-} from "../../../../../../../query-bar/hooks/use-query-menu-items/use-query-menu-items.types";
+} from "../../../../../use-query-menu-items/use-query-menu-items.types";
 import type { UseQueryMenuPicksResult } from "./use-query-menu-picks.types";
 import type { CascaderNode } from "@codebase/presentation";
 

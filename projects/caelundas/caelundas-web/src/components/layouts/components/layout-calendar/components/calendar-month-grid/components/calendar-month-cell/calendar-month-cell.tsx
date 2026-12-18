@@ -8,7 +8,7 @@ import {
 
 import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
+import { CalendarOpenGroups } from "../../../calendar-all-day/components/calendar-open-groups/calendar-open-groups";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_CELL_CLASS_NAME,

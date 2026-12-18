@@ -1,7 +1,7 @@
-import { LayoutGroupsError } from "../../../layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import { useLayoutOpen } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { useLayoutSync } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { LayoutGroupsError } from "../../../index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
+import { useGroupLevels } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutSync } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { LayoutDatabaseTableSkeleton } from "../../../layouts-skeleton/components/layout-database-table-skeleton/layout-database-table-skeleton";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";

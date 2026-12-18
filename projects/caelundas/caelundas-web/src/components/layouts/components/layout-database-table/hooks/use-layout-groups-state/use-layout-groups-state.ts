@@ -7,7 +7,7 @@ import { useGroupsRegistry } from "./hooks/use-groups-registry/use-groups-regist
 import type {
   LayoutGroupsAction,
   LayoutGroupsState,
-} from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseLayoutGroupsStateResult } from "./use-layout-groups-state.types";
 
 // 🧩 Hook

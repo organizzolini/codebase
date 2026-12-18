@@ -1,7 +1,7 @@
 import type {
   LoadedGroup,
   MetricGroup,
-} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🌎 Public Functions

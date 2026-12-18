@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
-import { LayoutGroupsError } from "../../../layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import { useLayoutOpen } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { useLayoutPaging } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
-import { useLayoutSync } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { LayoutGroupsError } from "../../../index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
+import { useGroupLevels } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutPaging } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
+import { useLayoutSync } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";

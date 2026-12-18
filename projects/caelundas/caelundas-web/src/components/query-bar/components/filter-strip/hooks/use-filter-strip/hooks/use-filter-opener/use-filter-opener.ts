@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
+import { useQueryMenuItems } from "../../../../../../../query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
-import { useQueryMenuItems } from "../../../../../../hooks/use-query-menu-items/use-query-menu-items";
 import { DERIVED_FIELD_IDS } from "../../../use-filter-query/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../use-filter-cascader/use-filter-cascader.constants";
 

@@ -1,11 +1,11 @@
 import { createElement } from "react";
 
+import { TagIcon } from "../../../../../../../../../layouts/components/tag-lead/components/tag-icon/tag-icon";
 import { useLayoutQuery } from "../../../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import {
   DEFAULT_TIMELINE_SCALE,
   LAYOUT_LABELS,
 } from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { TagIcon } from "../../../../../../../tag-icon/tag-icon";
 import {
   DERIVED_PERIOD_ICONS,
   DERIVED_PERIOD_LABELS,

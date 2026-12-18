@@ -12,7 +12,7 @@ import {
   WEEK_DAYS,
 } from "./calendar-days.constants";
 
-import type { DateSpan } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { DateSpan } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type {
   GridLayoutName,
   LayoutName,

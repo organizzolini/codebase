@@ -2,11 +2,11 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
+import type { GroupTree } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+} from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { EventGroupField } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { GridLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";

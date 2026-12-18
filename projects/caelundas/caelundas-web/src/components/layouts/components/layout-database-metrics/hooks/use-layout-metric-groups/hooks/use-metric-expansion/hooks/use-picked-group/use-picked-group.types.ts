@@ -1,5 +1,5 @@
-import type { MetricGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { PickedGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { MetricGroup } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { PickedGroup } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 
 // 🏷️ Types
 

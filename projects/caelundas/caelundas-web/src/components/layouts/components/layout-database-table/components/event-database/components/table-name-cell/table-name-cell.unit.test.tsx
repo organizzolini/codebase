@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CalendarSymbolsContext } from "../../../../../event-glyphs/calendar-symbols.constants";
+import { CalendarSymbolsContext } from "../../../../../tag-lead/components/event-glyphs/calendar-symbols.constants";
 
 import { TableNameCell } from "./table-name-cell";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
 const SYMBOLIC: CalendarEventRecord = {

@@ -1,4 +1,4 @@
-import { useIconName } from "../../../../../query-bar/components/tag-icon/hooks/use-icon-name/use-icon-name";
+import { useIconName } from "../../components/tag-icon/hooks/use-icon-name/use-icon-name";
 import {
   GENERIC_TAG_ICON,
   ICON_BY_TAG_NAME,

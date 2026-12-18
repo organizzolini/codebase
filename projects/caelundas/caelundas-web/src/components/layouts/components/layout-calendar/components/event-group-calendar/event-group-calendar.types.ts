@@ -1,10 +1,10 @@
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,
 } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { CalendarGroupReference } from "../../../../hooks/use-pill/calendar-groups.types";
+import type { CalendarGroupReference } from "../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
 
 // 🏷️ Types
 

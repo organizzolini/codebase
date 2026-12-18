@@ -8,7 +8,7 @@ import { useMetricCompare } from "./hooks/use-metric-compare/use-metric-compare"
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 

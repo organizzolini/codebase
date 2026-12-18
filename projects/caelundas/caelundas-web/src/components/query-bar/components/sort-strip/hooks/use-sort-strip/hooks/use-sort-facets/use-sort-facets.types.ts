@@ -1,6 +1,6 @@
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { UseQueryStripFacetResult } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet.types";
 import type { EventGroupField } from "../../../../../group-strip/hooks/use-group-query/event-groups.types";
+import type { UseQueryStripFacetResult } from "../../../../../query-strip/components/query-strip-facet/hooks/use-query-strip-facet/use-query-strip-facet.types";
 import type {
   QueryFacetModel,
   QueryMenuModel,

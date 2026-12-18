@@ -5,8 +5,8 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
-import { useGroupLevels } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import { useLayoutOpen } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useGroupLevels } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useTableColumns } from "../use-table-columns/use-table-columns";
 import { useTableRows } from "../use-table-rows/use-table-rows";
 
@@ -15,7 +15,7 @@ import { useLayoutDatabaseTable } from "./use-layout-database-table";
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { TableLayoutProperties } from "../../layout-database-table.types";
 import type {
   UseLayoutDatabaseTableData,
@@ -35,7 +35,7 @@ const { LEVELS } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels"),
+  import("../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels"),
   () => ({
     useGroupLevels: vi.fn(() => LEVELS),
   }),

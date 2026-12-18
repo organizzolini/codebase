@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useRangeDates } from "../use-range-dates/use-range-dates";
+import { useRangeDates } from "../use-range-navigation/hooks/use-range-dates/use-range-dates";
 
 import {
   getLayoutDays,

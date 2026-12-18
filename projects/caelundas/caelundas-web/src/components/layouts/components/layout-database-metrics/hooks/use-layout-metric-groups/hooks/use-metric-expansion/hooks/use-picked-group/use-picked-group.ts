@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import type { PickedGroup } from "../../../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { PickedGroup } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UsePickedGroupResult } from "./use-picked-group.types";
 
 // 🧩 Hook

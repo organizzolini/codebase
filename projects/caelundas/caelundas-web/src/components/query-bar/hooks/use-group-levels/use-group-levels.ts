@@ -1,18 +1,18 @@
 import { createElement, useCallback } from "react";
 
 import { useEventGroupTags } from "../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { TagIcon } from "../../../layouts/components/tag-lead/components/tag-icon/tag-icon";
 import {
   COLOR_HINT,
   TAG_PARENT,
 } from "../../components/group-strip/group-strip.constants";
 import { isMetricLayout } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { TagIcon } from "../../components/tag-icon/tag-icon";
 
 import type {
   EventGroupLevelInput,
   FacetValueFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsValue } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";

@@ -3,9 +3,9 @@ import type {
   MeasureFieldsFragment,
   MetricFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { MetricDirection } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { LoadedMetrics } from "../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+import type { GroupTree } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { MetricDirection } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { LoadedMetrics } from "../../../index-calendar/components/metric-catalog-provider/calendar-metrics.types";
 import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { MetricLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";

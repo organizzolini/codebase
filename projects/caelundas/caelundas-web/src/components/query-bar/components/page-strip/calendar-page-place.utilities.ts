@@ -1,7 +1,7 @@
-import { TOP_LEVEL } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { TOP_LEVEL } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 
-import type { PageData } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { CalendarData } from "../../../layouts/calendar-loader.types";
+import type { CalendarData } from "../../../index-calendar/calendar-loader.types";
+import type { PageData } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🌎 Public Functions

@@ -5,7 +5,7 @@ import {
   FACETS_CACHE,
   METRICS_CACHE,
   PAGES_CACHE,
-} from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
+} from "../../../src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.constants";
 import {
   DatasetDocument,
   EventPageDocument,

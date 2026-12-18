@@ -4,7 +4,7 @@ import { getMonthGrid } from "../../../../../../hooks/use-calendar-days/calendar
 
 import { useMonthFiles } from "./hooks/use-month-files/use-month-files";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type {
   MonthGrid,
   MonthIndex,

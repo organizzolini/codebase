@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { capOpenGroups } from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-groups.utilities";
-import { parseCalendarSymbols } from "../../../../../../../layouts/components/event-glyphs/calendar-symbols.utilities";
+import { capOpenGroups } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-open-query/open-groups.utilities";
 import {
   parseAllDayMode,
   toAllDaySearch,
@@ -9,8 +8,9 @@ import {
 import {
   parseMetrics,
   toMetricSlug,
-} from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
+} from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/metric-slugs.utilities";
 import { BASE_COLUMNS } from "../../../../../../../layouts/components/layout-database-table/layout-database-table.constants";
+import { parseCalendarSymbols } from "../../../../../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.utilities";
 import { SKYFIELD_KEYS } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { FILTER_OPERATORS } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import {

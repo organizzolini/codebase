@@ -1,6 +1,6 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { UseQueryStripFacetResult } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet.types";
 import type { LayoutName } from "../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { UseQueryStripFacetResult } from "../../../../../query-strip/components/query-strip-facet/hooks/use-query-strip-facet/use-query-strip-facet.types";
 import type {
   QueryFacetModel,
   QueryMenuModel,

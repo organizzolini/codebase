@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { INITIAL_LAYOUT_GROUPS } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { INITIAL_LAYOUT_GROUPS } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useLayoutGroupsState } from "./use-layout-groups-state";
 
-import type { LayoutGroupsState } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsState } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 
 const { areSameIds, getCollapseActions, reduceLayoutGroups, toggleExpanded } =
   renderHook(() => useLayoutGroupsState()).result.current;

@@ -23,7 +23,7 @@ import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-gro
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
-import { LayoutGroupsProvider } from "../../../../../layout-groups-provider/layout-groups-provider";
+import { LayoutGroupsProvider } from "../../../../../index-calendar/components/layout-groups-provider/layout-groups-provider";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 

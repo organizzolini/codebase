@@ -1,4 +1,4 @@
-import type { LayoutGroupsState } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsState } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 
 // 🏷️ Types
 

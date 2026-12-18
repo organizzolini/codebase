@@ -68,7 +68,7 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts` sends a generated
+`src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
@@ -89,22 +89,15 @@ strip). A hook never owns a component, and there are no topic folders: `src/` ha
 ```text
 src/
   components/                    # What the routes render, each with its own tree beneath it
-    layouts/                     # The routed page; its components/ hold layout-calendar,
-                                 # layout-database-table, layout-database-metrics (charts and totals),
-                                 # the event card, row, glyphs and menu, the pill and tag lead/pills,
-                                 # and its hooks/ the calendar, color and table hooks the layouts share
-                                 # calendar-loader is the route's one load
-    layout-timeline/             # The timeline layout, its events, cluster dialog and group;
-                                 # it stays here because nesting it under layouts goes past depth 12
+    index-calendar/              # The calendar view rendered by `/`, its loader (calendar-loader),
+                                 # emptiness notice (layout-empty), and context providers
+                                 # (layout-groups-provider, metric-catalog-provider, tag-icons-provider)
+    layouts/                     # The routed layout switcher; its components/ hold calendar-toolbar,
+                                 # layout-calendar, layout-database-table, layout-database-metrics,
+                                 # layout-timeline, event-menu, event-row, and tag-lead
     layouts-skeleton/            # The skeleton each layout shows while it loads
-    layout-groups-provider/, metric-catalog-provider/, tag-icons-provider/
-                                 # Providers the route wraps the page in; the first holds the
-                                 # group-loading hooks every layout shares (use-layout-group-expansion,
-                                 # use-group-levels, use-kept-groups, use-level-icons)
-                                 # and the API's calls (events-api, group-pages-api), and the second
-                                 # the metrics the load reads (calendar-metrics)
-    layout-empty/, layout-error/, page-not-found/, skyfield-backdrop/
-    query-bar/                   # The query bar: its strips (display, filter, group, layout, page,
+    layout-error/, page-not-found/, skyfield-backdrop/
+    query-bar/                   # The query bar: its strips (filter, group, layout + display, page,
                                  # select, sort, view), query-strip and its facet buttons
     query-menu-tree/             # The tag tree every strip and the event menu share
   graphql/
@@ -455,7 +448,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   are read one after another, until nothing a group needs is missing. A page of groups and a page of
   events are each read by one function (`readGroupPage`, `readEventPage`), which `useGroupLevels` uses too. The store
   the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts`.
-- `useGroupLevels` (`src/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
+- `useGroupLevels` (`src/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
   only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
   Expand all, which reads every level beneath the top in one request (`useExpandAllAnswer`), and
   Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
@@ -752,7 +745,7 @@ before measuring: a background tab windows the timeline differently.
 
 ## Key files
 
-- [src/components/layout-groups-provider/hooks/use-group-levels/events-api.types.ts](src/components/layout-groups-provider/hooks/use-group-levels/events-api.types.ts): The event, facet, dataset and period types the views share
-- [src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts](src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types.ts](src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types.ts): The event, facet, dataset and period types the views share
+- [src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities.ts](src/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

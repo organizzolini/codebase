@@ -1,12 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CLUSTER_ID_PREFIX } from "../../../../../../../layout-timeline/hooks/use-event-label/use-event-label.constants";
+import { CLUSTER_ID_PREFIX } from "../../../../../layout-timeline/hooks/use-event-label/use-event-label.constants";
 
 import { useClusterEvents } from "./use-cluster-events";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { CalendarGroupReference } from "../../../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
 import type {
   ClusteredEvents,
   ClusterOptions,

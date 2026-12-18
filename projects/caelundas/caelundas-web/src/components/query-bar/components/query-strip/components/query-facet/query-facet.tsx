@@ -3,7 +3,7 @@ import { QUERY_FACET_CLASS_NAME } from "../../query-strip.constants";
 import { QueryFacetEllipsis } from "./components/query-facet-ellipsis/query-facet-ellipsis";
 import { QueryFacetSegment } from "./components/query-facet-segment/query-facet-segment";
 
-import type { QueryFacetButtonProperties } from "../../../query-facet-button/query-facet-button";
+import type { QueryFacetButtonProperties } from "../query-facet-button/query-facet-button";
 import type { QueryFacetEllipsisProperties } from "./components/query-facet-ellipsis/query-facet-ellipsis";
 import type { QueryFacetSegmentProperties } from "./components/query-facet-segment/query-facet-segment";
 import type { ReactNode } from "react";

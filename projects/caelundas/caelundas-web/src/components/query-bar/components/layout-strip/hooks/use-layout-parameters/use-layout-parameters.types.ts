@@ -1,6 +1,6 @@
-import type { CalendarSymbols } from "../../../../../layouts/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../../../layouts/components/layout-calendar/components/time-label/time-label.types";
+import type { CalendarSymbols } from "../../../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.types";
 import type { DateRangeValue } from "../../../filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { LayoutName, TimelineScale } from "./layout-names.types";
 

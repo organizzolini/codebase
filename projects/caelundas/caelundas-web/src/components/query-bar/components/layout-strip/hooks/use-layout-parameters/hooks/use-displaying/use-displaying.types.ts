@@ -1,5 +1,5 @@
-import type { CalendarSymbols } from "../../../../../../../layouts/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
+import type { CalendarSymbols } from "../../../../../../../layouts/components/tag-lead/components/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types
 

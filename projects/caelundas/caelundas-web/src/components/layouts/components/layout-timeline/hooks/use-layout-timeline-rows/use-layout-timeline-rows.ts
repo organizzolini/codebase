@@ -1,0 +1,53 @@
+import { useMemo } from "react";
+
+import { useKeptGroups } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/use-kept-groups";
+
+import { useRowLayout } from "./hooks/use-row-layout/use-row-layout";
+
+import type {
+  UseLayoutTimelineRowsOptions,
+  UseLayoutTimelineRowsResult,
+} from "./use-layout-timeline-rows.types";
+
+// 🧩 Hook
+
+/**
+ * Lays the events out as the timeline's rows, bars and count column, made anew only when the events or the groups read change.
+ */
+export function useLayoutTimelineRows(
+  options: Readonly<UseLayoutTimelineRowsOptions>,
+): UseLayoutTimelineRowsResult {
+  const { colorOf, events, expanded, groupColors, grouping, groups } = options;
+
+  // 🪝 Hooks
+  // The groups last read stay drawn while a changed query reads its top level again, so the Gantt keeps its place.
+  const { groups: shown } = useKeptGroups(groups);
+  const { toCountColumns, toTimelineRows } = useRowLayout();
+  const isGrouped = grouping.length > 0;
+  const { columns, rows } = useMemo(() => {
+    const laid = toTimelineRows(
+      { events, expanded, groups: shown, isGrouped },
+      { colorOf, tagColors: groupColors },
+    );
+
+    return { columns: toCountColumns(laid.counts), rows: laid };
+  }, [
+    colorOf,
+    events,
+    expanded,
+    groupColors,
+    isGrouped,
+    shown,
+    toCountColumns,
+    toTimelineRows,
+  ]);
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { columns, rows, shown };
+}

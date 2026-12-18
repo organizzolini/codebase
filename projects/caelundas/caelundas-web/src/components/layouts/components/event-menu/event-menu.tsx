@@ -8,7 +8,7 @@ import {
   EventQueryNestedContext,
 } from "./event-menu.constants";
 
-import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

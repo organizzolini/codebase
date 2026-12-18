@@ -1,4 +1,4 @@
-import type { CalendarSymbols } from "../../../event-glyphs/calendar-symbols.types";
+import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
 import type { TagLead } from "../../tag-lead-icons.types";
 import type { UseLeadModeResult } from "./use-lead-mode.types";
 

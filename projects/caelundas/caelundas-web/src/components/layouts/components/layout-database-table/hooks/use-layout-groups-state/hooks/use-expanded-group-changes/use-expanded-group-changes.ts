@@ -3,13 +3,13 @@ import { useCallback } from "react";
 import {
   clearPlaces,
   findPlaces,
-} from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
 
 import type {
   LayoutGroupsAction,
   LayoutGroupsState,
   PickedGroup,
-} from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseExpandedGroupChangesResult } from "./use-expanded-group-changes.types";
 
 // 🧩 Hook

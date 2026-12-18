@@ -7,8 +7,8 @@ import {
   TooltipTrigger,
 } from "@codebase/presentation";
 
-import { QueryFacetButton } from "../../../../../query-facet-button/query-facet-button";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../../../query-strip.constants";
+import { QueryFacetButton } from "../../../query-facet-button/query-facet-button";
 
 import { PLAIN_CLASS_NAME } from "./query-facet-locked.constants";
 

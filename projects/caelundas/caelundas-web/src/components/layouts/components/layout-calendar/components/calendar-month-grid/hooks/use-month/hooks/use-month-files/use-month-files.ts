@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { formatCalendarDate } from "../../../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { MonthIndex } from "../../../../../layout-calendar-month/layout-calendar-month.types";
 import type { UseMonthFilesResult } from "./use-month-files.types";
 

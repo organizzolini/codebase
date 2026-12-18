@@ -2,7 +2,7 @@ import type {
   LayoutGroupsAction,
   LayoutGroupsState,
   PickedGroup,
-} from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 
 // 🏷️ Types
 

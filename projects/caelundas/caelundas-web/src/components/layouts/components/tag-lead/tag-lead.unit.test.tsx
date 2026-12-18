@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
-
+import { CalendarSymbolsContext } from "./components/event-glyphs/calendar-symbols.constants";
 import { TagLead } from "./tag-lead";
 import { TagIconsContext } from "./tag-lead-icons.constants";
 

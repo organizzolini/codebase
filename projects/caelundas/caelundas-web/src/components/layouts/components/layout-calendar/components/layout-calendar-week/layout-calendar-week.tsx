@@ -3,9 +3,9 @@ import {
   EventCalendar as ReuiEventCalendar,
 } from "@codebase/presentation";
 
-import { WeekNavigation } from "../week-navigation/week-navigation";
+import { WeekNavigation } from "./components/week-navigation/week-navigation";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { ReactNode } from "react";

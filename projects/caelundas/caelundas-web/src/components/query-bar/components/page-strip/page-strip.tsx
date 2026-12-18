@@ -7,8 +7,8 @@ import {
 
 import { QueryMenuOptionButtonGroup } from "../../../query-menu-tree/components/query-menu-option-button-group/query-menu-option-button-group";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
-import { QueryFacetButton } from "../query-facet-button/query-facet-button";
 import { QueryButton } from "../query-strip/components/query-button/query-button";
+import { QueryFacetButton } from "../query-strip/components/query-facet-button/query-facet-button";
 import { QueryStrip } from "../query-strip/query-strip";
 import {
   QUERY_FACET_PARTS_CLASS_NAME,
@@ -18,7 +18,7 @@ import {
 import { PageFacetArrow } from "./components/page-facet-arrow/page-facet-arrow";
 import { usePageStrip } from "./hooks/use-page-strip/use-page-strip";
 
-import type { PageData } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { PageData } from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 

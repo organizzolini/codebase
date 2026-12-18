@@ -1,7 +1,7 @@
 import type {
   LayoutGroupsAction,
   LayoutGroupsState,
-} from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseExpandedGroupChangesResult } from "../use-expanded-group-changes/use-expanded-group-changes.types";
 
 // 🏷️ Types

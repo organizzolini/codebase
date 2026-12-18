@@ -1,5 +1,6 @@
 import { createElement } from "react";
 
+import { TagIcon } from "../../../../../../../layouts/components/tag-lead/components/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../../layouts/components/tag-lead/tag-lead";
 import {
   EVENT_COUNT_FORMAT,
@@ -11,7 +12,6 @@ import {
   ALL_TAGS_FIELD,
   DERIVED_GROUPS,
 } from "../../../../../group-strip/hooks/use-group-query/event-groups.constants";
-import { TagIcon } from "../../../../../tag-icon/tag-icon";
 import {
   isMetricLayout,
   readOpeningLayout,
@@ -30,7 +30,7 @@ import type {
 import type {
   OfferedValue,
   TagMenuFlag,
-} from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { EventFilterOption } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
   EventGroupField,

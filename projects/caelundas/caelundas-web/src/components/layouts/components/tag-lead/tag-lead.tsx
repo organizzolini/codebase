@@ -1,9 +1,8 @@
 import { use } from "react";
 
-import { TagIcon } from "../../../query-bar/components/tag-icon/tag-icon";
-import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
-import { EventGlyphs } from "../event-glyphs/event-glyphs";
-
+import { CalendarSymbolsContext } from "./components/event-glyphs/calendar-symbols.constants";
+import { EventGlyphs } from "./components/event-glyphs/event-glyphs";
+import { TagIcon } from "./components/tag-icon/tag-icon";
 import { useLeadMode } from "./hooks/use-lead-mode/use-lead-mode";
 import { useTagLead } from "./hooks/use-tag-lead/use-tag-lead";
 import { TagIconsContext } from "./tag-lead-icons.constants";

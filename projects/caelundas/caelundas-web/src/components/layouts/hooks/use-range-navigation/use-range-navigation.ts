@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo } from "react";
 import { DAY_MILLISECONDS } from "../use-calendar-days/calendar-days.constants";
 import { addCalendarDays } from "../use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../use-calendar-days/use-calendar-days";
-import { useRangeDates } from "../use-range-dates/use-range-dates";
+
+import { useRangeDates } from "./hooks/use-range-dates/use-range-dates";
 
 import type {
   UseRangeNavigationOptions,

@@ -1,10 +1,10 @@
 import { createElement, useCallback } from "react";
 
+import { parseMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/metric-slugs.utilities";
 import { useMetricOptions } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options";
-import { parseMetrics } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
+import { TagIcon } from "../../../../../../../layouts/components/tag-lead/components/tag-icon/tag-icon";
 import { isMetricLayout } from "../../../../../layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { useSelectStripScope } from "../../../../../select-strip/hooks/use-select-query/hooks/use-select-strip-scope/use-select-strip-scope";
-import { TagIcon } from "../../../../../tag-icon/tag-icon";
 import {
   METRIC_SORT_PREFIX,
   METRICS_PARENT,

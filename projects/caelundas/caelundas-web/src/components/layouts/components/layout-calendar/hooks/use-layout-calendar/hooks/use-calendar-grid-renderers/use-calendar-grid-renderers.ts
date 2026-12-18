@@ -9,7 +9,7 @@ import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
 import { useGridSections } from "./hooks/use-grid-sections/use-grid-sections";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type {
   UseCalendarGridRenderersProperties,
   UseCalendarGridRenderersResult,

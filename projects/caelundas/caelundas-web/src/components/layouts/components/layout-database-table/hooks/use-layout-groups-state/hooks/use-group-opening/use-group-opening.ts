@@ -4,12 +4,12 @@ import {
   isOpenAt,
   setOpenAt,
   setPlaces,
-} from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-open-query/open-places.utilities";
 
 import type {
   LayoutGroupsAction,
   LayoutGroupsState,
-} from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+} from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type {
   UseGroupOpeningOptions,
   UseGroupOpeningResult,

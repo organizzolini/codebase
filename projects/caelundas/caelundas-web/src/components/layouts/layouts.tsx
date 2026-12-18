@@ -1,4 +1,3 @@
-import { LayoutTimeline } from "../layout-timeline/layout-timeline";
 import { useLayouts } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layouts/use-layouts";
 import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
@@ -12,20 +11,21 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./calendar-surfaces.constants";
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
+import { useToolbarFilters } from "./components/calendar-toolbar/hooks/use-toolbar-filters/use-toolbar-filters";
 import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";
 import { LayoutDatabaseMetrics } from "./components/layout-database-metrics/layout-database-metrics";
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
+import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorings";
-import { useToolbarFilters } from "./hooks/use-toolbar-filters/use-toolbar-filters";
 import { useToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation";
 
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { LoadedMetrics } from "../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+import type { GroupTree } from "../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { CalendarEventRecord } from "../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { LoadedMetrics } from "../index-calendar/components/metric-catalog-provider/calendar-metrics.types";
 import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
 import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
 import type { EventColorRule } from "../../calendar-colors.types";
 import type { UseEventColorsResult } from "./use-event-colors.types";
 

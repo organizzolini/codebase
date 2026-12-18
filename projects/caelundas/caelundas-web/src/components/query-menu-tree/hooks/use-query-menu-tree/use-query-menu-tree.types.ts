@@ -1,14 +1,14 @@
-import type {
-  ParentContext,
-  PickModel,
-  UseQueryMenuItemsResult,
-} from "../../../query-bar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryMenuOptionChoice } from "../../components/query-menu-option-button-group/query-menu-option-button-group.types";
 import type {
   NodeRelation,
   NodeState,
   UseNodeMenuResult,
 } from "../use-node-menu/use-node-menu.types";
+import type {
+  ParentContext,
+  PickModel,
+  UseQueryMenuItemsResult,
+} from "../use-query-menu-items/use-query-menu-items.types";
 import type { UseQueryMenuKeysResult } from "./hooks/use-query-menu-keys/use-query-menu-keys.types";
 import type { UseQueryMenuPressResult } from "./hooks/use-query-menu-press/use-query-menu-press.types";
 import type {

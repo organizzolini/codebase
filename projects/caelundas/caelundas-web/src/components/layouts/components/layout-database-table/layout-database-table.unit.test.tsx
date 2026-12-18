@@ -7,21 +7,21 @@ import {
   facetValue,
   groupKey,
 } from "../../../../../testing/calendar/calendar-builders";
-import { emptyStore } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
-import { LayoutGroupsContext } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { LayoutGroupsProvider } from "../../../layout-groups-provider/layout-groups-provider";
+import { emptyStore } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { LayoutGroupsContext } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsProvider } from "../../../index-calendar/components/layout-groups-provider/layout-groups-provider";
 
 import { LayoutDatabaseTable } from "./layout-database-table";
 
+import type { GroupTree } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { useGroupLevels as UseGroupLevels } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import type { UseGroupLevelsResult } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type {
   CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { useGroupLevels as UseGroupLevels } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import type { UseGroupLevelsResult } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
-import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+} from "../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.types";
+import type { LayoutGroupsValue } from "../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { ReactNode } from "react";
 
 const { useGroupLevels } = vi.hoisted(() => ({
@@ -29,7 +29,7 @@ const { useGroupLevels } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../layout-groups-provider/hooks/use-group-levels/use-group-levels"),
+  import("../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels"),
   () => ({ useGroupLevels }),
 );
 

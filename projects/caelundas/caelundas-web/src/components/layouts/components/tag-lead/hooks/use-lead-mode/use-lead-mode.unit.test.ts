@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useLeadMode } from "./use-lead-mode";
 
-import type { CalendarSymbols } from "../../../event-glyphs/calendar-symbols.types";
+import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
 import type { TagLead } from "../../tag-lead-icons.types";
 
 function modeOf(lead: TagLead, symbols: CalendarSymbols): string {

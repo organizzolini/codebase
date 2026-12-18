@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 
-import { useKeptGroups } from "../../../../../layout-groups-provider/hooks/use-kept-groups/use-kept-groups";
+import { useKeptGroups } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/use-kept-groups";
 import { createEventGroupFields } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type {

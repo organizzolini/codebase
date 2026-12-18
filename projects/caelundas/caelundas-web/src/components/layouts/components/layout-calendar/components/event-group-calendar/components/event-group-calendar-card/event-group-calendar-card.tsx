@@ -1,8 +1,8 @@
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
-import { usePill } from "../../../../../../hooks/use-pill/use-pill";
-import { Pill } from "../../../../../pill/pill";
+import { Pill } from "../../../../../event-row/components/tag-pills/components/pill/pill";
+import { usePill } from "../../../../../event-row/components/tag-pills/hooks/use-pill/use-pill";
 
-import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
+import type { CalendarGroupReference } from "../../../../../event-row/components/tag-pills/hooks/use-pill/calendar-groups.types";
 import type { CalendarCardBox } from "../../event-group-calendar.types";
 import type { CSSProperties, ReactNode } from "react";
 

@@ -6,12 +6,12 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { usePill } from "../../../../../../hooks/use-pill/use-pill";
-import { Pill } from "../../../../../pill/pill";
+import { Pill } from "../../../../../event-row/components/tag-pills/components/pill/pill";
+import { usePill } from "../../../../../event-row/components/tag-pills/hooks/use-pill/use-pill";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import { ALL_DAY_ICONS_CLASS_NAME } from "../../calendar-all-day.constants";
 import { useAllDay } from "../../hooks/use-all-day/use-all-day";
+import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
 
 import { useLayoutCalendarFittingCount } from "./hooks/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count";
 

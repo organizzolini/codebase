@@ -1,13 +1,13 @@
 import { Eye } from "lucide-react";
 import { createElement } from "react";
 
-import { toEventFilterInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
+import { toEventFilterInput } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/events-api.utilities";
+import { TagIcon } from "../../../../../layouts/components/tag-lead/components/tag-icon/tag-icon";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../../../filter-strip/hooks/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../../../group-strip/hooks/use-group-query/use-group-query";
 import { toUrlSorts } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { useSortQuery } from "../../../sort-strip/hooks/use-sort-query/use-sort-query";
-import { TagIcon } from "../../../tag-icon/tag-icon";
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,

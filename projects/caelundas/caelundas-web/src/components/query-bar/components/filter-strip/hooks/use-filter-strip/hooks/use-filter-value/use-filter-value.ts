@@ -1,8 +1,8 @@
 import { createElement } from "react";
 
 import { useEventGroupTags } from "../../../../../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { useQueryMenuItems } from "../../../../../../../query-menu-tree/hooks/use-query-menu-items/use-query-menu-items";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
-import { useQueryMenuItems } from "../../../../../../hooks/use-query-menu-items/use-query-menu-items";
 import { FilterValueEditor } from "../../../../components/filter-value-editor/filter-value-editor";
 import { DATE_RANGE_EDITOR } from "../../../use-filter-query/event-filters.constants";
 import { useEventFilterTree } from "../use-event-filter-tree/use-event-filter-tree";

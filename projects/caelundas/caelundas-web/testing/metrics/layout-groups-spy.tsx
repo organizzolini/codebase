@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from "react";
 
-import { useLayoutGroupExpansion } from "../../src/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion";
-import { LayoutGroupsContext } from "../../src/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useLayoutGroupExpansion } from "../../src/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion";
+import { LayoutGroupsContext } from "../../src/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
-import type { LayoutGroupsAction } from "../../src/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsAction } from "../../src/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { ReactNode } from "react";
 
 /**
