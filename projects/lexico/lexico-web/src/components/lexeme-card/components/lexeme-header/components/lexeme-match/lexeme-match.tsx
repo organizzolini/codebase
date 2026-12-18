@@ -9,7 +9,7 @@ import {
 import { useLexemeMatch } from "./hooks/use-lexeme-match/use-lexeme-match";
 import { KINDS, LANGUAGES, TYPES } from "./lexeme-match.constants";
 
-import type { LexemeMatchInfo } from "../../lexeme-card.types";
+import type { LexemeMatchInfo } from "../../../../lexeme-card.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

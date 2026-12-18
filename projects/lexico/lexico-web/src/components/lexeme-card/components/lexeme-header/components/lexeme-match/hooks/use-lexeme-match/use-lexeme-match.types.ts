@@ -1,4 +1,4 @@
-import type { LexemeMatchInfo } from "../../../../lexeme-card.types";
+import type { LexemeMatchInfo } from "../../../../../../lexeme-card.types";
 
 // 🏷️ Types
 

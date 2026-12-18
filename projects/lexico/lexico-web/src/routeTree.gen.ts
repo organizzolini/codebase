@@ -10,27 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as HistoryRouteImport } from './routes/history'
-import { Route as LibraryRouteImport } from './routes/library'
-import { Route as SearchRouteImport } from './routes/search'
-import { Route as TextsSlugRouteImport } from './routes/texts.$slug'
+import { Route as HistoryRouteRouteImport } from './routes/history/route'
+import { Route as LibraryRouteRouteImport } from './routes/library/route'
+import { Route as SearchRouteRouteImport } from './routes/search/route'
+import { Route as TextsSlugRouteImport } from './routes/texts/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HistoryRoute = HistoryRouteImport.update({
+const HistoryRouteRoute = HistoryRouteRouteImport.update({
   id: '/history',
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LibraryRoute = LibraryRouteImport.update({
+const LibraryRouteRoute = LibraryRouteRouteImport.update({
   id: '/library',
   path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SearchRoute = SearchRouteImport.update({
+const SearchRouteRoute = SearchRouteRouteImport.update({
   id: '/search',
   path: '/search',
   getParentRoute: () => rootRouteImport,
@@ -43,24 +43,24 @@ const TextsSlugRoute = TextsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/history': typeof HistoryRoute
-  '/library': typeof LibraryRoute
-  '/search': typeof SearchRoute
+  '/history': typeof HistoryRouteRoute
+  '/library': typeof LibraryRouteRoute
+  '/search': typeof SearchRouteRoute
   '/texts/$slug': typeof TextsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/history': typeof HistoryRoute
-  '/library': typeof LibraryRoute
-  '/search': typeof SearchRoute
+  '/history': typeof HistoryRouteRoute
+  '/library': typeof LibraryRouteRoute
+  '/search': typeof SearchRouteRoute
   '/texts/$slug': typeof TextsSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/history': typeof HistoryRoute
-  '/library': typeof LibraryRoute
-  '/search': typeof SearchRoute
+  '/history': typeof HistoryRouteRoute
+  '/library': typeof LibraryRouteRoute
+  '/search': typeof SearchRouteRoute
   '/texts/$slug': typeof TextsSlugRoute
 }
 export interface FileRouteTypes {
@@ -73,9 +73,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  HistoryRoute: typeof HistoryRoute
-  LibraryRoute: typeof LibraryRoute
-  SearchRoute: typeof SearchRoute
+  HistoryRouteRoute: typeof HistoryRouteRoute
+  LibraryRouteRoute: typeof LibraryRouteRoute
+  SearchRouteRoute: typeof SearchRouteRoute
   TextsSlugRoute: typeof TextsSlugRoute
 }
 
@@ -92,21 +92,21 @@ declare module '@tanstack/react-router' {
       id: '/history'
       path: '/history'
       fullPath: '/history'
-      preLoaderRoute: typeof HistoryRouteImport
+      preLoaderRoute: typeof HistoryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library': {
       id: '/library'
       path: '/library'
       fullPath: '/library'
-      preLoaderRoute: typeof LibraryRouteImport
+      preLoaderRoute: typeof LibraryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
       id: '/search'
       path: '/search'
       fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
+      preLoaderRoute: typeof SearchRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/texts/$slug': {
@@ -121,9 +121,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  HistoryRoute: HistoryRoute,
-  LibraryRoute: LibraryRoute,
-  SearchRoute: SearchRoute,
+  HistoryRouteRoute: HistoryRouteRoute,
+  LibraryRouteRoute: LibraryRouteRoute,
+  SearchRouteRoute: SearchRouteRoute,
   TextsSlugRoute: TextsSlugRoute,
 }
 export const routeTree = rootRouteImport

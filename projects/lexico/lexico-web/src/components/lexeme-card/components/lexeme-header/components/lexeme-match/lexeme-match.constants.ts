@@ -7,7 +7,7 @@ import {
   TextSearch,
 } from "lucide-react";
 
-import type { LexemeMatchKind } from "../../lexeme-card.types";
+import type { LexemeMatchKind } from "../../../../lexeme-card.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants

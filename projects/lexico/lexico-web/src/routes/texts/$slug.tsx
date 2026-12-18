@@ -3,21 +3,21 @@ import { useEffect, useRef as useReference } from "react";
 
 import { useSidebar } from "@codebase/presentation";
 
-import { Reader } from "../components/reader/reader";
+import { Reader } from "../../components/reader/reader";
 import {
   getText,
   readerSearchSchema,
-} from "../components/reader/reader.constants";
-import { failNotFound } from "../components/reader/reader.utilities";
+} from "../../components/reader/reader.constants";
+import { failNotFound } from "../../components/reader/reader.utilities";
 
-import type { ReaderSearch } from "../components/reader/reader.types";
+import type { ReaderSearch } from "../../components/reader/reader.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route
 
 /** Reads one text line by line, from the line a URL names. */
 export const Route = createFileRoute("/texts/$slug")({
-  component: TextsSlugPage,
+  component: SlugPage,
   head: ({ loaderData }) => {
     const work =
       loaderData === undefined
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/texts/$slug")({
  * The reader page on a neutral surface, which collapses the application
  * sidebar while it is open and starts over whenever the route opens another text.
  */
-function TextsSlugPage(): ReactNode {
+function SlugPage(): ReactNode {
   const text = Route.useLoaderData();
   const { line } = Route.useSearch();
 

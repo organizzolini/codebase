@@ -3,19 +3,19 @@ import { useCallback } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { HistoryCard } from "../components/history-card/history-card";
-import { useHistoryList } from "../components/reader/components/reader-history/components/history-list/hooks/use-history-list/use-history-list";
-import { useEntryKind } from "../components/reader/hooks/use-entry-kind/use-entry-kind";
-import { useLookupHistory } from "../components/reader/hooks/use-lookup-history/use-lookup-history";
+import { HistoryCard } from "../../components/history-card/history-card";
+import { useHistoryList } from "../../components/reader/components/reader-history/components/history-list/hooks/use-history-list/use-history-list";
+import { useEntryKind } from "../../components/reader/hooks/use-entry-kind/use-entry-kind";
+import { useLookupHistory } from "../../components/reader/hooks/use-lookup-history/use-lookup-history";
 
-import type { HistoryEntry } from "../components/reader/hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../components/reader/hooks/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route
 
 /** Lists the words looked up and the searches made, newest first. */
 export const Route = createFileRoute("/history")({
-  component: HistoryPage,
+  component: RoutePage,
   head: () => ({
     meta: [
       { title: "Lexico - History" },
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/history")({
 /**
  * The history page: every lookup and search, with a way to clear them.
  */
-function HistoryPage(): ReactNode {
+function RoutePage(): ReactNode {
   // 🪝 Hooks
   const { entryKey } = useHistoryList();
 

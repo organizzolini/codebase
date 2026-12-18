@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import { lexicoApi } from "../../testing/lexico-api";
+import { lexicoApi } from "../../../testing/lexico-api";
 import {
   AuthorEra,
   LexemeCardDocument,
@@ -21,15 +21,15 @@ import {
   TextCollection,
   TextReaderDocument,
   WordCandidatesDocument,
-} from "../graphql/generated/operations";
-import { getRouter } from "../router";
+} from "../../graphql/generated/operations";
+import { getRouter } from "../../router";
 
-import { Route } from "./texts.$slug";
+import { Route } from "./$slug";
 
 import type {
   TextReaderQuery,
   WordCandidatesQuery,
-} from "../graphql/generated/operations";
+} from "../../graphql/generated/operations";
 
 type ReaderLine = ReaderText["lines"]["edges"][number]["node"];
 type ReaderPage = ReaderText["lines"];
@@ -239,7 +239,7 @@ function stubWordCandidates(candidates: WordCandidate[]): void {
   );
 }
 
-describe("texts.$slug", () => {
+describe("$slug", () => {
   beforeEach(() => {
     globalThis.localStorage.clear();
     Element.prototype.scrollIntoView = scrollIntoView;

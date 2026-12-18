@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import { lexicoApi } from "../../testing/lexico-api";
+import { lexicoApi } from "../../../testing/lexico-api";
 import {
   AuthorEra,
   LibraryChildrenDocument,
@@ -16,18 +16,18 @@ import {
   LibraryWorksDocument,
   TextCollection,
   TextReaderDocument,
-} from "../graphql/generated/operations";
-import { getRouter } from "../router";
+} from "../../graphql/generated/operations";
+import { getRouter } from "../../router";
 
-import { Route } from "./library";
+import { Route } from "./route";
 
-import type { LibraryPageResult } from "../components/library-page/library-page.types";
+import type { LibraryPageResult } from "../../components/library-page/library-page.types";
 import type {
   LibraryChildrenQueryVariables,
   LibraryQueryVariables,
   LibraryWorksQueryVariables,
   TextReaderQuery,
-} from "../graphql/generated/operations";
+} from "../../graphql/generated/operations";
 
 type LibraryAuthorRow = LibraryPageResult["authors"][number];
 type LibraryTextRow = LibraryAuthorRow["works"][number];
@@ -193,7 +193,7 @@ function answer(
   return { authors: [VERGIL, OVID], pageCount: 3, totalCount: 50 };
 }
 
-describe("library", () => {
+describe("route", () => {
   beforeEach(() => {
     SEARCHES.length = 0;
     CALLS.length = 0;

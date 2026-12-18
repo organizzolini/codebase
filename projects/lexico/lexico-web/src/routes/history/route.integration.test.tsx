@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import { lexicoApi } from "../../testing/lexico-api";
-import { TextReaderDocument } from "../graphql/generated/operations";
-import { getRouter } from "../router";
+import { lexicoApi } from "../../../testing/lexico-api";
+import { TextReaderDocument } from "../../graphql/generated/operations";
+import { getRouter } from "../../router";
 
-import { Route } from "./history";
+import { Route } from "./route";
 
 const HISTORY_KEY = "lexico-lookup-history";
 const LOOKUP = {
@@ -32,7 +32,7 @@ const TEXT = {
 };
 const SEARCH = { kind: "search", query: "amo", recordedAt: 2 };
 
-describe("history", () => {
+describe("route", () => {
   beforeEach(() => {
     globalThis.localStorage.clear();
   });

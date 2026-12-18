@@ -7,17 +7,17 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import { lexicoApi } from "../../testing/lexico-api";
+import { lexicoApi } from "../../../testing/lexico-api";
 import {
   SearchEnglishDocument,
   SearchLatinDocument,
   SearchMatchSource,
-} from "../graphql/generated/operations";
-import { getRouter } from "../router";
+} from "../../graphql/generated/operations";
+import { getRouter } from "../../router";
 
-import { Route } from "./search";
+import { Route } from "./route";
 
-import type { SearchLatinQuery } from "../graphql/generated/operations";
+import type { SearchLatinQuery } from "../../graphql/generated/operations";
 
 /**
  * Answers one search query with the shape the GraphQL API returns.
@@ -86,7 +86,7 @@ function stubSearch(
   );
 }
 
-describe("search", () => {
+describe("route", () => {
   it("renders its page", async () => {
     await renderRoute(getRouter(), "/search");
 

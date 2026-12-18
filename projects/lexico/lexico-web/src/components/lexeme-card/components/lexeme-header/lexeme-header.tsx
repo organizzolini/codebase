@@ -1,8 +1,12 @@
 import { CardDescription, CardHeader, CardTitle } from "@codebase/presentation";
 
+import { LexemeMatch } from "./components/lexeme-match/lexeme-match";
 import { useLexemeHeader } from "./hooks/use-lexeme-header/use-lexeme-header";
 
-import type { LexemeInflection } from "../../lexeme-card.types";
+import type {
+  LexemeInflection,
+  LexemeMatchInfo,
+} from "../../lexeme-card.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -14,6 +18,7 @@ export interface LexemeHeaderProperties {
   className?: string;
   inflection?: LexemeInflection | null | undefined;
   lemma: string;
+  match: LexemeMatchInfo;
   partOfSpeech: string;
   principalParts: string[];
 }
@@ -21,12 +26,12 @@ export interface LexemeHeaderProperties {
 // 🧩 Component
 
 /**
- * A lexeme card's top: its principal parts, or lemma when none were ingested, over its part of speech and inflection.
+ * A lexeme card's top: its principal parts or lemma over its part of speech and inflection, beside how it matched.
  */
 export function LexemeHeader(
   properties: Readonly<LexemeHeaderProperties>,
 ): ReactNode {
-  const { className, inflection, lemma, partOfSpeech, principalParts } =
+  const { className, inflection, lemma, match, partOfSpeech, principalParts } =
     properties;
 
   // 🪝 Hooks
@@ -55,6 +60,10 @@ export function LexemeHeader(
       className={className}
       data-testid="lexeme-header"
     >
+      <LexemeMatch
+        className="absolute top-3 right-3"
+        match={match}
+      />
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{details.join(", ")}</CardDescription>

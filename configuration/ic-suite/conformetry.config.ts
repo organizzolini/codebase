@@ -591,10 +591,15 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         .describe(
           "Route file stem as TanStack Router names it, e.g. index, search, or word.$id",
         ),
-      project: z.string().describe("Parent project name in kebab-case"),
       path: z
         .string()
         .describe("URL path the route serves, e.g. /, /search, or /word/$id"),
+      project: z.string().describe("Parent project name in kebab-case"),
+      routerRelativePrefix: z
+        .string()
+        .describe(
+          "Relative climb from the route file back to src/, e.g. ../ in src/routes/ or ../../ in a route folder",
+        ),
     }),
     instances: [
       {
@@ -602,6 +607,19 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
           "src/routes/!(__root|*.integration.test).tsx",
           "src/routes/*.integration.test.tsx",
         ],
+        substitutions: {
+          routerRelativePrefix: "../",
+        },
+        tags: ["framework:tanstack-start"],
+      },
+      {
+        patterns: [
+          "src/routes/*/!(*.integration.test).tsx",
+          "src/routes/*/*.integration.test.tsx",
+        ],
+        substitutions: {
+          routerRelativePrefix: "../../",
+        },
         tags: ["framework:tanstack-start"],
       },
     ],

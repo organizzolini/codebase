@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { LexemeMatchInfo } from "../../../../lexeme-card.types";
+import type { LexemeMatchInfo } from "../../../../../../lexeme-card.types";
 import type { UseLexemeMatchResult } from "./use-lexeme-match.types";
 
 // 🧩 Hook
