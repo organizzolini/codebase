@@ -1,12 +1,20 @@
 // 🏷️ Types
 
-/** Settings the API draws from, plus pause state and optional date. */
+import type { SkyfieldInput } from "../../../../graphql/generated/operations";
+
+/** Settings the API draws from, plus pause state, filter slugs, and optional date. */
 export type SkyfieldDrawing = Omit<
   SkyfieldOverrides,
   "constellationCards" | "skyOpacity" | "starCards"
 > & {
+  /** Planetary aspect slugs resolved from the Filter strip. */
+  aspects?: readonly string[] | undefined;
+  /** Celestial body slugs resolved from the Filter strip. */
+  bodies?: readonly string[] | undefined;
   paused: boolean;
-  /** Optional `YYYY-MM-DD` date selected via the Skyfield Filter date picker. */
+  /** Zodiac sign slugs resolved from the Filter strip. */
+  signs?: readonly string[] | undefined;
+  /** Optional `YYYY-MM-DD` start date from the Filter date range. */
   skyDate?: string | undefined;
 };
 
@@ -14,12 +22,8 @@ export type SkyfieldDrawing = Omit<
  * The backdrop's settings, with the link's `skyfield.*` keys applied.
  */
 export interface SkyfieldOverrides {
-  /** Planetary aspect slugs selected in the link, or `undefined` to use the layout default. */
-  aspects: readonly string[] | undefined;
   backgroundBottomColor: string;
   backgroundTopColor: string;
-  /** Celestial body slugs selected in the link, or `undefined` to use the layout default. */
-  bodies: readonly string[] | undefined;
   bottomAltitudeDegrees: number;
   /** Whether constellation hover info cards are enabled in the Skyfield layout. */
   constellationCards: boolean;
@@ -50,8 +54,6 @@ export interface SkyfieldOverrides {
   rejectedKeys: readonly string[];
   /** Whether zodiac sign divisions extend across the entire sky like a pie. */
   signPie: boolean;
-  /** Zodiac sign slugs selected in the link, or `undefined` to use the layout default. */
-  signs: readonly string[] | undefined;
   /** `skyfield.opacity`: how opaque the whole sky is drawn, from 0 to 1. */
   skyOpacity: number;
   /** Whether star hover info cards are enabled in the Skyfield layout. */
@@ -60,6 +62,25 @@ export interface SkyfieldOverrides {
   stars: boolean;
   starScale: number;
   verticalFieldOfViewDegrees: number;
+}
+
+/** One queued GraphQL skyfield fetch (full SVG commit or lightweight playback keyframe). */
+export interface SkyfieldQueueItem {
+  commitSvg: boolean;
+  includeDetails: boolean;
+  input: SkyfieldInput;
+  timeMs: number | undefined;
+}
+
+/** Mutable fetch queue and cache state owned by `useSkyfield`. */
+export interface SkyfieldRequestState {
+  baseKey: string;
+  fetchedTimes: Set<number>;
+  inFlight: boolean;
+  lastCommittedTime: string | undefined;
+  mounted: boolean;
+  queue: SkyfieldQueueItem[];
+  warned: Set<string>;
 }
 
 /**

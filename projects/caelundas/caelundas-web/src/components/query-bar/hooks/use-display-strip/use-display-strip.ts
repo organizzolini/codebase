@@ -1,12 +1,8 @@
 import {
   GitCompareArrows,
-  Info,
-  Orbit,
   Palette,
-  PieChart,
   SlidersHorizontal,
   Sparkles,
-  Waypoints,
 } from "lucide-react";
 import { createElement } from "react";
 
@@ -19,6 +15,7 @@ import { useLayoutQuery } from "../../components/layout-strip/hooks/use-layout-p
 import { isMetricLayout } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import { useDisplaySky } from "./hooks/use-display-sky/use-display-sky";
+import { useSkyfieldDisplay } from "./hooks/use-skyfield-display/use-skyfield-display";
 import {
   COMPARE_UNAVAILABLE,
   DISPLAY_DESCRIPTIONS,
@@ -53,6 +50,7 @@ export function useDisplayStrip(
   const { onChange: onLayoutChange, value: layoutValue } = useLayoutQuery();
   const { value: levels } = useGroupQuery([], { layout });
   const sky = useDisplaySky(layout === "skyfield");
+  const { display: skyfieldDisplay } = useSkyfieldDisplay({ sky });
 
   // 🏗 Setup
 
@@ -63,7 +61,7 @@ export function useDisplayStrip(
   // 🎁 Result
   const result =
     layout === "skyfield"
-      ? buildSkyfieldDisplay(sky)
+      ? skyfieldDisplay
       : buildCalendarDisplay({
           layout,
           layoutValue,
@@ -197,82 +195,6 @@ function buildCalendarDisplayItems(
   ];
 }
 
-/** Builds the presentation-only Display strip model for the Skyfield layout. */
-function buildSkyfieldDisplay(
-  sky: Readonly<UseDisplaySkyResult>,
-): UseDisplayStripResult {
-  const styleItems: CascaderNode[] = [];
-
-  for (const node of sky.item.children ?? []) {
-    const mapped = toSkyfieldStyleNode(node);
-
-    if (mapped !== undefined) {
-      styleItems.push(mapped);
-    }
-  }
-
-  const menu: QueryMenuModel = {
-    cascade: false,
-    inputs: sky.inputs,
-    items: [
-      {
-        children: [
-          {
-            description:
-              "Show name, designation, star/edge counts, and stars when hovering a constellation.",
-            label: "Constellation info cards",
-            value: "sky:constellationCards",
-          },
-          {
-            description:
-              "Show Hipparcos number, magnitude, and coordinates when hovering individual stars.",
-            label: "Star info cards",
-            value: "sky:starCards",
-          },
-        ],
-        description: "Toggle hover info cards for constellations and stars.",
-        icon: createElement(Info, { "aria-hidden": "true" }),
-        label: "Info cards",
-        value: "branch:display-cards",
-      },
-      {
-        description:
-          "Extend zodiac sign boundaries across the entire skyfield like pie slices.",
-        icon: createElement(PieChart, { "aria-hidden": "true" }),
-        label: "Zodiac pie divisions",
-        value: "sky:signPie",
-      },
-      ...styleItems,
-    ],
-    multiple: true,
-    onValueChange: (next) => {
-      const leaf = findToggledLeaf(sky.value, next);
-
-      if (leaf !== undefined) {
-        sky.onPick(leaf);
-      }
-    },
-    placeholder: DISPLAY_PLACEHOLDER,
-    value: sky.value,
-  };
-
-  return {
-    facets: [
-      {
-        icon: createElement(SlidersHorizontal, { "aria-hidden": "true" }),
-        key: "display",
-        label: "Sky",
-        menu,
-      },
-    ],
-    hint: undefined,
-    icon: SlidersHorizontal,
-    menu,
-    names: ["Sky"],
-    title: DISPLAY_MENU_TITLE,
-  };
-}
-
 /**
  * A top row of the menu, described from its value.
  */
@@ -285,53 +207,4 @@ function toNode(label: string, value: string, icon: LucideIcon): CascaderNode {
     label,
     value,
   };
-}
-
-/** Maps a sky branch into its presentation-only Skyfield Display node, or undefined if excluded. */
-function toSkyfieldStyleNode(node: CascaderNode): CascaderNode | undefined {
-  const builders: Record<string, () => CascaderNode | undefined> = {
-    "branch:background": () => ({
-      ...node,
-      icon: createElement(Palette, { "aria-hidden": "true" }),
-      label: "Sky colors",
-    }),
-    "branch:ecliptic": () => {
-      const children = (node.children ?? []).filter(
-        (item) => item.value !== "sky:ecliptic",
-      );
-
-      return children.length > 0
-        ? {
-            children,
-            description:
-              "Color, opacity, and width of the ecliptic and boundaries.",
-            icon: createElement(Orbit, { "aria-hidden": "true" }),
-            label: "Ecliptic",
-            value: "branch:display-ecliptic",
-          }
-        : undefined;
-    },
-    "branch:lines": () => ({
-      ...node,
-      icon: createElement(Waypoints, { "aria-hidden": "true" }),
-      label: "Constellation lines",
-    }),
-    "branch:stars": () => {
-      const children = (node.children ?? []).filter(
-        (item) => item.value !== "skyfield.pixelsPerSecond",
-      );
-
-      return children.length > 0
-        ? {
-            children,
-            description: "Faintest star magnitude and dot size.",
-            icon: createElement(Sparkles, { "aria-hidden": "true" }),
-            label: "Stars",
-            value: "branch:display-stars",
-          }
-        : undefined;
-    },
-  };
-
-  return builders[node.value]?.();
 }

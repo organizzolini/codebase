@@ -348,15 +348,63 @@ describe(useFilterStrip, () => {
     expect(result.current.facets[0]?.label).toBe("Sign");
   });
 
-  it("shows only the pinned date facet on the skyfield layout", async () => {
+  it("shows the pinned date facet plus real database Sign, Body, and Aspect tag facets on the skyfield layout", async () => {
+    const skyFacets = [
+      ...FACETS,
+      facet({
+        id: "root-body",
+        name: "Body",
+        values: [
+          facetValue({
+            count: 5,
+            depth: 2,
+            id: "tag-sun",
+            name: "Sun",
+            path: "Luminary / Sun",
+          }),
+        ],
+      }),
+      facet({
+        id: "root-aspect",
+        name: "Aspect",
+        values: [
+          facetValue({
+            count: 5,
+            depth: 2,
+            id: "tag-major",
+            name: "Major",
+            path: "Simple / Major",
+          }),
+          facetValue({
+            count: 2,
+            depth: 3,
+            id: "tag-quintile",
+            name: "Quintile",
+            path: "Simple / Specialty / Quintile",
+          }),
+          facetValue({
+            count: 1,
+            depth: 3,
+            id: "tag-grand-trine",
+            name: "Grand Trine",
+            path: "Compound / Triple / Grand Trine",
+          }),
+        ],
+      }),
+    ];
     const { result } = await setup(
-      { filter: filterGroup("and", SIGN) },
-      { date: RANGE, layout: "skyfield" },
+      { filter: filterGroup("and", fieldRule("text", "contains", "eclipse")) },
+      { date: RANGE, facets: skyFacets, layout: "skyfield" },
     );
 
     expect(result.current.facets.map((item) => item.key)).toStrictEqual([
       "date",
+      "skyfield-sign-default",
+      "skyfield-body-default",
+      "skyfield-aspect-default",
     ]);
-    expect(result.current.menu.items).toStrictEqual([]);
+    expect(
+      result.current.menu.items[0]?.children?.map((item) => item.label),
+    ).toStrictEqual(["Sign", "Body", "Aspect"]);
   });
 });

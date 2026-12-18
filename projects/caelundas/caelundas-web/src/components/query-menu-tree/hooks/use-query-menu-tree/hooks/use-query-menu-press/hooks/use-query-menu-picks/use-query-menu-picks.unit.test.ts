@@ -171,6 +171,43 @@ describe(useQueryMenuPicks, () => {
       expect(isOffered({ label: "Empty", value: "field|empty" })).toBe(false);
     });
 
+    it("skips plain folders, radio branches, and action rows when building branch boxes", () => {
+      const nodes: CascaderNode[] = [
+        {
+          children: [{ data: { action: true }, label: "Go", value: "go" }],
+          data: { folder: true },
+          label: "Actions",
+          value: "actions",
+        },
+        {
+          children: [{ label: "Sub", value: "sub" }],
+          label: "Radio branch",
+          radio: true,
+          value: "radio-branch",
+        },
+      ];
+      const model = createPickModel(nodes, {
+        branchBoxes: true,
+        canPick: (node) =>
+          node.value === "radio-branch" || (node.children ?? []).length === 0,
+        selection: () => true,
+        value: ["sub"],
+      });
+
+      expect(
+        model.isOffered({
+          children: [{ data: { action: true }, label: "Go", value: "go" }],
+          data: { folder: true },
+          label: "Actions",
+          value: "actions",
+        }),
+      ).toBe(false);
+      expect(
+        model.isOffered({ label: "Radio branch", value: "radio-branch" }),
+      ).toBe(true);
+      expect(model.shown).toStrictEqual(["sub"]);
+    });
+
     it("keeps the picks as they were without branch boxes", () => {
       const model = createPickModel(TREE, {
         branchBoxes: false,

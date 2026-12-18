@@ -14,14 +14,14 @@ describe(useSkyfieldStrips, () => {
       strips: expect.any(Array) as unknown,
     });
     expect(result.current.strips.map((strip) => strip.title)).toStrictEqual([
-      "Points",
-      "Lines",
       "Altitude",
       "Longitude",
       "Zoom",
+      "Focus",
+      "Play",
     ]);
-    expect(result.current.strips[2]?.names).toStrictEqual(["45°"]);
-    expect(result.current.strips[3]?.names).toStrictEqual(["-74°"]);
-    expect(result.current.strips[4]?.names).toStrictEqual(["1×"]);
+    expect(result.current.strips[0]?.names).toStrictEqual(["45°"]);
+    expect(result.current.strips[1]?.names).toStrictEqual(["-74°"]);
+    expect(result.current.strips[2]?.names).toStrictEqual(["1×"]);
   });
 });

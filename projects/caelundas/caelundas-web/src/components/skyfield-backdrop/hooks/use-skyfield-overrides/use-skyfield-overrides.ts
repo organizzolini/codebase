@@ -29,7 +29,6 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
   const readSkyfieldOverrides = (
     search: Readonly<Record<string, unknown>>,
   ): SkyfieldOverrides => ({
-    aspects: readSlugSelection(search["skyfield.aspects"]),
     backgroundBottomColor: normalizeHexadecimalColor(
       search["skyfield.bottom"],
       DEFAULT_OPTIONS.backgroundBottomColor,
@@ -38,7 +37,6 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       search["skyfield.top"],
       DEFAULT_OPTIONS.backgroundTopColor,
     ),
-    bodies: readSlugSelection(search["skyfield.bodies"]),
     bottomAltitudeDegrees: readNumber(
       search["skyfield.altBottom"],
       z.number().min(-90).max(90),
@@ -83,7 +81,6 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       DEFAULT_OPTIONS.pixelsPerSecond,
     ),
     signPie: z.boolean().catch(false).parse(search["skyfield.signPie"]),
-    signs: readSlugSelection(search["skyfield.signs"]),
     skyOpacity: clampNumber(
       search["skyfield.opacity"],
       OPACITY_RANGE,
@@ -184,23 +181,6 @@ function readNumber(
   fallback: number,
 ): number {
   return schema.catch(fallback).parse(value);
-}
-
-/**
- * Reads a comma-separated slug list such as `skyfield.bodies` or `skyfield.signs`.
- * Absent returns `undefined`; `"none"` or blank returns `[]`.
- */
-function readSlugSelection(value: unknown): readonly string[] | undefined {
-  if (typeof value !== "string") {
-    return undefined;
-  }
-
-  const slugs = value
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter((entry) => entry !== "");
-
-  return slugs.length === 0 || slugs.includes("none") ? [] : slugs;
 }
 
 /**

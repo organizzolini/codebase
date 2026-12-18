@@ -18,6 +18,7 @@ import type {
   SkyfieldDetailsSnapshot,
 } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
+  SkyfieldHoveredAspect,
   SkyfieldHoveredStar,
   SkyfieldHoverTarget,
 } from "../../use-skyfield-explorer.types";
@@ -44,44 +45,68 @@ export function useSkyfieldHover(
   );
   const [hovered, setHovered] = useState<SkyfieldHoverTarget>();
   const highlightedKey = useReference<null | string>(null);
+  const highlightedAspect = useReference<null | string>(null);
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const clearHover = useCallback((): void => {
-    highlightConstellation(highlightedKey.current, null);
-    highlightedKey.current = null;
-    setHovered(undefined);
+  const commitHover = useCallback((found?: SkyfieldHoverTarget): void => {
+    const nextConstellation =
+      found?.constellation === undefined
+        ? null
+        : `[data-constellation="${found.constellation.designation}"]`;
+    const nextAspect =
+      found?.aspect === undefined ? null : aspectLineSelector(found.aspect);
+
+    highlightSvgElement(highlightedKey.current, nextConstellation, false);
+    highlightSvgElement(highlightedAspect.current, nextAspect, true);
+    highlightedKey.current = nextConstellation;
+    highlightedAspect.current = nextAspect;
+    setHovered(found);
   }, []);
+
+  const clearHover = useCallback((): void => {
+    commitHover();
+  }, [commitHover]);
 
   const updateHover = useCallback(
     (x: number, y: number): void => {
       const hit = readSpinHitContext(x, y);
-      let found: SkyfieldHoverTarget | undefined;
 
-      if (hit !== undefined) {
-        const body = findNearestBody(hit, details);
+      if (hit === undefined) {
+        commitHover();
 
-        if (body === undefined) {
-          const star = starCards ? findNearestStar(hit, details) : undefined;
-          const constellation =
-            star === undefined && constellationCards
-              ? findNearestConstellation(hit, details)
-              : undefined;
-
-          found = buildHoverTarget({ constellation, star, x, y });
-        } else {
-          found = { body, x, y };
-        }
+        return;
       }
 
-      highlightedKey.current = syncConstellationHighlight(
-        highlightedKey.current,
-        found,
+      const body = findNearestBody(hit, details);
+      const aspect = body === undefined ? findNearestAspect(hit) : undefined;
+
+      if (body !== undefined || aspect !== undefined) {
+        commitHover(body === undefined ? { aspect, x, y } : { body, x, y });
+
+        return;
+      }
+
+      const star = findNearestStar(hit, details, starCards);
+
+      if (star !== undefined) {
+        commitHover({ star, x, y });
+
+        return;
+      }
+
+      const constellation = findNearestConstellation(
+        hit,
+        details,
+        constellationCards,
       );
-      setHovered(found);
+
+      commitHover(
+        constellation === undefined ? undefined : { constellation, x, y },
+      );
     },
-    [constellationCards, details, starCards],
+    [commitHover, constellationCards, details, starCards],
   );
 
   const findClickedBody = useCallback(
@@ -96,7 +121,8 @@ export function useSkyfieldHover(
   // ♻️ Lifecycle
   useEffect(() => {
     return () => {
-      highlightConstellation(highlightedKey.current, null);
+      highlightSvgElement(highlightedKey.current, null, false);
+      highlightSvgElement(highlightedAspect.current, null, true);
     };
   }, []);
 
@@ -106,24 +132,9 @@ export function useSkyfieldHover(
 
 // 🔏 Private Functions
 
-/** Wraps the winning star or constellation hit into a hover target. */
-function buildHoverTarget(
-  input: Readonly<{
-    constellation: SkyfieldConstellationDetail | undefined;
-    star: SkyfieldHoveredStar | undefined;
-    x: number;
-    y: number;
-  }>,
-): SkyfieldHoverTarget | undefined {
-  if (input.star !== undefined) {
-    return { star: input.star, x: input.x, y: input.y };
-  }
-
-  if (input.constellation !== undefined) {
-    return { constellation: input.constellation, x: input.x, y: input.y };
-  }
-
-  return undefined;
+/** Formats the CSS attribute selector for a hovered aspect polyline. */
+function aspectLineSelector(aspect: Readonly<SkyfieldHoveredAspect>): string {
+  return `[data-layer="aspects"] polyline[data-aspect="${aspect.aspectSlug}"][data-body-a="${aspect.bodyASlug}"][data-body-b="${aspect.bodyBSlug}"]`;
 }
 
 /** Minimum Euclidean distance from `(pointX, pointY)` to any segment of an SVG polyline points string. */
@@ -185,11 +196,9 @@ function findClosestStarNode(
   let bestDistance = 10 / hit.screenScale;
   let bestNode: SVGElement | undefined;
 
-  for (const circle of hit.spinGroup.querySelectorAll("[data-star]")) {
-    if (!(circle instanceof SVGElement)) {
-      continue;
-    }
-
+  for (const circle of hit.spinGroup.querySelectorAll<SVGElement>(
+    "[data-star]",
+  )) {
     const distance = Math.hypot(
       hit.localX - Number(circle.getAttribute("cx")),
       hit.localY - Number(circle.getAttribute("cy")),
@@ -202,6 +211,36 @@ function findClosestStarNode(
   }
 
   return bestNode;
+}
+
+/** Finds the closest aspect polyline within 12 screen pixels of the cursor. */
+function findNearestAspect(
+  hit: Readonly<{
+    localX: number;
+    localY: number;
+    screenScale: number;
+    spinGroup: SVGGraphicsElement;
+  }>,
+): SkyfieldHoveredAspect | undefined {
+  let bestDistance = 12 / hit.screenScale;
+  let bestNode: SVGElement | undefined;
+
+  for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
+    '[data-layer="aspects"] polyline[data-aspect]',
+  )) {
+    const distance = distanceToPolyline(
+      hit.localX,
+      hit.localY,
+      polyline.getAttribute("points") ?? "",
+    );
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestNode = polyline;
+    }
+  }
+
+  return bestNode === undefined ? undefined : readAspectDataset(bestNode);
 }
 
 /** Finds the closest plotted body within 18 screen pixels of the cursor. */
@@ -217,11 +256,9 @@ function findNearestBody(
   let bestDistance = 18 / hit.screenScale;
   let bestSlug: string | undefined;
 
-  for (const marker of hit.spinGroup.querySelectorAll("[data-body]")) {
-    if (!(marker instanceof SVGElement)) {
-      continue;
-    }
-
+  for (const marker of hit.spinGroup.querySelectorAll<SVGElement>(
+    "[data-body]",
+  )) {
     const distance = Math.hypot(
       hit.localX - Number(marker.dataset["x"]),
       hit.localY - Number(marker.dataset["y"]),
@@ -233,9 +270,17 @@ function findNearestBody(
     }
   }
 
-  return bestSlug === undefined
-    ? undefined
-    : details.bodies.find((entry) => entry.slug === bestSlug);
+  if (bestSlug === undefined) {
+    return undefined;
+  }
+
+  for (const entry of details.bodies) {
+    if (entry.slug === bestSlug) {
+      return entry;
+    }
+  }
+
+  return undefined;
 }
 
 /** Finds the closest constellation polyline within 16 screen pixels of the cursor. */
@@ -247,29 +292,27 @@ function findNearestConstellation(
     spinGroup: SVGGraphicsElement;
   }>,
   details: Readonly<SkyfieldDetailsSnapshot>,
+  enabled: boolean,
 ): SkyfieldConstellationDetail | undefined {
+  if (!enabled) {
+    return undefined;
+  }
+
   let bestDistance = 16 / hit.screenScale;
   let bestKey: string | undefined;
 
-  for (const group of hit.spinGroup.querySelectorAll("[data-constellation]")) {
-    const key =
-      group instanceof SVGElement ? group.dataset["constellation"] : undefined;
+  for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
+    "[data-constellation] polyline",
+  )) {
+    const distance = distanceToPolyline(
+      hit.localX,
+      hit.localY,
+      polyline.getAttribute("points") ?? "",
+    );
 
-    if (key === undefined) {
-      continue;
-    }
-
-    for (const polyline of group.querySelectorAll("polyline")) {
-      const distance = distanceToPolyline(
-        hit.localX,
-        hit.localY,
-        polyline.getAttribute("points") ?? "",
-      );
-
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        bestKey = key;
-      }
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestKey = polyline.parentElement?.dataset["constellation"];
     }
   }
 
@@ -290,8 +333,9 @@ function findNearestStar(
     spinGroup: SVGGraphicsElement;
   }>,
   details: Readonly<SkyfieldDetailsSnapshot>,
+  enabled: boolean,
 ): SkyfieldHoveredStar | undefined {
-  const bestNode = findClosestStarNode(hit);
+  const bestNode = enabled ? findClosestStarNode(hit) : undefined;
 
   if (bestNode === undefined) {
     return undefined;
@@ -339,34 +383,59 @@ function findStarOwnerName(
   return undefined;
 }
 
-/** Highlights the hovered constellation SVG group and clears any previous highlight. */
-function highlightConstellation(
+/** Highlights a hovered SVG element by selector and clears any previous highlight. */
+function highlightSvgElement(
   previous: null | string,
   next: null | string,
+  isAspect: boolean,
 ): void {
-  if (previous === next || typeof document === "undefined") {
+  if (previous === next) {
     return;
   }
 
   if (previous !== null) {
-    const oldGroup = document.querySelector(
-      `[data-constellation="${previous}"]`,
-    );
+    const oldNode = document.querySelector(previous);
 
-    if (oldGroup instanceof SVGElement) {
-      oldGroup.style.strokeOpacity = "";
-      oldGroup.style.strokeWidth = "";
+    if (oldNode instanceof SVGElement) {
+      oldNode.style.strokeOpacity = "";
+      oldNode.style.strokeWidth = "";
     }
   }
 
   if (next !== null) {
-    const nextGroup = document.querySelector(`[data-constellation="${next}"]`);
+    const nextNode = document.querySelector(next);
 
-    if (nextGroup instanceof SVGElement) {
-      nextGroup.style.strokeOpacity = "0.95";
-      nextGroup.style.strokeWidth = "2.2";
+    if (nextNode instanceof SVGElement) {
+      nextNode.style.strokeOpacity = isAspect ? "1" : "0.95";
+      nextNode.style.strokeWidth = isAspect ? "2.8" : "2.2";
     }
   }
+}
+
+/** Parses aspect metadata attributes from a hovered aspect polyline element. */
+function readAspectDataset(
+  node: Readonly<SVGElement>,
+): SkyfieldHoveredAspect | undefined {
+  const aspectSlug = node.dataset["aspect"];
+  const bodyASlug = node.dataset["bodyA"];
+  const bodyBSlug = node.dataset["bodyB"];
+
+  if (
+    aspectSlug === undefined ||
+    bodyASlug === undefined ||
+    bodyBSlug === undefined
+  ) {
+    return undefined;
+  }
+
+  return {
+    actualAngleDegrees: Number(node.dataset["angle"] ?? 0),
+    aspectGlyph: node.dataset["aspectGlyph"] ?? "",
+    aspectName: node.dataset["aspectName"] ?? aspectSlug,
+    aspectSlug,
+    bodyASlug,
+    bodyBSlug,
+  };
 }
 
 /** Computes inverse screen-matrix coordinates and scale for `[data-skyfield-spin]`. */
@@ -382,10 +451,6 @@ function readSpinHitContext(
       screenScale: number;
       spinGroup: SVGGraphicsElement;
     } {
-  if (typeof document === "undefined") {
-    return undefined;
-  }
-
   const spinGroup = document.querySelector("[data-skyfield-spin]");
 
   if (!(spinGroup instanceof SVGGraphicsElement)) {
@@ -407,16 +472,4 @@ function readSpinHitContext(
     screenScale: Math.max(0.0001, Math.hypot(matrix.a, matrix.b)),
     spinGroup,
   };
-}
-
-/** Syncs the SVG highlight to the hovered constellation designation and returns the active key. */
-function syncConstellationHighlight(
-  previous: null | string,
-  found: Readonly<SkyfieldHoverTarget> | undefined,
-): null | string {
-  const next = found?.constellation?.designation ?? null;
-
-  highlightConstellation(previous, next);
-
-  return next;
 }

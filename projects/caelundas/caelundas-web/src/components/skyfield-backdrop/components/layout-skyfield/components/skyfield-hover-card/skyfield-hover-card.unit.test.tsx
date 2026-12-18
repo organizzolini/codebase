@@ -57,6 +57,13 @@ describe(SkyfieldHoverCard, () => {
               magnitude: 1.8,
               rightAscensionHours: 11.06,
             },
+            {
+              colorIndex: 0.2,
+              declinationDegrees: 50,
+              hipparcosNumber: 99_999,
+              magnitude: 4.9,
+              rightAscensionHours: 12,
+            },
           ],
         }}
         x={100}
@@ -69,7 +76,9 @@ describe(SkyfieldHoverCard, () => {
     expect(card.className).toBe("skyfield-hover-card");
     expect(card.textContent).toContain("Ursa Major");
     expect(card.textContent).toContain("2 stars · 21 edges");
-    expect(card.textContent).toContain("HIP 62956");
+    expect(card.textContent).toContain("Alioth");
+    expect(card.textContent).toContain("Dubhe");
+    expect(card.textContent).toContain("HIP 99999");
   });
 
   it("renders body details when hovering a body", () => {
@@ -98,5 +107,64 @@ describe(SkyfieldHoverCard, () => {
     expect(screen.getByTestId("skyfield-hover-card").textContent).toContain(
       "27.0° Leo",
     );
+  });
+
+  it("renders star details with a focus ring and returns null when nothing is hovered", () => {
+    const { container, rerender } = render(
+      <SkyfieldHoverCard
+        star={{
+          colorIndex: 0.45,
+          constellationName: "Lyra",
+          declinationDegrees: 38.78,
+          hipparcosNumber: 91_262,
+          magnitude: 0.03,
+          rightAscensionHours: 18.62,
+          screenX: 150,
+          screenY: 160,
+        }}
+        x={150}
+        y={160}
+      />,
+    );
+
+    expect(screen.getByTestId("skyfield-hover-card").textContent).toContain(
+      "Vega",
+    );
+    expect(screen.getByTestId("skyfield-hover-card").textContent).toContain(
+      "HIP 91262",
+    );
+    expect(screen.getByTestId("skyfield-hover-card").textContent).toContain(
+      "Lyra",
+    );
+
+    rerender(
+      <SkyfieldHoverCard
+        aspect={{
+          actualAngleDegrees: 120.1,
+          aspectGlyph: "△\uFE0E",
+          aspectName: "Trine",
+          aspectSlug: "trine",
+          bodyASlug: "sun",
+          bodyBSlug: "moon",
+        }}
+        timeMs={Date.parse("2026-12-01T12:00:00.000Z")}
+        timeZone="UTC"
+        x={150}
+        y={160}
+      />,
+    );
+
+    expect(screen.getByTestId("event-card").textContent).toContain(
+      "Sun trine Moon",
+    );
+
+    rerender(
+      <SkyfieldHoverCard
+        x={0}
+        y={0}
+      />,
+    );
+
+    expect(container.innerHTML).toBe("");
   });
 });

@@ -96,7 +96,6 @@ function listTicked(tools: SkyTools, isSkyfield: boolean): string[] {
 
   if (isSkyfield) {
     ticked.push(
-      ...(settings.signPie ? ["sky:signPie"] : []),
       ...(settings.constellationCards ? ["sky:constellationCards"] : []),
       ...(settings.starCards ? ["sky:starCards"] : []),
     );
@@ -133,9 +132,6 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
     },
     "sky:reset": () => {
       change(controls.toResetChange());
-    },
-    "sky:signPie": () => {
-      change({ "skyfield.signPie": settings.signPie ? undefined : true });
     },
     "sky:starCards": () => {
       change({ "skyfield.starCards": settings.starCards ? undefined : true });

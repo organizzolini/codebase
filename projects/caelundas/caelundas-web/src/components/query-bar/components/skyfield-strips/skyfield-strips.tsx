@@ -14,7 +14,7 @@ export interface SkyfieldStripsProperties {
 // 🧩 Component
 
 /**
- * Renders the Skyfield-specific toolbar strips: Points, Lines, Altitude, Longitude, and Zoom.
+ * Renders Skyfield toolbar strips: Altitude, Longitude, Zoom, Focus, and Play.
  */
 export function SkyfieldStrips(
   properties: Readonly<SkyfieldStripsProperties>,

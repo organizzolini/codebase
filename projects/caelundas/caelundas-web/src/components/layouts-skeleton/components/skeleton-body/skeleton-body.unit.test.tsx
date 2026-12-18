@@ -35,4 +35,10 @@ describe(SkeletonBody, () => {
 
     expect(screen.getByTestId(testId)).toBeDefined();
   });
+
+  it("draws an empty body for the skyfield layout", () => {
+    render(<SkeletonBody layout="skyfield" />);
+
+    expect(screen.getByTestId("skeleton-body").textContent).toBe("");
+  });
 });

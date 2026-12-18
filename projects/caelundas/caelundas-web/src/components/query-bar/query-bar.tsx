@@ -52,6 +52,17 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   );
 
   // 🏗 Setup
+  const filterStrip = (
+    <FilterStrip
+      className="contents"
+      date={date}
+      effectiveFilter={effectiveFilter}
+      facets={facets}
+      fold={folds.filter}
+      layout={layout}
+      views={views}
+    />
+  );
 
   // 💪 Handlers
 
@@ -74,7 +85,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         layout={layout}
       />
       {layout === "skyfield" ? (
-        <SkyfieldStrips className="contents" />
+        <>
+          {filterStrip}
+          <SkyfieldStrips className="contents" />
+        </>
       ) : (
         <>
           <ViewStrip
@@ -106,17 +120,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             fold={folds.sort}
             layout={layout}
           />
+          {filterStrip}
         </>
       )}
-      <FilterStrip
-        className="contents"
-        date={date}
-        effectiveFilter={effectiveFilter}
-        facets={facets}
-        fold={folds.filter}
-        layout={layout}
-        views={views}
-      />
     </div>
   );
 }

@@ -6,6 +6,16 @@ import type { PointerEvent, RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
 
+/** One planetary aspect line hovered on the interactive skyfield. */
+export interface SkyfieldHoveredAspect {
+  actualAngleDegrees: number;
+  aspectGlyph: string;
+  aspectName: string;
+  aspectSlug: string;
+  bodyASlug: string;
+  bodyBSlug: string;
+}
+
 /** One star hovered on the interactive skyfield. */
 export interface SkyfieldHoveredStar {
   colorIndex: number;
@@ -18,8 +28,9 @@ export interface SkyfieldHoveredStar {
   screenY: number;
 }
 
-/** The constellation, star, or body currently under the pointer. */
+/** The constellation, star, aspect, or body currently under the pointer. */
 export interface SkyfieldHoverTarget {
+  aspect?: SkyfieldHoveredAspect | undefined;
   body?: SkyfieldBodyDetail | undefined;
   constellation?: SkyfieldConstellationDetail | undefined;
   star?: SkyfieldHoveredStar | undefined;

@@ -5,6 +5,12 @@
 /** Exponential damping rate for smooth camera transitions. */
 export const CAMERA_DAMPING_RATE = 12;
 
+/** Exponential damping rate for planetary and sidereal transitions. */
+export const BODY_MOTION_DAMPING_RATE = 8;
+
+/** Pixel threshold below which animated body coordinates snap. */
+export const BODY_SETTLE_PIXELS = 0.25;
+
 /** Radians per degree. */
 export const RADIANS_PER_DEGREE = Math.PI / 180;
 

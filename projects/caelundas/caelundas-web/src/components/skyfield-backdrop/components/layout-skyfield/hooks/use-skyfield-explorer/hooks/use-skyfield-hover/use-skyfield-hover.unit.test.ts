@@ -1,9 +1,63 @@
-import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { publishSkyfieldDetails } from "../../../../../../hooks/use-skyfield/skyfield-details.utilities";
 
 import { useSkyfieldHover } from "./use-skyfield-hover";
 
+const IDENTITY_MATRIX = {
+  a: 1,
+  b: 0,
+  c: 0,
+  d: 1,
+  e: 0,
+  f: 0,
+  inverse() {
+    return this;
+  },
+} as unknown as DOMMatrix;
+
+function mountSpinSvg(): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+  svg.innerHTML =
+    '<g data-skyfield-spin="">' +
+    '<g data-body="sun" data-x="100" data-y="100"></g>' +
+    '<g data-layer="aspects">' +
+    '<polyline data-aspect="trine" data-aspect-name="Trine" data-aspect-glyph="△\uFE0E" data-angle="120.2" data-body-a="sun" data-body-b="moon" points="500,500 560,500"></polyline>' +
+    '<polyline data-aspect="bad" points="600,600 620,600"></polyline>' +
+    "</g>" +
+    '<circle data-star="54061|1.80|11.06|61.70|0.60" cx="200" cy="200" r="2"></circle>' +
+    '<circle data-star="99999|bad|1|2|0" cx="250" cy="250" r="2"></circle>' +
+    '<circle data-star="77777|3.10|5.00|10.00|0.20" cx="270" cy="270" r="2"></circle>' +
+    '<g data-constellation="UMa"><polyline points="300,300 300,300 340,300"></polyline></g>' +
+    '<g data-constellation="Orion"><polyline points="400,400 440,400"></polyline><polyline></polyline></g>' +
+    "</g>";
+  document.body.append(svg);
+
+  const spin = svg.querySelector("[data-skyfield-spin]");
+
+  if (spin !== null) {
+    Object.defineProperty(spin, "getScreenCTM", {
+      configurable: true,
+      value: () => IDENTITY_MATRIX,
+    });
+    // jsdom lacks SVGGraphicsElement globally; make `instanceof SVGGraphicsElement` true for spin.
+    Object.defineProperty(globalThis, "SVGGraphicsElement", {
+      configurable: true,
+      value: SVGElement,
+    });
+  }
+
+  return svg;
+}
+
 describe(useSkyfieldHover, () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    publishSkyfieldDetails({ bodies: [], constellations: [] });
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useSkyfieldHover({ constellationCards: true, starCards: false }),
@@ -15,5 +69,188 @@ describe(useSkyfieldHover, () => {
       hovered: undefined,
       updateHover: expect.any(Function) as unknown,
     });
+  });
+
+  it("hit-tests bodies, stars, and constellations, highlights constellations, and clears hover", () => {
+    const svg = mountSpinSvg();
+
+    publishSkyfieldDetails({
+      bodies: [
+        {
+          color: "#ffd166",
+          declinationDegrees: -23,
+          eclipticLongitudeDegrees: 270,
+          glyph: "☉\uFE0E",
+          name: "Sun",
+          radius: 7,
+          rightAscensionHours: 18,
+          signDegrees: 0,
+          signName: "Capricorn",
+          slug: "sun",
+        },
+      ],
+      constellations: [
+        {
+          brightestMagnitude: 1.8,
+          designation: "UMa",
+          edgeCount: 1,
+          faintestMagnitude: 1.8,
+          isZodiac: false,
+          name: "Ursa Major",
+          starCount: 1,
+          stars: [
+            {
+              colorIndex: 0.6,
+              declinationDegrees: 61.7,
+              hipparcosNumber: 54_061,
+              magnitude: 1.8,
+              rightAscensionHours: 11.06,
+            },
+          ],
+        },
+        {
+          brightestMagnitude: 0.1,
+          designation: "Ori",
+          edgeCount: 1,
+          faintestMagnitude: 2.1,
+          isZodiac: false,
+          name: "Orion",
+          starCount: 1,
+          stars: [],
+        },
+      ],
+    });
+
+    const { result, unmount } = renderHook(() =>
+      useSkyfieldHover({ constellationCards: true, starCards: true }),
+    );
+
+    // Body hit & click
+    expect(result.current.findClickedBody(102, 102)?.slug).toBe("sun");
+    expect(result.current.findClickedBody(700, 700)).toBeUndefined();
+
+    act(() => {
+      result.current.updateHover(101, 101);
+    });
+
+    expect(result.current.hovered?.body?.slug).toBe("sun");
+
+    // Aspect polyline hit & highlight
+    act(() => {
+      result.current.updateHover(530, 502);
+    });
+
+    expect(result.current.hovered?.aspect).toStrictEqual({
+      actualAngleDegrees: 120.2,
+      aspectGlyph: "△\uFE0E",
+      aspectName: "Trine",
+      aspectSlug: "trine",
+      bodyASlug: "sun",
+      bodyBSlug: "moon",
+    });
+    expect(
+      svg.querySelector<SVGElement>('[data-layer="aspects"] polyline')?.style
+        .strokeWidth,
+    ).toBe("2.8");
+
+    // Aspect without body slugs returns undefined safely
+    act(() => {
+      result.current.updateHover(610, 600);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
+    expect(
+      svg.querySelector<SVGElement>('[data-layer="aspects"] polyline')?.style
+        .strokeWidth,
+    ).toBe("");
+
+    // Star hit
+    act(() => {
+      result.current.updateHover(201, 201);
+    });
+
+    expect(result.current.hovered?.star?.hipparcosNumber).toBe(54_061);
+    expect(result.current.hovered?.star?.constellationName).toBe("Ursa Major");
+
+    // Star without owning constellation & invalid star magnitude
+    act(() => {
+      result.current.updateHover(270, 270);
+    });
+
+    expect(result.current.hovered?.star?.constellationName).toBeUndefined();
+
+    act(() => {
+      result.current.updateHover(250, 250);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
+
+    // Constellation polyline hit & highlight, then switch directly to Orion (matched by name)
+    act(() => {
+      result.current.updateHover(320, 302);
+    });
+
+    expect(result.current.hovered?.constellation?.designation).toBe("UMa");
+    expect(
+      svg.querySelector<SVGElement>('[data-constellation="UMa"]')?.style
+        .strokeOpacity,
+    ).toBe("0.95");
+
+    act(() => {
+      result.current.updateHover(420, 400);
+    });
+
+    expect(result.current.hovered?.constellation?.name).toBe("Orion");
+
+    // Clear hover removes highlight
+    act(() => {
+      result.current.clearHover();
+    });
+
+    expect(result.current.hovered).toBeUndefined();
+    expect(
+      svg.querySelector<SVGElement>('[data-constellation="UMa"]')?.style
+        .strokeOpacity,
+    ).toBe("");
+
+    // Null CTM returns undefined safely
+    const spin = svg.querySelector("[data-skyfield-spin]");
+
+    if (spin !== null) {
+      Object.defineProperty(spin, "getScreenCTM", {
+        configurable: true,
+        value: () => null,
+      });
+    }
+
+    expect(result.current.findClickedBody(100, 100)).toBeUndefined();
+
+    act(() => {
+      result.current.updateHover(100, 100);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
+
+    unmount();
+  });
+
+  it("skips star and constellation cards when disabled", () => {
+    mountSpinSvg();
+
+    const { result } = renderHook(() =>
+      useSkyfieldHover({ constellationCards: false, starCards: false }),
+    );
+
+    act(() => {
+      result.current.updateHover(200, 200);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
+
+    act(() => {
+      result.current.updateHover(320, 300);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
   });
 });

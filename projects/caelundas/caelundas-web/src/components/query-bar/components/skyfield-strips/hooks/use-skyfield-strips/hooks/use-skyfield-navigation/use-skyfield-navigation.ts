@@ -6,7 +6,10 @@ import {
   ChevronUp,
   Compass,
   Minus,
+  Pause,
+  Play,
   Plus,
+  RotateCcw,
   ZoomIn,
 } from "lucide-react";
 import { createElement } from "react";
@@ -16,7 +19,16 @@ import {
   roundAngle,
   wrapLongitude,
 } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
-import { DEFAULT_OPTIONS } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import {
+  resetSkyfieldPlayback,
+  setSkyfieldPlaybackSpeed,
+  toggleSkyfieldPlayback,
+  toggleSkyfieldPlaybackLoop,
+} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-playback.utilities";
+import {
+  DEFAULT_OPTIONS,
+  SKYFIELD_PLAYBACK_SPEEDS,
+} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { ANGLE_SLIDERS } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
 import { DISPLAY_DESCRIPTIONS } from "../../../../../../hooks/use-display-strip/use-display-strip.constants";
 import {
@@ -33,6 +45,7 @@ import {
 } from "../../use-skyfield-strips.constants";
 
 import type { QueryMenuInput } from "../../../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
+import type { SkyfieldPlaybackState } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type {
   QueryMenuModel,
   QueryStripModel,
@@ -47,7 +60,7 @@ import type { LucideIcon } from "lucide-react";
 // 🧩 Hook
 
 /**
- * Builds the Altitude, Longitude, and Zoom stepper strips for the Skyfield toolbar.
+ * Builds the Play, Altitude, Longitude, and Zoom stepper strips for the Skyfield toolbar.
  */
 export function useSkyfieldNavigation(
   parameters: Readonly<UseSkyfieldNavigationParameters>,
@@ -55,6 +68,7 @@ export function useSkyfieldNavigation(
   // 🪝 Hooks
 
   // 🏗 Setup
+  const playbackStrip = buildPlaybackStrip(parameters.playback);
   const altitude = buildAltitudeStrip(parameters);
   const longitude = buildLongitudeStrip(parameters);
   const zoom = buildZoomStrip(parameters);
@@ -64,7 +78,7 @@ export function useSkyfieldNavigation(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { strips: [altitude, longitude, zoom] };
+  return { playbackStrip, strips: [altitude, longitude, zoom] };
 }
 
 // 🔏 Private Functions
@@ -75,9 +89,9 @@ function buildAltitudeStrip(
 ): QueryStripModel {
   const { centerAltitude, change, controls, inputs, settings } = context;
   const step = Math.max(
-    5,
+    2,
     Math.min(
-      30,
+      10,
       Math.round(settings.verticalFieldOfViewDegrees * ALTITUDE_STEP_FRACTION),
     ),
   );
@@ -97,6 +111,7 @@ function buildAltitudeStrip(
       inputs,
       items: [
         {
+          data: { action: true },
           description: "Center the North Celestial Pole and whole sky dome.",
           label: "Center pole (90°)",
           value: "preset:pole",
@@ -142,9 +157,9 @@ function buildLongitudeStrip(
 ): QueryStripModel {
   const { change, controls, inputs, settings } = context;
   const step = Math.max(
-    5,
+    2,
     Math.min(
-      45,
+      15,
       Math.round(settings.verticalFieldOfViewDegrees * LONGITUDE_STEP_FRACTION),
     ),
   );
@@ -178,6 +193,77 @@ function buildLongitudeStrip(
     previousLabel: "Pan left",
     title: "Longitude",
     valueLabel: formatDegrees(settings.longitudeDegrees),
+  });
+}
+
+/** Builds the Play/Pause stepper strip with speed radios, loop toggle, and reset action. */
+function buildPlaybackStrip(
+  playback: Readonly<SkyfieldPlaybackState>,
+): QueryStripModel {
+  const speedPrefix = "speed:";
+  const currentValue = [
+    `${speedPrefix}${playback.speed}`,
+    ...(playback.loop ? ["playback:loop"] : []),
+  ];
+  const timestamp = formatPlaybackTimestamp(playback.currentTimeMs);
+  const valueLabel = `${timestamp} · ${playback.speed}/s`;
+  const menu: QueryMenuModel = {
+    cascade: false,
+    items: [
+      ...SKYFIELD_PLAYBACK_SPEEDS.map((entry) => ({
+        description: entry.description,
+        label: entry.label,
+        radio: true,
+        value: `${speedPrefix}${entry.value}`,
+      })),
+      {
+        description: "Restart from the range start when reaching the end.",
+        label: "Loop range",
+        value: "playback:loop",
+      },
+      {
+        data: { action: true },
+        description: "Jump back to the start of the selected date range.",
+        label: "Reset to start",
+        value: "playback:reset",
+      },
+    ],
+    multiple: true,
+    onValueChange: (next) => {
+      const added = next.find((item) => !currentValue.includes(item));
+
+      if (added === "playback:reset") {
+        resetSkyfieldPlayback();
+      } else if (added?.startsWith(speedPrefix) === true) {
+        const pickedSpeed = SKYFIELD_PLAYBACK_SPEEDS.find(
+          (entry) => entry.value === added.slice(speedPrefix.length),
+        )?.value;
+
+        if (pickedSpeed !== undefined) {
+          setSkyfieldPlaybackSpeed(pickedSpeed);
+        }
+      } else if (next.includes("playback:loop") !== playback.loop) {
+        toggleSkyfieldPlaybackLoop();
+      }
+    },
+    placeholder: SKYFIELD_STRIP_PLACEHOLDERS.playback,
+    value: currentValue,
+  };
+
+  return buildStepperStrip({
+    icon: playback.playing ? Pause : Play,
+    menu,
+    nextIcon: RotateCcw,
+    nextLabel: "Reset to range start",
+    onNext:
+      playback.currentTimeMs <= playback.rangeStartMs
+        ? undefined
+        : resetSkyfieldPlayback,
+    onPrevious: toggleSkyfieldPlayback,
+    previousIcon: playback.playing ? Pause : Play,
+    previousLabel: playback.playing ? "Pause playback" : "Play range",
+    title: "Play",
+    valueLabel,
   });
 }
 
@@ -250,11 +336,13 @@ function buildZoomStrip(
       inputs,
       items: [
         {
+          data: { action: true },
           description: "Zoom out and center Polaris to show the full ecliptic.",
           label: "Whole ecliptic (0.4×)",
           value: "preset:ecliptic",
         },
         {
+          data: { action: true },
           description: "Return to 1× zoom and default framing.",
           label: "Default view (1×)",
           value: "preset:default",
@@ -332,6 +420,11 @@ function createSliderMenu(
 /** Formats degrees rounded to the nearest integer. */
 function formatDegrees(value: number): string {
   return `${String(Math.round(value))}°`;
+}
+
+/** Formats a UTC epoch timestamp as `YYYY-MM-DD HH:MM`. */
+function formatPlaybackTimestamp(timeMs: number): string {
+  return new Date(timeMs).toISOString().slice(0, 16).replace("T", " ");
 }
 
 /** Formats zoom relative to the default 90° field of view. */

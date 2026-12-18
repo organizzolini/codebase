@@ -1,3 +1,5 @@
+import { Children } from "react";
+
 import { ButtonGroup } from "@codebase/presentation";
 
 import { useQueryStrip } from "../../hooks/use-query-strip/use-query-strip";
@@ -65,7 +67,7 @@ export function QueryStrip(
 
   // 🏗 Setup
   const folded = toFoldedStrip(fold, names.length);
-  const facetsFollow = folded === undefined;
+  const facetsFollow = folded === undefined && Children.count(children) > 0;
   const isAttached = isStripAttached(folded, facetsFollow);
 
   // 💪 Handlers

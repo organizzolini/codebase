@@ -370,14 +370,29 @@ describe(useDisplayStrip, () => {
         "branch:display-stars",
       );
 
-      expect(result.current.facets[0]?.label).toBe("Sky");
+      expect(result.current.facets).toStrictEqual([]);
       expect(starBranch?.children?.map((item) => item.value)).not.toContain(
         "skyfield.pixelsPerSecond",
       );
 
-      await pick(result, "sky:signPie");
+      await pick(result, "signs:pie");
 
       expect(getSearch()).toMatchObject({ "skyfield.signPie": true });
+
+      await pick(result, "sky:constellationCards");
+
+      expect(getSearch()).toMatchObject({
+        "skyfield.constellationCards": false,
+      });
+
+      await pick(result, "sky:starCards");
+
+      expect(getSearch()).toMatchObject({ "skyfield.starCards": true });
+
+      await act(async () => {
+        result.current.menu.onValueChange([...result.current.menu.value]);
+        await Promise.resolve();
+      });
     });
   });
 

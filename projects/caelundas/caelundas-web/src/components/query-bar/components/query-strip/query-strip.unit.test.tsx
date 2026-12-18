@@ -120,6 +120,26 @@ describe(QueryStrip, () => {
     );
 
     expect(screen.queryByTestId("query-facet-folded-button")).toBeNull();
+    expect(
+      screen.getByTestId("query-strip").querySelector("[data-attached]"),
+    ).toBeNull();
+  });
+
+  it("does not attach the opener when no facets follow", () => {
+    render(
+      <QueryStrip
+        fold={undefined}
+        names={[]}
+        opener={<button type="button">Points</button>}
+        title="Points"
+      >
+        {[]}
+      </QueryStrip>,
+    );
+
+    expect(
+      screen.getByTestId("query-strip").querySelector("[data-attached]"),
+    ).toBeNull();
   });
 
   it("holds its facets as strip items beside its opener", () => {

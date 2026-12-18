@@ -8,10 +8,10 @@ import type { ConstellationListing } from "../../../../../../../skyfield-backdro
 import type { UseSkyfieldControlsResult } from "./use-skyfield-controls.types";
 
 const LISTING: readonly ConstellationListing[] = [
-  { name: "Aries", zodiac: true },
-  { name: "Leo", zodiac: true },
-  { name: "Orion", zodiac: false },
-  { name: "Ursa Major", zodiac: false },
+  { name: "Aries", region: "zodiac", zodiac: true },
+  { name: "Leo", region: "zodiac", zodiac: true },
+  { name: "Orion", region: "equatorial", zodiac: false },
+  { name: "Ursa Major", region: "northern", zodiac: false },
 ];
 
 function controls(): UseSkyfieldControlsResult {

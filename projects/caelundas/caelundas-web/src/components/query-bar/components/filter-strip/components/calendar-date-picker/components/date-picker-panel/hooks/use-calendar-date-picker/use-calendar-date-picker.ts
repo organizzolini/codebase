@@ -46,7 +46,7 @@ export function useCalendarDatePicker(): UseCalendarDatePickerResult {
    * The link's window for a range: the first day and last of a range layout, the timeline's fitting scale, or the first day.
    */
   function toDateSearch(layout: LayoutName, range: DateRangeValue): DateSearch {
-    if (layout === "table" || isMetricLayout(layout)) {
+    if (layout === "table" || layout === "skyfield" || isMetricLayout(layout)) {
       // A whole month is the range's default, so its link names no end.
       return {
         "layout.date": range.from,

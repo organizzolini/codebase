@@ -1,15 +1,24 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
+import { useRangeDates } from "../../../layouts/hooks/use-range-dates/use-range-dates";
+import { useRangeNavigation } from "../../../layouts/hooks/use-range-navigation/use-range-navigation";
 import {
-  addCalendarDays,
-  formatCalendarDate,
-  parseCalendarDate,
-} from "../../../layouts/hooks/use-calendar-days/calendar-days.utilities";
+  advanceSkyfieldPlayback,
+  getEmptySkyfieldPlayback,
+  getSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  subscribeSkyfieldPlayback,
+} from "../../hooks/use-skyfield/skyfield-playback.utilities";
 
 import { SkyfieldHoverCard } from "./components/skyfield-hover-card/skyfield-hover-card";
 import { useSkyfieldExplorer } from "./hooks/use-skyfield-explorer/use-skyfield-explorer";
+import {
+  DEFAULT_SKYFIELD_ANCHOR,
+  NOOP_NAVIGATION,
+} from "./layout-skyfield.constants";
 
 import type { ToolbarNavigation } from "../../../layouts/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -18,23 +27,44 @@ import type { ReactNode } from "react";
 export interface LayoutSkyfieldProperties {
   anchor?: Date | undefined;
   className?: string;
-  onDateChange?: ((date: Date) => void) | undefined;
+  lastDay?: string | undefined;
   onNavigationChange?: ((navigation: ToolbarNavigation) => void) | undefined;
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   timeZone?: string | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the full-viewport interactive skyfield surface for dragging, scrolling, hovering, and zooming.
+ * Renders the full-viewport interactive skyfield surface and drives range playback.
  */
 export function LayoutSkyfield(
   properties: Readonly<LayoutSkyfieldProperties>,
 ): ReactNode {
-  const { anchor, className, onDateChange, onNavigationChange, timeZone } =
-    properties;
+  const {
+    anchor = DEFAULT_SKYFIELD_ANCHOR,
+    className,
+    lastDay,
+    onNavigationChange,
+    onRangeChange,
+    timeZone = "UTC",
+  } = properties;
 
   // 🪝 Hooks
+  const { getRangeDates } = useRangeDates();
+  useRangeNavigation({
+    anchor,
+    lastDay,
+    maximumDays: Number.POSITIVE_INFINITY,
+    onNavigationChange: onNavigationChange ?? NOOP_NAVIGATION,
+    onRangeChange,
+    timeZone,
+  });
+  const playback = useSyncExternalStore(
+    subscribeSkyfieldPlayback,
+    getSkyfieldPlayback,
+    getEmptySkyfieldPlayback,
+  );
   const {
     dragging,
     hovered,
@@ -45,50 +75,47 @@ export function LayoutSkyfield(
     onPointerUp,
     surfaceRef: surfaceReference,
   } = useSkyfieldExplorer();
-  const navigation = useMemo<ToolbarNavigation | undefined>(() => {
-    const ready = anchor !== undefined && timeZone !== undefined;
-
-    return ready
-      ? {
-          next: () => {
-            onDateChange?.(
-              parseCalendarDate(
-                addCalendarDays(anchor.toISOString().slice(0, 10), 1),
-                anchor,
-              ),
-            );
-          },
-          prev: () => {
-            onDateChange?.(
-              parseCalendarDate(
-                addCalendarDays(anchor.toISOString().slice(0, 10), -1),
-                anchor,
-              ),
-            );
-          },
-          title: anchor.toISOString().slice(0, 10),
-          today: () => {
-            onDateChange?.(
-              parseCalendarDate(
-                formatCalendarDate(new Date(), timeZone),
-                anchor,
-              ),
-            );
-          },
-        }
-      : undefined;
-  }, [anchor, onDateChange, timeZone]);
 
   // 🏗 Setup
+  const { first, last } = getRangeDates(
+    anchor,
+    lastDay,
+    Number.POSITIVE_INFINITY,
+  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
   useEffect(() => {
-    if (navigation !== undefined) {
-      onNavigationChange?.(navigation);
+    setSkyfieldPlaybackRange(
+      Date.parse(`${first}T00:00:00.000Z`),
+      Date.parse(`${last}T23:59:59.000Z`),
+    );
+  }, [first, last]);
+
+  useEffect(() => {
+    let frameId = 0;
+
+    if (playback.playing) {
+      let previous = performance.now();
+      const tick = (now: number): void => {
+        const deltaSeconds = Math.min(
+          0.1,
+          Math.max(0.001, (now - previous) / 1000),
+        );
+
+        previous = now;
+        advanceSkyfieldPlayback(deltaSeconds);
+        frameId = requestAnimationFrame(tick);
+      };
+
+      frameId = requestAnimationFrame(tick);
     }
-  }, [navigation, onNavigationChange]);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [playback.playing]);
 
   // 🏁 Early Returns
 
@@ -111,9 +138,12 @@ export function LayoutSkyfield(
       />
       {hovered === undefined ? null : (
         <SkyfieldHoverCard
+          aspect={hovered.aspect}
           body={hovered.body}
           constellation={hovered.constellation}
           star={hovered.star}
+          timeMs={playback.currentTimeMs}
+          timeZone={timeZone}
           x={hovered.x}
           y={hovered.y}
         />

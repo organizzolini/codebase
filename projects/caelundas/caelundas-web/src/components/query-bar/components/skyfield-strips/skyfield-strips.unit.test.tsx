@@ -25,7 +25,7 @@ describe(SkyfieldStrips, () => {
       layout: "skyfield",
     });
 
-    for (const title of ["Points", "Lines", "Altitude", "Longitude", "Zoom"]) {
+    for (const title of ["Altitude", "Longitude", "Zoom", "Focus", "Play"]) {
       expect(screen.getByRole("group", { name: title })).toBeDefined();
     }
 

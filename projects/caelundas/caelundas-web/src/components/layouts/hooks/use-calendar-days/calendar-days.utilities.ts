@@ -73,7 +73,6 @@ export function getLayoutDays(
   const gridUnits: Partial<Record<LayoutName, GridLayoutName>> = {
     day: "day",
     month: "month",
-    skyfield: "day",
     week: "week",
   };
   const gridUnit = gridUnits[layout];
@@ -81,7 +80,11 @@ export function getLayoutDays(
     gridUnit === undefined
       ? layout === "timeline"
         ? getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor)
-        : getRangeDays(anchor, options.lastDay)
+        : getRangeDays(
+            anchor,
+            options.lastDay,
+            layout === "skyfield" ? Number.POSITIVE_INFINITY : undefined,
+          )
       : getVisibleDays(gridUnit, anchor);
 
   return {
@@ -122,9 +125,13 @@ export function getMonthGrid(anchor: Date): MonthGrid {
 
 /**
  * The days a range layout shows: the anchor through the last day, up to a
- * year, else the anchor's month.
+ * maximum span, else the anchor's month.
  */
-export function getRangeDays(anchor: Date, lastDay?: string): DateSpan {
+export function getRangeDays(
+  anchor: Date,
+  lastDay?: string,
+  maximumDays: number = MAXIMUM_RANGE_DAYS,
+): DateSpan {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
   const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
@@ -143,7 +150,7 @@ export function getRangeDays(anchor: Date, lastDay?: string): DateSpan {
     end: new Date(
       Math.min(
         last.getTime() + DAY_MILLISECONDS,
-        day.getTime() + MAXIMUM_RANGE_DAYS * DAY_MILLISECONDS,
+        day.getTime() + maximumDays * DAY_MILLISECONDS,
       ),
     ),
     start: day,
@@ -187,8 +194,9 @@ export function toDays(span: DateSpan): readonly [string, string] {
 export function toRangeDates(
   anchor: Date,
   lastDay?: string,
+  maximumDays?: number,
 ): { first: string; last: string } {
-  const { end, start } = getRangeDays(anchor, lastDay);
+  const { end, start } = getRangeDays(anchor, lastDay, maximumDays);
 
   return {
     first: start.toISOString().slice(0, DAY_LENGTH),

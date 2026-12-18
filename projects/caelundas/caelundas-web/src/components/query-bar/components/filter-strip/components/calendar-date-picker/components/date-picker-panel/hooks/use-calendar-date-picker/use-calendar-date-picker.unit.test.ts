@@ -199,7 +199,7 @@ describe(useCalendarDatePicker, () => {
       });
     });
 
-    it("gives the Charts and Totals the table's window", () => {
+    it("gives the Charts, Totals, and Skyfield layouts the table's arbitrary range window", () => {
       expect(toDateSearch("charts", november)).toStrictEqual({
         "layout.date": "2026-11-01",
         "layout.end": undefined,
@@ -207,6 +207,12 @@ describe(useCalendarDatePicker, () => {
       expect(toDateSearch("totals", november)).toStrictEqual({
         "layout.date": "2026-11-01",
         "layout.end": undefined,
+      });
+      expect(
+        toDateSearch("skyfield", { from: "2026-01-01", to: "2026-12-31" }),
+      ).toStrictEqual({
+        "layout.date": "2026-01-01",
+        "layout.end": "2026-12-31",
       });
     });
 

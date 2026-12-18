@@ -2,10 +2,11 @@
 
 // 🔑 Public Constants
 
-/** Search placeholders for the camera navigation strips. */
+/** Search placeholders for the camera and playback strips. */
 export const SKYFIELD_STRIP_PLACEHOLDERS = {
   altitude: "Search altitude...",
   longitude: "Search longitude...",
+  playback: "Search playback speeds...",
   zoom: "Search zoom...",
 } as const;
 
@@ -16,7 +17,7 @@ export const MINIMUM_FIELD_OF_VIEW_DEGREES = 7.5;
 export const MAXIMUM_FIELD_OF_VIEW_DEGREES = 450;
 
 /** Multiplier applied per zoom button step. */
-export const ZOOM_STEP_FACTOR = 0.75;
+export const ZOOM_STEP_FACTOR = 0.88;
 
 /** Center altitude offset added to altBottom. */
 export const CENTER_ALTITUDE_OFFSET_DEGREES = 45;
@@ -28,10 +29,10 @@ export const MINIMUM_ALTITUDE_OFFSET_DEGREES = -90;
 export const MAXIMUM_ALTITUDE_OFFSET_DEGREES = 90;
 
 /** Altitude step fraction of current field of view. */
-export const ALTITUDE_STEP_FRACTION = 0.2;
+export const ALTITUDE_STEP_FRACTION = 0.08;
 
 /** Longitude step fraction of current field of view. */
-export const LONGITUDE_STEP_FRACTION = 0.25;
+export const LONGITUDE_STEP_FRACTION = 0.1;
 
 /** Preset altBottom placing Polaris at screen center. */
 export const WHOLE_ECLIPTIC_ALTITUDE_OFFSET = 45;

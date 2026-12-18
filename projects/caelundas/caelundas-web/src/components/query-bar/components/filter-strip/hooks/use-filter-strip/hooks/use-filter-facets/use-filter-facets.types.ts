@@ -27,8 +27,6 @@ export interface FilterFacetsContext {
    * The days the layout shows, drawn first as the date range facet; none are drawn when absent.
    */
   date: FilterDateRange | undefined;
-  /** When true, returns only the pinned date facet without event rules or weekday picker. */
-  dateOnly?: boolean | undefined;
   /**
    * Every field, which names a rule's own.
    */

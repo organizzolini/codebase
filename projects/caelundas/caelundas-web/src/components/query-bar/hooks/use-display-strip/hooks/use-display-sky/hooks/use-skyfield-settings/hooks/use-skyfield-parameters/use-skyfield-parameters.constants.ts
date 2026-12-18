@@ -8,8 +8,6 @@
 export const SKYFIELD_KEYS = [
   "skyfield",
   "skyfield.altBottom",
-  "skyfield.aspects",
-  "skyfield.bodies",
   "skyfield.bottom",
   "skyfield.constellationCards",
   "skyfield.constellations",
@@ -27,7 +25,6 @@ export const SKYFIELD_KEYS = [
   "skyfield.opacity",
   "skyfield.pixelsPerSecond",
   "skyfield.signPie",
-  "skyfield.signs",
   "skyfield.starCards",
   "skyfield.stars",
   "skyfield.starScale",

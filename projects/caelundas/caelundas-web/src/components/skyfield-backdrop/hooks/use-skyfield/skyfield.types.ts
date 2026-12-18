@@ -6,17 +6,17 @@
 export interface ConstellationListing {
   /** The Latin name, such as `Ursa Major`. */
   name: string;
+  region: ConstellationRegion;
   zodiac: boolean;
 }
 
-/** Static listing for a planetary aspect offered in the Skyfield Lines menu. */
-export interface SkyfieldAspectListing {
-  angleDegrees: number;
-  glyph: string;
-  group: "major" | "minor";
-  name: string;
-  slug: string;
-}
+/** Astronomical sky region grouping for the 88 IAU constellations. */
+export type ConstellationRegion =
+  | "equatorial"
+  | "northern"
+  | "south-polar"
+  | "southern"
+  | "zodiac";
 
 /** Computed position of a celestial body returned by the skyfield query. */
 export interface SkyfieldBodyDetail {
@@ -37,6 +37,13 @@ export interface SkyfieldBodyListing {
   glyph: string;
   name: string;
   slug: string;
+}
+
+/** Live altitude, longitude, and zoom pose for the Skyfield camera preview. */
+export interface SkyfieldCameraPose {
+  altitudeDegrees: number;
+  longitudeDegrees: number;
+  zoom: number;
 }
 
 /** Constellation metadata returned by the skyfield query for hover cards. */
@@ -73,6 +80,21 @@ export interface SkyfieldFocusTarget {
   vFov: number;
 }
 
+/** Input target for building a skyfield hover card view. */
+export interface SkyfieldHoverCardTarget {
+  body?: SkyfieldBodyDetail | undefined;
+  constellation?: SkyfieldConstellationDetail | undefined;
+  star?:
+    | Readonly<
+        SkyfieldConstellationStarDetail & {
+          constellationName?: string | undefined;
+        }
+      >
+    | undefined;
+  x?: number | undefined;
+  y?: number | undefined;
+}
+
 /** Formatted display lines for a constellation, star, or body hover card. */
 export interface SkyfieldHoverCardView {
   footer?: string | undefined;
@@ -81,10 +103,41 @@ export interface SkyfieldHoverCardView {
   left: number;
   lineOne: string;
   lineTwo?: string | undefined;
-  stars: readonly { hipparcosNumber: number; magnitude: number }[];
+  stars: readonly {
+    hipparcosNumber: number;
+    magnitude: number;
+    name?: string | undefined;
+  }[];
   tags: readonly string[];
   title: string;
   top: number;
+}
+
+/** One sampled Skyfield ephemeris frame for constant-speed playback interpolation. */
+export interface SkyfieldPlaybackKeyframe {
+  aspectsMarkup: string;
+  bodies: readonly SkyfieldBodyDetail[];
+  timeMs: number;
+}
+
+/** Simulated time-per-second playback speeds for the Skyfield date range. */
+export type SkyfieldPlaybackSpeed =
+  | "1d"
+  | "1h"
+  | "1m"
+  | "3d"
+  | "6h"
+  | "7d"
+  | "15m";
+
+/** Reactive playback state advancing across the selected Skyfield date range. */
+export interface SkyfieldPlaybackState {
+  currentTimeMs: number;
+  loop: boolean;
+  playing: boolean;
+  rangeEndMs: number;
+  rangeStartMs: number;
+  speed: SkyfieldPlaybackSpeed;
 }
 
 /** Static listing for one tropical zodiac sign along the ecliptic. */

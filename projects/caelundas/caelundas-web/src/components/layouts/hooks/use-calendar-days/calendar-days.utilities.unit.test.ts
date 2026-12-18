@@ -76,10 +76,22 @@ describe("calendar days", () => {
       });
     });
 
-    it("stops a year from the anchor", () => {
+    it("stops a year from the anchor by default, and allows arbitrary spans when uncapped", () => {
       expect(getRangeDates(THURSDAY, "2030-01-01")).toStrictEqual({
         first: "2026-10-22",
         last: "2027-10-22",
+      });
+      expect(
+        getRangeDates(THURSDAY, "2030-01-01", Number.POSITIVE_INFINITY),
+      ).toStrictEqual({
+        first: "2026-10-22",
+        last: "2030-01-01",
+      });
+      expect(
+        getLayoutDays("skyfield", THURSDAY, { lastDay: "2030-01-01" }).visible,
+      ).toStrictEqual({
+        end: new Date("2030-01-02T00:00:00.000Z"),
+        start: new Date("2026-10-22T00:00:00.000Z"),
       });
     });
   });

@@ -78,11 +78,17 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
 
   // ♻️ Lifecycle
   useEffect(() => {
-    stateReference.current.pending = {
-      bottomAltitudeDegrees: settings.bottomAltitudeDegrees,
-      longitudeDegrees: settings.longitudeDegrees,
-      verticalFieldOfViewDegrees: settings.verticalFieldOfViewDegrees,
-    };
+    if (
+      stateReference.current.dragOrigin === null &&
+      stateReference.current.commitTimer === undefined
+    ) {
+      stateReference.current.pending = {
+        bottomAltitudeDegrees: settings.bottomAltitudeDegrees,
+        longitudeDegrees: settings.longitudeDegrees,
+        verticalFieldOfViewDegrees: settings.verticalFieldOfViewDegrees,
+      };
+    }
+
     const surface = surfaceReference.current;
     const listener = (event: WheelEvent): void => {
       handleWheelGesture(event, {

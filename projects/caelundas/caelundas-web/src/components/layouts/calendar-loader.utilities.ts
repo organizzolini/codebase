@@ -17,6 +17,7 @@ import {
 } from "../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.utilities";
 import { toSortLevels } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { readOpeningLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { publishSkyfieldFacets } from "../skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
 
 import { readCached } from "./components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-cache.utilities";
 import {
@@ -159,6 +160,8 @@ async function readBasics(linkSearch: CalendarSearch): Promise<{
       sort: toSortLevels(search.sort),
     }),
   ]);
+
+  publishSkyfieldFacets(facets);
 
   return { ...constants, anchor, chosen, facets, read, search, visible };
 }
