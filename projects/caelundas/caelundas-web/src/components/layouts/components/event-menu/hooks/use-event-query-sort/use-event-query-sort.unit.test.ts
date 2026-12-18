@@ -91,7 +91,7 @@ describe(useEventQuerySort, () => {
 
     expect(query.onSortChange).toHaveBeenCalledWith([
       { sortDirection: "ASC", sortKey: "END" },
-      { sortDirection: "ASC", sortKey: "TAG", tag: "tag-major" },
+      { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple_major" },
     ]);
   });
 });

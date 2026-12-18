@@ -1,5 +1,5 @@
 import { askedLinks, loadedKeys } from "./calendar-follow.constants";
-import { getCalendarReloadKey } from "./calendar-search.utilities";
+import { getCalendarReloadKey } from "./components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type {
   FollowOptions,
@@ -46,10 +46,6 @@ export async function readFollowing<TLoaded>(
   const firstLink = { key: getCalendarReloadKey(first), search: first };
 
   askedLinks.run = run;
-
-  if (!options.isPreload) {
-    loadedKeys.current = firstLink.key;
-  }
 
   try {
     const { link, outcome } = await readUntilCurrent(firstLink, options);

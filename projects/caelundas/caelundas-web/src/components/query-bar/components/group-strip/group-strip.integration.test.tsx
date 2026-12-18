@@ -52,9 +52,13 @@ function readGroupedTags(): string[] {
   return levels.flatMap((level) => level.tags ?? []);
 }
 
+const ALL_EVENTS = encodeURIComponent(
+  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
+);
+
 describe("the Group menu from the default", () => {
   it("stays open across every pick, from the first to the last", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01&filter=${ALL_EVENTS}`);
 
     const strip = await screen.findByTestId("group-strip");
 
@@ -70,14 +74,17 @@ describe("the Group menu from the default", () => {
     fireEvent.click(await waitFor(() => findRow("Transit")));
 
     await waitFor(() => {
-      expect(readGroupedTags()).toStrictEqual(["tag-transit"]);
+      expect(readGroupedTags()).toStrictEqual(["sign_transit_full"]);
     });
     await expectMenuOpen();
 
     fireEvent.click(findRow("Aries"));
 
     await waitFor(() => {
-      expect(readGroupedTags()).toStrictEqual(["tag-aries", "tag-transit"]);
+      expect(readGroupedTags()).toStrictEqual([
+        "sign_zodiac_aries",
+        "sign_transit_full",
+      ]);
     });
     await expectMenuOpen();
 
@@ -85,7 +92,7 @@ describe("the Group menu from the default", () => {
 
     fireEvent.click(findRow("Transit"));
     await waitFor(() => {
-      expect(readGroupedTags()).toStrictEqual(["tag-aries"]);
+      expect(readGroupedTags()).toStrictEqual(["sign_zodiac_aries"]);
     });
     fireEvent.click(findRow("Aries"));
 

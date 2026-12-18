@@ -4,8 +4,6 @@ import type {
   EventPageQuery,
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { ResolvedView } from "../../../query-bar/components/view-strip/view-strip.types";
 import type { EventsDataset, MetricsData } from "./events-api.types";
 
 // 🔐 Private Constants
@@ -29,14 +27,7 @@ export const responseSchema = z.object({
 // views, without reading any of them twice.
 export const CACHED_READS = 24;
 
-export const CONSTANTS_CACHE = new Map<
-  string,
-  Promise<{
-    dataset: EventsDataset | null;
-    defaultFilter: EventFilterQuery | undefined;
-    views: ResolvedView[];
-  }>
->();
+export const CONSTANTS_CACHE = new Map<string, Promise<EventsDataset | null>>();
 
 export const FACETS_CACHE = new Map<string, Promise<FacetFieldsFragment[]>>();
 

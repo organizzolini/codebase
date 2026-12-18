@@ -195,7 +195,10 @@ export class MetricsService {
 
     return {
       rows: this.rowsService.collectRows(
-        this.groupingService.tree(events, query.grouping, names),
+        this.groupingService.tree(events, query.grouping, {
+          keys: query.index.keyById,
+          names,
+        }),
         {
           index: query.index,
           levels: query.grouping.length,
@@ -296,7 +299,10 @@ export class MetricsService {
       grouping: this.groupingService.parse({ levels }),
       index,
       metrics: input.metrics,
-      tagRoot: input.tagRoot ?? null,
+      tagRoot:
+        input.tagRoot === null || input.tagRoot === undefined
+          ? null
+          : (index.idByKey.get(input.tagRoot) ?? ""),
     };
   }
 }

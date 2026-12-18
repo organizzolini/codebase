@@ -184,7 +184,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
     it("orders by the place of the tag an event carries, the rest last", async () => {
       expect.hasAssertions();
 
-      const tag = `tag:${base["planet"]?.id ?? ""}`;
+      const tag = `tag:${base["planet"]?.key ?? ""}`;
 
       await expect(order([{ sortKey: "TAG", tag }])).resolves.toStrictEqual([
         MARS_RETROGRADE,
@@ -199,6 +199,27 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
         SUN_ENTERS_ARIES,
         EQUINOX_WATCH,
         MARS_RETROGRADE,
+      ]);
+    });
+
+    it("orders by tag:aspect as before", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        order([{ sortKey: "TAG", tag: "tag:aspect" }]),
+      ).resolves.toStrictEqual([
+        MOON_CONJUNCT_MARS,
+        MARS_RETROGRADE,
+        SUN_ENTERS_ARIES,
+        EQUINOX_WATCH,
+      ]);
+      await expect(
+        order([{ sortDirection: "DESC", sortKey: "TAG", tag: "tag:aspect" }]),
+      ).resolves.toStrictEqual([
+        MARS_RETROGRADE,
+        SUN_ENTERS_ARIES,
+        EQUINOX_WATCH,
+        MOON_CONJUNCT_MARS,
       ]);
     });
 
@@ -322,7 +343,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
         }`,
         {
           filter: MARCH_FILTER,
-          sort: [{ sortKey: "TAG", tag: base["mars"]?.id }],
+          sort: [{ sortKey: "TAG", tag: base["mars"]?.key }],
         },
       );
 

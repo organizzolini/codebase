@@ -1,26 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  TAG_FIELD_PREFIX,
-  TAG_OPERATORS,
-} from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
+import { TAG_FIELD_PREFIX } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 import { VIEWS } from "./views.constants";
 
 import type { EventFilterRuleEntity } from "../filtering/modules/filterable/event-filter-rule.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-import type {
-  ResolveContext,
-  ResolvedView,
-  ViewGroup,
-  ViewRule,
-} from "./views.types";
+import type { ResolvedView, ViewGroup, ViewRule } from "./views.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Resolves the named views the calendar offers against the tags the data has.
+ * Builds the named views the calendar offers from their tag keys.
  */
 @Injectable()
 export class ViewsService {
@@ -35,111 +25,51 @@ export class ViewsService {
   // 🔏 Private Methods
 
   /**
-   * Resolves a group's rules and nested groups, dropping any with no matching tag.
+   * Builds a GraphQL filter group from a view group's rules and nested groups.
    */
-  private resolveGroup(
-    group: ViewGroup,
-    context: ResolveContext,
-  ): GraphQLData<EventFilterGroupEntity> | null {
+  private buildGroup(group: ViewGroup): GraphQLData<EventFilterGroupEntity> {
     const groups: GraphQLData<EventFilterGroupEntity>[] = [];
     const rules: GraphQLData<EventFilterRuleEntity>[] = [];
-    let dropped = false;
 
     for (const node of group.rules) {
-      const next =
-        "combinator" in node
-          ? this.resolveGroup(node, context)
-          : this.resolveRule(node, context.facets);
-
-      // Excluding a tag the data lacks excludes nothing, so it does not drop the view.
-      const isMissingExclusion =
-        !("combinator" in node) && node.operator === TAG_OPERATORS.isNoneOf;
-
-      if (next === null) {
-        dropped = dropped || !isMissingExclusion;
-      } else if ("combinator" in next) {
-        groups.push(next);
+      if ("combinator" in node) {
+        groups.push(this.buildGroup(node));
       } else {
-        rules.push(next);
+        rules.push(this.buildRule(node));
       }
-    }
-
-    // An "and" with a condition missing would keep more than it was written
-    // to, so it is left out whole; an "or" simply offers what is there.
-    if (
-      groups.length + rules.length === 0 ||
-      (dropped && group.combinator === EventFilterCombinator.AND)
-    ) {
-      return null;
     }
 
     return { combinator: group.combinator, groups, rules };
   }
 
   /**
-   * Resolves a rule to the data's tags for its paths, or `null` when none match.
+   * Builds a GraphQL filter rule from a view rule's root and tag keys.
    */
-  private resolveRule(
-    rule: ViewRule,
-    facets: readonly GraphQLData<EventFacetEntity>[],
-  ): GraphQLData<EventFilterRuleEntity> | null {
-    let facet: GraphQLData<EventFacetEntity> | undefined;
-
-    // Loops rather than callbacks, which would add a frame beneath every
-    // view's call stack.
-    for (const candidate of facets) {
-      if (candidate.name === rule.root) {
-        facet = candidate;
-        break;
-      }
-    }
-
-    if (facet === undefined) {
-      return null;
-    }
-
-    const tagIds: string[] = [];
-
-    for (const value of facet.values) {
-      if (rule.paths.includes(value.path)) {
-        tagIds.push(value.id);
-      }
-    }
-
-    if (tagIds.length === 0) {
-      return null;
-    }
-
+  private buildRule(rule: ViewRule): GraphQLData<EventFilterRuleEntity> {
     return {
       negated: false,
       operator: rule.operator,
-      path: [`${TAG_FIELD_PREFIX}${facet.id}`],
-      values: tagIds,
+      path: [`${TAG_FIELD_PREFIX}${rule.root}`],
+      values: [...rule.tags],
     };
   }
 
   // 🌎 Public Methods
 
   /**
-   * Resolves views in menu order, dropping any whose tags the data lacks.
+   * Builds every view in menu order from its tag keys.
    */
-  public resolve(
-    facets: readonly GraphQLData<EventFacetEntity>[],
-  ): ResolvedView[] {
+  public listViews(): ResolvedView[] {
     const resolved: ResolvedView[] = [];
 
     // A loop rather than a mapping callback keeps the call stacks shallow.
     for (const view of VIEWS) {
-      const filter = this.resolveGroup(view.filter, { facets });
-
-      if (filter !== null) {
-        resolved.push({
-          description: view.description,
-          filter,
-          id: view.id,
-          name: view.name,
-        });
-      }
+      resolved.push({
+        description: view.description,
+        filter: this.buildGroup(view.filter),
+        id: view.id,
+        name: view.name,
+      });
     }
 
     return resolved;

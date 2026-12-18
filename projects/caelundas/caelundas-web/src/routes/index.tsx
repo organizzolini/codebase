@@ -1,5 +1,6 @@
 import {
   createFileRoute,
+  redirect,
   useNavigate,
   useRouter,
 } from "@tanstack/react-router";
@@ -22,13 +23,13 @@ import { parseAllDayMode } from "../components/layouts/components/layout-calenda
 import { parseCalendarDate } from "../components/layouts/hooks/use-calendar-days/calendar-days.utilities";
 import { Layouts } from "../components/layouts/layouts";
 import { MetricCatalogProvider } from "../components/metric-catalog-provider/metric-catalog-provider";
-import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { useFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../components/query-bar/components/group-strip/hooks/use-group-query/use-group-query";
 import {
   answerReload,
   readFollowing,
-} from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
+} from "../components/query-bar/calendar-follow.utilities";
+import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { useFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../components/query-bar/components/group-strip/hooks/use-group-query/use-group-query";
 import {
   createEventGroupFields,
   validateCalendarSearch,
@@ -41,6 +42,7 @@ import {
 } from "../components/query-bar/components/page-strip/calendar-page-place.utilities";
 import { useSelectQuery } from "../components/query-bar/components/select-strip/hooks/use-select-query/use-select-query";
 import { useSortQuery } from "../components/query-bar/components/sort-strip/hooks/use-sort-query/use-sort-query";
+import { OPENING_VIEW_SEARCH } from "../components/query-bar/components/view-strip/view-strip.constants";
 import { useUnofferedTags } from "../components/query-bar/hooks/use-facet-tree/hooks/use-unoffered-tags/use-unoffered-tags";
 import { QueryBar } from "../components/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
@@ -52,7 +54,6 @@ import type { EventFilterQuery } from "../components/query-bar/components/filter
 import type { LayoutName } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { QuerySortLevel } from "../components/query-bar/components/sort-strip/sort-strip.types";
-import type { ResolvedView } from "../components/query-bar/components/view-strip/view-strip.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -66,6 +67,21 @@ import type { ReactNode } from "react";
 //
 // Later loads reload in the background, so the page stays up; search is read from the location, not loader dependencies.
 export const Route = createFileRoute("/")({
+  beforeLoad: ({ cause, search }) => {
+    if (
+      cause !== "stay" &&
+      search.filter === undefined &&
+      search.group === undefined &&
+      search.sort === undefined
+    ) {
+      redirect({
+        replace: true,
+        search: { ...search, ...OPENING_VIEW_SEARCH },
+        throw: true,
+        to: "/",
+      });
+    }
+  },
   component: IndexPage,
   errorComponent: IndexError,
   // The tab is named for the application, not for the project it is built in.
@@ -186,7 +202,6 @@ function IndexCalendar(
                       facets={loaded.facets}
                       layout={layout}
                       page={findPagePlace(loaded, layout)}
-                      views={loaded.views}
                     />
                   )}
                   firstPosition={firstPosition}
@@ -278,7 +293,7 @@ function IndexPage(): ReactNode {
   const loaded = Route.useLoaderData();
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isFetching = Route.useMatch({
-    select: (match) => match.isFetching !== false,
+    select: (match) => match.isFetching === "loader",
   });
   const { columns, filter, group, sort } = Route.useSearch({
     select: (search) => ({
@@ -371,10 +386,9 @@ function IndexQueryControls(
     facets: readonly FacetFieldsFragment[];
     layout: LayoutName;
     page: null | PageData;
-    views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { date, effectiveFilter, facets, layout, page, views } = properties;
+  const { date, effectiveFilter, facets, layout, page } = properties;
 
   return (
     <QueryBar
@@ -384,7 +398,6 @@ function IndexQueryControls(
       facets={facets}
       layout={layout}
       page={page}
-      views={views}
     />
   );
 }

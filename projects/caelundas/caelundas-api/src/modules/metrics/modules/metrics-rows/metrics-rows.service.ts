@@ -39,22 +39,25 @@ export class MetricsRowsService {
       slot: number;
     }>,
   ): MetricsRow[] {
-    if (node.key === null || typeof node.tagPath !== "string") {
+    const parentId =
+      node.key === null ? undefined : options.index.idByKey.get(node.key);
+
+    if (parentId === undefined || typeof node.tagPath !== "string") {
       return [];
     }
 
     const rows: MetricsRow[] = [];
 
-    for (const child of options.index.children.get(node.key) ?? []) {
+    for (const child of options.index.children.get(parentId) ?? []) {
       const events = node.events.filter((event) => event.allTagIds.has(child));
       const path = options.index.paths
         .get(child)
-        ?.find((candidate) => candidate.parentId === node.key);
+        ?.find((candidate) => candidate.parentId === parentId);
 
       if (events.length > 0 && path !== undefined) {
         rows.push({
           id: "",
-          key: child,
+          key: path.tagKey,
           label: path.name,
           parentId: node.id,
           path: path.path,

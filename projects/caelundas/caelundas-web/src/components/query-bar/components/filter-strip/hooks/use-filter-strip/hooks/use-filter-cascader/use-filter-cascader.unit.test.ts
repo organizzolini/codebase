@@ -256,9 +256,9 @@ describe(useFilterCascader, () => {
         id: "tag:sign",
         label: "Sign",
         options: [
-          { label: "Aries", value: "aries" },
-          { label: "Zodiac", value: "zodiac" },
-          { label: "Element", value: "element" },
+          { data: { depth: 0 }, label: "Zodiac", value: "zodiac" },
+          { data: { depth: 1 }, label: "Aries", value: "aries" },
+          { data: { depth: 1 }, label: "Element", value: "element" },
         ],
         type: "multiselect",
       },
@@ -280,11 +280,62 @@ describe(useFilterCascader, () => {
       });
     });
 
-    it("nests the zodiac's dimensions in the Sign root, and writes a rule with no default operator as blank", () => {
+    it("nests tag options generically from their data depths, including disambiguated names", () => {
+      const signFields = createEventFilterFields([
+        facet({
+          id: "sign",
+          name: "Sign",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "sign_transit",
+              name: "Transit",
+              path: "Transit",
+            }),
+            facetValue({
+              count: 2,
+              depth: 1,
+              id: "sign_zodiac",
+              name: "Zodiac",
+              path: "Zodiac",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "sign_zodiac_aries",
+              name: "Aries",
+              path: "Zodiac / Aries",
+            }),
+            facetValue({
+              count: 2,
+              depth: 2,
+              id: "sign_zodiac_polarity",
+              name: "Zodiac Polarity",
+              path: "Zodiac / Polarity",
+            }),
+          ],
+        }),
+      ]);
+      const sign = createFilterItems(signFields)[0]?.children?.[0];
+      const zodiac = sign?.children?.find((child) => child.label === "Zodiac");
+
+      expect(sign?.children?.map((child) => child.label)).toStrictEqual([
+        "Transit",
+        "Zodiac",
+      ]);
+      expect(zodiac?.children?.map((child) => child.label)).toStrictEqual([
+        "Aries",
+        "Zodiac Polarity",
+      ]);
+    });
+
+    it("nests depth-1 options under their parent and writes a rule with no default operator as blank", () => {
       const sign = createFilterItems(DESCRIBED)[0]?.children?.[0];
       const zodiac = sign?.children?.find((child) => child.label === "Zodiac");
 
       expect(zodiac?.children?.map((child) => child.label)).toStrictEqual([
+        "Aries",
         "Element",
       ]);
       expect(

@@ -33,7 +33,6 @@ describe(useFilterScope, () => {
         useFilterScope({
           effectiveFilter: undefined,
           facets: FACETS,
-          views: [],
         }),
       { wrapper },
     );
@@ -54,7 +53,6 @@ describe(useFilterScope, () => {
         useFilterScope({
           effectiveFilter: undefined,
           facets: FACETS,
-          views: [],
         }),
       { wrapper },
     );

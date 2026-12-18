@@ -7,6 +7,7 @@ import {
   POSITION_COLUMN_IDS,
   START_COLUMN_ID,
   TAG_PATH_SEPARATOR,
+  TAG_PREFIX,
 } from "../../../grouping/grouping.constants";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 
@@ -84,7 +85,9 @@ export class GroupingExtrasService {
       return [String(event.durationMinutes)];
     }
 
-    const prefix = reader.index.primary.get(column)?.path;
+    const id = reader.index.idByKey.get(column.replace(TAG_PREFIX, ""));
+    const prefix =
+      id === undefined ? undefined : reader.index.primary.get(id)?.path;
 
     if (prefix === undefined) {
       return [];
