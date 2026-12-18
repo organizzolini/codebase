@@ -16,6 +16,7 @@ import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_EVENTS_CACHE,
   CALENDAR_EVENTS_FRAGMENTS,
+  CALENDAR_NON_TAG_COLUMNS,
   DEFAULT_CAELUNDAS_API_URL,
   LEGACY_DURING_PREFIX,
   LEGACY_END_PREFIX,
@@ -114,14 +115,7 @@ function appendSelectionItems(
   toItem: (value: string) => SelectionItemInput | undefined,
   items: SelectionItemInput[],
 ): void {
-  const seen = new Set<string>();
-
-  for (const value of rawValues ?? []) {
-    if (seen.has(value)) {
-      continue;
-    }
-
-    seen.add(value);
+  for (const value of new Set(rawValues)) {
     const item = toItem(value);
 
     if (item !== undefined) {
@@ -187,6 +181,17 @@ function keepInCache(
 
     CALENDAR_EVENTS_CACHE.delete(oldest);
   }
+}
+
+/** Collects stripped tag keys from `select.tags` and non-base `extras.columns`. */
+function listSelectionTags(query: CalendarEventsInputQuery): string[] {
+  const extraTags = (query.extras?.columns ?? []).filter(
+    (column) => !CALENDAR_NON_TAG_COLUMNS.has(column),
+  );
+
+  return [...(query.select?.tags ?? []), ...extraTags]
+    .map((raw) => stripTagPrefix(raw))
+    .filter((tag) => tag.length > 0 && tag !== "*");
 }
 
 /** Normalizes legacy hyphenated `end-` / `during-` prefixes to underscore form. */
@@ -382,11 +387,9 @@ function toFilterRuleItem(rule: EventFilterRuleInput): FilterItemInput {
   const isLiteral =
     field === DERIVED_FIELD_IDS.text ||
     field === DERIVED_FIELD_IDS.durationMinutes;
-  const values = (rule.values ?? []).map((value) => {
-    const stripped = stripTagPrefix(value);
-
-    return isLiteral ? stripped : normalizePeriodPrefix(stripped);
-  });
+  const values = (rule.values ?? []).map((value) =>
+    isLiteral ? value : normalizePeriodPrefix(stripTagPrefix(value)),
+  );
 
   return {
     ...(field === undefined ? {} : { field }),
@@ -469,18 +472,13 @@ function toSelection(
   query: CalendarEventsInputQuery,
 ): SelectionItemInput[] | undefined {
   const items: SelectionItemInput[] = [];
-  const toTag = (raw: string): SelectionItemInput | undefined => {
-    const tag = stripTagPrefix(raw);
-
-    return tag.length > 0 && tag !== "*" ? { tag } : undefined;
-  };
 
   appendSelectionItems(
     query.select?.columns ?? query.extras?.columns,
     (column) => (CALENDAR_EVENT_COLUMNS.has(column) ? { column } : undefined),
     items,
   );
-  appendSelectionItems(query.select?.tags, toTag, items);
+  appendSelectionItems(listSelectionTags(query), (tag) => ({ tag }), items);
   appendSelectionItems(
     query.metrics ?? query.extras?.metrics,
     (metric) => (metric.length > 0 ? { metric } : undefined),

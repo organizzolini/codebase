@@ -120,7 +120,12 @@ describe("calendar events api", () => {
               {
                 filterOperator: "CONTAINS",
                 path: ["text"],
-                values: ["mars"],
+                values: ["tag:mars", "end-month"],
+              },
+              {
+                filterOperator: "GT",
+                path: ["duration-minutes"],
+                values: ["tag:60"],
               },
             ],
           },
@@ -129,7 +134,18 @@ describe("calendar events api", () => {
         filtering: [
           {
             combinator: "OR",
-            items: [{ field: "text", operator: "CONTAINS", values: ["mars"] }],
+            items: [
+              {
+                field: "text",
+                operator: "CONTAINS",
+                values: ["tag:mars", "end-month"],
+              },
+              {
+                field: "duration-minutes",
+                operator: "GT",
+                values: ["tag:60"],
+              },
+            ],
           },
         ],
       });
@@ -200,6 +216,24 @@ describe("calendar events api", () => {
         { tag: "aspect_simple" },
         { metric: "events" },
         { metric: "duration" },
+      ]);
+
+      expect(
+        toCalendarEventsInput({
+          extras: {
+            columns: ["name", "group", "number", "tag:body", "sign", "body"],
+            metrics: ["events"],
+          },
+          select: {
+            tags: ["tag:body", "aspect_simple"],
+          },
+        }).selection,
+      ).toStrictEqual([
+        { column: "name" },
+        { tag: "body" },
+        { tag: "aspect_simple" },
+        { tag: "sign" },
+        { metric: "events" },
       ]);
     });
 
@@ -396,6 +430,26 @@ describe("calendar events api", () => {
       const call = { pagination: { limit: 5, page: 1 } };
 
       await expect(readCalendarEvents([call])).rejects.toThrow("boom");
+      expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
+    });
+
+    it("rejects null alias results with a validation error instead of TypeError", async () => {
+      expect.hasAssertions();
+
+      stubFetch(Response.json({ data: { c0: null } }));
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const call = { pagination: { limit: 5, page: 1 } };
+      let caught: unknown;
+
+      try {
+        await readCalendarEvents([call]);
+      } catch (error) {
+        caught = error;
+      }
+
+      expect(caught).toBeInstanceOf(Error);
+      expect(caught).not.toBeInstanceOf(TypeError);
       expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
     });
   });

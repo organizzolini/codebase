@@ -6,13 +6,10 @@ import {
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
-import { orderFixtureEvents } from "./calendar-sort";
-
 import type {
   CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
   CalendarGroupFieldsFragment,
-  EventSortLevelInput,
   FilterItemInput,
   MetricValueFieldsFragment,
   SelectionItemInput,
@@ -138,6 +135,10 @@ export function answerCalendarEvents(
   const filtering = toList(variables.filtering);
   const grouping = toGroupingMatrix(variables.grouping);
   const sorting = toList(variables.sorting);
+
+  validateFiltering(filtering, tree);
+  validateGrouping(grouping, tree);
+
   const selection = parseSelection(toList(variables.selection), tree);
   const overlapDates = readOverlapDates(filtering);
   const filtered = events
@@ -360,12 +361,15 @@ function buildPeriodBuckets(
         const days = field.startsWith("during_")
           ? parseDuringKeyDays(key, overlapDates)
           : undefined;
+        const formattedInput = field.startsWith("during_")
+          ? key.slice(field.length + 1).replaceAll("_", "-")
+          : key;
 
         buckets.set(key, {
           ...(days === undefined ? {} : { days }),
           events: [event],
           key,
-          label: format === undefined ? key : format(key),
+          label: format === undefined ? key : format(formattedInput),
           rank: key,
         });
       } else if (existing.events.at(-1) !== event) {
@@ -692,29 +696,9 @@ function matchesFilterItem(
   }
 
   const field = item.field ?? "";
-
-  if (field.startsWith("tag:")) {
-    throw new Error(`Tag keys must not use the "tag:" prefix: "${field}".`);
-  }
-
   const operator = item.operator ?? "IS_ANY_OF";
   const values = item.values ?? [];
-  const normalizedField = normalizeField(field);
-  const isCalendarField =
-    CALENDAR_FIELD_IDS.has(field) || TIME_PERIOD_IDS.has(normalizedField);
   const isTagOperator = TAG_OPERATORS.has(operator);
-
-  if (!isCalendarField && isTagOperator) {
-    for (const value of values) {
-      if (value.startsWith("tag:")) {
-        throw new Error(`Tag keys must not use the "tag:" prefix: "${value}".`);
-      }
-    }
-  }
-
-  if (field.length > 0 && !isCalendarField) {
-    assertTagAllowed(field, tree, isTagOperator, values);
-  }
 
   let held = true;
 
@@ -837,6 +821,17 @@ function matchesTimeKey(event: FixtureEvent, rawKey: string): boolean {
     const day = key.slice("during_day_".length).replaceAll("_", "-");
 
     return endDay >= day && startDay <= day;
+  }
+
+  if (key.startsWith("during_week_")) {
+    const weekStart = key.slice("during_week_".length).replaceAll("_", "-");
+    const weekEnd = new Date(
+      Date.parse(`${weekStart}T00:00:00Z`) + 6 * 86_400_000,
+    )
+      .toISOString()
+      .slice(0, 10);
+
+    return endDay >= weekStart && startDay <= weekEnd;
   }
 
   if (key.startsWith("during_month_")) {
@@ -1063,7 +1058,7 @@ function normalizeField(field: string): string {
 }
 
 /**
- * Orders ungrouped events by `sorting` levels.
+ * Orders ungrouped events by `sorting` levels in declared priority order.
  */
 function orderUngroupedEvents(
   events: readonly FixtureEvent[],
@@ -1074,43 +1069,11 @@ function orderUngroupedEvents(
     return [...events];
   }
 
-  const legacySort: EventSortLevelInput[] = [];
-
-  for (const level of sorting) {
-    if (level.sortKey === "METRIC") {
-      legacySort.push({
-        metric: level.metric ?? null,
-        sortDirection: level.sortDirection ?? null,
-        sortKey: "METRIC",
-        tag: null,
-      });
-    }
-  }
-
-  const shaped = events.map((event) => ({
-    durationMinutes: Math.round(
-      (new Date(event.end).getTime() - new Date(event.start).getTime()) /
-        60_000,
-    ),
-    end: event.end,
-    groups: [],
-    id: event.id,
-    name: event.name,
-    note: event.note,
-    start: event.start,
-    startLocalDay: readLocalDay(event.start, event.timezone),
-    startLocalHour: Number(readLocalHour(event.start, event.timezone)),
-    tags: [],
-    timezone: event.timezone,
-  }));
-  const orderedIds = new Map(
-    orderFixtureEvents(shaped, legacySort).map((row, index) => [row.id, index]),
-  );
-
   return events.toSorted((left, right) => {
     for (const level of sorting) {
+      const sign = level.sortDirection === "DESC" ? -1 : 1;
+
       if (level.sortKey === "TAG" && typeof level.tag === "string") {
-        const sign = level.sortDirection === "DESC" ? -1 : 1;
         const leftPath = firstMatchingPath(left, tree, level.tag);
         const rightPath = firstMatchingPath(right, tree, level.tag);
 
@@ -1125,15 +1088,23 @@ function orderUngroupedEvents(
 
           return sign * NATURAL_COLLATOR.compare(leftPath, rightPath);
         }
+      } else if (level.sortKey === "METRIC") {
+        const metric = level.metric ?? "";
+        const first = readEventMetricValue(left, metric);
+        const second = readEventMetricValue(right, metric);
+
+        if (first !== undefined && second !== undefined && first !== second) {
+          return sign * (first < second ? -1 : 1);
+        }
       }
     }
 
-    return (orderedIds.get(left.id) ?? 0) - (orderedIds.get(right.id) ?? 0);
+    return 0;
   });
 }
 
 /**
- * Parses `during_day_YYYY_MM_DD` / `during_month_YYYY_MM` / `during_year_YYYY` to day bounds.
+ * Parses `during_day_YYYY_MM_DD` / `during_week_YYYY_MM_DD` / `during_month_YYYY_MM` / `during_year_YYYY` to day bounds.
  */
 function parseDuringKeyDays(
   key: string,
@@ -1145,6 +1116,15 @@ function parseDuringKeyDays(
     const day = key.slice("during_day_".length).replaceAll("_", "-");
 
     bounds = [day, day];
+  } else if (key.startsWith("during_week_")) {
+    const weekStart = key.slice("during_week_".length).replaceAll("_", "-");
+    const weekEnd = new Date(
+      Date.parse(`${weekStart}T00:00:00Z`) + 6 * 86_400_000,
+    )
+      .toISOString()
+      .slice(0, 10);
+
+    bounds = [weekStart, weekEnd];
   } else if (key.startsWith("during_month_")) {
     const month = key.slice("during_month_".length).replaceAll("_", "-");
 
@@ -1188,8 +1168,16 @@ function parseSelection(
         );
       }
 
-      if (!tree.byId.has(item.tag)) {
+      const tag = tree.byId.get(item.tag);
+
+      if (tag === undefined) {
         throw new Error(`Unknown tag "${item.tag}".`);
+      }
+
+      if ((tag.hiddenFrom ?? []).includes("select")) {
+        throw new Error(
+          `The tag ${item.tag} cannot be selected: its isSelectable flag is off.`,
+        );
       }
 
       tags.push(item.tag);
@@ -1234,6 +1222,27 @@ function readDerivedKeys(
           .slice(0, 10)
       ) {
         keys.push(`during_day_${day.replaceAll("-", "_")}`);
+      }
+
+      return keys;
+    }
+
+    if (period === "week") {
+      const startInstant = Date.parse(`${from}T00:00:00Z`);
+      const weekOffset = new Date(startInstant).getUTCDay() * 86_400_000;
+
+      for (
+        let weekStart = new Date(startInstant - weekOffset)
+          .toISOString()
+          .slice(0, 10);
+        from <= to && weekStart <= to;
+        weekStart = new Date(
+          Date.parse(`${weekStart}T00:00:00Z`) + 7 * 86_400_000,
+        )
+          .toISOString()
+          .slice(0, 10)
+      ) {
+        keys.push(`during_week_${weekStart.replaceAll("-", "_")}`);
       }
 
       return keys;
@@ -1340,6 +1349,35 @@ function readEdgeKey(
     }
     default: {
       return day.slice(0, 4);
+    }
+  }
+}
+
+/**
+ * Reads a sortable base metric value from one event.
+ */
+function readEventMetricValue(
+  event: FixtureEvent,
+  metric: string,
+): number | string | undefined {
+  switch (metric) {
+    case "duration": {
+      return Math.round(
+        (new Date(event.end).getTime() - new Date(event.start).getTime()) /
+          60_000,
+      );
+    }
+    case "end": {
+      return event.end;
+    }
+    case "name": {
+      return event.name;
+    }
+    case "start": {
+      return event.start;
+    }
+    default: {
+      return undefined;
     }
   }
 }
@@ -1538,4 +1576,104 @@ function toList<TItem extends object>(
   ): candidate is readonly TItem[] => Array.isArray(candidate);
 
   return isReadonlyArray(value) ? value : [value];
+}
+
+/**
+ * Validates every item in a `filtering` tree up front before iterating events.
+ */
+function validateFiltering(
+  items: readonly FilterItemInput[],
+  tree: CalendarApiTree,
+): void {
+  for (const item of items) {
+    validateFilterItem(item, tree);
+  }
+}
+
+/**
+ * Validates one `FilterItemInput` rule or nested group against tag flags and prefixes.
+ */
+function validateFilterItem(
+  item: FilterItemInput,
+  tree: CalendarApiTree,
+): void {
+  if (item.combinator !== undefined && item.combinator !== null) {
+    validateFiltering(item.items ?? [], tree);
+
+    return;
+  }
+
+  const field = item.field ?? "";
+
+  if (field.startsWith("tag:")) {
+    throw new Error(`Tag keys must not use the "tag:" prefix: "${field}".`);
+  }
+
+  const operator = item.operator ?? "IS_ANY_OF";
+  const values = item.values ?? [];
+  const isCalendarField = CALENDAR_FIELD_IDS.has(field);
+  const isPeriodField = TIME_PERIOD_IDS.has(normalizeField(field));
+  const isTagOperator = TAG_OPERATORS.has(operator);
+
+  if (!isCalendarField && isTagOperator) {
+    for (const value of values) {
+      if (value.startsWith("tag:")) {
+        throw new Error(`Tag keys must not use the "tag:" prefix: "${value}".`);
+      }
+    }
+  }
+
+  if (field.length > 0 && !isCalendarField && !isPeriodField) {
+    assertTagAllowed(field, tree, isTagOperator, values);
+  }
+
+  if (!isCalendarField && !isPeriodField && isTagOperator) {
+    for (const value of values) {
+      const tag = tree.byId.get(value);
+
+      if (tag !== undefined && !isFilterOrGroupAllowed(tag)) {
+        throw new Error(
+          `The tag ${value} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
+        );
+      }
+    }
+  }
+}
+
+/**
+ * Validates every level in `grouping` against prefixes, existence, and `isGroupable`.
+ */
+function validateGrouping(
+  grouping: readonly (readonly string[])[],
+  tree: CalendarApiTree,
+): void {
+  for (const level of grouping) {
+    if (level.length === 0) {
+      throw new Error(
+        "A grouping level must contain at least one tag or time key.",
+      );
+    }
+
+    for (const entry of level) {
+      if (entry.startsWith("tag:")) {
+        throw new Error(`Tag keys must not use the "tag:" prefix: "${entry}".`);
+      }
+
+      if (TIME_PERIOD_IDS.has(normalizeField(entry)) || isTimeKey(entry)) {
+        continue;
+      }
+
+      const tag = tree.byId.get(entry);
+
+      if (tag === undefined) {
+        throw new Error(`Unknown grouping entry "${entry}".`);
+      }
+
+      if ((tag.hiddenFrom ?? []).includes("group")) {
+        throw new Error(
+          `The tag ${entry} cannot be grouped by: its isGroupable flag is off.`,
+        );
+      }
+    }
+  }
 }

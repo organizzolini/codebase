@@ -419,5 +419,285 @@ describe("events api", () => {
         },
       ]),
     ).rejects.toThrow("isFilterable and isGroupable flags are off");
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2020-01-01", "2020-01-02"],
+            },
+            {
+              field: "hidden_tag",
+              operator: "IS_ANY_OF",
+              values: ["hidden_tag"],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow("isFilterable and isGroupable flags are off");
+  });
+
+  it("validates filtering, grouping, and selection rules up front even on empty event sets", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi({
+      events: [],
+      tags: [
+        ...FIXTURE_TAGS,
+        {
+          hiddenFrom: ["filter", "group"],
+          id: "hidden_filter_tag",
+          name: "Hidden Filter",
+          parentId: null,
+        },
+        {
+          hiddenFrom: ["group"],
+          id: "no_group_tag",
+          name: "No Group",
+          parentId: null,
+        },
+        {
+          hiddenFrom: ["select"],
+          id: "no_select_tag",
+          name: "No Select",
+          parentId: null,
+        },
+      ],
+    });
+
+    // Finding 1: blocked field, blocked value on empty-field rule, tag: prefix, and unknown tag on empty events
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2020-01-01", "2020-01-02"],
+            },
+            {
+              field: "hidden_filter_tag",
+              operator: "IS_ANY_OF",
+              values: ["hidden_filter_tag"],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow("isFilterable and isGroupable flags are off");
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              operator: "IS_ANY_OF",
+              values: ["hidden_filter_tag"],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow(
+      "The tag hidden_filter_tag cannot be filtered by: its isFilterable and isGroupable flags are off.",
+    );
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "tag:body",
+              operator: "IS_ANY_OF",
+              values: ["body_planet_mars"],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "body",
+              operator: "IS_ANY_OF",
+              values: ["tag:body_planet_mars"],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              combinator: "OR",
+              items: [
+                {
+                  field: "hidden_filter_tag",
+                  operator: "IS_ANY_OF",
+                  values: ["hidden_filter_tag"],
+                },
+              ],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow("isFilterable and isGroupable flags are off");
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "text",
+              operator: "CONTAINS",
+              values: ["tag:mars"],
+            },
+          ],
+        },
+      ]),
+    ).resolves.toHaveLength(1);
+
+    await expect(
+      readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "unknown_tag",
+              operator: "IS_ANY_OF",
+              values: ["unknown_tag"],
+            },
+          ],
+        },
+      ]),
+    ).rejects.toThrow('Unknown tag "unknown_tag"');
+
+    // Finding 2: grouping validates every level (empty level, tag: prefix, unknown tag, isGroupable)
+    await expect(
+      readCalendarEvents([{ grouping: [["body"], []] }]),
+    ).rejects.toThrow("at least one");
+
+    await expect(
+      readCalendarEvents([{ grouping: [["body"], ["tag:sign"]] }]),
+    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+
+    await expect(
+      readCalendarEvents([{ grouping: [["body"], ["unknown_group_tag"]] }]),
+    ).rejects.toThrow('Unknown grouping entry "unknown_group_tag"');
+
+    await expect(
+      readCalendarEvents([{ grouping: [["body"], ["no_group_tag"]] }]),
+    ).rejects.toThrow(
+      "The tag no_group_tag cannot be grouped by: its isGroupable flag is off.",
+    );
+
+    // Finding 2: selection validates tag: prefix, unknown tag, and isSelectable
+    await expect(
+      readCalendarEvents([{ selection: [{ tag: "tag:body" }] }]),
+    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+
+    await expect(
+      readCalendarEvents([{ selection: [{ tag: "unknown_select_tag" }] }]),
+    ).rejects.toThrow('Unknown tag "unknown_select_tag"');
+
+    await expect(
+      readCalendarEvents([{ selection: [{ tag: "no_select_tag" }] }]),
+    ).rejects.toThrow(
+      "The tag no_select_tag cannot be selected: its isSelectable flag is off.",
+    );
+  });
+
+  it("groups and filters by during_week and preserves mixed METRIC + TAG sort priority", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    // Finding 3: during_week grouping emits Sunday-anchored keys and filtering matches overlapping weeks
+    const [weekGroups, weekFiltered, metricThenTag, tagThenMetric] =
+      await readCalendarEvents([
+        {
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-03-01", "2026-03-31"],
+            },
+          ],
+          grouping: [["during_week"]],
+          selection: [{ metric: "events" }],
+        },
+        {
+          filtering: [
+            {
+              field: "during_week",
+              operator: "HAS_ANY_OF",
+              values: ["during_week_2026_03_01"],
+            },
+          ],
+        },
+        // Finding 7: METRIC precedes TAG -> Mercury Retrograde (long duration) sorts before instant events
+        {
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-03-01", "2026-03-31"],
+            },
+          ],
+          sorting: [
+            { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
+            { sortDirection: "ASC", sortKey: "TAG", tag: "body" },
+          ],
+        },
+        // TAG precedes METRIC -> body tag ASC sorts Sun/Mars/Mercury/Venus order first
+        {
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-03-01", "2026-03-31"],
+            },
+          ],
+          sorting: [
+            { sortDirection: "ASC", sortKey: "TAG", tag: "body" },
+            { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
+          ],
+        },
+      ]);
+
+    expect(weekGroups?.groupPage?.nodes.map((node) => node.key)).toStrictEqual([
+      "during_week_2026_03_01",
+      "during_week_2026_03_08",
+      "during_week_2026_03_15",
+      "during_week_2026_03_22",
+    ]);
+    expect(weekGroups?.groupPage?.nodes[0]?.label).toBe(
+      "Week of March 1, 2026",
+    );
+    expect(
+      weekFiltered?.eventPage?.events.map((event) => event.id),
+    ).toStrictEqual(["event-mercury-retrograde", "event-mars-conjunct-venus"]);
+    expect(
+      metricThenTag?.eventPage?.events.map((event) => event.id),
+    ).toStrictEqual([
+      "event-mercury-retrograde",
+      "event-mars-conjunct-venus",
+      "event-sun-ingress-aries",
+      "event-venus-ingress-aries",
+    ]);
+    expect(
+      tagThenMetric?.eventPage?.events.map((event) => event.id),
+    ).toStrictEqual([
+      "event-mars-conjunct-venus",
+      "event-mercury-retrograde",
+      "event-sun-ingress-aries",
+      "event-venus-ingress-aries",
+    ]);
   });
 });

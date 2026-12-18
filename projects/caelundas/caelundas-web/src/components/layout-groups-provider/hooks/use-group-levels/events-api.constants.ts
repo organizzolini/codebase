@@ -36,7 +36,10 @@ export const responseSchema = z.object({
  */
 export const batchedCalendarEventsSchema = z.record(
   z.string(),
-  z.custom<CalendarEventsResultFieldsFragment>(),
+  z.custom<CalendarEventsResultFieldsFragment>(
+    (value: unknown): value is CalendarEventsResultFieldsFragment =>
+      typeof value === "object" && value !== null,
+  ),
 );
 
 /**
@@ -47,6 +50,15 @@ export const CALENDAR_EVENT_COLUMNS = new Set([
   "end",
   "name",
   "start",
+]);
+
+/**
+ * Columns excluded when mapping `extras.columns` entries to tag selection.
+ */
+export const CALENDAR_NON_TAG_COLUMNS = new Set([
+  ...CALENDAR_EVENT_COLUMNS,
+  "group",
+  "number",
 ]);
 
 /**
