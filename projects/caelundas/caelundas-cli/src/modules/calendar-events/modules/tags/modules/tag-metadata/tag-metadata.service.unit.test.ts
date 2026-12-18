@@ -82,6 +82,18 @@ describe(TagMetadataService, () => {
         isSelectable: true,
         isSortable: false,
       });
+
+      for (const marker of ["Mercurian", "Venusian", "Martian"]) {
+        expect(
+          subject.tagMenuFlags(["Planetary", "Synodic", marker]),
+        ).toStrictEqual({
+          isDefaultGroup: true,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: false,
+        });
+      }
     });
 
     it("offers a header no event carries in Group and Sort alone", () => {
