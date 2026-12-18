@@ -143,21 +143,27 @@ describe(GroupingTreeService, () => {
 
       const tree = service.buildGroupTree(
         [
-          event("a", [[derivedKey("2026-03")], [derivedKey("2026-03-04")]]),
-          event("b", [[derivedKey("2026-03")], [derivedKey("2026-03-02")]]),
+          event("a", [
+            [derivedKey("month_2026_03")],
+            [derivedKey("day_2026_03_04")],
+          ]),
+          event("b", [
+            [derivedKey("month_2026_03")],
+            [derivedKey("day_2026_03_02")],
+          ]),
         ],
         [level("month"), level("day")],
         TREE_LABELS,
       );
 
-      expect(ids(tree)).toStrictEqual(["/0:2026-03"]);
+      expect(ids(tree)).toStrictEqual(["/0:month_2026_03"]);
       expect(ids(tree[0]?.children ?? [])).toStrictEqual([
-        "/0:2026-03/1:2026-03-02",
-        "/0:2026-03/1:2026-03-04",
+        "/0:month_2026_03/1:day_2026_03_02",
+        "/0:month_2026_03/1:day_2026_03_04",
       ]);
       expect(tree[0]?.children[0]).toMatchObject({
         label: "Monday, March 2, 2026",
-        rank: "2026-03-02",
+        rank: "day_2026_03_02",
       });
     });
 
@@ -317,13 +323,16 @@ describe(GroupingTreeService, () => {
   });
 
   describe("days", () => {
-    const MONTHS = [derivedKey("2026-03"), derivedKey("2026-04")];
+    const MONTHS = [
+      derivedKey("during_month_2026_03"),
+      derivedKey("during_month_2026_04"),
+    ];
     const DAYS = [
-      "2026-03-30",
-      "2026-03-31",
-      "2026-04-01",
-      "2026-04-02",
-      "2026-04-03",
+      "during_day_2026_03_30",
+      "during_day_2026_03_31",
+      "during_day_2026_04_01",
+      "during_day_2026_04_02",
+      "during_day_2026_04_03",
     ].map((key) => derivedKey(key));
 
     it("holds only the parent period's days under it, with each day's id unchanged", () => {
@@ -331,22 +340,23 @@ describe(GroupingTreeService, () => {
 
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, DAYS])],
-        [level("during-month"), level("during-day")],
+        [level("during_month"), level("during_day")],
         TREE_LABELS,
       );
 
-      expect(under(tree, "2026-03").map(({ key }) => key)).toStrictEqual([
-        "2026-03-30",
-        "2026-03-31",
+      expect(
+        under(tree, "during_month_2026_03").map(({ key }) => key),
+      ).toStrictEqual(["during_day_2026_03_30", "during_day_2026_03_31"]);
+      expect(
+        under(tree, "during_month_2026_04").map(({ key }) => key),
+      ).toStrictEqual([
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+        "during_day_2026_04_03",
       ]);
-      expect(under(tree, "2026-04").map(({ key }) => key)).toStrictEqual([
-        "2026-04-01",
-        "2026-04-02",
-        "2026-04-03",
-      ]);
-      expect(ids(under(tree, "2026-03"))).toStrictEqual([
-        "/0:2026-03/1:2026-03-30",
-        "/0:2026-03/1:2026-03-31",
+      expect(ids(under(tree, "during_month_2026_03"))).toStrictEqual([
+        "/0:during_month_2026_03/1:during_day_2026_03_30",
+        "/0:during_month_2026_03/1:during_day_2026_03_31",
       ]);
     });
 
@@ -355,7 +365,7 @@ describe(GroupingTreeService, () => {
 
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, DAYS])],
-        [level("during-month"), level("during-day")],
+        [level("during_month"), level("during_day")],
         TREE_LABELS,
       );
 
@@ -363,7 +373,7 @@ describe(GroupingTreeService, () => {
         ["2026-03-01", "2026-03-31"],
         ["2026-04-01", "2026-04-30"],
       ]);
-      expect(under(tree, "2026-03")[0]?.days).toStrictEqual([
+      expect(under(tree, "during_month_2026_03")[0]?.days).toStrictEqual([
         "2026-03-30",
         "2026-03-30",
       ]);
@@ -373,13 +383,15 @@ describe(GroupingTreeService, () => {
       expect.hasAssertions();
 
       const tree = service.buildGroupTree(
-        [event("a", [MONTHS, [derivedKey("2026-03-29")]])],
-        [level("during-month"), level("during-week")],
+        [event("a", [MONTHS, [derivedKey("during_week_2026_03_29")]])],
+        [level("during_month"), level("during_week")],
         TREE_LABELS,
       );
 
       expect(
-        under(tree, "2026-04").find(({ key }) => key === "2026-03-29")?.days,
+        under(tree, "during_month_2026_04").find(
+          ({ key }) => key === "during_week_2026_03_29",
+        )?.days,
       ).toStrictEqual(["2026-04-01", "2026-04-04"]);
     });
 
@@ -389,16 +401,24 @@ describe(GroupingTreeService, () => {
       const mars = tagKey("mars", "Planet / Mars");
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, [mars], DAYS])],
-        [level("during-month"), level("tag:planet"), level("during-day")],
+        [level("during_month"), level("tag:planet"), level("during_day")],
         TREE_LABELS,
       );
 
       expect(
-        under(under(tree, "2026-04"), "mars").map(({ key }) => key),
-      ).toStrictEqual(["2026-04-01", "2026-04-02", "2026-04-03"]);
+        under(under(tree, "during_month_2026_04"), "mars").map(
+          ({ key }) => key,
+        ),
+      ).toStrictEqual([
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+        "during_day_2026_04_03",
+      ]);
       expect(
-        under(under(tree, "2026-03"), "mars").map(({ key }) => key),
-      ).toStrictEqual(["2026-03-30", "2026-03-31"]);
+        under(under(tree, "during_month_2026_03"), "mars").map(
+          ({ key }) => key,
+        ),
+      ).toStrictEqual(["during_day_2026_03_30", "during_day_2026_03_31"]);
     });
 
     it("lists every day a Start group's event covers, those past the Start month included, as intended", () => {
@@ -407,21 +427,24 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [
           event("a", [
-            [derivedKey("2026-01")],
-            ["2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02"].map(
-              (key) => derivedKey(key),
-            ),
+            [derivedKey("month_2026_01")],
+            [
+              "during_day_2026_01_30",
+              "during_day_2026_01_31",
+              "during_day_2026_02_01",
+              "during_day_2026_02_02",
+            ].map((key) => derivedKey(key)),
           ]),
         ],
-        [level("month"), level("during-day")],
+        [level("month"), level("during_day")],
         TREE_LABELS,
       );
 
-      expect(under(tree, "2026-01").map(({ key }) => key)).toStrictEqual([
-        "2026-01-30",
-        "2026-01-31",
-        "2026-02-01",
-        "2026-02-02",
+      expect(under(tree, "month_2026_01").map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_01_30",
+        "during_day_2026_01_31",
+        "during_day_2026_02_01",
+        "during_day_2026_02_02",
       ]);
     });
 

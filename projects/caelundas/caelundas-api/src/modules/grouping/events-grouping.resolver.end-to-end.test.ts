@@ -181,13 +181,13 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(derive("year")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "2026",
-        [MARS_RETROGRADE]: "2026",
-        [MOON_CONJUNCT_MARS]: "2026",
-        [SUN_ENTERS_ARIES]: "2026",
+        [EQUINOX_WATCH]: "year_2026",
+        [MARS_RETROGRADE]: "year_2026",
+        [MOON_CONJUNCT_MARS]: "year_2026",
+        [SUN_ENTERS_ARIES]: "year_2026",
       });
       await expect(derive("month")).resolves.toMatchObject({
-        [MARS_RETROGRADE]: "2026-03",
+        [MARS_RETROGRADE]: "month_2026_03",
       });
     });
 
@@ -196,10 +196,10 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
 
       // 03:30 UTC on the 5th is still the evening of the 4th in New York.
       await expect(derive("day")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "2026-03-20",
-        [MARS_RETROGRADE]: "2026-03-04",
-        [MOON_CONJUNCT_MARS]: "2026-03-10",
-        [SUN_ENTERS_ARIES]: "2026-03-20",
+        [EQUINOX_WATCH]: "day_2026_03_20",
+        [MARS_RETROGRADE]: "day_2026_03_04",
+        [MOON_CONJUNCT_MARS]: "day_2026_03_10",
+        [SUN_ENTERS_ARIES]: "day_2026_03_20",
       });
     });
 
@@ -207,10 +207,10 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(derive("week")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "2026-03-15",
-        [MARS_RETROGRADE]: "2026-03-01",
-        [MOON_CONJUNCT_MARS]: "2026-03-08",
-        [SUN_ENTERS_ARIES]: "2026-03-15",
+        [EQUINOX_WATCH]: "week_2026_03_15",
+        [MARS_RETROGRADE]: "week_2026_03_01",
+        [MOON_CONJUNCT_MARS]: "week_2026_03_08",
+        [SUN_ENTERS_ARIES]: "week_2026_03_15",
       });
     });
 
@@ -218,23 +218,23 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(derive("weekday")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "5",
-        [MARS_RETROGRADE]: "3",
-        [MOON_CONJUNCT_MARS]: "2",
-        [SUN_ENTERS_ARIES]: "5",
+        [EQUINOX_WATCH]: "weekday_5",
+        [MARS_RETROGRADE]: "weekday_3",
+        [MOON_CONJUNCT_MARS]: "weekday_2",
+        [SUN_ENTERS_ARIES]: "weekday_5",
       });
       await expect(derive("hour")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "22",
-        [MARS_RETROGRADE]: "22",
-        [MOON_CONJUNCT_MARS]: "08",
-        [SUN_ENTERS_ARIES]: "05",
+        [EQUINOX_WATCH]: "hour_22",
+        [MARS_RETROGRADE]: "hour_22",
+        [MOON_CONJUNCT_MARS]: "hour_08",
+        [SUN_ENTERS_ARIES]: "hour_05",
       });
     });
 
     it("puts an event under every day it covers for a During field, in the dates asked for", async () => {
       expect.hasAssertions();
 
-      const grouped = await group([{ field: "during-day" }], {
+      const grouped = await group([{ field: "during_day" }], {
         span: dateFilter("2026-04-01", "2026-04-30"),
       });
       const clipped = await group([{ field: "during-day" }], {
@@ -242,10 +242,20 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       });
 
       expect(keysOf(grouped[WORK_WEEK])).toStrictEqual([
-        ["2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10"],
+        [
+          "during_day_2026_04_06",
+          "during_day_2026_04_07",
+          "during_day_2026_04_08",
+          "during_day_2026_04_09",
+          "during_day_2026_04_10",
+        ],
       ]);
       expect(keysOf(clipped[WORK_WEEK])).toStrictEqual([
-        ["2026-04-08", "2026-04-09", "2026-04-10"],
+        [
+          "during_day_2026_04_08",
+          "during_day_2026_04_09",
+          "during_day_2026_04_10",
+        ],
       ]);
     });
 
@@ -254,35 +264,35 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
 
       // Mars Retrograde starts at 22:30 on the 4th in New York and ends at
       // midnight, the 5th; Equinox Watch ends at midnight, the 21st, in London.
-      await expect(derive("end-day")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "2026-03-21",
-        [MARS_RETROGRADE]: "2026-03-05",
-        [MOON_CONJUNCT_MARS]: "2026-03-10",
-        [SUN_ENTERS_ARIES]: "2026-03-20",
+      await expect(derive("end_day")).resolves.toStrictEqual({
+        [EQUINOX_WATCH]: "end_day_2026_03_21",
+        [MARS_RETROGRADE]: "end_day_2026_03_05",
+        [MOON_CONJUNCT_MARS]: "end_day_2026_03_10",
+        [SUN_ENTERS_ARIES]: "end_day_2026_03_20",
       });
-      await expect(derive("end-week")).resolves.toMatchObject({
-        [EQUINOX_WATCH]: "2026-03-15",
-        [MARS_RETROGRADE]: "2026-03-01",
+      await expect(derive("end_week")).resolves.toMatchObject({
+        [EQUINOX_WATCH]: "end_week_2026_03_15",
+        [MARS_RETROGRADE]: "end_week_2026_03_01",
       });
       await expect(derive("end-month")).resolves.toMatchObject({
-        [MARS_RETROGRADE]: "2026-03",
+        [MARS_RETROGRADE]: "end_month_2026_03",
       });
     });
 
     it("reads the end weekday and hour, an instant's end being its start", async () => {
       expect.hasAssertions();
 
-      await expect(derive("end-weekday")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "6",
-        [MARS_RETROGRADE]: "4",
-        [MOON_CONJUNCT_MARS]: "2",
-        [SUN_ENTERS_ARIES]: "5",
+      await expect(derive("end_weekday")).resolves.toStrictEqual({
+        [EQUINOX_WATCH]: "end_weekday_6",
+        [MARS_RETROGRADE]: "end_weekday_4",
+        [MOON_CONJUNCT_MARS]: "end_weekday_2",
+        [SUN_ENTERS_ARIES]: "end_weekday_5",
       });
-      await expect(derive("end-hour")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "00",
-        [MARS_RETROGRADE]: "00",
-        [MOON_CONJUNCT_MARS]: "08",
-        [SUN_ENTERS_ARIES]: "05",
+      await expect(derive("end_hour")).resolves.toStrictEqual({
+        [EQUINOX_WATCH]: "end_hour_00",
+        [MARS_RETROGRADE]: "end_hour_00",
+        [MOON_CONJUNCT_MARS]: "end_hour_08",
+        [SUN_ENTERS_ARIES]: "end_hour_05",
       });
     });
 
@@ -290,10 +300,10 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(derive("duration")).resolves.toStrictEqual({
-        [EQUINOX_WATCH]: "hours",
-        [MARS_RETROGRADE]: "hours",
-        [MOON_CONJUNCT_MARS]: "instant",
-        [SUN_ENTERS_ARIES]: "instant",
+        [EQUINOX_WATCH]: "duration_hours",
+        [MARS_RETROGRADE]: "duration_hours",
+        [MOON_CONJUNCT_MARS]: "duration_instant",
+        [SUN_ENTERS_ARIES]: "duration_instant",
       });
     });
 
@@ -303,7 +313,7 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       const grouped = await group([{ field: "year" }]);
 
       expect(grouped[MARS_RETROGRADE]).toStrictEqual([
-        [{ key: "2026", label: null, path: null }],
+        [{ key: "year_2026", label: null, path: null }],
       ]);
     });
   });
@@ -503,8 +513,8 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
 
       expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([
         [keyOf("mars")],
-        ["2026-03"],
-        ["22"],
+        ["month_2026_03"],
+        ["hour_22"],
       ]);
     });
 
@@ -513,7 +523,10 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
 
       const grouped = await group([{ field: "nonsense" }, { field: "year" }]);
 
-      expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([[], ["2026"]]);
+      expect(keysOf(grouped[MARS_RETROGRADE])).toStrictEqual([
+        [],
+        ["year_2026"],
+      ]);
     });
 
     it("reads the keys of the events a filter keeps, with the filter's parameters bound first", async () => {
@@ -539,7 +552,7 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect(Object.keys(grouped).toSorted()).toStrictEqual(
         [MARS_RETROGRADE, MOON_CONJUNCT_MARS].toSorted(),
       );
-      expect(keysOf(grouped[MARS_RETROGRADE])[1]).toStrictEqual(["3"]);
+      expect(keysOf(grouped[MARS_RETROGRADE])[1]).toStrictEqual(["weekday_3"]);
     });
 
     it("refuses more than sixteen levels of grouping, a color level aside", async () => {

@@ -13,10 +13,10 @@ export const FACTS_FIELDS = ["day", "month", "week", "year"] as const;
 
 /** SQL over a day `p.day` writing the key of each calendar field a group reads. */
 export const FACTS_KEYS: Record<(typeof FACTS_FIELDS)[number], string> = {
-  day: "cast(p.day as text)",
-  month: "left(cast(p.day as text), 7)",
-  week: "cast(p.day - cast(extract(dow from p.day) as integer) as text)",
-  year: "left(cast(p.day as text), 4)",
+  day: "'day_' || replace(cast(p.day as text), '-', '_')",
+  month: "'month_' || replace(left(cast(p.day as text), 7), '-', '_')",
+  week: "'week_' || replace(cast(p.day - cast(extract(dow from p.day) as integer) as text), '-', '_')",
+  year: "'year_' || left(cast(p.day as text), 4)",
 };
 
 /** What an operator of an expression tree becomes in SQL, its operands filled in; a zero divisor reads none. */

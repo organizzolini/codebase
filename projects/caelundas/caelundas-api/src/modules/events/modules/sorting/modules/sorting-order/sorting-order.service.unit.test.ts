@@ -414,7 +414,11 @@ describe(SortingOrderService, () => {
           new NaturalOrderService(),
           new GroupingPeriodsService(),
         ).buildGroupTree(
-          [...derived("2026-03"), ...derived("2026-04"), ...derived("2026-01")],
+          [
+            ...derived("month_2026_03"),
+            ...derived("month_2026_04"),
+            ...derived("month_2026_01"),
+          ],
           [{ field: "month", tags: [] }],
           {
             format: (field, key) =>

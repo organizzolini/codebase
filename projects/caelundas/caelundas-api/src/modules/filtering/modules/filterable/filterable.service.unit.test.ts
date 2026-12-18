@@ -644,4 +644,77 @@ describe(FilterableService, () => {
       },
     ]);
   });
+
+  it("accepts time keys and period roots while rejecting blocked real tags on an empty path", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        flags: { isFilterable: false, isGroupable: false },
+        id: "0199b1a0-0000-7000-8000-000000000099",
+        key: "no_filter",
+        name: "Hidden",
+      },
+    ]);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: [],
+              values: [
+                "month_2026_03",
+                "end_month_2026_03",
+                "during_month_2026_03",
+              ],
+            },
+            {
+              filterOperator: "has_any_of",
+              path: ["month"],
+              values: ["month_2026_03"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toStrictEqual({
+      combinator: "and",
+      groups: [],
+      rules: [
+        {
+          filterOperator: "has_any_of",
+          path: [],
+          values: [
+            "month_2026_03",
+            "end_month_2026_03",
+            "during_month_2026_03",
+          ],
+        },
+        {
+          filterOperator: "has_any_of",
+          path: ["month"],
+          values: ["month_2026_03"],
+        },
+      ],
+    });
+
+    expect(() =>
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: [],
+              values: ["no_filter"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toThrow(/no_filter.*isFilterable.*isGroupable/u);
+  });
 });

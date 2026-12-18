@@ -78,6 +78,15 @@ describe(GroupableService, () => {
           { depth: 2, field: "tag:*" },
           { field: "day" },
           {
+            field: "month",
+            tags: [
+              "month_2026_03",
+              "end_month_2026_04",
+              "end-month",
+              "during-day",
+            ],
+          },
+          {
             field: "tag:root",
             tags: ["root_kept", "sign_zodiac_nowhere"],
           },
@@ -92,6 +101,15 @@ describe(GroupableService, () => {
         { field: `tag:${rootId}`, parent: "" },
         { depth: 2, field: "tag:*" },
         { field: "day" },
+        {
+          field: "month",
+          tags: [
+            "month_2026_03",
+            "end_month_2026_04",
+            "end-month",
+            "during-day",
+          ],
+        },
         { field: `tag:${rootId}`, tags: [keptId, ""] },
         { field: `tag:${hiddenId}`, tags: [keptId] },
       ],

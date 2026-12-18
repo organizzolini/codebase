@@ -433,7 +433,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS, SUN_ENTERS_ARIES]);
     });
 
-    it("keeps instants or durations by temporality", async () => {
+    it("ignores the removed temporality calendar field and reads time keys on each edge", async () => {
       expect.hasAssertions();
 
       await expect(
@@ -442,14 +442,28 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
           path: ["temporality"],
           values: ["Duration"],
         }),
-      ).resolves.toStrictEqual([MARS_RETROGRADE, EQUINOX_WATCH]);
+      ).resolves.toStrictEqual(EVERYTHING);
       await expect(
         keepWhere({
-          filterOperator: "IS_NONE_OF",
-          path: ["temporality"],
-          values: ["Duration"],
+          filterOperator: "HAS_ANY_OF",
+          path: [],
+          values: ["day_2026_03_04"],
         }),
-      ).resolves.toStrictEqual([MOON_CONJUNCT_MARS, SUN_ENTERS_ARIES]);
+      ).resolves.toStrictEqual([MARS_RETROGRADE]);
+      await expect(
+        keepWhere({
+          filterOperator: "HAS_ANY_OF",
+          path: [],
+          values: ["end_day_2026_03_05"],
+        }),
+      ).resolves.toStrictEqual([MARS_RETROGRADE]);
+      await expect(
+        keepWhere({
+          filterOperator: "HAS_ANY_OF",
+          path: [],
+          values: ["during_day_2026_03_05"],
+        }),
+      ).resolves.toStrictEqual([MARS_RETROGRADE]);
     });
 
     it("searches the name and the note, ignoring case, with wildcards taken literally", async () => {

@@ -242,9 +242,9 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(groups(["day"], null)).resolves.toMatchObject([
-        { count: 1, key: "2026-03-04" },
-        { count: 1, key: "2026-03-10" },
-        { count: 2, key: "2026-03-20" },
+        { count: 1, key: "day_2026_03_04" },
+        { count: 1, key: "day_2026_03_10" },
+        { count: 2, key: "day_2026_03_20" },
       ]);
     });
 
@@ -258,10 +258,10 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
             [{ metric: "count", sortDirection: "DESC", sortKey: "METRIC" }],
           ),
         ),
-      ).toStrictEqual(["2026-03-20", "2026-03-04", "2026-03-10"]);
+      ).toStrictEqual(["day_2026_03_20", "day_2026_03_04", "day_2026_03_10"]);
       expect(
         keysOf(await groups(["day"], [{ metric: "count", sortKey: "METRIC" }])),
-      ).toStrictEqual(["2026-03-04", "2026-03-10", "2026-03-20"]);
+      ).toStrictEqual(["day_2026_03_04", "day_2026_03_10", "day_2026_03_20"]);
     });
 
     it("orders groups by their own key", async () => {
@@ -271,7 +271,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
         keysOf(
           await groups(["day"], [{ sortDirection: "DESC", sortKey: "TAG" }]),
         ),
-      ).toStrictEqual(["2026-03-20", "2026-03-10", "2026-03-04"]);
+      ).toStrictEqual(["day_2026_03_20", "day_2026_03_10", "day_2026_03_04"]);
       // By the heading the web shows ("Wednesday, March 4, 2026"), not the raw key.
       expect(
         keysOf(
@@ -280,7 +280,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
             [{ metric: "name", sortDirection: "DESC", sortKey: "METRIC" }],
           ),
         ),
-      ).toStrictEqual(["2026-03-04", "2026-03-10", "2026-03-20"]);
+      ).toStrictEqual(["day_2026_03_04", "day_2026_03_10", "day_2026_03_20"]);
     });
 
     it("orders groups by when their events start and last", async () => {
@@ -293,7 +293,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
             [{ metric: "start", sortDirection: "DESC", sortKey: "METRIC" }],
           ),
         ),
-      ).toStrictEqual(["2026-03-20", "2026-03-10", "2026-03-04"]);
+      ).toStrictEqual(["day_2026_03_20", "day_2026_03_10", "day_2026_03_04"]);
       expect(
         keysOf(
           await groups(
@@ -301,7 +301,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
             [{ metric: "duration", sortDirection: "DESC", sortKey: "METRIC" }],
           ),
         ),
-      ).toStrictEqual(["2026-03-20", "2026-03-04", "2026-03-10"]);
+      ).toStrictEqual(["day_2026_03_20", "day_2026_03_04", "day_2026_03_10"]);
     });
 
     it("orders every level of the tree, each group by the events it holds", async () => {
@@ -312,13 +312,15 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
         [{ metric: "count", sortDirection: "DESC", sortKey: "METRIC" }],
       );
 
-      expect(month).toMatchObject({ count: 4, key: "2026-03" });
+      expect(month).toMatchObject({ count: 4, key: "month_2026_03" });
       expect(keysOf(month?.childPage?.nodes ?? [])).toStrictEqual([
-        "2026-03-20",
-        "2026-03-04",
-        "2026-03-10",
+        "day_2026_03_20",
+        "day_2026_03_04",
+        "day_2026_03_10",
       ]);
-      expect(month?.childPage?.nodes[0]?.id).toBe("/0:2026-03/1:2026-03-20");
+      expect(month?.childPage?.nodes[0]?.id).toBe(
+        "/0:month_2026_03/1:day_2026_03_20",
+      );
     });
 
     it("returns no groups for no grouping", async () => {

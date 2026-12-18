@@ -296,7 +296,7 @@ describe(EventsService, () => {
         index,
       });
 
-      expect(event?.groups[0]?.[0]?.key).toBe("2026-03");
+      expect(event?.groups[0]?.[0]?.key).toBe("month_2026_03");
     });
   });
 
@@ -356,7 +356,9 @@ describe(EventsService, () => {
       });
 
       expect(ids(grouped.events)).toStrictEqual(["b", "a"]);
-      expect(grouped.groups.map(({ key }) => key)).toStrictEqual(["2026-03"]);
+      expect(grouped.groups.map(({ key }) => key)).toStrictEqual([
+        "month_2026_03",
+      ]);
       expect(ids(grouped.groups[0]?.events ?? [])).toStrictEqual(["b", "a"]);
 
       const flat = await service.readOrdered({}, null, {

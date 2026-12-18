@@ -5,6 +5,7 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 
 import {
   CALENDAR_GROUP_IDS,
+  DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
   eventGroupingSchema,
   TAG_PREFIX,
@@ -36,6 +37,8 @@ export class GroupingService {
   ) {}
 
   // 🔐 Private Fields
+
+  private readonly calendarGroupIds = new Set<string>(CALENDAR_GROUP_IDS);
 
   // 🔑 Public Fields
 
@@ -75,15 +78,16 @@ export class GroupingService {
   }
 
   /**
-   * The keys of a derived field: one value as text, one per period covered for
-   * a During field, or none for an unknown field.
+   * The keys of a derived field: one time key, one per period covered for a
+   * During field, or none for an unknown field.
    */
   private deriveKeys(
     field: string,
     event: EventRecord,
     dates: DateRange | null | undefined,
   ): GraphQLData<EventGroupKeyEntity>[] {
-    const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === field);
+    const normalized = this.periodsService.normalizeField(field);
+    const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === normalized);
 
     if (id === undefined) {
       return [];
@@ -93,33 +97,55 @@ export class GroupingService {
 
     if (during !== null) {
       return this.periodsService
-        .listKeys(during, this.coveredDays(event, dates))
+        .listKeys(during, this.coveredDays(event, dates), DURING_FIELD_PREFIX)
         .map((key) => ({ key, label: null, path: null, rank: null }));
     }
 
     const ended = id.startsWith(END_FIELD_PREFIX);
+    const prefix = ended ? END_FIELD_PREFIX : "";
     const day = ended ? event.endLocalDay : event.startLocalDay;
     const hour = ended ? event.endLocalHour : event.startLocalHour;
     const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
     const period = ended ? id.slice(END_FIELD_PREFIX.length) : id;
     const keys: Readonly<Record<string, () => string>> = {
-      day: () => day,
-      duration: () =>
-        DURATION_BUCKETS.find(
-          (bucket) =>
-            event.durationMinutes >= bucket.minimum &&
-            event.durationMinutes <= bucket.maximum,
-        )?.value ?? "",
-      hour: () => String(hour).padStart(2, "0"),
-      month: () => day.slice(0, 7),
-      week: () => this.periodsService.listKeys("week", [day, day])[0] ?? "",
-      weekday: () => String(weekday),
-      year: () => day.slice(0, 4),
-    };
+      day: () => `${prefix}day_${day.replaceAll("-", "_")}`,
+      duration: () => {
+        const bucket = DURATION_BUCKETS.find(
+          (candidate) =>
+            event.durationMinutes >= candidate.minimum &&
+            event.durationMinutes <= candidate.maximum,
+        )?.value;
 
-    return [
-      { key: keys[period]?.() ?? "", label: null, path: null, rank: null },
-    ];
+        return bucket === undefined ? "" : `duration_${bucket}`;
+      },
+      hour: () => `${prefix}hour_${String(hour).padStart(2, "0")}`,
+      month: () => `${prefix}month_${day.slice(0, 4)}_${day.slice(5, 7)}`,
+      week: () =>
+        this.periodsService.listKeys("week", [day, day], prefix)[0] ?? "",
+      weekday: () => `${prefix}weekday_${String(weekday)}`,
+      year: () => `${prefix}year_${day.slice(0, 4)}`,
+    };
+    const key = keys[period]?.() ?? "";
+
+    return key === "" ? [] : [{ key, label: null, path: null, rank: null }];
+  }
+
+  /**
+   * The calendar group id that owns a time key, or undefined for any other key.
+   */
+  private fieldOfTimeKey(key: string): string | undefined {
+    let best: string | undefined;
+
+    for (const id of CALENDAR_GROUP_IDS) {
+      if (
+        key.startsWith(`${id}_`) &&
+        (best === undefined || id.length > best.length)
+      ) {
+        best = id;
+      }
+    }
+
+    return best;
   }
 
   /**
@@ -207,19 +233,68 @@ export class GroupingService {
   }
 
   /**
+   * Resolves explicit time-key or period picks on a level for one event.
+   */
+  private pickTimeEntries(
+    entries: readonly string[],
+    event: EventRecord,
+    dates: DateRange | null | undefined,
+  ): GraphQLData<EventGroupKeyEntity>[] {
+    const matched = new Map<string, GraphQLData<EventGroupKeyEntity>>();
+
+    for (const entry of entries) {
+      const normalized = this.periodsService.normalizeField(entry);
+
+      if (this.calendarGroupIds.has(normalized)) {
+        for (const item of this.deriveKeys(normalized, event, dates)) {
+          matched.set(item.key, item);
+        }
+
+        continue;
+      }
+
+      const owner = this.fieldOfTimeKey(entry);
+
+      if (owner === undefined) {
+        continue;
+      }
+
+      for (const item of this.deriveKeys(owner, event, dates)) {
+        if (item.key === entry) {
+          matched.set(item.key, item);
+        }
+      }
+    }
+
+    return [...matched.values()];
+  }
+
+  /**
    * The keys of a tag level: the tags the event carries, with ancestors, that the level groups by.
    */
   private tagKeys(
     level: EventGroupLevel,
     event: EventRecord,
-    index: TagIndex,
+    options: { dates?: DateRange | null; index: TagIndex },
   ): EventGroupKeyEntity[] {
+    const { dates, index } = options;
     let picked: TagPath[];
 
     if (level.parent !== undefined) {
       picked = this.pickBeneath(level.parent, event, index);
     } else if (level.tags.length > 0) {
+      const timeKeys = this.pickTimeEntries(level.tags, event, dates);
+
       picked = this.pickNamed(level.tags, event, index);
+
+      return [
+        ...picked
+          .toSorted((left, right) =>
+            this.naturalOrder.compareText(left.path, right.path),
+          )
+          .map((path) => this.toKey(path)),
+        ...timeKeys,
+      ];
     } else {
       picked = this.pickByDepth(level, event, index);
     }
@@ -257,11 +332,15 @@ export class GroupingService {
     options: { dates?: DateRange | null; index: TagIndex },
   ): void {
     for (const event of events) {
-      event.groups = grouping.map((level) =>
-        level.field.startsWith(TAG_PREFIX)
-          ? this.tagKeys(level, event, options.index)
-          : this.deriveKeys(level.field, event, options.dates),
-      );
+      event.groups = grouping.map((level) => {
+        if (level.field.startsWith(TAG_PREFIX)) {
+          return this.tagKeys(level, event, options);
+        }
+
+        return level.tags.length > 0
+          ? this.pickTimeEntries(level.tags, event, options.dates)
+          : this.deriveKeys(level.field, event, options.dates);
+      });
     }
   }
 

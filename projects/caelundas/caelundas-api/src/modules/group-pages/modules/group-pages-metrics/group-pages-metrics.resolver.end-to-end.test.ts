@@ -254,7 +254,7 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
       ]),
     ).toStrictEqual([
       [
-        "2026-02",
+        "month_2026_02",
         [
           [1, 0],
           [120, 0],
@@ -262,7 +262,7 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
         ],
       ],
       [
-        "2026-03",
+        "month_2026_03",
         [
           [0, 2],
           [0, 90],

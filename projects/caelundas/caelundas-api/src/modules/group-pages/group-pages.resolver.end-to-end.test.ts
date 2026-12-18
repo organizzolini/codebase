@@ -331,15 +331,15 @@ describe("group pages end-to-end suite", { timeout: 60_000 }, () => {
     });
     const [april, after] = top?.nodes ?? [];
 
-    expect(april?.key).toBe("2026-04");
+    expect(april?.key).toBe("during_month_2026_04");
     expect(april?.childPage?.nodes.map(({ key }) => key)).toStrictEqual([
-      "2026-04-29",
-      "2026-04-30",
+      "during_day_2026_04_29",
+      "during_day_2026_04_30",
     ]);
-    expect(after?.key).toBe("2026-05");
+    expect(after?.key).toBe("during_month_2026_05");
     expect(after?.childPage?.nodes.map(({ key }) => key)).toStrictEqual([
-      "2026-05-01",
-      "2026-05-02",
+      "during_day_2026_05_01",
+      "during_day_2026_05_02",
     ]);
   });
 

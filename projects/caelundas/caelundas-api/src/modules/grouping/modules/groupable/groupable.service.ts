@@ -2,7 +2,14 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { TagsService } from "../../../tags/tags.service";
-import { ALL_TAGS_FIELD } from "../../grouping.constants";
+import {
+  ALL_TAGS_FIELD,
+  CALENDAR_GROUP_IDS,
+  DURING_FIELD_PREFIX,
+  END_FIELD_PREFIX,
+  LEGACY_DURING_FIELD_PREFIX,
+  LEGACY_END_FIELD_PREFIX,
+} from "../../grouping.constants";
 
 import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevelEntity } from "../../event-group-level.entities";
@@ -36,6 +43,21 @@ export class GroupableService {
         this.rejectBlocked(tag, keyById);
       }
     }
+  }
+
+  /**
+   * Whether a tag pick names a time period or time key rather than a stored tag.
+   */
+  private isTimeEntry(value: string): boolean {
+    const normalized = value.startsWith(LEGACY_END_FIELD_PREFIX)
+      ? `${END_FIELD_PREFIX}${value.slice(LEGACY_END_FIELD_PREFIX.length)}`
+      : value.startsWith(LEGACY_DURING_FIELD_PREFIX)
+        ? `${DURING_FIELD_PREFIX}${value.slice(LEGACY_DURING_FIELD_PREFIX.length)}`
+        : value;
+
+    return CALENDAR_GROUP_IDS.some(
+      (id) => normalized === id || value.startsWith(`${id}_`),
+    );
   }
 
   /**
@@ -84,7 +106,7 @@ export class GroupableService {
       tags = [];
 
       for (const tag of level.tags) {
-        tags.push(index.idByKey.get(tag) ?? "");
+        tags.push(this.isTimeEntry(tag) ? tag : (index.idByKey.get(tag) ?? ""));
       }
     }
 

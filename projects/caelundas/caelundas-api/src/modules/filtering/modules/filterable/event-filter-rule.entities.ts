@@ -59,7 +59,7 @@ export class EventFilterRuleEntity {
 
   @Field(() => [String], {
     description:
-      "The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, temporality or text.",
+      "The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, time periods or text.",
   })
   path!: string[];
 
@@ -91,7 +91,7 @@ export class EventFilterRuleInputEntity {
 
   @Field(() => [String], {
     description:
-      "The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, temporality or text.",
+      "The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, time periods or text.",
   })
   path!: string[];
 

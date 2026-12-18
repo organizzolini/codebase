@@ -131,7 +131,7 @@ export class GroupingExtrasService {
     const counts = new Map<string, number>();
 
     for (const event of node.events) {
-      for (const day of this.periodsService.listKeys("day", [
+      for (const day of this.periodsService.listDays([
         event.startLocalDay,
         event.endLocalDay,
       ])) {

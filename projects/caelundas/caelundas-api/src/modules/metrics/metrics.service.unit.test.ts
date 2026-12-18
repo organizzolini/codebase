@@ -234,10 +234,10 @@ describe(MetricsService, () => {
 
     // The service reads the keys through the events service, which annotates them.
     first.groups = [
-      [{ key: "2026-03-02", label: null, path: null, rank: null }],
+      [{ key: "day_2026_03_02", label: null, path: null, rank: null }],
     ];
     second.groups = [
-      [{ key: "2026-03-03", label: null, path: null, rank: null }],
+      [{ key: "day_2026_03_03", label: null, path: null, rank: null }],
     ];
     findEvents.mockResolvedValue([first, second]);
 
@@ -246,8 +246,8 @@ describe(MetricsService, () => {
     expect(
       groups.map(({ key, values }) => [key, values[0]?.value]),
     ).toStrictEqual([
-      ["2026-03-02", 1],
-      ["2026-03-03", 1],
+      ["day_2026_03_02", 1],
+      ["day_2026_03_03", 1],
     ]);
   });
 
@@ -258,7 +258,7 @@ describe(MetricsService, () => {
     const previous = event("a", "02");
 
     previous.groups = [
-      [{ key: "2026-02", label: null, path: null, rank: null }],
+      [{ key: "month_2026_02", label: null, path: null, rank: null }],
     ];
     findEvents.mockResolvedValueOnce([]).mockResolvedValueOnce([previous]);
 
@@ -270,7 +270,7 @@ describe(MetricsService, () => {
     );
 
     expect(groups.map(({ key, label }) => [key, label])).toStrictEqual([
-      ["2026-02", "February 2026"],
+      ["month_2026_02", "February 2026"],
     ]);
   });
 
@@ -323,8 +323,8 @@ describe(MetricsService, () => {
       { key: value, label: null, path: null, rank: null },
     ];
     const months = [
-      { key: "2026-03", label: null, path: null, rank: null },
-      { key: "2026-04", label: null, path: null, rank: null },
+      { key: "during_month_2026_03", label: null, path: null, rank: null },
+      { key: "during_month_2026_04", label: null, path: null, rank: null },
     ];
     const dates = between("2026-03-01", "2026-04-30");
 
@@ -335,7 +335,7 @@ describe(MetricsService, () => {
       const { groups, total } = await service.findMetrics(
         query({
           filter: dates,
-          grouping: [{ field: "during-month", tags: [] }],
+          grouping: [{ field: "during_month", tags: [] }],
           metrics: [
             "duration",
             "covered-duration",
@@ -347,8 +347,8 @@ describe(MetricsService, () => {
       );
 
       expect(groups.map(({ key }) => key)).toStrictEqual([
-        "2026-03",
-        "2026-04",
+        "during_month_2026_03",
+        "during_month_2026_04",
       ]);
 
       for (const group of groups) {
@@ -375,7 +375,7 @@ describe(MetricsService, () => {
         query({
           filter: dates,
           grouping: [
-            { field: "during-month", tags: [] },
+            { field: "during_month", tags: [] },
             { field: `tag:${PLANET}`, tags: [] },
           ],
           metrics: ["duration"],
@@ -394,20 +394,20 @@ describe(MetricsService, () => {
       expect.hasAssertions();
 
       const { query, service } = await build(
-        [turnEvent(months, key("2026-03-29"))],
+        [turnEvent(months, key("during_week_2026_03_29"))],
         "UTC",
       );
       const { groups } = await service.findMetrics(
         query({
           filter: between("2026-04-01", "2026-04-30"),
           grouping: [
-            { field: "during-month", tags: [] },
-            { field: "during-week", tags: [] },
+            { field: "during_month", tags: [] },
+            { field: "during_week", tags: [] },
           ],
           metrics: ["covered-percent"],
         }),
       );
-      const april = groups.find(({ key }) => key === "2026-04");
+      const april = groups.find(({ key }) => key === "during_month_2026_04");
 
       expect(april?.children[0]?.values[0]?.value).toBe(37.5);
     });
@@ -418,14 +418,14 @@ describe(MetricsService, () => {
       const day = createEventRecord({
         durationMinutes: 1380,
         end: new Date("2026-03-09T04:00:00Z"),
-        groups: [key("2026-03-08")],
+        groups: [key("during_day_2026_03_08")],
         id: "day",
         start: new Date("2026-03-08T05:00:00Z"),
       });
       const { query, service } = await build([day], "America/New_York");
       const { groups } = await service.findMetrics(
         query({
-          grouping: [{ field: "during-day", tags: [] }],
+          grouping: [{ field: "during_day", tags: [] }],
           metrics: ["covered-percent", "total-time-percent"],
         }),
       );
@@ -442,7 +442,7 @@ describe(MetricsService, () => {
       const current = createEventRecord({
         durationMinutes: 60,
         end: new Date("2026-03-02T01:00:00Z"),
-        groups: [key("2026-03")],
+        groups: [key("during_month_2026_03")],
         id: "current",
         start: new Date("2026-03-02T00:00:00Z"),
         temporality: "Duration",
@@ -452,7 +452,7 @@ describe(MetricsService, () => {
         createEventRecord({
           durationMinutes: 2880,
           end: new Date("2026-03-01T12:00:00Z"),
-          groups: [key("2026-02")],
+          groups: [key("during_month_2026_02")],
           id: "earlier",
           start: new Date("2026-02-27T12:00:00Z"),
           temporality: "Duration",
@@ -462,7 +462,7 @@ describe(MetricsService, () => {
       const { groups } = await service.findMetrics(
         query({
           compareToPrevious: true,
-          grouping: [{ field: "during-month", tags: [] }],
+          grouping: [{ field: "during_month", tags: [] }],
           metrics: ["duration"],
         }),
       );
@@ -470,8 +470,14 @@ describe(MetricsService, () => {
       expect(
         groups.map(({ key: month, values }) => [month, values[0]]),
       ).toStrictEqual([
-        ["2026-02", { metric: "duration", previous: 2160, value: 0 }],
-        ["2026-03", { metric: "duration", previous: 0, value: 60 }],
+        [
+          "during_month_2026_02",
+          { metric: "duration", previous: 2160, value: 0 },
+        ],
+        [
+          "during_month_2026_03",
+          { metric: "duration", previous: 0, value: 60 },
+        ],
       ]);
     });
 
@@ -479,7 +485,7 @@ describe(MetricsService, () => {
       expect.hasAssertions();
 
       const { query, service } = await build(
-        [turnEvent(key("2026-03"))],
+        [turnEvent(key("month_2026_03"))],
         "UTC",
       );
       const { groups } = await service.findMetrics(

@@ -116,7 +116,10 @@ export class FilterableService {
 
     const values = rule.values ?? [];
 
-    if (!fieldId.startsWith(TAG_FIELD_PREFIX) || values.length === 0) {
+    if (
+      (fieldId !== "" && !fieldId.startsWith(TAG_FIELD_PREFIX)) ||
+      values.length === 0
+    ) {
       return;
     }
 

@@ -4,6 +4,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
 import { createTagIndex } from "../../../testing/tags/tag-index";
+import { FilteringService } from "../filtering/filtering.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { GroupingExtrasService } from "../group-pages/modules/grouping-extras/grouping-extras.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
@@ -150,28 +154,34 @@ describe(GroupingService, () => {
 
       // 2026-03-01 is a Sunday.
       await expect(keysOf(subject, level("year"))).resolves.toStrictEqual([
-        "2026",
+        "year_2026",
       ]);
       await expect(keysOf(subject, level("month"))).resolves.toStrictEqual([
-        "2026-03",
+        "month_2026_03",
       ]);
       await expect(keysOf(subject, level("week"))).resolves.toStrictEqual([
-        "2026-03-01",
+        "week_2026_03_01",
       ]);
       await expect(keysOf(subject, level("day"))).resolves.toStrictEqual([
-        "2026-03-01",
+        "day_2026_03_01",
       ]);
       await expect(keysOf(subject, level("weekday"))).resolves.toStrictEqual([
-        "0",
+        "weekday_0",
       ]);
       await expect(keysOf(subject, level("hour"))).resolves.toStrictEqual([
-        "09",
+        "hour_09",
+      ]);
+      await expect(keysOf(subject, level("end_month"))).resolves.toStrictEqual([
+        "end_month_2026_04",
       ]);
       await expect(keysOf(subject, level("end-month"))).resolves.toStrictEqual([
-        "2026-04",
+        "end_month_2026_04",
+      ]);
+      await expect(keysOf(subject, level("end_hour"))).resolves.toStrictEqual([
+        "end_hour_07",
       ]);
       await expect(keysOf(subject, level("end-hour"))).resolves.toStrictEqual([
-        "07",
+        "end_hour_07",
       ]);
     });
 
@@ -185,11 +195,88 @@ describe(GroupingService, () => {
       });
 
       await expect(keysOf(subject, level("week"))).resolves.toStrictEqual([
-        "2026-03-01",
+        "week_2026_03_01",
       ]);
       await expect(keysOf(subject, level("duration"))).resolves.toStrictEqual([
-        "hours",
+        "duration_hours",
       ]);
+    });
+
+    it("groups by explicit time-key picks and round-trips every emitted group key through filtering", async () => {
+      expect.hasAssertions();
+
+      const index = await INDEX;
+      const values = new EventFilterValuesService();
+      const filtering = new FilteringService(
+        new EventFilterCalendarFieldsService(values),
+        new EventFilterNumbersService(values),
+        values,
+      );
+      const lateMarch = event({
+        endLocalDay: "2026-04-02",
+        id: "late-march",
+        startLocalDay: "2026-03-31",
+      });
+      const earlyMarch = event({
+        endLocalDay: "2026-03-02",
+        id: "early-march",
+        startLocalDay: "2026-02-28",
+      });
+      const midMarch = event({
+        endLocalDay: "2026-03-15",
+        id: "mid-march",
+        startLocalDay: "2026-03-15",
+      });
+      const events = [lateMarch, earlyMarch, midMarch];
+
+      service.annotate(events, [level("month")], { index });
+
+      const tree = service.tree(events, [level("month")], new Map());
+
+      expect(tree.map(({ key }) => key)).toStrictEqual([
+        "month_2026_02",
+        "month_2026_03",
+      ]);
+
+      for (const node of tree) {
+        const predicate = filtering.compile(
+          {
+            combinator: "and",
+            groups: [],
+            rules: [
+              {
+                negated: false,
+                operator: "has_any_of",
+                path: [],
+                values: [node.key ?? ""],
+              },
+            ],
+          },
+          index,
+        );
+
+        expect(
+          events
+            .filter((candidate) => predicate?.(candidate) === true)
+            .map(({ id }) => id),
+        ).toStrictEqual(node.events.map(({ id }) => id));
+      }
+
+      await expect(
+        keysOf(lateMarch, level("month", { tags: ["month_2026_03"] })),
+      ).resolves.toStrictEqual(["month_2026_03"]);
+      await expect(
+        keysOf(earlyMarch, level("month", { tags: ["month_2026_03"] })),
+      ).resolves.toStrictEqual([]);
+      await expect(
+        keysOf(lateMarch, level("", { tags: ["month", "not-a-time-key"] })),
+      ).resolves.toStrictEqual(["month_2026_03"]);
+      await expect(
+        keysOf(
+          event({ startLocalDay: "2026-03-31" }, MARS),
+          level("tag:*", { tags: [MARS, "month_2026_03"] }),
+        ),
+      ).resolves.toStrictEqual([MARS_KEY, "month_2026_03"]);
     });
 
     it("answers no key for a field the calendar does not know", async () => {
@@ -277,8 +364,8 @@ describe(GroupingService, () => {
 
       expect(
         first.groups.map((keys) => keys.map(({ key }) => key)),
-      ).toStrictEqual([["2026"], ["2026-03"]]);
-      expect(second.groups[1]?.[0]?.key).toBe("2026-04");
+      ).toStrictEqual([["year_2026"], ["month_2026_03"]]);
+      expect(second.groups[1]?.[0]?.key).toBe("month_2026_04");
     });
 
     it("gives an event a During key for every day it covers", async () => {
@@ -289,8 +376,23 @@ describe(GroupingService, () => {
         startLocalDay: "2026-03-30",
       });
 
+      await expect(keysOf(subject, level("during_day"))).resolves.toStrictEqual(
+        [
+          "during_day_2026_03_30",
+          "during_day_2026_03_31",
+          "during_day_2026_04_01",
+          "during_day_2026_04_02",
+          "during_day_2026_04_03",
+        ],
+      );
       await expect(keysOf(subject, level("during-day"))).resolves.toStrictEqual(
-        ["2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03"],
+        [
+          "during_day_2026_03_30",
+          "during_day_2026_03_31",
+          "during_day_2026_04_01",
+          "during_day_2026_04_02",
+          "during_day_2026_04_03",
+        ],
       );
     });
 
@@ -302,15 +404,15 @@ describe(GroupingService, () => {
         startLocalDay: "2026-03-30",
       });
 
-      service.annotate([subject], [level("during-day")], {
+      service.annotate([subject], [level("during_day")], {
         dates: ["2026-04-01", "2026-04-30"],
         index: await INDEX,
       });
 
       expect(subject.groups[0]?.map(({ key }) => key)).toStrictEqual([
-        "2026-04-01",
-        "2026-04-02",
-        "2026-04-03",
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+        "during_day_2026_04_03",
       ]);
     });
 
@@ -322,14 +424,14 @@ describe(GroupingService, () => {
         startLocalDay: "2026-03-30",
       });
 
-      service.annotate([subject], [level("during-day")], {
+      service.annotate([subject], [level("during_day")], {
         dates: ["2026-03-31", "2026-04-01"],
         index: await INDEX,
       });
 
       expect(subject.groups[0]?.map(({ key }) => key)).toStrictEqual([
-        "2026-03-31",
-        "2026-04-01",
+        "during_day_2026_03_31",
+        "during_day_2026_04_01",
       ]);
     });
 
@@ -341,7 +443,7 @@ describe(GroupingService, () => {
         startLocalDay: "2026-03-30",
       });
 
-      service.annotate([subject], [level("during-day")], {
+      service.annotate([subject], [level("during_day")], {
         dates: ["2026-05-01", "2026-05-31"],
         index: await INDEX,
       });
@@ -367,8 +469,8 @@ describe(GroupingService, () => {
         .countDays(group([subject]))
         .map(({ day }) => day);
 
-      await expect(keysOf(subject, level("during-day"))).resolves.toStrictEqual(
-        days,
+      await expect(keysOf(subject, level("during_day"))).resolves.toStrictEqual(
+        days.map((day) => `during_day_${day.replaceAll("-", "_")}`),
       );
       expect(counted).toStrictEqual(days);
     });
@@ -387,7 +489,7 @@ describe(GroupingService, () => {
           keys: new Map(),
           names: new Map(),
         })[0],
-      ).toMatchObject({ count: 1, key: "2026", label: "2026" });
+      ).toMatchObject({ count: 1, key: "year_2026", label: "2026" });
     });
 
     it("matches a refining level's parent uuid against the parent group's tag key", async () => {
@@ -512,7 +614,9 @@ describe(GroupingService, () => {
 
       expect(service.level(tree, { depth: 1, parents: [] })).toMatchObject([
         {
-          nodes: [{ children: [], hasChildren: true, id: "/0:2026", level: 0 }],
+          nodes: [
+            { children: [], hasChildren: true, id: "/0:year_2026", level: 0 },
+          ],
           parent: null,
         },
       ]);
@@ -524,24 +628,24 @@ describe(GroupingService, () => {
       const tree = await datedTree();
 
       expect(
-        service.level(tree, { depth: 1, parents: ["/0:2026"] }),
+        service.level(tree, { depth: 1, parents: ["/0:year_2026"] }),
       ).toMatchObject([
         {
           nodes: [
             {
               children: [],
               hasChildren: true,
-              id: "/0:2026/1:2026-03",
+              id: "/0:year_2026/1:month_2026_03",
               level: 1,
             },
             {
               children: [],
               hasChildren: true,
-              id: "/0:2026/1:2026-04",
+              id: "/0:year_2026/1:month_2026_04",
               level: 1,
             },
           ],
-          parent: "/0:2026",
+          parent: "/0:year_2026",
         },
       ]);
     });
@@ -554,7 +658,7 @@ describe(GroupingService, () => {
       expect(
         service.level(tree, {
           depth: 1,
-          parents: ["/0:2026/1:2026-03", "/0:2026"],
+          parents: ["/0:year_2026/1:month_2026_03", "/0:year_2026"],
         }),
       ).toMatchObject([
         {
@@ -562,18 +666,18 @@ describe(GroupingService, () => {
             {
               children: [],
               hasChildren: false,
-              id: "/0:2026/1:2026-03/2:2026-03-01",
+              id: "/0:year_2026/1:month_2026_03/2:day_2026_03_01",
               level: 2,
             },
           ],
-          parent: "/0:2026/1:2026-03",
+          parent: "/0:year_2026/1:month_2026_03",
         },
         {
           nodes: [
-            { id: "/0:2026/1:2026-03", level: 1 },
-            { id: "/0:2026/1:2026-04", level: 1 },
+            { id: "/0:year_2026/1:month_2026_03", level: 1 },
+            { id: "/0:year_2026/1:month_2026_04", level: 1 },
           ],
-          parent: "/0:2026",
+          parent: "/0:year_2026",
         },
       ]);
     });
@@ -590,12 +694,12 @@ describe(GroupingService, () => {
           {
             children: [],
             hasChildren: false,
-            id: "/0:2026/1:2026-03/2:2026-03-01",
+            id: "/0:year_2026/1:month_2026_03/2:day_2026_03_01",
             level: 2,
           },
         ],
         hasChildren: true,
-        id: "/0:2026/1:2026-03",
+        id: "/0:year_2026/1:month_2026_03",
         level: 1,
       });
     });
@@ -626,8 +730,8 @@ describe(GroupingService, () => {
       const tree = await datedTree();
 
       expect(
-        service.level(tree, { depth: 1, parents: ["/0:1999"] }),
-      ).toStrictEqual([{ nodes: [], parent: "/0:1999" }]);
+        service.level(tree, { depth: 1, parents: ["/0:year_1999"] }),
+      ).toStrictEqual([{ nodes: [], parent: "/0:year_1999" }]);
     });
 
     it("answers the children of a No group named by its trailing colon", async () => {
@@ -646,7 +750,7 @@ describe(GroupingService, () => {
       expect(service.level(tree, { depth: 1, parents: ["/0:"] })).toMatchObject(
         [
           {
-            nodes: [{ hasChildren: false, id: "/0:/1:2026", level: 1 }],
+            nodes: [{ hasChildren: false, id: "/0:/1:year_2026", level: 1 }],
             parent: "/0:",
           },
         ],

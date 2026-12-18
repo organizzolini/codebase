@@ -417,16 +417,16 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     const mars = find(groups, "Mars");
 
     expect(mars.children.map(({ key, level }) => [key, level])).toStrictEqual([
-      ["2026-03-04", 1],
-      ["2026-03-10", 1],
+      ["day_2026_03_04", 1],
+      ["day_2026_03_10", 1],
     ]);
     expect(
       mars.children.map(({ values }) => read(values, "events")),
     ).toStrictEqual([2, 1]);
     expect(
       find(groups, "Planet Moon").children.map(({ key }) => key),
-    ).toStrictEqual(["2026-03-10"]);
-    expect(mars.children[0]?.id).toBe(`${mars.id}/1:2026-03-04`);
+    ).toStrictEqual(["day_2026_03_10"]);
+    expect(mars.children[0]?.id).toBe(`${mars.id}/1:day_2026_03_04`);
   });
 
   it("adds the child tags beneath a group the grouping does not split, as previews one level deep", async () => {
@@ -475,7 +475,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     ).toStrictEqual([2]);
     // The Moon is not split by it: its next level is the day.
     expect(moon.children.map(({ key, level }) => [key, level])).toStrictEqual([
-      ["2026-03-10", 2],
+      ["day_2026_03_10", 2],
     ]);
   });
 
@@ -593,8 +593,8 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     const mars = find(groups, "Mars");
 
     expect(mars.children.map(({ key }) => key)).toStrictEqual([
-      "2026-02",
-      "2026-03",
+      "month_2026_02",
+      "month_2026_03",
     ]);
     expect(
       mars.children.map(({ values }) => [
@@ -626,7 +626,10 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     });
     const [april, next] = groups;
 
-    expect(groups.map(({ key }) => key)).toStrictEqual(["2026-04", "2026-05"]);
+    expect(groups.map(({ key }) => key)).toStrictEqual([
+      "during_month_2026_04",
+      "during_month_2026_05",
+    ]);
     expect(april?.values.map(({ value }) => value)).toStrictEqual([
       1, 2340, 2340, 4320,
     ]);

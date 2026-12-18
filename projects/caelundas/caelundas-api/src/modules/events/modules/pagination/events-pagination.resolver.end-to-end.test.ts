@@ -99,7 +99,7 @@ describe("events pagination end-to-end suite", { timeout: 60_000 }, () => {
 
     const variables = {
       grouping: { levels: [{ field: "day" }] },
-      parent: "/0:2026-03-20",
+      parent: "/0:day_2026_03_20",
       sort: [{ metric: "start", sortDirection: "DESC", sortKey: "METRIC" }],
     };
     const first = await read({ ...variables, page: { limit: 1, page: 1 } });
@@ -124,7 +124,7 @@ describe("events pagination end-to-end suite", { timeout: 60_000 }, () => {
     const page = await read({
       grouping: { levels: [{ field: "day" }] },
       page: { limit: 10, page: 1 },
-      parent: "/0:1999-01-01",
+      parent: "/0:day_1999_01_01",
     });
 
     expect(page.nodes).toStrictEqual([]);

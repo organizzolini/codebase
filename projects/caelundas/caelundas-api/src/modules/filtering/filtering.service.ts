@@ -88,18 +88,20 @@ export class FilteringService {
 
     // A rule that compares a number reads it straight away; any other picks
     // from a list, so each kind compiles through its own method.
-    if (fieldId.startsWith(TAG_FIELD_PREFIX)) {
-      compiled = this.numbersService.isNumberOperator(rule.operator)
-        ? this.numbersService.compileTagNumberRule(
-            fieldId.slice(TAG_FIELD_PREFIX.length),
-            rule,
-            index,
-          )
-        : this.compileTagRule(
-            rule.operator,
-            this.valuesService.readTexts(rule.values),
-            index,
-          );
+    if (fieldId.startsWith(TAG_FIELD_PREFIX) || fieldId === "") {
+      compiled =
+        fieldId.startsWith(TAG_FIELD_PREFIX) &&
+        this.numbersService.isNumberOperator(rule.operator)
+          ? this.numbersService.compileTagNumberRule(
+              fieldId.slice(TAG_FIELD_PREFIX.length),
+              rule,
+              index,
+            )
+          : this.compileTagRule(
+              rule.operator,
+              this.valuesService.readTexts(rule.values),
+              index,
+            );
     } else {
       compiled = this.numbersService.isCalendarNumberRule(
         fieldId,
@@ -119,8 +121,8 @@ export class FilteringService {
   }
 
   /**
-   * Compiles a tag rule. Picked tags also match their descendants; unknown keys
-   * match nothing.
+   * Compiles a tag rule. Time keys test their edge; picked tags match their
+   * descendants; unknown keys match nothing.
    */
   private compileTagRule(
     operator: string,
@@ -131,29 +133,31 @@ export class FilteringService {
       return null;
     }
 
-    const known: string[] = [];
+    const tests: EventPredicate[] = [];
 
     for (const key of tagKeys) {
+      const timeTest = this.calendarFieldsService.compileTimeKey(key);
+
+      if (timeTest !== null) {
+        tests.push(timeTest);
+        continue;
+      }
+
       const id = index.idByKey.get(key);
 
-      if (id !== undefined) {
-        known.push(id);
-      }
+      tests.push(
+        id === undefined ? () => false : (event) => event.allTagIds.has(id),
+      );
     }
 
-    const matched = (event: Parameters<EventPredicate>[0]): number =>
-      new Set(known.filter((tagId) => event.allTagIds.has(tagId))).size;
-
     if (operator === TAG_OPERATORS.hasAllOf) {
-      const required = new Set(tagKeys).size;
-
-      return (event) => matched(event) === required;
+      return (event) => tests.every((test) => test(event));
     }
 
     return operator === TAG_OPERATORS.isAnyOf ||
       operator === TAG_OPERATORS.hasAnyOf
-      ? (event) => matched(event) > 0
-      : (event) => matched(event) === 0;
+      ? (event) => tests.some((test) => test(event))
+      : (event) => !tests.some((test) => test(event));
   }
 
   // 🌎 Public Methods
@@ -209,7 +213,8 @@ export class FilteringService {
   }
 
   /**
-   * The days of the filter's date facet: the first finished `between` rule of its top level, which every event must meet; none when it has none.
+   * The days of the filter's date facet: the first finished `between` rule or
+   * bounding time-key rule of its top level; none when it has none.
    */
   public readDateRange(filter: EventFilterGroup | null): DateRange | null {
     if (filter?.combinator !== "and") {
@@ -227,6 +232,14 @@ export class FilteringService {
         if (range !== null) {
           return range;
         }
+      }
+    }
+
+    for (const rule of filter.rules) {
+      const range = this.calendarFieldsService.readTimeKeyDateRange(rule);
+
+      if (range !== null) {
+        return range;
       }
     }
 
