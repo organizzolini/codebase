@@ -195,6 +195,117 @@ describe(FilterableService, () => {
     ).toThrow(/no_filter.*isFilterable.*isGroupable/u);
   });
 
+  it("rejects a tag number rule naming a blocked root tag, while keeping tag-list rules for permitted children under a blocked root", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        flags: { isFilterable: false, isGroupable: false },
+        id: "0199b1a0-0000-7000-8000-000000000004",
+        key: "harmonic",
+        name: "Harmonic",
+      },
+      {
+        children: [
+          {
+            flags: { isFilterable: false, isGroupable: true },
+            id: "0199b1a0-0000-7000-8000-000000000006",
+            key: "group_child",
+            name: "GroupChild",
+          },
+        ],
+        flags: { isFilterable: false, isGroupable: false },
+        id: "0199b1a0-0000-7000-8000-000000000005",
+        key: "blocked_root",
+        name: "BlockedRoot",
+      },
+      {
+        flags: { isFilterable: false, isGroupable: true },
+        id: "0199b1a0-0000-7000-8000-000000000007",
+        key: "group_harmonic",
+        name: "GroupHarmonic",
+      },
+    ]);
+
+    expect(() =>
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "gt",
+              path: ["tag:harmonic"],
+              values: ["6"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toThrow(/harmonic.*isFilterable.*isGroupable/u);
+
+    expect(() =>
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "gt",
+              path: ["harmonic"],
+              values: ["6"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toThrow(/harmonic.*isFilterable.*isGroupable/u);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: ["tag:blocked_root"],
+              values: ["group_child"],
+            },
+            {
+              filterOperator: "gt",
+              path: ["tag:group_harmonic"],
+              values: ["6"],
+            },
+            {
+              filterOperator: "between",
+              path: ["tag:unknown_root"],
+              values: ["1", "6"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toStrictEqual({
+      combinator: "and",
+      groups: [],
+      rules: [
+        {
+          filterOperator: "has_any_of",
+          path: ["tag:blocked_root"],
+          values: ["group_child"],
+        },
+        {
+          filterOperator: "gt",
+          path: ["tag:group_harmonic"],
+          values: ["6"],
+        },
+        {
+          filterOperator: "between",
+          path: ["tag:unknown_root"],
+          values: ["1", "6"],
+        },
+      ],
+    });
+  });
+
   it("passes through a rule naming a groupable, non-filterable tag unchanged", async () => {
     expect.hasAssertions();
 

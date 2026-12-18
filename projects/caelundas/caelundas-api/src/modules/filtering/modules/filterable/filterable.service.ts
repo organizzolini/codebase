@@ -3,6 +3,8 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 import {
+  CALENDAR_FIELD_IDS,
+  NUMBER_OPERATORS,
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
@@ -34,6 +36,14 @@ export class FilterableService {
 
   // 🔐 Private Fields
 
+  private readonly calendarFields = new Set<string>(
+    Object.values(CALENDAR_FIELD_IDS),
+  );
+
+  private readonly numberOperators = new Set<string>(
+    Object.values(NUMBER_OPERATORS),
+  );
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -63,6 +73,32 @@ export class FilterableService {
   }
 
   /**
+   * Rejects a tag number rule whose root tag is kept out by both isFilterable and isGroupable.
+   */
+  private assertNumberRuleAllowed(
+    fieldId: string,
+    blocked: ReadonlySet<string>,
+    index: TagIndex,
+  ): void {
+    const isTagField = fieldId.startsWith(TAG_FIELD_PREFIX);
+    const rootKey = isTagField
+      ? fieldId.slice(TAG_FIELD_PREFIX.length)
+      : fieldId;
+
+    if (!isTagField && this.calendarFields.has(rootKey)) {
+      return;
+    }
+
+    const rootId = index.idByKey.get(rootKey);
+
+    if (rootId !== undefined && blocked.has(rootId)) {
+      throw new BadRequestException(
+        `The tag ${rootKey} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
+      );
+    }
+  }
+
+  /**
    * Rejects a tag rule naming any tag kept out by both isFilterable and isGroupable.
    */
   private assertRuleAllowed(
@@ -70,12 +106,17 @@ export class FilterableService {
     blocked: ReadonlySet<string>,
     index: TagIndex,
   ): void {
+    const fieldId = rule.path.join(".");
+
+    if (this.numberOperators.has(rule.filterOperator)) {
+      this.assertNumberRuleAllowed(fieldId, blocked, index);
+
+      return;
+    }
+
     const values = rule.values ?? [];
 
-    if (
-      !rule.path.join(".").startsWith(TAG_FIELD_PREFIX) ||
-      values.length === 0
-    ) {
+    if (!fieldId.startsWith(TAG_FIELD_PREFIX) || values.length === 0) {
       return;
     }
 
