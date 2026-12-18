@@ -142,7 +142,7 @@ export class CalendarEventsService {
   }
 
   /**
-   * Loads filtered events and applies event-level sorting when requested.
+   * Loads filtered events and applies event-level sorting for ungrouped queries.
    */
   private async loadEvents(
     parsed: ParsedCalendarEventsInput,
@@ -154,9 +154,9 @@ export class CalendarEventsService {
       { grouping: parsed.firstLevel, index },
     );
 
-    return parsed.sort.eventLevels.length === 0
-      ? found
-      : this.eventsService.orderEvents(found, parsed.sort.eventLevels, index);
+    return !parsed.grouped && parsed.sort.eventLevels.length > 0
+      ? this.eventsService.orderEvents(found, parsed.sort.eventLevels, index)
+      : found;
   }
 
   // 🌎 Public Methods
@@ -169,7 +169,7 @@ export class CalendarEventsService {
     const parsed = this.inputService.parse(input, index, catalog);
     const events = await this.loadEvents(parsed, index);
     const spanInfo = this.measureService.resolveSpan(
-      parsed.dates,
+      parsed.overlapDates,
       events,
       timezone,
     );

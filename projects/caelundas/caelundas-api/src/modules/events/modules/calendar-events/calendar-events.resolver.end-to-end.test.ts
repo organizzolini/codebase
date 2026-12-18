@@ -520,5 +520,53 @@ describe(
         { metric: "tag:body_planet", previous: null, value: 1 },
       ]);
     });
+
+    it("measures non-zero clipped durations on covered days outside an end-day filter grouped by during_day", async () => {
+      expect.hasAssertions();
+
+      const answer = await read({
+        filtering: [{ operator: "HAS_ANY_OF", values: ["end_day_2026_04_02"] }],
+        grouping: [["during_day"]],
+        selection: [{ metric: "duration" }, { metric: "total-time-percent" }],
+        sorting: [
+          { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
+        ],
+      });
+
+      expect(answer.groupPage?.nodes).toStrictEqual([
+        {
+          key: "during_day_2026_04_01",
+          label: "Wednesday, April 1, 2026",
+          values: [
+            { metric: "duration", previous: null, value: 1440 },
+            { metric: "total-time-percent", previous: null, value: 100 },
+          ],
+        },
+        {
+          key: "during_day_2026_03_31",
+          label: "Tuesday, March 31, 2026",
+          values: [
+            { metric: "duration", previous: null, value: 480 },
+            {
+              metric: "total-time-percent",
+              previous: null,
+              value: (100 * 480) / 1440,
+            },
+          ],
+        },
+        {
+          key: "during_day_2026_04_02",
+          label: "Thursday, April 2, 2026",
+          values: [
+            { metric: "duration", previous: null, value: 360 },
+            {
+              metric: "total-time-percent",
+              previous: null,
+              value: (100 * 360) / 1440,
+            },
+          ],
+        },
+      ]);
+    });
   },
 );

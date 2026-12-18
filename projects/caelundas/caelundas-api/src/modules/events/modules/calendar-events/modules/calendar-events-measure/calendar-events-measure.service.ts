@@ -128,7 +128,7 @@ export class CalendarEventsMeasureService {
   }
 
   /**
-   * Counts distinct values of one event column within a group.
+   * Counts distinct values of one column within a group: the group's own count for the name column.
    */
   private countColumn(
     node: GroupNode,
@@ -207,23 +207,25 @@ export class CalendarEventsMeasureService {
   }
 
   /**
-   * Counts distinct sub-paths beneath a tag among a group's events.
+   * Counts distinct sub-paths beneath any path of a tag among a group's events.
    */
   private countTag(node: GroupNode, tag: string, index: TagIndex): number {
     const id = index.idByKey.get(tag.replace(TAG_PREFIX, ""));
-    const prefix = id === undefined ? undefined : index.primary.get(id)?.path;
+    const paths = id === undefined ? [] : (index.paths.get(id) ?? []);
 
-    if (prefix === undefined) {
+    if (paths.length === 0) {
       return 0;
     }
 
-    const beneath = `${prefix}${TAG_PATH_SEPARATOR}`;
+    const prefixes = paths.map(({ path }) => `${path}${TAG_PATH_SEPARATOR}`);
     const distinct = new Set<string>();
 
     for (const event of node.events) {
       for (const eventTag of event.tags) {
-        if (eventTag.path.startsWith(beneath)) {
-          distinct.add(eventTag.path.slice(beneath.length));
+        for (const beneath of prefixes) {
+          if (eventTag.path.startsWith(beneath)) {
+            distinct.add(eventTag.path.slice(beneath.length));
+          }
         }
       }
     }

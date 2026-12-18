@@ -300,4 +300,161 @@ describe(CalendarEventsMeasureService, () => {
       "a",
     ]);
   });
+
+  it("counts distinct sub-paths across all paths of a multi-parent alsoUnder tag", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const catalog = createSeedCatalog();
+    const index = await createTagIndex([
+      {
+        children: [{ id: "element", key: "element", name: "Element", rank: 1 }],
+        id: "body",
+        key: "body",
+        name: "Body",
+        rank: 1,
+      },
+      {
+        children: [{ id: "element", key: "element", name: "Element", rank: 1 }],
+        id: "zodiac",
+        key: "zodiac",
+        name: "Zodiac",
+        rank: 2,
+      },
+    ]);
+    const firstEvent = createEventRecord({
+      id: "e1",
+      tags: [
+        {
+          depth: 2,
+          id: "element_mars",
+          name: "Mars",
+          path: "Body / Element / Mars",
+          slug: "mars",
+        },
+        {
+          depth: 2,
+          id: "element_mars",
+          name: "Mars",
+          path: "Zodiac / Element / Mars",
+          slug: "mars",
+        },
+      ],
+    });
+    const secondEvent = createEventRecord({
+      id: "e2",
+      tags: [
+        {
+          depth: 2,
+          id: "element_venus",
+          name: "Venus",
+          path: "Zodiac / Element / Venus",
+          slug: "venus",
+        },
+      ],
+    });
+    const node: GroupNode = {
+      children: [],
+      count: 2,
+      events: [firstEvent, secondEvent],
+      hasChildren: false,
+      id: "/0:all",
+      key: "all",
+      label: "All",
+      level: 0,
+      rank: "all",
+    };
+    const values = service.measureGroup(node, {
+      catalog,
+      clipped: false,
+      columns: [],
+      index,
+      metrics: [],
+      span: { end: 0, start: 0 },
+      tags: ["element"],
+      timezone: "UTC",
+    });
+
+    expect(values).toStrictEqual([
+      { metric: "tag:element", previous: null, value: 2 },
+    ]);
+  });
+
+  it("orders during_* groups by clipped catalog duration rather than raw event sum", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const catalog = createSeedCatalog();
+    const index = await createTagIndex([]);
+    const [durationMetric] = seedMetrics(catalog, "duration");
+
+    if (durationMetric === undefined) {
+      throw new Error("Missing duration metric");
+    }
+
+    const longSpan = createEventRecord({
+      durationMinutes: 2880,
+      end: new Date("2026-03-03T20:00:00.000Z"),
+      endLocalDay: "2026-03-03",
+      id: "long",
+      start: new Date("2026-03-01T20:00:00.000Z"),
+      startLocalDay: "2026-03-01",
+    });
+    const halfDay = createEventRecord({
+      durationMinutes: 720,
+      end: new Date("2026-03-02T12:00:00.000Z"),
+      endLocalDay: "2026-03-02",
+      id: "half",
+      start: new Date("2026-03-02T00:00:00.000Z"),
+      startLocalDay: "2026-03-02",
+    });
+    const day1: GroupNode = {
+      children: [],
+      count: 1,
+      days: ["2026-03-01", "2026-03-01"],
+      events: [longSpan],
+      hasChildren: false,
+      id: "/0:during_day_2026_03_01",
+      key: "during_day_2026_03_01",
+      label: "Mar 1",
+      level: 0,
+      rank: "during_day_2026_03_01",
+    };
+    const day2: GroupNode = {
+      children: [],
+      count: 1,
+      days: ["2026-03-02", "2026-03-02"],
+      events: [halfDay],
+      hasChildren: false,
+      id: "/0:during_day_2026_03_02",
+      key: "during_day_2026_03_02",
+      label: "Mar 2",
+      level: 0,
+      rank: "during_day_2026_03_02",
+    };
+    const ordered = service.orderGroups([day1, day2], {
+      catalog,
+      clipped: false,
+      index,
+      ranks: { prefixes: new Map(), ranks: new Map() },
+      sort: {
+        eventLevels: [],
+        groupLevels: [
+          {
+            direction: "desc",
+            kind: "catalog-metric",
+            metric: durationMetric,
+          },
+        ],
+        sortMetrics: [durationMetric],
+      },
+      span: { end: 0, start: 0 },
+      timezone: "UTC",
+    });
+
+    expect(ordered.map((node) => node.key)).toStrictEqual([
+      "during_day_2026_03_02",
+      "during_day_2026_03_01",
+    ]);
+  });
 });

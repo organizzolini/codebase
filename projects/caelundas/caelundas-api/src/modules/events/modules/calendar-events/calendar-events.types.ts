@@ -73,6 +73,7 @@ export interface ParsedCalendarEventsInput {
   filter: EventFilterGroup | null;
   firstLevel: readonly EventGroupLevel[];
   grouped: boolean;
+  overlapDates: DateRange | null;
   page: Page;
   selection: ParsedSelection;
   sort: ParsedCalendarSort;

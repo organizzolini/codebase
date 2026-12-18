@@ -31,6 +31,7 @@ import { SortingOrderService } from "../../../sorting/modules/sorting-order/sort
 import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
+import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
 import type { TagSpec } from "../../../../../../../testing/tags/tag-index";
 import type { Provider } from "@nestjs/common";
@@ -75,6 +76,28 @@ const TAGS: TagSpec[] = [
     name: "NoSort",
     rank: 4,
   },
+  {
+    children: [
+      {
+        id: "struct-allowed",
+        key: "structural_allowed",
+        name: "Allowed",
+        rank: 1,
+      },
+      {
+        flags: { isFilterable: false, isGroupable: false },
+        id: "struct-blocked",
+        key: "structural_blocked",
+        name: "BlockedChild",
+        rank: 2,
+      },
+    ],
+    flags: { isFilterable: false, isGroupable: false },
+    id: "structural",
+    key: "structural",
+    name: "Structural",
+    rank: 5,
+  },
 ];
 
 /** Builds CalendarEventsInputService with its real parsing dependencies. */
@@ -90,6 +113,7 @@ async function create(): Promise<CalendarEventsInputService> {
 function providers(): Provider[] {
   return [
     ...TAGS_PROVIDERS,
+    CalendarEventsFilterService,
     EventFilterValuesService,
     EventFilterNumbersService,
     EventFilterCalendarFieldsService,
@@ -266,6 +290,218 @@ describe(CalendarEventsInputService, () => {
         ["tag:body"],
       ]);
     });
+
+    it("rejects tag:-prefixed field and tag-operator values, unknown fields, and blocked tag fields", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                field: "tag:body",
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["body_planet_mars"],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/tag:/u);
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["tag:body_planet_mars"],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/tag:/u);
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                field: "body",
+                operator: FilterOperator.IS_ANY_OF,
+                values: ["tag:body_planet_mars"],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/tag:/u);
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                field: "unknown_field",
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["body_planet_mars"],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/Unknown tag/u);
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                field: "blocked",
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["body_planet_mars"],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/blocked.*isFilterable.*isGroupable/u);
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                field: "blocked",
+                operator: FilterOperator.HAS_ANY_OF,
+                values: [],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/blocked.*isFilterable.*isGroupable/u);
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                field: "structural",
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["structural_allowed", "body_planet_mars"],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/structural.*isFilterable.*isGroupable/u);
+
+      expect(() =>
+        service.parse(
+          {
+            filtering: [
+              {
+                field: "structural",
+                operator: FilterOperator.HAS_ANY_OF,
+                values: ["structural_blocked"],
+              },
+            ],
+          },
+          index,
+          catalog,
+        ),
+      ).toThrow(/structural.*isFilterable.*isGroupable/u);
+
+      const allowedAncestor = service.parse(
+        {
+          filtering: [
+            {
+              field: "structural",
+              operator: FilterOperator.HAS_ANY_OF,
+              values: ["structural_allowed"],
+            },
+          ],
+        },
+        index,
+        catalog,
+      );
+
+      expect(allowedAncestor.filter).not.toBeNull();
+
+      const textRule = service.parse(
+        {
+          filtering: [
+            {
+              field: "text",
+              operator: FilterOperator.CONTAINS,
+              values: ["tag:literal"],
+            },
+          ],
+        },
+        index,
+        catalog,
+      );
+
+      expect(textRule.filter).not.toBeNull();
+    });
+  });
+
+  describe("parse", () => {
+    it("separates SQL bounding dates from overlap dates for edge time keys vs date/during filters", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+
+      const edgeParsed = service.parse(
+        {
+          filtering: [
+            {
+              operator: FilterOperator.HAS_ANY_OF,
+              values: ["end_day_2026_04_02"],
+            },
+          ],
+        },
+        index,
+        catalog,
+      );
+
+      expect(edgeParsed.dates).toStrictEqual(["2026-04-02", "2026-04-02"]);
+      expect(edgeParsed.overlapDates).toBeNull();
+
+      const duringParsed = service.parse(
+        {
+          filtering: [
+            {
+              operator: FilterOperator.HAS_ANY_OF,
+              values: ["during_month_2026_03"],
+            },
+          ],
+        },
+        index,
+        catalog,
+      );
+
+      expect(duringParsed.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(duringParsed.overlapDates).toStrictEqual([
+        "2026-03-01",
+        "2026-03-31",
+      ]);
+    });
   });
 
   describe("toGrouping", () => {
@@ -285,6 +521,10 @@ describe(CalendarEventsInputService, () => {
       expect(() =>
         service.toGrouping([["body_planet"], ["blocked"]], index),
       ).toThrow(/isGroupable/u);
+      expect(() => service.toGrouping([["tag:body"]], index)).toThrow(/tag:/u);
+      expect(() =>
+        service.toGrouping([["body_planet_mars", "tag:body"]], index),
+      ).toThrow(/tag:/u);
       expect(() =>
         service.toGrouping(
           Array.from({ length: 17 }, () => ["month"]),
@@ -344,6 +584,9 @@ describe(CalendarEventsInputService, () => {
       expect(() =>
         service.toSelection([{ tag: "unknown_tag" }], index, catalog),
       ).toThrow(/Unknown tag/u);
+      expect(() =>
+        service.toSelection([{ tag: "tag:body" }], index, catalog),
+      ).toThrow(/tag:/u);
       expect(() =>
         service.toSelection([{ tag: "no_select" }], index, catalog),
       ).toThrow(/isSelectable/u);
@@ -429,6 +672,70 @@ describe(CalendarEventsInputService, () => {
           index,
         }),
       ).toThrow(/isSortable/u);
+
+      expect(() =>
+        service.toSort([{ sortKey: SortKey.TAG, tag: "tag:body" }], {
+          catalog,
+          grouped: false,
+          index,
+        }),
+      ).toThrow(/tag:/u);
+
+      expect(() =>
+        service.toSort([{ sortKey: SortKey.TAG, tag: "unknown_tag" }], {
+          catalog,
+          grouped: false,
+          index,
+        }),
+      ).toThrow(/Unknown tag/u);
+
+      const nonRootTagSort = service.toSort(
+        [
+          { sortKey: SortKey.TAG, tag: "body_planet" },
+          { sortKey: SortKey.TAG, tag: "" },
+        ],
+        { catalog, grouped: true, index },
+      );
+
+      expect(nonRootTagSort.eventLevels).toStrictEqual([
+        { direction: "asc", key: "tag", tag: "body_planet" },
+        { direction: "asc", key: "order", tag: undefined },
+      ]);
+
+      const groupedDuration = service.toSort(
+        [
+          {
+            metric: "duration",
+            sortDirection: SortDirection.DESC,
+            sortKey: SortKey.METRIC,
+          },
+        ],
+        { catalog, grouped: true, index },
+      );
+
+      expect(
+        groupedDuration.sortMetrics.map((metric) => metric.slug),
+      ).toStrictEqual(["duration"]);
+      expect(groupedDuration.groupLevels[0]).toMatchObject({
+        direction: "desc",
+        kind: "catalog-metric",
+      });
+
+      const ungroupedDuration = service.toSort(
+        [
+          {
+            metric: "duration",
+            sortDirection: SortDirection.DESC,
+            sortKey: SortKey.METRIC,
+          },
+        ],
+        { catalog, grouped: false, index },
+      );
+
+      expect(ungroupedDuration.sortMetrics).toStrictEqual([]);
+      expect(ungroupedDuration.eventLevels).toStrictEqual([
+        { direction: "desc", key: "duration", tag: undefined },
+      ]);
     });
   });
 });

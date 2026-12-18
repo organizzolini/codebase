@@ -1,12 +1,11 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { FilteringService } from "../../../../../filtering/filtering.service";
 import {
-  CALENDAR_FIELD_IDS,
   TAG_FIELD_PREFIX,
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { EventFilterCombinator } from "../../../../../filtering/modules/filterable/event-filter-combinator.entities";
 import {
   ALL_TAGS_FIELD,
   MAXIMUM_GROUP_LEVELS,
@@ -15,8 +14,8 @@ import {
 import { GroupingService } from "../../../../../grouping/grouping.service";
 import { GroupableService } from "../../../../../grouping/modules/groupable/groupable.service";
 import { GroupingPeriodsService } from "../../../../../grouping/modules/grouping-periods/grouping-periods.service";
+import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { TAG_ROOT_PREFIX } from "../../../../../tags/tags.constants";
 import { SortKey } from "../../../../events.entities";
 import { FilteringReadService } from "../../../filtering-read/filtering-read.service";
 import { PaginationService } from "../../../pagination/pagination.service";
@@ -24,7 +23,8 @@ import { SelectionService } from "../../../selection/selection.service";
 import { RESERVED_METRIC_SLUGS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
 
-import type { EventFilterRuleInputEntity } from "../../../../../filtering/modules/filterable/event-filter-rule.entities";
+import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
+
 import type { EventFilterGroupInputEntity } from "../../../../../filtering/modules/filterable/event-filter.entities";
 import type { EventGroupLevelEntity } from "../../../../../grouping/event-group-level.entities";
 import type { EventGroupLevel } from "../../../../../grouping/grouping.types";
@@ -58,7 +58,9 @@ export class CalendarEventsInputService {
 
   constructor(
     private readonly calendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly filterService: CalendarEventsFilterService,
     private readonly filteringReadService: FilteringReadService,
+    private readonly filteringService: FilteringService,
     private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -70,10 +72,6 @@ export class CalendarEventsInputService {
 
   // 🔐 Private Fields
 
-  private readonly calendarFields = new Set<string>(
-    Object.values(CALENDAR_FIELD_IDS),
-  );
-
   private readonly reservedMetrics = new Set<string>(RESERVED_METRIC_SLUGS);
 
   private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
@@ -83,54 +81,14 @@ export class CalendarEventsInputService {
   // 🔏 Private Methods
 
   /**
-   * Appends one FilterItemInput as a rule or nested group, pushing negation down via De Morgan.
+   * Rejects tag keys that carry the legacy "tag:" prefix.
    */
-  private appendFilterItem(
-    target: {
-      groups: GraphQLData<EventFilterGroupInputEntity>[];
-      rules: GraphQLData<EventFilterRuleInputEntity>[];
-    },
-    item: GraphQLData<FilterItemInputEntity>,
-    inheritedNegate: boolean,
-  ): void {
-    const kind = this.classifyFilterItem(item);
-    const negate = inheritedNegate !== (item.negated === true);
-
-    if (kind === "rule") {
-      target.rules.push(this.toFilterRule(item, negate));
-
-      return;
-    }
-
-    target.groups.push(this.toNestedGroup(item, negate));
-  }
-
-  /**
-   * Classifies one FilterItemInput as rule or group, rejecting mixed or empty items.
-   */
-  private classifyFilterItem(
-    item: GraphQLData<FilterItemInputEntity>,
-  ): "group" | "rule" {
-    const hasRule = [item.field, item.operator, item.values].some(
-      (value) => value !== undefined && value !== null,
-    );
-    const hasGroup = [item.combinator, item.items].some(
-      (value) => value !== undefined && value !== null,
-    );
-
-    if (hasRule && hasGroup) {
+  private assertBareTagKey(raw: string): void {
+    if (raw.startsWith(TAG_FIELD_PREFIX)) {
       throw new BadRequestException(
-        "A filter item must be either a rule or a group, not both.",
+        `Tag keys must not use the "${TAG_FIELD_PREFIX}" prefix: "${raw}".`,
       );
     }
-
-    if (!hasRule && !hasGroup) {
-      throw new BadRequestException(
-        "A filter item must provide an operator for a rule or a combinator for a group.",
-      );
-    }
-
-    return hasRule ? "rule" : "group";
   }
 
   /**
@@ -165,29 +123,35 @@ export class CalendarEventsInputService {
     }
 
     const rawTag = String(tag);
-    const key = rawTag.replace(TAG_ROOT_PREFIX, "");
 
-    if (!index.idByKey.has(key)) {
+    this.assertBareTagKey(rawTag);
+
+    if (!index.idByKey.has(rawTag)) {
       throw new BadRequestException(`Unknown tag "${rawTag}".`);
     }
 
-    buckets.tags.push(key);
+    buckets.tags.push(rawTag);
   }
 
   /**
-   * Whether a sort level targets a catalog-only metric on a grouped query.
+   * Whether a grouped metric sort resolves through the metric catalog before reserved fallbacks.
    */
   private isCatalogMetricSort(
     level: GraphQLData<SortLevelInputEntity>,
-    grouped: boolean,
+    options: Readonly<{ catalog: MetricCatalog; grouped: boolean }>,
   ): level is GraphQLData<SortLevelInputEntity> & { metric: string } {
-    return (
-      grouped &&
-      level.sortKey === SortKey.METRIC &&
-      typeof level.metric === "string" &&
-      level.metric !== "" &&
-      !this.reservedMetrics.has(level.metric)
-    );
+    if (
+      !options.grouped ||
+      level.sortKey !== SortKey.METRIC ||
+      typeof level.metric !== "string" ||
+      level.metric === ""
+    ) {
+      return false;
+    }
+
+    const slug = METRIC_ALIASES[level.metric] ?? level.metric;
+
+    return options.catalog.metrics.has(slug) || !this.reservedMetrics.has(slug);
   }
 
   /**
@@ -212,7 +176,7 @@ export class CalendarEventsInputService {
       index: TagIndex;
     }>,
   ): CalendarSortLevel {
-    if (this.isCatalogMetricSort(level, options.grouped)) {
+    if (this.isCatalogMetricSort(level, options)) {
       const [metric] = this.measuresService.resolveMetrics(options.catalog, [
         level.metric,
       ]);
@@ -226,49 +190,15 @@ export class CalendarEventsInputService {
       }
     }
 
-    const [standard] = this.sortingService.sanitize([level], options.index);
+    const normalized = this.validateSortTag(level, options.index);
+    const [standard] = this.sortingService.sanitize(
+      [normalized],
+      options.index,
+    );
 
     return {
       kind: "standard",
       level: standard ?? { direction: "asc", key: "order" },
-    };
-  }
-
-  /**
-   * Converts an optional rule field into a FilteringService path array.
-   */
-  private toFilterPath(field: null | string | undefined): string[] {
-    if (field === null || field === undefined || field === "") {
-      return [];
-    }
-
-    if (
-      this.calendarFields.has(field) ||
-      this.timePeriods.has(this.periodsService.normalizeField(field)) ||
-      field.startsWith(TAG_FIELD_PREFIX)
-    ) {
-      return [field];
-    }
-
-    return [`${TAG_FIELD_PREFIX}${field}`];
-  }
-
-  /**
-   * Converts one rule FilterItemInput into an EventFilterRuleInputEntity.
-   */
-  private toFilterRule(
-    item: GraphQLData<FilterItemInputEntity>,
-    negated: boolean,
-  ): GraphQLData<EventFilterRuleInputEntity> {
-    if (item.operator === null || item.operator === undefined) {
-      throw new BadRequestException("A filter rule requires an operator.");
-    }
-
-    return {
-      filterOperator: item.operator,
-      ...(negated ? { negated: true } : {}),
-      path: this.toFilterPath(item.field),
-      values: item.values ?? [],
     };
   }
 
@@ -298,6 +228,8 @@ export class CalendarEventsInputService {
     }
 
     for (const entry of entries) {
+      this.assertBareTagKey(entry);
+
       if (!this.isValidGroupEntry(entry, index)) {
         throw new BadRequestException(`Unknown grouping entry "${entry}".`);
       }
@@ -307,41 +239,14 @@ export class CalendarEventsInputService {
   }
 
   /**
-   * Converts one nested group FilterItemInput into an EventFilterGroupInputEntity.
-   */
-  private toNestedGroup(
-    item: GraphQLData<FilterItemInputEntity>,
-    negated: boolean,
-  ): GraphQLData<EventFilterGroupInputEntity> {
-    if (item.combinator === null || item.combinator === undefined) {
-      throw new BadRequestException("A filter group requires a combinator.");
-    }
-
-    const combinator = negated
-      ? item.combinator === EventFilterCombinator.AND
-        ? EventFilterCombinator.OR
-        : EventFilterCombinator.AND
-      : item.combinator;
-    const child = {
-      combinator,
-      groups: [] as GraphQLData<EventFilterGroupInputEntity>[],
-      rules: [] as GraphQLData<EventFilterRuleInputEntity>[],
-    };
-
-    for (const nested of item.items ?? []) {
-      this.appendFilterItem(child, nested, negated);
-    }
-
-    return child;
-  }
-
-  /**
    * Converts a single-entry grouping level into an EventGroupLevelEntity.
    */
   private toSingleEntryLevel(
     entry: string,
     index: TagIndex,
   ): GraphQLData<EventGroupLevelEntity> {
+    this.assertBareTagKey(entry);
+
     const normalized = this.periodsService.normalizeField(entry);
 
     if (this.timePeriods.has(normalized)) {
@@ -363,6 +268,30 @@ export class CalendarEventsInputService {
       : { field: ALL_TAGS_FIELD, tags: [entry] };
   }
 
+  /**
+   * Rejects tag:-prefixed or unknown tags on TAG sort levels and normalizes empty tag to undefined.
+   */
+  private validateSortTag(
+    level: GraphQLData<SortLevelInputEntity>,
+    index: TagIndex,
+  ): GraphQLData<SortLevelInputEntity> {
+    if (level.sortKey !== SortKey.TAG || typeof level.tag !== "string") {
+      return level;
+    }
+
+    if (level.tag === "") {
+      return { ...level, tag: null };
+    }
+
+    this.assertBareTagKey(level.tag);
+
+    if (!index.idByKey.has(level.tag)) {
+      throw new BadRequestException(`Unknown tag "${level.tag}".`);
+    }
+
+    return level;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -373,19 +302,32 @@ export class CalendarEventsInputService {
     index: TagIndex,
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
-    const filterGroup = this.toFilterGroup(input.filtering);
+    const filterGroup = this.filterService.toFilterGroup(
+      input.filtering,
+      index,
+    );
     const { dates, filter } = this.filteringReadService.read(
       { filter: filterGroup },
       index,
       { required: false },
     );
+    const overlapDates = this.filteringService.readOverlapDateRange(filter);
     const firstLevel = this.toGrouping(input.grouping, index);
     const grouped = firstLevel.length > 0;
     const selection = this.toSelection(input.selection, index, catalog);
     const sort = this.toSort(input.sorting, { catalog, grouped, index });
     const page = this.paginationService.sanitize(input.pagination);
 
-    return { dates, filter, firstLevel, grouped, page, selection, sort };
+    return {
+      dates,
+      filter,
+      firstLevel,
+      grouped,
+      overlapDates,
+      page,
+      selection,
+      sort,
+    };
   }
 
   /**
@@ -393,22 +335,9 @@ export class CalendarEventsInputService {
    */
   public toFilterGroup(
     items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
+    index?: TagIndex,
   ): GraphQLData<EventFilterGroupInputEntity> | null {
-    if (items === null || items === undefined || items.length === 0) {
-      return null;
-    }
-
-    const root = {
-      combinator: EventFilterCombinator.AND,
-      groups: [] as GraphQLData<EventFilterGroupInputEntity>[],
-      rules: [] as GraphQLData<EventFilterRuleInputEntity>[],
-    };
-
-    for (const item of items) {
-      this.appendFilterItem(root, item, false);
-    }
-
-    return root;
+    return this.filterService.toFilterGroup(items, index);
   }
 
   /**
