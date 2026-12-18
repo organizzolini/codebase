@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { LibraryService } from "../../library.service";
+import { LibraryService } from "../../../../library.service";
 
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
-import type { PerseusMarkdownFile } from "./perseus.types";
+import type { PerseusMarkdownFile } from "../../perseus.types";
 import type { AnyNode } from "domhandler";
 
 describe(PerseusLibraryTextExtractionService, () => {

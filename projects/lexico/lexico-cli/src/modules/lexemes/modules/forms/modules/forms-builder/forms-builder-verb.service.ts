@@ -10,8 +10,9 @@ import {
   ParticipleForm,
 } from "@codebase/lexico-db";
 
+import { FormsTransientWordsService } from "../forms-transient-words/forms-transient-words.service";
+
 import { FormsBuilderGuardsService } from "./forms-builder-guards.service";
-import { FormsTransientWordsService } from "./forms-transient-words.service";
 
 import type {
   BuildFinitePersonFormsArguments,

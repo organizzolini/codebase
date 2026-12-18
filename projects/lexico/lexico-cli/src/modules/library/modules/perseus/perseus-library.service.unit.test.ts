@@ -9,7 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
 
-import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
+import { PerseusLibraryTextExtractionService } from "./modules/perseus-library-text-extraction/perseus-library-text-extraction.service";
 import { PerseusLibraryService } from "./perseus-library.service";
 
 import type { PerseusMarkdownFile } from "./perseus.types";

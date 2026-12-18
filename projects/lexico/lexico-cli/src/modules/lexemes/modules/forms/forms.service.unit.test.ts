@@ -9,7 +9,7 @@ import { createRepositoryMock } from "../../../../../testing/mocks";
 import { WordsService } from "../words/words.service";
 
 import { FormsService } from "./forms.service";
-import { FormsTransientWordsService } from "./modules/forms-builder/forms-transient-words.service";
+import { FormsTransientWordsService } from "./modules/forms-transient-words/forms-transient-words.service";
 
 import type { Provider } from "@nestjs/common";
 import type { Repository } from "typeorm";

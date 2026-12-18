@@ -2,9 +2,9 @@ import { Inject, Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import _ from "lodash";
 
-import { LibraryService } from "../../library.service";
+import { LibraryService } from "../../../../library.service";
 
-import type { PerseusMarkdownFile } from "./perseus.types";
+import type { PerseusMarkdownFile } from "../../perseus.types";
 import type { AnyNode } from "domhandler";
 
 /**
@@ -17,6 +17,12 @@ export class PerseusLibraryTextExtractionService {
   public constructor(
     @Inject(LibraryService) private readonly libraryService: LibraryService,
   ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
 
   /**
    * Collects normalized paragraph text from Perseus XML elements.
@@ -147,6 +153,7 @@ export class PerseusLibraryTextExtractionService {
       title: fileTitle,
     });
   }
+
   /**
    * Recurses into child text parts and writes direct child paragraphs.
    */
@@ -203,6 +210,8 @@ export class PerseusLibraryTextExtractionService {
     );
   }
 
+  // 🌎 Public Methods
+
   /**
    * Builds markdown file payloads from nested Perseus `textpart` elements.
    */
@@ -240,12 +249,4 @@ export class PerseusLibraryTextExtractionService {
       rawTitle,
     });
   }
-
-  // 🔐 Private Fields
-
-  // 🔑 Public Fields
-
-  // 🔏 Private Methods
-
-  // 🌎 Public Methods
 }
