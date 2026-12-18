@@ -13,6 +13,12 @@ export class Migration1797400000000 implements MigrationInterface {
       `DELETE FROM "filters" WHERE "tag_id" IN (SELECT t."id" FROM "tags" AS t WHERE t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+' OR t."key" IN (SELECT regexp_replace(s."key", '^planetary/synodic/(mercurian|venusian|martian)/', 'planetary/synodic/') FROM "tags" AS s WHERE s."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'))`,
     );
     await queryRunner.query(
+      `INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT et."calendar_event_id", m."id" FROM "calendar_event_tags" AS et INNER JOIN "tags" AS t ON et."tag_id" = t."id" INNER JOIN "tags" AS m ON m."key" = substring(t."key" FROM '^planetary/synodic/(?:mercurian|venusian|martian)') WHERE t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+' ON CONFLICT DO NOTHING`,
+    );
+    await queryRunner.query(
+      `UPDATE "tags" SET "is_filterable" = true, "is_sortable" = false WHERE "key" IN ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian')`,
+    );
+    await queryRunner.query(
       `WITH "scoped" AS (SELECT t."id", t."key", regexp_replace(t."key", '^planetary/synodic/(mercurian|venusian|martian)/', 'planetary/synodic/') AS "target_key" FROM "tags" AS t WHERE t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+'), "candidates" AS (SELECT "id", "key", "target_key" FROM "scoped" UNION ALL SELECT t."id", t."key", t."key" AS "target_key" FROM "tags" AS t WHERE t."key" IN (SELECT s."target_key" FROM "scoped" AS s)), "survivors" AS (SELECT DISTINCT ON ("target_key") "target_key", "id" AS "survivor_id" FROM "candidates" ORDER BY "target_key" ASC, ("key" = "target_key") DESC, "key" COLLATE "C" ASC, "id" ASC) INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT et."calendar_event_id", s."survivor_id" FROM "calendar_event_tags" AS et INNER JOIN "candidates" AS c ON et."tag_id" = c."id" INNER JOIN "survivors" AS s ON c."target_key" = s."target_key" WHERE c."id" <> s."survivor_id" ON CONFLICT DO NOTHING`,
     );
     await queryRunner.query(

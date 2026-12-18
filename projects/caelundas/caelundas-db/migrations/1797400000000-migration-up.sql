@@ -12,6 +12,18 @@ where tag_id in (
     )
 );
 
+insert into calendar_event_tags (calendar_event_id, tag_id)
+select
+    et.calendar_event_id,
+    m.id
+from calendar_event_tags as et
+inner join tags as t on et.tag_id = t.id
+inner join tags as m on m."key" = substring(t."key" from '^planetary/synodic/(?:mercurian|venusian|martian)')
+where t."key" ~ '^planetary/synodic/(mercurian|venusian|martian)/.+' on conflict do nothing;
+
+update tags set is_filterable = true, is_sortable = false
+where "key" in ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian');
+
 with scoped as (
     select
         t.id,

@@ -304,6 +304,16 @@ describe(DatabaseModule, () => {
     >(
       `select c."key", c.rank from tag_edges as e inner join tags as p on e.source_node = p.id inner join tags as c on e.target_node = c.id where p."key" = 'planetary_synodic' order by c.rank, c."key"`,
     );
+    const markerEvents = await database.dataSource.query<
+      { key: string; name: string }[]
+    >(
+      `select t."key", e.name from calendar_events as e inner join calendar_event_tags as et on e.id = et.calendar_event_id inner join tags as t on et.tag_id = t.id where t."key" in ('planetary_synodic_mercurian', 'planetary_synodic_venusian', 'planetary_synodic_martian') order by t."key", e.name`,
+    );
+    const markerFlags = await database.dataSource.query<
+      { is_filterable: boolean; is_sortable: boolean; key: string }[]
+    >(
+      `select "key", is_filterable, is_sortable from tags where "key" in ('planetary_synodic_mercurian', 'planetary_synodic_venusian', 'planetary_synodic_martian') order by "key"`,
+    );
 
     expect(keys.map(({ key }) => key)).toStrictEqual([
       "aspect",
@@ -343,6 +353,28 @@ describe(DatabaseModule, () => {
     expect(stageEvents.map(({ name }) => name)).toStrictEqual([
       "Mercury Conjunction",
       "Venus Conjunction",
+    ]);
+    expect(markerEvents).toStrictEqual([
+      { key: "planetary_synodic_martian", name: "Mars Opposition" },
+      { key: "planetary_synodic_mercurian", name: "Mercury Conjunction" },
+      { key: "planetary_synodic_venusian", name: "Venus Conjunction" },
+    ]);
+    expect(markerFlags).toStrictEqual([
+      {
+        is_filterable: true,
+        is_sortable: false,
+        key: "planetary_synodic_martian",
+      },
+      {
+        is_filterable: true,
+        is_sortable: false,
+        key: "planetary_synodic_mercurian",
+      },
+      {
+        is_filterable: true,
+        is_sortable: false,
+        key: "planetary_synodic_venusian",
+      },
     ]);
     expect(phaseEvents.map(({ name }) => name)).toStrictEqual([
       "Mercury Conjunction",
