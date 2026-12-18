@@ -23,7 +23,7 @@ export function planGroupTree(
   // A link that names no layout, and no window to measure, reads as the month.
   const layout = search.layout ?? "month";
 
-  if (grouping.length === 0) {
+  if (grouping.length === 0 || layout === "skyfield") {
     return null;
   }
 

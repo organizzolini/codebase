@@ -1,4 +1,10 @@
-import type { ConstellationListing } from "./skyfield.types";
+import type {
+  ConstellationListing,
+  SkyfieldAspectListing,
+  SkyfieldBodyListing,
+  SkyfieldDetailsSnapshot,
+  ZodiacSignListing,
+} from "./skyfield.types";
 
 // 🔐 Private Constants
 
@@ -176,3 +182,146 @@ export const CONSTELLATIONS: readonly ConstellationListing[] = [
   { name: "Volans", zodiac: false },
   { name: "Vulpecula", zodiac: false },
 ];
+
+/** Earth's J2000 axial obliquity in degrees. */
+export const OBLIQUITY_DEGREES = 23.44;
+
+/** Planetary aspects available on the interactive Skyfield map (monochrome text glyphs). */
+export const SKYFIELD_ASPECTS: readonly SkyfieldAspectListing[] = [
+  {
+    angleDegrees: 0,
+    glyph: "☌\uFE0E",
+    group: "major",
+    name: "Conjunction",
+    slug: "conjunct",
+  },
+  {
+    angleDegrees: 60,
+    glyph: "⚹\uFE0E",
+    group: "major",
+    name: "Sextile",
+    slug: "sextile",
+  },
+  {
+    angleDegrees: 90,
+    glyph: "□\uFE0E",
+    group: "major",
+    name: "Square",
+    slug: "square",
+  },
+  {
+    angleDegrees: 120,
+    glyph: "△\uFE0E",
+    group: "major",
+    name: "Trine",
+    slug: "trine",
+  },
+  {
+    angleDegrees: 180,
+    glyph: "☍\uFE0E",
+    group: "major",
+    name: "Opposition",
+    slug: "opposite",
+  },
+  {
+    angleDegrees: 30,
+    glyph: "⚺\uFE0E",
+    group: "minor",
+    name: "Semisextile",
+    slug: "semisextile",
+  },
+  {
+    angleDegrees: 45,
+    glyph: "∠\uFE0E",
+    group: "minor",
+    name: "Semisquare",
+    slug: "semisquare",
+  },
+  {
+    angleDegrees: 135,
+    glyph: "⚼\uFE0E",
+    group: "minor",
+    name: "Sesquiquadrate",
+    slug: "sesquiquadrate",
+  },
+  {
+    angleDegrees: 150,
+    glyph: "⚻\uFE0E",
+    group: "minor",
+    name: "Quincunx",
+    slug: "quincunx",
+  },
+];
+
+/** Celestial bodies available on the interactive Skyfield map (monochrome text glyphs). */
+export const SKYFIELD_BODIES: readonly SkyfieldBodyListing[] = [
+  { glyph: "☉\uFE0E", name: "Sun", slug: "sun" },
+  { glyph: "☽\uFE0E", name: "Moon", slug: "moon" },
+  { glyph: "☿\uFE0E", name: "Mercury", slug: "mercury" },
+  { glyph: "♀\uFE0E", name: "Venus", slug: "venus" },
+  { glyph: "♂\uFE0E", name: "Mars", slug: "mars" },
+  { glyph: "♃\uFE0E", name: "Jupiter", slug: "jupiter" },
+  { glyph: "♄\uFE0E", name: "Saturn", slug: "saturn" },
+  { glyph: "♅\uFE0E", name: "Uranus", slug: "uranus" },
+  { glyph: "♆\uFE0E", name: "Neptune", slug: "neptune" },
+  { glyph: "♇\uFE0E", name: "Pluto", slug: "pluto" },
+];
+
+/** The twelve tropical zodiac signs along the ecliptic (monochrome text glyphs). */
+export const ZODIAC_SIGNS: readonly ZodiacSignListing[] = [
+  { glyph: "♈\uFE0E", midpointLongitude: 15, name: "Aries", slug: "aries" },
+  { glyph: "♉\uFE0E", midpointLongitude: 45, name: "Taurus", slug: "taurus" },
+  { glyph: "♊\uFE0E", midpointLongitude: 75, name: "Gemini", slug: "gemini" },
+  { glyph: "♋\uFE0E", midpointLongitude: 105, name: "Cancer", slug: "cancer" },
+  { glyph: "♌\uFE0E", midpointLongitude: 135, name: "Leo", slug: "leo" },
+  { glyph: "♍\uFE0E", midpointLongitude: 165, name: "Virgo", slug: "virgo" },
+  { glyph: "♎\uFE0E", midpointLongitude: 195, name: "Libra", slug: "libra" },
+  {
+    glyph: "♏\uFE0E",
+    midpointLongitude: 225,
+    name: "Scorpio",
+    slug: "scorpio",
+  },
+  {
+    glyph: "♐\uFE0E",
+    midpointLongitude: 255,
+    name: "Sagittarius",
+    slug: "sagittarius",
+  },
+  {
+    glyph: "♑\uFE0E",
+    midpointLongitude: 285,
+    name: "Capricorn",
+    slug: "capricorn",
+  },
+  {
+    glyph: "♒\uFE0E",
+    midpointLongitude: 315,
+    name: "Aquarius",
+    slug: "aquarius",
+  },
+  { glyph: "♓\uFE0E", midpointLongitude: 345, name: "Pisces", slug: "pisces" },
+];
+
+/** Empty snapshot used before skyfield metadata loads. */
+export const EMPTY_SKYFIELD_DETAILS: SkyfieldDetailsSnapshot = {
+  bodies: [],
+  constellations: [],
+};
+
+/** Shared reactive store for skyfield details and live camera listeners. */
+export const SKYFIELD_DETAILS_STORE: {
+  cameraListeners: Set<
+    (pose: {
+      altitudeDegrees: number;
+      longitudeDegrees: number;
+      zoom: number;
+    }) => void
+  >;
+  listeners: Set<() => void>;
+  snapshot: SkyfieldDetailsSnapshot;
+} = {
+  cameraListeners: new Set(),
+  listeners: new Set(),
+  snapshot: EMPTY_SKYFIELD_DETAILS,
+};

@@ -362,6 +362,23 @@ describe(useDisplayStrip, () => {
 
       expect(getSearch()).toMatchObject({ "skyfield.constellations": "orion" });
     });
+
+    it("surfaces presentation-only Skyfield display controls on the skyfield layout", async () => {
+      const { getSearch, result } = await render("skyfield");
+      const starBranch = find(
+        result.current.menu.items,
+        "branch:display-stars",
+      );
+
+      expect(result.current.facets[0]?.label).toBe("Sky");
+      expect(starBranch?.children?.map((item) => item.value)).not.toContain(
+        "skyfield.pixelsPerSecond",
+      );
+
+      await pick(result, "sky:signPie");
+
+      expect(getSearch()).toMatchObject({ "skyfield.signPie": true });
+    });
   });
 
   describe("sliders", () => {

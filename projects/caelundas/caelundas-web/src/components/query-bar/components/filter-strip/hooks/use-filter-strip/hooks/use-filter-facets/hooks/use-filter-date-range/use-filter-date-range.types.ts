@@ -36,7 +36,7 @@ export interface UseFilterDateRangeResult {
    */
   createDateFacet: (
     date: Readonly<FilterDateRange>,
-    weekday: QueryMenuModel | undefined,
+    weekday?: QueryMenuModel,
   ) => QueryFacetModel;
   /**
    * The tree of weekdays, whose picks write the weekday rule; none when the data has no weekday field.

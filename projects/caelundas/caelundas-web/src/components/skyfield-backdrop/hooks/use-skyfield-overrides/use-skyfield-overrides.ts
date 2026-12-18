@@ -8,7 +8,6 @@ import {
   DEFAULT_OPTIONS,
   LINE_OPACITY_RANGE,
   LINE_WIDTH_RANGE,
-  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
   OPACITY_RANGE,
 } from "../use-skyfield/skyfield.constants";
 
@@ -30,6 +29,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
   const readSkyfieldOverrides = (
     search: Readonly<Record<string, unknown>>,
   ): SkyfieldOverrides => ({
+    aspects: readSlugSelection(search["skyfield.aspects"]),
     backgroundBottomColor: normalizeHexadecimalColor(
       search["skyfield.bottom"],
       DEFAULT_OPTIONS.backgroundBottomColor,
@@ -38,11 +38,16 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       search["skyfield.top"],
       DEFAULT_OPTIONS.backgroundTopColor,
     ),
+    bodies: readSlugSelection(search["skyfield.bodies"]),
     bottomAltitudeDegrees: readNumber(
       search["skyfield.altBottom"],
-      z.number().min(MINIMUM_BOTTOM_ALTITUDE_DEGREES).max(89),
+      z.number().min(-90).max(90),
       DEFAULT_OPTIONS.bottomAltitudeDegrees,
     ),
+    constellationCards: z
+      .boolean()
+      .catch(true)
+      .parse(search["skyfield.constellationCards"]),
     constellations: readConstellationNames(
       search["skyfield.constellations"],
       normalizeConstellationName,
@@ -77,11 +82,15 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().positive().max(1000),
       DEFAULT_OPTIONS.pixelsPerSecond,
     ),
+    signPie: z.boolean().catch(false).parse(search["skyfield.signPie"]),
+    signs: readSlugSelection(search["skyfield.signs"]),
     skyOpacity: clampNumber(
       search["skyfield.opacity"],
       OPACITY_RANGE,
       DEFAULT_OPTIONS.skyOpacity,
     ),
+    starCards: z.boolean().catch(false).parse(search["skyfield.starCards"]),
+    stars: z.boolean().catch(true).parse(search["skyfield.stars"]),
     starScale: readNumber(
       search["skyfield.starScale"],
       z.number().positive().max(10),
@@ -89,7 +98,7 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
     ),
     verticalFieldOfViewDegrees: readNumber(
       search["skyfield.vFov"],
-      z.number().positive().max(90),
+      z.number().positive().max(450),
       DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
     ),
   });
@@ -175,6 +184,23 @@ function readNumber(
   fallback: number,
 ): number {
   return schema.catch(fallback).parse(value);
+}
+
+/**
+ * Reads a comma-separated slug list such as `skyfield.bodies` or `skyfield.signs`.
+ * Absent returns `undefined`; `"none"` or blank returns `[]`.
+ */
+function readSlugSelection(value: unknown): readonly string[] | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const slugs = value
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter((entry) => entry !== "");
+
+  return slugs.length === 0 || slugs.includes("none") ? [] : slugs;
 }
 
 /**

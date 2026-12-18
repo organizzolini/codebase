@@ -144,18 +144,16 @@ export function useFilterFacets(): UseFilterFacetsResult {
     query,
     context,
   ) => {
-    const { createValueMenu, date, fields, onChange } = context;
-    const rules = createRuleFacets(query, context);
+    const { createValueMenu, date, dateOnly, fields, onChange } = context;
+    const rules = dateOnly === true ? [] : createRuleFacets(query, context);
+    const weekday =
+      dateOnly === true
+        ? undefined
+        : createWeekdayMenu({ createValueMenu, fields, onChange, query });
 
     return date === undefined
       ? rules
-      : [
-          createDateFacet(
-            date,
-            createWeekdayMenu({ createValueMenu, fields, onChange, query }),
-          ),
-          ...rules,
-        ];
+      : [createDateFacet(date, weekday), ...rules];
   };
 
   // ♻️ Lifecycle

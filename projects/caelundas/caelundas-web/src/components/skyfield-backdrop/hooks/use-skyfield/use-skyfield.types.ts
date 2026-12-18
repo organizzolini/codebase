@@ -1,17 +1,28 @@
 // 🏷️ Types
 
-/**
- * Settings the API draws from: the link's, minus opacities.
- */
-export type SkyfieldDrawing = Omit<SkyfieldOverrides, "skyOpacity">;
+/** Settings the API draws from, plus pause state and optional date. */
+export type SkyfieldDrawing = Omit<
+  SkyfieldOverrides,
+  "constellationCards" | "skyOpacity" | "starCards"
+> & {
+  paused: boolean;
+  /** Optional `YYYY-MM-DD` date selected via the Skyfield Filter date picker. */
+  skyDate?: string | undefined;
+};
 
 /**
  * The backdrop's settings, with the link's `skyfield.*` keys applied.
  */
 export interface SkyfieldOverrides {
+  /** Planetary aspect slugs selected in the link, or `undefined` to use the layout default. */
+  aspects: readonly string[] | undefined;
   backgroundBottomColor: string;
   backgroundTopColor: string;
+  /** Celestial body slugs selected in the link, or `undefined` to use the layout default. */
+  bodies: readonly string[] | undefined;
   bottomAltitudeDegrees: number;
+  /** Whether constellation hover info cards are enabled in the Skyfield layout. */
+  constellationCards: boolean;
   /**
    * The normalized names `skyfield.constellations` lists, with `all` and `zodiac`;
    * empty draws no figure.
@@ -37,8 +48,16 @@ export interface SkyfieldOverrides {
    * to their defaults.
    */
   rejectedKeys: readonly string[];
+  /** Whether zodiac sign divisions extend across the entire sky like a pie. */
+  signPie: boolean;
+  /** Zodiac sign slugs selected in the link, or `undefined` to use the layout default. */
+  signs: readonly string[] | undefined;
   /** `skyfield.opacity`: how opaque the whole sky is drawn, from 0 to 1. */
   skyOpacity: number;
+  /** Whether star hover info cards are enabled in the Skyfield layout. */
+  starCards: boolean;
+  /** Whether catalog stars are drawn on the skyfield. Defaults to true. */
+  stars: boolean;
   starScale: number;
   verticalFieldOfViewDegrees: number;
 }

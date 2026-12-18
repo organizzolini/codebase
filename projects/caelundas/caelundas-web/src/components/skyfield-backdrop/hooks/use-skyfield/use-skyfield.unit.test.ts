@@ -236,6 +236,14 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield[0]?.still).toBe(true);
   });
 
+  it("stands still in the Skyfield layout so the user can explore", async () => {
+    const api = serveCalendarApi();
+
+    await renderSky({ layout: "skyfield" });
+
+    expect(api.requests.skyfield[0]?.still).toBe(true);
+  });
+
   it("sets nothing when the page has gone before the API answers", async () => {
     const api = serveCalendarApi();
 

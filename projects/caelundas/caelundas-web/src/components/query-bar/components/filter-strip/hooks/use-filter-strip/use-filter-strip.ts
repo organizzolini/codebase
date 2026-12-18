@@ -21,16 +21,29 @@ import type {
 export function useFilterStrip(
   options: Readonly<UseFilterStripOptions>,
 ): UseFilterStripResult {
-  const { date, effectiveFilter, facets: data, fold, views = [] } = options;
+  const {
+    date,
+    effectiveFilter,
+    facets: data,
+    fold,
+    layout,
+    views = [],
+  } = options;
+  const isSkyfield = layout === "skyfield";
 
   // 🪝 Hooks
   const { fields, onChange, query } = useFilterScope({
     effectiveFilter,
-    facets: data,
-    views,
+    facets: isSkyfield ? [] : data,
+    views: isSkyfield ? [] : views,
   });
   const cascader = useFilterCascader();
-  const menu = useFilterOpener({ cascader, fields, onChange, query });
+  const menu = useFilterOpener({
+    cascader,
+    fields: isSkyfield ? [] : fields,
+    onChange,
+    query,
+  });
   const { createValueMenu, createValueSegment } = useFilterValue({ cascader });
   const { createFilterFacets, listFacetNames } = useFilterFacets();
 
@@ -39,6 +52,7 @@ export function useFilterStrip(
     createValueMenu,
     createValueSegment,
     date,
+    dateOnly: isSkyfield,
     fields,
     fold,
     onChange,
@@ -51,7 +65,7 @@ export function useFilterStrip(
   // 🎁 Result
   return {
     facets,
-    hint: undefined,
+    hint: isSkyfield ? "Choose a date to view the skyfield." : undefined,
     icon: Funnel,
     menu,
     names: listFacetNames(facets),

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject as ReferenceObject } from "react";
 
 // 🔖 Type
 
@@ -7,6 +7,10 @@ import type { ReactNode } from "react";
  */
 export interface SkyfieldBackdropProperties {
   className?: string;
+  /**
+   * Optional ref to the inner SVG wrapper, for smooth camera animation.
+   */
+  contentRef?: ReferenceObject<HTMLDivElement | null> | undefined;
   /**
    * How opaque the sky is drawn, from 0 to 1; opaque without it.
    */
@@ -25,7 +29,7 @@ export interface SkyfieldBackdropProperties {
 export function SkyfieldBackdrop(
   properties: Readonly<SkyfieldBackdropProperties>,
 ): ReactNode {
-  const { className, opacity, sky } = properties;
+  const { className, contentRef: contentReference, opacity, sky } = properties;
 
   // 🪝 Hooks
 
@@ -46,6 +50,7 @@ export function SkyfieldBackdrop(
       style={opacity === undefined ? undefined : { opacity }}
     >
       <div
+        ref={contentReference}
         className="size-full"
         // The markup is the generator's own, built from numbers and the
         // bundled catalog.

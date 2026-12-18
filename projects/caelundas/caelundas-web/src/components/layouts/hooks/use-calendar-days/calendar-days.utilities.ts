@@ -70,16 +70,19 @@ export function getLayoutDays(
     };
   }
 
-  let visible: DateSpan;
-
-  // Each kind of layout is read from here, not through another, so a caller's call stack stays shallow.
-  if (layout === "timeline") {
-    visible = getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor);
-  } else if (layout === "month" || layout === "week" || layout === "day") {
-    visible = getVisibleDays(layout, anchor);
-  } else {
-    visible = getRangeDays(anchor, options.lastDay);
-  }
+  const gridUnits: Partial<Record<LayoutName, GridLayoutName>> = {
+    day: "day",
+    month: "month",
+    skyfield: "day",
+    week: "week",
+  };
+  const gridUnit = gridUnits[layout];
+  const visible =
+    gridUnit === undefined
+      ? layout === "timeline"
+        ? getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor)
+        : getRangeDays(anchor, options.lastDay)
+      : getVisibleDays(gridUnit, anchor);
 
   return {
     read: {
@@ -193,8 +196,6 @@ export function toRangeDates(
   };
 }
 
-// 🔏 Private Functions
-
 /**
  * Anchors a calendar day at noon UTC, which falls on that same day in every
  * zone from UTC-11 to UTC+11.
@@ -202,6 +203,8 @@ export function toRangeDates(
 function anchorDay(year: number, monthIndex: number, day: number): Date {
   return new Date(Date.UTC(year, monthIndex, day, 12));
 }
+
+// 🔏 Private Functions
 
 /**
  * The timeline's axis days at a scale, from Sunday for weeks.

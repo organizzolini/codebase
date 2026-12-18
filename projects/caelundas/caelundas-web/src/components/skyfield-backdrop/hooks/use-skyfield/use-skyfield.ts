@@ -9,13 +9,18 @@ import {
 
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
 import { queryApi } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
+import { parseLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { useConstellationName } from "../use-constellation-name/use-constellation-name";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 
 import { useWindowSize } from "./hooks/use-window-size/use-window-size";
+import { publishSkyfieldDetails } from "./skyfield-details.utilities";
 import {
   CONSTELLATION_WORDS,
   CONSTELLATIONS,
+  DEFAULT_OBSERVER,
+  DEFAULT_OPTIONS,
+  MINIMUM_BOTTOM_ALTITUDE_DEGREES,
   POLE_MARGIN_DEGREES,
   REDUCED_MOTION_QUERY,
 } from "./skyfield.constants";
@@ -48,7 +53,11 @@ export function useSkyfield(): UseSkyfieldResult {
   const overrides = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
-    }) => toSkyfieldDrawing(readSkyfieldOverrides(state.location.search)),
+    }) =>
+      toSkyfieldDrawing(
+        readSkyfieldOverrides(state.location.search),
+        state.location.search,
+      ),
     structuralSharing: true,
   });
   const { size } = useWindowSize();
@@ -61,12 +70,16 @@ export function useSkyfield(): UseSkyfieldResult {
   const warned = useReference(new Set<string>());
 
   // 🏗 Setup
-  const hidden = overrides.off || overrides.latitudeDegrees <= 0;
+  const hidden =
+    (!overrides.paused && overrides.off) || overrides.latitudeDegrees <= 0;
   const input = useMemo(
     () =>
       size === undefined || hidden
         ? undefined
-        : toSkyfieldInput(overrides, { size, still: reducedMotion }),
+        : toSkyfieldInput(overrides, {
+            size,
+            still: reducedMotion || overrides.paused,
+          }),
     [hidden, overrides, reducedMotion, size],
   );
 
@@ -79,10 +92,23 @@ export function useSkyfield(): UseSkyfieldResult {
     let mounted = true;
 
     if (input !== undefined) {
-      queryApi(SkyfieldDocument, { input })
+      queryApi(SkyfieldDocument, {
+        ...(overrides.paused ? { includeDetails: true } : {}),
+        input,
+      })
         .then(({ skyfield }) => {
           if (mounted) {
             setBuilt(skyfield);
+
+            if (
+              skyfield.bodies !== undefined ||
+              skyfield.constellations !== undefined
+            ) {
+              publishSkyfieldDetails({
+                bodies: skyfield.bodies ?? [],
+                constellations: skyfield.constellations ?? [],
+              });
+            }
           }
         })
         .catch((error: unknown) => {
@@ -93,7 +119,7 @@ export function useSkyfield(): UseSkyfieldResult {
     return () => {
       mounted = false;
     };
-  }, [input]);
+  }, [input, overrides.paused]);
 
   // A field of view that would put the pole on screen is reduced, and says
   // so when the cut is more than the pole's own margin.
@@ -131,6 +157,42 @@ export function useSkyfield(): UseSkyfieldResult {
 
 // 🔏 Private Functions
 
+/** Formats boolean/date flags for interactive skyfield queries. */
+function buildSkyfieldFlags(
+  overrides: SkyfieldDrawing,
+): Partial<SkyfieldInput> {
+  return {
+    ...(overrides.paused ? { fullDome: true } : {}),
+    ...(overrides.stars ? {} : { showStars: false }),
+    ...(overrides.paused && overrides.signPie ? { signPie: true } : {}),
+    ...(overrides.skyDate === undefined
+      ? {}
+      : { time: `${overrides.skyDate}T12:00:00.000Z` }),
+  };
+}
+
+/**
+ * Formats optional interactive skyfield overlays (bodies, signs, aspects, pie divisions, date).
+ */
+function buildSkyfieldOverlays(
+  overrides: SkyfieldDrawing,
+): Partial<SkyfieldInput> {
+  const aspects = formatOptionalSlugs(overrides.aspects, overrides.paused, [
+    "major",
+  ]);
+  const bodies = formatOptionalSlugs(overrides.bodies, overrides.paused, [
+    "all",
+  ]);
+  const signs = formatOptionalSlugs(overrides.signs, overrides.paused, ["all"]);
+
+  return {
+    ...buildSkyfieldFlags(overrides),
+    ...(aspects === undefined ? {} : { aspects }),
+    ...(bodies === undefined ? {} : { bodies }),
+    ...(signs === undefined ? {} : { signs }),
+  };
+}
+
 /**
  * What to warn of once about a link: each `skyfield.line*` key it ignored, then
  * each constellation it names that has no figure.
@@ -164,6 +226,21 @@ function findUnknownConstellationNames(
   }
 
   return names.filter((name) => !known.has(name));
+}
+
+/** Formats an optional slug list, using `["none"]` when explicitly empty. */
+function formatOptionalSlugs(
+  selected: readonly string[] | undefined,
+  paused: boolean,
+  defaultWhenPaused: readonly string[],
+): string[] | undefined {
+  const resolved = selected ?? (paused ? defaultWhenPaused : undefined);
+
+  if (resolved === undefined) {
+    return undefined;
+  }
+
+  return resolved.length === 0 ? ["none"] : [...resolved];
 }
 
 /**
@@ -209,10 +286,40 @@ function subscribeToReducedMotion(onChange: () => void): () => void {
 /**
  * The link's settings but its opacities, which the page applies, so an opacity change leaves the sky as it is.
  */
-function toSkyfieldDrawing(overrides: SkyfieldOverrides): SkyfieldDrawing {
-  const { skyOpacity: _sky, ...drawing } = overrides;
+function toSkyfieldDrawing(
+  overrides: SkyfieldOverrides,
+  search: Readonly<Record<string, unknown>>,
+): SkyfieldDrawing {
+  const {
+    constellationCards: _constellationCards,
+    skyOpacity: _sky,
+    starCards: _starCards,
+    ...drawing
+  } = overrides;
+  const paused = parseLayoutName(search["layout"]) === "skyfield";
 
-  return drawing;
+  // In full-dome Skyfield layout, pan/zoom/longitude are animated client-side without re-fetching the SVG.
+  if (paused) {
+    const rawDate = search["layout.date"];
+    const skyDate =
+      typeof rawDate === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(rawDate)
+        ? rawDate
+        : undefined;
+
+    return {
+      ...drawing,
+      bottomAltitudeDegrees: DEFAULT_OPTIONS.bottomAltitudeDegrees,
+      latitudeDegrees: DEFAULT_OBSERVER.latitudeDegrees,
+      longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
+      off: false,
+      paused: true,
+      pixelsPerSecond: DEFAULT_OPTIONS.pixelsPerSecond,
+      skyDate,
+      verticalFieldOfViewDegrees: DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
+    };
+  }
+
+  return { ...drawing, paused: false };
 }
 
 /**
@@ -222,10 +329,20 @@ function toSkyfieldInput(
   overrides: SkyfieldDrawing,
   view: Readonly<{ size: WindowSize; still: boolean }>,
 ): SkyfieldInput {
+  const bottomAltitudeDegrees = Math.min(
+    89,
+    Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, overrides.bottomAltitudeDegrees),
+  );
+  const verticalFieldOfViewDegrees = Math.min(
+    90,
+    Math.max(2, overrides.verticalFieldOfViewDegrees),
+  );
+
   return {
+    ...buildSkyfieldOverlays(overrides),
     backgroundBottomColor: overrides.backgroundBottomColor,
     backgroundTopColor: overrides.backgroundTopColor,
-    bottomAltitudeDegrees: overrides.bottomAltitudeDegrees,
+    bottomAltitudeDegrees,
     constellations:
       overrides.constellations.length === 0
         ? ["none"]
@@ -245,7 +362,7 @@ function toSkyfieldInput(
     pixelsPerSecond: overrides.pixelsPerSecond,
     starScale: overrides.starScale,
     still: view.still,
-    verticalFieldOfViewDegrees: overrides.verticalFieldOfViewDegrees,
+    verticalFieldOfViewDegrees,
     width: Math.round(view.size.width),
   };
 }

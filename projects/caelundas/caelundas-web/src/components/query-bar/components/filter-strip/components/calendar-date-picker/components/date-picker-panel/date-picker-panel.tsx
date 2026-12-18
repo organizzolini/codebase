@@ -53,25 +53,17 @@ export function DatePickerPanel(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const {
-    getLayoutHint,
-    getPeriod,
-    getRangeMode,
-    isGridMode,
-    resolveMode,
-    toLocalDate,
-    toLocalDay,
-  } = useCalendarDatePicker();
+  const picker = useCalendarDatePicker();
   const [pickedMode, setPickedMode] = useState<DatePickerMode>(() =>
-    getRangeMode(range),
+    picker.getRangeMode(range),
   );
-  // The first day of a range being picked, until its last is clicked.
   const [pending, setPending] = useState<string | undefined>();
-  const [month, setMonth] = useState(() => toLocalDate(range.from));
+  const [month, setMonth] = useState(() => picker.toLocalDate(range.from));
   const [today] = useState(() => formatCalendarDate(new Date(), timeZone));
 
   // 🏗 Setup
-  const mode = resolveMode(pickedMode, layout);
+  const isSingleDay = layout === "skyfield";
+  const mode = picker.resolveMode(pickedMode, layout);
 
   // 💪 Handlers
   const handleCommit = (next: DateRangeValue): void => {
@@ -79,8 +71,13 @@ export function DatePickerPanel(
     onApply(next);
     onClose();
   };
+  const handleSingleDayClick = (date: Date): void => {
+    const day = picker.toLocalDay(date);
+
+    handleCommit({ from: day, to: day });
+  };
   const handleDayClick = (date: Date): void => {
-    const day = toLocalDay(date);
+    const day = picker.toLocalDay(date);
 
     if (pending === undefined) {
       setPending(day);
@@ -106,50 +103,62 @@ export function DatePickerPanel(
       className={className}
       data-testid="date-picker-panel"
     >
-      <div className="flex w-full max-w-full min-w-0 flex-col items-center gap-2 p-2 md:w-[30rem]">
-        <DatePickerModes
-          className="flex flex-wrap justify-center gap-1"
-          layout={layout}
-          mode={mode}
-          onModeChange={handleModeChange}
-        />
-        {mode === "day" ? (
+      <div className="flex w-full max-w-full min-w-0 flex-col items-center gap-2 p-2">
+        {isSingleDay ? (
           <Calendar
-            mode="range"
+            mode="single"
             month={month}
-            numberOfMonths={2}
-            onDayClick={handleDayClick}
+            numberOfMonths={1}
+            onDayClick={handleSingleDayClick}
             onMonthChange={setMonth}
-            selected={{
-              from: toLocalDate(range.from),
-              to: toLocalDate(range.to),
-            }}
+            selected={picker.toLocalDate(range.from)}
             showOutsideDays={false}
           />
-        ) : null}
-        {mode === "week" ? (
-          <DatePickerWeeks
-            className="w-72 p-2"
-            onSelect={handleCommit}
-            range={range}
-            today={today}
-          />
-        ) : null}
-        {isGridMode(mode) ? (
-          <DatePickerPeriods
-            key={mode}
-            className="w-72 p-2"
-            mode={mode}
-            onSelect={handleCommit}
-            range={range}
-          />
-        ) : null}
+        ) : (
+          <div className="flex w-full flex-col items-center gap-2 md:w-[30rem]">
+            <DatePickerModes
+              className="flex flex-wrap justify-center gap-1"
+              layout={layout}
+              mode={mode}
+              onModeChange={handleModeChange}
+            />
+            {mode === "day" ? (
+              <Calendar
+                mode="range"
+                month={month}
+                numberOfMonths={2}
+                onDayClick={handleDayClick}
+                onMonthChange={setMonth}
+                selected={{
+                  from: picker.toLocalDate(range.from),
+                  to: picker.toLocalDate(range.to),
+                }}
+                showOutsideDays={false}
+              />
+            ) : mode === "week" ? (
+              <DatePickerWeeks
+                className="w-72 p-2"
+                onSelect={handleCommit}
+                range={range}
+                today={today}
+              />
+            ) : (
+              <DatePickerPeriods
+                key={mode}
+                className="w-72 p-2"
+                mode={mode}
+                onSelect={handleCommit}
+                range={range}
+              />
+            )}
+          </div>
+        )}
       </div>
       <DatePickerFooter
         className="flex flex-wrap items-center justify-between gap-2 border-t p-2"
-        hint={getLayoutHint(layout, mode)}
+        hint={picker.getLayoutHint(layout, mode)}
         onToday={() => {
-          handleCommit(getPeriod(mode, today));
+          handleCommit(picker.getPeriod(mode, today));
         }}
         range={range}
       />

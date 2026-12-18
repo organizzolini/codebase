@@ -347,4 +347,16 @@ describe(useFilterStrip, () => {
     expect(isDefault).toBe(true);
     expect(result.current.facets[0]?.label).toBe("Sign");
   });
+
+  it("shows only the pinned date facet on the skyfield layout", async () => {
+    const { result } = await setup(
+      { filter: filterGroup("and", SIGN) },
+      { date: RANGE, layout: "skyfield" },
+    );
+
+    expect(result.current.facets.map((item) => item.key)).toStrictEqual([
+      "date",
+    ]);
+    expect(result.current.menu.items).toStrictEqual([]);
+  });
 });

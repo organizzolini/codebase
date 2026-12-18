@@ -3,6 +3,7 @@ import { useLayouts } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-
 import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { LayoutSkyfield } from "../skyfield-backdrop/components/layout-skyfield/layout-skyfield";
 
 import {
   EDGE_CLASS_NAMES,
@@ -152,21 +153,20 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const {
     anchor,
     className,
-    colors = true,
     columns,
-    compact = false,
     events: loadedEvents,
     facets,
     grouping,
+  } = properties;
+  const {
     layout = "month",
     onColumnsChange,
     onDateChange,
     onSortChange,
-    scale = DEFAULT_TIMELINE_SCALE,
-    sort,
-    timeZone,
-    tree,
   } = properties;
+  const { scale = DEFAULT_TIMELINE_SCALE, sort, timeZone, tree } = properties;
+  const colors = properties.colors !== false;
+  const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
   const { handleNavigationChange, navigation } = useToolbarNavigation({
@@ -220,7 +220,9 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           compact={compact}
           filters={toolbarFilters}
         />
-        {layout === "table" ? (
+        {layout === "skyfield" ? (
+          <LayoutSkyfield {...shared} />
+        ) : layout === "table" ? (
           <LayoutDatabaseTable
             {...listed}
             columns={columns}
