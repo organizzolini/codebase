@@ -158,13 +158,12 @@ export class MetricsService {
     options: Readonly<{
       catalog: MetricCatalog;
       metrics: readonly CatalogMetric[];
-      names: ReadonlyMap<string, string>;
       slot: number;
       span: MetricsSpan;
       timezone: string;
     }>,
   ): Promise<{ rows: MetricsRows; total: (null | number)[] }> {
-    const { catalog, metrics, names, slot, span, timezone } = options;
+    const { catalog, metrics, slot, span, timezone } = options;
     const measured = await this.measureFacts(query, options);
 
     if (measured !== null) {
@@ -195,10 +194,7 @@ export class MetricsService {
 
     return {
       rows: this.rowsService.collectRows(
-        this.groupingService.tree(events, query.grouping, {
-          keys: query.index.keyById,
-          names,
-        }),
+        this.groupingService.tree(events, query.grouping, query.index.keyById),
         {
           index: query.index,
           levels: query.grouping.length,
@@ -242,8 +238,7 @@ export class MetricsService {
     const catalog = await this.measuresService.getCatalog();
     const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const { spans, timezone } = await this.resolveSpans(query);
-    const names = this.tagsService.nameTags(query.index);
-    const options = { catalog, metrics, names, timezone };
+    const options = { catalog, metrics, timezone };
     const current = await this.measureSpan(query, {
       ...options,
       slot: 0,

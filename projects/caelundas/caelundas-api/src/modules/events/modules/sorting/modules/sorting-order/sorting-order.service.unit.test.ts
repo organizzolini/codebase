@@ -423,8 +423,6 @@ describe(SortingOrderService, () => {
           {
             format: (field, key) =>
               new GroupingLabelsService().formatDerivedKey(field, key),
-            keys: new Map(),
-            names: new Map(),
           },
         );
 

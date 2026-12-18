@@ -303,19 +303,16 @@ export class GroupingService {
       .toSorted((left, right) =>
         this.naturalOrder.compareText(left.path, right.path),
       )
-      .map((path) => this.toKey(path, index));
+      .map((path) => this.toKey(path));
   }
 
   /**
    * One tag at one place, as a group key.
    */
-  private toKey(
-    path: TagPath,
-    index: TagIndex,
-  ): GraphQLData<EventGroupKeyEntity> {
+  private toKey(path: TagPath): GraphQLData<EventGroupKeyEntity> {
     return {
       key: path.tagKey,
-      label: index.nodes.get(path.tagId)?.label ?? path.name,
+      label: path.name,
       path: path.path,
       rank: path.rankPath,
     };
@@ -399,14 +396,11 @@ export class GroupingService {
   public tree(
     events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
-    labels: {
-      keys: ReadonlyMap<string, string>;
-      names: ReadonlyMap<string, string>;
-    },
+    keys?: ReadonlyMap<string, string>,
   ): GroupNode[] {
     return this.treeService.buildGroupTree(events, grouping, {
-      ...labels,
       format: (field, key) => this.labelsService.formatDerivedKey(field, key),
+      keys,
     });
   }
 }

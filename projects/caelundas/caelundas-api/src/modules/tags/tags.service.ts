@@ -315,15 +315,6 @@ export class TagsService {
   }
 
   /**
-   * Each tag's disambiguated display name by its id.
-   */
-  public nameTags(index: TagIndex): Map<string, string> {
-    return new Map(
-      [...index.nodes.values()].map((node) => [node.id, node.label]),
-    );
-  }
-
-  /**
    * One row a path each tag sits at, ordered by path, counting the events of each tag.
    */
   public toFacetRows(

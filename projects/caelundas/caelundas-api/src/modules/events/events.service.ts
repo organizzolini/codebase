@@ -272,10 +272,7 @@ export class EventsService {
     }
 
     return this.sortingService.orderGroups(
-      this.groupingService.tree(events, grouping, {
-        keys: index.keyById,
-        names: this.tagsService.nameTags(index),
-      }),
+      this.groupingService.tree(events, grouping, index.keyById),
       sort,
       this.sortingService.rank(this.rankFacets(index)),
     );

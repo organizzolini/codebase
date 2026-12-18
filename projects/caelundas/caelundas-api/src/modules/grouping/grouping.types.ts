@@ -44,8 +44,6 @@ export interface GroupLabels {
   format: (field: string, key: string) => string;
   /** Each tag's key by its id. */
   keys?: ReadonlyMap<string, string> | undefined;
-  /** Tag ids and their names. */
-  names: ReadonlyMap<string, string>;
 }
 
 /** One parent's children, or the top level, as the depth allows. */

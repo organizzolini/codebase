@@ -107,12 +107,11 @@ describe(TagsService, () => {
     );
   });
 
-  it("names the tags and finds those an operation's flag keeps out", async () => {
+  it("finds the tags an operation's flag keeps out", async () => {
     expect.hasAssertions();
 
     const { index, service: instance } = await createTags([SIGN, SECRET]);
 
-    expect(instance.nameTags(index).get("secret")).toBe("Secret");
     expect(instance.findBlocked(index, "sort")).toStrictEqual(
       new Set(["secret"]),
     );

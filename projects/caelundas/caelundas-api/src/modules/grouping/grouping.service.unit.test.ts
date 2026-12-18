@@ -76,7 +76,7 @@ async function datedTree(): Promise<GroupNode[]> {
 
   service.annotate(events, levels, { index: await INDEX });
 
-  return service.tree(events, levels, { keys: new Map(), names: new Map() });
+  return service.tree(events, levels);
 }
 
 /** An event carrying the tags put on it, and the fields a test sets. */
@@ -231,7 +231,7 @@ describe(GroupingService, () => {
 
       service.annotate(events, [level("month")], { index });
 
-      const tree = service.tree(events, [level("month")], new Map());
+      const tree = service.tree(events, [level("month")]);
 
       expect(tree.map(({ key }) => key)).toStrictEqual([
         "month_2026_02",
@@ -484,12 +484,11 @@ describe(GroupingService, () => {
 
       service.annotate([subject], [level("year")], { index: await INDEX });
 
-      expect(
-        service.tree([subject], [level("year")], {
-          keys: new Map(),
-          names: new Map(),
-        })[0],
-      ).toMatchObject({ count: 1, key: "year_2026", label: "2026" });
+      expect(service.tree([subject], [level("year")])[0]).toMatchObject({
+        count: 1,
+        key: "year_2026",
+        label: "2026",
+      });
     });
 
     it("matches a refining level's parent uuid against the parent group's tag key", async () => {
@@ -504,10 +503,7 @@ describe(GroupingService, () => {
 
       service.annotate([subject], levels, { index });
 
-      const tree = service.tree([subject], levels, {
-        keys: index.keyById,
-        names: new Map([[PLANET, "Planet"]]),
-      });
+      const tree = service.tree([subject], levels, index.keyById);
 
       expect(tree[0]?.key).toBe(PLANET_KEY);
       expect(tree[0]?.children.map(({ id, key }) => [id, key])).toStrictEqual([
@@ -567,10 +563,7 @@ describe(GroupingService, () => {
 
       service.annotate([subject], levels, { index });
 
-      const tree = service.tree([subject], levels, {
-        keys: index.keyById,
-        names: new Map(),
-      });
+      const tree = service.tree([subject], levels, index.keyById);
 
       expect(tree.map(({ key, label }) => [key, label])).toStrictEqual([
         ["daily_lunar_rise", "Lunar Rise"],
@@ -588,8 +581,6 @@ describe(GroupingService, () => {
       const jupiterId = "0199b1a0-0000-7000-8000-000000000014";
       const luminaryId = "0199b1a0-0000-7000-8000-000000000015";
       const moonId = "0199b1a0-0000-7000-8000-000000000016";
-      const { createTagIndex } =
-        await import("../../../testing/tags/tag-index");
       const bodyIndex = await createTagIndex([
         {
           children: [
@@ -673,12 +664,47 @@ describe(GroupingService, () => {
           .map(({ id }) => id);
       };
 
-      const planetLevel = [level(`tag:${bodyId}`, { tags: [planetId] })];
+      const parentPlanetLevel = [level(`tag:${bodyId}`, { parent: planetId })];
       const marsAndMoon = [marsEvent, moonEvent];
+
+      service.annotate(marsAndMoon, parentPlanetLevel, { index: bodyIndex });
+
+      const parentPlanetAndOther = service.tree(marsAndMoon, parentPlanetLevel);
+
+      expect(
+        parentPlanetAndOther.map(({ key, label }) => [key, label]),
+      ).toStrictEqual([
+        ["body_planet_mars", "Mars"],
+        [null, "Other"],
+      ]);
+      expect(parentPlanetAndOther[1]?.events.map(({ id }) => id)).toStrictEqual(
+        ["moon-event"],
+      );
+      expect(filterIds(marsAndMoon, [], ["body_planet"])).toStrictEqual([
+        "moon-event",
+      ]);
+      expect(
+        filterIds(marsAndMoon, ["tag:body"], ["body_planet"]),
+      ).toStrictEqual(["moon-event"]);
+
+      const planetsOnly = [marsEvent, venusEvent];
+
+      service.annotate(planetsOnly, parentPlanetLevel, { index: bodyIndex });
+
+      const noOtherUnderParent = service.tree(planetsOnly, parentPlanetLevel);
+
+      expect(
+        noOtherUnderParent.map(({ key, label }) => [key, label]),
+      ).toStrictEqual([
+        ["body_planet_mars", "Mars"],
+        ["body_planet_venus", "Venus"],
+      ]);
+
+      const planetLevel = [level(`tag:${bodyId}`, { tags: [planetId] })];
 
       service.annotate(marsAndMoon, planetLevel, { index: bodyIndex });
 
-      const planetAndOther = service.tree(marsAndMoon, planetLevel, new Map());
+      const planetAndOther = service.tree(marsAndMoon, planetLevel);
 
       expect(
         planetAndOther.map(({ key, label }) => [key, label]),
@@ -689,18 +715,10 @@ describe(GroupingService, () => {
       expect(planetAndOther[1]?.events.map(({ id }) => id)).toStrictEqual([
         "moon-event",
       ]);
-      expect(filterIds(marsAndMoon, [], ["body_planet"])).toStrictEqual([
-        "moon-event",
-      ]);
-      expect(
-        filterIds(marsAndMoon, ["tag:body"], ["body_planet"]),
-      ).toStrictEqual(["moon-event"]);
-
-      const planetsOnly = [marsEvent, venusEvent];
 
       service.annotate(planetsOnly, planetLevel, { index: bodyIndex });
 
-      const noOther = service.tree(planetsOnly, planetLevel, new Map());
+      const noOther = service.tree(planetsOnly, planetLevel);
 
       expect(noOther.map(({ key, label }) => [key, label])).toStrictEqual([
         ["body_planet", "Planet"],
@@ -713,11 +731,7 @@ describe(GroupingService, () => {
 
       service.annotate(threePlanets, marsVenusLevel, { index: bodyIndex });
 
-      const marsVenusTree = service.tree(
-        threePlanets,
-        marsVenusLevel,
-        new Map(),
-      );
+      const marsVenusTree = service.tree(threePlanets, marsVenusLevel);
 
       expect(marsVenusTree.map(({ key, label }) => [key, label])).toStrictEqual(
         [
@@ -739,7 +753,7 @@ describe(GroupingService, () => {
 
       service.annotate(threePlanets, monthLevel, { index: bodyIndex });
 
-      const monthTree = service.tree(threePlanets, monthLevel, new Map());
+      const monthTree = service.tree(threePlanets, monthLevel);
 
       expect(monthTree.map(({ key, label }) => [key, label])).toStrictEqual([
         ["month_2026_03", "March 2026"],
