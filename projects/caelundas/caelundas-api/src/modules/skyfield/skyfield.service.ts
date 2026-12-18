@@ -5,13 +5,13 @@ import { Repository } from "typeorm";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
+import { SkyfieldAspectsService } from "./modules/skyfield-aspects/skyfield-aspects.service";
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
 import { SkyfieldSvgService } from "./modules/skyfield-svg/skyfield-svg.service";
 import {
   OBLIQUITY_DEGREES,
   RADIANS_PER_DEGREE,
-  SKYFIELD_ASPECTS,
   SKYFIELD_BODIES,
   SKYFIELD_CACHE_SIZE,
   ZODIAC_SIGNS,
@@ -21,8 +21,6 @@ import type { SkyfieldInput } from "./modules/skyfield-input/skyfield-input.enti
 import type {
   ParsedSkyfieldInput,
   Skyfield,
-  SkyfieldAspectDefinition,
-  SkyfieldAspectPlacement,
   SkyfieldBodyPlacement,
   SkyfieldCatalog,
   SkyfieldConstellationStar,
@@ -45,6 +43,7 @@ export class SkyfieldService implements OnModuleInit {
     @InjectRepository(Star) private readonly starRepository: Repository<Star>,
     @InjectRepository(Constellation)
     private readonly constellationRepository: Repository<Constellation>,
+    private readonly aspects: SkyfieldAspectsService,
     private readonly input: SkyfieldInputService,
     private readonly siderealTime: SkyfieldSiderealTimeService,
     private readonly svg: SkyfieldSvgService,
@@ -72,45 +71,7 @@ export class SkyfieldService implements OnModuleInit {
 
   // 🔑 Public Fields
 
-  /**
-   * Computes active planetary aspects between plotted bodies for the requested aspect filters.
-   */
-  private computeAspects(
-    bodies: readonly SkyfieldBodyPlacement[],
-    requested: readonly string[],
-  ): SkyfieldAspectPlacement[] {
-    const selected = this.resolveAspects(requested);
-
-    if (selected.length === 0 || bodies.length < 2) {
-      return [];
-    }
-
-    const placements: SkyfieldAspectPlacement[] = [];
-
-    for (let left = 0; left < bodies.length; left += 1) {
-      const bodyA = bodies[left];
-
-      if (bodyA === undefined) {
-        continue;
-      }
-
-      for (let right = left + 1; right < bodies.length; right += 1) {
-        const bodyB = bodies[right];
-
-        if (bodyB === undefined) {
-          continue;
-        }
-
-        const matched = this.matchAspect(bodyA, bodyB, selected);
-
-        if (matched !== undefined) {
-          placements.push(matched);
-        }
-      }
-    }
-
-    return placements;
-  }
+  // 🔏 Private Methods
 
   /**
    * Computes geocentric sky positions for the requested bodies at `time`.
@@ -182,7 +143,7 @@ export class SkyfieldService implements OnModuleInit {
       ...options
     } = input;
     const bodies = this.computeBodies(time, requestedBodies);
-    const aspects = this.computeAspects(bodies, requestedAspects);
+    const aspects = this.aspects.compute(bodies, requestedAspects);
     const built = this.svg.build({
       ...options,
       aspects,
@@ -204,74 +165,6 @@ export class SkyfieldService implements OnModuleInit {
       constellations: this.catalog.constellations,
     };
   }
-
-  /**
-   * Matches the tightest selected aspect between two bodies, if within orb.
-   */
-  private matchAspect(
-    bodyA: SkyfieldBodyPlacement,
-    bodyB: SkyfieldBodyPlacement,
-    selected: readonly SkyfieldAspectDefinition[],
-  ): SkyfieldAspectPlacement | undefined {
-    const rawDifference = Math.abs(
-      ((((bodyA.eclipticLongitudeDegrees -
-        bodyB.eclipticLongitudeDegrees +
-        540) %
-        360) +
-        360) %
-        360) -
-        180,
-    );
-    let best: SkyfieldAspectPlacement | undefined;
-
-    for (const definition of selected) {
-      const orbDegrees = Math.abs(rawDifference - definition.angleDegrees);
-
-      if (
-        orbDegrees <= definition.orbDegrees &&
-        (best === undefined || orbDegrees < best.orbDegrees)
-      ) {
-        best = {
-          actualAngleDegrees: rawDifference,
-          bodyA,
-          bodyB,
-          color: definition.color,
-          exactAngleDegrees: definition.angleDegrees,
-          glyph: definition.glyph,
-          group: definition.group,
-          name: definition.name,
-          orbDegrees,
-          slug: definition.slug,
-        };
-      }
-    }
-
-    return best;
-  }
-
-  /**
-   * Resolves requested aspect slugs (including `all`, `major`, `minor`) to aspect definitions.
-   */
-  private resolveAspects(
-    requested: readonly string[],
-  ): readonly SkyfieldAspectDefinition[] {
-    if (requested.length === 0) {
-      return [];
-    }
-
-    const wanted = new Set(requested);
-
-    if (wanted.has("all")) {
-      return SKYFIELD_ASPECTS;
-    }
-
-    return SKYFIELD_ASPECTS.filter(
-      (definition) =>
-        wanted.has(definition.slug) || wanted.has(definition.group),
-    );
-  }
-
-  // 🔏 Private Methods
 
   /**
    * The loaded catalog, its stars brightest first.

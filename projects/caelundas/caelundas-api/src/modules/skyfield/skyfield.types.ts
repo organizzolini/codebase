@@ -122,11 +122,14 @@ export interface SkyfieldAspectDefinition {
   angleDegrees: number;
   color: string;
   glyph: string;
-  group: "major" | "minor";
+  group: "major" | "minor" | "specialty";
   name: string;
   orbDegrees: number;
   slug: string;
 }
+
+/** Category of a rendered skyfield aspect line. */
+export type SkyfieldAspectGroup = "compound" | "major" | "minor" | "specialty";
 
 /** One active planetary aspect connecting two plotted bodies. */
 export interface SkyfieldAspectPlacement {
@@ -136,7 +139,7 @@ export interface SkyfieldAspectPlacement {
   color: string;
   exactAngleDegrees: number;
   glyph: string;
-  group: "major" | "minor";
+  group: SkyfieldAspectGroup;
   name: string;
   orbDegrees: number;
   slug: string;

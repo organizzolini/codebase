@@ -182,6 +182,7 @@ export class SkyfieldInputService {
 
     return {
       ...input,
+      aspects: [...new Set(input.aspects)].toSorted(),
       bodies: [...new Set(input.bodies)].toSorted(),
       constellations: [...new Set(input.constellations)].toSorted(),
       height: bucket(input.height),

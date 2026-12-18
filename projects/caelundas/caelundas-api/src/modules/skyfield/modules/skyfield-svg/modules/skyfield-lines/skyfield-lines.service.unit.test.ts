@@ -159,4 +159,33 @@ describe(SkyfieldLinesService, () => {
     expect(points.length).toBeGreaterThan(2);
     expect(Math.max(...steps)).toBeLessThan(20);
   });
+
+  it("groups constellation lines with wide hit targets when interactive", () => {
+    const { markup, segmentsDrawn } = service.formatConstellationLines(
+      GEOMETRY,
+      [
+        {
+          designation: "UMa",
+          from: [2, 60],
+          name: "Ursa Major",
+          to: [3, 50],
+          zodiac: false,
+        },
+        {
+          designation: "UMa",
+          from: [3, 50],
+          name: "Ursa Major",
+          to: [4, 45],
+          zodiac: false,
+        },
+        { from: [5, 55], name: "Unnamed", to: [6, 50], zodiac: false },
+      ],
+      { ...STYLE, interactive: true },
+    );
+
+    expect(segmentsDrawn).toBe(3);
+    expect(markup).toContain('data-constellation="UMa"');
+    expect(markup).toContain('data-constellation="Unnamed"');
+    expect(markup).toContain('stroke-width="18"');
+  });
 });

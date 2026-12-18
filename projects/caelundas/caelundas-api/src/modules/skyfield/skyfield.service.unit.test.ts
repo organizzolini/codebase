@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SkyfieldCompoundAspectsService } from "./modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
+import { SkyfieldAspectsService } from "./modules/skyfield-aspects/skyfield-aspects.service";
 import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
@@ -89,6 +91,8 @@ const repositories = [
 ];
 
 const PROVIDERS = [
+  SkyfieldAspectsService,
+  SkyfieldCompoundAspectsService,
   SkyfieldColorsService,
   SkyfieldEclipticService,
   SkyfieldInputService,
@@ -228,5 +232,29 @@ describe(SkyfieldService, () => {
     expect(built.measurements.starsDrawn).toBe(0);
     expect(built.svg).toContain('data-layer="aspects"');
     expect(built.svg).toContain("°</text>");
+
+    const filtered = service.build({
+      aspects: ["major"],
+      bodies: ["sun", "moon", "unknown"],
+      fullDome: true,
+      height: 700,
+      signs: ["aries"],
+      time: new Date("2026-12-17T12:00:00Z"),
+      width: 1100,
+    });
+
+    expect(filtered.bodies).toHaveLength(2);
+    expect(filtered.svg).toContain('data-sign="aries"');
+
+    const singleBody = service.build({
+      aspects: ["major"],
+      bodies: ["sun"],
+      fullDome: true,
+      height: 700,
+      time: new Date("2026-12-17T12:00:00Z"),
+      width: 1100,
+    });
+
+    expect(singleBody.svg).not.toContain('data-layer="aspects"');
   });
 });

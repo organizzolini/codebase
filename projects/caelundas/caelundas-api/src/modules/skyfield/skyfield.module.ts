@@ -3,6 +3,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
+import { SkyfieldAspectsModule } from "./modules/skyfield-aspects/skyfield-aspects.module";
 import { SkyfieldInputModule } from "./modules/skyfield-input/skyfield-input.module";
 import { SkyfieldSiderealTimeModule } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.module";
 import { SkyfieldSvgModule } from "./modules/skyfield-svg/skyfield-svg.module";
@@ -17,6 +18,7 @@ import { SkyfieldService } from "./skyfield.service";
   exports: [SkyfieldService],
   imports: [
     TypeOrmModule.forFeature([Star, Constellation]),
+    SkyfieldAspectsModule,
     SkyfieldInputModule,
     SkyfieldSiderealTimeModule,
     SkyfieldSvgModule,

@@ -109,7 +109,7 @@ export const SIGN_PIE_STEPS = 32;
 export const SKYFIELD_SYMBOL_FONT =
   "'Apple Symbols','Symbol',system-ui,sans-serif";
 
-/** Major and minor planetary aspects with canonical angles and orbs. */
+/** Major, minor, and specialty planetary aspects with canonical angles and orbs. */
 export const SKYFIELD_ASPECTS: readonly SkyfieldAspectDefinition[] = [
   {
     angleDegrees: 0,
@@ -192,7 +192,92 @@ export const SKYFIELD_ASPECTS: readonly SkyfieldAspectDefinition[] = [
     orbDegrees: 3,
     slug: "quincunx",
   },
+  {
+    angleDegrees: 360 / 11,
+    color: "#94a3b8",
+    glyph: "U",
+    group: "specialty",
+    name: "Undecile",
+    orbDegrees: 1,
+    slug: "undecile",
+  },
+  {
+    angleDegrees: 36,
+    color: "#5eead4",
+    glyph: "⊥\uFE0E",
+    group: "specialty",
+    name: "Decile",
+    orbDegrees: 1,
+    slug: "decile",
+  },
+  {
+    angleDegrees: 40,
+    color: "#86efac",
+    glyph: "N",
+    group: "specialty",
+    name: "Novile",
+    orbDegrees: 1,
+    slug: "novile",
+  },
+  {
+    angleDegrees: 360 / 7,
+    color: "#d8b4fe",
+    glyph: "S",
+    group: "specialty",
+    name: "Septile",
+    orbDegrees: 1,
+    slug: "septile",
+  },
+  {
+    angleDegrees: 72,
+    color: "#f0abfc",
+    glyph: "⬠\uFE0E",
+    group: "specialty",
+    name: "Quintile",
+    orbDegrees: 2,
+    slug: "quintile",
+  },
+  {
+    angleDegrees: 108,
+    color: "#67e8f9",
+    glyph: "∓\uFE0E",
+    group: "specialty",
+    name: "Tredecile",
+    orbDegrees: 1,
+    slug: "tredecile",
+  },
+  {
+    angleDegrees: 144,
+    color: "#e879f9",
+    glyph: "±\uFE0E",
+    group: "specialty",
+    name: "Biquintile",
+    orbDegrees: 2,
+    slug: "biquintile",
+  },
 ];
+
+/** Compound aspect pattern slugs recognized on the skyfield. */
+export const SKYFIELD_COMPOUND_SLUGS = new Set([
+  "3_body",
+  "4_body",
+  "5_body",
+  "6_body",
+  "7_body",
+  "compound",
+  "grand_cross",
+  "grand_trine",
+  "hexagram",
+  "kite",
+  "pentagram",
+  "quadruple",
+  "quintuple",
+  "sextuple",
+  "stellium",
+  "t_square",
+  "triple",
+  "yod",
+]);
 
 /** Celestial bodies rendered on the skyfield in classical and outer order. */
 export const SKYFIELD_BODIES: readonly SkyfieldBodyDefinition[] = [

@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **also**:
 - **altitude**: Angle above the horizon in degrees; `bottomAltitudeDegrees` sets the lowest altitude the night sky draws.
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
+- **apex**:
 - **appearance**: The skyfield options that set how the sky looks, such as colors and line widths, filled with defaults together.
 - **applicable**:
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
@@ -39,18 +40,22 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.
 - **equinox**: The moment the Sun crosses the celestial equator, used as a sample event and tag in filter tests.
 - **filterable**:
+- **focal**:
 - **gamma**:
 - **geo**: Geocentric position vector from `astronomy-engine`'s `GeoVector` in `SkyfieldService.computeBodies`.
+- **grand**:
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.
 - **groupable**:
 - **halo**: Translucent circular glow drawn behind each plotted celestial body marker in `SkyfieldEclipticService.formatBodies`.
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
+- **hexagram**:
 - **hipparco**:
 - **horizon**: The line where the sky meets the ground; also the `astronomy-engine` function a unit test checks positions with.
 - **instant**: An event whose start and end are equal, the `Instant` value of the temporality field.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
 - **jupiter**: The planet Jupiter, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
+- **kite**:
 - **lack**:
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
 - **longitude**: The observer's east-west position in degrees, which with sidereal time sets the sky's rotation.
@@ -68,6 +73,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **obliquity**: The tilt of Earth's axis, about 23.4 degrees, used to convert ecliptic longitude into right ascension and declination.
 - **observer**: The viewer on Earth, whose time zone and position decide which events and which sky are shown.
 - **orb**: Maximum angular deviation in degrees allowed around an aspect's exact angle in `SKYFIELD_ASPECTS` and `SkyfieldService.matchAspect`.
+- **pentagram**:
 - **percentile**:
 - **phase**: The tag root holding `Forming` and `Dissolving`, the stages of an aspect that event queries leave out.
 - **pie**: Full-sky meridian division mode (`signPie`) extending zodiac boundaries from the ecliptic poles across the map in `SkyfieldEclipticService`.
@@ -79,10 +85,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**:
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
+- **quad**:
+- **quadruple**:
 - **ra**: Right ascension property returned by `astronomy-engine`'s `EquatorFromVector` in `SkyfieldService.computeBodies`.
 - **radius**: Distance in pixels from the pole, as in the inner and outer radius of the rings stars are drawn on.
 - **reddest**: Test name for the stars at the red end of the color ramp.
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
+- **ri**:
 - **rotation**: The turning of the night sky around the pole, at Earth's rotation rate.
 - **saturn**:
 - **scorpius**: A constellation used as a fixture in the skyfield input tests.
@@ -91,11 +100,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **skyfield**: The real stars drawn as an animated SVG backdrop, served by the skyfield query.
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
+- **square**:
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
+- **stellium**:
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
 - **taurus**:
 - **temporality**: Filter field classing an event as `Instant` or `Duration`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
+- **trine**:
 - **tuesday**: Test name for a count of events that fall on a Tuesday.
 - **under**:
 - **unlabelled**:
@@ -103,8 +115,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **uranus**: The planet Uranus, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
 - **ursa**: First word of Ursa Major, written `ursa_major` when naming a constellation to draw.
 - **vega**: A bright star of Lyra, used as a fixture when no database is present.
+- **vertex**:
 - **visible**: The period of days a calendar view shows, as opposed to the wider period read around it.
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
+- **wing**:
+- **yod**:
 - **zodiac**: The twelve constellations the ecliptic crosses, the default set of figures the night sky draws.
 
 <!-- coinagerie:end -->

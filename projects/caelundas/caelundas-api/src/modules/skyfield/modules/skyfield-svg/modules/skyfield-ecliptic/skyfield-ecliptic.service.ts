@@ -91,22 +91,39 @@ export class SkyfieldEclipticService {
       return undefined;
     }
 
-    const dash = aspect.group === "minor" ? ' stroke-dasharray="4 4"' : "";
-    const opacity = aspect.group === "minor" ? "0.62" : "0.78";
+    const dash =
+      aspect.group === "minor"
+        ? ' stroke-dasharray="4 4"'
+        : aspect.group === "specialty"
+          ? ' stroke-dasharray="2 3"'
+          : "";
+    const opacity =
+      aspect.group === "compound"
+        ? "0.9"
+        : aspect.group === "major"
+          ? "0.78"
+          : aspect.group === "minor"
+            ? "0.62"
+            : "0.58";
+    const strokeWidth = aspect.group === "compound" ? "2" : "1.35";
     const midX = ((pointA.x + pointB.x) / 2).toFixed(1);
     const midY = ((pointA.y + pointB.y) / 2).toFixed(1);
     const angleLabel = `${aspect.glyph} ${aspect.actualAngleDegrees.toFixed(1)}°`;
 
     return {
       label:
-        `<g data-skyfield-upright="" data-x="${midX}" data-y="${midY}" data-aspect="${aspect.slug}" transform="translate(${midX} ${midY})">` +
+        `<g data-skyfield-upright="" data-x="${midX}" data-y="${midY}" data-aspect="${aspect.slug}" ` +
+        `data-body-a="${aspect.bodyA.slug}" data-body-b="${aspect.bodyB.slug}" transform="translate(${midX} ${midY})">` +
         `<text x="0" y="4" text-anchor="middle" fill="#04060f" stroke="#04060f" stroke-width="3.5" stroke-linejoin="round" ` +
         `font-size="11" font-family="${SKYFIELD_SYMBOL_FONT}" font-weight="600">${angleLabel}</text>` +
         `<text x="0" y="4" text-anchor="middle" fill="${aspect.color}" ` +
         `font-size="11" font-family="${SKYFIELD_SYMBOL_FONT}" font-weight="600">${angleLabel}</text></g>`,
       line:
-        `<polyline points="${pointA.x.toFixed(1)},${pointA.y.toFixed(1)} ${pointB.x.toFixed(1)},${pointB.y.toFixed(1)}" ` +
-        `stroke="${aspect.color}" stroke-opacity="${opacity}" stroke-width="1.35"${dash} fill="none" stroke-linecap="round"/>`,
+        `<polyline data-aspect="${aspect.slug}" data-aspect-name="${aspect.name}" ` +
+        `data-aspect-glyph="${aspect.glyph}" data-angle="${aspect.actualAngleDegrees.toFixed(1)}" ` +
+        `data-body-a="${aspect.bodyA.slug}" data-body-b="${aspect.bodyB.slug}" ` +
+        `points="${pointA.x.toFixed(1)},${pointA.y.toFixed(1)} ${pointB.x.toFixed(1)},${pointB.y.toFixed(1)}" ` +
+        `stroke="${aspect.color}" stroke-opacity="${opacity}" stroke-width="${strokeWidth}"${dash} fill="none" stroke-linecap="round"/>`,
     };
   }
 
