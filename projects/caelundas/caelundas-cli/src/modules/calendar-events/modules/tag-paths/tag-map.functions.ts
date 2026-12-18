@@ -121,7 +121,7 @@ export function one(path: TagPath): readonly TagPath[] {
 }
 
 /**
- * The nodes a sign stands for: the sign itself, and beside it, in the Sign root,
+ * The nodes a sign stands for: the sign itself, and beneath Zodiac,
  * the element, modality and polarity it implies.
  */
 export function signPaths(sign: Sign): readonly TagPath[] {
@@ -129,8 +129,8 @@ export function signPaths(sign: Sign): readonly TagPath[] {
 
   return [
     [TAG_ROOT.sign, "Zodiac", _.startCase(sign)],
-    [TAG_ROOT.sign, "Element", element],
-    [TAG_ROOT.sign, "Modality", MODALITY_BY_SIGN[sign]],
-    [TAG_ROOT.sign, "Polarity", POLARITY_BY_ELEMENT[element]],
+    [TAG_ROOT.sign, "Zodiac", "Element", element],
+    [TAG_ROOT.sign, "Zodiac", "Modality", MODALITY_BY_SIGN[sign]],
+    [TAG_ROOT.sign, "Zodiac", "Polarity", POLARITY_BY_ELEMENT[element]],
   ];
 }

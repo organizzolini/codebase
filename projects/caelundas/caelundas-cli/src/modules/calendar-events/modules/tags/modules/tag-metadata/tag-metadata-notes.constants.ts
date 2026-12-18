@@ -211,19 +211,19 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
   "Sign / Dignity / Fall": "The planet sits opposite its exaltation: lowered.",
   "Sign / Dignity / Peregrine":
     "The planet holds no dignity or debility in the sign.",
-  "Sign / Modality / Cardinal":
-    "Signs that start a season: Aries, Cancer, Libra, Capricorn.",
-  "Sign / Modality / Fixed":
-    "Signs in the middle of a season: Taurus, Leo, Scorpio, Aquarius.",
-  "Sign / Modality / Mutable":
-    "Signs that end a season: Gemini, Virgo, Sagittarius, Pisces.",
-  "Sign / Polarity / Negative": "Earth and water signs: receptive.",
-  "Sign / Polarity / Positive": "Fire and air signs: outward.",
   "Sign / Transit / Decan / First Decan": "The first ten degrees of a sign.",
   "Sign / Transit / Decan / Second Decan": "The middle ten degrees of a sign.",
   "Sign / Transit / Decan / Third Decan": "The last ten degrees of a sign.",
   "Sign / Transit / Half / First Half": "The first fifteen degrees of a sign.",
   "Sign / Transit / Half / Second Half": "The last fifteen degrees of a sign.",
+  "Sign / Zodiac / Modality / Cardinal":
+    "Signs that start a season: Aries, Cancer, Libra, Capricorn.",
+  "Sign / Zodiac / Modality / Fixed":
+    "Signs in the middle of a season: Taurus, Leo, Scorpio, Aquarius.",
+  "Sign / Zodiac / Modality / Mutable":
+    "Signs that end a season: Gemini, Virgo, Sagittarius, Pisces.",
+  "Sign / Zodiac / Polarity / Negative": "Earth and water signs: receptive.",
+  "Sign / Zodiac / Polarity / Positive": "Fire and air signs: outward.",
   "Yearly / Eighths / Beltane":
     "Midway from the spring equinox to the summer solstice.",
   "Yearly / Eighths / Imbolc":

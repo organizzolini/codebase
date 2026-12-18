@@ -170,9 +170,9 @@ describe(TagPathsService, () => {
         const paths = under(classify(["Ingress", "Sun", sign]), "Sign");
 
         expect(paths).toContainEqual(["Sign", "Zodiac", sign]);
-        expect(paths).toContainEqual(["Sign", "Element", element]);
-        expect(paths).toContainEqual(["Sign", "Modality", modality]);
-        expect(paths).toContainEqual(["Sign", "Polarity", polarity]);
+        expect(paths).toContainEqual(["Sign", "Zodiac", "Element", element]);
+        expect(paths).toContainEqual(["Sign", "Zodiac", "Modality", modality]);
+        expect(paths).toContainEqual(["Sign", "Zodiac", "Polarity", polarity]);
       },
     );
 
@@ -724,8 +724,8 @@ describe(TagPathsService, () => {
       expect(subject.tagKey(["Sign", "Zodiac", "Aries"])).toBe(
         "sign_zodiac_aries",
       );
-      expect(subject.tagKey(["Sign", "Element", "Fire"])).toBe(
-        "sign_element_fire",
+      expect(subject.tagKey(["Sign", "Zodiac", "Element", "Fire"])).toBe(
+        "sign_zodiac_element_fire",
       );
       expect(
         subject.tagKey(["Body", "Planet", "Inner", "Personal", "Venus"]),

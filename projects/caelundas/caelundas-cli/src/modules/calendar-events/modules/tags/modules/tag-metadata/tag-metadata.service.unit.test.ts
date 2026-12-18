@@ -85,13 +85,15 @@ describe(TagMetadataService, () => {
     });
 
     it("offers a header no event carries in Group and Sort alone", () => {
-      expect(subject.tagMenuFlags(["Sign", "Element"])).toStrictEqual({
-        isDefaultGroup: true,
-        isFilterable: false,
-        isGroupable: true,
-        isSelectable: true,
-        isSortable: true,
-      });
+      expect(subject.tagMenuFlags(["Sign", "Zodiac", "Element"])).toStrictEqual(
+        {
+          isDefaultGroup: true,
+          isFilterable: false,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+        },
+      );
     });
 
     it("keeps a header out of Filter, and its values in, unless a view names it", () => {
