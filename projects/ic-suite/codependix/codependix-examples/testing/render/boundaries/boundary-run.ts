@@ -7,7 +7,7 @@ import {
   boundaryOutcomeReportService,
   getRunContextService,
 } from "../builders";
-import { fence } from "../document/document";
+import { fence } from "../document";
 import { buildProjectGraph } from "../graphs/nx-graphs";
 
 import type { ExampleWorkspace } from "../graphs/nx-graphs";

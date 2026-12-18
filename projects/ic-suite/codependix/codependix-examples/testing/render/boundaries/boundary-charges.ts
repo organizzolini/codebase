@@ -1,5 +1,5 @@
 import { boundaryReportService } from "../builders";
-import { fence, fenceJson } from "../document/document";
+import { fence, fenceJson } from "../document";
 import { renderWorkspaceGraph } from "../graphs/nx-graphs";
 
 import {

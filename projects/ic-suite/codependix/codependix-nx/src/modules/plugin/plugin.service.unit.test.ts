@@ -1,10 +1,13 @@
 import { ConfigurationModule } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { logger as devkitLogger } from "@nx/devkit";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ToolInputsModule } from "./modules/tool-inputs/tool-inputs.module";
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
+import { TsconfigInputsModule } from "./modules/tsconfig-inputs/tsconfig-inputs.module";
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import { PluginService } from "./plugin.service";
 
@@ -31,6 +34,7 @@ describe(PluginService, () => {
   });
 
   beforeEach(() => {
+    vi.clearAllMocks();
     logger = createMock<ToolInputsLogger>();
     toolInputsService.resolveToolInputs.mockReturnValue([
       "{workspaceRoot}/tool/src/**/*",
@@ -41,16 +45,59 @@ describe(PluginService, () => {
   });
 
   it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
     const { instance } = await buildTestingModule(PluginService, {
-      imports: [ConfigurationModule],
-      providers: [ToolInputsService, TsconfigInputsService],
+      imports: [ConfigurationModule, ToolInputsModule, TsconfigInputsModule],
     });
 
     expect(instance).toBeInstanceOf(PluginService);
   });
 
   describe("inferTargets", () => {
-    it("infers a cached gate delegating to this plugin's executor", () => {
+    it("uses explicit toolInputs directly without resolving from the workspace", () => {
+      expect.hasAssertions();
+
+      const targets = service.inferTargets({
+        options: {
+          configurationPath: "configuration/codependix.config.ts",
+          projectConfigurationPath: "configuration/codependix.config.ts",
+          projectTsconfigPath: "configuration/tsconfig.json",
+        },
+        projectConfigurationFiles: ["packages/alpha/project.json"],
+        toolInputs: ["{workspaceRoot}/explicit/src/**/*"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(targets).toStrictEqual(
+        new Map([
+          [
+            "packages/alpha",
+            {
+              "codependix-bound": {
+                cache: true,
+                executor: "@codependix/nx:gate",
+                inputs: [
+                  "default",
+                  "^default",
+                  "{workspaceRoot}/configuration/codependix.config.ts",
+                  "{projectRoot}/configuration/codependix.config.ts",
+                  "{projectRoot}/configuration/tsconfig.json",
+                  "{workspaceRoot}/explicit/src/**/*",
+                ],
+                options: {},
+              },
+            },
+          ],
+        ]),
+      );
+      expect(toolInputsService.resolveToolInputs).not.toHaveBeenCalled();
+      expect(
+        tsconfigInputsService.resolveTsconfigInputs,
+      ).not.toHaveBeenCalled();
+    });
+
+    it("resolves cache inputs and infers a cached gate when toolInputs is omitted", () => {
       expect.hasAssertions();
 
       const targets = service.inferTargets({
@@ -91,12 +138,43 @@ describe(PluginService, () => {
           ],
         ]),
       );
-      expect(toolInputsService.resolveToolInputs).toHaveBeenCalledWith({
+      expect(
+        toolInputsService.resolveToolInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
         logger,
         workspaceRoot: "/workspace",
       });
-      expect(tsconfigInputsService.resolveTsconfigInputs).toHaveBeenCalledWith({
+      expect(
+        tsconfigInputsService.resolveTsconfigInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
         logger,
+        workspaceRoot: "/workspace",
+      });
+    });
+
+    it("defaults to Nx's logger when resolving cache inputs without a caller logger", () => {
+      expect.hasAssertions();
+
+      service.inferTargets({
+        options: {
+          configurationPath: "configuration/codependix.config.ts",
+          projectConfigurationPath: "configuration/codependix.config.ts",
+          projectTsconfigPath: "configuration/tsconfig.json",
+        },
+        projectConfigurationFiles: ["packages/alpha/project.json"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(
+        toolInputsService.resolveToolInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
+        logger: devkitLogger,
+        workspaceRoot: "/workspace",
+      });
+      expect(
+        tsconfigInputsService.resolveTsconfigInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
+        logger: devkitLogger,
         workspaceRoot: "/workspace",
       });
     });

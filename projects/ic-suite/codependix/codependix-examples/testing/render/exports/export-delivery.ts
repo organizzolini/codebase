@@ -10,7 +10,7 @@ import {
   deliveryService,
   getConfigurationService,
 } from "../builders";
-import { fence, fenceJson, table } from "../document/document";
+import { fence, fenceJson, table } from "../document";
 import { buildJsonExports } from "../graphs/graph-levels";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";

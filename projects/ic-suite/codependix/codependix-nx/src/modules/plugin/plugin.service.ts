@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
+import { logger } from "@nx/devkit";
 
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
@@ -59,14 +60,24 @@ export class PluginService {
     return typeof value === "string" && value !== "" ? value : undefined;
   }
 
-  /** Cache inputs for the analysis packages and root tsconfig chain. */
+  /** Uses caller-supplied cache inputs, or resolves them from the workspace. */
   private resolveCacheInputs(args: {
-    logger: ToolInputsLogger;
+    logger?: ToolInputsLogger | undefined;
+    toolInputs?: readonly InferredInput[] | undefined;
     workspaceRoot: string;
   }): InferredInput[] {
+    if (args.toolInputs !== undefined) {
+      return [...args.toolInputs];
+    }
+
+    const resolutionArguments = {
+      logger: args.logger ?? logger,
+      workspaceRoot: args.workspaceRoot,
+    };
+
     return [
-      ...this.toolInputsService.resolveToolInputs(args),
-      ...this.tsconfigInputsService.resolveTsconfigInputs(args),
+      ...this.toolInputsService.resolveToolInputs(resolutionArguments),
+      ...this.tsconfigInputsService.resolveTsconfigInputs(resolutionArguments),
     ];
   }
 
@@ -104,10 +115,7 @@ export class PluginService {
     const pluginOptions = this.resolvePluginOptions({
       options: args.options,
     });
-    const cacheInputs = this.resolveCacheInputs({
-      logger: args.logger,
-      workspaceRoot: args.workspaceRoot,
-    });
+    const cacheInputs = this.resolveCacheInputs(args);
     const targets: InferredTargets = {
       [pluginOptions.gateTargetName]: {
         cache: true,

@@ -1,5 +1,5 @@
 import { boundariesService, boundaryReportService } from "../builders";
-import { fence } from "../document/document";
+import { fence } from "../document";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type { BoundaryGraph } from "@codependix/core";

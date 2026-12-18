@@ -4,7 +4,7 @@ import path from "node:path";
 import { MARKDOWN_SECTION_INTRO_LINE } from "@codependix/output";
 
 import { anchorsService } from "../builders";
-import { fence } from "../document/document";
+import { fence } from "../document";
 
 import {
   buildExampleAnchor,

@@ -1,21 +1,21 @@
-import { buildBootFailureDocuments } from "./boundaries/boundary-boot-failures";
-import { buildChargeDocuments } from "./boundaries/boundary-charges";
-import { buildBoundaryDocuments } from "./boundaries/boundary-rules";
-import { closeConfigurationService } from "./builders";
-import { deliverDocuments } from "./document/document";
-import { EXAMPLE_ORDER } from "./document/reading-order";
-import { buildAnchorDocuments } from "./exports/anchor-placement";
-import { buildConfigurationDocuments } from "./exports/configuration";
-import { buildDeliveryDocuments } from "./exports/export-delivery";
-import { buildGraphLevelDocuments } from "./graphs/graph-levels";
-import { buildNestjsDocuments } from "./graphs/nestjs-graphs";
-import { buildNxDocuments } from "./graphs/nx-graphs";
-import { buildPathQueriesDocuments } from "./graphs/path-queries";
-import { buildPythonDocuments } from "./graphs/python-imports";
-import { buildTypescriptDocuments } from "./graphs/typescript-imports";
-import { EXAMPLES_DIRECTORY } from "./paths";
+import { buildBootFailureDocuments } from "./render/boundaries/boundary-boot-failures";
+import { buildChargeDocuments } from "./render/boundaries/boundary-charges";
+import { buildBoundaryDocuments } from "./render/boundaries/boundary-rules";
+import { closeConfigurationService } from "./render/builders";
+import { deliverDocuments } from "./render/document";
+import { buildAnchorDocuments } from "./render/exports/anchor-placement";
+import { buildConfigurationDocuments } from "./render/exports/configuration";
+import { buildDeliveryDocuments } from "./render/exports/export-delivery";
+import { buildGraphLevelDocuments } from "./render/graphs/graph-levels";
+import { buildNestjsDocuments } from "./render/graphs/nestjs-graphs";
+import { buildNxDocuments } from "./render/graphs/nx-graphs";
+import { buildPathQueriesDocuments } from "./render/graphs/path-queries";
+import { buildPythonDocuments } from "./render/graphs/python-imports";
+import { buildTypescriptDocuments } from "./render/graphs/typescript-imports";
+import { EXAMPLES_DIRECTORY } from "./render/paths";
+import { EXAMPLE_ORDER } from "./render/reading-order";
 
-import type { ExampleDocument, ExampleRunMode } from "./render.types";
+import type { ExampleDocument, ExampleRunMode } from "./render/render.types";
 
 // 📇 Collecting
 

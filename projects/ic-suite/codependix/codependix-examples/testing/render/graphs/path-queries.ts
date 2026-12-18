@@ -1,5 +1,5 @@
 import { pathQueryService, pathReportService } from "../builders";
-import { fence } from "../document/document";
+import { fence } from "../document";
 
 import { ATLAS_CHAIN, buildProjectGraph, readProjects } from "./nx-graphs";
 

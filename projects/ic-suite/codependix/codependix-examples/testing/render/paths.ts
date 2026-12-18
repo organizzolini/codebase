@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { exampleDirectory } from "./document/reading-order";
+import { exampleDirectory } from "./reading-order";
 
 // 🔑 Public Constants
 

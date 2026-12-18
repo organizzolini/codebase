@@ -39,7 +39,7 @@ directory.
 Every guide is **rendered**, so each one opens with the same `## Run it` command
 and closes with a `## Next` link — the reading order below is the same list the
 renderer chains them with, declared once in
-[`testing/render/document/reading-order.ts`](testing/render/document/reading-order.ts).
+[`testing/render/reading-order.ts`](testing/render/reading-order.ts).
 
 ### The four levels
 
@@ -174,6 +174,7 @@ never run over input that exists precisely to look malformed.
 examples/<group>/<example>/README.md # The rendered guide, and any JSON export it commits
 examples/<group>/<example>/<subject> # The code being graphed — nested, and scoped out of the linters
 testing/render-examples.ts           # The `examples` target: regenerates or checks every guide above
+testing/run.ts                       # Collects every built document, orders it, and delivers it
 testing/render/                      # One module per example, plus the reading order and emoji
 testing/examples.integration.test.ts # Asserts every claim those guides make
 testing/graphs.integration.test.ts   # Asserts the graphs the guides are rendered from

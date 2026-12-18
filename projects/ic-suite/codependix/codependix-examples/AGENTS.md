@@ -73,6 +73,7 @@ Never hand-edit an `examples/*/*/README.md` or an `examples/*/*/*.json`.
 examples/<group>/<example>/README.md # Rendered from the subject beside it
 examples/<group>/<example>/<subject>/ # The code being graphed — nested, and scoped out of the linters
 testing/render-examples.ts        # Entry point: --check or --write
+testing/run.ts                    # Collects every built document, orders it, and delivers it
 testing/render/                   # One module per example, plain exported functions
 testing/*.integration.test.ts     # The tests that keep every documented claim true
 ```
@@ -103,7 +104,7 @@ directory would drag it into the lint run.
 2. **Render it** from the matching module in `testing/render/`. Each exports a
    `build*Documents()` returning `ExampleDocument`s whose `id` is the directory
    name.
-3. **Add the `id` to its group in `EXAMPLE_GROUPS`** in `testing/render/document/reading-order.ts` —
+3. **Add the `id` to its group in `EXAMPLE_GROUPS`** in `testing/render/reading-order.ts` —
    the one place the reading order is written down, and what the rendered
    `## Next` links chain through. A document missing from it fails the run
    rather than being silently dropped. Add an entry to `EXAMPLE_EMOJI` beside
@@ -155,11 +156,11 @@ regression the `examples` check exists to catch.
 
 ## Key files
 
-| File                                                                                 | What it is                                                                  |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| [README.md](README.md)                                                               | The human guide, and the reasoning behind the layout                        |
-| [testing/render/document/reading-order.ts](testing/render/document/reading-order.ts) | Every example, in reading order, and its emoji                              |
-| [testing/render/run.ts](testing/render/run.ts)                                       | Collects every built document, puts it in that order, and delivers it       |
-| [testing/render/builders.ts](testing/render/builders.ts)                             | The codependix services the examples render through                         |
-| [testing/render/document/document.ts](testing/render/document/document.ts)           | Markdown rendering, `## Run it`/`## Next`, and check/write delivery         |
-| [project.json](project.json)                                                         | The `examples` target, and why both its configurations are safe on a branch |
+| File                                                               | What it is                                                                  |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| [README.md](README.md)                                             | The human guide, and the reasoning behind the layout                        |
+| [testing/render/reading-order.ts](testing/render/reading-order.ts) | Every example, in reading order, and its emoji                              |
+| [testing/run.ts](testing/run.ts)                                   | Collects every built document, puts it in that order, and delivers it       |
+| [testing/render/builders.ts](testing/render/builders.ts)           | The codependix services the examples render through                         |
+| [testing/render/document.ts](testing/render/document.ts)           | Markdown rendering, `## Run it`/`## Next`, and check/write delivery         |
+| [project.json](project.json)                                       | The `examples` target, and why both its configurations are safe on a branch |
