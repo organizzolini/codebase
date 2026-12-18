@@ -12,7 +12,10 @@ import { LayoutGroupsProvider } from "../components/layout-groups-provider/layou
 import { useWidthReload } from "../components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/hooks/use-width-reload/use-width-reload";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
-import { loadCalendar } from "../components/layouts/calendar-loader.utilities";
+import {
+  loadCalendar,
+  toOpeningSearch,
+} from "../components/layouts/calendar-loader.utilities";
 import {
   CalendarSymbolsContext,
   DEFAULT_CALENDAR_SYMBOLS,
@@ -25,7 +28,6 @@ import { MetricCatalogProvider } from "../components/metric-catalog-provider/met
 import {
   answerReload,
   readFollowing,
-  toOpeningSearch,
 } from "../components/query-bar/calendar-follow.utilities";
 import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../components/query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";

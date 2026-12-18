@@ -31,7 +31,6 @@ fragment FacetValueFields on EventFacetValue {
   isGroupable
   isSelectable
   isSortable
-  label
   name
   note
   path

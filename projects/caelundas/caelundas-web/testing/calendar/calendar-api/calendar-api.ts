@@ -663,7 +663,6 @@ function findFacets(
           icon: null,
           id: tag.id,
           ...toFlags(tag),
-          label: tag.name,
           name: tag.name,
           note: null,
           path: appearance.path.slice(root.name.length + " / ".length),

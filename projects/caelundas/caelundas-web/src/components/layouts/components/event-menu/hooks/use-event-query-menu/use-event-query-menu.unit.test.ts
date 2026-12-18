@@ -33,7 +33,7 @@ describe(useEventQueryMenu, () => {
       ]);
     });
 
-    it("keeps canonical names, lead symbols, and zodiac nesting while carrying disambiguated API labels on values", () => {
+    it("uses API tag names while deriving lead symbols and depths generically from the tag tree", () => {
       const fields = createEventGroupFields([
         facet({
           id: "root-aspect",
@@ -50,8 +50,7 @@ describe(useEventQueryMenu, () => {
               count: 1,
               depth: 2,
               id: "tag-conjunction",
-              label: "Major Conjunction",
-              name: "Conjunction",
+              name: "Major Conjunction",
               path: "Major / Conjunction",
             }),
           ],
@@ -76,18 +75,17 @@ describe(useEventQueryMenu, () => {
             }),
             facetValue({
               count: 1,
-              depth: 1,
+              depth: 2,
               id: "tag-element",
-              label: "Sign Element",
               name: "Element",
-              path: "Element",
+              path: "Zodiac / Element",
             }),
             facetValue({
               count: 1,
-              depth: 2,
+              depth: 3,
               id: "tag-fire",
               name: "Fire",
-              path: "Element / Fire",
+              path: "Zodiac / Element / Fire",
             }),
           ],
         }),
@@ -108,10 +106,10 @@ describe(useEventQueryMenu, () => {
             path: "Sign / Zodiac / Aries",
           },
           {
-            depth: 2,
+            depth: 3,
             id: "tag-fire",
             name: "Fire",
-            path: "Sign / Element / Fire",
+            path: "Sign / Zodiac / Element / Fire",
           },
         ],
       };
@@ -122,19 +120,17 @@ describe(useEventQueryMenu, () => {
       expect(listed.map((tag) => tag.name)).toStrictEqual([
         "Aspect",
         "Major",
-        "Conjunction",
+        "Major Conjunction",
         "Sign",
         "Zodiac",
         "Aries",
         "Element",
         "Fire",
       ]);
-      expect(conjunction?.value?.label).toBe("Major Conjunction");
-      expect(element?.value?.label).toBe("Sign Element");
       expect(conjunction?.icon).toMatchObject({
         props: { label: "Conjunction" },
       });
-      expect(element?.depth).toBe(2);
+      expect(element?.value?.depth).toBe(2);
     });
 
     it("lists a tag under several parents once", () => {
@@ -209,7 +205,6 @@ describe(useEventQueryMenu, () => {
       formatPeriodValue: expect.any(Function),
       getTagDepth: expect.any(Function),
       listEventTags: expect.any(Function),
-      nestZodiacDimensions: expect.any(Function),
       readLocalHour: expect.any(Function),
       readLocalWeekday: expect.any(Function),
     });

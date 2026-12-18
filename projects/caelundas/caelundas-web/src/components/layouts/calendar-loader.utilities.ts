@@ -15,8 +15,10 @@ import {
   chooseMetrics,
   readLayoutMetrics,
 } from "../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.utilities";
+import { hasLoaded } from "../query-bar/calendar-follow.utilities";
 import { toSortLevels } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { readOpeningLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { OPENING_VIEW_SEARCH } from "../query-bar/components/view-strip/view-strip.constants";
 
 import { readCached } from "./components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-cache.utilities";
 import {
@@ -36,6 +38,7 @@ import type {
   EventsDataset,
 } from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ChosenMetrics } from "../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+import type { LinkSearch } from "../query-bar/calendar-follow.types";
 import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { CalendarSearch } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { ResolvedView } from "../query-bar/components/view-strip/view-strip.types";
@@ -129,6 +132,18 @@ export async function loadCalendar(
     spanning: eventRead.spanning,
     views,
   };
+}
+
+/**
+ * Expands a bare opening link to Signs's parameters before the first load begins.
+ */
+export function toOpeningSearch(search: LinkSearch): LinkSearch {
+  return !hasLoaded() &&
+    search["filter"] === undefined &&
+    search["group"] === undefined &&
+    search["sort"] === undefined
+    ? { ...search, ...OPENING_VIEW_SEARCH }
+    : search;
 }
 
 // 🔏 Private Functions

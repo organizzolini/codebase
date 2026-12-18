@@ -148,7 +148,6 @@ export function facetValue(
     isGroupable: true,
     isSelectable: true,
     isSortable: true,
-    label: fields.name,
     note: null,
     ...fields,
   };

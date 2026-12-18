@@ -2,11 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   answerReload,
+  hasLoaded,
   readFollowing,
   resetFollowing,
-  toOpeningSearch,
 } from "./calendar-follow.utilities";
-import { OPENING_VIEW_SEARCH } from "./components/view-strip/view-strip.constants";
 
 import type { LinkSearch } from "./calendar-follow.types";
 
@@ -426,25 +425,13 @@ describe("calendar follow utilities", () => {
     });
   });
 
-  describe(toOpeningSearch, () => {
+  describe(hasLoaded, () => {
     beforeEach(() => {
       resetFollowing();
     });
 
-    it("expands a bare opening link to Signs before any load has run", () => {
-      expect(toOpeningSearch(MARCH)).toStrictEqual({
-        ...MARCH,
-        ...OPENING_VIEW_SEARCH,
-      });
-    });
-
-    it("leaves a link with a filter, group or sort, or after the first load, unchanged", async () => {
-      const withSort = {
-        ...MARCH,
-        sort: [{ direction: "asc", key: "name" }],
-      };
-
-      expect(toOpeningSearch(withSort)).toBe(withSort);
+    it("is false before any load settles and true once one does", async () => {
+      expect(hasLoaded()).toBe(false);
 
       const read = vi
         .fn<(search: LinkSearch, signal: AbortSignal) => Promise<string>>()
@@ -452,7 +439,7 @@ describe("calendar follow utilities", () => {
 
       await readFollowing(MARCH, runOf(read));
 
-      expect(toOpeningSearch(APRIL)).toBe(APRIL);
+      expect(hasLoaded()).toBe(true);
     });
   });
 });

@@ -8,8 +8,9 @@ import { useGroupStripItems } from "./use-group-strip-items";
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type { CascaderNode } from "@codebase/presentation";
 
-const { isOfferedRow, isPickedRow, nestZodiacNodes, toRowValues, toTaggedIds } =
-  renderHook(() => useGroupStripItems()).result.current;
+const { isOfferedRow, isPickedRow, toRowValues, toTaggedIds } = renderHook(() =>
+  useGroupStripItems(),
+).result.current;
 
 const BODY: FacetValueFieldsFragment[] = [
   facetValue({
@@ -52,7 +53,6 @@ describe(useGroupStripItems, () => {
     expect(result.current).toStrictEqual({
       isOfferedRow: expect.any(Function),
       isPickedRow: expect.any(Function),
-      nestZodiacNodes: expect.any(Function),
       toRowValues: expect.any(Function),
       toTaggedIds: expect.any(Function),
       toTagId: expect.any(Function),
@@ -87,63 +87,6 @@ describe(useGroupStripItems, () => {
         "venus",
       ]);
       expect(toTaggedIds([], ["sun"])).toStrictEqual([]);
-    });
-  });
-
-  describe(nestZodiacNodes, () => {
-    const node = (label: string): CascaderNode => ({ label, value: label });
-    const labels = (nodes: readonly CascaderNode[]): string[] =>
-      nodes.map((entry) => entry.label);
-
-    it("moves Element, Modality and Polarity after the signs inside Zodiac", () => {
-      const zodiac: CascaderNode = {
-        children: [node("Aries"), node("Taurus")],
-        label: "Zodiac",
-        value: "Zodiac",
-      };
-      const nested = nestZodiacNodes([
-        zodiac,
-        node("Element"),
-        node("Modality"),
-        node("Transit"),
-        node("Polarity"),
-      ]);
-
-      expect(labels(nested)).toStrictEqual(["Zodiac", "Transit"]);
-      expect(labels(nested[0]?.children ?? [])).toStrictEqual([
-        "Aries",
-        "Taurus",
-        "Element",
-        "Modality",
-        "Polarity",
-      ]);
-    });
-
-    it("nests a dimension whose label differs from its canonical name", () => {
-      const zodiac: CascaderNode = {
-        children: [node("Aries")],
-        data: { name: "Zodiac" },
-        label: "Zodiac",
-        value: "sign_zodiac",
-      };
-      const dimension: CascaderNode = {
-        data: { name: "Polarity" },
-        label: "Sign Polarity",
-        value: "sign_polarity",
-      };
-      const nested = nestZodiacNodes([zodiac, dimension, node("Transit")]);
-
-      expect(labels(nested)).toStrictEqual(["Zodiac", "Transit"]);
-      expect(labels(nested[0]?.children ?? [])).toStrictEqual([
-        "Aries",
-        "Sign Polarity",
-      ]);
-    });
-
-    it("leaves the rows as they are without Zodiac", () => {
-      const rows = [node("Element"), node("Transit")];
-
-      expect(nestZodiacNodes(rows)).toStrictEqual(rows);
     });
   });
 

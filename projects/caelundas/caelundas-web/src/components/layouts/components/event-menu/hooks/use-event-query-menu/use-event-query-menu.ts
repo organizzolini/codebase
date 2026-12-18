@@ -3,11 +3,7 @@ import { createElement } from "react";
 import { TAG_FIELD_PREFIX } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
 import { TagLead } from "../../../tag-lead/tag-lead";
-import {
-  PERIOD_FORMATTERS,
-  SIGN_ROOT_NAME,
-  ZODIAC_DIMENSIONS,
-} from "../../event-menu.constants";
+import { PERIOD_FORMATTERS } from "../../event-menu.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
@@ -21,7 +17,7 @@ import type { UseEventQueryMenuResult } from "./use-event-query-menu.types";
 // 🧩 Hook
 
 /**
- * Reads an event's tags and local time for the menu: its tag list and depths, zodiac nesting, and period, hour and weekday values.
+ * Reads an event's tags and local time for the menu: its tag list and depths, and period, hour and weekday values.
  */
 export function useEventQueryMenu(): UseEventQueryMenuResult {
   // 🪝 Hooks
@@ -61,7 +57,6 @@ export function useEventQueryMenu(): UseEventQueryMenuResult {
     formatPeriodValue,
     getTagDepth,
     listEventTags,
-    nestZodiacDimensions,
     readLocalHour,
     readLocalWeekday,
   };
@@ -119,19 +114,6 @@ function collectFieldTagIds(
 }
 
 /**
- * The tags drawn one step deeper than they sit in the data.
- */
-function deepenTags(tags: readonly EventQueryTag[]): EventQueryTag[] {
-  const deeper: EventQueryTag[] = [];
-
-  for (const tag of tags) {
-    deeper.push({ ...tag, depth: (tag.value?.depth ?? 0) + 1 });
-  }
-
-  return deeper;
-}
-
-/**
  * Where a tag sits among a field's values, by id and path; -1 when it is not there.
  */
 function findValueIndex(
@@ -182,50 +164,15 @@ function listEventTags(
       name: field.label,
     });
 
-    const beneath: EventQueryTag[] = [];
-
     // A tag under several parents is listed once.
     for (const value of field.values) {
       if (ids.delete(value.id)) {
-        beneath.push(toQueryTag(field, value));
+        tags.push(toQueryTag(field, value));
       }
     }
-
-    tags.push(
-      ...(field.label === SIGN_ROOT_NAME
-        ? nestZodiacDimensions(beneath)
-        : beneath),
-    );
   }
 
   return tags;
-}
-
-/**
- * Nests Element, Modality, Polarity and their tags one step inside Zodiac after its signs; without Zodiac, unchanged.
- */
-function nestZodiacDimensions(tags: readonly EventQueryTag[]): EventQueryTag[] {
-  const kept: EventQueryTag[] = [];
-  const moved: EventQueryTag[] = [];
-  let zodiacEnd = -1;
-
-  for (const block of splitTagBlocks(tags)) {
-    const name = block[0]?.name ?? "";
-
-    if (ZODIAC_DIMENSIONS.includes(name)) {
-      moved.push(...deepenTags(block));
-    } else {
-      kept.push(...block);
-
-      if (name === "Zodiac") {
-        zodiacEnd = kept.length;
-      }
-    }
-  }
-
-  return zodiacEnd === -1
-    ? [...tags]
-    : [...kept.slice(0, zodiacEnd), ...moved, ...kept.slice(zodiacEnd)];
 }
 
 /**
@@ -242,25 +189,6 @@ function readLocalHour(date: Date, timeZone: string): number {
 }
 
 /**
- * The tags split into blocks, each a tag directly beneath the root with the tags beneath it.
- */
-function splitTagBlocks(tags: readonly EventQueryTag[]): EventQueryTag[][] {
-  const blocks: EventQueryTag[][] = [];
-
-  for (const tag of tags) {
-    const block = blocks.at(-1);
-
-    if (block === undefined || tag.value?.depth === 1) {
-      blocks.push([tag]);
-    } else {
-      block.push(tag);
-    }
-  }
-
-  return blocks;
-}
-
-/**
  * One tag as a menu offers it, with its lead symbol.
  */
 function toQueryTag(
@@ -273,7 +201,7 @@ function toQueryTag(
     icon: createElement(TagLead, {
       icon: value.icon ?? undefined,
       id: value.id,
-      label: value.name,
+      label: value.path.split(" / ").at(-1) ?? value.name,
     }),
     id: value.id,
     name: value.name,

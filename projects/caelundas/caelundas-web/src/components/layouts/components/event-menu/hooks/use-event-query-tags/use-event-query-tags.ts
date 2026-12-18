@@ -31,7 +31,7 @@ export function useEventQueryTags(): UseEventQueryTagsResult {
         depth: getTagDepth(tag),
         disabled: !rule.isEnabled(tag),
         icon: tag.icon,
-        label: tag.value?.label ?? tag.name,
+        label: tag.name,
       });
     }
 

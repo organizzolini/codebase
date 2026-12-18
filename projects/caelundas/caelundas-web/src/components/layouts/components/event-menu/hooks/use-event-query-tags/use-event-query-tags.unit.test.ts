@@ -48,12 +48,12 @@ const SIGN_FACET: FacetFieldsFragment = facet({
     value("full", "Full", 2, "Transit / Full"),
     value("zodiac", "Zodiac", 1, "Zodiac"),
     value("leo", "Leo", 2, "Zodiac / Leo"),
-    value("element", "Element", 1, "Element"),
-    value("fire", "Fire", 2, "Element / Fire"),
-    value("modality", "Modality", 1, "Modality"),
-    value("fixed", "Fixed", 2, "Modality / Fixed"),
-    value("polarity", "Polarity", 1, "Polarity"),
-    value("positive", "Positive", 2, "Polarity / Positive"),
+    value("element", "Element", 2, "Zodiac / Element"),
+    value("fire", "Fire", 3, "Zodiac / Element / Fire"),
+    value("modality", "Modality", 2, "Zodiac / Modality"),
+    value("fixed", "Fixed", 3, "Zodiac / Modality / Fixed"),
+    value("polarity", "Polarity", 2, "Zodiac / Polarity"),
+    value("positive", "Positive", 3, "Zodiac / Polarity / Positive"),
   ],
 });
 
@@ -62,9 +62,9 @@ const SIGN_EVENT: CalendarEventRecord = {
   tags: [
     ["full", "Full", 2, "Sign / Transit / Full"],
     ["leo", "Leo", 2, "Sign / Zodiac / Leo"],
-    ["fire", "Fire", 2, "Sign / Element / Fire"],
-    ["fixed", "Fixed", 2, "Sign / Modality / Fixed"],
-    ["positive", "Positive", 2, "Sign / Polarity / Positive"],
+    ["fire", "Fire", 3, "Sign / Zodiac / Element / Fire"],
+    ["fixed", "Fixed", 3, "Sign / Zodiac / Modality / Fixed"],
+    ["positive", "Positive", 3, "Sign / Zodiac / Polarity / Positive"],
   ].map(([id, name, depth, path]) => ({
     depth: Number(depth),
     id: String(id),
@@ -129,7 +129,7 @@ describe(useEventQueryTags, () => {
       expect(sort.find((item) => item.label === "Leo")?.disabled).toBe(true);
     });
 
-    it("draws disambiguated API labels on menu items while keeping root labels unchanged", () => {
+    it("draws disambiguated API tag names on menu items while keeping root names unchanged", () => {
       const fields = createEventGroupFields([
         facet({
           id: "root-aspect",
@@ -146,8 +146,7 @@ describe(useEventQueryTags, () => {
               count: 1,
               depth: 2,
               id: "tag-conjunction",
-              label: "Major Conjunction",
-              name: "Conjunction",
+              name: "Major Conjunction",
               path: "Major / Conjunction",
             }),
           ],

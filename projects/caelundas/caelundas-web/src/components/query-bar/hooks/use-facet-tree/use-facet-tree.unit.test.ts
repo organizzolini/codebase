@@ -443,7 +443,7 @@ describe(useFacetTree, () => {
       );
     });
 
-    it("nests Element and what lies beneath it inside Zodiac after its signs", () => {
+    it("nests rows strictly from their depth in the tag data", () => {
       const sign = facet({
         id: "sign",
         name: "Sign",
@@ -464,18 +464,17 @@ describe(useFacetTree, () => {
           }),
           facetValue({
             count: 1,
-            depth: 1,
+            depth: 2,
             id: "e",
-            label: "Sign Element",
-            name: "Element",
-            path: "Element",
+            name: "Zodiac Element",
+            path: "Zodiac / Element",
           }),
           facetValue({
             count: 1,
-            depth: 2,
+            depth: 3,
             id: "f",
             name: "Fire",
-            path: "Element / Fire",
+            path: "Zodiac / Element / Fire",
           }),
           facetValue({
             count: 1,
@@ -492,11 +491,14 @@ describe(useFacetTree, () => {
       expect(dignity?.label).toBe("Dignity");
       expect(zodiac?.children?.map((row) => row.label)).toStrictEqual([
         "Aries",
-        "Sign Element",
+        "Zodiac Element",
       ]);
+      expect(
+        zodiac?.children?.[1]?.children?.map((row) => row.label),
+      ).toStrictEqual(["Fire"]);
     });
 
-    it("draws API tag labels while keeping canonical names in keywords and lead symbols", () => {
+    it("draws API tag names while deriving lead symbols from path leaves", () => {
       const facets = [
         facet({
           id: "aspect",
@@ -513,8 +515,7 @@ describe(useFacetTree, () => {
               count: 1,
               depth: 2,
               id: "major-conjunction",
-              label: "Major Conjunction",
-              name: "Conjunction",
+              name: "Major Conjunction",
               path: "Major / Conjunction",
             }),
           ],
@@ -534,8 +535,7 @@ describe(useFacetTree, () => {
               count: 1,
               depth: 2,
               id: "synodic-conjunction",
-              label: "Synodic Conjunction",
-              name: "Conjunction",
+              name: "Synodic Conjunction",
               path: "Synodic / Conjunction",
             }),
           ],
@@ -548,7 +548,7 @@ describe(useFacetTree, () => {
       expect(aspect?.children?.[0]?.label).toBe("Major");
       expect(majorConjunction?.label).toBe("Major Conjunction");
       expect(majorConjunction?.keywords).toStrictEqual([
-        "Conjunction",
+        "Major Conjunction",
         "Major / Conjunction",
       ]);
       expect(majorConjunction?.icon).toMatchObject({

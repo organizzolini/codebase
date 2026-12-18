@@ -1,4 +1,3 @@
-import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
 import { SHARED_SEPARATOR } from "../../components/group-strip/group-strip.constants";
 import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
 
@@ -26,7 +25,6 @@ export function useGroupStripItems(): UseGroupStripItemsResult {
   return {
     isOfferedRow,
     isPickedRow,
-    nestZodiacNodes,
     toRowValues,
     toTaggedIds,
     toTagId,
@@ -47,46 +45,6 @@ function isOfferedRow(node: Readonly<CascaderNode>): boolean {
  */
 function isPickedRow(node: Readonly<CascaderNode>): boolean {
   return isOfferedRow(node) && node.value !== ALL_TAGS_FIELD;
-}
-
-/**
- * Nests Element, Modality and Polarity inside Zodiac after its signs; without Zodiac, unchanged.
- */
-function nestZodiacNodes(nodes: readonly CascaderNode[]): CascaderNode[] {
-  const kept: CascaderNode[] = [];
-  const moved: CascaderNode[] = [];
-  let zodiac = -1;
-
-  for (const node of nodes) {
-    const name = readNodeName(node);
-
-    if (ZODIAC_DIMENSIONS.includes(name)) {
-      moved.push(node);
-    } else {
-      kept.push(node);
-      zodiac = name === "Zodiac" ? kept.length - 1 : zodiac;
-    }
-  }
-
-  const target = kept[zodiac];
-
-  if (target === undefined || moved.length === 0) {
-    return [...nodes];
-  }
-
-  kept[zodiac] = {
-    ...target,
-    children: [...(target.children ?? []), ...moved],
-  };
-
-  return kept;
-}
-
-/**
- * The tag's own name when carried on the node, else its label.
- */
-function readNodeName(node: Readonly<CascaderNode>): string {
-  return TAG_NODE_DATA.safeParse(node.data).data?.name ?? node.label;
 }
 
 /**

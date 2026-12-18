@@ -1,6 +1,5 @@
 import { askedLinks, loadedKeys } from "./calendar-follow.constants";
 import { getCalendarReloadKey } from "./components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { OPENING_VIEW_SEARCH } from "./components/view-strip/view-strip.constants";
 
 import type {
   FollowOptions,
@@ -33,6 +32,13 @@ export function answerReload(
   }
 
   return key !== loadedKeys.current || askedLinks.run !== undefined;
+}
+
+/**
+ * Whether any calendar load has settled yet.
+ */
+export function hasLoaded(): boolean {
+  return loadedKeys.current !== "";
 }
 
 /**
@@ -83,18 +89,6 @@ export function resetFollowing(): void {
   askedLinks.link = undefined;
   askedLinks.reading = undefined;
   askedLinks.run = undefined;
-}
-
-/**
- * Expands a bare opening link to Signs's parameters before the first load begins.
- */
-export function toOpeningSearch(search: LinkSearch): LinkSearch {
-  return loadedKeys.current === "" &&
-    search["filter"] === undefined &&
-    search["group"] === undefined &&
-    search["sort"] === undefined
-    ? { ...search, ...OPENING_VIEW_SEARCH }
-    : search;
 }
 
 // 🔏 Private Functions

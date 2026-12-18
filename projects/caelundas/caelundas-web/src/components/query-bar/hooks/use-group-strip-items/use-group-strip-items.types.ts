@@ -16,10 +16,6 @@ export interface UseGroupStripItemsResult {
    */
   isPickedRow: (node: Readonly<CascaderNode>) => boolean;
   /**
-   * Nests Element, Modality and Polarity inside Zodiac.
-   */
-  nestZodiacNodes: (nodes: readonly CascaderNode[]) => CascaderNode[];
-  /**
    * The list's values for ticked ids.
    */
   toRowValues: (

@@ -256,9 +256,9 @@ describe(useFilterCascader, () => {
         id: "tag:sign",
         label: "Sign",
         options: [
-          { label: "Aries", value: "aries" },
-          { label: "Zodiac", value: "zodiac" },
-          { label: "Element", value: "element" },
+          { data: { depth: 0 }, label: "Zodiac", value: "zodiac" },
+          { data: { depth: 1 }, label: "Aries", value: "aries" },
+          { data: { depth: 1 }, label: "Element", value: "element" },
         ],
         type: "multiselect",
       },
@@ -280,7 +280,7 @@ describe(useFilterCascader, () => {
       });
     });
 
-    it("nests a disambiguated Sign Polarity option inside Zodiac by its canonical name", () => {
+    it("nests tag options generically from their data depths, including disambiguated names", () => {
       const signFields = createEventFilterFields([
         facet({
           id: "sign",
@@ -309,11 +309,10 @@ describe(useFilterCascader, () => {
             }),
             facetValue({
               count: 2,
-              depth: 1,
-              id: "sign_polarity",
-              label: "Sign Polarity",
-              name: "Polarity",
-              path: "Polarity",
+              depth: 2,
+              id: "sign_zodiac_polarity",
+              name: "Zodiac Polarity",
+              path: "Zodiac / Polarity",
             }),
           ],
         }),
@@ -327,15 +326,16 @@ describe(useFilterCascader, () => {
       ]);
       expect(zodiac?.children?.map((child) => child.label)).toStrictEqual([
         "Aries",
-        "Sign Polarity",
+        "Zodiac Polarity",
       ]);
     });
 
-    it("nests the zodiac's dimensions in the Sign root, and writes a rule with no default operator as blank", () => {
+    it("nests depth-1 options under their parent and writes a rule with no default operator as blank", () => {
       const sign = createFilterItems(DESCRIBED)[0]?.children?.[0];
       const zodiac = sign?.children?.find((child) => child.label === "Zodiac");
 
       expect(zodiac?.children?.map((child) => child.label)).toStrictEqual([
+        "Aries",
         "Element",
       ]);
       expect(

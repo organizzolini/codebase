@@ -11,9 +11,14 @@ import {
   FACETS_CACHE,
 } from "../layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import { findMissing } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import {
+  readFollowing,
+  resetFollowing,
+} from "../query-bar/calendar-follow.utilities";
 import { EMPTY_EVENT_FILTER } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { OPENING_VIEW_SEARCH } from "../query-bar/components/view-strip/view-strip.constants";
 
-import { loadCalendar } from "./calendar-loader.utilities";
+import { loadCalendar, toOpeningSearch } from "./calendar-loader.utilities";
 import {
   getLayoutDays,
   parseCalendarDate,
@@ -1516,6 +1521,32 @@ describe(loadCalendar, () => {
 
       // Only the first page, already requested when the groups failed, was sent.
       expect(api.requests.eventPages).toHaveLength(1);
+    });
+  });
+
+  describe(toOpeningSearch, () => {
+    it("expands a bare opening link to Signs before any load has run, and leaves named or post-load links unchanged", async () => {
+      resetFollowing();
+
+      expect(toOpeningSearch(MARCH)).toStrictEqual({
+        ...MARCH,
+        ...OPENING_VIEW_SEARCH,
+      });
+
+      const withSort = {
+        ...MARCH,
+        sort: [{ direction: "asc", key: "name" }],
+      };
+
+      expect(toOpeningSearch(withSort)).toBe(withSort);
+
+      await readFollowing(MARCH, {
+        abortController: new AbortController(),
+        isPreload: false,
+        read: vi.fn<() => Promise<string>>().mockResolvedValue("loaded"),
+      });
+
+      expect(toOpeningSearch(MARCH_MONTH)).toBe(MARCH_MONTH);
     });
   });
 });

@@ -280,8 +280,7 @@ describe("calendar search", () => {
             count: 1,
             depth: 2,
             id: "other",
-            label: "Other Venus",
-            name: "Venus",
+            name: "Other Venus",
             path: "Planet / Other / Venus",
           }),
         ],
@@ -303,7 +302,7 @@ describe("calendar search", () => {
         expect(options[0]?.data).toMatchObject({ alsoUnder: [] });
       });
 
-      it("draws each option's API label while keeping its canonical name in data and keywords", () => {
+      it("draws each option's API name in its label, data, and keywords", () => {
         const options = createTagOptions(listOfferedValues(facet.values));
 
         expect(options.map((option) => option.label)).toStrictEqual([
@@ -313,9 +312,9 @@ describe("calendar search", () => {
           "Venus",
           "Other Venus",
         ]);
-        expect(options[4]?.data).toMatchObject({ name: "Venus" });
+        expect(options[4]?.data).toMatchObject({ name: "Other Venus" });
         expect(options[4]?.keywords).toStrictEqual([
-          "Venus",
+          "Other Venus",
           "Planet / Other / Venus",
         ]);
       });
@@ -634,7 +633,7 @@ describe("calendar search", () => {
         expect(nodesOf("month")).toStrictEqual([]);
       });
 
-      it("names each branch node with its API label while keeping its lead symbol on its canonical name", () => {
+      it("names each branch node with its API name while keeping its lead symbol on its path leaf", () => {
         const [field] = createEventGroupFields([
           facet({
             id: "aspect",
@@ -644,16 +643,14 @@ describe("calendar search", () => {
                 count: 2,
                 depth: 1,
                 id: "major",
-                label: "Simple Major",
-                name: "Major",
+                name: "Simple Major",
                 path: "Major",
               }),
               facetValue({
                 count: 1,
                 depth: 2,
                 id: "conjunction",
-                label: "Major Conjunction",
-                name: "Conjunction",
+                name: "Major Conjunction",
                 path: "Major / Conjunction",
               }),
             ],
