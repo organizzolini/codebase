@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Merges per-cycle synodic stages beneath `planetary_synodic`, drops their stale filters, refreshes the tag views, and rewrites `/` tag keys to `_`. `down` restores `/` keys only; the stage merge is one-way.
+ * Merges per-cycle synodic stages beneath `planetary_synodic`, moves sign dimensions beneath `sign_zodiac`, drops stale filters, refreshes the tag views, and rewrites `/` tag keys to `_`. `down` restores `/` keys only; the merges and moves are one-way.
  */
 export class Migration1797400000000 implements MigrationInterface {
   name = "Migration1797400000000";
@@ -32,6 +32,18 @@ export class Migration1797400000000 implements MigrationInterface {
     );
     await queryRunner.query(
       `INSERT INTO "tag_edges" ("source_node", "target_node") SELECT p."id" AS "source_node", c."id" AS "target_node" FROM "tags" AS c INNER JOIN "tags" AS p ON regexp_replace(c."key", '/[^/]+$', '') = p."key" WHERE c."key" ~ '^planetary/synodic/.+' AND c."key" NOT IN ('planetary/synodic/mercurian', 'planetary/synodic/venusian', 'planetary/synodic/martian') ON CONFLICT DO NOTHING`,
+    );
+    await queryRunner.query(
+      `UPDATE "tags" SET "key" = regexp_replace("key", '^sign/(element|modality|polarity)(/|$)', 'sign/zodiac/\\1\\2') WHERE "key" ~ '^sign/(element|modality|polarity)(/|$)' AND EXISTS (SELECT 1 FROM "tags" AS z WHERE z."key" = 'sign/zodiac')`,
+    );
+    await queryRunner.query(
+      `DELETE FROM "tag_edges" AS e USING "tags" AS p, "tags" AS c WHERE e."source_node" = p."id" AND e."target_node" = c."id" AND p."key" = 'sign' AND c."key" IN ('sign/zodiac/element', 'sign/zodiac/modality', 'sign/zodiac/polarity')`,
+    );
+    await queryRunner.query(
+      `INSERT INTO "tag_edges" ("source_node", "target_node") SELECT p."id" AS "source_node", c."id" AS "target_node" FROM "tags" AS c INNER JOIN "tags" AS p ON p."key" = 'sign/zodiac' WHERE c."key" IN ('sign/zodiac/element', 'sign/zodiac/modality', 'sign/zodiac/polarity') ON CONFLICT DO NOTHING`,
+    );
+    await queryRunner.query(
+      `UPDATE "tags" SET "rank" = CASE "key" WHEN 'sign/dignity' THEN 3 WHEN 'sign/zodiac/element' THEN 13 WHEN 'sign/zodiac/modality' THEN 14 WHEN 'sign/zodiac/polarity' THEN 15 END WHERE "key" IN ('sign/dignity', 'sign/zodiac/element', 'sign/zodiac/modality', 'sign/zodiac/polarity')`,
     );
     await queryRunner.query(`REFRESH MATERIALIZED VIEW "tag_trees"`);
     await queryRunner.query(

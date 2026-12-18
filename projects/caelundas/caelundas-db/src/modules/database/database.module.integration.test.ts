@@ -409,6 +409,99 @@ describe(DatabaseModule, () => {
     await database.dataSource.query(
       `refresh materialized view calendar_event_tag_sets`,
     );
+
     await database.dataSource.runMigrations();
+  });
+
+  it("moves sign dimensions beneath sign_zodiac and ranks them after the twelve signs", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.undoLastMigration();
+
+    const insertTag = async (
+      key: string,
+      name: string,
+      slug: string,
+      rank: number,
+    ): Promise<string> => {
+      const [row] = await database.dataSource.query<{ id: string }[]>(
+        `insert into tags ("key", name, slug, rank) values ($1, $2, $3, $4) returning id`,
+        [key, name, slug, rank],
+      );
+      return row?.id ?? "";
+    };
+    const insertEdge = async (parent: string, child: string): Promise<void> => {
+      await database.dataSource.query(
+        `insert into tag_edges (source_node, target_node) values ($1, $2)`,
+        [parent, child],
+      );
+    };
+
+    const sign = await insertTag("sign", "Sign", "sign", 1);
+    const transit = await insertTag("sign/transit", "Transit", "transit", 1);
+    const zodiac = await insertTag("sign/zodiac", "Zodiac", "zodiac", 2);
+    const aries = await insertTag("sign/zodiac/aries", "Aries", "aries", 1);
+    const element = await insertTag("sign/element", "Element", "element", 3);
+    const fire = await insertTag("sign/element/fire", "Fire", "fire", 1);
+    const modality = await insertTag(
+      "sign/modality",
+      "Modality",
+      "modality",
+      4,
+    );
+    const polarity = await insertTag(
+      "sign/polarity",
+      "Polarity",
+      "polarity",
+      5,
+    );
+    const dignity = await insertTag("sign/dignity", "Dignity", "dignity", 6);
+
+    await insertEdge(sign, transit);
+    await insertEdge(sign, zodiac);
+    await insertEdge(zodiac, aries);
+    await insertEdge(sign, element);
+    await insertEdge(element, fire);
+    await insertEdge(fire, aries);
+    await insertEdge(sign, modality);
+    await insertEdge(sign, polarity);
+    await insertEdge(sign, dignity);
+
+    await database.dataSource.runMigrations();
+
+    const signChildren = await database.dataSource.query<
+      { key: string; rank: number }[]
+    >(
+      `select c."key", c.rank from tag_edges as e inner join tags as p on e.source_node = p.id inner join tags as c on e.target_node = c.id where p."key" = 'sign' order by c.rank, c."key"`,
+    );
+    const zodiacChildren = await database.dataSource.query<
+      { key: string; rank: number }[]
+    >(
+      `select c."key", c.rank from tag_edges as e inner join tags as p on e.source_node = p.id inner join tags as c on e.target_node = c.id where p."key" = 'sign_zodiac' order by c.rank, c."key"`,
+    );
+    const fireAncestors = await database.dataSource.query<{ key: string }[]>(
+      `select a."key" from tag_trees as tt inner join tags as a on tt.ancestor_id = a.id inner join tags as d on tt.descendant_id = d.id where d."key" = 'sign_zodiac_element_fire' order by a."key"`,
+    );
+
+    expect(signChildren).toStrictEqual([
+      { key: "sign_transit", rank: 1 },
+      { key: "sign_zodiac", rank: 2 },
+      { key: "sign_dignity", rank: 3 },
+    ]);
+    expect(zodiacChildren).toStrictEqual([
+      { key: "sign_zodiac_aries", rank: 1 },
+      { key: "sign_zodiac_element", rank: 13 },
+      { key: "sign_zodiac_modality", rank: 14 },
+      { key: "sign_zodiac_polarity", rank: 15 },
+    ]);
+    expect(fireAncestors.map(({ key }) => key)).toStrictEqual([
+      "sign",
+      "sign_zodiac",
+      "sign_zodiac_element",
+      "sign_zodiac_element_fire",
+    ]);
+
+    await database.dataSource.query(`delete from tags`);
+    await database.dataSource.query(`refresh materialized view tag_trees`);
   });
 });

@@ -303,10 +303,10 @@ describe(DatabaseService, () => {
 
     expect(keys.map(({ key }) => key)).toStrictEqual([
       "sign",
-      "sign_element",
-      "sign_element_fire",
       "sign_zodiac",
       "sign_zodiac_aries",
+      "sign_zodiac_element",
+      "sign_zodiac_element_fire",
     ]);
 
     await database.dataSource.query(`delete from tags`);
