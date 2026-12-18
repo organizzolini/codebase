@@ -6,7 +6,7 @@ import { captureExitCode } from "@codebase/testing";
 const setContextMock = vi.fn<(context: string) => void>();
 const errorMock = vi.fn<(message: string, trace?: string) => void>();
 
-vi.mock("./interface.module", () => ({
+vi.mock("../src/interface.module", () => ({
   InterfaceModule: function InterfaceModule() {
     return undefined;
   },
@@ -33,7 +33,7 @@ describe("main bootstrap", () => {
   it("boots the command factory on InterfaceModule with buffered logs", async () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
 
-    await import("./interface.main");
+    await import("../src/interface.main");
 
     await vi.waitFor(() => {
       expect(runSpy).toHaveBeenCalledTimes(1);
@@ -50,7 +50,7 @@ describe("main bootstrap", () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
     const exitCode = captureExitCode();
 
-    await import("./interface.main");
+    await import("../src/interface.main");
 
     await vi.waitFor(() => {
       expect(runSpy).toHaveBeenCalledTimes(1);

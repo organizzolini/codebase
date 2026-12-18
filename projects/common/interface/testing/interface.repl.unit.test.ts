@@ -6,7 +6,7 @@ vi.mock("@nestjs/core", () => ({
   repl: replMock,
 }));
 
-vi.mock("./interface.module", () => ({
+vi.mock("../src/interface.module", () => ({
   InterfaceModule: (): void => {},
 }));
 
@@ -16,7 +16,7 @@ describe("repl bootstrap", () => {
   });
 
   it("starts NestJS repl with main module", async () => {
-    await import("./interface.repl");
+    await import("../src/interface.repl");
 
     await vi.waitFor(() => {
       expect(replMock).toHaveBeenCalledTimes(1);
