@@ -4,7 +4,7 @@ import { vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
-import { resetFollowing } from "../src/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
+import { resetFollowing } from "../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import { getRouter } from "../src/router";
 
 import { serveCalendarApi } from "./calendar/calendar-api/calendar-api";

@@ -30,7 +30,9 @@ export const Route = createRootRoute({
 function RootDocument(
   properties: Readonly<{ children: ReactNode }>,
 ): ReactNode {
-  const { children } = properties;
+  let { children } = properties;
+
+  children = <CalendarFrame className="contents">{children}</CalendarFrame>;
 
   return (
     <html
@@ -41,7 +43,6 @@ function RootDocument(
         <HeadContent />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <CalendarFrame className="contents" />
         {children}
         <Scripts />
       </body>

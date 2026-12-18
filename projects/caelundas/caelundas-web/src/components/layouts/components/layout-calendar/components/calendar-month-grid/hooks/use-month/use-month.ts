@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { getMonthGrid } from "../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { getMonthGrid } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import { useMonthFiles } from "./hooks/use-month-files/use-month-files";
 

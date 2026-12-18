@@ -1,9 +1,9 @@
 import { useContext } from "react";
 
-import { CalendarSymbolsContext } from "../../../index-calendar/components/event-glyphs/calendar-symbols.constants";
-import { EventGlyphs } from "../../../index-calendar/components/event-glyphs/event-glyphs";
-import { useEventFormat } from "../../../index-calendar/hooks/use-event-format/use-event-format";
-import { useEventLabel } from "../layout-timeline/hooks/use-event-label/use-event-label";
+import { CalendarSymbolsContext } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { EventGlyphs } from "../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
+import { useEventFormat } from "../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useEventLabel } from "../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label";
 import { TagPills } from "../tag-pills/tag-pills";
 
 import { useCardGlyphs } from "./hooks/use-card-glyphs/use-card-glyphs";

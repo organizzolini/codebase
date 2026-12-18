@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { TagLead } from "../../../../../../../index-calendar/components/tag-lead/tag-lead";
+import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
 import { useMetricCompact } from "../../../../hooks/use-metric-compact/use-metric-compact";
 import { useMetricValues } from "../../../../hooks/use-metric-values/use-metric-values";

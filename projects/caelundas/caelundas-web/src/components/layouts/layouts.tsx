@@ -2,11 +2,10 @@ import { isComparing } from "../query-bar/components/group-strip/hooks/use-group
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
-import { CalendarToolbar } from "./calendar-toolbar";
+import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
 import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";
 import { LayoutDatabaseMetrics } from "./components/layout-database-metrics/layout-database-metrics";
-import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
-import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
+import { LayoutSections } from "./components/layout-sections/layout-sections";
 import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorings";
 import { useLayoutToolbar } from "./hooks/use-layout-toolbar/use-layout-toolbar";
 import {
@@ -22,8 +21,8 @@ import type {
   FacetFieldsFragment,
 } from "../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
-import type { LoadedMetrics } from "../index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
-import type { GroupTree } from "../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { LoadedMetrics } from "../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
+import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
 import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
@@ -167,7 +166,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const { handleNavigationChange, layoutClassName, sticky, toolbarFilters } =
+  const { handleNavigationChange, layoutClassName, toolbarFilters } =
     useLayoutToolbar({
       ...properties,
       compact,
@@ -211,28 +210,22 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         <CalendarToolbar
           compact={compact}
           filters={toolbarFilters}
-          sticky={sticky}
         />
-        {layout === "table" ? (
-          <LayoutDatabaseTable
+        {layout === "table" || layout === "timeline" ? (
+          <LayoutSections
             {...listed}
+            className={`flex flex-col ${layoutClassName}`}
             columns={columns}
+            compact={compact}
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
             lastDay={properties.lastDay}
+            layout={layout}
+            layoutClassName={layoutClassName}
             onColumnsChange={onColumnsChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
-            tree={tree}
-          />
-        ) : layout === "timeline" ? (
-          <LayoutTimeline
-            {...listed}
-            compact={compact}
-            events={events}
-            groupColors={groupColors}
-            grouping={grouping}
             scale={scale}
             tree={tree}
           />

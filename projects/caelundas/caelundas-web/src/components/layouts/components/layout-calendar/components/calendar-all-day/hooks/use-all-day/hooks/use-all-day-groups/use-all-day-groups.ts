@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { isOpenAt } from "../../../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { isOpenAt } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupNode } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";

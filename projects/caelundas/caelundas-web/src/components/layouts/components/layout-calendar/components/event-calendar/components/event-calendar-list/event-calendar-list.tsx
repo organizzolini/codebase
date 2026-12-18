@@ -1,5 +1,5 @@
-import { EventMenu } from "../../../../../../../index-calendar/components/event-menu/event-menu";
-import { useEventFormat } from "../../../../../../../index-calendar/hooks/use-event-format/use-event-format";
+import { EventMenu } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu";
+import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 

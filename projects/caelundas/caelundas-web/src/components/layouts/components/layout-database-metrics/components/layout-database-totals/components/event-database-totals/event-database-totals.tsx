@@ -1,4 +1,4 @@
-import { TagIcon } from "../../../../../../../index-calendar/components/tag-icon/tag-icon";
+import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
 import { useMetricValues } from "../../../../hooks/use-metric-values/use-metric-values";
 import { useTotals } from "../../hooks/use-totals/use-totals";

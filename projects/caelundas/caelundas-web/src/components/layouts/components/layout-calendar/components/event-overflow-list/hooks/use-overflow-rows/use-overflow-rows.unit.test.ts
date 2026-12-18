@@ -46,16 +46,12 @@ describe(useOverflowRows, () => {
     rerender();
 
     expect(result.current.listDayEvents).toBe(first.listDayEvents);
-    expect(result.current.getRowHeight).toBe(first.getRowHeight);
-    expect(result.current.getRowKey).toBe(first.getRowKey);
   });
 
   it("returns its result", () => {
     const { result } = renderHook(() => useOverflowRows());
 
     expect(result.current).toStrictEqual({
-      getRowHeight: expect.any(Function),
-      getRowKey: expect.any(Function),
       listDayEvents: expect.any(Function),
     });
   });

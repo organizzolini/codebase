@@ -1,4 +1,4 @@
-import { useCalendarDays } from "../../../../../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useLayoutQuery } from "../use-layout-query/use-layout-query";
 
 import type { LayoutQueryChange } from "../use-layout-query/use-layout-query.types";

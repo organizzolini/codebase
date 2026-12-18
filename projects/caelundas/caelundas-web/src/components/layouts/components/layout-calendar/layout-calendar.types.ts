@@ -6,7 +6,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
 } from "../../../calendar-frame/events-api.types";
-import type { GroupTree } from "../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { EventGroupField } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { GridLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";

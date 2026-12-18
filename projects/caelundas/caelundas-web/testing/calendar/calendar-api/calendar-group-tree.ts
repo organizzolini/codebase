@@ -1,5 +1,5 @@
-import { toMetricInputQuery } from "../../../src/components/index-calendar/components/calendar-providers/components/event-query-provider/calendar-group-queries.utilities";
-import { readGroupTree } from "../../../src/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities";
+import { readGroupTree } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities";
+import { toMetricInputQuery } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
@@ -13,12 +13,12 @@ import {
 import { createEventGroupFields } from "../../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type { CalendarEventRecord } from "../../../src/components/calendar-frame/events-api.types";
-import type { LoadedMetrics } from "../../../src/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
+import type { LoadedMetrics } from "../../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type {
   GroupLevelsQuery,
   GroupTree,
   GroupTreeOptions,
-} from "../../../src/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+} from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type {
   EventGroupField,
   EventGroupNode,

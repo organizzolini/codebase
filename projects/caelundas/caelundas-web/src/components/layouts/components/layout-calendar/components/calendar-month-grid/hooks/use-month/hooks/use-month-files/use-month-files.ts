@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { formatCalendarDate } from "../../../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { formatCalendarDate } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { MonthIndex } from "../../../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";

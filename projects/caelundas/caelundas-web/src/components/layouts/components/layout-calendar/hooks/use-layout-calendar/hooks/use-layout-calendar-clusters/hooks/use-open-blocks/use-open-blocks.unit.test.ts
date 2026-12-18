@@ -7,8 +7,8 @@ import {
   clearPlaces,
   isOpenAt,
   setOpenAt,
-} from "../../../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { CLUSTER_ID_PREFIX } from "../../../../../../../layout-timeline/hooks/use-event-label/use-event-label.constants";
+} from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { CLUSTER_ID_PREFIX } from "../../../../../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.constants";
 import { useGroupBlock } from "../../../../../use-group-block/use-group-block";
 
 import { useOpenBlocks } from "./use-open-blocks";

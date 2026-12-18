@@ -1,6 +1,6 @@
 import { SHARED_TAIL } from "./use-query-menu-parent.constants";
 
-import type { ParentContext } from "../../../../../../../index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
+import type { ParentContext } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { NodeRelation } from "../../../../../use-node-menu/use-node-menu.types";
 import type { UseQueryMenuParentResult } from "./use-query-menu-parent.types";
 import type { CascaderNode } from "@codebase/presentation";

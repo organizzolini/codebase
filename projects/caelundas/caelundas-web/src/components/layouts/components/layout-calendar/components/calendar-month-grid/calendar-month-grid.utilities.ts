@@ -1,5 +1,5 @@
-import { isOpenAt } from "../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { formatCalendarDate } from "../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type {
   CalendarEventRecord,

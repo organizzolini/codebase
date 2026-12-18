@@ -1,21 +1,53 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-
-import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
-import { createSearchWrapper } from "../../../testing/render-with-search";
+import { describe, expect, it, vi } from "vitest";
 
 import { CalendarFrame } from "./calendar-frame";
 
-describe(CalendarFrame, () => {
-  it("applies its class name", async () => {
-    serveCalendarApi();
-    const { wrapper } = await createSearchWrapper();
+vi.mock(
+  import("./components/skyfield-backdrop/hooks/use-skyfield/use-skyfield"),
+  () => ({
+    useSkyfield: () => ({ sky: '<svg role="img"><circle r="1"/></svg>' }),
+  }),
+);
 
-    render(<CalendarFrame className="calendar-frame" />, { wrapper });
+vi.mock(
+  import("./components/skyfield-backdrop/hooks/use-skyfield-opacity/use-skyfield-opacity"),
+  () => ({
+    useSkyfieldOpacity: () => ({ skyOpacity: 0.4 }),
+  }),
+);
+
+describe(CalendarFrame, () => {
+  it("applies its class name", () => {
+    render(<CalendarFrame className="calendar-frame" />);
 
     expect(screen.getByTestId("calendar-frame").className).toBe(
       "calendar-frame",
     );
-    expect(screen.getByTestId("skyfield-backdrop-mount")).toBeDefined();
+  });
+
+  it("renders route children over the backdrop", () => {
+    render(
+      <CalendarFrame>
+        <span>Route content</span>
+      </CalendarFrame>,
+    );
+
+    expect(screen.getByText("Route content")).toBeDefined();
+  });
+
+  it("draws the sky the hook builds, fixed behind the page", () => {
+    render(<CalendarFrame />);
+
+    const backdrop = screen.getByTestId("skyfield-backdrop");
+
+    expect(backdrop.className).toContain("fixed inset-0 -z-10");
+    expect(backdrop.querySelector("circle")).not.toBeNull();
+  });
+
+  it("dims the backdrop to the sky's opacity", () => {
+    render(<CalendarFrame />);
+
+    expect(screen.getByTestId("skyfield-backdrop").style.opacity).toBe("0.4");
   });
 });

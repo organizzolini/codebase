@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../../../../../../../index-calendar/components/tag-icon/tag-icon";
+import { TagIcon } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { useLayoutQuery } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import {
   DEFAULT_TIMELINE_SCALE,

@@ -1,6 +1,6 @@
 import { use } from "react";
 
-import { isOpenAt } from "../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
 

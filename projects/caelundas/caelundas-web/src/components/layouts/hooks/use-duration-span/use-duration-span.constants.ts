@@ -1,4 +1,4 @@
-import { MAXIMUM_MONTHS } from "../../../index-calendar/hooks/use-event-format/calendar-format.constants";
+import { MAXIMUM_MONTHS } from "../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
 
 import type { DurationSpanOptions, SpanUnit } from "./use-duration-span.types";
 

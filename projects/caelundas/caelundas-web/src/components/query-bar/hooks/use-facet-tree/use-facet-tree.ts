@@ -1,9 +1,9 @@
 import { createElement, useMemo } from "react";
 
 import { getSelectedColumnIds } from "../../../calendar-frame/events-api.utilities";
-import { ZODIAC_DIMENSIONS } from "../../../index-calendar/components/event-menu/event-menu.constants";
-import { TagIcon } from "../../../index-calendar/components/tag-icon/tag-icon";
-import { TagLead } from "../../../index-calendar/components/tag-lead/tag-lead";
+import { ZODIAC_DIMENSIONS } from "../../../calendar-page/components/index-calendar/components/event-menu/event-menu.constants";
+import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
+import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,

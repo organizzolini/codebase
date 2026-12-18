@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
-import { useEventGroupTags } from "../../../../../../../index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
-import { useQueryMenuItems } from "../../../../../../../index-calendar/hooks/use-query-menu-items/use-query-menu-items";
+import { useEventGroupTags } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { useQueryMenuItems } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { FilterValueEditor } from "../../../../components/filter-value-editor/filter-value-editor";
 import { DATE_RANGE_EDITOR } from "../../../use-filter-query/event-filters.constants";

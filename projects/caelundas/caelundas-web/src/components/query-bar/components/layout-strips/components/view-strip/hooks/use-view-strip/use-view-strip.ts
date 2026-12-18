@@ -2,7 +2,7 @@ import { Eye } from "lucide-react";
 import { createElement } from "react";
 
 import { toEventFilterInput } from "../../../../../../../calendar-frame/events-api.utilities";
-import { TagIcon } from "../../../../../../../index-calendar/components/tag-icon/tag-icon";
+import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { EMPTY_EVENT_FILTER } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../../../../../filter-strip/hooks/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../../../../../group-strip/hooks/use-group-query/use-group-query";

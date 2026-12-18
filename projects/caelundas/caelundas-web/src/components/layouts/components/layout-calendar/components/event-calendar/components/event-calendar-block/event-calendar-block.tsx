@@ -1,5 +1,5 @@
-import { EventMenu } from "../../../../../../../index-calendar/components/event-menu/event-menu";
-import { useEventFormat } from "../../../../../../../index-calendar/hooks/use-event-format/use-event-format";
+import { EventMenu } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu";
+import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { useNameTint } from "../../../../../../hooks/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../../../../../hooks/use-name-tint/use-name-tint.constants";
 import { useEventOutline } from "../../../../../../hooks/use-open-groups/hooks/use-event-outline/use-event-outline";

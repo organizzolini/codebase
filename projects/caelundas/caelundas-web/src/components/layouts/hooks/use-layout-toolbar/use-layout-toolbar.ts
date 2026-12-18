@@ -3,7 +3,6 @@ import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/components/layout-str
 
 import { useToolbarFilters } from "./hooks/use-toolbar-filters/use-toolbar-filters";
 import { useToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation";
-import { useToolbarSticky } from "./hooks/use-toolbar-sticky/use-toolbar-sticky";
 
 import type {
   UseLayoutToolbarProperties,
@@ -13,7 +12,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Coordinates toolbar navigation, date-range filter controls, sticky pinning, and layout sizing.
+ * Coordinates toolbar navigation, date-range filter controls, and layout sizing.
  */
 export function useLayoutToolbar(
   properties: Readonly<UseLayoutToolbarProperties>,
@@ -38,7 +37,6 @@ export function useLayoutToolbar(
     navigation,
     scale,
   });
-  const sticky = useToolbarSticky(compact);
 
   // 🏗 Setup
   const layoutClassName = getLayoutClassName(compact);
@@ -51,7 +49,6 @@ export function useLayoutToolbar(
   return {
     handleNavigationChange,
     layoutClassName,
-    sticky,
     toolbarFilters,
   };
 }

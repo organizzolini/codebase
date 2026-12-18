@@ -1,4 +1,4 @@
-import { EventMenu } from "../../../../../../../index-calendar/components/event-menu/event-menu";
+import { EventMenu } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 

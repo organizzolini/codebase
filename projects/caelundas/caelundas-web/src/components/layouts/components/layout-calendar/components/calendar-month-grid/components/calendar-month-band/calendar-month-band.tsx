@@ -1,6 +1,6 @@
 import { use, useMemo } from "react";
 
-import { toPlace } from "../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { toPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";

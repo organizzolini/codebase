@@ -5,15 +5,15 @@ import { serveCalendarApi } from "../../../../../../../../../testing/calendar/ca
 import { readCalendarTree } from "../../../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics/metric-catalog";
-import { toMetricInputQuery } from "../../../../../../../index-calendar/components/calendar-providers/components/event-query-provider/calendar-group-queries.utilities";
-import { useGroupLevels } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import { useLayoutOpen } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { useLayoutSync } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { useGroupLevels } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { toMetricInputQuery } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
+import { useLayoutSync } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useLayoutMetricGroups } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups";
 
 import { useLayoutDatabaseCharts } from "./use-layout-database-charts";
 
-import type { GroupTree } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type {
   UseLayoutDatabaseChartsData,
   UseLayoutDatabaseChartsOptions,

@@ -1,7 +1,7 @@
-import { LayoutGroupsError } from "../../../../../index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import { useLayoutOpen } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { useLayoutSync } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
+import { useGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
 import { useLayoutMetricGroups } from "../../hooks/use-layout-metric-groups/use-layout-metric-groups";
 

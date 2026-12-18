@@ -1,4 +1,7 @@
-import { SkyfieldBackdropMount } from "./components/skyfield-backdrop/skyfield-backdrop-mount";
+import { useSkyfieldOpacity } from "./components/skyfield-backdrop/hooks/use-skyfield-opacity/use-skyfield-opacity";
+import { useSkyfield } from "./components/skyfield-backdrop/hooks/use-skyfield/use-skyfield";
+import { SkyfieldBackdrop } from "./components/skyfield-backdrop/skyfield-backdrop";
+import { BACKDROP_CLASS_NAME } from "./components/skyfield-backdrop/skyfield-backdrop.constants";
 
 import type { ReactNode } from "react";
 
@@ -23,6 +26,8 @@ export function CalendarFrame(
   const { children, className } = properties;
 
   // 🪝 Hooks
+  const { sky } = useSkyfield();
+  const { skyOpacity } = useSkyfieldOpacity();
 
   // 🏗 Setup
 
@@ -38,7 +43,11 @@ export function CalendarFrame(
       className={className}
       data-testid="calendar-frame"
     >
-      <SkyfieldBackdropMount />
+      <SkyfieldBackdrop
+        className={BACKDROP_CLASS_NAME}
+        opacity={skyOpacity}
+        sky={sky}
+      />
       {children}
     </div>
   );

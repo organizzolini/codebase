@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { formatCalendarDate } from "../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { formatCalendarDate } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import {
   MINUTE_MILLISECONDS,
   NO_GROUP,

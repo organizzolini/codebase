@@ -1,6 +1,6 @@
 import { createElement, useCallback } from "react";
 
-import { TagIcon } from "../../../../../index-calendar/components/tag-icon/tag-icon";
+import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { METRIC_BRANCHES } from "../../layout-database-metrics.constants";
 
 import {

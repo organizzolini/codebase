@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef as useReference, useState } from "react";
 
-import { getLayoutDays } from "../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { useCalendarDays } from "../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { getLayoutDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
-import type { LayoutDaysOptions } from "../../../../../index-calendar/hooks/use-calendar-days/calendar-days.types";
+import type { LayoutDaysOptions } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.types";
 import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   ToolbarNavigation,

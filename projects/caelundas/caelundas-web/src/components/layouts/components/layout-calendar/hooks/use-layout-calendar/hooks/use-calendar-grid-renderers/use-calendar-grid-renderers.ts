@@ -1,7 +1,7 @@
 import { createElement, useCallback } from "react";
 
-import { useCalendarDays } from "../../../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { useEventFormat } from "../../../../../../../index-calendar/hooks/use-event-format/use-event-format";
+import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { EventCalendar } from "../../../../components/event-calendar/event-calendar";
 import { EventGroupCalendar } from "../../../../components/event-group-calendar/event-group-calendar";
 import { TimeLabel } from "../../../../components/time-label/time-label";

@@ -6,7 +6,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useEventFormat } from "../../../../../../../index-calendar/hooks/use-event-format/use-event-format";
+import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import {

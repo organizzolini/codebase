@@ -1,27 +1,16 @@
-import {
-  createFileRoute,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useSyncExternalStore } from "react";
 
-import { loadCalendar } from "../components/index-calendar/calendar-loader.utilities";
+import { CalendarPage } from "../components/calendar-page/calendar-page";
+import { loadCalendar } from "../components/calendar-page/components/index-calendar/calendar-loader.utilities";
 import {
   answerReload,
   readFollowing,
-} from "../components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
-import { IndexCalendar } from "../components/index-calendar/index-calendar";
+} from "../components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import { LayoutError } from "../components/layout-error/layout-error";
-import { useWidthReload } from "../components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/hooks/use-width-reload/use-width-reload";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
-import {
-  createEventGroupFields,
-  validateCalendarSearch,
-} from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useLayoutParameters } from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
-import { findLoadedFor } from "../components/query-bar/components/layout-strips/components/page-strip/calendar-page-place.utilities";
-import { useUnofferedTags } from "../components/query-bar/hooks/use-facet-tree/hooks/use-unoffered-tags/use-unoffered-tags";
+import { validateCalendarSearch } from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -84,12 +73,7 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 // The calendar fills the viewport in the data's zone; the layout the link names wins, else a phone opens on the table, wider on month.
 function IndexPage(): ReactNode {
   // 🪝 Hooks
-  const {
-    getDefaultLayout,
-    isWideViewport,
-    readTimeZone,
-    subscribeToViewport,
-  } = useIndexParts();
+  const { isWideViewport, subscribeToViewport } = useIndexParts();
   const loaded = Route.useLoaderData();
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isFetching = Route.useMatch({
@@ -103,40 +87,13 @@ function IndexPage(): ReactNode {
       sort: search.sort,
     }),
   });
-  const { dropUnofferedTags } = useUnofferedTags();
-  const timeZone = readTimeZone(loaded.dataset);
-  const layoutHandlers = useLayoutParameters(timeZone);
   const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
-  const navigate = useNavigate({ from: "/" });
-  useWidthReload({
-    isLayoutNamed: layoutHandlers.params.layout !== undefined,
-    isWide,
-  });
 
   // 🏗 Setup
-  const layout = layoutHandlers.params.layout ?? getDefaultLayout(isWide);
-  // What the link names that the menus leave out; the page drops it from the link.
-  const unoffered = useMemo(
-    () =>
-      dropUnofferedTags(
-        { filter, group, "select.columns": columns, sort },
-        createEventGroupFields(loaded.facets),
-      ),
-    [columns, dropUnofferedTags, filter, group, loaded.facets, sort],
-  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // A link naming a tag a menu leaves out is rewritten without it, in place.
-  useEffect(() => {
-    if (unoffered !== undefined) {
-      void navigate({
-        replace: true,
-        search: (previous) => ({ ...previous, ...unoffered }),
-      });
-    }
-  }, [navigate, unoffered]);
 
   // 🏁 Early Returns
 
@@ -147,15 +104,15 @@ function IndexPage(): ReactNode {
       className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
-      <IndexCalendar
+      <CalendarPage
         className="contents"
+        columns={columns}
+        filter={filter}
+        group={group}
         isFetching={isFetching}
         isWide={isWide}
-        layout={layout}
-        layoutHandlers={layoutHandlers}
         loaded={loaded}
-        shown={findLoadedFor(loaded, layout)}
-        timeZone={timeZone}
+        sort={sort}
       />
     </section>
   );

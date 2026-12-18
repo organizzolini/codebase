@@ -1,4 +1,4 @@
-import { useQueryMenuItems } from "../../../index-calendar/hooks/use-query-menu-items/use-query-menu-items";
+import { useQueryMenuItems } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
 import { useNodeMenu } from "../use-node-menu/use-node-menu";
 
 import { useQueryMenuKeys } from "./hooks/use-query-menu-keys/use-query-menu-keys";
@@ -6,7 +6,7 @@ import { useQueryMenuPress } from "./hooks/use-query-menu-press/use-query-menu-p
 import { useQueryMenuRows } from "./hooks/use-query-menu-rows/use-query-menu-rows";
 import { PLAIN_BRANCH } from "./use-query-menu-tree.constants";
 
-import type { PickModel } from "../../../index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
+import type { PickModel } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryMenuRow } from "./hooks/use-query-menu-rows/use-query-menu-rows.types";
 import type {
   ModelTools,

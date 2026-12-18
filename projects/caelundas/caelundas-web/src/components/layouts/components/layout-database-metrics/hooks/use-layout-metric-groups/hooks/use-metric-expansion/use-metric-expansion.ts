@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { usePickedGroup } from "./hooks/use-picked-group/use-picked-group";
 
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
-import type { UseLayoutOpenResult } from "../../../../../../../index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
+import type { UseLayoutOpenResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 
 // 🧩 Hook

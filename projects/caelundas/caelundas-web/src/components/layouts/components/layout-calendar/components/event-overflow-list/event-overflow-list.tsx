@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { formatCalendarDay } from "../../../../../index-calendar/hooks/use-event-format/calendar-format.utilities";
+import { formatCalendarDay } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
 import { EventRowList } from "../../../event-row-list/event-row-list";
 
 import { useOverflowRows } from "./hooks/use-overflow-rows/use-overflow-rows";

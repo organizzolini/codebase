@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { capOpenGroups } from "../../../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
-import { parseCalendarSymbols } from "../../../../../../../../../index-calendar/components/event-glyphs/calendar-symbols.utilities";
+import { capOpenGroups } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
+import { parseCalendarSymbols } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.utilities";
 import {
   parseAllDayMode,
   toAllDaySearch,
 } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
-import { BASE_COLUMNS } from "../../../../../../../../../layouts/components/layout-database-table/layout-database-table.constants";
+import { BASE_COLUMNS } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { SKYFIELD_KEYS } from "../../../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import {
   parseMetrics,

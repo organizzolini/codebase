@@ -1,6 +1,6 @@
 import { use, useMemo } from "react";
 
-import { useCalendarDays } from "../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { toKeyedGroups } from "../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";

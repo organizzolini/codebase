@@ -1,4 +1,4 @@
-import type { CalendarSymbols } from "../../../../../../../../../index-calendar/components/event-glyphs/calendar-symbols.types";
+import type { CalendarSymbols } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 
 // 🏷️ Types

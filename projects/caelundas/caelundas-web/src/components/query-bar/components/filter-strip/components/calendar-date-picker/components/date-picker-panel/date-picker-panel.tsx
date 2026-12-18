@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Calendar } from "@codebase/presentation";
 
-import { useCalendarDays } from "../../../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
 import { DatePickerFooter } from "./components/date-picker-footer/date-picker-footer";
 import { DatePickerModes } from "./components/date-picker-modes/date-picker-modes";

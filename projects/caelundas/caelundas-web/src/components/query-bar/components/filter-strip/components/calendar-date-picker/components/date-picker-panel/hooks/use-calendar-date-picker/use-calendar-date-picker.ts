@@ -1,10 +1,10 @@
-import { DAY_MILLISECONDS } from "../../../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.constants";
+import { DAY_MILLISECONDS } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
 import {
   addCalendarDays,
   getLayoutDays,
   parseCalendarDate,
-} from "../../../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { useCalendarDays } from "../../../../../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
+} from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { TIMELINE_SCALES } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 

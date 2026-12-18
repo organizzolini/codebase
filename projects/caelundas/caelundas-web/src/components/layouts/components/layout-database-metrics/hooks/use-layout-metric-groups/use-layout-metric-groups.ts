@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useKeptGroups } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-kept-groups/use-kept-groups";
+import { useKeptGroups } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/use-kept-groups";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
@@ -10,7 +10,7 @@ import {
   toMetricSort,
 } from "./use-layout-metric-groups.utilities";
 
-import type { UseGroupLevelsResult } from "../../../../../index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type {
   UseLayoutMetricGroupsOptions,
   UseLayoutMetricGroupsResult,

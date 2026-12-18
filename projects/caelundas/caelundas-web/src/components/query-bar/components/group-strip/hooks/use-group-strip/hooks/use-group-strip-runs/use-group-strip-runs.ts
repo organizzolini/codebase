@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useEventGroupTags } from "../../../../../../../index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { useEventGroupTags } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
 import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { DEFAULT_GROUP_LABEL } from "../../../use-group-query/event-groups.constants";

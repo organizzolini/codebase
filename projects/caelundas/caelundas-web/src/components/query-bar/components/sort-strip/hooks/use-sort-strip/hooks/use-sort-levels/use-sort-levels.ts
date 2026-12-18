@@ -1,6 +1,6 @@
 import { createElement, useCallback } from "react";
 
-import { TagIcon } from "../../../../../../../index-calendar/components/tag-icon/tag-icon";
+import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { useMetricOptions } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options";
 import { parseMetrics } from "../../../../../../metric-slugs.utilities";
 import { isMetricLayout } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";

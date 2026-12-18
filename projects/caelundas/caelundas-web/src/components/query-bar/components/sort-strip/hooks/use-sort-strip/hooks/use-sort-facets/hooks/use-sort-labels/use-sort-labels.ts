@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../../../../../../../index-calendar/components/tag-icon/tag-icon";
+import { TagIcon } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { parseMetrics } from "../../../../../../../../metric-slugs.utilities";
 import {
   DEFAULT_SORT_LABEL,

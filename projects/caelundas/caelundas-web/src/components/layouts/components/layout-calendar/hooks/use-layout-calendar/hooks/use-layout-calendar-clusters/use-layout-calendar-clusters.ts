@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { getLayoutDays } from "../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { getLayoutDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useGroupBlock } from "../../../use-group-block/use-group-block";
 import { useClusterEvents } from "../use-cluster-events/use-cluster-events";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";

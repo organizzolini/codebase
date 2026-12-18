@@ -1,6 +1,6 @@
 import { createElement, useCallback } from "react";
 
-import { useCalendarDays } from "../../../../../../../../../index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { CalendarAllDay } from "../../../../../../components/calendar-all-day/calendar-all-day";
 import { EventOverflowList } from "../../../../../../components/event-overflow-list/event-overflow-list";
 

@@ -3,7 +3,7 @@ import { useCallback, useMemo } from "react";
 import {
   isOpenAt,
   toBlockPlace,
-} from "../../../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import {
   BLOCK_MAXIMUM_MINUTES,
   CARD_MINIMUM_MINUTES,

@@ -14,7 +14,7 @@ import {
   METRICS_CACHE,
   PAGES_CACHE,
 } from "../src/components/calendar-frame/events-api.constants";
-import { CATALOG_CACHE } from "../src/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { CATALOG_CACHE } from "../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { installViewport } from "./viewport";
 

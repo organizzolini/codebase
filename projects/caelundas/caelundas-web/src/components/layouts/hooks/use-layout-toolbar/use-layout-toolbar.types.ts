@@ -5,7 +5,6 @@ import type {
   TimelineScale,
 } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation.types";
-import type { UseToolbarStickyResult } from "./hooks/use-toolbar-sticky/use-toolbar-sticky.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -25,11 +24,10 @@ export interface UseLayoutToolbarProperties {
 }
 
 /**
- * Toolbar filters, sticky styles, layout class name, and navigation callback.
+ * Toolbar filters, layout class name, and navigation callback.
  */
 export interface UseLayoutToolbarResult {
   handleNavigationChange: (reported: ToolbarNavigation) => void;
   layoutClassName: string;
-  sticky: UseToolbarStickyResult;
   toolbarFilters: ReactNode;
 }

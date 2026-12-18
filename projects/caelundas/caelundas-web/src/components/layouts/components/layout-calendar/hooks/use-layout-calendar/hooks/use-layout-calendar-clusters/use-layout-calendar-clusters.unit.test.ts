@@ -6,7 +6,7 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 import {
   isOpenAt,
   setOpenAt,
-} from "../../../../../../../index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";

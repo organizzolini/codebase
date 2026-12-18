@@ -10,7 +10,7 @@ import {
 import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
-} from "../layouts/components/layout-database-table/layout-database-table.constants";
+} from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import {
   DERIVED_FIELD_IDS,
   FILTER_OPERATORS,

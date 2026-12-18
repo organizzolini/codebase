@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { TagLead } from "../../../index-calendar/components/tag-lead/tag-lead";
+import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
   BARE_PILL_CLASS_NAME,
   DEFAULT_PILL_CLASS_NAME,

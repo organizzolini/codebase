@@ -25,11 +25,11 @@ import {
 import { renderCalendarRoute } from "../../../testing/render-route";
 import { setViewportWidth } from "../../../testing/viewport";
 import { getRouter } from "../../router";
-import { loadCalendar } from "../index-calendar/calendar-loader.utilities";
+import { loadCalendar } from "../calendar-page/components/index-calendar/calendar-loader.utilities";
 
 // The loader is spied on, to count the loads a width change asks for.
 vi.mock(
-  import("../index-calendar/calendar-loader.utilities"),
+  import("../calendar-page/components/index-calendar/calendar-loader.utilities"),
   async (importOriginal) => {
     const original = await importOriginal();
 

@@ -1,9 +1,9 @@
 import { useContext } from "react";
 
-import { CalendarSymbolsContext } from "../../../../../../../index-calendar/components/event-glyphs/calendar-symbols.constants";
-import { EventGlyphs } from "../../../../../../../index-calendar/components/event-glyphs/event-glyphs";
-import { EventMenu } from "../../../../../../../index-calendar/components/event-menu/event-menu";
-import { useEventLabel } from "../../../../../layout-timeline/hooks/use-event-label/use-event-label";
+import { CalendarSymbolsContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { EventGlyphs } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
+import { EventMenu } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu";
+import { useEventLabel } from "../../../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label";
 import { Pill } from "../../../../../pill/pill";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";

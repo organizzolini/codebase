@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { flattenFilterRules } from "@codebase/presentation";
 
-import { SIGN_ROOT_NAME } from "../../../../../../../index-calendar/components/event-menu/event-menu.constants";
+import { SIGN_ROOT_NAME } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu.constants";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { SHARED_SEPARATOR } from "../../../../../group-strip/group-strip.constants";

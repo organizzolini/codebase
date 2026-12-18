@@ -1,11 +1,10 @@
 import { useCallback } from "react";
 
-import { addCalendarDays } from "../../../../../../../index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { useEventRowHeight } from "../../../../../event-row-list/hooks/use-event-row-height/use-event-row-height";
-import { useTable } from "../../../../../layout-database-table/hooks/use-table/use-table";
+import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useTable } from "../../../../../layout-sections/components/layout-database-table/hooks/use-table/use-table";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { DayRange } from "../../../../../layout-database-table/layout-database-table.types";
+import type { DayRange } from "../../../../../layout-sections/components/layout-database-table/layout-database-table.types";
 import type {
   OverflowRow,
   UseOverflowRowsResult,
@@ -14,12 +13,11 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives a busy day's rows: the day's events in order, with each row's key and height.
+ * Gives a busy day's rows: the day's events in order, marked ongoing when begun earlier.
  */
 export function useOverflowRows(): UseOverflowRowsResult {
   // 🪝 Hooks
   const { getDayListing } = useTable();
-  const { getEventRowHeight } = useEventRowHeight();
 
   // 🏗 Setup
   // The range of the one day, through the day after it.
@@ -33,15 +31,6 @@ export function useOverflowRows(): UseOverflowRowsResult {
   );
 
   // 💪 Handlers
-  const getRowKey = useCallback(
-    (row: { record: CalendarEventRecord }): string => row.record.id,
-    [],
-  );
-  const getRowHeight = useCallback(
-    (row: Readonly<{ record: CalendarEventRecord }>, width: number): number =>
-      getEventRowHeight(row.record.tags, width),
-    [getEventRowHeight],
-  );
   const listDayEvents = useCallback(
     (
       events: readonly CalendarEventRecord[],
@@ -67,5 +56,5 @@ export function useOverflowRows(): UseOverflowRowsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getRowHeight, getRowKey, listDayEvents };
+  return { listDayEvents };
 }

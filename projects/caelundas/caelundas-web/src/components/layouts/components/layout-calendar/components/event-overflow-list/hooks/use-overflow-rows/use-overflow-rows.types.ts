@@ -15,17 +15,6 @@ export interface OverflowRow {
  */
 export interface UseOverflowRowsResult {
   /**
-   * Every row is one event's, as tall as its tags need.
-   */
-  getRowHeight: (
-    row: Readonly<{ record: CalendarEventRecord }>,
-    width: number,
-  ) => number;
-  /**
-   * Names a row by its event.
-   */
-  getRowKey: (row: { record: CalendarEventRecord }) => string;
-  /**
    * The day's events in the order given, each once.
    */
   listDayEvents: (
