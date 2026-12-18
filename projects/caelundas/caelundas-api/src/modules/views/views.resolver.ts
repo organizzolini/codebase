@@ -22,7 +22,7 @@ export class ViewsResolver {
    */
   @Query(() => ViewEntity, {
     description:
-      "The view the calendar opens on, or null when the data has none of the tags it names.",
+      "The constant view the calendar opens on, written in tag keys, or null when no view matches the default id.",
     name: "defaultView",
     nullable: true,
   })
@@ -38,7 +38,7 @@ export class ViewsResolver {
    */
   @Query(() => [ViewEntity], {
     description:
-      "The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
+      "The constant named filters the calendar offers, each written directly in tag keys.",
     name: "views",
   })
   public views(): GraphQLData<ViewEntity>[] {
