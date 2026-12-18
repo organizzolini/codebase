@@ -7,7 +7,6 @@ import { QueryOptionSymbol } from "./components/query-option-symbol/query-option
 import {
   ACTIVE_LINK_PROPERTIES,
   INACTIVE_LINK_PROPERTIES,
-  INPUT_SLOT,
   ROW_CLASS_NAME,
 } from "./query-option.constants";
 
@@ -54,15 +53,8 @@ export function QueryOptionLink(
   const isDisabled = node.disabled === true;
 
   // 💪 Handlers
-  const handleClick = (event: MouseEvent): void => {
-    const { currentTarget, target } = event;
-
-    if (
-      !isDisabled &&
-      target instanceof Node &&
-      currentTarget.contains(target) &&
-      !(target instanceof Element && target.closest(INPUT_SLOT))
-    ) {
+  const handleClick = (): void => {
+    if (!isDisabled) {
       onPress();
     }
   };
@@ -90,15 +82,7 @@ export function QueryOptionLink(
         }
         onClick={handleClick}
         onMouseDown={(event: MouseEvent) => {
-          const { currentTarget, target } = event;
-
-          if (
-            target instanceof Node &&
-            currentTarget.contains(target) &&
-            !(target instanceof Element && target.closest(INPUT_SLOT))
-          ) {
-            event.preventDefault();
-          }
+          event.preventDefault();
         }}
         onMouseEnter={onHighlight}
         search={(previous) => ({

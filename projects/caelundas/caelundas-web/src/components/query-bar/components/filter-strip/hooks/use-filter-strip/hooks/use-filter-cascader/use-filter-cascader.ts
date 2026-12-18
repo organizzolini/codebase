@@ -5,6 +5,7 @@ import { flattenFilterRules } from "@codebase/presentation";
 import { SIGN_ROOT_NAME } from "../../../../../../../layouts/components/event-menu/event-menu.constants";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
+import { TAG_NODE_DATA } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.constants";
 import { SHARED_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
 import {
   DERIVED_FIELD_IDS,
@@ -17,7 +18,6 @@ import {
   COMBINATOR,
   OPTION_DEPTH,
   TAG_ALSO_UNDER,
-  TAG_NODE_DATA,
   TAG_PARENT_VALUE,
   VALUE_SEPARATOR,
 } from "./use-filter-cascader.constants";

@@ -1,10 +1,8 @@
 import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
-import {
-  TAG_FOLDER,
-  TAG_NODE_DATA,
-} from "../../components/filter-strip/hooks/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { SHARED_SEPARATOR } from "../../components/group-strip/group-strip.constants";
 import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
+
+import { TAG_NODE_DATA } from "./use-group-strip-items.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type { UseGroupStripItemsResult } from "./use-group-strip-items.types";
@@ -41,7 +39,7 @@ export function useGroupStripItems(): UseGroupStripItemsResult {
  * Whether a row can be ticked: any but a folder, which only opens its tags.
  */
 function isOfferedRow(node: Readonly<CascaderNode>): boolean {
-  return TAG_FOLDER.safeParse(node.data).data?.folder !== true;
+  return TAG_NODE_DATA.safeParse(node.data).data?.folder !== true;
 }
 
 /**

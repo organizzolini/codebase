@@ -7,7 +7,7 @@ import type { UseViewQueryResult, ViewQuery } from "./use-view-query.types";
 // 🧩 Hook
 
 /**
- * Reads the link's filter, group and sort, writes a picked view's three in one entry, and opens a bare link on `opening`.
+ * Reads the link's filter, group and sort, and opens a bare link on `opening`.
  */
 export function useViewQuery(
   opening?: Readonly<ViewSearch>,
@@ -28,34 +28,6 @@ export function useViewQuery(
   // 🏗 Setup
 
   // 💪 Handlers
-  const onChange: UseViewQueryResult["onChange"] = ({
-    filter,
-    group,
-    sort,
-  }) => {
-    void navigate({
-      replace: false,
-      search: (previous) => ({
-        ...previous,
-        filter,
-        group,
-        page: undefined,
-        sort,
-      }),
-    });
-  };
-  const onReset = (): void => {
-    void navigate({
-      replace: false,
-      search: (previous) => ({
-        ...previous,
-        filter: undefined,
-        group: undefined,
-        page: undefined,
-        sort: undefined,
-      }),
-    });
-  };
 
   // ♻️ Lifecycle
   // The opening view takes the link's own entry, so Back leaves the page rather than returning to it.
@@ -76,9 +48,6 @@ export function useViewQuery(
 
   // 🎁 Result
   return {
-    isDefault,
-    onChange,
-    onReset,
     value:
       openedBare.current && isDefault && opening !== undefined
         ? opening
