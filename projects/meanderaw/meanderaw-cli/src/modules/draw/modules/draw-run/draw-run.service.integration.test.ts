@@ -8,20 +8,22 @@ import {
   bruteForceAggregates,
   derivedAbsent,
   storedAggregates,
-} from "../../../testing/aggregates";
-import { bridgeRows, storedCharacteristics } from "../../../testing/bridge";
+} from "../../../../../testing/aggregates";
+import {
+  bridgeRows,
+  storedCharacteristics,
+} from "../../../../../testing/bridge";
 import {
   DRAW_RUN_TIMEOUT_MILLISECONDS,
   type DrawRunFixture,
   startDrawRun,
-} from "../../../testing/draw-run";
+} from "../../../../../testing/draw-run";
 import {
   CHARACTERISTIC_KEYS,
   PATTERN_CHARACTERISTIC_KEYS,
-} from "../characteristics/characteristics.constants";
-import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
-
-import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+} from "../../../characteristics/characteristics.constants";
+import { HistoricalCorpusService } from "../../../corpus/modules/historical-corpus/historical-corpus.service";
+import { DrawCodeService } from "../draw-code/draw-code.service";
 
 /** The real, committed corpus, read as the draw command reads it. */
 const HISTORICAL_CORPUS = new HistoricalCorpusService().entries();
@@ -71,8 +73,8 @@ async function startMockedDrawRun(): Promise<DrawRunFixture> {
  *
  * The cases over a database already holding a hardcoded entry's address and
  * over an already-populated one run draw runs of their own, so they live in
- * `draw-run-collision.command.integration.test.ts` and
- * `draw-run-regeneration.command.integration.test.ts`, where vitest runs
+ * `draw-run-collision.service.integration.test.ts` and
+ * `draw-run-regeneration.service.integration.test.ts`, where vitest runs
  * them beside this file's shared draw run rather than after it.
  *
  * **This is what proves the two halves do not collide.** Both halves
@@ -110,7 +112,8 @@ describe("drawCommand draw run", () => {
       );
 
       drawRun = await startMockedDrawRun();
-      await drawRun.command.run([], {});
+      await drawRun.service.syncCharacteristics(drawRun.evaluators.catalog());
+      await drawRun.drawRunService.run();
       rebuilds = rebuild.mock.calls.length;
       // Counted once here, in memory, since it dwarfs the cases that read it.
       brute = await bruteForceAggregates(drawRun.dataSource);

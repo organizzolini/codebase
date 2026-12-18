@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureExitCode } from "@codebase/testing";
 
-import { MainModule } from "./meanderaw-cli.module";
+import { MainModule } from "../src/meanderaw-cli.module";
 
 import type * as NestCommanderModule from "nest-commander";
 
@@ -51,7 +51,7 @@ describe("main", () => {
   });
 
   it("bootstraps the command factory with the root module", async () => {
-    await import("./meanderaw-cli.main");
+    await import("../src/meanderaw-cli.main");
 
     expect(mockCommandFactoryRun).toHaveBeenCalledTimes(1);
 
@@ -70,7 +70,7 @@ describe("main", () => {
   });
 
   it("sets a non-zero exit code when the command factory rejects", async () => {
-    await import("./meanderaw-cli.main");
+    await import("../src/meanderaw-cli.main");
 
     const firstCall = mockCommandFactoryRun.mock.calls[0];
 

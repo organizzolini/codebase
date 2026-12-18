@@ -3,14 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bridgeRows } from "../../../testing/bridge";
+import { bridgeRows } from "../../../../../testing/bridge";
 import {
   DRAW_RUN_TIMEOUT_MILLISECONDS,
   type DrawRunFixture,
   startDrawRun,
-} from "../../../testing/draw-run";
-
-import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+} from "../../../../../testing/draw-run";
+import { DrawCodeService } from "../draw-code/draw-code.service";
 
 import type { Meander } from "@codebase/meanderaw-db";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
@@ -42,18 +41,19 @@ function withoutRowIdentity({
 }
 
 /**
- * `DrawCommand`'s draw run over a database an earlier draw run already
- * filled, split from `draw-run.command.integration.test.ts` only for time.
+ * `DrawRunService`'s draw run over a database an earlier draw run already
+ * filled, split from `draw-run.service.integration.test.ts` only for time.
  * This case draws twice and compares the rows, so it cannot share that
  * file's draw run over an empty database; in its own file vitest runs it in
  * parallel rather than after it.
  */
-describe("drawCommand draw run", () => {
+describe("drawRunService draw run", () => {
   describe("over an already-populated database", () => {
     let drawRun: DrawRunFixture;
 
     beforeEach(async () => {
       drawRun = await startMockedDrawRun();
+      await drawRun.service.syncCharacteristics(drawRun.evaluators.catalog());
     });
 
     afterEach(async () => {
@@ -63,12 +63,12 @@ describe("drawCommand draw run", () => {
     it(
       "regenerates an already-populated database into exactly the rows a fresh draw run writes, each under a new id and timestamp",
       async () => {
-        await drawRun.command.run([], {});
+        await drawRun.drawRunService.run();
 
         const fresh = await drawRun.repository.find({ order: { code: "ASC" } });
         const freshBridge = await bridgeRows(drawRun.dataSource);
 
-        await expect(drawRun.command.run([], {})).resolves.not.toThrow();
+        await expect(drawRun.drawRunService.run()).resolves.not.toThrow();
 
         const regenerated = await drawRun.repository.find({
           order: { code: "ASC" },

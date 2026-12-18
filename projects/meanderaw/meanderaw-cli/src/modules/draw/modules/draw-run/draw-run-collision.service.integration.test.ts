@@ -7,11 +7,10 @@ import {
   DRAW_RUN_TIMEOUT_MILLISECONDS,
   type DrawRunFixture,
   startDrawRun,
-} from "../../../testing/draw-run";
-import { meanderRecord } from "../../../testing/meanders";
-import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
-
-import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+} from "../../../../../testing/draw-run";
+import { meanderRecord } from "../../../../../testing/meanders";
+import { HistoricalCorpusService } from "../../../corpus/modules/historical-corpus/historical-corpus.service";
+import { DrawCodeService } from "../draw-code/draw-code.service";
 
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 
@@ -35,19 +34,20 @@ async function startMockedDrawRun(): Promise<DrawRunFixture> {
 }
 
 /**
- * `DrawCommand`'s draw run over a database that already commits one hardcoded
+ * `DrawRunService`'s draw run over a database that already commits one hardcoded
  * entry's lattice address, split from
- * `draw-run.command.integration.test.ts` only for time. This case writes
+ * `draw-run.service.integration.test.ts` only for time. This case writes
  * before it draws, so it cannot share that file's draw run over an empty
  * database; in its own file vitest runs the two draw runs in parallel rather
  * than one after the other.
  */
-describe("drawCommand draw run", () => {
+describe("drawRunService draw run", () => {
   describe("over a database already holding a hardcoded entry's address", () => {
     let drawRun: DrawRunFixture;
 
     beforeEach(async () => {
       drawRun = await startMockedDrawRun();
+      await drawRun.service.syncCharacteristics(drawRun.evaluators.catalog());
     });
 
     afterEach(async () => {
@@ -77,7 +77,7 @@ describe("drawCommand draw run", () => {
           }),
         );
 
-        await expect(drawRun.command.run([], {})).resolves.not.toThrow();
+        await expect(drawRun.drawRunService.run()).resolves.not.toThrow();
       },
       DRAW_RUN_TIMEOUT_MILLISECONDS,
     );

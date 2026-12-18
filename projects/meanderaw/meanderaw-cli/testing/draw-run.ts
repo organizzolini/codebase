@@ -24,6 +24,7 @@ import { DrawPoolService } from "../src/modules/draw/modules/draw-enumeration/mo
 import { DrawWorkerService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
 import { DrawIndexService } from "../src/modules/draw/modules/draw-index/draw-index.service";
 import { DrawRecordService } from "../src/modules/draw/modules/draw-record/draw-record.service";
+import { DrawRunService } from "../src/modules/draw/modules/draw-run/draw-run.service";
 import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
 import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
 
@@ -45,6 +46,8 @@ export interface DrawRunFixture {
   corpus: CorpusService;
   /** The connection, for reading the catalog and the bridge back. */
   dataSource: DataSource;
+  /** Executes the full draw run directly. */
+  drawRunService: DrawRunService;
   enumeration: EnumerationService;
   /** The evaluators the draw run measures with, to recompute what a row should hold. */
   evaluators: CharacteristicsService;
@@ -82,6 +85,7 @@ export async function startDrawRun(
       DrawIndexService,
       DrawPoolService,
       DrawRecordService,
+      DrawRunService,
       DrawWorkerService,
       CorpusService,
       HistoricalCorpusService,
@@ -101,6 +105,7 @@ export async function startDrawRun(
     command: await database.module.resolve(DrawCommand),
     corpus: database.module.get(CorpusService),
     dataSource: database.dataSource,
+    drawRunService: database.module.get(DrawRunService),
     enumeration: database.module.get(EnumerationService),
     evaluators: database.module.get(CharacteristicsService),
     records: database.module.get(DrawRecordService),

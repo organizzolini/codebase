@@ -21,7 +21,7 @@ twenty-five shapes the edge budget admits, one meander per symmetry class. The c
 ingested first, and the draw run skips any Code a hardcoded row already holds, so a hardcoded
 row keeps its Code. Only enumerated meanders are folded by
 symmetry: a hardcoded mirror or flip of an enumerated meander stays a row of its own.
-`draw-run.command.integration.test.ts` pins how many entries are preserved.
+`draw-run.service.integration.test.ts` pins how many entries are preserved.
 
 **What bounds the enumeration is one edge budget, not a column cap.** A repeat of `rows` by
 `columns` holds `columns * (2 * rows - 1)` edges, its only degrees of freedom — so a shape
