@@ -175,6 +175,35 @@ describe(MeasureRegistryService, () => {
       ).toBeNull();
     });
 
+    it("finds the minimum and maximum over 150,000 events without blowing the call stack", async () => {
+      expect.hasAssertions();
+
+      const context = await contextOf();
+      const count = 150_000;
+      const events = Array.from({ length: count }, (_, index) =>
+        createEventRecord({
+          id: `event-${String(index)}`,
+          start: new Date(START + ((index + 7) % count)),
+        }),
+      );
+      const read = (event: EventRecord): number => event.start.getTime();
+
+      expect(
+        service.aggregate(
+          measureOf("minimum", { read, slug: "first-start" }),
+          events,
+          context,
+        ),
+      ).toBe(START);
+      expect(
+        service.aggregate(
+          measureOf("maximum", { read, slug: "last-start" }),
+          events,
+          context,
+        ),
+      ).toBe(START + count - 1);
+    });
+
     it("refuses a measure of a kind that reads a value but has no reader", async () => {
       expect.hasAssertions();
 

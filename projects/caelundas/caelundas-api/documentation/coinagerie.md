@@ -33,6 +33,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **either**:
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
 - **equinox**: The moment the Sun crosses the celestial equator, used as a sample event and tag in filter tests.
+- **extreme**:
 - **filterable**:
 - **gamma**:
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.

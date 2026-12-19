@@ -53,6 +53,29 @@ export class MeasureRegistryService {
   }
 
   /**
+   * The extreme value read from `events`, chosen by `pick`; none for no events.
+   */
+  private extreme(
+    events: readonly EventRecord[],
+    read: EventReader | null,
+    pick: (left: number, right: number) => number,
+  ): null | number {
+    if (events.length === 0) {
+      return null;
+    }
+
+    const reader = this.readerOf(read);
+    let best: null | number = null;
+
+    for (const event of events) {
+      const value = Number(reader(event));
+      best = best === null ? value : pick(best, value);
+    }
+
+    return best;
+  }
+
+  /**
    * Whether the event carries the Progressive tag, or a tag beneath it.
    */
   private isProgressive(event: EventRecord): boolean {
@@ -98,21 +121,13 @@ export class MeasureRegistryService {
         return ids.size;
       },
       maximum: (events, measure) =>
-        events.length === 0
-          ? null
-          : Math.max(
-              ...events.map((event) =>
-                Number(this.readerOf(measure.read)(event)),
-              ),
-            ),
+        this.extreme(events, measure.read, (left, right) =>
+          Math.max(left, right),
+        ),
       minimum: (events, measure) =>
-        events.length === 0
-          ? null
-          : Math.min(
-              ...events.map((event) =>
-                Number(this.readerOf(measure.read)(event)),
-              ),
-            ),
+        this.extreme(events, measure.read, (left, right) =>
+          Math.min(left, right),
+        ),
       period: (_events, _measure, context) =>
         (context.span.end - context.span.start) / MILLISECONDS_PER_MINUTE,
       "progressive-max": (events) => this.listDurations(events).at(-1) ?? null,
