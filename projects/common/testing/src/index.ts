@@ -1,3 +1,5 @@
+// 📤 Exports
+
 export type { CapturedOutput } from "./modules/capture/capture.types";
 export {
   captureExitCode,
@@ -41,7 +43,6 @@ export {
   processFailure,
   stubFetch,
 } from "./modules/mocks/mocks.utilities";
-// 📤 Exports
 export type { FileTreeOptions } from "./modules/temporary-directory/modules/file-tree/file-tree.types";
 export {
   createFileTree,
