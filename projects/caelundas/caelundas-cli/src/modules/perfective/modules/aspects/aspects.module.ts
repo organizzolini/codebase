@@ -2,10 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
-import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
-import { EphemerisConstantsModule } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
-
 import {
   PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
   SIMPLE_ASPECT_DETECTORS_TOKEN,
@@ -36,10 +32,7 @@ import type {
   exports: [AspectsService],
   imports: [
     LoggerModule,
-    EphemerisConstantsModule,
     AspectsUtilitiesModule,
-    BoundarySearchModule,
-    EphemerisModule,
     AspectEdgesModule,
     CompositeAspectsModule,
     MajorAspectsModule,

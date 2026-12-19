@@ -24,7 +24,7 @@ export function useIndexCalendar(
   const day = search["layout.date"];
 
   // 🪝 Hooks
-  const sorting = useSortQuery();
+  const { isDefault, onChange, value } = useSortQuery();
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
@@ -33,16 +33,16 @@ export function useIndexCalendar(
     page === null || page === undefined
       ? undefined
       : (page.page - 1) * page.limit + 1;
-  const sort = sorting.isDefault ? undefined : sorting.value;
+  const sort = isDefault ? undefined : value;
   const symbols = search["layout.symbols"] ?? DEFAULT_CALENDAR_SYMBOLS;
 
   // 💪 Handlers
   // The table's headers and the Charts layout still hand over no sorts as `undefined`.
   const handleSortChange = useCallback(
     (next: readonly QuerySortLevel[] | undefined): void => {
-      sorting.onChange(next ?? []);
+      onChange(next ?? []);
     },
-    [sorting],
+    [onChange],
   );
 
   // ♻️ Lifecycle

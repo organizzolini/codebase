@@ -26,7 +26,7 @@ import {
   GROUP_PARENTS_ARGUMENT_DESCRIPTION,
 } from "./group-pages.constants";
 
-// 🧬 Entities
+// 📥 Inputs
 
 /**
  * What each group of a page counts beyond its events.
@@ -68,6 +68,8 @@ export class EventGroupExtrasInputEntity {
   tagRoot?: null | string;
 }
 
+// 🧬 Entities
+
 /**
  * One group of a page, closed or carrying its contents.
  */
@@ -104,8 +106,6 @@ export class EventGroupPageNodeEntity extends EventGroupNodeEntity {
   })
   values?: MetricValueEntity[] | null;
 }
-
-// 📥 Inputs
 
 /**
  * One page of the groups of one level: those beneath one parent, or the top level.
