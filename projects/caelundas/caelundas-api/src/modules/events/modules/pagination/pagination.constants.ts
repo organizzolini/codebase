@@ -12,7 +12,6 @@ export const MAXIMUM_PAGE_SIZE = 1000;
 
 /** One page as a query names it: its place from 1 and its limit. */
 export const pageSchema = z.object({
-  flat: z.boolean().nullish(),
   limit: z.number().int().min(1).max(MAXIMUM_PAGE_SIZE),
   page: z.number().int().min(1),
 });

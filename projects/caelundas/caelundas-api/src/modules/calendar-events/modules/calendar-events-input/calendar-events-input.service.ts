@@ -271,7 +271,7 @@ export class CalendarEventsInputService {
   }
 
   /**
-   * Rejects tag:-prefixed or unknown tags on TAG sort levels and normalizes empty tag to undefined.
+   * Rejects tag:-prefixed or unknown tags on TAG sort levels and normalizes empty tag to null.
    */
   private validateSortTag(
     level: GraphQLData<SortLevelInputEntity>,

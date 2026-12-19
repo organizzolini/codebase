@@ -45,7 +45,6 @@ export function useLayoutCalendar(
   const clustered = useLayoutCalendarClusters({
     anchor,
     events,
-    fields,
     groupColors,
     grouping,
     layout,

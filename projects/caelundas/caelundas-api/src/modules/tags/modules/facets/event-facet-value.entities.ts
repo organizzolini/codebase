@@ -42,25 +42,25 @@ export class EventFacetValueEntity {
 
   @Field(() => Boolean, {
     description:
-      "Whether the Filter menu offers the tag as a value; a filter on it still works when false.",
+      "Whether the Filter menu offers the tag as a value; filtering on a tag whose isFilterable and isGroupable flags are both false is rejected.",
   })
   isFilterable!: boolean;
 
   @Field(() => Boolean, {
     description:
-      "Whether the Group menu offers the tag as a level; a grouping by it still works when false.",
+      "Whether the Group menu offers the tag as a level; grouping by a tag whose flag is false is rejected.",
   })
   isGroupable!: boolean;
 
   @Field(() => Boolean, {
     description:
-      "Whether the Select menu offers the tag as a column; a selection of it still works when false.",
+      "Whether the Select menu offers the tag as a column; selecting a tag whose flag is false is rejected.",
   })
   isSelectable!: boolean;
 
   @Field(() => Boolean, {
     description:
-      "Whether the Sort menu offers the tag; a sort by it still works when false.",
+      "Whether the Sort menu offers the tag; sorting by a tag whose flag is false is rejected.",
   })
   isSortable!: boolean;
 

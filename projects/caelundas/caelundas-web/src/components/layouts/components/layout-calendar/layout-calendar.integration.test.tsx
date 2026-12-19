@@ -487,7 +487,7 @@ describe("calendar layouts read their groups one level at a time", () => {
   });
 
   describe("the hour grid's groups", () => {
-    it("names the events with no key at the first level as the table does, not Other", async () => {
+    it("names the events with no key at the first level as Other", async () => {
       await renderCalendarRoute(
         `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
         {
@@ -505,7 +505,7 @@ describe("calendar layouts read their groups one level at a time", () => {
           screen
             .getAllByTestId("calendar-group-block-label")
             .map((label) => label.textContent),
-        ).toStrictEqual([expect.stringContaining("No Body")]);
+        ).toStrictEqual([expect.stringContaining("Other")]);
       }, BUILDER_WAIT);
     });
 

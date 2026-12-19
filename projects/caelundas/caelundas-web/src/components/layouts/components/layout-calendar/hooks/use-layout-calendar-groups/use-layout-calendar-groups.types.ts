@@ -65,7 +65,6 @@ export interface KeyedParent {
   events: readonly CalendarEventRecord[];
   id: string;
   key: null | string;
-  label?: string;
   tagPath?: null | string;
 }
 

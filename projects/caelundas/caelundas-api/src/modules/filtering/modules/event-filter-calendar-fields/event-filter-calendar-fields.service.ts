@@ -167,12 +167,14 @@ export class EventFilterCalendarFieldsService {
       return null;
     }
     const tests: EventPredicate[] = [];
+    let hasValid = false;
     for (const key of texts) {
       const test = this.compileTimeKey(key);
-      if (test === null) {
-        return null;
-      }
-      tests.push(test);
+      hasValid ||= test !== null;
+      tests.push(test ?? (() => false));
+    }
+    if (!hasValid) {
+      return null;
     }
     if (operator === TAG_OPERATORS.hasAllOf) {
       return (event) => tests.every((test) => test(event));

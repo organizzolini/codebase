@@ -135,22 +135,22 @@ type EventFacetValue {
   isDefaultGroup: Boolean!
 
   """
-  Whether the Filter menu offers the tag as a value; a filter on it still works when false.
+  Whether the Filter menu offers the tag as a value; filtering on a tag whose isFilterable and isGroupable flags are both false is rejected.
   """
   isFilterable: Boolean!
 
   """
-  Whether the Group menu offers the tag as a level; a grouping by it still works when false.
+  Whether the Group menu offers the tag as a level; grouping by a tag whose flag is false is rejected.
   """
   isGroupable: Boolean!
 
   """
-  Whether the Select menu offers the tag as a column; a selection of it still works when false.
+  Whether the Select menu offers the tag as a column; selecting a tag whose flag is false is rejected.
   """
   isSelectable: Boolean!
 
   """
-  Whether the Sort menu offers the tag; a sort by it still works when false.
+  Whether the Sort menu offers the tag; sorting by a tag whose flag is false is rejected.
   """
   isSortable: Boolean!
 
@@ -178,7 +178,7 @@ enum EventFilterCombinator {
 }
 
 """
-One page of the list. Its rows are groups when grouped and events otherwise, and its nodes are the events of those rows.
+One page of events, with the total count and page metadata of the whole list.
 """
 type EventPage {
   """The page's nodes."""
@@ -206,16 +206,24 @@ type EventTagRoot {
   """
   isDerived: Boolean!
 
-  """Whether the Filter menu offers the root as a value."""
+  """
+  Whether the Filter menu offers the root as a value; filtering on a root whose isFilterable and isGroupable flags are both false is rejected.
+  """
   isFilterable: Boolean!
 
-  """Whether the Group menu offers the root as a level."""
+  """
+  Whether the Group menu offers the root as a level; grouping by a root whose flag is false is rejected.
+  """
   isGroupable: Boolean!
 
-  """Whether the Select menu offers the root as a column."""
+  """
+  Whether the Select menu offers the root as a column; selecting a root whose flag is false is rejected.
+  """
   isSelectable: Boolean!
 
-  """Whether the Sort menu offers the root."""
+  """
+  Whether the Sort menu offers the root; sorting by a root whose flag is false is rejected.
+  """
   isSortable: Boolean!
 
   """The root tag's label."""
@@ -339,7 +347,7 @@ type MetricValue {
   metric: String!
 
   """
-  Its value over the previous days; null unless compareToPrevious is set.
+  Its value over the previous days when populated by comparison; otherwise null.
   """
   previous: Float
 

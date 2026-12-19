@@ -2,10 +2,7 @@ import type {
   CalendarEventRecord,
   EventGroupLevelInput,
 } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type {
-  EventGroupField,
-  TagTree,
-} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { TagTree } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterTuning } from "./calendar-clusters.types";
@@ -20,10 +17,6 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 export interface UseLayoutCalendarClustersProperties {
   anchor: Date;
   events: readonly CalendarEventRecord[];
-  /**
-   * The tag roots and derived fields the grouping names.
-   */
-  fields: readonly EventGroupField[];
   /**
    * The groups' colors by tag, which clusters are drawn in.
    */

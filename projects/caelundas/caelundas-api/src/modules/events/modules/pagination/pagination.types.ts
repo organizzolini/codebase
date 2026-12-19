@@ -15,8 +15,6 @@ export interface CutRows<Row> {
 
 /** One page of top-level rows, validated. */
 export interface Page {
-  /** Whether the events are counted though grouped. */
-  flat?: boolean | null | undefined;
   /** How many top-level rows it holds at most. */
   limit: number;
   /** Its place among the pages, from 1. */
@@ -25,7 +23,6 @@ export interface Page {
 
 /** Unvalidated pagination input. */
 export interface PageInput {
-  flat?: boolean | null | undefined;
   limit?: null | number | undefined;
   page?: null | number | undefined;
 }

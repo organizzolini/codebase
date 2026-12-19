@@ -7,10 +7,10 @@ import { CalendarEventEntity } from "../../events.entities";
 // 🧬 Entities
 
 /**
- * One page of the list: its rows, with the counts of the whole.
+ * One page of events, with the counts of the whole list.
  */
 @ObjectType("EventPage", {
   description:
-    "One page of the list. Its rows are groups when grouped and events otherwise, and its nodes are the events of those rows.",
+    "One page of events, with the total count and page metadata of the whole list.",
 })
 export class EventPageEntity extends Numbered(CalendarEventEntity) {}

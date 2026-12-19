@@ -337,6 +337,25 @@ describe("calendar events api", () => {
         { tag: "sign" },
         { metric: "events" },
       ]);
+
+      expect(
+        toCalendarEventsInput({
+          extras: {
+            columns: ["name", "start", "group", "tag:body"],
+            metrics: ["events"],
+          },
+          select: {
+            columns: [],
+            tags: ["aspect_simple"],
+          },
+        }).selection,
+      ).toStrictEqual([
+        { column: "name" },
+        { column: "start" },
+        { tag: "aspect_simple" },
+        { tag: "body" },
+        { metric: "events" },
+      ]);
     });
 
     it("maps pagination from pagination, page object, or page/pageSize fields", () => {

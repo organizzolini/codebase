@@ -12,7 +12,7 @@ export class MetricValueEntity {
 
   @Field(() => Float, {
     description:
-      "Its value over the previous days; null unless compareToPrevious is set.",
+      "Its value over the previous days when populated by comparison; otherwise null.",
     nullable: true,
   })
   previous!: null | number;

@@ -26,22 +26,26 @@ export class EventFacetEntity {
   isDefaultGroup!: boolean;
 
   @Field(() => Boolean, {
-    description: "Whether the Filter menu offers the root as a value.",
+    description:
+      "Whether the Filter menu offers the root as a value; filtering on a root whose isFilterable and isGroupable flags are both false is rejected.",
   })
   isFilterable!: boolean;
 
   @Field(() => Boolean, {
-    description: "Whether the Group menu offers the root as a level.",
+    description:
+      "Whether the Group menu offers the root as a level; grouping by a root whose flag is false is rejected.",
   })
   isGroupable!: boolean;
 
   @Field(() => Boolean, {
-    description: "Whether the Select menu offers the root as a column.",
+    description:
+      "Whether the Select menu offers the root as a column; selecting a root whose flag is false is rejected.",
   })
   isSelectable!: boolean;
 
   @Field(() => Boolean, {
-    description: "Whether the Sort menu offers the root.",
+    description:
+      "Whether the Sort menu offers the root; sorting by a root whose flag is false is rejected.",
   })
   isSortable!: boolean;
 

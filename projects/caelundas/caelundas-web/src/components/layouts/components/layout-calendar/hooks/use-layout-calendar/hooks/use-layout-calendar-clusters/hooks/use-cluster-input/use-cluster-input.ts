@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { readLevelGroupKeys } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
 import { formatTimeKey } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-time.utilities";
 import { EMPTY_TAG_TREE } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { nameKeyless } from "../../../../../use-layout-calendar-groups/use-layout-calendar-groups.utilities";
+import { NO_GROUP } from "../../calendar-clusters.constants";
 
 import type {
   CalendarEventRecord,
@@ -28,7 +28,6 @@ export function useClusterInput(
     addEdgeBlocks,
     enabled,
     events,
-    fields,
     firstDay,
     grouping,
     lastDay,
@@ -51,15 +50,13 @@ export function useClusterInput(
     () => [...events, ...edges.blocks],
     [edges.blocks, events],
   );
-  // Named here, not in the callback, which would add a frame to every stack beneath.
-  const keyless = level === undefined ? undefined : nameKeyless(level, fields);
   const groupsOf = useMemo(
     () =>
       (event: CalendarEventRecord): readonly CalendarGroupReference[] =>
         enabled && level !== undefined
-          ? listGroups(event, { keyless, level, tags })
+          ? listGroups(event, { level, tags })
           : [],
-    [enabled, keyless, level, tags],
+    [enabled, level, tags],
   );
 
   // 💪 Handlers
@@ -73,17 +70,16 @@ export function useClusterInput(
 // 🔏 Private Functions
 
 /**
- * The groups of the first level an event falls in, derived on the client, or "No …" when it has none.
+ * The groups of the first level an event falls in, derived on the client, or "Other" when it has none.
  */
 function listGroups(
   event: CalendarEventRecord,
   context: Readonly<{
-    keyless: string | undefined;
     level: EventGroupLevelInput;
     tags: TagTree;
   }>,
 ): CalendarGroupReference[] {
-  const { keyless, level, tags } = context;
+  const { level, tags } = context;
   const tagNames = new Map<string, string>();
   const groups: CalendarGroupReference[] = [];
 
@@ -101,8 +97,8 @@ function listGroups(
     });
   }
 
-  if (groups.length === 0 && keyless !== undefined) {
-    groups.push({ id: "/0:", key: null, label: `No ${keyless}` });
+  if (groups.length === 0) {
+    groups.push({ id: "/0:", key: null, label: NO_GROUP.label });
   }
 
   return groups;

@@ -344,7 +344,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   every group it has a key for, so a pill's count is its group's distinct events
   and counts across pills can add up to more than the events. With no grouping in the link the default is every tag
   root, Body and Temporality included, and a pill opens one tag depth at a time.
-  An event with no key at a level is drawn in a "No …" group, as the table does.
+  An event with no key at a level is drawn in an "Other" group, as the table does.
   Every layout orders groups the same way, the Sort in the link and then tag
   rank: `calendarEvents` orders each level a group page returns, and the keyed bars and
   all-day row rank the groups they build themselves (`rankKeyed`); no layout reads
@@ -446,9 +446,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   four are in `calendar-group-queries.utilities.ts`. The
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
   (`calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
-  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, using `{ operator: "HAS_ANY_OF", values: levelEntries, negated: true }` for `Other`); the top level and the children are each read one
-  request at a time, and the pages of one list
-  are read one after another, until nothing a group needs is missing. A page of groups and a page of
+  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, using `{ operator: "HAS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
   events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The store
   the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts`.
 - `useGroupLevels` (`src/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
@@ -512,7 +510,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. A
   tag above the chosen depth stands for itself, and events with no key at a
-  level, or under none of the tags ticked, gather in a last "No …" group.
+  level, or under none of the tags ticked, gather in a last "Other" group.
 - Without a `group` search parameter, or with an empty or unparsable one,
   every view groups by Tags: every tag root, in order, one "Tags" facet
   whose menu cannot remove it. Removing the last facet, or clearing every
@@ -645,9 +643,12 @@ Every tag ticked in the Group list or a Group facet's menu, a tag with tags bene
 flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
 tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
-opens, when a tag beneath it is offered, and goes with none, so no folder is empty; the flags
-shape the menus, and a link naming such a tag has it dropped, silently: `caelundas-api` throws on blocked tags
-in inputs (except `filtering` accepts `isFilterable || isGroupable`), while `dropUnofferedTags` (`useUnofferedTags`, which the page runs against its facets) rewrites the link without unoffered tags (filter picks, group levels, sorts and columns) once the facets load.
+opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
+`caelundas-api` rejects blocked tags in query inputs with a 400 error (except `filtering` accepts
+`isFilterable || isGroupable`), so a direct link naming a blocked tag in `filter` or `group` fails
+the route loader and shows `LayoutError`; once a page's facets have loaded, `dropUnofferedTags`
+(`useUnofferedTags`) rewrites the link in place without unoffered tags (filter picks, group levels,
+sorts, and columns).
 The table's Select button and its facet buttons use the same tree and branch
 actions: a facet pick replaces that facet, while its branch actions add or
 remove selections without replacing the facet or unrelated selections.

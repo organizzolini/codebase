@@ -6,7 +6,7 @@ Call stacks traced through `projects/caelundas/caelundas-api`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 705 |
+| Callables | 706 |
 | Files | 138 |
 | Calls traced | 583 |
 | Call stacks | 45 |
@@ -42,17 +42,17 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Joins a group's tests under its combinator; none when it holds none.
             └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:82]
                ↳ Compiles one rule by its field, flipping it when the rule is negated.
-              └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:374]
+              └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:376]
                  ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
                 └─> EventFilterCalendarFieldsService.compileTimeRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:161]
                    ↳ A tag-operator rule on a time period whose values are valid time keys.
-                  └─> EventFilterCalendarFieldsService.compileTimeKey(key: string): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:405]
+                  └─> EventFilterCalendarFieldsService.compileTimeKey(key: string): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:407]
                      ↳ Turns one time key or bare time period id into a test of an event, or null.
-                    └─> EventFilterCalendarFieldsService.parseTimeKey(key: string): null | ParsedTimeKey [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:444]
+                    └─> EventFilterCalendarFieldsService.parseTimeKey(key: string): null | ParsedTimeKey [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:446]
                        ↳ Parses a time key (`<period>_<value>`, `end_<period>_<value>`, `during_<period>_<value>`), or null.
-                      └─> EventFilterCalendarFieldsService.parsePeriodRange(period: "day" | "month" | "week" | "year", raw: string): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:215]
+                      └─> EventFilterCalendarFieldsService.parsePeriodRange(period: "day" | "month" | "week" | "year", raw: string): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:217]
                          ↳ Reads a `year`, `month`, `week`, or `day` value into its first and last local day.
-                        └─> EventFilterCalendarFieldsService.readValidDay(raw: string): null | string [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:326]
+                        └─> EventFilterCalendarFieldsService.readValidDay(raw: string): null | string [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:328]
                            ↳ Validates a `YYYY_MM_DD` string as a real calendar day in `YYYY-MM-DD` form.
 ```
 
@@ -71,17 +71,17 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Joins a group's tests under its combinator; none when it holds none.
           └─> FilteringService.compileRule(rule: EventFilterRule, index: TagIndex): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:82]
              ↳ Compiles one rule by its field, flipping it when the rule is negated.
-            └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:374]
+            └─> EventFilterCalendarFieldsService.compileCalendarRule(rule: EventFilterRule): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:376]
                ↳ A rule on a derived field as a test of an event, or none when the rule is unfinished.
               └─> EventFilterCalendarFieldsService.compileTimeRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:161]
                  ↳ A tag-operator rule on a time period whose values are valid time keys.
-                └─> EventFilterCalendarFieldsService.compileTimeKey(key: string): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:405]
+                └─> EventFilterCalendarFieldsService.compileTimeKey(key: string): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:407]
                    ↳ Turns one time key or bare time period id into a test of an event, or null.
-                  └─> EventFilterCalendarFieldsService.parseTimeKey(key: string): null | ParsedTimeKey [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:444]
+                  └─> EventFilterCalendarFieldsService.parseTimeKey(key: string): null | ParsedTimeKey [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:446]
                      ↳ Parses a time key (`<period>_<value>`, `end_<period>_<value>`, `during_<period>_<value>`), or null.
-                    └─> EventFilterCalendarFieldsService.parsePeriodRange(period: "day" | "month" | "week" | "year", raw: string): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:215]
+                    └─> EventFilterCalendarFieldsService.parsePeriodRange(period: "day" | "month" | "week" | "year", raw: string): DateRange | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:217]
                        ↳ Reads a `year`, `month`, `week`, or `day` value into its first and last local day.
-                      └─> EventFilterCalendarFieldsService.readValidDay(raw: string): null | string [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:326]
+                      └─> EventFilterCalendarFieldsService.readValidDay(raw: string): null | string [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:328]
                          ↳ Validates a `YYYY_MM_DD` string as a real calendar day in `YYYY-MM-DD` form.
 ```
 
@@ -159,7 +159,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **6. `EventFilterCalendarFieldsService.anonymous`** — depth 4 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:393]
+🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:395]
   └─> EventFilterCalendarFieldsService.compileDurationRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:82]
      ↳ The picked duration buckets, as a test of an event's whole minutes.
     └─> EventFilterValuesService.readTexts(values: readonly string[]): string[] [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts:136]
@@ -170,7 +170,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **7. `EventFilterCalendarFieldsService.anonymous`** — depth 4 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:395]
+🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:397]
   └─> EventFilterCalendarFieldsService.compileHourRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:108]
      ↳ A range of hours the event starts in, as a test of an event.
     └─> EventFilterValuesService.readIntegerRange(…): [number, number] | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts:57]
@@ -182,8 +182,8 @@ What this project is judged against, as declared in its own `callidescope.config
 **8. `EventFilterCalendarFieldsService.anonymous`** — depth 4 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:397]
-  └─> EventFilterCalendarFieldsService.compileWeekdayRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:187]
+🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:399]
+  └─> EventFilterCalendarFieldsService.compileWeekdayRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:189]
      ↳ The picked weekdays, from Sunday as 0, as a test of an event's start day.
     └─> EventFilterValuesService.readIntegers(…): number[] [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts:80]
        ↳ Reads distinct whole numbers in bounds, in first-appearance order.
@@ -238,7 +238,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **13. `EventFilterCalendarFieldsService.anonymous`** — depth 3 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:392]
+🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:394]
   └─> EventFilterCalendarFieldsService.compileDateRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:63]
      ↳ A range of local days the event overlaps, as a test of an event.
     └─> EventFilterValuesService.readDateRange(values: readonly string[]): [string, string] | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts:36]
@@ -248,7 +248,7 @@ What this project is judged against, as declared in its own `callidescope.config
 **14. `EventFilterCalendarFieldsService.anonymous`** — depth 3 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:396]
+🚀 EventFilterCalendarFieldsService.anonymous(op: string, list: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:398]
   └─> EventFilterCalendarFieldsService.compileTextRule(operator: string, values: readonly string[]): EventPredicate | null [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:139]
      ↳ Text found in an event's name or note, whatever its case.
     └─> EventFilterCalendarFieldsService.choose(…)(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:154]
@@ -387,37 +387,37 @@ What this project is judged against, as declared in its own `callidescope.config
 **29. `EventFilterCalendarFieldsService.anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:178]
-  └─> EventFilterCalendarFieldsService.every(…)(test: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:178]
+🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:180]
+  └─> EventFilterCalendarFieldsService.every(…)(test: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:180]
 ```
 
 **30. `EventFilterCalendarFieldsService.anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:182]
-  └─> EventFilterCalendarFieldsService.some(…)(test: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:182]
+🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:184]
+  └─> EventFilterCalendarFieldsService.some(…)(test: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:184]
 ```
 
 **31. `EventFilterCalendarFieldsService.anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:183]
-  └─> EventFilterCalendarFieldsService.some(…)(test: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:183]
+🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:185]
+  └─> EventFilterCalendarFieldsService.some(…)(test: EventPredicate): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:185]
 ```
 
 **32. `EventFilterCalendarFieldsService.anonymous`** — depth 2 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:436]
-  └─> EventFilterCalendarFieldsService.readWeekday(day: string): number [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:341]
+🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:438]
+  └─> EventFilterCalendarFieldsService.readWeekday(day: string): number [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:343]
      ↳ The weekday of a YYYY-MM-DD day, Sunday being 0.
 ```
 
 **33. `EventFilterCalendarFieldsService.anonymous`** — depth 2 · orphan-root
 
 ```text
-🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:437]
-  └─> EventFilterCalendarFieldsService.readWeekday(day: string): number [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:341]
+🚀 EventFilterCalendarFieldsService.anonymous(event: EventRecord): boolean [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:439]
+  └─> EventFilterCalendarFieldsService.readWeekday(day: string): number [projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:343]
      ↳ The weekday of a YYYY-MM-DD day, Sunday being 0.
 ```
 
@@ -536,8 +536,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `EventsService.toRecord` | 5 | `EventsService.map(…)`, `EventsService.toSorted(…)`, `EventsService.flatMap(…)`, `TagsService.closeIds`, `EventsService.readHour` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:92` |
 | `TagsResolver.tags` | 5 | `TagsService.index`, `MeasuresService.getCatalog`, `CalendarEventsInputService.parse`, `EventsService.findFacets`, `TagsResolver.map(…)` | `projects/caelundas/caelundas-api/src/modules/tags/tags.resolver.ts:34` |
 | `EventFilterCalendarFieldsService.compileDurationRule` | 4 | `EventFilterValuesService.readTexts`, `EventFilterCalendarFieldsService.filter(…)`, `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:82` |
-| `EventFilterCalendarFieldsService.compileTimeKey` | 4 | `EventFilterCalendarFieldsService.normalizeTimeField`, `EventFilterCalendarFieldsService.parseTimeKey`, `EventFilterCalendarFieldsService.find(…)`, `EventFilterCalendarFieldsService.compileRangeKey` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:405` |
-| `EventFilterCalendarFieldsService.readTimeKeyDateRange` | 4 | `EventFilterCalendarFieldsService.normalizeTimeField`, `EventFilterValuesService.readTexts`, `EventFilterCalendarFieldsService.parseTimeKey`, `EventFilterCalendarFieldsService.readAnyOfDateRange` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:468` |
+| `EventFilterCalendarFieldsService.compileTimeKey` | 4 | `EventFilterCalendarFieldsService.normalizeTimeField`, `EventFilterCalendarFieldsService.parseTimeKey`, `EventFilterCalendarFieldsService.find(…)`, `EventFilterCalendarFieldsService.compileRangeKey` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:407` |
+| `EventFilterCalendarFieldsService.readTimeKeyDateRange` | 4 | `EventFilterCalendarFieldsService.normalizeTimeField`, `EventFilterValuesService.readTexts`, `EventFilterCalendarFieldsService.parseTimeKey`, `EventFilterCalendarFieldsService.readAnyOfDateRange` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:470` |
 | `GroupableService.sanitize` | 4 | `TagsService.findBlocked`, `GroupableService.resolveLevel`, `GroupableService.keepLevel`, `GroupableService.sanitizeLevels` | `projects/caelundas/caelundas-api/src/modules/grouping/modules/groupable/groupable.service.ts:156` |
 | `EventsService.findFacets` | 4 | `EventsService.findEvents`, `TagsService.toFacets`, `TagsService.toFacetRows`, `TagsService.countEvents` | `projects/caelundas/caelundas-api/src/modules/events/events.service.ts:223` |
 | `CatalogBuilderService.buildMetrics` | 4 | `CatalogBuilderService.map(…)`, `CatalogBuilderService.checkSlug`, `CatalogBuilderService.buildNode`, `CatalogBuilderService.toUnit` | `projects/caelundas/caelundas-api/src/modules/metrics/modules/measures/modules/catalog-builder/catalog-builder.service.ts:78` |
@@ -550,8 +550,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SkyfieldSvgService.assemble` | 4 | `SkyfieldSvgService.formatSpin`, `SkyfieldStarsService.formatGlowGroup`, `SkyfieldStarsService.formatStarGroups`, `SkyfieldColorsService.formatSkyDefinitions` | `projects/caelundas/caelundas-api/src/modules/skyfield/modules/skyfield-svg/skyfield-svg.service.ts:53` |
 | `EventFilterCalendarFieldsService.compileDateRule` | 3 | `EventFilterValuesService.readDateRange`, `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:63` |
 | `EventFilterCalendarFieldsService.compileHourRule` | 3 | `EventFilterValuesService.readIntegerRange`, `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:108` |
-| `EventFilterCalendarFieldsService.compileWeekdayRule` | 3 | `EventFilterValuesService.readIntegers`, `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:187` |
-| `EventFilterCalendarFieldsService.parseTimeKey` | 3 | `EventFilterCalendarFieldsService.splitTimeKey`, `EventFilterCalendarFieldsService.parsePeriodRange`, `EventFilterCalendarFieldsService.parseScalarTimeKey` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:444` |
+| `EventFilterCalendarFieldsService.compileWeekdayRule` | 3 | `EventFilterValuesService.readIntegers`, `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:189` |
+| `EventFilterCalendarFieldsService.parseTimeKey` | 3 | `EventFilterCalendarFieldsService.splitTimeKey`, `EventFilterCalendarFieldsService.parsePeriodRange`, `EventFilterCalendarFieldsService.parseScalarTimeKey` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:446` |
 | `EventFilterNumbersService.compileNumberCondition` | 3 | `EventFilterNumbersService.isRangeOperator`, `EventFilterValuesService.readNumberRange`, `EventFilterValuesService.readSingleNumber` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-numbers/event-filter-numbers.service.ts:69` |
 | `FilterableService.findBranches` | 3 | `FilterableService.findNestedBranches`, `FilterableService.toSorted(…)`, `FilterableService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:156` |
 | `FilterableService.splitByBranch` | 3 | `FilterableService.isBranchRule`, `FilterableService.groupByBranch`, `FilterableService.map(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/filterable/filterable.service.ts:268` |
@@ -589,8 +589,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TagsService.pickLabel` | 2 | `TagsService.filter(…)`, `TagsService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/tags/tags.service.ts:103` |
 | `EventFilterCalendarFieldsService.compileTextRule` | 2 | `EventFilterCalendarFieldsService.choose(…)`, `EventFilterCalendarFieldsService.choose` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:139` |
 | `EventFilterCalendarFieldsService.compileTimeRule` | 2 | `EventFilterValuesService.readTexts`, `EventFilterCalendarFieldsService.compileTimeKey` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:161` |
-| `EventFilterCalendarFieldsService.parsePeriodRange` | 2 | `EventFilterCalendarFieldsService.readValidDay`, `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:215` |
-| `EventFilterCalendarFieldsService.compileCalendarRule` | 2 | `EventFilterCalendarFieldsService.normalizeTimeField`, `EventFilterCalendarFieldsService.compileTimeRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:374` |
+| `EventFilterCalendarFieldsService.parsePeriodRange` | 2 | `EventFilterCalendarFieldsService.readValidDay`, `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:217` |
+| `EventFilterCalendarFieldsService.compileCalendarRule` | 2 | `EventFilterCalendarFieldsService.normalizeTimeField`, `EventFilterCalendarFieldsService.compileTimeRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:376` |
 | `FilteringService.moveDateRange` | 2 | `FilteringService.readDateRange`, `FilteringService.map(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:180` |
 | `FilteringService.readBoundingDateRange` | 2 | `FilteringService.readDateRange`, `EventFilterCalendarFieldsService.readTimeKeyDateRange` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:219` |
 | `FilteringService.readOverlapDateRange` | 2 | `FilteringService.readDateRange`, `EventFilterCalendarFieldsService.readTimeKeyDateRange` | `projects/caelundas/caelundas-api/src/modules/filtering/filtering.service.ts:269` |
@@ -655,19 +655,19 @@ What this project is judged against, as declared in its own `callidescope.config
 | `EventFilterValuesService.readIntegers` | 1 | `EventFilterValuesService.readInteger` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts:80` |
 | `EventFilterValuesService.readTexts` | 1 | `EventFilterValuesService.filter(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-values/event-filter-values.service.ts:136` |
 | `EventFilterCalendarFieldsService.choose(…)` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:98` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.every(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:178` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:182` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:183` |
-| `EventFilterCalendarFieldsService.choose(…)` | 1 | `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:200` |
-| `EventFilterCalendarFieldsService.parseScalarTimeKey` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:266` |
-| `EventFilterCalendarFieldsService.readAnyOfDateRange` | 1 | `EventFilterCalendarFieldsService.parseTimeKey` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:296` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileDateRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:392` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileDurationRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:393` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileHourRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:395` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileTextRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:396` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileWeekdayRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:397` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:436` |
-| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:437` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.every(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:180` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:184` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:185` |
+| `EventFilterCalendarFieldsService.choose(…)` | 1 | `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:202` |
+| `EventFilterCalendarFieldsService.parseScalarTimeKey` | 1 | `EventFilterCalendarFieldsService.some(…)` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:268` |
+| `EventFilterCalendarFieldsService.readAnyOfDateRange` | 1 | `EventFilterCalendarFieldsService.parseTimeKey` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:298` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileDateRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:394` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileDurationRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:395` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileHourRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:397` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileTextRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:398` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.compileWeekdayRule` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:399` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:438` |
+| `EventFilterCalendarFieldsService.anonymous` | 1 | `EventFilterCalendarFieldsService.readWeekday` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service.ts:439` |
 | `EventFilterNumbersService.compileCalendarNumberRule` | 1 | `EventFilterNumbersService.compileNumberCondition` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-numbers/event-filter-numbers.service.ts:48` |
 | `EventFilterNumbersService.anonymous` | 1 | `EventFilterNumbersService.read` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-numbers/event-filter-numbers.service.ts:63` |
 | `EventFilterNumbersService.compileTagNumberRule` | 1 | `EventFilterNumbersService.compileNumberCondition` | `projects/caelundas/caelundas-api/src/modules/filtering/modules/event-filter-numbers/event-filter-numbers.service.ts:103` |

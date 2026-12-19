@@ -71,12 +71,6 @@ describe(PaginationService, () => {
       });
     });
 
-    it("keeps a flat page", () => {
-      expect(service.sanitize({ flat: true, limit: 5, page: 1 })).toStrictEqual(
-        { flat: true, limit: 5, page: 1 },
-      );
-    });
-
     it.each([
       { limit: 10, page: 0 },
       { limit: 0, page: 1 },

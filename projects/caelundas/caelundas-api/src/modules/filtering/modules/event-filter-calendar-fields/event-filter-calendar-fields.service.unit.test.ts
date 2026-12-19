@@ -159,6 +159,26 @@ describe(EventFilterCalendarFieldsService, () => {
     ).toBeNull();
     expect(
       service.compileCalendarRule(
+        rule("month", "has_any_of", "month_2026_03", "month_2026_13"),
+      )?.(lateMarch),
+    ).toBe(true);
+    expect(
+      service.compileCalendarRule(
+        rule("month", "has_any_of", "month_2026_03", "month_2026_13"),
+      )?.(earlyMarch),
+    ).toBe(false);
+    expect(
+      service.compileCalendarRule(
+        rule("month", "has_all_of", "month_2026_03", "month_2026_13"),
+      )?.(lateMarch),
+    ).toBe(false);
+    expect(
+      service.compileCalendarRule(
+        rule("month", "is_none_of", "month_2026_03", "month_2026_13"),
+      )?.(earlyMarch),
+    ).toBe(true);
+    expect(
+      service.compileCalendarRule(
         rule("week", "has_any_of", "week_2026_03_30"),
       ),
     ).toBeNull();

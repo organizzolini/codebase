@@ -4,10 +4,7 @@ import {
   readLevelGroupKeys,
 } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
 import { formatTimeKey } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-time.utilities";
-import {
-  ALL_TAGS_FIELD,
-  DEFAULT_GROUP_LABEL,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import {
   NATURAL_COLLATOR,
@@ -20,7 +17,6 @@ import type {
   EventGroupLevelInput,
 } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
-  EventGroupField,
   EventGroupNode,
   TagTree,
   TagTreeNode,
@@ -35,29 +31,7 @@ import type {
 // 🌎 Public Functions
 
 /**
- * The name of a level's "No …" group: its parent's, over every root's tags; the field's, or the default's.
- */
-export function nameKeyless(
-  current: EventGroupLevelInput,
-  fields: readonly EventGroupField[],
-  parentLabel?: string,
-): string {
-  if (parentLabel !== undefined) {
-    return parentLabel;
-  }
-
-  if (current.field === ALL_TAGS_FIELD) {
-    return DEFAULT_GROUP_LABEL;
-  }
-
-  const field = fields.find(({ id }) => id === current.field);
-  const parent = field?.nodes.find(({ id }) => id === current.parent);
-
-  return parent?.name ?? field?.label ?? current.field;
-}
-
-/**
- * Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "No …".
+ * Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "Other".
  */
 export function toKeyedGroups(
   events: readonly CalendarEventRecord[],
@@ -175,7 +149,7 @@ function addScopedKeyed(
 }
 
 /**
- * The events of a parent with a key at a level, each with its group; those with none last, under "No …".
+ * The events of a parent with a key at a level, each with its group; those with none last, under "Other".
  */
 function collectKeyed(
   events: readonly CalendarEventRecord[],
@@ -316,12 +290,12 @@ function findParentNodePath(
 }
 
 /**
- * Where a level splits a parent, by path and label; null when it cannot, as a scoped level under a group with no tag.
+ * Where a level splits a parent by path; null when it cannot, as a scoped level under a group with no tag.
  */
 function getScope(
   current: EventGroupLevelInput | undefined,
   parent: KeyedParent,
-): null | { isScoped: boolean; parentLabel?: string; within?: string } {
+): null | { isScoped: boolean; within?: string } {
   const isScoped =
     current?.field === ALL_TAGS_FIELD && current.depth !== undefined;
 
@@ -334,7 +308,6 @@ function getScope(
     ? null
     : {
         isScoped,
-        ...(parent.label === undefined ? {} : { parentLabel: parent.label }),
         ...(parent.tagPath === undefined
           ? {}
           : { within: `${parent.tagPath}${PATH_SEPARATOR}` }),
@@ -379,7 +352,6 @@ function linkKeyed(
       events: bucket.events,
       id: node.id,
       key: node.key,
-      label: node.label,
       tagPath: bucket.key?.path ?? null,
     });
   }
@@ -443,7 +415,6 @@ function splitKeyed(
     return [];
   }
 
-  const name = nameKeyless(current, view.fields, scope.parentLabel);
   const made: { bucket: KeyedBucket; node: EventGroupNode; rank: string }[] =
     [];
 
@@ -451,7 +422,7 @@ function splitKeyed(
   for (const bucket of buckets) {
     made.push({
       bucket,
-      ...toKeyedNode(bucket, parent, { level, name, view }),
+      ...toKeyedNode(bucket, parent, { level, view }),
     });
   }
 
@@ -468,14 +439,13 @@ function toKeyedNode(
   parent: KeyedParent,
   at: Readonly<{
     level: number;
-    name: string;
     view: Readonly<KeyedGroupsView>;
   }>,
 ): { node: EventGroupNode; rank: string } {
-  const { level, name, view } = at;
+  const { level, view } = at;
   const { key, label, rank } = bucket.key ?? {
     key: null,
-    label: `No ${name}`,
+    label: "Other",
     rank: NO_GROUP_RANK,
   };
   const idSuffix = key ?? "";

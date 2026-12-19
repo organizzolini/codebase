@@ -616,6 +616,76 @@ describe("calendar search", () => {
       it("is no grouping when the data has no tag root", () => {
         expect(getDefaultGrouping([])).toStrictEqual([]);
       });
+
+      it("excludes non-groupable roots and values, deduplicates multi-parent tags, and omits empty depths", () => {
+        const customFields = createEventGroupFields([
+          facet({
+            id: "hidden",
+            isGroupable: false,
+            name: "Hidden",
+            values: [
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "hidden_child",
+                name: "Hidden Child",
+                path: "Hidden Child",
+              }),
+            ],
+          }),
+          facet({
+            id: "body",
+            name: "Body",
+            values: [
+              facetValue({
+                count: 2,
+                depth: 1,
+                id: "body_skip",
+                isGroupable: false,
+                name: "Skip",
+                path: "Skip",
+              }),
+              facetValue({
+                alsoUnder: ["Body / Benefic"],
+                count: 2,
+                depth: 2,
+                id: "body_venus",
+                name: "Venus",
+                path: "Planet / Venus",
+              }),
+              facetValue({
+                alsoUnder: ["Body / Planet"],
+                count: 2,
+                depth: 2,
+                id: "body_venus",
+                name: "Venus",
+                path: "Benefic / Venus",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "body_mars",
+                isGroupable: false,
+                name: "Mars",
+                path: "Planet / Mars",
+              }),
+            ],
+          }),
+        ]);
+
+        expect(getDefaultGrouping(customFields)).toStrictEqual([
+          { field: ALL_TAGS_FIELD, tags: ["body"] },
+          { depth: 2, field: ALL_TAGS_FIELD, tags: ["body_venus"] },
+        ]);
+
+        expect(
+          getDefaultGrouping(
+            createEventGroupFields([
+              facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
+            ]),
+          ),
+        ).toStrictEqual([]);
+      });
     });
 
     describe("nodes", () => {

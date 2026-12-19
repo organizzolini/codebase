@@ -20,7 +20,6 @@ const OPTIONS = {
   addEdgeBlocks,
   enabled: true,
   events: EVENTS,
-  fields: [],
   firstDay: "2026-03-01",
   grouping: GROUPING,
   lastDay: "2026-03-31",
@@ -71,14 +70,14 @@ describe(useClusterInput, () => {
     ]);
   });
 
-  it("puts an event with no key at the first level in the group the table names it, not Other", () => {
+  it("puts an event with no key at the first level in Other", () => {
     const keyless = createRecord("none", "2026-03-04T10:00:00Z", undefined, []);
     const { result } = renderHook(() =>
       useClusterInput({ ...OPTIONS, events: [keyless] }),
     );
 
     expect(result.current.groupsOf(keyless)).toStrictEqual([
-      { id: "/0:", key: null, label: "No Tags" },
+      { id: "/0:", key: null, label: "Other" },
     ]);
   });
 
@@ -110,7 +109,6 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [conjunct],
-        fields,
         grouping: [{ field: "tag:*", tags: ["aspect"] }],
         tags,
       }),
@@ -124,7 +122,6 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [conjunct],
-        fields,
         grouping: [{ depth: 2, field: "tag:aspect" }],
         tags,
       }),

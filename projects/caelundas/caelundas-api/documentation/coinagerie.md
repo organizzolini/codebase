@@ -18,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **beneath**:
 - **cancer**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
+- **conjunction**:
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **cut**: One page taken out of a list of rows, with the counts of the whole list.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
@@ -31,7 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **either**:
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
-- **extreme**:
+- **extreme**: The minimum or maximum value read across a set of events by `MeasureRegistryService`.
 - **filterable**:
 - **gamma**:
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.
@@ -50,6 +51,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **luminary**:
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
+- **may**:
 - **median**:
 - **mercury**:
 - **moon**: The Moon, as a body named in sample events and tag paths.
@@ -80,7 +82,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
 - **taurus**:
-- **temporality**: Filter field classing an event as `Instant` or `Duration`.
+- **temporality**: The tag root classing an event as `Perfective` or `Progressive`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
 - **under**:
 - **unlabelled**:

@@ -25,7 +25,6 @@ export function useLayoutCalendarClusters(
   const {
     anchor,
     events,
-    fields,
     groupColors,
     grouping,
     layout,
@@ -53,7 +52,6 @@ export function useLayoutCalendarClusters(
     addEdgeBlocks,
     enabled,
     events,
-    fields,
     firstDay,
     grouping,
     lastDay,

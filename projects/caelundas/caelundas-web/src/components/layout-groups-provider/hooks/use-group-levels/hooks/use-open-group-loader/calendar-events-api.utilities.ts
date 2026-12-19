@@ -278,10 +278,13 @@ function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
   metrics: SelectionItemInput[];
 } {
   const extras = query.extras ?? {};
-  const select = query.select ?? {};
   const columns: SelectionItemInput[] = [];
+  const columnSet = new Set([
+    ...new Set(query.select?.columns),
+    ...new Set(extras.columns),
+  ]);
 
-  for (const column of new Set(select.columns ?? extras.columns)) {
+  for (const column of columnSet) {
     if (CALENDAR_EVENT_COLUMNS.has(column)) {
       columns.push({ column });
     }

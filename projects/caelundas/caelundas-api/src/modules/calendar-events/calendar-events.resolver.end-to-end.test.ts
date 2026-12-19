@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { CalendarEvent, type Tag } from "@codebase/caelundas-db";
+
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   insertCalendarEvent,
@@ -12,7 +14,6 @@ import {
 import { tagRepository } from "../../../testing/tags/tag-repository";
 
 import type { EventsApplication } from "../../../testing/events-application";
-import type { Tag } from "@codebase/caelundas-db";
 
 /** Full calendarEvents GraphQL answer. */
 interface CalendarEventsResponse {
@@ -122,6 +123,7 @@ describe(
   () => {
     let application: EventsApplication;
     let bodyPlanet: Tag;
+    let bodyPlanetJupiter: Tag;
     let bodyPlanetMars: Tag;
     let bodyPlanetVenus: Tag;
     let groupOnlyRoot: Tag;
@@ -154,6 +156,9 @@ describe(
           parent: filterTags.body,
           slug: "planet",
         }),
+      );
+      bodyPlanetJupiter = await tags.save(
+        tags.create({ name: "Jupiter", parent: bodyPlanet, slug: "jupiter" }),
       );
       bodyPlanetMars = await tags.save(
         tags.create({ name: "Mars", parent: bodyPlanet, slug: "mars" }),
@@ -551,6 +556,135 @@ describe(
           ],
         },
       ]);
+    });
+
+    it("counts a multi-tag event in both groups and resolves Other for a multi-entry grouping level", async () => {
+      expect.hasAssertions();
+
+      const mayRule = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-05-01", "2026-05-31"],
+      };
+      const conjunction = await insertCalendarEvent(application.database, {
+        end: "2026-05-10T11:00:00.000Z",
+        name: "Mars Conjunct Venus",
+        start: "2026-05-10T10:00:00.000Z",
+        tags: [bodyPlanetMars, bodyPlanetVenus],
+        timezone: "America/New_York",
+      });
+      const jupiterEvent = await insertCalendarEvent(application.database, {
+        end: "2026-05-12T11:00:00.000Z",
+        name: "Jupiter Ingress",
+        start: "2026-05-12T10:00:00.000Z",
+        tags: [bodyPlanetJupiter],
+        timezone: "America/New_York",
+      });
+
+      await refreshTagViews(application.database);
+
+      try {
+        const [byPlanet, openMars, openVenus, multiEntry, openOther] =
+          await Promise.all([
+            read({
+              filtering: [mayRule],
+              grouping: [["body_planet"]],
+              selection: [{ metric: "events" }],
+              sorting: [
+                { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
+              ],
+            }),
+            read({
+              filtering: [
+                mayRule,
+                { operator: "HAS_ANY_OF", values: ["body_planet_mars"] },
+              ],
+              selection: [{ metric: "events" }],
+            }),
+            read({
+              filtering: [
+                mayRule,
+                { operator: "HAS_ANY_OF", values: ["body_planet_venus"] },
+              ],
+              selection: [{ metric: "events" }],
+            }),
+            read({
+              filtering: [mayRule],
+              grouping: [["body_planet_mars", "body_planet_venus"]],
+              selection: [{ metric: "events" }],
+              sorting: [
+                { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
+              ],
+            }),
+            read({
+              filtering: [
+                mayRule,
+                {
+                  negated: true,
+                  operator: "HAS_ANY_OF",
+                  values: ["body_planet_mars", "body_planet_venus"],
+                },
+              ],
+              selection: [{ metric: "events" }],
+            }),
+          ]);
+
+        expect(byPlanet.values).toStrictEqual([
+          { metric: "events", previous: null, value: 2 },
+        ]);
+        expect(byPlanet.groupPage?.nodes).toStrictEqual([
+          {
+            key: "body_planet_mars",
+            label: "Body Mars",
+            values: [{ metric: "events", previous: null, value: 1 }],
+          },
+          {
+            key: "body_planet_jupiter",
+            label: "Jupiter",
+            values: [{ metric: "events", previous: null, value: 1 }],
+          },
+          {
+            key: "body_planet_venus",
+            label: "Venus",
+            values: [{ metric: "events", previous: null, value: 1 }],
+          },
+        ]);
+        expect(
+          openMars.eventPage?.nodes.map((event) => event.name),
+        ).toStrictEqual(["Mars Conjunct Venus"]);
+        expect(
+          openVenus.eventPage?.nodes.map((event) => event.name),
+        ).toStrictEqual(["Mars Conjunct Venus"]);
+
+        expect(multiEntry.groupPage?.nodes).toStrictEqual([
+          {
+            key: "body_planet_mars",
+            label: "Body Mars",
+            values: [{ metric: "events", previous: null, value: 1 }],
+          },
+          {
+            key: null,
+            label: "Other",
+            values: [{ metric: "events", previous: null, value: 1 }],
+          },
+          {
+            key: "body_planet_venus",
+            label: "Venus",
+            values: [{ metric: "events", previous: null, value: 1 }],
+          },
+        ]);
+        expect(
+          openOther.eventPage?.nodes.map((event) => event.name),
+        ).toStrictEqual(["Jupiter Ingress"]);
+        expect(openOther.values).toStrictEqual([
+          { metric: "events", previous: null, value: 1 },
+        ]);
+      } finally {
+        await application.database
+          .repository(CalendarEvent)
+          .delete([conjunction.id, jupiterEvent.id]);
+        await refreshTagViews(application.database);
+      }
     });
   },
 );

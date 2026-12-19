@@ -6,9 +6,9 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 2184 |
+| Callables | 2182 |
 | Files | 930 |
-| Calls traced | 2103 |
+| Calls traced | 2100 |
 | Call stacks | 286 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
@@ -145,8 +145,8 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 CalendarMonthBand(properties: Readonly<CalendarMonthBandProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/components/calendar-month-band/calendar-month-band.tsx:51]
    ↳ A bar of the groups of events running through every day of its span, with the shared state button.
   └─> useMemo(…)(): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/components/calendar-month-band/calendar-month-band.tsx:70]
-    └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:62]
-       ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "No …".
+    └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:36]
+       ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "Other".
       └─> createTagTree(fields: readonly EventGroupField[]): TagTree [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:22]
          ↳ Builds a client `TagTree` from the calendar's event group fields.
         └─> indexFieldTags(…): void [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:204]
@@ -177,8 +177,8 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 CalendarMonthGrid(properties: Readonly<CalendarMonthGridProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.tsx:53]
    ↳ Renders the month: an All month bar, a weekday header, then each week's bar over its day cells, which draw that day's…
   └─> useMemo(…)(): Map<string, BandedGroups> [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.tsx:92]
-    └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:62]
-       ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "No …".
+    └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:36]
+       ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "Other".
       └─> createTagTree(fields: readonly EventGroupField[]): TagTree [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:22]
          ↳ Builds a client `TagTree` from the calendar's event group fields.
         └─> indexFieldTags(…): void [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:204]
@@ -193,8 +193,8 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 CalendarAllDay(properties: Readonly<CalendarAllDayProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.tsx:43]
    ↳ Renders the all-day row as Icon pills, Name pills or open Cards, beside its one button; timed events are in the hour…
   └─> useMemo(…)(): AllDayColumn[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.tsx:60]
-    └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:62]
-       ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "No …".
+    └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:36]
+       ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "Other".
       └─> createTagTree(fields: readonly EventGroupField[]): TagTree [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:22]
          ↳ Builds a client `TagTree` from the calendar's event group fields.
         └─> indexFieldTags(…): void [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:204]
@@ -324,9 +324,9 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useGroupQuery(…): UseGroupQueryResult [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/use-group-query.ts:29]
        ↳ Reads the link's grouping and writes its changes, mirroring the tags a level picks as filter rules in the same entry.
       └─> useMemo(…)(): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/use-group-query.ts:43]
-        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:48]
+        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:47]
            ↳ The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each…
-          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:144]
+          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:143]
              ↳ What a tag root means: its note from the tag data, or one derived from its name for a root with none.
 ```
 
@@ -356,9 +356,9 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useGroupQuery(…): UseGroupQueryResult [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/use-group-query.ts:29]
        ↳ Reads the link's grouping and writes its changes, mirroring the tags a level picks as filter rules in the same entry.
       └─> useMemo(…)(): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/use-group-query.ts:43]
-        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:48]
+        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:47]
            ↳ The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each…
-          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:144]
+          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:143]
              ↳ What a tag root means: its note from the tag data, or one derived from its name for a root with none.
 ```
 
@@ -387,9 +387,9 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> useFacetTree(properties: Readonly<UseFacetTreeProperties>): UseFacetTreeResult [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-facet-tree/use-facet-tree.ts:46]
        ↳ Builds the option tree of a menu from the facets, listing the roots and tags the generated flag of its capability…
       └─> useMemo(…)(): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-facet-tree/use-facet-tree.ts:58]
-        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:48]
+        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:47]
            ↳ The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each…
-          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:144]
+          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:143]
              ↳ What a tag root means: its note from the tag data, or one derived from its name for a root with none.
 ```
 
@@ -566,8 +566,8 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 EventGroupCalendarBlock(properties: Readonly<EventGroupCalendarBlockProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-group-calendar/components/event-group-calendar-block/event-group-calendar-block.tsx:49]
    ↳ Draws a group's events that run together as the group's card: its pill and, open, a card per event or subgroup.
-  └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:62]
-     ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "No …".
+  └─> toKeyedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:36]
+     ↳ Groups events by their client-derived keys, a level at a time: every keyed group holds an event, else "Other".
     └─> createTagTree(fields: readonly EventGroupField[]): TagTree [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:22]
        ↳ Builds a client `TagTree` from the calendar's event group fields.
       └─> indexFieldTags(…): void [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:204]
@@ -593,9 +593,9 @@ What this project is judged against, as declared in its own `callidescope.config
 **38. `anonymous`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 anonymous(event: CalendarEventRecord): readonly CalendarGroupReference[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:58]
-  └─> listGroups(…): CalendarGroupReference[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:78]
-     ↳ The groups of the first level an event falls in, derived on the client, or "No …" when it has none.
+🚀 anonymous(event: CalendarEventRecord): readonly CalendarGroupReference[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:55]
+  └─> listGroups(…): CalendarGroupReference[] [projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:75]
+     ↳ The groups of the first level an event falls in, derived on the client, or "Other" when it has none.
     └─> readLevelGroupKeys(…): string[] [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:98]
        ↳ Computes an event's group keys for a UI grouping level, preserving depth and explicit picks.
       └─> readChildrenKeys(event: CalendarEventRecord, parentKey: string, tags: TagTree): string[] [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:349]
@@ -791,7 +791,7 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 shouldReload(…): boolean [projects/caelundas/caelundas-web/src/routes/index.tsx:92]
   └─> answerReload(search: LinkSearch, options: Readonly<{ isPreload: boolean; }>): boolean [projects/caelundas/caelundas-web/src/components/query-bar/calendar-follow.utilities.ts:16]
      ↳ Records the link a navigation asked for, and answers whether to reload: for another link, or while a load runs.
-    └─> getCalendarReloadKey(search: Readonly<Record<string, unknown>>): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:151]
+    └─> getCalendarReloadKey(search: Readonly<Record<string, unknown>>): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:150]
        ↳ The route reloads for what the layout it opens on reads of the search, not for a sky or strip change, or a look.
       └─> readOpeningLayout(named: LayoutName | undefined): LayoutName | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities.ts:54]
          ↳ The layout the link names, else the one the page opens on; none without a page to measure.
@@ -805,7 +805,7 @@ What this project is judged against, as declared in its own `callidescope.config
 🚀 loader(…): Promise<CalendarData> [projects/caelundas/caelundas-web/src/routes/index.tsx:98]
   └─> readFollowing(…): Promise<TLoaded> [projects/caelundas/caelundas-web/src/components/query-bar/calendar-follow.utilities.ts:40]
      ↳ Reads the link, then each later link a navigation asked for, until the last read is the last link asked for.
-    └─> getCalendarReloadKey(search: Readonly<Record<string, unknown>>): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:151]
+    └─> getCalendarReloadKey(search: Readonly<Record<string, unknown>>): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:150]
        ↳ The route reloads for what the layout it opens on reads of the search, not for a sky or strip change, or a look.
       └─> readOpeningLayout(named: LayoutName | undefined): LayoutName | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities.ts:54]
          ↳ The layout the link names, else the one the page opens on; none without a page to measure.
@@ -1647,7 +1647,7 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Builds one `calendarEvents` call for an opened group path, dropping one grouping level per step and appending its…
   └─> toCalendarEventsInput(query: CalendarEventsInputQuery): CalendarEventsVariables [projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities.ts:123]
      ↳ Turns the strips' state into the five `calendarEvents` variables.
-    └─> startFilterState(…): { created: { entry: FilterItemInput; nested: FilterItemInput[]; parent: FilterItemInput[]; }[]; items: FilterItemInput[]; stack: { groups: readonly EventFilterGroupInput[]; into: FilterItemInput[]; rules: readonly EventFilterRuleInput[]; skippedField: string | undefined; }[]; } [projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities.ts:303]
+    └─> startFilterState(…): { created: { entry: FilterItemInput; nested: FilterItemInput[]; parent: FilterItemInput[]; }[]; items: FilterItemInput[]; stack: { groups: readonly EventFilterGroupInput[]; into: FilterItemInput[]; rules: readonly EventFilterRuleInput[]; skippedField: string | undefined; }[]; } [projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities.ts:306]
        ↳ Initializes the iterative filter-flattening state from `days` and `filter`.
 ```
 
@@ -1698,9 +1698,9 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 toGroupingChange(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-strip/hooks/use-group-strip-replace/hooks/use-group-strip-change/use-group-strip-change.ts:21]
-  └─> resolveEventGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:258]
+  └─> resolveEventGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:247]
      ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
-    └─> resolveLevel(…): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:390]
+    └─> resolveLevel(…): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:413]
        ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
 ```
 
@@ -1709,9 +1709,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 toGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-strip/hooks/use-group-strip-replace/hooks/use-group-strip-change/use-group-strip-change.ts:137]
    ↳ The grouping the ticked values mean: kept levels keep their place, new ones follow, senseless ones drop, up to the…
-  └─> resolveEventGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:258]
+  └─> resolveEventGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:247]
      ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
-    └─> resolveLevel(…): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:390]
+    └─> resolveLevel(…): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:413]
        ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
 ```
 
@@ -3017,14 +3017,14 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toGroupPages` | 8 | `readPreviousNodes`, `indexPreviousValues`, `readEventsCount`, `countGroupLevels`, `readColumnCountsEntry`, `readMetricValuesEntry`, `findInsertIndex`, `buildCompareOnlyNode` | `projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities.ts:162` |
 
 <details>
-<summary>863 more callables</summary>
+<summary>862 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `findGroupPages` | 8 | `toCalendarEventsInput`, `shiftPreviousDays`, `planWaveCalls`, `readCalendarEvents`, `toGroupPages`, `buildExtraCalls`, `applyExtraAnswers`, `advanceExpandWave` | `projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/group-pages-api.utilities.ts:42` |
 | `readGroupBatch` | 8 | `toCalendarEventsInput`, `shiftPreviousDays`, `planWaveCalls`, `readCalendarEvents`, `toGroupPages`, `collectEventPages`, `buildExtraCalls`, `applyExtraAnswers` | `projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/group-pages-api.utilities.ts:128` |
 | `readGroupTree` | 8 | `countGroupLevels`, `emptyStore`, `listMissing`, `buildInitialWave`, `readGroupBatch`, `mergeWave`, `buildNextWave`, `holdEmpty` | `projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-reads.utilities.ts:33` |
-| `createEventGroupFields` | 8 | `describeRoot`, `findDerivedRoot`, `toMenus`, `createRootIcon`, `map(…)`, `listGroupNodes`, `createTagOptions`, `listOfferedValues` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:48` |
+| `createEventGroupFields` | 8 | `describeRoot`, `findDerivedRoot`, `toMenus`, `createRootIcon`, `map(…)`, `listGroupNodes`, `createTagOptions`, `listOfferedValues` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:47` |
 | `loadCalendar` | 8 | `readBasics`, `resolveQueries`, `resolveTreeInputs`, `planGroupTree`, `readGroupTree`, `readEvents`, `readLayoutMetrics`, `describeLoad` | `projects/caelundas/caelundas-web/src/components/layouts/calendar-loader.utilities.ts:45` |
 | `useGroupLevels` | 8 | `useGroupLevelStore`, `usePruneOpenGroups`, `useMemo(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useGroupLevelActions`, `useOpenGroupLoader` | `projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.ts:33` |
 | `CalendarMonthGrid` | 8 | `useCalendarDays`, `useMonth`, `useWeekNumber`, `useMemo(…)`, `useMemo(…)`, `useMonthBands`, `useMemo(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.tsx:53` |
@@ -3066,7 +3066,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useTableGroupRow` | 6 | `useColorDerive`, `useNameTint`, `useGroupGeometry`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-table/hooks/use-table-group-row/use-table-group-row.ts:22` |
 | `EventMenuSubmenu` | 6 | `useMenuClick`, `useEventMenuSubmenu`, `filter(…)`, `flatMap(…)`, `flatMap(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:37` |
 | `useVirtualList` | 6 | `useVirtualWindow`, `useViewportSize`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/virtual-list/hooks/use-virtual-list/use-virtual-list.ts:16` |
-| `splitKeyed` | 6 | `getScope`, `collectKeyed`, `nameKeyless`, `toKeyedNode`, `sort(…)`, `linkKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:423` |
 | `CalendarAllDayIcons` | 6 | `useAllDay`, `usePill`, `useLayoutCalendarFittingCount`, `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons.tsx:41` |
 | `useTable` | 6 | `useCalendarDays`, `useDurationSpan`, `useTableCells`, `useTableColumns`, `useTableCellText`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-table/hooks/use-table/use-table.ts:19` |
 | `useOverflowRows` | 6 | `useTable`, `useEventRowHeight`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-overflow-list/hooks/use-overflow-rows/use-overflow-rows.ts:19` |
@@ -3098,6 +3097,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useLayoutTimeline` | 5 | `useLayoutTimelineScale`, `useLayoutTimelineClusters`, `useLayoutTimelineLanes`, `useLayoutTimelineWindow`, `useLayoutTimelineBarDialog` | `projects/caelundas/caelundas-web/src/components/layout-timeline/hooks/use-layout-timeline/use-layout-timeline.ts:17` |
 | `readLevelGroupKeys` | 5 | `readChildrenKeys`, `readNamedEntries`, `readTagsByDepth`, `ownerOfTimeKey`, `matchTimeEntry` | `projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:98` |
 | `readTagsByDepth` | 5 | `closeEventTags`, `findExactPlace`, `isEventLeafTag`, `findShallowerPlace`, `insertSortedTag` | `projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:432` |
+| `splitKeyed` | 5 | `getScope`, `collectKeyed`, `toKeyedNode`, `sort(…)`, `linkKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:395` |
 | `useAllDay` | 5 | `useAllDayGroups`, `useWeekNumber`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/hooks/use-all-day/use-all-day.ts:16` |
 | `useOpenGroups` | 5 | `useNameTint`, `useEventOutline`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-open-groups/use-open-groups.ts:18` |
 | `useGroupBlock` | 5 | `useBlockSpans`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-group-block/use-group-block.ts:20` |
@@ -3160,10 +3160,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useLayoutTimelineWindow` | 4 | `useWindowRows`, `useVisibleRows`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/layout-timeline/hooks/use-layout-timeline/hooks/use-layout-timeline-window/use-layout-timeline-window.ts:14` |
 | `readGroupKeys` | 4 | `readNamedEntries`, `readSingleTagKey`, `ownerOfTimeKey`, `matchTimeEntry` | `projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:66` |
 | `readNamedEntries` | 4 | `closeEventTags`, `ownerOfTimeKey`, `matchTimeEntry`, `sortTagKeys` | `projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:375` |
-| `toKeyedGroups` | 4 | `createTagTree`, `describeKeys`, `readLevelGroupKeys`, `splitKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:62` |
+| `toKeyedGroups` | 4 | `createTagTree`, `describeKeys`, `readLevelGroupKeys`, `splitKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:36` |
 | `useMonthBands` | 4 | `useState(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/hooks/use-month-bands/use-month-bands.ts:14` |
 | `useClusterEvents` | 4 | `useMergeRuns`, `useCollectRuns`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-cluster-events/use-cluster-events.ts:25` |
-| `useClusterInput` | 4 | `useMemo(…)`, `useMemo(…)`, `nameKeyless`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:24` |
 | `useMetricFormats` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-values/hooks/use-metric-formats/use-metric-formats.ts:16` |
 | `ChartPlot` | 4 | `useChartsAxis`, `useCharts`, `some(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/chart-plot/chart-plot.tsx:45` |
 | `EventGroupDatabaseTotals` | 4 | `useMetricCompact`, `useMetricValues`, `useTotalsSubtotal`, `useOpenGroups` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/components/layout-database-totals/components/event-group-database-totals/event-group-database-totals.tsx:43` |
@@ -3202,7 +3201,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toTableQuery` | 3 | `toRangeDates`, `toGroupLevelsQuery`, `toEventSelectInput` | `projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-queries.utilities.ts:89` |
 | `toTimelineInputQuery` | 3 | `getLayoutDays`, `toGroupLevelsQuery`, `toDays` | `projects/caelundas/caelundas-web/src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-queries.utilities.ts:116` |
 | `useSymbolIcons` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-glyphs/hooks/use-event-icons/hooks/use-symbol-icons/use-symbol-icons.ts:22` |
-| `getCalendarReloadKey` | 3 | `readCalendarSearch`, `readOpeningLayout`, `isMetricLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:151` |
+| `getCalendarReloadKey` | 3 | `readCalendarSearch`, `readOpeningLayout`, `isMetricLayout` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:150` |
 | `toSpanningQuery` | 3 | `toSpanningFilter`, `getMonthGrid`, `toEventGroupingInput` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-events.utilities.ts:87` |
 | `resolveQueries` | 3 | `toEventFilterInput`, `resolveGrouping`, `toQueries` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.utilities.ts:116` |
 | `resolveTableInputs` | 3 | `toPageQuery`, `resolveColumns`, `createEventGroupFields` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.utilities.ts:272` |
@@ -3233,7 +3232,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useClusterRun` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layout-timeline/hooks/use-layout-timeline/hooks/use-layout-timeline-clusters/hooks/use-bar-clustering/hooks/use-cluster-run/use-cluster-run.ts:15` |
 | `useLanePacking` | 3 | `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layout-timeline/hooks/use-layout-timeline/hooks/use-layout-timeline-lanes/hooks/use-lane-packing/use-lane-packing.ts:13` |
 | `useLayoutEffect(…)` | 3 | `anonymous`, `measure`, `clip` | `projects/caelundas/caelundas-web/src/components/layouts/components/calendar-toolbar/hooks/use-toolbar-sticky/use-toolbar-sticky.ts:25` |
-| `describeKeys` | 3 | `indexEventTagPaths`, `selectNodePath`, `formatTimeKey` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:226` |
+| `describeKeys` | 3 | `indexEventTagPaths`, `selectNodePath`, `formatTimeKey` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:200` |
 | `usePlaceMode` | 3 | `useMemo(…)`, `useCallback(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-place-mode/use-place-mode.ts:16` |
 | `CalendarAllDayControl` | 3 | `useAllDay`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/components/calendar-all-day-control/calendar-all-day-control.tsx:49` |
 | `EventCalendarBlock` | 3 | `useEventFormat`, `useEventOutline`, `useNameTint` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-calendar/components/event-calendar-block/event-calendar-block.tsx:29` |
@@ -3246,6 +3245,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useGridSections` | 3 | `useCalendarDays`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-calendar-grid-renderers/hooks/use-grid-sections/use-grid-sections.ts:19` |
 | `useCollectRuns` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-cluster-events/hooks/use-collect-runs/use-collect-runs.ts:19` |
 | `useMergeRuns` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-cluster-events/hooks/use-merge-runs/use-merge-runs.ts:19` |
+| `useClusterInput` | 3 | `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:24` |
 | `useLayoutCalendarScale` | 3 | `useLayoutCalendarMonth`, `useLayoutCalendarWeek`, `useLayoutCalendarDay` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-scale/use-layout-calendar-scale.ts:15` |
 | `useMetricCompare` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-tree/hooks/use-metric-compare/use-metric-compare.ts:19` |
 | `useMetricExpansion` | 3 | `usePickedGroup`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.ts:14` |
@@ -3331,7 +3331,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `EventGlyphs` | 2 | `useEventIcons`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-glyphs/event-glyphs.tsx:24` |
 | `useTagLead` | 2 | `useTagGlyph`, `useIconName` | `projects/caelundas/caelundas-web/src/components/layouts/components/tag-lead/hooks/use-tag-lead/use-tag-lead.ts:17` |
 | `TagLead` | 2 | `useTagLead`, `useLeadMode` | `projects/caelundas/caelundas-web/src/components/layouts/components/tag-lead/tag-lead.tsx:31` |
-| `resolveEventGrouping` | 2 | `resolveLevel`, `isAllowed` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:258` |
+| `getDefaultGrouping` | 2 | `collectGroupableBeneath`, `buildBeneathLevels` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:179` |
+| `resolveEventGrouping` | 2 | `resolveLevel`, `isAllowed` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:247` |
 | `readEveryEvent` | 2 | `readCalendarEvents`, `toCalendarEventsInput` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-events.utilities.ts:23` |
 | `toQueriedGrouping` | 2 | `isMetricLayout`, `toEventGroupingInput` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.utilities.ts:305` |
 | `readCached(…)` | 2 | `findFacets`, `toDays` | `projects/caelundas/caelundas-web/src/components/layouts/calendar-loader.utilities.ts:136` |
@@ -3370,10 +3371,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `indexFieldTags` | 2 | `recordTagPlace`, `linkTagChild` | `projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:204` |
 | `readChildrenKeys` | 2 | `closeEventTags`, `sortTagKeys` | `projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:349` |
 | `readSingleTagKey` | 2 | `readChildrenKeys`, `closeEventTags` | `projects/caelundas/caelundas-web/src/components/query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities.ts:415` |
-| `nameKeyless` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:40` |
-| `collectKeyed` | 2 | `addKeyed`, `addScopedKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:180` |
-| `selectNodePath` | 2 | `findParentNodePath`, `findDepthNodePath` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:400` |
-| `toKeyedNode` | 2 | `colorEvents`, `pathKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:466` |
+| `collectKeyed` | 2 | `addKeyed`, `addScopedKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:154` |
+| `selectNodePath` | 2 | `findParentNodePath`, `findDepthNodePath` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:372` |
+| `toKeyedNode` | 2 | `colorEvents`, `pathKeyed` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities.ts:437` |
 | `listDayEvents` | 2 | `map(…)`, `isOnDay` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.utilities.ts:149` |
 | `useAllDayGroups` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/calendar-all-day/hooks/use-all-day/hooks/use-all-day-groups/use-all-day-groups.ts:15` |
 | `EventGroupCalendarCard` | 2 | `useOpenGroups`, `usePill` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-group-calendar/components/event-group-calendar-card/event-group-calendar-card.tsx:42` |
@@ -3391,7 +3391,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCalendarLoader` | 2 | `useEventLabel`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/use-calendar-loader.ts:16` |
 | `useEventCalendarEvents` | 2 | `useCalendarLoader`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/use-event-calendar-events.ts:17` |
 | `useCallback(…)` | 2 | `toSorted(…)`, `toSorted(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-cluster-events/use-cluster-events.ts:79` |
-| `listGroups` | 2 | `readLevelGroupKeys`, `formatTimeKey` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:78` |
+| `listGroups` | 2 | `readLevelGroupKeys`, `formatTimeKey` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:75` |
 | `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-tree/use-metric-tree.ts:36` |
 | `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-metric-tree/use-metric-tree.ts:76` |
 | `toMetricGroups` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-metrics/hooks/use-layout-metric-groups/use-layout-metric-groups.utilities.ts:12` |
@@ -3563,7 +3563,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useIconName` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/tag-icon/hooks/use-icon-name/use-icon-name.ts:10` |
 | `TagIcon` | 1 | `useIconName` | `projects/caelundas/caelundas-web/src/components/query-bar/components/tag-icon/tag-icon.tsx:22` |
 | `useCallback(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/components/layouts/components/event-glyphs/hooks/use-event-icons/use-event-icons.ts:53` |
-| `getDefaultGrouping` | 1 | `readOptionDepth` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities.ts:180` |
 | `resolveColumns` | 1 | `findColumn` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities.ts:50` |
 | `toSpanningFilter` | 1 | `toDayRule` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-events.utilities.ts:56` |
 | `isGroupedLayout` | 1 | `isMetricLayout` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.utilities.ts:215` |
@@ -3692,7 +3691,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCallback(…)` | 1 | `formatCalendarDate` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-week-edges/use-week-edges.ts:56` |
 | `useDurationSpan` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/components/layouts/hooks/use-duration-span/use-duration-span.ts:20` |
 | `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/components/event-overflow-list/hooks/use-overflow-rows/use-overflow-rows.ts:27` |
-| `anonymous` | 1 | `listGroups` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:58` |
+| `anonymous` | 1 | `listGroups` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:55` |
 | `useMemo(…)` | 1 | `toBlockPlace` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-open-blocks/use-open-blocks.ts:33` |
 | `useMemo(…)` | 1 | `isOpenAt` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-layout-calendar-clusters/hooks/use-open-blocks/use-open-blocks.ts:46` |
 | `useMemo(…)` | 1 | `createTagTree` | `projects/caelundas/caelundas-web/src/components/layouts/components/layout-calendar/layout-calendar.tsx:73` |

@@ -916,6 +916,60 @@ describe("index", () => {
     });
   });
 
+  it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
+    const blockedGroup = encodeURIComponent(
+      JSON.stringify([{ field: "tag:body", tags: ["body_planet_mars"] }]),
+    );
+
+    await renderCalendarRoute(
+      `/?layout=table&layout.date=2026-03-01&group=${blockedGroup}`,
+      {
+        api: {
+          tags: FIXTURE_TAGS.map((tag) =>
+            tag.id === "body_planet_mars"
+              ? { ...tag, hiddenFrom: ["group"] }
+              : tag,
+          ),
+        },
+      },
+    );
+
+    const groupError = await screen.findByTestId(
+      "layout-error",
+      {},
+      BUILDER_WAIT,
+    );
+
+    expect(groupError.textContent).toContain("The events could not be loaded");
+    expect(groupError.textContent).toContain("isGroupable");
+  });
+
+  it("renders LayoutError when a link names a flag-blocked tag in filter", async () => {
+    const blockedFilter = filterLink(
+      "2026-03-01",
+      filterGroup("and", tagRule("body", "is_any_of", ["body_planet_venus"])),
+    );
+
+    await renderCalendarRoute(`${blockedFilter}&layout=table`, {
+      api: {
+        tags: FIXTURE_TAGS.map((tag) =>
+          tag.id === "body_planet_venus"
+            ? { ...tag, hiddenFrom: ["filter", "group"] }
+            : tag,
+        ),
+      },
+    });
+
+    const filterError = await screen.findByTestId(
+      "layout-error",
+      {},
+      BUILDER_WAIT,
+    );
+
+    expect(filterError.textContent).toContain("The events could not be loaded");
+    expect(filterError.textContent).toContain("isFilterable");
+  });
+
   it("keeps the all-day state in the link, and never loads again for it", async () => {
     await renderCalendarRoute(
       `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
@@ -1132,7 +1186,7 @@ describe("index", () => {
       expect(
         [
           ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-        ].some((drawn) => drawn.textContent.includes("No Tags")),
+        ].some((drawn) => drawn.textContent.includes("Other")),
       ).toBe(false);
     });
 
@@ -1500,7 +1554,7 @@ describe("index", () => {
         expect(
           [
             ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-          ].some((drawn) => drawn.textContent.includes("No Tags")),
+          ].some((drawn) => drawn.textContent.includes("Other")),
         ).toBe(true);
       }, BUILDER_WAIT);
 
@@ -1531,7 +1585,7 @@ describe("index", () => {
         expect(
           [
             ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-          ].some((drawn) => drawn.textContent.includes("No Tags")),
+          ].some((drawn) => drawn.textContent.includes("Other")),
         ).toBe(true);
       }, BUILDER_WAIT);
 

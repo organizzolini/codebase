@@ -37,7 +37,7 @@ describe("event group tree utilities", () => {
       ]);
     });
 
-    it("names the events with no key as the table does, last, with no key", () => {
+    it("names the events with no key as Other, last, with no key", () => {
       const keyless = createRecord(
         "none",
         "2026-03-10T10:00:00Z",
@@ -56,7 +56,7 @@ describe("event group tree utilities", () => {
         ),
       ).toStrictEqual([
         { id: "/0:id-Aspect", key: "id-Aspect", label: "Aspect" },
-        { id: "/0:", key: null, label: "No Tags" },
+        { id: "/0:", key: null, label: "Other" },
       ]);
     });
 
