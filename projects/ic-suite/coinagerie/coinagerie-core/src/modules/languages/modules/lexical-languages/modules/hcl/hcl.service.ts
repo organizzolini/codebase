@@ -4,7 +4,7 @@ import { ScannerService } from "../scanner/scanner.service";
 
 import { HCL_EXTENSIONS, HCL_GRAMMAR } from "./hcl.constants";
 
-import type { Language } from "../../languages.types";
+import type { Language } from "../../../../languages.types";
 
 /**
  * Reads the identifiers of an HCL file, such as Terraform configuration.

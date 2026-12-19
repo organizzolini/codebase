@@ -4,7 +4,7 @@ import { ScannerService } from "../scanner/scanner.service";
 
 import { JSON_EXTENSIONS, JSON_GRAMMAR } from "./json.constants";
 
-import type { Language } from "../../languages.types";
+import type { Language } from "../../../../languages.types";
 
 /**
  * Reads the keys of a JSON document.

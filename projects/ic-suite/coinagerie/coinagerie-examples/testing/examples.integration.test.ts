@@ -360,27 +360,6 @@ describe("every example this package ships", () => {
       },
     );
 
-    it.each([
-      ["no-destination", "Found no glossary destination to check"],
-      ["bad-shape", "Rejected the configuration"],
-      ["throwing-words", "the parent glossary is unreadable"],
-      ["empty-fold", "fold must return a non-empty string"],
-    ])("reports %s", async (name, sentence) => {
-      const staged = stage("check-failures");
-
-      const result = await runCoinagerie(staged, [
-        "--config",
-        `${name}.config.ts`,
-        "--check",
-      ]);
-
-      expect(result.exitCode).toBe(1);
-      expect(result.standardError).toContain(sentence);
-      expect(result.standardError).toContain(
-        path.join(staged, `${name}.config.ts`),
-      );
-    });
-
     it("refuses both --check and --write, writing nothing", async () => {
       const staged = stage("check-failures");
       const glossaryPath = path.join(staged, "glossaries", "missing.md");
@@ -398,6 +377,29 @@ describe("every example this package ships", () => {
         "--check and --write cannot be combined",
       );
       expect(fs.readFileSync(glossaryPath, "utf8")).toBe(before);
+    });
+  });
+
+  describe("configuration-failures", () => {
+    it.each([
+      ["no-destination", "Found no glossary destination to check"],
+      ["bad-shape", "Rejected the configuration"],
+      ["throwing-words", "the parent glossary is unreadable"],
+      ["empty-fold", "fold must return a non-empty string"],
+    ])("reports %s", async (name, sentence) => {
+      const staged = stage("configuration-failures");
+
+      const result = await runCoinagerie(staged, [
+        "--config",
+        `${name}.config.ts`,
+        "--check",
+      ]);
+
+      expect(result.exitCode).toBe(1);
+      expect(result.standardError).toContain(sentence);
+      expect(result.standardError).toContain(
+        path.join(staged, `${name}.config.ts`),
+      );
     });
   });
 });

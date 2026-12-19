@@ -4,13 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LanguagesService } from "./languages.service";
-import { CssModule } from "./modules/css/css.module";
-import { HclModule } from "./modules/hcl/hcl.module";
-import { JsonModule } from "./modules/json/json.module";
-import { PythonModule } from "./modules/python/python.module";
-import { ShellModule } from "./modules/shell/shell.module";
-import { SqlModule } from "./modules/sql/sql.module";
-import { TomlModule } from "./modules/toml/toml.module";
+import { LexicalLanguagesModule } from "./modules/lexical-languages/lexical-languages.module";
 import { TypescriptModule } from "./modules/typescript/typescript.module";
 import { YamlModule } from "./modules/yaml/yaml.module";
 
@@ -19,33 +13,13 @@ describe(LanguagesService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(LanguagesService, {
-      imports: [
-        CssModule,
-        HclModule,
-        JsonModule,
-        PythonModule,
-        ShellModule,
-        SqlModule,
-        TomlModule,
-        TypescriptModule,
-        YamlModule,
-      ],
+      imports: [LexicalLanguagesModule, TypescriptModule, YamlModule],
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LanguagesService, {
-      imports: [
-        CssModule,
-        HclModule,
-        JsonModule,
-        PythonModule,
-        ShellModule,
-        SqlModule,
-        TomlModule,
-        TypescriptModule,
-        YamlModule,
-      ],
+      imports: [LexicalLanguagesModule, TypescriptModule, YamlModule],
     });
 
     expect(instance).toBeInstanceOf(LanguagesService);
@@ -107,13 +81,10 @@ describe(LanguagesService, () => {
 
   describe("languagesService when its dependencies are not yet defined", () => {
     const DEPENDENCIES = [
-      ["./modules/css/css.service", "CssService"],
-      ["./modules/hcl/hcl.service", "HclService"],
-      ["./modules/json/json.service", "JsonService"],
-      ["./modules/python/python.service", "PythonService"],
-      ["./modules/shell/shell.service", "ShellService"],
-      ["./modules/sql/sql.service", "SqlService"],
-      ["./modules/toml/toml.service", "TomlService"],
+      [
+        "./modules/lexical-languages/lexical-languages.service",
+        "LexicalLanguagesService",
+      ],
       ["./modules/typescript/typescript.service", "TypescriptService"],
       ["./modules/yaml/yaml.service", "YamlService"],
     ] as const;

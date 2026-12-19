@@ -4,7 +4,7 @@ import { ScannerService } from "../scanner/scanner.service";
 
 import { CSS_EXTENSIONS, CSS_GRAMMAR } from "./css.constants";
 
-import type { Language } from "../../languages.types";
+import type { Language } from "../../../../languages.types";
 
 /**
  * Reads the identifiers of a CSS stylesheet.

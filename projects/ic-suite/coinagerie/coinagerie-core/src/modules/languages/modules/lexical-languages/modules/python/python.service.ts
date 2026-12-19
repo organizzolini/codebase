@@ -4,7 +4,7 @@ import { ScannerService } from "../scanner/scanner.service";
 
 import { PYTHON_EXTENSIONS, PYTHON_GRAMMAR } from "./python.constants";
 
-import type { Language } from "../../languages.types";
+import type { Language } from "../../../../languages.types";
 
 /**
  * Reads the identifiers of a Python file.

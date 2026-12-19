@@ -4,7 +4,7 @@ import { ScannerService } from "../scanner/scanner.service";
 
 import { SQL_EXTENSIONS, SQL_GRAMMAR } from "./sql.constants";
 
-import type { Language } from "../../languages.types";
+import type { Language } from "../../../../languages.types";
 
 /**
  * Reads the identifiers of a SQL script.
