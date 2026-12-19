@@ -105,7 +105,13 @@ export class GroupableService {
       tags = [];
 
       for (const tag of level.tags) {
-        tags.push(this.isTimeEntry(tag) ? tag : (index.idByKey.get(tag) ?? ""));
+        const id = index.idByKey.get(tag);
+
+        if (id === undefined) {
+          tags.push(this.isTimeEntry(tag) ? tag : "");
+        } else {
+          tags.push(id);
+        }
       }
     }
 
@@ -151,42 +157,26 @@ export class GroupableService {
   }
 
   /**
-   * Resolves tag keys to ids and rejects levels or colorBy kept out by isGroupable.
+   * Resolves tag keys to ids and rejects levels kept out by isGroupable.
    */
   public sanitize(
     index: TagIndex,
     levels: null | readonly EventGroupLevelInput[] | undefined,
-    colorBy?: EventGroupLevelInput | null,
   ): {
-    colorBy: EventGroupLevelInput | null;
     levels: EventGroupLevelInput[] | null | undefined;
   } {
-    if (
-      (levels === null || levels === undefined) &&
-      (colorBy === null || colorBy === undefined)
-    ) {
-      return { colorBy: null, levels };
+    if (levels === null || levels === undefined) {
+      return { levels };
     }
 
     const blocked = this.tagsService.findBlocked(index, "group");
-    const resolvedColor =
-      colorBy === null || colorBy === undefined
-        ? colorBy
-        : this.resolveLevel(colorBy, index);
-    let resolvedLevels: EventGroupLevelInput[] | null | undefined;
+    const resolvedLevels: EventGroupLevelInput[] = [];
 
-    if (levels === null || levels === undefined) {
-      resolvedLevels = levels;
-    } else {
-      resolvedLevels = [];
-
-      for (const level of levels) {
-        resolvedLevels.push(this.resolveLevel(level, index));
-      }
+    for (const level of levels) {
+      resolvedLevels.push(this.resolveLevel(level, index));
     }
 
     return {
-      colorBy: this.keepLevel(resolvedColor, blocked, index.keyById) ?? null,
       levels: this.sanitizeLevels(resolvedLevels, blocked, index.keyById),
     };
   }

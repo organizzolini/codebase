@@ -8,10 +8,10 @@ import {
   seedFilterTags,
   startEventsApplication,
   tagCalendarEvent,
-} from "../../../testing/events-application";
-import { tagRepository } from "../../../testing/tags/tag-repository";
+} from "../../../../../testing/events-application";
+import { tagRepository } from "../../../../../testing/tags/tag-repository";
 
-import type { EventsApplication } from "../../../testing/events-application";
+import type { EventsApplication } from "../../../../../testing/events-application";
 import type { Tag } from "@codebase/caelundas-db";
 
 /** Full GraphQL shape of one EventTagRoot. */

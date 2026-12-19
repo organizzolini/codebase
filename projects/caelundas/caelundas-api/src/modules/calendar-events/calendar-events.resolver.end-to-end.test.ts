@@ -561,12 +561,12 @@ describe(
     it("counts a multi-tag event in both groups and resolves Other for a multi-entry grouping level", async () => {
       expect.hasAssertions();
 
-      const mayRule = {
+      const dateRule = {
         field: "date",
         operator: "BETWEEN",
         values: ["2026-05-01", "2026-05-31"],
       };
-      const conjunction = await insertCalendarEvent(application.database, {
+      const conjunctEvent = await insertCalendarEvent(application.database, {
         end: "2026-05-10T11:00:00.000Z",
         name: "Mars Conjunct Venus",
         start: "2026-05-10T10:00:00.000Z",
@@ -587,7 +587,7 @@ describe(
         const [byPlanet, openMars, openVenus, multiEntry, openOther] =
           await Promise.all([
             read({
-              filtering: [mayRule],
+              filtering: [dateRule],
               grouping: [["body_planet"]],
               selection: [{ metric: "events" }],
               sorting: [
@@ -596,20 +596,20 @@ describe(
             }),
             read({
               filtering: [
-                mayRule,
+                dateRule,
                 { operator: "HAS_ANY_OF", values: ["body_planet_mars"] },
               ],
               selection: [{ metric: "events" }],
             }),
             read({
               filtering: [
-                mayRule,
+                dateRule,
                 { operator: "HAS_ANY_OF", values: ["body_planet_venus"] },
               ],
               selection: [{ metric: "events" }],
             }),
             read({
-              filtering: [mayRule],
+              filtering: [dateRule],
               grouping: [["body_planet_mars", "body_planet_venus"]],
               selection: [{ metric: "events" }],
               sorting: [
@@ -618,7 +618,7 @@ describe(
             }),
             read({
               filtering: [
-                mayRule,
+                dateRule,
                 {
                   negated: true,
                   operator: "HAS_ANY_OF",
@@ -682,7 +682,7 @@ describe(
       } finally {
         await application.database
           .repository(CalendarEvent)
-          .delete([conjunction.id, jupiterEvent.id]);
+          .delete([conjunctEvent.id, jupiterEvent.id]);
         await refreshTagViews(application.database);
       }
     });

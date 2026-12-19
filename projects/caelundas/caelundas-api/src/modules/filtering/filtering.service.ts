@@ -175,34 +175,6 @@ export class FilteringService {
   }
 
   /**
-   * The filter with its date facet moved to other days; unchanged when it has none.
-   */
-  public moveDateRange(
-    filter: EventFilterGroup | null,
-    range: DateRange,
-  ): EventFilterGroup | null {
-    if (filter === null || this.readDateRange(filter) === null) {
-      return filter;
-    }
-
-    let moved = false;
-    const rules = filter.rules.map((rule) => {
-      const isDate =
-        !moved &&
-        !rule.negated &&
-        rule.operator === CALENDAR_OPERATORS.between &&
-        rule.path.join(".") === CALENDAR_FIELD_IDS.date &&
-        this.valuesService.readDateRange(rule.values) !== null;
-
-      moved ||= isDate;
-
-      return isDate ? { ...rule, values: [...range] } : rule;
-    });
-
-    return { ...filter, rules };
-  }
-
-  /**
    * Validates a query's filter: `null` for none, a `ZodError` for a
    * malformed one.
    */

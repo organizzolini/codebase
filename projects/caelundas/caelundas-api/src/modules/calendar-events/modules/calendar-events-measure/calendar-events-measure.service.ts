@@ -11,12 +11,13 @@ import {
   TAG_PREFIX,
 } from "../../../grouping/grouping.constants";
 import { MeasureRegistryService } from "../../../metrics/modules/measures/modules/measure-registry/measure-registry.service";
-import { MetricsRowsService } from "../../../metrics/modules/metrics-rows/metrics-rows.service";
 import {
   COLUMN_METRIC_PREFIX,
   DEFAULT_TIMEZONE,
   TAG_METRIC_PREFIX,
 } from "../../calendar-events.constants";
+
+import { ZonedDaysService } from "./modules/zoned-days/zoned-days.service";
 
 import type { EventRecord } from "../../../events/events.types";
 import type { TagRanks } from "../../../events/modules/sorting/sorting.types";
@@ -44,8 +45,8 @@ export class CalendarEventsMeasureService {
 
   constructor(
     private readonly registry: MeasureRegistryService,
-    private readonly rowsService: MetricsRowsService,
     private readonly sortingService: SortingService,
+    private readonly zonedDaysService: ZonedDaysService,
   ) {}
 
   // 🔐 Private Fields
@@ -65,9 +66,12 @@ export class CalendarEventsMeasureService {
       timezone: string;
     }>,
   ): MeasuredSpan {
-    const rawStart = this.rowsService.readZonedStart(days[0], options.timezone);
-    const rawEnd = this.rowsService.readZonedStart(
-      this.rowsService.shiftDay(days[1], 1),
+    const rawStart = this.zonedDaysService.readZonedStart(
+      days[0],
+      options.timezone,
+    );
+    const rawEnd = this.zonedDaysService.readZonedStart(
+      this.zonedDaysService.shiftDay(days[1], 1),
       options.timezone,
     );
 
@@ -336,9 +340,9 @@ export class CalendarEventsMeasureService {
    * Converts a local date range to an epoch-millisecond span.
    */
   private toSpan(dates: DateRange, timezone: string): MeasuredSpan {
-    const start = this.rowsService.readZonedStart(dates[0], timezone);
-    const end = this.rowsService.readZonedStart(
-      this.rowsService.shiftDay(dates[1], 1),
+    const start = this.zonedDaysService.readZonedStart(dates[0], timezone);
+    const end = this.zonedDaysService.readZonedStart(
+      this.zonedDaysService.shiftDay(dates[1], 1),
       timezone,
     );
 

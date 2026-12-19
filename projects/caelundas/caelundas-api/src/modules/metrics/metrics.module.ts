@@ -2,15 +2,14 @@ import { Module } from "@nestjs/common";
 
 import { MetricsResolver } from "./metrics.resolver";
 import { MeasuresModule } from "./modules/measures/measures.module";
-import { MetricsRowsModule } from "./modules/metrics-rows/metrics-rows.module";
 
 /**
- * Metrics module: serves the metric catalog and provides measures and row helpers.
+ * Metrics module: serves the metric catalog and provides measures.
  */
 @Module({
   controllers: [],
-  exports: [MeasuresModule, MetricsRowsModule],
-  imports: [MeasuresModule, MetricsRowsModule],
+  exports: [MeasuresModule],
+  imports: [MeasuresModule],
   providers: [MetricsResolver],
 })
 export class MetricsModule {}

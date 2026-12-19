@@ -39,11 +39,9 @@ describe(GroupableService, () => {
     const { index, service } = await build([]);
 
     expect(service.sanitize(index, undefined)).toStrictEqual({
-      colorBy: null,
       levels: undefined,
     });
-    expect(service.sanitize(index, null, null)).toStrictEqual({
-      colorBy: null,
+    expect(service.sanitize(index, null)).toStrictEqual({
       levels: null,
     });
   });
@@ -70,32 +68,27 @@ describe(GroupableService, () => {
     ]);
 
     expect(
-      service.sanitize(
-        index,
-        [
-          { field: "tag:root", parent: "root_kept" },
-          { field: "tag:root", parent: "sign_zodiac_nowhere" },
-          { depth: 2, field: "tag:*" },
-          { field: "day" },
-          {
-            field: "month",
-            tags: [
-              "month_2026_03",
-              "end_month_2026_04",
-              "end-month",
-              "during-day",
-            ],
-          },
-          {
-            field: "tag:root",
-            tags: ["root_kept", "sign_zodiac_nowhere"],
-          },
-          { field: "tag:no-group", tags: ["root_kept"] },
-        ],
+      service.sanitize(index, [
         { field: "tag:root", parent: "root_kept" },
-      ),
+        { field: "tag:root", parent: "sign_zodiac_nowhere" },
+        { depth: 2, field: "tag:*" },
+        { field: "day" },
+        {
+          field: "month",
+          tags: [
+            "month_2026_03",
+            "end_month_2026_04",
+            "end-month",
+            "during-day",
+          ],
+        },
+        {
+          field: "tag:root",
+          tags: ["root_kept", "sign_zodiac_nowhere"],
+        },
+        { field: "tag:no-group", tags: ["root_kept"] },
+      ]),
     ).toStrictEqual({
-      colorBy: { field: `tag:${rootId}`, parent: keptId },
       levels: [
         { field: `tag:${rootId}`, parent: keptId },
         { field: `tag:${rootId}`, parent: "" },
@@ -116,7 +109,7 @@ describe(GroupableService, () => {
     });
   });
 
-  it("rejects a level or colorBy naming a tag the isGroupable flag keeps out, naming its key", async () => {
+  it("rejects a level naming a tag the isGroupable flag keeps out, naming its key", async () => {
     expect.hasAssertions();
 
     const rootId = "0199b1a0-0000-7000-8000-000000000010";
@@ -148,9 +141,40 @@ describe(GroupableService, () => {
         { field: "tag:root", tags: ["no-group", "root_kept"] },
       ]),
     ).toThrow(/no-group.*isGroupable/u);
+  });
+
+  it("resolves stored tags starting with a time prefix before checking time entries", async () => {
+    expect.hasAssertions();
+
+    const blockedSolsticeId = "0199b1a0-0000-7000-8000-000000000020";
+    const allowedSolsticeId = "0199b1a0-0000-7000-8000-000000000021";
+    const { index: blockedIndex, service: blockedService } = await build([
+      {
+        flags: { isGroupable: false },
+        id: blockedSolsticeId,
+        key: "day_solstice",
+        name: "Day Solstice",
+      },
+    ]);
+    const { index: allowedIndex, service: allowedService } = await build([
+      {
+        flags: { isGroupable: true },
+        id: allowedSolsticeId,
+        key: "day_solstice",
+        name: "Day Solstice",
+      },
+    ]);
+
     expect(() =>
-      service.sanitize(index, null, { field: "tag:root", parent: "no-group" }),
-    ).toThrow(/no-group.*isGroupable/u);
+      blockedService.sanitize(blockedIndex, [
+        { field: "tag:*", tags: ["day_solstice"] },
+      ]),
+    ).toThrow(/day_solstice.*isGroupable/u);
+    expect(
+      allowedService.sanitize(allowedIndex, [
+        { field: "tag:*", tags: ["day_solstice"] },
+      ]).levels,
+    ).toStrictEqual([{ field: "tag:*", tags: [allowedSolsticeId] }]);
   });
 
   describe("level filtering", () => {

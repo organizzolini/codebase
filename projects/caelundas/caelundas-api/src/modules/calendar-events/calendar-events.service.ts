@@ -8,12 +8,18 @@ import { GroupingService } from "../grouping/grouping.service";
 import { MeasuresService } from "../metrics/modules/measures/measures.service";
 import { TagsService } from "../tags/tags.service";
 
-import { DEFAULT_TIMEZONE } from "./calendar-events.constants";
+import {
+  DATASET_SUMMARY_METRIC_SLUGS,
+  DEFAULT_TIMEZONE,
+} from "./calendar-events.constants";
 import { CalendarEventsInputService } from "./modules/calendar-events-input/calendar-events-input.service";
 import { CalendarEventsMeasureService } from "./modules/calendar-events-measure/calendar-events-measure.service";
 
-import type { EventRecord } from "../events/events.types";
-import type { MetricCatalog } from "../metrics/modules/measures/measures.types";
+import type { DatasetSummary, EventRecord } from "../events/events.types";
+import type {
+  CatalogMetric,
+  MetricCatalog,
+} from "../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../tags/tags.types";
 import type {
   CalendarEventsAnswer,
@@ -43,6 +49,10 @@ export class CalendarEventsService {
   ) {}
 
   // 🔐 Private Fields
+
+  private readonly datasetSummaryMetrics = new Set<string>(
+    DATASET_SUMMARY_METRIC_SLUGS,
+  );
 
   // 🔑 Public Fields
 
@@ -121,24 +131,38 @@ export class CalendarEventsService {
   }
 
   /**
-   * Loads the tag index, metric catalog and dataset timezone once.
+   * Whether a query asks only for unfiltered dataset span metrics on page 1 with limit 1.
+   */
+  private canSummarizeDataset(parsed: ParsedCalendarEventsInput): boolean {
+    return (
+      !parsed.grouped &&
+      parsed.dates === null &&
+      parsed.filter === null &&
+      parsed.sort.eventLevels.length === 0 &&
+      parsed.page.page === 1 &&
+      parsed.page.limit === 1 &&
+      parsed.selection.columns.length === 0 &&
+      parsed.selection.tags.length === 0 &&
+      parsed.selection.metrics.length > 0 &&
+      parsed.selection.metrics.every((metric) =>
+        this.datasetSummaryMetrics.has(metric.slug),
+      )
+    );
+  }
+
+  /**
+   * Loads the tag index and metric catalog once.
    */
   private async loadContext(): Promise<{
     catalog: MetricCatalog;
     index: TagIndex;
-    timezone: string;
   }> {
-    const [index, catalog, dataset] = await Promise.all([
+    const [index, catalog] = await Promise.all([
       this.tagsService.index(),
       this.measuresService.getCatalog(),
-      this.eventsService.describeDataset(),
     ]);
 
-    return {
-      catalog,
-      index,
-      timezone: dataset?.timezone ?? DEFAULT_TIMEZONE,
-    };
+    return { catalog, index };
   }
 
   /**
@@ -159,15 +183,62 @@ export class CalendarEventsService {
       : found;
   }
 
-  // 🌎 Public Methods
+  /**
+   * Answers an unfiltered dataset-span query in SQL without loading all events.
+   */
+  private async readDatasetSummary(
+    parsed: ParsedCalendarEventsInput,
+    index: TagIndex,
+  ): Promise<CalendarEventsAnswer> {
+    const summary = await this.eventsService.summarizeDataset();
+
+    if (summary === null) {
+      return {
+        eventPage: {
+          nodes: [],
+          pageInfo: { count: 1, limit: parsed.page.limit, page: 1 },
+          totalCount: 0,
+        },
+        groupPage: null,
+        timezone: DEFAULT_TIMEZONE,
+        values: this.summarizeMetricValues(parsed.selection.metrics, null),
+      };
+    }
+
+    const first = await this.eventsService.findFirstEvents(
+      parsed.page.limit,
+      index,
+    );
+
+    return {
+      eventPage: {
+        nodes: this.selectionService.apply(
+          first,
+          parsed.selection.eventSelection,
+        ),
+        pageInfo: {
+          count: Math.max(1, Math.ceil(summary.count / parsed.page.limit)),
+          limit: parsed.page.limit,
+          page: 1,
+        },
+        totalCount: summary.count,
+      },
+      groupPage: null,
+      timezone: summary.timezone,
+      values: this.summarizeMetricValues(parsed.selection.metrics, summary),
+    };
+  }
 
   /**
-   * Evaluates one calendarEvents query and returns its paged groups or events.
+   * Evaluates a full calendarEvents query by loading matching events.
    */
-  public async read(input: CalendarEventsInput): Promise<CalendarEventsAnswer> {
-    const { catalog, index, timezone } = await this.loadContext();
-    const parsed = this.inputService.parse(input, index, catalog);
+  private async readEvents(
+    parsed: ParsedCalendarEventsInput,
+    context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
+  ): Promise<CalendarEventsAnswer> {
+    const { catalog, index } = context;
     const events = await this.loadEvents(parsed, index);
+    const timezone = await this.resolveTimezone(events);
     const spanInfo = this.measureService.resolveSpan(
       parsed.overlapDates,
       events,
@@ -199,5 +270,72 @@ export class CalendarEventsService {
           timezone,
           values,
         };
+  }
+
+  /**
+   * Reads the timezone from loaded events first, querying dataset metadata only when empty.
+   */
+  private async resolveTimezone(
+    events: readonly EventRecord[],
+  ): Promise<string> {
+    const loaded = events[0]?.timezone;
+
+    if (loaded !== undefined) {
+      return loaded;
+    }
+
+    const dataset = await this.eventsService.describeDataset();
+
+    return dataset?.timezone ?? DEFAULT_TIMEZONE;
+  }
+
+  /**
+   * Maps SQL dataset summary fields to selected metric values.
+   */
+  private summarizeMetricValues(
+    metrics: readonly CatalogMetric[],
+    summary: DatasetSummary | null,
+  ): CalendarEventsAnswer["values"] {
+    return metrics.map((metric) => {
+      if (metric.slug === "events") {
+        return {
+          metric: metric.slug,
+          previous: null,
+          value: summary?.count ?? 0,
+        };
+      }
+
+      if (metric.slug === "first-start") {
+        return {
+          metric: metric.slug,
+          previous: null,
+          value: summary === null ? null : summary.firstStart.getTime(),
+        };
+      }
+
+      return {
+        metric: metric.slug,
+        previous: null,
+        value: summary === null ? null : summary.lastStart.getTime(),
+      };
+    });
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Evaluates one calendarEvents query and returns its paged groups or events.
+   */
+  public async read(input: CalendarEventsInput): Promise<CalendarEventsAnswer> {
+    const context = await this.loadContext();
+    const parsed = this.inputService.parse(
+      input,
+      context.index,
+      context.catalog,
+    );
+
+    return this.canSummarizeDataset(parsed)
+      ? this.readDatasetSummary(parsed, context.index)
+      : this.readEvents(parsed, context);
   }
 }

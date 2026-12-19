@@ -6,6 +6,7 @@ import { createEventRecord } from "../../../testing/event-record";
 import { createTagIndex } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
@@ -179,7 +180,10 @@ describe(GroupingService, () => {
       const index = await INDEX;
       const values = new EventFilterValuesService();
       const filtering = new FilteringService(
-        new EventFilterCalendarFieldsService(values),
+        new EventFilterCalendarFieldsService(
+          new EventFilterTimeKeysService(values),
+          values,
+        ),
         new EventFilterNumbersService(values),
         values,
       );
@@ -577,7 +581,10 @@ describe(GroupingService, () => {
       ]);
       const values = new EventFilterValuesService();
       const filtering = new FilteringService(
-        new EventFilterCalendarFieldsService(values),
+        new EventFilterCalendarFieldsService(
+          new EventFilterTimeKeysService(values),
+          values,
+        ),
         new EventFilterNumbersService(values),
         values,
       );
@@ -744,13 +751,12 @@ describe(GroupingService, () => {
       expect(service.parse(undefined)).toStrictEqual([]);
     });
 
-    it("fills the optional parts and puts the color level after the grouping", () => {
+    it("fills the optional parts of each grouping level", () => {
       expect.hasAssertions();
 
       expect(
         service.parse({
-          colorBy: { depth: 2, field: `tag:${ROOT}` },
-          levels: [{ field: "year" }],
+          levels: [{ field: "year" }, { depth: 2, field: `tag:${ROOT}` }],
         }),
       ).toStrictEqual([
         { field: "year", tags: [] },
@@ -758,16 +764,16 @@ describe(GroupingService, () => {
       ]);
     });
 
-    it("allows up to the most levels of grouping, and one more for the color", () => {
+    it("allows up to the most levels of grouping and rejects more", () => {
       expect.hasAssertions();
 
       const most = Array.from({ length: MAXIMUM_GROUP_LEVELS }, () => ({
         field: "year",
       }));
 
-      expect(
-        service.parse({ colorBy: { field: "hour" }, levels: most }),
-      ).toHaveLength(MAXIMUM_GROUP_LEVELS + 1);
+      expect(service.parse({ levels: most })).toHaveLength(
+        MAXIMUM_GROUP_LEVELS,
+      );
       expect(() =>
         service.parse({ levels: [...most, { field: "hour" }] }),
       ).toThrow("too_big");

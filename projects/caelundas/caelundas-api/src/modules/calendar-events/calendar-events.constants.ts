@@ -5,6 +5,13 @@
 /** Zone used when the dataset holds no event. */
 export const DEFAULT_TIMEZONE = "UTC";
 
+/** Metric slugs answered directly by the SQL dataset summary path. */
+export const DATASET_SUMMARY_METRIC_SLUGS = [
+  "events",
+  "first-start",
+  "last-start",
+] as const;
+
 /** Prefix for column distinct-value metrics on groups. */
 export const COLUMN_METRIC_PREFIX = "column:";
 

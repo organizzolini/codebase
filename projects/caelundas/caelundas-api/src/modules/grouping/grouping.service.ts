@@ -334,13 +334,12 @@ export class GroupingService {
   }
 
   /**
-   * Validates a grouping and appends the color level last. Throws a `ZodError`
-   * for more than three levels.
+   * Validates a grouping. Throws a `ZodError` for more than the maximum levels.
    */
   public parse(grouping: unknown): EventGroupLevel[] {
-    const { colorBy, levels } = eventGroupingSchema.parse(grouping ?? {});
+    const { levels } = eventGroupingSchema.parse(grouping ?? {});
 
-    return colorBy === undefined ? levels : [...levels, colorBy];
+    return levels;
   }
 
   /**

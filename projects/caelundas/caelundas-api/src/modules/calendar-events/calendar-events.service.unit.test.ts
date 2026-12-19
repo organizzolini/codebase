@@ -21,6 +21,7 @@ import { SortingOrderService } from "../events/modules/sorting/modules/sorting-o
 import { SortingService } from "../events/modules/sorting/sorting.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { FilterOperator } from "../filtering/modules/filterable/event-filter-rule.entities";
@@ -32,13 +33,13 @@ import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/gro
 import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { MeasuresService } from "../metrics/modules/measures/measures.service";
 import { MeasureRegistryService } from "../metrics/modules/measures/modules/measure-registry/measure-registry.service";
-import { MetricsRowsService } from "../metrics/modules/metrics-rows/metrics-rows.service";
 import { TagsService } from "../tags/tags.service";
 
 import { CalendarEventsService } from "./calendar-events.service";
 import { CalendarEventsInputService } from "./modules/calendar-events-input/calendar-events-input.service";
 import { CalendarEventsFilterService } from "./modules/calendar-events-input/modules/calendar-events-filter/calendar-events-filter.service";
 import { CalendarEventsMeasureService } from "./modules/calendar-events-measure/calendar-events-measure.service";
+import { ZonedDaysService } from "./modules/calendar-events-measure/modules/zoned-days/zoned-days.service";
 
 import type { TagSpec } from "../../../testing/tags/tag-index";
 import type { EventRecord } from "../events/events.types";
@@ -62,6 +63,7 @@ async function createProviders(): Promise<Provider[]> {
     CalendarEventsMeasureService,
     EventFilterValuesService,
     EventFilterNumbersService,
+    EventFilterTimeKeysService,
     EventFilterCalendarFieldsService,
     FilterableService,
     FilteringService,
@@ -72,11 +74,11 @@ async function createProviders(): Promise<Provider[]> {
     GroupingTreeService,
     GroupingService,
     MeasureRegistryService,
-    MetricsRowsService,
     PaginationService,
     SelectionService,
     SortingOrderService,
     SortingService,
+    ZonedDaysService,
     {
       provide: EventsService,
       useValue: {
@@ -207,6 +209,7 @@ describe(CalendarEventsService, () => {
           CalendarEventsMeasureService,
           EventFilterValuesService,
           EventFilterNumbersService,
+          EventFilterTimeKeysService,
           EventFilterCalendarFieldsService,
           FilterableService,
           FilteringService,
@@ -217,11 +220,11 @@ describe(CalendarEventsService, () => {
           GroupingTreeService,
           GroupingService,
           MeasureRegistryService,
-          MetricsRowsService,
           PaginationService,
           SelectionService,
           SortingOrderService,
           SortingService,
+          ZonedDaysService,
           {
             provide: EventsService,
             useValue: {
@@ -374,6 +377,7 @@ describe(CalendarEventsService, () => {
           CalendarEventsMeasureService,
           EventFilterValuesService,
           EventFilterNumbersService,
+          EventFilterTimeKeysService,
           EventFilterCalendarFieldsService,
           FilterableService,
           FilteringService,
@@ -384,11 +388,11 @@ describe(CalendarEventsService, () => {
           GroupingTreeService,
           GroupingService,
           MeasureRegistryService,
-          MetricsRowsService,
           PaginationService,
           SelectionService,
           SortingOrderService,
           SortingService,
+          ZonedDaysService,
           {
             provide: EventsService,
             useValue: {
@@ -521,5 +525,158 @@ describe(CalendarEventsService, () => {
       "cross",
       "mars-e",
     ]);
+  });
+
+  it("reads timezone from loaded events without calling describeDataset when events are present", async () => {
+    expect.hasAssertions();
+
+    const describeDataset = vi
+      .fn<() => Promise<{ timezone: string }>>()
+      .mockResolvedValue({ timezone: "America/New_York" });
+    const loaded = createEventRecord({
+      id: "e1",
+      name: "Equinox",
+      timezone: "America/New_York",
+    });
+    const baseProviders = await createProviders();
+    const providers = baseProviders.map((provider) =>
+      typeof provider === "object" &&
+      "provide" in provider &&
+      provider.provide === EventsService
+        ? {
+            provide: EventsService,
+            useValue: {
+              describeDataset,
+              findEvents: vi
+                .fn<() => Promise<EventRecord[]>>()
+                .mockResolvedValue([loaded]),
+              findFirstEvents: vi
+                .fn<() => Promise<EventRecord[]>>()
+                .mockResolvedValue([]),
+              orderEvents: vi.fn<() => EventRecord[]>().mockReturnValue([]),
+              rankFacets: vi.fn<() => never[]>().mockReturnValue([]),
+              summarizeDataset: vi
+                .fn<() => Promise<null>>()
+                .mockResolvedValue(null),
+            },
+          }
+        : provider,
+    );
+    const { instance: service } = await buildTestingModule(
+      CalendarEventsService,
+      { providers },
+    );
+
+    const answer = await service.read({});
+
+    expect(answer.timezone).toBe("America/New_York");
+    expect(describeDataset).not.toHaveBeenCalled();
+  });
+
+  it("answers unfiltered dataset-span queries via SQL without calling findEvents", async () => {
+    expect.hasAssertions();
+
+    const firstStart = new Date("2026-01-01T00:00:00.000Z");
+    const lastStart = new Date("2026-12-31T23:00:00.000Z");
+    const firstEvent = createEventRecord({
+      id: "first",
+      name: "New Year",
+      start: firstStart,
+      timezone: "America/New_York",
+    });
+    const findEvents = vi
+      .fn<() => Promise<EventRecord[]>>()
+      .mockResolvedValue([]);
+    const findFirstEvents = vi
+      .fn<() => Promise<EventRecord[]>>()
+      .mockResolvedValue([firstEvent]);
+    const summarizeDataset = vi
+      .fn<
+        () => Promise<null | {
+          count: number;
+          firstStart: Date;
+          lastStart: Date;
+          timezone: string;
+        }>
+      >()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        count: 125_000,
+        firstStart,
+        lastStart,
+        timezone: "America/New_York",
+      });
+    const baseProviders = await createProviders();
+    const providers = baseProviders.map((provider) =>
+      typeof provider === "object" &&
+      "provide" in provider &&
+      provider.provide === EventsService
+        ? {
+            provide: EventsService,
+            useValue: {
+              describeDataset: vi
+                .fn<() => Promise<null>>()
+                .mockResolvedValue(null),
+              findEvents,
+              findFirstEvents,
+              orderEvents: vi.fn<() => EventRecord[]>().mockReturnValue([]),
+              rankFacets: vi.fn<() => never[]>().mockReturnValue([]),
+              summarizeDataset,
+            },
+          }
+        : provider,
+    );
+    const { instance: service } = await buildTestingModule(
+      CalendarEventsService,
+      { providers },
+    );
+    const input = {
+      pagination: { limit: 1, page: 1 },
+      selection: [
+        { metric: "events" },
+        { metric: "first-start" },
+        { metric: "last-start" },
+      ],
+    };
+
+    const emptyAnswer = await service.read(input);
+
+    expect(emptyAnswer).toStrictEqual({
+      eventPage: {
+        nodes: [],
+        pageInfo: { count: 1, limit: 1, page: 1 },
+        totalCount: 0,
+      },
+      groupPage: null,
+      timezone: "UTC",
+      values: [
+        { metric: "events", previous: null, value: 0 },
+        { metric: "first-start", previous: null, value: null },
+        { metric: "last-start", previous: null, value: null },
+      ],
+    });
+    expect(findFirstEvents).not.toHaveBeenCalled();
+
+    const populatedAnswer = await service.read(input);
+
+    expect(populatedAnswer).toStrictEqual({
+      eventPage: {
+        nodes: [firstEvent],
+        pageInfo: { count: 125_000, limit: 1, page: 1 },
+        totalCount: 125_000,
+      },
+      groupPage: null,
+      timezone: "America/New_York",
+      values: [
+        { metric: "events", previous: null, value: 125_000 },
+        { metric: "first-start", previous: null, value: firstStart.getTime() },
+        { metric: "last-start", previous: null, value: lastStart.getTime() },
+      ],
+    });
+    expect(findFirstEvents).toHaveBeenCalledExactlyOnceWith(
+      1,
+      expect.any(Object),
+    );
+    expect(findEvents).not.toHaveBeenCalled();
   });
 });

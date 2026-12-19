@@ -6,11 +6,14 @@ import { createEventRecord } from "../../../../../testing/event-record";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
 import { EventFilterCalendarFieldsService } from "./event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 
 import type { EventFilterRule } from "../../filtering.types";
 
+const valuesService = new EventFilterValuesService();
 const service = new EventFilterCalendarFieldsService(
-  new EventFilterValuesService(),
+  new EventFilterTimeKeysService(valuesService),
+  valuesService,
 );
 
 /** A rule on a field, the negation off. */
@@ -28,7 +31,7 @@ describe(EventFilterCalendarFieldsService, () => {
 
     const { instance } = await buildTestingModule(
       EventFilterCalendarFieldsService,
-      { providers: [EventFilterValuesService] },
+      { providers: [EventFilterTimeKeysService, EventFilterValuesService] },
     );
 
     expect(instance).toBeInstanceOf(EventFilterCalendarFieldsService);

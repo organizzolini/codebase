@@ -7,6 +7,7 @@ import { createTagIndex } from "../../../testing/tags/tag-index";
 
 import { FilteringService } from "./filtering.service";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "./modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
@@ -16,7 +17,10 @@ import type { EventFilterGroup, EventFilterRule } from "./filtering.types";
 
 const values = new EventFilterValuesService();
 const service = new FilteringService(
-  new EventFilterCalendarFieldsService(values),
+  new EventFilterCalendarFieldsService(
+    new EventFilterTimeKeysService(values),
+    values,
+  ),
   new EventFilterNumbersService(values),
   values,
 );
@@ -99,6 +103,7 @@ describe(FilteringService, () => {
       providers: [
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
+        EventFilterTimeKeysService,
         EventFilterValuesService,
       ],
     });
@@ -562,7 +567,7 @@ describe(FilteringService, () => {
       ).toBeNull();
     });
 
-    it("reads none from time-key-only rules so moveDateRange and metrics require an explicit date rule", () => {
+    it("reads none from time-key-only rules so explicit date queries require a date rule", () => {
       expect.hasAssertions();
 
       expect(
@@ -731,43 +736,6 @@ describe(FilteringService, () => {
         ),
       ).toBeNull();
       expect(service.readOverlapDateRange(null)).toBeNull();
-    });
-  });
-
-  describe("moveDateRange", () => {
-    it("swaps the days of the date rule and leaves the rest", () => {
-      expect.hasAssertions();
-
-      const text = rule("text", "contains", ["a"]);
-      const filter = group("and", [
-        text,
-        rule("date", "between", ["2026-03-02", "2026-03-09"]),
-        rule("date", "between", ["2026-04-02", "2026-04-09"]),
-      ]);
-
-      expect(
-        service.moveDateRange(filter, ["2026-02-23", "2026-03-02"]),
-      ).toStrictEqual({
-        ...filter,
-        rules: [
-          text,
-          rule("date", "between", ["2026-02-23", "2026-03-02"]),
-          rule("date", "between", ["2026-04-02", "2026-04-09"]),
-        ],
-      });
-    });
-
-    it("returns a filter with no date rule as it is", () => {
-      expect.hasAssertions();
-
-      const filter = group("and", [rule("text", "contains", ["a"])]);
-
-      expect(
-        service.moveDateRange(null, ["2026-02-23", "2026-03-02"]),
-      ).toBeNull();
-      expect(service.moveDateRange(filter, ["2026-02-23", "2026-03-02"])).toBe(
-        filter,
-      );
     });
   });
 

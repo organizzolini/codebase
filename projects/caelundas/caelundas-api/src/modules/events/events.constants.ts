@@ -8,12 +8,6 @@ import type { GraphQLData } from "@codebase/interface";
 /** Milliseconds in a minute. */
 export const MILLISECONDS_PER_MINUTE = 60_000;
 
-/** The temporality of an event that starts where it ends. */
-export const INSTANT = "Instant";
-
-/** The temporality of an event that lasts. */
-export const DURATION = "Duration";
-
 /**
  * The fields derived from each event's times, under the ids group links use: always groupable, never selectable or sortable, filterable only where the filter has a field of that id.
  */

@@ -3,25 +3,25 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createSeedCatalog } from "../../../testing/metrics/metric-catalog";
-import { createTagIndex } from "../../../testing/tags/tag-index";
-import { CalendarEventsInputService } from "../calendar-events/modules/calendar-events-input/calendar-events-input.service";
-import { DERIVED_TAG_ROOTS } from "../events/events.constants";
-import { EventsService } from "../events/events.service";
-import { MeasuresService } from "../metrics/modules/measures/measures.service";
+import { createSeedCatalog } from "../../../../../testing/metrics/metric-catalog";
+import { createTagIndex } from "../../../../../testing/tags/tag-index";
+import { DERIVED_TAG_ROOTS } from "../../../events/events.constants";
+import { EventsService } from "../../../events/events.service";
+import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
+import { EventTagRootEntity } from "../../../tags/modules/facets/event-facet.entities";
+import { TagsService } from "../../../tags/tags.service";
+import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 
-import { EventTagRootEntity } from "./modules/facets/event-facet.entities";
-import { TagsResolver } from "./tags.resolver";
-import { TagsService } from "./tags.service";
+import { CalendarTagsService } from "./calendar-tags.service";
 
-import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
+import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { GraphQLData } from "@codebase/interface";
 
-describe(TagsResolver, () => {
+describe(CalendarTagsService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(TagsResolver, {
+    const { instance } = await buildTestingModule(CalendarTagsService, {
       providers: [
         { provide: CalendarEventsInputService, useValue: {} },
         { provide: EventsService, useValue: {} },
@@ -30,7 +30,7 @@ describe(TagsResolver, () => {
       ],
     });
 
-    expect(instance).toBeInstanceOf(TagsResolver);
+    expect(instance).toBeInstanceOf(CalendarTagsService);
   });
 
   it("validates all inputs, counts facets with EventsService.findFacets, and appends derived roots", async () => {
@@ -60,7 +60,7 @@ describe(TagsResolver, () => {
     };
     const parse = vi.fn().mockReturnValue(parsed);
     const findFacets = vi.fn().mockResolvedValue([facet]);
-    const { instance } = await buildTestingModule(TagsResolver, {
+    const { instance } = await buildTestingModule(CalendarTagsService, {
       providers: [
         { provide: CalendarEventsInputService, useValue: { parse } },
         { provide: EventsService, useValue: { findFacets } },
@@ -75,7 +75,7 @@ describe(TagsResolver, () => {
       ],
     });
     const input = { pagination: { limit: 10, page: 1 } };
-    const result = await instance.tags(input);
+    const result = await instance.read(input);
 
     expect(parse).toHaveBeenCalledWith(input, index, catalog);
     expect(findFacets).toHaveBeenCalledWith(
@@ -98,7 +98,7 @@ describe(TagsResolver, () => {
       throw new BadRequestException("blocked tag");
     });
     const findFacets = vi.fn();
-    const { instance } = await buildTestingModule(TagsResolver, {
+    const { instance } = await buildTestingModule(CalendarTagsService, {
       providers: [
         { provide: CalendarEventsInputService, useValue: { parse } },
         { provide: EventsService, useValue: { findFacets } },
@@ -113,7 +113,7 @@ describe(TagsResolver, () => {
       ],
     });
 
-    await expect(instance.tags({})).rejects.toThrow(BadRequestException);
+    await expect(instance.read({})).rejects.toThrow(BadRequestException);
     expect(findFacets).not.toHaveBeenCalled();
   });
 });

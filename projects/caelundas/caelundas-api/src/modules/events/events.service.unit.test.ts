@@ -1,5 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { LessThanOrEqual, MoreThanOrEqual } from "typeorm";
+import { In, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
@@ -13,6 +13,7 @@ import {
 import { createTags } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
@@ -53,10 +54,11 @@ async function build(
       name: "Planet",
     },
   ]);
-  const eventBuilder = createFakeQueryBuilder([], raw);
+  const eventRows = rows.map((row) => createCalendarEventRow(row));
+  const eventBuilder = createFakeQueryBuilder(eventRows, raw);
   const eventFind = vi
     .fn<Repository<CalendarEvent>["find"]>()
-    .mockResolvedValue(rows.map((row) => createCalendarEventRow(row)));
+    .mockResolvedValue(eventRows);
   const linkFind = vi
     .fn<Repository<CalendarEventTag>["find"]>()
     .mockResolvedValue(
@@ -66,6 +68,7 @@ async function build(
     providers: [
       EventFilterCalendarFieldsService,
       EventFilterNumbersService,
+      EventFilterTimeKeysService,
       EventFilterValuesService,
       FilteringService,
       GroupingLabelsService,
@@ -150,6 +153,72 @@ describe(EventsService, () => {
     });
   });
 
+  describe("summarizeDataset", () => {
+    it("summarizes count, earliest and latest start, and busiest zone in SQL", async () => {
+      expect.hasAssertions();
+
+      const firstStart = new Date("2026-01-01T00:00:00.000Z");
+      const lastStart = new Date("2026-12-31T23:00:00.000Z");
+      const { service } = await build(
+        [],
+        [],
+        [
+          { count: "125000", firstStart, lastStart },
+          { timezone: "America/New_York" },
+        ],
+      );
+
+      await expect(service.summarizeDataset()).resolves.toStrictEqual({
+        count: 125_000,
+        firstStart,
+        lastStart,
+        timezone: "America/New_York",
+      });
+    });
+
+    it("returns null when the dataset is empty or has no timezone", async () => {
+      expect.hasAssertions();
+
+      const empty = await build([], [], [{ count: "0" }, undefined]);
+      const noZone = await build([], [], [{ count: "1" }, undefined]);
+
+      await expect(empty.service.summarizeDataset()).resolves.toBeNull();
+      await expect(noZone.service.summarizeDataset()).resolves.toBeNull();
+    });
+  });
+
+  describe("findFirstEvents", () => {
+    it("loads only the earliest limited rows and their tag links", async () => {
+      expect.hasAssertions();
+
+      const { index, linkFind, service } = await build(
+        [row("e1", "2026-03-01T00:00:00.000Z")],
+        [
+          ["e1", MARS],
+          ["e1", PLANET],
+        ],
+      );
+      const events = await service.findFirstEvents(1, index);
+
+      expect(events).toHaveLength(1);
+      expect(events[0]?.directTagIds).toStrictEqual([MARS, PLANET]);
+      expect(linkFind).toHaveBeenCalledExactlyOnceWith({
+        where: { calendarEventId: In(["e1"]) },
+      });
+    });
+
+    it("returns empty without querying links when no rows exist", async () => {
+      expect.hasAssertions();
+
+      const { index, linkFind, service } = await build([]);
+
+      await expect(service.findFirstEvents(1, index)).resolves.toStrictEqual(
+        [],
+      );
+      expect(linkFind).not.toHaveBeenCalled();
+    });
+  });
+
   describe("findEvents", () => {
     it("reads each event with its tags, their ancestors and what the columns give", async () => {
       expect.hasAssertions();
@@ -180,7 +249,6 @@ describe(EventsService, () => {
         id: "e1",
         startLocalDay: "2026-03-04",
         startLocalHour: 22,
-        temporality: "Duration",
         timezone: "America/New_York",
       });
       expect(event?.tags).toStrictEqual([
@@ -206,7 +274,7 @@ describe(EventsService, () => {
       expect(event?.tags).toStrictEqual([]);
     });
 
-    it("sorts the events by start, then name, then id, and reads an instant", async () => {
+    it("sorts the events by start, then name, then id", async () => {
       expect.hasAssertions();
 
       const { index, service } = await build([
@@ -218,7 +286,6 @@ describe(EventsService, () => {
       const events = await service.findEvents({}, null, { index });
 
       expect(ids(events)).toStrictEqual(["c", "y", "z", "b"]);
-      expect(events[0]?.temporality).toBe("Instant");
     });
 
     it("keeps the events a compiled filter passes", async () => {

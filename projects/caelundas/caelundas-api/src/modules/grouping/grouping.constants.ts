@@ -68,7 +68,7 @@ export const WEEKDAY_NAMES: readonly string[] = [
 /** Where events with no value at a level sort: last. */
 export const NO_GROUP_RANK = "￿";
 
-/** Most levels a grouping nests, not counting the color level. */
+/** Most levels a grouping nests. */
 export const MAXIMUM_GROUP_LEVELS = 16;
 
 /**
@@ -126,9 +126,6 @@ export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
 
 /** Validates a grouping from GraphQL, with at most the maximum levels. */
 export const eventGroupingSchema = z.object({
-  colorBy: eventGroupLevelSchema
-    .nullish()
-    .transform((level) => level ?? undefined),
   levels: eventGroupLevelSchema
     .array()
     .max(MAXIMUM_GROUP_LEVELS)

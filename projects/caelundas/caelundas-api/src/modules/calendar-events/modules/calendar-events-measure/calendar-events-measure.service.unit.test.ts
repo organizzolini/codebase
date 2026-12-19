@@ -14,18 +14,18 @@ import {
 import { SortingOrderService } from "../../../events/modules/sorting/modules/sorting-order/sorting-order.service";
 import { SortingService } from "../../../events/modules/sorting/sorting.service";
 import { MeasureRegistryService } from "../../../metrics/modules/measures/modules/measure-registry/measure-registry.service";
-import { MetricsRowsService } from "../../../metrics/modules/metrics-rows/metrics-rows.service";
 
 import { CalendarEventsMeasureService } from "./calendar-events-measure.service";
+import { ZonedDaysService } from "./modules/zoned-days/zoned-days.service";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
 
 const MEASURE_PROVIDERS = [
   ...TAGS_PROVIDERS,
   MeasureRegistryService,
-  MetricsRowsService,
   SortingOrderService,
   SortingService,
+  ZonedDaysService,
 ];
 
 /** Builds CalendarEventsMeasureService with its real measurement dependencies. */

@@ -52,20 +52,6 @@ describe(GroupingPeriodsService, () => {
     });
   });
 
-  describe("listDays", () => {
-    it("lists every local day in the range as YYYY-MM-DD", () => {
-      expect.hasAssertions();
-
-      expect(service.listDays(["2026-03-30", "2026-04-02"])).toStrictEqual([
-        "2026-03-30",
-        "2026-03-31",
-        "2026-04-01",
-        "2026-04-02",
-      ]);
-      expect(service.listDays(["2026-04-05", "2026-04-03"])).toStrictEqual([]);
-    });
-  });
-
   describe("listKeys", () => {
     it("lists every period the days touch as time keys", () => {
       expect.hasAssertions();

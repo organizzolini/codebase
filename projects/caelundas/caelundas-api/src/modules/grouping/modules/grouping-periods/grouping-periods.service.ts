@@ -151,24 +151,6 @@ export class GroupingPeriodsService {
   }
 
   /**
-   * Every local day in the range as `YYYY-MM-DD`, earliest first.
-   */
-  public listDays(days: DateRange): string[] {
-    const [first, last] = days;
-    const listed: string[] = [];
-
-    for (
-      let current = first;
-      first <= last && current <= last;
-      current = this.nextStart("day", current)
-    ) {
-      listed.push(current);
-    }
-
-    return listed;
-  }
-
-  /**
    * The time keys of every period the local days touch, earliest first.
    */
   public listKeys(

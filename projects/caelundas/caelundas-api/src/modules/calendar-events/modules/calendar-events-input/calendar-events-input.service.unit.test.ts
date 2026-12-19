@@ -18,6 +18,7 @@ import { SortingOrderService } from "../../../events/modules/sorting/modules/sor
 import { SortingService } from "../../../events/modules/sorting/sorting.service";
 import { FilteringService } from "../../../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { EventFilterCombinator } from "../../../filtering/modules/filterable/event-filter-combinator.entities";
@@ -116,6 +117,7 @@ function providers(): Provider[] {
     CalendarEventsFilterService,
     EventFilterValuesService,
     EventFilterNumbersService,
+    EventFilterTimeKeysService,
     EventFilterCalendarFieldsService,
     FilterableService,
     FilteringService,

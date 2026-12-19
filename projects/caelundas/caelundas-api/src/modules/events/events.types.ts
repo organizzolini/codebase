@@ -9,6 +9,14 @@ import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
+/** Count, earliest and latest start, and busiest zone of the whole dataset. */
+export interface DatasetSummary {
+  count: number;
+  firstStart: Date;
+  lastStart: Date;
+  timezone: string;
+}
+
 /** An event with what filters, groups and metrics read of it. */
 export interface EventRecord extends GraphQLData<CalendarEventEntity> {
   /** The tags it carries and every tag above them. */
@@ -25,8 +33,6 @@ export interface EventRecord extends GraphQLData<CalendarEventEntity> {
   groups: EventGroupKey[][];
   name: string;
   start: Date;
-  /** Instant when it starts where it ends, else Duration. */
-  temporality: "Duration" | "Instant";
 }
 
 /** The span and dominant timezone of the whole dataset. */

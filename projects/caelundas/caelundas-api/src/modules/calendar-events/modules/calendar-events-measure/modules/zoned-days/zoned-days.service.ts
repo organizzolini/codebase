@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import { MILLISECONDS_PER_DAY } from "../../../grouping/grouping.constants";
+import { MILLISECONDS_PER_DAY } from "../../../../../grouping/grouping.constants";
 
 /**
  * Date and timezone helpers for resolving measurement spans over local days.
  */
 @Injectable()
-export class MetricsRowsService {
+export class ZonedDaysService {
   // 🏗 Dependency Injection
 
   constructor() {}
