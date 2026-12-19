@@ -11,13 +11,7 @@ import { PatternLanguagesService } from "./pattern-languages.service";
  */
 @Module({
   controllers: [],
-  exports: [
-    HclModule,
-    PatternLanguagesService,
-    ShellModule,
-    SqlModule,
-    TomlModule,
-  ],
+  exports: [PatternLanguagesService],
   imports: [HclModule, ShellModule, SqlModule, TomlModule],
   providers: [PatternLanguagesService],
 })
