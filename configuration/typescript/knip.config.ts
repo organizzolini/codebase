@@ -559,8 +559,8 @@ const config: KnipConfig = {
     // since knip would otherwise report the whole package as unused. The fixture trees are
     // excluded because a template is not valid TypeScript until it has been rendered.
     "projects/ic-suite/conformetry/conformetry-examples": {
-      entry: ["examples/*/conformetry.config.ts", "examples/*/*.ts"],
-      ignore: ["examples/*/instances/**", "examples/*/templates/**"],
+      entry: ["examples/*/*/conformetry.config.ts", "examples/*/*/*.ts"],
+      ignore: ["examples/*/*/instances/**", "examples/*/*/templates/**"],
       project: "examples/**/*.ts",
     },
     "projects/ic-suite/conformetry/conformetry-core": {

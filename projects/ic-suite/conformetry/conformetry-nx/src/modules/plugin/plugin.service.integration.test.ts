@@ -6,9 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { useTemporaryDirectory } from "@codebase/testing";
 
+import { resolvePluginService } from "../../plugin-context.utilities";
 import { bootstrapPlugin } from "../generator/bootstrap.utilities";
-
-import { resolvePluginService } from "./plugin-context.utilities";
 
 /** One generator per kind, each placing `<name>/<name>.md` in its scope folder. */
 const GENERATORS = ["component", "module"].map((kind) => {

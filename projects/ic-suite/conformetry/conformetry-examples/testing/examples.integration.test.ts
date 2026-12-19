@@ -42,7 +42,7 @@ interface ExampleExpectation {
 
 /** Promised outcome per example; a new example needs one. */
 const EXPECTATIONS: Record<string, ExampleExpectation> = {
-  "ambiguous-attribution": {
+  "attribution/ambiguous-attribution": {
     exitCode: 1,
     present: [
       "instances/guide 2/2 files 100%",
@@ -51,8 +51,45 @@ const EXPECTATIONS: Record<string, ExampleExpectation> = {
       "Ambiguous instance: matches digest, overview equally well",
     ],
   },
-  "case-variants": { exitCode: 0, present: ["All checked files conform."] },
-  "drift-catalogue": {
+  "attribution/two-directions": {
+    exitCode: 0,
+    present: [
+      "card 2/2 files 100%",
+      "panel 2/2 files 100%",
+      "panel 1/2 files 50%",
+    ],
+  },
+  "contracts/failure-modes": {
+    exitCode: 1,
+    present: ["All checked files conform.", "Could not infer {{owner}}"],
+  },
+  "contracts/hooks": {
+    exitCode: 0,
+    present: ["Receipt written:", "hooks/mars/mars.txt", "receipts/mars.log"],
+  },
+  "generation/case-variants": {
+    exitCode: 0,
+    present: ["All checked files conform."],
+  },
+  "generation/hello-template": {
+    exitCode: 0,
+    present: ["All checked files conform."],
+  },
+  "hosts/embedding": {
+    exitCode: 0,
+    present: ["Generated 1 file(s) into", "All checked files conform."],
+  },
+  "hosts/nx-host": {
+    exitCode: 0,
+    present: [
+      "No instances were found.",
+      "All checked files conform.",
+      // A narrowed run names the host that can locate what this one cannot,
+      // rather than rendering an empty findings list as a clean report.
+      "locates instances by project tag, which this host cannot resolve",
+    ],
+  },
+  "validation/drift-catalogue": {
     exitCode: 1,
     present: [
       "5 below threshold",
@@ -63,34 +100,11 @@ const EXPECTATIONS: Record<string, ExampleExpectation> = {
       'Missing ClassDeclaration "RenamedClassService"',
     ],
   },
-  embedding: {
-    exitCode: 0,
-    present: ["Generated 1 file(s) into", "All checked files conform."],
-  },
-  "failure-modes": {
-    exitCode: 1,
-    present: ["All checked files conform.", "Could not infer {{owner}}"],
-  },
-  "hello-template": { exitCode: 0, present: ["All checked files conform."] },
-  hooks: {
-    exitCode: 0,
-    present: ["Receipt written:", "hooks/mars/mars.txt", "receipts/mars.log"],
-  },
-  "language-validators": {
+  "validation/language-validators": {
     exitCode: 0,
     present: ["All checked files conform."],
   },
-  "nx-host": {
-    exitCode: 0,
-    present: [
-      "No instances were found.",
-      "All checked files conform.",
-      // A narrowed run names the host that can locate what this one cannot,
-      // rather than rendering an empty findings list as a clean report.
-      "locates instances by project tag, which this host cannot resolve",
-    ],
-  },
-  "scoring-thresholds": {
+  "validation/scoring-thresholds": {
     exitCode: 0,
     present: [
       "meets threshold 75.0%",
@@ -98,7 +112,7 @@ const EXPECTATIONS: Record<string, ExampleExpectation> = {
       'Missing markdown heading: "Contents"',
     ],
   },
-  "structural-not-textual": {
+  "validation/structural-not-textual": {
     // The reformatted instance is the point: it must not appear as a finding.
     absent: ["reformatted.service.ts"],
     exitCode: 1,
@@ -108,26 +122,18 @@ const EXPECTATIONS: Record<string, ExampleExpectation> = {
       "Missing comment /** Title the report carries when nobody sets one. */",
     ],
   },
-  "two-directions": {
-    exitCode: 0,
-    present: [
-      "card 2/2 files 100%",
-      "panel 2/2 files 100%",
-      "panel 1/2 files 50%",
-    ],
-  },
 };
 
 /** Examples whose instance must match generated output exactly. */
 const ROUND_TRIPS = [
   {
-    directory: "hello-template",
+    directory: "generation/hello-template",
     generator: "hello",
     inputs: ["--name", "world"],
     instance: "world",
   },
   {
-    directory: "case-variants",
+    directory: "generation/case-variants",
     generator: "case-variants",
     inputs: [
       "--name",
@@ -148,7 +154,12 @@ const guides = ["README.md", "AGENTS.md"].map((name) => ({
 }));
 
 /** Every example directory this package ships, read rather than listed. */
-const exampleDirectories = listExampleNames(examplesDirectory);
+const exampleDirectories = listExampleNames(examplesDirectory).flatMap(
+  (group) =>
+    listExampleNames(path.join(examplesDirectory, group)).map(
+      (name) => `${group}/${name}`,
+    ),
+);
 
 /** As much of `project.json` as this suite reads, and no more. */
 interface ProjectManifest {
@@ -238,7 +249,7 @@ const runHooksExample = async (
       "--directory",
       outputDirectory,
       "--config",
-      "projects/ic-suite/conformetry/conformetry-examples/examples/hooks/conformetry.config.ts",
+      "projects/ic-suite/conformetry/conformetry-examples/examples/contracts/hooks/conformetry.config.ts",
     ],
     directory: workspaceRoot,
     entry: CONFORMETRY_ENTRY,
@@ -259,6 +270,8 @@ describe("the examples this package ships", () => {
   });
 
   describe.each(exampleDirectories)("%s", (directory) => {
+    const targetName = path.posix.basename(directory);
+
     it("carries a guide and a configuration of its own", () => {
       expect(
         fs.existsSync(path.join(examplesDirectory, directory, "README.md")),
@@ -271,7 +284,7 @@ describe("the examples this package ships", () => {
     });
 
     it("is runnable as a target of the same name", () => {
-      expect(readTargetCommands(directory).length).toBeGreaterThan(0);
+      expect(readTargetCommands(targetName).length).toBeGreaterThan(0);
     });
 
     it.each(guides)("is indexed by $name", ({ contents }) => {
@@ -283,7 +296,7 @@ describe("the examples this package ships", () => {
 
       expect(expectation).toBeDefined();
 
-      const { exitCode, output } = runExample(directory);
+      const { exitCode, output } = runExample(targetName);
 
       for (const text of expectation?.present ?? []) {
         expect(output).toContain(text);
@@ -302,7 +315,7 @@ describe("the examples this package ships", () => {
       "$directory generates its committed instance byte for byte",
       async ({ directory, generator, inputs, instance }) => {
         const outputDirectory = createTemporaryDirectory(
-          `examples-${directory}`,
+          `examples-${path.posix.basename(directory)}`,
         );
         const result = await runSourceCommand({
           args: [
@@ -346,7 +359,12 @@ describe("the examples this package ships", () => {
     // Beside the configuration, not the output: the hook builds this path from
     // `configurationDirectoryPath`, so the file landing here is what proves the
     // directory the command derived is the one that holds the configuration.
-    const receiptsDirectory = path.join(examplesDirectory, "hooks", "receipts");
+    const receiptsDirectory = path.join(
+      examplesDirectory,
+      "contracts",
+      "hooks",
+      "receipts",
+    );
 
     afterEach(() => {
       fs.rmSync(runDirectory, { force: true, recursive: true });

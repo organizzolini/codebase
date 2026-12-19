@@ -9,7 +9,7 @@ export default [
   // Ignored here, since flat-config patterns resolve against this file's directory.
   // Example configs stay linted, since readers copy them.
   {
-    ignores: ["examples/*/instances/**", "examples/*/templates/**"],
+    ignores: ["examples/*/*/instances/**", "examples/*/*/templates/**"],
   },
 
   // 📦 Dependency Checks

@@ -10,12 +10,12 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { NX_CONFIGURATION_FILENAME } from "../options/options.constants";
 import {
   resolveGeneratorService,
   resolveOptionsService,
   resolveProjectsService,
-} from "../plugin/plugin-context.utilities";
+} from "../../plugin-context.utilities";
+import { NX_CONFIGURATION_FILENAME } from "../options/options.constants";
 
 import {
   DEFAULT_OUTPUT_PATH,

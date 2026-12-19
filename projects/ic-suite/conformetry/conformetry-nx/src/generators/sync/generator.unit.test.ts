@@ -8,7 +8,7 @@ import {
   resolveGeneratorService,
   resolveOptionsService,
   resolveProjectsService,
-} from "../../modules/plugin/plugin-context.utilities";
+} from "../../plugin-context.utilities";
 
 import syncGenerator from "./generator";
 
@@ -16,7 +16,7 @@ import type { Tree } from "@nx/devkit";
 
 // The emitted plugin is the generator service's business and is tested there;
 // what this entry point owns is writing the result through the tree.
-vi.mock("../../modules/plugin/plugin-context.utilities", () => ({
+vi.mock("../../plugin-context.utilities", () => ({
   resolveGeneratorService: vi.fn(),
   resolveOptionsService: vi.fn(),
   resolveProjectsService: vi.fn(),
