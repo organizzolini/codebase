@@ -55,7 +55,7 @@ export function useGroupQuery(
   const onChange: UseGroupQueryResult["onChange"] = (next) => {
     void navigate({
       replace: false,
-      search: (previous) => ({
+      search: (previous): QueryParameters => ({
         ...toGroupSearch(
           previous,
           layout === undefined

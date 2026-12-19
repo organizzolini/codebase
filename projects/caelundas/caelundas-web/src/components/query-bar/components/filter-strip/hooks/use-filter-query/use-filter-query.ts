@@ -71,7 +71,7 @@ export function useFilterQuery(
 
     void navigate({
       replace: true,
-      search: (previous) => ({
+      search: (previous): QueryParameters => ({
         ...toFilterSearch(previous, next, {
           effectiveFilter,
           readRuleValues,
@@ -85,7 +85,7 @@ export function useFilterQuery(
     setEdited(undefined);
     void navigate({
       replace: true,
-      search: (previous) => ({
+      search: (previous): QueryParameters => ({
         ...toFilterSearch(previous, effectiveFilter, {
           effectiveFilter,
           readRuleValues,
