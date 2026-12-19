@@ -4,9 +4,9 @@ import { DataSource } from "@codebase/sempientor-db";
 
 import {
   ANALYZE_READINGS_SQL,
-  BATCH_SIZE,
   composeCoinagesInputSchema,
   READING_BASES_SQL,
+  READING_BATCH_SIZE,
   READING_COUNT_SQL,
   READING_PARTS_SQL,
   READING_SENSES_SQL,
@@ -178,9 +178,9 @@ export class ComposeCoinagesService {
   ): Promise<void> {
     const { language, readings, surveyId } = request;
 
-    for (let start = 0; start < readings.length; start += BATCH_SIZE) {
+    for (let start = 0; start < readings.length; start += READING_BATCH_SIZE) {
       await this.insertBatch(manager, {
-        batch: readings.slice(start, start + BATCH_SIZE),
+        batch: readings.slice(start, start + READING_BATCH_SIZE),
         language,
         surveyId,
       });

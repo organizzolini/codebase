@@ -14,10 +14,10 @@ import type { SimilarSense } from "../../../../../similar-senses/similar-senses.
 import type { Syllable } from "../../../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.types";
 import type {
   AffixSenseProfile,
-  Base,
   Derivation,
   PartDescription,
 } from "../../../../compose-coinages.types";
+import type { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
 import type {
   CandidatePart,
   ComposedCandidate,
@@ -53,16 +53,7 @@ export function compareProfiles(
 export function composeDerivations(request: {
   maximumDepth: number;
   profiles: readonly AffixSenseProfile[];
-  readings: {
-    deriveCandidates: (
-      profile: AffixSenseProfile,
-      bases: readonly Base[],
-    ) => Derivation[];
-    stackCandidates: (
-      profile: AffixSenseProfile,
-      frontier: readonly Derivation[],
-    ) => Derivation[];
-  };
+  readings: ComposeReadingsService;
   roots: readonly MatchedRoot[];
 }): Derivation[] {
   const { maximumDepth, profiles, readings, roots } = request;

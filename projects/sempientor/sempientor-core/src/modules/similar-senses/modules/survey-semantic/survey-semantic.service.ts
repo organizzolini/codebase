@@ -6,9 +6,9 @@ import { SURVEY_SQL } from "../../../compose-coinages/compose-coinages.constants
 
 import { ReduceDomainService } from "./modules/reduce-domain/reduce-domain.service";
 import {
-  BATCH_SIZE,
   DEGENERATE_RANGE,
   EDGE_TOLERANCE,
+  GAP_BATCH_SIZE,
   GAP_COUNT_SQL,
   NEIGHBOR_COUNT,
   RECORDED_CELLS_SQL,
@@ -168,8 +168,8 @@ export class SurveySemanticService {
     const recorded = new Set(rows.map(({ cell }) => this.cellKey(cell.bounds)));
     const missing = cells.filter(({ form }) => !recorded.has(form));
 
-    for (let start = 0; start < missing.length; start += BATCH_SIZE) {
-      const batch = missing.slice(start, start + BATCH_SIZE);
+    for (let start = 0; start < missing.length; start += GAP_BATCH_SIZE) {
+      const batch = missing.slice(start, start + GAP_BATCH_SIZE);
 
       await manager.query(SEMANTIC_GAPS_SQL, [
         surveyId,

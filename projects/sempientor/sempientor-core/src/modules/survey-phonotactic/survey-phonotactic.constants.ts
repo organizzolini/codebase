@@ -7,7 +7,7 @@ import { surveyKind } from "@codebase/sempientor-db";
 // 🔑 Public Constants
 
 /** Candidates written per statement. */
-export const BATCH_SIZE = 1000;
+export const PHONOTACTIC_BATCH_SIZE = 1000;
 
 /** Marks a survey's parameters as a phonotactic survey's. */
 export const SURVEY_MARKER = "phonotactic";

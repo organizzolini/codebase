@@ -7,7 +7,7 @@ import { reduceDomainInputSchema } from "./modules/reduce-domain/reduce-domain.c
 // 🔑 Public Constants
 
 /** Candidates written per statement. */
-export const BATCH_SIZE = 1000;
+export const GAP_BATCH_SIZE = 1000;
 
 /** Marks a survey's parameters as a semantic survey's. */
 export const SEMANTIC_SURVEY_MARKER = "semantic";

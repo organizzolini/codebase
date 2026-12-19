@@ -16,9 +16,9 @@ import {
 import { ScoreWordlikenessService } from "./modules/score-wordlikeness/score-wordlikeness.service";
 import { scoreSyllables } from "./modules/score-wordlikeness/score-wordlikeness.utilities";
 import {
-  BATCH_SIZE,
   OCCUPANTS_SQL,
   PAIRS_SQL,
+  PHONOTACTIC_BATCH_SIZE,
   PHONOTACTIC_COUNTS_SQL,
   PHONOTACTIC_GAPS_SQL,
   PHONOTACTIC_PRUNE_SQL,
@@ -76,8 +76,8 @@ export class SurveyPhonotacticService {
   ): Promise<number> {
     let created = 0;
 
-    for (let start = 0; start < rows.length; start += BATCH_SIZE) {
-      const batch = rows.slice(start, start + BATCH_SIZE);
+    for (let start = 0; start < rows.length; start += PHONOTACTIC_BATCH_SIZE) {
+      const batch = rows.slice(start, start + PHONOTACTIC_BATCH_SIZE);
       const written = await manager.query<{ inserted: boolean }[]>(
         PHONOTACTIC_GAPS_SQL,
         [

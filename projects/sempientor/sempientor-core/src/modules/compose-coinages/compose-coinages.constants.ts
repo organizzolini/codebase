@@ -7,7 +7,7 @@ import type { MorphemeKind } from "@codebase/sempientor-db";
 // 🔑 Public Constants
 
 /** Candidates written per statement. */
-export const BATCH_SIZE = 1000;
+export const READING_BATCH_SIZE = 1000;
 
 // $1 is the survey's parameters; its natural key makes the key order irrelevant.
 /** The survey for the parameters, created once and touched on a rerun. */
