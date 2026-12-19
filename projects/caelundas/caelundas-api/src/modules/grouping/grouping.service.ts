@@ -292,7 +292,7 @@ export class GroupingService {
           .toSorted((left, right) =>
             this.naturalOrder.compareText(left.path, right.path),
           )
-          .map((path) => this.toKey(path)),
+          .map((path) => this.toKey(path, index)),
         ...timeKeys,
       ];
     } else {
@@ -303,16 +303,19 @@ export class GroupingService {
       .toSorted((left, right) =>
         this.naturalOrder.compareText(left.path, right.path),
       )
-      .map((path) => this.toKey(path));
+      .map((path) => this.toKey(path, index));
   }
 
   /**
    * One tag at one place, as a group key.
    */
-  private toKey(path: TagPath): GraphQLData<EventGroupKeyEntity> {
+  private toKey(
+    path: TagPath,
+    index: TagIndex,
+  ): GraphQLData<EventGroupKeyEntity> {
     return {
       key: path.tagKey,
-      label: path.name,
+      label: index.nodes.get(path.tagId)?.label ?? path.name,
       path: path.path,
       rank: path.rankPath,
     };

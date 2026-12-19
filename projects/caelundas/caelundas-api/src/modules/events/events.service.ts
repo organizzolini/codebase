@@ -59,13 +59,6 @@ export class EventsService {
   // 🔏 Private Methods
 
   /**
-   * Every tag root and its tags with no counts, for ranking.
-   */
-  private rankFacets(index: TagIndex): EventFacetEntity[] {
-    return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
-  }
-
-  /**
    * The hour an instant falls in, in a zone, from 0 to 23.
    */
   private readHour(instant: Date, timezone: string): number {
@@ -276,6 +269,13 @@ export class EventsService {
       sort,
       this.sortingService.rank(this.rankFacets(index)),
     );
+  }
+
+  /**
+   * Every tag root and its tags with no counts, for ranking.
+   */
+  public rankFacets(index: TagIndex): EventFacetEntity[] {
+    return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
   }
 
   /**

@@ -85,7 +85,6 @@ describe("calendar reads", () => {
         isGroupable: boolean;
         isSelectable: boolean;
         isSortable: boolean;
-        label: string;
         name: string;
         note: null;
         path: string;
@@ -100,7 +99,6 @@ describe("calendar reads", () => {
         isGroupable,
         isSelectable: true,
         isSortable: true,
-        label: id,
         name: id,
         note: null,
         path,
@@ -235,7 +233,7 @@ describe("calendar reads", () => {
           "layout.date": "2026-03-15",
           "select.columns": ["name", "tag:body"],
         },
-        { defaultFilter: undefined, facets: [], read: READ },
+        { facets: [], read: READ },
       );
       const read = await readEvents(
         { layout: "table", limit: 10 },

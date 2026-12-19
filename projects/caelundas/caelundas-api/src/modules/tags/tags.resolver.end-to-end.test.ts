@@ -42,7 +42,6 @@ interface TagRootAnswer {
     isGroupable: boolean;
     isSelectable: boolean;
     isSortable: boolean;
-    label: string;
     name: string;
     note: null | string;
     path: string;
@@ -73,7 +72,6 @@ const EVENT_TAG_ROOT_FIELDS = `
     isGroupable
     isSelectable
     isSortable
-    label
     name
     note
     path

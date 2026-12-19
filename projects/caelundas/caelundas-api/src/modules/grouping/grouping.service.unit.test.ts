@@ -932,10 +932,7 @@ describe(GroupingService, () => {
 
       service.annotate(events, levels, { index: await INDEX });
 
-      const tree = service.tree(events, levels, {
-        keys: new Map(),
-        names: new Map(),
-      });
+      const tree = service.tree(events, levels, new Map());
 
       expect(service.level(tree, { depth: 1, parents: ["/0:"] })).toMatchObject(
         [

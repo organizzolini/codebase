@@ -297,7 +297,7 @@ describe(
       expect(answer.groupPage?.nodes).toStrictEqual([
         {
           key: "body_planet_mars",
-          label: "Mars",
+          label: "Body Mars",
           values: [{ metric: "events", previous: null, value: 2 }],
         },
         {

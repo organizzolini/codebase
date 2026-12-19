@@ -242,7 +242,7 @@ export class GroupingTreeService {
       const only =
         parentTag === undefined
           ? undefined
-          : (labels.keys.get(parentTag) ?? parentTag);
+          : (labels.keys?.get(parentTag) ?? parentTag);
       const next: GroupNode[] = [];
 
       for (const parent of parents) {

@@ -136,14 +136,14 @@ describe(CalendarEventsService, () => {
         children: [{ id: "alpha-same", key: "alpha_same", name: "Same" }],
         id: "alpha",
         key: "alpha",
-        name: "Alpha",
+        name: "Group",
         rank: 1,
       },
       {
         children: [{ id: "beta-same", key: "beta_same", name: "Same" }],
         id: "beta",
         key: "beta",
-        name: "Beta",
+        name: "Group",
         rank: 2,
       },
     ];
