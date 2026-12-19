@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { slugify } from "../database/modules/database-seeding/database-seeding.utilities";
+import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
 
 import {
   assertDistinct,
@@ -27,7 +27,9 @@ import type { EntityManager } from "typeorm";
 export class SubjectService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly databaseSeedingService: DatabaseSeedingService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -127,7 +129,7 @@ export class SubjectService {
     const rows = new Map<string, Lookup>();
 
     for (const seed of seeds) {
-      const slug = slugify(seed.name);
+      const slug = this.databaseSeedingService.slugify(seed.name);
       const existingRow = await repository.findOne({
         loadRelationIds: true,
         where: { slug },
@@ -162,7 +164,7 @@ export class SubjectService {
     const rows = new Map<string, Kind>();
 
     for (const seed of seeds) {
-      const slug = seed.slug ?? slugify(seed.name);
+      const slug = seed.slug ?? this.databaseSeedingService.slugify(seed.name);
       const existingRow = await repository.findOne({
         loadRelationIds: true,
         where: { slug },

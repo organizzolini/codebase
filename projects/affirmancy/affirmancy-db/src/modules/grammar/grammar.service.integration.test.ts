@@ -6,6 +6,7 @@ import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
 } from "../database/data-source.constants";
+import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammarService } from "./grammar.service";
@@ -81,7 +82,7 @@ describe(GrammarService, () => {
       entities: [...DATABASE_ENTITIES],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
-      providers: [GrammarService],
+      providers: [DatabaseSeedingService, GrammarService],
     });
     grammarService = database.module.get(GrammarService);
   }, CONTAINER_TIMEOUT_MILLISECONDS);

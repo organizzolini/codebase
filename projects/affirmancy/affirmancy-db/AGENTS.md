@@ -24,7 +24,7 @@ default codometer Directory Breadth limit of eight entries, and keep unit and
 integration tests co-located beside the service they test. The domains are:
 
 - `database`: the data source, the number transformers and the nested
-  `database-seeding` module (Title Case formatting and `slugify`).
+  `database-seeding` module (`DatabaseSeedingService.slugify` and `slugify`).
 - `grammar`: the grammars (with `grammar.utilities.ts`), `grammatical-axis` (the
   `GrammaticalAxis` and `GrammaticalExample` bases, all nine grammatical axes,
   their example tables and their seed constants), and the nested `generation`
@@ -112,7 +112,7 @@ are unique, and so is the `rank` (a deferrable constraint, checked at commit, so
 a seed in a transaction may shift or swap ranks). The `emoji` is not null and
 unique in each table the same way. No emoji repeats across subject tables either:
 a database constraint cannot span tables, so
-`database-seeding.service.integration.test.ts` asserts it over every seeded subject
+`testing/database-seeding.integration.test.ts` asserts it over every seeded subject
 (ignoring the variation selector U+FE0F), and that every subject has a non-empty
 emoji and `note`. Where Unicode has no spare emoji, a subject uses a pair (a
 keycap digit pair for numbers 11 to 32, a suit emoji and a keycap for the minor
@@ -143,7 +143,7 @@ disagree.
   followed by U+FE0E (U+2648 to U+2653 and U+26CE, Ophiuchus, are such glyphs: the
   text selector is the only way to ask for text, and no other zodiac code points
   exist). It is null where Unicode has no real character for the subject;
-  `database-seeding.service.integration.test.ts` asserts all of this over every table
+  `testing/database-seeding.integration.test.ts` asserts all of this over every table
   with a `symbol`, lookups included, not only the subject tables. A coloured circle or
   square is an emoji only for a color, never for a weekday or anything else.
 - Postgres checks the text columns, declared with `@Check` on the base classes so
@@ -178,8 +178,8 @@ disagree.
   A `name` is a Title Case display name (a, an, and, as, at, but, by, for, in, nor,
   of, on, or, the, to and up stay lower case unless first or last), and the slug is
   `slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
-  chakras, runes and sefirot do to keep a short slug. `DatabaseSeedingService.toTitleCase`
-  formats Title Case and `slugify` in `database-seeding.utilities.ts` derives slugs; `database-seeding.service.integration.test.ts` fails
+  chakras, runes and sefirot do to keep a short slug. `toTitleCase` in `testing/title-case.ts`
+  checks Title Case and `DatabaseSeedingService.slugify` (wrapping `slugify` in `database-seeding.utilities.ts`) derives slugs; `testing/database-seeding.integration.test.ts` fails
   on a name that is not Title Case, unless the allow-list there gives a reason.
   Both match an existing row (subjects by slug within their table, lookups by
   slug), write only what differs, never delete, and treat an omitted symbolic
@@ -554,7 +554,7 @@ astrology tables link to elements and metals, and the chakras link to the
 Solfeggio tones, so the seed order is not the module order. Every module's
 service has a public `seed(entityManager)`, and the CLI seed command runs all
 thirteen in one transaction, in this order (the full-database test
-`database-seeding.service.integration.test.ts` runs exactly this twice and
+`testing/database-seeding.integration.test.ts` runs exactly this twice and
 compares every table):
 
 1. `KabbalahWorldService.seed` (the four worlds; reads nothing).

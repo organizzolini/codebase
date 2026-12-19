@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { IsNull } from "typeorm";
 
-import { slugify } from "../database/modules/database-seeding/database-seeding.utilities";
+import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
 import {
   assertDistinct,
   differsFrom,
@@ -34,7 +34,9 @@ import type { EntityManager, Repository } from "typeorm";
 export class GrammarService implements SeedingService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly databaseSeedingService: DatabaseSeedingService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -107,7 +109,7 @@ export class GrammarService implements SeedingService {
     const rows = new Map<string, GrammaticalAxis>();
 
     for (const seed of definition.seeds) {
-      const slug = slugify(seed.name);
+      const slug = this.databaseSeedingService.slugify(seed.name);
       const row =
         existingBySlug.get(slug) ??
         repository.create({ name: seed.name, slug });

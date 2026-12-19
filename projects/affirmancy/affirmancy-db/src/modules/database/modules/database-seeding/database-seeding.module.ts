@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { DatabaseSeedingService } from "./database-seeding.service";
 
-/** Provides Title Case formatting for seeded database display names. */
+/** Provides slug formatting for seeded database display names. */
 @Module({
   controllers: [],
   exports: [DatabaseSeedingService],

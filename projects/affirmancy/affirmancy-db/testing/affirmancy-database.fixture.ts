@@ -4,6 +4,7 @@ import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
 } from "../src/modules/database/data-source.constants";
+import { DatabaseSeedingService } from "../src/modules/database/modules/database-seeding/database-seeding.service";
 import { subjectEntityOf } from "../src/modules/subject/modules/subject/subject.utilities";
 import { SubjectService } from "../src/modules/subject/subject.service";
 
@@ -51,6 +52,6 @@ export async function startAffirmancyDatabase({
     entities: [...DATABASE_ENTITIES, ...extraEntities],
     migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
     project: "affirmancy",
-    providers: [SubjectService, ...extraProviders],
+    providers: [DatabaseSeedingService, SubjectService, ...extraProviders],
   });
 }
