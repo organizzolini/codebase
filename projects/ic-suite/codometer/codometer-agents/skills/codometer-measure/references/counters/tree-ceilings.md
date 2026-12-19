@@ -14,12 +14,9 @@ limits: [
 ],
 ```
 
-- **Directory Breadth** is the ceiling: no folder holds more than 8 entries by
-  default. A project that cannot meet 8 yet declares its own higher number in
-  its `codometer.config.ts` with `customStatisticsFor({ maximumBreadth: N })`,
-  set to its broadest folder's current entry count and never above 12. That
-  number is judged per project and only descends: narrow the folder and lower
-  it, never raise it. A project at 8 declares nothing.
+- **Directory Breadth** caps every folder in this workspace at 8 entries, with
+  no per-project override: narrow a broad folder by nesting each part under the
+  unit that uses it, never in a topic folder, and never raise the ceiling.
 - **Directory Depth** may rise in the commit that lowers a folder's breadth,
   because nesting a part adds a level, so its ceiling sits above the deepest
   folder.
