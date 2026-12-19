@@ -10,7 +10,7 @@ import { AuthorQueriesModule } from "./modules/author-queries/author-queries.mod
 /** Provides the AuthorsService, which looks up, lists, and searches authors. */
 @Module({
   controllers: [],
-  exports: [AuthorQueriesModule, AuthorsService],
+  exports: [AuthorsService],
   imports: [
     AuthorQueriesModule,
     PaginationModule,

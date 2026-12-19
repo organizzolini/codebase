@@ -11,7 +11,7 @@ import { TextsService } from "./texts.service";
 /** Provides the TextsService, which looks up, lists, and searches texts. */
 @Module({
   controllers: [],
-  exports: [TextQueriesModule, TextsNavigationModule, TextsService],
+  exports: [TextsService],
   imports: [
     PaginationModule,
     TextQueriesModule,

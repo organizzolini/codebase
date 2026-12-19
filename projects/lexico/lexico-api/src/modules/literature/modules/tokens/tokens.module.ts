@@ -7,7 +7,7 @@ import { TokensService } from "./tokens.service";
 /** Provides the TokensService, which looks up, lists, and searches tokens. */
 @Module({
   controllers: [],
-  exports: [TokenQueriesModule, TokensService, WordCandidatesModule],
+  exports: [TokensService],
   imports: [TokenQueriesModule, WordCandidatesModule],
   providers: [TokensService],
 })

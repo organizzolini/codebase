@@ -22,7 +22,7 @@ import { TokensResolver } from "./modules/tokens/tokens.resolver";
  */
 @Module({
   controllers: [],
-  exports: [LiteratureMappingModule, LiteratureSearchModule, LiteratureService],
+  exports: [LiteratureService],
   imports: [
     AuthorsModule,
     GraphqlServerModule,

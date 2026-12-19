@@ -14,13 +14,7 @@ import { LexemeQueriesModule } from "./modules/lexeme-queries/lexeme-queries.mod
  */
 @Module({
   controllers: [],
-  exports: [
-    FormsModule,
-    InflectionsModule,
-    LexemeDetailsModule,
-    LexemeQueriesModule,
-    LexemesService,
-  ],
+  exports: [FormsModule, LexemesService],
   imports: [
     FormsModule,
     GraphqlServerModule,

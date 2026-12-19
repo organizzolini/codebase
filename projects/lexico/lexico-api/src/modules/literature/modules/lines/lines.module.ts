@@ -10,7 +10,7 @@ import { LineQueriesModule } from "./modules/line-queries/line-queries.module";
 /** Provides the LinesService, which looks up, lists, and searches lines. */
 @Module({
   controllers: [],
-  exports: [LineQueriesModule, LinesService],
+  exports: [LinesService],
   imports: [
     LineQueriesModule,
     PaginationModule,
