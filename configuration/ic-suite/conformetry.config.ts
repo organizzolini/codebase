@@ -597,8 +597,10 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
       project: z.string().describe("Parent project name in kebab-case"),
       routerRelativePrefix: z
         .string()
+        .default("../")
+        .optional()
         .describe(
-          "Relative climb from the route file back to src/, e.g. ../ in src/routes/ or ../../ in a route folder",
+          "Relative climb from the route file to src/router, e.g. ../ for src/routes/ or ../../ for src/routes/<folder>/",
         ),
     }),
     instances: [
