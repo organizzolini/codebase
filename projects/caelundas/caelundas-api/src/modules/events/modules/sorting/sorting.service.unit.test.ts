@@ -148,15 +148,35 @@ describe(SortingService, () => {
       ).toThrow("isSortable");
     });
 
-    it("keeps a sort by a sortable tag", async () => {
+    it("rejects an invalid sort key or direction", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(() =>
+        service.sanitize([{ sortKey: "BOGUS" as unknown as SortKey }], index),
+      ).toThrow("sort level");
+    });
+
+    it("keeps a sort by a sortable tag alongside non-tag sort levels", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const index = await createTagIndex([SIGN, HIDDEN]);
 
       expect(
-        service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:sign" }], index),
-      ).toStrictEqual([{ direction: "asc", key: "tag", tag: "tag:sign" }]);
+        service.sanitize(
+          [
+            { metric: "name", sortKey: SortKey.METRIC },
+            { sortKey: SortKey.TAG, tag: "tag:sign" },
+          ],
+          index,
+        ),
+      ).toStrictEqual([
+        { direction: "asc", key: "name", tag: undefined },
+        { direction: "asc", key: "tag", tag: "tag:sign" },
+      ]);
     });
   });
 

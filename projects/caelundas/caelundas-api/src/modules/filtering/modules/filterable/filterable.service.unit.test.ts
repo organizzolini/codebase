@@ -397,6 +397,11 @@ describe(FilterableService, () => {
     };
     const { index, service } = await build([
       {
+        id: "0199b1a0-0000-7000-8000-000000000098",
+        key: "empty",
+        name: "Empty",
+      },
+      {
         children: [
           {
             children: [

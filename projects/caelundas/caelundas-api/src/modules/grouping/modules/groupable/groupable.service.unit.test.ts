@@ -75,6 +75,7 @@ describe(GroupableService, () => {
         [
           { field: "tag:root", parent: "no-group" },
           { field: "tag:root", parent: "root_kept" },
+          { field: "tag:root", parent: "sign_zodiac_nowhere" },
           { depth: 2, field: "tag:*" },
           { field: "day" },
           {
@@ -88,6 +89,7 @@ describe(GroupableService, () => {
       colorBy: null,
       levels: [
         { field: `tag:${rootId}`, parent: keptId },
+        { field: `tag:${rootId}`, parent: "" },
         { depth: 2, field: "tag:*" },
         { field: "day" },
         { field: `tag:${rootId}`, tags: [keptId, ""] },

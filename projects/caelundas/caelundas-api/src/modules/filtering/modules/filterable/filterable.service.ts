@@ -12,7 +12,11 @@ import { EventFilterCombinator } from "./event-filter-combinator.entities";
 import type { TagIndex } from "../../../tags/tags.types";
 import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
 import type { EventFilterGroupInputEntity } from "./event-filter.entities";
-import type { BranchedPath, TagBranches } from "./filterable.types";
+import type {
+  BranchedPath,
+  NormalizedFilterGroup,
+  TagBranches,
+} from "./filterable.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -40,9 +44,9 @@ export class FilterableService {
     filter: GraphQLData<EventFilterGroupInputEntity>,
     blocked: ReadonlySet<string>,
     index: TagIndex,
-  ): GraphQLData<EventFilterGroupInputEntity> {
+  ): NormalizedFilterGroup {
     const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
-    const groups: GraphQLData<EventFilterGroupInputEntity>[] = [];
+    const groups: NormalizedFilterGroup[] = [];
 
     // Loops rather than callbacks keep the call stacks shallow.
     for (const rule of filter.rules ?? []) {
@@ -151,12 +155,10 @@ export class FilterableService {
   /**
    * Whether a filter holds a rule the branches could split.
    */
-  private hasBranchRule(
-    filter: GraphQLData<EventFilterGroupInputEntity>,
-  ): boolean {
+  private hasBranchRule(filter: NormalizedFilterGroup): boolean {
     return (
-      (filter.rules ?? []).some((rule) => this.isBranchRule(rule)) ||
-      (filter.groups ?? []).some((group) => this.hasBranchRule(group))
+      filter.rules.some((rule) => this.isBranchRule(rule)) ||
+      filter.groups.some((group) => this.hasBranchRule(group))
     );
   }
 
@@ -204,13 +206,13 @@ export class FilterableService {
    * The filter with each any-of rule on a tag field split by branch, the branch being the child of the field's root a tag sits under: a tag of one branch is an alternative, every branch must hold.
    */
   private splitByBranch(
-    filter: GraphQLData<EventFilterGroupInputEntity>,
+    filter: NormalizedFilterGroup,
     branches: TagBranches,
-  ): GraphQLData<EventFilterGroupInputEntity> {
+  ): NormalizedFilterGroup {
     const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
-    const groups: GraphQLData<EventFilterGroupInputEntity>[] = [];
+    const groups: NormalizedFilterGroup[] = [];
 
-    for (const rule of filter.rules ?? []) {
+    for (const rule of filter.rules) {
       const parts = this.isBranchRule(rule)
         ? this.groupByBranch(
             rule.values,
@@ -229,7 +231,7 @@ export class FilterableService {
       }
     }
 
-    for (const group of filter.groups ?? []) {
+    for (const group of filter.groups) {
       groups.push(this.splitByBranch(group, branches));
     }
 
