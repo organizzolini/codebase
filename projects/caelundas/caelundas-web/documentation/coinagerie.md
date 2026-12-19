@@ -108,6 +108,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **kite**: An aspect pattern shape named in the focal body filter, whose emoji 🪁 maps to kite-icon.png.
 - **lack**:
 - **lammas**: The cross-quarter festival of early August, mapped to its PNG icon in the event glyph table.
+- **large**:
 - **latitude**: The observer's north-south angle, read from skyfield.lat to place the night sky, and a column of each calendar event.
 - **lay**:
 - **ldml**:

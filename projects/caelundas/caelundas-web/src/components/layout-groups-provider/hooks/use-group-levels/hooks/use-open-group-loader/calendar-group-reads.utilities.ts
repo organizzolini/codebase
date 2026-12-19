@@ -15,12 +15,14 @@ import type {
   GroupBatchRead,
   GroupPagesOptions,
 } from "../../events-api.types";
+import type { FailedRead } from "../use-group-level-actions/hooks/use-group-level-failure/use-group-level-failure.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
   GroupTree,
   GroupTreeOptions,
 } from "../use-group-level-store/calendar-group-tree.types";
+import type { OpenGroupLoaderInput } from "./use-open-group-loader.types";
 
 // 🌎 Public Functions
 
@@ -59,6 +61,29 @@ export async function readGroupTree(
   }
 
   return { query, store };
+}
+
+/** Ends a failure an answer covers, or records a failed read under its parents. */
+export function settle(
+  read: Promise<unknown>,
+  outcome: Readonly<{
+    clear: OpenGroupLoaderInput["clear"];
+    fail: OpenGroupLoaderInput["fail"];
+    key: string;
+    parents: readonly string[];
+    read: FailedRead;
+    release: () => void;
+  }>,
+): void {
+  read.then(
+    () => {
+      outcome.clear(outcome.key, outcome.parents);
+    },
+    (error: unknown) => {
+      outcome.release();
+      outcome.fail(error, outcome.parents, outcome.read);
+    },
+  );
 }
 
 /**

@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import {
   batchedCalendarEventsSchema,
-  CALENDAR_ARGUMENT_SPECS,
   CALENDAR_EVENTS_CACHE,
   CALENDAR_EVENTS_FRAGMENTS,
   DEFAULT_CAELUNDAS_API_URL,
@@ -30,37 +29,8 @@ import type {
   OpenGroupStep,
   PreviewSlot,
 } from "../../events-api.types";
-import type { FailedRead } from "../use-group-level-actions/hooks/use-group-level-failure/use-group-level-failure.types";
-import type { OpenGroupLoaderInput } from "./use-open-group-loader.types";
 
 // 🌎 Public Functions
-
-/** Appends one aliased `calendarEvents` call to the pending microtask batch and returns its index. */
-export function appendBatchCall(
-  batch: NonNullable<typeof PENDING_CALENDAR_BATCH.current>,
-  call: CalendarEventsCall,
-): number {
-  const index = batch.selections.length;
-  const args: string[] = [];
-
-  for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
-    const value = call[name];
-
-    if (value !== undefined && value !== null) {
-      const variableName = `${name}${String(index)}`;
-
-      batch.declarations.push(`$${variableName}: ${graphQlType}`);
-      args.push(`${name}: $${variableName}`);
-      batch.variables[variableName] = value;
-    }
-  }
-
-  batch.selections.push(
-    `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
-  );
-
-  return index;
-}
 
 /** Applies batched `during_day` or child-tag preview answers to target nodes. */
 export function applyExtraAnswers(
@@ -119,10 +89,12 @@ export function buildExtraCalls(
 
   for (const page of levels) {
     for (const node of page.nodes) {
+      const path = parseNodePath(node.id);
+
       if (days === true) {
         dayTargets.push(node);
         calls.push({
-          filtering: buildPathFiltering(bases.current, parseNodePath(node.id)),
+          filtering: buildPathFiltering(bases.current, path),
           grouping: [["during_day"]],
           pagination: { limit: EXTRA_CALL_LIMIT, page: 1 },
           selection: [{ metric: "events" }],
@@ -130,8 +102,6 @@ export function buildExtraCalls(
       }
 
       if (isPreviewTag(node.key, selection.length, previewKeys)) {
-        const path = parseNodePath(node.id);
-
         previewSlots.push(
           pushPreviewCall(node, node.key, {
             calls,
@@ -178,7 +148,7 @@ export function buildPathFiltering(
 
 /** Flushes the active microtask batch as one aliased `calendarEvents` GraphQL HTTP POST request. */
 export async function flushPendingBatch(): Promise<
-  Record<string, CalendarEventsResultFieldsFragment>
+  Record<string, CalendarEventsRead | Error>
 > {
   const batch = PENDING_CALENDAR_BATCH.current;
 
@@ -192,85 +162,46 @@ export async function flushPendingBatch(): Promise<
     batch.declarations.length === 0
       ? "query CalendarEvents"
       : `query CalendarEvents(${batch.declarations.join(", ")})`;
-  const payload = {
-    query: `${header} {\n${batch.selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
-    variables: batch.variables,
-  };
   const environment: Record<string, unknown> = import.meta.env;
-  const url = z
-    .string()
-    .min(1)
-    .catch(DEFAULT_CAELUNDAS_API_URL)
-    .parse(environment["VITE_CAELUNDAS_API_URL"]);
-  const response = await fetch(url, {
-    body: JSON.stringify(payload),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  });
+  const response = await fetch(
+    z
+      .string()
+      .min(1)
+      .catch(DEFAULT_CAELUNDAS_API_URL)
+      .parse(environment["VITE_CAELUNDAS_API_URL"]),
+    {
+      body: JSON.stringify({
+        query: `${header} {\n${batch.selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
+        variables: batch.variables,
+      }),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    },
+  );
   const body = responseSchema.parse(await response.json());
 
-  if (body.errors?.[0] !== undefined) {
-    throw new Error(body.errors[0].message);
-  }
-
-  return batchedCalendarEventsSchema.parse(body.data);
+  return parseBatchResponse(body);
 }
 
-/** Extracts and maps one alias from a batched `calendarEvents` response. */
+/** Extracts one alias answer from a batched `calendarEvents` response. */
 export async function readBatchAlias(
-  batchPromise: Promise<Record<string, CalendarEventsResultFieldsFragment>>,
+  batchPromise: Promise<Record<string, CalendarEventsRead | Error>>,
   index: number,
   target: { key: string; promise?: Promise<CalendarEventsRead> },
 ): Promise<CalendarEventsRead> {
   try {
     const data = await batchPromise;
-    const raw = data[`c${String(index)}`];
+    const entry = data[`c${String(index)}`];
 
-    if (raw === undefined) {
+    if (entry instanceof Error) {
+      throw entry;
+    }
+
+    if (entry === undefined) {
       throw new Error(`Missing calendarEvents result for c${String(index)}.`);
     }
 
-    let eventPage: CalendarEventsRead["eventPage"] = null;
-
-    if (raw.eventPage) {
-      const events: CalendarEventRecord[] = [];
-
-      for (const event of raw.eventPage.nodes) {
-        events.push({
-          color: null,
-          durationMinutes: Number(event.durationMinutes),
-          end: new Date(event.end),
-          id: event.id,
-          name: event.name ?? "",
-          note: event.note,
-          start: new Date(event.start),
-          startLocalDay: event.startLocalDay,
-          startLocalHour: event.startLocalHour,
-          tags: event.tags,
-          timezone: event.timezone,
-        });
-      }
-
-      eventPage = {
-        events,
-        page: { ...raw.eventPage.pageInfo, total: raw.eventPage.totalCount },
-      };
-    }
-
-    return {
-      eventPage,
-      groupPage: raw.groupPage
-        ? {
-            nodes: raw.groupPage.nodes,
-            page: {
-              ...raw.groupPage.pageInfo,
-              total: raw.groupPage.totalCount,
-            },
-          }
-        : null,
-      timezone: raw.timezone,
-      values: raw.values,
-    };
+    return entry;
   } catch (error) {
     if (CALENDAR_EVENTS_CACHE.get(target.key) === target.promise) {
       CALENDAR_EVENTS_CACHE.delete(target.key);
@@ -278,31 +209,6 @@ export async function readBatchAlias(
 
     throw error;
   }
-}
-
-/** Ends a failure an answer covers, or records a failed read under its parents. */
-export function settle(
-  read: Promise<unknown>,
-  outcome: Readonly<{
-    clear: OpenGroupLoaderInput["clear"];
-    fail: OpenGroupLoaderInput["fail"];
-    key: string;
-    parents: readonly string[];
-    read: FailedRead;
-    release: () => void;
-  }>,
-): void {
-  const { clear, fail, key, parents } = outcome;
-
-  read.then(
-    () => {
-      clear(key, parents);
-    },
-    (error: unknown) => {
-      outcome.release();
-      fail(error, parents, outcome.read);
-    },
-  );
 }
 
 // 🔏 Private Functions
@@ -330,20 +236,44 @@ function buildMetricSelection(
   return items;
 }
 
+/** Collects alias-scoped errors when every error targets a string alias, else throws. */
+function indexAliasErrors(
+  errors: readonly {
+    message: string;
+    path?: readonly (number | string)[] | undefined;
+  }[],
+  fallbackMessage: string,
+): Map<string, Error> {
+  const aliasErrors = new Map<string, Error>();
+
+  for (const error of errors) {
+    const alias =
+      typeof error.path?.[0] === "string" ? error.path[0] : undefined;
+
+    if (alias === undefined) {
+      throw new Error(fallbackMessage);
+    }
+
+    if (!aliasErrors.has(alias)) {
+      aliasErrors.set(alias, new Error(error.message));
+    }
+  }
+
+  return aliasErrors;
+}
+
 /** Indexes a preview slot's optional previous-period child values by key. */
 function indexPreviewPrevious(
   slot: PreviewSlot,
   answers: readonly CalendarEventsRead[],
 ): Map<string, readonly MetricValueFieldsFragment[]> | undefined {
-  const previousIndex = slot.previousIndex;
-
-  if (previousIndex === undefined) {
+  if (slot.previousIndex === undefined) {
     return undefined;
   }
 
   const map = new Map<string, readonly MetricValueFieldsFragment[]>();
 
-  for (const previous of answers[previousIndex]?.groupPage?.nodes ?? []) {
+  for (const previous of answers[slot.previousIndex]?.groupPage?.nodes ?? []) {
     map.set(previous.key ?? "", previous.values);
   }
 
@@ -362,6 +292,97 @@ function isPreviewTag(
     previewKeys.has(key) &&
     !TIME_KEY_PATTERN.test(key)
   );
+}
+
+/** Validates and maps non-error `calendarEvents` alias entries into `resolved`. */
+function mapBatchEntries(
+  data: unknown,
+  resolved: Record<string, CalendarEventsRead | Error>,
+): Record<string, CalendarEventsRead | Error> {
+  for (const [alias, raw] of Object.entries(
+    batchedCalendarEventsSchema.parse(data),
+  )) {
+    resolved[alias] = mapBatchResult(raw);
+  }
+
+  return resolved;
+}
+
+/** Maps a raw GraphQL `eventPage` fragment into `CalendarEventsRead["eventPage"]`. */
+function mapBatchEventPage(
+  rawEventPage: NonNullable<CalendarEventsResultFieldsFragment["eventPage"]>,
+): NonNullable<CalendarEventsRead["eventPage"]> {
+  const events: CalendarEventRecord[] = [];
+
+  for (const event of rawEventPage.nodes) {
+    events.push({
+      color: null,
+      durationMinutes: Number(event.durationMinutes),
+      end: new Date(event.end),
+      id: event.id,
+      name: event.name ?? "",
+      note: event.note,
+      start: new Date(event.start),
+      startLocalDay: event.startLocalDay,
+      startLocalHour: event.startLocalHour,
+      tags: event.tags,
+      timezone: event.timezone,
+    });
+  }
+
+  return {
+    events,
+    page: { ...rawEventPage.pageInfo, total: rawEventPage.totalCount },
+  };
+}
+
+/** Maps one raw `calendarEvents` fragment into `CalendarEventsRead`. */
+function mapBatchResult(
+  raw: CalendarEventsResultFieldsFragment,
+): CalendarEventsRead {
+  return {
+    eventPage: raw.eventPage ? mapBatchEventPage(raw.eventPage) : null,
+    groupPage: raw.groupPage
+      ? {
+          nodes: raw.groupPage.nodes,
+          page: {
+            ...raw.groupPage.pageInfo,
+            total: raw.groupPage.totalCount,
+          },
+        }
+      : null,
+    timezone: raw.timezone,
+    values: raw.values,
+  };
+}
+
+/** Isolates alias-scoped GraphQL errors while throwing request-level errors for the whole batch. */
+function parseBatchResponse(
+  body: z.infer<typeof responseSchema>,
+): Record<string, CalendarEventsRead | Error> {
+  const errors = body.errors ?? [];
+  const firstError = errors[0];
+
+  if (firstError === undefined) {
+    return mapBatchEntries(body.data, {});
+  }
+
+  const parsedData = z.record(z.string(), z.unknown()).safeParse(body.data);
+
+  if (!parsedData.success) {
+    throw new Error(firstError.message);
+  }
+
+  const aliasErrors = indexAliasErrors(errors, firstError.message);
+  const validEntries: Record<string, unknown> = {};
+
+  for (const [alias, value] of Object.entries(parsedData.data)) {
+    if (!aliasErrors.has(alias)) {
+      validEntries[alias] = value;
+    }
+  }
+
+  return mapBatchEntries(validEntries, Object.fromEntries(aliasErrors));
 }
 
 /** Parses `/<n>:<key>` segments of a client group id into steps. */
@@ -388,14 +409,14 @@ function pushPreviewCall(
     selection: SelectionItemInput[];
   }>,
 ): PreviewSlot {
-  const currentIndex = context.calls.length;
-
-  context.calls.push({
-    filtering: context.currentFilter,
+  const shared = {
     grouping: [[key]],
     pagination: { limit: EXTRA_CALL_LIMIT, page: 1 },
     selection: context.selection,
-  });
+  };
+  const currentIndex = context.calls.length;
+
+  context.calls.push({ ...shared, filtering: context.currentFilter });
 
   if (context.previousFilter === undefined) {
     return { currentIndex, node };
@@ -403,12 +424,7 @@ function pushPreviewCall(
 
   const previousIndex = context.calls.length;
 
-  context.calls.push({
-    filtering: context.previousFilter,
-    grouping: [[key]],
-    pagination: { limit: EXTRA_CALL_LIMIT, page: 1 },
-    selection: context.selection,
-  });
+  context.calls.push({ ...shared, filtering: context.previousFilter });
 
   return { currentIndex, node, previousIndex };
 }

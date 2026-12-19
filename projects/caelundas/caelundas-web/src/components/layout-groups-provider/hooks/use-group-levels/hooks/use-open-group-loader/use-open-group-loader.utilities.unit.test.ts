@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 
 import { readCalendarEvents } from "./calendar-events-api.utilities";
+import { settle } from "./calendar-group-reads.utilities";
 import {
   applyExtraAnswers,
   buildExtraCalls,
   flushPendingBatch,
-  settle,
 } from "./use-open-group-loader.utilities";
 
 import type { GroupNodeRead, GroupPageRead } from "../../events-api.types";

@@ -8,6 +8,7 @@ import {
 } from "../../../../../query-bar/components/sort-strip/sort-strip.constants";
 import {
   CACHED_READS,
+  CALENDAR_ARGUMENT_SPECS,
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_EVENTS_CACHE,
   CALENDAR_NON_TAG_COLUMNS,
@@ -16,7 +17,6 @@ import {
 } from "../../events-api.constants";
 
 import {
-  appendBatchCall,
   flushPendingBatch,
   readBatchAlias,
 } from "./use-open-group-loader.utilities";
@@ -78,10 +78,16 @@ export async function readCalendarEvents(
         target,
       );
       target.promise = entry;
-      keepInCache(key, entry, Math.max(calls.length, batch.selections.length));
-    } else {
-      keepInCache(key, entry, calls.length);
     }
+
+    keepInCache(
+      key,
+      entry,
+      Math.max(
+        calls.length,
+        PENDING_CALENDAR_BATCH.current?.selections.length ?? 0,
+      ),
+    );
 
     resolved.push(entry);
   }
@@ -158,6 +164,33 @@ export function toCalendarEventsInput(
 }
 
 // 🔏 Private Functions
+
+/** Appends one aliased `calendarEvents` call to the pending microtask batch and returns its index. */
+function appendBatchCall(
+  batch: NonNullable<typeof PENDING_CALENDAR_BATCH.current>,
+  call: CalendarEventsCall,
+): number {
+  const index = batch.selections.length;
+  const args: string[] = [];
+
+  for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
+    const value = call[name];
+
+    if (value !== undefined && value !== null) {
+      const variableName = `${name}${String(index)}`;
+
+      batch.declarations.push(`$${variableName}: ${graphQlType}`);
+      args.push(`${name}: $${variableName}`);
+      batch.variables[variableName] = value;
+    }
+  }
+
+  batch.selections.push(
+    `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
+  );
+
+  return index;
+}
 
 /** Moves a key to the end of the cache and evicts the oldest past the limit. */
 function keepInCache(

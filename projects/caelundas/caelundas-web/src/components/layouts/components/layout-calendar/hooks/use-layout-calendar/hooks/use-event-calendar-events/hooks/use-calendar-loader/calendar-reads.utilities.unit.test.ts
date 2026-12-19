@@ -226,6 +226,37 @@ describe("calendar reads", () => {
       expect(api.requests.calendarEvents).toHaveLength(1);
     });
 
+    it("drops non-selected tags on an ungrouped table when tag:body is selected and colors are off", async () => {
+      const api = serveCalendarApi();
+      const tableQueries = resolveQueries(
+        {
+          layout: "table",
+          "layout.colors": false,
+          "layout.date": "2026-03-15",
+          "select.columns": ["name", "tag:body"],
+        },
+        { defaultFilter: undefined, facets: [], read: READ },
+      );
+      const read = await readEvents(
+        { layout: "table", limit: 10 },
+        tableQueries.selected,
+        { ...CONTEXT, grouping: [] },
+      );
+
+      expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
+        { column: "name" },
+        { tag: "body" },
+      ]);
+      expect(read.events.length).toBeGreaterThan(0);
+      expect(
+        read.events.every(
+          (event) =>
+            event.tags.length > 0 &&
+            event.tags.every((tag) => tag.path.startsWith("Body / ")),
+        ),
+      ).toBe(true);
+    });
+
     it("reads every event of a week, which draws them whole", async () => {
       serveCalendarApi();
 

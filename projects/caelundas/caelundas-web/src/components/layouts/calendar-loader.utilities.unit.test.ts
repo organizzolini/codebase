@@ -546,7 +546,7 @@ describe(loadCalendar, () => {
       });
     });
 
-    it("drops the tags no column shows once colors are off", async () => {
+    it("drops the tags no column shows once colors are off when grouped", async () => {
       serveCalendarApi();
 
       const data = await loadCalendar({
@@ -569,6 +569,27 @@ describe(loadCalendar, () => {
             event.tags.every((tag) => tag.path.startsWith("Body / ")),
         ),
       ).toBe(true);
+    });
+
+    it("keeps tags when an ungrouped table has zero tag columns, because SelectionItemInput omits tags for layout.colors", async () => {
+      const api = serveCalendarApi({ tags: [] });
+
+      const data = await loadCalendar({
+        ...MARCH,
+        layout: "table",
+        "layout.colors": false,
+      });
+
+      // SelectionItemInput cannot distinguish tags: undefined (layout.colors: true) from tags: []
+      // (zero tag columns), so CalendarEventsInputService.toSelection and shapeEvent both leave tags unconstrained.
+      expect(data.groups).toBeNull();
+      expect(data.events.length).toBeGreaterThan(0);
+      expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
+        { column: "name" },
+        { column: "start" },
+        { column: "end" },
+      ]);
+      expect(data.events.some((event) => event.tags.length > 0)).toBe(true);
     });
 
     it("selects nothing on a layout that is not the table, so every event comes whole", async () => {

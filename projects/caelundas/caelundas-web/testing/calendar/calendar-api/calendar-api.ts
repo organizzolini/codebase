@@ -6,6 +6,7 @@ import {
   CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
+  PENDING_CALENDAR_BATCH,
 } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import {
   CalendarEventsDocument,
@@ -213,6 +214,7 @@ interface GroupKey {
  */
 export function forgetCachedReads(): void {
   CALENDAR_EVENTS_CACHE.clear();
+  PENDING_CALENDAR_BATCH.current = undefined;
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
 }

@@ -12,6 +12,7 @@ import {
   CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
+  PENDING_CALENDAR_BATCH,
 } from "../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 
@@ -68,6 +69,7 @@ afterEach(async () => {
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.
   CALENDAR_EVENTS_CACHE.clear();
+  PENDING_CALENDAR_BATCH.current = undefined;
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
   CATALOG_CACHE.clear();
