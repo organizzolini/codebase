@@ -10,7 +10,7 @@ import {
 } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import {
   CalendarEventsDocument,
-  MetricCatalogDocument,
+  MetricsDocument,
   SkyfieldDocument,
   TagsDocument,
 } from "../../../src/graphql/generated/operations";
@@ -505,7 +505,7 @@ export function serveCalendarApi(
     caelundasApi.query(CalendarEventsDocument, async ({ query, variables }) =>
       handleCalendarEvents(query, variables),
     ),
-    caelundasApi.query(MetricCatalogDocument, async () => {
+    caelundasApi.query(MetricsDocument, async () => {
       api.requests.catalog += 1;
 
       if (options.catalogError !== undefined) {
@@ -514,7 +514,7 @@ export function serveCalendarApi(
         });
       }
 
-      return answer(() => ({ metricCatalog: METRIC_CATALOG_FIXTURE }));
+      return answer(() => ({ metrics: METRIC_CATALOG_FIXTURE }));
     }),
     caelundasApi.query(TagsDocument, async ({ variables }) => {
       api.requests.tags.push(variables);

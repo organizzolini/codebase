@@ -9,7 +9,7 @@ import { SEEDED_METRIC_SLUGS } from "../../../testing/metrics/metric-catalog";
 import type { EventsApplication } from "../../../testing/events-application";
 
 /**
- * End-to-end GraphQL HTTP test for metricCatalog against a migrated Postgres.
+ * End-to-end GraphQL HTTP test for metrics against a migrated Postgres.
  */
 describe("metrics catalog end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
@@ -27,7 +27,7 @@ describe("metrics catalog end-to-end suite", { timeout: 60_000 }, () => {
 
     const body = await application.query(`
       query {
-        metricCatalog {
+        metrics {
           measures { slug name icon note unit }
           metrics { slug name icon note unit additive measures }
         }
@@ -38,7 +38,7 @@ describe("metrics catalog end-to-end suite", { timeout: 60_000 }, () => {
 
     const { measures, metrics } = (
       body.data as {
-        metricCatalog: {
+        metrics: {
           measures: { slug: string; unit: string }[];
           metrics: {
             additive: boolean;
@@ -50,7 +50,7 @@ describe("metrics catalog end-to-end suite", { timeout: 60_000 }, () => {
           }[];
         };
       }
-    ).metricCatalog;
+    ).metrics;
     const metric = (slug: string): (typeof metrics)[number] | undefined =>
       metrics.find((candidate) => candidate.slug === slug);
 

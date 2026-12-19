@@ -397,9 +397,9 @@ type Query {
   health: Boolean!
 
   """
-  The metrics a metrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
+  The metrics a calendarEvents query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
   """
-  metricCatalog: MetricCatalog!
+  metrics: MetricCatalog!
 
   """
   The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.

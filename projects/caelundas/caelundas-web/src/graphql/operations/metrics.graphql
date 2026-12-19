@@ -1,5 +1,5 @@
-query MetricCatalog {
-  metricCatalog {
+query Metrics {
+  metrics {
     measures {
       ...MeasureFields
     }

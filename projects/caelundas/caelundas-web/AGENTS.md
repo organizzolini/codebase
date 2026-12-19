@@ -211,7 +211,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   events for a grouped Charts or Totals.
   The metric
   catalog is not in this app: `MetricCatalogProvider` (mounted on the page beside
-  the other providers) reads the API's `metricCatalog` query once, keeps it in
+  the other providers) reads the API's `metrics` query once, keeps it in
   memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
   status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
   `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts

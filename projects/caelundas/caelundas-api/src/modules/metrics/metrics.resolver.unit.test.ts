@@ -41,6 +41,6 @@ describe(MetricsResolver, () => {
 
     describeCatalog.mockReturnValue(catalog);
 
-    await expect(resolver.metricCatalog()).resolves.toBe(catalog);
+    await expect(resolver.metrics()).resolves.toBe(catalog);
   });
 });
