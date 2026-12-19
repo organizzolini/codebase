@@ -12,6 +12,7 @@ import { renderRoute } from "@codebase/testing/react";
 
 import {
   forgetCachedReads,
+  isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   isCalendarEventsTotalsCall,
   readCalendarEventsDays,
@@ -1706,7 +1707,7 @@ describe("index", () => {
       await renderCalendarRoute(createLevelsLink("table"));
       await settle();
 
-      const { tagRoots } = readServedApi().requests;
+      const { tags } = readServedApi().requests;
       const reads = readServedApi().requests.calendarEventsBatches;
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
@@ -1726,7 +1727,7 @@ describe("index", () => {
 
       expect(readGroupOpenKeys()).toStrictEqual([[], ["year_2026"]]);
       expect(readServedApi().requests.calendarEventsBatches).toBe(reads + 1);
-      expect(readServedApi().requests.tagRoots).toStrictEqual(tagRoots);
+      expect(readServedApi().requests.tags).toStrictEqual(tags);
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
       expect(readOpenLink()).toStrictEqual([YEAR]);
     });
@@ -1823,9 +1824,11 @@ describe("index", () => {
       await settle();
 
       expect(
-        readServedApi().requests.calendarEvents.map(
-          (read) => read.pagination?.page,
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          )
+          .map((read) => read.pagination?.page),
       ).toStrictEqual([1, 2]);
     });
   });

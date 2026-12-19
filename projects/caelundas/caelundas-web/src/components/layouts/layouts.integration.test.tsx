@@ -8,6 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsDatasetCall,
   readCalendarEventsDays,
   readRequestedDays,
   readServedApi,
@@ -249,9 +250,11 @@ describe("calendar views", () => {
       ...[...api.requests.events, ...api.requests.eventPages].map(
         ({ filter }) => readRequestedDays(filter)?.join(" to "),
       ),
-      ...api.requests.calendarEvents.map(({ filtering }) =>
-        readCalendarEventsDays(filtering)?.join(" to "),
-      ),
+      ...api.requests.calendarEvents
+        .filter((call) => !isCalendarEventsDatasetCall(call))
+        .map(({ filtering }) =>
+          readCalendarEventsDays(filtering)?.join(" to "),
+        ),
     ];
 
     expect(new Set(days)).toStrictEqual(
@@ -264,14 +267,18 @@ describe("calendar views", () => {
       "/?layout=table&layout.date=2026-03-04&layout.end=2033-03-04",
     );
     const api = readServedApi();
+    const layoutCalls = (): typeof api.requests.calendarEvents =>
+      api.requests.calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
     await waitFor(() => {
-      expect(api.requests.calendarEvents).toHaveLength(1);
+      expect(layoutCalls()).toHaveLength(1);
     });
 
-    expect(
-      readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering)?.[1],
-    ).toBe("2027-03-04");
+    expect(readCalendarEventsDays(layoutCalls()[0]?.filtering)?.[1]).toBe(
+      "2027-03-04",
+    );
   });
 
   it("keeps the calendar on screen while a slow move reloads", async () => {
@@ -316,18 +323,22 @@ describe("calendar views", () => {
       `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
     );
     const api = readServedApi();
+    const layoutCalls = (): typeof api.requests.calendarEvents =>
+      api.requests.calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
     const toolbar = await findToolbar();
 
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
     await waitFor(() => {
-      expect(api.requests.calendarEvents).toHaveLength(2);
+      expect(layoutCalls()).toHaveLength(2);
     });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
 
-    expect(api.requests.calendarEvents).toHaveLength(2);
+    expect(layoutCalls()).toHaveLength(2);
   });
 
   it("scrolls a phone's week sideways under a sticky hour column", async () => {

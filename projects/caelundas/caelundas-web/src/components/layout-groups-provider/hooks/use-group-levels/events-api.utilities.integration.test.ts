@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { caelundasApi } from "../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../testing/api/graphql-api";
-import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import {
+  forgetCachedReads,
+  serveCalendarApi,
+} from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { FIXTURE_TAGS } from "../../../../../testing/calendar/calendar-fixture";
 import {
   DatasetDocument,
@@ -128,36 +131,51 @@ describe("events api", () => {
     ).resolves.toStrictEqual({ skyfield });
   });
 
-  it("reads the dataset's span as dates, or nothing for no data", async () => {
+  it("reads the dataset's span as dates via calendarEvents with no date rule, or nothing for no data", async () => {
     expect.hasAssertions();
 
-    serveGraphqlApi(
-      caelundasApi.query(DatasetDocument, () =>
-        HttpResponse.json({
-          data: {
-            dataset: {
-              count: 2,
-              end: period.end,
-              start: period.start,
-              timezone: "UTC",
-            },
-          },
-        }),
-      ),
-    );
+    const api = serveCalendarApi({
+      events: [
+        {
+          end: "2026-01-10T00:00:00.000Z",
+          id: "e1",
+          name: "First",
+          note: "",
+          start: period.start,
+          tagIds: [],
+          timezone: "America/Chicago",
+        },
+        {
+          end: "2026-02-15T00:00:00.000Z",
+          id: "e2",
+          name: "Last",
+          note: "",
+          start: period.end,
+          tagIds: [],
+          timezone: "America/Chicago",
+        },
+      ],
+    });
 
     await expect(describeDataset()).resolves.toStrictEqual({
       count: 2,
       end: new Date(period.end),
       start: new Date(period.start),
-      timezone: "UTC",
+      timezone: "America/Chicago",
     });
+    expect(api.requests.calendarEvents).toStrictEqual([
+      {
+        pagination: { limit: 1, page: 1 },
+        selection: [
+          { metric: "events" },
+          { metric: "first-start" },
+          { metric: "last-start" },
+        ],
+      },
+    ]);
 
-    serveGraphqlApi(
-      caelundasApi.query(DatasetDocument, () =>
-        HttpResponse.json({ data: { dataset: null } }),
-      ),
-    );
+    serveCalendarApi({ events: [] });
+    forgetCachedReads();
 
     await expect(describeDataset()).resolves.toBeNull();
   });
@@ -254,22 +272,29 @@ describe("events api", () => {
     ]);
   });
 
-  it("reads the facets over the days, or over every event without them", async () => {
+  it("reads the facets over the days through tags, or over every event without them", async () => {
     expect.hasAssertions();
 
-    const filters: unknown[] = [];
+    const received: { query: string; variables: Record<string, unknown> }[] =
+      [];
     serveGraphqlApi(
-      caelundasApi.query(TagRootsDocument, ({ variables }) => {
-        filters.push(variables.filter);
+      caelundasApi.operation(({ query, variables }) => {
+        received.push({ query, variables });
 
-        return HttpResponse.json({ data: { tagRoots: [] } });
+        return HttpResponse.json({ data: { tags: [] } });
       }),
     );
 
     await findFacets(DAYS);
     await findFacets();
 
-    expect(filters).toStrictEqual([DATE_FILTER, null]);
+    expect(received.every((entry) => /\btags\b/u.test(entry.query))).toBe(true);
+    expect(received.map((entry) => entry.variables)).toStrictEqual([
+      {
+        filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
+      },
+      {},
+    ]);
   });
 
   it("batches multiple calendarEvents calls through the mocked API with grouping, selection, and filtering", async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   isCalendarEventsGroupCall,
   isCalendarEventsTotalsCall,
@@ -55,6 +56,18 @@ const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
   1100,
 ).map((event) => ({ ...event, end: "2026-03-30T12:00:00.000Z" }));
 const MARCH_MONTH = { layout: "month", "layout.date": "2026-03-15" } as const;
+
+/**
+ * Returns every `calendarEvents` call from `api.requests.calendarEvents` other
+ * than the unfiltered `describeDataset()` span probe.
+ */
+function layoutCalendarCalls(
+  api: ReturnType<typeof serveCalendarApi>,
+): ReturnType<typeof serveCalendarApi>["requests"]["calendarEvents"] {
+  return api.requests.calendarEvents.filter(
+    (call) => !isCalendarEventsDatasetCall(call),
+  );
+}
 
 describe(loadCalendar, () => {
   it("reads unfiltered events when the link names no filter", async () => {
@@ -121,10 +134,15 @@ describe(loadCalendar, () => {
   });
 
   it("reads the events' instants as dates and the dataset's span", async () => {
-    serveCalendarApi();
+    const api = serveCalendarApi();
 
     const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
 
+    expect(
+      api.requests.calendarEvents.some((call) =>
+        isCalendarEventsDatasetCall(call),
+      ),
+    ).toBe(true);
     expect(data.events[0]?.start).toBeInstanceOf(Date);
     expect(data.dataset).toStrictEqual({
       count: 6,
@@ -163,7 +181,7 @@ describe(loadCalendar, () => {
 
     expect(countOf(march)).toBe(1);
     expect(countOf(april)).toBe(0);
-    expect(api.requests.tagRoots).toHaveLength(2);
+    expect(api.requests.tags).toHaveLength(2);
   });
 
   it("reads the counts again for each window, once", async () => {
@@ -173,7 +191,7 @@ describe(loadCalendar, () => {
     await loadCalendar({ layout: "day", "layout.date": "2026-03-04" });
     await loadCalendar({ layout: "day", "layout.date": "2026-03-05" });
 
-    expect(api.requests.tagRoots).toHaveLength(2);
+    expect(api.requests.tags).toHaveLength(2);
   });
 
   it("forgets a read that failed, so a retry asks the API again", async () => {
@@ -244,7 +262,7 @@ describe(loadCalendar, () => {
       expect(data.events).toStrictEqual([]);
       expect(data.emptiness).toBeNull();
       expect(data.groups?.query.days).toStrictEqual(
-        readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering),
+        readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       );
     });
 
@@ -252,7 +270,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ tags: [] });
       const data = await loadCalendar({ ...SORTED, layout: "timeline" });
 
-      expect(api.requests.calendarEvents[0]?.sorting).toStrictEqual(LEVELS);
+      expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(LEVELS);
       expect(data.groups).toBeNull();
     });
 
@@ -262,7 +280,7 @@ describe(loadCalendar, () => {
       });
       await loadCalendar({ ...SORTED, layout: "table" });
 
-      expect(api.requests.calendarEvents[0]?.sorting).toStrictEqual(LEVELS);
+      expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(LEVELS);
       expect(api.requests.events).toHaveLength(0);
     });
 
@@ -272,7 +290,7 @@ describe(loadCalendar, () => {
       await loadCalendar({ ...SORTED, layout: "table" });
 
       expect(
-        readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering),
+        readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(["2026-03-01", "2026-03-31"]);
     });
 
@@ -282,7 +300,7 @@ describe(loadCalendar, () => {
         const api = serveCalendarApi({});
         await loadCalendar({ ...SORTED, layout });
 
-        expect(api.requests.calendarEvents[0]?.sorting).toStrictEqual(LEVELS);
+        expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(LEVELS);
       },
     );
 
@@ -524,7 +542,7 @@ describe(loadCalendar, () => {
         "layout.colors": false,
       });
 
-      expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
+      expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual([
         { column: "name" },
         { column: "start" },
         { column: "end" },
@@ -584,7 +602,7 @@ describe(loadCalendar, () => {
       // (zero tag columns), so CalendarEventsInputService.toSelection and shapeEvent both leave tags unconstrained.
       expect(data.groups).toBeNull();
       expect(data.events.length).toBeGreaterThan(0);
-      expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
+      expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual([
         { column: "name" },
         { column: "start" },
         { column: "end" },
@@ -597,7 +615,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...MARCH, "select.columns": ["name"] });
 
-      expect(api.requests.calendarEvents[0]?.selection).toBeUndefined();
+      expect(layoutCalendarCalls(api)[0]?.selection).toBeUndefined();
     });
   });
 
@@ -637,7 +655,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ tags: [] });
       const data = await loadCalendar({ ...MARCH, layout: "table" });
 
-      expect(api.requests.calendarEvents[0]?.pagination).toStrictEqual({
+      expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
         limit: 100,
         page: 1,
       });
@@ -654,7 +672,7 @@ describe(loadCalendar, () => {
         page: 2,
       });
 
-      expect(api.requests.calendarEvents[0]?.pagination).toStrictEqual({
+      expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
         limit: 1,
         page: 2,
       });
@@ -688,7 +706,7 @@ describe(loadCalendar, () => {
       });
 
       expect(
-        readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering),
+        readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(["2026-03-04", "2026-03-04"]);
       expect(data.events.map((one) => one.id)).toStrictEqual(["evening"]);
       expect(data.page?.total).toBe(data.events.length);
@@ -699,7 +717,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar({ ...MARCH, page: 2 });
 
       expect(api.requests.events).toHaveLength(0);
-      expect(api.requests.calendarEvents[0]?.pagination).toStrictEqual({
+      expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
         limit: 500,
         page: 1,
       });
@@ -888,12 +906,12 @@ describe(loadCalendar, () => {
 
       const data = await loadCalendar({ "layout.date": "2026-03-15" });
 
-      expect(api.requests.calendarEvents[0]?.pagination).toStrictEqual({
+      expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
         limit: 100,
         page: 1,
       });
       expect(
-        readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering),
+        readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(["2026-03-01", "2026-03-31"]);
       expect(data.page).toMatchObject({ limit: 100, page: 1 });
     });
@@ -979,7 +997,7 @@ describe(loadCalendar, () => {
     });
 
     expect(
-      readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering),
+      readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
     ).toStrictEqual(["2026-03-15", "2026-03-24"]);
   });
 
@@ -997,11 +1015,11 @@ describe(loadCalendar, () => {
       Promise.resolve(),
     );
 
-    const reads = api.requests.tagRoots.length;
+    const reads = api.requests.tags.length;
 
     await loadCalendar({ layout: "day", "layout.date": day(0) });
 
-    expect(api.requests.tagRoots).toHaveLength(reads + 1);
+    expect(api.requests.tags).toHaveLength(reads + 1);
   });
 
   describe("a date group the layout does not offer", () => {
@@ -1286,15 +1304,15 @@ describe(loadCalendar, () => {
       });
 
       expect(api.requests.metrics).toHaveLength(0);
-      expect(api.requests.calendarEventsBatches).toBe(1);
-      expect(api.requests.calendarEvents).toHaveLength(4);
+      expect(api.requests.calendarEventsBatches).toBe(2);
+      expect(layoutCalendarCalls(api)).toHaveLength(4);
       expect(
         api.requests.calendarEvents.filter(
           (call) => Array.isArray(call.grouping) && call.grouping.length > 0,
         ),
       ).toHaveLength(2);
       expect(
-        api.requests.calendarEvents.filter(
+        layoutCalendarCalls(api).filter(
           (call) =>
             !Array.isArray(call.grouping) &&
             Array.isArray(call.selection) &&
@@ -1375,7 +1393,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...GROUPED, layout: "month" });
 
-      expect(api.requests.calendarEvents[0]).toMatchObject({
+      expect(layoutCalendarCalls(api)[0]).toMatchObject({
         pagination: { limit: 500, page: 1 },
       });
       expect(
@@ -1388,7 +1406,7 @@ describe(loadCalendar, () => {
         ),
       ).toBe(true);
       expect(
-        readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering),
+        readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(
         toDays(
           getLayoutDays("month", parseCalendarDate("2026-03-15", new Date()))
@@ -1408,10 +1426,10 @@ describe(loadCalendar, () => {
         "select.columns": ["name", "duration"],
       });
 
-      expect(api.requests.calendarEvents[0]).toMatchObject({
+      expect(layoutCalendarCalls(api)[0]).toMatchObject({
         pagination: { limit: 1, page: 1 },
       });
-      expect(api.requests.calendarEvents[0]?.selection).toStrictEqual(
+      expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual(
         expect.arrayContaining([
           { column: "name" },
           { column: "duration" },
@@ -1419,7 +1437,7 @@ describe(loadCalendar, () => {
         ]),
       );
       expect(
-        readCalendarEventsDays(api.requests.calendarEvents[0]?.filtering),
+        readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(["2026-03-01", "2026-03-31"]);
     });
 
@@ -1432,7 +1450,7 @@ describe(loadCalendar, () => {
         limit: 1,
       });
 
-      expect(api.requests.calendarEvents).toHaveLength(1);
+      expect(layoutCalendarCalls(api)).toHaveLength(1);
       expect(data.groups?.store.levels.get("")?.page.count).toBeGreaterThan(1);
     });
 
@@ -1445,7 +1463,7 @@ describe(loadCalendar, () => {
         sort: [{ direction: "asc", key: "metric", metric: "duration" }],
       });
 
-      expect(api.requests.calendarEvents[0]?.selection).toStrictEqual(
+      expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual(
         expect.arrayContaining([
           { metric: "unique-names" },
           { metric: "duration" },
@@ -1510,7 +1528,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...GROUPED, layout: "month", open });
 
-      const monthOpenKeys = api.requests.calendarEvents
+      const monthOpenKeys = layoutCalendarCalls(api)
         .filter(
           (call) =>
             !(
@@ -1550,8 +1568,8 @@ describe(loadCalendar, () => {
         open: ["/0:year_2026", "/0:year_2026/1:month_2027_01"],
       });
 
-      expect(api.requests.calendarEventsBatches).toBe(1);
-      expect(api.requests.calendarEvents).toHaveLength(3);
+      expect(api.requests.calendarEventsBatches).toBe(2);
+      expect(layoutCalendarCalls(api)).toHaveLength(3);
       expect(
         data.groups?.store.levels.get("/0:year_2026/1:month_2027_01")?.nodes,
       ).toHaveLength(0);

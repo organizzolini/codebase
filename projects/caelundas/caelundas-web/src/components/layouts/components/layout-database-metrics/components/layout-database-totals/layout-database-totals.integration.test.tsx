@@ -62,7 +62,7 @@ describe("totals layout", () => {
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
       expect(groupPages).toHaveLength(0);
-      expect(calendarEventsBatches).toBe(1);
+      expect(calendarEventsBatches).toBe(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
       expect(groups[0]?.selection).toContainEqual({ metric: "events" });
@@ -139,7 +139,7 @@ describe("totals layout", () => {
 
       await within(events).findByText("March 2026", {}, BUILDER_WAIT);
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -218,7 +218,7 @@ describe("totals layout", () => {
         throw new Error("No group under Events");
       }
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -249,7 +249,7 @@ describe("totals layout", () => {
 
       await within(events).findByText("Body", {}, BUILDER_WAIT);
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
         readServedApi().requests.calendarEvents.filter(
           isCalendarEventsGroupCall,

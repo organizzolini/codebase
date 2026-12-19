@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   isCalendarEventsGroupCall,
   readCalendarEventsDays,
@@ -296,14 +297,17 @@ describe("calendar timeline", () => {
 
       const { calendarEvents, eventPages, groupPages } =
         readServedApi().requests;
+      const layoutCalls = calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
       expect(
         screen.queryAllByRole("button", { name: /^Mercury/u }),
       ).toHaveLength(0);
       expect(eventPages).toHaveLength(0);
       expect(groupPages).toHaveLength(0);
-      expect(calendarEvents).toHaveLength(1);
-      expect(calendarEvents[0]?.grouping).toStrictEqual([["planetary"]]);
+      expect(layoutCalls).toHaveLength(1);
+      expect(layoutCalls[0]?.grouping).toStrictEqual([["planetary"]]);
     });
 
     it("draws a leaf's events once it is opened, from its own page", async () => {
@@ -327,7 +331,10 @@ describe("calendar timeline", () => {
 
       expect(
         readServedApi()
-          .requests.calendarEvents.filter((call) => call.grouping === undefined)
+          .requests.calendarEvents.filter(
+            (call) =>
+              !isCalendarEventsDatasetCall(call) && call.grouping === undefined,
+          )
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([["planetary_direction"]]);
     });
@@ -504,9 +511,9 @@ describe("calendar timeline", () => {
 
     await waitFor(() => {
       expect(
-        api.requests.calendarEvents.map(({ filtering }) =>
-          readCalendarEventsDays(filtering),
-        ),
+        api.requests.calendarEvents
+          .filter((call) => !isCalendarEventsDatasetCall(call))
+          .map(({ filtering }) => readCalendarEventsDays(filtering)),
       ).toStrictEqual([["2026-02-28", "2026-04-01"]]);
     });
   });

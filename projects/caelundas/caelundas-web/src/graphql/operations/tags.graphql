@@ -1,0 +1,17 @@
+query Tags(
+  $filtering: [FilterItemInput!]
+  $grouping: [[String!]!]
+  $sorting: [SortLevelInput!]
+  $selection: [SelectionItemInput!]
+  $pagination: PaginationInput
+) {
+  tags(
+    filtering: $filtering
+    grouping: $grouping
+    sorting: $sorting
+    selection: $selection
+    pagination: $pagination
+  ) {
+    ...FacetFields
+  }
+}

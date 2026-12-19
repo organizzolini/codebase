@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   readCalendarEventsOpenKeys,
   readServedApi,
@@ -100,7 +101,9 @@ describe("calendar layouts read their groups one level at a time", () => {
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toHaveLength(1);
     expect(groupPages).toHaveLength(0);
-    expect(calendarEvents[0]).toMatchObject({ grouping: [["body"]] });
+    expect(
+      calendarEvents.find((call) => !isCalendarEventsDatasetCall(call)),
+    ).toMatchObject({ grouping: [["body"]] });
   });
 
   it("counts a day's events alone in a group that runs over several", async () => {

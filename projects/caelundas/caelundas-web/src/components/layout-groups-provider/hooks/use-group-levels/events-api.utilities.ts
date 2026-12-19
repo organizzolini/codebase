@@ -1,10 +1,7 @@
 import { print } from "graphql";
 import { z } from "zod";
 
-import {
-  DatasetDocument,
-  TagRootsDocument,
-} from "../../../../graphql/generated/operations";
+import { TagsDocument } from "../../../../graphql/generated/operations";
 import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
@@ -31,7 +28,7 @@ import type {
   EventGroupLevelInput,
   EventSelectionInput,
   FacetFieldsFragment,
-  TagRootsQuery,
+  TagsQuery,
 } from "../../../../graphql/generated/operations";
 import type {
   EventFilterNode,
@@ -49,19 +46,38 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 // 🌎 Public Functions
 
 /**
- * Reads the span and zone of the whole dataset, or nothing when it is empty.
+ * Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when it is empty.
  */
 export async function describeDataset(): Promise<EventsDataset | null> {
-  const { dataset } = await queryApi(DatasetDocument, {});
+  const [answer] = await readCalendarEvents([
+    {
+      pagination: { limit: 1, page: 1 },
+      selection: [
+        { metric: "events" },
+        { metric: "first-start" },
+        { metric: "last-start" },
+      ],
+    },
+  ]);
+  const values = new Map(
+    answer?.values.map((item) => [item.metric, item.value]),
+  );
+  const count = values.get("events");
+  const firstStart = values.get("first-start");
+  const lastStart = values.get("last-start");
 
-  return dataset === null
-    ? null
-    : {
-        count: dataset.count,
-        end: new Date(dataset.end),
-        start: new Date(dataset.start),
-        timezone: dataset.timezone,
-      };
+  return answer &&
+    typeof count === "number" &&
+    count > 0 &&
+    typeof firstStart === "number" &&
+    typeof lastStart === "number"
+    ? {
+        count,
+        end: new Date(lastStart),
+        start: new Date(firstStart),
+        timezone: answer.timezone,
+      }
+    : null;
 }
 
 /**
@@ -82,17 +98,27 @@ export async function findEventPage(
 }
 
 /**
- * Reads every tag root and the tags beneath it, each counting the events
- * that meet the date rule, or every event without days.
+ * Reads tag roots and their tags through `tags`, counting events in `days` or across all events.
  */
 export async function findFacets(
   days?: readonly [string, string],
 ): Promise<FacetFieldsFragment[]> {
-  const { tagRoots }: TagRootsQuery = await queryApi(TagRootsDocument, {
-    filter: days === undefined ? null : withDateRule(null, days),
-  });
+  const { tags }: TagsQuery = await queryApi(
+    TagsDocument,
+    days === undefined
+      ? {}
+      : {
+          filtering: [
+            {
+              field: DERIVED_FIELD_IDS.date,
+              operator: "BETWEEN",
+              values: [...days],
+            },
+          ],
+        },
+  );
 
-  return tagRoots;
+  return tags;
 }
 
 /**

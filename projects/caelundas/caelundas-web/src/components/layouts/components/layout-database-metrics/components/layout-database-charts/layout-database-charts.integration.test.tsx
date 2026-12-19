@@ -96,7 +96,7 @@ describe("charts layout", () => {
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
       expect(groupPages).toHaveLength(0);
-      expect(calendarEventsBatches).toBe(1);
+      expect(calendarEventsBatches).toBe(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
       expect(groups[0]?.selection).toContainEqual({ metric: "events" });
@@ -125,7 +125,7 @@ describe("charts layout", () => {
 
       await findBar("March 2026: 3");
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -224,7 +224,7 @@ describe("charts layout", () => {
         isCalendarEventsGroupCall,
       );
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(groups).toHaveLength(2);
       expect(
         groups.map((call) => readCalendarEventsDays(call.filtering)),
@@ -246,7 +246,7 @@ describe("charts layout", () => {
       await findBar("Venus: 2");
 
       // Every Body value in FIXTURE_TAGS is a leaf tag with no child tags, so no preview batch is sent.
-      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
         readServedApi().requests.calendarEvents.filter(
           isCalendarEventsGroupCall,
@@ -264,7 +264,7 @@ describe("charts layout", () => {
 
       await findBar("Body: 4");
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(3);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)

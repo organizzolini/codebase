@@ -259,6 +259,21 @@ export function extractCalendarEventsCalls(
 }
 
 /**
+ * Validates and filters fixture events by `calendarEvents`-style `filtering`.
+ */
+export function filterCalendarFixtureEvents(
+  events: readonly FixtureEvent[],
+  tree: CalendarApiTree,
+  rawFiltering: CalendarEventsQueryVariables["filtering"],
+): FixtureEvent[] {
+  const filtering = toList(rawFiltering);
+
+  validateFiltering(filtering, tree);
+
+  return events.filter((event) => matchesAll(event, tree, filtering));
+}
+
+/**
  * Validates that a tag rule field is allowed by flags or permitted descendants.
  */
 function assertTagAllowed(

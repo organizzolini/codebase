@@ -16,6 +16,7 @@ import {
   DEFAULT_CAELUNDAS_API_URL,
 } from "./events-api.constants";
 import {
+  describeDataset,
   findEventPage,
   getSelectedColumnIds,
   queryApi,
@@ -165,6 +166,68 @@ describe("events api", () => {
             page: { limit: 10, page: 1 },
           }),
         ).rejects.toThrow("Missing eventPage in calendarEvents response.");
+      });
+
+      it("returns null from describeDataset when metrics are null or empty", async () => {
+        expect.hasAssertions();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: null },
+                { metric: "first-start", previous: null, value: null },
+                { metric: "last-start", previous: null, value: null },
+                { metric: "other", previous: null, value: 1 },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: 1 },
+                { metric: "first-start", previous: null, value: null },
+                { metric: "last-start", previous: null, value: 10 },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: 1 },
+                { metric: "first-start", previous: null, value: 10 },
+                { metric: "last-start", previous: null, value: null },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
       });
     });
   });

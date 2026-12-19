@@ -18,6 +18,7 @@ import {
   MetricsDocument,
   SkyfieldDocument,
   TagRootsDocument,
+  TagsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
 import { serveGraphqlApi } from "../../api/graphql-api";
@@ -35,6 +36,7 @@ import { FIXTURE_EVENTS, FIXTURE_TAGS } from "../calendar-fixture";
 import {
   answerCalendarEvents,
   extractCalendarEventsCalls,
+  filterCalendarFixtureEvents,
 } from "./calendar-events-api";
 import { answerGroupEvents, answerGroupPages } from "./calendar-group-pages";
 import { buildGroupTree } from "./calendar-group-tree";
@@ -55,6 +57,7 @@ import type {
   SkyfieldQuery,
   TagRootsQuery,
   TagRootsQueryVariables,
+  TagsQueryVariables,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
 
@@ -96,6 +99,7 @@ export interface CalendarApi {
     metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
     tagRoots: TagRootsQueryVariables[];
+    tags: TagsQueryVariables[];
   };
   /**
    * Waits for every request in flight or starting to finish.
@@ -220,6 +224,23 @@ export function forgetCachedReads(): void {
 }
 
 /**
+ * Whether a `calendarEvents` call is a dataset span/count probe (no filtering, no grouping, and `events`/`first-start`/`last-start`).
+ */
+export function isCalendarEventsDatasetCall(
+  variables: CalendarEventsQueryVariables,
+): boolean {
+  const metrics = readCalendarEventsMetrics(variables.selection);
+
+  return (
+    (variables.filtering === undefined || variables.filtering === null) &&
+    (!Array.isArray(variables.grouping) || variables.grouping.length === 0) &&
+    metrics.includes("events") &&
+    metrics.includes("first-start") &&
+    metrics.includes("last-start")
+  );
+}
+
+/**
  * Whether a `calendarEvents` call is a flat ungrouped event-page request (no grouping and no metrics).
  */
 export function isCalendarEventsEventPageCall(
@@ -247,6 +268,7 @@ export function isCalendarEventsTotalsCall(
   variables: CalendarEventsQueryVariables,
 ): boolean {
   return (
+    !isCalendarEventsDatasetCall(variables) &&
     (!Array.isArray(variables.grouping) || variables.grouping.length === 0) &&
     readCalendarEventsMetrics(variables.selection).length > 0
   );
@@ -399,6 +421,7 @@ export function serveCalendarApi(
       metrics: [],
       skyfield: [],
       tagRoots: [],
+      tags: [],
     },
     settle: settleGraphqlMockServer,
   };
@@ -695,6 +718,17 @@ export function serveCalendarApi(
         tagRoots: findFacets(events, tree, roots, variables),
       }));
     }),
+    caelundasApi.query(TagsDocument, async ({ variables }) => {
+      api.requests.tags.push(variables);
+
+      return answer(() => ({
+        tags: countFacets(
+          filterCalendarFixtureEvents(events, tree, variables.filtering),
+          tree,
+          roots,
+        ),
+      }));
+    }),
     caelundasApi.query(SkyfieldDocument, async ({ variables }) => {
       api.requests.skyfield.push(variables.input);
 
@@ -864,6 +898,65 @@ function answerMetricCalendarEvents(
 }
 
 /**
+ * The tags every root offers beneath it, counted over already-matched events.
+ */
+function countFacets(
+  counted: readonly FixtureEvent[],
+  tree: Tree,
+  roots: readonly FixtureTag[],
+): TagRootsQuery["tagRoots"] {
+  const counts = new Map<string, number>();
+
+  for (const event of counted) {
+    for (const tagId of listEventTags(event, tree)) {
+      counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
+    }
+  }
+
+  const found = roots
+    .toSorted((left, right) => left.name.localeCompare(right.name))
+    .map((root) => ({
+      icon: null,
+      id: root.id,
+      isDerived: false,
+      ...toFlags(root),
+      name: root.name,
+      note: null,
+      values: [...tree.byId.values()]
+        .flatMap((tag) =>
+          tree
+            .appearances(tag.id)
+            .filter(
+              (appearance) =>
+                appearance.rootId === root.id && appearance.depth > 0,
+            )
+            .map((appearance) => ({ appearance, tag })),
+        )
+        .toSorted((left, right) =>
+          left.appearance.path.localeCompare(right.appearance.path),
+        )
+        .map(({ appearance, tag }) => ({
+          alsoUnder: tree
+            .appearances(tag.id)
+            .filter((other) => other.parentId !== appearance.parentId)
+            .map((other) =>
+              other.path.slice(0, other.path.length - tag.name.length - 3),
+            ),
+          count: counts.get(tag.id) ?? 0,
+          depth: appearance.depth,
+          icon: null,
+          id: tag.id,
+          ...toFlags(tag),
+          name: tag.name,
+          note: null,
+          path: appearance.path.slice(root.name.length + " / ".length),
+        })),
+    }));
+
+  return [...found, ...DERIVED_FACETS];
+}
+
+/**
  * The tree's lookups: each tag's ancestors, depth, root and full path.
  */
 function createTree(tags: readonly FixtureTag[]): Tree {
@@ -1020,59 +1113,11 @@ function findFacets(
   roots: readonly FixtureTag[],
   variables: TagRootsQueryVariables,
 ): TagRootsQuery["tagRoots"] {
-  const counts = new Map<string, number>();
-
-  for (const event of events) {
-    if (!matches(event, tree, variables.filter)) {
-      continue;
-    }
-
-    for (const tagId of listEventTags(event, tree)) {
-      counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
-    }
-  }
-
-  const found = roots
-    .toSorted((left, right) => left.name.localeCompare(right.name))
-    .map((root) => ({
-      icon: null,
-      id: root.id,
-      isDerived: false,
-      ...toFlags(root),
-      name: root.name,
-      note: null,
-      values: [...tree.byId.values()]
-        .flatMap((tag) =>
-          tree
-            .appearances(tag.id)
-            .filter(
-              (appearance) =>
-                appearance.rootId === root.id && appearance.depth > 0,
-            )
-            .map((appearance) => ({ appearance, tag })),
-        )
-        .toSorted((left, right) =>
-          left.appearance.path.localeCompare(right.appearance.path),
-        )
-        .map(({ appearance, tag }) => ({
-          alsoUnder: tree
-            .appearances(tag.id)
-            .filter((other) => other.parentId !== appearance.parentId)
-            .map((other) =>
-              other.path.slice(0, other.path.length - tag.name.length - 3),
-            ),
-          count: counts.get(tag.id) ?? 0,
-          depth: appearance.depth,
-          icon: null,
-          id: tag.id,
-          ...toFlags(tag),
-          name: tag.name,
-          note: null,
-          path: appearance.path.slice(root.name.length + " / ".length),
-        })),
-    }));
-
-  return [...found, ...DERIVED_FACETS];
+  return countFacets(
+    events.filter((event) => matches(event, tree, variables.filter)),
+    tree,
+    roots,
+  );
 }
 
 /**

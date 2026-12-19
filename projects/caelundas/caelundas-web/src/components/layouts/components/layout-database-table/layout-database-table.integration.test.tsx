@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsDatasetCall,
   readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
@@ -141,7 +142,11 @@ describe("table layout", () => {
     await within(table).findAllByRole("button", { expanded: false });
 
     expect(table.getAttribute("aria-busy")).toBeNull();
-    expect(readServedApi().requests.calendarEvents).toHaveLength(1);
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      ),
+    ).toHaveLength(1);
   });
 
   describe("table reads its groups one level at a time", () => {
@@ -156,6 +161,9 @@ describe("table layout", () => {
       });
       const { calendarEvents, eventPages, groupPages } =
         readServedApi().requests;
+      const layoutCalls = calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
       expect(header.getAttribute("aria-expanded")).toBe("false");
       expect(eventRows()).toHaveLength(0);
@@ -163,9 +171,9 @@ describe("table layout", () => {
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
       expect(groupPages).toHaveLength(0);
-      expect(calendarEvents).toHaveLength(1);
-      expect(calendarEvents[0]?.grouping).toStrictEqual([["year"], ["month"]]);
-      expect(calendarEvents[0]?.selection).toContainEqual({ column: "name" });
+      expect(layoutCalls).toHaveLength(1);
+      expect(layoutCalls[0]?.grouping).toStrictEqual([["year"], ["month"]]);
+      expect(layoutCalls[0]?.selection).toContainEqual({ column: "name" });
       expect(eventPages).toHaveLength(0);
     });
 
@@ -350,7 +358,9 @@ describe("table layout", () => {
         new Date("2026-03-01T00:00:00.000Z"),
         "2029-01-01",
       );
-      const [first] = readServedApi().requests.calendarEvents;
+      const first = readServedApi().requests.calendarEvents.find(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
       // The days read as a date rule, from the first day to the last.
       expect(first?.filtering).toStrictEqual([
@@ -375,13 +385,19 @@ describe("table layout", () => {
       );
 
       await waitFor(() => {
-        expect(readServedApi().requests.calendarEvents).toHaveLength(2);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          ),
+        ).toHaveLength(2);
       });
       await within(table).findByRole("button", { name: /March/u });
 
       expect(
         readCalendarEventsOpenKeys(
-          readServedApi().requests.calendarEvents[1]?.filtering,
+          readServedApi().requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          )[1]?.filtering,
         ),
       ).toStrictEqual(["year_2026"]);
       expect(eventRows()).toHaveLength(0);
@@ -449,7 +465,8 @@ describe("table layout", () => {
       await screen.findAllByTestId("event-database");
 
       const eventCall = readServedApi().requests.calendarEvents.find(
-        (call) => call.grouping === undefined,
+        (call) =>
+          !isCalendarEventsDatasetCall(call) && call.grouping === undefined,
       );
 
       expect(eventCall?.selection).toStrictEqual([
@@ -476,11 +493,13 @@ describe("table layout", () => {
           .getByRole("button", { name: /^2026$/u })
           .getAttribute("aria-expanded"),
       ).toBe("true");
-      expect(readServedApi().requests.calendarEventsBatches).toBe(1);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          )
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([[], ["year_2026"]]);
     });
   });
