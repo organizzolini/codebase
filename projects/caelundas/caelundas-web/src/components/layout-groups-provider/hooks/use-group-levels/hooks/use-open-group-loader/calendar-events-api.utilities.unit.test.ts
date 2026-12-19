@@ -273,6 +273,25 @@ describe("calendar events api", () => {
         { metric: "duration", sortDirection: "ASC", sortKey: "METRIC" },
         { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
       ]);
+
+      expect(
+        toCalendarEventsInput({
+          filter: {
+            combinator: "AND",
+            rules: [
+              {
+                filterOperator: "HAS_ANY_OF",
+                path: ["*"],
+                values: null,
+              },
+            ],
+          },
+          sort: [{ sortKey: "ORDER" }],
+        }),
+      ).toStrictEqual({
+        filtering: [{ operator: "HAS_ANY_OF" }],
+        sorting: [{ sortKey: "TAG" }],
+      });
     });
 
     it("maps selection columns, stripped tags, and metric slugs", () => {

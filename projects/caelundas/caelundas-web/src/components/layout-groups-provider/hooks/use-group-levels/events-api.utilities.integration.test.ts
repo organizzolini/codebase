@@ -7,7 +7,6 @@ import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/c
 import { FIXTURE_TAGS } from "../../../../../testing/calendar/calendar-fixture";
 import {
   DatasetDocument,
-  EventPageDocument,
   EventsDocument,
   SkyfieldDocument,
   TagRootsDocument,
@@ -163,39 +162,22 @@ describe("events api", () => {
     await expect(describeDataset()).resolves.toBeNull();
   });
 
-  it("asks for the events of the days with the filter and grouping, and reads their instants as dates", async () => {
+  it("asks for the events of the days with the filter through ungrouped calendarEvents, and reads their instants as dates", async () => {
     expect.hasAssertions();
 
-    let received: unknown;
-    serveGraphqlApi(
-      caelundasApi.query(EventPageDocument, ({ variables }) => {
-        received = variables;
-
-        return HttpResponse.json({
-          data: {
-            eventPage: {
-              nodes: [
-                {
-                  durationMinutes: 0,
-                  end: period.start,
-                  groups: [[{ key: "k", label: "L", path: null, rank: null }]],
-                  id: "e1",
-                  name: "s",
-                  note: "d",
-                  start: period.start,
-                  startLocalDay: "2026-01-01",
-                  startLocalHour: 0,
-                  tags: [{ depth: 1, id: "t", name: "T", path: "R / T" }],
-                  timezone: "UTC",
-                },
-              ],
-              pageInfo: { count: 1, limit: 10, page: 1 },
-              totalCount: 1,
-            },
-          },
-        });
-      }),
-    );
+    const api = serveCalendarApi({
+      events: [
+        {
+          end: period.start,
+          id: "e1",
+          name: "s",
+          note: "d",
+          start: period.start,
+          tagIds: ["body_luminary_sun"],
+          timezone: "UTC",
+        },
+      ],
+    });
 
     const {
       events: [event],
@@ -206,13 +188,13 @@ describe("events api", () => {
       page: PAGE,
     });
 
-    expect(received).toStrictEqual({
-      filter: DATE_FILTER,
-      grouping: { levels: [{ field: "month" }] },
-      page: PAGE,
-      select: null,
-      sort: [],
-    });
+    expect(api.requests.eventPages).toHaveLength(0);
+    expect(api.requests.calendarEvents).toStrictEqual([
+      {
+        filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
+        pagination: { limit: 10, page: 1 },
+      },
+    ]);
     expect(event?.start).toStrictEqual(new Date(period.start));
     expect(event?.startLocalDay).toBe("2026-01-01");
     expect(event?.startLocalHour).toBe(0);
@@ -221,36 +203,19 @@ describe("events api", () => {
   it("sends the selection and reads an unselected name and duration as empty", async () => {
     expect.hasAssertions();
 
-    let received: unknown;
-    serveGraphqlApi(
-      caelundasApi.query(EventPageDocument, ({ variables }) => {
-        received = variables;
-
-        return HttpResponse.json({
-          data: {
-            eventPage: {
-              nodes: [
-                {
-                  durationMinutes: null,
-                  end: period.start,
-                  groups: [],
-                  id: "e1",
-                  name: null,
-                  note: "d",
-                  start: period.start,
-                  startLocalDay: "2026-01-01",
-                  startLocalHour: 0,
-                  tags: [],
-                  timezone: "UTC",
-                },
-              ],
-              pageInfo: { count: 1, limit: 10, page: 1 },
-              totalCount: 1,
-            },
-          },
-        });
-      }),
-    );
+    const api = serveCalendarApi({
+      events: [
+        {
+          end: period.start,
+          id: "e1",
+          name: "s",
+          note: "d",
+          start: period.start,
+          tagIds: [],
+          timezone: "UTC",
+        },
+      ],
+    });
 
     const {
       events: [event],
@@ -260,8 +225,9 @@ describe("events api", () => {
       select: { columns: ["start"], tags: [] },
     });
 
-    expect(received).toMatchObject({
-      select: { columns: ["start"], tags: [] },
+    expect(api.requests.eventPages).toHaveLength(0);
+    expect(api.requests.calendarEvents[0]).toMatchObject({
+      selection: [{ column: "start" }],
     });
     expect(event).toMatchObject({ durationMinutes: 0, name: "" });
   });
@@ -269,22 +235,7 @@ describe("events api", () => {
   it("asks for the events in the order of a sort", async () => {
     expect.hasAssertions();
 
-    let events: unknown;
-    serveGraphqlApi(
-      caelundasApi.query(EventPageDocument, ({ variables }) => {
-        events = variables;
-
-        return HttpResponse.json({
-          data: {
-            eventPage: {
-              nodes: [],
-              pageInfo: { count: 0, limit: 10, page: 1 },
-              totalCount: 0,
-            },
-          },
-        });
-      }),
-    );
+    const api = serveCalendarApi({ events: [] });
 
     await findEventPage({
       days: DAYS,
@@ -293,15 +244,14 @@ describe("events api", () => {
       sort: [{ sortDirection: "DESC" as const, sortKey: "NAME" as const }],
     });
 
-    expect(events).toStrictEqual({
-      filter: DATE_FILTER,
-      grouping: { levels: [{ field: "month" }] },
-      page: PAGE,
-      select: null,
-      sort: [
-        { metric: "name", sortDirection: "DESC", sortKey: "METRIC", tag: null },
-      ],
-    });
+    expect(api.requests.eventPages).toHaveLength(0);
+    expect(api.requests.calendarEvents).toStrictEqual([
+      {
+        filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
+        pagination: { limit: 10, page: 1 },
+        sorting: [{ metric: "name", sortDirection: "DESC", sortKey: "METRIC" }],
+      },
+    ]);
   });
 
   it("reads the facets over the days, or over every event without them", async () => {

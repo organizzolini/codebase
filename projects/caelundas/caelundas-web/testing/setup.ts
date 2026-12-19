@@ -12,8 +12,6 @@ import {
   CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  METRICS_CACHE,
-  PAGES_CACHE,
 } from "../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 
@@ -72,8 +70,6 @@ afterEach(async () => {
   CALENDAR_EVENTS_CACHE.clear();
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
-  PAGES_CACHE.clear();
-  METRICS_CACHE.clear();
   CATALOG_CACHE.clear();
 });
 

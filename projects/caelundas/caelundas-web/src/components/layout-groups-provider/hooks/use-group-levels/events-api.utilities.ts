@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import {
   DatasetDocument,
-  EventPageDocument,
   TagRootsDocument,
 } from "../../../../graphql/generated/operations";
 import {
@@ -15,22 +14,21 @@ import {
   FILTER_OPERATORS,
   RANGE_OPERATORS,
 } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { toSortLevelInputs } from "../../../query-bar/components/sort-strip/sort-strip.utilities";
 
 import {
-  CACHED_READS,
   DEFAULT_CAELUNDAS_API_URL,
-  PAGES_CACHE,
   responseSchema,
 } from "./events-api.constants";
+import {
+  readCalendarEvents,
+  toCalendarEventsInput,
+} from "./hooks/use-open-group-loader/calendar-events-api.utilities";
 
 import type {
-  CalendarEventFieldsFragment,
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupingInput,
   EventGroupLevelInput,
-  EventPageQuery,
   EventSelectionInput,
   FacetFieldsFragment,
   TagRootsQuery,
@@ -41,7 +39,6 @@ import type {
   EventFilterValue,
 } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
-  CalendarEventRecord,
   EventPageRead,
   EventsDataset,
   EventsReadQuery,
@@ -68,35 +65,20 @@ export async function describeDataset(): Promise<EventsDataset | null> {
 }
 
 /**
- * Reads one page of events with its place, once per query.
+ * Reads one page of events through `calendarEvents`, once per query.
  */
 export async function findEventPage(
   query: EventsReadQuery & { page: PageQuery },
 ): Promise<EventPageRead> {
-  const key = JSON.stringify(query);
-  // Kept without a callback, so the call stack beneath a page read stays short.
-  const read =
-    getKeptPage(key) ??
-    queryApi(EventPageDocument, {
-      filter: withDateRule(query.filter, query.days),
-      grouping: query.grouping ?? null,
-      page: query.page,
-      select: query.select ?? null,
-      sort: toSortLevelInputs(query.sort ?? []),
-    });
+  const [answer] = await readCalendarEvents([
+    toCalendarEventsInput({ ...query, grouping: undefined }),
+  ]);
 
-  keepPage(key, read);
-  void forgetFailedPage(key, read);
-
-  const { eventPage } = await read;
-  const events: CalendarEventRecord[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const event of eventPage.nodes) {
-    events.push(toEventRecord(event));
+  if (!answer?.eventPage) {
+    throw new Error("Missing eventPage in calendarEvents response.");
   }
 
-  return toEventPageRead(eventPage, events);
+  return answer.eventPage;
 }
 
 /**
@@ -216,43 +198,6 @@ export function toEventGroupingInput(
 }
 
 /**
- * A page of events as the page read: the records, and where the page sits among its pages.
- */
-export function toEventPageRead(
-  eventPage: Pick<EventPageQuery["eventPage"], "pageInfo" | "totalCount">,
-  events: CalendarEventRecord[],
-): EventPageRead {
-  const { count, limit, page } = eventPage.pageInfo;
-
-  return {
-    events,
-    page: { count, limit, page, total: eventPage.totalCount },
-  };
-}
-
-/**
- * Maps an event the API answered to the calendar's record, reading its
- * instants as dates.
- */
-export function toEventRecord(
-  event: CalendarEventFieldsFragment,
-): CalendarEventRecord {
-  return {
-    color: null,
-    durationMinutes: event.durationMinutes ?? 0,
-    end: new Date(event.end),
-    id: event.id,
-    name: event.name ?? "",
-    note: event.note,
-    start: new Date(event.start),
-    startLocalDay: event.startLocalDay,
-    startLocalHour: event.startLocalHour,
-    tags: event.tags,
-    timezone: event.timezone,
-  };
-}
-
-/**
  * The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown.
  */
 export function toEventSelectInput(
@@ -306,30 +251,6 @@ export function withDateRule(
 // 🔏 Private Functions
 
 /**
- * Drops a page read that failed, so a retry asks the API again.
- */
-async function forgetFailedPage(
-  key: string,
-  read: Promise<EventPageQuery>,
-): Promise<void> {
-  try {
-    await read;
-  } catch {
-    // A later read of the key stays.
-    if (PAGES_CACHE.get(key) === read) {
-      PAGES_CACHE.delete(key);
-    }
-  }
-}
-
-/**
- * The page read kept for a query, if any.
- */
-function getKeptPage(key: string): Promise<EventPageQuery> | undefined {
-  return PAGES_CACHE.get(key);
-}
-
-/**
  * Joins written groups and rules under a combinator, leaving out the list
  * that holds nothing, or answers `null` when both do.
  */
@@ -347,22 +268,6 @@ function joinInputs(
     ...(groups.length === 0 ? {} : { groups: [...groups] }),
     ...(rules.length === 0 ? {} : { rules: [...rules] }),
   };
-}
-
-/**
- * Keeps a page read as the most recent, dropping the oldest past the limit.
- */
-function keepPage(key: string, read: Promise<EventPageQuery>): void {
-  PAGES_CACHE.delete(key);
-  PAGES_CACHE.set(key, read);
-
-  for (const oldest of PAGES_CACHE.keys()) {
-    if (PAGES_CACHE.size <= CACHED_READS) {
-      break;
-    }
-
-    PAGES_CACHE.delete(oldest);
-  }
 }
 
 /**

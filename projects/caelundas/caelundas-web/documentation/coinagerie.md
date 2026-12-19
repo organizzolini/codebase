@@ -216,7 +216,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
 - **twin**:
 - **typhon**: Centaur body name that no code in this project uses, so it survives only as a glossary entry.
-- **uncached**: Batched `calendarEvents` call not yet present in `CALENDAR_EVENTS_CACHE`, queued into the single HTTP request.
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
 - **under**:

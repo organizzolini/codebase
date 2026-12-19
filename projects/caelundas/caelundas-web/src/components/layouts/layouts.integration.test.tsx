@@ -322,12 +322,12 @@ describe("calendar views", () => {
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
     await waitFor(() => {
-      expect(api.requests.eventPages).toHaveLength(2);
+      expect(api.requests.calendarEvents).toHaveLength(2);
     });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
 
-    expect(api.requests.eventPages).toHaveLength(2);
+    expect(api.requests.calendarEvents).toHaveLength(2);
   });
 
   it("scrolls a phone's week sideways under a sticky hour column", async () => {

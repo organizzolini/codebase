@@ -12,6 +12,9 @@ import { renderRoute } from "@codebase/testing/react";
 
 import {
   forgetCachedReads,
+  isCalendarEventsEventPageCall,
+  isCalendarEventsTotalsCall,
+  readCalendarEventsDays,
   readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
@@ -844,7 +847,9 @@ describe("index", () => {
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Filter by" }));
-    const readsBeforeFilter = readServedApi().requests.eventPages.length;
+    const readsBeforeFilter = readServedApi().requests.calendarEvents.filter(
+      isCalendarEventsEventPageCall,
+    ).length;
 
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
 
@@ -855,9 +860,11 @@ describe("index", () => {
     });
     // The filtered reads are new queries, so they reach the API only once the reload runs.
     await waitFor(() => {
-      expect(readServedApi().requests.eventPages.length).toBeGreaterThan(
-        readsBeforeFilter,
-      );
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ).length,
+      ).toBeGreaterThan(readsBeforeFilter);
     }, BUILDER_WAIT);
     await waitFor(() => {
       expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
@@ -929,7 +936,9 @@ describe("index", () => {
     await screen.findByRole("button", { name: /^W\d+: Card/u });
 
     expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
-    expect(api.requests.eventPages).toHaveLength(1);
+    expect(
+      api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
+    ).toHaveLength(1);
   });
 
   describe("what the layout reads decides a reload", () => {
@@ -987,17 +996,30 @@ describe("index", () => {
       await screen.findByRole("grid", { name: "March 2026" });
       await settle();
 
-      expect(readServedApi().requests.metrics).toHaveLength(0);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsTotalsCall,
+        ),
+      ).toHaveLength(0);
 
       await pickCalendarLayout("Charts");
 
       await waitFor(() => {
-        expect(readServedApi().requests.metrics.length).toBeGreaterThan(0);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            isCalendarEventsTotalsCall,
+          ).length,
+        ).toBeGreaterThan(0);
       }, BUILDER_WAIT);
 
-      expect(readServedApi().requests.metrics.at(-1)?.compareToPrevious).toBe(
-        true,
-      );
+      expect(
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsTotalsCall)
+          .map((call) => readCalendarEventsDays(call.filtering)),
+      ).toStrictEqual([
+        ["2026-03-01", "2026-03-31"],
+        ["2026-01-29", "2026-02-28"],
+      ]);
     });
   });
 
@@ -1087,7 +1109,11 @@ describe("index", () => {
       // The next week holds the busy events, three pages of them; its first is on its way when the link moves on.
       fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
       await waitFor(() => {
-        expect(readServedApi().requests.eventPages).toHaveLength(2);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            isCalendarEventsEventPageCall,
+          ),
+        ).toHaveLength(2);
       }, BUILDER_WAIT);
       fireEvent.click(
         within(screen.getByTestId("calendar-toolbar")).getByRole("button", {
@@ -1105,9 +1131,9 @@ describe("index", () => {
       await settle();
 
       expect(
-        readServedApi().requests.eventPages.filter(
-          (request) => (request.page?.page ?? 1) > 1,
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsEventPageCall)
+          .filter((request) => (request.pagination?.page ?? 1) > 1),
       ).toHaveLength(0);
       // The busy events, with no tag, are the left week's alone.
       expect(
@@ -1469,7 +1495,11 @@ describe("index", () => {
       );
 
       await waitFor(() => {
-        expect(readServedApi().requests.eventPages).toHaveLength(3);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            isCalendarEventsEventPageCall,
+          ),
+        ).toHaveLength(3);
       }, BUILDER_WAIT);
 
       // The week draws what the pages brought in, the busy events with no tag as a group of their own, not only asks for them.
@@ -1481,12 +1511,13 @@ describe("index", () => {
         ).toBe(true);
       }, BUILDER_WAIT);
 
-      const pages = readServedApi().requests.eventPages;
+      const pages = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsEventPageCall,
+      );
 
-      expect(pages.map((request) => request.page?.page)).toStrictEqual([
+      expect(pages.map((request) => request.pagination?.page)).toStrictEqual([
         1, 2, 3,
       ]);
-      expect(pages.every((request) => request.page?.flat === true)).toBe(true);
     });
 
     it("draws the week with the events of every page, and reads no page once it has settled", async () => {
@@ -1511,7 +1542,9 @@ describe("index", () => {
         ).toBe(true);
       }, BUILDER_WAIT);
 
-      const loads = readServedApi().requests.eventPages.length;
+      const loads = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsEventPageCall,
+      ).length;
 
       expect(loads).toBe(3);
 
@@ -1521,7 +1554,11 @@ describe("index", () => {
         ).toBe("false");
       }, BUILDER_WAIT);
 
-      expect(readServedApi().requests.eventPages).toHaveLength(loads);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ),
+      ).toHaveLength(loads);
     });
   });
 
@@ -1620,7 +1657,11 @@ describe("index", () => {
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
         await waitFor(() => {
-          expect(readServedApi().requests.metrics).toHaveLength(2);
+          expect(
+            readServedApi().requests.calendarEvents.filter(
+              isCalendarEventsTotalsCall,
+            ),
+          ).toHaveLength(2);
         }, BUILDER_WAIT);
         await settle();
 
@@ -1639,7 +1680,11 @@ describe("index", () => {
           await screen.findByRole("menuitem", { name: "Remove" }),
         );
         await waitFor(() => {
-          expect(readServedApi().requests.metrics).toHaveLength(3);
+          expect(
+            readServedApi().requests.calendarEvents.filter(
+              isCalendarEventsTotalsCall,
+            ),
+          ).toHaveLength(4);
         }, BUILDER_WAIT);
         await settle();
 

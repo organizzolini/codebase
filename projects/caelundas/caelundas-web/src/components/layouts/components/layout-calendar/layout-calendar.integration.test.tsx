@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsEventPageCall,
   readCalendarEventsOpenKeys,
   readServedApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
@@ -94,8 +95,10 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     const { calendarEvents, eventPages, groupPages } = readServedApi().requests;
 
-    expect(eventPages).toHaveLength(1);
-    expect(eventPages[0]?.page).toMatchObject({ flat: true });
+    expect(eventPages).toHaveLength(0);
+    expect(
+      calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
+    ).toHaveLength(1);
     expect(groupPages).toHaveLength(0);
     expect(calendarEvents[0]).toMatchObject({ grouping: [["body"]] });
   });
@@ -233,9 +236,13 @@ describe("calendar layouts read their groups one level at a time", () => {
       ).toBeGreaterThan(0);
     }, BUILDER_WAIT);
 
-    const { eventPages } = readServedApi().requests;
+    const { calendarEvents, eventPages } = readServedApi().requests;
 
-    expect(eventPages.length).toBeGreaterThan(0);
+    expect(eventPages).toHaveLength(0);
+    expect(
+      calendarEvents.filter((call) => isCalendarEventsEventPageCall(call))
+        .length,
+    ).toBeGreaterThan(0);
   });
 
   it("still draws a week's timed events in the hour grid with every group closed, each at its own time", async () => {

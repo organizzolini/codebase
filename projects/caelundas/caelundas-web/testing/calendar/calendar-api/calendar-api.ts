@@ -6,8 +6,6 @@ import {
   CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  METRICS_CACHE,
-  PAGES_CACHE,
 } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import {
   CalendarEventsDocument,
@@ -217,8 +215,39 @@ export function forgetCachedReads(): void {
   CALENDAR_EVENTS_CACHE.clear();
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
-  METRICS_CACHE.clear();
-  PAGES_CACHE.clear();
+}
+
+/**
+ * Whether a `calendarEvents` call is a flat ungrouped event-page request (no grouping and no metrics).
+ */
+export function isCalendarEventsEventPageCall(
+  variables: CalendarEventsQueryVariables,
+): boolean {
+  return (
+    (!Array.isArray(variables.grouping) || variables.grouping.length === 0) &&
+    readCalendarEventsMetrics(variables.selection).length === 0
+  );
+}
+
+/**
+ * Whether a `calendarEvents` call is a grouped request.
+ */
+export function isCalendarEventsGroupCall(
+  variables: CalendarEventsQueryVariables,
+): boolean {
+  return Array.isArray(variables.grouping) && variables.grouping.length > 0;
+}
+
+/**
+ * Whether a `calendarEvents` call is an ungrouped metric-totals request.
+ */
+export function isCalendarEventsTotalsCall(
+  variables: CalendarEventsQueryVariables,
+): boolean {
+  return (
+    (!Array.isArray(variables.grouping) || variables.grouping.length === 0) &&
+    readCalendarEventsMetrics(variables.selection).length > 0
+  );
 }
 
 /**
@@ -237,6 +266,23 @@ export function readCalendarEventsDays(
   );
 
   return rule?.values ?? undefined;
+}
+
+/**
+ * Metric slugs requested in a `calendarEvents` call's `selection`.
+ */
+export function readCalendarEventsMetrics(
+  selection: CalendarEventsQueryVariables["selection"],
+): string[] {
+  const items = Array.isArray(selection)
+    ? selection
+    : selection === undefined || selection === null
+      ? []
+      : [selection];
+
+  return items
+    .map((item) => item.metric)
+    .filter((metric): metric is string => typeof metric === "string");
 }
 
 /**
@@ -355,6 +401,7 @@ export function serveCalendarApi(
     settle: settleGraphqlMockServer,
   };
   let failure: string | undefined;
+  let metricsBatches = 0;
   const answer = async (data: () => unknown): Promise<Response> => {
     if (options.hang === true) {
       await new Promise(() => {});
@@ -380,16 +427,36 @@ export function serveCalendarApi(
       api.requests.calendarEvents.push(call.variables);
     }
 
-    const hasGrouped = calls.some(
-      (call) =>
-        Array.isArray(call.variables.grouping) &&
-        call.variables.grouping.length > 0,
+    const hasGrouped = calls.some((call) =>
+      isCalendarEventsGroupCall(call.variables),
     );
-    const hasUngrouped = calls.some(
-      (call) =>
-        !Array.isArray(call.variables.grouping) ||
-        call.variables.grouping.length === 0,
+    const hasMetrics = calls.some((call) =>
+      isCalendarEventsTotalsCall(call.variables),
     );
+    const hasEventPage = calls.some((call) =>
+      isCalendarEventsEventPageCall(call.variables),
+    );
+
+    if (hasGrouped) {
+      api.pending.groupPages += 1;
+    }
+
+    if (hasEventPage) {
+      api.pending.eventPages += 1;
+      api.pending.groupPagesAtEventPage.push(api.pending.groupPages);
+      api.pending.maximumEventPages = Math.max(
+        api.pending.maximumEventPages,
+        api.pending.eventPages,
+      );
+    }
+
+    if (hasMetrics) {
+      metricsBatches += 1;
+
+      if (options.metricsGate !== undefined && metricsBatches > 1) {
+        await options.metricsGate;
+      }
+    }
 
     if (api.requests.calendarEventsBatches > 1 && (options.delay ?? 0) > 0) {
       await new Promise((resolve) => {
@@ -398,28 +465,33 @@ export function serveCalendarApi(
     }
 
     if (hasGrouped && (options.groupPagesDelay ?? 0) > 0) {
-      api.pending.groupPages += 1;
       await new Promise((resolve) => {
         setTimeout(resolve, options.groupPagesDelay);
       });
-      api.pending.groupPages -= 1;
     }
 
-    if (hasUngrouped && (options.eventPagesDelay ?? 0) > 0) {
-      api.pending.eventPages += 1;
-      api.pending.groupPagesAtEventPage.push(api.pending.groupPages);
-      api.pending.maximumEventPages = Math.max(
-        api.pending.maximumEventPages,
-        api.pending.eventPages,
-      );
+    if (hasEventPage && (options.eventPagesDelay ?? 0) > 0) {
       await new Promise((resolve) => {
         setTimeout(resolve, options.eventPagesDelay);
       });
+    }
+
+    if (hasGrouped) {
+      api.pending.groupPages -= 1;
+    }
+
+    if (hasEventPage) {
       api.pending.eventPages -= 1;
     }
 
     if (options.hang === true) {
       await new Promise(() => {});
+    }
+
+    if (hasMetrics && options.metricsError !== undefined) {
+      return HttpResponse.json({
+        errors: [{ message: options.metricsError }],
+      });
     }
 
     if (hasGrouped && options.groupPagesError !== undefined) {
@@ -438,8 +510,8 @@ export function serveCalendarApi(
       for (const call of calls) {
         data[call.alias] =
           options.groupsLikeMetrics === true &&
-          Array.isArray(call.variables.grouping) &&
-          call.variables.grouping.length > 0
+          (isCalendarEventsGroupCall(call.variables) ||
+            isCalendarEventsTotalsCall(call.variables))
             ? answerMetricCalendarEvents(call.variables, options)
             : answerCalendarEvents(events, tree, call.variables);
       }
@@ -644,14 +716,18 @@ export function serveCalendarApi(
 }
 
 /**
- * Answers one grouped `calendarEvents` call over the synthetic metrics tree.
+ * Answers one grouped or totals `calendarEvents` call over the synthetic metrics tree.
  */
 function answerMetricCalendarEvents(
   variables: CalendarEventsQueryVariables,
   options: CalendarApiOptions,
 ): {
-  eventPage: null;
-  groupPage: {
+  eventPage: null | {
+    nodes: never[];
+    pageInfo: { count: number; limit: number; page: number };
+    totalCount: number;
+  };
+  groupPage: null | {
     nodes: {
       key: string;
       label: string;
@@ -665,25 +741,42 @@ function answerMetricCalendarEvents(
     totalCount: number;
   };
   timezone: string;
-  values: never[];
+  values: { metric: string; previous: null | number; value: null | number }[];
 } {
   const filtering = Array.isArray(variables.filtering)
     ? variables.filtering
     : variables.filtering === undefined || variables.filtering === null
       ? []
       : [variables.filtering];
-  const selection = Array.isArray(variables.selection)
-    ? variables.selection
-    : variables.selection === undefined || variables.selection === null
-      ? []
-      : [variables.selection];
-  const metrics = selection
-    .map((item) => item.metric)
-    .filter((metric): metric is string => typeof metric === "string");
+  const metrics = readCalendarEventsMetrics(variables.selection);
   const dateRule = filtering.find(
     (item) => item.field === "date" && item.operator === "BETWEEN",
   );
   const isPrevious = (dateRule?.values?.[0] ?? "2026-03-01") < "2026-03-01";
+  const limit = variables.pagination?.limit ?? 100;
+  const metricSlugs = metrics.length > 0 ? metrics : ["events"];
+
+  if (!Array.isArray(variables.grouping) || variables.grouping.length === 0) {
+    const values = isPrevious
+      ? toValues(metricSlugs, { compare: true, share: 10 }).map((item) => ({
+          metric: item.metric,
+          previous: null,
+          value: item.previous,
+        }))
+      : toValues(metricSlugs, { compare: false, share: 10 });
+
+    return {
+      eventPage: {
+        nodes: [],
+        pageInfo: { count: 1, limit, page: 1 },
+        totalCount: 0,
+      },
+      groupPage: null,
+      timezone: "America/New_York",
+      values,
+    };
+  }
+
   const openKeys = filtering
     .filter(
       (item) =>
@@ -694,14 +787,13 @@ function answerMetricCalendarEvents(
         item.negated !== true,
     )
     .flatMap((item) => item.values ?? []);
-  const firstLevel = Array.isArray(variables.grouping?.[0])
+  const firstLevel = Array.isArray(variables.grouping[0])
     ? variables.grouping[0]
     : [];
   const isPreviewCall =
     firstLevel.length === 1 &&
     firstLevel[0] !== undefined &&
     openKeys.includes(firstLevel[0]);
-  const limit = variables.pagination?.limit ?? 100;
 
   if (isPreviewCall) {
     return {
@@ -724,7 +816,6 @@ function answerMetricCalendarEvents(
     current = match?.parts ?? [];
   }
 
-  const metricSlugs = metrics.length > 0 ? metrics : ["events"];
   const nodes: {
     key: string;
     label: string;

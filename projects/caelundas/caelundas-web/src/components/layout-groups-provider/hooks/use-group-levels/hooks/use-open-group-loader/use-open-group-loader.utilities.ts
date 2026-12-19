@@ -7,6 +7,7 @@ import {
   CALENDAR_EVENTS_FRAGMENTS,
   DEFAULT_CAELUNDAS_API_URL,
   EXTRA_CALL_LIMIT,
+  PENDING_CALENDAR_BATCH,
   responseSchema,
   TIME_KEY_PATTERN,
 } from "../../events-api.constants";
@@ -33,6 +34,33 @@ import type { FailedRead } from "../use-group-level-actions/hooks/use-group-leve
 import type { OpenGroupLoaderInput } from "./use-open-group-loader.types";
 
 // 🌎 Public Functions
+
+/** Appends one aliased `calendarEvents` call to the pending microtask batch and returns its index. */
+export function appendBatchCall(
+  batch: NonNullable<typeof PENDING_CALENDAR_BATCH.current>,
+  call: CalendarEventsCall,
+): number {
+  const index = batch.selections.length;
+  const args: string[] = [];
+
+  for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
+    const value = call[name];
+
+    if (value !== undefined && value !== null) {
+      const variableName = `${name}${String(index)}`;
+
+      batch.declarations.push(`$${variableName}: ${graphQlType}`);
+      args.push(`${name}: $${variableName}`);
+      batch.variables[variableName] = value;
+    }
+  }
+
+  batch.selections.push(
+    `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
+  );
+
+  return index;
+}
 
 /** Applies batched `during_day` or child-tag preview answers to target nodes. */
 export function applyExtraAnswers(
@@ -67,45 +95,6 @@ export function applyExtraAnswers(
       slot.node.previews = previews;
     }
   }
-}
-
-/** Builds one aliased GraphQL document and combined variables for a batch. */
-export function buildBatchDocument(
-  batch: readonly { call: CalendarEventsCall; key: string }[],
-): { query: string; variables: Record<string, unknown> } {
-  const declarations: string[] = [];
-  const selections: string[] = [];
-  const variables: Record<string, unknown> = {};
-
-  for (const [index, { call }] of batch.entries()) {
-    const args: string[] = [];
-
-    for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
-      const value = call[name];
-
-      if (value !== undefined && value !== null) {
-        const variableName = `${name}${String(index)}`;
-
-        declarations.push(`$${variableName}: ${graphQlType}`);
-        args.push(`${name}: $${variableName}`);
-        variables[variableName] = value;
-      }
-    }
-
-    selections.push(
-      `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
-    );
-  }
-
-  const header =
-    declarations.length === 0
-      ? "query CalendarEvents"
-      : `query CalendarEvents(${declarations.join(", ")})`;
-
-  return {
-    query: `${header} {\n${selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
-    variables,
-  };
 }
 
 /** Builds batched `during_day` or child-tag preview calls for a wave's levels. */
@@ -187,10 +176,26 @@ export function buildPathFiltering(
   return filtering;
 }
 
-/** Executes a batched `calendarEvents` GraphQL HTTP POST request. */
-export async function postBatchRequest(
-  payload: Readonly<{ query: string; variables: Record<string, unknown> }>,
-): Promise<Record<string, CalendarEventsResultFieldsFragment>> {
+/** Flushes the active microtask batch as one aliased `calendarEvents` GraphQL HTTP POST request. */
+export async function flushPendingBatch(): Promise<
+  Record<string, CalendarEventsResultFieldsFragment>
+> {
+  const batch = PENDING_CALENDAR_BATCH.current;
+
+  PENDING_CALENDAR_BATCH.current = undefined;
+
+  if (batch === undefined || batch.selections.length === 0) {
+    return {};
+  }
+
+  const header =
+    batch.declarations.length === 0
+      ? "query CalendarEvents"
+      : `query CalendarEvents(${batch.declarations.join(", ")})`;
+  const payload = {
+    query: `${header} {\n${batch.selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
+    variables: batch.variables,
+  };
   const environment: Record<string, unknown> = import.meta.env;
   const url = z
     .string()

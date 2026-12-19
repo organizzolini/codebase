@@ -11,11 +11,13 @@ import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_EVENTS_CACHE,
   CALENDAR_NON_TAG_COLUMNS,
+  DAY_MILLISECONDS,
+  PENDING_CALENDAR_BATCH,
 } from "../../events-api.constants";
 
 import {
-  buildBatchDocument,
-  postBatchRequest,
+  appendBatchCall,
+  flushPendingBatch,
   readBatchAlias,
 } from "./use-open-group-loader.utilities";
 
@@ -38,7 +40,7 @@ import type {
 
 /**
  * Reads one or more `calendarEvents` queries in a single aliased GraphQL HTTP
- * request, caching and returning answers in call order.
+ * request, coalescing calls started in the same microtask and caching answers.
  */
 export async function readCalendarEvents(
   calls: readonly CalendarEventsCall[],
@@ -47,36 +49,66 @@ export async function readCalendarEvents(
     return [];
   }
 
-  const pending = {
-    batchLength: calls.length,
-    uncached: [] as { call: CalendarEventsCall; key: string }[],
-    uncachedIndexByKey: new Map<string, number>(),
-  };
-  const slots: ({ cached: Promise<CalendarEventsRead> } | { index: number })[] =
-    [];
+  const resolved: Promise<CalendarEventsRead>[] = [];
 
   for (const call of calls) {
-    slots.push(planCallSlot(call, pending));
-  }
+    const key = JSON.stringify([
+      call.filtering,
+      call.grouping,
+      call.pagination,
+      call.selection,
+      call.sorting,
+    ]);
+    let entry = CALENDAR_EVENTS_CACHE.get(key);
 
-  const batchEntries: Promise<CalendarEventsRead>[] = [];
-
-  if (pending.uncached.length > 0) {
-    const batchPromise = postBatchRequest(buildBatchDocument(pending.uncached));
-
-    for (const [index, { key }] of pending.uncached.entries()) {
+    if (entry === undefined) {
+      const batch = (PENDING_CALENDAR_BATCH.current ??= {
+        declarations: [],
+        promise: Promise.resolve().then(flushPendingBatch),
+        selections: [],
+        variables: {},
+      });
       const target: { key: string; promise?: Promise<CalendarEventsRead> } = {
         key,
       };
-      const entry = readBatchAlias(batchPromise, index, target);
 
+      entry = readBatchAlias(
+        batch.promise,
+        appendBatchCall(batch, call),
+        target,
+      );
       target.promise = entry;
+      keepInCache(key, entry, Math.max(calls.length, batch.selections.length));
+    } else {
       keepInCache(key, entry, calls.length);
-      batchEntries.push(entry);
     }
+
+    resolved.push(entry);
   }
 
-  return Promise.all(resolveBatchSlots(slots, batchEntries));
+  return Promise.all(resolved);
+}
+
+/**
+ * Shifts a `[first, last]` local-day range to the equal-length period immediately before it.
+ */
+export function shiftPreviousDays(
+  days: readonly [string, string],
+): [string, string] {
+  const firstMs = Date.parse(`${days[0]}T00:00:00Z`);
+  const lastMs = Date.parse(`${days[1]}T00:00:00Z`);
+  const spanDays = Math.max(
+    1,
+    Math.round((lastMs - firstMs) / DAY_MILLISECONDS) + 1,
+  );
+  const previousFirst = new Date(firstMs - spanDays * DAY_MILLISECONDS)
+    .toISOString()
+    .slice(0, 10);
+  const previousLast = new Date(firstMs - DAY_MILLISECONDS)
+    .toISOString()
+    .slice(0, 10);
+
+  return [previousFirst, previousLast];
 }
 
 /**
@@ -145,45 +177,6 @@ function keepInCache(
 
     CALENDAR_EVENTS_CACHE.delete(oldest);
   }
-}
-
-/** Resolves a call's cache slot or queues it into the uncached batch. */
-function planCallSlot(
-  call: CalendarEventsCall,
-  context: Readonly<{
-    batchLength: number;
-    uncached: { call: CalendarEventsCall; key: string }[];
-    uncachedIndexByKey: Map<string, number>;
-  }>,
-): { cached: Promise<CalendarEventsRead> } | { index: number } {
-  const key = JSON.stringify([
-    call.filtering,
-    call.grouping,
-    call.pagination,
-    call.selection,
-    call.sorting,
-  ]);
-  const cached = CALENDAR_EVENTS_CACHE.get(key);
-
-  if (cached !== undefined) {
-    CALENDAR_EVENTS_CACHE.delete(key);
-    CALENDAR_EVENTS_CACHE.set(key, cached);
-
-    return { cached };
-  }
-
-  const existingIndex = context.uncachedIndexByKey.get(key);
-
-  if (existingIndex !== undefined) {
-    return { index: existingIndex };
-  }
-
-  const index = context.uncached.length;
-
-  context.uncachedIndexByKey.set(key, index);
-  context.uncached.push({ call, key });
-
-  return { index };
 }
 
 /** Queues nested filter child groups onto the iterative filter traversal stack. */
@@ -271,26 +264,6 @@ function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
   }
 
   return { columns, metrics };
-}
-
-/** Maps planned cache and batch slots into ordered read promises. */
-function resolveBatchSlots(
-  slots: readonly (
-    | { cached: Promise<CalendarEventsRead> }
-    | { index: number }
-  )[],
-  batchEntries: readonly Promise<CalendarEventsRead>[],
-): Promise<CalendarEventsRead>[] {
-  const resolved: Promise<CalendarEventsRead>[] = [];
-
-  for (const slot of slots) {
-    resolved.push(
-      ("cached" in slot ? slot.cached : batchEntries[slot.index]) ??
-        Promise.reject(new Error("Missing batched calendarEvents promise.")),
-    );
-  }
-
-  return resolved;
 }
 
 /** Initializes the iterative filter-flattening state from `days` and `filter`. */

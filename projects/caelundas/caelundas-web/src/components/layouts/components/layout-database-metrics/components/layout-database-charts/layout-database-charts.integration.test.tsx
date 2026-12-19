@@ -8,7 +8,10 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsGroupCall,
+  isCalendarEventsTotalsCall,
   readCalendarEventsDays,
+  readCalendarEventsMetrics,
   readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
@@ -82,17 +85,21 @@ describe("charts layout", () => {
       await renderCalendarRoute(createLevelsLink("charts"));
 
       const bar = await findBar("2026: 4");
-      const { calendarEvents, eventPages, groupPages } =
+      const { calendarEvents, calendarEventsBatches, eventPages, groupPages } =
         readServedApi().requests;
+      const groups = calendarEvents.filter((call) =>
+        isCalendarEventsGroupCall(call),
+      );
 
       expect(bar.getAttribute("aria-expanded")).toBe("false");
       expect(
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
       expect(groupPages).toHaveLength(0);
-      expect(calendarEvents).toHaveLength(1);
-      expect(calendarEvents[0]?.grouping).toStrictEqual([["year"], ["month"]]);
-      expect(calendarEvents[0]?.selection).toContainEqual({ metric: "events" });
+      expect(calendarEventsBatches).toBe(1);
+      expect(groups).toHaveLength(1);
+      expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
+      expect(groups[0]?.selection).toContainEqual({ metric: "events" });
       expect(eventPages).toHaveLength(0);
     });
 
@@ -104,9 +111,9 @@ describe("charts layout", () => {
       await findBar("March 2026: 3");
 
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([[], ["year_2026"]]);
       expect(screen.queryAllByRole("button", { name: /^2026:/u })).toHaveLength(
         0,
@@ -120,9 +127,9 @@ describe("charts layout", () => {
 
       expect(readServedApi().requests.calendarEventsBatches).toBe(1);
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([[], ["year_2026"]]);
     });
 
@@ -188,9 +195,9 @@ describe("charts layout", () => {
 
       expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([[], ["year_2026"], ["year_2026"]]);
     });
 
@@ -213,19 +220,19 @@ describe("charts layout", () => {
         screen.findAllByTestId("chart-bar-row", {}, BUILDER_WAIT),
       ).resolves.not.toHaveLength(0);
 
+      const groups = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsGroupCall,
+      );
+
       expect(readServedApi().requests.calendarEventsBatches).toBe(1);
-      expect(readServedApi().requests.calendarEvents).toHaveLength(2);
+      expect(groups).toHaveLength(2);
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsDays(call.filtering),
-        ),
+        groups.map((call) => readCalendarEventsDays(call.filtering)),
       ).toStrictEqual([
         ["2026-03-01", "2026-03-30"],
         ["2026-01-30", "2026-02-28"],
       ]);
-      expect(
-        readServedApi().requests.calendarEvents[0]?.selection,
-      ).toContainEqual({ metric: "events" });
+      expect(groups[0]?.selection).toContainEqual({ metric: "events" });
     });
 
     it("sends zero preview calls for leaf tags on Charts", async () => {
@@ -240,7 +247,11 @@ describe("charts layout", () => {
 
       // Every Body value in FIXTURE_TAGS is a leaf tag with no child tags, so no preview batch is sent.
       expect(readServedApi().requests.calendarEventsBatches).toBe(1);
-      expect(readServedApi().requests.calendarEvents).toHaveLength(1);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsGroupCall,
+        ),
+      ).toHaveLength(1);
     });
 
     it("previews groupable parent tags on Charts via the route loader facets", async () => {
@@ -256,7 +267,8 @@ describe("charts layout", () => {
       expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
         readServedApi()
-          .requests.calendarEvents.slice(1)
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .slice(1)
           .map((call) => call.grouping),
       ).toStrictEqual([
         [["aspect"]],
@@ -341,9 +353,13 @@ describe("charts layout", () => {
 
       expect(counts.length).toBeGreaterThan(1);
       expect(counts).toStrictEqual(counts.toSorted((a, b) => a - b));
-      expect(readServedApi().requests.metrics.at(-1)?.metrics).toContain(
-        "events",
-      );
+      expect(
+        readCalendarEventsMetrics(
+          readServedApi().requests.calendarEvents.findLast(
+            isCalendarEventsTotalsCall,
+          )?.selection,
+        ),
+      ).toContain("events");
     },
     BUILDER_TEST.timeout,
   );
@@ -385,7 +401,9 @@ describe("charts layout", () => {
       // The first level is the bars, and the second is read beneath each when it opens.
       expect(bar.getAttribute("aria-expanded")).toBe("false");
       expect(
-        readServedApi().requests.calendarEvents.at(-1)?.grouping,
+        readServedApi().requests.calendarEvents.findLast(
+          isCalendarEventsGroupCall,
+        )?.grouping,
       ).toHaveLength(2);
 
       fireEvent.click(await findFacetMenu("Start / Month options"));
@@ -393,7 +411,9 @@ describe("charts layout", () => {
 
       await waitFor(() => {
         expect(
-          readServedApi().requests.calendarEvents.at(-1)?.grouping,
+          readServedApi().requests.calendarEvents.findLast(
+            isCalendarEventsGroupCall,
+          )?.grouping,
         ).toHaveLength(1);
       }, BUILDER_WAIT);
       await findBar("2026: 4");

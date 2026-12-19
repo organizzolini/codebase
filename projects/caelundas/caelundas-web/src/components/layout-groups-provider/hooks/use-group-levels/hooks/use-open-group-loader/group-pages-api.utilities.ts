@@ -1,10 +1,10 @@
 import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/page-strip/page-strip.constants";
-import { DAY_MILLISECONDS } from "../../events-api.constants";
 import { toGroupPages } from "../../use-group-levels.utilities";
 import { TOP_LEVEL } from "../use-group-level-store/calendar-group-tree.constants";
 
 import {
   readCalendarEvents,
+  shiftPreviousDays,
   toCalendarEventsInput,
 } from "./calendar-events-api.utilities";
 import {
@@ -380,22 +380,4 @@ function selectOpenItems(
   items.push({ metric: "events" });
 
   return items;
-}
-
-/** Shifts a `[first, last]` local-day range to the equal-length period immediately before it. */
-function shiftPreviousDays(days: readonly [string, string]): [string, string] {
-  const firstMs = Date.parse(`${days[0]}T00:00:00Z`);
-  const lastMs = Date.parse(`${days[1]}T00:00:00Z`);
-  const spanDays = Math.max(
-    1,
-    Math.round((lastMs - firstMs) / DAY_MILLISECONDS) + 1,
-  );
-  const previousFirst = new Date(firstMs - spanDays * DAY_MILLISECONDS)
-    .toISOString()
-    .slice(0, 10);
-  const previousLast = new Date(firstMs - DAY_MILLISECONDS)
-    .toISOString()
-    .slice(0, 10);
-
-  return [previousFirst, previousLast];
 }

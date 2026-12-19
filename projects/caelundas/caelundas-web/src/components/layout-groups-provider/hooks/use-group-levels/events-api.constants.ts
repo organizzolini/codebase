@@ -5,14 +5,9 @@ import { CalendarEventsDocument } from "../../../../graphql/generated/operations
 
 import type {
   CalendarEventsResultFieldsFragment,
-  EventPageQuery,
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type {
-  CalendarEventsRead,
-  EventsDataset,
-  MetricsData,
-} from "./events-api.types";
+import type { CalendarEventsRead, EventsDataset } from "./events-api.types";
 
 // 🔐 Private Constants
 
@@ -104,10 +99,18 @@ export const CALENDAR_EVENTS_CACHE = new Map<
   Promise<CalendarEventsRead>
 >();
 
+/** Active microtask batch waiting to flush as one aliased GraphQL HTTP request. */
+export const PENDING_CALENDAR_BATCH: {
+  current:
+    | undefined
+    | {
+        declarations: string[];
+        promise: Promise<Record<string, CalendarEventsResultFieldsFragment>>;
+        selections: string[];
+        variables: Record<string, unknown>;
+      };
+} = { current: undefined };
+
 export const CONSTANTS_CACHE = new Map<string, Promise<EventsDataset | null>>();
 
 export const FACETS_CACHE = new Map<string, Promise<FacetFieldsFragment[]>>();
-
-export const METRICS_CACHE = new Map<string, Promise<MetricsData>>();
-
-export const PAGES_CACHE = new Map<string, Promise<EventPageQuery>>();

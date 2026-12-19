@@ -8,6 +8,8 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsGroupCall,
+  isCalendarEventsTotalsCall,
   readCalendarEventsDays,
   readCalendarEventsOpenKeys,
   readServedApi,
@@ -51,15 +53,19 @@ describe("totals layout", () => {
         { name: /2026/u },
         BUILDER_WAIT,
       );
-      const { calendarEvents, eventPages, groupPages } =
+      const { calendarEvents, calendarEventsBatches, eventPages, groupPages } =
         readServedApi().requests;
+      const groups = calendarEvents.filter((call) =>
+        isCalendarEventsGroupCall(call),
+      );
 
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
       expect(groupPages).toHaveLength(0);
-      expect(calendarEvents).toHaveLength(1);
-      expect(calendarEvents[0]?.grouping).toStrictEqual([["year"], ["month"]]);
-      expect(calendarEvents[0]?.selection).toContainEqual({ metric: "events" });
+      expect(calendarEventsBatches).toBe(1);
+      expect(groups).toHaveLength(1);
+      expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
+      expect(groups[0]?.selection).toContainEqual({ metric: "events" });
       expect(eventPages).toHaveLength(0);
     });
 
@@ -81,9 +87,9 @@ describe("totals layout", () => {
       await within(events).findByText("March 2026", {}, BUILDER_WAIT);
 
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([[], ["year_2026"]]);
     });
 
@@ -114,9 +120,9 @@ describe("totals layout", () => {
 
       expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([[], ["year_2026"], ["year_2026"]]);
     });
 
@@ -135,9 +141,9 @@ describe("totals layout", () => {
 
       expect(readServedApi().requests.calendarEventsBatches).toBe(1);
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsOpenKeys(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
       ).toStrictEqual([[], ["year_2026"]]);
     });
 
@@ -214,9 +220,9 @@ describe("totals layout", () => {
 
       expect(readServedApi().requests.calendarEventsBatches).toBe(1);
       expect(
-        readServedApi().requests.calendarEvents.map((call) =>
-          readCalendarEventsDays(call.filtering),
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
+          .map((call) => readCalendarEventsDays(call.filtering)),
       ).toStrictEqual([
         ["2026-03-01", "2026-03-30"],
         ["2026-01-30", "2026-02-28"],
@@ -244,7 +250,11 @@ describe("totals layout", () => {
       await within(events).findByText("Body", {}, BUILDER_WAIT);
 
       expect(readServedApi().requests.calendarEventsBatches).toBe(1);
-      expect(readServedApi().requests.calendarEvents).toHaveLength(1);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsGroupCall,
+        ),
+      ).toHaveLength(1);
     });
   });
 
@@ -259,9 +269,13 @@ describe("totals layout", () => {
 
     const events = screen.getByRole("article", { name: "Events" });
 
-    expect(within(events).getByTestId("totals-value").textContent).toBe("10");
+    expect(within(events).getByTestId("totals-value").textContent).toBe("2");
     expect(within(events).queryByTestId("totals-change")).toBeNull();
-    expect(readServedApi().requests.metrics[0]?.compareToPrevious).toBe(false);
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
+      ),
+    ).toHaveLength(1);
   });
 
   it("shows each metric's change when the link compares", async () => {
@@ -278,7 +292,7 @@ describe("totals layout", () => {
     await waitFor(() => {
       expect(
         within(events).getAllByTestId("totals-change")[0]?.textContent,
-      ).toContain("vs 9");
+      ).toContain("vs 0");
     }, BUILDER_WAIT);
   });
 

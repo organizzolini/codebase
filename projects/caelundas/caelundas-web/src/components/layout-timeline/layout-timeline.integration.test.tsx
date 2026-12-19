@@ -2,6 +2,8 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsEventPageCall,
+  isCalendarEventsGroupCall,
   readCalendarEventsDays,
   readCalendarEventsOpenKeys,
   readServedApi,
@@ -277,9 +279,9 @@ describe("calendar timeline", () => {
 
     await waitFor(() => {
       expect(
-        api.requests.calendarEvents.map(({ filtering }) =>
-          readCalendarEventsDays(filtering),
-        ),
+        api.requests.calendarEvents
+          .filter(isCalendarEventsGroupCall)
+          .map(({ filtering }) => readCalendarEventsDays(filtering)),
       ).toStrictEqual([[expected.first, expected.last]]);
     });
   });
@@ -485,7 +487,12 @@ describe("calendar timeline", () => {
       await screen.findByRole("button", { name: /^Mercury Retrograde/u });
 
       expect(readServedApi().requests.groupPages).toHaveLength(0);
-      expect(readServedApi().requests.eventPages).toHaveLength(1);
+      expect(readServedApi().requests.eventPages).toHaveLength(0);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ),
+      ).toHaveLength(1);
     });
   });
 

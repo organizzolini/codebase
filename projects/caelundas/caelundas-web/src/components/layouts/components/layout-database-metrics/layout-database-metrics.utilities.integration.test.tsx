@@ -8,6 +8,10 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsGroupCall,
+  isCalendarEventsTotalsCall,
+  readCalendarEventsDays,
+  readCalendarEventsMetrics,
   readServedApi,
   serveCalendarApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
@@ -52,19 +56,25 @@ describe("metric layouts", () => {
       ).resolves.not.toHaveLength(0);
       await expect(readCalendarLayout()).resolves.toBe(label);
 
-      const [request] = readServedApi().requests.metrics;
+      const totals = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
+      );
+      const group = readServedApi().requests.calendarEvents.find(
+        isCalendarEventsGroupCall,
+      );
 
-      expect(request?.metrics).toStrictEqual([...CATALOG.defaults[view]]);
-      expect(request?.filter?.rules?.[0]?.values).toStrictEqual([
+      expect(readServedApi().requests.metrics).toHaveLength(0);
+      expect(totals).toHaveLength(1);
+      expect(readCalendarEventsMetrics(totals[0]?.selection)).toStrictEqual([
+        ...CATALOG.defaults[view],
+      ]);
+      expect(readCalendarEventsDays(totals[0]?.filtering)).toStrictEqual([
         "2026-03-01",
         "2026-03-31",
       ]);
-      expect(request?.compareToPrevious).toBe(false);
 
-      const [page] = readServedApi().requests.calendarEvents;
-
-      expect(page?.grouping?.length).toBeGreaterThan(0);
-      expect(page?.selection).toStrictEqual(
+      expect(group?.grouping?.length).toBeGreaterThan(0);
+      expect(group?.selection).toStrictEqual(
         expect.arrayContaining(
           CATALOG.defaults[view].map((metric) => ({ metric })),
         ),
@@ -112,7 +122,11 @@ describe("metric layouts", () => {
     await screen.findByTestId("layout-database-totals");
 
     await waitFor(() => {
-      expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
+      const totals = readServedApi().requests.calendarEvents.find(
+        isCalendarEventsTotalsCall,
+      );
+
+      expect(readCalendarEventsMetrics(totals?.selection)).toStrictEqual([
         "progressive-events",
         "events",
       ]);
@@ -127,7 +141,11 @@ describe("metric layouts", () => {
     await screen.findByTestId("layout-database-totals");
 
     await waitFor(() => {
-      expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
+      const totals = readServedApi().requests.calendarEvents.find(
+        isCalendarEventsTotalsCall,
+      );
+
+      expect(readCalendarEventsMetrics(totals?.selection)).toStrictEqual([
         "duration",
       ]);
     });
@@ -176,7 +194,7 @@ describe("metric layouts", () => {
     async (view) => {
       const filter = filterGroup(
         "and",
-        tagRule("body", "in", ["body_planet_mars"]),
+        tagRule("body", "is_any_of", ["body_planet_mars"]),
       );
 
       await renderCalendarRoute(
@@ -185,9 +203,18 @@ describe("metric layouts", () => {
       await screen.findByTestId(`layout-database-${view}`);
 
       await waitFor(() => {
-        expect(readServedApi().requests.metrics.at(-1)?.filter).toMatchObject({
-          rules: expect.any(Array) as unknown[],
-        });
+        const totals = readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsTotalsCall,
+        );
+
+        expect(totals.at(-1)?.filtering).toStrictEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              field: "body",
+              values: ["body_planet_mars"],
+            }),
+          ]),
+        );
       }, BUILDER_WAIT);
     },
     BUILDER_TEST.timeout,
@@ -201,10 +228,13 @@ describe("metric layouts", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {
-      expect(readServedApi().requests.metrics.at(-1)?.metrics).toStrictEqual([
-        "unique-names",
-        "duration",
-      ]);
+      const totals = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
+      );
+
+      expect(readCalendarEventsMetrics(totals.at(-1)?.selection)).toStrictEqual(
+        ["unique-names", "duration"],
+      );
     }, BUILDER_WAIT);
     await waitFor(() => {
       expect(
@@ -222,13 +252,22 @@ describe("metric layouts", () => {
     fireEvent.click(await findDisplayRow("Compare to previous period"));
 
     await waitFor(() => {
-      expect(readServedApi().requests.metrics.at(-1)?.compareToPrevious).toBe(
-        true,
+      const totals = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
       );
+
+      expect(readCalendarEventsDays(totals.at(-1)?.filtering)).toStrictEqual([
+        "2026-01-29",
+        "2026-02-28",
+      ]);
     }, BUILDER_WAIT);
 
-    // One more read, by the load the toggle runs; the catalog is not read again.
-    expect(readServedApi().requests.metrics).toHaveLength(2);
+    // One more totals call (for the previous period), cached current period reused; catalog not read again.
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
+      ),
+    ).toHaveLength(2);
     expect(readServedApi().requests.catalog).toBe(1);
   });
 
@@ -238,7 +277,14 @@ describe("metric layouts", () => {
     );
     await screen.findAllByTestId("totals-card");
 
-    expect(readServedApi().requests.metrics[0]?.compareToPrevious).toBe(true);
+    expect(
+      readServedApi()
+        .requests.calendarEvents.filter(isCalendarEventsTotalsCall)
+        .map((call) => readCalendarEventsDays(call.filtering)),
+    ).toStrictEqual([
+      ["2026-03-01", "2026-03-31"],
+      ["2026-01-29", "2026-02-28"],
+    ]);
   });
 
   it("offers the comparison on the metric layouts only", async () => {
@@ -282,7 +328,11 @@ describe("metric layouts", () => {
     await expect(
       screen.findAllByTestId("metric-chart", {}, BUILDER_WAIT),
     ).resolves.not.toHaveLength(0);
-    expect(readServedApi().requests.metrics).toHaveLength(1);
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
+      ),
+    ).toHaveLength(1);
   });
 
   it.each(["charts", "totals"] as const)(
@@ -302,7 +352,11 @@ describe("metric layouts", () => {
         });
       });
 
-      expect(readServedApi().requests.metrics).toHaveLength(1);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsTotalsCall,
+        ),
+      ).toHaveLength(1);
       expect(readServedApi().requests.catalog).toBe(1);
     },
     BUILDER_TEST.timeout,
@@ -323,13 +377,21 @@ describe("metric layouts", () => {
     );
     await screen.findAllByTestId("metric-chart");
 
-    expect(readServedApi().requests.metrics).toHaveLength(1);
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
+      ),
+    ).toHaveLength(1);
 
     await pickCalendarLayout("Totals");
 
     // The Totals' read is held, so this state is certain, not timed.
     await waitFor(() => {
-      expect(readServedApi().requests.metrics).toHaveLength(2);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsTotalsCall,
+        ),
+      ).toHaveLength(2);
     }, BUILDER_WAIT);
     await waitFor(() => {
       expect(
@@ -345,10 +407,15 @@ describe("metric layouts", () => {
     await expect(
       screen.findAllByTestId("totals-card", {}, BUILDER_WAIT),
     ).resolves.toHaveLength(2);
-    expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
+
+    const totals = readServedApi().requests.calendarEvents.filter(
+      isCalendarEventsTotalsCall,
+    );
+
+    expect(readCalendarEventsMetrics(totals[0]?.selection)).toStrictEqual([
       "events",
     ]);
-    expect(readServedApi().requests.metrics[1]?.metrics).toStrictEqual([
+    expect(readCalendarEventsMetrics(totals[1]?.selection)).toStrictEqual([
       "events",
       "first-start",
     ]);
@@ -369,7 +436,11 @@ describe("metric layouts", () => {
     await expect(
       screen.findAllByTestId("totals-card", {}, BUILDER_WAIT),
     ).resolves.not.toHaveLength(0);
-    expect(readServedApi().requests.metrics).toHaveLength(1);
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsTotalsCall,
+      ),
+    ).toHaveLength(1);
   });
 
   it("shows the skeleton of the layout while the first load runs", async () => {

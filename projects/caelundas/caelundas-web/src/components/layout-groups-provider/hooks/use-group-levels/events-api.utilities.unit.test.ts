@@ -11,7 +11,10 @@ import {
 import { DatasetDocument } from "../../../../graphql/generated/operations";
 import { FILTER_OPERATORS } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
-import { DEFAULT_CAELUNDAS_API_URL, PAGES_CACHE } from "./events-api.constants";
+import {
+  CALENDAR_EVENTS_CACHE,
+  DEFAULT_CAELUNDAS_API_URL,
+} from "./events-api.constants";
 import {
   findEventPage,
   getSelectedColumnIds,
@@ -123,22 +126,45 @@ describe("events api", () => {
           page: { limit: 10, page: 1 },
         };
         const failing = findEventPage(query);
-        const [key] = [...PAGES_CACHE.keys()];
+        const [key] = [...CALENDAR_EVENTS_CACHE.keys()];
         const later = Promise.resolve({
           eventPage: {
-            groups: [],
-            nodes: [],
-            pageInfo: { count: 1, limit: 10, page: 1 },
-            totalCount: 0,
+            events: [],
+            page: { count: 1, limit: 10, page: 1, total: 0 },
+          },
+          groupPage: null,
+          timezone: "UTC",
+          values: [],
+        });
+
+        CALENDAR_EVENTS_CACHE.set(key ?? "", later);
+
+        await expect(failing).rejects.toThrow("no page");
+        expect(CALENDAR_EVENTS_CACHE.get(key ?? "")).toBe(later);
+
+        CALENDAR_EVENTS_CACHE.clear();
+      });
+
+      it("throws when calendarEvents returns no eventPage for a page read", async () => {
+        expect.hasAssertions();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [],
+            },
           },
         });
 
-        PAGES_CACHE.set(key ?? "", later);
-
-        await expect(failing).rejects.toThrow("no page");
-        expect(PAGES_CACHE.get(key ?? "")).toBe(later);
-
-        PAGES_CACHE.clear();
+        await expect(
+          findEventPage({
+            days: ["2026-01-01", "2026-01-31"],
+            page: { limit: 10, page: 1 },
+          }),
+        ).rejects.toThrow("Missing eventPage in calendarEvents response.");
       });
     });
   });

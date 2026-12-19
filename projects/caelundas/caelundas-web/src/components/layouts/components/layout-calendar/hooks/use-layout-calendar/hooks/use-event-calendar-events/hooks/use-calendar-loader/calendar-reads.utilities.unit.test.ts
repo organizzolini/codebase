@@ -199,7 +199,7 @@ describe("calendar reads", () => {
         await expect(
           readEvents(search, SELECTED, CONTEXT),
         ).resolves.toStrictEqual({ events: [], page: null, spanning: [] });
-        expect(api.requests.eventPages).toHaveLength(0);
+        expect(api.requests.calendarEvents).toHaveLength(0);
       },
     );
 
@@ -211,7 +211,7 @@ describe("calendar reads", () => {
         grouping: [],
       });
 
-      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.calendarEvents).toHaveLength(0);
     });
 
     it("reads the table's page of events when it has no grouping", async () => {
@@ -222,7 +222,8 @@ describe("calendar reads", () => {
       });
 
       expect(read.page).toMatchObject({ limit: 2, page: 1 });
-      expect(api.requests.eventPages).toHaveLength(1);
+      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.calendarEvents).toHaveLength(1);
     });
 
     it("reads every event of a week, which draws them whole", async () => {
