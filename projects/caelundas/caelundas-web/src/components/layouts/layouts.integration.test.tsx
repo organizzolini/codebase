@@ -237,12 +237,17 @@ describe("calendar views", () => {
     await renderCalendarRoute(`/?layout=${expected.link}${ALL_EVENTS}`);
     const api = readServedApi();
 
+    const layoutCalls = (): typeof api.requests.calendarEvents =>
+      api.requests.calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
+
     // A grouped layout reads its days as calendarEvents calls, once it has drawn; a week and a day read their events flat instead, for the hour grid and the all-day row.
     await waitFor(() => {
       expect(
         api.requests.events.length +
           api.requests.eventPages.length +
-          api.requests.calendarEvents.length,
+          layoutCalls().length,
       ).toBeGreaterThan(0);
     });
 
@@ -250,11 +255,9 @@ describe("calendar views", () => {
       ...[...api.requests.events, ...api.requests.eventPages].map(
         ({ filter }) => readRequestedDays(filter)?.join(" to "),
       ),
-      ...api.requests.calendarEvents
-        .filter((call) => !isCalendarEventsDatasetCall(call))
-        .map(({ filtering }) =>
-          readCalendarEventsDays(filtering)?.join(" to "),
-        ),
+      ...layoutCalls().map(({ filtering }) =>
+        readCalendarEventsDays(filtering)?.join(" to "),
+      ),
     ];
 
     expect(new Set(days)).toStrictEqual(
