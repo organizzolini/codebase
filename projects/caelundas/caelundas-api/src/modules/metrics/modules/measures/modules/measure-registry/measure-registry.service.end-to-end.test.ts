@@ -2,23 +2,31 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
-  dateFilter,
   insertCalendarEvent,
   refreshTagViews,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
-import { measureGroups } from "../../../../../../../testing/metrics/metric-groups";
 import { tagRepository } from "../../../../../../../testing/tags/tag-repository";
 
 import type {
   EventsApplication,
   InsertedEvent,
 } from "../../../../../../../testing/events-application";
-import type {
-  MeasuredGroup,
-  MeasuredValue,
-} from "../../../../../../../testing/metrics/metric-groups";
 import type { Tag } from "@codebase/caelundas-db";
+
+/** One group returned by calendarEvents. */
+interface MeasuredGroup {
+  key: null | string;
+  label: string;
+  values: MeasuredValue[];
+}
+
+/** One metric's value in a response. */
+interface MeasuredValue {
+  metric: string;
+  previous: null | number;
+  value: null | number;
+}
 
 /** The whole set and the groups of one measurement. */
 interface MetricsResponse {
@@ -38,9 +46,20 @@ const DAYS: [string, string] = ["2026-05-01", "2026-05-10"];
 
 const QUERY = `
   fragment Values on MetricValue { metric value previous }
-  query Metrics($input: MetricsInput!) {
-    metrics(input: $input) {
-      total { ...Values }
+  query CalendarEvents(
+    $filtering: [FilterItemInput!]
+    $grouping: [[String!]!]
+    $selection: [SelectionItemInput!]
+  ) {
+    calendarEvents(
+      filtering: $filtering
+      grouping: $grouping
+      selection: $selection
+    ) {
+      values { ...Values }
+      groupPage {
+        nodes { key label values { ...Values } }
+      }
     }
   }
 `;
@@ -66,42 +85,33 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   }
 
   /** Reads the percents, failing on any error. */
-  async function measure(
-    days: [string, string],
-    compareToPrevious = false,
-  ): Promise<MetricsResponse> {
-    const input = {
-      compareToPrevious,
-      filter: dateFilter(days[0], days[1]),
-      metrics: PERCENTS,
-    };
-    const body = await application.query(QUERY, { input });
+  async function measure(days: [string, string]): Promise<MetricsResponse> {
+    const body = await application.query(QUERY, {
+      filtering: [{ field: "date", operator: "BETWEEN", values: days }],
+      grouping: [[kind.key]],
+      selection: PERCENTS.map((metric) => ({ metric })),
+    });
 
     expect(body.errors).toBeUndefined();
 
-    const { metrics } = body.data as {
-      metrics: Pick<MetricsResponse, "total">;
+    const { calendarEvents } = body.data as {
+      calendarEvents: {
+        groupPage: null | { nodes: MeasuredGroup[] };
+        values: MeasuredValue[];
+      };
     };
 
     return {
-      groups: await measureGroups(application, {
-        ...input,
-        grouping: [{ field: `tag:${kind.key}` }],
-      }),
-      total: metrics.total,
+      groups: calendarEvents.groupPage?.nodes ?? [],
+      total: calendarEvents.values,
     };
   }
 
   /** The values of a list, in the order of the percents, to six decimals. */
-  function percents(
-    values: MeasuredValue[],
-    key: "previous" | "value" = "value",
-  ): (null | number)[] {
-    return values.map((value) => {
-      const percent = value[key];
-
-      return percent === null ? null : Math.round(percent * 1e6) / 1e6;
-    });
+  function percents(values: MeasuredValue[]): (null | number)[] {
+    return values.map(({ value }) =>
+      value === null ? null : Math.round(value * 1e6) / 1e6,
+    );
   }
 
   /** The values of the group with a label. */
@@ -223,22 +233,16 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     expect(percents(total)).toStrictEqual([20, 22.5, 12.5, 15]);
   });
 
-  it("clips to the previous days and reads 0 for a group that has none now", async () => {
+  it("clips to the previous days when queried for the preceding period", async () => {
     expect.hasAssertions();
 
-    const { groups, total } = await measure(DAYS, true);
+    const { groups, total } = await measure(["2026-04-21", "2026-04-30"]);
 
-    // 2026-04-21 to 2026-05-01: Beta's first half-day and Gamma's six hours.
-    expect(percents(total, "previous")).toStrictEqual([7.5, 7.5, 7.5, 7.5]);
-    expect(percents(valuesOf(groups, "Beta"), "previous")).toStrictEqual([
-      5, 5, 5, 5,
-    ]);
-    expect(percents(valuesOf(groups, "Gamma"))).toStrictEqual([0, 0, 0, 0]);
-    expect(percents(valuesOf(groups, "Gamma"), "previous")).toStrictEqual([
+    // 2026-04-21 to 2026-04-30: Beta's first half-day and Gamma's six hours.
+    expect(percents(total)).toStrictEqual([7.5, 7.5, 7.5, 7.5]);
+    expect(percents(valuesOf(groups, "Beta"))).toStrictEqual([5, 5, 5, 5]);
+    expect(percents(valuesOf(groups, "Gamma"))).toStrictEqual([
       2.5, 2.5, 2.5, 2.5,
-    ]);
-    expect(percents(valuesOf(groups, "Alpha"), "previous")).toStrictEqual([
-      0, 0, 0, 0,
     ]);
   });
 

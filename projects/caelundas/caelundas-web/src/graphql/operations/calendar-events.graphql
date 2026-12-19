@@ -48,3 +48,37 @@ fragment CalendarGroupFields on CalendarGroup {
     ...MetricValueFields
   }
 }
+
+fragment CalendarEventFields on CalendarEvent {
+  note
+  durationMinutes
+  end
+  id
+  start
+  startLocalDay
+  startLocalHour
+  name
+  timezone
+  tags {
+    ...EventTagFields
+  }
+}
+
+fragment EventTagFields on CalendarEventTag {
+  depth
+  id
+  name
+  path
+}
+
+fragment MetricValueFields on MetricValue {
+  metric
+  previous
+  value
+}
+
+fragment PageInfoFields on NumberedPageInfo {
+  count
+  limit
+  page
+}

@@ -8,7 +8,6 @@ import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
-import { GroupingExtrasService } from "../group-pages/modules/grouping-extras/grouping-extras.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
@@ -18,7 +17,7 @@ import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-peri
 import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
-import type { EventGroupLevel, GroupNode } from "./grouping.types";
+import type { EventGroupLevel } from "./grouping.types";
 
 const naturalOrder = new NaturalOrderService();
 const periods = new GroupingPeriodsService();
@@ -66,19 +65,6 @@ const INDEX = createTagIndex([
   },
 ]);
 
-/** Two days in two months of one year, grouped by year, month and day. */
-async function datedTree(): Promise<GroupNode[]> {
-  const events = [
-    event({ startLocalDay: "2026-03-01" }),
-    event({ startLocalDay: "2026-04-01" }),
-  ];
-  const levels = [level("year"), level("month"), level("day")];
-
-  service.annotate(events, levels, { index: await INDEX });
-
-  return service.tree(events, levels);
-}
-
 /** An event carrying the tags put on it, and the fields a test sets. */
 function event(
   fields: Partial<EventRecord> = {},
@@ -90,21 +76,6 @@ function event(
     id: "event",
     ...fields,
   });
-}
-
-/** A group holding the events, as the tree builds it. */
-function group(events: EventRecord[]): GroupNode {
-  return {
-    children: [],
-    count: events.length,
-    events,
-    hasChildren: false,
-    id: "group",
-    key: null,
-    label: "Group",
-    level: 0,
-    rank: "",
-  };
 }
 
 /** The keys of the event's first level once annotated. */
@@ -451,7 +422,7 @@ describe(GroupingService, () => {
       expect(subject.groups[0]).toStrictEqual([]);
     });
 
-    it("lists the same days the day counts do, the end day included", async () => {
+    it("lists every covered day, the end day included", async () => {
       expect.hasAssertions();
 
       const subject = event({
@@ -465,14 +436,10 @@ describe(GroupingService, () => {
         "2026-04-02",
         "2026-04-03",
       ];
-      const counted = new GroupingExtrasService(periods)
-        .countDays(group([subject]))
-        .map(({ day }) => day);
 
       await expect(keysOf(subject, level("during_day"))).resolves.toStrictEqual(
         days.map((day) => `during_day_${day.replaceAll("-", "_")}`),
       );
-      expect(counted).toStrictEqual(days);
     });
   });
 
@@ -766,182 +733,6 @@ describe(GroupingService, () => {
       expect(
         filterIds(threePlanets, [], ["month_2026_03", "month_2026_04"]),
       ).toStrictEqual(["jupiter-event"]);
-    });
-  });
-
-  describe("locate", () => {
-    it("finds a group anywhere in the tree by its id, and none for an unknown id", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-      const [year] = tree;
-      const [month] = year?.children ?? [];
-
-      expect(month).toBeDefined();
-      expect(service.locate(tree, month?.id ?? "")).toBe(month);
-      expect(service.locate(tree, "/0:1999")).toBeUndefined();
-    });
-  });
-
-  describe("level", () => {
-    it("marks each node with its level and whether it has children", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-
-      expect(tree).toMatchObject([{ hasChildren: true, level: 0 }]);
-      expect(tree[0]?.children[0]).toMatchObject({
-        children: [{ hasChildren: false, level: 2 }],
-        hasChildren: true,
-        level: 1,
-      });
-    });
-
-    it("answers the top level with no parents", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-
-      expect(service.level(tree, { depth: 1, parents: [] })).toMatchObject([
-        {
-          nodes: [
-            { children: [], hasChildren: true, id: "/0:year_2026", level: 0 },
-          ],
-          parent: null,
-        },
-      ]);
-    });
-
-    it("answers one parent's children", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-
-      expect(
-        service.level(tree, { depth: 1, parents: ["/0:year_2026"] }),
-      ).toMatchObject([
-        {
-          nodes: [
-            {
-              children: [],
-              hasChildren: true,
-              id: "/0:year_2026/1:month_2026_03",
-              level: 1,
-            },
-            {
-              children: [],
-              hasChildren: true,
-              id: "/0:year_2026/1:month_2026_04",
-              level: 1,
-            },
-          ],
-          parent: "/0:year_2026",
-        },
-      ]);
-    });
-
-    it("answers two parents at different levels, one entry each in order", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-
-      expect(
-        service.level(tree, {
-          depth: 1,
-          parents: ["/0:year_2026/1:month_2026_03", "/0:year_2026"],
-        }),
-      ).toMatchObject([
-        {
-          nodes: [
-            {
-              children: [],
-              hasChildren: false,
-              id: "/0:year_2026/1:month_2026_03/2:day_2026_03_01",
-              level: 2,
-            },
-          ],
-          parent: "/0:year_2026/1:month_2026_03",
-        },
-        {
-          nodes: [
-            { id: "/0:year_2026/1:month_2026_03", level: 1 },
-            { id: "/0:year_2026/1:month_2026_04", level: 1 },
-          ],
-          parent: "/0:year_2026",
-        },
-      ]);
-    });
-
-    it("keeps every level down to the depth asked for over three levels", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-
-      const [top] = service.level(tree, { depth: 3, parents: [] });
-
-      expect(top?.nodes[0]?.children[0]).toMatchObject({
-        children: [
-          {
-            children: [],
-            hasChildren: false,
-            id: "/0:year_2026/1:month_2026_03/2:day_2026_03_01",
-            level: 2,
-          },
-        ],
-        hasChildren: true,
-        id: "/0:year_2026/1:month_2026_03",
-        level: 1,
-      });
-    });
-
-    it("cuts children below the depth, keeping hasChildren, and leaves the tree unchanged", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-
-      expect(service.level(tree, { depth: 2, parents: [] })).toMatchObject([
-        {
-          nodes: [
-            {
-              children: [
-                { children: [], hasChildren: true, level: 1 },
-                { children: [], hasChildren: true, level: 1 },
-              ],
-            },
-          ],
-        },
-      ]);
-      expect(tree[0]?.children[0]?.children).toHaveLength(1);
-    });
-
-    it("answers no nodes for an unknown parent", async () => {
-      expect.hasAssertions();
-
-      const tree = await datedTree();
-
-      expect(
-        service.level(tree, { depth: 1, parents: ["/0:year_1999"] }),
-      ).toStrictEqual([{ nodes: [], parent: "/0:year_1999" }]);
-    });
-
-    it("answers the children of an Other group named by its trailing colon", async () => {
-      expect.hasAssertions();
-
-      const events = [event({ startLocalDay: "2026-03-01" })];
-      const levels = [level(`tag:${ROOT}`), level("year")];
-
-      service.annotate(events, levels, { index: await INDEX });
-
-      const tree = service.tree(events, levels, new Map());
-
-      expect(service.level(tree, { depth: 1, parents: ["/0:"] })).toMatchObject(
-        [
-          {
-            nodes: [{ hasChildren: false, id: "/0:/1:year_2026", level: 1 }],
-            parent: "/0:",
-          },
-        ],
-      );
     });
   });
 

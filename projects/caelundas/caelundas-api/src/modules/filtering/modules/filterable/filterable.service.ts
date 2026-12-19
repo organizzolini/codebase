@@ -12,14 +12,13 @@ import {
 import { EventFilterCombinator } from "./event-filter-combinator.entities";
 
 import type { TagIndex } from "../../../tags/tags.types";
-import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
-import type { EventFilterGroupInputEntity } from "./event-filter.entities";
 import type {
   BranchedPath,
+  EventFilterGroupInput,
+  EventFilterRuleInput,
   NormalizedFilterGroup,
   TagBranches,
 } from "./filterable.types";
-import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isFilterable and isGroupable flags: rejects a filter naming a tag
@@ -52,11 +51,11 @@ export class FilterableService {
    * Normalizes the filter while rejecting any rule naming a tag both flags keep out.
    */
   private assertAllowed(
-    filter: GraphQLData<EventFilterGroupInputEntity>,
+    filter: EventFilterGroupInput,
     blocked: ReadonlySet<string>,
     index: TagIndex,
   ): NormalizedFilterGroup {
-    const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
+    const rules: EventFilterRuleInput[] = [];
     const groups: NormalizedFilterGroup[] = [];
 
     // Loops rather than callbacks keep the call stacks shallow.
@@ -102,7 +101,7 @@ export class FilterableService {
    * Rejects a tag rule naming any tag kept out by both isFilterable and isGroupable.
    */
   private assertRuleAllowed(
-    rule: GraphQLData<EventFilterRuleInputEntity>,
+    rule: EventFilterRuleInput,
     blocked: ReadonlySet<string>,
     index: TagIndex,
   ): void {
@@ -253,8 +252,8 @@ export class FilterableService {
    * Whether a rule picks any of several tags of one tag field, which is the only kind the branches split.
    */
   private isBranchRule(
-    rule: GraphQLData<EventFilterRuleInputEntity>,
-  ): rule is GraphQLData<EventFilterRuleInputEntity> & { values: string[] } {
+    rule: EventFilterRuleInput,
+  ): rule is EventFilterRuleInput & { values: string[] } {
     return (
       rule.filterOperator === TAG_OPERATORS.isAnyOf &&
       rule.negated !== true &&
@@ -270,7 +269,7 @@ export class FilterableService {
     filter: NormalizedFilterGroup,
     branches: TagBranches,
   ): NormalizedFilterGroup {
-    const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
+    const rules: EventFilterRuleInput[] = [];
     const groups: NormalizedFilterGroup[] = [];
 
     for (const rule of filter.rules) {
@@ -303,9 +302,9 @@ export class FilterableService {
    * A copy of a rule with other values, keeping its negation, operator and path.
    */
   private withValues(
-    rule: GraphQLData<EventFilterRuleInputEntity>,
+    rule: EventFilterRuleInput,
     values: string[],
-  ): GraphQLData<EventFilterRuleInputEntity> {
+  ): EventFilterRuleInput {
     return {
       ...(rule.negated === undefined ? {} : { negated: rule.negated }),
       filterOperator: rule.filterOperator,
@@ -320,9 +319,9 @@ export class FilterableService {
    * The filter checked against isFilterable and isGroupable, with any-of rules split by branch.
    */
   public sanitize(
-    filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
+    filter: EventFilterGroupInput | null | undefined,
     index: TagIndex,
-  ): GraphQLData<EventFilterGroupInputEntity> | null | undefined {
+  ): EventFilterGroupInput | null | undefined {
     if (filter === null || filter === undefined) {
       return filter;
     }

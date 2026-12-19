@@ -1,10 +1,8 @@
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
+  EventGroupLevelInput,
   EventsDataset,
   PageData,
 } from "../layout-groups-provider/hooks/use-group-levels/events-api.types";

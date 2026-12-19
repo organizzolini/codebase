@@ -15,8 +15,10 @@ import {
   PATH_SEPARATOR,
 } from "./use-layout-calendar-groups.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type {
+  CalendarEventRecord,
+  EventGroupLevelInput,
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,

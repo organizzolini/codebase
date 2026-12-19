@@ -295,8 +295,7 @@ describe("calendar timeline", () => {
 
       await expect(findTimelineRows()).resolves.toStrictEqual(["Direction4"]);
 
-      const { calendarEvents, eventPages, groupPages } =
-        readServedApi().requests;
+      const { calendarEvents } = readServedApi().requests;
       const layoutCalls = calendarEvents.filter(
         (call) => !isCalendarEventsDatasetCall(call),
       );
@@ -304,8 +303,6 @@ describe("calendar timeline", () => {
       expect(
         screen.queryAllByRole("button", { name: /^Mercury/u }),
       ).toHaveLength(0);
-      expect(eventPages).toHaveLength(0);
-      expect(groupPages).toHaveLength(0);
       expect(layoutCalls).toHaveLength(1);
       expect(layoutCalls[0]?.grouping).toStrictEqual([["planetary"]]);
     });
@@ -356,7 +353,6 @@ describe("calendar timeline", () => {
         await expect(findTimelineRows()).resolves.toContain("Mars1");
       }, BUILDER_WAIT);
 
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
       expect(
         readServedApi().requests.calendarEvents.some(
           (call) =>
@@ -493,8 +489,6 @@ describe("calendar timeline", () => {
 
       await screen.findByRole("button", { name: /^Mercury Retrograde/u });
 
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
-      expect(readServedApi().requests.eventPages).toHaveLength(0);
       expect(
         readServedApi().requests.calendarEvents.filter(
           isCalendarEventsEventPageCall,

@@ -9,10 +9,6 @@ import { toEventSelectInput } from "../../events-api.utilities";
 
 import { toGroupLevelsQuery } from "./calendar-group-store.utilities";
 
-import type {
-  EventFilterGroupInput,
-  EventGroupLevelInput,
-} from "../../../../../../graphql/generated/operations";
 import type { MetricLayoutOptions } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LoadedMetrics } from "../../../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
 import type {
@@ -20,6 +16,10 @@ import type {
   TimelineScale,
 } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  EventFilterGroupInput,
+  EventGroupLevelInput,
+} from "../../events-api.types";
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 import type { GroupLevelsQuery } from "./calendar-group-tree.types";
 

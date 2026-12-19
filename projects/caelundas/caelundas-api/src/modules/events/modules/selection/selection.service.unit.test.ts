@@ -19,7 +19,6 @@ const HIDDEN_KEY = "hidden";
 const EVENT: GraphQLData<CalendarEventEntity> = {
   durationMinutes: 60,
   end: "2026-03-01T01:00:00.000Z",
-  groups: [],
   id: "event",
   name: "Mars Retrograde",
   note: "",

@@ -137,15 +137,7 @@ const ALL_EVENTS = `&filter=${encodeURIComponent(
  * How many reads the mock API has answered or is answering, of every kind the loader sends.
  */
 function countRequests(): number {
-  const { requests } = readServedApi();
-
-  return (
-    requests.calendarEventsBatches +
-    requests.eventPages.length +
-    requests.events.length +
-    requests.groupPages.length +
-    requests.metrics.length
-  );
+  return readServedApi().requests.calendarEventsBatches;
 }
 
 /**
@@ -253,7 +245,7 @@ describe("index", () => {
       screen.getAllByTestId("calendar-all-week-bar").length,
     ).toBeGreaterThan(0);
 
-    const loads = api.requests.eventPages.length;
+    const loads = api.requests.calendarEvents.length;
 
     await waitFor(() => {
       expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
@@ -261,7 +253,7 @@ describe("index", () => {
       );
     }, BUILDER_WAIT);
 
-    expect(api.requests.eventPages).toHaveLength(loads);
+    expect(api.requests.calendarEvents).toHaveLength(loads);
   });
 
   it("shows each event at its time in the observer's zone", async () => {
@@ -1444,14 +1436,14 @@ describe("index", () => {
       // The loader caches its reads, so they are forgotten for the requests
       // to show whether the loader ran again.
       forgetCachedReads();
-      const loads = api.requests.eventPages.length;
+      const loads = api.requests.calendarEvents.length;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
         to: "/",
       });
 
-      expect(api.requests.eventPages).toHaveLength(loads);
+      expect(api.requests.calendarEvents).toHaveLength(loads);
       expect(router.state.location.search).toMatchObject({
         "skyfield.lat": 51.5,
       });
@@ -1629,12 +1621,6 @@ describe("index", () => {
         const openKey = opened.split(":").at(-1) ?? "";
 
         expect(readGroupOpenKeys()).toStrictEqual([[], [openKey]]);
-        expect(readServedApi().requests.groupPages).toHaveLength(0);
-        expect(
-          readServedApi().requests.eventPages.filter(
-            (read) => read.parent !== null && read.parent !== undefined,
-          ),
-        ).toHaveLength(0);
         expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
         expect(readOpenLink()).toStrictEqual([opened]);
       },

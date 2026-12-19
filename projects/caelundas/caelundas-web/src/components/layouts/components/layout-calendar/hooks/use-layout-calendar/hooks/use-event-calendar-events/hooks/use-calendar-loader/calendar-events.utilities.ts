@@ -7,12 +7,10 @@ import { DERIVED_FIELD_IDS } from "../../../../../../../../../query-bar/componen
 import { getMonthGrid } from "../../../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 
 import type {
+  CalendarEventRecord,
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupLevelInput,
-} from "../../../../../../../../../../graphql/generated/operations";
-import type {
-  CalendarEventRecord,
   EventsReadQuery,
 } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";

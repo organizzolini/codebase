@@ -131,7 +131,6 @@ describe(Layouts, () => {
       expect(readServedApi().requests.calendarEventsBatches).toBe(
         batchesAfterLoad,
       );
-      expect(readServedApi().requests.metrics).toHaveLength(0);
     },
   );
 

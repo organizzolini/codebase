@@ -1,26 +1,18 @@
 import type { EventRecord } from "../events/events.types";
 import type { DateRange } from "../filtering/filtering.types";
-import type { TagIndex } from "../tags/tags.types";
-import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type { COVERED_PERIODS } from "./grouping.constants";
-import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
-
-/** How a column's cells read an event: zone times, tag graph. */
-export interface CellReader {
-  format: Intl.DateTimeFormat;
-  index: TagIndex;
-}
 
 /** A period a During field groups by. */
 export type CoveredPeriod = (typeof COVERED_PERIODS)[number];
 
-/** How many events of a group fall on one local day. */
-export interface DayCount {
-  count: number;
-  /** The day, as YYYY-MM-DD in the events' own zone. */
-  day: string;
+/** One group an event falls in at one grouping level. */
+export interface EventGroupKey {
+  key: string;
+  label: null | string;
+  path: null | string;
+  rank: null | string;
 }
 
 /** A grouping level: its field, and tags or a depth. */
@@ -32,10 +24,18 @@ export interface EventGroupLevel {
   tags: string[];
 }
 
+/** Unvalidated grouping level input. */
+export interface EventGroupLevelInput {
+  depth?: null | number;
+  field: string;
+  parent?: null | string;
+  tags?: null | string[];
+}
+
 /** Events of one group, under the first key that named it. */
 export interface GroupBucket {
   events: EventRecord[];
-  groupKey: GraphQLData<EventGroupKeyEntity> | null;
+  groupKey: EventGroupKey | null;
 }
 
 /** How a group is named. */
@@ -44,13 +44,6 @@ export interface GroupLabels {
   format: (field: string, key: string) => string;
   /** Each tag's key by its id. */
   keys?: ReadonlyMap<string, string> | undefined;
-}
-
-/** One parent's children, or the top level, as the depth allows. */
-export interface GroupLevel {
-  nodes: GroupNode[];
-  /** The parent's id, or null for the top level. */
-  parent: null | string;
 }
 
 /** What splitting a parent into one level's groups reads of the level. */

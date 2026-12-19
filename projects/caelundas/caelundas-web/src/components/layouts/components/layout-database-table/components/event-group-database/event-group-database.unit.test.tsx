@@ -18,7 +18,6 @@ function event(id: string, start: string, tags: string[]): CalendarEventRecord {
     color: null,
     durationMinutes: 0,
     end: at,
-    groups: [],
     id,
     name: `Event ${id}`,
     note: "",

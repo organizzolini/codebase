@@ -306,6 +306,86 @@ describe(FilterableService, () => {
     });
   });
 
+  it("splits a multi-branch is_any_of rule inside a nested group and preserves negated", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          {
+            children: [
+              { id: "aries", key: "sign_zodiac_aries", name: "Aries" },
+            ],
+            id: "zodiac",
+            key: "sign_zodiac",
+            name: "Zodiac",
+          },
+          {
+            children: [{ id: "full", key: "sign_transit_full", name: "Full" }],
+            id: "transit",
+            key: "sign_transit",
+            name: "Transit",
+          },
+        ],
+        id: "sign",
+        key: "sign",
+        name: "Sign",
+      },
+    ]);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          groups: [
+            {
+              combinator: "or",
+              rules: [
+                {
+                  filterOperator: "is_any_of",
+                  negated: false,
+                  path: ["tag:sign"],
+                  values: ["sign_zodiac_aries", "sign_transit_full"],
+                },
+              ],
+            },
+          ],
+          rules: [],
+        },
+        index,
+      ),
+    ).toStrictEqual({
+      combinator: "and",
+      groups: [
+        {
+          combinator: "or",
+          groups: [
+            {
+              combinator: "and",
+              groups: [],
+              rules: [
+                {
+                  filterOperator: "is_any_of",
+                  negated: false,
+                  path: ["tag:sign"],
+                  values: ["sign_zodiac_aries"],
+                },
+                {
+                  filterOperator: "is_any_of",
+                  negated: false,
+                  path: ["tag:sign"],
+                  values: ["sign_transit_full"],
+                },
+              ],
+            },
+          ],
+          rules: [],
+        },
+      ],
+      rules: [],
+    });
+  });
+
   it("passes through a rule naming a groupable, non-filterable tag unchanged", async () => {
     expect.hasAssertions();
 

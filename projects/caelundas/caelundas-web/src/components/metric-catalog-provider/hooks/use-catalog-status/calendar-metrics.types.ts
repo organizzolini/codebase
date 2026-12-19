@@ -1,8 +1,8 @@
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../../graphql/generated/operations";
-import type { MetricsData } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+  MetricsData,
+} from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { LayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 

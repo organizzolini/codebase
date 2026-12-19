@@ -13,16 +13,13 @@ import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
-import type { EventsDatasetEntity } from "./events.entities";
 import type {
   EventRecord,
+  EventsDataset,
   EventsRange,
   EventsReadOptions,
-  OrderedEvents,
-  OrderedReadOptions,
 } from "./events.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
@@ -139,7 +136,7 @@ export class EventsService {
   /**
    * The span and zone of the whole dataset, or null when it holds no event.
    */
-  public async describeDataset(): Promise<GraphQLData<EventsDatasetEntity> | null> {
+  public async describeDataset(): Promise<EventsDataset | null> {
     const total = await this.events
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
@@ -251,55 +248,9 @@ export class EventsService {
   }
 
   /**
-   * The groups the events fall in, as a tree a level each, every level ordered by the sort; each group counts its distinct events.
-   */
-  public orderGroups(
-    events: readonly EventRecord[],
-    sort: readonly SortLevel[],
-    options: EventsReadOptions,
-  ): GroupNode[] {
-    const { grouping = [], index } = options;
-
-    if (grouping.length === 0) {
-      return [];
-    }
-
-    return this.sortingService.orderGroups(
-      this.groupingService.tree(events, grouping, index.keyById),
-      sort,
-      this.sortingService.rank(this.rankFacets(index)),
-    );
-  }
-
-  /**
    * Every tag root and its tags with no counts, for ranking.
    */
   public rankFacets(index: TagIndex): EventFacetEntity[] {
     return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
-  }
-
-  /**
-   * The events that meet a filter in sort order, with their group tree when the options ask for it.
-   */
-  public async readOrdered(
-    range: EventsRange,
-    filter: EventFilterGroup | null | undefined,
-    options: OrderedReadOptions,
-  ): Promise<OrderedEvents> {
-    const { grouping, index, sort, withGroups } = options;
-    const found = await this.findEvents(range, filter, {
-      grouping: this.groupingService.parse(grouping),
-      index,
-    });
-    const events =
-      sort.length === 0 ? found : this.orderEvents(found, sort, index);
-    const groups = withGroups
-      ? this.orderGroups(events, sort, {
-          grouping: this.groupingService.parse({ levels: grouping.levels }),
-          index,
-        })
-      : [];
-
-    return { events, groups };
   }
 }

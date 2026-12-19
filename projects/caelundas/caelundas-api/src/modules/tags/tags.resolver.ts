@@ -1,15 +1,15 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
+import { CalendarEventsArguments } from "../calendar-events/calendar-events.inputs";
+import { CalendarEventsInputService } from "../calendar-events/modules/calendar-events-input/calendar-events-input.service";
 import { DERIVED_TAG_ROOTS } from "../events/events.constants";
 import { EventsService } from "../events/events.service";
-import { CalendarEventsArguments } from "../events/modules/calendar-events/calendar-events.inputs";
-import { CalendarEventsInputService } from "../events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service";
 import { MeasuresService } from "../metrics/modules/measures/measures.service";
 
 import { EventTagRootEntity } from "./modules/facets/event-facet.entities";
 import { TagsService } from "./tags.service";
 
-import type { CalendarEventsInput } from "../events/modules/calendar-events/calendar-events.types";
+import type { CalendarEventsInput } from "../calendar-events/calendar-events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**

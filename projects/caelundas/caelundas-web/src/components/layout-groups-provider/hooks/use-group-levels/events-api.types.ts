@@ -1,16 +1,11 @@
 import type {
   CalendarEventsQueryVariables,
   CalendarGroupFieldsFragment,
-  EventFilterGroupInput,
-  EventGroupExtrasInput,
-  EventGroupingInput,
-  EventGroupKeyFieldsFragment,
-  EventSelectionInput,
+  EventFilterCombinator,
   EventTagFieldsFragment,
   FacetValueFieldsFragment,
   FilterItemInput,
-  GroupPageNodeFieldsFragment,
-  MetricGroupFieldsFragment,
+  FilterOperator,
   MetricValueFieldsFragment,
   PageInfoFieldsFragment,
   PaginationInput,
@@ -42,10 +37,6 @@ export interface CalendarEventRecord {
    */
   durationMinutes: number;
   end: Date;
-  /**
-   * Legacy API group keys; callers derive keys on the client via `readGroupKeys`.
-   */
-  groups?: EventGroupKeyFieldsFragment[][];
   id: string;
   name: string;
   note: string;
@@ -117,6 +108,43 @@ export interface DateSpan {
 }
 
 /**
+ * Nested AND/OR filter group carried through client state before translation to `FilterItemInput`.
+ */
+export interface EventFilterGroupInput {
+  combinator: EventFilterCombinator;
+  groups?: EventFilterGroupInput[] | null | undefined;
+  rules?: EventFilterRuleInput[] | null | undefined;
+}
+
+/**
+ * One filter condition carried through client state before translation to `FilterItemInput`.
+ */
+export interface EventFilterRuleInput {
+  filterOperator: FilterOperator;
+  negated?: boolean | null | undefined;
+  path: string[];
+  values?: null | string[] | undefined;
+}
+
+/**
+ * Grouping levels and optional color level carried through client state.
+ */
+export interface EventGroupingInput {
+  colorBy?: EventGroupLevelInput | null | undefined;
+  levels?: EventGroupLevelInput[] | null | undefined;
+}
+
+/**
+ * One grouping level carried through client state before translation to `calendarEvents.grouping`.
+ */
+export interface EventGroupLevelInput {
+  depth?: null | number | undefined;
+  field: string;
+  parent?: null | string | undefined;
+  tags?: null | string[] | undefined;
+}
+
+/**
  * One page answered: events and place.
  */
 export interface EventPageRead {
@@ -132,6 +160,14 @@ export interface EventsDataset {
   end: Date;
   start: Date;
   timezone: string;
+}
+
+/**
+ * Selected columns and tags carried through client state.
+ */
+export interface EventSelectionInput {
+  columns?: null | string[] | undefined;
+  tags?: null | string[] | undefined;
 }
 
 /**
@@ -156,10 +192,15 @@ export interface GroupBatchRead {
 /**
  * Extra counts, metrics, and chart preview keys for a group read.
  */
-export type GroupExtras = EventGroupExtrasInput & {
+export interface GroupExtras {
+  columns?: null | string[] | undefined;
+  compareToPrevious?: boolean | null | undefined;
+  days?: boolean | null | undefined;
+  metrics?: null | string[] | undefined;
   /** Groupable parent tag keys whose child tags Charts previews. */
   previews?: readonly string[] | undefined;
-};
+  tagRoot?: null | string | undefined;
+}
 
 /**
  * One group of a level as the API answered.
@@ -167,7 +208,7 @@ export type GroupExtras = EventGroupExtrasInput & {
 export interface GroupNodeRead {
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: NonNullable<GroupPageNodeFieldsFragment["dayCounts"]>;
+  dayCounts?: { count: number; day: string }[];
   /** Its first page of events, when the depth reached it and it has no children. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -175,8 +216,8 @@ export interface GroupNodeRead {
   key: null | string;
   label: string;
   level: number;
-  previews?: NonNullable<GroupPageNodeFieldsFragment["previews"]>;
-  values?: NonNullable<GroupPageNodeFieldsFragment["values"]>;
+  previews?: MetricGroup[];
+  values?: MetricValueFieldsFragment[];
 }
 
 /**
@@ -209,7 +250,7 @@ export interface LoadedGroup {
   children: LoadedGroup[] | null;
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: NonNullable<GroupPageNodeFieldsFragment["dayCounts"]>;
+  dayCounts?: { count: number; day: string }[];
   /** Its first page of events once read; null before. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -217,8 +258,8 @@ export interface LoadedGroup {
   key: null | string;
   label: string;
   level: number;
-  previews?: NonNullable<GroupPageNodeFieldsFragment["previews"]>;
-  values?: NonNullable<GroupPageNodeFieldsFragment["values"]>;
+  previews?: MetricGroup[];
+  values?: MetricValueFieldsFragment[];
 }
 
 /**
@@ -229,14 +270,22 @@ export type MetricDirection = "down" | "flat" | "up";
 /**
  * A metrics tree group: values, loaded subgroups and child-tag previews.
  */
-export type MetricGroup = MetricGroupFieldsFragment & {
+export interface MetricGroup {
   /** The subgroups loaded beneath it; none until its level is. */
   children?: readonly MetricGroup[];
   /** Whether it has subgroups to open into, loaded or not. */
   hasChildren?: boolean;
+  id: string;
+  isPreview: boolean;
+  key: null | string;
+  label: string;
+  level: number;
+  path: null | string;
   /** The child tags its events carry, each measured. */
   previews?: readonly MetricGroup[];
-};
+  rank: null | string;
+  values: MetricValueFieldsFragment[];
+}
 
 /**
  * A group the tree shows now: one no open group replaces.

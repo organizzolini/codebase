@@ -12,3 +12,9 @@ export interface EventSelection {
   /** The paths of the tags wanted, each keeping the tags beneath it; null for every tag. */
   tagPaths: null | readonly string[];
 }
+
+/** Unvalidated column and tag selection input. */
+export interface EventSelectionInput {
+  columns?: null | string[];
+  tags?: null | string[];
+}

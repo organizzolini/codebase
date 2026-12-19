@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   isCalendarEventsDatasetCall,
+  isCalendarEventsEventPageCall,
   readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
@@ -159,8 +160,7 @@ describe("table layout", () => {
       const header = await within(table).findByRole("button", {
         name: /2026/u,
       });
-      const { calendarEvents, eventPages, groupPages } =
-        readServedApi().requests;
+      const { calendarEvents } = readServedApi().requests;
       const layoutCalls = calendarEvents.filter(
         (call) => !isCalendarEventsDatasetCall(call),
       );
@@ -170,11 +170,9 @@ describe("table layout", () => {
       expect(
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
-      expect(groupPages).toHaveLength(0);
       expect(layoutCalls).toHaveLength(1);
       expect(layoutCalls[0]?.grouping).toStrictEqual([["year"], ["month"]]);
       expect(layoutCalls[0]?.selection).toContainEqual({ column: "name" });
-      expect(eventPages).toHaveLength(0);
     });
 
     it("sends no grouped event read of its own, and takes the strip's totals from the top level", async () => {
@@ -187,7 +185,11 @@ describe("table layout", () => {
         { name: /2026/u },
       );
 
-      expect(readServedApi().requests.eventPages).toHaveLength(0);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ),
+      ).toHaveLength(0);
       // The one year group is the top level's whole total.
       expect(strip.textContent).toBe("Page1 to 1 of 1");
     });
@@ -206,7 +208,6 @@ describe("table layout", () => {
       );
       await within(table).findByRole("button", { name: /March/u });
 
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
       expect(
         readServedApi().requests.calendarEvents.some((call) =>
           readCalendarEventsOpenKeys(call.filtering).includes("year_2026"),

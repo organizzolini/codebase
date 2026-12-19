@@ -15,8 +15,8 @@ import {
   toTimelineInputQuery,
 } from "./calendar-group-queries.utilities";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
 import type { CalendarSearch } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { EventGroupLevelInput } from "../../events-api.types";
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
 const GROUPING = [{ field: "year" }, { field: "month" }];

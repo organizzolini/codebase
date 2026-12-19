@@ -117,6 +117,25 @@ describe(SortingService, () => {
       );
     });
 
+    it("rejects an invalid sort key or direction", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(() =>
+        service.sanitize(
+          [
+            {
+              sortDirection: "sideways" as SortDirection,
+              sortKey: SortKey.TAG,
+            },
+          ],
+          index,
+        ),
+      ).toThrow(/orders by one of/u);
+    });
+
     it("rejects a sort by a catalog metric, or by a metric with no slug, which events and groups cannot yet be ordered by", async () => {
       expect.hasAssertions();
 

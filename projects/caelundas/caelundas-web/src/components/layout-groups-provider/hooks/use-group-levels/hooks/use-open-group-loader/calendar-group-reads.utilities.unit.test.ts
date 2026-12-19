@@ -75,8 +75,6 @@ describe(readGroupTree, () => {
 
     expect(api.requests.calendarEventsBatches).toBe(1);
     expect(api.requests.calendarEvents).toHaveLength(3);
-    expect(api.requests.groupPages).toHaveLength(0);
-    expect(api.requests.eventPages).toHaveLength(0);
     expect([...tree.store.levels.keys()].toSorted()).toStrictEqual([
       "",
       MARCH_2026,
@@ -100,8 +98,6 @@ describe(readGroupTree, () => {
       grouping: [["month"], ["day"]],
       pagination: { limit: 2, page: 2 },
     });
-    expect(api.requests.groupPages).toHaveLength(0);
-    expect(api.requests.eventPages).toHaveLength(0);
     expect(tree.query).toBe(query);
     expect(tree.store.key).toBe(JSON.stringify(query));
     expect(tree.store.levels.get("")?.page).toMatchObject({
@@ -125,8 +121,6 @@ describe(readGroupTree, () => {
 
     expect(api.requests.calendarEventsBatches).toBe(1);
     expect(api.requests.calendarEvents).toHaveLength(4);
-    expect(api.requests.groupPages).toHaveLength(0);
-    expect(api.requests.eventPages).toHaveLength(0);
   });
 
   it("batches all open leaf groups into one request without serial round-trips", async () => {

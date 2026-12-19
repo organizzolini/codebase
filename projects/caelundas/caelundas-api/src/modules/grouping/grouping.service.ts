@@ -17,9 +17,11 @@ import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.servi
 import type { EventRecord } from "../events/events.types";
 import type { DateRange } from "../filtering/filtering.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
-import type { EventGroupKeyEntity } from "./event-group-key.entities";
-import type { EventGroupLevel, GroupLevel, GroupNode } from "./grouping.types";
-import type { GraphQLData } from "@codebase/interface";
+import type {
+  EventGroupKey,
+  EventGroupLevel,
+  GroupNode,
+} from "./grouping.types";
 
 /**
  * Validates the grouping a query was given and reads each event's group keys
@@ -54,16 +56,6 @@ export class GroupingService {
   }
 
   /**
-   * Copies the nodes, keeping children `depth - 1` levels below each one.
-   */
-  private clip(nodes: readonly GroupNode[], depth: number): GroupNode[] {
-    return nodes.map((node) => ({
-      ...node,
-      children: depth > 1 ? this.clip(node.children, depth - 1) : [],
-    }));
-  }
-
-  /**
    * The days of an event within the dates asked for, or its own days when none are.
    */
   private coveredDays(
@@ -85,7 +77,7 @@ export class GroupingService {
     field: string,
     event: EventRecord,
     dates: DateRange | null | undefined,
-  ): GraphQLData<EventGroupKeyEntity>[] {
+  ): EventGroupKey[] {
     const normalized = this.periodsService.normalizeField(field);
     const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === normalized);
 
@@ -239,8 +231,8 @@ export class GroupingService {
     entries: readonly string[],
     event: EventRecord,
     dates: DateRange | null | undefined,
-  ): GraphQLData<EventGroupKeyEntity>[] {
-    const matched = new Map<string, GraphQLData<EventGroupKeyEntity>>();
+  ): EventGroupKey[] {
+    const matched = new Map<string, EventGroupKey>();
 
     for (const entry of entries) {
       const normalized = this.periodsService.normalizeField(entry);
@@ -276,7 +268,7 @@ export class GroupingService {
     level: EventGroupLevel,
     event: EventRecord,
     options: { dates?: DateRange | null; index: TagIndex },
-  ): EventGroupKeyEntity[] {
+  ): EventGroupKey[] {
     const { dates, index } = options;
     let picked: TagPath[];
 
@@ -309,10 +301,7 @@ export class GroupingService {
   /**
    * One tag at one place, as a group key.
    */
-  private toKey(
-    path: TagPath,
-    index: TagIndex,
-  ): GraphQLData<EventGroupKeyEntity> {
+  private toKey(path: TagPath, index: TagIndex): EventGroupKey {
     return {
       key: path.tagKey,
       label: index.nodes.get(path.tagId)?.label ?? path.name,
@@ -342,45 +331,6 @@ export class GroupingService {
           : this.deriveKeys(level.field, event, options.dates);
       });
     }
-  }
-
-  /**
-   * The children of each parent, or the top level with no parent, kept `depth`
-   * levels deep: an unknown parent has no nodes.
-   */
-  public level(
-    tree: readonly GroupNode[],
-    options: { depth: number; parents: readonly string[] },
-  ): GroupLevel[] {
-    if (options.parents.length === 0) {
-      return [{ nodes: this.clip(tree, options.depth), parent: null }];
-    }
-
-    return options.parents.map((parent) => ({
-      nodes: this.clip(
-        this.locate(tree, parent)?.children ?? [],
-        options.depth,
-      ),
-      parent,
-    }));
-  }
-
-  /**
-   * The node with an id, searched through the whole tree; undefined for an id the tree lacks.
-   */
-  public locate(
-    nodes: readonly GroupNode[],
-    id: string,
-  ): GroupNode | undefined {
-    for (const node of nodes) {
-      const found = node.id === id ? node : this.locate(node.children, id);
-
-      if (found !== undefined) {
-        return found;
-      }
-    }
-
-    return undefined;
   }
 
   /**

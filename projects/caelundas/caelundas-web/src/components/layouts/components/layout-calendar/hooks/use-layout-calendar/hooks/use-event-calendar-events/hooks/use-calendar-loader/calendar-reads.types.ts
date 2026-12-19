@@ -1,8 +1,6 @@
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../../../../../../../../graphql/generated/operations";
-import type {
   EventsReadQuery,
   PageQuery,
 } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";

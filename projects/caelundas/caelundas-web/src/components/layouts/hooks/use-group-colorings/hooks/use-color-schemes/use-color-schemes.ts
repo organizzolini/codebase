@@ -10,7 +10,7 @@ import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
 import { useTagOption } from "./hooks/use-tag-option/use-tag-option";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   ColorScheme,

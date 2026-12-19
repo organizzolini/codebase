@@ -1567,7 +1567,6 @@ function shapeEvent(
         ? minutes
         : null,
     end: event.end,
-    groups: [],
     id: event.id,
     name:
       selection.columns.length === 0 || selection.columns.includes("name")

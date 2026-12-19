@@ -22,11 +22,6 @@ import {
 } from "./hooks/use-open-group-loader/calendar-events-api.utilities";
 
 import type {
-  EventFilterGroupInput,
-  EventFilterRuleInput,
-  EventGroupingInput,
-  EventGroupLevelInput,
-  EventSelectionInput,
   FacetFieldsFragment,
   TagsQuery,
 } from "../../../../graphql/generated/operations";
@@ -36,8 +31,13 @@ import type {
   EventFilterValue,
 } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
+  EventFilterGroupInput,
+  EventFilterRuleInput,
+  EventGroupingInput,
+  EventGroupLevelInput,
   EventPageRead,
   EventsDataset,
+  EventSelectionInput,
   EventsReadQuery,
   PageQuery,
 } from "./events-api.types";

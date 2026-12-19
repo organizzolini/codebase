@@ -87,7 +87,6 @@ describe(loadCalendar, () => {
     );
 
     expect(data.events.length).toBeGreaterThan(1);
-    expect(api.requests.eventPages).toHaveLength(0);
     expect(call?.filtering).toHaveLength(1);
     expect(readCalendarEventsDays(call?.filtering)).toHaveLength(2);
   });
@@ -281,7 +280,6 @@ describe(loadCalendar, () => {
       await loadCalendar({ ...SORTED, layout: "table" });
 
       expect(layoutCalendarCalls(api)[0]?.sorting).toStrictEqual(LEVELS);
-      expect(api.requests.events).toHaveLength(0);
     });
 
     it("reads the table's page over the whole month of its date", async () => {
@@ -716,7 +714,6 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({ ...MARCH, page: 2 });
 
-      expect(api.requests.events).toHaveLength(0);
       expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
         limit: 500,
         page: 1,
@@ -948,7 +945,6 @@ describe(loadCalendar, () => {
       );
 
       expect(data.emptiness).toStrictEqual({ kind: "filter" });
-      expect(api.requests.events).toHaveLength(0);
       expect(probe?.pagination).toStrictEqual({ limit: 1, page: 1 });
       expect(probe?.filtering).toHaveLength(1);
       expect(readCalendarEventsDays(probe?.filtering)).toStrictEqual([
@@ -1149,7 +1145,6 @@ describe(loadCalendar, () => {
       expect(data.metrics?.data.total.map((value) => value.metric)).toContain(
         "events",
       );
-      expect(api.requests.metrics).toHaveLength(0);
       expect(
         api.requests.calendarEvents.filter(isCalendarEventsTotalsCall),
       ).toHaveLength(1);
@@ -1303,7 +1298,6 @@ describe(loadCalendar, () => {
         "layout.compare": true,
       });
 
-      expect(api.requests.metrics).toHaveLength(0);
       expect(api.requests.calendarEventsBatches).toBe(2);
       expect(layoutCalendarCalls(api)).toHaveLength(4);
       expect(
@@ -1363,7 +1357,6 @@ describe(loadCalendar, () => {
         const api = serveCalendarApi();
         const data = await loadCalendar({ ...GROUPED, layout });
 
-        expect(api.requests.groupPages).toHaveLength(0);
         expect(api.requests.calendarEvents.length).toBeGreaterThanOrEqual(1);
         expect(
           readCalendarEventsOpenKeys(api.requests.calendarEvents[0]?.filtering),

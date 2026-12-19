@@ -7,9 +7,8 @@ import type {
   DateRange,
   EventFilterGroup,
 } from "../../../filtering/filtering.types";
-import type { EventFilterGroupInputEntity } from "../../../filtering/modules/filterable/event-filter.entities";
+import type { EventFilterGroupInput } from "../../../filtering/modules/filterable/filterable.types";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the filter a query was given: cleaned of what the menus leave out,
@@ -38,7 +37,7 @@ export class FilteringReadService {
    */
   public read(
     query: Readonly<{
-      filter?: GraphQLData<EventFilterGroupInputEntity> | null | undefined;
+      filter?: EventFilterGroupInput | null | undefined;
     }>,
     index: TagIndex,
     options: Readonly<{ required: boolean }>,

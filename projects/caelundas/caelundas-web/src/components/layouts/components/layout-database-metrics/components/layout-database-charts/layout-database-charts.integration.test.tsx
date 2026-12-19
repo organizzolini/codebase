@@ -85,7 +85,7 @@ describe("charts layout", () => {
       await renderCalendarRoute(createLevelsLink("charts"));
 
       const bar = await findBar("2026: 4");
-      const { calendarEvents, calendarEventsBatches, eventPages, groupPages } =
+      const { calendarEvents, calendarEventsBatches } =
         readServedApi().requests;
       const groups = calendarEvents.filter((call) =>
         isCalendarEventsGroupCall(call),
@@ -95,12 +95,10 @@ describe("charts layout", () => {
       expect(
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
-      expect(groupPages).toHaveLength(0);
       expect(calendarEventsBatches).toBe(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
       expect(groups[0]?.selection).toContainEqual({ metric: "events" });
-      expect(eventPages).toHaveLength(0);
     });
 
     it("reads the subgroups of a bar when it opens, and draws them in its place", async () => {

@@ -63,7 +63,6 @@ describe("metric layouts", () => {
         isCalendarEventsGroupCall,
       );
 
-      expect(readServedApi().requests.metrics).toHaveLength(0);
       expect(totals).toHaveLength(1);
       expect(readCalendarEventsMetrics(totals[0]?.selection)).toStrictEqual([
         ...CATALOG.defaults[view],

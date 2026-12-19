@@ -8,7 +8,7 @@ import { ALL_TAGS_FIELD } from "../../event-groups.constants";
 
 import { useEventQueryFilterRules } from "./hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   EventFilterNode,
   EventFilterQuery,

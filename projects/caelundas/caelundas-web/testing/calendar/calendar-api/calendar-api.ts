@@ -10,23 +10,15 @@ import {
 } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
 import {
   CalendarEventsDocument,
-  DatasetDocument,
-  EventPageDocument,
-  EventsDocument,
-  GroupPagesDocument,
   MetricCatalogDocument,
-  MetricsDocument,
   SkyfieldDocument,
-  TagRootsDocument,
   TagsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
 import { serveGraphqlApi } from "../../api/graphql-api";
 import {
-  findMetrics,
   listMetricParts,
   readPreviousShare,
-  toMetricGroupNodes,
   toValues,
 } from "../../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
@@ -38,25 +30,12 @@ import {
   extractCalendarEventsCalls,
   filterCalendarFixtureEvents,
 } from "./calendar-events-api";
-import { answerGroupEvents, answerGroupPages } from "./calendar-group-pages";
-import { buildGroupTree } from "./calendar-group-tree";
-import { orderFixtureEvents } from "./calendar-sort";
 
-import type { EventGroupNode } from "../../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   CalendarEventsQueryVariables,
-  EventFilterGroupInput,
-  EventFilterRuleInput,
-  EventGroupLevelInput,
-  EventPageQueryVariables,
-  EventsQuery,
-  EventsQueryVariables,
-  GroupPagesQueryVariables,
-  MetricsInput,
   SkyfieldInput,
   SkyfieldQuery,
-  TagRootsQuery,
-  TagRootsQueryVariables,
+  TagsQuery,
   TagsQueryVariables,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
@@ -93,12 +72,7 @@ export interface CalendarApi {
     calendarEvents: CalendarEventsQueryVariables[];
     calendarEventsBatches: number;
     catalog: number;
-    eventPages: EventPageQueryVariables[];
-    events: EventsQueryVariables[];
-    groupPages: GroupPagesQueryVariables[];
-    metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
-    tagRoots: TagRootsQueryVariables[];
     tags: TagsQueryVariables[];
   };
   /**
@@ -198,19 +172,6 @@ interface Tree {
 }
 
 let served: CalendarApi | undefined;
-
-const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
-const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
-
-/**
- * One group key, as the API answers it.
- */
-interface GroupKey {
-  key: string;
-  label: null | string;
-  path: null | string;
-  rank: null | string;
-}
 
 /**
  * Forgets every read the loader keeps, so the next load asks the API again and
@@ -334,17 +295,6 @@ export function readCalendarEventsOpenKeys(
 }
 
 /**
- * The first and last day a request asked for: the values of its filter's top-level date rule.
- */
-export function readRequestedDays(
-  filter: EventFilterGroupInput | null | undefined,
-): string[] | undefined {
-  const rule = filter?.rules?.find(({ path }) => path.join(".") === "date");
-
-  return rule?.values ?? undefined;
-}
-
-/**
  * The API the test serves last, which a route test reads what was asked of
  * after it renders.
  */
@@ -373,16 +323,6 @@ export function serveCalendarApi(
   > = {
     eventPages: [],
     groupPages: [],
-  };
-  const waitForRelease = async (
-    kind: "eventPages" | "groupPages",
-  ): Promise<void> => {
-    const gate = held[kind].shift();
-
-    if (gate !== undefined) {
-      gate.arrive();
-      await gate.wait;
-    }
   };
   const api: CalendarApi = {
     fail: (message) => {
@@ -415,12 +355,7 @@ export function serveCalendarApi(
       calendarEvents: [],
       calendarEventsBatches: 0,
       catalog: 0,
-      eventPages: [],
-      events: [],
-      groupPages: [],
-      metrics: [],
       skyfield: [],
-      tagRoots: [],
       tags: [],
     },
     settle: settleGraphqlMockServer,
@@ -473,6 +408,23 @@ export function serveCalendarApi(
         api.pending.maximumEventPages,
         api.pending.eventPages,
       );
+    }
+
+    const eventGate = hasEventPage ? held.eventPages.shift() : undefined;
+    const groupGate = hasGrouped ? held.groupPages.shift() : undefined;
+
+    eventGate?.arrive();
+    groupGate?.arrive();
+
+    if (
+      eventGate !== undefined &&
+      groupGate !== undefined &&
+      hasGrouped &&
+      options.groupPagesError !== undefined
+    ) {
+      await groupGate.wait;
+    } else {
+      await Promise.all([eventGate?.wait, groupGate?.wait]);
     }
 
     if (hasMetrics) {
@@ -553,133 +505,6 @@ export function serveCalendarApi(
     caelundasApi.query(CalendarEventsDocument, async ({ query, variables }) =>
       handleCalendarEvents(query, variables),
     ),
-    caelundasApi.query(DatasetDocument, async () =>
-      answer(() => ({ dataset: summarize(events) })),
-    ),
-    caelundasApi.query(EventsDocument, async ({ variables }) => {
-      api.requests.events.push(variables);
-
-      if (api.requests.events.length > 1 && (options.delay ?? 0) > 0) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, options.delay);
-        });
-      }
-
-      return answer(() => ({
-        events: findEvents(events, tree, variables),
-      }));
-    }),
-    caelundasApi.query(EventPageDocument, async ({ variables }) => {
-      api.requests.eventPages.push(variables);
-      api.pending.eventPages += 1;
-      api.pending.groupPagesAtEventPage.push(api.pending.groupPages);
-      api.pending.maximumEventPages = Math.max(
-        api.pending.maximumEventPages,
-        api.pending.eventPages,
-      );
-
-      await waitForRelease("eventPages");
-
-      if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, options.delay);
-        });
-      }
-
-      if ((options.eventPagesDelay ?? 0) > 0) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, options.eventPagesDelay);
-        });
-      }
-
-      api.pending.eventPages -= 1;
-
-      return answer(() => {
-        const found = findEvents(events, tree, variables);
-
-        // A group's own events: the page of the events of the one group the parent names.
-        if (variables.parent !== undefined && variables.parent !== null) {
-          return {
-            eventPage: {
-              ...answerGroupEvents(
-                buildGroupTree(found, {
-                  facets: findFacets(events, tree, roots, {
-                    filter: variables.filter,
-                  }),
-                  levels: variables.grouping?.levels ?? [],
-                }),
-                found,
-                variables,
-              ),
-            },
-          };
-        }
-
-        const limit = variables.page?.limit ?? 100;
-        const count = Math.max(1, Math.ceil(found.length / limit));
-        const place = Math.min(variables.page?.page ?? 1, count);
-        const from = (place - 1) * limit;
-
-        return {
-          eventPage: {
-            nodes: found.slice(from, from + limit),
-            pageInfo: { count, limit, page: place },
-            totalCount: found.length,
-          },
-        };
-      });
-    }),
-    caelundasApi.query(GroupPagesDocument, async ({ variables }) => {
-      api.requests.groupPages.push(variables);
-      api.pending.groupPages += 1;
-
-      await waitForRelease("groupPages");
-
-      if (api.requests.groupPages.length > 1 && (options.delay ?? 0) > 0) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, options.delay);
-        });
-      }
-
-      if ((options.groupPagesDelay ?? 0) > 0) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, options.groupPagesDelay);
-        });
-      }
-
-      api.pending.groupPages -= 1;
-
-      if (options.groupPagesError !== undefined) {
-        return HttpResponse.json({
-          errors: [{ message: options.groupPagesError }],
-        });
-      }
-
-      return answer(() => {
-        const found = findEvents(events, tree, variables);
-
-        return {
-          eventGroupPages: answerGroupPages(
-            options.groupsLikeMetrics === true
-              ? toMetricGroupNodes(
-                  listMetricParts(
-                    options.emptyGroups,
-                    options.compareOnlyGroups,
-                  ),
-                )
-              : buildGroupTree(found, {
-                  facets: findFacets(events, tree, roots, {
-                    filter: variables.filter,
-                  }),
-                  levels: variables.grouping?.levels ?? [],
-                }),
-            found,
-            variables,
-            (group) => listPreviews(group, events, tree),
-          ),
-        };
-      });
-    }),
     caelundasApi.query(MetricCatalogDocument, async () => {
       api.requests.catalog += 1;
 
@@ -690,33 +515,6 @@ export function serveCalendarApi(
       }
 
       return answer(() => ({ metricCatalog: METRIC_CATALOG_FIXTURE }));
-    }),
-    caelundasApi.query(MetricsDocument, async ({ variables }) => {
-      api.requests.metrics.push(variables.input);
-
-      if (
-        options.metricsGate !== undefined &&
-        api.requests.metrics.length > 1
-      ) {
-        await options.metricsGate;
-      }
-
-      if (options.metricsError !== undefined) {
-        return HttpResponse.json({
-          errors: [{ message: options.metricsError }],
-        });
-      }
-
-      return answer(() => ({
-        metrics: findMetrics(variables.input),
-      }));
-    }),
-    caelundasApi.query(TagRootsDocument, async ({ variables }) => {
-      api.requests.tagRoots.push(variables);
-
-      return answer(() => ({
-        tagRoots: findFacets(events, tree, roots, variables),
-      }));
     }),
     caelundasApi.query(TagsDocument, async ({ variables }) => {
       api.requests.tags.push(variables);
@@ -904,15 +702,7 @@ function countFacets(
   counted: readonly FixtureEvent[],
   tree: Tree,
   roots: readonly FixtureTag[],
-): TagRootsQuery["tagRoots"] {
-  const counts = new Map<string, number>();
-
-  for (const event of counted) {
-    for (const tagId of listEventTags(event, tree)) {
-      counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
-    }
-  }
-
+): TagsQuery["tags"] {
   const found = roots
     .toSorted((left, right) => left.name.localeCompare(right.name))
     .map((root) => ({
@@ -942,7 +732,9 @@ function countFacets(
             .map((other) =>
               other.path.slice(0, other.path.length - tag.name.length - 3),
             ),
-          count: counts.get(tag.id) ?? 0,
+          count: counted.filter((event) =>
+            listEventTags(event, tree).has(tag.id),
+          ).length,
           depth: appearance.depth,
           icon: null,
           id: tag.id,
@@ -1030,168 +822,6 @@ function drawBareSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
 }
 
 /**
- * The events that overlap the period and meet the filter, earliest first,
- * with their tags and the keys of every grouping level.
- */
-function findEvents(
-  events: readonly FixtureEvent[],
-  tree: Tree,
-  variables: EventsQueryVariables,
-): EventsQuery["events"] {
-  const levels = [
-    ...(variables.grouping?.levels ?? []),
-    ...(variables.grouping?.colorBy === null ||
-    variables.grouping?.colorBy === undefined
-      ? []
-      : [variables.grouping.colorBy]),
-  ];
-
-  const columns = variables.select?.columns;
-  const selectedPaths = variables.select?.tags?.flatMap((id) =>
-    tree.appearances(id.replace("tag:", "")).map((one) => one.path),
-  );
-  const found = events
-    .filter((event) => matches(event, tree, variables.filter))
-    .toSorted(
-      (left, right) =>
-        left.start.localeCompare(right.start) ||
-        left.name.localeCompare(right.name),
-    )
-    .map((event) => {
-      const minutes = Math.round(
-        (new Date(event.end).getTime() - new Date(event.start).getTime()) /
-          60_000,
-      );
-
-      return {
-        durationMinutes:
-          columns === undefined ||
-          columns === null ||
-          columns.includes("duration")
-            ? minutes
-            : null,
-        end: event.end,
-        groups: levels.map((level) => findGroupKeys(event, tree, level)),
-        id: event.id,
-        name:
-          columns === undefined || columns === null || columns.includes("name")
-            ? event.name
-            : null,
-        note: event.note,
-        start: event.start,
-        startLocalDay: readLocalDay(event),
-        startLocalHour: Number(readLocalHour(event)),
-        tags: event.tagIds
-          .flatMap((id) =>
-            tree.appearances(id).map((appearance) => ({
-              depth: appearance.depth,
-              id,
-              name: tree.byId.get(id)?.name ?? id,
-              path: appearance.path,
-            })),
-          )
-          .filter(
-            (tag) =>
-              selectedPaths === undefined ||
-              selectedPaths.some((path) => tag.path.startsWith(`${path} / `)),
-          )
-          .toSorted((left, right) => left.path.localeCompare(right.path)),
-        timezone: event.timezone,
-      };
-    });
-
-  return orderFixtureEvents(found, variables.sort);
-}
-
-/**
- * The tags every root offers beneath it, counted over the events of the
- * period that meet the filter.
- */
-function findFacets(
-  events: readonly FixtureEvent[],
-  tree: Tree,
-  roots: readonly FixtureTag[],
-  variables: TagRootsQueryVariables,
-): TagRootsQuery["tagRoots"] {
-  return countFacets(
-    events.filter((event) => matches(event, tree, variables.filter)),
-    tree,
-    roots,
-  );
-}
-
-/**
- * The groups an event falls in at one level of a grouping.
- */
-function findGroupKeys(
-  event: FixtureEvent,
-  tree: Tree,
-  level: EventGroupLevelInput,
-): GroupKey[] {
-  if (!level.field.startsWith("tag:")) {
-    return [
-      {
-        key: readDerivedKey(event, level.field),
-        label: null,
-        path: null,
-        rank: null,
-      },
-    ];
-  }
-
-  const rootId = level.field.slice("tag:".length);
-  const picked =
-    level.tags === null || level.tags === undefined || level.tags.length === 0
-      ? undefined
-      : level.tags;
-  // Picked tags are read from every root, roots included, as the API does.
-  const carried = [...listEventTags(event, tree)].filter(
-    (id) =>
-      picked !== undefined || (tree.root(id) === rootId && tree.depth(id) > 0),
-  );
-  const depth = level.depth ?? 1;
-
-  const asKey = (id: string, path: string): GroupKey => ({
-    key: id,
-    label: tree.byId.get(id)?.name ?? id,
-    path,
-    rank: null,
-  });
-
-  if (level.parent !== null && level.parent !== undefined) {
-    return carried.flatMap((id) => {
-      const appearance = tree
-        .appearances(id)
-        .find((candidate) => candidate.parentId === level.parent);
-
-      return appearance === undefined ? [] : [asKey(id, appearance.path)];
-    });
-  }
-
-  if (picked !== undefined) {
-    return carried
-      .filter((id) => picked.includes(id))
-      .map((id) => asKey(id, tree.path(id)));
-  }
-
-  // A tag under two parents has a path a place; a level keeps the one at its depth, else the first.
-  return carried.flatMap((id) => {
-    const places = tree
-      .appearances(id)
-      .filter((place) => place.rootId === rootId && place.depth > 0);
-    const exact = places.find((place) => place.depth === depth);
-    const shallower = places[0];
-    const leaf =
-      shallower !== undefined &&
-      shallower.depth < depth &&
-      !carried.some((other) => tree.ancestors(other).includes(id));
-    const place = exact ?? (leaf ? shallower : undefined);
-
-    return place === undefined ? [] : [asKey(id, place.path)];
-  });
-}
-
-/**
  * Every tag an event carries, the ones it was given and all above them.
  */
 function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
@@ -1206,203 +836,6 @@ function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
   }
 
   return tags;
-}
-
-/**
- * The child tags beneath a tag group that its events carry, each with how many of them do.
- */
-function listPreviews(
-  group: EventGroupNode,
-  events: readonly FixtureEvent[],
-  tree: Tree,
-): { key: string; label: string; path: string; share: number }[] {
-  const ids = new Set(group.events.map((event) => event.id));
-  const own = events.filter((event) => ids.has(event.id));
-  const previews: {
-    key: string;
-    label: string;
-    path: string;
-    share: number;
-  }[] = [];
-
-  for (const [id, tag] of tree.byId) {
-    const share = own.filter((event) =>
-      listEventTags(event, tree).has(id),
-    ).length;
-
-    if (tag.parentId === group.key && share > 0) {
-      previews.push({ key: id, label: tag.name, path: tree.path(id), share });
-    }
-  }
-
-  return previews;
-}
-
-/**
- * Whether an event meets a filter's tag and text rules; other fields keep every event.
- */
-function matches(
-  event: FixtureEvent,
-  tree: Tree,
-  group: EventFilterGroupInput | null | undefined,
-): boolean {
-  if (group === null || group === undefined) {
-    return true;
-  }
-
-  const results = [
-    ...(group.rules ?? []).map((rule) => matchesRule(event, tree, rule)),
-    ...(group.groups ?? []).map((child) => matches(event, tree, child)),
-  ];
-
-  return group.combinator === "OR"
-    ? results.length === 0 || results.includes(true)
-    : !results.includes(false);
-}
-
-/**
- * Whether an event meets one rule.
- */
-function matchesRule(
-  event: FixtureEvent,
-  tree: Tree,
-  rule: EventFilterRuleInput,
-): boolean {
-  const values = rule.values ?? [];
-  const [field = ""] = rule.path;
-  let held = true;
-
-  if (field.startsWith("tag:")) {
-    const tags = listEventTags(event, tree);
-    const operator: string = rule.filterOperator;
-
-    switch (operator) {
-      case "HAS_ALL_OF": {
-        held = values.every((value) => tags.has(value));
-
-        break;
-      }
-      case "IS_ANY_OF": {
-        held = values.some((value) => tags.has(value));
-
-        break;
-      }
-      case "IS_NONE_OF": {
-        held = !values.some((value) => tags.has(value));
-
-        break;
-      }
-      // No default
-    }
-  } else if (field === "date" && values.length === 2) {
-    const [from = "", to = ""] = values;
-    const overlapsRange =
-      readLocalDay({ ...event, start: event.end }) >= from &&
-      readLocalDay(event) <= to;
-
-    held =
-      rule.filterOperator === "NOT_BETWEEN" ? !overlapsRange : overlapsRange;
-  } else if (field === "text") {
-    const needle = (values[0] ?? "").toLowerCase();
-    const found = `${event.name} ${event.note}`.toLowerCase().includes(needle);
-
-    held = rule.filterOperator === "NOT_CONTAINS" ? !found : found;
-  }
-
-  return rule.negated === true ? !held : held;
-}
-
-/**
- * The key of a derived field for an event, read in the zone it was observed
- * in; keys sort in time order as text.
- */
-function readDerivedKey(event: FixtureEvent, field: string): string {
-  const day = readLocalDay(event);
-  const date = new Date(`${day}T00:00:00Z`);
-
-  switch (field) {
-    case "day": {
-      return day;
-    }
-    case "hour": {
-      return readLocalHour(event);
-    }
-    case "month": {
-      return day.slice(0, 7);
-    }
-    case "week": {
-      date.setUTCDate(date.getUTCDate() - date.getUTCDay());
-
-      return date.toISOString().slice(0, 10);
-    }
-    case "weekday": {
-      return String(date.getUTCDay());
-    }
-    default: {
-      return day.slice(0, 4);
-    }
-  }
-}
-
-/**
- * The calendar day an event starts on in its own zone, as `YYYY-MM-DD`.
- */
-function readLocalDay(event: FixtureEvent): string {
-  let format = DAY_FORMATS.get(event.timezone);
-
-  if (format === undefined) {
-    format = new Intl.DateTimeFormat("en-CA", {
-      day: "2-digit",
-      month: "2-digit",
-      timeZone: event.timezone,
-      year: "numeric",
-    });
-    DAY_FORMATS.set(event.timezone, format);
-  }
-
-  return format.format(new Date(event.start));
-}
-
-/**
- * The hour an event starts in in its own zone, two digits.
- */
-function readLocalHour(event: FixtureEvent): string {
-  let format = HOUR_FORMATS.get(event.timezone);
-
-  if (format === undefined) {
-    format = new Intl.DateTimeFormat("en-US", {
-      hour: "2-digit",
-      hourCycle: "h23",
-      timeZone: event.timezone,
-    });
-    HOUR_FORMATS.set(event.timezone, format);
-  }
-
-  return format.format(new Date(event.start));
-}
-
-/**
- * The span and zone of the events, or nothing for none.
- */
-function summarize(
-  events: readonly FixtureEvent[],
-): null | { count: number; end: string; start: string; timezone: string } {
-  const first = events[0];
-
-  if (first === undefined) {
-    return null;
-  }
-
-  return {
-    count: events.length,
-    end:
-      events
-        .map(({ end }) => end)
-        .toSorted()
-        .at(-1) ?? first.end,
-    start: events.map(({ start }) => start).toSorted()[0] ?? first.start,
-    timezone: first.timezone,
-  };
 }
 
 /**

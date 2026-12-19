@@ -8,7 +8,7 @@ import {
   filterGroup,
   tagRule,
 } from "../../../../../testing/event-filters";
-import { DatasetDocument } from "../../../../graphql/generated/operations";
+import { TagsDocument } from "../../../../graphql/generated/operations";
 import { FILTER_OPERATORS } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import {
@@ -26,11 +26,11 @@ import {
   withDateRule,
 } from "./events-api.utilities";
 
+import type { FilterOperator } from "../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
-  FilterOperator,
-} from "../../../../graphql/generated/operations";
+} from "./events-api.types";
 
 // A record over the generated type: the API's enum gaining or losing a member
 // fails to compile here until the list is brought up to date.
@@ -67,10 +67,10 @@ describe("events api", () => {
     it("calls the local default address when the build variable is empty", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { dataset: null } });
+      const stub = answer({ data: { tags: [] } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await queryApi(DatasetDocument, {});
+      await queryApi(TagsDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
@@ -81,10 +81,10 @@ describe("events api", () => {
     it("calls the address the build variable gives", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { dataset: null } });
+      const stub = answer({ data: { tags: [] } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "https://api.example.test/graphql");
 
-      await queryApi(DatasetDocument, {});
+      await queryApi(TagsDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         "https://api.example.test/graphql",
@@ -95,13 +95,11 @@ describe("events api", () => {
     it("posts the printed document to the API and returns its data", async () => {
       expect.hasAssertions();
 
-      const data = {
-        dataset: { count: 1, end: "b", start: "a", timezone: "UTC" },
-      };
+      const data = { tags: [] };
       const stub = answer({ data });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await expect(queryApi(DatasetDocument, {})).resolves.toStrictEqual(data);
+      await expect(queryApi(TagsDocument, {})).resolves.toStrictEqual(data);
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
         expect.objectContaining({ method: "POST" }),
@@ -113,7 +111,7 @@ describe("events api", () => {
 
       answer({ errors: [{ message: "no window" }] });
 
-      await expect(queryApi(DatasetDocument, {})).rejects.toThrow("no window");
+      await expect(queryApi(TagsDocument, {})).rejects.toThrow("no window");
     });
 
     describe("the page cache", () => {

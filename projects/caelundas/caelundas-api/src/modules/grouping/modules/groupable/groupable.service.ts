@@ -12,8 +12,7 @@ import {
 } from "../../grouping.constants";
 
 import type { TagIndex } from "../../../tags/tags.types";
-import type { EventGroupLevelEntity } from "../../event-group-level.entities";
-import type { GraphQLData } from "@codebase/interface";
+import type { EventGroupLevelInput } from "../../grouping.types";
 
 /**
  * Reads the isGroupable flag: rejects inputs naming a tag the Group menu leaves out.
@@ -63,7 +62,7 @@ export class GroupableService {
   /**
    * The tag a level names that is a root: the one its field holds, or none for a calendar field.
    */
-  private readRoot(level: GraphQLData<EventGroupLevelEntity>): string {
+  private readRoot(level: EventGroupLevelInput): string {
     return level.field.startsWith(TAG_FIELD_PREFIX)
       ? level.field.slice(TAG_FIELD_PREFIX.length)
       : "";
@@ -87,9 +86,9 @@ export class GroupableService {
    * Maps the tag keys a level names to their ids; an unknown key becomes empty.
    */
   private resolveLevel(
-    level: GraphQLData<EventGroupLevelEntity>,
+    level: EventGroupLevelInput,
     index: TagIndex,
-  ): GraphQLData<EventGroupLevelEntity> {
+  ): EventGroupLevelInput {
     const field =
       level.field.startsWith(TAG_FIELD_PREFIX) && level.field !== ALL_TAGS_FIELD
         ? `${TAG_FIELD_PREFIX}${index.idByKey.get(level.field.slice(TAG_FIELD_PREFIX.length)) ?? ""}`
@@ -124,10 +123,10 @@ export class GroupableService {
    * Checks one level against isGroupable, rejecting blocked roots, parents, or picks.
    */
   public keepLevel(
-    level: GraphQLData<EventGroupLevelEntity> | null | undefined,
+    level: EventGroupLevelInput | null | undefined,
     blocked: ReadonlySet<string>,
     keyById?: ReadonlyMap<string, string>,
-  ): GraphQLData<EventGroupLevelEntity> | undefined {
+  ): EventGroupLevelInput | undefined {
     if (level === null || level === undefined) {
       return undefined;
     }
@@ -156,11 +155,11 @@ export class GroupableService {
    */
   public sanitize(
     index: TagIndex,
-    levels: null | readonly GraphQLData<EventGroupLevelEntity>[] | undefined,
-    colorBy?: GraphQLData<EventGroupLevelEntity> | null,
+    levels: null | readonly EventGroupLevelInput[] | undefined,
+    colorBy?: EventGroupLevelInput | null,
   ): {
-    colorBy: GraphQLData<EventGroupLevelEntity> | null;
-    levels: GraphQLData<EventGroupLevelEntity>[] | null | undefined;
+    colorBy: EventGroupLevelInput | null;
+    levels: EventGroupLevelInput[] | null | undefined;
   } {
     if (
       (levels === null || levels === undefined) &&
@@ -174,7 +173,7 @@ export class GroupableService {
       colorBy === null || colorBy === undefined
         ? colorBy
         : this.resolveLevel(colorBy, index);
-    let resolvedLevels: GraphQLData<EventGroupLevelEntity>[] | null | undefined;
+    let resolvedLevels: EventGroupLevelInput[] | null | undefined;
 
     if (levels === null || levels === undefined) {
       resolvedLevels = levels;
@@ -196,15 +195,15 @@ export class GroupableService {
    * Checks each level against isGroupable, rejecting any that name a blocked tag.
    */
   public sanitizeLevels(
-    levels: null | readonly GraphQLData<EventGroupLevelEntity>[] | undefined,
+    levels: null | readonly EventGroupLevelInput[] | undefined,
     blocked: ReadonlySet<string>,
     keyById?: ReadonlyMap<string, string>,
-  ): GraphQLData<EventGroupLevelEntity>[] | null | undefined {
+  ): EventGroupLevelInput[] | null | undefined {
     if (levels === null || levels === undefined) {
       return levels;
     }
 
-    const kept: GraphQLData<EventGroupLevelEntity>[] = [];
+    const kept: EventGroupLevelInput[] = [];
 
     for (const level of levels) {
       const next = this.keepLevel(level, blocked, keyById);

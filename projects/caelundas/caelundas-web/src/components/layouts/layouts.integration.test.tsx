@@ -10,7 +10,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   isCalendarEventsDatasetCall,
   readCalendarEventsDays,
-  readRequestedDays,
   readServedApi,
 } from "../../../testing/calendar/calendar-api/calendar-api";
 import {
@@ -242,23 +241,14 @@ describe("calendar views", () => {
         (call) => !isCalendarEventsDatasetCall(call),
       );
 
-    // A grouped layout reads its days as calendarEvents calls, once it has drawn; a week and a day read their events flat instead, for the hour grid and the all-day row.
+    // Every layout reads its days as calendarEvents calls, once it has drawn.
     await waitFor(() => {
-      expect(
-        api.requests.events.length +
-          api.requests.eventPages.length +
-          layoutCalls().length,
-      ).toBeGreaterThan(0);
+      expect(layoutCalls().length).toBeGreaterThan(0);
     });
 
-    const days = [
-      ...[...api.requests.events, ...api.requests.eventPages].map(
-        ({ filter }) => readRequestedDays(filter)?.join(" to "),
-      ),
-      ...layoutCalls().map(({ filtering }) =>
-        readCalendarEventsDays(filtering)?.join(" to "),
-      ),
-    ];
+    const days = layoutCalls().map(({ filtering }) =>
+      readCalendarEventsDays(filtering)?.join(" to "),
+    );
 
     expect(new Set(days)).toStrictEqual(
       new Set([`${expected.first} to ${expected.last}`]),

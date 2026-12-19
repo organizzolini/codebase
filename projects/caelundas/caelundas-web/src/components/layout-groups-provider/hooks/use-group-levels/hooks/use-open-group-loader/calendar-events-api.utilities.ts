@@ -22,8 +22,6 @@ import {
 } from "./use-open-group-loader.utilities";
 
 import type {
-  EventFilterGroupInput,
-  EventFilterRuleInput,
   FilterItemInput,
   PaginationInput,
   SelectionItemInput,
@@ -34,6 +32,8 @@ import type {
   CalendarEventsInputQuery,
   CalendarEventsRead,
   CalendarEventsVariables,
+  EventFilterGroupInput,
+  EventFilterRuleInput,
 } from "../../events-api.types";
 
 // 🌎 Public Functions

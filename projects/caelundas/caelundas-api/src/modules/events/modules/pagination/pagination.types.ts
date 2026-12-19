@@ -1,6 +1,3 @@
-import type { CalendarEventEntity } from "../../events.entities";
-import type { GraphQLData } from "@codebase/interface";
-
 // 🏷️ Types
 
 /** One page of rows, with the counts of the whole list. */
@@ -26,15 +23,9 @@ export interface Page {
   page: number;
 }
 
-/** The rows of one page with the counts of the whole list. */
-export interface PagedRows {
-  /** How many pages the whole list takes: at least one. */
-  count: number;
-  /** The events of the page's rows, in the order they came in. */
-  events: GraphQLData<CalendarEventEntity>[];
-  limit: number;
-  /** The page's place, kept within the pages there are. */
-  page: number;
-  /** How many top-level rows the whole list holds. */
-  total: number;
+/** Unvalidated pagination input. */
+export interface PageInput {
+  flat?: boolean | null | undefined;
+  limit?: null | number | undefined;
+  page?: null | number | undefined;
 }

@@ -5,7 +5,7 @@ import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-ca
 
 import { LayoutCalendarWeek } from "./layout-calendar-week";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { ReactNode } from "react";

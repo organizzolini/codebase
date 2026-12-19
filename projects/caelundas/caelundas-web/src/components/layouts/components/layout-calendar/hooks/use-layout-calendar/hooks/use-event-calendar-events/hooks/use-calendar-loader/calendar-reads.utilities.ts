@@ -29,14 +29,12 @@ import { GROUP_COLUMN } from "../../../../../../../layout-database-table/layout-
 import { readEveryEvent, toSpanningQuery } from "./calendar-events.utilities";
 import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
 
-import type {
-  EventFilterGroupInput,
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../../../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
+  EventFilterGroupInput,
+  EventGroupLevelInput,
   EventsReadQuery,
   PageData,
   PageQuery,

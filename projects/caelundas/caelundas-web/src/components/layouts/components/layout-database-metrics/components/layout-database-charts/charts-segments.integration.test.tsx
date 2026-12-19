@@ -11,7 +11,7 @@ import { GroupStrip } from "../../../../../query-bar/components/group-strip/grou
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {

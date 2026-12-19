@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
-  dateFilter,
   insertCalendarEvent,
   refreshTagViews,
   seedEvents,
@@ -12,10 +11,7 @@ import {
 } from "../../../testing/events-application";
 import { tagRepository } from "../../../testing/tags/tag-repository";
 
-import type {
-  DateFilter,
-  EventsApplication,
-} from "../../../testing/events-application";
+import type { EventsApplication } from "../../../testing/events-application";
 import type { Tag } from "@codebase/caelundas-db";
 
 /** Full GraphQL shape of one EventTagRoot. */
@@ -99,14 +95,6 @@ const TAGS_QUERY = `
   }
 `;
 
-const TAG_ROOTS_QUERY = `
-  query TagRoots($filter: EventFilterGroupInput) {
-    tagRoots(filter: $filter) {
-      ${EVENT_TAG_ROOT_FIELDS}
-    }
-  }
-`;
-
 /**
  * End-to-end GraphQL HTTP tests for tags against a migrated Postgres.
  */
@@ -125,17 +113,6 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect(body.errors).toBeUndefined();
 
     return (body.data as { tags: TagRootAnswer[] }).tags;
-  }
-
-  /** Executes tagRoots and fails if any GraphQL error occurs. */
-  async function readTagRoots(
-    filter?: DateFilter | Record<string, unknown>,
-  ): Promise<TagRootAnswer[]> {
-    const body = await application.query(TAG_ROOTS_QUERY, { filter });
-
-    expect(body.errors).toBeUndefined();
-
-    return (body.data as { tagRoots: TagRootAnswer[] }).tagRoots;
   }
 
   beforeAll(async () => {
@@ -198,112 +175,81 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
-  it("counts every event in the dataset when no filter is given, matching tagRoots", async () => {
+  it("counts every event in the dataset when no filter is given and appends derived roots", async () => {
     expect.hasAssertions();
 
-    const [fromTags, fromTagRoots] = await Promise.all([
-      readTags(),
-      readTagRoots(),
-    ]);
-
-    expect(fromTags).toStrictEqual(fromTagRoots);
-
+    const fromTags = await readTags();
     const bodyRoot = fromTags.find((root) => root.id === "body");
     const planetValue = bodyRoot?.values.find(
       (value) => value.id === "body_planet",
     );
 
+    expect(bodyRoot?.isDerived).toBe(false);
     expect(planetValue?.count).toBe(3);
+    expect(
+      fromTags.some((root) => root.id === "duration" && root.isDerived),
+    ).toBe(true);
   });
 
-  it("matches tagRoots for equivalent date and date-plus-tag filters", async () => {
+  it("counts matching events for date and date-plus-tag filters", async () => {
     expect.hasAssertions();
 
-    const [dateTags, dateRoots, combinedTags, combinedRoots] =
-      await Promise.all([
-        readTags({
-          filtering: [
-            {
-              field: "date",
-              operator: "BETWEEN",
-              values: ["2026-03-01", "2026-03-10"],
-            },
-          ],
-        }),
-        readTagRoots(dateFilter("2026-03-01", "2026-03-10")),
-        readTags({
-          filtering: [
-            {
-              field: "date",
-              operator: "BETWEEN",
-              values: ["2026-03-01", "2026-03-31"],
-            },
-            {
-              field: "body",
-              operator: "IS_ANY_OF",
-              values: ["body_planet_mars"],
-            },
-          ],
-        }),
-        readTagRoots({
-          combinator: "AND",
-          groups: [],
-          rules: [
-            {
-              filterOperator: "BETWEEN",
-              path: ["date"],
-              values: ["2026-03-01", "2026-03-31"],
-            },
-            {
-              filterOperator: "IS_ANY_OF",
-              path: ["tag:body"],
-              values: ["body_planet_mars"],
-            },
-          ],
-        }),
-      ]);
+    const [dateTags, combinedTags] = await Promise.all([
+      readTags({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-10"],
+          },
+        ],
+      }),
+      readTags({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          {
+            field: "body",
+            operator: "IS_ANY_OF",
+            values: ["body_planet_mars"],
+          },
+        ],
+      }),
+    ]);
 
-    expect(dateTags).toStrictEqual(dateRoots);
-    expect(combinedTags).toStrictEqual(combinedRoots);
+    const dateBody = dateTags.find((root) => root.id === "body");
+    const combinedBody = combinedTags.find((root) => root.id === "body");
+
+    expect(
+      dateBody?.values.find((value) => value.id === "body_planet_mars")?.count,
+    ).toBe(2);
+    expect(
+      dateBody?.values.find((value) => value.id === "body_planet_venus")?.count,
+    ).toBe(0);
+    expect(
+      combinedBody?.values.find((value) => value.id === "body_planet_mars")
+        ?.count,
+    ).toBe(2);
+    expect(
+      combinedBody?.values.find((value) => value.id === "body_planet_venus")
+        ?.count,
+    ).toBe(0);
   });
 
   it("counts matching events for tag and time-key filters without any date rule", async () => {
     expect.hasAssertions();
 
-    const [marsTags, marsTagRoots, marchTags, marchTagRoots] =
-      await Promise.all([
-        readTags({
-          filtering: [{ operator: "HAS_ANY_OF", values: ["body_planet_mars"] }],
-        }),
-        readTagRoots({
-          combinator: "AND",
-          groups: [],
-          rules: [
-            {
-              filterOperator: "HAS_ANY_OF",
-              path: [],
-              values: ["body_planet_mars"],
-            },
-          ],
-        }),
-        readTags({
-          filtering: [{ operator: "HAS_ANY_OF", values: ["month_2026_03"] }],
-        }),
-        readTagRoots({
-          combinator: "AND",
-          groups: [],
-          rules: [
-            {
-              filterOperator: "HAS_ANY_OF",
-              path: [],
-              values: ["month_2026_03"],
-            },
-          ],
-        }),
-      ]);
-
-    expect(marsTags).toStrictEqual(marsTagRoots);
-    expect(marchTags).toStrictEqual(marchTagRoots);
+    const [marsTags, marchTags] = await Promise.all([
+      readTags({
+        filtering: [{ operator: "HAS_ANY_OF", values: ["body_planet_mars"] }],
+      }),
+      readTags({
+        filtering: [{ operator: "HAS_ANY_OF", values: ["month_2026_03"] }],
+      }),
+    ]);
 
     const marsBodyRoot = marsTags.find((root) => root.id === "body");
 
@@ -318,6 +264,10 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
 
     const marchBodyRoot = marchTags.find((root) => root.id === "body");
 
+    expect(
+      marchBodyRoot?.values.find((value) => value.id === "body_planet_mars")
+        ?.count,
+    ).toBe(2);
     expect(
       marchBodyRoot?.values.find((value) => value.id === "body_planet_venus")
         ?.count,

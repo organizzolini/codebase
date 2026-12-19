@@ -5,9 +5,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createSeedCatalog } from "../../../testing/metrics/metric-catalog";
 import { createTagIndex } from "../../../testing/tags/tag-index";
+import { CalendarEventsInputService } from "../calendar-events/modules/calendar-events-input/calendar-events-input.service";
 import { DERIVED_TAG_ROOTS } from "../events/events.constants";
 import { EventsService } from "../events/events.service";
-import { CalendarEventsInputService } from "../events/modules/calendar-events/modules/calendar-events-input/calendar-events-input.service";
 import { MeasuresService } from "../metrics/modules/measures/measures.service";
 
 import { EventTagRootEntity } from "./modules/facets/event-facet.entities";

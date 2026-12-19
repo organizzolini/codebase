@@ -1,9 +1,9 @@
+import type { TableInputs } from "../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.types";
+import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../../../../graphql/generated/operations";
-import type { TableInputs } from "../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/hooks/use-event-calendar-events/hooks/use-calendar-loader/calendar-reads.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+} from "../../events-api.types";
 
 // 🏷️ Types
 

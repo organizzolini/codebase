@@ -145,7 +145,6 @@ describe("calendar metrics", () => {
         }),
       );
 
-      expect(api.requests.metrics).toHaveLength(0);
       expect(api.requests.calendarEventsBatches).toBe(1);
       expect(api.requests.calendarEvents).toStrictEqual([
         {
@@ -187,7 +186,6 @@ describe("calendar metrics", () => {
         }),
       );
 
-      expect(api.requests.metrics).toHaveLength(0);
       expect(api.requests.calendarEvents[0]?.filtering).toStrictEqual([
         { field: "date", operator: "BETWEEN", values: [...DAYS] },
         {
@@ -207,7 +205,6 @@ describe("calendar metrics", () => {
         createOptions({ compare: true, grouping: [{ field: "month" }] }),
       );
 
-      expect(api.requests.metrics).toHaveLength(0);
       expect(api.requests.calendarEventsBatches).toBe(1);
       expect(api.requests.calendarEvents).toStrictEqual([
         {

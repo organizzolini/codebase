@@ -3,8 +3,10 @@ import { TAG_FIELD_PREFIX } from "../../../filter-strip/hooks/use-filter-query/e
 import { matchTimeEntry, ownerOfTimeKey } from "./event-group-time.utilities";
 import { TAG_KEY_COLLATOR, TIME_PERIOD_SET } from "./event-groups.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type {
+  CalendarEventRecord,
+  EventGroupLevelInput,
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type {
   EventGroupField,
   TagTree,

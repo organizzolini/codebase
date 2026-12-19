@@ -94,13 +94,11 @@ describe("calendar layouts read their groups one level at a time", () => {
       0,
     );
 
-    const { calendarEvents, eventPages, groupPages } = readServedApi().requests;
+    const { calendarEvents } = readServedApi().requests;
 
-    expect(eventPages).toHaveLength(0);
     expect(
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toHaveLength(1);
-    expect(groupPages).toHaveLength(0);
     expect(
       calendarEvents.find((call) => !isCalendarEventsDatasetCall(call)),
     ).toMatchObject({ grouping: [["body"]] });
@@ -239,9 +237,8 @@ describe("calendar layouts read their groups one level at a time", () => {
       ).toBeGreaterThan(0);
     }, BUILDER_WAIT);
 
-    const { calendarEvents, eventPages } = readServedApi().requests;
+    const { calendarEvents } = readServedApi().requests;
 
-    expect(eventPages).toHaveLength(0);
     expect(
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call))
         .length,
@@ -383,8 +380,6 @@ describe("calendar layouts read their groups one level at a time", () => {
           new Set(["Mercury, 1 events"]),
         );
       }, BUILDER_WAIT);
-
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
     });
 
     it("opens a pill to the events it has loaded, without reading again", async () => {
@@ -393,13 +388,15 @@ describe("calendar layouts read their groups one level at a time", () => {
       );
 
       const row = await screen.findByTestId("calendar-all-day");
-      const pages = readServedApi().requests.eventPages.length;
 
       await waitFor(() => {
         expect(
           within(row).getAllByTestId("calendar-group-pill"),
         ).not.toHaveLength(0);
       }, BUILDER_WAIT);
+
+      const callsBefore = readServedApi().requests.calendarEvents.length;
+
       fireEvent.click(first(within(row).getAllByTestId("calendar-group-pill")));
 
       await waitFor(() => {
@@ -408,10 +405,7 @@ describe("calendar layouts read their groups one level at a time", () => {
         ).not.toHaveLength(0);
       }, BUILDER_WAIT);
 
-      expect(readServedApi().requests.eventPages.length).toBeGreaterThanOrEqual(
-        pages,
-      );
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(callsBefore);
     });
 
     it("opens every group on entering Expanded, and closes every one on leaving it", async () => {

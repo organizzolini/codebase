@@ -1,4 +1,4 @@
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventFilterQuery } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../event-groups.types";
 

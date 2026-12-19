@@ -220,7 +220,6 @@ describe("calendar reads", () => {
       });
 
       expect(read.page).toMatchObject({ limit: 2, page: 1 });
-      expect(api.requests.eventPages).toHaveLength(0);
       expect(api.requests.calendarEvents).toHaveLength(1);
     });
 

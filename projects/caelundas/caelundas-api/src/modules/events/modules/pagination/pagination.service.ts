@@ -6,11 +6,7 @@ import {
   pageSchema,
 } from "./pagination.constants";
 
-import type { GroupNode } from "../../../grouping/grouping.types";
-import type { CalendarEventEntity } from "../../events.entities";
-import type { EventPageInputEntity } from "./event-page-input.entities";
-import type { CutRows, Page, PagedRows } from "./pagination.types";
-import type { GraphQLData } from "@codebase/interface";
+import type { CutRows, Page, PageInput } from "./pagination.types";
 
 /**
  * Pages the list a query reads, counting its top-level rows: the groups when
@@ -30,45 +26,6 @@ export class PaginationService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /**
-   * The rows of one page and the counts of the whole list; events and groups
-   * come ordered, and a grouped page keeps its groups' events in that order.
-   */
-  public apply(
-    events: readonly GraphQLData<CalendarEventEntity>[],
-    groups: readonly GroupNode[],
-    page: Page,
-  ): PagedRows {
-    if (groups.length === 0) {
-      const cut = this.cut(events, page);
-
-      return {
-        count: cut.count,
-        events: cut.rows,
-        limit: cut.limit,
-        page: cut.page,
-        total: cut.total,
-      };
-    }
-
-    const cut = this.cut(groups, page);
-    const ids = new Set<string>();
-
-    for (const group of cut.rows) {
-      for (const event of group.events) {
-        ids.add(event.id);
-      }
-    }
-
-    return {
-      count: cut.count,
-      events: events.filter((event) => ids.has(event.id)),
-      limit: cut.limit,
-      page: cut.page,
-      total: cut.total,
-    };
-  }
 
   /**
    * One page of rows in their order, with the whole list's counts; a place
@@ -92,9 +49,7 @@ export class PaginationService {
    * The page a query asked for: the first, of the default limit, for any it
    * leaves out. A place or limit out of range is rejected.
    */
-  public sanitize(
-    input: GraphQLData<EventPageInputEntity> | null | undefined,
-  ): Page {
+  public sanitize(input: null | PageInput | undefined): Page {
     const result = pageSchema.safeParse({
       ...input,
       limit: input?.limit ?? DEFAULT_PAGE_SIZE,

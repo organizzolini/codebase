@@ -13,11 +13,13 @@ import {
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../../../tags/tags.types";
+import type { CalendarEventEntity } from "../../events.entities";
 import type {
-  CalendarEventEntity,
-  EventSortLevelEntity,
-} from "../../events.entities";
-import type { SortLevel, SortLevelKey, TagRanks } from "./sorting.types";
+  EventSortLevelInput,
+  SortLevel,
+  SortLevelKey,
+  TagRanks,
+} from "./sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -92,7 +94,7 @@ export class SortingService {
    * level names a tag.
    */
   public sanitize(
-    levels: null | readonly GraphQLData<EventSortLevelEntity>[] | undefined,
+    levels: null | readonly EventSortLevelInput[] | undefined,
     index: TagIndex,
   ): SortLevel[] {
     const parsed = (levels ?? []).map((level) => {

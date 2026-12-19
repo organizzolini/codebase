@@ -53,7 +53,7 @@ describe("totals layout", () => {
         { name: /2026/u },
         BUILDER_WAIT,
       );
-      const { calendarEvents, calendarEventsBatches, eventPages, groupPages } =
+      const { calendarEvents, calendarEventsBatches } =
         readServedApi().requests;
       const groups = calendarEvents.filter((call) =>
         isCalendarEventsGroupCall(call),
@@ -61,12 +61,10 @@ describe("totals layout", () => {
 
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
-      expect(groupPages).toHaveLength(0);
       expect(calendarEventsBatches).toBe(2);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
       expect(groups[0]?.selection).toContainEqual({ metric: "events" });
-      expect(eventPages).toHaveLength(0);
     });
 
     it("reads the subgroups of a card when it opens, and draws them inside it", async () => {

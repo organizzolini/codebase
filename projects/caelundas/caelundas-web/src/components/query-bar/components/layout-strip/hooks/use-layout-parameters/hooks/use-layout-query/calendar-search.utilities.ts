@@ -23,11 +23,11 @@ import {
 } from "./calendar-search.schemas";
 
 import type {
-  EventGroupLevelInput,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../../../../../graphql/generated/operations";
 import type {
+  EventGroupLevelInput,
   OfferedValue,
   TagMenuFlag,
 } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";

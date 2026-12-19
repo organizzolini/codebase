@@ -10,20 +10,19 @@ import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.ser
 import { GroupingTreeService } from "./grouping-tree.service";
 
 import type { EventRecord } from "../../../events/events.types";
-import type { EventGroupKeyEntity } from "../../event-group-key.entities";
-import type { EventGroupLevel, GroupNode } from "../../grouping.types";
-import type { GraphQLData } from "@codebase/interface";
+import type {
+  EventGroupKey,
+  EventGroupLevel,
+  GroupNode,
+} from "../../grouping.types";
 
 /** A derived group key. */
-function derivedKey(key: string): GraphQLData<EventGroupKeyEntity> {
+function derivedKey(key: string): EventGroupKey {
   return { key, label: null, path: null, rank: null };
 }
 
 /** An event with a list of group keys for each level. */
-function event(
-  id: string,
-  groups: GraphQLData<EventGroupKeyEntity>[][],
-): EventRecord {
+function event(id: string, groups: EventGroupKey[][]): EventRecord {
   return createEventRecord({ groups, id });
 }
 
@@ -52,7 +51,7 @@ function tagKey(
   id: string,
   path: string,
   rank: null | string = path,
-): GraphQLData<EventGroupKeyEntity> {
+): EventGroupKey {
   return { key: id, label: path.split(" / ").at(-1) ?? path, path, rank };
 }
 
@@ -291,7 +290,7 @@ describe(GroupingTreeService, () => {
     it("names a tag group by its key when its key has no label", () => {
       expect.hasAssertions();
 
-      const unlabelled: GraphQLData<EventGroupKeyEntity> = {
+      const unlabelled: EventGroupKey = {
         key: "mars",
         label: null,
         path: "Planet / Mars",

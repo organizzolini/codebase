@@ -420,45 +420,5 @@ describe(EventsService, () => {
         ),
       ).toStrictEqual(["a", "b"]);
     });
-
-    it("reads the events in the sort's order with their group tree, and no tree when asked not to", async () => {
-      expect.hasAssertions();
-
-      const { index, service } = await build([
-        row("b", "2026-03-02T00:00:00Z"),
-        row("a", "2026-03-03T00:00:00Z"),
-      ]);
-      const options = {
-        grouping: { levels: [{ field: "month" }] },
-        index,
-        sort: [{ direction: "desc" as const, key: "name" as const }],
-      };
-      const grouped = await service.readOrdered({}, null, {
-        ...options,
-        withGroups: true,
-      });
-
-      expect(ids(grouped.events)).toStrictEqual(["b", "a"]);
-      expect(grouped.groups.map(({ key }) => key)).toStrictEqual([
-        "month_2026_03",
-      ]);
-      expect(ids(grouped.groups[0]?.events ?? [])).toStrictEqual(["b", "a"]);
-
-      const flat = await service.readOrdered({}, null, {
-        ...options,
-        withGroups: false,
-      });
-
-      expect(ids(flat.events)).toStrictEqual(["b", "a"]);
-      expect(flat.groups).toStrictEqual([]);
-    });
-
-    it("finds no groups for no grouping", async () => {
-      expect.hasAssertions();
-
-      const { index, service } = await build([]);
-
-      expect(service.orderGroups([], [], { index })).toStrictEqual([]);
-    });
   });
 });

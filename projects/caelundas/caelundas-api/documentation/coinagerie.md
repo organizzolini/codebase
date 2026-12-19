@@ -16,7 +16,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **average**:
 - **azimuth**: Compass bearing along the horizon, which a unit test reads to tell east from west.
 - **beneath**:
-- **benefic**:
 - **cancer**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
@@ -32,7 +31,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **either**:
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
-- **equinox**: The moment the Sun crosses the celestial equator, used as a sample event and tag in filter tests.
 - **extreme**:
 - **filterable**:
 - **gamma**:
@@ -52,7 +50,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **luminary**:
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
-- **measurer**:
 - **median**:
 - **mercury**:
 - **moon**: The Moon, as a body named in sample events and tag paths.
@@ -82,11 +79,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
-- **synodic**: The branch under the `Planetary` tag root holding the shared Sun-planet cycle stages, such as `planetary_synodic` (`views.constants.ts`).
 - **taurus**:
 - **temporality**: Filter field classing an event as `Instant` or `Duration`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
-- **tuesday**: Test name for a count of events that fall on a Tuesday.
 - **under**:
 - **unlabelled**:
 - **unnamed**:

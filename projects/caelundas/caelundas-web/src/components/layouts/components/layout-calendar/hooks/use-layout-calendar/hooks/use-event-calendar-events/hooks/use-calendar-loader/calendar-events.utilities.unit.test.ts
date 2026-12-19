@@ -7,7 +7,7 @@ import { createBusyEvents } from "../../../../../../../../../../../testing/calen
 
 import { readEveryEvent, toSpanningFilter } from "./calendar-events.utilities";
 
-import type { EventFilterGroupInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { EventFilterGroupInput } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const WEEKS = [["2026-03-01", "2026-03-04", "2026-03-07"]];
 const SPANNING: EventFilterGroupInput = {
@@ -38,7 +38,6 @@ describe("calendar events", () => {
       );
 
       expect(events).toHaveLength(1001);
-      expect(api.requests.eventPages).toHaveLength(0);
       expect(
         api.requests.calendarEvents.map((request) => request.pagination),
       ).toStrictEqual([

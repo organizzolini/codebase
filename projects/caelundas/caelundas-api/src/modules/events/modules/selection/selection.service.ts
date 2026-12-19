@@ -7,8 +7,7 @@ import { columnsSchema, EVENT_COLUMNS } from "./selection.constants";
 
 import type { TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
-import type { EventSelectionEntity } from "./event-selection.entities";
-import type { EventSelection } from "./selection.types";
+import type { EventSelection, EventSelectionInput } from "./selection.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -104,7 +103,6 @@ export class SelectionService {
           ? event.durationMinutes
           : null,
       end: event.end,
-      groups: event.groups,
       id: event.id,
       name: columns === null || columns.includes("name") ? event.name : null,
       note: event.note,
@@ -126,7 +124,7 @@ export class SelectionService {
    * isSelectable is a bad request. Reads the flags only when tags are named.
    */
   public sanitize(
-    selection: GraphQLData<EventSelectionEntity> | null | undefined,
+    selection: EventSelectionInput | null | undefined,
     index: TagIndex,
   ): EventSelection {
     const columns = this.parseColumns(selection?.columns);

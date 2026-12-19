@@ -10,10 +10,8 @@ import {
 } from "./event-group-layouts.utilities";
 import { useGroupRules } from "./hooks/use-group-rules/use-group-rules";
 
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { QueryParameters } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { EventGroupField } from "./event-groups.types";

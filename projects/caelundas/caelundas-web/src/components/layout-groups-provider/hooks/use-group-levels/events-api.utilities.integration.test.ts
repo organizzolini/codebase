@@ -9,10 +9,8 @@ import {
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { FIXTURE_TAGS } from "../../../../../testing/calendar/calendar-fixture";
 import {
-  DatasetDocument,
-  EventsDocument,
   SkyfieldDocument,
-  TagRootsDocument,
+  TagsDocument,
 } from "../../../../graphql/generated/operations";
 
 import {
@@ -26,77 +24,23 @@ import { readCalendarEvents } from "./hooks/use-open-group-loader/calendar-event
 const PAGE = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
-const DATE_FILTER = {
-  combinator: "AND" as const,
-  rules: [
-    { filterOperator: "BETWEEN" as const, path: ["date"], values: [...DAYS] },
-  ],
-};
 
 describe("events api", () => {
-  it("reads the dataset", async () => {
-    expect.hasAssertions();
-
-    const dataset = {
-      count: 2,
-      end: period.end,
-      start: period.start,
-      timezone: "UTC",
-    };
-    serveGraphqlApi(
-      caelundasApi.query(DatasetDocument, () =>
-        HttpResponse.json({ data: { dataset } }),
-      ),
-    );
-
-    await expect(queryApi(DatasetDocument, {})).resolves.toStrictEqual({
-      dataset,
-    });
-  });
-
-  it("reads the events with a filter and a grouping", async () => {
-    expect.hasAssertions();
-
-    let received: unknown;
-    serveGraphqlApi(
-      caelundasApi.query(EventsDocument, ({ variables }) => {
-        received = variables;
-        return HttpResponse.json({ data: { events: [] } });
-      }),
-    );
-    const variables = {
-      filter: {
-        combinator: "AND" as const,
-        rules: [
-          {
-            filterOperator: "CONTAINS" as const,
-            path: ["text"],
-            values: ["moon"],
-          },
-        ],
-      },
-      grouping: { levels: [{ field: "month" }] },
-    };
-
-    await expect(queryApi(EventsDocument, variables)).resolves.toStrictEqual({
-      events: [],
-    });
-    expect(received).toStrictEqual(variables);
-  });
-
-  it("reads the tag roots", async () => {
+  it("reads the tags", async () => {
     expect.hasAssertions();
 
     serveGraphqlApi(
-      caelundasApi.query(TagRootsDocument, () =>
-        HttpResponse.json({ data: { tagRoots: [] } }),
+      caelundasApi.query(TagsDocument, () =>
+        HttpResponse.json({ data: { tags: [] } }),
       ),
     );
 
     await expect(
-      queryApi(TagRootsDocument, { filter: DATE_FILTER }),
+      queryApi(TagsDocument, {
+        filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
+      }),
     ).resolves.toStrictEqual({
-      tagRoots: [],
+      tags: [],
     });
   });
 
@@ -206,7 +150,6 @@ describe("events api", () => {
       page: PAGE,
     });
 
-    expect(api.requests.eventPages).toHaveLength(0);
     expect(api.requests.calendarEvents).toStrictEqual([
       {
         filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
@@ -243,7 +186,6 @@ describe("events api", () => {
       select: { columns: ["start"], tags: [] },
     });
 
-    expect(api.requests.eventPages).toHaveLength(0);
     expect(api.requests.calendarEvents[0]).toMatchObject({
       selection: [{ column: "start" }],
     });
@@ -262,7 +204,6 @@ describe("events api", () => {
       sort: [{ sortDirection: "DESC" as const, sortKey: "NAME" as const }],
     });
 
-    expect(api.requests.eventPages).toHaveLength(0);
     expect(api.requests.calendarEvents).toStrictEqual([
       {
         filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],

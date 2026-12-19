@@ -11,7 +11,6 @@ const EVENT: CalendarEventRecord = {
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-01T00:00:00Z"),
-  groups: [],
   id: "event",
   name: "Event",
   note: "",

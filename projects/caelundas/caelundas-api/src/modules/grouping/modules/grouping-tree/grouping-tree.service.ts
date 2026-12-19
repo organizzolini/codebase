@@ -10,8 +10,8 @@ import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.ser
 
 import type { EventRecord } from "../../../events/events.types";
 import type { DateRange } from "../../../filtering/filtering.types";
-import type { EventGroupKeyEntity } from "../../event-group-key.entities";
 import type {
+  EventGroupKey,
   EventGroupLevel,
   GroupBucket,
   GroupLabels,
@@ -91,7 +91,7 @@ export class GroupingTreeService {
 
   /** A group's heading: "Other" for no key, a tag's label, or a derived key as the web writes it. */
   private labelGroup(
-    groupKey: EventGroupKeyEntity | null,
+    groupKey: EventGroupKey | null,
     context: GroupLevelContext,
   ): string {
     if (groupKey === null) {
@@ -108,8 +108,8 @@ export class GroupingTreeService {
     event: EventRecord,
     context: GroupLevelContext,
     scope: GroupScope,
-  ): EventGroupKeyEntity[] {
-    const keys: EventGroupKeyEntity[] = [];
+  ): EventGroupKey[] {
+    const keys: EventGroupKey[] = [];
 
     for (const key of event.groups[context.index] ?? []) {
       if (

@@ -39,9 +39,6 @@ export const DAYS_PER_WEEK = 7;
 /** The column that names a group, and so counts the group itself. */
 export const NAME_COLUMN_ID = "name";
 
-/** Columns that number an event's place, not show its value. */
-export const POSITION_COLUMN_IDS: readonly string[] = ["group", "number"];
-
 /** The column of an event's start time. */
 export const START_COLUMN_ID = "start";
 

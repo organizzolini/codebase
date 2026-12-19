@@ -2,12 +2,13 @@ import { toEventGroupingInput } from "../../events-api.utilities";
 
 import { TOP_LEVEL } from "./calendar-group-tree.constants";
 
+import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../../../../graphql/generated/operations";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
-import type { EventsReadQuery, GroupPageRead } from "../../events-api.types";
+  EventsReadQuery,
+  GroupPageRead,
+} from "../../events-api.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,

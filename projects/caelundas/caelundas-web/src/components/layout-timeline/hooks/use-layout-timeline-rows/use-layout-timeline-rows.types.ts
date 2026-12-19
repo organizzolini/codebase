@@ -1,6 +1,6 @@
-import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
+  EventGroupLevelInput,
   LoadedGroup,
 } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { TimelineRows } from "../../layout-timeline.types";
