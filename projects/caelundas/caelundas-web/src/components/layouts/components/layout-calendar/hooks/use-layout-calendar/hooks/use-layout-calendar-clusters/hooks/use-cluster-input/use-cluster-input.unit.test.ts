@@ -1,7 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
+import { createTagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import { createEventGroupFields } from "../../../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 
 import { useClusterInput } from "./use-cluster-input";
@@ -86,5 +89,53 @@ describe(useClusterInput, () => {
 
     expect(result.current.edges.blocks).toStrictEqual([]);
     expect(result.current.groupsOf(BOTH)).toStrictEqual([]);
+  });
+
+  it("matches single explicit parent tags and depth-2 levels when tags are provided", async () => {
+    const fields = createEventGroupFields(await findFixtureFacets());
+    const tags = createTagTree(fields);
+    const conjunct = {
+      ...createRecord("conjunct", "2026-03-04T10:00:00Z", undefined, []),
+      tags: [
+        {
+          depth: 3,
+          id: "aspect_harmonic_harmonic-1_conjunct",
+          name: "Conjunct",
+          path: "Aspect / Simple / Major / Conjunct",
+        },
+      ],
+    };
+
+    const singleRoot = renderHook(() =>
+      useClusterInput({
+        ...OPTIONS,
+        events: [conjunct],
+        fields,
+        grouping: [{ field: "tag:*", tags: ["aspect"] }],
+        tags,
+      }),
+    );
+
+    expect(singleRoot.result.current.groupsOf(conjunct)).toStrictEqual([
+      { id: "/0:aspect", key: "aspect", label: "Aspect" },
+    ]);
+
+    const depthTwo = renderHook(() =>
+      useClusterInput({
+        ...OPTIONS,
+        events: [conjunct],
+        fields,
+        grouping: [{ depth: 2, field: "tag:aspect" }],
+        tags,
+      }),
+    );
+
+    expect(depthTwo.result.current.groupsOf(conjunct)).toStrictEqual([
+      {
+        id: "/0:aspect_simple_major",
+        key: "aspect_simple_major",
+        label: "Major",
+      },
+    ]);
   });
 });

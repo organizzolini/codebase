@@ -1,13 +1,11 @@
 import { useMemo } from "react";
 
-import {
-  formatTimeKey,
-  readGroupKeys,
-  toLevelKeys,
-} from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import { readLevelGroupKeys } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import { formatTimeKey } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-time.utilities";
 import { EMPTY_TAG_TREE } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { nameKeyless } from "../../../../../use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 
+import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { TagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
@@ -53,15 +51,13 @@ export function useClusterInput(
   );
   // Named here, not in the callback, which would add a frame to every stack beneath.
   const keyless = level === undefined ? undefined : nameKeyless(level, fields);
-  const levelKeys = useMemo(
-    () => (level === undefined ? [] : toLevelKeys(level)),
-    [level],
-  );
   const groupsOf = useMemo(
     () =>
       (event: CalendarEventRecord): readonly CalendarGroupReference[] =>
-        enabled ? listGroups(event, { keyless, levelKeys, tags }) : [],
-    [enabled, keyless, levelKeys, tags],
+        enabled && level !== undefined
+          ? listGroups(event, { keyless, level, tags })
+          : [],
+    [enabled, keyless, level, tags],
   );
 
   // 💪 Handlers
@@ -81,11 +77,11 @@ function listGroups(
   event: CalendarEventRecord,
   context: Readonly<{
     keyless: string | undefined;
-    levelKeys: readonly string[];
+    level: EventGroupLevelInput;
     tags: TagTree;
   }>,
 ): CalendarGroupReference[] {
-  const { keyless, levelKeys, tags } = context;
+  const { keyless, level, tags } = context;
   const tagNames = new Map<string, string>();
   const groups: CalendarGroupReference[] = [];
 
@@ -94,7 +90,7 @@ function listGroups(
   }
 
   // A loop rather than a mapping callback keeps the call stack shallow.
-  for (const key of readGroupKeys(event, levelKeys, tags)) {
+  for (const key of readLevelGroupKeys(event, level, tags)) {
     groups.push({
       id: `/0:${key}`,
       key,

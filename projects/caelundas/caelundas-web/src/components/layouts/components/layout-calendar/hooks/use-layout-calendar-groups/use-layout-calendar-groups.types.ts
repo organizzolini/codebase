@@ -21,12 +21,13 @@ export interface KeyedBucket {
 }
 
 /**
- * Client group key metadata: label, tag path, and rank.
+ * Client group key metadata: label, tag paths, and rank.
  */
 export interface KeyedGroupMeta {
   key: string;
   label: string;
   path: null | string;
+  paths: readonly string[];
   rank: string;
 }
 

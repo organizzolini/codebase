@@ -197,12 +197,24 @@ export interface TagTree {
 }
 
 /**
- * One tag node: label, path, rank, and direct children.
+ * One tag node: label, primary path, all paths, rank, and children.
  */
 export interface TagTreeNode {
   children: readonly string[];
   key: string;
   label: string;
   path: string;
+  paths: readonly string[];
+  places: readonly TagTreePlace[];
   rank: string;
+}
+
+/**
+ * One place a tag sits in the hierarchy, under its root.
+ */
+export interface TagTreePlace {
+  depth: number;
+  path: string;
+  rank: string;
+  root: string;
 }
