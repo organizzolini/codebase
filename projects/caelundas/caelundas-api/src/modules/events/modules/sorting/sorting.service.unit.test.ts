@@ -167,7 +167,7 @@ describe(SortingService, () => {
       ).toThrow(/hidden.*isSortable/u);
     });
 
-    it("rejects an invalid sort key or direction", async () => {
+    it("rejects an unknown sort key", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
