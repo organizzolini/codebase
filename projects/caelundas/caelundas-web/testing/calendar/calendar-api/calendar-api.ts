@@ -172,6 +172,9 @@ interface Tree {
 
 let served: CalendarApi | undefined;
 
+const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
+const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
+
 /**
  * One group key, as the API answers it.
  */
@@ -599,9 +602,17 @@ function findFacets(
   roots: readonly FixtureTag[],
   variables: TagRootsQueryVariables,
 ): TagRootsQuery["tagRoots"] {
-  const counted = events.filter((event) =>
-    matches(event, tree, variables.filter),
-  );
+  const counts = new Map<string, number>();
+
+  for (const event of events) {
+    if (!matches(event, tree, variables.filter)) {
+      continue;
+    }
+
+    for (const tagId of listEventTags(event, tree)) {
+      counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
+    }
+  }
 
   const found = roots
     .toSorted((left, right) => left.name.localeCompare(right.name))
@@ -632,9 +643,7 @@ function findFacets(
             .map((other) =>
               other.path.slice(0, other.path.length - tag.name.length - 3),
             ),
-          count: counted.filter((event) =>
-            listEventTags(event, tree).has(tag.id),
-          ).length,
+          count: counts.get(tag.id) ?? 0,
           depth: appearance.depth,
           icon: null,
           id: tag.id,
@@ -876,23 +885,37 @@ function readDerivedKey(event: FixtureEvent, field: string): string {
  * The calendar day an event starts on in its own zone, as `YYYY-MM-DD`.
  */
 function readLocalDay(event: FixtureEvent): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: event.timezone,
-    year: "numeric",
-  }).format(new Date(event.start));
+  let format = DAY_FORMATS.get(event.timezone);
+
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: event.timezone,
+      year: "numeric",
+    });
+    DAY_FORMATS.set(event.timezone, format);
+  }
+
+  return format.format(new Date(event.start));
 }
 
 /**
  * The hour an event starts in in its own zone, two digits.
  */
 function readLocalHour(event: FixtureEvent): string {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    hourCycle: "h23",
-    timeZone: event.timezone,
-  }).format(new Date(event.start));
+  let format = HOUR_FORMATS.get(event.timezone);
+
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      hourCycle: "h23",
+      timeZone: event.timezone,
+    });
+    HOUR_FORMATS.set(event.timezone, format);
+  }
+
+  return format.format(new Date(event.start));
 }
 
 /**
