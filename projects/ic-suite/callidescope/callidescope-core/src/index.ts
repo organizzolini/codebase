@@ -112,6 +112,10 @@ export type {
   MeasureBreadthArguments,
 } from "./modules/graph/modules/callable-graph/callable-graph.types";
 export { ComponentTemplatesService } from "./modules/graph/modules/component-templates/component-templates.service";
+export type {
+  CollectComponentTemplateArguments,
+  ComponentWalkFrame,
+} from "./modules/graph/modules/component-templates/component-templates.types";
 export { TagsModule } from "./modules/graph/modules/component-templates/modules/tags/tags.module";
 export { TagsService } from "./modules/graph/modules/component-templates/modules/tags/tags.service";
 export type {
@@ -144,14 +148,12 @@ export { GraphDepthService } from "./modules/graph/modules/graph-depth/graph-dep
 export { ComponentChildrenService } from "./modules/graph/modules/react-graph/modules/component-children/component-children.service";
 export { ComponentGraphService } from "./modules/graph/modules/react-graph/modules/component-graph/component-graph.service";
 export type {
-  CollectComponentTemplateArguments,
   ComponentChildrenPathSegment,
   ComponentChildrenSearchStack,
   ComponentExpansionState,
   ComponentGraphContext,
   ComponentMetricValue,
   ComponentNodeSummary,
-  ComponentWalkFrame,
   MeasureComponentRootArguments,
 } from "./modules/graph/modules/react-graph/modules/component-graph/component-graph.types";
 export {

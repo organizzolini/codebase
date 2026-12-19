@@ -1,22 +1,11 @@
 // 🏷️ Types
 
 import type {
-  CallableCollection,
-  DiscoveredCallable,
-} from "../../../../../callables/callables.types";
-import type {
   ReactLimits,
   ReactNode,
   ReactTemplate,
 } from "../../../../graph.types";
 import type { CallableId, ReactFrame } from "@callidescope/interface";
-import type ts from "typescript";
-
-/** Arguments for reading one component's JSX template. */
-export interface CollectComponentTemplateArguments {
-  readonly callable: DiscoveredCallable;
-  readonly collection: CallableCollection;
-}
 
 /** Identifies one node on the path from the template roots to a children slot. */
 export interface ComponentChildrenPathSegment {
@@ -61,13 +50,6 @@ export interface ComponentNodeSummary {
   depth: ComponentMetricValue;
   topCount: number;
   topIsLowerBound: boolean;
-}
-
-/** One queued AST node and its nearest component-tree parent. */
-export interface ComponentWalkFrame {
-  readonly children: ReactNode[];
-  readonly node: ts.Node;
-  readonly parent: ReactNode | undefined;
 }
 
 /** Arguments for measuring one component root against its project's limits. */

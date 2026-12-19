@@ -16,7 +16,7 @@ import type { ReactNode, ReactTemplate } from "../../graph.types";
 import type {
   CollectComponentTemplateArguments,
   ComponentWalkFrame,
-} from "../react-graph/modules/component-graph/component-graph.types";
+} from "./component-templates.types";
 import type { ReactComponentDeclaration } from "./modules/tags/tags.types";
 import type { CallableId } from "@callidescope/interface";
 
