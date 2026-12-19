@@ -23,14 +23,7 @@ export const DEFAULT_CAELUNDAS_API_URL = "http://localhost:6173/graphql";
  */
 export const responseSchema = z.object({
   data: z.unknown().optional(),
-  errors: z
-    .array(
-      z.object({
-        message: z.string(),
-        path: z.array(z.union([z.string(), z.number()])).optional(),
-      }),
-    )
-    .optional(),
+  errors: z.array(z.object({ message: z.string() })).optional(),
 });
 
 /**
@@ -112,7 +105,7 @@ export const PENDING_CALENDAR_BATCH: {
     | undefined
     | {
         declarations: string[];
-        promise: Promise<Record<string, CalendarEventsRead | Error>>;
+        promise: Promise<Record<string, CalendarEventsRead>>;
         selections: string[];
         variables: Record<string, unknown>;
       };

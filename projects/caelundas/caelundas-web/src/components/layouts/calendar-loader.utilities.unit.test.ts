@@ -1557,7 +1557,8 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({
         ...GROUPED,
-        layout: "timeline",
+        group: [...LEVELS, { field: "day" }],
+        layout: "table",
         open: ["/0:year_2026", "/0:year_2026/1:month_2027_01"],
       });
 
@@ -1572,7 +1573,7 @@ describe(loadCalendar, () => {
           : findMissing(
               data.groups.store,
               ["/0:year_2026", "/0:year_2026/1:month_2027_01"],
-              4,
+              3,
             ),
       ).toStrictEqual({ events: [], parents: [] });
     });

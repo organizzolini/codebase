@@ -144,6 +144,20 @@ describe("calendar group queries utilities", () => {
         compareToPrevious: false,
         metrics: ["events", "duration"],
       });
+      expect(
+        toMetricInputQuery({
+          ...METRIC_OPTIONS,
+          groupableParents: ["aspect"],
+          zeroIfEmpty: ["events", "duration"],
+        }),
+      ).toMatchObject({
+        extras: {
+          compareToPrevious: false,
+          metrics: ["events", "duration"],
+          zeroIfEmpty: ["events", "duration"],
+        },
+        groupableParents: ["aspect"],
+      });
     });
 
     it("reads pages as large as a calendar's, so no group of a level is cut off", () => {

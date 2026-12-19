@@ -68,6 +68,8 @@ export type CalendarEventsInputQuery = Omit<EventsReadQuery, "days"> & {
   page?: number | PageQuery | undefined;
   pageSize?: number | undefined;
   pagination?: PaginationInput | undefined;
+  /** Shifts `days` to the equal-length previous period when true. */
+  previousPeriod?: boolean | undefined;
 };
 
 /**
@@ -89,6 +91,24 @@ export interface CalendarEventsVariables {
   pagination?: PaginationInput;
   selection?: SelectionItemInput[];
   sorting?: SortLevelInput[];
+}
+
+/**
+ * Iterative traversal state while flattening nested filter groups.
+ */
+export interface CalendarFilterState {
+  created: {
+    entry: FilterItemInput;
+    nested: FilterItemInput[];
+    parent: FilterItemInput[];
+  }[];
+  items: FilterItemInput[];
+  stack: {
+    groups: readonly EventFilterGroupInput[];
+    into: FilterItemInput[];
+    rules: readonly EventFilterRuleInput[];
+    skippedField: string | undefined;
+  }[];
 }
 
 /**
@@ -200,6 +220,8 @@ export interface GroupExtras {
   /** Groupable parent tag keys whose child tags Charts previews. */
   previews?: readonly string[] | undefined;
   tagRoot?: null | string | undefined;
+  /** Metric slugs reading 0 over an empty compare side. */
+  zeroIfEmpty?: readonly string[] | undefined;
 }
 
 /**
@@ -319,10 +341,24 @@ export interface OfferedValue {
 }
 
 /**
+ * Prebuilt base and grouping context for `toOpenGroupCall`.
+ */
+export interface OpenGroupCallContext {
+  base: CalendarEventsVariables;
+  /** Groupable parent tag keys for scoping default `tag:*` levels. */
+  groupableParents?: readonly string[] | undefined;
+  grouping?: EventGroupingInput | null | undefined;
+  isLeaf?: boolean | undefined;
+  pagination?: PaginationInput | undefined;
+}
+
+/**
  * Input query accepted when building an open-group `calendarEvents` call.
  */
 export type OpenGroupCallQuery = EventsReadQuery & {
   extras?: GroupExtras | undefined;
+  /** Groupable parent tag keys for scoping default `tag:*` levels. */
+  groupableParents?: readonly string[] | undefined;
   page?: number | PageQuery | undefined;
   pageSize?: number | undefined;
   pagination?: PaginationInput | undefined;

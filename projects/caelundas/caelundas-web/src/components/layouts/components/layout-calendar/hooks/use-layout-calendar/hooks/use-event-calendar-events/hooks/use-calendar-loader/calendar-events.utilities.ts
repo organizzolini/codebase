@@ -1,8 +1,8 @@
-import { toEventGroupingInput } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import {
   readCalendarEvents,
-  toCalendarEventsInput,
-} from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities";
+  toEventGroupingInput,
+} from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities";
 import { DERIVED_FIELD_IDS } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { getMonthGrid } from "../../../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 

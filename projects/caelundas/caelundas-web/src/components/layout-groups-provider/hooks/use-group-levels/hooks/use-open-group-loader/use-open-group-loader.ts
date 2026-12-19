@@ -61,11 +61,10 @@ export function useOpenGroupLoader(
 
       return isNew;
     };
-    const missing = findMissing(
-      store,
-      latest.current.open,
-      countGroupLevels(tree.query.grouping),
-    );
+    const missing = findMissing(store, latest.current.open, {
+      groupableParents: tree.query.groupableParents,
+      levelCount: countGroupLevels(tree.query.grouping),
+    });
     const parents = missing.parents.filter((id) => claim(id, "level"));
     const events = missing.events.filter((id) => claim(id, "events"));
 

@@ -1,5 +1,5 @@
+import { readCalendarEvents } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import {
-  readCalendarEvents,
   shiftPreviousDays,
   toCalendarEventsInput,
 } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities";
@@ -11,7 +11,10 @@ import { isMetricLayout } from "../../../query-bar/components/layout-strip/hooks
 import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
 import { askMetricCatalog } from "./use-catalog-status.utilities";
 
-import type { MetricValueFieldsFragment } from "../../../../graphql/generated/operations";
+import type {
+  MetricFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../../graphql/generated/operations";
 import type {
   ChooseMetricsOptions,
   ChosenMetrics,
@@ -47,7 +50,17 @@ export async function chooseMetrics(
     }
   }
 
-  return { metrics, readMetrics: [...wanted] };
+  const zeroIfEmpty: string[] = [];
+
+  for (const slug of wanted) {
+    const metric = catalog.bySlug.get(slug);
+
+    if (metric !== undefined && isZeroIfEmptyMetric(metric)) {
+      zeroIfEmpty.push(slug);
+    }
+  }
+
+  return { metrics, readMetrics: [...wanted], zeroIfEmpty };
 }
 
 /**
@@ -92,6 +105,21 @@ export async function readLayoutMetrics(
 }
 
 // 🔏 Private Functions
+
+/**
+ * Whether a catalog metric reads 0 over an empty group rather than null.
+ */
+function isZeroIfEmptyMetric(metric: MetricFieldsFragment): boolean {
+  if (metric.additive || metric.unit === "COUNT" || metric.unit === "NONE") {
+    return true;
+  }
+
+  return (
+    metric.unit === "DURATION" &&
+    metric.measures.length === 1 &&
+    metric.measures[0] === "covered-duration"
+  );
+}
 
 /**
  * The totals of the metrics shown only, merging optional previous-period values.

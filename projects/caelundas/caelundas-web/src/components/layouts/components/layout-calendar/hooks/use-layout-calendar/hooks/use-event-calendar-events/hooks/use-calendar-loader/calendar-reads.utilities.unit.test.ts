@@ -123,6 +123,8 @@ describe("calendar reads", () => {
               "Simple / Major / Conjunct",
               true,
             ),
+            value("aspect_compound", "Compound", true),
+            value("aspect_compound_trine", "Compound / Trine", true),
           ],
         },
         {
@@ -175,9 +177,18 @@ describe("calendar reads", () => {
 
       expect(
         resolveTreeInputs({ layout: "charts" }, context).previews,
-      ).toStrictEqual(["aspect", "aspect_simple"]);
+      ).toStrictEqual(["aspect", "aspect_compound"]);
       expect(
         resolveTreeInputs({ layout: "totals" }, context).previews,
+      ).toBeUndefined();
+      expect(
+        resolveTreeInputs({ layout: "table" }, context).groupableParents,
+      ).toStrictEqual(["aspect", "aspect_compound"]);
+      expect(
+        resolveTreeInputs(
+          { layout: "table" },
+          { ...context, grouping: [{ field: "year" }] },
+        ).groupableParents,
       ).toBeUndefined();
     });
   });

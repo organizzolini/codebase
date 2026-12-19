@@ -65,9 +65,10 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
 `src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts` sends `tags`
-to the API with `queryApi`, while `hooks/use-open-group-loader/calendar-events-api.utilities.ts`
-batches aliased `calendarEvents` calls in one GraphQL request via `readCalendarEvents` (used by
-`describeDataset`, `findEventPage`, `readLayoutMetrics`, and `readGroupBatch`). The API's address is the
+to the API with `queryApi` and batches aliased `calendarEvents` calls in one GraphQL request via
+`readCalendarEvents` (used by `describeDataset`, `findEventPage`, `readLayoutMetrics`, and
+`readGroupBatch`), while `hooks/use-open-group-loader/calendar-events-api.utilities.ts` builds
+`calendarEvents` variables (`toCalendarEventsInput`, `shiftPreviousDays`). The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
 
@@ -684,7 +685,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
   worked out here by `getLayoutDays`, a day wider either side. The date
   control beside the strip opens the date picker that sets them. A `date` rule in a
-  link's own `filter` is left out of the read (`withDateRule`): the layout's days
+  link's own `filter` is left out of the read (`toCalendarEventsInput`): the layout's days
   stand in its place, as the control shows them.
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
@@ -751,7 +752,7 @@ before measuring: a background tab windows the timeline differently.
 ## Key files
 
 - [src/components/layout-groups-provider/hooks/use-group-levels/events-api.types.ts](src/components/layout-groups-provider/hooks/use-group-levels/events-api.types.ts): The event, facet, dataset and `calendarEvents` types the views share
-- [src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts](src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts): `queryApi`, `findFacets`, `findEventPage`, and `describeDataset`
-- [src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities.ts](src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities.ts): `readCalendarEvents` (batched aliased `calendarEvents` reader) and `toCalendarEventsInput`
+- [src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts](src/components/layout-groups-provider/hooks/use-group-levels/events-api.utilities.ts): `queryApi`, `readCalendarEvents`, `findFacets`, `findEventPage`, and `describeDataset`
+- [src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities.ts](src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities.ts): `toCalendarEventsInput` and `shiftPreviousDays`
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

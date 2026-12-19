@@ -1,33 +1,28 @@
+import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/page-strip/page-strip.constants";
+import { readCalendarEvents } from "../../events-api.utilities";
 import { toGroupPages } from "../../use-group-levels.utilities";
 import { TOP_LEVEL } from "../use-group-level-store/calendar-group-tree.constants";
 
-import {
-  readCalendarEvents,
-  shiftPreviousDays,
-  toCalendarEventsInput,
-} from "./calendar-events-api.utilities";
+import { toCalendarEventsInput } from "./calendar-events-api.utilities";
 import {
   applyExtraAnswers,
   buildExtraCalls,
   buildPathFiltering,
-} from "./use-open-group-loader.utilities";
+  parseGroupPath,
+} from "./calendar-group-extras.utilities";
 
-import type {
-  PaginationInput,
-  SelectionItemInput,
-} from "../../../../../../graphql/generated/operations";
+import type { SelectionItemInput } from "../../../../../../graphql/generated/operations";
 import type {
   BatchTarget,
   CalendarEventsCall,
   CalendarEventsRead,
-  CalendarEventsVariables,
   EventPageRead,
-  EventsReadQuery,
   GroupBatchRead,
   GroupNodeRead,
   GroupPageRead,
   GroupPagesOptions,
+  OpenGroupCallContext,
   OpenGroupCallQuery,
   OpenGroupStep,
 } from "../../events-api.types";
@@ -40,56 +35,77 @@ import type { GroupLevelsQuery } from "../use-group-level-store/calendar-group-t
  * `calendarEvents` requests.
  */
 export async function findGroupPages(
-  query: EventsReadQuery,
+  query: OpenGroupCallQuery,
   options: GroupPagesOptions,
 ): Promise<GroupPageRead[]> {
-  const withExtras: GroupLevelsQuery = {
-    ...query,
-    extras: options.extras,
-    page: options.page.page,
-    pageSize: options.page.limit,
-  };
+  let wave = initExpandWave(query, options);
   const bases = {
-    base: toCalendarEventsInput(withExtras),
-    baseLeaf:
-      options.depth > 1
-        ? toCalendarEventsInput({ ...withExtras, extras: undefined })
-        : undefined,
-    basePrevious:
-      options.extras?.compareToPrevious === true
-        ? toCalendarEventsInput({
-            ...withExtras,
-            days: shiftPreviousDays(query.days),
-          })
-        : undefined,
+    current: toCalendarEventsInput(wave.query),
+    leaf: toCalendarEventsInput({ ...wave.query, extras: undefined }),
+    previous: options.extras?.compareToPrevious
+      ? toCalendarEventsInput({ ...wave.query, previousPeriod: true })
+      : undefined,
   };
-  const pages: GroupPageRead[] = [];
-  let wave: {
-    events: BatchTarget[];
-    leafById: Map<string, GroupNodeRead>;
-    levels: BatchTarget[];
-  } = { events: [], leafById: new Map(), levels: [] };
 
-  for (const parent of options.parents.length === 0
-    ? [TOP_LEVEL]
-    : options.parents) {
-    wave.levels.push({ page: options.page.page, parent });
-  }
+  while (wave.remaining > 0) {
+    const plan = {
+      calls: [] as CalendarEventsCall[],
+      eventSlots: [] as { index: number; parent: string }[],
+      levelSlots: [] as {
+        currentIndex: number;
+        parent: string;
+        previousIndex?: number;
+      }[],
+    };
 
-  for (let remaining = options.depth; remaining > 0; remaining -= 1) {
-    const plan = planWaveCalls(wave, { ...bases, limit: options.page.limit });
+    for (const target of wave.levels) {
+      plan.levelSlots.push({
+        currentIndex: plan.calls.length,
+        parent: target.parent,
+        ...(bases.previous ? { previousIndex: plan.calls.length + 1 } : {}),
+      });
+      plan.calls.push(
+        toOpenGroupCall(
+          {
+            ...wave.query,
+            base: bases.current,
+            pagination: { limit: options.page.limit, page: target.page },
+          },
+          target.parent,
+        ),
+        ...(bases.previous
+          ? [
+              toOpenGroupCall(
+                {
+                  ...wave.query,
+                  base: bases.previous,
+                  pagination: { limit: options.page.limit, page: target.page },
+                },
+                target.parent,
+              ),
+            ]
+          : []),
+      );
+    }
 
-    if (plan.calls.length === 0) {
-      break;
+    for (const target of wave.events) {
+      plan.eventSlots.push({ index: plan.calls.length, parent: target.parent });
+      plan.calls.push(
+        toOpenGroupCall(
+          {
+            ...wave.query,
+            base: bases.leaf,
+            isLeaf: true,
+            pagination: { limit: options.page.limit, page: target.page },
+          },
+          target.parent,
+        ),
+      );
     }
 
     const answers = await readCalendarEvents(plan.calls);
-    const levels = toGroupPages(answers, plan.levelSlots, withExtras);
-    const extraBatch = buildExtraCalls(
-      { current: bases.base, previous: bases.basePrevious },
-      levels,
-      options.extras,
-    );
+    const levels = toGroupPages(answers, plan.levelSlots, wave.query);
+    const extraBatch = buildExtraCalls(bases, levels, options.extras);
 
     applyExtraAnswers(
       extraBatch,
@@ -98,27 +114,11 @@ export async function findGroupPages(
     );
     wave = advanceExpandWave(levels, answers, {
       eventSlots: plan.eventSlots,
-      leafById: wave.leafById,
-      pages,
+      wave,
     });
   }
 
-  return pages;
-}
-
-/**
- * Parses a client group id (`/0:a/1:b` or `/0:`) into its ancestor key steps.
- */
-export function parseGroupPath(parentId: string): OpenGroupStep[] {
-  const steps: OpenGroupStep[] = [];
-
-  for (const match of parentId.matchAll(/\/\d+:([^/]*)/gu)) {
-    const rawKey = match[1] ?? "";
-
-    steps.push({ key: rawKey === "" ? null : rawKey });
-  }
-
-  return steps;
+  return wave.pages;
 }
 
 /**
@@ -132,64 +132,101 @@ export async function readGroupBatch(
     levels: readonly BatchTarget[];
   }>,
 ): Promise<GroupBatchRead> {
-  if (options.levels.length === 0 && options.events.length === 0) {
-    return { events: [], levels: [] };
+  const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  const bases = {
+    current: toCalendarEventsInput(query),
+    leaf: toCalendarEventsInput({ ...query, extras: undefined }),
+    previous: query.extras?.compareToPrevious
+      ? toCalendarEventsInput({ ...query, previousPeriod: true })
+      : undefined,
+  };
+  const plan = {
+    calls: [] as CalendarEventsCall[],
+    eventSlots: [] as { index: number; parent: string }[],
+    levelSlots: [] as {
+      currentIndex: number;
+      parent: string;
+      previousIndex?: number;
+    }[],
+  };
+
+  for (const target of options.levels) {
+    plan.levelSlots.push({
+      currentIndex: plan.calls.length,
+      parent: target.parent,
+      ...(bases.previous ? { previousIndex: plan.calls.length + 1 } : {}),
+    });
+    plan.calls.push(
+      toOpenGroupCall(
+        {
+          ...query,
+          base: bases.current,
+          pagination: { limit, page: target.page },
+        },
+        target.parent,
+      ),
+      ...(bases.previous
+        ? [
+            toOpenGroupCall(
+              {
+                ...query,
+                base: bases.previous,
+                pagination: { limit, page: target.page },
+              },
+              target.parent,
+            ),
+          ]
+        : []),
+    );
   }
 
-  const { extras } = query;
-  const base = toCalendarEventsInput(query);
-  const baseLeaf =
-    options.events.length > 0
-      ? toCalendarEventsInput({ ...query, extras: undefined })
-      : undefined;
-  const basePrevious =
-    extras?.compareToPrevious === true
-      ? toCalendarEventsInput({ ...query, days: shiftPreviousDays(query.days) })
-      : undefined;
-  const plan = planWaveCalls(options, {
-    base,
-    baseLeaf,
-    basePrevious,
-    limit: query.pageSize ?? DEFAULT_PAGE_SIZE,
-  });
+  for (const target of options.events) {
+    plan.eventSlots.push({ index: plan.calls.length, parent: target.parent });
+    plan.calls.push(
+      toOpenGroupCall(
+        {
+          ...query,
+          base: bases.leaf,
+          isLeaf: true,
+          pagination: { limit, page: target.page },
+        },
+        target.parent,
+      ),
+    );
+  }
+
   const answers = await readCalendarEvents(plan.calls);
   const levels = toGroupPages(answers, plan.levelSlots, query);
-  const events = collectEventPages(answers, plan.eventSlots);
-  const extraBatch = buildExtraCalls(
-    { current: base, previous: basePrevious },
-    levels,
-    extras,
-  );
+  const extraBatch = buildExtraCalls(bases, levels, query.extras);
 
   applyExtraAnswers(
     extraBatch,
     await readCalendarEvents(extraBatch.calls),
-    extras,
+    query.extras,
   );
 
-  return { events, levels };
+  return { events: collectEventPages(answers, plan.eventSlots), levels };
 }
 
-/**
- * Builds one `calendarEvents` call for an opened group path, dropping one
- * grouping level per step and appending its filter.
- */
+/** Builds one `calendarEvents` call for an opened path, scoping `tag:*` levels and appending path filters. */
 export function toOpenGroupCall(
-  query: OpenGroupCallQuery,
-  path: readonly OpenGroupStep[],
-  pagination?: PaginationInput,
+  context: Readonly<OpenGroupCallContext>,
+  path: readonly OpenGroupStep[] | string,
 ): CalendarEventsCall {
-  const isLeaf = path.length >= (query.grouping?.levels?.length ?? 0);
-  const base = toCalendarEventsInput(
-    isLeaf ? { ...query, extras: undefined } : query,
-  );
-  const remaining = (base.grouping ?? []).slice(path.length);
+  const steps = typeof path === "string" ? parseGroupPath(path) : path;
+  const remaining = context.isLeaf
+    ? []
+    : resolveRemainingGrouping(
+        context,
+        steps,
+        readNextLevelField(context.grouping, steps.length),
+      );
 
-  return assembleOpenCall(base, {
-    filtering: buildPathFiltering(base, path),
-    pagination: pagination ?? base.pagination,
+  return assembleOpenCall(context.base, {
+    filtering: buildPathFiltering(context.base, steps),
+    pagination: context.pagination ?? context.base.pagination,
     remaining,
-    selection: selectOpenItems(base.selection, remaining.length > 0),
+    selection: selectOpenItems(context.base.selection, remaining.length > 0),
   });
 }
 
@@ -201,22 +238,29 @@ function advanceExpandWave(
   answers: readonly CalendarEventsRead[],
   previous: Readonly<{
     eventSlots: readonly { index: number; parent: string }[];
-    leafById: ReadonlyMap<string, GroupNodeRead>;
-    pages: GroupPageRead[];
+    wave: {
+      leafById: ReadonlyMap<string, GroupNodeRead>;
+      pages: GroupPageRead[];
+      query: GroupLevelsQuery;
+      remaining: number;
+    };
   }>,
 ): {
   events: BatchTarget[];
   leafById: Map<string, GroupNodeRead>;
   levels: BatchTarget[];
+  pages: GroupPageRead[];
+  query: GroupLevelsQuery;
+  remaining: number;
 } {
-  previous.pages.push(...frontier);
+  previous.wave.pages.push(...frontier);
 
   for (const slot of previous.eventSlots) {
-    const leaf = previous.leafById.get(slot.parent);
-    const page = answers[slot.index]?.eventPage;
+    const leaf = previous.wave.leafById.get(slot.parent);
+    const answer = answers[slot.index];
 
-    if (leaf && page) {
-      leaf.events = page;
+    if (leaf && answer) {
+      leaf.events = answer.eventPage;
     }
   }
 
@@ -235,24 +279,31 @@ function advanceExpandWave(
     }
   }
 
-  return { events, leafById, levels };
+  return {
+    events,
+    leafById,
+    levels,
+    pages: previous.wave.pages,
+    query: previous.wave.query,
+    remaining:
+      levels.length + events.length > 0 ? previous.wave.remaining - 1 : 0,
+  };
 }
 
 /** Assembles one open-group `calendarEvents` call from prebuilt parts. */
 function assembleOpenCall(
-  base: CalendarEventsVariables,
+  base: OpenGroupCallContext["base"],
   parts: Readonly<{
     filtering: CalendarEventsCall["filtering"];
-    pagination: PaginationInput | undefined;
+    pagination: OpenGroupCallContext["pagination"];
     remaining: string[][];
     selection: SelectionItemInput[];
   }>,
 ): CalendarEventsCall {
-  const hasFiltering =
-    Array.isArray(parts.filtering) && parts.filtering.length > 0;
-
   return {
-    ...(hasFiltering ? { filtering: parts.filtering } : {}),
+    ...(Array.isArray(parts.filtering) && parts.filtering.length > 0
+      ? { filtering: parts.filtering }
+      : {}),
     ...(parts.remaining.length > 0 ? { grouping: parts.remaining } : {}),
     ...(parts.pagination ? { pagination: parts.pagination } : {}),
     ...(parts.selection.length > 0 ? { selection: parts.selection } : {}),
@@ -278,86 +329,76 @@ function collectEventPages(
   return events;
 }
 
-/** Builds all `calendarEvents` calls and result slots for one wave. */
-function planWaveCalls(
-  targets: Readonly<{
-    events: readonly BatchTarget[];
-    levels: readonly BatchTarget[];
-  }>,
-  context: Readonly<{
-    base: CalendarEventsVariables;
-    baseLeaf: CalendarEventsVariables | undefined;
-    basePrevious: CalendarEventsVariables | undefined;
-    limit: number;
-  }>,
+/** Initializes the first expand-all frontier and normalized query. */
+function initExpandWave(
+  query: OpenGroupCallQuery,
+  options: GroupPagesOptions,
 ): {
-  calls: CalendarEventsCall[];
-  eventSlots: { index: number; parent: string }[];
-  levelSlots: {
-    currentIndex: number;
-    parent: string;
-    previousIndex?: number;
-  }[];
+  events: BatchTarget[];
+  leafById: Map<string, GroupNodeRead>;
+  levels: BatchTarget[];
+  pages: GroupPageRead[];
+  query: GroupLevelsQuery;
+  remaining: number;
 } {
-  const calls: CalendarEventsCall[] = [];
-  const levelSlots: {
-    currentIndex: number;
-    parent: string;
-    previousIndex?: number;
-  }[] = [];
-  const eventSlots: { index: number; parent: string }[] = [];
+  const levels: BatchTarget[] = [];
 
-  for (const target of targets.levels) {
-    const path = parseGroupPath(target.parent);
-    const remaining = (context.base.grouping ?? []).slice(path.length);
-    const selection = selectOpenItems(
-      context.base.selection,
-      remaining.length > 0,
-    );
-
-    levelSlots.push({
-      currentIndex: calls.length,
-      parent: target.parent,
-      ...(context.basePrevious === undefined
-        ? {}
-        : { previousIndex: calls.length + 1 }),
-    });
-    calls.push(
-      assembleOpenCall(context.base, {
-        filtering: buildPathFiltering(context.base, path),
-        pagination: { limit: context.limit, page: target.page },
-        remaining,
-        selection,
-      }),
-    );
-
-    if (context.basePrevious !== undefined) {
-      calls.push(
-        assembleOpenCall(context.basePrevious, {
-          filtering: buildPathFiltering(context.basePrevious, path),
-          pagination: { limit: context.limit, page: target.page },
-          remaining,
-          selection,
-        }),
-      );
-    }
+  for (const parent of options.parents.length === 0
+    ? [TOP_LEVEL]
+    : options.parents) {
+    levels.push({ page: options.page.page, parent });
   }
 
-  for (const target of targets.events) {
-    const leafBase = context.baseLeaf ?? context.base;
+  return {
+    events: [],
+    leafById: new Map(),
+    levels,
+    pages: [],
+    query: {
+      ...query,
+      extras: options.extras,
+      page: options.page.page,
+      pageSize: options.page.limit,
+    },
+    remaining: options.depth,
+  };
+}
 
-    eventSlots.push({ index: calls.length, parent: target.parent });
-    calls.push(
-      assembleOpenCall(leafBase, {
-        filtering: buildPathFiltering(leafBase, parseGroupPath(target.parent)),
-        pagination: { limit: context.limit, page: target.page },
-        remaining: [],
-        selection: selectOpenItems(leafBase.selection, false),
-      }),
-    );
+/** Reads the grouping field at `depth`, or undefined when past the last level. */
+function readNextLevelField(
+  grouping: OpenGroupCallContext["grouping"],
+  depth: number,
+): string | undefined {
+  return grouping?.levels?.[depth]?.field;
+}
+
+/** Computes remaining grouping levels for an opened path, scoping `tag:*` to the opened parent. */
+function resolveRemainingGrouping(
+  context: Readonly<OpenGroupCallContext>,
+  steps: readonly OpenGroupStep[],
+  nextField: string | undefined,
+): string[][] {
+  const baseGrouping = context.base.grouping ?? [];
+
+  if (steps.length >= baseGrouping.length) {
+    return [];
   }
 
-  return { calls, eventSlots, levelSlots };
+  const lastStep = steps.at(-1);
+
+  if (lastStep === undefined || nextField !== ALL_TAGS_FIELD) {
+    return baseGrouping.slice(steps.length);
+  }
+
+  if (lastStep.key === null) {
+    return [];
+  }
+
+  const parents = context.groupableParents;
+
+  return parents === undefined || parents.includes(lastStep.key)
+    ? [[lastStep.key]]
+    : [];
 }
 
 /** Ensures `{ metric: "events" }` is present on grouped calls only. */

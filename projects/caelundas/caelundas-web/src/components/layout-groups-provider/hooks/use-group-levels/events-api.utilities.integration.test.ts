@@ -18,8 +18,8 @@ import {
   findEventPage,
   findFacets,
   queryApi,
+  readCalendarEvents,
 } from "./events-api.utilities";
-import { readCalendarEvents } from "./hooks/use-open-group-loader/calendar-events-api.utilities";
 
 const PAGE = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };

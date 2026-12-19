@@ -16,9 +16,7 @@ import type {
 
 // 🌎 Public Functions
 
-/**
- * Builds a client `TagTree` from the calendar's event group fields.
- */
+/** Builds a client `TagTree` from the calendar's event group fields. */
 export function createTagTree(fields: readonly EventGroupField[]): TagTree {
   const state = {
     ancestors: new Map<string, Set<string>>(),
@@ -60,9 +58,7 @@ export function createTagTree(fields: readonly EventGroupField[]): TagTree {
   return { ancestors: state.ancestors, nodes };
 }
 
-/**
- * Computes an event's group keys at a single normalized grouping level.
- */
+/** Computes an event's group keys at a single normalized grouping level. */
 export function readGroupKeys(
   event: CalendarEventRecord,
   level: readonly string[],
@@ -92,9 +88,7 @@ export function readGroupKeys(
     : matchTimeEntry(event, owner, normalized);
 }
 
-/**
- * Computes an event's group keys for a UI grouping level, preserving depth and explicit picks.
- */
+/** Computes an event's group keys for a UI grouping level, preserving depth and explicit picks. */
 export function readLevelGroupKeys(
   event: CalendarEventRecord,
   level: EventGroupLevelInput,
@@ -131,9 +125,7 @@ export function readLevelGroupKeys(
 
 // 🔏 Private Functions
 
-/**
- * Every tag key an event carries directly or through its ancestors in `tags`.
- */
+/** Every tag key an event carries directly or through its ancestors in `tags`. */
 function closeEventTags(
   event: CalendarEventRecord,
   tags: TagTree,
@@ -151,20 +143,21 @@ function closeEventTags(
   return closed;
 }
 
-/**
- * Finds the lowest-rank placement matching `root` at `depth`, or undefined.
- */
-function findExactPlace(
+/** Finds the lowest-rank placement matching `target.root` at `target.depth` (exact or shallower). */
+function findPlace(
   places: readonly TagTreePlace[],
-  root: string,
-  depth: number,
+  target: Readonly<{ depth: number; isExact: boolean; root: string }>,
 ): TagTreePlace | undefined {
   let best: TagTreePlace | undefined;
 
   for (const place of places) {
+    const matchesDepth = target.isExact
+      ? place.depth === target.depth
+      : place.depth > 0 && place.depth < target.depth;
+
     if (
-      place.root === root &&
-      place.depth === depth &&
+      place.root === target.root &&
+      matchesDepth &&
       (best === undefined || place.rank < best.rank)
     ) {
       best = place;
@@ -174,33 +167,7 @@ function findExactPlace(
   return best;
 }
 
-/**
- * Finds the lowest-rank placement matching `root` strictly above `depth`, or undefined.
- */
-function findShallowerPlace(
-  places: readonly TagTreePlace[],
-  root: string,
-  depth: number,
-): TagTreePlace | undefined {
-  let best: TagTreePlace | undefined;
-
-  for (const place of places) {
-    if (
-      place.root === root &&
-      place.depth > 0 &&
-      place.depth < depth &&
-      (best === undefined || place.rank < best.rank)
-    ) {
-      best = place;
-    }
-  }
-
-  return best;
-}
-
-/**
- * Records one tag root field and its depth-first values into `state`.
- */
+/** Records one tag root field and its depth-first values into `state`. */
 function indexFieldTags(
   field: EventGroupField,
   state: {
@@ -247,9 +214,7 @@ function indexFieldTags(
   }
 }
 
-/**
- * Inserts a tag key into parallel sorted arrays by natural path order.
- */
+/** Inserts a tag key into parallel sorted arrays by natural path order. */
 function insertSortedTag(
   bucket: { keys: string[]; paths: string[] },
   key: string,
@@ -268,9 +233,7 @@ function insertSortedTag(
   bucket.paths.splice(position, 0, keyPath);
 }
 
-/**
- * Whether no direct tag on `event` sits beneath `id` in `tags`.
- */
+/** Whether no direct tag on `event` sits beneath `id` in `tags`. */
 function isEventLeafTag(
   id: string,
   event: CalendarEventRecord,
@@ -285,9 +248,7 @@ function isEventLeafTag(
   return true;
 }
 
-/**
- * Links a child tag key under its parent and updates its ancestor closure.
- */
+/** Links a child tag key under its parent and updates its ancestor closure. */
 function linkTagChild(
   parentKey: string,
   childKey: string,
@@ -314,9 +275,7 @@ function linkTagChild(
   state.ancestors.set(childKey, above);
 }
 
-/**
- * Orders a tag's placements shallowest-first, breaking ties by rank.
- */
+/** Orders a tag's placements shallowest-first, breaking ties by rank. */
 function orderPlaces(places: readonly TagTreePlace[]): TagTreePlace[] {
   const ordered: TagTreePlace[] = [];
 
@@ -343,9 +302,7 @@ function orderPlaces(places: readonly TagTreePlace[]): TagTreePlace[] {
   return ordered;
 }
 
-/**
- * Resolves the direct children of `parentKey` that an event carries.
- */
+/** Resolves the direct children of `parentKey` that an event carries. */
 function readChildrenKeys(
   event: CalendarEventRecord,
   parentKey: string,
@@ -369,9 +326,7 @@ function readChildrenKeys(
   return sortTagKeys(matched, tags);
 }
 
-/**
- * Resolves explicit tag and time picks for one event without expanding parent tags.
- */
+/** Resolves explicit tag and time picks for one event without expanding parent tags. */
 function readNamedEntries(
   event: CalendarEventRecord,
   entries: readonly string[],
@@ -409,9 +364,7 @@ function readNamedEntries(
   return [...sortTagKeys([...tagKeys], tags), ...timeKeys];
 }
 
-/**
- * Resolves a single tag entry: direct children for a parent tag, else the leaf tag itself.
- */
+/** Resolves a single tag entry: direct children for a parent tag, else the leaf tag itself. */
 function readSingleTagKey(
   event: CalendarEventRecord,
   entry: string,
@@ -426,9 +379,7 @@ function readSingleTagKey(
   return closeEventTags(event, tags).has(entry) ? [entry] : [];
 }
 
-/**
- * Resolves an event's tags at `depth` beneath `root`, with shallower-leaf fallback.
- */
+/** Resolves an event's tags at `depth` beneath `root`, with shallower-leaf fallback. */
 function readTagsByDepth(
   event: CalendarEventRecord,
   target: Readonly<{ depth: null | number | undefined; root: string }>,
@@ -446,9 +397,9 @@ function readTagsByDepth(
     }
 
     const chosen =
-      findExactPlace(node.places, target.root, depth) ??
+      findPlace(node.places, { depth, isExact: true, root: target.root }) ??
       (isEventLeafTag(id, event, tags)
-        ? findShallowerPlace(node.places, target.root, depth)
+        ? findPlace(node.places, { depth, isExact: false, root: target.root })
         : undefined);
 
     if (chosen !== undefined) {
@@ -459,9 +410,7 @@ function readTagsByDepth(
   return bucket.keys;
 }
 
-/**
- * Appends a deduplicated placement onto a tag's metadata entry.
- */
+/** Appends a deduplicated placement onto a tag's metadata entry. */
 function recordTagPlace(
   meta: Map<string, { label: string; places: TagTreePlace[] }>,
   value: Readonly<{ id: string; name: string }>,
@@ -484,9 +433,7 @@ function recordTagPlace(
   existing.places.push(place);
 }
 
-/**
- * Orders matched tag keys by their natural full path in `tags`, without callback frames.
- */
+/** Orders matched tag keys by their natural full path in `tags`, without callback frames. */
 function sortTagKeys(keys: readonly string[], tags: TagTree): string[] {
   const sorted: string[] = [];
   const paths: string[] = [];

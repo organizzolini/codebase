@@ -159,6 +159,7 @@ describe(planGroupTree, () => {
           grouping: GROUPING,
           readMetrics: METRICS,
           sort: [],
+          zeroIfEmpty: METRICS,
         }),
       );
       expect(planned?.query).toMatchObject({

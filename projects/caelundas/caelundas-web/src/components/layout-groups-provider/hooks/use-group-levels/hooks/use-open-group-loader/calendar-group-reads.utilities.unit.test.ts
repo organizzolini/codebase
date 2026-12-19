@@ -400,4 +400,59 @@ describe(readGroupTree, () => {
     expect(tree.store.levels.get(MARCH_2026)?.nodes).toStrictEqual([]);
     expect(tree.store.events.get(FIFTH)?.events).toStrictEqual([]);
   });
+
+  it("scopes default tag:* opening to the opened root and reads leaf tags directly as events", async () => {
+    const api = serveCalendarApi();
+    const query = toGroupLevelsQuery({
+      days: ["2026-03-01", "2026-03-31"],
+      extras: undefined,
+      groupableParents: [
+        "aspect",
+        "aspect_simple",
+        "aspect_simple_major",
+        "element",
+        "planetary",
+        "planetary_direction",
+      ],
+      grouping: [
+        { field: "tag:*", tags: ["aspect", "planetary", "element"] },
+        {
+          depth: 1,
+          field: "tag:*",
+          tags: ["aspect_simple", "planetary_direction", "element_fire"],
+        },
+        {
+          depth: 2,
+          field: "tag:*",
+          tags: ["aspect_simple_major", "planetary_direction_retrograde"],
+        },
+      ],
+      pageSize: 100,
+      select: undefined,
+      sort: undefined,
+    });
+    const tree = await readGroupTree(query, {
+      isEveryPage: false,
+      open: ["/0:aspect", "/0:element", "/0:element/1:element_fire"],
+    });
+
+    const aspectCall = api.requests.calendarEvents.find(
+      (call) =>
+        Array.isArray(call.filtering) &&
+        call.filtering.some((rule) => rule.values?.includes("aspect")),
+    );
+
+    expect(aspectCall?.grouping).toStrictEqual([["aspect"]]);
+    expect(
+      tree.store.levels.get("/0:aspect")?.nodes.map((node) => node.key),
+    ).toStrictEqual(["aspect_simple"]);
+    expect(
+      tree.store.levels
+        .get("/0:element")
+        ?.nodes.map((node) => [node.key, node.hasChildren]),
+    ).toStrictEqual([["element_fire", false]]);
+    expect(
+      tree.store.events.get("/0:element/1:element_fire")?.events.length,
+    ).toBeGreaterThan(0);
+  });
 });

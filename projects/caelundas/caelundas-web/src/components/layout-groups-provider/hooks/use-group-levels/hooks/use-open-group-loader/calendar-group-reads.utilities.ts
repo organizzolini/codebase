@@ -40,10 +40,15 @@ export async function readGroupTree(
   const key = JSON.stringify(query);
   let store = emptyStore(key);
 
+  const scope = {
+    groupableParents: query.groupableParents,
+    levelCount,
+  };
+
   for (
-    let missing = listMissing(store, open, levelCount);
+    let missing = listMissing(store, open, scope);
     missing.isAny;
-    missing = listMissing(store, open, levelCount)
+    missing = listMissing(store, open, scope)
   ) {
     let wave = buildInitialWave(missing, query);
 
@@ -196,9 +201,12 @@ function holdEmpty(
 function listMissing(
   store: GroupLevelsStore,
   open: readonly string[],
-  levelCount: number,
+  scope: Readonly<{
+    groupableParents?: readonly string[] | undefined;
+    levelCount: number;
+  }>,
 ): { events: string[]; isAny: boolean; parents: string[]; top: boolean } {
-  const { events, parents } = findMissing(store, open, levelCount);
+  const { events, parents } = findMissing(store, open, scope);
   const top = !store.levels.has(TOP_LEVEL);
 
   return {

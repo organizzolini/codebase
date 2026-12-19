@@ -39,18 +39,27 @@ describe("calendar metrics", () => {
       ).resolves.toStrictEqual({
         metrics: ["progressive-events"],
         readMetrics: ["progressive-events"],
+        zeroIfEmpty: ["progressive-events"],
       });
       await expect(
         chooseMetrics({ layout: "totals", linked: ["unknown-slug"], sort: [] }),
       ).resolves.toStrictEqual({
         metrics: CATALOG.defaults.totals,
         readMetrics: CATALOG.defaults.totals,
+        zeroIfEmpty: [
+          "events",
+          "unique-names",
+          "unique-tags",
+          "days-with-events",
+          "duration",
+        ],
       });
       await expect(
         chooseMetrics({ layout: "charts", linked: undefined, sort: [] }),
       ).resolves.toStrictEqual({
         metrics: CATALOG.defaults.charts,
         readMetrics: CATALOG.defaults.charts,
+        zeroIfEmpty: CATALOG.defaults.charts,
       });
     });
 
@@ -66,16 +75,36 @@ describe("calendar metrics", () => {
       ).resolves.toStrictEqual({
         metrics: ["events"],
         readMetrics: ["events"],
+        zeroIfEmpty: ["events"],
       });
       await expect(
         chooseMetrics({
           layout: "totals",
-          linked: ["first-start", "events"],
+          linked: [
+            "first-start",
+            "events",
+            "covered-duration",
+            "covered-percent",
+            "average-duration",
+          ],
           sort: [],
         }),
       ).resolves.toStrictEqual({
-        metrics: ["first-start", "events"],
-        readMetrics: ["first-start", "events"],
+        metrics: [
+          "first-start",
+          "events",
+          "covered-duration",
+          "covered-percent",
+          "average-duration",
+        ],
+        readMetrics: [
+          "first-start",
+          "events",
+          "covered-duration",
+          "covered-percent",
+          "average-duration",
+        ],
+        zeroIfEmpty: ["events", "covered-duration", "covered-percent"],
       });
     });
 
@@ -99,6 +128,7 @@ describe("calendar metrics", () => {
       ).resolves.toStrictEqual({
         metrics: ["unique-names"],
         readMetrics: ["unique-names", "events"],
+        zeroIfEmpty: ["unique-names", "events"],
       });
     });
 

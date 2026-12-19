@@ -10,6 +10,7 @@ import {
   isComparing,
   pickOfferedGroups,
 } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
+import { ALL_TAGS_FIELD } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { toSortLevels } from "../../../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import {
   createEventGroupFields,
@@ -156,8 +157,8 @@ export function resolveTreeInputs(
 ): TreeInputs {
   const { anchor, chosen, facets, filter, grouping } = context;
   const { first, last } = toRangeDates(anchor, search["layout.end"]);
-  const previews =
-    search.layout === "charts" ? listPreviewKeys(facets) : undefined;
+  const groupableParents = listPreviewKeys(facets);
+  const previews = search.layout === "charts" ? groupableParents : undefined;
 
   return {
     anchor,
@@ -165,6 +166,7 @@ export function resolveTreeInputs(
     compare: isComparing(search["layout.compare"], grouping),
     days: [first, last],
     filter,
+    ...(needsGroupableParents(facets, grouping) ? { groupableParents } : {}),
     grouping,
     open: [
       ...listReadGroups(
@@ -188,22 +190,25 @@ function collectFacetPreviewKeys(
   facet: FacetFieldsFragment,
   keys: Set<string>,
 ): void {
-  if (facet.isGroupable && facet.values.length > 0) {
-    keys.add(facet.id);
-  }
-
+  const groupable: FacetFieldsFragment["values"] = [];
   const parentPaths = new Set<string>();
 
   for (const value of facet.values) {
-    const slash = value.path.lastIndexOf(" / ");
+    if (value.isGroupable) {
+      groupable.push(value);
 
-    if (slash > 0) {
-      parentPaths.add(value.path.slice(0, slash));
+      const slash = value.path.lastIndexOf(" / ");
+
+      parentPaths.add(slash > 0 ? value.path.slice(0, slash) : "");
     }
   }
 
-  for (const value of facet.values) {
-    if (value.isGroupable && parentPaths.has(value.path)) {
+  if (facet.isGroupable && parentPaths.has("")) {
+    keys.add(facet.id);
+  }
+
+  for (const value of groupable) {
+    if (parentPaths.has(value.path)) {
       keys.add(value.id);
     }
   }
@@ -239,6 +244,26 @@ function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
   }
 
   return [...keys];
+}
+
+/**
+ * Whether facets are present and any grouping level uses default `tag:*`.
+ */
+function needsGroupableParents(
+  facets: readonly FacetFieldsFragment[],
+  grouping: readonly EventGroupLevelInput[],
+): boolean {
+  if (facets.length === 0) {
+    return false;
+  }
+
+  for (const level of grouping) {
+    if (level.field === ALL_TAGS_FIELD) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /**

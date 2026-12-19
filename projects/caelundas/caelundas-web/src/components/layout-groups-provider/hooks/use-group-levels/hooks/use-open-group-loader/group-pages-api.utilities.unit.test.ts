@@ -4,14 +4,42 @@ import { stubFetch } from "@codebase/testing";
 
 import { CALENDAR_EVENTS_CACHE } from "../../events-api.constants";
 
+import { toCalendarEventsInput } from "./calendar-events-api.utilities";
+import { parseGroupPath } from "./calendar-group-extras.utilities";
 import {
   findGroupPages,
-  parseGroupPath,
   readGroupBatch,
   toOpenGroupCall,
 } from "./group-pages-api.utilities";
 
+import type { PaginationInput } from "../../../../../../graphql/generated/operations";
+import type {
+  CalendarEventsCall,
+  OpenGroupCallQuery,
+  OpenGroupStep,
+} from "../../events-api.types";
+
 const PAGE_INFO = { count: 1, limit: 100, page: 1 };
+
+function openCall(
+  query: OpenGroupCallQuery,
+  path: readonly OpenGroupStep[],
+  pagination?: PaginationInput,
+  isLeaf?: boolean,
+): CalendarEventsCall {
+  return toOpenGroupCall(
+    {
+      base: toCalendarEventsInput(
+        isLeaf ? { ...query, extras: undefined } : query,
+      ),
+      groupableParents: query.groupableParents,
+      grouping: query.grouping,
+      isLeaf,
+      pagination,
+    },
+    path,
+  );
+}
 
 describe("group pages api", () => {
   afterEach(() => {
@@ -38,7 +66,7 @@ describe("group pages api", () => {
 
   describe(toOpenGroupCall, () => {
     it("removes one level per opened tag step, adds HAS_ANY_OF filters, and ensures events metric", () => {
-      const call = toOpenGroupCall(
+      const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: {
@@ -67,7 +95,7 @@ describe("group pages api", () => {
 
     it("adds time-key filters for start, end_, and during_ edges", () => {
       expect(
-        toOpenGroupCall(
+        openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
             grouping: {
@@ -103,7 +131,7 @@ describe("group pages api", () => {
 
     it("negates the opened level's entries for Other on single-entry and multi-entry levels", () => {
       expect(
-        toOpenGroupCall(
+        openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
             grouping: {
@@ -126,7 +154,7 @@ describe("group pages api", () => {
       ]);
 
       expect(
-        toOpenGroupCall(
+        openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
             grouping: {
@@ -156,7 +184,7 @@ describe("group pages api", () => {
     });
 
     it("omits grouping and extras columns when a nested path reaches leaf events, and applies pagination override", () => {
-      const call = toOpenGroupCall(
+      const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
           extras: { columns: ["group", "name", "tag:sign"] },
@@ -167,6 +195,7 @@ describe("group pages api", () => {
         },
         [{ key: "aspect_simple" }, { key: "body_planet_mars" }],
         { limit: 25, page: 2 },
+        true,
       );
 
       expect(call).toStrictEqual({
@@ -181,6 +210,100 @@ describe("group pages api", () => {
         ],
         pagination: { limit: 25, page: 2 },
         selection: [{ column: "name" }, { column: "start" }],
+      });
+    });
+
+    it("scopes default tag:* opening to the opened parent key and opens leaf or Other directly as events", () => {
+      const defaultGrouping = {
+        levels: [
+          { field: "tag:*", tags: ["aspect", "body", "temporality"] },
+          {
+            depth: 1,
+            field: "tag:*",
+            tags: ["aspect_simple", "body_planet", "temporality_perfective"],
+          },
+          {
+            depth: 2,
+            field: "tag:*",
+            tags: ["aspect_simple_major", "body_planet_mars"],
+          },
+        ],
+      };
+      const groupableParents = [
+        "aspect",
+        "aspect_simple",
+        "body",
+        "body_planet",
+        "temporality",
+      ];
+
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            groupableParents,
+            grouping: defaultGrouping,
+          },
+          [{ key: "aspect" }],
+        ),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          { operator: "HAS_ANY_OF", values: ["aspect"] },
+        ],
+        grouping: [["aspect"]],
+        selection: [{ metric: "events" }],
+      });
+
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            groupableParents,
+            grouping: defaultGrouping,
+            select: { columns: ["name"] },
+          },
+          [{ key: "temporality" }, { key: "temporality_perfective" }],
+        ),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          { operator: "HAS_ANY_OF", values: ["temporality"] },
+          { operator: "HAS_ANY_OF", values: ["temporality_perfective"] },
+        ],
+        selection: [{ column: "name" }],
+      });
+
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            groupableParents,
+            grouping: defaultGrouping,
+          },
+          [{ key: null }],
+        ),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          {
+            negated: true,
+            operator: "HAS_ANY_OF",
+            values: ["aspect", "body", "temporality"],
+          },
+        ],
       });
     });
   });
@@ -777,9 +900,7 @@ describe("group pages api", () => {
       expect.hasAssertions();
 
       expect(
-        toOpenGroupCall({ days: ["2026-03-01", "2026-03-31"] }, [
-          { key: null },
-        ]),
+        openCall({ days: ["2026-03-01", "2026-03-31"] }, [{ key: null }]),
       ).toStrictEqual({
         filtering: [
           {

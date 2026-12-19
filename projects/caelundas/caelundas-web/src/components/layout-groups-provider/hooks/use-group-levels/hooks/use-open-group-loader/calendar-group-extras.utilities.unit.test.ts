@@ -1,19 +1,33 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-
-import { readCalendarEvents } from "./calendar-events-api.utilities";
-import { settle } from "./calendar-group-reads.utilities";
 import {
   applyExtraAnswers,
   buildExtraCalls,
-  flushPendingBatch,
-} from "./use-open-group-loader.utilities";
+  parseGroupPath,
+} from "./calendar-group-extras.utilities";
+import { settle } from "./calendar-group-reads.utilities";
 
 import type { GroupNodeRead, GroupPageRead } from "../../events-api.types";
 import type { Mock } from "vitest";
 
-describe("use open group loader utilities", () => {
+describe("calendar group extras utilities", () => {
+  describe(parseGroupPath, () => {
+    it("parses empty, single, Other, and nested group ids into open-group steps", () => {
+      expect(parseGroupPath("")).toStrictEqual([]);
+      expect(parseGroupPath("/0:body_planet_mars")).toStrictEqual([
+        { key: "body_planet_mars" },
+      ]);
+      expect(parseGroupPath("/0:")).toStrictEqual([{ key: null }]);
+      expect(
+        parseGroupPath("/0:aspect_simple/1:body_planet_mars"),
+      ).toStrictEqual([{ key: "aspect_simple" }, { key: "body_planet_mars" }]);
+      expect(parseGroupPath("/0:/1:")).toStrictEqual([
+        { key: null },
+        { key: null },
+      ]);
+    });
+  });
+
   describe(buildExtraCalls, () => {
     const levels: GroupPageRead[] = [
       {
@@ -172,50 +186,114 @@ describe("use open group loader utilities", () => {
 
       expect(missingDayNode.dayCounts).toStrictEqual([]);
     });
-  });
 
-  describe(flushPendingBatch, () => {
-    it("returns an empty map when no batch is queued", async () => {
-      await expect(flushPendingBatch()).resolves.toStrictEqual({});
-    });
+    it("defaults zeroIfEmpty preview metrics to 0 on empty compare sides and emits compare-only child previews in key order", () => {
+      const previewNode: GroupNodeRead = {
+        count: 2,
+        events: null,
+        hasChildren: false,
+        id: "/0:aspect",
+        key: "aspect",
+        label: "Aspect",
+        level: 0,
+      };
 
-    it("sends an argument-less query with no variable declarations and coalesces concurrent calls", async () => {
-      const api = serveCalendarApi();
-      const [plain] = await readCalendarEvents([{}]);
-
-      expect(plain?.eventPage?.events.length).toBeGreaterThan(0);
-
-      const [first, second] = await Promise.all([
-        readCalendarEvents([
+      applyExtraAnswers(
+        {
+          dayTargets: [],
+          previewSlots: [
+            { currentIndex: 0, node: previewNode, previousIndex: 1 },
+          ],
+        },
+        [
           {
-            filtering: [
-              {
-                field: "date",
-                operator: "BETWEEN",
-                values: ["2026-03-01", "2026-03-31"],
-              },
-            ],
-            selection: [{ metric: "events" }],
+            eventPage: null,
+            groupPage: {
+              nodes: [
+                {
+                  key: "aspect_simple",
+                  label: "Simple",
+                  values: [
+                    { metric: "events", previous: null, value: 2 },
+                    { metric: "duration", previous: null, value: 60 },
+                    { metric: "average-duration", previous: null, value: 30 },
+                  ],
+                },
+              ],
+              page: { count: 1, limit: 100, page: 1, total: 1 },
+            },
+            timezone: "UTC",
+            values: [],
           },
-        ]),
-        readCalendarEvents([
           {
-            filtering: [
-              {
-                field: "date",
-                operator: "BETWEEN",
-                values: ["2026-03-01", "2026-03-31"],
-              },
-            ],
-            grouping: [["body"]],
-            selection: [{ metric: "events" }],
+            eventPage: null,
+            groupPage: {
+              nodes: [
+                { key: null, label: "Other", values: [] },
+                { key: "aspect", label: "Aspect", values: [] },
+                {
+                  key: "aspect_simple",
+                  label: "Simple",
+                  values: [
+                    { metric: "events", previous: null, value: 1 },
+                    { metric: "duration", previous: null, value: 20 },
+                  ],
+                },
+                {
+                  key: "aspect_compound",
+                  label: "Compound",
+                  values: [
+                    { metric: "events", previous: null, value: 3 },
+                    { metric: "duration", previous: null, value: 90 },
+                    { metric: "average-duration", previous: null, value: 30 },
+                  ],
+                },
+                {
+                  key: "aspect_zeta",
+                  label: "Zeta",
+                  values: [{ metric: "events", previous: null, value: 1 }],
+                },
+              ],
+              page: { count: 1, limit: 100, page: 1, total: 5 },
+            },
+            timezone: "UTC",
+            values: [],
           },
-        ]),
+        ],
+        {
+          metrics: ["events", "duration", "average-duration"],
+          zeroIfEmpty: ["events", "duration"],
+        },
+      );
+
+      expect(
+        previewNode.previews?.map((item) => [item.key, item.values]),
+      ).toStrictEqual([
+        [
+          "aspect_compound",
+          [
+            { metric: "events", previous: 3, value: 0 },
+            { metric: "duration", previous: 90, value: 0 },
+            { metric: "average-duration", previous: 30, value: null },
+          ],
+        ],
+        [
+          "aspect_simple",
+          [
+            { metric: "events", previous: 1, value: 2 },
+            { metric: "duration", previous: 20, value: 60 },
+            { metric: "average-duration", previous: null, value: 30 },
+          ],
+        ],
+        [
+          "aspect_zeta",
+          [
+            { metric: "events", previous: 1, value: 0 },
+            { metric: "duration", previous: 0, value: 0 },
+            { metric: "average-duration", previous: null, value: null },
+          ],
+        ],
       ]);
-
-      expect(api.requests.calendarEventsBatches).toBe(2);
-      expect(first[0]?.values[0]?.value).toBe(4);
-      expect(second[0]?.groupPage?.nodes.length).toBeGreaterThan(0);
     });
   });
 

@@ -13,11 +13,17 @@ import {
 } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import {
+  batchedCalendarEventsSchema,
+  CACHED_READS,
+  CALENDAR_ARGUMENT_SPECS,
+  CALENDAR_EVENTS_CACHE,
+  CALENDAR_EVENTS_FRAGMENTS,
   DEFAULT_CAELUNDAS_API_URL,
+  PENDING_CALENDAR_BATCH,
   responseSchema,
 } from "./events-api.constants";
 import {
-  readCalendarEvents,
+  mapCalendarEventsResult,
   toCalendarEventsInput,
 } from "./hooks/use-open-group-loader/calendar-events-api.utilities";
 
@@ -31,6 +37,8 @@ import type {
   EventFilterValue,
 } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
+  CalendarEventsCall,
+  CalendarEventsRead,
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupingInput,
@@ -45,9 +53,7 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
 
-/**
- * Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when it is empty.
- */
+/** Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when empty. */
 export async function describeDataset(): Promise<EventsDataset | null> {
   const [answer] = await readCalendarEvents([
     {
@@ -80,9 +86,7 @@ export async function describeDataset(): Promise<EventsDataset | null> {
     : null;
 }
 
-/**
- * Reads one page of events through `calendarEvents`, once per query.
- */
+/** Reads one page of events through `calendarEvents`, once per query. */
 export async function findEventPage(
   query: EventsReadQuery & { page: PageQuery },
 ): Promise<EventPageRead> {
@@ -97,9 +101,7 @@ export async function findEventPage(
   return answer.eventPage;
 }
 
-/**
- * Reads tag roots and their tags through `tags`, counting events in `days` or across all events.
- */
+/** Reads tag roots and their tags through `tags`, counting events in `days` or across all events. */
 export async function findFacets(
   days?: readonly [string, string],
 ): Promise<FacetFieldsFragment[]> {
@@ -121,9 +123,56 @@ export async function findFacets(
   return tags;
 }
 
-/**
- * The ids of the columns the table shows: the link's, else the defaults.
- */
+/** Flushes the active microtask batch as one aliased `calendarEvents` GraphQL HTTP POST request. */
+export async function flushPendingBatch(): Promise<
+  Record<string, CalendarEventsRead>
+> {
+  const batch = PENDING_CALENDAR_BATCH.current;
+
+  PENDING_CALENDAR_BATCH.current = undefined;
+
+  if (batch === undefined || batch.selections.length === 0) {
+    return {};
+  }
+
+  const header =
+    batch.declarations.length === 0
+      ? "query CalendarEvents"
+      : `query CalendarEvents(${batch.declarations.join(", ")})`;
+  const environment: Record<string, unknown> = import.meta.env;
+  const response = await fetch(
+    z
+      .string()
+      .min(1)
+      .catch(DEFAULT_CAELUNDAS_API_URL)
+      .parse(environment["VITE_CAELUNDAS_API_URL"]),
+    {
+      body: JSON.stringify({
+        query: `${header} {\n${batch.selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
+        variables: batch.variables,
+      }),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    },
+  );
+  const body = responseSchema.parse(await response.json());
+
+  if (body.errors?.[0] !== undefined) {
+    throw new Error(body.errors[0].message);
+  }
+
+  const resolved: Record<string, CalendarEventsRead> = {};
+
+  for (const [alias, raw] of Object.entries(
+    batchedCalendarEventsSchema.parse(body.data),
+  )) {
+    resolved[alias] = mapCalendarEventsResult(raw);
+  }
+
+  return resolved;
+}
+
+/** The ids of the columns the table shows: the link's, else the defaults. */
 export function getSelectedColumnIds(
   columns: readonly string[] | undefined,
 ): readonly string[] {
@@ -132,10 +181,7 @@ export function getSelectedColumnIds(
     : columns;
 }
 
-/**
- * Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the
- * first error the API reports.
- */
+/** Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports. */
 export async function queryApi<
   TResult,
   TVariables extends Record<string, unknown>,
@@ -163,9 +209,60 @@ export async function queryApi<
   return z.custom<TResult>().parse(body.data);
 }
 
-/**
- * Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`.
- */
+/** Reads one or more `calendarEvents` queries in a single aliased GraphQL HTTP request, coalescing microtask calls and caching answers. */
+export async function readCalendarEvents(
+  calls: readonly CalendarEventsCall[],
+): Promise<CalendarEventsRead[]> {
+  if (calls.length === 0) {
+    return [];
+  }
+
+  const resolved: Promise<CalendarEventsRead>[] = [];
+
+  for (const call of calls) {
+    const key = JSON.stringify([
+      call.filtering,
+      call.grouping,
+      call.pagination,
+      call.selection,
+      call.sorting,
+    ]);
+    let entry = CALENDAR_EVENTS_CACHE.get(key);
+
+    if (entry === undefined) {
+      const batch = (PENDING_CALENDAR_BATCH.current ??= {
+        declarations: [],
+        promise: Promise.resolve().then(flushPendingBatch),
+        selections: [],
+        variables: {},
+      });
+      const target: { key: string; promise?: Promise<CalendarEventsRead> } = {
+        key,
+      };
+
+      entry = readBatchAlias(
+        batch.promise,
+        appendBatchCall(batch, call),
+        target,
+      );
+      target.promise = entry;
+    }
+
+    keepInCache(
+      key,
+      entry,
+      Math.max(
+        calls.length,
+        PENDING_CALENDAR_BATCH.current?.selections.length ?? 0,
+      ),
+    );
+    resolved.push(entry);
+  }
+
+  return Promise.all(resolved);
+}
+
+/** Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`. */
 export function toEventFilterInput(
   node: EventFilterNode | undefined,
 ): EventFilterGroupInput | null {
@@ -195,9 +292,7 @@ export function toEventFilterInput(
   return joinInputs(node.combinator === "or" ? "OR" : "AND", groups, rules);
 }
 
-/**
- * Writes the grouping as the API's grouping input, or `null` when there is none.
- */
+/** Writes the grouping as the API's grouping input, or `null` when there is none. */
 export function toEventGroupingInput(
   grouping: readonly EventGroupLevelInput[],
 ): EventGroupingInput | null {
@@ -209,7 +304,6 @@ export function toEventGroupingInput(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const { depth, field, parent, tags } of grouping) {
-    // Written in the loop, not by a function of its own, to keep one frame off the call stack of every grouped read.
     const picked = tags ?? [];
 
     levels.push({
@@ -223,9 +317,7 @@ export function toEventGroupingInput(
   return { levels };
 }
 
-/**
- * The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown.
- */
+/** The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown. */
 export function toEventSelectInput(
   columns: readonly string[] | undefined,
   isColored: boolean,
@@ -239,47 +331,36 @@ export function toEventSelectInput(
     : { columns: chosen, tags: selected.filter((id) => !baseIds.has(id)) };
 }
 
-/**
- * Puts the date rule, the first and last local day, first among a filter's top-level rules, as the API reads the period from it.
- */
-export function withDateRule(
-  filter: EventFilterGroupInput | null | undefined,
-  days: readonly [string, string],
-): EventFilterGroupInput {
-  const date: EventFilterRuleInput = {
-    filterOperator: "BETWEEN",
-    path: [DERIVED_FIELD_IDS.date],
-    values: [...days],
-  };
+// 🔏 Private Functions
 
-  if (filter === null || filter === undefined) {
-    return { combinator: "AND", rules: [date] };
-  }
+/** Appends one aliased `calendarEvents` call to the pending microtask batch and returns its index. */
+function appendBatchCall(
+  batch: NonNullable<typeof PENDING_CALENDAR_BATCH.current>,
+  call: CalendarEventsCall,
+): number {
+  const index = batch.selections.length;
+  const args: string[] = [];
 
-  // An OR cannot hold the rule every event must meet, so it nests under an AND.
-  if (filter.combinator !== "AND") {
-    return { combinator: "AND", groups: [filter], rules: [date] };
-  }
+  for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
+    const value = call[name];
 
-  // The layout owns the period, so a date rule of the link's own is not kept: it would narrow the events beyond the range the page shows.
-  const others: EventFilterRuleInput[] = [];
+    if (value !== undefined && value !== null) {
+      const variableName = `${name}${String(index)}`;
 
-  // A loop rather than a filter callback, which would count as one more frame.
-  for (const rule of filter.rules ?? []) {
-    if (rule.path[0] !== DERIVED_FIELD_IDS.date) {
-      others.push(rule);
+      batch.declarations.push(`$${variableName}: ${graphQlType}`);
+      args.push(`${name}: $${variableName}`);
+      batch.variables[variableName] = value;
     }
   }
 
-  return { ...filter, rules: [date, ...others] };
+  batch.selections.push(
+    `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
+  );
+
+  return index;
 }
 
-// 🔏 Private Functions
-
-/**
- * Joins written groups and rules under a combinator, leaving out the list
- * that holds nothing, or answers `null` when both do.
- */
+/** Joins written groups and rules under a combinator, leaving out the empty list, or answers `null` when both are. */
 function joinInputs(
   combinator: EventFilterGroupInput["combinator"],
   groups: readonly EventFilterGroupInput[],
@@ -296,9 +377,27 @@ function joinInputs(
   };
 }
 
-/**
- * Adds what was written to a list, unless nothing was.
- */
+/** Moves a key to the end of the cache and evicts the oldest past the limit. */
+function keepInCache(
+  key: string,
+  value: Promise<CalendarEventsRead>,
+  batchLength: number,
+): void {
+  const capacity = Math.max(CACHED_READS, batchLength);
+
+  CALENDAR_EVENTS_CACHE.delete(key);
+  CALENDAR_EVENTS_CACHE.set(key, value);
+
+  for (const oldest of CALENDAR_EVENTS_CACHE.keys()) {
+    if (CALENDAR_EVENTS_CACHE.size <= capacity) {
+      break;
+    }
+
+    CALENDAR_EVENTS_CACHE.delete(oldest);
+  }
+}
+
+/** Adds what was written to a list, unless nothing was. */
 function pushWritten<TWritten>(
   list: TWritten[],
   written: null | TWritten,
@@ -308,10 +407,31 @@ function pushWritten<TWritten>(
   }
 }
 
-/**
- * Writes one rule, or answers `null` while it is not finished: a range needs
- * both its ends.
- */
+/** Extracts one alias answer from a batched `calendarEvents` response. */
+async function readBatchAlias(
+  batchPromise: Promise<Record<string, CalendarEventsRead>>,
+  index: number,
+  target: { key: string; promise?: Promise<CalendarEventsRead> },
+): Promise<CalendarEventsRead> {
+  try {
+    const batch = await batchPromise;
+    const entry = batch[`c${String(index)}`];
+
+    if (entry === undefined) {
+      throw new Error(`Missing calendarEvents result for c${String(index)}.`);
+    }
+
+    return entry;
+  } catch (error) {
+    if (CALENDAR_EVENTS_CACHE.get(target.key) === target.promise) {
+      CALENDAR_EVENTS_CACHE.delete(target.key);
+    }
+
+    throw error;
+  }
+}
+
+/** Writes one rule, or answers `null` while it is not finished: a range needs both ends. */
 function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
   const values = toRuleValues(rule.value);
   const filterOperator = Object.hasOwn(FILTER_OPERATORS, rule.operator)
@@ -336,9 +456,7 @@ function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
   };
 }
 
-/**
- * Writes the values a rule holds as text, dropping the empty ones.
- */
+/** Writes the values a rule holds as text, dropping the empty ones. */
 function toRuleValues(value: EventFilterValue | undefined): string[] {
   const items = Array.isArray(value) ? value : [value];
   const values: string[] = [];

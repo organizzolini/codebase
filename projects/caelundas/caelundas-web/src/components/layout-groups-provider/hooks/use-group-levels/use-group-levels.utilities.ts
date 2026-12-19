@@ -1,9 +1,9 @@
 import { NATURAL_COLLATOR } from "../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 import { TAG_FIELD_PREFIX } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import { CALENDAR_EVENT_COLUMNS } from "./events-api.constants";
 import {
-  countGroupLevels,
   emptyStore,
   mergeEvents,
   mergePages,
@@ -32,16 +32,25 @@ import type { KeptStore, RegisteredGroup } from "./use-group-levels.types";
 
 // 🌎 Public Functions
 
-/**
- * The depth that opens every level beneath a parent down to the first events of the last. The empty id is the top level.
- */
-export function expandDepth(levelCount: number, parentId: string): number {
-  return levelCount - countLevels(parentId) + 1;
+/** Builds an empty-side metric fallback map: 0 for every `zeroIfEmpty` slug. */
+export function createEmptyMetricMap(
+  extras: GroupLevelsQuery["extras"],
+): Map<string, null | number> {
+  const values = new Map<string, null | number>();
+
+  for (const slug of extras?.zeroIfEmpty ?? ["events"]) {
+    values.set(slug, 0);
+  }
+
+  return values;
 }
 
-/**
- * What is kept with both pages and leaf event pages added from a batch.
- */
+/** Depth opening every level beneath a parent down to the last level's first events. */
+export function expandDepth(levelCount: number, parentId: string): number {
+  return levelCount - (parentId.match(/\/\d+:/gu)?.length ?? 0) + 1;
+}
+
+/** What is kept with both pages and leaf event pages added from a batch. */
 export function keepBatch(
   previous: KeptStore,
   tree: GroupTree,
@@ -67,41 +76,29 @@ export function keepBatch(
   return { ...previous, store };
 }
 
-/**
- * What is kept with a page of a group's events added, when the events are of the tree kept; any other tree's change nothing.
- */
+/** What is kept with a page of a group's events added when it belongs to the active tree. */
 export function keepEvents(
   previous: KeptStore,
   tree: GroupTree,
   entry: Readonly<{ parent: string; read: LoadedEvents }>,
 ): KeptStore {
   return previous.tree === tree
-    ? {
-        ...previous,
-        store: mergeEvents(previous.store, entry),
-      }
+    ? { ...previous, store: mergeEvents(previous.store, entry) }
     : previous;
 }
 
-/**
- * What is kept with pages added, when the pages are of the tree kept; any other tree's change nothing.
- */
+/** What is kept with pages added when they belong to the active tree. */
 export function keepPages(
   previous: KeptStore,
   tree: GroupTree,
   pages: readonly GroupPageRead[],
 ): KeptStore {
   return previous.tree === tree
-    ? {
-        ...previous,
-        store: mergePages(previous.store, pages),
-      }
+    ? { ...previous, store: mergePages(previous.store, pages) }
     : previous;
 }
 
-/**
- * The id and level of every group a layout draws, at every level, in the order of the tree.
- */
+/** The id and level of every group a layout draws, at every level, in tree order. */
 export function listLoadedGroups(groups: readonly RegisteredGroup[]): {
   ids: string[];
   levels: number[];
@@ -120,13 +117,10 @@ export function listLoadedGroups(groups: readonly RegisteredGroup[]): {
   return { ids, levels };
 }
 
-/**
- * The ids of the groups a read opened: those that arrived with their next level or their events.
- */
+/** The ids of groups a read opened: those that arrived with their next level or events. */
 export function readOpened(pages: readonly GroupPageRead[]): string[] {
   const opened = new Set<string>();
 
-  // Loops rather than callbacks keep the call stack flat.
   for (const read of pages) {
     opened.add(read.parent);
 
@@ -142,23 +136,17 @@ export function readOpened(pages: readonly GroupPageRead[]): string[] {
   return [...opened];
 }
 
-/**
- * What a hook keeps of a tree when it starts from it: the levels and events the load read, and none for no tree.
- */
+/** Initial kept store for a tree, or an empty store when there is none. */
 export function startKept(tree: GroupTree | null, serial: number): KeptStore {
   return { serial, store: tree?.store ?? emptyStore(""), tree };
 }
 
-/**
- * A thrown value as an error.
- */
+/** A thrown value as an error. */
 export function toError(reason: unknown): Error {
   return reason instanceof Error ? reason : new Error(String(reason));
 }
 
-/**
- * Maps all wave level answers (and optional previous-period answers) into `GroupPageRead[]`.
- */
+/** Maps all wave level answers (and optional previous-period answers) into `GroupPageRead[]`. */
 export function toGroupPages(
   answers: readonly CalendarEventsRead[],
   levelSlots: readonly {
@@ -169,35 +157,34 @@ export function toGroupPages(
   query: GroupLevelsQuery,
 ): GroupPageRead[] {
   const levels: GroupPageRead[] = [];
+  const emptyValues = createEmptyMetricMap(query.extras);
 
   for (const slot of levelSlots) {
     const groupPage = answers[slot.currentIndex]?.groupPage;
 
     if (groupPage) {
-      const previousNodes = readPreviousNodes(
-        answers,
-        slot.previousIndex,
-        query.extras,
-      );
       const level = slot.parent.split("/").length - 1;
-      const previousByKey = indexPreviousValues(previousNodes);
+      const previousData = readPreviousByKey(answers, slot.previousIndex, {
+        emptyValues,
+        extras: query.extras,
+      });
       const nodes: GroupNodeRead[] = [];
 
       for (const raw of groupPage.nodes) {
         nodes.push({
           count: readEventsCount(raw.values),
           events: null,
-          hasChildren: level + 1 < countGroupLevels(query.grouping),
+          hasChildren: nodeHasChildren(raw.key, level, query),
           id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
           key: raw.key,
           label: raw.label,
           level,
           ...readColumnCountsEntry(raw.values, query.extras),
-          ...readMetricValuesEntry(raw, query.extras, previousByKey),
+          ...readMetricValuesEntry(raw, query.extras, previousData),
         });
       }
 
-      for (const previous of new Set(previousNodes)) {
+      for (const previous of new Set(previousData.nodes)) {
         const at = findInsertIndex(nodes, previous.key);
 
         if (at !== -1) {
@@ -205,8 +192,9 @@ export function toGroupPages(
             at,
             0,
             buildCompareOnlyNode(previous, {
+              emptyValues,
               extras: query.extras,
-              hasChildren: level + 1 < countGroupLevels(query.grouping),
+              hasChildren: nodeHasChildren(previous.key, level, query),
               level,
               parent: slot.parent,
             }),
@@ -228,13 +216,10 @@ export function toGroupPages(
   return levels;
 }
 
-/**
- * Each level a store holds, as the read that brought it: its parent, groups and page.
- */
+/** Each level a store holds, as the read that brought it: parent, groups and page. */
 export function toLevelReads(store: GroupLevelsStore): GroupPageRead[] {
   const reads: GroupPageRead[] = [];
 
-  // A loop rather than a callback keeps the call stack flat.
   for (const [parent, level] of store.levels) {
     reads.push({ nodes: [...level.nodes], page: level.page, parent });
   }
@@ -242,25 +227,19 @@ export function toLevelReads(store: GroupLevelsStore): GroupPageRead[] {
   return reads;
 }
 
-/**
- * The groups of a level, each with its next level as far as loaded: children are null until their level is, empty when none.
- */
+/** Groups of a level with their loaded subgroups; children are null until loaded. */
 export function toLoadedGroups(
   store: GroupLevelsStore,
   parent: string,
 ): LoadedGroup[] | null {
   const level: LoadedLevel | undefined = store.levels.get(parent);
 
-  if (level === undefined) {
-    return null;
-  }
-
-  return level.nodes.map((node) => toLoadedGroup(store, node));
+  return level === undefined
+    ? null
+    : level.nodes.map((node) => toLoadedGroup(store, node));
 }
 
-/**
- * Where each loaded level sits among its pages, by its parent's id.
- */
+/** Where each loaded level sits among its pages, by its parent's id. */
 export function toPages(store: GroupLevelsStore): Map<string, PageData> {
   const pages = new Map<string, PageData>();
 
@@ -277,14 +256,14 @@ export function toPages(store: GroupLevelsStore): Map<string, PageData> {
 function buildCompareOnlyNode(
   previous: CalendarGroupFieldsFragment,
   context: Readonly<{
+    emptyValues: ReadonlyMap<string, null | number>;
     extras: GroupLevelsQuery["extras"];
     hasChildren: boolean;
     level: number;
     parent: string;
   }>,
 ): GroupNodeRead {
-  const byMetric = new Map<string, null | number>([["events", 0]]);
-  const emptyValues = new Map<string, number>([["events", 0]]);
+  const byMetric = new Map(context.emptyValues);
 
   for (const item of previous.values) {
     byMetric.set(item.metric, item.value);
@@ -296,7 +275,7 @@ function buildCompareOnlyNode(
     values.push({
       metric,
       previous: byMetric.get(metric) ?? null,
-      value: emptyValues.get(metric) ?? null,
+      value: context.emptyValues.get(metric) ?? null,
     });
   }
 
@@ -310,13 +289,6 @@ function buildCompareOnlyNode(
     level: context.level,
     values,
   };
-}
-
-/**
- * How many levels an id names: one for each `/<n>:` segment.
- */
-function countLevels(id: string): number {
-  return id.match(/\/\d+:/gu)?.length ?? 0;
 }
 
 /** Finds natural key insertion position for a compare-only node, or -1 if already present. */
@@ -342,30 +314,27 @@ function findInsertIndex(
   return insertAt;
 }
 
-/** Indexes previous-period group metric maps by nullable key, with an empty or zero-events fallback. */
-function indexPreviousValues(
-  previousNodes: readonly CalendarGroupFieldsFragment[] | undefined,
-): {
-  byKey: Map<null | string, Map<string, null | number>>;
-  fallback: Map<string, null | number>;
-} {
-  const byKey = new Map<null | string, Map<string, null | number>>();
+/** Whether a node at `level` has a child level to open into. */
+function nodeHasChildren(
+  key: null | string,
+  level: number,
+  query: GroupLevelsQuery,
+): boolean {
+  const nextLevel = query.grouping?.levels?.[level + 1];
 
-  if (previousNodes === undefined) {
-    return { byKey, fallback: new Map() };
+  if (nextLevel === undefined) {
+    return false;
   }
 
-  for (const node of previousNodes) {
-    const values = new Map<string, null | number>([["events", 0]]);
-
-    for (const item of node.values) {
-      values.set(item.metric, item.value);
-    }
-
-    byKey.set(node.key, values);
+  if (nextLevel.field !== ALL_TAGS_FIELD) {
+    return true;
   }
 
-  return { byKey, fallback: new Map<string, null | number>([["events", 0]]) };
+  return (
+    key !== null &&
+    (query.groupableParents === undefined ||
+      query.groupableParents.includes(key))
+  );
 }
 
 /** Reads `{ columnCounts }` in the exact order of `extras.columns`, or `{}`. */
@@ -444,22 +413,45 @@ function readMetricValuesEntry(
   return { values: mapped };
 }
 
-/** Reads previous-period group nodes when comparing metrics, else undefined. */
-function readPreviousNodes(
+/** Indexes optional previous-period group metric maps and nodes for compare mode. */
+function readPreviousByKey(
   answers: readonly CalendarEventsRead[],
   previousIndex: number | undefined,
-  extras: GroupLevelsQuery["extras"],
-): readonly CalendarGroupFieldsFragment[] | undefined {
-  if (previousIndex === undefined || !extras?.metrics?.length) {
-    return undefined;
+  context: Readonly<{
+    emptyValues: ReadonlyMap<string, null | number>;
+    extras: GroupLevelsQuery["extras"];
+  }>,
+): {
+  byKey: Map<null | string, Map<string, null | number>>;
+  fallback: Map<string, null | number>;
+  nodes: readonly CalendarGroupFieldsFragment[] | undefined;
+} {
+  const byKey = new Map<null | string, Map<string, null | number>>();
+  const groupPage =
+    previousIndex === undefined ? null : answers[previousIndex]?.groupPage;
+
+  if (!groupPage || new Set(context.extras?.metrics).size === 0) {
+    return { byKey, fallback: new Map(), nodes: undefined };
   }
 
-  return answers[previousIndex]?.groupPage?.nodes;
+  for (const node of groupPage.nodes) {
+    const values = new Map(context.emptyValues);
+
+    for (const item of node.values) {
+      values.set(item.metric, item.value);
+    }
+
+    byKey.set(node.key, values);
+  }
+
+  return {
+    byKey,
+    fallback: new Map(context.emptyValues),
+    nodes: groupPage.nodes,
+  };
 }
 
-/**
- * One group with what the store holds beneath it.
- */
+/** One group with what the store holds beneath it. */
 function toLoadedGroup(
   store: GroupLevelsStore,
   node: GroupNodeRead,

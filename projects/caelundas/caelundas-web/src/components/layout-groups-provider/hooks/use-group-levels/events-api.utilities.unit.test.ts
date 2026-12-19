@@ -23,14 +23,9 @@ import {
   toEventFilterInput,
   toEventGroupingInput,
   toEventSelectInput,
-  withDateRule,
 } from "./events-api.utilities";
 
 import type { FilterOperator } from "../../../../graphql/generated/operations";
-import type {
-  EventFilterGroupInput,
-  EventFilterRuleInput,
-} from "./events-api.types";
 
 // A record over the generated type: the API's enum gaining or losing a member
 // fails to compile here until the list is brought up to date.
@@ -417,66 +412,6 @@ describe("events api", () => {
     });
   });
 
-  describe(withDateRule, () => {
-    const DAYS: [string, string] = ["2026-12-01", "2026-12-31"];
-    const DATE: EventFilterRuleInput = {
-      filterOperator: "BETWEEN",
-      path: ["date"],
-      values: [...DAYS],
-    };
-
-    it("leads a filter's rules with the layout's days, or stands alone without one", () => {
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-
-      expect(withDateRule(null, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-      expect(
-        withDateRule({ combinator: "AND", rules: [hour] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, hour] });
-    });
-
-    it("keeps no date rule of the link's own, which would narrow the events below the range the page shows", () => {
-      const link: EventFilterRuleInput = {
-        filterOperator: "BETWEEN",
-        path: ["date"],
-        values: ["2026-12-01", "2026-12-15"],
-      };
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-
-      expect(
-        withDateRule({ combinator: "AND", rules: [link, hour] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, hour] });
-      expect(
-        withDateRule({ combinator: "AND", rules: [link] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE] });
-    });
-
-    it("nests an OR beneath the AND that holds the days", () => {
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-      const or: EventFilterGroupInput = { combinator: "OR", rules: [hour] };
-
-      expect(withDateRule(or, DAYS)).toStrictEqual({
-        combinator: "AND",
-        groups: [or],
-        rules: [DATE],
-      });
-    });
-  });
-
   describe(toEventGroupingInput, () => {
     it("writes nothing for no grouping", () => {
       expect(toEventGroupingInput([])).toBeNull();
@@ -537,48 +472,6 @@ describe("events api", () => {
         expect(toEventSelectInput(["name", "tag:body"], true)).toStrictEqual({
           columns: ["name"],
         });
-      });
-    });
-  });
-
-  describe(withDateRule, () => {
-    const DATE = {
-      filterOperator: "BETWEEN",
-      path: ["date"],
-      values: ["2026-03-01", "2026-03-31"],
-    };
-    const DAYS = ["2026-03-01", "2026-03-31"] as const;
-
-    it("is the date rule alone when there is no filter", () => {
-      expect(withDateRule(null, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-    });
-
-    it("puts the date rule first among an AND's rules, and adds one to an AND with none", () => {
-      const rule: EventFilterRuleInput = {
-        filterOperator: "IS_ANY_OF",
-        path: ["tag:body"],
-        values: ["tag-sun"],
-      };
-
-      expect(
-        withDateRule({ combinator: "AND", rules: [rule] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, rule] });
-      expect(withDateRule({ combinator: "AND" }, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-    });
-
-    it("nests an OR under an AND that holds the date rule", () => {
-      const filter: EventFilterGroupInput = { combinator: "OR", rules: [] };
-
-      expect(withDateRule(filter, DAYS)).toStrictEqual({
-        combinator: "AND",
-        groups: [filter],
-        rules: [DATE],
       });
     });
   });

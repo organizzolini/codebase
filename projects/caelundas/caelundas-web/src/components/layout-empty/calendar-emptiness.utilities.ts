@@ -1,8 +1,6 @@
+import { readCalendarEvents } from "../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import {
-  readCalendarEvents,
-  toCalendarEventsInput,
-} from "../layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities";
+import { toCalendarEventsInput } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-events-api.utilities";
 import { toDays } from "../layouts/hooks/use-calendar-days/calendar-days.utilities";
 import { isMetricLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
