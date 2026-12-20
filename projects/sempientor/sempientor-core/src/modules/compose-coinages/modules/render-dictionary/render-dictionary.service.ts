@@ -55,7 +55,7 @@ export class RenderDictionaryService {
     const description =
       definition === null
         ? glosses
-            .map((gloss) => escapeMarkdown(gloss.replace(/[.\s]+$/u, "")))
+            .map((gloss) => escapeMarkdown(this.trimTrailing(gloss)))
             .join("; ")
         : escapeMarkdown(definition);
     const sense = description === "" ? "" : `: ${description}`;
@@ -85,6 +85,23 @@ export class RenderDictionaryService {
       definition.replaceAll(/\s+/gu, " ").trim(),
       ...this.derivation(parts),
     ].join("\n");
+  }
+
+  /** Strips trailing periods and whitespace in linear time. */
+  private trimTrailing(value: string): string {
+    let end = value.length;
+
+    while (end > 0) {
+      const character = value.charAt(end - 1);
+
+      if (character !== "." && !/\s/u.test(character)) {
+        break;
+      }
+
+      end -= 1;
+    }
+
+    return value.slice(0, end);
   }
 
   // 🌎 Public Methods
