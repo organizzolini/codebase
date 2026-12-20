@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.5.1](https://github.com/organizzolini/codebase/compare/v7.5.0...v7.5.1) (2026-12-20)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 reconcile absent tags against facets and prune unused view keys ([#3393](https://github.com/organizzolini/codebase/issues/3393)) ([e583f63](https://github.com/organizzolini/codebase/commit/e583f639e73e1b12cd33fb568c006e089763230c)), closes [#3392](https://github.com/organizzolini/codebase/issues/3392)
+
 ## [7.5.0](https://github.com/organizzolini/codebase/compare/v7.4.2...v7.5.0) (2026-12-20)
 
 ### ✨ Features

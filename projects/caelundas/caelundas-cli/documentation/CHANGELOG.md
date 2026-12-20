@@ -1,3 +1,9 @@
+## 0.0.51 (2026-12-20)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 reconcile absent tags against facets and prune unused view keys ([#3393](https://github.com/organizzolini/codebase/pull/3393), [#3392](https://github.com/organizzolini/codebase/issues/3392))
+
 ## 0.0.50 (2026-12-20)
 
 ### 💅 Refactors
