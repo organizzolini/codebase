@@ -121,7 +121,8 @@ export class EventFilterNumbersService {
 
         if (
           rootId !== undefined &&
-          index.primary.get(id)?.rootId === rootId &&
+          (index.primary.get(id)?.rootId === rootId ||
+            index.ancestors.get(id)?.has(rootId) === true) &&
           number !== null &&
           condition.test(number)
         ) {

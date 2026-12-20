@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { MeasureRegistryModule } from "../measure-registry/measure-registry.module";
-
 import { CatalogBuilderService } from "./catalog-builder.service";
 
 /**
@@ -10,7 +8,7 @@ import { CatalogBuilderService } from "./catalog-builder.service";
 @Module({
   controllers: [],
   exports: [CatalogBuilderService],
-  imports: [MeasureRegistryModule],
+  imports: [],
   providers: [CatalogBuilderService],
 })
 export class CatalogBuilderModule {}

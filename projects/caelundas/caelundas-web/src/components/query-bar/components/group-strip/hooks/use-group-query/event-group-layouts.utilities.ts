@@ -5,7 +5,7 @@ import {
   RECURRING_PERIODS,
 } from "./event-groups.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { LayoutName } from "../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🌎 Public Functions

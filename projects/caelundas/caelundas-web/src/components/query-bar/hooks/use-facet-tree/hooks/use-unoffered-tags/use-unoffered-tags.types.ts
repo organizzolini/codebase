@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventFilterQuery } from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { UrlSort } from "../../../../components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";

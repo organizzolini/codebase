@@ -61,7 +61,6 @@ function event(
     color: "#f43f5e",
     durationMinutes: Math.round((to.getTime() - from.getTime()) / 60_000),
     end: to,
-    groups: [],
     id,
     name: id,
     note: id,

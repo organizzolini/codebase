@@ -11,7 +11,7 @@ import { ALL_TAGS_FIELD } from "../../../use-group-query/event-groups.constants"
 
 import { useGroupStripReplace } from "./use-group-strip-replace";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const { createGroupHandlers, replaceGroupRun } = renderHook(() =>
   useGroupStripReplace(),

@@ -1,7 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { groupKey } from "../../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
 import {
   createEventGroupFields,
@@ -20,18 +19,19 @@ let FIELDS: ReturnType<typeof createEventGroupFields> = [];
 
 function event(
   tagIds: readonly string[],
-  keys: readonly string[] = [],
+  start = "2026-03-01T00:00:00Z",
   color: null | string = null,
 ): CalendarEventRecord {
+  const instant = new Date(start);
+
   return {
     color,
     durationMinutes: 0,
-    end: new Date("2026-03-01T00:00:00Z"),
-    groups: [keys.map((key) => groupKey({ key, label: key }))],
+    end: instant,
     id: "event",
     name: "Event",
     note: "",
-    start: new Date("2026-03-01T00:00:00Z"),
+    start: instant,
     tags: tagIds.map((id, depth) => ({
       depth,
       id,
@@ -188,7 +188,9 @@ describe(useColorSchemes, () => {
     };
 
     expect(scheme.colorOf(ingress)).toBe("#10b981");
-    expect(scheme.colorOf(event([], [], "#123456"))).toBeNull();
+    expect(
+      scheme.colorOf(event([], "2026-03-01T00:00:00Z", "#123456")),
+    ).toBeNull();
     expect(scheme.colorOf(event(["other"]))).toBeNull();
   });
 
@@ -222,7 +224,10 @@ describe(useColorSchemes, () => {
     const hour = createColorScheme([{ field: "hour" }], FIELDS);
 
     expect(weekday.legend.map((entry) => entry.label)).toContain("Wednesday");
-    expect(weekday.colorOf(event([], ["3"]))).toBe(weekday.legend[3]?.color);
+    // 2026-03-04 is a Wednesday (weekday 3).
+    expect(weekday.colorOf(event([], "2026-03-04T00:00:00Z"))).toBe(
+      weekday.legend[3]?.color,
+    );
     expect(hour.legend).toHaveLength(24);
   });
 
@@ -230,23 +235,26 @@ describe(useColorSchemes, () => {
     const scheme = createColorScheme([{ field: "month" }], FIELDS);
 
     expect(scheme.legend).toStrictEqual([]);
-    expect(scheme.colorOf(event([], ["2026-03"]))).toBe(
-      scheme.colorOf(event([], ["2026-03"])),
+    expect(scheme.colorOf(event([], "2026-03-01T00:00:00Z"))).toBe(
+      scheme.colorOf(event([], "2026-03-15T00:00:00Z")),
     );
-    expect(COLOR_PALETTE).toContain(scheme.colorOf(event([], ["2026-03"])));
+    expect(COLOR_PALETTE).toContain(
+      scheme.colorOf(event([], "2026-03-01T00:00:00Z")),
+    );
   });
 
-  it("reads a derived field's keys at the index of its level", () => {
+  it("falls back to a derived second level when the first tag level does not match", () => {
     const scheme = createColorScheme(
       [{ depth: 1, field: "tag:body" }, { field: "weekday" }],
       FIELDS,
     );
-    const colored = event([], ["3"]);
+    // 2026-03-04 is a Wednesday (weekday 3).
+    const sample = event([], "2026-03-04T00:00:00Z");
 
-    expect(scheme.colorOf(colored)).toBeNull();
-    expect(
-      scheme.colorOf({ ...colored, groups: [[], ...colored.groups] }),
-    ).toBe(createColorScheme([{ field: "weekday" }], FIELDS).legend[3]?.color);
+    expect(scheme.colorOf(event(["body_planet_venus"]))).toBe(COLOR_PALETTE[4]);
+    expect(scheme.colorOf(sample)).toBe(
+      createColorScheme([{ field: "weekday" }], FIELDS).legend[3]?.color,
+    );
   });
 
   it("colors the first level of a tag root when no depth is given", () => {

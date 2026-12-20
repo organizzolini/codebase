@@ -1,8 +1,8 @@
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
+  CalendarEventRecord,
   EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ColorScheme } from "./calendar-color-schemes.types";
 
 // 🏷️ Types

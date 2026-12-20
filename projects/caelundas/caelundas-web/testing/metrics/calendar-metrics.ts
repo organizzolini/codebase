@@ -1,15 +1,7 @@
-import type { EventGroupNode } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type {
-  MetricsInput,
-  MetricsQuery,
-} from "../../src/graphql/generated/operations";
+import type { MetricValueFieldsFragment } from "../../src/graphql/generated/operations";
 
 // A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1), and Alpha's first group in two more (3 and 1).
 
-/**
- * What the metrics query answers.
- */
-type Answer = MetricsQuery["metrics"];
 /**
  * A group of the tree and its share of ten events.
  */
@@ -21,11 +13,6 @@ interface Share {
   previousShare?: number;
   share: number;
 }
-
-/**
- * One metric's value in the answer.
- */
-type Value = Answer["total"][number];
 
 const FIRST_START_MILLISECONDS = Date.UTC(2026, 2, 1, 12);
 
@@ -57,24 +44,6 @@ const TREE: readonly Share[] = [
     share: 4,
   },
 ];
-
-/**
- * The tree as the nodes the group pages answer, so an open id finds its group there.
- */
-export function toMetricGroupNodes(
-  parts: readonly Share[] = TREE,
-): EventGroupNode[] {
-  return parts.map((part) => ({
-    children: toMetricGroupNodes(part.parts),
-    count: part.share,
-    events: [],
-    id: part.id,
-    key: part.id.split(":").at(-1) ?? "",
-    label: part.label,
-    level: part.id.split("/").length - 2,
-    path: [part.label],
-  }));
-}
 
 // The same tree with groups that hold no events: Void beneath Alpha, Zero, and Hollow whose subgroups are all empty, as the previous period's groups are when compared.
 const WITH_EMPTY_GROUPS: readonly Share[] = [
@@ -109,19 +78,6 @@ const WITH_COMPARE_ONLY: readonly Share[] = [
 ];
 
 /**
- * The metrics the mocked API answers for a request: the total.
- */
-export function findMetrics(input: MetricsInput): Answer {
-  return {
-    timezone: "America/New_York",
-    total: toValues(input.metrics, {
-      compare: input.compareToPrevious === true,
-      share: 10,
-    }),
-  };
-}
-
-/**
  * The parts the mocked API groups by, with the empty groups among them if asked.
  */
 export function listMetricParts(
@@ -152,7 +108,7 @@ export function toValues(
     previousShare?: number | undefined;
     share: number;
   }>,
-): Value[] {
+): MetricValueFieldsFragment[] {
   return metrics.map((metric) => toValue(metric, options));
 }
 
@@ -179,7 +135,7 @@ function toValue(
     previousShare?: number | undefined;
     share: number;
   }>,
-): Value {
+): MetricValueFieldsFragment {
   if (options.previousShare !== undefined) {
     return {
       metric,

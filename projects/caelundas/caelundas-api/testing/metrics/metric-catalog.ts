@@ -4,7 +4,6 @@ import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { MeasuresService } from "../../src/modules/metrics/modules/measures/measures.service";
 import { CatalogBuilderService } from "../../src/modules/metrics/modules/measures/modules/catalog-builder/catalog-builder.service";
-import { MeasureRegistryService } from "../../src/modules/metrics/modules/measures/modules/measure-registry/measure-registry.service";
 
 import type {
   CatalogMetric,
@@ -145,15 +144,13 @@ export function createMeasuresService(): MeasuresService {
     createMock<Repository<Measure>>(),
     createMock<Repository<Metric>>(),
     createMock<TreeRepository<MetricExpression>>(),
-    new CatalogBuilderService(new MeasureRegistryService()),
+    new CatalogBuilderService(),
   );
 }
 
 /** The catalog the migration seeds, built the way the service builds it. */
 export function createSeedCatalog(): MetricCatalog {
-  return new CatalogBuilderService(new MeasureRegistryService()).buildCatalog(
-    createSeedRows(),
-  );
+  return createMeasuresService().buildCatalog(createSeedRows());
 }
 
 /** The rows the migration seeds, as the service reads them. */

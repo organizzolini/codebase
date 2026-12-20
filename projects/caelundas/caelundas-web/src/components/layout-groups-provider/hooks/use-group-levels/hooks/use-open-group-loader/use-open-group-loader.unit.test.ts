@@ -40,6 +40,15 @@ function useLoader(
 }
 
 describe(useOpenGroupLoader, () => {
+  const makeReaders = (
+    overrides: Partial<OpenGroupLoaderInput["readers"]> = {},
+  ): OpenGroupLoaderInput["readers"] => ({
+    readEvents: vi.fn().mockResolvedValue(undefined),
+    readLevels: vi.fn().mockResolvedValue([]),
+    readOpen: vi.fn().mockResolvedValue(undefined),
+    ...overrides,
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useOpenGroupLoader({
@@ -47,10 +56,7 @@ describe(useOpenGroupLoader, () => {
         fail: vi.fn(),
         held: useGroupLevelStore(null, new Set(), undefined),
         pruneOpenGroups: vi.fn(),
-        readers: {
-          readEvents: vi.fn().mockResolvedValue(undefined),
-          readLevels: vi.fn().mockResolvedValue([]),
-        },
+        readers: makeReaders(),
       }),
     );
 
@@ -59,36 +65,32 @@ describe(useOpenGroupLoader, () => {
 
   it("reads nothing for a tree with no group open, and nothing again after a rerender", () => {
     const tree = createTree("tag:body");
-    const readLevels = vi.fn().mockResolvedValue([]);
-    const readEvents = vi.fn().mockResolvedValue(undefined);
+    const readers = makeReaders();
     const { rerender } = renderHook(() => {
       useLoader(tree, [], {
         clear: vi.fn(),
         fail: vi.fn(),
-        readers: { readEvents, readLevels },
+        readers,
       });
     });
 
     rerender();
 
-    expect(readLevels).not.toHaveBeenCalled();
-    expect(readEvents).not.toHaveBeenCalled();
+    expect(readers.readOpen).not.toHaveBeenCalled();
   });
 
   it("reads nothing without a tree, whatever is open", () => {
-    const readLevels = vi.fn().mockResolvedValue([]);
-    const readEvents = vi.fn().mockResolvedValue(undefined);
+    const readers = makeReaders();
 
     renderHook(() => {
       useLoader(null, ["/0:a"], {
         clear: vi.fn(),
         fail: vi.fn(),
-        readers: { readEvents, readLevels },
+        readers,
       });
     });
 
-    expect(readLevels).not.toHaveBeenCalled();
-    expect(readEvents).not.toHaveBeenCalled();
+    expect(readers.readOpen).not.toHaveBeenCalled();
   });
 
   describe("a failed read", () => {
@@ -113,25 +115,23 @@ describe(useOpenGroupLoader, () => {
     it("names the open group whose events it could not read", async () => {
       const error = new Error("down");
       const { fail } = load(
-        {
-          readEvents: vi.fn().mockRejectedValue(error),
-          readLevels: vi.fn().mockResolvedValue([]),
-        },
+        makeReaders({ readOpen: vi.fn().mockRejectedValue(error) }),
         ["/0:tag-venus"],
       );
 
       await waitFor(() => {
         expect(fail).toHaveBeenCalledExactlyOnceWith(error, ["/0:tag-venus"], {
-          kind: "events",
+          events: ["/0:tag-venus"],
+          kind: "open",
+          parents: [],
         });
       });
     });
 
     it("names every parent of a failed batch, with the read to repeat", async () => {
       const error = new Error("down");
-      const readLevels = vi.fn().mockRejectedValue(error);
       const { fail } = load(
-        { readEvents: vi.fn().mockResolvedValue(undefined), readLevels },
+        makeReaders({ readOpen: vi.fn().mockRejectedValue(error) }),
         ["/0:a", "/0:b"],
         BODY_SIGN,
       );
@@ -140,19 +140,38 @@ describe(useOpenGroupLoader, () => {
         expect(fail).toHaveBeenCalledExactlyOnceWith(
           error,
           expect.arrayContaining(["/0:a", "/0:b"]),
-          { depth: 1, kind: "levels", page: 1 },
+          {
+            events: [],
+            kind: "open",
+            parents: ["/0:a", "/0:b"],
+          },
+        );
+      });
+    });
+
+    it("preserves both parents and leaf events when a mixed open batch fails", async () => {
+      const error = new Error("mixed down");
+      const { fail } = load(
+        makeReaders({ readOpen: vi.fn().mockRejectedValue(error) }),
+        ["/0:a", "/0:a/1:x", "/0:b/1:y"],
+        BODY_SIGN,
+      );
+
+      await waitFor(() => {
+        expect(fail).toHaveBeenCalledExactlyOnceWith(
+          error,
+          ["/0:a", "/0:a/1:x", "/0:b/1:y"],
+          {
+            events: ["/0:a/1:x", "/0:b/1:y"],
+            kind: "open",
+            parents: ["/0:a"],
+          },
         );
       });
     });
 
     it("ends the failure of a group whose read then succeeds", async () => {
-      const { clear } = load(
-        {
-          readEvents: vi.fn().mockResolvedValue(undefined),
-          readLevels: vi.fn().mockResolvedValue([]),
-        },
-        ["/0:tag-venus"],
-      );
+      const { clear } = load(makeReaders(), ["/0:tag-venus"]);
 
       await waitFor(() => {
         expect(clear).toHaveBeenCalledWith(expect.any(String), [
@@ -162,7 +181,7 @@ describe(useOpenGroupLoader, () => {
     });
 
     it("reads a group's events again once it is closed and opened after the read failed", async () => {
-      const readEvents = vi
+      const readOpen = vi
         .fn()
         .mockRejectedValueOnce(new Error("down"))
         .mockResolvedValue(undefined);
@@ -171,93 +190,72 @@ describe(useOpenGroupLoader, () => {
           useLoader(BODY, open, {
             clear: vi.fn(),
             fail: vi.fn(),
-            readers: { readEvents, readLevels: vi.fn().mockResolvedValue([]) },
+            readers: makeReaders({ readOpen }),
           });
         },
         { initialProps: { open: ["/0:tag-venus"] } },
       );
 
       await waitFor(() => {
-        expect(readEvents).toHaveBeenCalledTimes(1);
+        expect(readOpen).toHaveBeenCalledTimes(1);
       });
       rerender({ open: [] });
       rerender({ open: ["/0:tag-venus"] });
 
       await waitFor(() => {
-        expect(readEvents).toHaveBeenCalledTimes(2);
+        expect(readOpen).toHaveBeenCalledTimes(2);
       });
     });
 
     it("reads a batch of parents again once they are closed and opened after the read failed", async () => {
-      const readLevels = vi
+      const readOpen = vi
         .fn()
         .mockRejectedValueOnce(new Error("down"))
-        .mockResolvedValue([]);
+        .mockResolvedValue(undefined);
       const { rerender } = renderHook(
         ({ open }: { open: string[] }) => {
           useLoader(BODY_SIGN, open, {
             clear: vi.fn(),
             fail: vi.fn(),
-            readers: {
-              readEvents: vi.fn().mockResolvedValue(undefined),
-              readLevels,
-            },
+            readers: makeReaders({ readOpen }),
           });
         },
         { initialProps: { open: ["/0:a"] } },
       );
 
       await waitFor(() => {
-        expect(readLevels).toHaveBeenCalledTimes(1);
+        expect(readOpen).toHaveBeenCalledTimes(1);
       });
       rerender({ open: [] });
       rerender({ open: ["/0:a"] });
 
       await waitFor(() => {
-        expect(readLevels).toHaveBeenCalledTimes(2);
+        expect(readOpen).toHaveBeenCalledTimes(2);
       });
     });
   });
 
-  describe("the open leaves", () => {
-    it("reads at most six groups' events at once, and the rest as those answer", async () => {
-      const ids = Array.from({ length: 10 }, (_, n) => `/0:g${String(n)}`);
-      const reads = { active: 0, answers: [] as (() => void)[], most: 0 };
-      const readEvents = vi.fn().mockImplementation(async () => {
-        reads.active += 1;
-        reads.most = Math.max(reads.most, reads.active);
-        await new Promise<void>((resolve) => {
-          reads.answers.push(resolve);
-        });
-        reads.active -= 1;
-      });
-      const answerOne = async (): Promise<void> => {
-        reads.answers.shift()?.();
-        await waitFor(() => {
-          expect(reads.active).toBeLessThanOrEqual(6);
-        });
-      };
-
-      const tree = createTree("tag:body");
+  describe("batched open groups", () => {
+    it("batches all missing parents and leaf events into one readOpen call", async () => {
+      const readOpen = vi.fn().mockResolvedValue(undefined);
+      const tree = createTree("tag:body", "tag:sign");
 
       renderHook(() => {
-        useLoader(tree, ids, {
+        useLoader(tree, ["/0:a", "/0:a/1:x", "/0:b/1:y"], {
           clear: vi.fn(),
           fail: vi.fn(),
-          readers: { readEvents, readLevels: vi.fn().mockResolvedValue([]) },
+          readers: makeReaders({ readOpen }),
         });
       });
 
       await waitFor(() => {
-        expect(readEvents).toHaveBeenCalledTimes(6);
+        expect(readOpen).toHaveBeenCalledTimes(1);
       });
 
-      while (readEvents.mock.calls.length < ids.length) {
-        await answerOne();
-      }
-
-      expect(reads.most).toBe(6);
-      expect(readEvents.mock.calls.map(([id]) => id)).toStrictEqual(ids);
+      expect(readOpen).toHaveBeenCalledWith({
+        events: ["/0:a/1:x", "/0:b/1:y"],
+        parents: ["/0:a"],
+      });
     });
   });
 });

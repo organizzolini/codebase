@@ -8,25 +8,24 @@ import {
   filterGroup,
   tagRule,
 } from "../../../../../testing/event-filters";
-import { DatasetDocument } from "../../../../graphql/generated/operations";
+import { TagsDocument } from "../../../../graphql/generated/operations";
 import { FILTER_OPERATORS } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
-import { DEFAULT_CAELUNDAS_API_URL, PAGES_CACHE } from "./events-api.constants";
 import {
+  CALENDAR_EVENTS_CACHE,
+  DEFAULT_CAELUNDAS_API_URL,
+} from "./events-api.constants";
+import {
+  describeDataset,
   findEventPage,
   getSelectedColumnIds,
   queryApi,
   toEventFilterInput,
   toEventGroupingInput,
   toEventSelectInput,
-  withDateRule,
 } from "./events-api.utilities";
 
-import type {
-  EventFilterGroupInput,
-  EventFilterRuleInput,
-  FilterOperator,
-} from "../../../../graphql/generated/operations";
+import type { FilterOperator } from "../../../../graphql/generated/operations";
 
 // A record over the generated type: the API's enum gaining or losing a member
 // fails to compile here until the list is brought up to date.
@@ -63,10 +62,10 @@ describe("events api", () => {
     it("calls the local default address when the build variable is empty", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { dataset: null } });
+      const stub = answer({ data: { tags: [] } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await queryApi(DatasetDocument, {});
+      await queryApi(TagsDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
@@ -77,10 +76,10 @@ describe("events api", () => {
     it("calls the address the build variable gives", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { dataset: null } });
+      const stub = answer({ data: { tags: [] } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "https://api.example.test/graphql");
 
-      await queryApi(DatasetDocument, {});
+      await queryApi(TagsDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         "https://api.example.test/graphql",
@@ -91,13 +90,11 @@ describe("events api", () => {
     it("posts the printed document to the API and returns its data", async () => {
       expect.hasAssertions();
 
-      const data = {
-        dataset: { count: 1, end: "b", start: "a", timezone: "UTC" },
-      };
+      const data = { tags: [] };
       const stub = answer({ data });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await expect(queryApi(DatasetDocument, {})).resolves.toStrictEqual(data);
+      await expect(queryApi(TagsDocument, {})).resolves.toStrictEqual(data);
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
         expect.objectContaining({ method: "POST" }),
@@ -109,7 +106,7 @@ describe("events api", () => {
 
       answer({ errors: [{ message: "no window" }] });
 
-      await expect(queryApi(DatasetDocument, {})).rejects.toThrow("no window");
+      await expect(queryApi(TagsDocument, {})).rejects.toThrow("no window");
     });
 
     describe("the page cache", () => {
@@ -123,22 +120,107 @@ describe("events api", () => {
           page: { limit: 10, page: 1 },
         };
         const failing = findEventPage(query);
-        const [key] = [...PAGES_CACHE.keys()];
+        const [key] = [...CALENDAR_EVENTS_CACHE.keys()];
         const later = Promise.resolve({
           eventPage: {
-            groups: [],
-            nodes: [],
-            pageInfo: { count: 1, limit: 10, page: 1 },
-            totalCount: 0,
+            events: [],
+            page: { count: 1, limit: 10, page: 1, total: 0 },
+          },
+          groupPage: null,
+          timezone: "UTC",
+          values: [],
+        });
+
+        CALENDAR_EVENTS_CACHE.set(key ?? "", later);
+
+        await expect(failing).rejects.toThrow("no page");
+        expect(CALENDAR_EVENTS_CACHE.get(key ?? "")).toBe(later);
+
+        CALENDAR_EVENTS_CACHE.clear();
+      });
+
+      it("throws when calendarEvents returns no eventPage for a page read", async () => {
+        expect.hasAssertions();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [],
+            },
           },
         });
 
-        PAGES_CACHE.set(key ?? "", later);
+        await expect(
+          findEventPage({
+            days: ["2026-01-01", "2026-01-31"],
+            page: { limit: 10, page: 1 },
+          }),
+        ).rejects.toThrow("Missing eventPage in calendarEvents response.");
+      });
 
-        await expect(failing).rejects.toThrow("no page");
-        expect(PAGES_CACHE.get(key ?? "")).toBe(later);
+      it("returns null from describeDataset when metrics are null or empty", async () => {
+        expect.hasAssertions();
 
-        PAGES_CACHE.clear();
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: null },
+                { metric: "first-start", previous: null, value: null },
+                { metric: "last-start", previous: null, value: null },
+                { metric: "other", previous: null, value: 1 },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: 1 },
+                { metric: "first-start", previous: null, value: null },
+                { metric: "last-start", previous: null, value: 10 },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: 1 },
+                { metric: "first-start", previous: null, value: 10 },
+                { metric: "last-start", previous: null, value: null },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
       });
     });
   });
@@ -330,66 +412,6 @@ describe("events api", () => {
     });
   });
 
-  describe(withDateRule, () => {
-    const DAYS: [string, string] = ["2026-12-01", "2026-12-31"];
-    const DATE: EventFilterRuleInput = {
-      filterOperator: "BETWEEN",
-      path: ["date"],
-      values: [...DAYS],
-    };
-
-    it("leads a filter's rules with the layout's days, or stands alone without one", () => {
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-
-      expect(withDateRule(null, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-      expect(
-        withDateRule({ combinator: "AND", rules: [hour] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, hour] });
-    });
-
-    it("keeps no date rule of the link's own, which would narrow the events below the range the page shows", () => {
-      const link: EventFilterRuleInput = {
-        filterOperator: "BETWEEN",
-        path: ["date"],
-        values: ["2026-12-01", "2026-12-15"],
-      };
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-
-      expect(
-        withDateRule({ combinator: "AND", rules: [link, hour] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, hour] });
-      expect(
-        withDateRule({ combinator: "AND", rules: [link] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE] });
-    });
-
-    it("nests an OR beneath the AND that holds the days", () => {
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-      const or: EventFilterGroupInput = { combinator: "OR", rules: [hour] };
-
-      expect(withDateRule(or, DAYS)).toStrictEqual({
-        combinator: "AND",
-        groups: [or],
-        rules: [DATE],
-      });
-    });
-  });
-
   describe(toEventGroupingInput, () => {
     it("writes nothing for no grouping", () => {
       expect(toEventGroupingInput([])).toBeNull();
@@ -450,48 +472,6 @@ describe("events api", () => {
         expect(toEventSelectInput(["name", "tag:body"], true)).toStrictEqual({
           columns: ["name"],
         });
-      });
-    });
-  });
-
-  describe(withDateRule, () => {
-    const DATE = {
-      filterOperator: "BETWEEN",
-      path: ["date"],
-      values: ["2026-03-01", "2026-03-31"],
-    };
-    const DAYS = ["2026-03-01", "2026-03-31"] as const;
-
-    it("is the date rule alone when there is no filter", () => {
-      expect(withDateRule(null, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-    });
-
-    it("puts the date rule first among an AND's rules, and adds one to an AND with none", () => {
-      const rule: EventFilterRuleInput = {
-        filterOperator: "IS_ANY_OF",
-        path: ["tag:body"],
-        values: ["tag-sun"],
-      };
-
-      expect(
-        withDateRule({ combinator: "AND", rules: [rule] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, rule] });
-      expect(withDateRule({ combinator: "AND" }, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-    });
-
-    it("nests an OR under an AND that holds the date rule", () => {
-      const filter: EventFilterGroupInput = { combinator: "OR", rules: [] };
-
-      expect(withDateRule(filter, DAYS)).toStrictEqual({
-        combinator: "AND",
-        groups: [filter],
-        rules: [DATE],
       });
     });
   });

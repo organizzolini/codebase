@@ -1,17 +1,17 @@
 import { useCallback, useMemo } from "react";
 
-import { findEventPage } from "./events-api.utilities";
 import { useGroupLevelActions } from "./hooks/use-group-level-actions/use-group-level-actions";
 import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
 import { useGroupLevelStore } from "./hooks/use-group-level-store/use-group-level-store";
+import { toGroupPagesOptions } from "./hooks/use-open-group-loader/calendar-group-reads.utilities";
 import {
-  toEventPageQuery,
-  toGroupPagesOptions,
-} from "./hooks/use-open-group-loader/calendar-group-reads.utilities";
-import { findGroupPages } from "./hooks/use-open-group-loader/group-pages-api.utilities";
+  findGroupPages,
+  readGroupBatch,
+} from "./hooks/use-open-group-loader/group-pages-api.utilities";
 import { useOpenGroupLoader } from "./hooks/use-open-group-loader/use-open-group-loader";
 import { usePruneOpenGroups } from "./hooks/use-prune-open-groups/use-prune-open-groups";
 import {
+  keepBatch,
   keepEvents,
   keepPages,
   toLoadedGroups,
@@ -47,9 +47,6 @@ export function useGroupLevels(
   );
 
   // 💪 Handlers
-  /**
-   * Keeps pages that arrived and drops open ids they no longer hold.
-   */
   const readLevels = useCallback(
     async (
       options: Readonly<{ depth: number; page: number; parents: string[] }>,
@@ -84,9 +81,6 @@ export function useGroupLevels(
     [latest, pruneOpenGroups, setKept],
   );
 
-  /**
-   * Keeps one page of a group's events.
-   */
   const readEvents = useCallback(
     async (parent: string, page = 1): Promise<void> => {
       const { key, tree: asked } = latest.current;
@@ -96,12 +90,15 @@ export function useGroupLevels(
       }
 
       try {
-        const read = await findEventPage(
-          toEventPageQuery(asked.query, { page, parent }),
-        );
+        const { events } = await readGroupBatch(asked.query, {
+          events: [{ page, parent }],
+          levels: [],
+        });
 
-        if (latest.current.key === key) {
-          setKept((previous) => keepEvents(previous, asked, { parent, read }));
+        if (latest.current.key === key && events[0] !== undefined) {
+          const [entry] = events;
+
+          setKept((previous) => keepEvents(previous, asked, entry));
         }
       } catch (error) {
         if (latest.current.key === key) {
@@ -112,10 +109,41 @@ export function useGroupLevels(
     [latest, setKept],
   );
 
-  const readers = useMemo<GroupLevelReaders>(
-    () => ({ readEvents, readLevels }),
-    [readEvents, readLevels],
+  const readOpen = useCallback(
+    async (
+      options: Readonly<{
+        events: readonly string[];
+        parents: readonly string[];
+      }>,
+    ): Promise<void> => {
+      const { key, tree: asked } = latest.current;
+
+      if (asked === null) {
+        return;
+      }
+
+      try {
+        const batch = await readGroupBatch(asked.query, {
+          events: options.events.map((parent) => ({ page: 1, parent })),
+          levels: options.parents.map((parent) => ({ page: 1, parent })),
+        });
+
+        if (latest.current.key === key) {
+          setKept((previous) => keepBatch(previous, asked, batch));
+          if (batch.levels.length > 0) {
+            pruneOpenGroups(batch.levels);
+          }
+        }
+      } catch (error) {
+        if (latest.current.key === key) {
+          throw error;
+        }
+      }
+    },
+    [latest, pruneOpenGroups, setKept],
   );
+
+  const readers: GroupLevelReaders = { readEvents, readLevels, readOpen };
   const { clear, error, expandAll, fail, loadMore, loadMoreEvents, retry } =
     useGroupLevelActions(held, readers);
 
@@ -123,13 +151,5 @@ export function useGroupLevels(
   useOpenGroupLoader({ clear, fail, held, pruneOpenGroups, readers });
 
   // 🎁 Result
-  return {
-    error,
-    expandAll,
-    groups,
-    loadMore,
-    loadMoreEvents,
-    pages,
-    retry,
-  };
+  return { error, expandAll, groups, loadMore, loadMoreEvents, pages, retry };
 }

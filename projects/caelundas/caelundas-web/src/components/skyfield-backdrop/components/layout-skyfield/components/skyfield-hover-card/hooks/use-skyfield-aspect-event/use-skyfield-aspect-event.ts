@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { EventsDocument } from "../../../../../../../../graphql/generated/operations";
-import {
-  queryApi,
-  toEventRecord,
-  withDateRule,
-} from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
+import { findEventPage } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { SKYFIELD_BODIES } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 
 import {
@@ -89,7 +84,6 @@ function buildFallbackAspectEvent(
     color: null,
     durationMinutes: 0,
     end: instant,
-    groups: [],
     id: `skyfield-aspect:${aspect.aspectSlug}:${aspect.bodyASlug}:${aspect.bodyBSlug}`,
     name: `${symbols} ${note}`.trim(),
     note,
@@ -215,16 +209,11 @@ async function readDayAspectEvents(
 
   const request = (async (): Promise<CalendarEventRecord[]> => {
     try {
-      const { events } = await queryApi(EventsDocument, {
-        filter: withDateRule(null, [day, day]),
+      const { events } = await findEventPage({
+        days: [day, day],
+        page: { limit: 500, page: 1 },
       });
-      const records: CalendarEventRecord[] = [];
-
-      for (const item of events) {
-        if (hasAspectTag(item.tags)) {
-          records.push(toEventRecord(item));
-        }
-      }
+      const records = events.filter((item) => hasAspectTag(item.tags));
 
       DAY_ASPECT_EVENTS_CACHE.set(day, records);
 

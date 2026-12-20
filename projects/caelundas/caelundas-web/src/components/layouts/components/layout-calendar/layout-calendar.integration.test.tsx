@@ -1,7 +1,12 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import {
+  isCalendarEventsDatasetCall,
+  isCalendarEventsEventPageCall,
+  readCalendarEventsOpenKeys,
+  readServedApi,
+} from "../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   createBusyEvents,
   FIXTURE_EVENTS,
@@ -89,12 +94,14 @@ describe("calendar layouts read their groups one level at a time", () => {
       0,
     );
 
-    const { eventPages, groupPages } = readServedApi().requests;
+    const { calendarEvents } = readServedApi().requests;
 
-    expect(eventPages).toHaveLength(1);
-    expect(eventPages[0]?.page).toMatchObject({ flat: true });
-    expect(groupPages).toHaveLength(1);
-    expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
+    expect(
+      calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
+    ).toHaveLength(1);
+    expect(
+      calendarEvents.find((call) => !isCalendarEventsDatasetCall(call)),
+    ).toMatchObject({ grouping: [["body"]] });
   });
 
   it("counts a day's events alone in a group that runs over several", async () => {
@@ -131,8 +138,14 @@ describe("calendar layouts read their groups one level at a time", () => {
     expect(readPills(busy)).toContain("Mars, 1 events");
     expect(readPills(busy)).toContain("Venus, 1 events");
     expect(
-      readServedApi().requests.eventPages.map(({ parent }) => parent),
-    ).toStrictEqual(expect.arrayContaining(["/0:body_planet_mercury"]));
+      readServedApi().requests.calendarEvents.some(
+        (call) =>
+          call.grouping === undefined &&
+          readCalendarEventsOpenKeys(call.filtering).includes(
+            "body_planet_mercury",
+          ),
+      ),
+    ).toBe(true);
   });
 
   it("opens a group when its pill is pressed, in its own day alone", async () => {
@@ -207,8 +220,8 @@ describe("calendar layouts read their groups one level at a time", () => {
     }, BUILDER_WAIT);
 
     expect(
-      readServedApi().requests.groupPages.filter(({ parents }) =>
-        (parents ?? []).includes("/0:aspect_simple"),
+      readServedApi().requests.calendarEvents.filter((call) =>
+        readCalendarEventsOpenKeys(call.filtering).includes("aspect_simple"),
       ),
     ).not.toHaveLength(0);
   });
@@ -224,9 +237,12 @@ describe("calendar layouts read their groups one level at a time", () => {
       ).toBeGreaterThan(0);
     }, BUILDER_WAIT);
 
-    const { eventPages } = readServedApi().requests;
+    const { calendarEvents } = readServedApi().requests;
 
-    expect(eventPages.length).toBeGreaterThan(0);
+    expect(
+      calendarEvents.filter((call) => isCalendarEventsEventPageCall(call))
+        .length,
+    ).toBeGreaterThan(0);
   });
 
   it("still draws a week's timed events in the hour grid with every group closed, each at its own time", async () => {
@@ -364,8 +380,6 @@ describe("calendar layouts read their groups one level at a time", () => {
           new Set(["Mercury, 1 events"]),
         );
       }, BUILDER_WAIT);
-
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
     });
 
     it("opens a pill to the events it has loaded, without reading again", async () => {
@@ -374,13 +388,15 @@ describe("calendar layouts read their groups one level at a time", () => {
       );
 
       const row = await screen.findByTestId("calendar-all-day");
-      const pages = readServedApi().requests.eventPages.length;
 
       await waitFor(() => {
         expect(
           within(row).getAllByTestId("calendar-group-pill"),
         ).not.toHaveLength(0);
       }, BUILDER_WAIT);
+
+      const callsBefore = readServedApi().requests.calendarEvents.length;
+
       fireEvent.click(first(within(row).getAllByTestId("calendar-group-pill")));
 
       await waitFor(() => {
@@ -389,10 +405,7 @@ describe("calendar layouts read their groups one level at a time", () => {
         ).not.toHaveLength(0);
       }, BUILDER_WAIT);
 
-      expect(readServedApi().requests.eventPages.length).toBeGreaterThanOrEqual(
-        pages,
-      );
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(callsBefore);
     });
 
     it("opens every group on entering Expanded, and closes every one on leaving it", async () => {
@@ -474,7 +487,7 @@ describe("calendar layouts read their groups one level at a time", () => {
   });
 
   describe("the hour grid's groups", () => {
-    it("names the events with no key at the first level as the table does, not Other", async () => {
+    it("names the events with no key at the first level as Other", async () => {
       await renderCalendarRoute(
         `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
         {
@@ -492,7 +505,7 @@ describe("calendar layouts read their groups one level at a time", () => {
           screen
             .getAllByTestId("calendar-group-block-label")
             .map((label) => label.textContent),
-        ).toStrictEqual([expect.stringContaining("No Body")]);
+        ).toStrictEqual([expect.stringContaining("Other")]);
       }, BUILDER_WAIT);
     });
 

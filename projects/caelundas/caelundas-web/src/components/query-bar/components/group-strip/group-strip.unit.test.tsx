@@ -24,7 +24,7 @@ import { LAYOUT_NAMES } from "../layout-strip/hooks/use-layout-parameters/layout
 
 import { GroupStrip } from "./group-strip";
 
-import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip/query-strip.types";

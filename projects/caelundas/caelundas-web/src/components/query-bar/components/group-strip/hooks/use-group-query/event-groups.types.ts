@@ -1,9 +1,7 @@
-import type {
-  EventGroupLevelInput,
-  FacetValueFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+import type { FacetValueFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
+  EventGroupLevelInput,
   TagMenuFlag,
 } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventFilterOption } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
@@ -186,4 +184,35 @@ export interface TagSummary {
    * The picked tags' names, in tree order.
    */
   names: readonly string[];
+}
+
+/**
+ * Client tag hierarchy: direct children, ancestors, and display labels.
+ */
+export interface TagTree {
+  ancestors: ReadonlyMap<string, ReadonlySet<string>>;
+  nodes: ReadonlyMap<string, TagTreeNode>;
+}
+
+/**
+ * One tag node: label, primary path, all paths, rank, and children.
+ */
+export interface TagTreeNode {
+  children: readonly string[];
+  key: string;
+  label: string;
+  path: string;
+  paths: readonly string[];
+  places: readonly TagTreePlace[];
+  rank: string;
+}
+
+/**
+ * One place a tag sits in the hierarchy, under its root.
+ */
+export interface TagTreePlace {
+  depth: number;
+  path: string;
+  rank: string;
+  root: string;
 }

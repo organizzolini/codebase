@@ -7,6 +7,11 @@ import type { UseGroupLevelStoreResult } from "../../../use-group-level-store/us
  */
 export type FailedRead =
   | { depth: number; kind: "levels"; page: number }
+  | {
+      events: readonly string[];
+      kind: "open";
+      parents: readonly string[];
+    }
   | { kind: "events" | "page" };
 
 /**
@@ -25,6 +30,12 @@ export interface GroupLevelFailure {
 export interface GroupLevelRetries {
   loadMore: (parent: string) => Promise<void>;
   loadMoreEvents: (parent: string) => Promise<void>;
+  readOpen: (
+    options: Readonly<{
+      events: readonly string[];
+      parents: readonly string[];
+    }>,
+  ) => Promise<void>;
   readParents: (
     parents: readonly string[],
     depth: number,

@@ -14,16 +14,21 @@ vi.setConfig({ testTimeout: 30_000 });
 /**
  * The pills of open events whose text holds a name, opening each closed group pill as groups load.
  */
-async function findPills(name: string): Promise<HTMLElement[]> {
+async function findPills(
+  name: string,
+  scope: HTMLElement = document.body,
+): Promise<HTMLElement[]> {
   return waitFor(
     () => {
-      for (const pill of screen.queryAllByTestId("calendar-group-pill")) {
+      for (const pill of within(scope).queryAllByTestId(
+        "calendar-group-pill",
+      )) {
         if (pill.getAttribute("aria-expanded") === "false") {
           fireEvent.click(pill);
         }
       }
 
-      const items = screen
+      const items = within(scope)
         .queryAllByTestId("calendar-group-list")
         .flatMap((list) => [...list.querySelectorAll("li")])
         .filter(
@@ -110,7 +115,10 @@ describe("the event menu on every surface", () => {
   it("opens from the pill of an event in a month cell", async () => {
     await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
 
-    const [pill] = await findPills("Mars Conjunct Venus");
+    const [pill] = await findPills(
+      "Mars Conjunct Venus",
+      await findDayCell("2026-03-04"),
+    );
 
     rightClick(pill);
 
@@ -137,7 +145,7 @@ describe("the event menu on every surface", () => {
       }
     }
 
-    const [pill] = await findPills("Busy Event");
+    const [pill] = await findPills("Busy Event", cell);
 
     rightClick(pill);
 

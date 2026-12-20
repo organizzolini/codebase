@@ -20,11 +20,11 @@ import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorin
 import { useToolbarFilters } from "./hooks/use-toolbar-filters/use-toolbar-filters";
 import { useToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation";
 
+import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type {
+  CalendarEventRecord,
   EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { LoadedMetrics } from "../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
 import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";

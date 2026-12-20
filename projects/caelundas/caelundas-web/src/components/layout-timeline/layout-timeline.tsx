@@ -23,8 +23,10 @@ import {
   TREE_PANE_FIT,
 } from "./layout-timeline.constants";
 
-import type { EventGroupLevelInput } from "../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type {
+  CalendarEventRecord,
+  EventGroupLevelInput,
+} from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { ToolbarNavigation } from "../layouts/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineScale } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";

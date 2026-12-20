@@ -16,7 +16,6 @@ function event(
     color: null,
     durationMinutes: 0,
     end: new Date(end),
-    groups: [],
     id,
     name,
     note: "",

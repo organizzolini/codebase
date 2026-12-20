@@ -5,6 +5,7 @@ import { useGroupLevels } from "../../../layout-groups-provider/hooks/use-group-
 import { useLayoutOpen } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { createTagTree } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
@@ -69,6 +70,7 @@ export function LayoutCalendar(
     groups: levels.groups,
   });
   const { fields, groups } = shared;
+  const tags = useMemo(() => createTagTree(fields), [fields]);
   // The week and day read no groups: theirs are made from the events they draw.
   const drawn = useMemo(
     () =>
@@ -91,6 +93,7 @@ export function LayoutCalendar(
     ...properties,
     fields,
     opening: shared,
+    tags,
   });
 
   // 🏗 Setup

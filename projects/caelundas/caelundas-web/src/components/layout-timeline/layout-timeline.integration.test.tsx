@@ -2,7 +2,11 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  readRequestedDays,
+  isCalendarEventsDatasetCall,
+  isCalendarEventsEventPageCall,
+  isCalendarEventsGroupCall,
+  readCalendarEventsDays,
+  readCalendarEventsOpenKeys,
   readServedApi,
 } from "../../../testing/calendar/calendar-api/calendar-api";
 import {
@@ -180,7 +184,7 @@ describe("calendar timeline", () => {
       "Mars1",
       "",
       "Venus1",
-      "No Aspect3",
+      "Other3",
     ]);
   });
 
@@ -204,7 +208,7 @@ describe("calendar timeline", () => {
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
       "Simple1",
-      "No Aspect3",
+      "Other3",
     ]);
     expect(simple.getAttribute("aria-expanded")).toBe("false");
 
@@ -225,7 +229,7 @@ describe("calendar timeline", () => {
       await screen.findByRole("menuitem", { name: "Expand all" }),
     );
 
-    await expect(findTimelineRows()).resolves.toContain("No Aspect3");
+    await expect(findTimelineRows()).resolves.toContain("Other3");
 
     await waitFor(async () => {
       await expect(findTimelineRows()).resolves.toContain("Mars1");
@@ -239,7 +243,7 @@ describe("calendar timeline", () => {
     await waitFor(async () => {
       await expect(findTimelineRows()).resolves.toStrictEqual([
         "Simple1",
-        "No Aspect3",
+        "Other3",
       ]);
     }, BUILDER_WAIT);
   });
@@ -276,7 +280,9 @@ describe("calendar timeline", () => {
 
     await waitFor(() => {
       expect(
-        api.requests.groupPages.map(({ filter }) => readRequestedDays(filter)),
+        api.requests.calendarEvents
+          .filter(isCalendarEventsGroupCall)
+          .map(({ filtering }) => readCalendarEventsDays(filtering)),
       ).toStrictEqual([[expected.first, expected.last]]);
     });
   });
@@ -289,14 +295,16 @@ describe("calendar timeline", () => {
 
       await expect(findTimelineRows()).resolves.toStrictEqual(["Direction4"]);
 
-      const { eventPages, groupPages } = readServedApi().requests;
+      const { calendarEvents } = readServedApi().requests;
+      const layoutCalls = calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
       expect(
         screen.queryAllByRole("button", { name: /^Mercury/u }),
       ).toHaveLength(0);
-      expect(eventPages).toHaveLength(0);
-      expect(groupPages).toHaveLength(1);
-      expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
+      expect(layoutCalls).toHaveLength(1);
+      expect(layoutCalls[0]?.grouping).toStrictEqual([["planetary"]]);
     });
 
     it("draws a leaf's events once it is opened, from its own page", async () => {
@@ -319,11 +327,16 @@ describe("calendar timeline", () => {
       await screen.findByRole("button", { name: /^Mercury Retrograde/u });
 
       expect(
-        readServedApi().requests.eventPages.map(({ parent }) => parent),
-      ).toStrictEqual(["/0:planetary_direction"]);
+        readServedApi()
+          .requests.calendarEvents.filter(
+            (call) =>
+              !isCalendarEventsDatasetCall(call) && call.grouping === undefined,
+          )
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
+      ).toStrictEqual([["planetary_direction"]]);
     });
 
-    it("reads every level beneath the top in one request on a pill's Expand all", async () => {
+    it("reads every level beneath the top in batched requests on a pill's Expand all", async () => {
       await renderCalendarRoute(
         `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
       );
@@ -341,10 +354,14 @@ describe("calendar timeline", () => {
       }, BUILDER_WAIT);
 
       expect(
-        readServedApi().requests.groupPages.filter(
-          (read) => (read.depth ?? 0) > 1,
+        readServedApi().requests.calendarEvents.some(
+          (call) =>
+            call.grouping === undefined &&
+            readCalendarEventsOpenKeys(call.filtering).includes(
+              "aspect_simple",
+            ),
         ),
-      ).toMatchObject([{ depth: 3, parents: [] }]);
+      ).toBe(true);
     });
 
     it("draws no bar of a leaf once it is closed again, though its events were read", async () => {
@@ -414,7 +431,7 @@ describe("calendar timeline", () => {
 
       await findTimelineRows();
 
-      const before = readServedApi().requests.groupPages.length;
+      const before = readServedApi().requests.calendarEvents.length;
       let skeletons = 0;
       const watch = new MutationObserver(() => {
         if (
@@ -433,7 +450,7 @@ describe("calendar timeline", () => {
       });
       await pickTimelineScale("Week");
       await waitFor(() => {
-        expect(readServedApi().requests.groupPages.length).toBeGreaterThan(
+        expect(readServedApi().requests.calendarEvents.length).toBeGreaterThan(
           before,
         );
       });
@@ -472,8 +489,11 @@ describe("calendar timeline", () => {
 
       await screen.findByRole("button", { name: /^Mercury Retrograde/u });
 
-      expect(readServedApi().requests.groupPages).toHaveLength(0);
-      expect(readServedApi().requests.eventPages).toHaveLength(1);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ),
+      ).toHaveLength(1);
     });
   });
 
@@ -485,7 +505,9 @@ describe("calendar timeline", () => {
 
     await waitFor(() => {
       expect(
-        api.requests.groupPages.map(({ filter }) => readRequestedDays(filter)),
+        api.requests.calendarEvents
+          .filter((call) => !isCalendarEventsDatasetCall(call))
+          .map(({ filtering }) => readCalendarEventsDays(filtering)),
       ).toStrictEqual([["2026-02-28", "2026-04-01"]]);
     });
   });
@@ -639,7 +661,7 @@ describe("calendar timeline", () => {
       "Conjunct1",
       "",
       "Square1",
-      "No Aspect4",
+      "Other4",
     ]);
   });
 

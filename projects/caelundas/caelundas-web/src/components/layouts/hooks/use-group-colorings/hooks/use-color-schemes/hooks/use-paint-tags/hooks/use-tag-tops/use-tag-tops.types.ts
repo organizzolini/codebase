@@ -1,4 +1,4 @@
-import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { TagNode } from "../../../../../../calendar-color-schemes.types";
 

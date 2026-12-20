@@ -161,12 +161,12 @@ describe(FilterableService, () => {
     ]);
   });
 
-  it("drops silently what the flag keeps out of the filter, matching by tag key", async () => {
+  it("rejects a rule naming a tag with neither isFilterable nor isGroupable, naming its key and the flags", async () => {
     expect.hasAssertions();
 
     const { index, service } = await build([
       {
-        flags: { isFilterable: false },
+        flags: { isFilterable: false, isGroupable: false },
         id: "0199b1a0-0000-7000-8000-000000000001",
         key: "no_filter",
         name: "Hidden",
@@ -178,7 +178,7 @@ describe(FilterableService, () => {
       },
     ]);
 
-    expect(
+    expect(() =>
       service.sanitize(
         {
           combinator: "and",
@@ -192,14 +192,234 @@ describe(FilterableService, () => {
         },
         index,
       ),
+    ).toThrow(/no_filter.*isFilterable.*isGroupable/u);
+  });
+
+  it("rejects a tag number rule naming a blocked root tag, while keeping tag-list rules for permitted children under a blocked root", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        flags: { isFilterable: false, isGroupable: false },
+        id: "0199b1a0-0000-7000-8000-000000000004",
+        key: "harmonic",
+        name: "Harmonic",
+      },
+      {
+        children: [
+          {
+            flags: { isFilterable: false, isGroupable: true },
+            id: "0199b1a0-0000-7000-8000-000000000006",
+            key: "group_child",
+            name: "GroupChild",
+          },
+        ],
+        flags: { isFilterable: false, isGroupable: false },
+        id: "0199b1a0-0000-7000-8000-000000000005",
+        key: "blocked_root",
+        name: "BlockedRoot",
+      },
+      {
+        flags: { isFilterable: false, isGroupable: true },
+        id: "0199b1a0-0000-7000-8000-000000000007",
+        key: "group_harmonic",
+        name: "GroupHarmonic",
+      },
+    ]);
+
+    expect(() =>
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "gt",
+              path: ["tag:harmonic"],
+              values: ["6"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toThrow(/harmonic.*isFilterable.*isGroupable/u);
+
+    expect(() =>
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "gt",
+              path: ["harmonic"],
+              values: ["6"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toThrow(/harmonic.*isFilterable.*isGroupable/u);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: ["tag:blocked_root"],
+              values: ["group_child"],
+            },
+            {
+              filterOperator: "gt",
+              path: ["tag:group_harmonic"],
+              values: ["6"],
+            },
+            {
+              filterOperator: "between",
+              path: ["tag:unknown_root"],
+              values: ["1", "6"],
+            },
+          ],
+        },
+        index,
+      ),
     ).toStrictEqual({
       combinator: "and",
       groups: [],
       rules: [
         {
-          filterOperator: "is_any_of",
+          filterOperator: "has_any_of",
+          path: ["tag:blocked_root"],
+          values: ["group_child"],
+        },
+        {
+          filterOperator: "gt",
+          path: ["tag:group_harmonic"],
+          values: ["6"],
+        },
+        {
+          filterOperator: "between",
+          path: ["tag:unknown_root"],
+          values: ["1", "6"],
+        },
+      ],
+    });
+  });
+
+  it("splits a multi-branch is_any_of rule inside a nested group and preserves negated", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          {
+            children: [
+              { id: "aries", key: "sign_zodiac_aries", name: "Aries" },
+            ],
+            id: "zodiac",
+            key: "sign_zodiac",
+            name: "Zodiac",
+          },
+          {
+            children: [{ id: "full", key: "sign_transit_full", name: "Full" }],
+            id: "transit",
+            key: "sign_transit",
+            name: "Transit",
+          },
+        ],
+        id: "sign",
+        key: "sign",
+        name: "Sign",
+      },
+    ]);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          groups: [
+            {
+              combinator: "or",
+              rules: [
+                {
+                  filterOperator: "is_any_of",
+                  negated: false,
+                  path: ["tag:sign"],
+                  values: ["sign_zodiac_aries", "sign_transit_full"],
+                },
+              ],
+            },
+          ],
+          rules: [],
+        },
+        index,
+      ),
+    ).toStrictEqual({
+      combinator: "and",
+      groups: [
+        {
+          combinator: "or",
+          groups: [
+            {
+              combinator: "and",
+              groups: [],
+              rules: [
+                {
+                  filterOperator: "is_any_of",
+                  negated: false,
+                  path: ["tag:sign"],
+                  values: ["sign_zodiac_aries"],
+                },
+                {
+                  filterOperator: "is_any_of",
+                  negated: false,
+                  path: ["tag:sign"],
+                  values: ["sign_transit_full"],
+                },
+              ],
+            },
+          ],
+          rules: [],
+        },
+      ],
+      rules: [],
+    });
+  });
+
+  it("passes through a rule naming a groupable, non-filterable tag unchanged", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        flags: { isFilterable: false, isGroupable: true },
+        id: "0199b1a0-0000-7000-8000-000000000003",
+        key: "group_only",
+        name: "GroupOnly",
+      },
+    ]);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: ["tag:root"],
+              values: ["group_only"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toStrictEqual({
+      combinator: "and",
+      groups: [],
+      rules: [
+        {
+          filterOperator: "has_any_of",
           path: ["tag:root"],
-          values: ["kept_key"],
+          values: ["group_only"],
         },
       ],
     });
@@ -503,5 +723,78 @@ describe(FilterableService, () => {
         values: ["sign_zodiac_aries", "sign_zodiac_leo"],
       },
     ]);
+  });
+
+  it("accepts time keys and period roots while rejecting blocked real tags on an empty path", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        flags: { isFilterable: false, isGroupable: false },
+        id: "0199b1a0-0000-7000-8000-000000000099",
+        key: "no_filter",
+        name: "Hidden",
+      },
+    ]);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: [],
+              values: [
+                "month_2026_03",
+                "end_month_2026_03",
+                "during_month_2026_03",
+              ],
+            },
+            {
+              filterOperator: "has_any_of",
+              path: ["month"],
+              values: ["month_2026_03"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toStrictEqual({
+      combinator: "and",
+      groups: [],
+      rules: [
+        {
+          filterOperator: "has_any_of",
+          path: [],
+          values: [
+            "month_2026_03",
+            "end_month_2026_03",
+            "during_month_2026_03",
+          ],
+        },
+        {
+          filterOperator: "has_any_of",
+          path: ["month"],
+          values: ["month_2026_03"],
+        },
+      ],
+    });
+
+    expect(() =>
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              filterOperator: "has_any_of",
+              path: [],
+              values: ["no_filter"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toThrow(/no_filter.*isFilterable.*isGroupable/u);
   });
 });

@@ -9,7 +9,6 @@ const RECORD: CalendarEventRecord = {
   color: null,
   durationMinutes: 600,
   end: new Date("2026-03-03T20:00:00.000Z"),
-  groups: [],
   id: "event-moon-in-sagittarius",
   name: "Moon in Sagittarius",
   note: "",

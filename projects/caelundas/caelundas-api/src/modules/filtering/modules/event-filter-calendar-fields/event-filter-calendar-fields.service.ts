@@ -9,18 +9,27 @@ import {
   HOURS,
   WEEKDAYS,
 } from "./event-filter-calendar-fields.constants";
+import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 
-import type { EventFilterRule, EventPredicate } from "../../filtering.types";
+import type {
+  DateRange,
+  EventFilterRule,
+  EventPredicate,
+  ParsedTimeKey,
+} from "../../filtering.types";
 
 /**
- * Turns a rule on a field an event's own columns give, the date, weekday,
- * hour, duration, temporality and text, into a test of an event.
+ * Turns a rule on a field an event's own columns give, or on time-period
+ * tag keys, into a test of an event.
  */
 @Injectable()
 export class EventFilterCalendarFieldsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly valuesService: EventFilterValuesService) {}
+  constructor(
+    private readonly timeKeysService: EventFilterTimeKeysService,
+    private readonly valuesService: EventFilterValuesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -28,9 +37,7 @@ export class EventFilterCalendarFieldsService {
 
   // 🔏 Private Methods
 
-  /**
-   * Keeps a test, or its opposite for the operators that negate it.
-   */
+  /** Keeps a test, or its opposite for the operators that negate it. */
   private choose(
     operator: string,
     names: Readonly<{ negative: string; positive: string }>,
@@ -43,33 +50,27 @@ export class EventFilterCalendarFieldsService {
     return operator === names.negative ? (event) => !test(event) : null;
   }
 
-  /**
-   * A range of local days the event overlaps, as a test of an event.
-   */
+  /** A range of local days the event overlaps, as a test of an event. */
   private compileDateRule(
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
     const range = this.valuesService.readDateRange(values);
 
-    if (range === null) {
-      return null;
-    }
-
-    return this.choose(
-      operator,
-      {
-        negative: CALENDAR_OPERATORS.notBetween,
-        positive: CALENDAR_OPERATORS.between,
-      },
-      (event) =>
-        event.endLocalDay >= range[0] && event.startLocalDay <= range[1],
-    );
+    return range === null
+      ? null
+      : this.choose(
+          operator,
+          {
+            negative: CALENDAR_OPERATORS.notBetween,
+            positive: CALENDAR_OPERATORS.between,
+          },
+          (event) =>
+            event.endLocalDay >= range[0] && event.startLocalDay <= range[1],
+        );
   }
 
-  /**
-   * The picked duration buckets, as a test of an event's whole minutes.
-   */
+  /** The picked duration buckets, as a test of an event's whole minutes. */
   private compileDurationRule(
     operator: string,
     values: readonly string[],
@@ -79,75 +80,45 @@ export class EventFilterCalendarFieldsService {
       bucketValues.includes(bucket.value),
     );
 
-    if (picked.length === 0) {
-      return null;
-    }
-
-    return this.choose(
-      operator,
-      {
-        negative: CALENDAR_OPERATORS.isNoneOf,
-        positive: CALENDAR_OPERATORS.isAnyOf,
-      },
-      (event) =>
-        picked.some(
-          (bucket) =>
-            event.durationMinutes >= bucket.minimum &&
-            event.durationMinutes <= bucket.maximum,
-        ),
-    );
+    return picked.length === 0
+      ? null
+      : this.choose(
+          operator,
+          {
+            negative: CALENDAR_OPERATORS.isNoneOf,
+            positive: CALENDAR_OPERATORS.isAnyOf,
+          },
+          (event) =>
+            picked.some(
+              (bucket) =>
+                event.durationMinutes >= bucket.minimum &&
+                event.durationMinutes <= bucket.maximum,
+            ),
+        );
   }
 
-  /**
-   * A range of hours the event starts in, as a test of an event.
-   */
+  /** A range of hours the event starts in, as a test of an event. */
   private compileHourRule(
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
     const range = this.valuesService.readIntegerRange(values, HOURS);
 
-    if (range === null) {
-      return null;
-    }
-
-    return this.choose(
-      operator,
-      {
-        negative: CALENDAR_OPERATORS.notBetween,
-        positive: CALENDAR_OPERATORS.between,
-      },
-      (event) =>
-        event.startLocalHour >= range[0] && event.startLocalHour <= range[1],
-    );
+    return range === null
+      ? null
+      : this.choose(
+          operator,
+          {
+            negative: CALENDAR_OPERATORS.notBetween,
+            positive: CALENDAR_OPERATORS.between,
+          },
+          (event) =>
+            event.startLocalHour >= range[0] &&
+            event.startLocalHour <= range[1],
+        );
   }
 
-  /**
-   * The picked temporalities, as a test of an event.
-   */
-  private compileTemporalityRule(
-    operator: string,
-    values: readonly string[],
-  ): EventPredicate | null {
-    const temporalities = this.valuesService.readTexts(values);
-
-    if (temporalities.length === 0) {
-      return null;
-    }
-
-    return this.choose(
-      operator,
-      {
-        negative: CALENDAR_OPERATORS.isNoneOf,
-        positive: CALENDAR_OPERATORS.isAnyOf,
-      },
-      (event) => temporalities.includes(event.temporality),
-    );
-  }
-
-  /**
-   * Text found in an event's name or note, whatever its case.
-   */
+  /** Text found in an event's name or note, whatever its case. */
   private compileTextRule(
     operator: string,
     values: readonly string[],
@@ -172,66 +143,76 @@ export class EventFilterCalendarFieldsService {
     );
   }
 
-  /**
-   * The picked weekdays, from Sunday as 0, as a test of an event's start day.
-   */
+  /** The picked weekdays, from Sunday as 0, as a test of an event's start day. */
   private compileWeekdayRule(
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
     const weekdays = this.valuesService.readIntegers(values, WEEKDAYS);
 
-    if (weekdays.length === 0) {
-      return null;
-    }
-
-    return this.choose(
-      operator,
-      {
-        negative: CALENDAR_OPERATORS.isNoneOf,
-        positive: CALENDAR_OPERATORS.isAnyOf,
-      },
-      (event) => weekdays.includes(this.readWeekday(event.startLocalDay)),
-    );
-  }
-
-  /**
-   * The weekday of a YYYY-MM-DD day, Sunday being 0.
-   */
-  private readWeekday(day: string): number {
-    return new Date(`${day}T00:00:00Z`).getUTCDay();
+    return weekdays.length === 0
+      ? null
+      : this.choose(
+          operator,
+          {
+            negative: CALENDAR_OPERATORS.isNoneOf,
+            positive: CALENDAR_OPERATORS.isAnyOf,
+          },
+          (event) =>
+            weekdays.includes(
+              new Date(`${event.startLocalDay}T00:00:00Z`).getUTCDay(),
+            ),
+        );
   }
 
   // 🌎 Public Methods
 
-  /**
-   * A rule on a derived field as a test of an event, or none when the rule is unfinished.
-   */
+  /** A rule on a derived field as a test of an event, or none when the rule is unfinished. */
   public compileCalendarRule(rule: EventFilterRule): EventPredicate | null {
     const { operator, values } = rule;
+    const fieldId = rule.path.join(".");
 
-    switch (rule.path.join(".")) {
-      case CALENDAR_FIELD_IDS.date: {
-        return this.compileDateRule(operator, values);
-      }
-      case CALENDAR_FIELD_IDS.duration: {
-        return this.compileDurationRule(operator, values);
-      }
-      case CALENDAR_FIELD_IDS.hour: {
-        return this.compileHourRule(operator, values);
-      }
-      case CALENDAR_FIELD_IDS.temporality: {
-        return this.compileTemporalityRule(operator, values);
-      }
-      case CALENDAR_FIELD_IDS.text: {
-        return this.compileTextRule(operator, values);
-      }
-      case CALENDAR_FIELD_IDS.weekday: {
-        return this.compileWeekdayRule(operator, values);
-      }
-      default: {
-        return null;
+    if (this.timeKeysService.isTimePeriod(fieldId)) {
+      const compiled = this.timeKeysService.compileTimeRule(operator, values);
+
+      if (compiled !== null) {
+        return compiled;
       }
     }
+
+    const compilers: Partial<
+      Record<
+        string,
+        (op: string, list: readonly string[]) => EventPredicate | null
+      >
+    > = {
+      [CALENDAR_FIELD_IDS.date]: (op, list) => this.compileDateRule(op, list),
+      [CALENDAR_FIELD_IDS.duration]: (op, list) =>
+        this.compileDurationRule(op, list),
+      [CALENDAR_FIELD_IDS.hour]: (op, list) => this.compileHourRule(op, list),
+      [CALENDAR_FIELD_IDS.text]: (op, list) => this.compileTextRule(op, list),
+      [CALENDAR_FIELD_IDS.weekday]: (op, list) =>
+        this.compileWeekdayRule(op, list),
+    };
+
+    return compilers[fieldId]?.(operator, values) ?? null;
+  }
+
+  /** Turns one time key or bare time period id into a test of an event, or null. */
+  public compileTimeKey(key: string): EventPredicate | null {
+    return this.timeKeysService.compileTimeKey(key);
+  }
+
+  /** Parses a time key (`<period>_<value>`, `end_<period>_<value>`, `during_<period>_<value>`), or null. */
+  public parseTimeKey(key: string): null | ParsedTimeKey {
+    return this.timeKeysService.parseTimeKey(key);
+  }
+
+  /** The bounding local days of a positive time-key rule, or null when it does not bound dates. */
+  public readTimeKeyDateRange(
+    rule: EventFilterRule,
+    duringOnly = false,
+  ): DateRange | null {
+    return this.timeKeysService.readTimeKeyDateRange(rule, duringOnly);
   }
 }

@@ -8,7 +8,7 @@ import type { LevelPainter } from "../../../../calendar-color-schemes.types";
  */
 export interface UsePaintValuesResult {
   /**
-   * Colors a derived field by value, reading the keys.
+   * Colors a derived field by value, computing keys on the client.
    */
-  paintValues: (field: EventGroupField, index: number) => LevelPainter;
+  paintValues: (field: EventGroupField) => LevelPainter;
 }

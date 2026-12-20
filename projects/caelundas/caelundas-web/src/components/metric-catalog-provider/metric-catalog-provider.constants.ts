@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { MetricCatalogQuery } from "../../graphql/generated/operations";
+import type { MetricsQuery } from "../../graphql/generated/operations";
 import type { UseMetricCatalogResult } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { MetricCatalog } from "../layouts/components/layout-database-metrics/layout-database-metrics.types";
 
@@ -11,7 +11,7 @@ import type { MetricCatalog } from "../layouts/components/layout-database-metric
 /**
  * The catalog's answer, kept so it is asked for once.
  */
-export const CATALOG_CACHE = new Map<string, Promise<MetricCatalogQuery>>();
+export const CATALOG_CACHE = new Map<string, Promise<MetricsQuery>>();
 
 /**
  * The key the catalog is kept under.

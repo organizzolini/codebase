@@ -2,6 +2,9 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  isCalendarEventsDatasetCall,
+  isCalendarEventsEventPageCall,
+  readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
@@ -140,11 +143,15 @@ describe("table layout", () => {
     await within(table).findAllByRole("button", { expanded: false });
 
     expect(table.getAttribute("aria-busy")).toBeNull();
-    expect(readServedApi().requests.groupPages).toHaveLength(1);
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      ),
+    ).toHaveLength(1);
   });
 
   describe("table reads its groups one level at a time", () => {
-    const year = "/0:2026";
+    const year = "/0:year_2026";
 
     it("shows the first level closed on load, with no events and no deeper level read", async () => {
       await renderCalendarRoute(levelsLink());
@@ -153,19 +160,19 @@ describe("table layout", () => {
       const header = await within(table).findByRole("button", {
         name: /2026/u,
       });
-      const { eventPages, groupPages } = readServedApi().requests;
+      const { calendarEvents } = readServedApi().requests;
+      const layoutCalls = calendarEvents.filter(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
       expect(header.getAttribute("aria-expanded")).toBe("false");
       expect(eventRows()).toHaveLength(0);
       expect(
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
-      expect(groupPages).toHaveLength(1);
-      expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
-      expect(groupPages[0]?.extras?.columns).toContain("name");
-      expect(
-        eventPages.filter((read) => read.parent !== undefined),
-      ).toHaveLength(0);
+      expect(layoutCalls).toHaveLength(1);
+      expect(layoutCalls[0]?.grouping).toStrictEqual([["year"], ["month"]]);
+      expect(layoutCalls[0]?.selection).toContainEqual({ column: "name" });
     });
 
     it("sends no grouped event read of its own, and takes the strip's totals from the top level", async () => {
@@ -178,7 +185,11 @@ describe("table layout", () => {
         { name: /2026/u },
       );
 
-      expect(readServedApi().requests.eventPages).toHaveLength(0);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ),
+      ).toHaveLength(0);
       // The one year group is the top level's whole total.
       expect(strip.textContent).toBe("Page1 to 1 of 1");
     });
@@ -198,10 +209,10 @@ describe("table layout", () => {
       await within(table).findByRole("button", { name: /March/u });
 
       expect(
-        readServedApi().requests.groupPages.filter(
-          (read) => (read.depth ?? 0) > 1,
+        readServedApi().requests.calendarEvents.some((call) =>
+          readCalendarEventsOpenKeys(call.filtering).includes("year_2026"),
         ),
-      ).toMatchObject([{ depth: 3, parents: [] }]);
+      ).toBe(true);
 
       fireEvent.click(
         await screen.findByRole("button", { name: /Month options/u }),
@@ -216,10 +227,12 @@ describe("table layout", () => {
         expect.arrayContaining([year, expect.stringContaining(`${year}/1:`)]),
       );
       expect(
-        readServedApi().requests.groupPages.filter(
-          (read) => (read.depth ?? 0) > 1,
+        readServedApi().requests.calendarEvents.some(
+          (call) =>
+            call.grouping === undefined &&
+            readCalendarEventsOpenKeys(call.filtering).includes("year_2026"),
         ),
-      ).toHaveLength(2);
+      ).toBe(true);
     });
 
     it("writes Expand all and then Collapse all to the link's open groups", async () => {
@@ -346,22 +359,21 @@ describe("table layout", () => {
         new Date("2026-03-01T00:00:00.000Z"),
         "2029-01-01",
       );
-      const [first] = readServedApi().requests.groupPages;
+      const first = readServedApi().requests.calendarEvents.find(
+        (call) => !isCalendarEventsDatasetCall(call),
+      );
 
       // The days read as a date rule, from the first day to the last.
-      expect(first?.filter).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "BETWEEN",
-            path: ["date"],
-            values: [
-              start.toISOString().slice(0, 10),
-              new Date(end.getTime() - 1).toISOString().slice(0, 10),
-            ],
-          },
-        ],
-      });
+      expect(first?.filtering).toStrictEqual([
+        {
+          field: "date",
+          operator: "BETWEEN",
+          values: [
+            start.toISOString().slice(0, 10),
+            new Date(end.getTime() - 1).toISOString().slice(0, 10),
+          ],
+        },
+      ]);
     });
 
     it("reads the children of a group when it opens", async () => {
@@ -374,14 +386,21 @@ describe("table layout", () => {
       );
 
       await waitFor(() => {
-        expect(readServedApi().requests.groupPages).toHaveLength(2);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          ),
+        ).toHaveLength(2);
       });
       await within(table).findByRole("button", { name: /March/u });
 
-      expect(readServedApi().requests.groupPages[1]).toMatchObject({
-        depth: 1,
-        parents: [year],
-      });
+      expect(
+        readCalendarEventsOpenKeys(
+          readServedApi().requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          )[1]?.filtering,
+        ),
+      ).toStrictEqual(["year_2026"]);
       expect(eventRows()).toHaveLength(0);
     });
 
@@ -431,11 +450,13 @@ describe("table layout", () => {
         );
       }, BUILDER_WAIT);
 
-      const pages = readServedApi().requests.eventPages.filter(
-        (read) => read.parent === year,
+      const pages = readServedApi().requests.calendarEvents.filter(
+        (call) =>
+          call.grouping === undefined &&
+          readCalendarEventsOpenKeys(call.filtering).includes("year_2026"),
       );
 
-      expect(pages.map((read) => read.page?.page)).toStrictEqual([1, 2]);
+      expect(pages.map((read) => read.pagination?.page)).toStrictEqual([1, 2]);
     });
 
     it("keeps every tag on an open group's events with colors on, so names tint", async () => {
@@ -444,9 +465,16 @@ describe("table layout", () => {
       );
       await screen.findAllByTestId("event-database");
 
-      expect(readServedApi().requests.eventPages[0]?.select).toStrictEqual({
-        columns: ["name", "start", "end"],
-      });
+      const eventCall = readServedApi().requests.calendarEvents.find(
+        (call) =>
+          !isCalendarEventsDatasetCall(call) && call.grouping === undefined,
+      );
+
+      expect(eventCall?.selection).toStrictEqual([
+        { column: "name" },
+        { column: "start" },
+        { column: "end" },
+      ]);
       expect(
         screen
           .getAllByTestId("table-name-pill")
@@ -466,9 +494,14 @@ describe("table layout", () => {
           .getByRole("button", { name: /^2026$/u })
           .getAttribute("aria-expanded"),
       ).toBe("true");
+      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
       expect(
-        readServedApi().requests.groupPages.map((read) => read.parents),
-      ).toStrictEqual([[], [year]]);
+        readServedApi()
+          .requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          )
+          .map((call) => readCalendarEventsOpenKeys(call.filtering)),
+      ).toStrictEqual([[], ["year_2026"]]);
     });
   });
 });

@@ -1,27 +1,28 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  createRecord,
-  createRootKey,
-} from "../../../../../../../../../testing/calendar/calendar-records";
+import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 
 import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
 import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
-const GROUPING = [{ field: "tag:*", tags: ["a"] }, { field: "tag:s" }];
+const GROUPING = [
+  { field: "tag:*", tags: ["id-Aspect", "id-Sign"] },
+  { field: "tag:s", tags: ["Fire", "Earth"] },
+];
 
 function nested(id: string, sub: string): CalendarEventRecord {
+  const base = createRecord(
+    id,
+    "2026-03-04T10:00:00Z",
+    "2026-03-04T11:00:00Z",
+    ["Aspect", "Sign"],
+  );
+
   return {
-    ...createRecord(id, "2026-03-04T10:00:00Z", "2026-03-04T11:00:00Z", [
-      "Aspect",
-      "Sign",
-    ]),
-    groups: [
-      [createRootKey("Aspect"), createRootKey("Sign")],
-      [{ key: sub, label: sub, path: sub, rank: sub }],
-    ],
+    ...base,
+    tags: [...base.tags, { depth: 1, id: sub, name: sub, path: sub }],
   };
 }
 
