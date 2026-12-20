@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
+import { EphemerisDownloadService } from "../../../../../../../ephemeris-download/ephemeris-download.service";
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
-import { EphemerisDownloadService } from "../../../../../../../ephemeris/modules/ephemeris-download/ephemeris-download.service";
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
 import { MARGIN_MINUTES } from "../../../../../../perfective.constants";
 

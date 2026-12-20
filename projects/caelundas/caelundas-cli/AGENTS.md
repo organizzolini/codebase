@@ -19,8 +19,6 @@ src/caelundas-cli.main.ts
 
 ```text
 src/modules/
-  detect-events/                       # The detect-events command, the default way to run caelundas: the detection pipeline over the modules below
-    modules/progressive/               # Duration event synthesis; child modules: one edge finder per family (eclipses-edges/, ...), which completes the spans a window cuts off
   input/                               # Zod environmentSchema and config parsing
   boundary-search/                     # Walks to the minute a state starts or stops holding
   perfective/                          # Exact moment event detection; child modules: aspects/, orbital-events/, observational families (eclipses/, daily-cycles/, twilights/), calendar/, and datetime/
@@ -29,12 +27,15 @@ src/modules/
   progressive-utilities/               # ProgressiveUtilitiesService, shared by aspects and perfective
   skyfield/                            # The skyfield command: HYG stars and d3-celestial figures
   calendar-events/                     # Upsert over the calendar_events table
+    modules/detect-events/             # The detect-events command, the default way to run caelundas: the detection pipeline over the modules above
+      modules/progressive/             # Duration event synthesis; child modules: one edge finder per family (eclipses-edges/, ...), which completes the spans a window cuts off
     modules/facts/                     # FactsService: refreshes the filters and facts
     modules/refresh-metrics/           # The refresh-metrics command: refreshes the metrics materialized view
       modules/metric-expressions/      # The metric-expressions command: draws each metric's expression tree as Mermaid in a Markdown file
     modules/tag-paths/                 # TagPathsService: classifies raw tags into tag-tree paths
     modules/tags/                      # Resolving raw tag strings to nodes of the tag tree
-  ephemeris/                           # Swiss Ephemeris access; child modules: math/, ephemeris-constants/, ephemeris-download/, and the rest
+  ephemeris/                           # Swiss Ephemeris access; child modules: math/, ephemeris-constants/, and the rest
+  ephemeris-download/                  # Downloads the Swiss Ephemeris data files
 ```
 
 **Key Domain Components**:
@@ -44,7 +45,7 @@ src/modules/
 - **Ephemeris Retrieval** ([ephemeris/](src/modules/ephemeris/)): Swiss Ephemeris, computed locally
 - **Event Storage** ([calendar-events/](src/modules/calendar-events/)): Upserts detected events into Postgres
 - **Event Detection** ([perfective/](src/modules/perfective/) and domain modules): Aspects, phases, eclipses, retrogrades
-- **Progressive Synthesis** ([progressive/](src/modules/detect-events/modules/progressive/)): Pairs start/end moments into calendar events, and with the sweep's window completes the spans it cuts off (see [boundary-search/](src/modules/boundary-search/))
+- **Progressive Synthesis** ([progressive/](src/modules/calendar-events/modules/detect-events/modules/progressive/)): Pairs start/end moments into calendar events, and with the sweep's window completes the spans it cuts off (see [boundary-search/](src/modules/boundary-search/))
 - **Instant events** ([calendar/](src/modules/perfective/modules/calendar/)): `CalendarService.buildInstantEvent`, which the daily-cycle and lunar detectors use
 
 ## Event Types

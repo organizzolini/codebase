@@ -483,14 +483,14 @@ src/
 ├── caelundas-cli.main.ts    # CommandFactory bootstrap
 ├── caelundas-cli.constants.ts # Environment schema (Zod)
 └── modules/
-    ├── detect-events/       # The detect-events command: the pipeline, with child module progressive/
     ├── input/               # Environment parsing
     ├── boundary-search/     # Walks to the minute a state starts or stops holding
     ├── perfective/          # Exact-moment detection: aspects/, orbital-events/, observational families, calendar/, datetime/
     ├── progressive-utilities/
-    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena, math/, ephemeris-download/
+    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena, math/
+    ├── ephemeris-download/  # Downloads the Swiss Ephemeris data files
     ├── skyfield/            # Stars and constellation figures for the web's skyfield
-    └── calendar-events/     # Upserting stored calendar events; child modules facts/, refresh-metrics/, tag-paths/, tags/
+    └── calendar-events/     # Upserting stored calendar events; child modules detect-events/, facts/, refresh-metrics/, tag-paths/, tags/
 ```
 
 ## Start

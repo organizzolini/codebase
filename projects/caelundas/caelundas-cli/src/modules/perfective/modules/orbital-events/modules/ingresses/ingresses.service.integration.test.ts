@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
+import { EphemerisDownloadService } from "../../../../../ephemeris-download/ephemeris-download.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { EphemerisDownloadService } from "../../../../../ephemeris/modules/ephemeris-download/ephemeris-download.service";
 import {
   ingressBodies as decanIngressBodies,
   ingressBodies as peakIngressBodies,

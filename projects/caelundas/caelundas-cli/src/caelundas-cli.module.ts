@@ -5,9 +5,9 @@ import { DiscoveryModule } from "@nestjs/core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./caelundas-cli.constants";
+import { DetectEventsModule } from "./modules/calendar-events/modules/detect-events/detect-events.module";
 import { MetricExpressionsModule } from "./modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.module";
 import { RefreshMetricsModule } from "./modules/calendar-events/modules/refresh-metrics/refresh-metrics.module";
-import { DetectEventsModule } from "./modules/detect-events/detect-events.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
 
 /**
