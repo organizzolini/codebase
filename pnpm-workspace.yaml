@@ -72,7 +72,7 @@ overrides:
   # old copy and so its own recharts, and production charts draw nothing.
   recharts>react-is: ^19.3.1
 catalog:
-  "@apollo/server": ^5.5.2
+  "@apollo/server": ^6.0.0
   "@as-integrations/express5": ^1.1.2
   "@commitlint/cli": ^21.3.0
   "@commitlint/config-conventional": ^21.3.0
