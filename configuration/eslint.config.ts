@@ -1430,11 +1430,11 @@ export default [
     },
   },
 
-  // 🧩 Entity and Input Files
-  // An entities or inputs file declares the TypeORM entities or the GraphQL object and
+  // 🧩 Entity Files
+  // An entities file declares the TypeORM entities or the GraphQL object and
   // input types of one module, so several classes belong in it; the module's name, not the class count, bounds it.
   {
-    files: ["**/*.entities.ts", "**/*.inputs.ts"],
+    files: ["**/*.entities.ts"],
     rules: {
       "max-classes-per-file": "off",
     },
