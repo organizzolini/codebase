@@ -189,14 +189,13 @@ export class SkyfieldBodiesService {
   /** Configures Swiss Ephemeris path when `.se1` files exist, falling back to Moshier built-in. */
   private initializeEphemeris(): number {
     const candidates = [
-      process.env["CAELUNDAS_EPHEMERIS_PATH"],
       path.resolve(process.cwd(), "data/ephemeris"),
       path.resolve(process.cwd(), "../caelundas-cli/data/ephemeris"),
       path.resolve(
         process.cwd(),
         "projects/caelundas/caelundas-cli/data/ephemeris",
       ),
-    ].filter((entry): entry is string => entry !== undefined);
+    ];
 
     for (const directory of candidates) {
       if (fs.existsSync(path.join(directory, "seas_18.se1"))) {
