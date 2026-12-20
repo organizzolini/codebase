@@ -32,14 +32,16 @@ import {
 
 import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
-import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
+import {
+  BASE_COLUMNS,
+  GROUP_COLUMN,
+} from "./components/layout-database-table/layout-database-table.constants";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
   EventFilterGroupInput,
-  EventFilterRuleInput,
   EventGroupLevelInput,
   EventsReadQuery,
   PageData,
@@ -127,11 +129,10 @@ export function resolveQueries(
   }>,
 ): LoadQueries {
   const effectiveFilter = search.filter;
-  const rawFilter = toEventFilterInput(effectiveFilter);
-  const filter =
-    rawFilter === null || context.facets.length === 0
-      ? rawFilter
-      : sanitizeFilterGroup(rawFilter, listFacetTags(context.facets));
+  const filter = toEventFilterInput(
+    effectiveFilter,
+    context.facets.length === 0 ? undefined : listFacetTags(context.facets),
+  );
   const { grouping, isDefaultGrouping } = resolveGrouping(
     search,
     context.facets,
@@ -186,7 +187,7 @@ export function resolveTreeInputs(
     ],
     ...(previews && previews.length > 0 ? { previews } : {}),
     scale: search["layout.scale"] ?? DEFAULT_TIMELINE_SCALE,
-    sort: resolveTreeSort(search.sort, facets, chosen),
+    sort: resolveSortLevels(search.sort, facets, chosen),
     table: resolveTableInputs(search, facets),
   };
 }
@@ -222,11 +223,20 @@ function collectFacetPreviewKeys(
   }
 }
 
-/** Whether a sort level's tag (if any) is sortable in `sortable`. */
-function isAllowedTagSort(
+/** Whether a sort level's tag and metric are permitted by `sortable` and `metrics`. */
+function isAllowedSort(
   level: QuerySortLevel,
   sortable: ReadonlySet<string> | undefined,
+  metrics: readonly string[] | undefined,
 ): boolean {
+  if (
+    metrics !== undefined &&
+    level.sortKey === "METRIC" &&
+    !metrics.includes(level.metric ?? "")
+  ) {
+    return false;
+  }
+
   return (
     sortable === undefined ||
     level.sortKey !== "TAG" ||
@@ -250,10 +260,10 @@ function isGroupedLayout(
   );
 }
 
-/** Non-derived tag keys in `facets`, optionally restricted to sortable tags. */
+/** Non-derived tag keys in `facets`, optionally restricted by a menu flag. */
 function listFacetTags(
   facets: readonly FacetFieldsFragment[],
-  requireSortable = false,
+  flag?: "isSelectable" | "isSortable",
 ): Set<string> {
   const keys = new Set<string>();
 
@@ -263,7 +273,7 @@ function listFacetTags(
     }
 
     for (const item of [facet, ...facet.values]) {
-      if (!requireSortable || item.isSortable) {
+      if (flag === undefined || item[flag]) {
         keys.add(item.id);
       }
     }
@@ -326,94 +336,76 @@ function resolveGrouping(
   };
 }
 
+/** Keeps base columns and known selectable tag columns for API queries when `facets` are loaded. */
+function resolveSelectableColumnIds(
+  picked: readonly string[] | undefined,
+  facets: readonly FacetFieldsFragment[],
+): readonly string[] | undefined {
+  if (picked === undefined || picked.length === 0) {
+    return undefined;
+  }
+
+  if (facets.length === 0) {
+    return picked;
+  }
+
+  const allowed = listFacetTags(facets, "isSelectable");
+
+  for (const column of BASE_COLUMNS) {
+    allowed.add(column.id);
+  }
+
+  const kept = new Set<string>();
+
+  for (const id of picked) {
+    if (allowed.has(id.replace(TAG_FIELD_PREFIX, ""))) {
+      kept.add(id);
+    }
+  }
+
+  return [...kept];
+}
+
+/** Sort levels whose tag is sortable in `facets` and metric is allowed by `chosen` (`false` drops all metric sorts). */
+function resolveSortLevels(
+  rawSort: CalendarSearch["sort"],
+  facets: readonly FacetFieldsFragment[],
+  chosen: ChosenMetrics | false | null,
+): QuerySortLevel[] {
+  const sortable =
+    facets.length === 0 ? undefined : listFacetTags(facets, "isSortable");
+  const metrics = chosen === false ? [] : chosen?.readMetrics;
+  const kept: QuerySortLevel[] = [];
+
+  for (const level of toSortLevels(rawSort)) {
+    if (isAllowedSort(level, sortable, metrics)) {
+      kept.push(level);
+    }
+  }
+
+  return kept;
+}
+
 /** What the table's tree is read by: the columns it shows, the colors, the last day, and the page it stands on. */
 function resolveTableInputs(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
 ): TableInputs {
-  const fields = createEventGroupFields(facets);
-  const picked = search["select.columns"];
-  const columns = resolveColumns(picked, fields);
-  const columnIds =
-    picked === undefined || picked.length === 0
-      ? undefined
-      : facets.length === 0
-        ? picked
-        : columns.map((column) => column.id);
+  const columnIds = resolveSelectableColumnIds(
+    search["select.columns"],
+    facets,
+  );
 
   return {
     columnIds,
     hasColors: search["layout.colors"] !== false,
     lastDay: search["layout.end"],
     pageQuery: toPageQuery(search),
-    shown: [GROUP_COLUMN, ...columns],
+    shown: [
+      GROUP_COLUMN,
+      ...resolveColumns(columnIds, createEventGroupFields(facets)),
+    ],
   };
-}
-
-/** Tree sort levels whose tag is sortable in `facets` and metric is in `chosen`. */
-function resolveTreeSort(
-  rawSort: CalendarSearch["sort"],
-  facets: readonly FacetFieldsFragment[],
-  chosen: ChosenMetrics | null,
-): QuerySortLevel[] {
-  const sortable =
-    facets.length === 0 ? undefined : listFacetTags(facets, true);
-  const metrics = chosen ? new Set(chosen.readMetrics) : undefined;
-
-  return toSortLevels(rawSort).filter(
-    (level) =>
-      isAllowedTagSort(level, sortable) &&
-      (metrics === undefined ||
-        level.sortKey !== "METRIC" ||
-        metrics.has(level.metric ?? "")),
-  );
-}
-
-/** Reconciles a filter group against known tags, dropping empty groups. */
-function sanitizeFilterGroup(
-  group: EventFilterGroupInput,
-  knownTags: ReadonlySet<string>,
-): EventFilterGroupInput | null {
-  const rules: EventFilterRuleInput[] = [];
-  const groups: EventFilterGroupInput[] = [];
-
-  // Plain loops keep recursive filter stacks shallow for callidescope.
-  for (const rule of group.rules ?? []) {
-    const next = sanitizeFilterRule(rule, knownTags);
-
-    if (next !== null) {
-      rules.push(next);
-    }
-  }
-
-  for (const child of group.groups ?? []) {
-    const next = sanitizeFilterGroup(child, knownTags);
-
-    if (next !== null) {
-      groups.push(next);
-    }
-  }
-
-  return toSanitizedGroup(group.combinator, groups, rules);
-}
-
-/** Strips unknown tag roots to rules without a field; drops unknown tag number rules. */
-function sanitizeFilterRule(
-  rule: EventFilterRuleInput,
-  knownTags: ReadonlySet<string>,
-): EventFilterRuleInput | null {
-  const first = rule.path[0] ?? "";
-
-  if (
-    !first.startsWith(TAG_FIELD_PREFIX) ||
-    knownTags.has(first.slice(TAG_FIELD_PREFIX.length))
-  ) {
-    return rule;
-  }
-
-  return /^(?:HAS|IS)_(?:ALL|ANY|NONE)_OF$/u.test(rule.filterOperator)
-    ? { ...rule, path: [] }
-    : null;
 }
 
 /** The page of a list the link asks for: the rows a page holds, and which. */
@@ -443,25 +435,6 @@ function toQueriedGrouping(
   );
 }
 
-/** The link's sort, which the API applies to the events of every layout, and to the groups of every layout but the metrics. */
-function toQueriedSort(
-  search: CalendarSearch,
-  facets: readonly FacetFieldsFragment[],
-): QuerySortLevel[] | undefined {
-  const sortable =
-    facets.length === 0 ? undefined : listFacetTags(facets, true);
-  const levels: QuerySortLevel[] = [];
-
-  // The metric layouts order a metric sort; the API rejects it on events and groups.
-  for (const level of toSortLevels(search.sort)) {
-    if (level.sortKey !== "METRIC" && isAllowedTagSort(level, sortable)) {
-      levels.push(level);
-    }
-  }
-
-  return levels.length > 0 ? levels : undefined;
-}
-
 /** The events query a view reads: the period, the filter, grouping and sort, and the columns selected. */
 function toQueries(
   search: CalendarSearch,
@@ -474,13 +447,8 @@ function toQueries(
     read: DateSpan;
   }>,
 ): EventsReadQuery {
-  const picked = search["select.columns"];
-  const columnIds =
-    picked === undefined || picked.length === 0 || context.facets.length === 0
-      ? picked
-      : resolveColumns(picked, createEventGroupFields(context.facets)).map(
-          (column) => column.id,
-        );
+  // The metric layouts order a metric sort; the API rejects it on events and ungrouped reads.
+  const sort = resolveSortLevels(search.sort, context.facets, false);
 
   return {
     days: toDays(context.read),
@@ -489,23 +457,14 @@ function toQueries(
     // The table selects its columns and the tags beneath them, and every tag when colors read them; other layouts select nothing.
     select:
       search.layout === "table"
-        ? toEventSelectInput(columnIds, search["layout.colors"] !== false)
+        ? toEventSelectInput(
+            resolveSelectableColumnIds(
+              search["select.columns"],
+              context.facets,
+            ),
+            search["layout.colors"] !== false,
+          )
         : undefined,
-    sort: toQueriedSort(search, context.facets),
+    sort: sort.length > 0 ? sort : undefined,
   };
-}
-
-/** Joins reconciled filter groups and rules, or null when both are empty. */
-function toSanitizedGroup(
-  combinator: EventFilterGroupInput["combinator"],
-  groups: readonly EventFilterGroupInput[],
-  rules: readonly EventFilterRuleInput[],
-): EventFilterGroupInput | null {
-  return rules.length + groups.length === 0
-    ? null
-    : {
-        combinator,
-        ...(groups.length > 0 ? { groups: [...groups] } : {}),
-        ...(rules.length > 0 ? { rules: [...rules] } : {}),
-      };
 }

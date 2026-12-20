@@ -257,7 +257,7 @@ export function resolveEventGrouping(
     for (const field of fields) {
       if (field.id === level.field) {
         next =
-          level.parent === undefined
+          level.parent === undefined || level.parent === null
             ? resolveTagLevel(level, field)
             : resolveParentLevel(level, field);
         break;

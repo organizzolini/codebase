@@ -84,6 +84,19 @@ describe("calendar reads", () => {
             },
           ],
         },
+        {
+          icon: null,
+          id: "hidden_select",
+          isDefaultGroup: false,
+          isDerived: false,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: false,
+          isSortable: true,
+          name: "Hidden Select",
+          note: null,
+          values: [value("hidden_select_leaf", "Leaf")],
+        },
       ];
       const search: CalendarSearch = {
         filter: {
@@ -106,7 +119,7 @@ describe("calendar reads", () => {
             },
             {
               id: "r3",
-              operator: "greater_than",
+              operator: "gt",
               path: ["tag:temporality"],
               type: "rule",
               value: 1,
@@ -117,7 +130,12 @@ describe("calendar reads", () => {
         layout: "table",
         "layout.colors": false,
         "layout.date": "2026-03-15",
-        "select.columns": ["name", "tag:sign", "tag:unknown"],
+        "select.columns": [
+          "name",
+          "tag:sign",
+          "tag:hidden_select",
+          "tag:unknown",
+        ],
         sort: [
           { direction: "asc", key: "tag", tag: "tag:sign" },
           { direction: "asc", key: "tag", tag: "sign_transit_full" },
@@ -147,6 +165,11 @@ describe("calendar reads", () => {
             filterOperator: "IS_NONE_OF",
             path: [],
             values: ["temporality_perfective_boundary"],
+          },
+          {
+            filterOperator: "IS_ANY_OF",
+            path: [],
+            values: ["temporality"],
           },
         ],
       });

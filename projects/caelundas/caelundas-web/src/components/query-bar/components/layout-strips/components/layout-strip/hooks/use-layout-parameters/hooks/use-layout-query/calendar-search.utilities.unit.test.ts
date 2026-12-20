@@ -868,6 +868,7 @@ describe("calendar search", () => {
             [
               {
                 field: "tag:body",
+                parent: null,
                 tags: [
                   "body_luminary_sun",
                   "body_point_south-lunar-node",

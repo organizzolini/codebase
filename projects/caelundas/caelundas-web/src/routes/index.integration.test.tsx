@@ -916,6 +916,28 @@ describe("index", () => {
     });
   });
 
+  it("drops a tag column the Select menu leaves out from the link, in place", async () => {
+    const columns = encodeURIComponent(JSON.stringify(["name", "tag:body"]));
+
+    await renderCalendarRoute(
+      `/?layout=table&layout.colors=false&layout.date=2026-03-01&select.columns=${columns}${ALL_EVENTS}`,
+      {
+        api: {
+          tags: FIXTURE_TAGS.map((tag) =>
+            tag.id === "body" ? { ...tag, hiddenFrom: ["select"] } : tag,
+          ),
+        },
+      },
+    );
+    const router = getRenderedRouter();
+
+    await waitFor(() => {
+      expect(router.state.location.search["select.columns"]).toStrictEqual([
+        "name",
+      ]);
+    });
+  });
+
   it("renders cleanly when a link carries absent tags in group, filter, sort, or select", async () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([

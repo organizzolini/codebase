@@ -14,6 +14,7 @@ import {
   DERIVED_FIELD_IDS,
   FILTER_OPERATORS,
   RANGE_OPERATORS,
+  TAG_FIELD_PREFIX,
 } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import {
@@ -265,13 +266,14 @@ export async function readCalendarEvents(
 /** Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`. */
 export function toEventFilterInput(
   node: EventFilterNode | undefined,
+  knownTags?: ReadonlySet<string>,
 ): EventFilterGroupInput | null {
   if (node === undefined) {
     return null;
   }
 
   if (node.type === "rule") {
-    const rule = toRuleInput(node);
+    const rule = toRuleInput(node, knownTags);
 
     return rule === null ? null : { combinator: "AND", rules: [rule] };
   }
@@ -283,9 +285,9 @@ export function toEventFilterInput(
   // on every nested group's call stack.
   for (const child of node.rules) {
     if (child.type === "group") {
-      pushWritten(groups, toEventFilterInput(child));
+      pushWritten(groups, toEventFilterInput(child, knownTags));
     } else {
-      pushWritten(rules, toRuleInput(child));
+      pushWritten(rules, toRuleInput(child, knownTags));
     }
   }
 
@@ -431,29 +433,65 @@ async function readBatchAlias(
   }
 }
 
+/** Reconciles a written rule whose tag root is absent from `knownTags` so the API preserves exact match semantics. */
+function reconcileRuleInput(
+  written: EventFilterRuleInput,
+  knownTags?: ReadonlySet<string>,
+): EventFilterRuleInput {
+  const first = written.path[0] ?? "";
+
+  if (knownTags === undefined || !first.startsWith(TAG_FIELD_PREFIX)) {
+    return written;
+  }
+
+  const rootKey = first.slice(TAG_FIELD_PREFIX.length);
+
+  if (knownTags.has(rootKey)) {
+    return written;
+  }
+
+  if (/^(?:HAS|IS)_(?:ALL|ANY|NONE)_OF$/u.test(written.filterOperator)) {
+    return { ...written, path: [] };
+  }
+
+  return {
+    ...written,
+    filterOperator: /^(?:NEQ|NOT_BETWEEN)$/u.test(written.filterOperator)
+      ? "IS_NONE_OF"
+      : "IS_ANY_OF",
+    path: [],
+    values: [rootKey],
+  };
+}
+
 /** Writes one rule, or answers `null` while it is not finished: a range needs both ends. */
-function toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null {
+function toRuleInput(
+  rule: EventFilterRule,
+  knownTags?: ReadonlySet<string>,
+): EventFilterRuleInput | null {
   const values = toRuleValues(rule.value);
   const filterOperator = Object.hasOwn(FILTER_OPERATORS, rule.operator)
     ? FILTER_OPERATORS[rule.operator]
     : undefined;
-  const isRange = RANGE_OPERATORS.has(rule.operator);
 
   if (
     filterOperator === undefined ||
     rule.path.length === 0 ||
     values.length === 0 ||
-    (isRange && values.length !== 2)
+    (RANGE_OPERATORS.has(rule.operator) && values.length !== 2)
   ) {
     return null;
   }
 
-  return {
-    ...(rule.negated === true ? { negated: true } : {}),
-    filterOperator,
-    path: [...rule.path],
-    values,
-  };
+  return reconcileRuleInput(
+    {
+      ...(rule.negated === true ? { negated: true } : {}),
+      filterOperator,
+      path: [...rule.path],
+      values,
+    },
+    knownTags,
+  );
 }
 
 /** Writes the values a rule holds as text, dropping the empty ones. */
