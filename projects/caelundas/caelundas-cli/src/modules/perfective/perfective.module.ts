@@ -1,16 +1,12 @@
 import { Module } from "@nestjs/common";
 
-import { AspectsModule } from "../aspects/aspects.module";
 import { EphemerisModule } from "../ephemeris/ephemeris.module";
-import { DatetimeModule } from "../ephemeris/modules/datetime/datetime.module";
 
-import { AnnualSolarCycleModule } from "./modules/annual-solar-cycle/annual-solar-cycle.module";
+import { AspectsModule } from "./modules/aspects/aspects.module";
 import { DailyCyclesModule } from "./modules/daily-cycles/daily-cycles.module";
+import { DatetimeModule } from "./modules/datetime/datetime.module";
 import { EclipsesModule } from "./modules/eclipses/eclipses.module";
-import { IngressesModule } from "./modules/ingresses/ingresses.module";
-import { MonthlyLunarCycleModule } from "./modules/monthly-lunar-cycle/monthly-lunar-cycle.module";
-import { PhasesModule } from "./modules/phases/phases.module";
-import { RetrogradesModule } from "./modules/retrogrades/retrogrades.module";
+import { OrbitalEventsModule } from "./modules/orbital-events/orbital-events.module";
 import { TwilightsModule } from "./modules/twilights/twilights.module";
 import { PerfectiveService } from "./perfective.service";
 
@@ -27,13 +23,9 @@ import { PerfectiveService } from "./perfective.service";
     EphemerisModule,
     AspectsModule,
     EclipsesModule,
-    RetrogradesModule,
-    IngressesModule,
     DailyCyclesModule,
-    MonthlyLunarCycleModule,
-    AnnualSolarCycleModule,
+    OrbitalEventsModule,
     TwilightsModule,
-    PhasesModule,
   ],
   providers: [PerfectiveService],
 })

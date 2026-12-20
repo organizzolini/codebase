@@ -30,11 +30,11 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine fixture entries the lexicon is built from. */
 const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
 const FIXTURE_FILES = [
-  "english-lexicon.jsonl",
-  "morphemization-lexicon.jsonl",
-  "affix-sense-lexicon.jsonl",
-  "composition-lexicon.jsonl",
-  "affix-entry-lexicon.jsonl",
+  "wiktionary/english-lexicon.jsonl",
+  "wiktionary/morphemization-lexicon.jsonl",
+  "wiktionary/affix-sense-lexicon.jsonl",
+  "wiktionary/composition-lexicon.jsonl",
+  "wiktionary/affix-entry-lexicon.jsonl",
 ];
 
 /** Plain words that make `-tion`, `-etry` and `-ness` shared. */
@@ -92,7 +92,7 @@ describe(DiscoverAffixesService, () => {
   async function morphemizeStated(): Promise<void> {
     await morphemize.morphemizeFile(
       await writeStreamFile(
-        streamOf(await readLines("morphemization-lexicon.jsonl")),
+        streamOf(await readLines("wiktionary/morphemization-lexicon.jsonl")),
         "jsonl",
       ),
     );
@@ -465,7 +465,7 @@ describe(DiscoverAffixesService, () => {
   it("keeps a declared affix below the minimum, so the next morphemize run finds its id", async () => {
     expect.hasAssertions();
 
-    const lines = await readLines("morphemization-lexicon.jsonl");
+    const lines = await readLines("wiktionary/morphemization-lexicon.jsonl");
 
     await morphemizeStated();
 

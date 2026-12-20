@@ -9,8 +9,7 @@ import { meanderRecord } from "../../../testing/meanders";
 import { CHARACTERISTIC_KEYS } from "../characteristics/characteristics.constants";
 
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
-import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
-import { DrawIndexService } from "./modules/draw-index/draw-index.service";
+import { DrawRunService } from "./modules/draw-run/draw-run.service";
 
 import type { CharacteristicRecord } from "@codebase/meanderaw-db";
 
@@ -38,11 +37,7 @@ describe("drawCommand catalog", () => {
   beforeEach(async () => {
     drawRun = await startDrawRun([
       DrawCodeService,
-      {
-        provide: DrawEnumerationService,
-        useValue: createMock<DrawEnumerationService>(),
-      },
-      { provide: DrawIndexService, useValue: createMock<DrawIndexService>() },
+      { provide: DrawRunService, useValue: createMock<DrawRunService>() },
       { provide: LoggerService, useValue: createMock<LoggerService>() },
     ]);
   });

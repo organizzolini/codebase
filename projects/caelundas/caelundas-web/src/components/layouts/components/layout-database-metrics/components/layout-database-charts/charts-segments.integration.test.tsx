@@ -6,12 +6,12 @@ import { readMetricTree } from "../../../../../../../testing/calendar/calendar-a
 import { stubChartSize } from "../../../../../../../testing/metrics/chart-size";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithSearch } from "../../../../../../../testing/render-with-search";
-import { LayoutGroupsProvider } from "../../../../../layout-groups-provider/layout-groups-provider";
+import { LayoutGroupsProvider } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider";
 import { GroupStrip } from "../../../../../query-bar/components/group-strip/group-strip";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {

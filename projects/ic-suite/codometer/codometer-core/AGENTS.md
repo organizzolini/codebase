@@ -4,7 +4,7 @@ Codometer's analysis: language parsers, comment analyzers, file discovery, size 
 
 ## Modules
 
-- `languages/` — Runs every language analyzer over the discovered files (`LanguagesService`), with one folder per language under `languages/modules/`.
+- `languages/` — Runs every language analyzer over the discovered files (`LanguagesService`), with the parsed and notebook analyzers under `languages/modules/` and the pattern-scanned ones (`hcl/`, `shell/`, `sql/`, `toml/`) under `languages/modules/pattern-languages/` (`PatternLanguagesService`).
 - `comments/` — Comment-length measurement for every language (`CommentsModule`).
 - `discovery/` — Discovers and categorizes the files of a codebase directory (`DiscoveryService`); its `ignore-rules/` submodule reads gitignore-syntax rules (`IgnoreRulesService`).
 - `run/modules/configuration-listing/` — Finds every codometer configuration in a tree and what each one holds (`ConfigurationListingService`).

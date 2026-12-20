@@ -13,7 +13,7 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SessionBranchNameGitService } from "./session-branch-name-git.service";
+import { SessionBranchNameGitService } from "./modules/session-branch-name-git/session-branch-name-git.service";
 import { SessionBranchNameCommand } from "./session-branch-name.command";
 import { SessionBranchNameService } from "./session-branch-name.service";
 

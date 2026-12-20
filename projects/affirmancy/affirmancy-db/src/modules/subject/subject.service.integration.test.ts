@@ -5,11 +5,11 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entities";
-import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entities";
-import { Color } from "../element/modules/color/color.entities";
-import { Metal } from "../element/modules/metal/metal.entities";
 
+import { AstrologyPlanet } from "./modules/subject/modules/astrology/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySign } from "./modules/subject/modules/astrology/modules/astrology-sign/astrology-sign.entities";
+import { Color } from "./modules/subject/modules/element/modules/color/color.entities";
+import { Metal } from "./modules/subject/modules/element/modules/metal/metal.entities";
 import { SubjectService } from "./subject.service";
 
 import type { SubjectSeed } from "./subject.types";

@@ -8,7 +8,7 @@ import type {
   PrincipalPartDatabaseOnlyField,
   PronunciationDatabaseOnlyField,
   TranslationDatabaseOnlyField,
-} from "../../lexemes.types";
+} from "./lexeme-details.types";
 import type { GraphQLObjectOf } from "@codebase/interface";
 import type {
   PrincipalPart,

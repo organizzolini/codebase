@@ -7,10 +7,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createWordsMapper } from "../../../../../testing/mappers";
 import { WordType } from "../../../words/modules/word-queries/word-queries.entities";
 import { WordsService } from "../../../words/words.service";
-import { AuthorType } from "../authors/author.entities";
-import { LineType } from "../lines/line.entities";
-import { TextType } from "../texts/texts.entities";
-import { TokenType } from "../tokens/token.entities";
+import { AuthorType } from "../authors/modules/author-queries/author-queries.entities";
+import { LineType } from "../lines/modules/line-queries/line-queries.entities";
+import { TextType } from "../texts/modules/text-queries/text-queries.entities";
+import { TokenType } from "../tokens/modules/token-queries/token-queries.entities";
 
 import { LiteratureMappingService } from "./literature-mapping.service";
 

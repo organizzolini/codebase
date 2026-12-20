@@ -1,6 +1,6 @@
 // 🛠️ Utilities
 
-import { runKnip } from "./knip.runner";
+import { runKnip } from "./knip.utilities";
 
 import type { KnipExecutorContext, KnipExecutorOptions } from "./knip.types";
 

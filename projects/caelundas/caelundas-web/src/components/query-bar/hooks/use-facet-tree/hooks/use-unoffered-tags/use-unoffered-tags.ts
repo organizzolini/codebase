@@ -3,14 +3,14 @@ import { TAG_FIELD_PREFIX } from "../../../../components/filter-strip/hooks/use-
 import type {
   EventGroupLevelInput,
   TagMenuFlag,
-} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   EventFilterQuery,
   EventFilterRule,
 } from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
-import type { UrlSort } from "../../../../components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
-import type { QueryParameters } from "../../../../components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { UrlSort } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import type { QueryParameters } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseUnofferedTagsResult } from "./use-unoffered-tags.types";
 
 // 🧩 Hook

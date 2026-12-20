@@ -1,18 +1,18 @@
 import { createElement, useCallback } from "react";
 
-import { useEventGroupTags } from "../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { useEventGroupTags } from "../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import {
   COLOR_HINT,
   TAG_PARENT,
 } from "../../components/group-strip/group-strip.constants";
-import { isMetricLayout } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { TagIcon } from "../../components/tag-icon/tag-icon";
+import { isMetricLayout } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
-import type { EventGroupLevelInput } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { EventGroupLevelInput } from "../../../calendar-frame/events-api.types";
+import type { LayoutGroupsValue } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
 

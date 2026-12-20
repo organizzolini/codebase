@@ -11,7 +11,7 @@ import { CorpusScriptorumEcclesiasticorumLatinorumLibraryService } from "./modul
 import { EpigraphikDatenbankClaussSlabyLibraryService } from "./modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service";
 import { LatinLibraryBuilderService } from "./modules/latin-library/latin-library-builder.service";
 import { LatinLibraryProviderService } from "./modules/latin-library/latin-library-provider.service";
-import { PerseusLibraryTextExtractionService } from "./modules/perseus/perseus-library-text-extraction.service";
+import { PerseusLibraryTextExtractionModule } from "./modules/perseus/modules/perseus-library-text-extraction/perseus-library-text-extraction.module";
 import { PerseusLibraryService } from "./modules/perseus/perseus-library.service";
 
 import type { LibrarySourceProvider } from "./library.types";
@@ -22,7 +22,11 @@ import type { LibrarySourceProvider } from "./library.types";
 @Module({
   controllers: [],
   exports: [LibraryCommand, LibraryService],
-  imports: [IngestionOptionsModule, LoggerModule],
+  imports: [
+    IngestionOptionsModule,
+    LoggerModule,
+    PerseusLibraryTextExtractionModule,
+  ],
   providers: [
     LibraryCommand,
     LibraryService,
@@ -31,7 +35,6 @@ import type { LibrarySourceProvider } from "./library.types";
     LatinLibraryBuilderService,
     LatinLibraryProviderService,
     PerseusLibraryService,
-    PerseusLibraryTextExtractionService,
     {
       inject: [
         CorpusScriptorumEcclesiasticorumLatinorumLibraryService,

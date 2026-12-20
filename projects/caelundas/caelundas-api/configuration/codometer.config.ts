@@ -1,12 +1,10 @@
 import {
   codometerConfiguration,
-  customStatisticsFor,
   directoryLimits,
 } from "@codebase/configuration/codometer.config";
 
 export default {
   ...codometerConfiguration,
-  custom: customStatisticsFor({ maximumBreadth: 12 }),
   inputs: [
     // The bundle the image ships, weighed by `codometer-weigh` after `bundle` builds it. The glob
     // reaches the pnpm store explicitly, since discovery skips `node_modules`.

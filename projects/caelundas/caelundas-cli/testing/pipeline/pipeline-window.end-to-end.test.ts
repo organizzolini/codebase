@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bodyDisplayName } from "../../src/modules/ephemeris/ephemeris.utilities";
+import { bodyDisplayName } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import {
   ingressBodies,
   retrogradeBodies,

@@ -1,22 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { GraphqlServerService } from "@codebase/interface";
-import {
-  In,
-  InjectRepository,
-  type Repository,
-  Word,
-  WordForm,
-  WordLexeme,
-} from "@codebase/lexico-db";
 
 import { WordFormsService } from "./modules/word-forms/word-forms.service";
 import { WordLexemesService } from "./modules/word-lexemes/word-lexemes.service";
+import { WordLookupsService } from "./modules/word-lookups/word-lookups.service";
 import { WordType } from "./modules/word-queries/word-queries.entities";
-import { WORD_RELATIONS } from "./words.constants";
 
 import type { WordRelationField } from "./words.types";
 import type { MappedFields } from "@codebase/interface";
+import type { Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 
 /**
  * Service for resolving surface Latin words and their lexical/morphological mapping.
@@ -26,12 +19,8 @@ export class WordsService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @InjectRepository(Word)
-    private readonly wordRepository: Repository<Word>,
-    @InjectRepository(WordForm)
-    private readonly wordFormRepository: Repository<WordForm>,
-    @InjectRepository(WordLexeme)
-    private readonly wordLexemeRepository: Repository<WordLexeme>,
+    @Inject(WordLookupsService)
+    private readonly wordLookupsService: WordLookupsService,
     @Inject(WordFormsService)
     private readonly wordFormsService: WordFormsService,
     @Inject(WordLexemesService)
@@ -52,10 +41,7 @@ export class WordsService {
    * Returns a single surface word and all of its morphological and lexical links.
    */
   public async findByData(data: string): Promise<null | Word> {
-    return this.wordRepository.findOne({
-      relations: WORD_RELATIONS,
-      where: { data },
-    });
+    return this.wordLookupsService.findByData(data);
   }
 
   /**
@@ -63,67 +49,42 @@ export class WordsService {
    * any spelling no word has.
    */
   public async findByDataList(data: string[]): Promise<Word[]> {
-    if (data.length === 0) {
-      return [];
-    }
-
-    const words = await this.wordRepository.find({
-      relations: WORD_RELATIONS,
-      where: { data: In(data) },
-    });
-
-    const wordsByData = new Map(words.map((word) => [word.data, word]));
-    return [...new Set(data)].flatMap((entry) => wordsByData.get(entry) ?? []);
+    return this.wordLookupsService.findByDataList(data);
   }
 
   /**
    * Finds all stored word rows by their identifiers.
    */
   public async findByIds(ids: string[]): Promise<Word[]> {
-    if (ids.length === 0) {
-      return [];
-    }
-
-    return this.wordRepository.find({
-      relations: WORD_RELATIONS,
-      where: { id: In(ids) },
-    });
+    return this.wordLookupsService.findByIds(ids);
   }
 
   /**
    * Returns all word-form rows for a given word identifier.
    */
   public async findFormRowsByWordId(wordId: string): Promise<WordForm[]> {
-    return this.wordFormRepository.find({
-      relations: { form: true, word: true },
-      where: { word: { id: wordId } },
-    });
+    return this.wordLookupsService.findFormRowsByWordId(wordId);
   }
 
   /**
    * Returns every morphological form linked to the given word surface.
    */
   public async findFormsByData(data: string): Promise<WordForm[]> {
-    const foundWord = await this.findByData(data);
-    return foundWord?.wordForms ?? [];
+    return this.wordLookupsService.findFormsByData(data);
   }
 
   /**
    * Returns the word-lexeme junction rows for the given surface word.
    */
   public async findLexemeLinksByData(data: string): Promise<WordLexeme[]> {
-    const foundWord = await this.findByData(data);
-    return foundWord?.wordLexemes ?? [];
+    return this.wordLookupsService.findLexemeLinksByData(data);
   }
 
   /**
    * Returns all word-lexeme rows for a given word identifier.
    */
   public async findLexemeRowsByWordId(wordId: string): Promise<WordLexeme[]> {
-    return this.wordLexemeRepository.find({
-      relations: { lexeme: true, word: true },
-      where: { word: { id: wordId } },
-    });
+    return this.wordLookupsService.findLexemeRowsByWordId(wordId);
   }
 
   /** Maps a word, and each link it loaded, to its GraphQL type. */

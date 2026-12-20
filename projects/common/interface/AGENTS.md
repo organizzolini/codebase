@@ -47,7 +47,9 @@ src/
   interface.main.ts                 # Command line entry the APIs' schema targets run by path
 testing/
   index.ts                          # The @codebase/interface/testing entry
-  setup.ts, mocks.ts                # Vitest setup and mocks
+  interface.main.unit.test.ts       # Command bootstrap unit tests
+  interface.repl.unit.test.ts       # REPL bootstrap unit tests
+  mocks.ts                          # Vitest mocks
 ```
 
 ## Development
@@ -86,5 +88,6 @@ nx run interface:vitest:unit
 nx run interface:type-coverage
 ```
 
-Unit tests co-locate with the source as `*.unit.test.ts`; see the
+Unit tests co-locate with the source as `*.unit.test.ts` (entry bootstrap unit
+tests live in `testing/`); see the
 [write-tests skill](../../../.agents/skills/write-tests/SKILL.md).

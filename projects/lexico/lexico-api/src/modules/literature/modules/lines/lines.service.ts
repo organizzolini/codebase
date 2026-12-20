@@ -9,6 +9,8 @@ import {
 
 import { PaginationService } from "../../../pagination/pagination.service";
 
+import { LineQueriesService } from "./modules/line-queries/line-queries.service";
+
 import type { PaginationParameters } from "../../../pagination/pagination.types";
 import type { Connection } from "@codebase/interface";
 
@@ -24,6 +26,8 @@ export class LinesService {
     private readonly lineRepository: Repository<Line>,
     @Inject(PaginationService)
     private readonly paginationService: PaginationService,
+    @Inject(LineQueriesService)
+    private readonly lineQueriesService: LineQueriesService,
   ) {}
 
   // 🔐 Private Fields
@@ -84,28 +88,6 @@ export class LinesService {
     textId?: null | string,
     pagination?: PaginationParameters,
   ): Promise<Connection<Line>> {
-    const clean = query.trim();
-    if (clean.length === 0) {
-      return this.paginationService.createEmptyConnection<Line>();
-    }
-
-    return this.paginationService.paginateQuery(
-      {
-        filter: () => {
-          const lines = this.lineRepository
-            .createQueryBuilder("line")
-            .where("LOWER(line.data) LIKE :query", {
-              query: `%${clean.toLowerCase()}%`,
-            });
-          if (textId) {
-            lines.andWhere("line.text_id = :textId", { textId });
-          }
-          return lines;
-        },
-        load: async (ids) => this.lineRepository.findBy({ id: In(ids) }),
-        sortKey: "line.index",
-      },
-      pagination,
-    );
+    return this.lineQueriesService.searchLines(query, textId, pagination);
   }
 }

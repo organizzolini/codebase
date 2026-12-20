@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { POSTGRESQL_ERD_MODEL_SCHEMA } from "../../../../index";
 import { RenderMermaidSectionsService } from "../../../render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
-import { PostgresqlErdService } from "../../postgresql-erd.service";
+import { PostgresqlErdModelService } from "../postgresql-erd-model/postgresql-erd-model.service";
 import { PostgresqlErdSectionsService } from "../postgresql-erd-sections/postgresql-erd-sections.service";
 
 import { PostgresqlErdRenderService } from "./postgresql-erd-render.service";
@@ -15,7 +15,7 @@ import type { PostgresqlErdModel } from "../../../../index";
 async function readPostgresqlErdModel(
   globs: string[],
 ): Promise<PostgresqlErdModel> {
-  const { instance } = await buildTestingModule(PostgresqlErdService);
+  const { instance } = await buildTestingModule(PostgresqlErdModelService);
 
   return instance.readModel(globs);
 }

@@ -4,11 +4,6 @@ import { ZodError } from "zod";
 import { GraphRunsService, InferenceMissError } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
-import {
-  clusterAffixSensesInputSchema,
-  morphemeCursorSchema,
-} from "../cluster-affix-senses/cluster-affix-senses.constants";
-import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { MODEL } from "../model/model.constants";
 
 import {
@@ -22,13 +17,12 @@ import {
   MAX_TIMEOUTS_IN_A_ROW,
   SENSE_WORDS_SQL,
 } from "./induce-definitions.constants";
+import {
+  clusterAffixSensesInputSchema,
+  morphemeCursorSchema,
+} from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
+import { ClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 
-import type {
-  MorphemePlan,
-  PlannedCluster,
-  SenseDefinition,
-  WrittenPlan,
-} from "../cluster-affix-senses/cluster-affix-senses.types";
 import type { Model } from "../model/model.types";
 import type {
   AffixEvidence,
@@ -37,6 +31,12 @@ import type {
   InduceDefinitionsSummary,
   Tally,
 } from "./induce-definitions.types";
+import type {
+  MorphemePlan,
+  PlannedCluster,
+  SenseDefinition,
+  WrittenPlan,
+} from "./modules/cluster-affix-senses/cluster-affix-senses.types";
 import type { BatchResult, BatchState } from "@codebase/inference";
 
 /**

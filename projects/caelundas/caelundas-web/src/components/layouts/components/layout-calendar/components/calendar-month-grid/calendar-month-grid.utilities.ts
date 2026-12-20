@@ -1,10 +1,10 @@
-import { isOpenAt } from "../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
-import { formatCalendarDate } from "../../../../hooks/use-calendar-days/calendar-days.utilities";
+import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type {
   CalendarEventRecord,
   LoadedGroup,
-} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { BandedGroups, DayGroupsView } from "../../layout-calendar.types";
 

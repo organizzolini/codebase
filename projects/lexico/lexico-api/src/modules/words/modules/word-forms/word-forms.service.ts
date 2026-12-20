@@ -9,9 +9,8 @@ import {
 } from "@codebase/lexico-db";
 
 import { FormsService } from "../../../lexemes/modules/forms/forms.service";
-import { WORD_RELATIONS } from "../../words.constants";
+import { WORD_RELATIONS } from "../word-lookups/word-lookups.constants";
 
-import { LexemeWordFormType } from "./lexeme-word-form.entities";
 import { WordFormType } from "./word-form.entities";
 
 import type { WordFormRelationField } from "../../words.types";
@@ -48,39 +47,6 @@ export class WordFormsService {
     return this.wordFormRepository.find({
       relations: { word: WORD_RELATIONS },
       where: { id: In(ids) },
-    });
-  }
-
-  /**
-   * Finds the word-form links of the given lexemes in one query, skipping soft-deleted words and forms. Each form's lexeme is reduced to its id.
-   */
-  public async findWordFormsByLexemeIds(
-    lexemeIds: readonly string[],
-  ): Promise<WordForm[]> {
-    if (lexemeIds.length === 0) {
-      return [];
-    }
-
-    return this.wordFormRepository
-      .createQueryBuilder("wordForm")
-      .innerJoinAndSelect("wordForm.form", "form")
-      .innerJoin("form.lexeme", "lexeme")
-      .addSelect("lexeme.id")
-      .innerJoinAndSelect("wordForm.word", "word")
-      .where("lexeme.id IN (:...lexemeIds)", { lexemeIds: [...lexemeIds] })
-      .orderBy("word.data", "ASC")
-      .getMany();
-  }
-
-  /**
-   * Maps a word-form link, with its form and word joined, to the type a lexeme
-   * exposes it as.
-   */
-  public toLexemeWordFormType(wordForm: WordForm): LexemeWordFormType {
-    return Object.assign(new LexemeWordFormType(), {
-      form: this.formsService.toFormType(wordForm.form),
-      id: wordForm.id,
-      word: wordForm.word.data,
     });
   }
 

@@ -150,15 +150,19 @@ const TREE_EXCLUSIONS = [
   "**/migrations",
 ];
 
-/** Entries a folder may hold by default: the end-of-refactor goal. */
-const DEFAULT_MAXIMUM_BREADTH = 8;
+/** Maximum entries any folder may hold directly. */
+const MAXIMUM_BREADTH = 8;
 
 /** Directory ceilings each project gates: entries per folder, and depth. */
-function treeStatisticsFor(maximumBreadth: number): CodometerCustomStatistic[] {
+function treeStatisticsFor(): CodometerCustomStatistic[] {
   return [
     {
       label: "Directory Breadth",
-      tree: { exclude: TREE_EXCLUSIONS, exempt: ["."], maximumBreadth },
+      tree: {
+        exclude: TREE_EXCLUSIONS,
+        exempt: ["."],
+        maximumBreadth: MAXIMUM_BREADTH,
+      },
     },
     // Depth may rise in the commit that lowers a folder's breadth, so the
     // ceiling sits well above the deepest folder rather than at it.
@@ -169,19 +173,14 @@ function treeStatisticsFor(maximumBreadth: number): CodometerCustomStatistic[] {
   ];
 }
 
-/**
- * Every counter a project measures, with its own breadth ceiling. A number
- * above 8 is its broadest folder today, and only goes down.
- */
-export function customStatisticsFor(args: {
-  maximumBreadth: number;
-}): CodometerCustomStatistic[] {
-  return [...customStatistics, ...treeStatisticsFor(args.maximumBreadth)];
+/** Every counter a project measures, including the fixed directory ceilings. */
+export function customStatisticsFor(): CodometerCustomStatistic[] {
+  return [...customStatistics, ...treeStatisticsFor()];
 }
 
 /** Zero-breach limit per directory ceiling. Spread it into `limits`. */
 export const directoryLimits: NonNullable<CodometerConfiguration["limits"]> =
-  treeStatisticsFor(DEFAULT_MAXIMUM_BREADTH).map((statistic) => ({
+  treeStatisticsFor().map((statistic) => ({
     metric: `custom.${statistic.label}`,
     value: 0,
   }));
@@ -198,7 +197,7 @@ export const commentBudgetLimits: NonNullable<
 export const codometerConfiguration = {
   // Measures every counter declared above, regardless of which output below
   // selects it — an output's own `custom` only picks labels back out of this.
-  custom: customStatisticsFor({ maximumBreadth: DEFAULT_MAXIMUM_BREADTH }),
+  custom: customStatisticsFor(),
   // Target an unqualified limit's metric path belongs to, so the comment
   // budgets below can be written as `custom.<label>` rather than
   // `codebase.custom.<label>`.

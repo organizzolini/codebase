@@ -2,14 +2,14 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useLayoutOpen } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { LayoutGroupsContext } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { LayoutGroupsProvider } from "../../../../../layout-groups-provider/layout-groups-provider";
+import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { LayoutGroupsContext } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LayoutGroupsProvider } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider";
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
 
-import type { LoadedGroup } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { UseGroupLevelsResult } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
+import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricGroupsResult } from "./use-layout-metric-groups.types";
 import type { ReactNode } from "react";

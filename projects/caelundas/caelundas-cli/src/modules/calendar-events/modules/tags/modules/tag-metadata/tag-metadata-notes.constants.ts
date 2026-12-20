@@ -1,7 +1,7 @@
 // 🔐 Private Constants
 
-import { signs } from "../../../../../ephemeris/symbol-ephemeris.constants";
-import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
+import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import {
   ELEMENT_BY_SIGN,
   MODALITY_BY_SIGN,

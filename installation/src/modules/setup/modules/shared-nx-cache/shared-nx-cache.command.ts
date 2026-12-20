@@ -3,7 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { SharedNxCacheServerService } from "./shared-nx-cache-server.service";
+import { SharedNxCacheServerService } from "./modules/shared-nx-cache-server/shared-nx-cache-server.service";
 import {
   BIND_ADDRESS,
   DEFAULT_DIRECTORY,

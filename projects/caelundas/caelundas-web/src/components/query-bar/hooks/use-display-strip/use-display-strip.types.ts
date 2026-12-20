@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QueryStripModel } from "../../components/query-strip/query-strip.types";
 import type {
   SkyColorControl,

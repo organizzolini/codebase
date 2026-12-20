@@ -13,6 +13,18 @@ const SCANNED_LEMMA = "lemma ~ '^[[:alpha:]]+$' and lemma = lower(lemma)";
 
 // 🔑 Public Constants
 
+/** The kinds of morpheme that attach to a base. */
+export const AFFIX_KINDS = ["prefix", "suffix"] as const;
+
+/** Parts of speech that name an affix, never a base. */
+export const AFFIX_PARTS_OF_SPEECH: readonly string[] = [
+  "circumfix",
+  "infix",
+  "interfix",
+  "prefix",
+  "suffix",
+];
+
 /** What a discovery run is told; each field defaults. */
 export const discoverAffixesInputSchema = z.object({
   language: z.string().min(1).default("en"),

@@ -7,6 +7,7 @@ import {
   Color,
   DATABASE_ENTITIES,
   Metal,
+  SubjectModule,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import { LoggerModule } from "@codebase/observability";
@@ -36,10 +37,11 @@ describe(InputService, () => {
       imports: [
         ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
         LoggerModule,
+        SubjectModule,
       ],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
-      providers: [InputService, SubjectService],
+      providers: [InputService],
     });
     service = database.module.get(InputService);
     await database.dataSource.transaction(

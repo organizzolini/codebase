@@ -4,10 +4,10 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
 import { FilteringModule } from "../filtering/filtering.module";
-import { GroupingModule } from "../grouping/grouping.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { EventsService } from "./events.service";
+import { GroupingModule } from "./modules/grouping/grouping.module";
 import { SortingModule } from "./modules/sorting/sorting.module";
 
 /**

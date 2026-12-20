@@ -1,27 +1,26 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { GraphqlServerService } from "@codebase/interface";
-import {
-  In,
-  InjectRepository,
-  Lexeme,
-  PrincipalPart,
-  Pronunciation,
-  type Repository,
-  Translation,
-} from "@codebase/lexico-db";
 
 import { FormsService } from "./modules/forms/forms.service";
 import { InflectionsService } from "./modules/inflections/inflections.service";
-import {
+import { LexemeDetailsService } from "./modules/lexeme-details/lexeme-details.service";
+import { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
+import { LexemeQueriesService } from "./modules/lexeme-queries/lexeme-queries.service";
+
+import type {
   PrincipalPartType,
   PronunciationType,
   TranslationType,
 } from "./modules/lexeme-details/lexeme-details.entities";
-import { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
-
-import type { LexemeRelationField } from "./lexemes.types";
-import type { GraphQLFields, MappedFields } from "@codebase/interface";
+import type { LexemeRelationField } from "./modules/lexeme-queries/lexeme-queries.types";
+import type { MappedFields } from "@codebase/interface";
+import type {
+  Lexeme,
+  PrincipalPart,
+  Pronunciation,
+  Translation,
+} from "@codebase/lexico-db";
 
 /**
  * Service providing dictionary lexeme lookup queries.
@@ -31,11 +30,13 @@ export class LexemesService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @InjectRepository(Lexeme)
-    private readonly lexemeRepository: Repository<Lexeme>,
+    @Inject(LexemeQueriesService)
+    private readonly lexemeQueriesService: LexemeQueriesService,
     @Inject(FormsService) private readonly formsService: FormsService,
     @Inject(InflectionsService)
     private readonly inflectionsService: InflectionsService,
+    @Inject(LexemeDetailsService)
+    private readonly lexemeDetailsService: LexemeDetailsService,
     @Inject(GraphqlServerService)
     private readonly graphqlServerService: GraphqlServerService,
   ) {}
@@ -61,53 +62,33 @@ export class LexemesService {
       ),
       principalParts: this.graphqlServerService.mapRelationConnection(
         lexeme.principalParts,
-        (value) => this.toPrincipalPartType(value),
+        (value) => this.lexemeDetailsService.toPrincipalPartType(value),
       ),
       pronunciations: this.graphqlServerService.mapNullableRelationConnection(
         lexeme.pronunciations,
-        (value) => this.toPronunciationType(value),
+        (value) => this.lexemeDetailsService.toPronunciationType(value),
       ),
       translations: this.graphqlServerService.mapNullableRelationConnection(
         lexeme.translations,
-        (value) => this.toTranslationType(value),
+        (value) => this.lexemeDetailsService.toTranslationType(value),
       ),
     };
   }
+
+  // 🌎 Public Methods
 
   /**
    * Finds a single lexeme by its unique identifier, with relations eagerly joined.
    */
   public async findById(id: string): Promise<Lexeme | null> {
-    return this.lexemeRepository.findOne({
-      relations: {
-        forms: true,
-        inflection: true,
-        principalParts: true,
-        pronunciations: true,
-        translations: true,
-      },
-      where: { id },
-    });
+    return this.lexemeQueriesService.findById(id);
   }
 
   /**
    * Finds multiple lexemes by their unique identifiers, with relations eagerly joined.
    */
   public async findByIds(ids: string[]): Promise<Lexeme[]> {
-    if (ids.length === 0) {
-      return [];
-    }
-
-    return this.lexemeRepository.find({
-      relations: {
-        forms: true,
-        inflection: true,
-        principalParts: true,
-        pronunciations: true,
-        translations: true,
-      },
-      where: { id: In(ids) },
-    });
+    return this.lexemeQueriesService.findByIds(ids);
   }
 
   /** Maps a lexeme entity, and each relation it loaded, to its GraphQL type. */
@@ -124,31 +105,16 @@ export class LexemesService {
 
   /** Maps a principal part entity to its GraphQL type. */
   public toPrincipalPartType(principalPart: PrincipalPart): PrincipalPartType {
-    return Object.assign(new PrincipalPartType(), {
-      ...this.graphqlServerService.toDeletableFields(principalPart),
-      name: principalPart.name,
-      text: principalPart.text,
-    } satisfies GraphQLFields<PrincipalPartType>);
+    return this.lexemeDetailsService.toPrincipalPartType(principalPart);
   }
 
   /** Maps a pronunciation entity to its GraphQL type. */
   public toPronunciationType(pronunciation: Pronunciation): PronunciationType {
-    return Object.assign(new PronunciationType(), {
-      ...this.graphqlServerService.toDeletableFields(pronunciation),
-      phonemes: pronunciation.phonemes,
-      phonemic: pronunciation.phonemic,
-      phonetic: pronunciation.phonetic,
-      variant: pronunciation.variant,
-    } satisfies GraphQLFields<PronunciationType>);
+    return this.lexemeDetailsService.toPronunciationType(pronunciation);
   }
 
   /** Maps a translation entity to its GraphQL type. */
   public toTranslationType(translation: Translation): TranslationType {
-    return Object.assign(new TranslationType(), {
-      ...this.graphqlServerService.toDeletableFields(translation),
-      data: translation.data,
-    } satisfies GraphQLFields<TranslationType>);
+    return this.lexemeDetailsService.toTranslationType(translation);
   }
-
-  // 🌎 Public Methods
 }

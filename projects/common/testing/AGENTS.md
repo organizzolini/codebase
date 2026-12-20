@@ -21,7 +21,8 @@ src/
   nestjs.ts         # @codebase/testing/nestjs: module builder, module assertions, Nx tree
   react.ts          # @codebase/testing/react: route render and stand-ins
   react-setup.ts    # @codebase/testing/react/setup: the shared jsdom setup
-  modules/          # One folder per helper, each with its unit test
+  modules/          # Domain modules and nested modules, each helper with its unit test
+testing/            # Shared fixtures and entry-level unit tests
 ```
 
 ## Development

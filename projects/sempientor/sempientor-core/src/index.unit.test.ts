@@ -25,7 +25,7 @@ describe("sempientor-core public API", () => {
     ]);
   });
 
-  it("exports the core service and the entry service modules from the core module", () => {
+  it("exports the core service, ingestion, morphemize and pronunciation backfill modules from the core module", () => {
     const exported: unknown = Reflect.getMetadata(
       "exports",
       SempientorCoreModule,

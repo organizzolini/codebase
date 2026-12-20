@@ -12,10 +12,10 @@ import {
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { BoundBaseToPushService } from "../bound-base-to-push/bound-base-to-push.service";
-import { ImportPrTaskCacheService } from "../import-pr-task-cache/import-pr-task-cache.service";
 import { TaskDatabaseService } from "../task-database/task-database.service";
 
+import { BoundBaseToPushService } from "./modules/bound-base-to-push/bound-base-to-push.service";
+import { ImportPrTaskCacheService } from "./modules/import-pr-task-cache/import-pr-task-cache.service";
 import { SetupCodebaseCommand } from "./setup-codebase.command";
 
 describe(SetupCodebaseCommand, () => {

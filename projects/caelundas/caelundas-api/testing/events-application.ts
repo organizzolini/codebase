@@ -15,10 +15,10 @@ import {
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/caelundas-api.constants";
-import { CalendarEventsModule } from "../src/modules/calendar-events/calendar-events.module";
 import { EventsModule } from "../src/modules/events/events.module";
+import { CalendarEventsModule } from "../src/modules/events/modules/calendar-events/calendar-events.module";
+import { GroupingModule } from "../src/modules/events/modules/grouping/grouping.module";
 import { FilteringModule } from "../src/modules/filtering/filtering.module";
-import { GroupingModule } from "../src/modules/grouping/grouping.module";
 import { MetricsModule } from "../src/modules/metrics/metrics.module";
 
 import { toMoment } from "./calendar-event-rows";

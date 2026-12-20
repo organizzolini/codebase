@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 
-import { addCalendarDays } from "../../../../hooks/use-calendar-days/calendar-days.utilities";
+import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import {
   DAYS_PER_WEEK,
   MILLISECONDS_PER_DAY,
-} from "../../components/layout-calendar-month/layout-calendar-month.constants";
+} from "../../components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 
 import type { UseWeekNumberResult } from "./use-week-number.types";
 

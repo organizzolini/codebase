@@ -8,7 +8,7 @@ import { useWideViewport } from "./hooks/use-index-parts/hooks/use-wide-viewport
 import { useSkeletonWidth } from "./hooks/use-skeleton-width/use-skeleton-width";
 import { LAYOUTS } from "./layouts-skeleton.constants";
 
-import type { LayoutName } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

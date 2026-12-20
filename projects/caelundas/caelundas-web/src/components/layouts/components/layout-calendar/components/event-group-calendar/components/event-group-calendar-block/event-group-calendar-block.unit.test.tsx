@@ -5,7 +5,7 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 
 import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const GROUPING = [
   { field: "tag:*", tags: ["id-Aspect", "id-Sign"] },

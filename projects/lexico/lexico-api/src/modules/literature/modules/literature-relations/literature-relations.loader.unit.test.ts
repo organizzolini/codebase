@@ -7,9 +7,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PaginationService } from "../../../pagination/pagination.service";
 
-import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsLoader } from "./literature-relations.loader";
 import { LiteratureRelationsService } from "./literature-relations.service";
+import { LiteratureRelationsPagingService } from "./modules/literature-relations-paging/literature-relations-paging.service";
 
 import type { Connection } from "@codebase/interface";
 

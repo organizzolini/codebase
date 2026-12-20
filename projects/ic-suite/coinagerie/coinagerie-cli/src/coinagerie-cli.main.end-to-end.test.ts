@@ -66,7 +66,7 @@ const POLYGLOT_WORDS = [
   "telescope",
 ];
 
-/** Runs `coinagerie --config <name>.config.ts <flags>` over the `check-failures` example. */
+/** Runs `coinagerie --config <name>.config.ts <flags>` over a failure example. */
 async function runCheckFailure(
   root: string,
   name: string,
@@ -212,7 +212,7 @@ describe("main end-to-end suite", () => {
   it(
     "reports a faulty configuration with its path",
     async () => {
-      const staged = stage("check-failures");
+      const staged = stage("configuration-failures");
 
       const result = await runCheckFailure(staged, "bad-shape", "--check");
 
@@ -290,7 +290,7 @@ describe("main end-to-end suite", () => {
   ])(
     "aborts on %s, naming the configuration file and writing nothing",
     async (_case, name) => {
-      const staged = stage("check-failures");
+      const staged = stage("configuration-failures");
       const glossaryPath = path.join(staged, "glossaries", "missing.md");
       const content = readFileSync(glossaryPath, "utf8");
 

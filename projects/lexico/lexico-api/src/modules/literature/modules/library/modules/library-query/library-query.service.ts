@@ -3,14 +3,6 @@ import { GraphQLError } from "graphql";
 
 import { LiteratureMappingService } from "../../../literature-mapping/literature-mapping.service";
 import {
-  LIBRARY_CHILDREN_PAGE_SIZE,
-  LIBRARY_DEFAULT_PAGE_SIZE,
-  LIBRARY_DEFAULT_SORT,
-  LIBRARY_GROUP_SORT_FIELDS,
-  libraryArgumentsSchema,
-  libraryChildrenArgumentsSchema,
-} from "../../library.constants";
-import {
   LibraryAuthorType,
   LibraryMatchType,
   LibraryPageType,
@@ -19,6 +11,20 @@ import {
 } from "../cards/cards.entities";
 import { LibrarySortDirection } from "../sort/sort.entities";
 
+import {
+  LIBRARY_CHILDREN_PAGE_SIZE,
+  LIBRARY_DEFAULT_PAGE_SIZE,
+  LIBRARY_DEFAULT_SORT,
+  LIBRARY_GROUP_SORT_FIELDS,
+  libraryArgumentsSchema,
+  libraryChildrenArgumentsSchema,
+} from "./library-query.constants";
+
+import type { LibraryChildrenArguments } from "../filtering/filtering.entities";
+import type {
+  LibraryGroupField,
+  LibrarySortField,
+} from "../sort/sort.entities";
 import type {
   LibraryArgumentsInput,
   LibraryAuthorRecord,
@@ -30,12 +36,7 @@ import type {
   LibraryTextsPageRecord,
   ParsedLibraryArguments,
   ParsedLibraryChildrenArguments,
-} from "../../library.types";
-import type { LibraryChildrenArguments } from "../filtering/filtering.entities";
-import type {
-  LibraryGroupField,
-  LibrarySortField,
-} from "../sort/sort.entities";
+} from "./library-query.types";
 import type { ZodError } from "zod";
 
 /**

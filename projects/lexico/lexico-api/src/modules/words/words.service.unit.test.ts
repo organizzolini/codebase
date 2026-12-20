@@ -1,4 +1,3 @@
-import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { GraphqlServerService } from "@codebase/interface";
@@ -25,8 +24,23 @@ import { WordFormType } from "./modules/word-forms/word-form.entities";
 import { WordFormsService } from "./modules/word-forms/word-forms.service";
 import { WordLexemeType } from "./modules/word-lexemes/word-lexeme.entities";
 import { WordLexemesService } from "./modules/word-lexemes/word-lexemes.service";
+import { WordLookupsService } from "./modules/word-lookups/word-lookups.service";
 import { WordType } from "./modules/word-queries/word-queries.entities";
 import { WordsService } from "./words.service";
+
+/** Builds a `WordsService` over mocked word, form, and lexeme repositories. */
+function createService(
+  wordRepo = createRepositoryMock<Word>(),
+  formRepo = createRepositoryMock<WordForm>(),
+  lexemeRepo = createRepositoryMock<WordLexeme>(),
+): WordsService {
+  return new WordsService(
+    new WordLookupsService(wordRepo, formRepo, lexemeRepo),
+    createWordFormsMapper(),
+    createWordLexemesMapper(),
+    new GraphqlServerService(),
+  );
+}
 
 /** Builds a word whose links loaded their form and lexeme, but not the word. */
 function createWord(): Word {
@@ -53,14 +67,8 @@ function createWord(): Word {
 describe(WordsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(WordsService, {
-      mocks: [WordFormsService, WordLexemesService],
-      providers: [
-        GraphqlServerService,
-        ...[Word, WordForm, WordLexeme].map((entity) => ({
-          provide: getRepositoryToken(entity),
-          useValue: createRepositoryMock(),
-        })),
-      ],
+      mocks: [WordFormsService, WordLexemesService, WordLookupsService],
+      providers: [GraphqlServerService],
     });
 
     expect(instance).toBeInstanceOf(WordsService);
@@ -76,14 +84,7 @@ describe(WordsService, () => {
     const wordRepo = createRepositoryMock<Word>();
     vi.spyOn(wordRepo, "findOne").mockResolvedValue(mockWord);
 
-    const service = new WordsService(
-      wordRepo,
-      createRepositoryMock<WordForm>(),
-      createRepositoryMock<WordLexeme>(),
-      createWordFormsMapper(),
-      createWordLexemesMapper(),
-      new GraphqlServerService(),
-    );
+    const service = createService(wordRepo);
 
     const result = await service.findByData("amo");
 
@@ -122,14 +123,7 @@ describe(WordsService, () => {
     secondWord.data = "amare";
     vi.spyOn(wordRepo, "find").mockResolvedValue(words);
 
-    const service = new WordsService(
-      wordRepo,
-      createRepositoryMock<WordForm>(),
-      createRepositoryMock<WordLexeme>(),
-      createWordFormsMapper(),
-      createWordLexemesMapper(),
-      new GraphqlServerService(),
-    );
+    const service = createService(wordRepo);
 
     const result = await service.findByDataList(["amo", "amare"]);
 
@@ -163,14 +157,7 @@ describe(WordsService, () => {
     const wordRepo = createRepositoryMock<Word>();
     vi.spyOn(wordRepo, "find").mockResolvedValue([amo, amare]);
 
-    const service = new WordsService(
-      wordRepo,
-      createRepositoryMock<WordForm>(),
-      createRepositoryMock<WordLexeme>(),
-      createWordFormsMapper(),
-      createWordLexemesMapper(),
-      new GraphqlServerService(),
-    );
+    const service = createService(wordRepo);
 
     await expect(
       service.findByDataList(["amare", "amas", "amo", "amare"]),
@@ -183,14 +170,7 @@ describe(WordsService, () => {
     const wordRepo = createRepositoryMock<Word>();
     const findSpy = vi.spyOn(wordRepo, "find");
 
-    const service = new WordsService(
-      wordRepo,
-      createRepositoryMock<WordForm>(),
-      createRepositoryMock<WordLexeme>(),
-      createWordFormsMapper(),
-      createWordLexemesMapper(),
-      new GraphqlServerService(),
-    );
+    const service = createService(wordRepo);
 
     await expect(service.findByDataList([])).resolves.toStrictEqual([]);
     await expect(service.findByIds([])).resolves.toStrictEqual([]);
@@ -211,14 +191,7 @@ describe(WordsService, () => {
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(null);
 
-    const service = new WordsService(
-      wordRepo,
-      createRepositoryMock<WordForm>(),
-      createRepositoryMock<WordLexeme>(),
-      createWordFormsMapper(),
-      createWordLexemesMapper(),
-      new GraphqlServerService(),
-    );
+    const service = createService(wordRepo);
 
     await expect(service.findFormsByData("amo")).resolves.toStrictEqual(
       mockWord.wordForms,
@@ -252,14 +225,7 @@ describe(WordsService, () => {
     vi.spyOn(formRepo, "find").mockResolvedValue(formRows);
     vi.spyOn(lexemeRepo, "find").mockResolvedValue(lexemeRows);
 
-    const service = new WordsService(
-      wordRepo,
-      formRepo,
-      lexemeRepo,
-      createWordFormsMapper(),
-      createWordLexemesMapper(),
-      new GraphqlServerService(),
-    );
+    const service = createService(wordRepo, formRepo, lexemeRepo);
 
     await expect(service.findByIds(["word-1"])).resolves.toStrictEqual(words);
     await expect(service.findFormRowsByWordId("word-1")).resolves.toStrictEqual(

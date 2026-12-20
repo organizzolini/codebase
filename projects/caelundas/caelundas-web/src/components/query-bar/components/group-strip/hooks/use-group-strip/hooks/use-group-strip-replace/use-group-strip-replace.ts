@@ -2,13 +2,13 @@ import { useCallback } from "react";
 
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
-import { resolveEventGrouping } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { resolveEventGrouping } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { ALL_TAGS_FIELD } from "../../../use-group-query/event-groups.constants";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
 import { useGroupStripChange } from "./hooks/use-group-strip-change/use-group-strip-change";
 
-import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   GroupHandlersContext,
   GroupHandlersResult,

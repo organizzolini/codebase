@@ -3,10 +3,10 @@ import { Inject, Injectable } from "@nestjs/common";
 import { GraphqlServerService } from "@codebase/interface";
 
 import { WordsService } from "../../../words/words.service";
-import { AuthorType } from "../authors/author.entities";
-import { LineType } from "../lines/line.entities";
-import { TextType } from "../texts/texts.entities";
-import { TokenType } from "../tokens/token.entities";
+import { AuthorType } from "../authors/modules/author-queries/author-queries.entities";
+import { LineType } from "../lines/modules/line-queries/line-queries.entities";
+import { TextType } from "../texts/modules/text-queries/text-queries.entities";
+import { TokenType } from "../tokens/modules/token-queries/token-queries.entities";
 
 import type {
   LineRelationField,

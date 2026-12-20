@@ -6,7 +6,7 @@ import { Form, type Lexeme } from "@codebase/lexico-db";
 
 import { WordsService } from "../words/words.service";
 
-import { FormsTransientWordsService } from "./modules/forms-builder/forms-transient-words.service";
+import { FormsTransientWordsService } from "./modules/forms-transient-words/forms-transient-words.service";
 
 /**
  * Builds Form entities from raw parsed forms and persists them along with

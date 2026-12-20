@@ -9,20 +9,23 @@ import { stubPage } from "../../../../../testing/literature/page-stubs";
 import { createRepositoryMock } from "../../../../../testing/mocks";
 import { PaginationService } from "../../../pagination/pagination.service";
 
+import { TextQueriesService } from "./modules/text-queries/text-queries.service";
 import { TextsService } from "./texts.service";
 
 /** A `TextsService` over `repository` and a real pagination service. */
 function serviceOver(repository = createRepositoryMock<Text>()): TextsService {
+  const paginationService = new PaginationService(new GraphqlServerService());
   return new TextsService(
     repository,
-    new PaginationService(new GraphqlServerService()),
+    paginationService,
+    new TextQueriesService(repository, paginationService),
   );
 }
 
 describe(TextsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TextsService, {
-      mocks: [PaginationService],
+      mocks: [PaginationService, TextQueriesService],
       providers: [
         {
           provide: getRepositoryToken(Text),

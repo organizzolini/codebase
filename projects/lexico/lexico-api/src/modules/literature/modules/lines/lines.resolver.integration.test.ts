@@ -18,11 +18,13 @@ import { createLiteratureServices } from "../../../../../testing/literature/lite
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
-import { LinesArguments } from "./line-arguments.entities";
-import { LinesRangeInput } from "./lines-range-input.entities";
 import { LinesResolver } from "./lines.resolver";
+import {
+  LinesArguments,
+  LinesRangeInput,
+  type LineType,
+} from "./modules/line-queries/line-queries.entities";
 
-import type { LineType } from "./line.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

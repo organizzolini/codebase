@@ -9,7 +9,7 @@ import {
   Token,
 } from "@codebase/lexico-db";
 
-import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
+import { LiteratureRelationsPagingService } from "./modules/literature-relations-paging/literature-relations-paging.service";
 
 import type { PaginationParameters } from "../../../pagination/pagination.types";
 import type {

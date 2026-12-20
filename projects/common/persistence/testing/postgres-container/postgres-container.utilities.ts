@@ -5,7 +5,7 @@ import {
   postgresConnection,
   postgresDataSourceOptions,
   postgresEnvironment,
-} from "../../src/modules/postgresql/postgresql.utilities";
+} from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
 import {
   POSTGRES_CONTAINER_IMAGES,

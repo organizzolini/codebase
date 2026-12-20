@@ -5,8 +5,11 @@ import { GraphqlServerService } from "@codebase/interface";
 
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 
-import { TokenConnectionType, TokenType } from "./token.entities";
-import { TokensArguments } from "./tokens-arguments.entities";
+import {
+  TokenConnectionType,
+  TokensArguments,
+  TokenType,
+} from "./modules/token-queries/token-queries.entities";
 import { TokensService } from "./tokens.service";
 
 import type { Connection } from "@codebase/interface";

@@ -4,7 +4,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Characteristic, MeanderCharacteristic } from "@codebase/meanderaw-db";
 
 import { SHAPE_SORT_FIELDS } from "./meander-sort.constants";
-import { SortDirection } from "./sort-direction.entities";
+import { SortDirection } from "./meander-sort.entities";
 
 import type { MeanderSortInput } from "./meander-sort.entities";
 import type { SortOrder, SortTarget, SortValue } from "./meander-sort.types";

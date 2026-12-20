@@ -10,19 +10,22 @@ import { createRepositoryMock } from "../../../../../testing/mocks";
 import { PaginationService } from "../../../pagination/pagination.service";
 
 import { LinesService } from "./lines.service";
+import { LineQueriesService } from "./modules/line-queries/line-queries.service";
 
 /** A `LinesService` over `repository` and a real pagination service. */
 function serviceOver(repository = createRepositoryMock<Line>()): LinesService {
+  const paginationService = new PaginationService(new GraphqlServerService());
   return new LinesService(
     repository,
-    new PaginationService(new GraphqlServerService()),
+    paginationService,
+    new LineQueriesService(repository, paginationService),
   );
 }
 
 describe(LinesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LinesService, {
-      mocks: [PaginationService],
+      mocks: [LineQueriesService, PaginationService],
       providers: [
         {
           provide: getRepositoryToken(Line),

@@ -1,7 +1,7 @@
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
-} from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { UseWeekEdgesResult } from "../../../use-week-edges/use-week-edges.types";

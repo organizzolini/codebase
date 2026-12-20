@@ -1,4 +1,4 @@
-import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseFacetMenuResult } from "../../../../../../hooks/use-facet-menu/use-facet-menu.types";
 import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
 import type { GroupRun } from "../../../../group-strip.types";

@@ -6,33 +6,33 @@ export { LanguagesService } from "./modules/languages/languages.service";
 
 export type { Language, Tokenizer } from "./modules/languages/languages.types";
 
-export { CssModule } from "./modules/languages/modules/css/css.module";
+export { CssModule } from "./modules/languages/modules/lexical-languages/modules/css/css.module";
 
-export { CssService } from "./modules/languages/modules/css/css.service";
+export { CssService } from "./modules/languages/modules/lexical-languages/modules/css/css.service";
 
-export { HclModule } from "./modules/languages/modules/hcl/hcl.module";
+export { HclModule } from "./modules/languages/modules/lexical-languages/modules/hcl/hcl.module";
 
-export { HclService } from "./modules/languages/modules/hcl/hcl.service";
+export { HclService } from "./modules/languages/modules/lexical-languages/modules/hcl/hcl.service";
 
-export { JsonModule } from "./modules/languages/modules/json/json.module";
+export { JsonModule } from "./modules/languages/modules/lexical-languages/modules/json/json.module";
 
-export { JsonService } from "./modules/languages/modules/json/json.service";
+export { JsonService } from "./modules/languages/modules/lexical-languages/modules/json/json.service";
 
-export { PythonModule } from "./modules/languages/modules/python/python.module";
+export { PythonModule } from "./modules/languages/modules/lexical-languages/modules/python/python.module";
 
-export { PythonService } from "./modules/languages/modules/python/python.service";
+export { PythonService } from "./modules/languages/modules/lexical-languages/modules/python/python.service";
 
-export { ShellModule } from "./modules/languages/modules/shell/shell.module";
+export { ShellModule } from "./modules/languages/modules/lexical-languages/modules/shell/shell.module";
 
-export { ShellService } from "./modules/languages/modules/shell/shell.service";
+export { ShellService } from "./modules/languages/modules/lexical-languages/modules/shell/shell.service";
 
-export { SqlModule } from "./modules/languages/modules/sql/sql.module";
+export { SqlModule } from "./modules/languages/modules/lexical-languages/modules/sql/sql.module";
 
-export { SqlService } from "./modules/languages/modules/sql/sql.service";
+export { SqlService } from "./modules/languages/modules/lexical-languages/modules/sql/sql.service";
 
-export { TomlModule } from "./modules/languages/modules/toml/toml.module";
+export { TomlModule } from "./modules/languages/modules/lexical-languages/modules/toml/toml.module";
 
-export { TomlService } from "./modules/languages/modules/toml/toml.service";
+export { TomlService } from "./modules/languages/modules/lexical-languages/modules/toml/toml.service";
 
 export { TypescriptModule } from "./modules/languages/modules/typescript/typescript.module";
 

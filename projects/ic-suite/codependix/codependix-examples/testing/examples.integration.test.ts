@@ -23,7 +23,7 @@ import {
   run,
   selectMode,
   USAGE_MESSAGE,
-} from "./render/run";
+} from "./run";
 
 describe("codependix examples", () => {
   describe("configuration resolution", () => {

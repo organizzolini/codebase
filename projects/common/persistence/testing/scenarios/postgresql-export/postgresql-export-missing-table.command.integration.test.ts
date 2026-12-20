@@ -10,9 +10,9 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../fixture-persistence";
+} from "../../fixtures/fixture-persistence";
 
-import type { FixtureDatabase } from "../../fixture-persistence";
+import type { FixtureDatabase } from "../../fixtures/fixture-persistence";
 
 describe("postgresql-export of a table that does not exist", () => {
   let source: FixtureDatabase;

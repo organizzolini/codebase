@@ -1,9 +1,9 @@
-import type { ViewSearch } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type {
   ParentContext,
   PickModel,
   UseQueryMenuItemsResult,
-} from "../../../query-bar/hooks/use-query-menu-items/use-query-menu-items.types";
+} from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
+import type { ViewSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { QueryMenuOptionChoice } from "../../components/query-menu-option-button-group/query-menu-option-button-group.types";
 import type {
   NodeRelation,

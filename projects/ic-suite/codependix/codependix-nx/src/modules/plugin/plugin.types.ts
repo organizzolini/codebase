@@ -54,15 +54,14 @@ export type InferredTargets = Record<string, InferredTarget>;
 
 /** Arguments for inferring targets across every project in a workspace. */
 export interface InferTargetsArguments {
+  /** Where an unresolved package or tsconfig base is named. */
+  readonly logger?: ToolInputsLogger | undefined;
   /** Whatever the `nx.json` registration holds, unvalidated. */
   readonly options: unknown;
   /** Every file Nx matched, workspace-root relative. */
   readonly projectConfigurationFiles: readonly string[];
-  /**
-   * The analysis's own inputs and the tsconfig chain it reads, from
-   * `resolveToolInputs` and `resolveTsconfigInputs`.
-   */
-  readonly toolInputs: readonly InferredInput[];
+  /** Explicit cache inputs; resolved from the workspace when omitted. */
+  readonly toolInputs?: readonly InferredInput[] | undefined;
   readonly workspaceRoot: string;
 }
 

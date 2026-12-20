@@ -1,5 +1,5 @@
 import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 import type { CascaderNode } from "@codebase/presentation";
 

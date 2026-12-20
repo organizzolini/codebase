@@ -8,9 +8,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createRepositoryMock } from "../../../../../testing/mocks";
 import { NominalFormType } from "../../../lexemes/modules/forms/form.entities";
 import { FormsService } from "../../../lexemes/modules/forms/forms.service";
-import { WORD_RELATIONS } from "../../words.constants";
+import { WORD_RELATIONS } from "../word-lookups/word-lookups.constants";
 
-import { LexemeWordFormType } from "./lexeme-word-form.entities";
 import { WordFormType } from "./word-form.entities";
 import { WordFormsService } from "./word-forms.service";
 
@@ -41,18 +40,6 @@ describe(WordFormsService, () => {
     expect(instance).toBeInstanceOf(WordFormsService);
   });
 
-  it("does not query for the word forms of no lexemes", async () => {
-    expect.hasAssertions();
-
-    const repository = createRepositoryMock<WordForm>();
-    const createQueryBuilder = vi.spyOn(repository, "createQueryBuilder");
-
-    await expect(
-      serviceOver(repository).findWordFormsByLexemeIds([]),
-    ).resolves.toStrictEqual([]);
-    expect(createQueryBuilder).not.toHaveBeenCalled();
-  });
-
   it("finds word-form links by id, each with its word joined", async () => {
     expect.hasAssertions();
 
@@ -67,22 +54,6 @@ describe(WordFormsService, () => {
       relations: { word: WORD_RELATIONS },
       where: { id: In(["word-form-1"]) },
     });
-  });
-
-  it("maps a word-form link to the type a lexeme exposes it as", () => {
-    expect.hasAssertions();
-
-    const mapped = serviceOver().toLexemeWordFormType(
-      Object.assign(new WordForm(), {
-        form: Object.assign(new NominalForm(), { id: "form-1" }),
-        id: "word-form-1",
-        word: Object.assign(new Word(), { data: "amo", id: "word-1" }),
-      }),
-    );
-
-    expect(mapped).toBeInstanceOf(LexemeWordFormType);
-    expect(mapped).toMatchObject({ id: "word-form-1", word: "amo" });
-    expect(mapped.form).toBeInstanceOf(NominalFormType);
   });
 
   it("maps the form side of a word-form link, not the word side", () => {

@@ -12,16 +12,19 @@ import { GraphqlServerService } from "@codebase/interface";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
-import { TokenConnectionType } from "../tokens/token.entities";
-
 import {
-  LinesArguments,
-  SearchLinesArguments,
-} from "./line-arguments.entities";
-import { LineConnectionType, LineType } from "./line.entities";
-import { LinesService } from "./lines.service";
+  TokenConnectionType,
+  type TokenType,
+} from "../tokens/modules/token-queries/token-queries.entities";
 
-import type { TokenType } from "../tokens/token.entities";
+import { LinesService } from "./lines.service";
+import {
+  LineConnectionType,
+  LinesArguments,
+  LineType,
+  SearchLinesArguments,
+} from "./modules/line-queries/line-queries.entities";
+
 import type { Connection } from "@codebase/interface";
 
 /**

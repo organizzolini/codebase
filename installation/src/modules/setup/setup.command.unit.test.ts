@@ -11,23 +11,24 @@ import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
 import { DependenciesService } from "../dependencies/dependencies.service";
-import { EnvironmentFilesService } from "../environment-files/environment-files.service";
-import { LocalServicesService } from "../local-services/local-services.service";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareBrewService } from "../software/modules/software-brew/software-brew.service";
 import { SoftwareDatabaseService } from "../software/modules/software-database/software-database.service";
-import { SoftwareDockerService } from "../software/modules/software-docker/software-docker.service";
-import { SoftwareGpgService } from "../software/modules/software-gpg/software-gpg.service";
-import { SoftwareInfraService } from "../software/modules/software-infra/software-infra.service";
 import { SoftwareLinuxService } from "../software/modules/software-linux/software-linux.service";
+import { SoftwareDockerService } from "../software/modules/software-mac/modules/software-docker/software-docker.service";
+import { SoftwareGpgService } from "../software/modules/software-mac/modules/software-gpg/software-gpg.service";
+import { SoftwareInfraService } from "../software/modules/software-mac/modules/software-infra/software-infra.service";
+import { SoftwareOllamaService } from "../software/modules/software-mac/modules/software-ollama/software-ollama.service";
+import { SoftwareMacService } from "../software/modules/software-mac/software-mac.service";
 import { SoftwareNamedService } from "../software/modules/software-named/software-named.service";
-import { SoftwareOllamaService } from "../software/modules/software-ollama/software-ollama.service";
 import { SoftwarePythonService } from "../software/modules/software-python/software-python.service";
 import { SoftwareService } from "../software/software.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
+import { EnvironmentFilesService } from "./modules/environment-files/environment-files.service";
 import { KubeconfigService } from "./modules/kubeconfig/kubeconfig.service";
+import { LocalServicesService } from "./modules/local-services/local-services.service";
 import { RemoteCacheService } from "./modules/remote-cache/remote-cache.service";
 import { SetupCommand } from "./setup.command";
 import { SetupService } from "./setup.service";
@@ -61,6 +62,7 @@ describe(SetupCommand, () => {
         SoftwareGpgService,
         SoftwareInfraService,
         SoftwareLinuxService,
+        SoftwareMacService,
         SoftwareOllamaService,
         SoftwarePythonService,
         SoftwareService,

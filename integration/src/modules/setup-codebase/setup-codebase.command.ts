@@ -4,10 +4,10 @@ import { Command, CommandRunner } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { BoundBaseToPushService } from "../bound-base-to-push/bound-base-to-push.service";
-import { ImportPrTaskCacheService } from "../import-pr-task-cache/import-pr-task-cache.service";
 import { TaskDatabaseService } from "../task-database/task-database.service";
 
+import { BoundBaseToPushService } from "./modules/bound-base-to-push/bound-base-to-push.service";
+import { ImportPrTaskCacheService } from "./modules/import-pr-task-cache/import-pr-task-cache.service";
 import {
   ENABLED_VALUE,
   MERGE_GROUP_EVENT,

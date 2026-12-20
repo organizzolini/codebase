@@ -22,9 +22,11 @@ import {
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
-import { AuthorArguments } from "./author-argument.entities";
-import { AuthorLookupInput } from "./author-lookup-input.entities";
 import { AuthorsResolver } from "./authors.resolver";
+import {
+  AuthorArguments,
+  AuthorLookupInput,
+} from "./modules/author-queries/author-queries.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

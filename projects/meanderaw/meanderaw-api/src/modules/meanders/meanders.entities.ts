@@ -1,4 +1,19 @@
-import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
+import {
+  ArgsType as ArgumentsType,
+  Field,
+  ID,
+  Int,
+  ObjectType,
+} from "@nestjs/graphql";
+
+import { Paginated } from "@codebase/interface";
+
+import { MeanderFilterGroupInput } from "./modules/meander-filter/meander-filter.entities";
+import {
+  FILTER_ARGUMENT_DESCRIPTION,
+  SORT_ARGUMENT_DESCRIPTION,
+} from "./modules/meander-query/meander-query.constants";
+import { MeanderSortInput } from "./modules/meander-sort/meander-sort.entities";
 
 // 🧬 Entities
 
@@ -32,4 +47,43 @@ export class MeanderEntity {
     description: "Sorted Codes of the symmetry class's other members.",
   })
   symmetricalCodes!: string[];
+}
+
+/** A page of meanders, with page info and an exact total. */
+@ObjectType({ description: "A page of meanders." })
+export class MeanderConnection extends Paginated(MeanderEntity) {}
+
+/** What a `meanders` query asks for. */
+@ArgumentsType()
+export class MeandersArgs {
+  @Field(() => String, {
+    description: "The cursor of the last meander already seen.",
+    nullable: true,
+  })
+  after?: null | string;
+
+  @Field(() => MeanderFilterGroupInput, {
+    description: FILTER_ARGUMENT_DESCRIPTION,
+    nullable: true,
+  })
+  filter?: MeanderFilterGroupInput | null;
+
+  @Field(() => Int, {
+    description: "How many meanders to return; 50 when left out, at most 200.",
+    nullable: true,
+  })
+  first?: number;
+
+  @Field(() => Int, {
+    description:
+      "How many meanders to skip first, after the cursor if there is one; to jump to a page.",
+    nullable: true,
+  })
+  offset?: number;
+
+  @Field(() => [MeanderSortInput], {
+    description: SORT_ARGUMENT_DESCRIPTION,
+    nullable: true,
+  })
+  sort?: MeanderSortInput[] | null;
 }

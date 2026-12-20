@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useTable } from "../../../../../../../../../layouts/components/layout-database-table/hooks/use-table/use-table";
+import { useTable } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/hooks/use-table/use-table";
 
 import { useSelectParts } from "./use-select-parts";
 
-import type { UseTableResult } from "../../../../../../../../../layouts/components/layout-database-table/hooks/use-table/use-table.types";
+import type { UseTableResult } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/hooks/use-table/use-table.types";
 
 describe(useSelectParts, () => {
   it("returns its result", () => {

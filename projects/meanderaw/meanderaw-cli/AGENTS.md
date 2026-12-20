@@ -21,7 +21,7 @@ twenty-five shapes the edge budget admits, one meander per symmetry class. The c
 ingested first, and the draw run skips any Code a hardcoded row already holds, so a hardcoded
 row keeps its Code. Only enumerated meanders are folded by
 symmetry: a hardcoded mirror or flip of an enumerated meander stays a row of its own.
-`draw-run.command.integration.test.ts` pins how many entries are preserved.
+`draw-run.service.integration.test.ts` pins how many entries are preserved.
 
 **What bounds the enumeration is one edge budget, not a column cap.** A repeat of `rows` by
 `columns` holds `columns * (2 * rows - 1)` edges, its only degrees of freedom — so a shape
@@ -139,11 +139,10 @@ nx run meanderaw-cli:typecheck       # tsc --noEmit
 nx run meanderaw-cli:oxfmt           # Formatting
 ```
 
-This application has **one command, `draw`**, and it is the default — so `start` runs it,
-and it always writes the database `MEANDERAW_POSTGRES_DATABASE` names. With no arguments it clears that
-database's meander rows and draws every meander the application can draw back into it: the whole lattice's unit space, enumerated
-and measured, then the historical corpus's hardcoded Codes beyond that budget. With
-`--rows`, `--columns`, and `--code` it decodes, measures, and persists that one:
+This application has **one default command, `draw`**, so `start` runs it,
+and it always writes the database `MEANDERAW_POSTGRES_DATABASE` names. With no arguments it delegates to `DrawRunService`, which clears that
+database's meander rows and draws every meander the application can draw back into it — the historical corpus's hardcoded Codes beyond the budget, then the lattice's unit space enumerated through `DrawEnumerationService` and rendered into index pages through `DrawIndexService` (both nested under `draw-run/modules/`, while `DrawRecordService` stays shared across `draw-code`, `draw-worker`, and `corpus`). With
+`--rows`, `--columns`, and `--code` it decodes, measures, and persists that one through `DrawCodeService`:
 
 **Nothing but `start` runs the command**, so no aggregate target — `guard-code`, `lint-code`,
 or any other — rewrites the database as a side effect. Keep it that way: a `dependsOn` on

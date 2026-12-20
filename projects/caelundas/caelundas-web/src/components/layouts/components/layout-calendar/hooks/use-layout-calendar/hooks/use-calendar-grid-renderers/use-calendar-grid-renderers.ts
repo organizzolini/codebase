@@ -1,7 +1,7 @@
 import { createElement, useCallback } from "react";
 
-import { useCalendarDays } from "../../../../../../hooks/use-calendar-days/use-calendar-days";
-import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
+import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
+import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { EventCalendar } from "../../../../components/event-calendar/event-calendar";
 import { EventGroupCalendar } from "../../../../components/event-group-calendar/event-group-calendar";
 import { TimeLabel } from "../../../../components/time-label/time-label";
@@ -9,7 +9,7 @@ import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
 import { useGridSections } from "./hooks/use-grid-sections/use-grid-sections";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   UseCalendarGridRenderersProperties,
   UseCalendarGridRenderersResult,

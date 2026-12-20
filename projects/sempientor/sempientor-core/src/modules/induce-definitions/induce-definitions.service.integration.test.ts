@@ -6,7 +6,11 @@ import { createMock } from "@golevelup/ts-vitest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerModule, GraphRunsService } from "@codebase/inference";
+import {
+  CheckpointerModule,
+  DailyQuotaExhaustedError,
+  GraphRunsService,
+} from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   type DataSource,
@@ -23,20 +27,102 @@ import {
 } from "../../../testing/controlled-directions";
 import { forgetRuns } from "../../../testing/forget-runs";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
-import { RecordingModel } from "../../../testing/recording-model";
-import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
-import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { NO_USAGE } from "../model/model.constants";
+import { MissingCapturedResponseError } from "../model/modules/deterministic-model/deterministic-model.constants";
+import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 
 import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
+import { ClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
+import { ClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 
-import type { Model } from "../model/model.types";
+import type { Model, ModelResult } from "../model/model.types";
 import type { AffixEvidence } from "./induce-definitions.types";
+import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { z } from "zod";
+
+/**
+ * The deterministic model that records each prompt it is asked and can refuse
+ * with a spent quota from a given call on.
+ */
+class RecordingModel implements Model {
+  constructor(
+    private readonly base: Model,
+    private readonly quotaAfterCalls = Number.POSITIVE_INFINITY,
+    private readonly fallback?: string,
+  ) {}
+
+  readonly prompts: string[] = [];
+
+  /** The wrapped model's embedding model. */
+  get embeddingModel(): string {
+    return this.base.embeddingModel;
+  }
+
+  /** The wrapped model's embedding version. */
+  get embeddingVersion(): string {
+    return this.base.embeddingVersion;
+  }
+
+  /** The wrapped model's generation model. */
+  get generationModel(): string {
+    return this.base.generationModel;
+  }
+
+  /** The wrapped model's generation version. */
+  get generationVersion(): string {
+    return this.base.generationVersion;
+  }
+
+  /** Embeds with the wrapped model. */
+  async embed(
+    texts: string[],
+    options?: { dimensions?: number },
+  ): ReturnType<Model["embed"]> {
+    return this.base.embed(texts, options);
+  }
+
+  /** Generates text with the wrapped model. */
+  async generate(
+    tier: InferenceTier,
+    prompt: string,
+  ): ReturnType<Model["generate"]> {
+    return this.base.generate(tier, prompt);
+  }
+
+  /** Answers a structured request from the wrapped model, then the fallback; refuses with a spent quota past its limit. */
+  async generateStructured<Output extends Record<string, unknown>>(
+    tier: InferenceTier,
+    schema: z.ZodType<Output>,
+    prompt: string,
+  ): Promise<ModelResult<Output>> {
+    if (this.prompts.length >= this.quotaAfterCalls) {
+      throw new DailyQuotaExhaustedError(1);
+    }
+
+    this.prompts.push(prompt);
+
+    try {
+      return await this.base.generateStructured(tier, schema, prompt);
+    } catch (error) {
+      if (
+        this.fallback === undefined ||
+        !(error instanceof MissingCapturedResponseError)
+      ) {
+        throw error;
+      }
+
+      return {
+        output: schema.parse({ definition: this.fallback }),
+        usage: NO_USAGE,
+      };
+    }
+  }
+}
 
 // The prompt and gloss helpers read no dependency, so mocks stand in for them.
 const prompts = new InduceDefinitionsService(
@@ -52,7 +138,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine entries of nine words that bear `un-` or `-er`. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/affix-sense-lexicon.jsonl",
+  "../../../testing/fixtures/wiktionary/affix-sense-lexicon.jsonl",
 );
 
 /** The model the controlled vectors claim to come from. */

@@ -7,7 +7,7 @@ import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   PENDING_CALENDAR_BATCH,
-} from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
+} from "../../../src/components/calendar-frame/events-api.constants";
 import {
   CalendarEventsDocument,
   MetricsDocument,

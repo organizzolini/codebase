@@ -1,7 +1,9 @@
 // 🛠️ Utilities
 
-import { runDependencyCruiser } from "./dependency-cruiser.runner";
-import { attributeViolations } from "./dependency-cruiser.utilities";
+import {
+  attributeViolations,
+  runDependencyCruiser,
+} from "./dependency-cruiser.utilities";
 
 import type {
   BatchedTask,

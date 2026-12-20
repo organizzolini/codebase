@@ -7,19 +7,19 @@ import {
   getMetadataArgsStorage as getMetadataArgumentsStorage,
 } from "typeorm";
 
-import { postgresDataSourceOptions } from "../../../postgresql/postgresql.utilities";
+import { postgresDataSourceOptions } from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
 import {
   generatedEdgeOf,
   generatedNamesOf,
   generateEdgeEntity,
   withGeneratedEdges,
-} from "./render-entities-generated.utilities";
+} from "./modules/render-entities-generated/render-entities-generated.utilities";
 import {
   edgeDeclarationsOf,
   edgeRecordOf,
   singleEdgeProperty,
-} from "./render-entities-records.utilities";
+} from "./modules/render-entities-generated/render-entities-records.utilities";
 import {
   RenderEntitiesEdgeError,
   renderEntitiesEdgeKindsMessage,

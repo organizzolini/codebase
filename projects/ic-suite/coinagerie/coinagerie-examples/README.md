@@ -38,7 +38,8 @@ file elsewhere.
 | [folding](examples/folding/README.md) | How do `aspects` and `aspect` become one entry, and `configuration` and `configure`? |
 | [layered-glossaries](examples/layered-glossaries/README.md) | How does a package avoid redefining the root's words? |
 | [outputs](examples/outputs/README.md) | How do I write markdown and JSON, and what does `--write` keep? |
-| [check-failures](examples/check-failures/README.md) | Why did `--check` fail, and what does each message mean? |
+| [check-failures](examples/check-failures/README.md) | Why did `--check` fail on a glossary, and what does each message mean? |
+| [configuration-failures](examples/configuration-failures/README.md) | Why was a configuration or destination refused before checking? |
 
 ## The fixtures
 

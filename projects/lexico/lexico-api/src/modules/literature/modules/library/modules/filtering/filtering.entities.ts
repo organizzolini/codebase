@@ -9,7 +9,7 @@ import {
   ObjectType,
 } from "@nestjs/graphql";
 
-import { AUTHOR_ERA_MEMBERS } from "../../../authors/author.entities";
+import { AUTHOR_ERA_MEMBERS } from "../../../authors/modules/author-queries/author-queries.entities";
 import { LibraryGroupField, LibrarySortInput } from "../sort/sort.entities";
 
 import type { AuthorEra } from "@codebase/lexico-db";

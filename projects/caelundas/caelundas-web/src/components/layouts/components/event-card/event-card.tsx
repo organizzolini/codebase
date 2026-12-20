@@ -1,14 +1,14 @@
 import { useContext } from "react";
 
-import { useEventLabel } from "../../../layout-timeline/hooks/use-event-label/use-event-label";
-import { useEventFormat } from "../../hooks/use-event-format/use-event-format";
-import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
-import { EventGlyphs } from "../event-glyphs/event-glyphs";
+import { CalendarSymbolsContext } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { EventGlyphs } from "../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
+import { useEventFormat } from "../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { useEventLabel } from "../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label";
 import { TagPills } from "../tag-pills/tag-pills";
 
 import { useCardGlyphs } from "./hooks/use-card-glyphs/use-card-glyphs";
 
-import type { CalendarEventRecord } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
