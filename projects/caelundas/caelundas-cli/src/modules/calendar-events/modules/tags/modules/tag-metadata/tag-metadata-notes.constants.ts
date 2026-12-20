@@ -51,17 +51,10 @@ const ASPECT_NOTES: Readonly<Record<string, string>> = {
 
 /** What each compound aspect pattern is. */
 const PATTERN_NOTES: Readonly<Record<string, string>> = {
-  Boomerang: "A yod with a fourth body opposite its apex.",
-  Butterfly: "Two bodies opposite, with two more square to them and opposite.",
-  Cradle:
-    "Four bodies in a row of sextiles and trines, cradling an opposition.",
   "Grand Cross": "Four bodies in squares and oppositions: a tense cross.",
   "Grand Trine": "Three bodies 120° apart: a closed triangle of ease.",
-  Hammer: "Two bodies in sextile, both square a third.",
   Hexagram: "Six bodies in two interlocking grand trines, the Star of David.",
-  Hourglass: "Two oppositions linked by squares.",
   Kite: "A grand trine with a fourth body opposite one of its points.",
-  "Mystic Rectangle": "Two oppositions linked by sextiles and trines.",
   Pentagram: "Five bodies in a star of quintile and biquintile aspects.",
   "T Square": "Two bodies in opposition, both square a third.",
   Yod: "Two bodies in sextile, both quincunx a third.",
@@ -91,7 +84,6 @@ const BODY_NOTES: Readonly<Record<string, string>> = {
   Jupiter: "The planet of growth and good fortune.",
   Lilith: "The Moon's far point, the black moon.",
   "Lunar Apogee": "The point where the Moon is farthest from the Earth.",
-  "Lunar Perigee": "The point where the Moon is nearest the Earth.",
   Mars: "The planet of drive and conflict.",
   Mercury: "The planet of mind and messages.",
   Moon: "The Earth's satellite, ruling mood and rhythm.",
@@ -100,7 +92,6 @@ const BODY_NOTES: Readonly<Record<string, string>> = {
   Pallas: "The asteroid of strategy and wisdom.",
   Pluto: "The dwarf planet of transformation.",
   Saturn: "The planet of structure and limits.",
-  "South Lunar Node": "Where the Moon crosses the ecliptic heading south.",
   Sun: "The star at the center, ruling identity and vitality.",
   Uranus: "The planet of change and surprise.",
   Venus: "The planet of love and value.",
@@ -115,32 +106,26 @@ const PHASE_NOTES: Readonly<Record<string, string>> = {
     "The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.",
   "Evening Rise": "The planet rises in the evening.",
   "Evening Set": "The planet sets in the evening.",
-  "Evening Star": "The planet shows in the evening sky.",
   "Evening Visibility": "The span the planet is seen in the evening.",
   "Evening Widening":
     "The span from rise to greatest elongation, as the planet widens from the Sun.",
-  "Inferior Conjunction": "The planet passes between the Earth and the Sun.",
   "Morning Closing":
     "The span from greatest elongation to set, as the planet closes on the Sun.",
   "Morning Rise": "The planet rises in the morning.",
   "Morning Set": "The planet sets in the morning.",
-  "Morning Star": "The planet shows in the morning sky.",
   "Morning Visibility": "The span the planet is seen in the morning.",
   "Morning Widening":
     "The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.",
   Opposition: "The planet is opposite the Sun and at its nearest.",
-  "Superior Conjunction": "The planet passes behind the Sun.",
   "Western Brightest": "The planet shines brightest in the morning sky.",
   "Western Elongation": "The planet stands farthest west of the Sun.",
 };
 
-/** Each hexadecan's point of the year, in sixteenths. */
 /** What each synodic stage means, whichever planet it is of. */
 const STAGE_NOTES: Readonly<Record<string, string>> = {
   Brightest: "The planet shines at its brightest.",
   Closing:
     "The span the planet closes on the Sun, from greatest elongation or opposition to set.",
-  Conjunction: "The planet lines up with the Sun.",
   Elongation: "The planet stands farthest from the Sun.",
   Opposition: "The planet is opposite the Sun.",
   "Rise and set": "The planet rises or sets with the Sun's light.",
@@ -182,12 +167,16 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
     "The span between 12° and 6° below the horizon.",
   "Eclipse / Lunar / Partial":
     "Only part of the Moon enters the Earth's shadow.",
+  "Eclipse / Lunar / Penumbral":
+    "The Moon passes through the outer edge of the Earth's shadow.",
   "Eclipse / Lunar / Total": "The whole Moon enters the Earth's shadow.",
   "Eclipse / Phase / Beginning": "The eclipse begins.",
   "Eclipse / Phase / Ending": "The eclipse ends.",
   "Eclipse / Phase / Maximum": "The eclipse is at its greatest.",
   "Eclipse / Solar / Annular":
     "The Moon is too far to cover the Sun, leaving a ring.",
+  "Eclipse / Solar / Hybrid":
+    "The eclipse shifts between annular and total along its path.",
   "Eclipse / Solar / Partial": "The Moon covers only part of the Sun.",
   "Eclipse / Solar / Total": "The Moon covers the whole Sun.",
   "Lunar / Apsides / Advancing": "The Moon is drawing nearer the Earth.",

@@ -33,20 +33,14 @@ export const symbolBySpecialtyAspect = {
 /** Maps three-planet aspect patterns to their symbols. */
 export const symbolByTripleAspect = {
   "grand trine": "△",
-  hammer: "🔨",
   "t-square": "⊤",
   yod: "⚛",
 } as const;
 
 /** Maps four-planet aspect patterns to their symbols. */
 export const symbolByQuadrupleAspect = {
-  boomerang: "🪃",
-  butterfly: "🦋",
-  cradle: "🛏",
   "grand cross": "➕",
-  hourglass: "⏳",
   kite: "🪁",
-  "mystic rectangle": "🚪",
 } as const;
 
 /** Maps five-planet aspect patterns to their symbols. */

@@ -122,6 +122,11 @@ describe("calendar metrics", () => {
               sortDirection: "DESC",
               sortKey: "METRIC",
             },
+            {
+              metric: "unknown-metric",
+              sortDirection: "ASC",
+              sortKey: "METRIC",
+            },
             { sortKey: "NAME" },
           ],
         }),

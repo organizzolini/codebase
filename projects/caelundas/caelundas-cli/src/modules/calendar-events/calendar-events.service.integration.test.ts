@@ -921,6 +921,24 @@ describe(
         ).rejects.toThrow('share the slug "group-clash" under');
       });
 
+      it("seeds the full known taxonomy including rare tags and excludes never-emitted keys", async () => {
+        expect.hasAssertions();
+
+        await service.seedKnownTags();
+
+        const stored = await tags.find();
+        const keys = new Set(stored.map(({ key }) => key));
+
+        expect(keys).toContain("aspect_compound_stellium_12-body");
+        expect(keys).toContain("eclipse_solar_hybrid");
+        expect(keys).toContain("eclipse_lunar_penumbral");
+        expect(keys).toContain("body_point_north-lunar-node");
+        expect(keys).not.toContain("body_point_south-lunar-node");
+        expect(keys).not.toContain("body_point_lunar-perigee");
+        expect(keys).not.toContain("aspect_compound_triple_hammer");
+        expect(keys).not.toContain("planetary_synodic_conjunction");
+      });
+
       it("refuses to give a node a parent that already has a different child of its name", async () => {
         expect.hasAssertions();
 

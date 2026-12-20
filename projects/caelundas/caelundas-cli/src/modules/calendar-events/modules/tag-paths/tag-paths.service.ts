@@ -210,6 +210,56 @@ export class TagPathsService {
     ]);
   }
 
+  /**
+   * Every tag path the known taxonomy defines, with every ancestor prefix once.
+   */
+  public knownTagPaths(): TagPath[] {
+    const paths = new Map<string, TagPath>();
+    const add = (path: TagPath): void => {
+      const [root, ...rest] = path;
+
+      for (let length = 0; length <= rest.length; length += 1) {
+        const prefix: TagPath = [root, ...rest.slice(0, length)];
+        paths.set(this.tagPathKey(prefix), prefix);
+      }
+    };
+
+    for (const map of [SHARED_TAG_MAP, ...Object.values(CONTEXT_TAG_MAPS)]) {
+      for (const nodes of Object.values(map)) {
+        for (const node of nodes) {
+          add(node);
+        }
+      }
+    }
+
+    for (const extra of [
+      ...Object.values(TAG_EXTRA_PARENTS).flat(),
+      [TAG_ROOT.sign, "Transit", "Full"],
+      [TAG_ROOT.sign, "Dignity", "Detriment"],
+      [TAG_ROOT.sign, "Dignity", "Domicile"],
+      [TAG_ROOT.sign, "Dignity", "Exaltation"],
+      [TAG_ROOT.sign, "Dignity", "Fall"],
+      [TAG_ROOT.sign, "Dignity", "Peregrine"],
+      [TAG_ROOT.eclipse, "Solar", "Annular"],
+      [TAG_ROOT.eclipse, "Solar", "Hybrid"],
+      [TAG_ROOT.eclipse, "Solar", "Partial"],
+      [TAG_ROOT.eclipse, "Solar", "Total"],
+      [TAG_ROOT.eclipse, "Lunar", "Partial"],
+      [TAG_ROOT.eclipse, "Lunar", "Penumbral"],
+      [TAG_ROOT.eclipse, "Lunar", "Total"],
+      [TAG_ROOT.temporality, "Perfective"],
+      ...DURATION_UNITS.map(([unit]): TagPath => [
+        TAG_ROOT.temporality,
+        "Progressive",
+        unit,
+      ]),
+    ] as const) {
+      add(extra);
+    }
+
+    return [...paths.values()];
+  }
+
   /** The key an edge is told apart by: its parent and child ids. */
   public tagEdgeKey(parentId: string, childId: string): string {
     return `${parentId}\u0000${childId}`;

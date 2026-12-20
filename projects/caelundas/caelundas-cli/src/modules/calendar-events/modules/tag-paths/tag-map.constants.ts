@@ -4,11 +4,11 @@ import _ from "lodash";
 
 import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import {
-  bodies,
   lunarPhases,
   signs,
 } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
+  aspectBodies,
   aspects,
   majorAspects,
   minorAspects,
@@ -35,7 +35,6 @@ import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "../tags/tags.constants";
 import {
   HALF_NAME_BY_RAW_TAG,
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
-  MARTIAN_SYNODIC_STAGE_BY_PHASE,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
 } from "./tag-dimensions.constants";
@@ -53,8 +52,8 @@ import {
 
 import type { TagMap, TagPath } from "../tags/tags.types";
 
-/** Every body's display name, as detectors tag it. */
-const BODY_NAMES = bodies.map((body) => bodyDisplayName(body));
+/** Every emitted body's display name, as detectors tag it. */
+const BODY_NAMES = aspectBodies.map((body) => bodyDisplayName(body));
 
 /** The largest stellium the detector names: one past the smallest per size. */
 const MAXIMUM_STELLIUM_BODIES =
@@ -195,7 +194,6 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
     marker: "Martian",
     phases: [...Object.keys(symbolByMartianPhase), ...MARTIAN_SPAN_PHASES],
     planetPaths: bodyPaths("mars"),
-    stageByPhase: MARTIAN_SYNODIC_STAGE_BY_PHASE,
   }),
   Mercurian: mapPlanetaryPhases({
     marker: "Mercurian",
@@ -229,7 +227,7 @@ export const ECLIPSE_TYPE_NAMES = Object.values(eclipseTypeLabelByType);
 export const SHARED_TAG_MAP: TagMap = {
   ...mapNone(UNCLASSIFIED_RAW_TAGS),
   ...Object.fromEntries(
-    bodies.map((body): [string, readonly TagPath[]] => [
+    aspectBodies.map((body): [string, readonly TagPath[]] => [
       bodyDisplayName(body),
       bodyPaths(body),
     ]),

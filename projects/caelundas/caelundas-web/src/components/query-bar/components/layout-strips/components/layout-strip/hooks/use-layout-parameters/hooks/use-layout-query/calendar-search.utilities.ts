@@ -256,12 +256,10 @@ export function resolveEventGrouping(
     // A loop rather than `find` keeps the call stack shallow.
     for (const field of fields) {
       if (field.id === level.field) {
-        const cleaned = filterKnownGroupTags(level, field);
-
-        if (cleaned !== undefined) {
-          next = resolveLevel(cleaned, field);
-        }
-
+        next =
+          level.parent === undefined || level.parent === null
+            ? resolveTagLevel(level, field)
+            : resolveParentLevel(level, field);
         break;
       }
     }
@@ -324,34 +322,6 @@ function collectGroupableBeneath(
     level.add(value.id);
     beneath[index] = level;
   }
-}
-
-/** Keeps only grouping tag keys that exist in `field.values`, dropping levels whose tags are all absent. */
-function filterKnownGroupTags(
-  level: EventGroupLevelInput,
-  field: EventGroupField,
-): EventGroupLevelInput | undefined {
-  const rawTags = level.tags ?? [];
-
-  if (rawTags.length === 0 || field.values.length === 0) {
-    return level;
-  }
-
-  const known = new Set<string>([field.id.replace(TAG_FIELD_PREFIX, "")]);
-
-  for (const value of field.values) {
-    known.add(value.id);
-  }
-
-  const kept: string[] = [];
-
-  for (const tag of rawTags) {
-    if (known.has(tag)) {
-      kept.push(tag);
-    }
-  }
-
-  return kept.length === 0 ? undefined : { ...level, tags: kept };
 }
 
 /**
@@ -441,25 +411,16 @@ function listGroupNodes(
 }
 
 /**
- * Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
+ * Brings a parent-scoped level within its field: a derived field takes no parent, a tag field a node it has.
  */
-function resolveLevel(
+function resolveParentLevel(
   level: EventGroupLevelInput,
   field: EventGroupField,
 ): ResolvedGroupLevel | undefined {
-  if (field.levels.length === 0 || level.parent === undefined) {
-    return {
-      above: undefined,
-      level: {
-        field: field.id,
-        ...(level.tags === undefined || field.levels.length === 0
-          ? {}
-          : { tags: level.tags }),
-      },
-    };
+  if (field.levels.length === 0) {
+    return { above: undefined, level: { field: field.id } };
   }
 
-  // A loop rather than a callback, which would count as one more frame.
   for (const node of field.nodes) {
     if (node.id === level.parent) {
       return {
@@ -470,6 +431,36 @@ function resolveLevel(
   }
 
   return undefined;
+}
+
+/**
+ * Brings a root or explicit-tags level within its field, keeping only known tags in `level.tags`.
+ */
+function resolveTagLevel(
+  level: EventGroupLevelInput,
+  field: EventGroupField,
+): ResolvedGroupLevel | undefined {
+  if (field.levels.length === 0 || !level.tags?.length) {
+    return { above: undefined, level: { field: field.id } };
+  }
+
+  const known = new Set<string>([field.id.replace(TAG_FIELD_PREFIX, "")]);
+
+  for (const value of field.values) {
+    known.add(value.id);
+  }
+
+  const kept = new Set<string>();
+
+  for (const tag of level.tags) {
+    if (known.has(tag)) {
+      kept.add(tag);
+    }
+  }
+
+  return kept.size === 0
+    ? undefined
+    : { above: undefined, level: { field: field.id, tags: [...kept] } };
 }
 
 /**

@@ -78,6 +78,10 @@ describe(DetectEventsCommand, () => {
       callOrder.push("upsert");
       await Promise.resolve();
     });
+    calendarEventsService.seedKnownTags.mockImplementation(async () => {
+      callOrder.push("seed");
+      await Promise.resolve();
+    });
     calendarEventsService.refreshMetrics.mockImplementation(async () => {
       callOrder.push("refresh");
       await Promise.resolve();
@@ -120,7 +124,7 @@ describe(DetectEventsCommand, () => {
       expect(calendarEventsService.upsert).not.toHaveBeenCalled();
     });
 
-    it("stores the perfective events, then the progressive ones, then refreshes once", async () => {
+    it("stores the perfective events, then the progressive ones, seeds known tags, then refreshes once", async () => {
       await command.run();
 
       expect(callOrder).toStrictEqual([
@@ -129,6 +133,7 @@ describe(DetectEventsCommand, () => {
         "upsert",
         "progressive",
         "upsert",
+        "seed",
         "refresh",
       ]);
     });

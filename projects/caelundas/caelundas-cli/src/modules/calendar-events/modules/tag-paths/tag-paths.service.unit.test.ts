@@ -287,7 +287,7 @@ describe(TagPathsService, () => {
 
     it.each([
       ["Venusian", "Venus", "Western Elongation", "Elongation"],
-      ["Venusian", "Venus", "Inferior Conjunction", "Conjunction"],
+      ["Venusian", "Venus", "Evening Visibility", "Visibility"],
       ["Mercurian", "Mercury", "Eastern Brightest", "Brightest"],
       ["Mercurian", "Mercury", "Morning Rise", "Rise and set"],
       ["Martian", "Mars", "Morning Widening", "Widening"],
@@ -324,25 +324,6 @@ describe(TagPathsService, () => {
       expect(under(paths, "Planetary")).toStrictEqual([
         ["Planetary", "Synodic", "Martian"],
         ["Planetary", "Synodic", "Opposition"],
-      ]);
-    });
-
-    it("files Mars's full phase under Planetary / Synodic / Opposition", () => {
-      const paths = classify(["Planetary Phase", "Martian", "Full"]);
-
-      expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Synodic", "Martian"],
-        ["Planetary", "Synodic", "Opposition", "Full"],
-      ]);
-    });
-
-    it("keeps a planetary phase named like a lunar phase out of the Moon's", () => {
-      const paths = classify(["Planetary Phase", "Venusian", "Full"]);
-
-      expect(under(paths, "Lunar")).toStrictEqual([]);
-      expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Synodic", "Conjunction", "Full"],
-        ["Planetary", "Synodic", "Venusian"],
       ]);
     });
 
@@ -683,7 +664,6 @@ describe(TagPathsService, () => {
 
     it("ranks the synodic stages in cycle order directly beneath Planetary / Synodic", () => {
       const stages = [
-        "Conjunction",
         "Rise and set",
         "Visibility",
         "Widening",
@@ -701,6 +681,27 @@ describe(TagPathsService, () => {
         ranks.toSorted((first, second) => first - second),
       );
       expect(new Set(ranks).size).toBe(stages.length);
+    });
+
+    it("lists every known taxonomy path without never-emitted tags", () => {
+      const paths = subject.knownTagPaths();
+      const keys = new Set(paths.map((path) => subject.tagKey(path)));
+
+      expect(keys).toContain("aspect_compound_stellium_12-body");
+      expect(keys).toContain("eclipse_solar_hybrid");
+      expect(keys).toContain("eclipse_lunar_penumbral");
+      expect(keys).toContain("sign_transit_full");
+      expect(keys).toContain("temporality_progressive_centuries");
+      expect(keys).toContain("body_point_north-lunar-node");
+      expect(keys).not.toContain("body_point_south-lunar-node");
+      expect(keys).not.toContain("body_point_lunar-perigee");
+      expect(keys).not.toContain("aspect_compound_triple_hammer");
+      expect(keys).not.toContain("aspect_compound_quadruple_boomerang");
+      expect(keys).not.toContain("aspect_compound_quadruple_butterfly");
+      expect(keys).not.toContain("aspect_compound_quadruple_cradle");
+      expect(keys).not.toContain("aspect_compound_quadruple_hourglass");
+      expect(keys).not.toContain("aspect_compound_quadruple_mystic-rectangle");
+      expect(keys).not.toContain("planetary_synodic_conjunction");
     });
 
     it("gives a node its parent's list does not name 0", () => {

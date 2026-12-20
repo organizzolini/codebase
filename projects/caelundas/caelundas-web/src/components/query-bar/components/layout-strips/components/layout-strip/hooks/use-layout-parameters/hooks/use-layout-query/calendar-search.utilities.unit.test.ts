@@ -850,6 +850,74 @@ describe("calendar search", () => {
           ),
         ).toStrictEqual([{ field: "tag:aspect", parent: "aspect_simple" }]);
       });
+
+      it("keeps only known tags in level.tags, deduplicated, and drops levels left empty", () => {
+        const flagged = createEventGroupFields([
+          facet({
+            id: "body",
+            name: "Body",
+            values: [
+              facetValue({
+                count: 2,
+                depth: 1,
+                id: "body_luminary_sun",
+                name: "Sun",
+                path: "Sun",
+              }),
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "body_point_hidden",
+                isGroupable: false,
+                name: "Hidden",
+                path: "Hidden",
+              }),
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "body_planet_mars",
+                name: "Mars",
+                path: "Mars",
+              }),
+            ],
+          }),
+        ]);
+
+        expect(
+          resolveEventGrouping(
+            [
+              {
+                field: "tag:body",
+                parent: null,
+                tags: [
+                  "body_luminary_sun",
+                  "body_point_south-lunar-node",
+                  "body_point_hidden",
+                  "body_planet_mars",
+                  "body_luminary_sun",
+                ],
+              },
+              {
+                field: "tag:body",
+                tags: [
+                  "body_point_south-lunar-node",
+                  "body_point_lunar-perigee",
+                ],
+              },
+            ],
+            flagged,
+          ),
+        ).toStrictEqual([
+          {
+            field: "tag:body",
+            tags: [
+              "body_luminary_sun",
+              "body_point_hidden",
+              "body_planet_mars",
+            ],
+          },
+        ]);
+      });
     });
   });
 });

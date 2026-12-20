@@ -239,6 +239,70 @@ describe("events api", () => {
       }
     });
 
+    it("reconciles unknown tag roots when knownTags is provided", () => {
+      const knownTags = new Set(["sign", "sign_transit_full"]);
+
+      expect(
+        toEventFilterInput(
+          filterGroup(
+            "and",
+            tagRule("sign", "is_any_of", ["sign_transit_full"]),
+            tagRule("temporality", "is_none_of", [
+              "temporality_perfective_boundary",
+            ]),
+            fieldRule("tag:temporality", "gt", 1),
+            fieldRule("tag:temporality", "neq", 1),
+            fieldRule("hour", "between", [22, 23]),
+          ),
+          knownTags,
+        ),
+      ).toStrictEqual({
+        combinator: "AND",
+        rules: [
+          {
+            filterOperator: "IS_ANY_OF",
+            path: ["tag:sign"],
+            values: ["sign_transit_full"],
+          },
+          {
+            filterOperator: "IS_NONE_OF",
+            path: [],
+            values: ["temporality_perfective_boundary"],
+          },
+          {
+            filterOperator: "IS_ANY_OF",
+            path: [],
+            values: ["temporality"],
+          },
+          {
+            filterOperator: "IS_NONE_OF",
+            path: [],
+            values: ["temporality"],
+          },
+          { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
+        ],
+      });
+      expect(
+        toEventFilterInput(
+          filterGroup("and", {
+            ...fieldRule("tag:temporality", "not_between", [1, 3]),
+            negated: true,
+          }),
+          knownTags,
+        ),
+      ).toStrictEqual({
+        combinator: "AND",
+        rules: [
+          {
+            filterOperator: "IS_NONE_OF",
+            negated: true,
+            path: [],
+            values: ["temporality"],
+          },
+        ],
+      });
+    });
+
     it("writes nothing for an empty tree or none", () => {
       expect(toEventFilterInput(filterGroup("and"))).toBeNull();
       expect(toEventFilterInput(undefined)).toBeNull();

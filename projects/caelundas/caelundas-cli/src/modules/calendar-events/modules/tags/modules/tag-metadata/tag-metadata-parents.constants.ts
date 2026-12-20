@@ -2,11 +2,9 @@
 
 import _ from "lodash";
 
+import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
-  bodies,
-  signs,
-} from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import {
+  aspectBodies,
   majorAspects,
   minorAspects,
   specialtyAspects,
@@ -75,7 +73,7 @@ export const TAG_EXTRA_PARENTS: Readonly<
     ]),
   ),
   ...PATTERN_ENTRIES,
-  ...bodies.flatMap((body) => {
+  ...aspectBodies.flatMap((body) => {
     const fortune = FORTUNE_BY_PLANET[body];
     const parents: TagPath[] = [
       ...(BODY_CLASS_BY_BODY[body][0] === "Planet"
