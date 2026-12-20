@@ -18,7 +18,6 @@ export function createEventRecord(
     startLocalDay: "2026-03-01",
     startLocalHour: 0,
     tags: [],
-    temporality: "Instant",
     timezone: "UTC",
     ...fields,
   };

@@ -52,6 +52,7 @@ describe(useGroupLevelFailure, () => {
     const reads = {
       loadMore: vi.fn<GroupLevelRetries["loadMore"]>(),
       loadMoreEvents: vi.fn<GroupLevelRetries["loadMoreEvents"]>(),
+      readOpen: vi.fn<GroupLevelRetries["readOpen"]>(),
       readParents: vi.fn<GroupLevelRetries["readParents"]>(),
     };
     const { result } = renderHook(() => useGroupLevelFailure({ latest }));

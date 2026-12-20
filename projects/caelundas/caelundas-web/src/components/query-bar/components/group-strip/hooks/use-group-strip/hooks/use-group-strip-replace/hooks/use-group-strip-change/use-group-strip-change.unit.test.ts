@@ -11,7 +11,7 @@ import { createEventGroupFields } from "../../../../../../../layout-strip/hooks/
 
 import { useGroupStripChange } from "./use-group-strip-change";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 
 const { labelGroupLevel, toGroupValue } = renderHook(() => useGroupLevels())
   .result.current;

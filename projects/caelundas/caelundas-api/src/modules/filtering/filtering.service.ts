@@ -11,6 +11,7 @@ import {
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
+import { FilterableService } from "./modules/filterable/filterable.service";
 
 import type { TagIndex } from "../tags/tags.types";
 import type {
@@ -19,6 +20,7 @@ import type {
   EventFilterRule,
   EventPredicate,
 } from "./filtering.types";
+import type { EventFilterGroupInput } from "./modules/filterable/filterable.types";
 
 /**
  * Validates the filter a query was given and turns it into a test of an
@@ -30,6 +32,7 @@ export class FilteringService {
 
   constructor(
     private readonly calendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly filterableService: FilterableService,
     private readonly numbersService: EventFilterNumbersService,
     private readonly valuesService: EventFilterValuesService,
   ) {}
@@ -88,18 +91,20 @@ export class FilteringService {
 
     // A rule that compares a number reads it straight away; any other picks
     // from a list, so each kind compiles through its own method.
-    if (fieldId.startsWith(TAG_FIELD_PREFIX)) {
-      compiled = this.numbersService.isNumberOperator(rule.operator)
-        ? this.numbersService.compileTagNumberRule(
-            fieldId.slice(TAG_FIELD_PREFIX.length),
-            rule,
-            index,
-          )
-        : this.compileTagRule(
-            rule.operator,
-            this.valuesService.readTexts(rule.values),
-            index,
-          );
+    if (fieldId.startsWith(TAG_FIELD_PREFIX) || fieldId === "") {
+      compiled =
+        fieldId.startsWith(TAG_FIELD_PREFIX) &&
+        this.numbersService.isNumberOperator(rule.operator)
+          ? this.numbersService.compileTagNumberRule(
+              fieldId.slice(TAG_FIELD_PREFIX.length),
+              rule,
+              index,
+            )
+          : this.compileTagRule(
+              rule.operator,
+              this.valuesService.readTexts(rule.values),
+              index,
+            );
     } else {
       compiled = this.numbersService.isCalendarNumberRule(
         fieldId,
@@ -119,8 +124,8 @@ export class FilteringService {
   }
 
   /**
-   * Compiles a tag rule. Picked tags also match their descendants; unknown keys
-   * match nothing.
+   * Compiles a tag rule. Time keys test their edge; picked tags match their
+   * descendants; unknown keys match nothing.
    */
   private compileTagRule(
     operator: string,
@@ -131,29 +136,31 @@ export class FilteringService {
       return null;
     }
 
-    const known: string[] = [];
+    const tests: EventPredicate[] = [];
 
     for (const key of tagKeys) {
+      const timeTest = this.calendarFieldsService.compileTimeKey(key);
+
+      if (timeTest !== null) {
+        tests.push(timeTest);
+        continue;
+      }
+
       const id = index.idByKey.get(key);
 
-      if (id !== undefined) {
-        known.push(id);
-      }
+      tests.push(
+        id === undefined ? () => false : (event) => event.allTagIds.has(id),
+      );
     }
 
-    const matched = (event: Parameters<EventPredicate>[0]): number =>
-      new Set(known.filter((tagId) => event.allTagIds.has(tagId))).size;
-
     if (operator === TAG_OPERATORS.hasAllOf) {
-      const required = new Set(tagKeys).size;
-
-      return (event) => matched(event) === required;
+      return (event) => tests.every((test) => test(event));
     }
 
     return operator === TAG_OPERATORS.isAnyOf ||
       operator === TAG_OPERATORS.hasAnyOf
-      ? (event) => matched(event) > 0
-      : (event) => matched(event) === 0;
+      ? (event) => tests.some((test) => test(event))
+      : (event) => !tests.some((test) => test(event));
   }
 
   // 🌎 Public Methods
@@ -171,34 +178,6 @@ export class FilteringService {
   }
 
   /**
-   * The filter with its date facet moved to other days; unchanged when it has none.
-   */
-  public moveDateRange(
-    filter: EventFilterGroup | null,
-    range: DateRange,
-  ): EventFilterGroup | null {
-    if (filter === null || this.readDateRange(filter) === null) {
-      return filter;
-    }
-
-    let moved = false;
-    const rules = filter.rules.map((rule) => {
-      const isDate =
-        !moved &&
-        !rule.negated &&
-        rule.operator === CALENDAR_OPERATORS.between &&
-        rule.path.join(".") === CALENDAR_FIELD_IDS.date &&
-        this.valuesService.readDateRange(rule.values) !== null;
-
-      moved ||= isDate;
-
-      return isDate ? { ...rule, values: [...range] } : rule;
-    });
-
-    return { ...filter, rules };
-  }
-
-  /**
    * Validates a query's filter: `null` for none, a `ZodError` for a
    * malformed one.
    */
@@ -209,7 +188,54 @@ export class FilteringService {
   }
 
   /**
-   * The days of the filter's date facet: the first finished `between` rule of its top level, which every event must meet; none when it has none.
+   * Sanitizes, parses, and reads the bounding and overlap date ranges of a filter.
+   */
+  public read(
+    rawFilter: EventFilterGroupInput | null | undefined,
+    index: TagIndex,
+  ): {
+    dates: DateRange | null;
+    filter: EventFilterGroup | null;
+    overlapDates: DateRange | null;
+  } {
+    const filter = this.parse(
+      this.filterableService.sanitize(rawFilter, index),
+    );
+
+    return {
+      dates: this.readBoundingDateRange(filter),
+      filter,
+      overlapDates: this.readOverlapDateRange(filter),
+    };
+  }
+
+  /**
+   * The days bounding SQL pre-filtering: the explicit `between` rule first,
+   * else the first positive top-level time-key rule; none when none bounds dates.
+   */
+  public readBoundingDateRange(
+    filter: EventFilterGroup | null,
+  ): DateRange | null {
+    const explicit = this.readDateRange(filter);
+
+    if (explicit !== null || filter?.combinator !== "and") {
+      return explicit;
+    }
+
+    for (const rule of filter.rules) {
+      const range = this.calendarFieldsService.readTimeKeyDateRange(rule);
+
+      if (range !== null) {
+        return range;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * The days of the filter's date facet: the first finished `between` rule of
+   * its top level; none when it has none.
    */
   public readDateRange(filter: EventFilterGroup | null): DateRange | null {
     if (filter?.combinator !== "and") {
@@ -227,6 +253,30 @@ export class FilteringService {
         if (range !== null) {
           return range;
         }
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * The overlap window for clipping `during_*` groups: the explicit `between`
+   * rule or a positive top-level `during_*` time-key rule; never start/end edges.
+   */
+  public readOverlapDateRange(
+    filter: EventFilterGroup | null,
+  ): DateRange | null {
+    const explicit = this.readDateRange(filter);
+
+    if (explicit !== null || filter?.combinator !== "and") {
+      return explicit;
+    }
+
+    for (const rule of filter.rules) {
+      const range = this.calendarFieldsService.readTimeKeyDateRange(rule, true);
+
+      if (range !== null) {
+        return range;
       }
     }
 

@@ -1,27 +1,28 @@
-query Metrics($input: MetricsInput!) {
-  metrics(input: $input) {
-    timezone
-    total {
-      ...MetricValueFields
+query Metrics {
+  metrics {
+    measures {
+      ...MeasureFields
+    }
+    metrics {
+      ...MetricFields
     }
   }
 }
 
-fragment MetricValueFields on MetricValue {
-  metric
-  previous
-  value
+fragment MeasureFields on Measure {
+  icon
+  name
+  note
+  slug
+  unit
 }
 
-fragment MetricGroupFields on MetricGroup {
-  id
-  isPreview
-  key
-  label
-  level
-  rank
-  path
-  values {
-    ...MetricValueFields
-  }
+fragment MetricFields on Metric {
+  additive
+  icon
+  measures
+  name
+  note
+  slug
+  unit
 }

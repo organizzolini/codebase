@@ -32,3 +32,17 @@ export interface NumberCondition {
   negated: boolean;
   test: (value: number) => boolean;
 }
+
+/** A parsed time key and the value or date range it tests. */
+export type ParsedTimeKey =
+  | { bucket: string; edge: "start"; period: "duration" }
+  | { edge: "end" | "start"; period: "hour"; value: number }
+  | { edge: "end" | "start"; period: "weekday"; value: number }
+  | {
+      edge: TimeEdge;
+      period: "day" | "month" | "week" | "year";
+      range: DateRange;
+    };
+
+/** Which event edge a time key tests: start, end, or covered span. */
+export type TimeEdge = "during" | "end" | "start";

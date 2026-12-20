@@ -1,5 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { LessThanOrEqual, MoreThanOrEqual } from "typeorm";
+import { In, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
@@ -13,17 +13,17 @@ import {
 import { createTags } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
 import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
-import { SortingOrderService } from "./modules/sorting/modules/sorting-order/sorting-order.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { CalendarEventRowFields } from "../../../testing/calendar-event-rows";
@@ -53,10 +53,11 @@ async function build(
       name: "Planet",
     },
   ]);
-  const eventBuilder = createFakeQueryBuilder([], raw);
+  const eventRows = rows.map((row) => createCalendarEventRow(row));
+  const eventBuilder = createFakeQueryBuilder(eventRows, raw);
   const eventFind = vi
     .fn<Repository<CalendarEvent>["find"]>()
-    .mockResolvedValue(rows.map((row) => createCalendarEventRow(row)));
+    .mockResolvedValue(eventRows);
   const linkFind = vi
     .fn<Repository<CalendarEventTag>["find"]>()
     .mockResolvedValue(
@@ -66,14 +67,14 @@ async function build(
     providers: [
       EventFilterCalendarFieldsService,
       EventFilterNumbersService,
+      EventFilterTimeKeysService,
       EventFilterValuesService,
+      FilterableService,
       FilteringService,
-      GroupingLabelsService,
       GroupingPeriodsService,
       GroupingTreeService,
       NaturalOrderService,
       GroupingService,
-      SortingOrderService,
       SortingService,
       { provide: TagsService, useValue: tags },
       {
@@ -150,6 +151,72 @@ describe(EventsService, () => {
     });
   });
 
+  describe("summarizeDataset", () => {
+    it("summarizes count, earliest and latest start, and busiest zone in SQL", async () => {
+      expect.hasAssertions();
+
+      const firstStart = new Date("2026-01-01T00:00:00.000Z");
+      const lastStart = new Date("2026-12-31T23:00:00.000Z");
+      const { service } = await build(
+        [],
+        [],
+        [
+          { count: "125000", firstStart, lastStart },
+          { timezone: "America/New_York" },
+        ],
+      );
+
+      await expect(service.summarizeDataset()).resolves.toStrictEqual({
+        count: 125_000,
+        firstStart,
+        lastStart,
+        timezone: "America/New_York",
+      });
+    });
+
+    it("returns null when the dataset is empty or has no timezone", async () => {
+      expect.hasAssertions();
+
+      const empty = await build([], [], [{ count: "0" }, undefined]);
+      const noZone = await build([], [], [{ count: "1" }, undefined]);
+
+      await expect(empty.service.summarizeDataset()).resolves.toBeNull();
+      await expect(noZone.service.summarizeDataset()).resolves.toBeNull();
+    });
+  });
+
+  describe("findFirstEvents", () => {
+    it("loads only the earliest limited rows and their tag links", async () => {
+      expect.hasAssertions();
+
+      const { index, linkFind, service } = await build(
+        [row("e1", "2026-03-01T00:00:00.000Z")],
+        [
+          ["e1", MARS],
+          ["e1", PLANET],
+        ],
+      );
+      const events = await service.findFirstEvents(1, index);
+
+      expect(events).toHaveLength(1);
+      expect(events[0]?.directTagIds).toStrictEqual([MARS, PLANET]);
+      expect(linkFind).toHaveBeenCalledExactlyOnceWith({
+        where: { calendarEventId: In(["e1"]) },
+      });
+    });
+
+    it("returns empty without querying links when no rows exist", async () => {
+      expect.hasAssertions();
+
+      const { index, linkFind, service } = await build([]);
+
+      await expect(service.findFirstEvents(1, index)).resolves.toStrictEqual(
+        [],
+      );
+      expect(linkFind).not.toHaveBeenCalled();
+    });
+  });
+
   describe("findEvents", () => {
     it("reads each event with its tags, their ancestors and what the columns give", async () => {
       expect.hasAssertions();
@@ -180,7 +247,6 @@ describe(EventsService, () => {
         id: "e1",
         startLocalDay: "2026-03-04",
         startLocalHour: 22,
-        temporality: "Duration",
         timezone: "America/New_York",
       });
       expect(event?.tags).toStrictEqual([
@@ -206,7 +272,7 @@ describe(EventsService, () => {
       expect(event?.tags).toStrictEqual([]);
     });
 
-    it("sorts the events by start, then name, then id, and reads an instant", async () => {
+    it("sorts the events by start, then name, then id", async () => {
       expect.hasAssertions();
 
       const { index, service } = await build([
@@ -218,7 +284,6 @@ describe(EventsService, () => {
       const events = await service.findEvents({}, null, { index });
 
       expect(ids(events)).toStrictEqual(["c", "y", "z", "b"]);
-      expect(events[0]?.temporality).toBe("Instant");
     });
 
     it("keeps the events a compiled filter passes", async () => {
@@ -296,7 +361,90 @@ describe(EventsService, () => {
         index,
       });
 
-      expect(event?.groups[0]?.[0]?.key).toBe("2026-03");
+      expect(event?.groups[0]?.[0]?.key).toBe("month_2026_03");
+    });
+
+    it("preserves full during_day keys for start and end time-key filters, and clips for during time keys", async () => {
+      expect.hasAssertions();
+
+      const { index, service } = await build([
+        {
+          ...row("late-march", "2026-03-31T12:00:00Z", "2026-04-02T12:00:00Z"),
+          endLocalDay: "2026-04-02",
+          startLocalDay: "2026-03-31",
+        },
+        {
+          ...row("early-march", "2026-02-28T12:00:00Z", "2026-03-02T12:00:00Z"),
+          endLocalDay: "2026-03-02",
+          startLocalDay: "2026-02-28",
+        },
+      ]);
+      const grouping = [{ field: "during_day", tags: [] }];
+      const startEvents = await service.findEvents(
+        { dates: ["2026-03-01", "2026-03-31"] },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ],
+        },
+        { grouping, index },
+      );
+      const endEvents = await service.findEvents(
+        { dates: ["2026-03-01", "2026-03-31"] },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["end_month_2026_03"],
+            },
+          ],
+        },
+        { grouping, index },
+      );
+      const duringEvents = await service.findEvents(
+        { dates: ["2026-03-01", "2026-03-31"] },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["during_month_2026_03"],
+            },
+          ],
+        },
+        { grouping, index },
+      );
+
+      expect(ids(startEvents)).toStrictEqual(["late-march"]);
+      expect(startEvents[0]?.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_03_31",
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+      ]);
+      expect(ids(endEvents)).toStrictEqual(["early-march"]);
+      expect(endEvents[0]?.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_02_28",
+        "during_day_2026_03_01",
+        "during_day_2026_03_02",
+      ]);
+      expect(ids(duringEvents)).toStrictEqual(["early-march", "late-march"]);
+      expect(duringEvents[1]?.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_03_31",
+      ]);
     });
   });
 
@@ -336,44 +484,6 @@ describe(EventsService, () => {
           ),
         ),
       ).toStrictEqual(["a", "b"]);
-    });
-
-    it("reads the events in the sort's order with their group tree, and no tree when asked not to", async () => {
-      expect.hasAssertions();
-
-      const { index, service } = await build([
-        row("b", "2026-03-02T00:00:00Z"),
-        row("a", "2026-03-03T00:00:00Z"),
-      ]);
-      const options = {
-        grouping: { levels: [{ field: "month" }] },
-        index,
-        sort: [{ direction: "desc" as const, key: "name" as const }],
-      };
-      const grouped = await service.readOrdered({}, null, {
-        ...options,
-        withGroups: true,
-      });
-
-      expect(ids(grouped.events)).toStrictEqual(["b", "a"]);
-      expect(grouped.groups.map(({ key }) => key)).toStrictEqual(["2026-03"]);
-      expect(ids(grouped.groups[0]?.events ?? [])).toStrictEqual(["b", "a"]);
-
-      const flat = await service.readOrdered({}, null, {
-        ...options,
-        withGroups: false,
-      });
-
-      expect(ids(flat.events)).toStrictEqual(["b", "a"]);
-      expect(flat.groups).toStrictEqual([]);
-    });
-
-    it("finds no groups for no grouping", async () => {
-      expect.hasAssertions();
-
-      const { index, service } = await build([]);
-
-      expect(service.orderGroups([], [], { index })).toStrictEqual([]);
     });
   });
 });

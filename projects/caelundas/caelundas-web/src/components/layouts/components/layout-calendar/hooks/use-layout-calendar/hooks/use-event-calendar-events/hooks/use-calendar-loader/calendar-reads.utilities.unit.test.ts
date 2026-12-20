@@ -68,6 +68,129 @@ describe("calendar reads", () => {
 
       expect(inputs.days).toStrictEqual(["2026-03-15", "2026-03-20"]);
     });
+
+    it("populates previews on Charts only, containing only groupable parent tags from facets", () => {
+      const value = (
+        id: string,
+        path: string,
+        isGroupable = true,
+      ): {
+        alsoUnder: string[];
+        count: number;
+        depth: number;
+        icon: null;
+        id: string;
+        isDefaultGroup: boolean;
+        isFilterable: boolean;
+        isGroupable: boolean;
+        isSelectable: boolean;
+        isSortable: boolean;
+        name: string;
+        note: null;
+        path: string;
+      } => ({
+        alsoUnder: [],
+        count: 1,
+        depth: path.split(" / ").length,
+        icon: null,
+        id,
+        isDefaultGroup: false,
+        isFilterable: true,
+        isGroupable,
+        isSelectable: true,
+        isSortable: true,
+        name: id,
+        note: null,
+        path,
+      });
+      const facets = [
+        {
+          icon: null,
+          id: "aspect",
+          isDefaultGroup: true,
+          isDerived: false,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+          name: "Aspect",
+          note: null,
+          values: [
+            value("aspect_simple", "Simple", true),
+            value("aspect_simple_major", "Simple / Major", false),
+            value(
+              "aspect_harmonic_conjunct",
+              "Simple / Major / Conjunct",
+              true,
+            ),
+            value("aspect_compound", "Compound", true),
+            value("aspect_compound_trine", "Compound / Trine", true),
+          ],
+        },
+        {
+          icon: null,
+          id: "hidden",
+          isDefaultGroup: false,
+          isDerived: false,
+          isFilterable: true,
+          isGroupable: false,
+          isSelectable: true,
+          isSortable: true,
+          name: "Hidden",
+          note: null,
+          values: [value("hidden_child", "Child", true)],
+        },
+        {
+          icon: null,
+          id: "empty_root",
+          isDefaultGroup: false,
+          isDerived: false,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+          name: "Empty",
+          note: null,
+          values: [],
+        },
+        {
+          icon: null,
+          id: "year",
+          isDefaultGroup: false,
+          isDerived: true,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+          name: "Year",
+          note: null,
+          values: [value("year_2026", "2026", true)],
+        },
+      ];
+      const context = {
+        anchor: ANCHOR,
+        chosen: CHOSEN,
+        facets,
+        filter: null,
+        grouping: GROUPING,
+      };
+
+      expect(
+        resolveTreeInputs({ layout: "charts" }, context).previews,
+      ).toStrictEqual(["aspect", "aspect_compound"]);
+      expect(
+        resolveTreeInputs({ layout: "totals" }, context).previews,
+      ).toBeUndefined();
+      expect(
+        resolveTreeInputs({ layout: "table" }, context).groupableParents,
+      ).toStrictEqual(["aspect", "aspect_compound"]);
+      expect(
+        resolveTreeInputs(
+          { layout: "table" },
+          { ...context, grouping: [{ field: "year" }] },
+        ).groupableParents,
+      ).toBeUndefined();
+    });
   });
 
   describe(readEvents, () => {
@@ -85,7 +208,7 @@ describe("calendar reads", () => {
         await expect(
           readEvents(search, SELECTED, CONTEXT),
         ).resolves.toStrictEqual({ events: [], page: null, spanning: [] });
-        expect(api.requests.eventPages).toHaveLength(0);
+        expect(api.requests.calendarEvents).toHaveLength(0);
       },
     );
 
@@ -97,7 +220,7 @@ describe("calendar reads", () => {
         grouping: [],
       });
 
-      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.calendarEvents).toHaveLength(0);
     });
 
     it("reads the table's page of events when it has no grouping", async () => {
@@ -108,7 +231,38 @@ describe("calendar reads", () => {
       });
 
       expect(read.page).toMatchObject({ limit: 2, page: 1 });
-      expect(api.requests.eventPages).toHaveLength(1);
+      expect(api.requests.calendarEvents).toHaveLength(1);
+    });
+
+    it("drops non-selected tags on an ungrouped table when tag:body is selected and colors are off", async () => {
+      const api = serveCalendarApi();
+      const tableQueries = resolveQueries(
+        {
+          layout: "table",
+          "layout.colors": false,
+          "layout.date": "2026-03-15",
+          "select.columns": ["name", "tag:body"],
+        },
+        { facets: [], read: READ },
+      );
+      const read = await readEvents(
+        { layout: "table", limit: 10 },
+        tableQueries.selected,
+        { ...CONTEXT, grouping: [] },
+      );
+
+      expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
+        { column: "name" },
+        { tag: "body" },
+      ]);
+      expect(read.events.length).toBeGreaterThan(0);
+      expect(
+        read.events.every(
+          (event) =>
+            event.tags.length > 0 &&
+            event.tags.every((tag) => tag.path.startsWith("Body / ")),
+        ),
+      ).toBe(true);
     });
 
     it("reads every event of a week, which draws them whole", async () => {

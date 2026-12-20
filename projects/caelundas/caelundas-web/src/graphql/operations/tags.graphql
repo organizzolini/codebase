@@ -1,0 +1,49 @@
+query Tags(
+  $filtering: [FilterItemInput!]
+  $grouping: [[String!]!]
+  $sorting: [SortLevelInput!]
+  $selection: [SelectionItemInput!]
+  $pagination: PaginationInput
+) {
+  tags(
+    filtering: $filtering
+    grouping: $grouping
+    sorting: $sorting
+    selection: $selection
+    pagination: $pagination
+  ) {
+    ...FacetFields
+  }
+}
+
+fragment FacetFields on EventTagRoot {
+  icon
+  id
+  isDefaultGroup
+  isDerived
+  isFilterable
+  isGroupable
+  isSelectable
+  isSortable
+  name
+  note
+  values {
+    ...FacetValueFields
+  }
+}
+
+fragment FacetValueFields on EventFacetValue {
+  alsoUnder
+  count
+  depth
+  icon
+  id
+  isDefaultGroup
+  isFilterable
+  isGroupable
+  isSelectable
+  isSortable
+  name
+  note
+  path
+}

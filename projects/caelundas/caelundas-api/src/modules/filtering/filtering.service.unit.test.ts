@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -7,16 +7,27 @@ import { createTagIndex } from "../../../testing/tags/tag-index";
 
 import { FilteringService } from "./filtering.service";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "./modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
+import { EventFilterCombinator } from "./modules/filterable/event-filter-combinator.entities";
+import { FilterOperator } from "./modules/filterable/event-filter-rule.entities";
+import { FilterableService } from "./modules/filterable/filterable.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventFilterGroup, EventFilterRule } from "./filtering.types";
 
 const values = new EventFilterValuesService();
+const filterable = {
+  sanitize: vi.fn<(filter: unknown) => unknown>((filter) => filter),
+} as unknown as FilterableService;
 const service = new FilteringService(
-  new EventFilterCalendarFieldsService(values),
+  new EventFilterCalendarFieldsService(
+    new EventFilterTimeKeysService(values),
+    values,
+  ),
+  filterable,
   new EventFilterNumbersService(values),
   values,
 );
@@ -96,9 +107,11 @@ describe(FilteringService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(FilteringService, {
+      mocks: [FilterableService],
       providers: [
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
+        EventFilterTimeKeysService,
         EventFilterValuesService,
       ],
     });
@@ -374,19 +387,119 @@ describe(FilteringService, () => {
         ).resolves.toBe(false);
       });
 
-      it("picks temporalities", async () => {
+      it("ignores the removed temporality calendar field", async () => {
         expect.hasAssertions();
 
-        const instant = rule("temporality", "is_any_of", ["Instant"]);
-
-        await expect(passes(instant, event())).resolves.toBe(true);
         await expect(
-          passes(instant, event({ temporality: "Duration" })),
+          passes(rule("temporality", "is_any_of", ["Instant"]), event()),
+        ).resolves.toBeNull();
+      });
+
+      it("reads time keys on start, end and during edges across month boundaries", async () => {
+        expect.hasAssertions();
+
+        const lateMarch = event({
+          endLocalDay: "2026-04-02",
+          id: "late-march",
+          startLocalDay: "2026-03-31",
+        });
+        const earlyMarch = event({
+          endLocalDay: "2026-03-02",
+          id: "early-march",
+          startLocalDay: "2026-02-28",
+        });
+        const startRule: EventFilterRule = {
+          negated: false,
+          operator: "has_any_of",
+          path: [],
+          values: ["month_2026_03"],
+        };
+        const endRule: EventFilterRule = {
+          negated: false,
+          operator: "has_any_of",
+          path: [],
+          values: ["end_month_2026_03"],
+        };
+        const duringRule: EventFilterRule = {
+          negated: false,
+          operator: "has_any_of",
+          path: [],
+          values: ["during_month_2026_03"],
+        };
+
+        await expect(passes(startRule, lateMarch)).resolves.toBe(true);
+        await expect(passes(startRule, earlyMarch)).resolves.toBe(false);
+        await expect(passes(endRule, lateMarch)).resolves.toBe(false);
+        await expect(passes(endRule, earlyMarch)).resolves.toBe(true);
+        await expect(passes(duringRule, lateMarch)).resolves.toBe(true);
+        await expect(passes(duringRule, earlyMarch)).resolves.toBe(true);
+      });
+
+      it("supports negated time keys, bare period names, and mixing time keys with real tags", async () => {
+        expect.hasAssertions();
+
+        const marchMars = event(
+          { endLocalDay: "2026-03-04", startLocalDay: "2026-03-04" },
+          MARS,
+        );
+        const laterEvent = event({
+          endLocalDay: "2026-05-01",
+          startLocalDay: "2026-05-01",
+        });
+
+        await expect(
+          passes(
+            {
+              negated: true,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03", "month_2026_04"],
+            },
+            laterEvent,
+          ),
+        ).resolves.toBe(true);
+        await expect(
+          passes(
+            {
+              negated: true,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03", "month_2026_04"],
+            },
+            marchMars,
+          ),
         ).resolves.toBe(false);
         await expect(
           passes(
-            rule("temporality", "is_none_of", ["Instant"]),
-            event({ temporality: "Duration" }),
+            {
+              negated: true,
+              operator: "has_any_of",
+              path: [],
+              values: ["month"],
+            },
+            marchMars,
+          ),
+        ).resolves.toBe(false);
+        await expect(
+          passes(
+            {
+              negated: false,
+              operator: "has_all_of",
+              path: [],
+              values: ["month_2026_03", MARS_KEY],
+            },
+            marchMars,
+          ),
+        ).resolves.toBe(true);
+        await expect(
+          passes(
+            {
+              negated: false,
+              operator: "is_none_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+            laterEvent,
           ),
         ).resolves.toBe(true);
       });
@@ -461,42 +574,176 @@ describe(FilteringService, () => {
         ),
       ).toBeNull();
     });
+
+    it("reads none from time-key-only rules so explicit date queries require a date rule", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.readDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ]),
+        ),
+      ).toBeNull();
+      expect(
+        service.readDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["during_month_2026_03"],
+            },
+          ]),
+        ),
+      ).toBeNull();
+    });
   });
 
-  describe("moveDateRange", () => {
-    it("swaps the days of the date rule and leaves the rest", () => {
+  describe("readBoundingDateRange", () => {
+    it("reads explicit date rules first, then positive top-level time-key rules for SQL pre-filtering", () => {
       expect.hasAssertions();
 
-      const text = rule("text", "contains", ["a"]);
-      const filter = group("and", [
-        text,
-        rule("date", "between", ["2026-03-02", "2026-03-09"]),
-        rule("date", "between", ["2026-04-02", "2026-04-09"]),
-      ]);
-
       expect(
-        service.moveDateRange(filter, ["2026-02-23", "2026-03-02"]),
-      ).toStrictEqual({
-        ...filter,
-        rules: [
-          text,
-          rule("date", "between", ["2026-02-23", "2026-03-02"]),
-          rule("date", "between", ["2026-04-02", "2026-04-09"]),
-        ],
-      });
-    });
-
-    it("returns a filter with no date rule as it is", () => {
-      expect.hasAssertions();
-
-      const filter = group("and", [rule("text", "contains", ["a"])]);
-
+        service.readBoundingDateRange(
+          group("and", [
+            rule("date", "between", ["2026-03-02", "2026-03-09"]),
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_04"],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
       expect(
-        service.moveDateRange(null, ["2026-02-23", "2026-03-02"]),
+        service.readBoundingDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readBoundingDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["end_month_2026_03", "during_month_2026_04"],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-04-30"]);
+      expect(
+        service.readBoundingDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_all_of",
+              path: [],
+              values: ["month_2026_03", MARS_KEY],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readBoundingDateRange(
+          group("and", [
+            {
+              negated: true,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ]),
+        ),
       ).toBeNull();
-      expect(service.moveDateRange(filter, ["2026-02-23", "2026-03-02"])).toBe(
-        filter,
-      );
+      expect(
+        service.readBoundingDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03", MARS_KEY],
+            },
+          ]),
+        ),
+      ).toBeNull();
+      expect(service.readBoundingDateRange(null)).toBeNull();
+    });
+  });
+
+  describe("readOverlapDateRange", () => {
+    it("reads explicit date rules and during time-key rules, but not start or end edge keys", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.readOverlapDateRange(
+          group("and", [rule("date", "between", ["2026-03-02", "2026-03-09"])]),
+        ),
+      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["during_month_2026_03"],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_all_of",
+              path: [],
+              values: ["during_month_2026_03", MARS_KEY],
+            },
+          ]),
+        ),
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ]),
+        ),
+      ).toBeNull();
+      expect(
+        service.readOverlapDateRange(
+          group("and", [
+            {
+              negated: false,
+              operator: "has_any_of",
+              path: [],
+              values: ["end_month_2026_03", "during_month_2026_04"],
+            },
+          ]),
+        ),
+      ).toBeNull();
+      expect(service.readOverlapDateRange(null)).toBeNull();
     });
   });
 
@@ -587,6 +834,51 @@ describe(FilteringService, () => {
           rules: [{ path: ["text"], values: ["mars"] }],
         }),
       ).toThrow(/filterOperator/u);
+    });
+  });
+
+  describe("read", () => {
+    it("sanitizes, parses, and reads bounding and overlap date ranges", async () => {
+      expect.hasAssertions();
+
+      const index = await INDEX;
+      const explicit = service.read(
+        {
+          combinator: EventFilterCombinator.AND,
+          rules: [
+            {
+              filterOperator: FilterOperator.BETWEEN,
+              path: ["date"],
+              values: ["2026-03-01", "2026-03-02"],
+            },
+          ],
+        },
+        index,
+      );
+      const startOnly = service.read(
+        {
+          combinator: EventFilterCombinator.AND,
+          rules: [
+            {
+              filterOperator: FilterOperator.HAS_ANY_OF,
+              path: [],
+              values: ["month_2026_03"],
+            },
+          ],
+        },
+        index,
+      );
+      const empty = service.read(undefined, index);
+
+      expect(explicit.dates).toStrictEqual(["2026-03-01", "2026-03-02"]);
+      expect(explicit.overlapDates).toStrictEqual(["2026-03-01", "2026-03-02"]);
+      expect(startOnly.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(startOnly.overlapDates).toBeNull();
+      expect(empty).toStrictEqual({
+        dates: null,
+        filter: null,
+        overlapDates: null,
+      });
     });
   });
 });

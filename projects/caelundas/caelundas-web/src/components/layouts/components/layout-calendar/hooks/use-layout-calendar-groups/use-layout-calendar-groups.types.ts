@@ -1,9 +1,8 @@
+import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type {
-  EventGroupKeyFieldsFragment,
+  CalendarEventRecord,
   EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
   EventGroupField,
@@ -18,7 +17,18 @@ import type { CalendarGroupsValue } from "../../layout-calendar.types";
  */
 export interface KeyedBucket {
   events: CalendarEventRecord[];
-  key: EventGroupKeyFieldsFragment | null;
+  key: KeyedGroupMeta | null;
+}
+
+/**
+ * Client group key metadata: label, tag paths, and rank.
+ */
+export interface KeyedGroupMeta {
+  key: string;
+  label: string;
+  path: null | string;
+  paths: readonly string[];
+  rank: string;
 }
 
 /**
@@ -55,7 +65,6 @@ export interface KeyedParent {
   events: readonly CalendarEventRecord[];
   id: string;
   key: null | string;
-  label?: string;
   tagPath?: null | string;
 }
 

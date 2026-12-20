@@ -1,6 +1,15 @@
+import type { SortKey } from "../../events.entities";
 import type { SORT_DIRECTIONS, SORT_LEVEL_KEYS } from "./sorting.constants";
 
 // 🏷️ Types
+
+/** Unvalidated sort level input. */
+export interface EventSortLevelInput {
+  metric?: null | string;
+  sortDirection?: null | SortDirection;
+  sortKey: SortKey;
+  tag?: null | string;
+}
 
 /** Which way a sort level orders. */
 export type SortDirection = (typeof SORT_DIRECTIONS)[number];

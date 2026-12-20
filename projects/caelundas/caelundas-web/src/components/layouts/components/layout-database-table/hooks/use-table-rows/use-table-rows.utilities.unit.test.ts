@@ -35,7 +35,6 @@ function record(id: string): CalendarEventRecord {
     color: null,
     durationMinutes: 0,
     end: at,
-    groups: [],
     id,
     name: id,
     note: "",

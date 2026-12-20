@@ -55,7 +55,6 @@ export const QUERY_EVENT: CalendarEventRecord = {
   color: null,
   durationMinutes: 2880,
   end: new Date("2026-03-06T20:20:00.000Z"),
-  groups: [],
   id: "event-mars-conjunct",
   name: "Mars Conjunct Venus",
   note: "",

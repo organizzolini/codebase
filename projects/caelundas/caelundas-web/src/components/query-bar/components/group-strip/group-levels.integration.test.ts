@@ -64,11 +64,7 @@ describe("event grouping", () => {
     const api = readServedApi();
 
     await waitFor(() => {
-      expect(
-        api.requests.groupPages
-          .at(-1)
-          ?.grouping?.levels?.map((level) => level.depth),
-      ).toStrictEqual([undefined, 1, 2, 3]);
+      expect(api.requests.calendarEvents.at(-1)?.grouping).toHaveLength(4);
     });
 
     // The roots head the rows, and open Aspect to show the tags beneath it.
@@ -98,20 +94,19 @@ describe("event grouping", () => {
     // The tags picked also own a filter rule, which reads the groups once more.
     await waitFor(() => {
       expect(
-        api.requests.groupPages.some(
-          (request) => request.grouping?.levels?.length === 2,
+        api.requests.calendarEvents.some(
+          (request) =>
+            Array.isArray(request.grouping) && request.grouping.length === 2,
         ),
       ).toBe(true);
     });
 
-    const grouped = api.requests.groupPages.find(
-      (request) => request.grouping?.levels?.length === 2,
+    const grouped = api.requests.calendarEvents.find(
+      (request) =>
+        Array.isArray(request.grouping) && request.grouping.length === 2,
     );
 
-    expect(grouped?.grouping?.levels?.[1]).toMatchObject({
-      field: "tag:element",
-      tags: ["element_fire"],
-    });
+    expect(grouped?.grouping?.[1]).toStrictEqual(["element_fire"]);
 
     await waitFor(async () => {
       await expect(readGrouping()).resolves.toContain("Fire");

@@ -1,19 +1,28 @@
 import type {
-  EventFilterGroupInput,
-  EventGroupExtrasInput,
-  EventGroupingInput,
-  EventGroupKeyFieldsFragment,
-  EventSelectionInput,
+  CalendarEventsQueryVariables,
+  CalendarGroupFieldsFragment,
+  EventFilterCombinator,
   EventTagFieldsFragment,
   FacetValueFieldsFragment,
-  GroupPageNodeFieldsFragment,
-  MetricGroupFieldsFragment,
+  FilterItemInput,
+  FilterOperator,
   MetricValueFieldsFragment,
   PageInfoFieldsFragment,
+  PaginationInput,
+  SelectionItemInput,
+  SortLevelInput,
 } from "../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
+
+/**
+ * One level or event page target for a batched read.
+ */
+export interface BatchTarget {
+  page: number;
+  parent: string;
+}
 
 /**
  * An astronomical event; equal start and end mark an instant.
@@ -28,16 +37,86 @@ export interface CalendarEventRecord {
    */
   durationMinutes: number;
   end: Date;
-  /**
-   * The groups an event falls in, one list per grouping level: several for several tags, none for no tag.
-   */
-  groups: EventGroupKeyFieldsFragment[][];
   id: string;
   name: string;
   note: string;
   start: Date;
+  /**
+   * Local `YYYY-MM-DD` day the event starts on in its own zone.
+   */
+  startLocalDay?: string;
+  /**
+   * Local hour `0..23` the event starts in within its own zone.
+   */
+  startLocalHour?: number;
   tags: EventTagFieldsFragment[];
   timezone: string;
+}
+
+/**
+ * One `calendarEvents` call's GraphQL variables.
+ */
+export type CalendarEventsCall = CalendarEventsQueryVariables;
+
+/**
+ * Input query accepted when building `calendarEvents` variables.
+ */
+export type CalendarEventsInputQuery = Omit<EventsReadQuery, "days"> & {
+  days?: readonly [string, string] | undefined;
+  extras?: GroupExtras | undefined;
+  metrics?: readonly string[] | undefined;
+  page?: number | PageQuery | undefined;
+  pageSize?: number | undefined;
+  pagination?: PaginationInput | undefined;
+  /** Shifts `days` to the equal-length previous period when true. */
+  previousPeriod?: boolean | undefined;
+};
+
+/**
+ * Answered `calendarEvents` result: timezone, whole-set values, and page.
+ */
+export interface CalendarEventsRead {
+  eventPage: EventPageRead | null;
+  groupPage: CalendarGroupPageRead | null;
+  timezone: string;
+  values: readonly MetricValueFieldsFragment[];
+}
+
+/**
+ * Narrowed GraphQL variables produced for `calendarEvents`.
+ */
+export interface CalendarEventsVariables {
+  filtering?: FilterItemInput[];
+  grouping?: string[][];
+  pagination?: PaginationInput;
+  selection?: SelectionItemInput[];
+  sorting?: SortLevelInput[];
+}
+
+/**
+ * Iterative traversal state while flattening nested filter groups.
+ */
+export interface CalendarFilterState {
+  created: {
+    entry: FilterItemInput;
+    nested: FilterItemInput[];
+    parent: FilterItemInput[];
+  }[];
+  items: FilterItemInput[];
+  stack: {
+    groups: readonly EventFilterGroupInput[];
+    into: FilterItemInput[];
+    rules: readonly EventFilterRuleInput[];
+    skippedField: string | undefined;
+  }[];
+}
+
+/**
+ * One page of first-level groups answered by `calendarEvents`.
+ */
+export interface CalendarGroupPageRead {
+  nodes: readonly CalendarGroupFieldsFragment[];
+  page: PageData;
 }
 
 /**
@@ -46,6 +125,43 @@ export interface CalendarEventRecord {
 export interface DateSpan {
   end: Date;
   start: Date;
+}
+
+/**
+ * Nested AND/OR filter group carried through client state before translation to `FilterItemInput`.
+ */
+export interface EventFilterGroupInput {
+  combinator: EventFilterCombinator;
+  groups?: EventFilterGroupInput[] | null | undefined;
+  rules?: EventFilterRuleInput[] | null | undefined;
+}
+
+/**
+ * One filter condition carried through client state before translation to `FilterItemInput`.
+ */
+export interface EventFilterRuleInput {
+  filterOperator: FilterOperator;
+  negated?: boolean | null | undefined;
+  path: string[];
+  values?: null | string[] | undefined;
+}
+
+/**
+ * Grouping levels and optional color level carried through client state.
+ */
+export interface EventGroupingInput {
+  colorBy?: EventGroupLevelInput | null | undefined;
+  levels?: EventGroupLevelInput[] | null | undefined;
+}
+
+/**
+ * One grouping level carried through client state before translation to `calendarEvents.grouping`.
+ */
+export interface EventGroupLevelInput {
+  depth?: null | number | undefined;
+  field: string;
+  parent?: null | string | undefined;
+  tags?: null | string[] | undefined;
 }
 
 /**
@@ -67,6 +183,14 @@ export interface EventsDataset {
 }
 
 /**
+ * Selected columns and tags carried through client state.
+ */
+export interface EventSelectionInput {
+  columns?: null | string[] | undefined;
+  tags?: null | string[] | undefined;
+}
+
+/**
  * Events read: the days, plus a filter, grouping, selection and sort.
  */
 export interface EventsReadQuery {
@@ -78,16 +202,27 @@ export interface EventsReadQuery {
 }
 
 /**
- * What each group counts or measures beyond its events: the API's extras.
+ * Group-level and leaf-event answers from one batched read.
  */
-export type GroupExtras = EventGroupExtrasInput;
+export interface GroupBatchRead {
+  events: { parent: string; read: EventPageRead }[];
+  levels: GroupPageRead[];
+}
 
 /**
- * One group as the API answered, with the next level when opened.
+ * Extra counts, metrics, and chart preview keys for a group read.
  */
-export type GroupNodeAnswered = GroupPageNodeFieldsFragment & {
-  childPage?: GroupPageAnswered | null;
-};
+export interface GroupExtras {
+  columns?: null | string[] | undefined;
+  compareToPrevious?: boolean | null | undefined;
+  days?: boolean | null | undefined;
+  metrics?: null | string[] | undefined;
+  /** Groupable parent tag keys whose child tags Charts previews. */
+  previews?: readonly string[] | undefined;
+  tagRoot?: null | string | undefined;
+  /** Metric slugs reading 0 over an empty compare side. */
+  zeroIfEmpty?: readonly string[] | undefined;
+}
 
 /**
  * One group of a level as the API answered.
@@ -95,7 +230,7 @@ export type GroupNodeAnswered = GroupPageNodeFieldsFragment & {
 export interface GroupNodeRead {
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: NonNullable<GroupPageNodeFieldsFragment["dayCounts"]>;
+  dayCounts?: { count: number; day: string }[];
   /** Its first page of events, when the depth reached it and it has no children. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -103,18 +238,8 @@ export interface GroupNodeRead {
   key: null | string;
   label: string;
   level: number;
-  previews?: NonNullable<GroupPageNodeFieldsFragment["previews"]>;
-  values?: NonNullable<GroupPageNodeFieldsFragment["values"]>;
-}
-
-/**
- * One page of a level as the API answered.
- */
-export interface GroupPageAnswered {
-  nodes: GroupNodeAnswered[];
-  pageInfo: PageInfoFieldsFragment;
-  parent: null | string;
-  totalCount: number;
+  previews?: MetricGroup[];
+  values?: MetricValueFieldsFragment[];
 }
 
 /**
@@ -147,7 +272,7 @@ export interface LoadedGroup {
   children: LoadedGroup[] | null;
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: NonNullable<GroupPageNodeFieldsFragment["dayCounts"]>;
+  dayCounts?: { count: number; day: string }[];
   /** Its first page of events once read; null before. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -155,8 +280,8 @@ export interface LoadedGroup {
   key: null | string;
   label: string;
   level: number;
-  previews?: NonNullable<GroupPageNodeFieldsFragment["previews"]>;
-  values?: NonNullable<GroupPageNodeFieldsFragment["values"]>;
+  previews?: MetricGroup[];
+  values?: MetricValueFieldsFragment[];
 }
 
 /**
@@ -167,14 +292,22 @@ export type MetricDirection = "down" | "flat" | "up";
 /**
  * A metrics tree group: values, loaded subgroups and child-tag previews.
  */
-export type MetricGroup = MetricGroupFieldsFragment & {
+export interface MetricGroup {
   /** The subgroups loaded beneath it; none until its level is. */
   children?: readonly MetricGroup[];
   /** Whether it has subgroups to open into, loaded or not. */
   hasChildren?: boolean;
+  id: string;
+  isPreview: boolean;
+  key: null | string;
+  label: string;
+  level: number;
+  path: null | string;
   /** The child tags its events carry, each measured. */
   previews?: readonly MetricGroup[];
-};
+  rank: null | string;
+  values: MetricValueFieldsFragment[];
+}
 
 /**
  * A group the tree shows now: one no open group replaces.
@@ -208,6 +341,37 @@ export interface OfferedValue {
 }
 
 /**
+ * Prebuilt base and grouping context for `toOpenGroupCall`.
+ */
+export interface OpenGroupCallContext {
+  base: CalendarEventsVariables;
+  /** Groupable parent tag keys for scoping default `tag:*` levels. */
+  groupableParents?: readonly string[] | undefined;
+  grouping?: EventGroupingInput | null | undefined;
+  isLeaf?: boolean | undefined;
+  pagination?: PaginationInput | undefined;
+}
+
+/**
+ * Input query accepted when building an open-group `calendarEvents` call.
+ */
+export type OpenGroupCallQuery = EventsReadQuery & {
+  extras?: GroupExtras | undefined;
+  /** Groupable parent tag keys for scoping default `tag:*` levels. */
+  groupableParents?: readonly string[] | undefined;
+  page?: number | PageQuery | undefined;
+  pageSize?: number | undefined;
+  pagination?: PaginationInput | undefined;
+};
+
+/**
+ * One opened group ancestor key, or null for Other.
+ */
+export interface OpenGroupStep {
+  key: null | string;
+}
+
+/**
  * Where a page sits among the pages, and the total rows.
  */
 export type PageData = PageInfoFieldsFragment & { total: number };
@@ -219,6 +383,15 @@ export interface PageQuery {
   flat?: boolean;
   limit: number;
   page: number;
+}
+
+/**
+ * Tracks a tag node's preview call indices in a batch.
+ */
+export interface PreviewSlot {
+  currentIndex: number;
+  node: GroupNodeRead;
+  previousIndex?: number;
 }
 
 /**

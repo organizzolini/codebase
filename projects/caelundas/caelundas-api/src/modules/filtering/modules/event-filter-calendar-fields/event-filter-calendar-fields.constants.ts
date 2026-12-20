@@ -11,10 +11,48 @@ export const CALENDAR_FIELD_IDS = {
   duration: "duration",
   durationMinutes: "duration-minutes",
   hour: "hour",
-  temporality: "temporality",
   text: "text",
   weekday: "weekday",
 } as const;
+
+/** Prefix of an end-edge time field or key. */
+export const END_TIME_PREFIX = "end_";
+
+/** Prefix of a covered-period time field or key. */
+export const DURING_TIME_PREFIX = "during_";
+
+/** Legacy hyphenated end-edge prefix accepted alongside `end_`. */
+export const LEGACY_END_TIME_PREFIX = "end-";
+
+/** Legacy hyphenated during prefix accepted alongside `during_`. */
+export const LEGACY_DURING_TIME_PREFIX = "during-";
+
+/** Milliseconds in a day, for stepping through local days in UTC. */
+export const TIME_MILLISECONDS_PER_DAY = 86_400_000;
+
+/** Days in a week, the span of a week key. */
+export const TIME_DAYS_PER_WEEK = 7;
+
+/** Canonical ids of start, end, during and duration time periods. */
+export const TIME_PERIOD_IDS = [
+  "year",
+  "month",
+  "week",
+  "day",
+  "weekday",
+  "hour",
+  "end_year",
+  "end_month",
+  "end_week",
+  "end_day",
+  "end_weekday",
+  "end_hour",
+  "during_year",
+  "during_month",
+  "during_week",
+  "during_day",
+  "duration",
+] as const;
 
 /** Operators a tag field offers; a tag also matches its descendants. */
 export const TAG_OPERATORS = {

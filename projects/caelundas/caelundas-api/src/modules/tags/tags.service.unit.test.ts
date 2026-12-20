@@ -107,12 +107,11 @@ describe(TagsService, () => {
     );
   });
 
-  it("names the tags and finds those an operation's flag keeps out", async () => {
+  it("finds the tags an operation's flag keeps out", async () => {
     expect.hasAssertions();
 
     const { index, service: instance } = await createTags([SIGN, SECRET]);
 
-    expect(instance.nameTags(index).get("secret")).toBe("Secret");
     expect(instance.findBlocked(index, "sort")).toStrictEqual(
       new Set(["secret"]),
     );
@@ -178,7 +177,7 @@ describe(TagsService, () => {
     );
   });
 
-  it("names same-named tags apart in both facets and nameTags", async () => {
+  it("names same-named tags apart in both index nodes and facets", async () => {
     expect.hasAssertions();
 
     const { index, service: instance } = await createTags([
@@ -199,9 +198,16 @@ describe(TagsService, () => {
         name: "Lunar",
       },
     ]);
+    const facets = instance.toFacets(instance.toFacetRows(index));
 
-    expect(instance.nameTags(index).get("daily-solar-rise")).toBe("Solar Rise");
-    expect(instance.nameTags(index).get("daily-lunar-rise")).toBe("Lunar Rise");
+    expect(index.nodes.get("daily-solar-rise")?.label).toBe("Solar Rise");
+    expect(index.nodes.get("daily-lunar-rise")?.label).toBe("Lunar Rise");
+    expect(facets.find(({ id }) => id === "daily_solar")?.values[0]?.name).toBe(
+      "Solar Rise",
+    );
+    expect(facets.find(({ id }) => id === "daily_lunar")?.values[0]?.name).toBe(
+      "Lunar Rise",
+    );
   });
 
   it("labels same-named tags apart using each tag's primary-path parent", async () => {

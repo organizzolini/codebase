@@ -18,7 +18,17 @@ export function planGroupTree(
   search: CalendarSearch,
   inputs: Readonly<TreeInputs>,
 ): GroupTreePlan | null {
-  const { anchor, chosen, compare, days, filter, grouping, open } = inputs;
+  const {
+    anchor,
+    chosen,
+    compare,
+    days,
+    filter,
+    groupableParents,
+    grouping,
+    open,
+    previews,
+  } = inputs;
   const { scale, sort, table } = inputs;
   // A link that names no layout, and no window to measure, reads as the month.
   const layout = search.layout ?? "month";
@@ -30,21 +40,42 @@ export function planGroupTree(
   if (layout === "month") {
     return {
       options: { isEveryPage: true, open },
-      query: toCalendarInputQuery({ anchor, filter, grouping, layout, sort }),
+      query: toCalendarInputQuery({
+        anchor,
+        filter,
+        groupableParents,
+        grouping,
+        layout,
+        sort,
+      }),
     };
   }
 
   if (layout === "timeline") {
     return {
       options: { isEveryPage: true, open },
-      query: toTimelineInputQuery({ anchor, filter, grouping, scale, sort }),
+      query: toTimelineInputQuery({
+        anchor,
+        filter,
+        groupableParents,
+        grouping,
+        scale,
+        sort,
+      }),
     };
   }
 
   if (layout === "table") {
     return {
       options: { isEveryPage: false, open },
-      query: toTableQuery({ ...table, anchor, filter, grouping, sort }),
+      query: toTableQuery({
+        ...table,
+        anchor,
+        filter,
+        groupableParents,
+        grouping,
+        sort,
+      }),
     };
   }
 
@@ -59,9 +90,12 @@ export function planGroupTree(
       compare,
       days,
       filter,
+      groupableParents,
       grouping,
+      previews,
       readMetrics: chosen.readMetrics,
       sort,
+      zeroIfEmpty: chosen.zeroIfEmpty,
     }),
   };
 }

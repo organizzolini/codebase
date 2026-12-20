@@ -1,18 +1,32 @@
 import type { TagPath } from "../../../tags/tags.types";
 import type { EventFilterCombinator } from "./event-filter-combinator.entities";
-import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
-import type { GraphQLData } from "@codebase/interface";
+import type { FilterOperator } from "./event-filter-rule.entities";
 
 // 🏷️ Types
 
 /** A tag path that runs through a branch of its root. */
 export type BranchedPath = TagPath & { branchId: string };
 
-/** A filter group whose nested groups and rules arrays are already initialized. */
+/** Conditions and nested groups joined under one combinator. */
+export interface EventFilterGroupInput {
+  combinator: EventFilterCombinator;
+  groups?: EventFilterGroupInput[] | null;
+  rules?: EventFilterRuleInput[] | null;
+}
+
+/** One condition of a filter before parsing. */
+export interface EventFilterRuleInput {
+  filterOperator: FilterOperator;
+  negated?: boolean | null;
+  path: string[];
+  values?: null | string[];
+}
+
+/** Filter group whose groups and rules lists are normalized arrays. */
 export interface NormalizedFilterGroup {
   combinator: EventFilterCombinator;
   groups: NormalizedFilterGroup[];
-  rules: GraphQLData<EventFilterRuleInputEntity>[];
+  rules: EventFilterRuleInput[];
 }
 
 /**

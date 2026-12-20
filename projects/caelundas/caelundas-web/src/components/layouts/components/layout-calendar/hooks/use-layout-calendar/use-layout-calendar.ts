@@ -35,6 +35,7 @@ export function useLayoutCalendar(
     onAllDayModeChange,
     onOpenDay,
     opening,
+    tags,
     timeZone,
   } = properties;
 
@@ -44,11 +45,11 @@ export function useLayoutCalendar(
   const clustered = useLayoutCalendarClusters({
     anchor,
     events,
-    fields,
     groupColors,
     grouping,
     layout,
     opening,
+    tags,
     timeZone,
     tuning: scale.tuning,
   });
