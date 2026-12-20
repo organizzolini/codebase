@@ -7,7 +7,7 @@ import { CommandFactory } from "nest-commander";
 
 import { createCommandFactoryOptions } from "./codometer-cli.constants";
 import { CodometerCliModule } from "./codometer-cli.module";
-import { withDefaultCommand } from "./codometer-cli.utilities";
+import { withDefaultCommand } from "./modules/measure/measure.utilities";
 
 /**
  * Bootstraps the CLI. Logs go to standard error, set before the first log, so

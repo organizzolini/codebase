@@ -14,8 +14,8 @@ import {
 import {
   BASELINE_ARTIFACT,
   BASELINE_DIRECTORY,
+  buildFindBaselineArguments,
 } from "../collect-codometer-baseline/collect-codometer-baseline.constants";
-import { buildFindBaselineArguments } from "../collect-codometer-baseline/collect-codometer-baseline.utilities";
 
 import {
   baselineFoundMessage,

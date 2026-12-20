@@ -60,7 +60,7 @@ describe(LoadFrequenciesService, () => {
 
   beforeAll(async () => {
     const lexicon = await readFile(
-      path.join(FIXTURES, "affix-sense-lexicon.jsonl"),
+      path.join(FIXTURES, "wiktionary/affix-sense-lexicon.jsonl"),
       "utf8",
     );
 

@@ -9,7 +9,7 @@ import { createLexemesMapper } from "../../../../../testing/mappers";
 import { createRepositoryMock } from "../../../../../testing/mocks";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
-import { WORD_RELATIONS } from "../../words.constants";
+import { WORD_RELATIONS } from "../word-lookups/word-lookups.constants";
 
 import { WordLexemeType } from "./word-lexeme.entities";
 import { WordLexemesService } from "./word-lexemes.service";

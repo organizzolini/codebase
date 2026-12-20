@@ -1,6 +1,6 @@
 import { use } from "react";
 
-import { toBlockPlace } from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
+import { toBlockPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { GROUP_BLOCK_CLASS_NAME } from "../../event-group-calendar.constants";
@@ -11,7 +11,7 @@ import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-b
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
-} from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,

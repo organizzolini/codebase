@@ -41,6 +41,13 @@ export const previousBaselineSkippedMessage = (reason: string): string =>
 export const restoredMessage = (count: number): string =>
   `♻️ Carried ${count} ${count === 1 ? "report" : "reports"} forward from the earlier baseline`;
 
+/** Arguments querying `gh` for the newest unexpired `main` baseline run. */
+export const buildFindBaselineArguments = (repository: string): string[] => [
+  "api",
+  `repos/${repository}/actions/artifacts?name=${BASELINE_ARTIFACT}&per_page=30`,
+  '--jq=[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id',
+];
+
 /** Says how many carried-forward reports belong to projects that are gone. */
 export const prunedMessage = (count: number): string =>
   `🧹 Dropped ${count} ${count === 1 ? "report" : "reports"} of projects that no longer exist`;

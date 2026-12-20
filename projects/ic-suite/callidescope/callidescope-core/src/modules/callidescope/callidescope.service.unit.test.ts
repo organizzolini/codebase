@@ -18,15 +18,16 @@ import { CallableBreadthService } from "../graph/modules/callable-breadth/callab
 import { CallablePathsService } from "../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
 import { DocumentationService } from "../graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service";
 import { CallableGraphService } from "../graph/modules/callable-graph/callable-graph.service";
-import { ComponentChildrenService } from "../graph/modules/component-children/component-children.service";
-import { ComponentGraphService } from "../graph/modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "../graph/modules/component-measurement/component-measurement.service";
-import { ComponentTreeService } from "../graph/modules/component-measurement/modules/component-tree/component-tree.service";
 import { ComponentTemplatesService } from "../graph/modules/component-templates/component-templates.service";
-import { DomGraphService } from "../graph/modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "../graph/modules/dom-measurement/dom-measurement.service";
-import { DomTreeService } from "../graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
 import { GraphDepthService } from "../graph/modules/graph-depth/graph-depth.service";
+import { ComponentChildrenService } from "../graph/modules/react-graph/modules/component-children/component-children.service";
+import { ComponentGraphService } from "../graph/modules/react-graph/modules/component-graph/component-graph.service";
+import { ComponentMeasurementService } from "../graph/modules/react-graph/modules/component-measurement/component-measurement.service";
+import { ComponentTreeService } from "../graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
+import { DomGraphService } from "../graph/modules/react-graph/modules/dom-graph/dom-graph.service";
+import { DomMeasurementService } from "../graph/modules/react-graph/modules/dom-measurement/dom-measurement.service";
+import { DomTreeService } from "../graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { ReactGraphService } from "../graph/modules/react-graph/react-graph.service";
 import { StronglyConnectedComponentsService } from "../graph/modules/strongly-connected-components/strongly-connected-components.service";
 import { SignaturesService } from "../signatures/signatures.service";
 
@@ -144,18 +145,20 @@ function buildSubject(args: {
         depthService,
         stronglyConnectedComponentsService,
       ),
-      componentGraphService,
-      new ComponentMeasurementService(
-        componentGraphService,
-        new ComponentTreeService(childrenService),
-      ),
       componentTemplatesService,
-      domGraphService,
-      new DomMeasurementService(
-        domGraphService,
-        new DomTreeService(childrenService),
-      ),
       args.fixture.edges,
+      new ReactGraphService(
+        componentGraphService,
+        new ComponentMeasurementService(
+          componentGraphService,
+          new ComponentTreeService(childrenService),
+        ),
+        domGraphService,
+        new DomMeasurementService(
+          domGraphService,
+          new DomTreeService(childrenService),
+        ),
+      ),
     ),
     args.fixture.programService,
     createMock<ConfigurationService>(),

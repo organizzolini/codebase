@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import {
   toSortLevels,
   toUrlSorts,
-} from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+} from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 import type { UseSortQueryResult } from "./use-sort-query.types";
 

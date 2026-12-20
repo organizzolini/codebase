@@ -16,7 +16,7 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../../../../testing/fixture-persistence";
+} from "../../../../../testing/fixtures/fixture-persistence";
 import { RenderEntitiesModule } from "../render-entities/render-entities.module";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
 import { RenderOptionsModule } from "../render-options/render-options.module";
@@ -24,7 +24,7 @@ import { RenderOptionsService } from "../render-options/render-options.service";
 
 import { RenderNodesService } from "./render-nodes.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
 import type { GraphEntity } from "../render-entities/render-entities.types";
 import type { DataSource } from "typeorm";
 

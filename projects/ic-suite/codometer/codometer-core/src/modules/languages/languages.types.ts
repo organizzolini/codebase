@@ -5,14 +5,14 @@ import type {
   CommentMeasurement,
 } from "../comments/comments.types";
 import type { CssResult } from "./modules/css/css.types";
-import type { HclResult } from "./modules/hcl/hcl.types";
 import type { JsonResult } from "./modules/json/json.types";
 import type { JupyterResult } from "./modules/jupyter/jupyter.types";
 import type { MarkdownResult } from "./modules/markdown/markdown.types";
+import type { HclResult } from "./modules/pattern-languages/modules/hcl/hcl.types";
+import type { ShellResult } from "./modules/pattern-languages/modules/shell/shell.types";
+import type { SqlResult } from "./modules/pattern-languages/modules/sql/sql.types";
+import type { TomlResult } from "./modules/pattern-languages/modules/toml/toml.types";
 import type { PythonResult } from "./modules/python/python.types";
-import type { ShellResult } from "./modules/shell/shell.types";
-import type { SqlResult } from "./modules/sql/sql.types";
-import type { TomlResult } from "./modules/toml/toml.types";
 import type {
   TypescriptResult,
   TypescriptSymbolCounter,

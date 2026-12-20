@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-import { subjectEntityOf } from "../../../subject/subject.utilities";
+import { subjectEntityOf } from "../../../subject/modules/subject/subject.utilities";
 
 import { Affirmation } from "./modules/affirmation/affirmation.entities";
 

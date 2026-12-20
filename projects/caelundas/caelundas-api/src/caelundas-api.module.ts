@@ -9,11 +9,11 @@ import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./caelundas-api.constants";
-import { CalendarEventsModule } from "./modules/calendar-events/calendar-events.module";
 import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
+import { CalendarEventsModule } from "./modules/events/modules/calendar-events/calendar-events.module";
+import { GroupingModule } from "./modules/events/modules/grouping/grouping.module";
 import { FilteringModule } from "./modules/filtering/filtering.module";
-import { GroupingModule } from "./modules/grouping/grouping.module";
 import { HealthModule } from "./modules/health/health.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";

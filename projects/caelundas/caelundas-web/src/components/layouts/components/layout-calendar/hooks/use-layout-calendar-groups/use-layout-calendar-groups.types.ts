@@ -2,8 +2,8 @@ import type { FacetFieldsFragment } from "../../../../../../graphql/generated/op
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
-} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
+} from "../../../../../calendar-frame/events-api.types";
+import type { UseLayoutOpenResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
   EventGroupField,
   EventGroupNode,

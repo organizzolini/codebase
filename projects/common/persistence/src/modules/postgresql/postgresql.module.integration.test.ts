@@ -11,11 +11,11 @@ import { Gadget } from "../../../testing/fixtures/gadget.entities";
 import { CreateWidgets1767225600000 } from "../../../testing/fixtures/migrations/1767225600000-create-widgets";
 import { Widget } from "../../../testing/fixtures/widget.entities";
 
-import { PostgresqlModule } from "./postgresql.module";
 import {
   createDataSource,
   postgresEnvironmentSchema,
-} from "./postgresql.utilities";
+} from "./modules/postgresql-connection/postgresql-connection.utilities";
+import { PostgresqlModule } from "./postgresql.module";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { TestingModule } from "@nestjs/testing";

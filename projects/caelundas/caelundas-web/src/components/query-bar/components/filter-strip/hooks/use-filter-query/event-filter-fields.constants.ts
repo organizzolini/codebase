@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../tag-icon/tag-icon";
+import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 
 import {
   DATE_RANGE_EDITOR,

@@ -11,7 +11,7 @@ import type {
   QueryMenuColorInput,
   QueryMenuSliderInput,
 } from "../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
-import type { LayoutName } from "../../components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseDisplayStripResult } from "./use-display-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 

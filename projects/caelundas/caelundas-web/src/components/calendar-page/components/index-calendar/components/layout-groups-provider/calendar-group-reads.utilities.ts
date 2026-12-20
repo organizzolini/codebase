@@ -1,0 +1,236 @@
+import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
+
+import { readGroupBatch } from "./group-pages-api.utilities";
+import {
+  applyEvents,
+  applyPages,
+  countGroupLevels,
+  emptyStore,
+  findMissing,
+} from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
+import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+
+import type {
+  BatchTarget,
+  GroupBatchRead,
+  GroupPagesOptions,
+} from "../../../../../calendar-frame/events-api.types";
+import type { FailedRead } from "./hooks/use-group-levels/hooks/use-group-level-failure/use-group-level-failure.types";
+import type {
+  GroupLevelsQuery,
+  GroupLevelsStore,
+  GroupTree,
+  GroupTreeOptions,
+} from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { OpenGroupLoaderInput } from "./hooks/use-group-levels/hooks/use-open-group-loader/use-open-group-loader.types";
+
+// 🌎 Public Functions
+
+/**
+ * Reads the top level, each open group's children, and each open leaf's events
+ * in one batched `calendarEvents` request; every remaining page when asked.
+ */
+export async function readGroupTree(
+  query: GroupLevelsQuery,
+  options: Readonly<GroupTreeOptions>,
+): Promise<GroupTree> {
+  const { isEveryPage, open, signal } = options;
+  const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  const levelCount = countGroupLevels(query.grouping);
+  const key = JSON.stringify(query);
+  let store = emptyStore(key);
+
+  const scope = {
+    groupableParents: query.groupableParents,
+    levelCount,
+  };
+
+  for (
+    let missing = listMissing(store, open, scope);
+    missing.isAny;
+    missing = listMissing(store, open, scope)
+  ) {
+    let wave = buildInitialWave(missing, query);
+
+    while (wave.levels.length > 0 || wave.events.length > 0) {
+      signal?.throwIfAborted();
+
+      const answered = await readGroupBatch(query, wave);
+
+      signal?.throwIfAborted();
+      store = mergeWave(store, key, answered);
+      wave = buildNextWave(wave, answered, isEveryPage);
+    }
+
+    store = holdEmpty(store, missing, limit);
+  }
+
+  return { query, store };
+}
+
+/** Ends a failure an answer covers, or records a failed read under its parents. */
+export function settle(
+  read: Promise<unknown>,
+  outcome: Readonly<{
+    clear: OpenGroupLoaderInput["clear"];
+    fail: OpenGroupLoaderInput["fail"];
+    key: string;
+    parents: readonly string[];
+    read: FailedRead;
+    release: () => void;
+  }>,
+): void {
+  read.then(
+    () => {
+      outcome.clear(outcome.key, outcome.parents);
+    },
+    (error: unknown) => {
+      outcome.release();
+      outcome.fail(error, outcome.parents, outcome.read);
+    },
+  );
+}
+
+/**
+ * The options for a page of the groups beneath parents, which the tree and the hook share.
+ */
+export function toGroupPagesOptions(
+  query: GroupLevelsQuery,
+  options: Readonly<{
+    depth: number;
+    page: number;
+    parents: readonly string[];
+  }>,
+): GroupPagesOptions {
+  return {
+    depth: options.depth,
+    extras: query.extras,
+    page: { limit: query.pageSize ?? DEFAULT_PAGE_SIZE, page: options.page },
+    parents: options.parents,
+  };
+}
+
+// 🔏 Private Functions
+
+/** Builds the first wave's level and event targets from what is missing. */
+function buildInitialWave(
+  missing: Readonly<{ events: string[]; parents: string[]; top: boolean }>,
+  query: GroupLevelsQuery,
+): { events: BatchTarget[]; levels: BatchTarget[] } {
+  const levels: BatchTarget[] = missing.top
+    ? [{ page: query.page ?? 1, parent: TOP_LEVEL }]
+    : [];
+
+  for (const parent of missing.parents) {
+    levels.push({ page: 1, parent });
+  }
+
+  const events: BatchTarget[] = [];
+
+  for (const parent of missing.events) {
+    events.push({ page: 1, parent });
+  }
+
+  return { events, levels };
+}
+
+/** Computes follow-up page targets from asked pages and returned page counts. */
+function buildNextWave(
+  asked: Readonly<{ events: BatchTarget[]; levels: BatchTarget[] }>,
+  answered: GroupBatchRead,
+  isEveryPage: boolean,
+): { events: BatchTarget[]; levels: BatchTarget[] } {
+  if (!isEveryPage) {
+    return { events: [], levels: [] };
+  }
+  const levelPages = new Map(
+    asked.levels.map((target) => [target.parent, target.page]),
+  );
+  const eventPages = new Map(
+    asked.events.map((target) => [target.parent, target.page]),
+  );
+  const levels: BatchTarget[] = [];
+  const events: BatchTarget[] = [];
+
+  for (const level of answered.levels) {
+    const page = levelPages.get(level.parent) ?? 1;
+
+    if (page < level.page.count) {
+      levels.push({ page: page + 1, parent: level.parent });
+    }
+  }
+
+  for (const entry of answered.events) {
+    const page = eventPages.get(entry.parent) ?? 1;
+
+    if (page < entry.read.page.count) {
+      events.push({ page: page + 1, parent: entry.parent });
+    }
+  }
+
+  return { events, levels };
+}
+
+/** Keeps an empty level, or no events, for targets an answer left absent. */
+function holdEmpty(
+  store: GroupLevelsStore,
+  asked: Readonly<{ events: string[]; parents: string[]; top: boolean }>,
+  limit: number,
+): GroupLevelsStore {
+  const events = new Map(store.events);
+  const levels = new Map(store.levels);
+  const page = { count: 1, limit, page: 1, total: 0 };
+  const parents = asked.top ? [TOP_LEVEL, ...asked.parents] : asked.parents;
+
+  for (const parent of parents) {
+    if (!levels.has(parent)) {
+      levels.set(parent, { nodes: [], page });
+    }
+  }
+
+  for (const parent of asked.events) {
+    if (!events.has(parent)) {
+      events.set(parent, { events: [], page });
+    }
+  }
+
+  return { ...store, events, levels };
+}
+
+/** What the open groups still lack of the store. */
+function listMissing(
+  store: GroupLevelsStore,
+  open: readonly string[],
+  scope: Readonly<{
+    groupableParents?: readonly string[] | undefined;
+    levelCount: number;
+  }>,
+): { events: string[]; isAny: boolean; parents: string[]; top: boolean } {
+  const { events, parents } = findMissing(store, open, scope);
+  const top = !store.levels.has(TOP_LEVEL);
+
+  return {
+    events,
+    isAny: top || parents.length > 0 || events.length > 0,
+    parents,
+    top,
+  };
+}
+
+/** Merges one wave's returned levels and event pages into `store`. */
+function mergeWave(
+  store: GroupLevelsStore,
+  key: string,
+  answered: GroupBatchRead,
+): GroupLevelsStore {
+  let next =
+    answered.levels.length > 0
+      ? applyPages(store, key, answered.levels)
+      : store;
+
+  for (const entry of answered.events) {
+    next = applyEvents(next, key, entry);
+  }
+
+  return next;
+}

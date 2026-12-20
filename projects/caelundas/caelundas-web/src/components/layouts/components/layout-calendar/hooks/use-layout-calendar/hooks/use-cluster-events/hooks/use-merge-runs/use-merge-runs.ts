@@ -1,12 +1,12 @@
 import { useCallback } from "react";
 
-import { CLUSTER_ID_PREFIX } from "../../../../../../../../../layout-timeline/hooks/use-event-label/use-event-label.constants";
+import { CLUSTER_ID_PREFIX } from "../../../../../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.constants";
 import {
   CLUSTER_MINIMUM_MILLISECONDS,
   MINUTE_MILLISECONDS,
 } from "../../../use-layout-calendar-clusters/calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterOptions } from "../../../use-layout-calendar-clusters/calendar-clusters.types";
 import type { MergeTally, UseMergeRunsResult } from "./use-merge-runs.types";

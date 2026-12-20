@@ -3,7 +3,7 @@ import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
-import { MonthlyLunarCycleService } from "../../src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
+import { MonthlyLunarCycleService } from "../../src/modules/perfective/modules/orbital-events/modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
 import {
   assertReferenceEvents,
   loadReferenceFixture,

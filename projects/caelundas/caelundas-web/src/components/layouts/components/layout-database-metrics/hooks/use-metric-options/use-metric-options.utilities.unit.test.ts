@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
-import { EMPTY_CATALOG } from "../../../../../metric-catalog-provider/metric-catalog-provider.constants";
+import { EMPTY_CATALOG } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import {
   listChartMetrics,

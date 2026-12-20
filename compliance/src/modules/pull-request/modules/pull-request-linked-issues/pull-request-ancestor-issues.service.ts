@@ -9,7 +9,7 @@ import {
 import { PullRequestBodyLinksService } from "../pull-request-body/pull-request-body-links.service";
 import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
-import { PullRequestDescendantIssuesService } from "./pull-request-descendant-issues.service";
+import { PullRequestDescendantIssuesService } from "./modules/pull-request-descendant-issues/pull-request-descendant-issues.service";
 import { ISSUE_DOCUMENT_QUERY } from "./pull-request-linked-issues.constants";
 
 import type {

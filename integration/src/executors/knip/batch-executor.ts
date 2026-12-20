@@ -1,7 +1,6 @@
 // 🛠️ Utilities
 
-import { runKnip } from "./knip.runner";
-import { attributeIssues } from "./knip.utilities";
+import { attributeIssues, runKnip } from "./knip.utilities";
 
 import type {
   KnipBatchExecutorArguments,

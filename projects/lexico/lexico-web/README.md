@@ -49,7 +49,10 @@ src/
 ├── routes/              # File-based routing (TanStack Router)
 │   ├── __root.tsx       # Root layout and sidebar
 │   ├── index.tsx        # / (redirects to /search)
-│   └── search.tsx       # /search — loader, server function, page
+│   ├── history/route.tsx
+│   ├── library/route.tsx
+│   ├── search/route.tsx # /search — loader, server function, page
+│   └── texts/$slug.tsx  # /texts/$slug — reader page
 ├── routeTree.gen.ts     # Generated route tree, never edited
 ├── components/          # One component and its test per file
 ├── styles/              # Lexico's accent color over the shadcn tokens
@@ -57,7 +60,7 @@ src/
 └── router.tsx           # Router construction
 ```
 
-Routes are defined by file structure: `src/routes/search.tsx` serves `/search`.
+Routes are defined by file structure: `src/routes/search/route.tsx` serves `/search`.
 
 Data access goes through a TanStack Start **server function** — type-safe RPC
 from client to server — defined beside the route that uses it and called from

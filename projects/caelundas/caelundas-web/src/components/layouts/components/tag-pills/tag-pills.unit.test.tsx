@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { CalendarSymbolsContext } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { TagIconsContext } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead-icons.constants";
 import { usePill } from "../../hooks/use-pill/use-pill";
-import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { Pill } from "../pill/pill";
-import { TagIconsContext } from "../tag-lead/tag-lead-icons.constants";
 
 import { TagPills } from "./tag-pills";
 

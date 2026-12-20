@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { DatePickerMode } from "../../../../calendar-date-picker.types";
 
 // 🔐 Private Constants

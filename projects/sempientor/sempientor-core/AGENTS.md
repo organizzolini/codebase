@@ -24,9 +24,7 @@ pnpm exec nx run sempientor-core:type-coverage
 - Import storage from `@codebase/sempientor-db` and shared persistence helpers from `@codebase/persistence`.
 - Name each module folder after the class it holds.
 - Keep `private: true`; this package is consumed inside the workspace only.
-- Nest a module under the one that calls it, never above its own caller: `core/modules/` holds ingestion,
-  morphemize and pronunciation-backfill. Modules several others use (`model`,
-  `embed-senses`) stay in `src/modules`.
+- Nest a module under the one that calls it, never above its own caller: `core/modules/` holds `ingestion`, `morphemize`, and `pronunciation-backfill`; `survey-phonotactic/modules/` holds `learn-phonotactics` and `score-wordlikeness`; `induce-definitions/modules/` holds `cluster-affix-senses` and `diff-affix-senses`; `model/modules/` holds `deterministic-model` and `retrieval-quality`; and `similar-senses/modules/` holds `match-morphemes` and `survey-semantic`. Modules several others use (`model`, `embed-senses`, `similar-senses`, `discover-affixes`, `compose-coinages`) stay in `src/modules`.
 - Fold a unit's own helpers into its service as methods; a utilities file stays
   only when another unit, or `src/index.ts`, imports it (`embed-senses.utilities.ts`
   keeps `senseDocument` a plain function so the published `retrieval-quality`

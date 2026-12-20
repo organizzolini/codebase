@@ -6,7 +6,7 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../../../testing/affirmancy-database.fixture";
-import { Color } from "../../../element/modules/color/color.entities";
+import { Color } from "../../../subject/modules/subject/modules/element/modules/color/color.entities";
 import { SUBJECT_TYPES } from "../../../subject/subject.constants";
 import { SubjectService } from "../../../subject/subject.service";
 import { GrammarService } from "../../grammar.service";

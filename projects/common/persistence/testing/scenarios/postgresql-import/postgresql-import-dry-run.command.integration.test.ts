@@ -11,7 +11,7 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   postgresUri,
-} from "../../fixture-persistence";
+} from "../../fixtures/fixture-persistence";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 

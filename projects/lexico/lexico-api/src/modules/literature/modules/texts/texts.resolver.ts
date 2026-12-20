@@ -10,7 +10,10 @@ import {
 import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
-import { LineConnectionType } from "../lines/line.entities";
+import {
+  LineConnectionType,
+  type LineType,
+} from "../lines/modules/line-queries/line-queries.entities";
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 
@@ -20,10 +23,9 @@ import {
   TextConnectionType,
   TextsArguments,
   TextType,
-} from "./texts.entities";
+} from "./modules/text-queries/text-queries.entities";
 import { TextsService } from "./texts.service";
 
-import type { LineType } from "../lines/line.entities";
 import type { Connection } from "@codebase/interface";
 
 /**
@@ -45,17 +47,6 @@ export class TextsResolver {
   ) {}
 
   // 🔎 Queries
-
-  /** Resolves a text's ancestors, root first: empty for a top-level text. */
-  @ResolveField(() => [TextType], { name: "ancestors" })
-  public async ancestors(@Parent() text: TextType): Promise<TextType[]> {
-    const ancestors = await this.literatureRelationsLoader.ancestorsByText.load(
-      text.id,
-    );
-    return ancestors.map((ancestor) =>
-      this.mappingService.toTextType(ancestor),
-    );
-  }
 
   /**
    * Pages the child texts under the current text, ordered like the `texts`
@@ -94,22 +85,6 @@ export class TextsResolver {
   }
 
   /**
-   * Resolves a text's next sibling under the same parent, null at the last
-   * sibling and for a top-level text.
-   */
-  @ResolveField(() => TextType, { name: "nextText", nullable: true })
-  public async nextText(@Parent() text: TextType): Promise<null | TextType> {
-    const { next } = await this.literatureRelationsLoader.siblingsByText.load(
-      text.id,
-    );
-    return (
-      this.graphqlServerService.mapNullableRelation(next, (value) =>
-        this.mappingService.toTextType(value),
-      ) ?? null
-    );
-  }
-
-  /**
    * Resolves a nested text's parent: a joined parent, even null, is used as is; otherwise it is loaded with the response's other parents.
    */
   @ResolveField(() => TextType, { name: "parentText", nullable: true })
@@ -123,23 +98,6 @@ export class TextsResolver {
     );
     return (
       this.graphqlServerService.mapNullableRelation(parent, (value) =>
-        this.mappingService.toTextType(value),
-      ) ?? null
-    );
-  }
-
-  /**
-   * Resolves a text's previous sibling under the same parent, null at the first
-   * sibling and for a top-level text.
-   */
-  @ResolveField(() => TextType, { name: "previousText", nullable: true })
-  public async previousText(
-    @Parent() text: TextType,
-  ): Promise<null | TextType> {
-    const { previous } =
-      await this.literatureRelationsLoader.siblingsByText.load(text.id);
-    return (
-      this.graphqlServerService.mapNullableRelation(previous, (value) =>
         this.mappingService.toTextType(value),
       ) ?? null
     );

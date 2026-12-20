@@ -8,7 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { cleanRun, violation } from "../../../testing/run-spies";
 import { GateService } from "../gate/gate.service";
-import { PluginService } from "../plugin/plugin.service";
+import { PluginModule } from "../plugin/plugin.module";
 
 import { BatchService } from "./batch.service";
 
@@ -18,8 +18,8 @@ import type { MapRun } from "@codependix/core";
 
 /** The testing module a batch service is built in. */
 const MODULE = {
-  imports: [BoundaryReportModule, ConfigurationModule],
-  providers: [GateService, PluginService],
+  imports: [BoundaryReportModule, ConfigurationModule, PluginModule],
+  providers: [GateService],
 };
 
 /** A run that judged `projects` and found `violations`. */

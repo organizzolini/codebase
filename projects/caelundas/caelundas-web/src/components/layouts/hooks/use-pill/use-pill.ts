@@ -1,10 +1,10 @@
 import { createElement } from "react";
 
+import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
   BARE_PILL_CLASS_NAME,
   DEFAULT_PILL_CLASS_NAME,
 } from "../../components/pill/pill.constants";
-import { TagLead } from "../../components/tag-lead/tag-lead";
 import { useNameTint } from "../use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
 

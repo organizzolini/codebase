@@ -11,7 +11,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { LibraryService } from "../../library.service";
 
-import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
+import { PerseusLibraryTextExtractionService } from "./modules/perseus-library-text-extraction/perseus-library-text-extraction.service";
 
 import type { PerseusMarkdownFile } from "./perseus.types";
 

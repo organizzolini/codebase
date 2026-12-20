@@ -1,9 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-import { ProcessesModule } from "@codebase/processes";
 
-import { SessionBranchNameGitService } from "./session-branch-name-git.service";
+import { SessionBranchNameGitModule } from "./modules/session-branch-name-git/session-branch-name-git.module";
 import { SessionBranchNameCommand } from "./session-branch-name.command";
 import { SessionBranchNameService } from "./session-branch-name.service";
 
@@ -14,11 +13,7 @@ import { SessionBranchNameService } from "./session-branch-name.service";
 @Module({
   controllers: [],
   exports: [SessionBranchNameCommand, SessionBranchNameService],
-  imports: [LoggerModule, ProcessesModule],
-  providers: [
-    SessionBranchNameCommand,
-    SessionBranchNameGitService,
-    SessionBranchNameService,
-  ],
+  imports: [LoggerModule, SessionBranchNameGitModule],
+  providers: [SessionBranchNameCommand, SessionBranchNameService],
 })
 export class SessionBranchNameModule {}

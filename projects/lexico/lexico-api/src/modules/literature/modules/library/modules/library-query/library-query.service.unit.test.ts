@@ -6,13 +6,13 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../../../../../testing/mappers";
 import { LiteratureMappingService } from "../../../literature-mapping/literature-mapping.service";
-import { LIBRARY_DEFAULT_PAGE_SIZE } from "../../library.constants";
 import {
   LibraryGroupField,
   LibrarySortDirection,
   LibrarySortField,
 } from "../sort/sort.entities";
 
+import { LIBRARY_DEFAULT_PAGE_SIZE } from "./library-query.constants";
 import { LibraryQueryService } from "./library-query.service";
 
 describe(LibraryQueryService, () => {

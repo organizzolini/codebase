@@ -5,6 +5,7 @@ import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   Color,
   DATABASE_ENTITIES,
+  SubjectModule,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import {
@@ -66,6 +67,7 @@ describe(ReferenceDocumentService, () => {
       imports: [
         LoggerModule,
         CheckpointerModule.forRoot({ project: "affirmancy" }),
+        SubjectModule,
         ThreadModule.forRoot({ project: "affirmancy" }),
       ],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
@@ -75,7 +77,6 @@ describe(ReferenceDocumentService, () => {
         ReferenceDocumentService,
         ResearchGraphService,
         ThreadsService,
-        SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
       ],

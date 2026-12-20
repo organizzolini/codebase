@@ -29,11 +29,11 @@ import {
   TextArguments,
   TextLookupInput,
   TextsArguments,
-} from "./texts.entities";
+  type TextType,
+} from "./modules/text-queries/text-queries.entities";
 import { TextsResolver } from "./texts.resolver";
 
-import type { LineType } from "../lines/line.entities";
-import type { TextType } from "./texts.entities";
+import type { LineType } from "../lines/modules/line-queries/line-queries.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

@@ -1,0 +1,66 @@
+import { Inject, Injectable } from "@nestjs/common";
+
+import {
+  COMPOSITE_ASPECT_DETECTORS_TOKEN,
+  COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
+} from "../../aspects.constants";
+
+import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
+import type {
+  CompositeAspectDetector,
+  CompositeAspectDetectorArguments,
+  ProgressiveAspectDetector,
+} from "../../aspects.types";
+
+/**
+ * Orchestrates multi-body composite aspect detection and progressive pairing
+ * across triple, quadruple, quintuple, sextuple, and stellium detectors.
+ */
+@Injectable()
+export class CompositeAspectsService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    @Inject(COMPOSITE_ASPECT_DETECTORS_TOKEN)
+    private readonly compositeAspectDetectors: CompositeAspectDetector[],
+    @Inject(COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN)
+    private readonly progressiveAspectDetectors: ProgressiveAspectDetector[],
+  ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /**
+   * Keys a compound event by minute and sorted tags, ignoring the body order
+   * its title used.
+   */
+  private compoundEventKey(event: DetectedCalendarEvent): string {
+    return [event.start.valueOf(), ...event.tags.toSorted()].join("\u001F");
+  }
+
+  // 🌎 Public Methods
+
+  /** Runs composite-aspect detectors against current and previous aspect-body snapshots. */
+  detect(args: CompositeAspectDetectorArguments): DetectedCalendarEvent[] {
+    const eventsByKey = new Map<string, DetectedCalendarEvent>();
+    for (const compositeAspectDetector of this.compositeAspectDetectors) {
+      for (const event of compositeAspectDetector.detect(args)) {
+        const key = this.compoundEventKey(event);
+        if (!eventsByKey.has(key)) {
+          eventsByKey.set(key, event);
+        }
+      }
+    }
+    return [...eventsByKey.values()];
+  }
+
+  /** Pairs forming and dissolving composite boundaries into progressive spans. */
+  detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] {
+    return this.progressiveAspectDetectors.flatMap((detector) =>
+      detector.detectProgressive(events),
+    );
+  }
+}

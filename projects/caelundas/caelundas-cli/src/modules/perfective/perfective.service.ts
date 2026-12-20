@@ -2,23 +2,19 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { AspectsService } from "../aspects/aspects.service";
 import {
   azimuthElevationBodies,
   distanceBodies,
   illuminationBodies,
 } from "../ephemeris/ephemeris.constants";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
-import { DatetimeService } from "../ephemeris/modules/datetime/datetime.service";
-import { bodies } from "../ephemeris/symbol-ephemeris.constants";
+import { bodies } from "../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
-import { AnnualSolarCycleService } from "./modules/annual-solar-cycle/annual-solar-cycle.service";
+import { AspectsService } from "./modules/aspects/aspects.service";
 import { DailyCyclesService } from "./modules/daily-cycles/daily-cycles.service";
+import { DatetimeService } from "./modules/datetime/datetime.service";
 import { EclipsesService } from "./modules/eclipses/eclipses.service";
-import { IngressesService } from "./modules/ingresses/ingresses.service";
-import { MonthlyLunarCycleService } from "./modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
-import { PhasesService } from "./modules/phases/phases.service";
-import { RetrogradesService } from "./modules/retrogrades/retrogrades.service";
+import { OrbitalEventsService } from "./modules/orbital-events/orbital-events.service";
 import { TwilightsService } from "./modules/twilights/twilights.service";
 import {
   detectorFamilies,
@@ -26,7 +22,6 @@ import {
   MARGIN_MINUTES,
 } from "./perfective.constants";
 
-import type { AspectBodies } from "../aspects/aspects.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type {
   Body,
@@ -35,6 +30,7 @@ import type {
   EphemerisNeeds,
 } from "../ephemeris/ephemeris.types";
 import type { Input } from "../input/input.types";
+import type { AspectBodies } from "./modules/aspects/aspects.types";
 import type { DetectorFamily, PerfectiveOptions } from "./perfective.types";
 import type { Moment } from "moment-timezone";
 
@@ -54,13 +50,9 @@ export class PerfectiveService {
     private readonly ephemerisService: EphemerisService,
     private readonly aspectsService: AspectsService,
     private readonly eclipsesService: EclipsesService,
-    private readonly retrogradesService: RetrogradesService,
-    private readonly ingressesService: IngressesService,
     private readonly dailyCyclesService: DailyCyclesService,
-    private readonly monthlyLunarCycleService: MonthlyLunarCycleService,
-    private readonly annualSolarCycleService: AnnualSolarCycleService,
     private readonly twilightsService: TwilightsService,
-    private readonly phasesService: PhasesService,
+    private readonly orbitalEventsService: OrbitalEventsService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(PerfectiveService.name);
@@ -136,7 +128,7 @@ export class PerfectiveService {
     const events: DetectedCalendarEvent[] = [
       ...aspectEvents,
       ...this.detectObservationalEvents(minute, ephemerides, families),
-      ...this.detectOrbitalEvents(minute, ephemerides, families),
+      ...this.orbitalEventsService.detect(minute, ephemerides, families),
     ];
     return { aspectBodies, events };
   }
@@ -176,69 +168,6 @@ export class PerfectiveService {
             minute,
             sunAzimuthElevationEphemeris: azimuthElevationEphemerisByBody.sun,
           })
-        : []),
-    ];
-  }
-
-  /** Detects orbital-state events such as retrogrades, ingresses, lunar phases, and annual markers. */
-  private detectOrbitalEvents(
-    minute: Moment,
-    ephemerides: Ephemerides,
-    families: ReadonlySet<DetectorFamily>,
-  ): DetectedCalendarEvent[] {
-    const {
-      coordinateEphemerisByBody,
-      distanceEphemerisByBody,
-      illuminationEphemerisByBody,
-    } = ephemerides;
-    return [
-      ...(families.has("retrogrades")
-        ? this.retrogradesService.detect({ coordinateEphemerisByBody, minute })
-        : []),
-      ...(families.has("ingresses")
-        ? this.ingressesService.detect({ coordinateEphemerisByBody, minute })
-        : []),
-      ...(families.has("lunarCycle")
-        ? [
-            ...this.monthlyLunarCycleService.detect({
-              minute,
-              moonCoordinateEphemeris: coordinateEphemerisByBody.moon,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            }),
-            ...this.monthlyLunarCycleService.detectApsides({
-              minute,
-              moonDistanceEphemeris: distanceEphemerisByBody.moon,
-            }),
-          ]
-        : []),
-      ...(families.has("solarCycle")
-        ? this.annualSolarCycleService.detect({
-            minute,
-            sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            sunDistanceEphemeris: distanceEphemerisByBody.sun,
-          })
-        : []),
-      ...(families.has("phases")
-        ? [
-            ...this.phasesService.getMartianPhaseEvents({
-              marsCoordinateEphemeris: coordinateEphemerisByBody.mars,
-              marsIlluminationEphemeris: illuminationEphemerisByBody.mars,
-              minute,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            }),
-            ...this.phasesService.getMercurianPhaseEvents({
-              mercuryCoordinateEphemeris: coordinateEphemerisByBody.mercury,
-              mercuryIlluminationEphemeris: illuminationEphemerisByBody.mercury,
-              minute,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            }),
-            ...this.phasesService.getVenusianPhaseEvents({
-              minute,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-              venusCoordinateEphemeris: coordinateEphemerisByBody.venus,
-              venusIlluminationEphemeris: illuminationEphemerisByBody.venus,
-            }),
-          ]
         : []),
     ];
   }

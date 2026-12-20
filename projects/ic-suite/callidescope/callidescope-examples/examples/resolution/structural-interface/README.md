@@ -25,7 +25,7 @@ optional refinement, it is the only thing that works here.
   └─> FilesystemProviderService.ingest(document: string): number
 ```
 
-Expansion is capped: see [`implementation-fan-out`](../implementation-fan-out).
+Expansion is capped: see [`implementation-fan-out`](../../opaque/implementation-fan-out).
 
 ## Next
 

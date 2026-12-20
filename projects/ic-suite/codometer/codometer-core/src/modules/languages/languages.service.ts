@@ -3,14 +3,11 @@ import { Injectable } from "@nestjs/common";
 import { LanguageCommentsService } from "../comments/language-comments.service";
 
 import { CssService } from "./modules/css/css.service";
-import { HclService } from "./modules/hcl/hcl.service";
 import { JsonService } from "./modules/json/json.service";
 import { JupyterService } from "./modules/jupyter/jupyter.service";
 import { MarkdownService } from "./modules/markdown/markdown.service";
+import { PatternLanguagesService } from "./modules/pattern-languages/pattern-languages.service";
 import { PythonService } from "./modules/python/python.service";
-import { ShellService } from "./modules/shell/shell.service";
-import { SqlService } from "./modules/sql/sql.service";
-import { TomlService } from "./modules/toml/toml.service";
 import { TypescriptService } from "./modules/typescript/typescript.service";
 import { YamlService } from "./modules/yaml/yaml.service";
 
@@ -33,14 +30,11 @@ export class LanguagesService {
   constructor(
     private readonly cssService: CssService,
     private readonly languageComments: LanguageCommentsService,
-    private readonly hclService: HclService,
     private readonly jsonService: JsonService,
     private readonly jupyterService: JupyterService,
     private readonly markdownService: MarkdownService,
+    private readonly patternLanguagesService: PatternLanguagesService,
     private readonly pythonService: PythonService,
-    private readonly shellService: ShellService,
-    private readonly sqlService: SqlService,
-    private readonly tomlService: TomlService,
     private readonly typescriptService: TypescriptService,
     private readonly yamlService: YamlService,
   ) {}
@@ -52,20 +46,16 @@ export class LanguagesService {
   // 🔏 Private Methods
 
   /**
-   * Analyzes the stylesheet, HCL, JSON, notebook and markdown files, in that order.
+   * Analyzes the parsed stylesheet, JSON, notebook, markdown, and YAML files.
    */
-  private analyzeCssThroughMarkdown(
+  private analyzeParsedLanguages(
     args: AnalyzeLanguagesArguments,
-  ): Pick<LanguageResults, "css" | "hcl" | "json" | "jupyter" | "markdown"> {
+  ): Pick<LanguageResults, "css" | "json" | "jupyter" | "markdown" | "yaml"> {
     const { discoveredFiles, workingDirectory } = args;
 
     return {
       css: this.cssService.analyze({
         cssFiles: discoveredFiles.cssFiles,
-        workingDirectory,
-      }),
-      hcl: this.hclService.analyze({
-        hclFiles: discoveredFiles.hclFiles,
         workingDirectory,
       }),
       json: this.jsonService.analyze({
@@ -81,29 +71,9 @@ export class LanguagesService {
         markdownFiles: discoveredFiles.markdownFiles,
         workingDirectory,
       }),
-    };
-  }
-
-  /**
-   * Analyzes the shell, SQL and TOML files, in that order.
-   */
-  private analyzeShellThroughToml(
-    args: AnalyzeLanguagesArguments,
-  ): Pick<LanguageResults, "shell" | "sql" | "toml"> {
-    const { discoveredFiles, workingDirectory } = args;
-
-    return {
-      shell: this.shellService.analyze({
-        shellFiles: discoveredFiles.shellFiles,
+      yaml: this.yamlService.analyze({
         workingDirectory,
-      }),
-      sql: this.sqlService.analyze({
-        sqlFiles: discoveredFiles.sqlFiles,
-        workingDirectory,
-      }),
-      toml: this.tomlService.analyze({
-        tomlFiles: discoveredFiles.tomlFiles,
-        workingDirectory,
+        yamlFiles: discoveredFiles.yamlFiles,
       }),
     };
   }
@@ -133,18 +103,17 @@ export class LanguagesService {
         pythonComments: python.commentTokens,
         workingDirectory,
       }),
-      ...this.analyzeCssThroughMarkdown(args),
+      ...this.analyzeParsedLanguages(args),
+      ...this.patternLanguagesService.analyze({
+        discoveredFiles,
+        workingDirectory,
+      }),
       python,
-      ...this.analyzeShellThroughToml(args),
       typescript: this.typescriptService.analyze({
         commentCounters: args.commentCounters,
         sourceFiles: discoveredFiles.sourceFiles,
         symbolCounters: args.symbolCounters,
         workingDirectory,
-      }),
-      yaml: this.yamlService.analyze({
-        workingDirectory,
-        yamlFiles: discoveredFiles.yamlFiles,
       }),
     };
   }

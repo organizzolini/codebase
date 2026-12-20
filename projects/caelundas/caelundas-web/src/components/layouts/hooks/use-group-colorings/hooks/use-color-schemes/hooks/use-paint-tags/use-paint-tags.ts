@@ -4,7 +4,7 @@ import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
 import { useTagTops } from "./hooks/use-tag-tops/use-tag-tops";
 
-import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   LevelPainter,

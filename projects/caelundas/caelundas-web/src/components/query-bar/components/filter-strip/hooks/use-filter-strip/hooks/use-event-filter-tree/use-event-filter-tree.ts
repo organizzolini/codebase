@@ -1,5 +1,5 @@
-import { toEventFilterInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
-import { normalizeEventFilter } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { toEventFilterInput } from "../../../../../../../calendar-frame/events-api.utilities";
+import { normalizeEventFilter } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 import type {
   EventFilterNode,

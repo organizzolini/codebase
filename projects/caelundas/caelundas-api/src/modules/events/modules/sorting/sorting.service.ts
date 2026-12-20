@@ -16,10 +16,10 @@ import {
   sortLevelSchema,
 } from "./sorting.constants";
 
-import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
+import type { GroupNode } from "../grouping/grouping.types";
 import type {
   EventSortLevelInput,
   SortLevel,

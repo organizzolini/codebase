@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SKY_DEFAULTS, SKY_SLIDERS } from "./skyfield-controls.constants";
 import { useSkyfieldControls } from "./use-skyfield-controls";
 
-import type { ConstellationListing } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { ConstellationListing } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { UseSkyfieldControlsResult } from "./use-skyfield-controls.types";
 
 const LISTING: readonly ConstellationListing[] = [

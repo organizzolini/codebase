@@ -9,16 +9,16 @@ actions set them, print what they decide, and set the exit code. Anything that
 runs a child process goes through `ExecutionService` from
 `@codebase/processes`, so a test replaces one class with its fake.
 
-| Command            | Module                                        | Called from                                                               |
-| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------- |
-| `version-packages` | `src/modules/version-packages`                | 🏷️ Version Packages in Continuous Deployment                              |
-| `push-images`      | `src/modules/push-images`                     | 🐳 Push Images in Continuous Deployment, before 🔏 Attest Images          |
-| `tag-codebase`     | `src/modules/tag-codebase`                    | 🔖 Tag Codebase in Continuous Deployment                                  |
-| `tag-packages`     | `src/modules/tag-packages`                    | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first    |
-| `publish-packages` | `src/modules/publish-packages`                | 📦 Publish Packages in Continuous Deployment                              |
-| `link-packages`    | `src/modules/link-packages`                   | 🔗 Link Packages in Continuous Deployment                                 |
-| `helm-lint`        | `src/modules/helm-lint`                       | The `helm-lint` target of this project                                    |
-| `helm-render`      | `src/modules/helm-render`                     | The `helm-render` target of this project, with `--directory`              |
+| Command            | Module                                               | Called from                                                            |
+| ------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| `version-packages` | `src/modules/version-packages`                       | 🏷️ Version Packages in Continuous Deployment                           |
+| `push-images`      | `src/modules/push-images`                            | 🐳 Push Images in Continuous Deployment, before 🔏 Attest Images       |
+| `tag-codebase`     | `src/modules/tag-codebase`                           | 🔖 Tag Codebase in Continuous Deployment                               |
+| `tag-packages`     | `src/modules/tag-packages`                           | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first |
+| `publish-packages` | `src/modules/release-group/modules/publish-packages` | 📦 Publish Packages in Continuous Deployment                           |
+| `link-packages`    | `src/modules/release-group/modules/link-packages`    | 🔗 Link Packages in Continuous Deployment                              |
+| `helm-lint`        | `src/modules/helm-releases/modules/helm-lint`        | The `helm-lint` target of this project                                 |
+| `helm-render`      | `src/modules/helm-releases/modules/helm-render`      | The `helm-render` target of this project, with `--directory`           |
 
 `src/modules/helm-releases` holds the discovery of every Helm release that both helm commands share, and
 Child processes run through `@codebase/processes`: `execute` captures the output,

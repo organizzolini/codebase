@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { BettiNumber1CountCharacteristicService } from "../../../path-utilities/modules/betti-number-0-count-characteristic/betti-number-1-count-characteristic.service";
-import { NorthEdgeCountCharacteristicService } from "../../../submatrix-utilities/modules/point-utilities/modules/east-edge-count-characteristic/north-edge-count-characteristic.service";
+import { NorthEdgeCountCharacteristicService } from "../../../submatrix-utilities/modules/point-utilities/modules/north-edge-count-characteristic/north-edge-count-characteristic.service";
 
 import type {
   CharacteristicContext,

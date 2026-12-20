@@ -7,6 +7,7 @@ import { WordsModule } from "../words/words.module";
 
 import { FormsService } from "./forms.service";
 import { FormsBuilderModule } from "./modules/forms-builder/forms-builder.module";
+import { FormsTransientWordsModule } from "./modules/forms-transient-words/forms-transient-words.module";
 
 /**
  * Forms ingestion and entity management module.
@@ -17,7 +18,12 @@ import { FormsBuilderModule } from "./modules/forms-builder/forms-builder.module
 @Module({
   controllers: [],
   exports: [FormsBuilderModule, FormsService],
-  imports: [FormsBuilderModule, TypeOrmModule.forFeature([Form]), WordsModule],
+  imports: [
+    FormsBuilderModule,
+    FormsTransientWordsModule,
+    TypeOrmModule.forFeature([Form]),
+    WordsModule,
+  ],
   providers: [FormsService],
 })
 export class FormsModule {}

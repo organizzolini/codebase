@@ -1,14 +1,14 @@
 import { useCallback } from "react";
 
-import { getMonthGrid } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
+import { getMonthGrid } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import { useMonthFiles } from "./hooks/use-month-files/use-month-files";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   MonthGrid,
   MonthIndex,
-} from "../../../layout-calendar-month/layout-calendar-month.types";
+} from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";
 import type { UseMonthResult } from "./use-month.types";
 
 // 🧩 Hook

@@ -6,12 +6,12 @@ import { LoggerService } from "@codebase/observability";
 import { LocatorService } from "@codebase/processes";
 
 import { DependenciesService } from "../dependencies/dependencies.service";
-import { EnvironmentFilesService } from "../environment-files/environment-files.service";
-import { LocalServicesService } from "../local-services/local-services.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareService } from "../software/software.service";
 
+import { EnvironmentFilesService } from "./modules/environment-files/environment-files.service";
 import { KubeconfigService } from "./modules/kubeconfig/kubeconfig.service";
+import { LocalServicesService } from "./modules/local-services/local-services.service";
 import { RemoteCacheService } from "./modules/remote-cache/remote-cache.service";
 import { STARTUP_FILES } from "./setup.constants";
 

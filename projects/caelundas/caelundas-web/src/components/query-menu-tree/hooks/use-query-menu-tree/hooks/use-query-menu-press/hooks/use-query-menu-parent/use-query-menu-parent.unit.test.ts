@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useQueryMenuParent } from "./use-query-menu-parent";
 
-import type { ParentContext } from "../../../../../../../query-bar/hooks/use-query-menu-items/use-query-menu-items.types";
+import type { ParentContext } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 const PHASE: CascaderNode = {

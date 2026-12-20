@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { SessionWorktreeNameGitService } from "./session-worktree-name-git.service";
+import { SessionWorktreeNameGitService } from "./modules/session-worktree-name-git/session-worktree-name-git.service";
 import {
   describeInvalidName,
   describeUnignoredWorktree,

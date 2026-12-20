@@ -4,10 +4,10 @@ import { LoggerModule } from "@codebase/observability";
 
 import { SynchronizationService } from "../../synchronization.service";
 
-import { ConventionalConfigIoService } from "./conventional-config-io.service";
-import { ConventionalConfigValidatorsService } from "./conventional-config-validators.service";
 import { ConventionalConfigCommand } from "./conventional-config.command";
 import { ConventionalConfigService } from "./conventional-config.service";
+import { ConventionalConfigIoModule } from "./modules/conventional-config-io/conventional-config-io.module";
+import { ConventionalConfigValidatorsModule } from "./modules/conventional-config-validators/conventional-config-validators.module";
 
 /**
  * Module for the conventional-config sync workflow.
@@ -16,12 +16,14 @@ import { ConventionalConfigService } from "./conventional-config.service";
 @Module({
   controllers: [],
   exports: [ConventionalConfigCommand, ConventionalConfigService],
-  imports: [LoggerModule],
+  imports: [
+    ConventionalConfigIoModule,
+    ConventionalConfigValidatorsModule,
+    LoggerModule,
+  ],
   providers: [
     ConventionalConfigCommand,
-    ConventionalConfigIoService,
     ConventionalConfigService,
-    ConventionalConfigValidatorsService,
     SynchronizationService,
   ],
 })

@@ -1,4 +1,4 @@
-import type { PickModel } from "../../../../../../../query-bar/hooks/use-query-menu-items/use-query-menu-items.types";
+import type { PickModel } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

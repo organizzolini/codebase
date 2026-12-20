@@ -1,9 +1,10 @@
 import { Module } from "@nestjs/common";
 
+import { FormsTransientWordsModule } from "../forms-transient-words/forms-transient-words.module";
+
 import { FormsBuilderGuardsService } from "./forms-builder-guards.service";
 import { FormsBuilderVerbService } from "./forms-builder-verb.service";
 import { FormsBuilderService } from "./forms-builder.service";
-import { FormsTransientWordsService } from "./forms-transient-words.service";
 
 /** Provides the building of the forms a lexeme inflects into. */
 @Module({
@@ -12,14 +13,12 @@ import { FormsTransientWordsService } from "./forms-transient-words.service";
     FormsBuilderService,
     FormsBuilderGuardsService,
     FormsBuilderVerbService,
-    FormsTransientWordsService,
   ],
-  imports: [],
+  imports: [FormsTransientWordsModule],
   providers: [
     FormsBuilderService,
     FormsBuilderGuardsService,
     FormsBuilderVerbService,
-    FormsTransientWordsService,
   ],
 })
 export class FormsBuilderModule {}

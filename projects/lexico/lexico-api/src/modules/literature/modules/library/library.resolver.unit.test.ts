@@ -6,16 +6,16 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLibraryQuery } from "../../../../../testing/mappers";
 
-import { LIBRARY_WORKS_PAGE_SIZE } from "./library.constants";
 import { LibraryResolver } from "./library.resolver";
 import { LibraryService } from "./library.service";
 import {
   LibraryArguments,
   LibraryWorksArguments,
 } from "./modules/filtering/filtering.entities";
+import { LIBRARY_WORKS_PAGE_SIZE } from "./modules/library-query/library-query.constants";
 import { LibraryQueryService } from "./modules/library-query/library-query.service";
 
-import type { LibraryPageRecord } from "./library.types";
+import type { LibraryPageRecord } from "./modules/library-query/library-query.types";
 
 describe(LibraryResolver, () => {
   it("resolves with its dependencies", async () => {

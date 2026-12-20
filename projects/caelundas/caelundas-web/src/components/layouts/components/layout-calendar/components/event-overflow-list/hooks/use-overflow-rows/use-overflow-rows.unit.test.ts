@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useOverflowRows } from "./use-overflow-rows";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { OverflowRow } from "./use-overflow-rows.types";
 
 function event(
@@ -45,16 +45,12 @@ describe(useOverflowRows, () => {
     rerender();
 
     expect(result.current.listDayEvents).toBe(first.listDayEvents);
-    expect(result.current.getRowHeight).toBe(first.getRowHeight);
-    expect(result.current.getRowKey).toBe(first.getRowKey);
   });
 
   it("returns its result", () => {
     const { result } = renderHook(() => useOverflowRows());
 
     expect(result.current).toStrictEqual({
-      getRowHeight: expect.any(Function),
-      getRowKey: expect.any(Function),
       listDayEvents: expect.any(Function),
     });
   });

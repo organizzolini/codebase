@@ -1,6 +1,6 @@
 # Fixture lexicon
 
-`english-lexicon.jsonl` is 36 genuine entries of the English Wiktionary extract, unmodified, one JSON object per line, in the extract's order.
+`wiktionary/english-lexicon.jsonl` is 36 genuine entries of the English Wiktionary extract, unmodified, one JSON object per line, in the extract's order.
 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the Wiktextract extract of English Wiktionary.
 - **Fetched**: 2026-12-07, from the first 30 MB of the file (last modified 2026-10-30), keeping only whole lines.
@@ -20,7 +20,7 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 
 ## Fixture morphemization lexicon
 
-`morphemization-lexicon.jsonl` is 5 genuine entries of the same extract, unmodified, one JSON object per line: `undoable` (adjective, etymologies 1 and 2: `un-` + `doable` and `undo` + `-able`), `unhappy` (noun, a `prefix` template) and `blackboard` (noun, a `compound` template) and `anglophone` (noun, a `confix` template). With the suffixed `abolitionist` and the `affix` entry `sesquipedalianism` of the fixture lexicon, they cover a prefixed word, a suffixed word, a compound and, among the rest, undecomposed words.
+`wiktionary/morphemization-lexicon.jsonl` is 5 genuine entries of the same extract, unmodified, one JSON object per line: `undoable` (adjective, etymologies 1 and 2: `un-` + `doable` and `undo` + `-able`), `unhappy` (noun, a `prefix` template) and `blackboard` (noun, a `compound` template) and `anglophone` (noun, a `confix` template). With the suffixed `abolitionist` and the `affix` entry `sesquipedalianism` of the fixture lexicon, they cover a prefixed word, a suffixed word, a compound and, among the rest, undecomposed words.
 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`.
 - **Fetched**: 2026-12-07.
@@ -36,7 +36,7 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 
 ## Fixture affix sense lexicon
 
-`affix-sense-lexicon.jsonl` is 9 genuine entries of the same extract, unmodified, one JSON object per line: seven with the prefix `un-` that Wiktionary labels negative (`unfair`, `unkind`, `unhappy`, adjectives) or reversive (the verbs `undo`, `unwrap`, `unfold`, `unclear`), and two with the suffix `-er`, a comparative (`newer`) and an agent (`singer`, etymology 2). They give the affix sense clustering test an affix with more than one sense.
+`wiktionary/affix-sense-lexicon.jsonl` is 9 genuine entries of the same extract, unmodified, one JSON object per line: seven with the prefix `un-` that Wiktionary labels negative (`unfair`, `unkind`, `unhappy`, adjectives) or reversive (the verbs `undo`, `unwrap`, `unfold`, `unclear`), and two with the suffix `-er`, a comparative (`newer`) and an agent (`singer`, etymology 2). They give the affix sense clustering test an affix with more than one sense.
 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`.
 - **Fetched**: 2026-12-08.
@@ -44,7 +44,7 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 
 ## Fixture affix entry lexicon
 
-`affix-entry-lexicon.jsonl` is 3 genuine entries of the same extract, unmodified, one JSON object per line: the dictionary's own entries for the prefix `un-`, one per etymology (negation, reversal and the numeral). They give the affix sense diff test the dictionary's side of the comparison for `un-`.
+`wiktionary/affix-entry-lexicon.jsonl` is 3 genuine entries of the same extract, unmodified, one JSON object per line: the dictionary's own entries for the prefix `un-`, one per etymology (negation, reversal and the numeral). They give the affix sense diff test the dictionary's side of the comparison for `un-`.
 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL page `/dictionary/English/meaning/u/un/un-.jsonl`.
 - **Fetched**: 2026-12-08.
@@ -52,7 +52,7 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 
 ## Fixture composition lexicon
 
-`composition-lexicon.jsonl` is 5 genuine entries of the same extract, unmodified, one JSON object per line: the roots the affix sense lexicon's words are built on, in the part of speech each is used in (`fair`, `kind` and `new`, adjectives; `wrap` and `singe`, verbs). They give the candidate composition test attested bases for the `un-` and `-er` senses.
+`wiktionary/composition-lexicon.jsonl` is 5 genuine entries of the same extract, unmodified, one JSON object per line: the roots the affix sense lexicon's words are built on, in the part of speech each is used in (`fair`, `kind` and `new`, adjectives; `wrap` and `singe`, verbs). They give the candidate composition test attested bases for the `un-` and `-er` senses.
 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`, the first entry of each part of speech named.
 - **Fetched**: 2026-12-08.
@@ -60,7 +60,7 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 
 ## Fixture corpus frequencies
 
-`corpus-frequencies.tsv` is the count of every token in the glosses of `affix-sense-lexicon.jsonl`, one `word<TAB>count` line per distinct token (117 lines), most frequent first and alphabetical on a tie. A token is a run of ASCII letters, kept in the case the gloss spells it, so `Unseemly` and a lower-case twin would be two rows.
+`corpus-frequencies.tsv` is the count of every token in the glosses of `wiktionary/affix-sense-lexicon.jsonl`, one `word<TAB>count` line per distinct token (117 lines), most frequent first and alphabetical on a tie. A token is a run of ASCII letters, kept in the case the gloss spells it, so `Unseemly` and a lower-case twin would be two rows.
 
 - **Source**: derived from the fixture lexicon above, which is unmodified Wiktionary data; no corpus was downloaded. The counts are genuine for that text but tiny: it is a stand-in for the large frequency corpus a user supplies, which is derived data left out of version control.
 - **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.

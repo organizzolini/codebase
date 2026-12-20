@@ -1,4 +1,3 @@
-import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { GraphqlServerService } from "@codebase/interface";
@@ -26,7 +25,9 @@ import {
   PronunciationType,
   TranslationType,
 } from "./modules/lexeme-details/lexeme-details.entities";
+import { LexemeDetailsService } from "./modules/lexeme-details/lexeme-details.service";
 import { LexemeType } from "./modules/lexeme-queries/lexeme-queries.entities";
+import { LexemeQueriesService } from "./modules/lexeme-queries/lexeme-queries.service";
 
 const CREATED_AT = new Date("2025-01-01T00:00:00Z");
 const UPDATED_AT = new Date("2025-01-02T00:00:00Z");
@@ -93,24 +94,31 @@ function createLexeme(): Lexeme {
   return lexeme;
 }
 
-describe(LexemesService, () => {
-  const service = new LexemesService(
-    createRepositoryMock<Lexeme>(),
+/** Builds a `LexemesService` over the given lexeme repository. */
+function serviceOver(
+  repository = createRepositoryMock<Lexeme>(),
+): LexemesService {
+  const graphqlServerService = new GraphqlServerService();
+  return new LexemesService(
+    new LexemeQueriesService(repository),
     new FormsService(),
     new InflectionsService(),
-    new GraphqlServerService(),
+    new LexemeDetailsService(graphqlServerService),
+    graphqlServerService,
   );
+}
+
+describe(LexemesService, () => {
+  const service = serviceOver();
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LexemesService, {
+      mocks: [LexemeQueriesService],
       providers: [
         GraphqlServerService,
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: createRepositoryMock<Lexeme>(),
-        },
         FormsService,
         InflectionsService,
+        LexemeDetailsService,
       ],
     });
 
@@ -127,12 +135,7 @@ describe(LexemesService, () => {
     const mockRepo = createRepositoryMock<Lexeme>();
     vi.spyOn(mockRepo, "findOne").mockResolvedValue(mockLexeme);
 
-    const lexemesService = new LexemesService(
-      mockRepo,
-      new FormsService(),
-      new InflectionsService(),
-      new GraphqlServerService(),
-    );
+    const lexemesService = serviceOver(mockRepo);
     const result = await lexemesService.findById("lex-1");
 
     expect(mockRepo.findOne).toHaveBeenCalledWith({
@@ -154,12 +157,7 @@ describe(LexemesService, () => {
     const mockRepo = createRepositoryMock<Lexeme>();
     vi.spyOn(mockRepo, "findOne").mockResolvedValue(null);
 
-    const lexemesService = new LexemesService(
-      mockRepo,
-      new FormsService(),
-      new InflectionsService(),
-      new GraphqlServerService(),
-    );
+    const lexemesService = serviceOver(mockRepo);
     const result = await lexemesService.findById("missing-id");
 
     expect(result).toBeNull();
@@ -176,12 +174,7 @@ describe(LexemesService, () => {
     const mockRepo = createRepositoryMock<Lexeme>();
     vi.spyOn(mockRepo, "find").mockResolvedValue([mockLexeme1, mockLexeme2]);
 
-    const lexemesService = new LexemesService(
-      mockRepo,
-      new FormsService(),
-      new InflectionsService(),
-      new GraphqlServerService(),
-    );
+    const lexemesService = serviceOver(mockRepo);
     const result = await lexemesService.findByIds(["lex-1", "lex-2"]);
 
     expect(mockRepo.find).toHaveBeenCalledWith({
@@ -203,12 +196,7 @@ describe(LexemesService, () => {
     const mockRepo = createRepositoryMock<Lexeme>();
     const findSpy = vi.spyOn(mockRepo, "find");
 
-    const lexemesService = new LexemesService(
-      mockRepo,
-      new FormsService(),
-      new InflectionsService(),
-      new GraphqlServerService(),
-    );
+    const lexemesService = serviceOver(mockRepo);
     const result = await lexemesService.findByIds([]);
 
     expect(findSpy).not.toHaveBeenCalled();
@@ -356,7 +344,25 @@ describe(LexemesService, () => {
         translationFullTextSearch: "'rose':1",
       });
       const mapped = service.toTranslationType(translation);
+      const part = service.toPrincipalPartType(
+        Object.assign(new PrincipalPart(), {
+          id: "part-2",
+          name: "nominative",
+          text: ["rosa"],
+        }),
+      );
+      const pronunciation = service.toPronunciationType(
+        Object.assign(new Pronunciation(), {
+          id: "pronunciation-2",
+          phonemes: null,
+          phonemic: "/ˈro.sa/",
+          phonetic: null,
+          variant: "classical",
+        }),
+      );
 
+      expect(part).toBeInstanceOf(PrincipalPartType);
+      expect(pronunciation).toBeInstanceOf(PronunciationType);
       expect(mapped).toBeInstanceOf(TranslationType);
       expect(mapped).toMatchObject({ data: "rose", id: "translation-2" });
       expect(mapped).not.toHaveProperty("lexeme");

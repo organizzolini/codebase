@@ -1,30 +1,21 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In } from "typeorm";
 import { z } from "zod";
 
-import {
-  Characteristic,
-  Meander,
-  MeanderCharacteristic,
-} from "@codebase/meanderaw-db";
+import { Meander, MeanderCharacteristic } from "@codebase/meanderaw-db";
 
 import { MeanderAggregateService } from "../meanders/modules/meander-aggregate/meander-aggregate.service";
 import { MeanderFilterService } from "../meanders/modules/meander-filter/meander-filter.service";
 
-import {
-  groupByArgumentsSchema,
-  KEY_ORDER,
-  SHAPE_GROUP_FIELDS,
-} from "./meander-groups.constants";
+import { groupByArgumentsSchema } from "./modules/meander-group-tree/meander-group-tree.constants";
+import { MeanderGroupTreeService } from "./modules/meander-group-tree/meander-group-tree.service";
 
 import type { CompiledMeanderFilter } from "../meanders/modules/meander-filter/meander-filter.types";
-import type { MeanderGroupEntity } from "./meander-groups.entities";
+import type { MeanderGroupEntity } from "./modules/meander-group-tree/meander-group-tree.entities";
 import type {
   GroupCount,
   GroupLevel,
-  ShapeGroupField,
-} from "./meander-groups.types";
+} from "./modules/meander-group-tree/meander-group-tree.types";
 import type { GraphQLData } from "@codebase/interface";
 import type { Repository } from "typeorm";
 
@@ -34,14 +25,14 @@ export class MeanderGroupsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectRepository(Characteristic)
-    private readonly characteristicRepository: Repository<Characteristic>,
     @InjectRepository(Meander)
     private readonly meanderRepository: Repository<Meander>,
     @Inject(MeanderFilterService)
     private readonly filterService: MeanderFilterService,
     @Inject(MeanderAggregateService)
     private readonly aggregateService: MeanderAggregateService,
+    @Inject(MeanderGroupTreeService)
+    private readonly treeService: MeanderGroupTreeService,
   ) {}
 
   // 🔐 Private Fields
@@ -119,91 +110,6 @@ export class MeanderGroupsService {
       : [...counts].map(([value, count]) => ({ count, value }));
   }
 
-  /** Nests key paths into groups, counts summed up the levels, keys in natural order. */
-  private nest(
-    rows: readonly { count: number; keys: readonly string[] }[],
-    fields: readonly string[],
-  ): GraphQLData<MeanderGroupEntity>[] {
-    const roots: GraphQLData<MeanderGroupEntity>[] = [];
-    const nodes = new Map<string, GraphQLData<MeanderGroupEntity>>();
-
-    for (const row of rows) {
-      let branch = roots;
-      let path = "";
-
-      for (const [depth, value] of row.keys.entries()) {
-        path += `\u0000${value}`;
-
-        const node = nodes.get(path) ?? {
-          count: 0,
-          field: fields[depth] ?? "",
-          groups: [],
-          value,
-        };
-
-        if (!nodes.has(path)) {
-          nodes.set(path, node);
-          branch.push(node);
-        }
-
-        node.count += row.count;
-        branch = node.groups;
-      }
-    }
-
-    return this.ordered(roots, nodes);
-  }
-
-  /** Sorts every list of groups by key, in place. */
-  private ordered(
-    roots: GraphQLData<MeanderGroupEntity>[],
-    nodes: ReadonlyMap<string, GraphQLData<MeanderGroupEntity>>,
-  ): GraphQLData<MeanderGroupEntity>[] {
-    for (const list of [roots, ...[...nodes.values()].map((n) => n.groups)]) {
-      list.sort((left, right) => KEY_ORDER.compare(left.value, right.value));
-    }
-
-    return roots;
-  }
-
-  /** Reads what each level names, refusing a field that is neither shape nor characteristic. */
-  private async resolveLevels(
-    fields: readonly string[],
-  ): Promise<GroupLevel[]> {
-    const keys = fields.filter((field) => !this.shapeField(field));
-    const found =
-      keys.length === 0
-        ? []
-        : await this.characteristicRepository.findBy({ key: In(keys) });
-    const catalog = new Map(found.map((entry) => [entry.key, entry]));
-
-    return fields.map((field): GroupLevel => {
-      const characteristic = catalog.get(field);
-
-      if (characteristic !== undefined) {
-        return {
-          field,
-          id: characteristic.id,
-          isBoolean: characteristic.valueType === "boolean",
-          kind: "characteristic",
-        };
-      }
-
-      const shape = this.shapeField(field);
-
-      if (shape === undefined) {
-        throw new BadRequestException(`Cannot group by "${field}".`);
-      }
-
-      return { field: shape, kind: "shape" };
-    });
-  }
-
-  /** The shape field a level names, if it names one. */
-  private shapeField(field: string): ShapeGroupField | undefined {
-    return SHAPE_GROUP_FIELDS.find((candidate) => candidate === field);
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -221,7 +127,7 @@ export class MeanderGroupsService {
     }
 
     const fields = parsed.data.map(({ field }) => field);
-    const levels = await this.resolveLevels(fields);
+    const levels = await this.treeService.resolveLevels(fields);
     const filter =
       arguments_.filter === null || arguments_.filter === undefined
         ? null
@@ -235,6 +141,6 @@ export class MeanderGroupsService {
       stored?.map(({ count, value }) => ({ count, keys: [value] })) ??
       (await this.computed(filter, levels));
 
-    return this.nest(rows, fields);
+    return this.treeService.nest(rows, fields);
   }
 }

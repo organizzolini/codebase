@@ -15,7 +15,9 @@ import {
   DATABASE_ENTITIES,
   GenerationService,
   Grammar,
+  GrammarModule,
   GrammarService,
+  SubjectModule,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import {
@@ -352,6 +354,8 @@ describe(AffirmationGraphService, () => {
       imports: [
         LoggerModule,
         CheckpointerModule.forRoot({ project: "affirmancy" }),
+        GrammarModule,
+        SubjectModule,
         ThreadModule.forRoot({ project: "affirmancy" }),
       ],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
@@ -364,11 +368,9 @@ describe(AffirmationGraphService, () => {
         FacetTurnService,
         GenerationService,
         GrammarBranchService,
-        GrammarService,
         PromptService,
         ResearchGraphService,
         ThreadsService,
-        SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
         { provide: RetryDelayService, useValue: { wait: retryDelay } },

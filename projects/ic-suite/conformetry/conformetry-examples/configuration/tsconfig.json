@@ -11,8 +11,8 @@
   },
   "exclude": [
     "../dist",
-    "../examples/*/instances/**",
-    "../examples/*/templates/**",
+    "../examples/*/*/instances/**",
+    "../examples/*/*/templates/**",
     "../node_modules",
     "../output"
   ],

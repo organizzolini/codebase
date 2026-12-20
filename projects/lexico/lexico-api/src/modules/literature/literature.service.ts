@@ -1,10 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { PaginationService } from "../pagination/pagination.service";
-
-import { AuthorsService } from "./modules/authors/authors.service";
-import { LinesService } from "./modules/lines/lines.service";
-import { TextsService } from "./modules/texts/texts.service";
+import { LiteratureSearchService } from "./modules/literature-search/literature-search.service";
 
 import type { Connection } from "@codebase/interface";
 import type { Author, Line, Text } from "@codebase/lexico-db";
@@ -17,14 +13,8 @@ export class LiteratureService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(AuthorsService)
-    private readonly authorsService: AuthorsService,
-    @Inject(LinesService)
-    private readonly linesService: LinesService,
-    @Inject(PaginationService)
-    private readonly paginationService: PaginationService,
-    @Inject(TextsService)
-    private readonly textsService: TextsService,
+    @Inject(LiteratureSearchService)
+    private readonly literatureSearchService: LiteratureSearchService,
   ) {}
 
   // 🔐 Private Fields
@@ -44,20 +34,6 @@ export class LiteratureService {
     lines: Connection<Line>;
     texts: Connection<Text>;
   }> {
-    const clean = query.trim();
-    const authors =
-      clean.length === 0
-        ? this.paginationService.createEmptyConnection<Author>()
-        : await this.authorsService.searchAuthors(clean);
-    const texts =
-      clean.length === 0
-        ? this.paginationService.createEmptyConnection<Text>()
-        : await this.textsService.searchTexts(clean, authorId);
-    const lines =
-      clean.length === 0
-        ? this.paginationService.createEmptyConnection<Line>()
-        : await this.linesService.searchLines(clean);
-
-    return { authors, lines, texts };
+    return this.literatureSearchService.searchLiterature(query, authorId);
   }
 }

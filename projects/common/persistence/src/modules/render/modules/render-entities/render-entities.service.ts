@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
 
-import { generatedEdgeOf } from "./render-entities-generated.utilities";
+import { RenderEntitiesGeneratedService } from "./modules/render-entities-generated/render-entities-generated.service";
 import {
   COMMAND_OF_KIND,
   DECORATOR_OF_KIND,
@@ -51,7 +51,10 @@ import type { DataSource, NamingStrategyInterface } from "typeorm";
 export class RenderEntitiesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly columns: RenderOptionsColumnsService) {}
+  constructor(
+    private readonly columns: RenderOptionsColumnsService,
+    private readonly generated: RenderEntitiesGeneratedService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -98,7 +101,7 @@ export class RenderEntitiesService {
     const candidates: GraphEdgeCandidate[] = [];
     for (const entity of listGraphEdgeEntities(entities)) {
       candidates.push({
-        entity: generatedEdgeOf(entity)?.edge ?? entity,
+        entity: this.generated.generatedEdge(entity)?.edge ?? entity,
         kind: getGraphEdgeDeclaration(entity).kind,
         tableName: entityTableName(entity, namingStrategy),
       });
@@ -177,7 +180,10 @@ export class RenderEntitiesService {
     connection: PostgresConnection,
     entities: readonly GraphEntity[],
   ): DataSource {
-    return createGraphDataSource(connection, entities);
+    return createGraphDataSource(
+      connection,
+      this.generated.withGeneratedEdges(entities),
+    );
   }
 
   /**
@@ -185,7 +191,9 @@ export class RenderEntitiesService {
    * @throws RenderEntitiesEdgeError on a missing, conflicting, or repeated decorator.
    */
   describeEdge(entity: GraphEntity): GraphEdgeMetadata {
-    return getGraphEdgeMetadata(entity);
+    return getGraphEdgeMetadata(
+      this.generated.generatedEdge(entity)?.edge ?? entity,
+    );
   }
 
   /** Imports the files the globs name and returns the entity classes they define. */
@@ -242,7 +250,7 @@ export class RenderEntitiesService {
     }: { readonly command: string; readonly kinds: readonly GraphEdgeKind[] },
   ): Promise<GraphEdgeTarget> {
     const entities = await this.load(plan.entities);
-    const dataSource = createGraphDataSource(plan.connection, entities);
+    const dataSource = this.createDataSource(plan.connection, entities);
     const picked = this.pickEdge({
       command,
       entities,
@@ -261,7 +269,7 @@ export class RenderEntitiesService {
    */
   async prepareTree(plan: GraphPlan): Promise<GraphTreeTarget> {
     const entities = await this.load(plan.entities);
-    const dataSource = createGraphDataSource(plan.connection, entities);
+    const dataSource = this.createDataSource(plan.connection, entities);
     const picked = this.pickTree({
       entities,
       globs: plan.entities,

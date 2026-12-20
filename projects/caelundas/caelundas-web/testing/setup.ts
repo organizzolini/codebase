@@ -13,8 +13,8 @@ import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   PENDING_CALENDAR_BATCH,
-} from "../src/components/layout-groups-provider/hooks/use-group-levels/events-api.constants";
-import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
+} from "../src/components/calendar-frame/events-api.constants";
+import { CATALOG_CACHE } from "../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { installViewport } from "./viewport";
 

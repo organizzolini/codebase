@@ -4,8 +4,6 @@ import path from "node:path";
 import { logger } from "@nx/devkit";
 
 import { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
-import { resolveToolInputs } from "./modules/plugin/plugin-inputs.utilities";
-import { resolveTsconfigInputs } from "./modules/plugin/plugin-tsconfig.utilities";
 import { PROJECT_CONFIGURATION_GLOB } from "./modules/plugin/plugin.constants";
 
 import type {
@@ -37,15 +35,9 @@ const createNodes: CreateNodes = [
   ): Promise<CreateNodesResultArray> => {
     const pluginService = await resolvePluginService();
     const targetsByProjectRoot = pluginService.inferTargets({
+      logger,
       options,
       projectConfigurationFiles,
-      toolInputs: [
-        ...resolveToolInputs({ logger, workspaceRoot: context.workspaceRoot }),
-        ...resolveTsconfigInputs({
-          logger,
-          workspaceRoot: context.workspaceRoot,
-        }),
-      ],
       workspaceRoot: context.workspaceRoot,
     });
 

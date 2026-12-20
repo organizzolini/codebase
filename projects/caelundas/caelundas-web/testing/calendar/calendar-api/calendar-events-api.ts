@@ -4,7 +4,7 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import { VIEWS } from "../../../src/components/query-bar/components/view-strip/view-strip.constants";
+import { VIEWS } from "../../../src/components/query-bar/components/layout-strips/components/view-strip/view-strip.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type { EventFilterNode } from "../../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";

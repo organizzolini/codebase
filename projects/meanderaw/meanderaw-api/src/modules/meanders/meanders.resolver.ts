@@ -8,14 +8,16 @@ import {
   Resolver,
 } from "@nestjs/graphql";
 
-import { MeanderConnection } from "./meander-connection.entities";
-import { MeandersArgs as MeandersArguments } from "./meanders-arguments.entities";
+import {
+  MeanderConnection,
+  MeanderEntity,
+  MeandersArgs as MeandersArguments,
+} from "./meanders.entities";
+import { MeandersService } from "./meanders.service";
 import {
   DEFAULT_SVG_REPEATS,
   MEANDERS_QUERY_DESCRIPTION,
-} from "./meanders.constants";
-import { MeanderEntity } from "./meanders.entities";
-import { MeandersService } from "./meanders.service";
+} from "./modules/meander-query/meander-query.constants";
 
 import type { GraphQLData } from "@codebase/interface";
 

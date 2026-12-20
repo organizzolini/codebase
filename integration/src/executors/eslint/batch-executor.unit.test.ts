@@ -3,13 +3,13 @@ import { PassThrough } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import eslintBatchExecutor from "./batch-executor";
-import { runEslintPool } from "./eslint.runner";
 import {
   buildEslintArguments,
   chooseWorkerCount,
   orderTasksHeaviestFirst,
   parseWorkerResponse,
   resolveEslintOptions,
+  runEslintPool,
 } from "./eslint.utilities";
 import {
   lintProject,

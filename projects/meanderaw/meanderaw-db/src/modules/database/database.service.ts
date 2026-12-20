@@ -5,21 +5,23 @@ import { Repository } from "typeorm";
 import {
   CHARACTERISTIC_INSERT_CHUNK_SIZE,
   MEANDER_INSERT_CHUNK_SIZE,
-  MEANDER_READ_BATCH_SIZE,
   UnknownCharacteristicError,
 } from "./database.constants";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
-import { AggregateMarker } from "./modules/meanderaw-database-aggregates/aggregate-marker.entities";
+import { AggregateMarker } from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
+import { MeanderawDatabasePatternsService } from "./modules/meanderaw-database-patterns/meanderaw-database-patterns.service";
 
+import type { CharacteristicRecord } from "./modules/characteristic/characteristic.types";
 import type {
-  CharacteristicRecord,
-  MeanderHolding,
-  MeanderPatternShapeCount,
   MeanderRecord,
   MeanderShape,
-} from "./database.types";
+} from "./modules/meander/meander.types";
+import type {
+  MeanderHolding,
+  MeanderPatternShapeCount,
+} from "./modules/meanderaw-database-patterns/meanderaw-database-patterns.types";
 import type { EntityManager } from "typeorm";
 import type { ColumnMetadata } from "typeorm/metadata/ColumnMetadata.js";
 
@@ -38,6 +40,7 @@ export class DatabaseService {
     private readonly meanderRepository: Repository<Meander>,
     @InjectRepository(Characteristic)
     private readonly characteristicRepository: Repository<Characteristic>,
+    private readonly patternsService: MeanderawDatabasePatternsService,
   ) {}
 
   // 🔐 Private Fields
@@ -45,27 +48,6 @@ export class DatabaseService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The booleans each of `ids` holds, by meander id. */
-  private async heldBooleans(
-    ids: readonly string[],
-  ): Promise<Map<string, Record<string, true>>> {
-    const held: { key: string; meanderId: string }[] =
-      await this.meanderRepository.query(
-        `SELECT bridge.meander_id AS "meanderId", catalog.key
-         FROM ${this.table(MeanderCharacteristic)} bridge
-         JOIN ${this.table(Characteristic)} catalog ON catalog.id = bridge.characteristic_id
-         WHERE bridge.meander_id = ANY($1) AND catalog.value_type = 'boolean'`,
-        [ids],
-      );
-    const byMeander = new Map<string, Record<string, true>>();
-
-    for (const { key, meanderId } of held) {
-      byMeander.set(meanderId, { ...byMeander.get(meanderId), [key]: true });
-    }
-
-    return byMeander;
-  }
 
   /** Deletes the marker, after a write, so readers count from the meanders until the next rebuild. */
   private async invalidateAggregates(manager: EntityManager): Promise<void> {
@@ -178,52 +160,11 @@ export class DatabaseService {
   }
 
   /** The rows one pattern holds for, `batchSize` at a time in page order, each with its held booleans. */
-  async *patternRows(
+  patternRows(
     key: string,
-    batchSize = MEANDER_READ_BATCH_SIZE,
+    batchSize?: number,
   ): AsyncGenerator<MeanderHolding[]> {
-    let after: Meander | undefined;
-
-    do {
-      const query = this.meanderRepository
-        .createQueryBuilder("meander")
-        .where(
-          `EXISTS (
-            SELECT 1 FROM ${this.table(MeanderCharacteristic)} bridge
-            WHERE bridge.meander_id = meander.id
-              AND bridge.characteristic_id = (SELECT id FROM ${this.table(Characteristic)} WHERE key = :key)
-          )`,
-          { key },
-        )
-        .orderBy("meander.rows")
-        .addOrderBy("meander.columns")
-        .addOrderBy("meander.code")
-        .limit(batchSize);
-
-      if (after !== undefined) {
-        query.andWhere(
-          "(meander.rows, meander.columns, meander.code) > (:rows, :columns, :code)",
-          {
-            code: after.code,
-            columns: after.columns,
-            rows: after.rows,
-          },
-        );
-      }
-
-      const batch = await query.getMany();
-      const held = await this.heldBooleans(batch.map(({ id }) => id));
-
-      after = batch.at(-1);
-
-      if (after !== undefined) {
-        yield batch.map((meander) =>
-          Object.assign(meander, {
-            characteristics: held.get(meander.id) ?? {},
-          }),
-        );
-      }
-    } while (after !== undefined);
+    return this.patternsService.patternRows(key, batchSize);
   }
 
   /**
@@ -233,29 +174,7 @@ export class DatabaseService {
   async patternShapeCounts(
     keys: readonly string[],
   ): Promise<MeanderPatternShapeCount[]> {
-    const counted: {
-      columns: string;
-      count: string;
-      key: string;
-      rows: string;
-    }[] = await this.meanderRepository.query(
-      `SELECT catalog.key, meander.rows, meander.columns, COUNT(*) AS count
-       FROM ${this.table(MeanderCharacteristic)} bridge
-       JOIN ${this.table(Characteristic)} catalog ON catalog.id = bridge.characteristic_id
-       JOIN ${this.table(Meander)} meander ON meander.id = bridge.meander_id
-       WHERE catalog.key = ANY($1)
-       GROUP BY catalog.key, meander.rows, meander.columns`,
-      [keys],
-    );
-
-    // A raw row skips the entity's column transformers, and `pg` returns a
-    // `bigint` as a string, so each number is converted here.
-    return counted.map(({ columns, count, key, rows }) => ({
-      columns: Number(columns),
-      count: Number(count),
-      key,
-      rows: Number(rows),
-    }));
+    return this.patternsService.patternShapeCounts(keys);
   }
 
   /**

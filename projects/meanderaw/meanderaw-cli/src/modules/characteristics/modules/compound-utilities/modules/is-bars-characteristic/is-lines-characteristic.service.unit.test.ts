@@ -8,7 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CharacteristicContextService } from "../../../characteristic-context/characteristic-context.service";
 import { BettiNumber1CountCharacteristicService } from "../../../path-utilities/modules/betti-number-0-count-characteristic/betti-number-1-count-characteristic.service";
-import { NorthEdgeCountCharacteristicService } from "../../../submatrix-utilities/modules/point-utilities/modules/east-edge-count-characteristic/north-edge-count-characteristic.service";
+import { NorthEdgeCountCharacteristicService } from "../../../submatrix-utilities/modules/point-utilities/modules/north-edge-count-characteristic/north-edge-count-characteristic.service";
 import { PatternCharacteristicsModule } from "../strand-utilities/pattern-characteristics.module";
 
 import { IsLinesCharacteristicService } from "./is-lines-characteristic.service";

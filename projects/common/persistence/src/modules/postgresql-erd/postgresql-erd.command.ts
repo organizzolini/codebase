@@ -5,13 +5,13 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { PostgresqlErdModelService } from "./modules/postgresql-erd-model/postgresql-erd-model.service";
 import { PostgresqlErdRenderService } from "./modules/postgresql-erd-render/postgresql-erd-render.service";
 import {
   POSTGRESQL_ERD_OPTION_MESSAGES,
   PostgresqlErdCheckError,
   PostgresqlErdOptionsError,
 } from "./postgresql-erd.constants";
-import { PostgresqlErdService } from "./postgresql-erd.service";
 
 import type {
   PostgresqlErdCommandOptions,
@@ -31,7 +31,7 @@ export class PostgresqlErdCommand extends CommandRunner {
   constructor(
     private readonly logger: LoggerService,
     private readonly renderer: PostgresqlErdRenderService,
-    private readonly service: PostgresqlErdService,
+    private readonly service: PostgresqlErdModelService,
   ) {
     super();
     this.logger.setContext(PostgresqlErdCommand.name);

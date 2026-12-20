@@ -1,4 +1,3 @@
-import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it } from "vitest";
 
 import { GraphqlServerService } from "@codebase/interface";
@@ -9,18 +8,13 @@ import { stubPage } from "../../../../../testing/literature/page-stubs";
 import { createRepositoryMock } from "../../../../../testing/mocks";
 import { PaginationService } from "../../../pagination/pagination.service";
 
+import { TokenQueriesService } from "./modules/token-queries/token-queries.service";
 import { TokensService } from "./tokens.service";
 
 describe(TokensService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TokensService, {
-      mocks: [PaginationService],
-      providers: [
-        {
-          provide: getRepositoryToken(Token),
-          useValue: createRepositoryMock<Token>(),
-        },
-      ],
+      mocks: [TokenQueriesService],
     });
 
     expect(instance).toBeInstanceOf(TokensService);
@@ -33,8 +27,10 @@ describe(TokensService, () => {
     const repository = createRepositoryMock<Token>();
     stubPage(repository, [token]);
     const service = new TokensService(
-      repository,
-      new PaginationService(new GraphqlServerService()),
+      new TokenQueriesService(
+        repository,
+        new PaginationService(new GraphqlServerService()),
+      ),
     );
 
     const tokens = await service.listTokensForLineConnection("line-1", {

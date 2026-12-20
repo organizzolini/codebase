@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 
-import { formatCalendarDay } from "../../../../hooks/use-event-format/calendar-format.utilities";
-import { EventRow } from "../../../event-row/event-row";
-import { VirtualList } from "../../../virtual-list/virtual-list";
+import { formatCalendarDay } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
+import { EventRowList } from "../../../event-row-list/event-row-list";
 
 import { useOverflowRows } from "./hooks/use-overflow-rows/use-overflow-rows";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -35,7 +34,7 @@ export function EventOverflowList(
   const { className, day, events, timeZone } = properties;
 
   // 🪝 Hooks
-  const { getRowHeight, getRowKey, listDayEvents } = useOverflowRows();
+  const { listDayEvents } = useOverflowRows();
   // The day's events in order, each once, an event already under way when
   // the day began marked ongoing, the way the table lists them.
   const rows = useMemo(
@@ -47,14 +46,6 @@ export function EventOverflowList(
   const title = formatCalendarDay(day);
 
   // 💪 Handlers
-  const renderRow = (row: (typeof rows)[number]): ReactNode => (
-    <EventRow
-      className="h-full"
-      ongoing={row.ongoing}
-      record={row.record}
-      timeZone={timeZone}
-    />
-  );
 
   // ♻️ Lifecycle
 
@@ -69,13 +60,12 @@ export function EventOverflowList(
       <p className="text-muted-foreground px-1 py-1 text-xs font-medium">
         {title}
       </p>
-      <VirtualList
-        className="h-64"
-        getRowHeight={getRowHeight}
-        getRowKey={getRowKey}
+      <EventRowList
+        className="contents"
         label={`Events on ${title}`}
-        renderRow={renderRow}
+        listClassName="h-64"
         rows={rows}
+        timeZone={timeZone}
       />
     </div>
   );

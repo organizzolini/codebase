@@ -6,8 +6,8 @@ import { IssueMetadataService } from "../../../issue/modules/issue-metadata/issu
 import { PullRequestBodyLinksService } from "../pull-request-body/pull-request-body-links.service";
 import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
+import { PullRequestDescendantIssuesService } from "./modules/pull-request-descendant-issues/pull-request-descendant-issues.service";
 import { PullRequestAncestorIssuesService } from "./pull-request-ancestor-issues.service";
-import { PullRequestDescendantIssuesService } from "./pull-request-descendant-issues.service";
 import { ISSUE_DOCUMENT_QUERY } from "./pull-request-linked-issues.constants";
 
 import type { PullRequestContext } from "../pull-request-context/pull-request-context.types";

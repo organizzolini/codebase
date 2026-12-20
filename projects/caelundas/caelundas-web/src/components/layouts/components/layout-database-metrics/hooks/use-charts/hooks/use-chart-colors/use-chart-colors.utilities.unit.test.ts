@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { queueColored, seedPending } from "./use-chart-colors.utilities";
 
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { PendingGroup } from "../../../../components/layout-database-charts/layout-database-charts.types";
 
 function group(id: string, change: Partial<MetricGroup> = {}): MetricGroup {

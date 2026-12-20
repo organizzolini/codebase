@@ -17,13 +17,13 @@ import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-ca
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
-import { GroupingService } from "../grouping/grouping.service";
-import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
-import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
+import { GroupingService } from "./modules/grouping/grouping.service";
+import { GroupingPeriodsService } from "./modules/grouping/modules/grouping-periods/grouping-periods.service";
+import { GroupingTreeService } from "./modules/grouping/modules/grouping-tree/grouping-tree.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { CalendarEventRowFields } from "../../../testing/calendar-event-rows";

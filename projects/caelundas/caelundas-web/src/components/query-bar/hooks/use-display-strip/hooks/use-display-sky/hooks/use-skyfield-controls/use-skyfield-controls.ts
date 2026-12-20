@@ -1,8 +1,8 @@
-import { useConstellationName } from "../../../../../../../skyfield-backdrop/hooks/use-constellation-name/use-constellation-name";
+import { useConstellationName } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-constellation-name/use-constellation-name";
 
 import { RESET_SKY_KEYS, SKY_DEFAULTS } from "./skyfield-controls.constants";
 
-import type { ConstellationListing } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { ConstellationListing } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type {
   SkyParameterKey,
   SkySearchChange,

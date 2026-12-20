@@ -8,7 +8,7 @@ import {
   EPHEMERIS_LAST_YEAR,
 } from "../ephemeris-download/ephemeris-download.constants";
 
-import { bodies } from "./symbol-ephemeris.constants";
+import { bodies } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 
 import type {
   Asteroid,

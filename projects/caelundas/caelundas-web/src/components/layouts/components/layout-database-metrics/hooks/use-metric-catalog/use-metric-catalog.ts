@@ -1,6 +1,6 @@
 import { useContext } from "react";
 
-import { MetricCatalogContext } from "../../../../../metric-catalog-provider/metric-catalog-provider.constants";
+import { MetricCatalogContext } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import type { UseMetricCatalogResult } from "./use-metric-catalog.types";
 

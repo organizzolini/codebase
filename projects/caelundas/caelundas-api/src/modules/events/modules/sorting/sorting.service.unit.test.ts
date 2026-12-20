@@ -7,19 +7,19 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../testing/tags/tag-index";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
-import { GroupingTreeService } from "../../../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 import { SortDirection, SortKey } from "../../events.entities";
+import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
+import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 
 import { RESERVED_METRIC_SLUGS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
 import type { TagSpec } from "../../../../../testing/tags/tag-index";
-import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { EventRecord } from "../../events.types";
+import type { GroupNode } from "../grouping/grouping.types";
 import type { SortLevel } from "./sorting.types";
 
 /** The fields a test sets of an event, instants written as text. */

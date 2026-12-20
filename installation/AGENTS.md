@@ -42,9 +42,9 @@ Every command spawns processes only through `ExecutionService` and `SupervisorSe
 | `setup`                 | `modules/setup`                                                           |
 | `shell-configuration`   | `modules/shell-configuration`                                             |
 | `software`              | `modules/software` (one service per tool)                                 |
-| `environment-files`     | `modules/environment-files`                                               |
+| `environment-files`     | `modules/setup/modules/environment-files`                                 |
 | `dependencies`          | `modules/dependencies`                                                    |
-| `local-services`        | `modules/local-services`                                                  |
+| `local-services`        | `modules/setup/modules/local-services`                                    |
 | `update-reui-skill`     | `modules/dependencies/modules/installed-skills/modules/update-reui-skill` |
 | `upgrade-dependencies`  | `modules/dependencies/modules/upgrade-dependencies`                       |
 | `installed-skills`      | `modules/dependencies/modules/installed-skills`                           |
@@ -55,7 +55,7 @@ Every command spawns processes only through `ExecutionService` and `SupervisorSe
 | `remote-cache`          | `modules/setup/modules/remote-cache`                                      |
 | `shared-nx-cache`       | `modules/setup/modules/shared-nx-cache`                                   |
 
-Codometer caps a folder at 12 entries, and `src/modules/` holds exactly 12, so a command that belongs with another nests under that module's `modules/` folder: `installed-skills` under `dependencies`, `update-reui-skill` under `installed-skills`, and `vscode-settings` under `shell-configuration`. Never raise the limit; group further into `modules/` folders instead.
+Codometer caps a folder at 8 entries, so each child command or helper service nests under the `modules/` folder of the unit that calls or owns it: `environment-files`, `local-services`, `kubeconfig`, `remote-cache`, and `shared-nx-cache` under `setup`; `installed-skills` and `upgrade-dependencies` under `dependencies`; `update-reui-skill` under `installed-skills`; and `vscode-settings` under `shell-configuration`. Never raise the limit; group further into `modules/` folders instead.
 
 `upgrade-dependencies` runs the steps listed in its constants one at a time, from `UPGRADE_STEPS`. A
 step is either a list of commands, run in order until one fails, or a task that

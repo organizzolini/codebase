@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 
-import { NO_EVENTS } from "../../../../components/layout-calendar-week/layout-calendar-week.constants";
+import { NO_EVENTS } from "../../../../components/layout-calendar-frame/components/layout-calendar-week/layout-calendar-week.constants";
 
 import { useCalendarLoader } from "./hooks/use-calendar-loader/use-calendar-loader";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { CalendarEventsContext } from "../../../../components/layout-calendar-week/layout-calendar-week.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { CalendarEventsContext } from "../../../../components/layout-calendar-frame/components/layout-calendar-week/layout-calendar-week.types";
 import type { UseEventCalendarEventsResult } from "./use-event-calendar-events.types";
 import type { CalendarEvent } from "@codebase/presentation";
 

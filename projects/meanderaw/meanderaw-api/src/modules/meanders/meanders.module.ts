@@ -9,6 +9,7 @@ import { MeandersService } from "./meanders.service";
 import { MeanderAggregateModule } from "./modules/meander-aggregate/meander-aggregate.module";
 import { MeanderCharacteristicsModule } from "./modules/meander-characteristics/meander-characteristics.module";
 import { MeanderFilterModule } from "./modules/meander-filter/meander-filter.module";
+import { MeanderQueryModule } from "./modules/meander-query/meander-query.module";
 import { MeanderSortModule } from "./modules/meander-sort/meander-sort.module";
 
 /**
@@ -25,6 +26,7 @@ import { MeanderSortModule } from "./modules/meander-sort/meander-sort.module";
     MeanderAggregateModule,
     MeanderCharacteristicsModule,
     MeanderFilterModule,
+    MeanderQueryModule,
     MeanderSortModule,
     MeanderawDatabaseModule,
   ],

@@ -5,11 +5,11 @@ import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { MODEL } from "../model/model.constants";
 
 import { MAX_GLOSS_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
+import { ClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 
 import type { Model } from "../model/model.types";
 

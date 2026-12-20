@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LAYOUT_NAMES } from "../../../layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { LAYOUT_NAMES } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 
 import {
   isComparable,
