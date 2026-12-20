@@ -49,6 +49,8 @@ export const environmentSchema = z.object({
   GITHUB_REF: z.string().optional(),
   GITHUB_REPOSITORY: z.string().optional(),
   GITHUB_SERVER_URL: z.string().optional(),
+  /** The pull request head commit SHA checked by `verify-codeql`. */
+  HEAD_SHA: z.string().optional(),
   INCLUDE_TEMPLATES: z.string().optional(),
   /**
    * The files to read this machine's id from, space separated, in priority
@@ -80,6 +82,8 @@ export const environmentSchema = z.object({
     .transform((value) => value || DEFAULT_DATA_DIRECTORY),
   /** The pull request a report is written onto. */
   PULL_REQUEST: z.string().optional(),
+  /** The pull request author login checked by `verify-codeql`. */
+  PULL_REQUEST_AUTHOR: z.string().optional(),
   RUNNER_TEMP: z.string().optional(),
   TARGET: z.string().optional(),
 });

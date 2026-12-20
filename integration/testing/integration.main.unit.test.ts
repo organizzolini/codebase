@@ -114,6 +114,10 @@ vi.mock("../src/modules/synchronization/synchronization.module", () => ({
   SynchronizationModule: function SynchronizationModule() {},
 }));
 
+vi.mock("../src/modules/verify-codeql/verify-codeql.module", () => ({
+  VerifyCodeqlModule: function VerifyCodeqlModule() {},
+}));
+
 describe("main bootstrap", () => {
   const originalExitCode = process.exitCode;
 
