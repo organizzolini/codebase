@@ -1,6 +1,18 @@
-import { Field, InputType } from "@nestjs/graphql";
+import { Field, InputType, registerEnumType } from "@nestjs/graphql";
 
-import { SortDirection } from "./sort-direction.entities";
+/** Which way a sort runs. */
+export const SortDirection = {
+  ASC: "ASC",
+  DESC: "DESC",
+} as const;
+
+/** One direction of {@link SortDirection}. */
+export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
+
+registerEnumType(SortDirection, {
+  description: "The direction a sort runs.",
+  name: "SortDirection",
+});
 
 /** What to sort meanders by, and which way. */
 @InputType({ description: "A field to sort by and a direction." })

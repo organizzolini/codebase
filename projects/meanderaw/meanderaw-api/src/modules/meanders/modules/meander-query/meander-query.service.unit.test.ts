@@ -6,8 +6,8 @@ import { Characteristic, Meander } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MeanderAggregateService } from "../meander-aggregate/meander-aggregate.service";
+import { SortDirection } from "../meander-sort/meander-sort.entities";
 import { MeanderSortService } from "../meander-sort/meander-sort.service";
-import { SortDirection } from "../meander-sort/sort-direction.entities";
 
 import { MeanderQueryService } from "./meander-query.service";
 

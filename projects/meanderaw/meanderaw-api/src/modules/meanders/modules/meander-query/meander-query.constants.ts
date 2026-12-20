@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SortDirection } from "../meander-sort/sort-direction.entities";
+import { SortDirection } from "../meander-sort/meander-sort.entities";
 
 // 🔐 Private Constants
 

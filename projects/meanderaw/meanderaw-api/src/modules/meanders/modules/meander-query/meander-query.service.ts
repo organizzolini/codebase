@@ -5,8 +5,8 @@ import { GraphqlServerService } from "@codebase/interface";
 import { Meander } from "@codebase/meanderaw-db";
 
 import { MeanderAggregateService } from "../meander-aggregate/meander-aggregate.service";
+import { SortDirection } from "../meander-sort/meander-sort.entities";
 import { MeanderSortService } from "../meander-sort/meander-sort.service";
-import { SortDirection } from "../meander-sort/sort-direction.entities";
 
 import { cursorSchema } from "./meander-query.constants";
 

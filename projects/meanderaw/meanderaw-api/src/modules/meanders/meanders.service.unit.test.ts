@@ -18,8 +18,8 @@ import {
   meandersArgumentsSchema,
 } from "./modules/meander-query/meander-query.constants";
 import { MeanderQueryService } from "./modules/meander-query/meander-query.service";
+import { SortDirection } from "./modules/meander-sort/meander-sort.entities";
 import { MeanderSortService } from "./modules/meander-sort/meander-sort.service";
-import { SortDirection } from "./modules/meander-sort/sort-direction.entities";
 
 /** Builds the service over repositories that are never reached. */
 async function buildService(): Promise<MeandersService> {

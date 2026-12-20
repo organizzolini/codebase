@@ -12,8 +12,8 @@ import {
   svgRepeatsSchema,
 } from "./modules/meander-query/meander-query.constants";
 import { MeanderQueryService } from "./modules/meander-query/meander-query.service";
+import { SortDirection } from "./modules/meander-sort/meander-sort.entities";
 import { MeanderSortService } from "./modules/meander-sort/meander-sort.service";
-import { SortDirection } from "./modules/meander-sort/sort-direction.entities";
 
 import type { MeanderConnection, MeanderEntity } from "./meanders.entities";
 import type { MeandersArguments } from "./modules/meander-query/meander-query.types";
