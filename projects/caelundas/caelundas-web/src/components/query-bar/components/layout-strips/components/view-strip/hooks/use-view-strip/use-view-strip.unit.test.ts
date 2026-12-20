@@ -96,7 +96,6 @@ describe(useViewStrip, () => {
       {
         field: "tag:planetary",
         tags: [
-          "planetary_synodic_conjunction",
           "planetary_synodic_rise-and-set",
           "planetary_synodic_visibility",
           "planetary_synodic_widening",

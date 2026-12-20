@@ -10,6 +10,7 @@ import {
   toDays,
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { TAG_FIELD_PREFIX } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   isComparing,
   pickOfferedGroups,
@@ -31,7 +32,10 @@ import {
 
 import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
-import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
+import {
+  BASE_COLUMNS,
+  GROUP_COLUMN,
+} from "./components/layout-database-table/layout-database-table.constants";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
@@ -125,7 +129,10 @@ export function resolveQueries(
   }>,
 ): LoadQueries {
   const effectiveFilter = search.filter;
-  const filter = toEventFilterInput(effectiveFilter);
+  const filter = toEventFilterInput(
+    effectiveFilter,
+    context.facets.length === 0 ? undefined : listFacetTags(context.facets),
+  );
   const { grouping, isDefaultGrouping } = resolveGrouping(
     search,
     context.facets,
@@ -136,6 +143,7 @@ export function resolveQueries(
     filter,
     grouping,
     selected: toQueries(search, {
+      facets: context.facets,
       filter,
       grouping,
       isDefaultGrouping,
@@ -179,16 +187,14 @@ export function resolveTreeInputs(
     ],
     ...(previews && previews.length > 0 ? { previews } : {}),
     scale: search["layout.scale"] ?? DEFAULT_TIMELINE_SCALE,
-    sort: toSortLevels(search.sort),
+    sort: resolveSortLevels(search.sort, facets, chosen),
     table: resolveTableInputs(search, facets),
   };
 }
 
 // 🔏 Private Functions
 
-/**
- * Adds groupable parent tag keys from one non-derived facet into `keys`.
- */
+/** Adds groupable parent tag keys from one non-derived facet into `keys`. */
 function collectFacetPreviewKeys(
   facet: FacetFieldsFragment,
   keys: Set<string>,
@@ -217,9 +223,29 @@ function collectFacetPreviewKeys(
   }
 }
 
-/**
- * Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals.
- */
+/** Whether a sort level's tag and metric are permitted by `sortable` and `metrics`. */
+function isAllowedSort(
+  level: QuerySortLevel,
+  sortable: ReadonlySet<string> | undefined,
+  metrics: readonly string[] | undefined,
+): boolean {
+  if (
+    metrics !== undefined &&
+    level.sortKey === "METRIC" &&
+    !metrics.includes(level.metric ?? "")
+  ) {
+    return false;
+  }
+
+  return (
+    sortable === undefined ||
+    level.sortKey !== "TAG" ||
+    !level.tag ||
+    sortable.has(level.tag.replace(TAG_FIELD_PREFIX, ""))
+  );
+}
+
+/** Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals. */
 function isGroupedLayout(
   search: CalendarSearch,
   grouping: readonly EventGroupLevelInput[],
@@ -234,9 +260,29 @@ function isGroupedLayout(
   );
 }
 
-/**
- * Tag keys from `facets` that are groupable and have at least one child tag.
- */
+/** Non-derived tag keys in `facets`, optionally restricted by a menu flag. */
+function listFacetTags(
+  facets: readonly FacetFieldsFragment[],
+  flag?: "isSelectable" | "isSortable",
+): Set<string> {
+  const keys = new Set<string>();
+
+  for (const facet of facets) {
+    if (facet.isDerived) {
+      continue;
+    }
+
+    for (const item of [facet, ...facet.values]) {
+      if (flag === undefined || item[flag]) {
+        keys.add(item.id);
+      }
+    }
+  }
+
+  return keys;
+}
+
+/** Tag keys from `facets` that are groupable and have at least one child tag. */
 function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
   const keys = new Set<string>();
 
@@ -249,9 +295,7 @@ function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
   return [...keys];
 }
 
-/**
- * Whether facets are present and any grouping level uses default `tag:*`.
- */
+/** Whether facets are present and any grouping level uses default `tag:*`. */
 function needsGroupableParents(
   facets: readonly FacetFieldsFragment[],
   grouping: readonly EventGroupLevelInput[],
@@ -269,9 +313,7 @@ function needsGroupableParents(
   return false;
 }
 
-/**
- * The grouping for any view: offered levels the data has fields for, else every tag root.
- */
+/** The grouping for any view: offered levels the data has fields for, else every tag root. */
 function resolveGrouping(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
@@ -294,16 +336,65 @@ function resolveGrouping(
   };
 }
 
-/**
- * What the table's tree is read by: the columns it shows, the colors, the last day, and the page it stands on.
- */
+/** Keeps base columns and known selectable tag columns for API queries when `facets` are loaded. */
+function resolveSelectableColumnIds(
+  picked: readonly string[] | undefined,
+  facets: readonly FacetFieldsFragment[],
+): readonly string[] | undefined {
+  if (picked === undefined || picked.length === 0) {
+    return undefined;
+  }
+
+  if (facets.length === 0) {
+    return picked;
+  }
+
+  const allowed = listFacetTags(facets, "isSelectable");
+
+  for (const column of BASE_COLUMNS) {
+    allowed.add(column.id);
+  }
+
+  const kept = new Set<string>();
+
+  for (const id of picked) {
+    if (allowed.has(id.replace(TAG_FIELD_PREFIX, ""))) {
+      kept.add(id);
+    }
+  }
+
+  return [...kept];
+}
+
+/** Sort levels whose tag is sortable in `facets` and metric is allowed by `chosen` (`false` drops all metric sorts). */
+function resolveSortLevels(
+  rawSort: CalendarSearch["sort"],
+  facets: readonly FacetFieldsFragment[],
+  chosen: ChosenMetrics | false | null,
+): QuerySortLevel[] {
+  const sortable =
+    facets.length === 0 ? undefined : listFacetTags(facets, "isSortable");
+  const metrics = chosen === false ? [] : chosen?.readMetrics;
+  const kept: QuerySortLevel[] = [];
+
+  for (const level of toSortLevels(rawSort)) {
+    if (isAllowedSort(level, sortable, metrics)) {
+      kept.push(level);
+    }
+  }
+
+  return kept;
+}
+
+/** What the table's tree is read by: the columns it shows, the colors, the last day, and the page it stands on. */
 function resolveTableInputs(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
 ): TableInputs {
-  const picked = search["select.columns"];
-  const columnIds =
-    picked === undefined || picked.length === 0 ? undefined : picked;
+  const columnIds = resolveSelectableColumnIds(
+    search["select.columns"],
+    facets,
+  );
 
   return {
     columnIds,
@@ -317,9 +408,7 @@ function resolveTableInputs(
   };
 }
 
-/**
- * The page of a list the link asks for: the rows a page holds, and which.
- */
+/** The page of a list the link asks for: the rows a page holds, and which. */
 function toPageQuery(search: CalendarSearch): PageQuery {
   return {
     limit: search.limit ?? DEFAULT_PAGE_SIZE,
@@ -327,9 +416,7 @@ function toPageQuery(search: CalendarSearch): PageQuery {
   };
 }
 
-/**
- * The grouping the API reads: the default's first root alone on the month, week and day, which only color by it.
- */
+/** The grouping the API reads: the default's first root alone on the month, week and day, which only color by it. */
 function toQueriedGrouping(
   context: Readonly<{
     grouping: readonly EventGroupLevelInput[];
@@ -348,28 +435,11 @@ function toQueriedGrouping(
   );
 }
 
-/**
- * The link's sort, which the API applies to the events of every layout, and to the groups of every layout but the metrics.
- */
-function toQueriedSort(search: CalendarSearch): QuerySortLevel[] | undefined {
-  const levels: QuerySortLevel[] = [];
-
-  // The metric layouts order a metric sort; the API rejects it on events and groups.
-  for (const level of toSortLevels(search.sort)) {
-    if (level.sortKey !== "METRIC") {
-      levels.push(level);
-    }
-  }
-
-  return levels.length > 0 ? levels : undefined;
-}
-
-/**
- * The events query a view reads: the period, the filter, grouping and sort, and the columns selected.
- */
+/** The events query a view reads: the period, the filter, grouping and sort, and the columns selected. */
 function toQueries(
   search: CalendarSearch,
   context: Readonly<{
+    facets: readonly FacetFieldsFragment[];
     filter: EventsReadQuery["filter"];
     grouping: readonly EventGroupLevelInput[];
     isDefaultGrouping: boolean;
@@ -377,6 +447,9 @@ function toQueries(
     read: DateSpan;
   }>,
 ): EventsReadQuery {
+  // The metric layouts order a metric sort; the API rejects it on events and ungrouped reads.
+  const sort = resolveSortLevels(search.sort, context.facets, false);
+
   return {
     days: toDays(context.read),
     filter: context.filter,
@@ -385,10 +458,13 @@ function toQueries(
     select:
       search.layout === "table"
         ? toEventSelectInput(
-            search["select.columns"],
+            resolveSelectableColumnIds(
+              search["select.columns"],
+              context.facets,
+            ),
             search["layout.colors"] !== false,
           )
         : undefined,
-    sort: toQueriedSort(search),
+    sort: sort.length > 0 ? sort : undefined,
   };
 }

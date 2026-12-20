@@ -187,6 +187,13 @@ export class CalendarEventsService {
     await this.factsService.refresh();
   }
 
+  /** Seeds every node of the known taxonomy into `tags` so rare tags exist before events carry them. */
+  async seedKnownTags(): Promise<void> {
+    await this.calendarEventRepository.manager.transaction(async (manager) => {
+      await this.tagsService.resolve(manager, this.tagPaths.knownTagPaths());
+    });
+  }
+
   /**
    * Trims text and collapses each run of whitespace to one space, so titles
    * never start with or carry a double space.

@@ -4,7 +4,6 @@ import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events
 
 /** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
 const SYNODIC_STAGES: readonly string[] = [
-  "Conjunction",
   "Rise and set",
   "Visibility",
   "Widening",
@@ -104,13 +103,7 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   "Body / Planet / Polarity": ["Benefic", "Malefic"],
   "Body / Planet / Polarity / Benefic": ["Jupiter", "Venus"],
   "Body / Planet / Polarity / Malefic": ["Saturn", "Mars"],
-  "Body / Point": [
-    "Lilith",
-    "North Lunar Node",
-    "South Lunar Node",
-    "Lunar Apogee",
-    "Lunar Perigee",
-  ],
+  "Body / Point": ["Lilith", "North Lunar Node", "Lunar Apogee"],
   Daily: ["Solar", "Lunar", "Twilight"],
   "Daily / Lunar": ["Rise", "Zenith", "Set", "Nadir", "Moon Up", "Moon Down"],
   "Daily / Solar": ["Rise", "Zenith", "Set", "Nadir", "Daylight", "Night"],

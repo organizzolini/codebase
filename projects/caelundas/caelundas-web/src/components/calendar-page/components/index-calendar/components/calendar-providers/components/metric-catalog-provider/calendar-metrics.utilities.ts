@@ -45,7 +45,7 @@ export async function chooseMetrics(
   for (const level of sort) {
     const metric = getSortMetric(level);
 
-    if (metric !== undefined) {
+    if (metric !== undefined && catalog.bySlug.has(metric)) {
       wanted.add(metric);
     }
   }

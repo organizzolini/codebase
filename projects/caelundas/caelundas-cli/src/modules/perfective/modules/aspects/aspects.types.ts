@@ -101,7 +101,7 @@ export interface ProgressiveAspectDetector {
   detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[];
 }
 
-/** Four-body patterns: grand cross, kite, and mystic rectangle. */
+/** Four-body patterns: grand cross and kite. */
 export type QuadrupleAspect = keyof typeof symbolByQuadrupleAspect;
 
 /** Five-body patterns, rare and usually involving asteroids or nodes. */

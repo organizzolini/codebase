@@ -3,63 +3,17 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DURATION_UNITS } from "../../../tag-paths/tag-dimensions.constants";
-import {
-  CONTEXT_TAG_MAPS,
-  SHARED_TAG_MAP,
-} from "../../../tag-paths/tag-map.constants";
+import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { TagPathsService } from "../../../tag-paths/tag-paths.service";
 
-import { TAG_EXTRA_PARENTS } from "./tag-metadata-parents.constants";
 import { TAG_MENU_EXCLUSIONS } from "./tag-metadata.constants";
 import { TagMetadataService } from "./tag-metadata.service";
 
-/** Every path the tag maps can produce, each with its ancestors. */
-function generatedPaths(): string[][] {
-  const paths = new Map<string, string[]>();
-  const add = (path: readonly string[]): void => {
-    for (let length = 1; length <= path.length; length += 1) {
-      const prefix = path.slice(0, length);
-      paths.set(prefix.join(" / "), prefix);
-    }
-  };
+const tagPaths = new TagPathsService(new EphemerisConstantsService());
 
-  for (const map of [SHARED_TAG_MAP, ...Object.values(CONTEXT_TAG_MAPS)]) {
-    for (const nodes of Object.values(map)) {
-      for (const node of nodes) {
-        add(node);
-      }
-    }
-  }
-
-  add(["Sign", "Transit", "Full"]);
-  add(["Body", "Planet", "Polarity"]);
-
-  for (const dignity of [
-    "Detriment",
-    "Domicile",
-    "Exaltation",
-    "Fall",
-    "Peregrine",
-  ]) {
-    add(["Sign", "Dignity", dignity]);
-  }
-
-  for (const type of ["Annular", "Partial", "Total"]) {
-    add(["Eclipse", "Solar", type]);
-  }
-
-  for (const type of ["Partial", "Total"]) {
-    add(["Eclipse", "Lunar", type]);
-  }
-
-  for (const [unit] of DURATION_UNITS) {
-    add(["Temporality", "Progressive", unit]);
-  }
-
-  add(["Temporality", "Perfective"]);
-  add(["Temporality", "Progressive"]);
-
-  return [...paths.values()];
+/** Every path the known taxonomy can produce, each with its ancestors. */
+function generatedPaths(): readonly (readonly [string, ...string[]])[] {
+  return tagPaths.knownTagPaths();
 }
 
 describe(TagMetadataService, () => {
@@ -215,11 +169,7 @@ describe(TagMetadataService, () => {
     });
 
     it("excludes only paths the tag maps can produce", () => {
-      const known = new Set(
-        [...generatedPaths(), ...Object.values(TAG_EXTRA_PARENTS).flat()].map(
-          (path) => path.join(" / "),
-        ),
-      );
+      const known = new Set(generatedPaths().map((path) => path.join(" / ")));
       const unknown = Object.values(TAG_MENU_EXCLUSIONS)
         .flat()
         .filter((path) => !known.has(path));
