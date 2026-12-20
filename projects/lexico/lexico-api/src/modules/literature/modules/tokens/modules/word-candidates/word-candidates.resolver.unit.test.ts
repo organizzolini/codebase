@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { WordCandidateType } from "./word-candidate.entities";
-import { WordCandidatesArguments } from "./word-candidates-arguments.entities";
+import {
+  WordCandidatesArguments,
+  WordCandidateType,
+} from "./word-candidates.entities";
 import { WordCandidatesResolver } from "./word-candidates.resolver";
 import { WordCandidatesService } from "./word-candidates.service";
 

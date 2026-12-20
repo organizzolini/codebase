@@ -18,7 +18,7 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import { WordCandidateType } from "./word-candidate.entities";
+import { WordCandidateType } from "./word-candidates.entities";
 
 /**
  * Service resolving the readings of a clicked token through its stored link to its word.

@@ -1,8 +1,10 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { WordCandidateType } from "./word-candidate.entities";
-import { WordCandidatesArguments } from "./word-candidates-arguments.entities";
+import {
+  WordCandidatesArguments,
+  WordCandidateType,
+} from "./word-candidates.entities";
 import { WordCandidatesService } from "./word-candidates.service";
 
 /**
