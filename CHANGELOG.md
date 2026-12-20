@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.5.0](https://github.com/organizzolini/codebase/compare/v7.4.2...v7.5.0) (2026-12-20)
+
+### ✨ Features
+
+* **integration,deployments:** ✨ verify codeql in the guard pull request leg ([#3376](https://github.com/organizzolini/codebase/issues/3376)) ([401c007](https://github.com/organizzolini/codebase/commit/401c0070ec56142dfa8e1cdff0bc9876906001cd)), closes [#3375](https://github.com/organizzolini/codebase/issues/3375)
+
 ## [7.4.2](https://github.com/organizzolini/codebase/compare/v7.4.1...v7.4.2) (2026-12-20)
 
 ### ♻️ Code Refactoring
