@@ -14,10 +14,8 @@ import {
 } from "../../../testing/tags/tag-index";
 import { SortDirection, SortKey } from "../events/events.entities";
 import { EventsService } from "../events/events.service";
-import { FilteringReadService } from "../events/modules/filtering-read/filtering-read.service";
 import { PaginationService } from "../events/modules/pagination/pagination.service";
 import { SelectionService } from "../events/modules/selection/selection.service";
-import { SortingOrderService } from "../events/modules/sorting/modules/sorting-order/sorting-order.service";
 import { SortingService } from "../events/modules/sorting/sorting.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
@@ -27,12 +25,9 @@ import { EventFilterValuesService } from "../filtering/modules/event-filter-valu
 import { FilterOperator } from "../filtering/modules/filterable/event-filter-rule.entities";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
 import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { MeasuresService } from "../metrics/modules/measures/measures.service";
-import { MeasureRegistryService } from "../metrics/modules/measures/modules/measure-registry/measure-registry.service";
 import { TagsService } from "../tags/tags.service";
 
 import { CalendarEventsService } from "./calendar-events.service";
@@ -67,16 +62,11 @@ async function createProviders(): Promise<Provider[]> {
     EventFilterCalendarFieldsService,
     FilterableService,
     FilteringService,
-    FilteringReadService,
-    GroupableService,
-    GroupingLabelsService,
     GroupingPeriodsService,
     GroupingTreeService,
     GroupingService,
-    MeasureRegistryService,
     PaginationService,
     SelectionService,
-    SortingOrderService,
     SortingService,
     ZonedDaysService,
     {
@@ -213,16 +203,11 @@ describe(CalendarEventsService, () => {
           EventFilterCalendarFieldsService,
           FilterableService,
           FilteringService,
-          FilteringReadService,
-          GroupableService,
-          GroupingLabelsService,
           GroupingPeriodsService,
           GroupingTreeService,
           GroupingService,
-          MeasureRegistryService,
           PaginationService,
           SelectionService,
-          SortingOrderService,
           SortingService,
           ZonedDaysService,
           {
@@ -381,16 +366,11 @@ describe(CalendarEventsService, () => {
           EventFilterCalendarFieldsService,
           FilterableService,
           FilteringService,
-          FilteringReadService,
-          GroupableService,
-          GroupingLabelsService,
           GroupingPeriodsService,
           GroupingTreeService,
           GroupingService,
-          MeasureRegistryService,
           PaginationService,
           SelectionService,
-          SortingOrderService,
           SortingService,
           ZonedDaysService,
           {

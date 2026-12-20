@@ -1,33 +1,54 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createTagIndex } from "../../../testing/tags/tag-index";
+import { createTagIndex, createTags } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
+import { TagsService } from "../tags/tags.service";
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
-import { GroupingLabelsService } from "./modules/grouping-labels/grouping-labels.service";
 import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
+import type { TagSpec } from "../../../testing/tags/tag-index";
 import type { EventRecord } from "../events/events.types";
+import type { TagIndex } from "../tags/tags.types";
 import type { EventGroupLevel } from "./grouping.types";
 
 const naturalOrder = new NaturalOrderService();
 const periods = new GroupingPeriodsService();
 const service = new GroupingService(
-  new GroupingLabelsService(),
   naturalOrder,
   periods,
+  createMock<TagsService>(),
   new GroupingTreeService(naturalOrder, periods),
 );
+
+/** Builds GroupingService over a real TagIndex for sanitize tests. */
+async function buildWithTags(
+  roots: readonly TagSpec[],
+): Promise<{ index: TagIndex; service: GroupingService }> {
+  const { index, service: tags } = await createTags(roots);
+
+  return {
+    index,
+    service: new GroupingService(
+      naturalOrder,
+      periods,
+      tags,
+      new GroupingTreeService(naturalOrder, periods),
+    ),
+  };
+}
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const PLANET = "0199b1a0-0000-7000-8000-000000000003";
@@ -102,8 +123,8 @@ describe(GroupingService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(GroupingService, {
+      mocks: [TagsService],
       providers: [
-        GroupingLabelsService,
         GroupingPeriodsService,
         GroupingTreeService,
         NaturalOrderService,
@@ -178,12 +199,14 @@ describe(GroupingService, () => {
       expect.hasAssertions();
 
       const index = await INDEX;
+      const { service: tags } = await createTags([]);
       const values = new EventFilterValuesService();
       const filtering = new FilteringService(
         new EventFilterCalendarFieldsService(
           new EventFilterTimeKeysService(values),
           values,
         ),
+        new FilterableService(naturalOrder, tags),
         new EventFilterNumbersService(values),
         values,
       );
@@ -579,12 +602,14 @@ describe(GroupingService, () => {
           name: "Body",
         },
       ]);
+      const { service: tags } = await createTags([]);
       const values = new EventFilterValuesService();
       const filtering = new FilteringService(
         new EventFilterCalendarFieldsService(
           new EventFilterTimeKeysService(values),
           values,
         ),
+        new FilterableService(naturalOrder, tags),
         new EventFilterNumbersService(values),
         values,
       );
@@ -788,6 +813,197 @@ describe(GroupingService, () => {
       expect(() =>
         service.parse({ levels: [{ depth: 0, field: `tag:${ROOT}` }] }),
       ).toThrow("depth");
+    });
+  });
+
+  describe("sanitize", () => {
+    const BLOCKED = new Set(["header"]);
+
+    it("reads no flag when there is nothing to clean", async () => {
+      expect.hasAssertions();
+
+      const { index, service: grouped } = await buildWithTags([]);
+
+      expect(grouped.sanitize(index, undefined)).toStrictEqual({
+        levels: undefined,
+      });
+      expect(grouped.sanitize(index, null)).toStrictEqual({ levels: null });
+    });
+
+    it("translates tag keys to ids, keeping calendar fields, unknown keys, and groupable picks", async () => {
+      expect.hasAssertions();
+
+      const rootId = "0199b1a0-0000-7000-8000-000000000010";
+      const keptId = "0199b1a0-0000-7000-8000-000000000011";
+      const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
+      const { index, service: grouped } = await buildWithTags([
+        {
+          flags: { isGroupable: false },
+          id: hiddenId,
+          key: "no-group",
+          name: "Hidden",
+        },
+        {
+          children: [{ id: keptId, key: "root_kept", name: "Kept" }],
+          id: rootId,
+          key: "root",
+          name: "Root",
+        },
+      ]);
+
+      expect(
+        grouped.sanitize(index, [
+          { field: "tag:root", parent: "root_kept" },
+          { field: "tag:root", parent: "sign_zodiac_nowhere" },
+          { depth: 2, field: "tag:*" },
+          { field: "day" },
+          {
+            field: "month",
+            tags: [
+              "month_2026_03",
+              "end_month_2026_04",
+              "end-month",
+              "during-day",
+            ],
+          },
+          { field: "tag:root", tags: ["root_kept", "sign_zodiac_nowhere"] },
+          { field: "tag:no-group", tags: ["root_kept"] },
+        ]),
+      ).toStrictEqual({
+        levels: [
+          { field: `tag:${rootId}`, parent: keptId },
+          { field: `tag:${rootId}`, parent: "" },
+          { depth: 2, field: "tag:*" },
+          { field: "day" },
+          {
+            field: "month",
+            tags: [
+              "month_2026_03",
+              "end_month_2026_04",
+              "end-month",
+              "during-day",
+            ],
+          },
+          { field: `tag:${rootId}`, tags: [keptId, ""] },
+          { field: `tag:${hiddenId}`, tags: [keptId] },
+        ],
+      });
+    });
+
+    it("rejects a level naming a tag the isGroupable flag keeps out, naming its key", async () => {
+      expect.hasAssertions();
+
+      const rootId = "0199b1a0-0000-7000-8000-000000000010";
+      const keptId = "0199b1a0-0000-7000-8000-000000000011";
+      const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
+      const { index, service: grouped } = await buildWithTags([
+        {
+          flags: { isGroupable: false },
+          id: hiddenId,
+          key: "no-group",
+          name: "Hidden",
+        },
+        {
+          children: [{ id: keptId, key: "root_kept", name: "Kept" }],
+          id: rootId,
+          key: "root",
+          name: "Root",
+        },
+      ]);
+
+      expect(() =>
+        grouped.sanitize(index, [{ field: "tag:no-group" }]),
+      ).toThrow(/no-group.*isGroupable/u);
+      expect(() =>
+        grouped.sanitize(index, [{ field: "tag:root", parent: "no-group" }]),
+      ).toThrow(/no-group.*isGroupable/u);
+      expect(() =>
+        grouped.sanitize(index, [
+          { field: "tag:root", tags: ["no-group", "root_kept"] },
+        ]),
+      ).toThrow(/no-group.*isGroupable/u);
+    });
+
+    it("resolves stored tags starting with a time prefix before checking time entries", async () => {
+      expect.hasAssertions();
+
+      const blockedSolsticeId = "0199b1a0-0000-7000-8000-000000000020";
+      const allowedSolsticeId = "0199b1a0-0000-7000-8000-000000000021";
+      const { index: blockedIndex, service: blockedService } =
+        await buildWithTags([
+          {
+            flags: { isGroupable: false },
+            id: blockedSolsticeId,
+            key: "day_solstice",
+            name: "Day Solstice",
+          },
+        ]);
+      const { index: allowedIndex, service: allowedService } =
+        await buildWithTags([
+          {
+            flags: { isGroupable: true },
+            id: allowedSolsticeId,
+            key: "day_solstice",
+            name: "Day Solstice",
+          },
+        ]);
+
+      expect(() =>
+        blockedService.sanitize(blockedIndex, [
+          { field: "tag:*", tags: ["day_solstice"] },
+        ]),
+      ).toThrow(/day_solstice.*isGroupable/u);
+      expect(
+        allowedService.sanitize(allowedIndex, [
+          { field: "tag:*", tags: ["day_solstice"] },
+        ]).levels,
+      ).toStrictEqual([{ field: "tag:*", tags: [allowedSolsticeId] }]);
+    });
+
+    it("checks single levels and lists via keepLevel and sanitizeLevels", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.keepLevel({ field: "tag:root", parent: "header" }, BLOCKED),
+      ).toThrow(/header.*isGroupable/u);
+      expect(() => service.keepLevel({ field: "tag:header" }, BLOCKED)).toThrow(
+        /header.*isGroupable/u,
+      );
+      expect(() =>
+        service.keepLevel(
+          { field: "tag:root", tags: ["header", "leaf"] },
+          BLOCKED,
+        ),
+      ).toThrow(/header.*isGroupable/u);
+      expect(service.keepLevel(null, BLOCKED)).toBeUndefined();
+      expect(
+        service.keepLevel({ field: "tag:header", tags: ["leaf"] }, BLOCKED),
+      ).toStrictEqual({ field: "tag:header", tags: ["leaf"] });
+      expect(service.keepLevel({ field: "day" }, BLOCKED)).toStrictEqual({
+        field: "day",
+      });
+      expect(
+        service.keepLevel(
+          { depth: 2, field: "tag:root", parent: "leaf", tags: ["leaf"] },
+          BLOCKED,
+        ),
+      ).toStrictEqual({
+        depth: 2,
+        field: "tag:root",
+        parent: "leaf",
+        tags: ["leaf"],
+      });
+      expect(service.sanitizeLevels(null, BLOCKED)).toBeNull();
+      expect(service.sanitizeLevels(undefined, BLOCKED)).toBeUndefined();
+      expect(
+        service.sanitizeLevels([{ field: "day" }], new Set()),
+      ).toStrictEqual([{ field: "day" }]);
+      expect(() =>
+        service.sanitizeLevels(
+          [{ field: "day" }, { field: "tag:root", parent: "header" }],
+          BLOCKED,
+        ),
+      ).toThrow(/header.*isGroupable/u);
     });
   });
 });

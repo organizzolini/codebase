@@ -192,12 +192,12 @@ type EventPage {
 }
 
 type EventTagRoot {
-  """The slug of a lucide icon for the root, if it has one."""
+  """The slug of a lucide icon for the tag, if it has one."""
   icon: String
   id: ID!
 
   """
-  Whether the root is one of the defaults events group by when no level is picked.
+  Whether the tag is one of the defaults events group by when no level is picked.
   """
   isDefaultGroup: Boolean!
 
@@ -207,32 +207,34 @@ type EventTagRoot {
   isDerived: Boolean!
 
   """
-  Whether the Filter menu offers the root as a value; filtering on a root whose isFilterable and isGroupable flags are both false is rejected.
+  Whether the Filter menu offers the tag as a value; filtering on a tag whose isFilterable and isGroupable flags are both false is rejected.
   """
   isFilterable: Boolean!
 
   """
-  Whether the Group menu offers the root as a level; grouping by a root whose flag is false is rejected.
+  Whether the Group menu offers the tag as a level; grouping by a tag whose flag is false is rejected.
   """
   isGroupable: Boolean!
 
   """
-  Whether the Select menu offers the root as a column; selecting a root whose flag is false is rejected.
+  Whether the Select menu offers the tag as a column; selecting a tag whose flag is false is rejected.
   """
   isSelectable: Boolean!
 
   """
-  Whether the Sort menu offers the root; sorting by a root whose flag is false is rejected.
+  Whether the Sort menu offers the tag; sorting by a tag whose flag is false is rejected.
   """
   isSortable: Boolean!
 
-  """The root tag's label."""
+  """
+  The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.
+  """
   name: String!
 
-  """What the root means, if it says."""
+  """What the tag means, if it says."""
   note: String
 
-  """The root tag's name as a slug, unique among the roots."""
+  """The tag's name as a slug, unique among its siblings."""
   slug: String!
 
   """The tags beneath the root, depth first."""

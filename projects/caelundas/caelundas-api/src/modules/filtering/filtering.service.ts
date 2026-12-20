@@ -11,6 +11,7 @@ import {
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
+import { FilterableService } from "./modules/filterable/filterable.service";
 
 import type { TagIndex } from "../tags/tags.types";
 import type {
@@ -19,6 +20,7 @@ import type {
   EventFilterRule,
   EventPredicate,
 } from "./filtering.types";
+import type { EventFilterGroupInput } from "./modules/filterable/filterable.types";
 
 /**
  * Validates the filter a query was given and turns it into a test of an
@@ -30,6 +32,7 @@ export class FilteringService {
 
   constructor(
     private readonly calendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly filterableService: FilterableService,
     private readonly numbersService: EventFilterNumbersService,
     private readonly valuesService: EventFilterValuesService,
   ) {}
@@ -182,6 +185,28 @@ export class FilteringService {
     return filter === null || filter === undefined
       ? null
       : eventFilterGroupSchema.parse(filter);
+  }
+
+  /**
+   * Sanitizes, parses, and reads the bounding and overlap date ranges of a filter.
+   */
+  public read(
+    rawFilter: EventFilterGroupInput | null | undefined,
+    index: TagIndex,
+  ): {
+    dates: DateRange | null;
+    filter: EventFilterGroup | null;
+    overlapDates: DateRange | null;
+  } {
+    const filter = this.parse(
+      this.filterableService.sanitize(rawFilter, index),
+    );
+
+    return {
+      dates: this.readBoundingDateRange(filter),
+      filter,
+      overlapDates: this.readOverlapDateRange(filter),
+    };
   }
 
   /**

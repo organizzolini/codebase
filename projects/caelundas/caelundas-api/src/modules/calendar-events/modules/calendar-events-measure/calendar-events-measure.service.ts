@@ -10,7 +10,7 @@ import {
   TAG_PATH_SEPARATOR,
   TAG_PREFIX,
 } from "../../../grouping/grouping.constants";
-import { MeasureRegistryService } from "../../../metrics/modules/measures/modules/measure-registry/measure-registry.service";
+import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import {
   COLUMN_METRIC_PREFIX,
   DEFAULT_TIMEZONE,
@@ -24,7 +24,7 @@ import type { TagRanks } from "../../../events/modules/sorting/sorting.types";
 import type { DateRange } from "../../../filtering/filtering.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { MetricValueEntity } from "../../../metrics/metrics.entities";
-import type { MeasuredSpan } from "../../../metrics/modules/measures/modules/measure-registry/measure-registry.types";
+import type { MeasuredSpan } from "../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../tags/tags.types";
 import type {
   CalendarSortLevel,
@@ -44,7 +44,7 @@ export class CalendarEventsMeasureService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly registry: MeasureRegistryService,
+    private readonly measuresService: MeasuresService,
     private readonly sortingService: SortingService,
     private readonly zonedDaysService: ZonedDaysService,
   ) {}
@@ -268,10 +268,11 @@ export class CalendarEventsMeasureService {
     return context.metrics.map((metric) => ({
       metric: metric.slug,
       previous: null,
-      value: this.registry.evaluate(
+      value: this.measuresService.evaluate(
         metric.expression,
         context.catalog,
-        (measure) => this.registry.aggregate(measure, events, aggregateContext),
+        (measure) =>
+          this.measuresService.aggregate(measure, events, aggregateContext),
       ),
     }));
   }

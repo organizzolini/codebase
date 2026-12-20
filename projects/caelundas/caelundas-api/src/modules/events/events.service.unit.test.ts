@@ -16,15 +16,14 @@ import { EventFilterCalendarFieldsService } from "../filtering/modules/event-fil
 import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
 import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
-import { SortingOrderService } from "./modules/sorting/modules/sorting-order/sorting-order.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { CalendarEventRowFields } from "../../../testing/calendar-event-rows";
@@ -70,13 +69,12 @@ async function build(
       EventFilterNumbersService,
       EventFilterTimeKeysService,
       EventFilterValuesService,
+      FilterableService,
       FilteringService,
-      GroupingLabelsService,
       GroupingPeriodsService,
       GroupingTreeService,
       NaturalOrderService,
       GroupingService,
-      SortingOrderService,
       SortingService,
       { provide: TagsService, useValue: tags },
       {

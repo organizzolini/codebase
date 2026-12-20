@@ -38,17 +38,11 @@ export interface GroupBucket {
   groupKey: EventGroupKey | null;
 }
 
-/** How a group is named. */
-export interface GroupLabels {
-  /** Writes a derived key as its heading. */
-  format: (field: string, key: string) => string;
+/** What splitting a parent into one level's groups reads of the level. */
+export interface GroupLevelContext {
+  index: number;
   /** Each tag's key by its id. */
   keys?: ReadonlyMap<string, string> | undefined;
-}
-
-/** What splitting a parent into one level's groups reads of the level. */
-export interface GroupLevelContext extends GroupLabels {
-  index: number;
   level: EventGroupLevel;
 }
 

@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { SortKey } from "../../../events/events.entities";
-import { FilteringReadService } from "../../../events/modules/filtering-read/filtering-read.service";
 import { PaginationService } from "../../../events/modules/pagination/pagination.service";
 import { SelectionService } from "../../../events/modules/selection/selection.service";
 import { RESERVED_METRIC_SLUGS } from "../../../events/modules/sorting/sorting.constants";
@@ -18,7 +17,6 @@ import {
   MAXIMUM_GROUP_TAGS,
 } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
-import { GroupableService } from "../../../grouping/modules/groupable/groupable.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { METRIC_ALIASES } from "../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
@@ -61,9 +59,7 @@ export class CalendarEventsInputService {
   constructor(
     private readonly calendarFieldsService: EventFilterCalendarFieldsService,
     private readonly filterService: CalendarEventsFilterService,
-    private readonly filteringReadService: FilteringReadService,
     private readonly filteringService: FilteringService,
-    private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
@@ -308,12 +304,10 @@ export class CalendarEventsInputService {
       input.filtering,
       index,
     );
-    const { dates, filter } = this.filteringReadService.read(
-      { filter: filterGroup },
+    const { dates, filter, overlapDates } = this.filteringService.read(
+      filterGroup,
       index,
-      { required: false },
     );
-    const overlapDates = this.filteringService.readOverlapDateRange(filter);
     const firstLevel = this.toGrouping(input.grouping, index);
     const grouped = firstLevel.length > 0;
     const selection = this.toSelection(input.selection, index, catalog);
@@ -360,7 +354,7 @@ export class CalendarEventsInputService {
     }
 
     const rawLevels = grouping.map((level) => this.toGroupLevel(level, index));
-    const { levels } = this.groupableService.sanitize(index, rawLevels);
+    const { levels } = this.groupingService.sanitize(index, rawLevels);
 
     return this.groupingService.parse({
       levels: (levels ?? []).slice(0, 1),

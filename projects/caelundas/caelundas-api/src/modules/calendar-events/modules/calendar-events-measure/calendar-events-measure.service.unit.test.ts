@@ -4,6 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../testing/event-record";
 import {
+  createMeasuresService,
   createSeedCatalog,
   seedMetrics,
 } from "../../../../../testing/metrics/metric-catalog";
@@ -11,9 +12,8 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../testing/tags/tag-index";
-import { SortingOrderService } from "../../../events/modules/sorting/modules/sorting-order/sorting-order.service";
 import { SortingService } from "../../../events/modules/sorting/sorting.service";
-import { MeasureRegistryService } from "../../../metrics/modules/measures/modules/measure-registry/measure-registry.service";
+import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 
 import { CalendarEventsMeasureService } from "./calendar-events-measure.service";
 import { ZonedDaysService } from "./modules/zoned-days/zoned-days.service";
@@ -22,8 +22,7 @@ import type { GroupNode } from "../../../grouping/grouping.types";
 
 const MEASURE_PROVIDERS = [
   ...TAGS_PROVIDERS,
-  MeasureRegistryService,
-  SortingOrderService,
+  { provide: MeasuresService, useValue: createMeasuresService() },
   SortingService,
   ZonedDaysService,
 ];

@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { FilteringReadModule } from "../../../events/modules/filtering-read/filtering-read.module";
 import { PaginationModule } from "../../../events/modules/pagination/pagination.module";
 import { SelectionModule } from "../../../events/modules/selection/selection.module";
 import { SortingModule } from "../../../events/modules/sorting/sorting.module";
@@ -23,7 +22,6 @@ import { CalendarEventsFilterModule } from "./modules/calendar-events-filter/cal
     CalendarEventsFilterModule,
     EventFilterCalendarFieldsModule,
     FilteringModule,
-    FilteringReadModule,
     GroupingModule,
     GroupingPeriodsModule,
     MeasuresModule,

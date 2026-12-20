@@ -9,9 +9,9 @@ import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type {
   CatalogMetric,
+  MeasuredSpan,
   MetricCatalog,
 } from "../metrics/modules/measures/measures.types";
-import type { MeasuredSpan } from "../metrics/modules/measures/modules/measure-registry/measure-registry.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventsResultEntity } from "./calendar-events.entities";
 import type { CalendarEventsArguments } from "./calendar-events.inputs";
