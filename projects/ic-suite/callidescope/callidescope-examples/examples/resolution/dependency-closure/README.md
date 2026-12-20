@@ -119,4 +119,4 @@ scoped one, so every project's section is still published.
 
 ## Next
 
-[computed member](../computed-member/README.md).
+[computed member](../../opaque/computed-member/README.md).

@@ -8,7 +8,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { cleanRun, violation } from "../../../testing/run-spies";
-import { PluginService } from "../plugin/plugin.service";
+import { PluginModule } from "../plugin/plugin.module";
 
 import { GateService } from "./gate.service";
 
@@ -20,8 +20,7 @@ vi.mock("node:fs", () => ({
 
 /** The testing module a gate service is built in. */
 const MODULE = {
-  imports: [BoundaryReportModule, ConfigurationModule],
-  providers: [PluginService],
+  imports: [BoundaryReportModule, ConfigurationModule, PluginModule],
 };
 
 describe(GateService, () => {

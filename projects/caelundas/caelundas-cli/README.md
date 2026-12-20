@@ -429,7 +429,7 @@ metric's expression tree from the database as a small Mermaid subgraph, grouped 
 Markdown file, with a table of the expressions in infix form. Run it through
 `nx run caelundas-db:metric-expressions` (add `:check` to compare without writing), which
 writes
-[`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/metric-expressions.md).
+[`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/diagrams/metric-expressions.md).
 
 ## Skyfield
 
@@ -480,22 +480,17 @@ Measured against a local Postgres 18 with the Job's limits (`--memory 1536m --cp
 
 ```text
 src/
-├── main.ts                  # CommandFactory bootstrap
-├── constants.ts             # Environment schema (Zod)
+├── caelundas-cli.main.ts    # CommandFactory bootstrap
+├── caelundas-cli.constants.ts # Environment schema (Zod)
 └── modules/
-    ├── detect-events/       # The detect-events command, the default way to run caelundas: the pipeline
     ├── input/               # Environment parsing
     ├── boundary-search/     # Walks to the minute a state starts or stops holding
-    ├── perfective/          # Exact-moment detection (with calendar/)
-    ├── progressive/         # Span synthesis
+    ├── perfective/          # Exact-moment detection: aspects/, orbital-events/, observational families, calendar/, datetime/
     ├── progressive-utilities/
-    ├── aspects/             # A module per aspect family, plus stellium/
-    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena;
-    │                        #   child modules include datetime/, math/
-    ├── ephemeris-download/  # The ephemeris download command and its application
+    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena, math/
+    ├── ephemeris-download/  # Downloads the Swiss Ephemeris data files
     ├── skyfield/            # Stars and constellation figures for the web's skyfield
-    ├── refresh-metrics/     # Refreshing the metrics materialized view
-    └── calendar-events/     # Upserting stored calendar events; child modules facts/, tag-paths/, tags/
+    └── calendar-events/     # Upserting stored calendar events; child modules detect-events/, facts/, refresh-metrics/, tag-paths/, tags/
 ```
 
 ## Start

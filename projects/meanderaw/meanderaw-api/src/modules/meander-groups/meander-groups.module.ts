@@ -6,6 +6,7 @@ import { MeandersModule } from "../meanders/meanders.module";
 
 import { MeanderGroupsResolver } from "./meander-groups.resolver";
 import { MeanderGroupsService } from "./meander-groups.service";
+import { MeanderGroupTreeModule } from "./modules/meander-group-tree/meander-group-tree.module";
 
 /**
  * Serves the `meanderGroups` query, counting from the aggregate tables where
@@ -14,7 +15,7 @@ import { MeanderGroupsService } from "./meander-groups.service";
 @Module({
   controllers: [],
   exports: [MeanderGroupsService],
-  imports: [MeandersModule, MeanderawDatabaseModule],
+  imports: [MeanderGroupTreeModule, MeandersModule, MeanderawDatabaseModule],
   providers: [MeanderGroupsResolver, MeanderGroupsService],
 })
 export class MeanderGroupsModule {}

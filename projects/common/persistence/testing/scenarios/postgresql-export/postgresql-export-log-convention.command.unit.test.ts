@@ -7,11 +7,11 @@ import { useTemporaryDirectory } from "@codebase/testing";
 import { runCliCommandLine } from "../../command-line-runner";
 import { mockProcesses } from "../../mocks";
 
-import type * as PostgresqlExportConstants from "../../../src/modules/postgresql-export/postgresql-export.constants";
+import type * as PostgresqlExportConstants from "../../../src/modules/postgresql-utilities/modules/postgresql-export/postgresql-export.constants";
 
 /** The plan with one line appended that breaks the logging convention. */
 vi.mock(
-  "../../../src/modules/postgresql-export/postgresql-export.constants",
+  "../../../src/modules/postgresql-utilities/modules/postgresql-export/postgresql-export.constants",
   async (importOriginal) => {
     const original = await importOriginal<typeof PostgresqlExportConstants>();
     return {

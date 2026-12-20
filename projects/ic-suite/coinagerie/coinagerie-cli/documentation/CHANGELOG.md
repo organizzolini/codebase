@@ -1,3 +1,14 @@
+## 0.0.73 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/pull/3371), [#3326](https://github.com/organizzolini/codebase/issues/3326))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.69
+- Updated coinagerie-core to 0.0.73
+
 ## 0.0.72 (2026-12-17)
 
 ### 🚀 Features

@@ -2,9 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { GenerationService } from "./generation.service";
 
-/**
- * TODO: Document the generation module.
- */
+/** Owns the affirmations table and the service that stores passing texts. */
 @Module({
   controllers: [],
   exports: [GenerationService],

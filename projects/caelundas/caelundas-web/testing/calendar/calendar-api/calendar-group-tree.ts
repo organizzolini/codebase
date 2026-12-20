@@ -1,13 +1,13 @@
-import { toMetricInputQuery } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-queries.utilities";
-import { readGroupTree } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-reads.utilities";
+import { readGroupTree } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities";
+import { toMetricInputQuery } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 
-import type { EventGroupLevelInput } from "../../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../src/components/calendar-frame/events-api.types";
+import type { LoadedMetrics } from "../../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type {
   GroupLevelsQuery,
   GroupTree,
   GroupTreeOptions,
-} from "../../../src/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { LoadedMetrics } from "../../../src/components/metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+} from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { QuerySortLevel } from "../../../src/components/query-bar/components/sort-strip/sort-strip.types";
 
 // 🌎 Public Functions

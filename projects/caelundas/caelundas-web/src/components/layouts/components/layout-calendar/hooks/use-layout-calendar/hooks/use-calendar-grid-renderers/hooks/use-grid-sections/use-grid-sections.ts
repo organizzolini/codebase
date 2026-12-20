@@ -1,10 +1,10 @@
 import { createElement, useCallback } from "react";
 
-import { useCalendarDays } from "../../../../../../../../hooks/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { CalendarAllDay } from "../../../../../../components/calendar-all-day/calendar-all-day";
 import { EventOverflowList } from "../../../../../../components/event-overflow-list/event-overflow-list";
 
-import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
   UseGridSectionsProperties,
   UseGridSectionsResult,

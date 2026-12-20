@@ -63,7 +63,9 @@ describe(PronunciationBackfillService, () => {
    * 3) and `august` (noun), so two more words need a backfill besides `winter`.
    */
   async function readLexiconLines(): Promise<string[]> {
-    const lines = await readLines(path.join(FIXTURES, "english-lexicon.jsonl"));
+    const lines = await readLines(
+      path.join(FIXTURES, "wiktionary/english-lexicon.jsonl"),
+    );
 
     return lines.map((line) => {
       const entry = JSON.parse(line) as Record<string, unknown>;

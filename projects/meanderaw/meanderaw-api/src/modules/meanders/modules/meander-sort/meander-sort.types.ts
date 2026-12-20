@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { SHAPE_SORT_FIELDS } from "./meander-sort.constants";
-import type { SortDirection } from "./sort-direction.entities";
+import type { SortDirection } from "./meander-sort.entities";
 
 /** A shape column a sort may name. */
 export type ShapeSortField = (typeof SHAPE_SORT_FIELDS)[number];

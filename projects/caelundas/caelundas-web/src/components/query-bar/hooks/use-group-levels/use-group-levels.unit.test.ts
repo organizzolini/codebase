@@ -6,13 +6,13 @@ import {
   facet,
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
-import { INITIAL_LAYOUT_GROUPS } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { createEventGroupFields } from "../../components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { INITIAL_LAYOUT_GROUPS } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { createEventGroupFields } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useGroupLevels } from "./use-group-levels";
 
-import type { EventGroupLevelInput } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { EventGroupLevelInput } from "../../../calendar-frame/events-api.types";
+import type { LayoutGroupsValue } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 
 const { getCollapseHandlers, labelGroupLevel, toGroupValue } = renderHook(() =>
   useGroupLevels(),

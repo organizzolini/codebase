@@ -1,11 +1,10 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-import { ProcessesModule } from "@codebase/processes";
 
-import { InstalledSkillsProcessService } from "./installed-skills-process.service";
 import { InstalledSkillsCommand } from "./installed-skills.command";
 import { InstalledSkillsService } from "./installed-skills.service";
+import { InstalledSkillsProcessModule } from "./modules/installed-skills-process/installed-skills-process.module";
 
 /**
  * Provides the installed-skills command, which checks and restores the skills
@@ -16,11 +15,7 @@ import { InstalledSkillsService } from "./installed-skills.service";
 @Module({
   controllers: [],
   exports: [InstalledSkillsCommand, InstalledSkillsService],
-  imports: [LoggerModule, ProcessesModule],
-  providers: [
-    InstalledSkillsCommand,
-    InstalledSkillsProcessService,
-    InstalledSkillsService,
-  ],
+  imports: [InstalledSkillsProcessModule, LoggerModule],
+  providers: [InstalledSkillsCommand, InstalledSkillsService],
 })
 export class InstalledSkillsModule {}

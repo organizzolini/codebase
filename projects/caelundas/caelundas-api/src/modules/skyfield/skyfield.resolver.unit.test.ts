@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SkyfieldCompoundAspectsService } from "./modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
 import { SkyfieldAspectsService } from "./modules/skyfield-aspects/skyfield-aspects.service";
+import { SkyfieldCatalogService } from "./modules/skyfield-catalog/skyfield-catalog.service";
 import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
@@ -17,7 +18,6 @@ import { SkyfieldStarsService } from "./modules/skyfield-svg/modules/skyfield-st
 import { SkyfieldViewService } from "./modules/skyfield-svg/modules/skyfield-view/skyfield-view.service";
 import { SkyfieldSvgService } from "./modules/skyfield-svg/skyfield-svg.service";
 import { SkyfieldResolver } from "./skyfield.resolver";
-import { SkyfieldService } from "./skyfield.service";
 
 /** No stars in the database; only the ecliptic is drawn. */
 const EMPTY_DATABASE = [Star, Constellation].map((entity) => ({
@@ -38,7 +38,7 @@ const PROVIDERS = [
   SkyfieldStarsService,
   SkyfieldSvgService,
   SkyfieldViewService,
-  SkyfieldService,
+  SkyfieldCatalogService,
   ...EMPTY_DATABASE,
 ];
 
@@ -50,7 +50,7 @@ describe(SkyfieldResolver, () => {
       providers: PROVIDERS,
     });
 
-    await module.get(SkyfieldService).onModuleInit();
+    await module.get(SkyfieldCatalogService).onModuleInit();
     resolver = instance;
   });
 

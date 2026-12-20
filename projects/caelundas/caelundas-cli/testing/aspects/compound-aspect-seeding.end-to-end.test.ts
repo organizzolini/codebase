@@ -1,16 +1,16 @@
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { aspectBodies } from "../../src/modules/aspects/aspects.constants";
-import { AspectsUtilitiesService } from "../../src/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
 import { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
+import { aspectBodies } from "../../src/modules/perfective/modules/aspects/aspects.constants";
+import { AspectsUtilitiesService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.constants";
 import { runPipelineWindow } from "../pipeline/pipeline-window.functions";
 import { PipelineWindowModule } from "../pipeline/pipeline-window.module";
 
-import type { Aspect } from "../../src/modules/aspects/aspects.types";
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
 import type { Body } from "../../src/modules/ephemeris/ephemeris.types";
+import type { Aspect } from "../../src/modules/perfective/modules/aspects/aspects.types";
 import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 import type {
   INestApplicationContext,

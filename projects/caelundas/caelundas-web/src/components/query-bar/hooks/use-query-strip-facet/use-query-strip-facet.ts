@@ -1,5 +1,6 @@
-import { useQueryMenuItems } from "../use-query-menu-items/use-query-menu-items";
+import { useQueryMenuItems } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
 
+import type { UseQueryMenuItemsResult } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryFacetButtonProperties } from "../../components/query-facet-button/query-facet-button";
 import type { QueryFacetEllipsisProperties } from "../../components/query-strip/components/query-facet/components/query-facet-ellipsis/query-facet-ellipsis";
 import type {
@@ -7,7 +8,6 @@ import type {
   QueryFacetSegmentModel,
   QueryMenuModel,
 } from "../../components/query-strip/query-strip.types";
-import type { UseQueryMenuItemsResult } from "../use-query-menu-items/use-query-menu-items.types";
 import type {
   FacetMenu,
   FacetMenuContext,

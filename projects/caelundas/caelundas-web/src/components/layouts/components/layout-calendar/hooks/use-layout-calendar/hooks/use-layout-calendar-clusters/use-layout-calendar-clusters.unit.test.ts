@@ -6,13 +6,13 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 import {
   isOpenAt,
   setOpenAt,
-} from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
+} from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { LayoutName } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 function event(
   id: string,

@@ -1,6 +1,6 @@
 import { TAG_FIELD_PREFIX } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { UseEventGroupFieldsResult } from "./use-event-group-fields.types";
 

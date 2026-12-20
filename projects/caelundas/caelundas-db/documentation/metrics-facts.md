@@ -197,7 +197,7 @@ A metric's tree is rooted by the metric: `metrics.expression_id` is the root nod
 the tree that computes it. A node is a `measure`, a `metric` (another metric whose
 own tree is evaluated there) or an `operator` over its children in `position`
 order (`divide`, `percent`, ...). The 18 measures, the 18 metrics and their
-expression trees are in [metric-expressions.md](metric-expressions.md) and the
+expression trees are in [metric-expressions.md](diagrams/metric-expressions.md) and the
 migration.
 
 ## Refreshing

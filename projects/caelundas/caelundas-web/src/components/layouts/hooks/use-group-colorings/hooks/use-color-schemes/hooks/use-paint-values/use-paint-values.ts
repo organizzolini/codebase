@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
 import { WEEKDAY_LABELS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { readGroupKeys } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
 import { EMPTY_TAG_TREE } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { readGroupKeys } from "../../../../../../event-group-keys.utilities";
 import {
   COLOR_PALETTE,
   HOURS,

@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { Network } from "../../../../../testing/fixtures/graphs/generated/network.entities";
 import { Widget } from "../../../../../testing/fixtures/widget.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
 import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 
+import { RenderEntitiesGeneratedService } from "./modules/render-entities-generated/render-entities-generated.service";
 import { RenderEntitiesEdgeError } from "./render-entities.constants";
 import { RenderEntitiesService } from "./render-entities.service";
 import {
@@ -67,11 +69,16 @@ class TaskLink {
 const NAMING = new PluralSnakeNamingStrategy();
 const GLOBS = ["src/**/*.entity.ts"];
 const ALL = [TaskLink, StepLink, GraphLink];
+const PROVIDERS = [
+  RenderEntitiesGeneratedService,
+  RenderOptionsColumnsService,
+  RenderOptionsSqlService,
+];
 
 describe(RenderEntitiesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderEntitiesService, {
-      providers: [RenderOptionsColumnsService, RenderOptionsSqlService],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(RenderEntitiesService);
@@ -84,7 +91,7 @@ describe(RenderEntitiesService, () => {
       table?: string,
     ): Promise<GraphEntity> {
       const { instance } = await buildTestingModule(RenderEntitiesService, {
-        providers: [RenderOptionsColumnsService, RenderOptionsSqlService],
+        providers: PROVIDERS,
       });
 
       return instance.pickEdge({
@@ -159,6 +166,35 @@ describe(RenderEntitiesService, () => {
       await expect(directedAcyclicGraphPick(ALL, "gadgets")).rejects.toThrow(
         "No @DirectedAcyclicGraph or @Graph entity has table gadgets; the edge entities found are task_links, step_links, graph_links",
       );
+    });
+
+    it("resolves a graph entity with a generated edge to its generated edge class", async () => {
+      const { instance } = await buildTestingModule(RenderEntitiesService, {
+        providers: PROVIDERS,
+      });
+
+      const picked = instance.pickEdge({
+        command: "render-graph-data",
+        entities: [Network],
+        globs: GLOBS,
+        kinds: ["graph"],
+        namingStrategy: NAMING,
+        table: "networks",
+      });
+
+      expect(picked.name).toBe("NetworkLine");
+      expect(instance.describeEdge(Network)).toMatchObject({
+        directed: false,
+        kind: "graph",
+        sourceColumn: "sourceNode",
+        targetColumn: "targetNode",
+      });
+      expect(instance.describeEdge(GraphLink)).toMatchObject({
+        directed: true,
+        kind: "graph",
+        sourceColumn: "source",
+        targetColumn: "target",
+      });
     });
   });
 });

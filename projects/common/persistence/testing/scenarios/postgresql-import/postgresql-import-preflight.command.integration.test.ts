@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../command-line-runner";
-import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixtures/fixture-persistence";
 
 const PASSWORD = "hunter2-secret";
 const SETUP_SCRIPT = "scripts/local/software/database.sh";

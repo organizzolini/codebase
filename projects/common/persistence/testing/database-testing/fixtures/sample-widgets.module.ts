@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { FixtureDatabaseModule } from "../../fixtures/fixture-persistence.module";
 import { Widget } from "../../fixtures/widget.entities";
 
+import { FixtureDatabaseModule } from "./fixture-persistence.module";
 import { SampleWidgetsService } from "./sample-widgets.service";
 
 /** A feature module that imports the project's own database module. */

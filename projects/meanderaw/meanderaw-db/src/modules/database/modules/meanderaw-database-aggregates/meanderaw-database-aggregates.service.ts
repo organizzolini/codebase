@@ -6,11 +6,13 @@ import { Characteristic } from "../characteristic/characteristic.entities";
 import { MeanderCharacteristic } from "../characteristic/meander-characteristic.entities";
 import { Meander } from "../meander/meander.entities";
 
-import { AggregateMarker } from "./aggregate-marker.entities";
-import { CharacteristicPairCount } from "./characteristic-pair-count.entities";
-import { CharacteristicShapeCount } from "./characteristic-shape-count.entities";
-import { CharacteristicValueCount } from "./characteristic-value-count.entities";
-import { ShapeCount } from "./shape-count.entities";
+import {
+  AggregateMarker,
+  CharacteristicPairCount,
+  CharacteristicShapeCount,
+  CharacteristicValueCount,
+  ShapeCount,
+} from "./meanderaw-database-aggregates.entities";
 
 import type { EntityManager } from "typeorm";
 

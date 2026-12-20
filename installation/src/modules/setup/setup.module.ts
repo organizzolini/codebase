@@ -4,12 +4,12 @@ import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
 import { DependenciesModule } from "../dependencies/dependencies.module";
-import { EnvironmentFilesModule } from "../environment-files/environment-files.module";
-import { LocalServicesModule } from "../local-services/local-services.module";
 import { ShellConfigurationModule } from "../shell-configuration/shell-configuration.module";
 import { SoftwareModule } from "../software/software.module";
 
+import { EnvironmentFilesModule } from "./modules/environment-files/environment-files.module";
 import { KubeconfigModule } from "./modules/kubeconfig/kubeconfig.module";
+import { LocalServicesModule } from "./modules/local-services/local-services.module";
 import { RemoteCacheModule } from "./modules/remote-cache/remote-cache.module";
 import { SetupCommand } from "./setup.command";
 import { SetupService } from "./setup.service";

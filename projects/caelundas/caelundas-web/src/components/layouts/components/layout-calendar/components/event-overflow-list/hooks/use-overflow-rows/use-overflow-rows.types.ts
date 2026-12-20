@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 
@@ -14,17 +14,6 @@ export interface OverflowRow {
  * What a busy day's event list needs of its rows.
  */
 export interface UseOverflowRowsResult {
-  /**
-   * Every row is one event's, as tall as its tags need.
-   */
-  getRowHeight: (
-    row: Readonly<{ record: CalendarEventRecord }>,
-    width: number,
-  ) => number;
-  /**
-   * Names a row by its event.
-   */
-  getRowKey: (row: { record: CalendarEventRecord }) => string;
   /**
    * The day's events in the order given, each once.
    */

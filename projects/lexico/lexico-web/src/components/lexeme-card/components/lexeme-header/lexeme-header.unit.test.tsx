@@ -10,6 +10,7 @@ import type { LexemeHeaderProperties } from "./lexeme-header";
 const noun: LexemeHeaderProperties = {
   inflection: { declension: "first", gender: "feminine" },
   lemma: "rosa",
+  match: { kind: "exact-lemma" },
   partOfSpeech: "noun",
   principalParts: ["rosa", "rosae"],
 };
@@ -31,6 +32,7 @@ describe(LexemeHeader, () => {
 
     expect(screen.getByText("rosa, rosae")).toBeDefined();
     expect(screen.getByText("noun, first declension, feminine")).toBeDefined();
+    expect(screen.getByTestId("lexeme-match")).toBeDefined();
   });
 
   it("falls back to the lemma when no principal part text was ingested", () => {
@@ -49,6 +51,7 @@ describe(LexemeHeader, () => {
       <LexemeHeader
         inflection={null}
         lemma="roma"
+        match={{ kind: "exact-lemma" }}
         partOfSpeech="properNoun"
         principalParts={[]}
       />,
@@ -62,6 +65,7 @@ describe(LexemeHeader, () => {
       <LexemeHeader
         inflection={{ conjugation: "fourth", other: "fourth, deponent" }}
         lemma="orior"
+        match={{ kind: "exact-lemma" }}
         partOfSpeech="verb"
         principalParts={[]}
       />,
@@ -77,6 +81,7 @@ describe(LexemeHeader, () => {
       <LexemeHeader
         inflection={{ declension: "first/second", degree: "positive" }}
         lemma="bonus"
+        match={{ kind: "exact-lemma" }}
         partOfSpeech="adjective"
         principalParts={[]}
       />,
@@ -90,6 +95,7 @@ describe(LexemeHeader, () => {
       <LexemeHeader
         inflection={{ adverbType: "conjunctional", degree: "positive" }}
         lemma="ut"
+        match={{ kind: "exact-lemma" }}
         partOfSpeech="adverb"
         principalParts={[]}
       />,
@@ -101,6 +107,7 @@ describe(LexemeHeader, () => {
       <LexemeHeader
         inflection={{ case: "accusative" }}
         lemma="ad"
+        match={{ kind: "exact-lemma" }}
         partOfSpeech="preposition"
         principalParts={[]}
       />,

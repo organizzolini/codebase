@@ -18,6 +18,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { UpdateReuiSkillService } from "../installed-skills/modules/update-reui-skill/update-reui-skill.service";
 
+import { UpgradeDependenciesReportService } from "./modules/upgrade-dependencies-report/upgrade-dependencies-report.service";
 import { UpgradeNodeService } from "./modules/upgrade-node/upgrade-node.service";
 import { UpgradePnpmService } from "./modules/upgrade-pnpm/upgrade-pnpm.service";
 import { UpgradePythonService } from "./modules/upgrade-python/upgrade-python.service";
@@ -54,6 +55,7 @@ describe(UpgradeDependenciesService, () => {
       ExecutionService,
       SupervisorService,
       UpdateReuiSkillService,
+      UpgradeDependenciesReportService,
       UpgradeNodeService,
       UpgradePnpmService,
       UpgradePythonService,
@@ -113,6 +115,7 @@ describe(UpgradeDependenciesService, () => {
       providers: [
         ExecutionService,
         SupervisorService,
+        UpgradeDependenciesReportService,
         { provide: ConfigService, useValue: new ConfigService() },
       ],
     });

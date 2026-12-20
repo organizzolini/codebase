@@ -4,13 +4,13 @@ import { parentPort } from "node:worker_threads";
 import { NestFactory } from "@nestjs/core";
 
 import { WORKER_CONTEXT_OPTIONS } from "./meanderaw-cli.constants";
-import { DrawWorkerModule } from "./modules/draw/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.module";
-import { DrawWorkerService } from "./modules/draw/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
+import { DrawWorkerModule } from "./modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.module";
+import { DrawWorkerService } from "./modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
 
 import type {
   DrawWorkerReply,
   DrawWorkerTask,
-} from "./modules/draw/modules/draw-enumeration/modules/draw-pool/draw-pool.types";
+} from "./modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.types";
 
 /**
  * Entry point of one worker thread: boots `DrawWorkerModule`, then draws each

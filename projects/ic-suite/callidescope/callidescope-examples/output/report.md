@@ -4,13 +4,13 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 492 |
-| Files | 257 |
-| Calls traced | 411 |
-| Call stacks | 178 |
-| Deepest stack | 9 |
+| Callables | 291 |
+| Files | 163 |
+| Calls traced | 242 |
+| Call stacks | 116 |
+| Deepest stack | 8 |
 | Stacks through recursion | 1 |
-| Unfollowable calls | 36 |
+| Unfollowable calls | 29 |
 
 ## Projects
 
@@ -19,23 +19,19 @@
 | `projects/ic-suite/callidescope/callidescope-examples` | 8 | 5 | -3 | 2 |
 | `projects/common/observability` | 6 | 4 | -2 | 2 |
 | `projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf` | 4 | 3 | -1 | 3 |
-| `projects/ic-suite/codependix/codependix-configuration` | 7 | 7 | 0 | 4 |
-| `projects/ic-suite/codometer/codometer-configuration` | 9 | 9 | 0 | 4 |
-| `projects/ic-suite/coinagerie/coinagerie-configuration` | 3 | 3 | 0 | 3 |
-| `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 4 | 0 | 3 |
-| `projects/ic-suite/callidescope/callidescope-configuration` | 7 | 8 | 1 | 7 |
-| `projects/ic-suite/codependix/codependix-core` | 0 | 1 | 1 | 0 |
-| `projects/ic-suite/codometer/codometer-core` | 0 | 1 | 1 | 0 |
-| `projects/ic-suite/coinagerie/coinagerie-core` | 0 | 1 | 1 | 0 |
+| `projects/ic-suite/callidescope/callidescope-input` | 7 | 8 | 1 | 7 |
+| `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 |
+| `projects/ic-suite/codometer/codometer-interface` | 0 | 1 | 1 | 0 |
+| `projects/ic-suite/coinagerie/coinagerie-interface` | 0 | 1 | 1 | 0 |
 | `projects/common/processes` | 3 | 17 | 14 | 7 |
-| `projects/ic-suite/callidescope/callidescope-core` | 0 | 17 | 17 | 0 |
+| `projects/ic-suite/callidescope/callidescope-interface` | 0 | 17 | 17 | 0 |
 
 ## Depth headroom
 
 | Headroom | Projects |
 | --- | --- |
 | over limit | 3 |
-| 0 — at limit | 4 |
+| 0 — at limit | 0 |
 | 1 | 1 |
 | 2–3 | 0 |
 | 4+ | 1 |
@@ -46,21 +42,21 @@
 **1. `ComputedMemberService.dispatch`** — depth ≥ 8 · orphan-root
 
 ```text
-🚀 ComputedMemberService.dispatch(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:58]
+🚀 ComputedMemberService.dispatch(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:58]
    ↳ Dispatches a report request to a handler named at runtime.
-  └─> ComputedMemberService.read(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:41]
+  └─> ComputedMemberService.read(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:41]
      ↳ Reads the request's format and passes it on.
-    └─> ComputedMemberService.normalize(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:31]
+    └─> ComputedMemberService.normalize(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:31]
        ↳ Normalizes the requested format before anything routes on it.
-      └─> ComputedMemberService.route(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:46]
+      └─> ComputedMemberService.route(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:46]
          ↳ Routes the request one layer further down.
-        └─> ComputedMemberService.select(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:51]
+        └─> ComputedMemberService.select(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:51]
            ↳ Selects the branch that prepares the format.
-          └─> ComputedMemberService.prepare(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:36]
+          └─> ComputedMemberService.prepare(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:36]
              ↳ Prepares the format string the handler table is keyed by.
-            └─> ComputedMemberService.choose(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:26]
+            └─> ComputedMemberService.choose(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:26]
                ↳ Chooses a handler by name.
-              └─> ComputedMemberService.apply(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:21]
+              └─> ComputedMemberService.apply(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:21]
                  ↳ Applies the selected handler, whichever one that turns out to be.
 ```
 

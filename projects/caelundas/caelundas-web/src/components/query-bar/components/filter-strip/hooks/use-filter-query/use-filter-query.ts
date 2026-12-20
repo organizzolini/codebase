@@ -11,9 +11,9 @@ import {
   TAG_FIELD_PREFIX,
 } from "./event-filters.constants";
 
-import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 import type { UseEventQueryFilterRulesResult } from "../../../group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules.types";
-import type { QueryParameters } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { QueryParameters } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseEventFilterTreeResult } from "../use-filter-strip/hooks/use-event-filter-tree/use-event-filter-tree.types";
 import type { EventFilterNode, EventFilterQuery } from "./event-filters.types";
 import type {

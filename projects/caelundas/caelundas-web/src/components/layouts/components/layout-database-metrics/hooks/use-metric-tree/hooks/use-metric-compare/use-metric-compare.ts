@@ -5,7 +5,7 @@ import { SORT_SIGNS } from "../../../../../layout-calendar/hooks/use-layout-cale
 import { NO_RANK } from "./use-metric-compare.constants";
 import { getSortMetric } from "./use-metric-compare.utilities";
 
-import type { MetricGroup } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
 import type { UseEventGroupOrderResult } from "../use-event-group-order/use-event-group-order.types";

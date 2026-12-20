@@ -16,9 +16,9 @@ import {
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 
 import {
   CANDIDATE_COUNT,
@@ -36,7 +36,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine lexicon slice whose senses are searched. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/english-lexicon.jsonl",
+  "../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
 );
 
 /** Building and indexing a thousand full-width vectors takes longer than the default. */

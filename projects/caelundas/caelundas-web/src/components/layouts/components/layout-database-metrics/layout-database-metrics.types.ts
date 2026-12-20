@@ -5,13 +5,13 @@ import type {
 import type {
   EventGroupLevelInput,
   MetricDirection,
-} from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { LoadedMetrics } from "../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+} from "../../../calendar-frame/events-api.types";
+import type { LoadedMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
+import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { MetricLayoutName } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { MetricLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
-import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types
 

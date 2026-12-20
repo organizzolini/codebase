@@ -1,6 +1,6 @@
 import "reflect-metadata";
 
-import { run } from "./render/run";
+import { run } from "./run";
 
 const { exitCode, lines } = await run(process.argv.slice(2));
 

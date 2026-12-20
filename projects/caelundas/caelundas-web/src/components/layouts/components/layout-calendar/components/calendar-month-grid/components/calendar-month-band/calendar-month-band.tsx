@@ -1,6 +1,6 @@
 import { use, useMemo } from "react";
 
-import { toPlace } from "../../../../../../../layout-groups-provider/hooks/use-open-query/open-places.utilities";
+import { toPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
@@ -8,7 +8,7 @@ import { CalendarAllDayControl } from "../../../calendar-all-day/components/cale
 import { CalendarAllDayIcons } from "../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 

@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../src/components/layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../src/components/calendar-frame/events-api.types";
 
 /**
  * An event record from its id, its span and the tag roots it falls under, for the views' tests.

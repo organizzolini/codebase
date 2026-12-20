@@ -1,3 +1,9 @@
+## 0.0.55 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/pull/3371), [#3326](https://github.com/organizzolini/codebase/issues/3326))
+
 ## 0.0.53 (2026-12-20)
 
 ### 💅 Refactors

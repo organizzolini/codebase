@@ -1,10 +1,10 @@
 import type { DateRange } from "../filtering/filtering.types";
+import type { TagIndex } from "../tags/tags.types";
+import type { CalendarEventEntity } from "./events.entities";
 import type {
   EventGroupKey,
   EventGroupLevel,
-} from "../grouping/grouping.types";
-import type { TagIndex } from "../tags/tags.types";
-import type { CalendarEventEntity } from "./events.entities";
+} from "./modules/grouping/grouping.types";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types

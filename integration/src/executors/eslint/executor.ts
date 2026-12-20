@@ -1,7 +1,6 @@
 // 🛠️ Utilities
 
-import { runEslintAlone } from "./eslint.runner";
-import { resolveEslintOptions } from "./eslint.utilities";
+import { resolveEslintOptions, runEslintAlone } from "./eslint.utilities";
 
 import type {
   EslintExecutorContext,

@@ -1,17 +1,15 @@
 import { useMemo } from "react";
 
-import { LayoutGroupsError } from "../../../layout-groups-provider/components/layout-groups-error/layout-groups-error";
-import { useGroupLevels } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
-import { useLayoutOpen } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { useLayoutPaging } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
-import { useLayoutSync } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
-import { createTagTree } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
+import { LayoutGroupsError } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
+import { useGroupLevels } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutPaging } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
+import { useLayoutSync } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { createTagTree } from "../../event-group-keys.utilities";
 
-import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
-import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
+import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
 import { toKeyedGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
-import { useLayoutCalendar } from "./hooks/use-layout-calendar/use-layout-calendar";
 import {
   CalendarGroupsContext,
   NO_FACETS,
@@ -39,7 +37,6 @@ export function LayoutCalendar(
   properties: Readonly<LayoutCalendarProperties>,
 ): ReactNode {
   const {
-    anchor,
     className,
     colorOf,
     events,
@@ -47,11 +44,6 @@ export function LayoutCalendar(
     groupColors,
     grouping = NO_GROUPING,
     layout,
-    onDateChange,
-    onNavigationChange,
-    onOpenDay,
-    spanning,
-    timeZone,
     tree,
   } = properties;
 
@@ -89,12 +81,6 @@ export function LayoutCalendar(
     open,
     query: tree?.query,
   });
-  const calendar = useLayoutCalendar({
-    ...properties,
-    fields,
-    opening: shared,
-    tags,
-  });
 
   // 🏗 Setup
 
@@ -115,26 +101,13 @@ export function LayoutCalendar(
         subject="calendar"
       />
       <CalendarGroupsContext value={shared}>
-        {layout === "month" ? (
-          <LayoutCalendarMonth
-            anchor={anchor}
-            calendar={calendar}
-            groupColors={groupColors}
-            mode={properties.allDayMode}
-            onDateChange={onDateChange}
-            onNavigationChange={onNavigationChange}
-            onOpenDay={onOpenDay}
-            spanning={spanning}
-            timeZone={timeZone}
-          />
-        ) : (
-          <LayoutCalendarWeek
-            calendar={calendar}
-            onDateChange={onDateChange}
-            onNavigationChange={onNavigationChange}
-            scale={layout}
-          />
-        )}
+        <LayoutCalendarFrame
+          {...properties}
+          className="contents"
+          fields={fields}
+          opening={shared}
+          tags={tags}
+        />
       </CalendarGroupsContext>
     </div>
   );

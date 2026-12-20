@@ -12,7 +12,7 @@ import {
 
 import { SortStrip } from "./sort-strip";
 
-import type { UrlSort } from "../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import type { UrlSort } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { StripFold } from "../query-strip/query-strip.types";
 
 const FACETS = [

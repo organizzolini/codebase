@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { SessionBranchNameGitService } from "./session-branch-name-git.service";
+import { SessionBranchNameGitService } from "./modules/session-branch-name-git/session-branch-name-git.service";
 import {
   BRANCH_NAME_CONFIG_PATH,
   branchNameConfigSchema,

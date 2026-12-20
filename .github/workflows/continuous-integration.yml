@@ -20,6 +20,8 @@ on:
 
 permissions:
   actions: read
+  # The Guard leg reads commit check runs to verify CodeQL on pull requests.
+  checks: read
   contents: write
   # The devcontainer leg signs in to the registry to read the image it caches from.
   packages: read
@@ -68,13 +70,14 @@ jobs:
             name: Lint
             emoji: 🧶
             timeout-minutes: 24
-          # A leg of its own, since with Static these took past the default limit.
-          # Keep `targets` equal to `guard-code`'s `dependsOn` in `nx.json`, less
-          # the gates with legs below: a gate named in no leg is checked by nothing.
+          # Own leg so Static stays within its limit. Keep `targets` equal to
+          # `guard-code`'s `dependsOn` in `nx.json`, minus the dedicated legs
+          # below. Also verifies CodeQL on pull requests, so 18m leaves room.
           - target: guard-code
             targets: agent-instructions,catalog-manifests,coinagerie-check,graphql-schema,lockfile,project-ports,pull-request-template,readme-projects,skill-descriptions,typeorm-migration-sql,vscode-extensions
             name: Guard
             emoji: 💂
+            timeout-minutes: 18
           - target: callidescope-restrict
             name: Callidescope Restrict
             emoji: 🔬
@@ -401,6 +404,25 @@ jobs:
         run: |
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             integration/src/integration.main.ts run-affected
+
+      # Enforces CodeQL on pull requests without breaking the merge queue, where
+      # GitHub never emits the CodeQL check run. Dependabot commits skip default
+      # setup and report neutral, which is allowed when no workflow ran.
+      - name: 🔎 Verify CodeQL
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check.target == 'guard-code' &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PULL_REQUEST_AUTHOR: ${{ github.event.pull_request.user.login }}
+        shell: bash
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            integration/src/integration.main.ts verify-codeql
 
       - name: 📊 Report Integration
         if: >-

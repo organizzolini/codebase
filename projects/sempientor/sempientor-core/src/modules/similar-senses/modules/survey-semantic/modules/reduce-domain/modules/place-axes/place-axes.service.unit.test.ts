@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { PlaceAxesService } from "./place-axes.service";
+
+describe(PlaceAxesService, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PlaceAxesService);
+
+    expect(instance).toBeInstanceOf(PlaceAxesService);
+  });
+
+  describe("axisFrame", () => {
+    it("points from the negative pole to the positive, scaled by their separation", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+      const frame = instance.axisFrame([1, 0], [0, 1]);
+
+      expect(frame?.separation).toBeCloseTo(Math.SQRT2, 12);
+      expect(frame?.direction[0]).toBeCloseTo(Math.SQRT1_2, 12);
+      expect(frame?.direction[1]).toBeCloseTo(-Math.SQRT1_2, 12);
+    });
+
+    it("is null when the poles coincide", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+
+      expect(instance.axisFrame([1, 0], [1, 0])).toBeNull();
+      expect(instance.axisFrame([1, 0], [1, 0.0005])).toBeNull();
+    });
+
+    it("refuses poles under five hundredths apart and keeps those just over", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+
+      expect(
+        instance.axisFrame([1, 0], [Math.cos(0.04), Math.sin(0.04)]),
+      ).toBeNull();
+      expect(
+        instance.axisFrame([1, 0], [Math.cos(0.06), Math.sin(0.06)]),
+      ).not.toBeNull();
+    });
+
+    it("scales coordinates by the separation, so close poles widen the range", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+      const frame = instance.axisFrame([1, 0], [Math.cos(0.1), Math.sin(0.1)]);
+
+      expect(frame).not.toBeNull();
+
+      if (frame === null) {
+        return;
+      }
+
+      expect(instance.coordinateOf([0, 1], frame)).toBeCloseTo(-19.97, 1);
+    });
+  });
+
+  describe("coordinateOf", () => {
+    it("puts the poles at plus and minus one and the midpoint at zero", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+      const frame = instance.axisFrame([1, 0, 0], [0, 1, 0]);
+
+      expect(frame).not.toBeNull();
+
+      if (frame === null) {
+        return;
+      }
+
+      expect(instance.coordinateOf([1, 0, 0], frame)).toBeCloseTo(1, 12);
+      expect(instance.coordinateOf([0, 1, 0], frame)).toBeCloseTo(-1, 12);
+      expect(instance.coordinateOf([1, 1, 0], frame)).toBeCloseTo(0, 12);
+      expect(instance.coordinateOf([0, 0, 1], frame)).toBeCloseTo(0, 12);
+    });
+
+    it("ignores the length of the vector", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+      const frame = instance.axisFrame([1, 0, 0], [0, 1, 0]);
+
+      if (frame === null) {
+        return;
+      }
+
+      expect(instance.coordinateOf([30, 0, 0], frame)).toBeCloseTo(1, 12);
+    });
+
+    it("places the zero vector at zero", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+      const frame = instance.axisFrame([1, 0, 0], [0, 1, 0]);
+
+      if (frame === null) {
+        return;
+      }
+
+      expect(instance.coordinateOf([0, 0, 0], frame)).toBe(0);
+    });
+  });
+
+  describe("summarize", () => {
+    it("gives the extremes, mean and standard deviation", async () => {
+      const { instance } = await buildTestingModule(PlaceAxesService);
+
+      expect(instance.summarize([1, 2, 3, 4])).toStrictEqual({
+        maximum: 4,
+        mean: 2.5,
+        minimum: 1,
+        spread: Math.sqrt(1.25),
+      });
+      expect(instance.summarize([0.5])).toStrictEqual({
+        maximum: 0.5,
+        mean: 0.5,
+        minimum: 0.5,
+        spread: 0,
+      });
+    });
+  });
+});

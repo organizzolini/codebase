@@ -18,10 +18,12 @@ import {
 import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 
-import { TokensArguments } from "./tokens-arguments.entities";
+import {
+  TokensArguments,
+  type TokenType,
+} from "./modules/token-queries/token-queries.entities";
 import { TokensResolver } from "./tokens.resolver";
 
-import type { TokenType } from "./token.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

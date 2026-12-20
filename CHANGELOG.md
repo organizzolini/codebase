@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.5.0](https://github.com/organizzolini/codebase/compare/v7.4.2...v7.5.0) (2026-12-20)
+
+### ✨ Features
+
+* **integration,deployments:** ✨ verify codeql in the guard pull request leg ([#3376](https://github.com/organizzolini/codebase/issues/3376)) ([401c007](https://github.com/organizzolini/codebase/commit/401c0070ec56142dfa8e1cdff0bc9876906001cd)), closes [#3375](https://github.com/organizzolini/codebase/issues/3375)
+
+## [7.4.2](https://github.com/organizzolini/codebase/compare/v7.4.1...v7.4.2) (2026-12-20)
+
+### ♻️ Code Refactoring
+
+* **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/issues/3371)) ([8a1c02e](https://github.com/organizzolini/codebase/commit/8a1c02e1a14475f997cb6ab326f96d90543d1be6)), closes [#3372](https://github.com/organizzolini/codebase/issues/3372) [#3355](https://github.com/organizzolini/codebase/issues/3355) [#3356](https://github.com/organizzolini/codebase/issues/3356) [#3360](https://github.com/organizzolini/codebase/issues/3360) [#3326](https://github.com/organizzolini/codebase/issues/3326) [#2999](https://github.com/organizzolini/codebase/issues/2999) [#3372](https://github.com/organizzolini/codebase/issues/3372) [#3327](https://github.com/organizzolini/codebase/issues/3327) [#3328](https://github.com/organizzolini/codebase/issues/3328) [#3329](https://github.com/organizzolini/codebase/issues/3329) [#3330](https://github.com/organizzolini/codebase/issues/3330) [#3331](https://github.com/organizzolini/codebase/issues/3331) [#3332](https://github.com/organizzolini/codebase/issues/3332) [#3333](https://github.com/organizzolini/codebase/issues/3333) [#3334](https://github.com/organizzolini/codebase/issues/3334) [#3335](https://github.com/organizzolini/codebase/issues/3335) [#3336](https://github.com/organizzolini/codebase/issues/3336) [#3337](https://github.com/organizzolini/codebase/issues/3337) [#3338](https://github.com/organizzolini/codebase/issues/3338) [#3339](https://github.com/organizzolini/codebase/issues/3339) [#3340](https://github.com/organizzolini/codebase/issues/3340) [#3341](https://github.com/organizzolini/codebase/issues/3341) [#3342](https://github.com/organizzolini/codebase/issues/3342) [#3343](https://github.com/organizzolini/codebase/issues/3343) [#3344](https://github.com/organizzolini/codebase/issues/3344) [#3345](https://github.com/organizzolini/codebase/issues/3345) [#3346](https://github.com/organizzolini/codebase/issues/3346) [#3347](https://github.com/organizzolini/codebase/issues/3347) [#3348](https://github.com/organizzolini/codebase/issues/3348) [#3349](https://github.com/organizzolini/codebase/issues/3349) [#3350](https://github.com/organizzolini/codebase/issues/3350) [#3351](https://github.com/organizzolini/codebase/issues/3351) [#3352](https://github.com/organizzolini/codebase/issues/3352)
+
 ## [7.4.1](https://github.com/organizzolini/codebase/compare/v7.4.0...v7.4.1) (2026-12-20)
 
 ### ♻️ Code Refactoring

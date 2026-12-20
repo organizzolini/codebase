@@ -5,7 +5,6 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { InstalledSkillsProcessService } from "./installed-skills-process.service";
 import {
   LOCAL_SKILLS_BINARY,
   RESTORE_ARGUMENTS,
@@ -14,6 +13,7 @@ import {
   SKILLS_DIRECTORY,
   SKILLS_LOCKFILE,
 } from "./installed-skills.constants";
+import { InstalledSkillsProcessService } from "./modules/installed-skills-process/installed-skills-process.service";
 
 import type {
   MissingSkillsResult,

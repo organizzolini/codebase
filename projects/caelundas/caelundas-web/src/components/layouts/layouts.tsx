@@ -1,39 +1,36 @@
-import { LayoutTimeline } from "../layout-timeline/layout-timeline";
-import { useLayouts } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-layouts/use-layouts";
+import { LayoutSkyfield } from "../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/layout-skyfield";
 import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
-import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { LayoutSkyfield } from "../skyfield-backdrop/components/layout-skyfield/layout-skyfield";
+import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
+import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
+import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";
+import { LayoutDatabaseMetrics } from "./components/layout-database-metrics/layout-database-metrics";
+import { LayoutSections } from "./components/layout-sections/layout-sections";
+import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorings";
+import { useLayoutToolbar } from "./hooks/use-layout-toolbar/use-layout-toolbar";
 import {
   EDGE_CLASS_NAMES,
   GROUP_BLOCK_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
-} from "./calendar-surfaces.constants";
-import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
-import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";
-import { LayoutDatabaseMetrics } from "./components/layout-database-metrics/layout-database-metrics";
-import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
-import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorings";
-import { useToolbarFilters } from "./hooks/use-toolbar-filters/use-toolbar-filters";
-import { useToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation";
+} from "./layouts.constants";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
-} from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { LoadedMetrics } from "../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
+} from "../calendar-frame/events-api.types";
+import type { LoadedMetrics } from "../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
+import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
 import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
@@ -164,19 +161,13 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
-  const { handleNavigationChange, navigation } = useToolbarNavigation({
-    ...properties,
-    layout,
-    scale,
-  });
-  const { createDatePicker, getLayoutClassName } = useLayouts();
-  const { toolbarFilters } = useToolbarFilters({
-    ...properties,
-    createDatePicker,
-    layout,
-    navigation,
-    scale,
-  });
+  const { handleNavigationChange, layoutClassName, toolbarFilters } =
+    useLayoutToolbar({
+      ...properties,
+      compact,
+      layout,
+      scale,
+    });
   const { colorOf, events, groupColors } = useGroupColorings({
     colors: properties.colors !== false,
     events: loadedEvents,
@@ -188,7 +179,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const groups = { facets, groupColors, grouping, sort: properties.sort };
   const shared = {
     anchor,
-    className: getLayoutClassName(compact),
+    className: layoutClassName,
     onDateChange: properties.onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,
@@ -219,25 +210,21 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             {...shared}
             {...range}
           />
-        ) : layout === "table" ? (
-          <LayoutDatabaseTable
+        ) : layout === "table" || layout === "timeline" ? (
+          <LayoutSections
             {...listed}
-            {...groups}
-            {...range}
+            className={`flex flex-col ${layoutClassName}`}
             columns={properties.columns}
-            events={events}
-            firstPosition={properties.firstPosition}
-            onColumnsChange={properties.onColumnsChange}
-            onSortChange={properties.onSortChange}
-            tree={tree}
-          />
-        ) : layout === "timeline" ? (
-          <LayoutTimeline
-            {...listed}
             compact={compact}
             events={events}
-            groupColors={groupColors}
-            grouping={grouping}
+            firstPosition={properties.firstPosition}
+            {...groups}
+            lastDay={properties.lastDay}
+            layout={layout}
+            layoutClassName={layoutClassName}
+            onColumnsChange={properties.onColumnsChange}
+            onRangeChange={properties.onRangeChange}
+            onSortChange={properties.onSortChange}
             scale={scale}
             tree={tree}
           />

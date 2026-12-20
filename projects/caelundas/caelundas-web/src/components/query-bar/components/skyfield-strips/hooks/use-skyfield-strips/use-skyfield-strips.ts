@@ -1,15 +1,15 @@
 import { useSyncExternalStore } from "react";
 
 import {
-  getEmptySkyfieldDetails,
-  getSkyfieldDetails,
-  subscribeSkyfieldDetails,
-} from "../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
-import {
   getEmptySkyfieldPlayback,
   getSkyfieldPlayback,
   subscribeSkyfieldPlayback,
-} from "../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-playback.utilities";
+} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
+import {
+  getEmptySkyfieldDetails,
+  getSkyfieldDetails,
+  subscribeSkyfieldDetails,
+} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
 import { useSkyfieldControls } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 import { useDisplaySky } from "../../../../hooks/use-display-strip/hooks/use-display-sky/use-display-sky";

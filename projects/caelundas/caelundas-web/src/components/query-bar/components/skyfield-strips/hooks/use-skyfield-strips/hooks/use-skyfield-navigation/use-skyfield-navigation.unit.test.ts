@@ -4,11 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   getSkyfieldPlayback,
   setSkyfieldPlaybackRange,
-} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-playback.utilities";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
 import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
-} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldNavigation } from "./use-skyfield-navigation";
 

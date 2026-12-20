@@ -7,7 +7,7 @@ import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../command-line-runner";
-import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixture-persistence";
+import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../fixtures/fixture-persistence";
 
 /** Every client tool the commands start, still run for real. */
 const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");

@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
-import { CONSTELLATIONS } from "../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { useDisplaySky } from "../use-display-sky/use-display-sky";
 
 import { useSkyfieldDisplay } from "./use-skyfield-display";

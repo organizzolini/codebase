@@ -1,12 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
 import { CallableGraphService } from "./modules/callable-graph/callable-graph.service";
-import { ComponentGraphService } from "./modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "./modules/component-measurement/component-measurement.service";
 import { ComponentTemplatesService } from "./modules/component-templates/component-templates.service";
-import { DomGraphService } from "./modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "./modules/dom-measurement/dom-measurement.service";
 import { EdgesService } from "./modules/edges/edges.service";
+import { ReactGraphService } from "./modules/react-graph/react-graph.service";
 
 import type {
   AssembleCallableGraphArguments,
@@ -26,12 +23,9 @@ export class GraphService {
 
   constructor(
     private readonly callableGraphService: CallableGraphService,
-    private readonly componentGraphService: ComponentGraphService,
-    private readonly componentMeasurementService: ComponentMeasurementService,
     private readonly componentTemplatesService: ComponentTemplatesService,
-    private readonly domGraphService: DomGraphService,
-    private readonly domMeasurementService: DomMeasurementService,
     private readonly edgesService: EdgesService,
+    private readonly reactGraphService: ReactGraphService,
   ) {}
 
   // 🔐 Private Fields
@@ -59,32 +53,16 @@ export class GraphService {
 
   /** Measures component and DOM findings below the supplied React roots. */
   public measureReact(args: MeasureReactArguments): ReactResult[] {
-    const componentContext = this.componentGraphService.buildContext({
-      templates: args.templates,
-    });
-    const domContext = this.domGraphService.buildContext({
-      templates: args.templates,
-    });
-    const findings: ReactResult[] = [];
-
-    for (const rootId of args.roots) {
-      findings.push(
-        ...this.componentMeasurementService.measureRoot({
-          context: componentContext,
+    return this.reactGraphService.measureGroups({
+      rootGroups: [
+        {
           limits: args.limits,
           projectName: args.projectName,
-          rootId,
-        }),
-        ...this.domMeasurementService.measureRoot({
-          context: domContext,
-          limits: args.limits,
-          projectName: args.projectName,
-          rootId,
-        }),
-      );
-    }
-
-    return findings;
+          roots: args.roots,
+        },
+      ],
+      templates: args.templates,
+    });
   }
 
   /** Collects component templates once and measures each group's React roots. */
@@ -104,31 +82,9 @@ export class GraphService {
       }
     }
 
-    const componentContext = this.componentGraphService.buildContext({
+    return this.reactGraphService.measureGroups({
+      rootGroups: args.rootGroups,
       templates,
     });
-    const domContext = this.domGraphService.buildContext({ templates });
-    const findings: ReactResult[] = [];
-
-    for (const rootGroup of args.rootGroups) {
-      for (const rootId of rootGroup.roots) {
-        findings.push(
-          ...this.componentMeasurementService.measureRoot({
-            context: componentContext,
-            limits: rootGroup.limits,
-            projectName: rootGroup.projectName,
-            rootId,
-          }),
-          ...this.domMeasurementService.measureRoot({
-            context: domContext,
-            limits: rootGroup.limits,
-            projectName: rootGroup.projectName,
-            rootId,
-          }),
-        );
-      }
-    }
-
-    return findings;
   }
 }

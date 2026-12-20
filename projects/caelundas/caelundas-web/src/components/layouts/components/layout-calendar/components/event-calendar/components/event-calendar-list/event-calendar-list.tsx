@@ -1,9 +1,9 @@
-import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
-import { EventMenu } from "../../../../../event-menu/event-menu";
+import { EventMenu } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu";
+import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 
-import type { CalendarEventRecord } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SessionWorktreeNameGitService } from "./session-worktree-name-git.service";
+import { SessionWorktreeNameGitService } from "./modules/session-worktree-name-git/session-worktree-name-git.service";
 import { SessionWorktreeNameService } from "./session-worktree-name.service";
 
 const moduleOptions = {

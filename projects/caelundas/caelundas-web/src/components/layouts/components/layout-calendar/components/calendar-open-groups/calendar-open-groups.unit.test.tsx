@@ -12,7 +12,7 @@ import { toDayGroups } from "../calendar-month-grid/calendar-month-grid.utilitie
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 
-import type { LoadedGroup } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 const DAY = "2026-03-03";

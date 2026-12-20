@@ -10,14 +10,14 @@ import {
   ShapeCount,
 } from "@codebase/meanderaw-db";
 
-import { MeanderFilterPlanService } from "../meander-filter/meander-filter-plan.service";
+import { MeanderFilterPlanService } from "../meander-filter-plan/meander-filter-plan.service";
 
 import {
   AGGREGATE_SHAPE_FIELDS,
   MAXIMUM_SHAPE_ROWS,
 } from "./meander-aggregate.constants";
 
-import type { MeanderFilterRule } from "../meander-filter/meander-filter.types";
+import type { MeanderFilterRule } from "../meander-filter-plan/meander-filter-plan.types";
 import type {
   AggregateFilter,
   AggregateScope,

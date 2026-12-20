@@ -1,13 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   CodeModule,
@@ -31,14 +23,11 @@ import {
 
 import { storedCharacteristics } from "../../../testing/bridge";
 import { CharacteristicsModule } from "../characteristics/characteristics.module";
-import { CorpusService } from "../corpus/corpus.service";
-import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
 import { DrawCommand } from "./draw.command";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
-import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
-import { DrawIndexService } from "./modules/draw-index/draw-index.service";
 import { DrawRecordService } from "./modules/draw-record/draw-record.service";
+import { DrawRunService } from "./modules/draw-run/draw-run.service";
 
 import type { Repository } from "typeorm";
 
@@ -73,26 +62,12 @@ describe("drawCommand --code mode", () => {
         TileService,
         SvgService,
         {
-          provide: DrawEnumerationService,
-          useValue: createMock<DrawEnumerationService>(),
-        },
-        {
-          provide: DrawIndexService,
-          useValue: createMock<DrawIndexService>(),
+          provide: DrawRunService,
+          useValue: createMock<DrawRunService>(),
         },
         {
           provide: LoggerService,
           useValue: createMock<LoggerService>(),
-        },
-        {
-          provide: CorpusService,
-          useValue: createMock<CorpusService>({
-            ingest: vi.fn<() => Promise<Meander[]>>().mockResolvedValue([]),
-          }),
-        },
-        {
-          provide: HistoricalCorpusService,
-          useValue: createMock<HistoricalCorpusService>({ entries: () => [] }),
         },
       ],
     });

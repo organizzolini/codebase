@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
+import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
-import { TagLead } from "../../../../../tag-lead/tag-lead";
 import { useMetricCompact } from "../../../../hooks/use-metric-compact/use-metric-compact";
 import { useMetricValues } from "../../../../hooks/use-metric-values/use-metric-values";
 import { TotalsChange } from "../totals-change/totals-change";
@@ -11,7 +11,7 @@ import { NEUTRAL_COLOR } from "./event-group-database-totals.constants";
 import { useTotalsSubtotal } from "./hooks/use-totals-subtotal/use-totals-subtotal";
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { MetricNode } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { MetricNode } from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

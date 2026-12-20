@@ -5,13 +5,13 @@ import { findFixtureFacets } from "../../../../../../../testing/calendar/calenda
 import {
   createEventGroupFields,
   getDefaultGrouping,
-} from "../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { COLOR_PALETTE } from "../../calendar-color-schemes.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
 import { useColorSchemes } from "./use-color-schemes";
 
-import type { CalendarEventRecord } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 
 const { createColorScheme } = renderHook(() => useColorSchemes()).result
   .current;

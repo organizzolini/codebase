@@ -2,7 +2,8 @@ import { Module } from "@nestjs/common";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 
-import { MeanderFilterPlanService } from "./meander-filter-plan.service";
+import { MeanderFilterPlanModule } from "../meander-filter-plan/meander-filter-plan.module";
+
 import { MeanderFilterService } from "./meander-filter.service";
 
 /**
@@ -11,8 +12,8 @@ import { MeanderFilterService } from "./meander-filter.service";
  */
 @Module({
   controllers: [],
-  exports: [MeanderFilterPlanService, MeanderFilterService],
-  imports: [MeanderawDatabaseModule],
-  providers: [MeanderFilterPlanService, MeanderFilterService],
+  exports: [MeanderFilterService],
+  imports: [MeanderawDatabaseModule, MeanderFilterPlanModule],
+  providers: [MeanderFilterService],
 })
 export class MeanderFilterModule {}

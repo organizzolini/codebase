@@ -5,27 +5,24 @@ import { Line, Text, Token, TypeOrmModule } from "@codebase/lexico-db";
 
 import { PaginationModule } from "../../../pagination/pagination.module";
 
-import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsLoader } from "./literature-relations.loader";
 import { LiteratureRelationsService } from "./literature-relations.service";
+import { LiteratureRelationsPagingModule } from "./modules/literature-relations-paging/literature-relations-paging.module";
 
 /** Provides the paged relations between authors, texts, lines, and tokens. */
 @Module({
   controllers: [],
   exports: [
     LiteratureRelationsLoader,
-    LiteratureRelationsPagingService,
+    LiteratureRelationsPagingModule,
     LiteratureRelationsService,
   ],
   imports: [
     GraphqlServerModule,
+    LiteratureRelationsPagingModule,
     PaginationModule,
     TypeOrmModule.forFeature([Line, Text, Token]),
   ],
-  providers: [
-    LiteratureRelationsLoader,
-    LiteratureRelationsPagingService,
-    LiteratureRelationsService,
-  ],
+  providers: [LiteratureRelationsLoader, LiteratureRelationsService],
 })
 export class LiteratureRelationsModule {}

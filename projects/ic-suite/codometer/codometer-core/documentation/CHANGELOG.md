@@ -1,3 +1,15 @@
+## 0.0.134 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/pull/3371), [#3326](https://github.com/organizzolini/codebase/issues/3326))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.130
+- Updated codometer-output to 0.0.135
+- Updated codometer-input to 0.0.133
+
 ## 0.0.133 (2026-12-17)
 
 ### 🚀 Features

@@ -1,11 +1,11 @@
 import { TAG_FIELD_PREFIX } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import {
   createTagTree,
   readLevelGroupKeys,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-keys.utilities";
-import { formatTimeKey } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-time.utilities";
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+} from "../../../../event-group-keys.utilities";
 
+import { formatTimeKey } from "./event-group-time.utilities";
 import {
   NATURAL_COLLATOR,
   NO_GROUP_RANK,
@@ -15,7 +15,7 @@ import {
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
-} from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupNode,
   TagTree,

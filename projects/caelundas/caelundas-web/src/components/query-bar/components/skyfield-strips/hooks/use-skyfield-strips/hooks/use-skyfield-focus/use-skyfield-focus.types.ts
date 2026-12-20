@@ -1,4 +1,4 @@
-import type { SkyfieldDetailsSnapshot } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldDetailsSnapshot } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { useSkyfieldControls } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import type { QueryStripModel } from "../../../../../query-strip/query-strip.types";

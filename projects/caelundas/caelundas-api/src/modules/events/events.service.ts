@@ -5,11 +5,11 @@ import { In, LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
 import { FilteringService } from "../filtering/filtering.service";
-import { GroupingService } from "../grouping/grouping.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MILLISECONDS_PER_MINUTE } from "./events.constants";
+import { GroupingService } from "./modules/grouping/grouping.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";

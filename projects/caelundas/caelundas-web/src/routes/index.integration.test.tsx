@@ -49,17 +49,17 @@ import {
 import { createLevelsLink } from "../../testing/metrics/calendar-links";
 import { readOpenLink, renderCalendarRoute } from "../../testing/render-route";
 import { setViewportWidth } from "../../testing/viewport";
-import { loadCalendar } from "../components/layouts/calendar-loader.utilities";
-import { resetFollowing } from "../components/query-bar/calendar-follow.utilities";
+import { loadCalendar } from "../components/calendar-page/components/index-calendar/calendar-loader.utilities";
+import { resetFollowing } from "../components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
 
-import type * as CalendarLoader from "../components/layouts/calendar-loader.utilities";
+import type * as CalendarLoader from "../components/calendar-page/components/index-calendar/calendar-loader.utilities";
 
 // The loader's reads are counted through the spy, which still reads.
 vi.mock(
-  import("../components/layouts/calendar-loader.utilities"),
+  import("../components/calendar-page/components/index-calendar/calendar-loader.utilities"),
   async (importOriginal) => {
     const original = await importOriginal();
 
@@ -1257,7 +1257,7 @@ describe("index", () => {
 
     it("leaves the first link's data on screen when the link changes during the first load, until the next reload reads it", async () => {
       const original = await vi.importActual<typeof CalendarLoader>(
-        "../components/layouts/calendar-loader.utilities",
+        "../components/calendar-page/components/index-calendar/calendar-loader.utilities",
       );
       const gate = createGate();
 
@@ -1310,7 +1310,7 @@ describe("index", () => {
 
     it("shows the first link's own data on stepping back to it after its dropped load ends last", async () => {
       const original = await vi.importActual<typeof CalendarLoader>(
-        "../components/layouts/calendar-loader.utilities",
+        "../components/calendar-page/components/index-calendar/calendar-loader.utilities",
       );
       const gate = createGate();
 
@@ -2007,7 +2007,7 @@ describe("index", () => {
       expect.hasAssertions();
 
       const original = await vi.importActual<typeof CalendarLoader>(
-        "../components/layouts/calendar-loader.utilities",
+        "../components/calendar-page/components/index-calendar/calendar-loader.utilities",
       );
       const gate = createGate();
       const signals: AbortSignal[] = [];

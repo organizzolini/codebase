@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   DrawWorkerReply,
   DrawWorkerTask,
-} from "./modules/draw/modules/draw-enumeration/modules/draw-pool/draw-pool.types";
+} from "./modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.types";
 import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type * as NestCore from "@nestjs/core";
 import type * as WorkerThreads from "node:worker_threads";

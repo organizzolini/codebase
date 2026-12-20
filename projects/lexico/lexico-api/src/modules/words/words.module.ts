@@ -1,15 +1,14 @@
 import { Module } from "@nestjs/common";
 
 import { GraphqlServerModule } from "@codebase/interface";
-import { TypeOrmModule, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 
-import { LexemeWordFormLoader } from "./modules/word-forms/lexeme-word-form.loader";
-import { LexemeWordFormResolver } from "./modules/word-forms/lexeme-word-form.resolver";
+import { LexemeWordFormsModule } from "./modules/lexeme-word-forms/lexeme-word-forms.module";
 import { WordFormResolver } from "./modules/word-forms/word-form.resolver";
 import { WordFormsModule } from "./modules/word-forms/word-forms.module";
 import { WordLexemeResolver } from "./modules/word-lexemes/word-lexeme.resolver";
 import { WordLexemesModule } from "./modules/word-lexemes/word-lexemes.module";
 import { WordLinkLoader } from "./modules/word-lexemes/word-link.loader";
+import { WordLookupsModule } from "./modules/word-lookups/word-lookups.module";
 import { WordsResolver } from "./words.resolver";
 import { WordsService } from "./words.service";
 
@@ -21,13 +20,12 @@ import { WordsService } from "./words.service";
   exports: [WordsService],
   imports: [
     GraphqlServerModule,
-    TypeOrmModule.forFeature([Word, WordForm, WordLexeme]),
+    LexemeWordFormsModule,
     WordFormsModule,
     WordLexemesModule,
+    WordLookupsModule,
   ],
   providers: [
-    LexemeWordFormLoader,
-    LexemeWordFormResolver,
     WordFormResolver,
     WordLexemeResolver,
     WordLinkLoader,

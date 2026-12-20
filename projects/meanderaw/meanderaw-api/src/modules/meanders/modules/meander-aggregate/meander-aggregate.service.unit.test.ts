@@ -9,11 +9,12 @@ import {
 } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MeanderFilterPlanService } from "../meander-filter/meander-filter-plan.service";
-import { MeanderFilterOperator } from "../meander-filter/meander-filter-rule.entities";
+import { MeanderFilterOperator } from "../meander-filter-plan/meander-filter-plan.constants";
+import { MeanderFilterPlanService } from "../meander-filter-plan/meander-filter-plan.service";
 
 import { MeanderAggregateService } from "./meander-aggregate.service";
 
+import type { MeanderFilterOperator as MeanderFilterOperatorValue } from "../meander-filter-plan/meander-filter-plan.types";
 import type { CompiledMeanderFilter } from "../meander-filter/meander-filter.types";
 import type { Characteristic } from "@codebase/meanderaw-db";
 
@@ -95,7 +96,7 @@ function built(extra: [unknown, readonly object[]][] = []): Tables {
 /** A compiled filter of one characteristic rule. */
 function ruleFilter(
   characteristic: Characteristic,
-  operator: MeanderFilterOperator,
+  operator: MeanderFilterOperatorValue,
   numbers: number[],
   flag: boolean | null = null,
 ): CompiledMeanderFilter {
@@ -179,7 +180,7 @@ describe(MeanderAggregateService, () => {
       built([[CharacteristicValueCount, VALUES]]),
     );
     const total = async (
-      operator: MeanderFilterOperator,
+      operator: MeanderFilterOperatorValue,
       numbers: number[],
     ): Promise<null | number> =>
       await service.total(ruleFilter(JUNCTION, operator, numbers));

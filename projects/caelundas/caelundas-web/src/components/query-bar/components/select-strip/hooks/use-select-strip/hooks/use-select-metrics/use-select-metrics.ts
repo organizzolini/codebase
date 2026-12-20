@@ -1,11 +1,11 @@
 import { createElement } from "react";
 
+import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { useMetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricOptions } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options";
 import { METRIC_BRANCHES } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
-import { parseMetrics } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
 import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
-import { TagIcon } from "../../../../../tag-icon/tag-icon";
+import { parseMetrics } from "../../../../../../metric-slugs.utilities";
 import { METRICS_PLACEHOLDER } from "../../../../select-strip.constants";
 
 import type {

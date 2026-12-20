@@ -17,13 +17,13 @@ import { LiteratureRelationsLoader } from "../literature-relations/literature-re
 import { TextsResolver } from "../texts/texts.resolver";
 import { TextsService } from "../texts/texts.service";
 
-import {
-  AuthorArguments,
-  SearchAuthorsArguments,
-} from "./author-argument.entities";
-import { AuthorLookupInput } from "./author-lookup-input.entities";
 import { AuthorsResolver } from "./authors.resolver";
 import { AuthorsService } from "./authors.service";
+import {
+  AuthorArguments,
+  AuthorLookupInput,
+  SearchAuthorsArguments,
+} from "./modules/author-queries/author-queries.entities";
 
 import type { Connection } from "@codebase/interface";
 

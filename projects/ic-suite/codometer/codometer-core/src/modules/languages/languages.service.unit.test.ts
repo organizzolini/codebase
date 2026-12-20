@@ -14,14 +14,15 @@ import { YamlCommentsService } from "../comments/modules/yaml-comments/yaml-comm
 
 import { LanguagesService } from "./languages.service";
 import { CssService } from "./modules/css/css.service";
-import { HclService } from "./modules/hcl/hcl.service";
 import { JsonService } from "./modules/json/json.service";
 import { JupyterService } from "./modules/jupyter/jupyter.service";
 import { MarkdownService } from "./modules/markdown/markdown.service";
+import { HclService } from "./modules/pattern-languages/modules/hcl/hcl.service";
+import { ShellService } from "./modules/pattern-languages/modules/shell/shell.service";
+import { SqlService } from "./modules/pattern-languages/modules/sql/sql.service";
+import { TomlService } from "./modules/pattern-languages/modules/toml/toml.service";
+import { PatternLanguagesService } from "./modules/pattern-languages/pattern-languages.service";
 import { PythonService } from "./modules/python/python.service";
-import { ShellService } from "./modules/shell/shell.service";
-import { SqlService } from "./modules/sql/sql.service";
-import { TomlService } from "./modules/toml/toml.service";
 import { TypescriptService } from "./modules/typescript/typescript.service";
 import { YamlService } from "./modules/yaml/yaml.service";
 
@@ -92,6 +93,7 @@ const DEPENDENCIES = {
     HashCommentsService,
     HclCommentsService,
     LanguageCommentsService,
+    PatternLanguagesService,
     SqlCommentsService,
     TypescriptCommentsService,
     YamlCommentsService,
@@ -165,7 +167,13 @@ describe(LanguagesService, () => {
   it("hands every counter to both the comment readers and typescript", async () => {
     const { instance: isolatedService, mock } = await buildTestingModule(
       LanguagesService,
-      { mocks: [...DEPENDENCIES.mocks, LanguageCommentsService] },
+      {
+        mocks: [
+          ...DEPENDENCIES.mocks,
+          LanguageCommentsService,
+          PatternLanguagesService,
+        ],
+      },
     );
 
     isolatedService.analyze({

@@ -1,4 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
+import { logger } from "@nx/devkit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import codependixPlugin from "./index";
@@ -8,14 +9,6 @@ import type { InferredTargets } from "./modules/plugin/plugin.types";
 import type { CreateNodesContext } from "@nx/devkit";
 
 const pluginService = createMock<PluginService>();
-
-vi.mock("./modules/plugin/plugin-inputs.utilities", () => ({
-  resolveToolInputs: (): string[] => ["{workspaceRoot}/tool/src/**/*"],
-}));
-
-vi.mock("./modules/plugin/plugin-tsconfig.utilities", () => ({
-  resolveTsconfigInputs: (): string[] => ["{workspaceRoot}/tsconfig.json"],
-}));
 
 vi.mock("./modules/plugin/plugin-context.utilities", () => ({
   resolvePluginService: async (): Promise<PluginService> =>
@@ -97,7 +90,7 @@ describe("codependixPlugin", () => {
     ).resolves.toHaveLength(1);
   });
 
-  it("infers the whole workspace in one call, handing it the registration, the tool's inputs, and its compiler options' inputs", async () => {
+  it("infers the whole workspace in one call, handing it the registration and logger", async () => {
     expect.hasAssertions();
 
     await createNodes([
@@ -107,6 +100,7 @@ describe("codependixPlugin", () => {
 
     expect(pluginService.inferTargets).toHaveBeenCalledTimes(1);
     expect(pluginService.inferTargets).toHaveBeenCalledWith({
+      logger,
       options: {
         configurationPath: "configuration/codependix.config.ts",
         gateTargetName: "codependix-bound",
@@ -116,10 +110,6 @@ describe("codependixPlugin", () => {
       projectConfigurationFiles: [
         "packages/alpha/project.json",
         "packages/beta/project.json",
-      ],
-      toolInputs: [
-        "{workspaceRoot}/tool/src/**/*",
-        "{workspaceRoot}/tsconfig.json",
       ],
       workspaceRoot: "/workspace",
     });

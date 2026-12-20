@@ -1,9 +1,9 @@
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
-} from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { TagTree } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterTuning } from "./calendar-clusters.types";
 import type { UseOpenBlocksProperties } from "./hooks/use-open-blocks/use-open-blocks.types";

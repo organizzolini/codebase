@@ -1,5 +1,5 @@
-import type { ConstellationListing } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
-import type { SkyfieldOverrides } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/use-skyfield.types";
+import type { ConstellationListing } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldOverrides } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/use-skyfield.types";
 import type { SkyfieldParameters } from "./hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 
 // 🏷️ Types

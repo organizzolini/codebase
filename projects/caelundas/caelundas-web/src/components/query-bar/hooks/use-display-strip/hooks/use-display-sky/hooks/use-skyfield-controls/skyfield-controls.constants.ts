@@ -4,7 +4,7 @@ import {
   LINE_OPACITY_RANGE,
   MINIMUM_BOTTOM_ALTITUDE_DEGREES,
   OPACITY_RANGE,
-} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 
 import type {
   SkyColorControl,

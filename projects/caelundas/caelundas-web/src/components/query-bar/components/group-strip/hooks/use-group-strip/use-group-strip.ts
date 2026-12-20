@@ -5,7 +5,7 @@ import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-
 import {
   getDefaultGrouping,
   resolveEventGrouping,
-} from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { TITLE } from "../../group-strip.constants";
 import { useGroupQuery } from "../use-group-query/use-group-query";
 
@@ -14,7 +14,7 @@ import { useGroupFacets } from "./hooks/use-group-facets/use-group-facets";
 import { useGroupStripReplace } from "./hooks/use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "./hooks/use-group-strip-runs/use-group-strip-runs";
 
-import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../use-group-query/event-groups.types";
 import type { UseEventGroupFieldsResult } from "./hooks/use-event-group-fields/use-event-group-fields.types";
 import type {

@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 import {
   createDefaultSkyfieldFilter,
   publishSkyfieldFacets,
-} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
 import {
   EMPTY_EVENT_FILTER,
   TAG_FIELD_PREFIX,

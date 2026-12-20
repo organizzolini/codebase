@@ -1,8 +1,8 @@
 // 📤 Exports
 import path from "node:path";
 
-import { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
 import { PROJECT_CONFIGURATION_GLOB } from "./modules/plugin/plugin.constants";
+import { resolvePluginService } from "./plugin-context.utilities";
 
 import type {
   CreateNodes,
@@ -24,7 +24,6 @@ export type { ProjectScope } from "./modules/instances/instances.types";
 export { OptionsModule } from "./modules/options/options.module";
 export { OptionsService } from "./modules/options/options.service";
 export type { ConformetryPluginOptions } from "./modules/options/options.types";
-export { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
 export { PluginModule } from "./modules/plugin/plugin.module";
 export { PluginService } from "./modules/plugin/plugin.service";
 export { ScopeModule } from "./modules/scope/scope.module";
@@ -36,6 +35,7 @@ export type {
   ConformetryNxProjectInstanceGroup,
   ConformetryNxWorkspaceInstanceGroup,
 } from "./modules/scope/scope.types";
+export { resolvePluginService } from "./plugin-context.utilities";
 
 /** Infers `conformetry-validate` per instance-holding project, reading config once. */
 const createNodes: CreateNodes = [

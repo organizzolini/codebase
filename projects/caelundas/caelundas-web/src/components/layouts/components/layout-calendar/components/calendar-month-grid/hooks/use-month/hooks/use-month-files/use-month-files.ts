@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
-import { formatCalendarDate } from "../../../../../../../../hooks/use-calendar-days/calendar-days.utilities";
+import { formatCalendarDate } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { MonthIndex } from "../../../../../layout-calendar-month/layout-calendar-month.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { MonthIndex } from "../../../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";
 import type { UseMonthFilesResult } from "./use-month-files.types";
 
 // 🧩 Hook

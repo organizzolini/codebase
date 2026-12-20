@@ -1,7 +1,7 @@
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 

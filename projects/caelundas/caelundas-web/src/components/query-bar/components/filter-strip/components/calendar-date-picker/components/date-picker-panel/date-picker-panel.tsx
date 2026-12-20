@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Calendar } from "@codebase/presentation";
 
-import { useCalendarDays } from "../../../../../../../layouts/hooks/use-calendar-days/use-calendar-days";
+import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
 import { DatePickerFooter } from "./components/date-picker-footer/date-picker-footer";
 import { DatePickerModes } from "./components/date-picker-modes/date-picker-modes";
@@ -10,7 +10,7 @@ import { DatePickerPeriods } from "./components/date-picker-periods/date-picker-
 import { DatePickerWeeks } from "./components/date-picker-weeks/date-picker-weeks";
 import { useCalendarDatePicker } from "./hooks/use-calendar-date-picker/use-calendar-date-picker";
 
-import type { LayoutName } from "../../../../../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,

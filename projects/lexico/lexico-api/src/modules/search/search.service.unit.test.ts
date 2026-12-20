@@ -13,8 +13,8 @@ import { createRepositoryMock } from "../../../testing/mocks";
 import { PaginationService } from "../pagination/pagination.service";
 
 import { MacronsService } from "./modules/macrons/macrons.service";
+import { ENGLISH_SEARCH_RESULT_LIMIT } from "./modules/search-matching/search-matching.constants";
 import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
-import { ENGLISH_SEARCH_RESULT_LIMIT } from "./search.constants";
 import { SearchService } from "./search.service";
 
 import type { LoggerService } from "@codebase/observability";

@@ -37,12 +37,6 @@ export type {
   CssInput,
   CssResult,
 } from "./modules/languages/modules/css/css.types";
-export { HclModule } from "./modules/languages/modules/hcl/hcl.module";
-export { HclService } from "./modules/languages/modules/hcl/hcl.service";
-export type {
-  HclInput,
-  HclResult,
-} from "./modules/languages/modules/hcl/hcl.types";
 export { JsonModule } from "./modules/languages/modules/json/json.module";
 export { JsonService } from "./modules/languages/modules/json/json.service";
 export type {
@@ -63,6 +57,30 @@ export type {
   MarkdownInput,
   MarkdownResult,
 } from "./modules/languages/modules/markdown/markdown.types";
+export { HclModule } from "./modules/languages/modules/pattern-languages/modules/hcl/hcl.module";
+export { HclService } from "./modules/languages/modules/pattern-languages/modules/hcl/hcl.service";
+export type {
+  HclInput,
+  HclResult,
+} from "./modules/languages/modules/pattern-languages/modules/hcl/hcl.types";
+export { ShellModule } from "./modules/languages/modules/pattern-languages/modules/shell/shell.module";
+export { ShellService } from "./modules/languages/modules/pattern-languages/modules/shell/shell.service";
+export type {
+  ShellInput,
+  ShellResult,
+} from "./modules/languages/modules/pattern-languages/modules/shell/shell.types";
+export { SqlModule } from "./modules/languages/modules/pattern-languages/modules/sql/sql.module";
+export { SqlService } from "./modules/languages/modules/pattern-languages/modules/sql/sql.service";
+export type {
+  SqlInput,
+  SqlResult,
+} from "./modules/languages/modules/pattern-languages/modules/sql/sql.types";
+export { TomlModule } from "./modules/languages/modules/pattern-languages/modules/toml/toml.module";
+export { TomlService } from "./modules/languages/modules/pattern-languages/modules/toml/toml.service";
+export type {
+  TomlInput,
+  TomlResult,
+} from "./modules/languages/modules/pattern-languages/modules/toml/toml.types";
 export { PythonModule } from "./modules/languages/modules/python/python.module";
 export { PythonService } from "./modules/languages/modules/python/python.service";
 export type {
@@ -70,24 +88,6 @@ export type {
   AnalyzePythonContentsArguments,
   PythonResult,
 } from "./modules/languages/modules/python/python.types";
-export { ShellModule } from "./modules/languages/modules/shell/shell.module";
-export { ShellService } from "./modules/languages/modules/shell/shell.service";
-export type {
-  ShellInput,
-  ShellResult,
-} from "./modules/languages/modules/shell/shell.types";
-export { SqlModule } from "./modules/languages/modules/sql/sql.module";
-export { SqlService } from "./modules/languages/modules/sql/sql.service";
-export type {
-  SqlInput,
-  SqlResult,
-} from "./modules/languages/modules/sql/sql.types";
-export { TomlModule } from "./modules/languages/modules/toml/toml.module";
-export { TomlService } from "./modules/languages/modules/toml/toml.service";
-export type {
-  TomlInput,
-  TomlResult,
-} from "./modules/languages/modules/toml/toml.types";
 export { TypescriptModule } from "./modules/languages/modules/typescript/typescript.module";
 export { TypescriptService } from "./modules/languages/modules/typescript/typescript.service";
 export type {

@@ -11,12 +11,12 @@ import { createElement } from "react";
 import {
   computeFocusTarget,
   eclipticToEquatorial,
-} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
 import {
   CONSTELLATIONS,
   SKYFIELD_BODIES,
   ZODIAC_SIGNS,
-} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import {
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
@@ -34,7 +34,7 @@ import type {
   ConstellationRegion,
   SkyfieldConstellationDetail,
   SkyfieldDetailsSnapshot,
-} from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {

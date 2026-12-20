@@ -7,7 +7,7 @@ import {
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 import { useFacetTree } from "../../../../../../hooks/use-facet-tree/use-facet-tree";
-import { createEventGroupFields } from "../../../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   METRICS_PARENT,
   TAG_SORT_PARENT,

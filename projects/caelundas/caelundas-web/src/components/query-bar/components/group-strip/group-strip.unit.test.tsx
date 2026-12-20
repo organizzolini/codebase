@@ -19,14 +19,14 @@ import {
 import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,
-} from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { LAYOUT_NAMES } from "../layout-strip/hooks/use-layout-parameters/layout-names.constants";
+} from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LAYOUT_NAMES } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 
 import { GroupStrip } from "./group-strip";
 
-import type { EventGroupLevelInput } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
-import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
-import type { LayoutName } from "../layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { EventGroupLevelInput } from "../../../calendar-frame/events-api.types";
+import type { LayoutGroupsValue } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutName } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 
 const FACETS = [

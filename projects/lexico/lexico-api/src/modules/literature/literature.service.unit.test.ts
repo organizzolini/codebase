@@ -8,10 +8,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { PaginationService } from "../pagination/pagination.service";
 
 import { LiteratureService } from "./literature.service";
-import { AuthorsService } from "./modules/authors/authors.service";
-import { LinesService } from "./modules/lines/lines.service";
-import { TextsService } from "./modules/texts/texts.service";
+import { LiteratureSearchService } from "./modules/literature-search/literature-search.service";
 
+import type { AuthorsService } from "./modules/authors/authors.service";
+import type { LinesService } from "./modules/lines/lines.service";
+import type { TextsService } from "./modules/texts/texts.service";
 import type { Connection } from "@codebase/interface";
 
 /** A connection of exactly `nodes`. */
@@ -28,7 +29,7 @@ function connectionOf<Node>(nodes: Node[]): Connection<Node> {
 describe(LiteratureService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LiteratureService, {
-      mocks: [AuthorsService, LinesService, PaginationService, TextsService],
+      mocks: [LiteratureSearchService],
     });
 
     expect(instance).toBeInstanceOf(LiteratureService);
@@ -56,10 +57,12 @@ describe(LiteratureService, () => {
         .mockResolvedValue(connectionOf([line])),
     });
     const service = new LiteratureService(
-      authorsService,
-      linesService,
-      new PaginationService(new GraphqlServerService()),
-      textsService,
+      new LiteratureSearchService(
+        authorsService,
+        linesService,
+        new PaginationService(new GraphqlServerService()),
+        textsService,
+      ),
     );
 
     const result = await service.searchLiterature("vir", "author-1");
@@ -76,10 +79,12 @@ describe(LiteratureService, () => {
     expect.hasAssertions();
 
     const service = new LiteratureService(
-      createMock<AuthorsService>(),
-      createMock<LinesService>(),
-      new PaginationService(new GraphqlServerService()),
-      createMock<TextsService>(),
+      new LiteratureSearchService(
+        createMock<AuthorsService>(),
+        createMock<LinesService>(),
+        new PaginationService(new GraphqlServerService()),
+        createMock<TextsService>(),
+      ),
     );
 
     await expect(

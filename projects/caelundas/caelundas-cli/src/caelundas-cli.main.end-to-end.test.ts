@@ -19,7 +19,7 @@ import {
 import { environmentSchema } from "./caelundas-cli.constants";
 import { MathService } from "./modules/ephemeris/modules/math/math.service";
 import { inputSchema } from "./modules/input/input.constants";
-import { IngressesService } from "./modules/perfective/modules/ingresses/ingresses.service";
+import { IngressesService } from "./modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service";
 import { ProgressiveUtilitiesService } from "./modules/progressive-utilities/progressive-utilities.service";
 
 import type { EphemerisService } from "./modules/ephemeris/ephemeris.service";

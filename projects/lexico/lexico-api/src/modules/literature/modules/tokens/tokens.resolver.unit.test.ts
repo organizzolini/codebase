@@ -8,7 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 
-import { TokensArguments } from "./tokens-arguments.entities";
+import { TokensArguments } from "./modules/token-queries/token-queries.entities";
 import { TokensResolver } from "./tokens.resolver";
 import { TokensService } from "./tokens.service";
 

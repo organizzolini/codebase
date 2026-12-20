@@ -1,9 +1,5 @@
-import {
-  codometerConfiguration,
-  customStatisticsFor,
-} from "../../../../configuration/ic-suite/codometer.config.js";
+import { codometerConfiguration } from "../../../../configuration/ic-suite/codometer.config.js";
 
 export default {
   ...codometerConfiguration,
-  custom: customStatisticsFor({ maximumBreadth: 9 }),
 };

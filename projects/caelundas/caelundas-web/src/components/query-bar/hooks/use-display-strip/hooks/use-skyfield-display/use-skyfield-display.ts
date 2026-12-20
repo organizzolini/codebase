@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
-import { findToggledLeaf } from "../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
-import { CONSTELLATIONS } from "../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { findToggledLeaf } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
+import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import {
   DISPLAY_MENU_TITLE,
   DISPLAY_PLACEHOLDER,
@@ -18,7 +18,7 @@ import {
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { ConstellationRegion } from "../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { ConstellationRegion } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { QueryMenuModel } from "../../../../components/query-strip/query-strip.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
