@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import runServer from "verdaccio";
@@ -35,7 +36,6 @@ export async function startVerdaccioPluginRunner(
 ): Promise<VerdaccioPluginRunner> {
   const tag = options.tag ?? DEFAULT_REGISTRY_TAG;
   const directory = makeDirectory("verdaccio");
-  const npmrc = path.join(directory, ".npmrc");
   const workspaces: string[] = [];
   const server = await createServer(directory, options.localScopes ?? []);
   const stop = async (): Promise<void> => {
@@ -47,7 +47,7 @@ export async function startVerdaccioPluginRunner(
   };
 
   try {
-    const { port, registryUrl } = await connect(server, npmrc);
+    const { port, registryUrl, token } = await connect(server);
 
     return {
       createWorkspace: async (workspaceOptions) => {
@@ -67,7 +67,13 @@ export async function startVerdaccioPluginRunner(
 
         for (const name of packages) {
           for (const tarball of findTarballs(sourceDirectory, [name])) {
-            await publishTarball(tarball, { name, npmrc, registryUrl, tag });
+            await publishTarball(tarball, {
+              name,
+              port,
+              registryUrl,
+              tag,
+              token,
+            });
           }
         }
       },
@@ -93,23 +99,20 @@ async function closeServer(server: Server): Promise<void> {
   });
 }
 
-/** Listens, signs up a user, and writes that user's `.npmrc`. */
-async function connect(
-  server: Server,
-  npmrc: string,
-): Promise<{ readonly port: number; readonly registryUrl: string }> {
+/** Listens on a free port and signs up an ephemeral registry user. */
+async function connect(server: Server): Promise<{
+  readonly port: number;
+  readonly registryUrl: string;
+  readonly token: string;
+}> {
   await listen(server);
   const address = server.address();
   assert.ok(typeof address === "object" && address !== null);
   const { port } = address;
   const registryUrl = `http://127.0.0.1:${port}/`;
   const token = await createRegistryToken(registryUrl);
-  fs.writeFileSync(
-    npmrc,
-    `registry=${registryUrl}\n//127.0.0.1:${port}/:_authToken=${token}\n`,
-  );
 
-  return { port, registryUrl };
+  return { port, registryUrl, token };
 }
 
 /** Signs up the sandbox user, since publishing refuses a made-up token. */
@@ -177,9 +180,10 @@ async function publishTarball(
   tarball: string,
   registry: {
     readonly name: string;
-    readonly npmrc: string;
+    readonly port: number;
     readonly registryUrl: string;
     readonly tag: string;
+    readonly token: string;
   },
 ): Promise<void> {
   const [scope] = registry.name.startsWith("@") ? registry.name.split("/") : [];
@@ -188,12 +192,17 @@ async function publishTarball(
     tarball,
     "--tag",
     registry.tag,
+    "--registry",
+    registry.registryUrl,
     "--userconfig",
-    registry.npmrc,
+    os.devNull,
     ...(scope === undefined
       ? []
       : [`--${scope}:registry=${registry.registryUrl}`]),
   ])
+    .withEnvironment({
+      [`npm_config_//127.0.0.1:${registry.port}/:_authToken`]: registry.token,
+    })
     .withTimeout(REGISTRY_OPERATION_TIMEOUT_MS)
     .run();
 
