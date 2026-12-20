@@ -9,7 +9,7 @@ import { MeasuresService } from "./modules/measures/measures.service";
 import { MetricsReadService } from "./modules/metrics-read/metrics-read.service";
 
 import type { MetricsInputEntity } from "./metrics.entities";
-import type { MetricCatalogEntity } from "./modules/measures/modules/catalog-builder/metric-catalog.entities";
+import type { MetricCatalogEntity } from "./modules/measures/modules/catalog-builder/catalog-builder.entities";
 import type {
   MeasuredMetrics,
   MetricsQuery,

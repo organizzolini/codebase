@@ -1,6 +1,8 @@
 import type { TagPath } from "../../../tags/tags.types";
-import type { EventFilterCombinator } from "./event-filter-combinator.entities";
-import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
+import type {
+  EventFilterCombinator,
+  EventFilterRuleInputEntity,
+} from "./filterable.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types

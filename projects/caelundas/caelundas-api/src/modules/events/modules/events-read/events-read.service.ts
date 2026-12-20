@@ -11,7 +11,7 @@ import { FilteringReadService } from "./modules/filtering-read/filtering-read.se
 import type { EventPageArguments } from "../../events.entities";
 import type { SanitizedRead, SanitizedReadOptions } from "../../events.types";
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
-import type { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
+import type { EventFilterGroupInputEntity } from "../filtering/modules/filterable/filterable.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 

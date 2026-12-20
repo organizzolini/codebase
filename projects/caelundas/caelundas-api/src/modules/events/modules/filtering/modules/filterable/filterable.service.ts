@@ -7,11 +7,13 @@ import {
   TAG_OPERATORS,
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
-import { EventFilterCombinator } from "./event-filter-combinator.entities";
+import { EventFilterCombinator } from "./filterable.entities";
 
 import type { TagIndex } from "../../../tags/tags.types";
-import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
-import type { EventFilterGroupInputEntity } from "./event-filter.entities";
+import type {
+  EventFilterGroupInputEntity,
+  EventFilterRuleInputEntity,
+} from "./filterable.entities";
 import type {
   BranchedPath,
   NormalizedFilterGroup,

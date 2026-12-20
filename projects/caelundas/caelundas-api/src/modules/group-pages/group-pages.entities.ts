@@ -12,8 +12,8 @@ import { Numbered } from "@codebase/interface";
 import {
   EventGroupNodeEntity,
   EventPageArguments,
+  EventPageEntity,
 } from "../events/events.entities";
-import { EventPageEntity } from "../events/modules/paging/event-page.entities";
 import {
   MetricGroupEntity,
   MetricValueEntity,

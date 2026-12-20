@@ -6,7 +6,7 @@ import { EVENT_SORT_KEYS, NO_PLACE, SORT_SIGNS } from "../../sorting.constants";
 
 import type { CalendarEventEntity } from "../../../../../../events.entities";
 import type { GroupNode } from "../../../../../grouping/grouping.types";
-import type { EventFacetEntity } from "../../../../../tags/modules/facets/event-facet.entities";
+import type { EventFacetEntity } from "../../../../../tags/modules/facets/facets.entities";
 import type { SortLevel, TagRanks } from "../../sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 

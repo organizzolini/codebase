@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
 import type { FacetRow } from "../../tags.types";
-import type { EventFacetValueEntity } from "./event-facet-value.entities";
-import type { EventFacetEntity } from "./event-facet.entities";
+import type {
+  EventFacetEntity,
+  EventFacetValueEntity,
+} from "./facets.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**

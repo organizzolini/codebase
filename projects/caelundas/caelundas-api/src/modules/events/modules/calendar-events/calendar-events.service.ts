@@ -29,7 +29,7 @@ import type {
 } from "../../events.types";
 import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { GroupNode } from "../grouping/grouping.types";
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { EventFacetEntity } from "../tags/modules/facets/facets.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";

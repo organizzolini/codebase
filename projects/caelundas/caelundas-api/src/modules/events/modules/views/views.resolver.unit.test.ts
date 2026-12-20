@@ -6,8 +6,10 @@ import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsResolver } from "./views.resolver";
 import { ViewsService } from "./views.service";
 
-import type { EventFilterRuleEntity } from "../filtering/modules/filterable/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
+import type {
+  EventFilterGroupEntity,
+  EventFilterRuleEntity,
+} from "../filtering/modules/filterable/filterable.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /** Collects every rule nested inside a GraphQL filter group. */

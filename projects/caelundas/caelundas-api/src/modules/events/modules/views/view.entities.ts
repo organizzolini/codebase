@@ -1,6 +1,6 @@
 import { Field, ID, ObjectType } from "@nestjs/graphql";
 
-import { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
+import { EventFilterGroupEntity } from "../filtering/modules/filterable/filterable.entities";
 
 // 🧬 Entities
 

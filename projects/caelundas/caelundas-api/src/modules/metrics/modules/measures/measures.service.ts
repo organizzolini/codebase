@@ -13,9 +13,11 @@ import type {
   ExpressionNode,
   MetricCatalog,
 } from "./measures.types";
-import type { MeasureEntity } from "./modules/catalog-builder/measure.entities";
-import type { MetricCatalogEntity } from "./modules/catalog-builder/metric-catalog.entities";
-import type { MetricEntity } from "./modules/catalog-builder/metric.entities";
+import type {
+  MeasureEntity,
+  MetricCatalogEntity,
+  MetricEntity,
+} from "./modules/catalog-builder/catalog-builder.entities";
 import type { GraphQLData } from "@codebase/interface";
 import type { Repository, TreeRepository } from "typeorm";
 

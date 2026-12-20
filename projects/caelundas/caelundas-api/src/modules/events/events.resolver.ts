@@ -8,21 +8,21 @@ import {
 import {
   CalendarEventEntity,
   EventPageArguments,
+  EventPageEntity,
   EventsArguments,
   EventsDatasetEntity,
 } from "./events.entities";
 import { CalendarEventsService } from "./modules/calendar-events/calendar-events.service";
 import { EventsReadService } from "./modules/events-read/events-read.service";
-import { EventFilterGroupInputEntity } from "./modules/filtering/modules/filterable/event-filter.entities";
+import { EventFilterGroupInputEntity } from "./modules/filtering/modules/filterable/filterable.entities";
 import { GroupingService } from "./modules/grouping/grouping.service";
 import { GroupableService } from "./modules/grouping/modules/groupable/groupable.service";
-import { EventPageEntity } from "./modules/paging/event-page.entities";
 import { PagingService } from "./modules/paging/paging.service";
 import { SelectingService } from "./modules/selecting/selecting.service";
 import {
   EventFacetEntity,
   EventTagRootEntity,
-} from "./modules/tags/modules/facets/event-facet.entities";
+} from "./modules/tags/modules/facets/facets.entities";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type { ReadQuery } from "./events.types";

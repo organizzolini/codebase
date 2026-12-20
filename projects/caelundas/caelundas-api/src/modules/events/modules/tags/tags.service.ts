@@ -7,7 +7,7 @@ import { FacetsService } from "./modules/facets/facets.service";
 import { NaturalOrderService } from "./modules/natural-order/natural-order.service";
 import { FACET_FLAGS, PATH_SEPARATOR, RANK_WIDTH } from "./tags.constants";
 
-import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
+import type { EventFacetEntity } from "./modules/facets/facets.entities";
 import type { RankedName } from "./modules/natural-order/natural-order.types";
 import type {
   FacetOperation,

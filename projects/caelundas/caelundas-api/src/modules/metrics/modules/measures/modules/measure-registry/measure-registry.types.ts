@@ -1,7 +1,7 @@
 import type { EventRecord } from "../../../../../events/events.types";
 import type { TagIndex } from "../../../../../events/modules/tags/tags.types";
 import type { AggregateKind, EventReader } from "../../measures.types";
-import type { MetricUnit } from "../catalog-builder/metric-unit.entities";
+import type { MetricUnit } from "../catalog-builder/catalog-builder.entities";
 
 // 🏷️ Types
 

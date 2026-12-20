@@ -13,8 +13,8 @@ import {
 } from "../../../../../testing/metrics/metric-catalog";
 
 import { MeasuresService } from "./measures.service";
+import { MetricUnit } from "./modules/catalog-builder/catalog-builder.entities";
 import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";
-import { MetricUnit } from "./modules/catalog-builder/metric-unit.entities";
 import { METRIC_ORDER } from "./modules/measure-registry/measure-registry.constants";
 import { MeasureRegistryService } from "./modules/measure-registry/measure-registry.service";
 

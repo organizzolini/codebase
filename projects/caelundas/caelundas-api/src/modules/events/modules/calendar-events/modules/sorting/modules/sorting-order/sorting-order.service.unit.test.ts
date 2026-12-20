@@ -9,7 +9,7 @@ import { GroupingTreeService } from "../../../../../grouping/modules/grouping-tr
 
 import type { EventRecord } from "../../../../../../events.types";
 import type { GroupNode } from "../../../../../grouping/grouping.types";
-import type { EventFacetEntity } from "../../../../../tags/modules/facets/event-facet.entities";
+import type { EventFacetEntity } from "../../../../../tags/modules/facets/facets.entities";
 import type { SortLevel } from "../../sorting.types";
 
 /** The fields a test sets of an event, instants written as text. */

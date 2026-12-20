@@ -8,6 +8,8 @@ import {
   registerEnumType,
 } from "@nestjs/graphql";
 
+import { Numbered } from "@codebase/interface";
+
 import {
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
   EVENT_GROUPING_ARGUMENT_DESCRIPTION,
@@ -15,12 +17,12 @@ import {
   EVENT_SELECT_ARGUMENT_DESCRIPTION,
   EVENT_SORT_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
-import { EventFilterGroupInputEntity } from "./modules/filtering/modules/filterable/event-filter.entities";
+import { EventFilterGroupInputEntity } from "./modules/filtering/modules/filterable/filterable.entities";
 import {
   EventGroupKeyEntity,
   EventGroupLevelEntity,
 } from "./modules/grouping/grouping.entities";
-import { EventPageInputEntity } from "./modules/paging/event-page-input.entities";
+import { EventPageInputEntity } from "./modules/paging/paging.entities";
 import { EventSelectionEntity } from "./modules/selecting/event-selection.entities";
 
 // 🧬 Entities
@@ -297,8 +299,6 @@ export class EventsArguments {
   sort?: EventSortLevelEntity[] | null;
 }
 
-// 📥 Arguments
-
 /**
  * What the eventPage query reads: the events arguments, then the page.
  */
@@ -310,6 +310,17 @@ export class EventPageArguments extends EventsArguments {
   })
   page?: EventPageInputEntity | null;
 }
+
+// 📥 Arguments
+
+/**
+ * One page of the list: its rows, with the counts of the whole.
+ */
+@ObjectType("EventPage", {
+  description:
+    "One page of the list. Its rows are groups when grouped and events otherwise, and its nodes are the events of those rows.",
+})
+export class EventPageEntity extends Numbered(CalendarEventEntity) {}
 
 /**
  * The span the whole dataset covers and the zone its events were computed

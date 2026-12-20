@@ -7,6 +7,25 @@ import {
 
 // 🧬 Entities
 
+/**
+ * How a group joins the conditions in it.
+ */
+export const EventFilterCombinator = {
+  AND: "and",
+  OR: "or",
+} as const;
+
+/**
+ * One of the ways a group joins its conditions.
+ */
+export type EventFilterCombinator =
+  (typeof EventFilterCombinator)[keyof typeof EventFilterCombinator];
+
+registerEnumType(EventFilterCombinator, {
+  description: "How a filter group joins the conditions and groups in it.",
+  name: "EventFilterCombinator",
+});
+
 // The names are those of the ReUI filters vendored in @codebase/presentation,
 // the ones Caelundas's fields offer. The API cannot import that React package,
 // so the web's events-api.utilities.unit.test.ts asserts each one is a
@@ -72,6 +91,29 @@ export class EventFilterRuleEntity {
 }
 
 /**
+ * Conditions and nested groups joined under one combinator.
+ */
+@ObjectType("EventFilterGroup")
+export class EventFilterGroupEntity {
+  @Field(() => EventFilterCombinator)
+  combinator!: EventFilterCombinator;
+
+  @Field(() => [EventFilterGroupEntity], {
+    description: "The groups nested in this one.",
+    nullable: true,
+  })
+  groups?: EventFilterGroupEntity[] | null;
+
+  @Field(() => [EventFilterRuleEntity], {
+    description: "The conditions of this group.",
+    nullable: true,
+  })
+  rules?: EventFilterRuleEntity[] | null;
+}
+
+// 📥 Inputs
+
+/**
  * One condition of a filter given in a query. A rule that is not finished,
  * with no known operator or no usable values, is left out of the filter rather
  * than failing it.
@@ -101,4 +143,26 @@ export class EventFilterRuleInputEntity {
     nullable: true,
   })
   values?: null | string[];
+}
+
+/**
+ * Conditions and nested groups joined under one combinator, as a query gives
+ * them.
+ */
+@InputType("EventFilterGroupInput")
+export class EventFilterGroupInputEntity {
+  @Field(() => EventFilterCombinator)
+  combinator!: EventFilterCombinator;
+
+  @Field(() => [EventFilterGroupInputEntity], {
+    description: "The groups nested in this one.",
+    nullable: true,
+  })
+  groups?: EventFilterGroupInputEntity[] | null;
+
+  @Field(() => [EventFilterRuleInputEntity], {
+    description: "The conditions of this group.",
+    nullable: true,
+  })
+  rules?: EventFilterRuleInputEntity[] | null;
 }

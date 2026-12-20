@@ -6,7 +6,7 @@ import { createTags } from "../../../../../../../testing/tags/tag-index";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 
-import { FilterOperator } from "./event-filter-rule.entities";
+import { FilterOperator } from "./filterable.entities";
 import { FilterableService } from "./filterable.service";
 
 import type { TagSpec } from "../../../../../../../testing/tags/tag-index";

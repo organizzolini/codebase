@@ -1,6 +1,8 @@
 import type { TAG_OPERATORS } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import type { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
-import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
+import type {
+  EventFilterCombinator,
+  EventFilterGroupEntity,
+} from "../filtering/modules/filterable/filterable.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types

@@ -7,7 +7,7 @@ import type {
   DateRange,
   EventFilterGroup,
 } from "../../../filtering/filtering.types";
-import type { EventFilterGroupInputEntity } from "../../../filtering/modules/filterable/event-filter.entities";
+import type { EventFilterGroupInputEntity } from "../../../filtering/modules/filterable/filterable.entities";
 import type { TagIndex } from "../../../tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 

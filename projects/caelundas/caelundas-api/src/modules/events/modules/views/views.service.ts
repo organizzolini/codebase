@@ -4,8 +4,10 @@ import { TAG_FIELD_PREFIX } from "../filtering/modules/event-filter-calendar-fie
 
 import { VIEWS } from "./views.constants";
 
-import type { EventFilterRuleEntity } from "../filtering/modules/filterable/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
+import type {
+  EventFilterGroupEntity,
+  EventFilterRuleEntity,
+} from "../filtering/modules/filterable/filterable.entities";
 import type { ResolvedView, ViewGroup, ViewRule } from "./views.types";
 import type { GraphQLData } from "@codebase/interface";
 

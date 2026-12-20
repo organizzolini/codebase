@@ -4,7 +4,7 @@ import { EXPRESSION_OPERATORS, SLUG_PATTERN } from "../../measures.constants";
 import { MEASURE_REGISTRY } from "../measure-registry/measure-registry.constants";
 import { MeasureRegistryService } from "../measure-registry/measure-registry.service";
 
-import { MetricUnit } from "./metric-unit.entities";
+import { MetricUnit } from "./catalog-builder.entities";
 
 import type {
   CatalogMeasure,

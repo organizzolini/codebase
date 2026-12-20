@@ -13,8 +13,10 @@ import { FilteringService } from "./modules/filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "./modules/filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/filtering/modules/event-filter-values/event-filter-values.service";
-import { EventFilterCombinator } from "./modules/filtering/modules/filterable/event-filter-combinator.entities";
-import { FilterOperator } from "./modules/filtering/modules/filterable/event-filter-rule.entities";
+import {
+  EventFilterCombinator,
+  FilterOperator,
+} from "./modules/filtering/modules/filterable/filterable.entities";
 import { FilterableService } from "./modules/filtering/modules/filterable/filterable.service";
 import { MAXIMUM_GROUP_LEVELS } from "./modules/grouping/grouping.constants";
 import { GroupingService } from "./modules/grouping/grouping.service";
@@ -30,7 +32,7 @@ import { TagsService } from "./modules/tags/tags.service";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
 import type { GroupNode } from "./modules/grouping/grouping.types";
-import type { EventFacetEntity } from "./modules/tags/modules/facets/event-facet.entities";
+import type { EventFacetEntity } from "./modules/tags/modules/facets/facets.entities";
 import type { TagIndex } from "./modules/tags/tags.types";
 import type { GraphQLData } from "@codebase/interface";
 

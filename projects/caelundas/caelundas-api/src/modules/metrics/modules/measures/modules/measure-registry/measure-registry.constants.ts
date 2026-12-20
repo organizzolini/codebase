@@ -1,4 +1,4 @@
-import { MetricUnit } from "../catalog-builder/metric-unit.entities";
+import { MetricUnit } from "../catalog-builder/catalog-builder.entities";
 
 import type { AggregateKind, ExpressionOperator } from "../../measures.types";
 import type { EmptyValue, MeasureSpec } from "./measure-registry.types";
