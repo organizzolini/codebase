@@ -11,16 +11,15 @@ import { createElement } from "react";
 import {
   computeFocusTarget,
   eclipticToEquatorial,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   CONSTELLATIONS,
   SKYFIELD_BODIES,
-  ZODIAC_SIGNS,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-import {
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
-} from "../../use-skyfield-strips.constants";
+  ZODIAC_SIGNS,
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 
 import {
   BODY_FOCUS_FIELD_OF_VIEW,
@@ -152,7 +151,8 @@ function buildBodiesBranch(
           ? "Hidden by Filter — enable in Filter to focus."
           : `${detail.signDegrees.toFixed(0)}° ${detail.signName} · center in view`,
       disabled: detail === undefined && details.bodies.length > 0,
-      label: `${body.glyph} ${body.name}`,
+      icon: createElement(TagLead, { label: body.name }),
+      label: body.name,
       value: `focus-body:${body.slug}`,
     });
   }
@@ -237,6 +237,17 @@ function buildConstellationsBranch(
             label: "Southern sky",
             value: "branch:focus-constellations-southern",
           },
+          ...(buckets["south-polar"].length > 0
+            ? [
+                {
+                  children: buckets["south-polar"],
+                  data: { folder: true },
+                  description: "Deep southern constellations below -45°.",
+                  label: "South polar",
+                  value: "branch:focus-constellations-south-polar",
+                },
+              ]
+            : []),
         ],
         data: { folder: true },
         description: "Non-zodiac constellations visible in the dome.",
@@ -260,7 +271,8 @@ function buildSignsBranch(): CascaderNode {
     children.push({
       data: { action: true },
       description: `${String(sign.midpointLongitude - 15)}°–${String(sign.midpointLongitude + 15)}° ecliptic · center in view`,
-      label: `${sign.glyph} ${sign.name}`,
+      icon: createElement(TagLead, { label: sign.name }),
+      label: sign.name,
       value: `focus-sign:${sign.slug}`,
     });
   }

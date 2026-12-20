@@ -10,7 +10,7 @@ import {
   getEmptySkyfieldDetails,
   getSkyfieldDetails,
   subscribeSkyfieldDetails,
-} from "../../../../../../hooks/use-skyfield/skyfield-details.utilities";
+} from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import type {
   SkyfieldBodyDetail,
@@ -226,7 +226,7 @@ function findNearestAspect(
   let bestNode: SVGElement | undefined;
 
   for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
-    '[data-layer="aspects"] polyline[data-aspect]',
+    '[data-layer="aspects"] polyline[data-aspect], [data-layer="eclipses"] polyline[data-eclipse]',
   )) {
     const distance = distanceToPolyline(
       hit.localX,
@@ -260,8 +260,8 @@ function findNearestBody(
     "[data-body]",
   )) {
     const distance = Math.hypot(
-      hit.localX - Number(marker.dataset["x"]),
-      hit.localY - Number(marker.dataset["y"]),
+      hit.localX - Number(marker.dataset["liveX"] ?? marker.dataset["x"]),
+      hit.localY - Number(marker.dataset["liveY"] ?? marker.dataset["y"]),
     );
 
     if (distance < bestDistance) {
@@ -412,13 +412,14 @@ function highlightSvgElement(
   }
 }
 
-/** Parses aspect metadata attributes from a hovered aspect polyline element. */
+/** Parses aspect or eclipse metadata attributes from a hovered polyline element. */
 function readAspectDataset(
   node: Readonly<SVGElement>,
 ): SkyfieldHoveredAspect | undefined {
-  const aspectSlug = node.dataset["aspect"];
-  const bodyASlug = node.dataset["bodyA"];
-  const bodyBSlug = node.dataset["bodyB"];
+  const { dataset } = node;
+  const prefix = dataset["aspect"] === undefined ? "eclipse" : "aspect";
+  const aspectSlug = dataset[prefix];
+  const { bodyA: bodyASlug, bodyB: bodyBSlug } = dataset;
 
   if (
     aspectSlug === undefined ||
@@ -429,12 +430,14 @@ function readAspectDataset(
   }
 
   return {
-    actualAngleDegrees: Number(node.dataset["angle"] ?? 0),
-    aspectGlyph: node.dataset["aspectGlyph"] ?? "",
-    aspectName: node.dataset["aspectName"] ?? aspectSlug,
+    actualAngleDegrees: Number(dataset["angle"] ?? 0),
+    aspectGlyph: dataset[`${prefix}Glyph`] ?? "",
+    aspectName: dataset[`${prefix}Name`] ?? aspectSlug,
     aspectSlug,
     bodyASlug,
     bodyBSlug,
+    compoundSlug: dataset["compound"],
+    eventId: dataset["eventId"],
   };
 }
 

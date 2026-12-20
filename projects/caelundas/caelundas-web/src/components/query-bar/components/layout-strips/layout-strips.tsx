@@ -52,15 +52,13 @@ export function LayoutStrips(
         className="contents"
         layout={layout}
       />
+      <ViewStrip className="contents" />
       {layout === "skyfield" ? null : (
-        <>
-          <ViewStrip className="contents" />
-          <PageStrip
-            className="contents"
-            layout={layout}
-            page={page}
-          />
-        </>
+        <PageStrip
+          className="contents"
+          layout={layout}
+          page={page}
+        />
       )}
     </div>
   );

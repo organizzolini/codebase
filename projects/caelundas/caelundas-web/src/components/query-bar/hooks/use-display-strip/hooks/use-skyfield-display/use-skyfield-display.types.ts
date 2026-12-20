@@ -5,6 +5,7 @@ import type { UseDisplaySkyResult } from "../use-display-sky/use-display-sky.typ
 
 /** Inputs for building the Skyfield Display menu. */
 export interface UseSkyfieldDisplayParameters {
+  enabled?: boolean | undefined;
   sky: Readonly<UseDisplaySkyResult>;
 }
 

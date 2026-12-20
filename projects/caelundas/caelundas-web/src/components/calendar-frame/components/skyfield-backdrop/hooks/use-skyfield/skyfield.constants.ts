@@ -1,7 +1,9 @@
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
   ConstellationListing,
+  SkyfieldAlmanacSnapshot,
   SkyfieldBodyListing,
+  SkyfieldCameraPose,
   SkyfieldDetailsSnapshot,
   SkyfieldPlaybackKeyframe,
   SkyfieldPlaybackSpeed,
@@ -36,13 +38,44 @@ export const DEFAULT_OPTIONS = {
   verticalFieldOfViewDegrees: 90,
 } as const;
 
-/**
- * The default observer: the north pole, New York longitude.
- */
+/** The default observer: the north pole, New York longitude. */
 export const DEFAULT_OBSERVER = {
   latitudeDegrees: 90,
   longitudeDegrees: -74,
 } as const;
+
+/** Center altitude offset added to `skyfield.altBottom`. */
+export const CENTER_ALTITUDE_OFFSET_DEGREES = 45;
+
+/** Minimum `skyfield.altBottom` value (-45° southern declination). */
+export const MINIMUM_ALTITUDE_OFFSET_DEGREES = -90;
+
+/** Maximum `skyfield.altBottom` value (135° past Polaris). */
+export const MAXIMUM_ALTITUDE_OFFSET_DEGREES = 90;
+
+/** Minimum vertical field of view (12× zoom). */
+export const MINIMUM_FIELD_OF_VIEW_DEGREES = 7.5;
+
+/** Maximum vertical field of view (0.2× zoom). */
+export const MAXIMUM_FIELD_OF_VIEW_DEGREES = 450;
+
+/** Multiplier applied per zoom button step. */
+export const ZOOM_STEP_FACTOR = 0.88;
+
+/** Altitude step fraction of current field of view. */
+export const ALTITUDE_STEP_FRACTION = 0.08;
+
+/** Longitude step fraction of current field of view. */
+export const LONGITUDE_STEP_FRACTION = 0.1;
+
+/** Preset `altBottom` placing Polaris at screen center. */
+export const WHOLE_ECLIPTIC_ALTITUDE_OFFSET = 45;
+
+/** Preset vertical field of view framing the full ecliptic. */
+export const WHOLE_ECLIPTIC_FIELD_OF_VIEW = 225;
+
+/** Earth's J2000 axial obliquity in degrees. */
+export const OBLIQUITY_DEGREES = 23.44;
 
 // ⏱ Page
 
@@ -186,9 +219,6 @@ export const CONSTELLATIONS: readonly ConstellationListing[] = [
   { name: "Vulpecula", region: "northern", zodiac: false },
 ];
 
-/** Earth's J2000 axial obliquity in degrees. */
-export const OBLIQUITY_DEGREES = 23.44;
-
 /** Celestial bodies available on the interactive Skyfield map (monochrome text glyphs). */
 export const SKYFIELD_BODIES: readonly SkyfieldBodyListing[] = [
   { glyph: "☉\uFE0E", name: "Sun", slug: "sun" },
@@ -201,26 +231,17 @@ export const SKYFIELD_BODIES: readonly SkyfieldBodyListing[] = [
   { glyph: "♅\uFE0E", name: "Uranus", slug: "uranus" },
   { glyph: "♆\uFE0E", name: "Neptune", slug: "neptune" },
   { glyph: "♇\uFE0E", name: "Pluto", slug: "pluto" },
+  { glyph: "⚳\uFE0E", name: "Ceres", slug: "ceres" },
+  { glyph: "⚴\uFE0E", name: "Pallas", slug: "pallas" },
+  { glyph: "⚵\uFE0E", name: "Juno", slug: "juno" },
+  { glyph: "⚶\uFE0E", name: "Vesta", slug: "vesta" },
+  { glyph: "⚷\uFE0E", name: "Chiron", slug: "chiron" },
+  { glyph: "⚸\uFE0E", name: "Lilith", slug: "lilith" },
+  { glyph: "☊\uFE0E", name: "North Lunar Node", slug: "north_lunar_node" },
+  { glyph: "☋\uFE0E", name: "South Lunar Node", slug: "south_lunar_node" },
+  { glyph: "☾", name: "Lunar Apogee", slug: "lunar_apogee" },
+  { glyph: "☽", name: "Lunar Perigee", slug: "lunar_perigee" },
 ];
-
-/** Canonical body slugs plotted on the skyfield. */
-export const SKYFIELD_BODY_SLUGS: readonly string[] = SKYFIELD_BODIES.map(
-  (body) => body.slug,
-);
-
-/** Fast lookup set for plotted skyfield body slugs. */
-export const SKYFIELD_BODY_SLUG_SET: ReadonlySet<string> = new Set(
-  SKYFIELD_BODY_SLUGS,
-);
-
-/** Canonical slugs for the five major Ptolemaic aspects. */
-export const SKYFIELD_MAJOR_ASPECT_SLUGS: ReadonlySet<string> = new Set([
-  "conjunct",
-  "opposite",
-  "sextile",
-  "square",
-  "trine",
-]);
 
 /** The twelve tropical zodiac signs along the ecliptic (monochrome text glyphs). */
 export const ZODIAC_SIGNS: readonly ZodiacSignListing[] = [
@@ -257,16 +278,6 @@ export const ZODIAC_SIGNS: readonly ZodiacSignListing[] = [
   },
   { glyph: "♓\uFE0E", midpointLongitude: 345, name: "Pisces", slug: "pisces" },
 ];
-
-/** Canonical zodiac sign slugs drawn on the skyfield. */
-export const SKYFIELD_SIGN_SLUGS: readonly string[] = ZODIAC_SIGNS.map(
-  (sign) => sign.slug,
-);
-
-/** Fast lookup set for zodiac sign slugs. */
-export const SKYFIELD_SIGN_SLUG_SET: ReadonlySet<string> = new Set(
-  SKYFIELD_SIGN_SLUGS,
-);
 
 /** Playback speeds (simulated time per real second) for the Skyfield Play control. */
 export const SKYFIELD_PLAYBACK_SPEEDS: readonly {
@@ -338,7 +349,7 @@ export const DEFAULT_SKYFIELD_PLAYBACK_SPEED: SkyfieldPlaybackSpeed = "1d";
 /** Empty playback state before a Skyfield date range is mounted. */
 export const EMPTY_SKYFIELD_PLAYBACK: SkyfieldPlaybackState = {
   currentTimeMs: 0,
-  loop: false,
+  loop: true,
   playing: false,
   rangeEndMs: 0,
   rangeStartMs: 0,
@@ -351,20 +362,26 @@ export const EMPTY_SKYFIELD_DETAILS: SkyfieldDetailsSnapshot = {
   constellations: [],
 };
 
-/** Empty facets list used before database tag roots load. */
-export const EMPTY_SKYFIELD_FACETS: readonly FacetFieldsFragment[] = [];
+/** Empty calendar events list before `calendarEvents` loads for Skyfield. */
+export const EMPTY_SKYFIELD_EVENTS: readonly CalendarEventRecord[] = [];
 
-/** Shared reactive store for skyfield details, facets, playback, and camera listeners. */
+/** Empty almanac snapshot before `useSkyfield` scans loaded `calendarEvents`. */
+export const EMPTY_SKYFIELD_ALMANAC: SkyfieldAlmanacSnapshot = {
+  aspects: [],
+  bodies: [],
+  bodyEvents: new Map(),
+  eclipses: [],
+  signs: [],
+  wheel: [],
+};
+
+/** Shared reactive store for skyfield details, calendar events, playback, and camera listeners. */
 export const SKYFIELD_DETAILS_STORE: {
-  cameraListeners: Set<
-    (pose: {
-      altitudeDegrees: number;
-      longitudeDegrees: number;
-      zoom: number;
-    }) => void
-  >;
-  facetListeners: Set<() => void>;
-  facets: readonly FacetFieldsFragment[];
+  almanac: SkyfieldAlmanacSnapshot;
+  almanacListeners: Set<() => void>;
+  cameraListeners: Set<(pose: SkyfieldCameraPose) => void>;
+  eventListeners: Set<() => void>;
+  events: readonly CalendarEventRecord[];
   listeners: Set<() => void>;
   playback: SkyfieldPlaybackState;
   playbackClockMs: number;
@@ -374,9 +391,11 @@ export const SKYFIELD_DETAILS_STORE: {
   playbackListeners: Set<() => void>;
   snapshot: SkyfieldDetailsSnapshot;
 } = {
+  almanac: EMPTY_SKYFIELD_ALMANAC,
+  almanacListeners: new Set(),
   cameraListeners: new Set(),
-  facetListeners: new Set(),
-  facets: EMPTY_SKYFIELD_FACETS,
+  eventListeners: new Set(),
+  events: EMPTY_SKYFIELD_EVENTS,
   listeners: new Set(),
   playback: EMPTY_SKYFIELD_PLAYBACK,
   playbackClockMs: 0,

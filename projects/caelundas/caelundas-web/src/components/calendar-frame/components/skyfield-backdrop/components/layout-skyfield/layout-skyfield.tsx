@@ -2,15 +2,16 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { useRangeDates } from "../../../../../layouts/hooks/use-range-navigation/hooks/use-range-dates/use-range-dates";
 import { useRangeNavigation } from "../../../../../layouts/hooks/use-range-navigation/use-range-navigation";
+import { publishSkyfieldEvents } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+
+import { SkyfieldHoverCard } from "./components/skyfield-hover-card/skyfield-hover-card";
 import {
   advanceSkyfieldPlayback,
   getEmptySkyfieldPlayback,
   getSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   subscribeSkyfieldPlayback,
-} from "../../hooks/use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
-
-import { SkyfieldHoverCard } from "./components/skyfield-hover-card/skyfield-hover-card";
+} from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { useSkyfieldExplorer } from "./hooks/use-skyfield-explorer/use-skyfield-explorer";
 import {
   DEFAULT_SKYFIELD_ANCHOR,
@@ -18,7 +19,7 @@ import {
 } from "./layout-skyfield.constants";
 
 import type { ToolbarNavigation } from "../../../../../layouts/hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
-import type { DateRangeValue } from "../../../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
+import type { CalendarEventRecord } from "../../../../events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -27,9 +28,10 @@ import type { ReactNode } from "react";
 export interface LayoutSkyfieldProperties {
   anchor?: Date | undefined;
   className?: string;
+  events?: readonly CalendarEventRecord[] | undefined;
   lastDay?: string | undefined;
   onNavigationChange?: ((navigation: ToolbarNavigation) => void) | undefined;
-  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
+  onRangeChange?: ((range: { from: string; to: string }) => void) | undefined;
   timeZone?: string | undefined;
 }
 
@@ -44,6 +46,7 @@ export function LayoutSkyfield(
   const {
     anchor = DEFAULT_SKYFIELD_ANCHOR,
     className,
+    events = [],
     lastDay,
     onNavigationChange,
     onRangeChange,
@@ -86,6 +89,10 @@ export function LayoutSkyfield(
   // 💪 Handlers
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    publishSkyfieldEvents(events);
+  }, [events]);
+
   useEffect(() => {
     setSkyfieldPlaybackRange(
       Date.parse(`${first}T00:00:00.000Z`),

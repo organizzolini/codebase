@@ -1,7 +1,8 @@
 import {
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
-} from "../use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
+} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { DEFAULT_OBSERVER } from "../use-skyfield/skyfield.constants";
 
 import { RADIANS_PER_DEGREE } from "./use-skyfield-camera.constants";
 
@@ -13,6 +14,23 @@ import type {
 } from "./use-skyfield-camera.types";
 
 // 🌎 Public Functions
+
+/** Computes the upright counter-rotation and inverse zoom transform for overlaid SVG markers. */
+export function computeUprightSuffix(
+  spinGroup: SVGElement,
+  motion: Readonly<SkyfieldMotionState>,
+): string {
+  const baseSidereal = Number(spinGroup.dataset["skyfieldLst"] ?? "0");
+  const displayedSidereal =
+    motion.currentSidereal ??
+    (Number.isFinite(baseSidereal) ? baseSidereal : 0);
+  const spinDegrees = -(
+    displayedSidereal +
+    (motion.camera.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees)
+  );
+
+  return `rotate(${(-spinDegrees).toFixed(3)}) scale(${Math.min(2.4, Math.max(0.45, 1 / motion.camera.zoom)).toFixed(3)})`;
+}
 
 /** Finds the mounted SVG, camera group, and spin group elements. */
 export function findSkyfieldGroups(
@@ -47,6 +65,38 @@ export function parseCameraMetrics(
     height > 0
     ? { baseSidereal, height, referenceScale, width }
     : undefined;
+}
+
+/** Reads the plotted `(x, y)` coordinates of each celestial body marker in a mounted SVG. */
+export function readBodyTargets(
+  spinGroup: SVGElement,
+): Map<string, SkyfieldBodyPoint> {
+  const map = new Map<string, SkyfieldBodyPoint>();
+
+  for (const node of spinGroup.querySelectorAll<SVGElement>("[data-body]")) {
+    const slug = node.dataset["body"];
+    const x = Number(node.dataset["x"]);
+    const y = Number(node.dataset["y"]);
+
+    if (slug !== undefined && Number.isFinite(x) && Number.isFinite(y)) {
+      map.set(slug, { x, y });
+    }
+  }
+
+  return map;
+}
+
+/** Clears active animation state when leaving the Skyfield layout. */
+export function resetMotionState(motion: SkyfieldMotionState): void {
+  cancelAnimationFrame(motion.frameId);
+  motion.frameId = 0;
+  motion.initialized = false;
+  motion.appliedAspectTimeMs = undefined;
+  motion.lockedRangeStartMs = undefined;
+  motion.currentBodies.clear();
+  motion.targetBodies.clear();
+  motion.currentSidereal = undefined;
+  motion.targetSidereal = undefined;
 }
 
 /** Samples linearly interpolated body coordinates and swaps aspect layers at bracket boundaries. */
@@ -106,6 +156,66 @@ export function shouldLockSidereal(
   );
 }
 
+/** Updates aspect polylines and midpoint labels to follow animated celestial bodies. */
+export function updateAspectElements(
+  spinGroup: SVGElement,
+  bodies: ReadonlyMap<string, SkyfieldBodyPoint>,
+  transformSuffix: string,
+): void {
+  for (const node of spinGroup.querySelectorAll<SVGElement>(
+    "[data-body-a][data-body-b]",
+  )) {
+    const posA = bodies.get(node.dataset["bodyA"] ?? "");
+    const posB = bodies.get(node.dataset["bodyB"] ?? "");
+
+    if (posA === undefined || posB === undefined) {
+      continue;
+    }
+
+    if (node.tagName.toLowerCase() === "polyline") {
+      node.setAttribute(
+        "points",
+        `${posA.x.toFixed(1)},${posA.y.toFixed(1)} ${posB.x.toFixed(1)},${posB.y.toFixed(1)}`,
+      );
+    } else {
+      const midX = ((posA.x + posB.x) / 2).toFixed(1);
+      const midY = ((posA.y + posB.y) / 2).toFixed(1);
+
+      node.setAttribute(
+        "transform",
+        `translate(${midX} ${midY}) ${transformSuffix}`,
+      );
+    }
+  }
+}
+
+/** Keeps body markers and zodiac glyphs upright and records `data-live-x`/`data-live-y` for hit-testing. */
+export function updateUprightMarkers(
+  spinGroup: SVGElement,
+  bodies: ReadonlyMap<string, SkyfieldBodyPoint>,
+  transformSuffix: string,
+): void {
+  for (const marker of spinGroup.querySelectorAll<SVGElement>(
+    "[data-skyfield-upright]:not([data-body-a])",
+  )) {
+    const point = bodies.get(marker.dataset["body"] ?? "");
+    const x = point === undefined ? marker.dataset["x"] : point.x.toFixed(1);
+    const y = point === undefined ? marker.dataset["y"] : point.y.toFixed(1);
+
+    if (x !== undefined && y !== undefined) {
+      if (point !== undefined) {
+        marker.dataset["liveX"] = x;
+        marker.dataset["liveY"] = y;
+      }
+
+      marker.setAttribute(
+        "transform",
+        `translate(${x} ${y}) ${transformSuffix}`,
+      );
+    }
+  }
+}
+
 // 🔏 Private Functions
 
 /** Projects linearly interpolated `(RA, Dec)` positions between two playback keyframes. */
@@ -148,12 +258,13 @@ function interpolateBracketBodies(
 
   for (const start of bracket.before.bodies) {
     const end = afterBySlug.get(start.slug) ?? start;
-    const deltaRa =
+    const deltaRightAscension =
       ((((end.rightAscensionHours - start.rightAscensionHours + 36) % 24) +
         24) %
         24) -
       12;
-    const rightAscension = start.rightAscensionHours + deltaRa * fraction;
+    const rightAscension =
+      start.rightAscensionHours + deltaRightAscension * fraction;
     const declination =
       start.declinationDegrees +
       (end.declinationDegrees - start.declinationDegrees) * fraction;

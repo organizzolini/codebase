@@ -3,22 +3,32 @@ import {
   Orbit,
   Palette,
   PieChart,
+  Shapes,
   SlidersHorizontal,
   Sparkles,
   Waypoints,
 } from "lucide-react";
 import { createElement } from "react";
 
-import { findToggledLeaf } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
-import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import {
+  findToggledLeaf,
+  normalizeSlug,
+} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { useDisplayQuery } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-display-query/use-display-query";
+import {
+  DISPLAY_DESCRIPTIONS,
   DISPLAY_MENU_TITLE,
   DISPLAY_PLACEHOLDER,
+  SYMBOL_CHOICES,
 } from "../../use-display-strip.constants";
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
 import type { ConstellationRegion } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
+import type { QueryMenuInput } from "../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
 import type { QueryMenuModel } from "../../../../components/query-strip/query-strip.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
@@ -30,37 +40,59 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Builds the consolidated Skyfield Display strip folding Stars, Constellations, Ecliptic, Info cards, and colors.
+ * Builds the consolidated Skyfield Display strip folding Symbols, Stars, Constellations, Ecliptic, Info cards, and colors.
  */
 export function useSkyfieldDisplay(
   parameters: Readonly<UseSkyfieldDisplayParameters>,
 ): UseSkyfieldDisplayResult {
-  const { sky } = parameters;
+  const { enabled = true, sky } = parameters;
 
   // 🪝 Hooks
+  const { onChange: onDisplayChange, value: displayValue } = useDisplayQuery();
   const { change, settings } = useSkyfieldSettings();
   const controls = useSkyfieldControls();
 
   // 🏗 Setup
-  const shownConstellations = controls.listShownFigures(
-    settings.constellations,
-    CONSTELLATIONS,
-  );
-  const value = buildDisplayValues({
-    constellationCards: settings.constellationCards,
-    ecliptic: settings.ecliptic,
-    shownConstellations,
-    signPie: settings.signPie,
-    starCards: settings.starCards,
-    stars: settings.stars,
-  });
-  const items = buildDisplayItems(sky.item.children ?? []);
+  const symbols: CalendarSymbols =
+    displayValue["layout.symbols"] ?? DEFAULT_CALENDAR_SYMBOLS;
+  const label = SYMBOL_CHOICES[symbols].label;
+  const shownConstellations = enabled
+    ? controls.listShownFigures(settings.constellations, CONSTELLATIONS)
+    : new Set<string>();
+  const value = enabled
+    ? buildDisplayValues({
+        constellationCards: settings.constellationCards,
+        ecliptic: settings.ecliptic,
+        shownConstellations,
+        signPie: settings.signPie,
+        starCards: settings.starCards,
+        stars: settings.stars,
+      })
+    : [];
+  const items = enabled ? buildDisplayItems(sky.item.children ?? []) : [];
+  const inputs: Record<string, QueryMenuInput> = {
+    ...sky.inputs,
+    symbols: {
+      kind: "buttons",
+      label: "Symbols",
+      onValueChange: (next) => {
+        onDisplayChange({
+          "layout.symbols": next === "emojis" ? "emojis" : undefined,
+        });
+      },
+      options: (["glyphs", "emojis"] as const).map((name) => ({
+        label: SYMBOL_CHOICES[name].label,
+        value: name,
+      })),
+      value: symbols,
+    },
+  };
 
   // 💪 Handlers
   const menu: QueryMenuModel = {
     branchBoxes: true,
     cascade: false,
-    inputs: sky.inputs,
+    inputs,
     items,
     multiple: true,
     onValueChange: (next) => {
@@ -83,11 +115,20 @@ export function useSkyfieldDisplay(
   // 🎁 Result
   return {
     display: {
-      facets: [],
+      facets: [
+        {
+          icon: createElement(SYMBOL_CHOICES[symbols].icon, {
+            "aria-hidden": "true",
+          }),
+          key: "display",
+          label,
+          menu,
+        },
+      ],
       hint: undefined,
       icon: SlidersHorizontal,
       menu,
-      names: [],
+      names: [label],
       title: DISPLAY_MENU_TITLE,
     },
   };
@@ -201,6 +242,12 @@ function buildDisplayItems(
   );
 
   return [
+    {
+      description: DISPLAY_DESCRIPTIONS["symbols"] ?? "",
+      icon: createElement(Shapes, { "aria-hidden": "true" }),
+      label: "Symbols",
+      value: "symbols",
+    },
     {
       children: [
         {
@@ -329,13 +376,7 @@ function compactConstellationSelection(names: readonly string[]): string[] {
     return ["zodiac"];
   }
 
-  return names.map((name) =>
-    name
-      .normalize("NFD")
-      .replaceAll(/\p{Diacritic}/gu, "")
-      .toLowerCase()
-      .replaceAll(/\s+/gu, "_"),
-  );
+  return names.map((name) => normalizeSlug(name));
 }
 
 /** Applies either a multi-constellation branch checkbox toggle or a single leaf pick. */

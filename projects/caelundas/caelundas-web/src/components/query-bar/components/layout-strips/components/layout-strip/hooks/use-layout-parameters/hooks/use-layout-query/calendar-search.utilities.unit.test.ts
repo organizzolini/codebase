@@ -819,6 +819,26 @@ describe("calendar search", () => {
         ).toStrictEqual([{ field: "tag:aspect" }]);
       });
 
+      it("strips unknown grouping tag keys and drops levels whose tags are all absent", () => {
+        expect(
+          resolveEventGrouping(
+            [
+              {
+                field: "tag:aspect",
+                tags: ["aspect_simple", "aspect_missing_tag"],
+              },
+            ],
+            fields,
+          ),
+        ).toStrictEqual([{ field: "tag:aspect", tags: ["aspect_simple"] }]);
+        expect(
+          resolveEventGrouping(
+            [{ field: "tag:aspect", tags: ["aspect_missing_tag"] }],
+            fields,
+          ),
+        ).toStrictEqual([]);
+      });
+
       it("drops the same level twice", () => {
         expect(
           resolveEventGrouping(

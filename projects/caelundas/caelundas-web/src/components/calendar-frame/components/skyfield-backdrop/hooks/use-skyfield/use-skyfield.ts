@@ -1,22 +1,34 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef as useReference,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { parseLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  getEmptySkyfieldPlayback,
+  getSkyfieldPlayback,
+  subscribeSkyfieldPlayback,
+} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { scanSkyfieldCalendarEvents } from "../../components/layout-skyfield/skyfield-almanac.utilities";
 import { useConstellationName } from "../use-constellation-name/use-constellation-name";
+import {
+  getEmptySkyfieldEvents,
+  getSkyfieldEvents,
+  publishSkyfieldAlmanac,
+  subscribeSkyfieldEvents,
+} from "../use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 
-import {
-  drainSkyfieldQueue,
-  enqueueSkyfieldRequests,
-} from "./hooks/use-skyfield-playback/skyfield-playback.utilities";
-import { useSkyfieldPlayback } from "./hooks/use-skyfield-playback/use-skyfield-playback";
 import { useWindowSize } from "./hooks/use-window-size/use-window-size";
 import {
-  getEmptySkyfieldFacets,
-  getSkyfieldFacets,
-  resolveSkyfieldFilterSelections,
-  subscribeSkyfieldFacets,
-} from "./skyfield-details.utilities";
+  drainSkyfieldQueue,
+  enqueueLookaheadKeyframes,
+  enqueuePrimarySkyfieldRequest,
+} from "./skyfield-queue.utilities";
 import {
   CONSTELLATION_WORDS,
   CONSTELLATIONS,
@@ -28,16 +40,17 @@ import {
 } from "./skyfield.constants";
 
 import type {
-  FacetFieldsFragment,
   SkyfieldInput,
   SkyfieldMeasurementsFieldsFragment,
   SkyfieldQuery,
 } from "../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { WindowSize } from "./hooks/use-window-size/use-window-size.types";
+import type { SkyfieldAlmanacSnapshot } from "./skyfield.types";
 import type {
   SkyfieldDrawing,
   SkyfieldOverrides,
+  SkyfieldRequestState,
   UseSkyfieldResult,
 } from "./use-skyfield.types";
 
@@ -50,11 +63,6 @@ export function useSkyfield(): UseSkyfieldResult {
   // 🪝 Hooks
   const { normalizeConstellationName } = useConstellationName();
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
-  const facets = useSyncExternalStore(
-    subscribeSkyfieldFacets,
-    getSkyfieldFacets,
-    getEmptySkyfieldFacets,
-  );
   const overrides = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
@@ -62,11 +70,19 @@ export function useSkyfield(): UseSkyfieldResult {
       toSkyfieldDrawing(
         readSkyfieldOverrides(state.location.search),
         state.location.search,
-        facets,
       ),
     structuralSharing: true,
   });
-  const { playback, requestState } = useSkyfieldPlayback();
+  const playback = useSyncExternalStore(
+    subscribeSkyfieldPlayback,
+    getSkyfieldPlayback,
+    getEmptySkyfieldPlayback,
+  );
+  const calendarEvents = useSyncExternalStore(
+    subscribeSkyfieldEvents,
+    getSkyfieldEvents,
+    getEmptySkyfieldEvents,
+  );
   const { size } = useWindowSize();
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
@@ -74,37 +90,83 @@ export function useSkyfield(): UseSkyfieldResult {
     () => false,
   );
   const [built, setBuilt] = useState<SkyfieldQuery["skyfield"]>();
+  const requestState = useReference<SkyfieldRequestState>({
+    baseKey: "",
+    generation: 0,
+    inFlight: false,
+    lastCommittedTime: undefined,
+    mounted: true,
+    queue: [],
+    warned: new Set<string>(),
+  });
 
   // 🏗 Setup
   const hidden =
     (!overrides.paused && overrides.off) || overrides.latitudeDegrees <= 0;
-  const baseInput = useMemo(
-    () =>
-      size === undefined || hidden
-        ? undefined
-        : toSkyfieldInput(overrides, {
-            playbackTime: undefined,
-            size,
-            still: reducedMotion || overrides.paused,
-          }),
-    [hidden, overrides, reducedMotion, size],
-  );
+  const { almanac, baseInput } = useMemo(() => {
+    const nextAlmanac = overrides.paused
+      ? scanSkyfieldCalendarEvents(
+          calendarEvents,
+          resolveSkyfieldTimeMs(overrides.skyDate, playback.currentTimeMs),
+          overrides.filter,
+        )
+      : undefined;
+
+    return {
+      almanac: nextAlmanac,
+      baseInput:
+        size === undefined || hidden
+          ? undefined
+          : toSkyfieldInput(overrides, {
+              almanac: nextAlmanac,
+              playbackTime: undefined,
+              size,
+              still: reducedMotion || overrides.paused,
+            }),
+    };
+  }, [
+    calendarEvents,
+    hidden,
+    overrides,
+    playback.currentTimeMs,
+    reducedMotion,
+    size,
+  ]);
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-
-  // Fetch the mounted SVG and pre-fetch lookahead playback keyframes without tearing down the DOM.
   useEffect(() => {
+    const state = requestState.current;
+
+    state.mounted = true;
+
+    return () => {
+      state.mounted = false;
+      state.queue = [];
+    };
+  }, []);
+
+  // Publish active almanac overlays and fetch the mounted SVG plus lookahead keyframes.
+  useEffect(() => {
+    if (almanac !== undefined) {
+      publishSkyfieldAlmanac(almanac);
+    }
+
     if (baseInput !== undefined) {
-      enqueueSkyfieldRequests(requestState.current, {
+      enqueuePrimarySkyfieldRequest(requestState.current, {
         baseInput,
         includeDetails: overrides.paused,
         playback,
       });
+
+      if (overrides.paused && playback.playing && playback.rangeStartMs > 0) {
+        enqueueLookaheadKeyframes(requestState.current, baseInput, playback);
+      }
+
       void drainSkyfieldQueue(requestState.current, setBuilt);
     }
-  }, [baseInput, overrides.paused, playback, requestState]);
+  }, [almanac, baseInput, overrides.paused, playback]);
 
   // Warn once for clamped fields of view, unreadable line keys, or unknown constellations.
   useEffect(() => {
@@ -112,13 +174,29 @@ export function useSkyfield(): UseSkyfieldResult {
       { built, overrides, warned: requestState.current.warned },
       normalizeConstellationName,
     );
-  }, [built, normalizeConstellationName, overrides, requestState]);
+  }, [built, normalizeConstellationName, overrides]);
 
   // 🎁 Result
   return { sky: hidden ? undefined : built?.svg };
 }
 
 // 🔏 Private Functions
+
+/** Formats pure astronomical overlay lists derived from loaded `calendarEvents`. */
+function buildSkyfieldAlmanacInputs(
+  almanac: Readonly<SkyfieldAlmanacSnapshot> | undefined,
+): Partial<SkyfieldInput> {
+  if (almanac === undefined) {
+    return {};
+  }
+
+  return {
+    aspects: ["none"],
+    bodies: almanac.bodies.length === 0 ? ["none"] : [...almanac.bodies],
+    signs: almanac.signs.length === 0 ? ["none"] : [...almanac.signs],
+    ...(almanac.wheel.length === 0 ? {} : { wheel: [...almanac.wheel] }),
+  };
+}
 
 /** Formats boolean flags for interactive skyfield queries. */
 function buildSkyfieldFlags(
@@ -132,30 +210,24 @@ function buildSkyfieldFlags(
 }
 
 /**
- * Formats optional interactive skyfield overlays (bodies, signs, aspects, pie divisions, time).
+ * Formats optional interactive skyfield overlays (bodies, signs, wheel, pie divisions, stars, time).
  */
 function buildSkyfieldOverlays(
   overrides: SkyfieldDrawing,
-  playbackTime: string | undefined,
+  view: Readonly<{
+    almanac: Readonly<SkyfieldAlmanacSnapshot> | undefined;
+    playbackTime: string | undefined;
+  }>,
 ): Partial<SkyfieldInput> {
-  const aspects = formatOptionalSlugs(overrides.aspects, overrides.paused, [
-    "major",
-  ]);
-  const bodies = formatOptionalSlugs(overrides.bodies, overrides.paused, [
-    "all",
-  ]);
-  const signs = formatOptionalSlugs(overrides.signs, overrides.paused, ["all"]);
   const time =
-    playbackTime ??
+    view.playbackTime ??
     (overrides.skyDate === undefined
       ? undefined
       : `${overrides.skyDate}T00:00:00.000Z`);
 
   return {
     ...buildSkyfieldFlags(overrides),
-    ...(aspects === undefined ? {} : { aspects }),
-    ...(bodies === undefined ? {} : { bodies }),
-    ...(signs === undefined ? {} : { signs }),
+    ...(overrides.paused ? buildSkyfieldAlmanacInputs(view.almanac) : {}),
     ...(time === undefined ? {} : { time }),
   };
 }
@@ -193,21 +265,6 @@ function findUnknownConstellationNames(
   }
 
   return names.filter((name) => !known.has(name));
-}
-
-/** Formats an optional slug list, using `["none"]` when explicitly empty. */
-function formatOptionalSlugs(
-  selected: readonly string[] | undefined,
-  paused: boolean,
-  defaultWhenPaused: readonly string[],
-): string[] | undefined {
-  const resolved = selected ?? (paused ? defaultWhenPaused : undefined);
-
-  if (resolved === undefined) {
-    return undefined;
-  }
-
-  return resolved.length === 0 ? ["none"] : [...resolved];
 }
 
 /**
@@ -250,6 +307,20 @@ function isReducedMotion(): boolean {
   return globalThis.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
+/** Resolves the active timestamp in milliseconds for scanning loaded `calendarEvents`. */
+function resolveSkyfieldTimeMs(
+  skyDate: string | undefined,
+  playbackTimeMs: number | undefined,
+): number {
+  if (playbackTimeMs !== undefined && playbackTimeMs > 0) {
+    return playbackTimeMs;
+  }
+
+  return skyDate === undefined
+    ? Date.now()
+    : Date.parse(`${skyDate}T00:00:00.000Z`);
+}
+
 /**
  * Calls back when the preference changes, in the shape
  * `useSyncExternalStore` subscribes with, returning how to stop.
@@ -270,7 +341,6 @@ function subscribeToReducedMotion(onChange: () => void): () => void {
 function toSkyfieldDrawing(
   overrides: SkyfieldOverrides,
   search: Readonly<Record<string, unknown>>,
-  facets: readonly FacetFieldsFragment[],
 ): SkyfieldDrawing {
   const {
     constellationCards: _constellationCards,
@@ -290,22 +360,16 @@ function toSkyfieldDrawing(
     const filter = isEventFilterQuery(search["filter"])
       ? search["filter"]
       : undefined;
-    const { aspects, bodies, signs } = resolveSkyfieldFilterSelections(
-      filter,
-      facets,
-    );
 
     return {
       ...drawing,
-      aspects,
-      bodies,
       bottomAltitudeDegrees: DEFAULT_OPTIONS.bottomAltitudeDegrees,
+      filter,
       latitudeDegrees: DEFAULT_OBSERVER.latitudeDegrees,
       longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
       off: false,
       paused: true,
       pixelsPerSecond: DEFAULT_OPTIONS.pixelsPerSecond,
-      signs,
       skyDate,
       verticalFieldOfViewDegrees: DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
     };
@@ -320,6 +384,7 @@ function toSkyfieldDrawing(
 function toSkyfieldInput(
   overrides: SkyfieldDrawing,
   view: Readonly<{
+    almanac: Readonly<SkyfieldAlmanacSnapshot> | undefined;
     playbackTime: string | undefined;
     size: WindowSize;
     still: boolean;
@@ -335,7 +400,10 @@ function toSkyfieldInput(
   );
 
   return {
-    ...buildSkyfieldOverlays(overrides, view.playbackTime),
+    ...buildSkyfieldOverlays(overrides, {
+      almanac: view.almanac,
+      playbackTime: view.playbackTime,
+    }),
     backgroundBottomColor: overrides.backgroundBottomColor,
     backgroundTopColor: overrides.backgroundTopColor,
     bottomAltitudeDegrees,

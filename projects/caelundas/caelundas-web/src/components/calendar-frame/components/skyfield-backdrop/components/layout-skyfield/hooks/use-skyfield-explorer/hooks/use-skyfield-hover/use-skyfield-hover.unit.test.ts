@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { publishSkyfieldDetails } from "../../../../../../hooks/use-skyfield/skyfield-details.utilities";
+import { publishSkyfieldDetails } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { useSkyfieldHover } from "./use-skyfield-hover";
 
@@ -147,6 +147,8 @@ describe(useSkyfieldHover, () => {
       aspectSlug: "trine",
       bodyASlug: "sun",
       bodyBSlug: "moon",
+      compoundSlug: undefined,
+      eventId: undefined,
     });
     expect(
       svg.querySelector<SVGElement>('[data-layer="aspects"] polyline')?.style
@@ -252,5 +254,137 @@ describe(useSkyfieldHover, () => {
     });
 
     expect(result.current.hovered).toBeUndefined();
+  });
+
+  it("tracks animated body data-live-x/y coordinates and compound aspect attributes", () => {
+    publishSkyfieldDetails({
+      bodies: [
+        {
+          color: "#ffd166",
+          declinationDegrees: -21,
+          eclipticLongitudeDegrees: 249,
+          glyph: "☉",
+          name: "Sun",
+          radius: 7,
+          rightAscensionHours: 16.5,
+          signDegrees: 9,
+          signName: "Sagittarius",
+          slug: "sun",
+        },
+      ],
+      constellations: [],
+    });
+
+    const svg = mountSpinSvg();
+    const spin = svg.querySelector("[data-skyfield-spin]");
+
+    if (spin !== null) {
+      const movedBody = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "g",
+      );
+
+      movedBody.dataset["body"] = "sun";
+      movedBody.dataset["x"] = "100";
+      movedBody.dataset["y"] = "100";
+      movedBody.dataset["liveX"] = "550";
+      movedBody.dataset["liveY"] = "550";
+      spin.append(movedBody);
+
+      const aspectsLayer = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "g",
+      );
+
+      aspectsLayer.dataset["layer"] = "aspects";
+
+      const aspectLine = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "polyline",
+      );
+
+      aspectLine.dataset["aspect"] = "square";
+      aspectLine.dataset["aspectName"] = "Square";
+      aspectLine.dataset["aspectGlyph"] = "□";
+      aspectLine.dataset["bodyA"] = "sun";
+      aspectLine.dataset["bodyB"] = "mars";
+
+      const eclipsesLayer = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "g",
+      );
+
+      eclipsesLayer.dataset["layer"] = "eclipses";
+
+      const eclipseLine = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "polyline",
+      );
+
+      eclipseLine.dataset["eclipse"] = "solar";
+      eclipseLine.dataset["eclipseName"] = "Total Solar Eclipse";
+      eclipseLine.dataset["eclipseGlyph"] = "☀︎";
+      eclipseLine.dataset["eventId"] = "eclipse-ev-1";
+      eclipseLine.dataset["bodyA"] = "sun";
+      eclipseLine.dataset["bodyB"] = "moon";
+      eclipseLine.setAttribute("points", "600,680 700,680");
+
+      const incompleteEclipse = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "polyline",
+      );
+
+      incompleteEclipse.dataset["eclipse"] = "lunar";
+      incompleteEclipse.setAttribute("points", "600,720 700,720");
+      eclipsesLayer.append(eclipseLine, incompleteEclipse);
+      spin.append(eclipsesLayer);
+      aspectLine.dataset["angle"] = "90.2";
+      aspectLine.dataset["compound"] = "t_square";
+      aspectLine.setAttribute("points", "600,600 660,600");
+      aspectsLayer.append(aspectLine);
+      spin.append(aspectsLayer);
+    }
+
+    const { result } = renderHook(() =>
+      useSkyfieldHover({ constellationCards: true, starCards: true }),
+    );
+
+    expect(result.current.findClickedBody(550, 550)?.slug).toBe("sun");
+
+    act(() => {
+      result.current.updateHover(630, 601);
+    });
+
+    expect(result.current.hovered?.aspect).toMatchObject({
+      aspectSlug: "square",
+      bodyASlug: "sun",
+      bodyBSlug: "mars",
+      compoundSlug: "t_square",
+    });
+
+    act(() => {
+      result.current.updateHover(650, 680);
+    });
+
+    expect(result.current.hovered?.aspect?.aspectSlug).toBe("solar");
+    expect(result.current.hovered?.aspect?.eventId).toBe("eclipse-ev-1");
+
+    act(() => {
+      result.current.updateHover(650, 720);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
+
+    // Hovering a body slug missing from published details returns undefined cleanly
+    act(() => {
+      publishSkyfieldDetails({ bodies: [], constellations: [] });
+    });
+
+    expect(result.current.findClickedBody(550, 550)).toBeUndefined();
+
+    // Hovering when no SVG is mounted returns undefined cleanly
+    svg.remove();
+
+    expect(result.current.findClickedBody(550, 550)).toBeUndefined();
   });
 });

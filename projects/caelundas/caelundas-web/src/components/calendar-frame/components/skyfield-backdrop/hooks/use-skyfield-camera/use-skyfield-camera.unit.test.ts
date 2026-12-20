@@ -8,8 +8,12 @@ import {
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
   toggleSkyfieldPlayback,
-} from "../use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
-import { publishLiveSkyfieldCamera } from "../use-skyfield/skyfield-details.utilities";
+} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import {
+  publishLiveSkyfieldCamera,
+  publishSkyfieldAlmanac,
+} from "../use-skyfield-overrides/skyfield-store.utilities";
+import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCamera } from "./use-skyfield-camera";
 
@@ -252,8 +256,31 @@ describe(useSkyfieldCamera, () => {
       container.querySelector('[data-layer="aspects"] polyline'),
     ).not.toBeNull();
 
-    // Incoming SVG during playback keeps sky locked at 120°
-    container.innerHTML = buildSvg(280, 100, 200);
+    // Incoming SVG during playback keeps sky locked at 120° and prunes bodies removed by filters
+    container.innerHTML =
+      '<svg viewBox="0 0 1000 800"><g data-skyfield-camera="" data-skyfield-scale="800">' +
+      '<g data-skyfield-spin="" data-skyfield-lst="280">' +
+      '<g data-layer="bodies">' +
+      '<g data-skyfield-upright="" data-body="sun" data-x="100" data-y="200"></g>' +
+      "</g></g></g></svg>";
+    rerender({ sky: container.innerHTML });
+
+    expect(
+      container.querySelector<SVGElement>('[data-body="sun"]')?.dataset[
+        "liveX"
+      ],
+    ).toBeDefined();
+
+    // Reduced motion snaps camera and bodies immediately without scheduling rAF
+    vi.spyOn(globalThis, "matchMedia").mockReturnValue({
+      matches: true,
+    } as MediaQueryList);
+    router.search = {
+      layout: "skyfield",
+      "skyfield.altBottom": 10,
+      "skyfield.lon": -74,
+      "skyfield.vFov": 90,
+    };
     rerender({ sky: container.innerHTML });
 
     expect(
@@ -261,5 +288,39 @@ describe(useSkyfieldCamera, () => {
         .querySelector("[data-skyfield-spin]")
         ?.getAttribute("transform"),
     ).toBe("rotate(-120.000)");
+
+    // Publishing an almanac snapshot renders body-overlays onto the mounted SVG
+    act(() => {
+      publishSkyfieldAlmanac({
+        aspects: [],
+        bodies: ["sun"],
+        bodyEvents: new Map([
+          [
+            "sun",
+            [
+              {
+                eventId: "ev-helios",
+                kind: "helios",
+                name: "Perihelion",
+                slug: "perihelion",
+              },
+            ],
+          ],
+        ]),
+        eclipses: [],
+        signs: [],
+        wheel: [],
+      });
+    });
+
+    expect(
+      container.querySelector(
+        '[data-layer="body-overlays"] [data-helios="perihelion"]',
+      ),
+    ).not.toBeNull();
+
+    act(() => {
+      publishSkyfieldAlmanac(EMPTY_SKYFIELD_ALMANAC);
+    });
   });
 });

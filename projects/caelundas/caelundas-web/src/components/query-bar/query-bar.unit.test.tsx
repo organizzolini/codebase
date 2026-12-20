@@ -103,12 +103,13 @@ describe(QueryBar, () => {
     expect(screen.getByTestId("select-strip")).toBeDefined();
   });
 
-  it("draws Layout, Display, Skyfield strips, and Filter in the skyfield layout", async () => {
+  it("draws Layout, Display, View, Filter, and Skyfield strips in the skyfield layout", async () => {
     await renderBar({ layout: "skyfield" });
 
     expect(listGroups()).toStrictEqual([
       "Layout",
       "Display",
+      "View",
       "Filter",
       "Altitude",
       "Longitude",

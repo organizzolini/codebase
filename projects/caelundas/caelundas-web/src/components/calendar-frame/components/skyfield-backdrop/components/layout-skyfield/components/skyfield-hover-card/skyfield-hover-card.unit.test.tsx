@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { CalendarSymbolsContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+
 import { SkyfieldHoverCard } from "./skyfield-hover-card";
 
 describe(SkyfieldHoverCard, () => {
@@ -81,32 +83,72 @@ describe(SkyfieldHoverCard, () => {
     expect(card.textContent).toContain("HIP 99999");
   });
 
-  it("renders body details when hovering a body", () => {
-    render(
-      <SkyfieldHoverCard
-        body={{
-          color: "#fdba74",
-          declinationDegrees: 13.5,
-          eclipticLongitudeDegrees: 147,
-          glyph: "♃",
-          name: "Jupiter",
-          radius: 5.5,
-          rightAscensionHours: 9.94,
-          signDegrees: 27,
-          signName: "Leo",
-          slug: "jupiter",
-        }}
-        x={120}
-        y={120}
-      />,
+  it("renders body details with glyphs by default and emojis when selected", () => {
+    const body = {
+      color: "#fdba74",
+      declinationDegrees: 13.5,
+      eclipticLongitudeDegrees: 147,
+      events: [
+        {
+          eventId: "ev-retro",
+          kind: "motion" as const,
+          name: "♃↩️ Jupiter Retrograde",
+          slug: "retrograde",
+        },
+        {
+          eventId: "ev-plain",
+          kind: "dignity" as const,
+          name: "Domicile",
+          slug: "domicile",
+        },
+      ],
+      glyph: "♃",
+      name: "Jupiter",
+      radius: 5.5,
+      rightAscensionHours: 9.94,
+      signDegrees: 27,
+      signName: "Leo",
+      slug: "jupiter",
+    };
+    const { rerender } = render(
+      <CalendarSymbolsContext value="glyphs">
+        <SkyfieldHoverCard
+          body={body}
+          x={120}
+          y={120}
+        />
+      </CalendarSymbolsContext>,
     );
 
-    expect(screen.getByTestId("skyfield-hover-card").textContent).toContain(
-      "Jupiter",
+    const glyphCard = screen.getByTestId("skyfield-hover-card");
+
+    expect(glyphCard.textContent).toContain("Jupiter");
+    expect(glyphCard.textContent).toContain("27.0° Leo");
+    expect(
+      glyphCard.querySelector('[data-icon="jupiter-icon.svg"]'),
+    ).not.toBeNull();
+    expect(
+      glyphCard.querySelector('[data-icon="retrograde-icon.svg"]'),
+    ).not.toBeNull();
+
+    rerender(
+      <CalendarSymbolsContext value="emojis">
+        <SkyfieldHoverCard
+          body={body}
+          x={120}
+          y={120}
+        />
+      </CalendarSymbolsContext>,
     );
-    expect(screen.getByTestId("skyfield-hover-card").textContent).toContain(
-      "27.0° Leo",
-    );
+
+    const emojiCard = screen.getByTestId("skyfield-hover-card");
+
+    expect(emojiCard.textContent).toContain("♃");
+    expect(emojiCard.textContent).toContain("♃↩️");
+    expect(emojiCard.textContent).toContain("Jupiter Retrograde");
+    expect(
+      emojiCard.querySelector('[data-icon="jupiter-icon.svg"]'),
+    ).toBeNull();
   });
 
   it("renders star details with a focus ring and returns null when nothing is hovered", () => {

@@ -1,11 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { findEventPage } from "../../../../../../../../events-api.utilities";
+import { SKYFIELD_BODY_EMOJIS } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
+import { clampCardPosition } from "../../../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import {
+  getEmptySkyfieldEvents,
+  getSkyfieldEvents,
+  subscribeSkyfieldEvents,
+} from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { SKYFIELD_BODIES } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 
 import {
   DAY_ASPECT_EVENTS_CACHE,
+  FAILED_DAY_READS,
+  FAILED_DAY_RETRY_MILLISECONDS,
   IN_FLIGHT_DAY_READS,
+  MAXIMUM_CACHED_ASPECT_DAYS,
 } from "./use-skyfield-aspect-event.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../events-api.types";
@@ -18,29 +28,46 @@ import type {
 // 🧩 Hook
 
 /**
- * Resolves a hovered skyfield aspect line to its real calendar event record for the active day.
+ * Resolves a hovered skyfield aspect or eclipse chord to its real `calendarEvents` record.
  */
 export function useSkyfieldAspectEvent(
   parameters: Readonly<UseSkyfieldAspectEventParameters>,
 ): UseSkyfieldAspectEventResult {
   const { aspect, timeMs, timeZone = "UTC", x = 0, y = 0 } = parameters;
   const activeTimeMs = readActiveTimeMs(timeMs);
-  const day = new Date(activeTimeMs).toISOString().slice(0, 10);
+  const day = formatCalendarDay(activeTimeMs, timeZone);
 
   // 🪝 Hooks
+  const loadedEvents = useSyncExternalStore(
+    subscribeSkyfieldEvents,
+    getSkyfieldEvents,
+    getEmptySkyfieldEvents,
+  );
   const [loadedDay, setLoadedDay] = useState<string | undefined>(() =>
     DAY_ASPECT_EVENTS_CACHE.has(day) ? day : undefined,
   );
 
   // 🏗 Setup
-  const event =
-    aspect === undefined
-      ? undefined
-      : (matchAspectEvent(
-          DAY_ASPECT_EVENTS_CACHE.get(day) ?? [],
-          aspect,
-          activeTimeMs,
-        ) ?? buildFallbackAspectEvent(aspect, activeTimeMs, timeZone));
+  const matchedFromStore = useMemo(
+    () =>
+      aspect === undefined
+        ? undefined
+        : matchAspectEvent(loadedEvents, aspect, activeTimeMs),
+    [activeTimeMs, aspect, loadedEvents],
+  );
+  const event = useMemo(
+    () =>
+      aspect === undefined
+        ? undefined
+        : (matchedFromStore ??
+          matchAspectEvent(
+            loadedDay === day ? (DAY_ASPECT_EVENTS_CACHE.get(day) ?? []) : [],
+            aspect,
+            activeTimeMs,
+          ) ??
+          buildFallbackAspectEvent(aspect, activeTimeMs, timeZone)),
+    [activeTimeMs, aspect, day, loadedDay, matchedFromStore, timeZone],
+  );
   const position = clampCardPosition(x, y);
 
   // 💪 Handlers
@@ -49,9 +76,14 @@ export function useSkyfieldAspectEvent(
   useEffect(() => {
     let cancelled = false;
 
-    if (aspect !== undefined && !DAY_ASPECT_EVENTS_CACHE.has(day)) {
-      void readDayAspectEvents(day).then(() => {
-        if (!cancelled) {
+    if (
+      aspect !== undefined &&
+      matchedFromStore === undefined &&
+      !DAY_ASPECT_EVENTS_CACHE.has(day) &&
+      !isDayInRetryCooldown(day)
+    ) {
+      void readDayAspectEvents(day).then((ok) => {
+        if (!cancelled && ok) {
           setLoadedDay(day);
         }
       });
@@ -60,7 +92,7 @@ export function useSkyfieldAspectEvent(
     return () => {
       cancelled = true;
     };
-  }, [aspect, day, loadedDay]);
+  }, [aspect, day, loadedDay, matchedFromStore]);
 
   // 🎁 Result
   return { event, position };
@@ -93,17 +125,6 @@ function buildFallbackAspectEvent(
   };
 }
 
-/** Clamps a floating card's top-left corner inside the current viewport. */
-function clampCardPosition(
-  x: number,
-  y: number,
-): { left: number; top: number } {
-  return {
-    left: Math.min(x + 14, (globalThis.innerWidth || 1280) - 310),
-    top: Math.min(y + 14, (globalThis.innerHeight || 800) - 220),
-  };
-}
-
 /** Distance in milliseconds from `timeMs` to `[start, end]`, or 0 when inside the window. */
 function distanceToWindow(
   event: Readonly<CalendarEventRecord>,
@@ -119,10 +140,24 @@ function distanceToWindow(
   return timeMs > end ? timeMs - end : 0;
 }
 
-/** Whether a tag list includes any tag beneath the `Aspect` root. */
-function hasAspectTag(tags: readonly { path: string }[]): boolean {
+/** Formats `timeMs` as `YYYY-MM-DD` in `timeZone`, falling back to UTC on invalid zones. */
+function formatCalendarDay(timeMs: number, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone,
+      year: "numeric",
+    }).format(new Date(timeMs));
+  } catch {
+    return new Date(timeMs).toISOString().slice(0, 10);
+  }
+}
+
+/** Whether a tag list includes any `Aspect /` or `Eclipse /` tag. */
+function hasAspectOrEclipseTag(tags: readonly { path: string }[]): boolean {
   for (const tag of tags) {
-    if (tag.path.startsWith("Aspect /")) {
+    if (tag.path.startsWith("Aspect /") || tag.path.startsWith("Eclipse /")) {
       return true;
     }
   }
@@ -130,13 +165,14 @@ function hasAspectTag(tags: readonly { path: string }[]): boolean {
   return false;
 }
 
-/** Collects body slugs and whether `aspectSlug` is present in an event's tags. */
+/** Collects body slugs and whether the hovered aspect/compound/eclipse tag is present. */
 function inspectEventTags(
   tags: readonly { name: string; path: string }[],
-  aspectSlug: string,
-): { bodies: Set<string>; matchesAspect: boolean } {
+  aspect: Readonly<SkyfieldHoveredAspect>,
+): { bodies: Set<string>; matchesTarget: boolean } {
   const bodies = new Set<string>();
-  let matchesAspect = false;
+  const targetSlug = aspect.compoundSlug ?? aspect.aspectSlug;
+  let matchesTarget = false;
 
   for (const tag of tags) {
     const slug = tag.name
@@ -146,15 +182,28 @@ function inspectEventTags(
 
     if (tag.path.startsWith("Body /")) {
       bodies.add(slug);
-    } else if (tag.path.startsWith("Aspect /") && slug === aspectSlug) {
-      matchesAspect = true;
+    } else if (
+      (tag.path.startsWith("Aspect /") || tag.path.startsWith("Eclipse /")) &&
+      (slug === targetSlug || tag.path.toLowerCase().includes(targetSlug))
+    ) {
+      matchesTarget = true;
     }
   }
 
-  return { bodies, matchesAspect };
+  return { bodies, matchesTarget };
 }
 
-/** Picks the best matching database aspect event active at `activeTimeMs`. */
+/** Whether a day fetch recently errored and is still within retry cooldown. */
+function isDayInRetryCooldown(day: string): boolean {
+  const failedAt = FAILED_DAY_READS.get(day);
+
+  return (
+    failedAt !== undefined &&
+    Date.now() - failedAt < FAILED_DAY_RETRY_MILLISECONDS
+  );
+}
+
+/** Picks the best matching database aspect or eclipse event active at `activeTimeMs`. */
 function matchAspectEvent(
   events: readonly CalendarEventRecord[],
   aspect: Readonly<SkyfieldHoveredAspect>,
@@ -164,6 +213,10 @@ function matchAspectEvent(
   let bestScore = Number.POSITIVE_INFINITY;
 
   for (const candidate of events) {
+    if (aspect.eventId !== undefined && candidate.id === aspect.eventId) {
+      return candidate;
+    }
+
     const score = scoreAspectEvent(candidate, aspect, activeTimeMs);
 
     if (score < bestScore) {
@@ -180,31 +233,28 @@ function readActiveTimeMs(timeMs: number | undefined): number {
   return timeMs !== undefined && timeMs > 0 ? timeMs : Date.now();
 }
 
-/** Looks up display name and glyph for a skyfield body slug. */
+/** Looks up display name and canonical symbol for a skyfield body slug. */
 function readBodyInfo(slug: string): { glyph: string; name: string } {
   for (const entry of SKYFIELD_BODIES) {
     if (entry.slug === slug) {
-      return { glyph: entry.glyph, name: entry.name };
+      return {
+        glyph: SKYFIELD_BODY_EMOJIS[slug] ?? entry.glyph,
+        name: entry.name,
+      };
     }
   }
 
   return { glyph: "", name: slug };
 }
 
-/** Fetches and caches all aspect events intersecting one UTC calendar day. */
-async function readDayAspectEvents(
-  day: string,
-): Promise<CalendarEventRecord[]> {
-  const cached = DAY_ASPECT_EVENTS_CACHE.get(day);
-
-  if (cached !== undefined) {
-    return cached;
-  }
-
+/** Fetches and LRU-caches aspect & eclipse events intersecting one calendar day via `calendarEvents`. */
+async function readDayAspectEvents(day: string): Promise<boolean> {
   const pending = IN_FLIGHT_DAY_READS.get(day);
 
   if (pending !== undefined) {
-    return pending;
+    await pending;
+
+    return DAY_ASPECT_EVENTS_CACHE.has(day);
   }
 
   const request = (async (): Promise<CalendarEventRecord[]> => {
@@ -213,12 +263,15 @@ async function readDayAspectEvents(
         days: [day, day],
         page: { limit: 500, page: 1 },
       });
-      const records = events.filter((item) => hasAspectTag(item.tags));
+      const records = events.filter((item) => hasAspectOrEclipseTag(item.tags));
 
-      DAY_ASPECT_EVENTS_CACHE.set(day, records);
+      FAILED_DAY_READS.delete(day);
+      storeDayCacheEntry(day, records);
 
       return records;
     } catch {
+      FAILED_DAY_READS.set(day, Date.now());
+
       return [];
     } finally {
       IN_FLIGHT_DAY_READS.delete(day);
@@ -226,25 +279,30 @@ async function readDayAspectEvents(
   })();
 
   IN_FLIGHT_DAY_READS.set(day, request);
+  await request;
 
-  return request;
+  return DAY_ASPECT_EVENTS_CACHE.has(day);
 }
 
-/** Evaluates whether a candidate event matches the hovered bodies and aspect, returning its score. */
+/** Evaluates whether a candidate event matches the hovered bodies and aspect/eclipse, returning its score. */
 function scoreAspectEvent(
   candidate: Readonly<CalendarEventRecord>,
   aspect: Readonly<SkyfieldHoveredAspect>,
   activeTimeMs: number,
 ): number {
-  const { bodies, matchesAspect } = inspectEventTags(
-    candidate.tags,
-    aspect.aspectSlug,
-  );
+  const { bodies, matchesTarget } = inspectEventTags(candidate.tags, aspect);
+
+  if (!matchesTarget) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  const hasBodies =
+    bodies.has(aspect.bodyASlug) && bodies.has(aspect.bodyBSlug);
 
   if (
-    !matchesAspect ||
-    !bodies.has(aspect.bodyASlug) ||
-    !bodies.has(aspect.bodyBSlug)
+    !hasBodies &&
+    aspect.aspectSlug !== "solar" &&
+    aspect.aspectSlug !== "lunar"
   ) {
     return Number.POSITIVE_INFINITY;
   }
@@ -253,4 +311,17 @@ function scoreAspectEvent(
     distanceToWindow(candidate, activeTimeMs) +
     (bodies.size === 2 ? 0 : 1_000_000)
   );
+}
+
+/** Writes one day's events into the bounded LRU cache. */
+function storeDayCacheEntry(day: string, records: CalendarEventRecord[]): void {
+  if (DAY_ASPECT_EVENTS_CACHE.size >= MAXIMUM_CACHED_ASPECT_DAYS) {
+    const oldest = DAY_ASPECT_EVENTS_CACHE.keys().next().value;
+
+    if (oldest !== undefined) {
+      DAY_ASPECT_EVENTS_CACHE.delete(oldest);
+    }
+  }
+
+  DAY_ASPECT_EVENTS_CACHE.set(day, records);
 }

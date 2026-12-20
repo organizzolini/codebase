@@ -70,6 +70,22 @@ describe(useSkyfieldFocus, () => {
               ],
             },
             {
+              designation: "Cru",
+              edgeCount: 1,
+              isZodiac: false,
+              name: "Crux",
+              starCount: 1,
+              stars: [
+                {
+                  colorIndex: -0.2,
+                  declinationDegrees: -63,
+                  hipparcosNumber: 60_718,
+                  magnitude: 0.8,
+                  rightAscensionHours: 12.4,
+                },
+              ],
+            },
+            {
               designation: "Oct",
               edgeCount: 0,
               isZodiac: false,
@@ -90,6 +106,17 @@ describe(useSkyfieldFocus, () => {
       "Constellations",
       "Stars",
     ]);
+
+    // South-polar constellations (e.g. Crux) appear under Constellations → Other
+    const southPolarGroup = menu.items
+      .find((item) => item.label === "Constellations")
+      ?.children?.[1]?.children?.find(
+        (group) => group.value === "branch:focus-constellations-south-polar",
+      );
+
+    expect(
+      southPolarGroup?.children?.some((item) => item.label === "Crux"),
+    ).toBe(true);
 
     menu.onValueChange(["focus:ecliptic"]);
 

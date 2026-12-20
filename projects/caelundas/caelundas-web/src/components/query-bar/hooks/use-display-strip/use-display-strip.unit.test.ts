@@ -370,7 +370,9 @@ describe(useDisplayStrip, () => {
         "branch:display-stars",
       );
 
-      expect(result.current.facets).toStrictEqual([]);
+      expect(result.current.facets).toStrictEqual([
+        expect.objectContaining({ key: "display", label: "Glyphs" }),
+      ]);
       expect(starBranch?.children?.map((item) => item.value)).not.toContain(
         "skyfield.pixelsPerSecond",
       );

@@ -5,13 +5,18 @@ import {
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
-} from "../use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
+} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 
 import {
+  computeUprightSuffix,
   findSkyfieldGroups,
   parseCameraMetrics,
+  readBodyTargets,
+  resetMotionState,
   sampleAndApplyPlaybackFrame,
   shouldLockSidereal,
+  updateAspectElements,
+  updateUprightMarkers,
 } from "./skyfield-camera.utilities";
 
 import type { SkyfieldMotionState } from "./use-skyfield-camera.types";
@@ -69,6 +74,23 @@ describe("skyfield-camera.utilities", () => {
       width: 1000,
     });
     expect(findSkyfieldGroups(null)).toBeUndefined();
+
+    const invalidSvg = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg",
+    );
+    const invalidCamera = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "g",
+    );
+    const invalidSpin = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "g",
+    );
+
+    expect(
+      parseCameraMetrics(invalidSvg, invalidCamera, invalidSpin),
+    ).toBeUndefined();
   });
 
   it("locks sidereal rotation during playback and same-range pauses, and handles empty or missing aspect layers", () => {
@@ -136,5 +158,101 @@ describe("skyfield-camera.utilities", () => {
 
     expect(sampleAndApplyPlaybackFrame(container, motion)).toBe(true);
     expect(container.querySelector('[data-layer="aspects"]')).toBeNull();
+  });
+
+  it("updates aspect polylines and midpoint glyphs while skipping missing endpoints", () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    svg.innerHTML =
+      '<g data-skyfield-spin="">' +
+      '<polyline data-body-a="sun" data-body-b="moon" points="0,0 1,1"></polyline>' +
+      '<text data-body-a="sun" data-body-b="moon"></text>' +
+      '<polyline data-body-a="sun" data-body-b="missing" points="9,9 8,8"></polyline>' +
+      "</g>";
+
+    const spin = svg.querySelector<SVGElement>("[data-skyfield-spin]");
+
+    if (spin === null) {
+      throw new Error("missing spin group");
+    }
+
+    updateAspectElements(
+      spin,
+      new Map([
+        ["moon", { x: 30, y: 40 }],
+        ["sun", { x: 10, y: 20 }],
+      ]),
+      "rotate(15)",
+    );
+
+    expect(
+      spin
+        .querySelector('polyline[data-body-b="moon"]')
+        ?.getAttribute("points"),
+    ).toBe("10.0,20.0 30.0,40.0");
+    expect(spin.querySelector("text")?.getAttribute("transform")).toBe(
+      "translate(20.0 30.0) rotate(15)",
+    );
+    expect(
+      spin
+        .querySelector('polyline[data-body-b="missing"]')
+        ?.getAttribute("points"),
+    ).toBe("9,9 8,8");
+  });
+
+  it("computes upright suffixes, reads body targets, updates upright markers, and resets motion state", () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    svg.innerHTML =
+      '<g data-skyfield-spin="" data-skyfield-lst="bad">' +
+      '<g data-skyfield-upright="" data-body="sun" data-x="10" data-y="20"></g>' +
+      '<g data-skyfield-upright="" data-body="moon"></g>' +
+      '<g data-skyfield-upright="" data-x="5" data-y="6"></g>' +
+      "</g>";
+
+    const spin = svg.querySelector<SVGElement>("[data-skyfield-spin]");
+
+    if (spin === null) {
+      throw new Error("missing spin group");
+    }
+
+    const motion = createMotionState();
+
+    motion.currentSidereal = undefined;
+
+    expect(computeUprightSuffix(spin, motion)).toContain("rotate(0.000)");
+
+    spin.dataset["skyfieldLst"] = "45";
+
+    expect(computeUprightSuffix(spin, motion)).toContain("rotate(45.000)");
+
+    delete spin.dataset["skyfieldLst"];
+
+    expect(computeUprightSuffix(spin, motion)).toContain("rotate(0.000)");
+
+    motion.currentSidereal = 90;
+
+    expect(computeUprightSuffix(spin, motion)).toContain("rotate(90.000)");
+    expect(readBodyTargets(spin).get("sun")).toStrictEqual({ x: 10, y: 20 });
+
+    updateUprightMarkers(
+      spin,
+      new Map([["sun", { x: 12, y: 24 }]]),
+      "rotate(0) scale(1)",
+    );
+
+    expect(
+      spin.querySelector<SVGElement>('[data-body="sun"]')?.dataset["liveX"],
+    ).toBe("12.0");
+    expect(
+      spin
+        .querySelector<SVGElement>('[data-body="moon"]')
+        ?.getAttribute("transform"),
+    ).toBeNull();
+
+    resetMotionState(motion);
+
+    expect(motion.initialized).toBe(false);
+    expect(motion.currentBodies.size).toBe(0);
   });
 });

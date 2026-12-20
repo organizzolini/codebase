@@ -1,5 +1,10 @@
+import { useContext } from "react";
+
+import { CalendarSymbolsContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { EventGlyphs } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
 import { EventCard } from "../../../../../../../layouts/components/event-card/event-card";
-import { formatSkyfieldHoverCard } from "../../../../hooks/use-skyfield/skyfield-details.utilities";
+import { splitEventLabelSymbols } from "../../../../hooks/use-skyfield-camera/skyfield-symbols.utilities";
+import { formatSkyfieldHoverCard } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { useSkyfieldAspectEvent } from "./hooks/use-skyfield-aspect-event/use-skyfield-aspect-event";
 
@@ -51,6 +56,7 @@ export function SkyfieldHoverCard(
   } = properties;
 
   // 🪝 Hooks
+  const symbols = useContext(CalendarSymbolsContext);
   const { event: aspectEvent, position: aspectPosition } =
     useSkyfieldAspectEvent({ aspect, timeMs, timeZone, x, y });
 
@@ -98,22 +104,46 @@ export function SkyfieldHoverCard(
         />
       )}
       <div className="bg-popover text-popover-foreground border-border flex max-w-xs flex-col items-start gap-1 rounded-md border px-3 py-2 text-xs shadow-md">
-        <div className="flex items-center gap-1.5">
-          <span
-            className="text-base leading-none empty:hidden"
-            style={{ color: card.glyphColor }}
-          >
-            {card.glyph}
-          </span>
-          <span className="text-sm font-medium">{card.title}</span>
-          {card.tags.map((tag) => (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {card.glyph === undefined ? null : (
             <span
-              key={tag}
-              className="bg-secondary text-secondary-foreground rounded px-1.5 py-0.5 font-mono text-[10px]"
+              className="inline-flex items-center gap-0.5 text-base leading-none"
+              data-testid="skyfield-hover-card-symbol"
+              style={{ color: card.glyphColor }}
             >
-              {tag}
+              {symbols === "glyphs" ? (
+                <EventGlyphs
+                  className="inline-flex items-center gap-0.5"
+                  glyphs={card.glyph}
+                  name={card.title}
+                />
+              ) : (
+                card.glyph
+              )}
             </span>
-          ))}
+          )}
+          <span className="text-sm font-medium">{card.title}</span>
+          {card.tags.map((tag) => {
+            const { label, symbols: tagSymbols } = splitEventLabelSymbols(tag);
+
+            return (
+              <span
+                key={tag}
+                className="bg-secondary text-secondary-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px]"
+              >
+                {tagSymbols === "" ? null : symbols === "glyphs" ? (
+                  <EventGlyphs
+                    className="inline-flex items-center gap-0.5 text-[1.2em] leading-none"
+                    glyphs={tagSymbols}
+                    name={label}
+                  />
+                ) : (
+                  <span>{tagSymbols}</span>
+                )}
+                <span>{label}</span>
+              </span>
+            );
+          })}
         </div>
         <span className="opacity-80">{card.lineOne}</span>
         <span className="opacity-70 empty:hidden">{card.lineTwo}</span>

@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
-import { findToggledLeaf } from "../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
+import { findToggledLeaf } from "../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { isComparable } from "../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { useGroupQuery } from "../../components/group-strip/hooks/use-group-query/use-group-query";
@@ -49,8 +49,11 @@ export function useDisplayStrip(
   const { onChange, value: linked } = useDisplayQuery();
   const { onChange: onLayoutChange, value: layoutValue } = useLayoutQuery();
   const { value: levels } = useGroupQuery([], { layout });
-  const sky = useDisplaySky(layout === "skyfield");
-  const { display: skyfieldDisplay } = useSkyfieldDisplay({ sky });
+  const sky = useDisplaySky();
+  const { display: skyfieldDisplay } = useSkyfieldDisplay({
+    enabled: layout === "skyfield",
+    sky,
+  });
 
   // 🏗 Setup
 

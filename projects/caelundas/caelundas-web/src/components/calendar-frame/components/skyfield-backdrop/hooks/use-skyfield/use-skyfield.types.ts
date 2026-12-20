@@ -1,19 +1,16 @@
 // 🏷️ Types
 
 import type { SkyfieldInput } from "../../../../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 
-/** Settings the API draws from, plus pause state and filter slugs. */
+/** Settings the API draws from, plus pause, date, and filter. */
 export type SkyfieldDrawing = Omit<
   SkyfieldOverrides,
   "constellationCards" | "skyOpacity" | "starCards"
 > & {
-  /** Planetary aspect slugs resolved from the Filter strip. */
-  aspects?: readonly string[] | undefined;
-  /** Celestial body slugs resolved from the Filter strip. */
-  bodies?: readonly string[] | undefined;
+  /** Calendar filter used client-side to scan loaded `calendarEvents`. */
+  filter?: EventFilterQuery | undefined;
   paused: boolean;
-  /** Zodiac sign slugs resolved from the Filter strip. */
-  signs?: readonly string[] | undefined;
   /** Optional `YYYY-MM-DD` start date from the Filter date range. */
   skyDate?: string | undefined;
 };
@@ -67,15 +64,16 @@ export interface SkyfieldOverrides {
 /** One queued GraphQL skyfield fetch (full SVG commit or lightweight playback keyframe). */
 export interface SkyfieldQueueItem {
   commitSvg: boolean;
+  generation: number;
   includeDetails: boolean;
   input: SkyfieldInput;
   timeMs: number | undefined;
 }
 
-/** Mutable fetch queue and cache state owned by `useSkyfield`. */
+/** Mutable fetch queue and generation state owned by `useSkyfield`. */
 export interface SkyfieldRequestState {
   baseKey: string;
-  fetchedTimes: Set<number>;
+  generation: number;
   inFlight: boolean;
   lastCommittedTime: string | undefined;
   mounted: boolean;

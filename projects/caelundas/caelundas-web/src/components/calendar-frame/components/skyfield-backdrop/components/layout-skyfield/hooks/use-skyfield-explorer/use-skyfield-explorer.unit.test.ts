@@ -13,7 +13,7 @@ import { createSearchWrapper } from "../../../../../../../../../testing/render-w
 import {
   publishSkyfieldDetails,
   subscribeLiveSkyfieldCamera,
-} from "../../../../hooks/use-skyfield/skyfield-details.utilities";
+} from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { useSkyfieldExplorer } from "./use-skyfield-explorer";
 
@@ -225,5 +225,124 @@ describe(useSkyfieldExplorer, () => {
       expect(getSearch()["skyfield.vFov"]).toBeDefined();
       expect(getSearch()["skyfield.lon"]).toBeDefined();
     });
+
+    // Zero-delta wheel from default coordinates clears all three URL parameters to undefined
+    const defaults = await createSearchWrapper({ layout: "skyfield" });
+
+    vi.useFakeTimers();
+
+    const defaultView = render(createElement(ExplorerHost), {
+      wrapper: defaults.wrapper,
+    });
+    const defaultSurface = defaultView.getAllByTestId("explorer-host").at(-1);
+
+    if (defaultSurface !== undefined) {
+      Object.defineProperty(defaultSurface, "clientHeight", { value: 900 });
+
+      await act(async () => {
+        fireEvent.wheel(defaultSurface, { deltaX: 0, deltaY: 0 });
+        vi.advanceTimersByTime(200);
+        await Promise.resolve();
+      });
+    }
+
+    vi.useRealTimers();
+
+    expect(defaults.getSearch()["skyfield.altBottom"]).toBeUndefined();
+    expect(defaults.getSearch()["skyfield.lon"]).toBeUndefined();
+    expect(defaults.getSearch()["skyfield.vFov"]).toBeUndefined();
+  });
+
+  it("reverses horizontal rotation direction above versus below Polaris for both wheel and drag", async () => {
+    const { wrapper } = await createSearchWrapper({
+      layout: "skyfield",
+      "skyfield.altBottom": 45,
+      "skyfield.lon": 0,
+      "skyfield.vFov": 450,
+    });
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    svg.innerHTML = '<g data-skyfield-spin="" data-skyfield-lst="0"></g>';
+    document.body.append(svg);
+
+    const spin = svg.querySelector("[data-skyfield-spin]");
+
+    if (spin !== null) {
+      Object.defineProperty(spin, "getScreenCTM", {
+        configurable: true,
+        value: () =>
+          ({
+            a: 1,
+            b: 0,
+            c: 0,
+            d: 1,
+            e: 500,
+            f: 400,
+          }) as unknown as DOMMatrix,
+      });
+      Object.defineProperty(globalThis, "SVGGraphicsElement", {
+        configurable: true,
+        value: SVGElement,
+      });
+    }
+
+    const poses: { longitudeDegrees: number }[] = [];
+    const unsubscribe = subscribeLiveSkyfieldCamera((pose) => {
+      poses.push({ longitudeDegrees: pose.longitudeDegrees });
+    });
+
+    render(createElement(ExplorerHost), { wrapper });
+
+    const surface = screen.getByTestId("explorer-host");
+
+    Object.defineProperty(surface, "clientHeight", { value: 900 });
+
+    // Scroll right below Polaris (y = 500 > poleY = 400) decreases longitude
+    act(() => {
+      fireEvent.wheel(surface, { clientY: 500, deltaX: 40, deltaY: 0 });
+    });
+
+    const afterScrollBelow = poses.at(-1)?.longitudeDegrees ?? 0;
+
+    expect(afterScrollBelow).toBeLessThan(0);
+
+    // Same scroll right above Polaris (y = 300 < poleY = 400) reverses direction and restores longitude
+    act(() => {
+      fireEvent.wheel(surface, { clientY: 300, deltaX: 40, deltaY: 0 });
+    });
+
+    expect(poses.at(-1)?.longitudeDegrees).toBeCloseTo(0, 3);
+
+    // Drag right above Polaris decreases longitude (rotating top stars to the right)
+    act(() => {
+      fireEvent.pointerDown(surface, {
+        button: 0,
+        clientX: 400,
+        clientY: 250,
+        pointerId: 1,
+      });
+      fireEvent.pointerMove(surface, {
+        button: 0,
+        clientX: 440,
+        clientY: 250,
+        pointerId: 1,
+      });
+    });
+
+    expect(poses.at(-1)?.longitudeDegrees).toBeLessThan(0);
+
+    // Drag right below Polaris increases longitude (rotating bottom stars to the right)
+    act(() => {
+      fireEvent.pointerMove(surface, {
+        button: 0,
+        clientX: 480,
+        clientY: 550,
+        pointerId: 1,
+      });
+    });
+
+    expect(poses.at(-1)?.longitudeDegrees).toBeCloseTo(0, 3);
+
+    unsubscribe();
   });
 });

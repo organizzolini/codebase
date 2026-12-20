@@ -121,6 +121,8 @@ export type SkyfieldInput = {
   time?: string | null | undefined;
   /** Degrees of altitude shown, up to 90. Defaults to 90. */
   verticalFieldOfViewDegrees?: number | null | undefined;
+  /** Wheel of the Year pie divisions to draw along the ecliptic (quarters, eighths, hexadecans, helios, or active season slug). */
+  wheel?: Array<string> | null | undefined;
   /** Pixel width of the area the SVG fills. */
   width: number;
 };

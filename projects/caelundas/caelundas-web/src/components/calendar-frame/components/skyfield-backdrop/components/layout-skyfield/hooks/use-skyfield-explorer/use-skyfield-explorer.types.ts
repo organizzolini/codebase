@@ -14,6 +14,8 @@ export interface SkyfieldHoveredAspect {
   aspectSlug: string;
   bodyASlug: string;
   bodyBSlug: string;
+  compoundSlug?: string | undefined;
+  eventId?: string | undefined;
 }
 
 /** One star hovered on the interactive skyfield. */

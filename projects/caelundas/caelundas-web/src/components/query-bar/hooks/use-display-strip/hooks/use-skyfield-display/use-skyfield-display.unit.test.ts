@@ -7,21 +7,36 @@ import { useDisplaySky } from "../use-display-sky/use-display-sky";
 
 import { useSkyfieldDisplay } from "./use-skyfield-display";
 
+import type { QueryMenuButtonsInput } from "../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
+
 describe(useSkyfieldDisplay, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
     const { result } = renderHook(
-      () => useSkyfieldDisplay({ sky: useDisplaySky(true) }),
+      () => useSkyfieldDisplay({ sky: useDisplaySky() }),
       { wrapper },
     );
 
     expect(result.current).toStrictEqual({
       display: expect.objectContaining({
-        facets: [],
-        names: [],
+        facets: [
+          expect.objectContaining({
+            key: "display",
+            label: "Glyphs",
+          }),
+        ],
+        names: ["Glyphs"],
         title: "Display",
       }) as unknown,
     });
+
+    const disabled = renderHook(
+      () => useSkyfieldDisplay({ enabled: false, sky: useDisplaySky() }),
+      { wrapper },
+    );
+
+    expect(disabled.result.current.display.menu.items).toStrictEqual([]);
+    expect(disabled.result.current.display.menu.value).toStrictEqual([]);
   });
 
   it("folds Stars, Constellations, Ecliptic, Info cards, and styling into Skyfield Display without a Zodiac folder", async () => {
@@ -29,13 +44,14 @@ describe(useSkyfieldDisplay, () => {
       layout: "skyfield",
     });
     const { result } = renderHook(
-      () => useSkyfieldDisplay({ sky: useDisplaySky(true) }),
+      () => useSkyfieldDisplay({ sky: useDisplaySky() }),
       { wrapper },
     );
 
     expect(
       result.current.display.menu.items.map((item) => item.label),
     ).toStrictEqual([
+      "Symbols",
       "Stars",
       "Constellations",
       "Ecliptic",
@@ -43,6 +59,37 @@ describe(useSkyfieldDisplay, () => {
       "Constellation lines",
       "Sky colors",
     ]);
+
+    const readSymbolsInput = (): QueryMenuButtonsInput => {
+      const input = result.current.display.menu.inputs?.["symbols"];
+
+      if (input?.kind !== "buttons") {
+        throw new Error("Expected symbols buttons input");
+      }
+
+      return input;
+    };
+
+    expect(readSymbolsInput()).toMatchObject({
+      kind: "buttons",
+      value: "glyphs",
+    });
+
+    await act(async () => {
+      readSymbolsInput().onValueChange("emojis");
+      await Promise.resolve();
+    });
+
+    expect(getSearch()["layout.symbols"]).toBe("emojis");
+    expect(result.current.display.names).toStrictEqual(["Emojis"]);
+
+    await act(async () => {
+      readSymbolsInput().onValueChange("glyphs");
+      await Promise.resolve();
+    });
+
+    expect(getSearch()["layout.symbols"]).toBeUndefined();
+    expect(result.current.display.names).toStrictEqual(["Glyphs"]);
 
     // Toggle Stars off, then back on
     await act(async () => {
@@ -115,13 +162,15 @@ describe(useSkyfieldDisplay, () => {
 
     await act(async () => {
       result.current.display.menu.onValueChange([
+        "constellation:Boötes",
         "constellation:Ursa Major",
         ...nonConstellations,
       ]);
       await Promise.resolve();
     });
 
-    expect(getSearch()["skyfield.constellations"]).toBe("ursa_major");
+    expect(getSearch()["skyfield.constellations"]).toBe("bootes,ursa_major");
+    expect(result.current.display.menu.value).toContain("constellation:Boötes");
 
     await act(async () => {
       result.current.display.menu.onValueChange([

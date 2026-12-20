@@ -19,30 +19,28 @@ import {
   setSkyfieldPlaybackSpeed,
   toggleSkyfieldPlayback,
   toggleSkyfieldPlaybackLoop,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   clampNumber,
   roundAngle,
   wrapLongitude,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
-import {
-  DEFAULT_OPTIONS,
-  SKYFIELD_PLAYBACK_SPEEDS,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-import { ANGLE_SLIDERS } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
-import { DISPLAY_DESCRIPTIONS } from "../../../../../../hooks/use-display-strip/use-display-strip.constants";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   ALTITUDE_STEP_FRACTION,
+  DEFAULT_OPTIONS,
   LONGITUDE_STEP_FRACTION,
   MAXIMUM_ALTITUDE_OFFSET_DEGREES,
   MAXIMUM_FIELD_OF_VIEW_DEGREES,
   MINIMUM_ALTITUDE_OFFSET_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
-  SKYFIELD_STRIP_PLACEHOLDERS,
+  SKYFIELD_PLAYBACK_SPEEDS,
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
   ZOOM_STEP_FACTOR,
-} from "../../use-skyfield-strips.constants";
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { ANGLE_SLIDERS } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
+import { DISPLAY_DESCRIPTIONS } from "../../../../../../hooks/use-display-strip/use-display-strip.constants";
+import { SKYFIELD_STRIP_PLACEHOLDERS } from "../../use-skyfield-strips.constants";
 
 import type { SkyfieldPlaybackState } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { QueryMenuInput } from "../../../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
@@ -68,10 +66,12 @@ export function useSkyfieldNavigation(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const playbackStrip = buildPlaybackStrip(parameters.playback);
-  const altitude = buildAltitudeStrip(parameters);
-  const longitude = buildLongitudeStrip(parameters);
-  const zoom = buildZoomStrip(parameters);
+  const inputs = parameters.inputs ?? buildAngleSliderInputs(parameters);
+  const resolved = { ...parameters, inputs };
+  const playbackStrip = buildPlaybackStrip(resolved.playback);
+  const altitude = buildAltitudeStrip(resolved);
+  const longitude = buildLongitudeStrip(resolved);
+  const zoom = buildZoomStrip(resolved);
 
   // 💪 Handlers
 
@@ -85,7 +85,11 @@ export function useSkyfieldNavigation(
 
 /** Builds the Altitude stepper strip and center-pole preset menu. */
 function buildAltitudeStrip(
-  context: Readonly<UseSkyfieldNavigationParameters>,
+  context: Readonly<
+    UseSkyfieldNavigationParameters & {
+      inputs: Readonly<Record<string, QueryMenuInput>>;
+    }
+  >,
 ): QueryStripModel {
   const { centerAltitude, change, controls, inputs, settings } = context;
   const step = Math.max(
@@ -151,9 +155,36 @@ function buildAltitudeStrip(
   });
 }
 
+/** Builds slider menu inputs for the Altitude, Longitude, and Zoom controls without calling `useDisplaySky`. */
+function buildAngleSliderInputs(
+  context: Readonly<UseSkyfieldNavigationParameters>,
+): Record<string, QueryMenuInput> {
+  const inputs: Record<string, QueryMenuInput> = {};
+
+  for (const slider of ANGLE_SLIDERS) {
+    inputs[slider.key] = {
+      kind: "slider",
+      maximum: slider.maximum,
+      minimum: slider.minimum,
+      onValueChange: (next) => {
+        context.change(context.controls.toSkyParameterChange(slider.key, next));
+      },
+      step: slider.step,
+      unit: slider.unit,
+      value: context.settings[slider.field],
+    };
+  }
+
+  return inputs;
+}
+
 /** Builds the Longitude stepper strip and slider menu. */
 function buildLongitudeStrip(
-  context: Readonly<UseSkyfieldNavigationParameters>,
+  context: Readonly<
+    UseSkyfieldNavigationParameters & {
+      inputs: Readonly<Record<string, QueryMenuInput>>;
+    }
+  >,
 ): QueryStripModel {
   const { change, controls, inputs, settings } = context;
   const step = Math.max(
@@ -196,7 +227,7 @@ function buildLongitudeStrip(
   });
 }
 
-/** Builds the Play/Pause stepper strip with speed radios, loop toggle, and reset action. */
+/** Builds the Play/Pause stepper strip with speed radios and loop toggle. */
 function buildPlaybackStrip(
   playback: Readonly<SkyfieldPlaybackState>,
 ): QueryStripModel {
@@ -218,23 +249,15 @@ function buildPlaybackStrip(
       })),
       {
         description: "Restart from the range start when reaching the end.",
-        label: "Loop range",
+        label: "Loop",
         value: "playback:loop",
-      },
-      {
-        data: { action: true },
-        description: "Jump back to the start of the selected date range.",
-        label: "Reset to start",
-        value: "playback:reset",
       },
     ],
     multiple: true,
     onValueChange: (next) => {
       const added = next.find((item) => !currentValue.includes(item));
 
-      if (added === "playback:reset") {
-        resetSkyfieldPlayback();
-      } else if (added?.startsWith(speedPrefix) === true) {
+      if (added?.startsWith(speedPrefix) === true) {
         const pickedSpeed = SKYFIELD_PLAYBACK_SPEEDS.find(
           (entry) => entry.value === added.slice(speedPrefix.length),
         )?.value;
@@ -317,7 +340,11 @@ function buildStepperStrip(
 
 /** Builds the Zoom stepper strip and whole-ecliptic/default preset menu. */
 function buildZoomStrip(
-  context: Readonly<UseSkyfieldNavigationParameters>,
+  context: Readonly<
+    UseSkyfieldNavigationParameters & {
+      inputs: Readonly<Record<string, QueryMenuInput>>;
+    }
+  >,
 ): QueryStripModel {
   const { change, controls, inputs, settings } = context;
   const stepZoom = (factor: number): void => {
@@ -330,11 +357,42 @@ function buildZoomStrip(
     change(controls.toSkyParameterChange("skyfield.vFov", next));
   };
 
+  const centerPole = controls.toSkyParameterChange(
+    "skyfield.altBottom",
+    WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
+  );
+  const presets: Readonly<Record<string, Record<string, unknown>>> = {
+    "preset:default": {
+      "skyfield.altBottom": undefined,
+      "skyfield.vFov": undefined,
+    },
+    "preset:ecliptic": {
+      ...centerPole,
+      ...controls.toSkyParameterChange(
+        "skyfield.vFov",
+        WHOLE_ECLIPTIC_FIELD_OF_VIEW,
+      ),
+    },
+    "preset:sky": {
+      ...centerPole,
+      ...controls.toSkyParameterChange(
+        "skyfield.vFov",
+        MAXIMUM_FIELD_OF_VIEW_DEGREES,
+      ),
+    },
+  };
+
   return buildStepperStrip({
     icon: ZoomIn,
     menu: createSliderMenu({
       inputs,
       items: [
+        {
+          data: { action: true },
+          description: "Zoom out completely to show the full sky.",
+          label: "Full sky (0.2×)",
+          value: "preset:sky",
+        },
         {
           data: { action: true },
           description: "Zoom out and center Polaris to show the full ecliptic.",
@@ -350,22 +408,10 @@ function buildZoomStrip(
         ...toSliderNodes(["skyfield.vFov"]),
       ],
       onPick: (picked) => {
-        if (picked === "preset:ecliptic") {
-          change({
-            ...controls.toSkyParameterChange(
-              "skyfield.altBottom",
-              WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
-            ),
-            ...controls.toSkyParameterChange(
-              "skyfield.vFov",
-              WHOLE_ECLIPTIC_FIELD_OF_VIEW,
-            ),
-          });
-        } else if (picked === "preset:default") {
-          change({
-            "skyfield.altBottom": undefined,
-            "skyfield.vFov": undefined,
-          });
+        const next = presets[picked];
+
+        if (next !== undefined) {
+          change(next);
         }
       },
       placeholder: SKYFIELD_STRIP_PLACEHOLDERS.zoom,
@@ -422,8 +468,12 @@ function formatDegrees(value: number): string {
   return `${String(Math.round(value))}°`;
 }
 
-/** Formats a UTC epoch timestamp as `YYYY-MM-DD HH:MM`. */
+/** Formats a UTC epoch timestamp as `YYYY-MM-DD HH:MM`, or an em-dash before a range loads. */
 function formatPlaybackTimestamp(timeMs: number): string {
+  if (timeMs <= 0) {
+    return "—";
+  }
+
   return new Date(timeMs).toISOString().slice(0, 16).replace("T", " ");
 }
 

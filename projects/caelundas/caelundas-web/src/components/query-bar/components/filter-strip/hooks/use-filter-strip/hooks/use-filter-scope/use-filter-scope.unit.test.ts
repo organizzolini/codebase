@@ -66,56 +66,44 @@ describe(useFilterScope, () => {
     );
   });
 
-  it("scopes skyfield filter rules to real Sign, Body, and Aspect tag facets and strips non-skyfield rules", async () => {
+  it("offers all non-daily celestial facets in the skyfield layout while preserving the shared filter", async () => {
     const skyFacets = [
       ...FACETS,
       facet({
-        id: "root-body",
-        name: "Body",
+        id: "planetary",
+        name: "Planetary",
         values: [
           facetValue({
             count: 5,
             depth: 2,
-            id: "tag-sun",
-            name: "Sun",
-            path: "Luminary / Sun",
+            id: "planetary_direction_retrograde",
+            name: "Retrograde",
+            path: "Direction / Retrograde",
           }),
         ],
       }),
       facet({
-        id: "root-aspect",
-        name: "Aspect",
-        values: [
-          facetValue({
-            count: 5,
-            depth: 2,
-            id: "tag-major",
-            name: "Major",
-            path: "Simple / Major",
-          }),
-        ],
-      }),
-      facet({
-        id: "root-lunar",
-        name: "Lunar",
+        id: "daily",
+        name: "Daily",
         values: [
           facetValue({
             count: 2,
-            depth: 1,
-            id: "tag-full-moon",
-            name: "Full Moon",
-            path: "Full Moon",
+            depth: 2,
+            id: "daily_solar_rise",
+            name: "Rise",
+            path: "Solar / Rise",
           }),
         ],
       }),
     ];
+    const sharedFilter = filterGroup(
+      "and",
+      fieldRule("tag:planetary", "is_any_of", [
+        "planetary_direction_retrograde",
+      ]),
+    );
     const { wrapper } = await createSearchWrapper({
-      filter: filterGroup(
-        "and",
-        fieldRule("tag:root-lunar", "is_any_of", ["tag-full-moon"]),
-        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"]),
-        fieldRule("tag:root-body", "is_any_of", ["tag-sun"]),
-      ),
+      filter: sharedFilter,
     });
     const { result } = renderHook(
       () =>
@@ -127,17 +115,12 @@ describe(useFilterScope, () => {
       { wrapper },
     );
 
-    expect(result.current.fields.map((field) => field.id)).toStrictEqual([
-      "tag:tag-sign",
-      "tag:root-body",
-      "tag:root-aspect",
-    ]);
-    expect(result.current.query.rules).toHaveLength(2);
-    expect(result.current.query.rules[0]).toMatchObject({
-      path: ["tag:tag-sign"],
-    });
-    expect(result.current.query.rules[1]).toMatchObject({
-      path: ["tag:root-body"],
-    });
+    expect(result.current.fields.map((field) => field.id)).toContain(
+      "tag:planetary",
+    );
+    expect(result.current.fields.map((field) => field.id)).not.toContain(
+      "tag:daily",
+    );
+    expect(result.current.query).toStrictEqual(sharedFilter);
   });
 });

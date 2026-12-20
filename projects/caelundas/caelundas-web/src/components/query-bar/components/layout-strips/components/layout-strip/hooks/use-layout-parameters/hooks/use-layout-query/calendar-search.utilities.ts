@@ -256,7 +256,12 @@ export function resolveEventGrouping(
     // A loop rather than `find` keeps the call stack shallow.
     for (const field of fields) {
       if (field.id === level.field) {
-        next = resolveLevel(level, field);
+        const cleaned = filterKnownGroupTags(level, field);
+
+        if (cleaned !== undefined) {
+          next = resolveLevel(cleaned, field);
+        }
+
         break;
       }
     }
@@ -319,6 +324,34 @@ function collectGroupableBeneath(
     level.add(value.id);
     beneath[index] = level;
   }
+}
+
+/** Keeps only grouping tag keys that exist in `field.values`, dropping levels whose tags are all absent. */
+function filterKnownGroupTags(
+  level: EventGroupLevelInput,
+  field: EventGroupField,
+): EventGroupLevelInput | undefined {
+  const rawTags = level.tags ?? [];
+
+  if (rawTags.length === 0 || field.values.length === 0) {
+    return level;
+  }
+
+  const known = new Set<string>([field.id.replace(TAG_FIELD_PREFIX, "")]);
+
+  for (const value of field.values) {
+    known.add(value.id);
+  }
+
+  const kept: string[] = [];
+
+  for (const tag of rawTags) {
+    if (known.has(tag)) {
+      kept.push(tag);
+    }
+  }
+
+  return kept.length === 0 ? undefined : { ...level, tags: kept };
 }
 
 /**

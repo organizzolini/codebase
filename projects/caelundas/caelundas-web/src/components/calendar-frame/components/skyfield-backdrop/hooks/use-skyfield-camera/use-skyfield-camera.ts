@@ -1,28 +1,48 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef as useReference } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef as useReference,
+  useSyncExternalStore,
+} from "react";
 
+import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+import { parseCalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.utilities";
 import { parseLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
+import { applySkyfieldAlmanacSvg } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-almanac-svg.utilities";
 import {
   getSkyfieldPlayback,
   subscribeSkyfieldPlaybackFrame,
-} from "../use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
+} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { clampNumber } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
-  clampNumber,
+  getEmptySkyfieldDetails,
+  getSkyfieldAlmanac,
+  getSkyfieldDetails,
   subscribeLiveSkyfieldCamera,
-} from "../use-skyfield/skyfield-details.utilities";
+  subscribeSkyfieldAlmanac,
+  subscribeSkyfieldDetails,
+} from "../use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
+  EMPTY_SKYFIELD_ALMANAC,
   REDUCED_MOTION_QUERY,
 } from "../use-skyfield/skyfield.constants";
 
 import {
+  computeUprightSuffix,
   findSkyfieldGroups,
   parseCameraMetrics,
+  readBodyTargets,
+  resetMotionState,
   sampleAndApplyPlaybackFrame,
   shouldLockSidereal,
+  updateAspectElements,
+  updateUprightMarkers,
 } from "./skyfield-camera.utilities";
+import { applySkyfieldSymbolMode } from "./skyfield-symbols.utilities";
 import {
   BODY_MOTION_DAMPING_RATE,
   BODY_SETTLE_PIXELS,
@@ -34,6 +54,7 @@ import {
   SETTLE_EPSILON,
 } from "./use-skyfield-camera.constants";
 
+import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type {
   SkyfieldBodyPoint,
   SkyfieldCameraState,
@@ -57,84 +78,82 @@ export function useSkyfieldCamera(
   const target = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
-    }): SkyfieldCameraState => {
-      const { search } = state.location;
-      const overrides = readSkyfieldOverrides(search);
-
-      return {
-        active: parseLayoutName(search["layout"]) === "skyfield",
-        altitudeDegrees:
-          overrides.bottomAltitudeDegrees + DEFAULT_CENTER_ALTITUDE_OFFSET,
-        longitudeDegrees: overrides.longitudeDegrees,
-        zoom: clampNumber(
-          DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-            overrides.verticalFieldOfViewDegrees,
-          MINIMUM_ZOOM,
-          MAXIMUM_ZOOM,
-        ),
-      };
-    },
+    }): SkyfieldCameraState =>
+      readTargetCamera(state.location.search, readSkyfieldOverrides),
     structuralSharing: true,
   });
+  const symbols = useRouterState({ select: selectCalendarSymbols });
+  const almanac = useSyncExternalStore(
+    subscribeSkyfieldAlmanac,
+    getSkyfieldAlmanac,
+    getSkyfieldAlmanac,
+  );
+  const details = useSyncExternalStore(
+    subscribeSkyfieldDetails,
+    getSkyfieldDetails,
+    getEmptySkyfieldDetails,
+  );
   const contentReference = useReference<HTMLDivElement | null>(null);
-  const motionReference = useReference<SkyfieldMotionState>({
-    appliedAspectTimeMs: undefined,
-    camera: target,
-    currentBodies: new Map(),
-    currentSidereal: undefined,
-    frameId: 0,
-    initialized: false,
-    lockedRangeStartMs: undefined,
-    targetBodies: new Map(),
-    targetCamera: target,
-    targetSidereal: undefined,
-  });
+  const motionReference = useReference<SkyfieldMotionState>(
+    createInitialMotionState(target),
+  );
 
   // 🏗 Setup
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // Re-apply current pose and smoothly glide planets/sidereal angle when a fresh SVG arrives.
-  useEffect(() => {
-    const shouldAnimate = syncIncomingSky(
-      contentReference.current,
-      motionReference.current,
-      target,
-    );
+  // Re-apply current pose before paint and smoothly glide planets/sidereal angle when a fresh SVG arrives.
+  const useSyncEffect =
+    typeof document === "undefined" ? useEffect : useLayoutEffect;
 
-    if (shouldAnimate) {
-      startMotionLoop(contentReference, motionReference.current);
+  useSyncEffect(() => {
+    const container = contentReference.current;
+    const motion = motionReference.current;
+
+    if (syncIncomingSky(container, motion, target)) {
+      startMotionLoop(contentReference, motion);
     }
-  }, [sky, target.active]);
 
-  // Apply instant live camera previews during continuous drag/wheel gestures without waiting for URL commits.
+    const groups = target.active ? findSkyfieldGroups(container) : undefined;
+
+    if (groups !== undefined) {
+      applySkyfieldSymbolMode(groups.svg, groups.spinGroup, symbols);
+
+      if (almanac !== EMPTY_SKYFIELD_ALMANAC) {
+        const transformSuffix = computeUprightSuffix(groups.spinGroup, motion);
+
+        applySkyfieldAlmanacSvg(groups.spinGroup, {
+          almanac,
+          bodies: motion.currentBodies,
+          bodyDetails: details.bodies,
+          symbols,
+          transformSuffix,
+        });
+      }
+    }
+  }, [almanac, details.bodies, sky, symbols, target.active]);
+
+  // Apply instant live camera previews and playback frames without waiting for URL commits.
   useEffect(() => {
-    const unsubscribeCamera = target.active
+    const motion = motionReference.current;
+    const offCamera = target.active
       ? subscribeLiveSkyfieldCamera((pose) => {
-          motionReference.current.camera = { ...pose, active: true };
-          renderMotionFrame(contentReference.current, motionReference.current);
+          motion.camera = { ...pose, active: true };
+          renderMotionFrame(contentReference.current, motion);
         })
       : undefined;
-    const unsubscribePlayback = target.active
+    const offPlayback = target.active
       ? subscribeSkyfieldPlaybackFrame(() => {
-          if (
-            sampleAndApplyPlaybackFrame(
-              contentReference.current,
-              motionReference.current,
-            )
-          ) {
-            renderMotionFrame(
-              contentReference.current,
-              motionReference.current,
-            );
+          if (sampleAndApplyPlaybackFrame(contentReference.current, motion)) {
+            renderMotionFrame(contentReference.current, motion);
           }
         })
       : undefined;
 
     return () => {
-      unsubscribeCamera?.();
-      unsubscribePlayback?.();
+      offCamera?.();
+      offPlayback?.();
     };
   }, [target.active]);
 
@@ -233,6 +252,24 @@ function applyIncomingTargets(
   return !snap;
 }
 
+/** Creates the initial mutable camera and body motion state for `useSkyfieldCamera`. */
+function createInitialMotionState(
+  target: Readonly<SkyfieldCameraState>,
+): SkyfieldMotionState {
+  return {
+    appliedAspectTimeMs: undefined,
+    camera: target,
+    currentBodies: new Map(),
+    currentSidereal: undefined,
+    frameId: 0,
+    initialized: false,
+    lockedRangeStartMs: undefined,
+    targetBodies: new Map(),
+    targetCamera: target,
+    targetSidereal: undefined,
+  };
+}
+
 /** Moves camera state one damped step toward the target, wrapping longitude along the shortest arc. */
 function interpolateCamera(
   current: Readonly<SkyfieldCameraState>,
@@ -277,23 +314,29 @@ function prefersReducedMotion(): boolean {
   return globalThis.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
-/** Reads target `(x, y)` coordinates for all `[data-body]` elements in the SVG. */
-function readBodyTargets(
-  spinGroup: SVGElement,
-): Map<string, SkyfieldBodyPoint> {
-  const map = new Map<string, SkyfieldBodyPoint>();
+/** Reads the target Skyfield camera pose from router search parameters. */
+function readTargetCamera(
+  search: Readonly<Record<string, unknown>>,
+  readOverrides: (parameters: Readonly<Record<string, unknown>>) => {
+    bottomAltitudeDegrees: number;
+    longitudeDegrees: number;
+    verticalFieldOfViewDegrees: number;
+  },
+): SkyfieldCameraState {
+  const overrides = readOverrides(search);
 
-  for (const node of spinGroup.querySelectorAll<SVGElement>("[data-body]")) {
-    const slug = node.dataset["body"];
-    const x = Number(node.dataset["x"]);
-    const y = Number(node.dataset["y"]);
-
-    if (slug !== undefined && Number.isFinite(x) && Number.isFinite(y)) {
-      map.set(slug, { x, y });
-    }
-  }
-
-  return map;
+  return {
+    active: parseLayoutName(search["layout"]) === "skyfield",
+    altitudeDegrees:
+      overrides.bottomAltitudeDegrees + DEFAULT_CENTER_ALTITUDE_OFFSET,
+    longitudeDegrees: overrides.longitudeDegrees,
+    zoom: clampNumber(
+      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
+        overrides.verticalFieldOfViewDegrees,
+      MINIMUM_ZOOM,
+      MAXIMUM_ZOOM,
+    ),
+  };
 }
 
 /** Writes current camera, sidereal rotation, body positions, and aspect lines onto the SVG. */
@@ -335,31 +378,34 @@ function renderMotionFrame(
   updateUprightMarkers(groups.spinGroup, motion.currentBodies, transformSuffix);
 }
 
-/** Clears active animation state when leaving the Skyfield layout. */
-function resetMotionState(motion: SkyfieldMotionState): void {
-  cancelAnimationFrame(motion.frameId);
-  motion.frameId = 0;
-  motion.initialized = false;
-  motion.appliedAspectTimeMs = undefined;
-  motion.lockedRangeStartMs = undefined;
-  motion.currentBodies.clear();
-  motion.targetBodies.clear();
-  motion.currentSidereal = undefined;
-  motion.targetSidereal = undefined;
-}
-
-/** Seeds newly plotted bodies at their target coordinates while preserving existing animated positions. */
+/** Seeds newly plotted bodies at their target coordinates and prunes bodies removed by filters. */
 function seedNewBodies(
   motion: SkyfieldMotionState,
   nextBodies: ReadonlyMap<string, SkyfieldBodyPoint>,
 ): void {
   motion.currentSidereal ??= motion.targetSidereal;
 
+  for (const slug of motion.currentBodies.keys()) {
+    if (!nextBodies.has(slug)) {
+      motion.currentBodies.delete(slug);
+    }
+  }
+
   for (const [slug, point] of nextBodies) {
     if (!motion.currentBodies.has(slug)) {
       motion.currentBodies.set(slug, point);
     }
   }
+}
+
+/** Reads the active calendar symbol mode (`"glyphs"` or `"emojis"`) from router state. */
+function selectCalendarSymbols(state: {
+  location: { search: Readonly<Record<string, unknown>> };
+}): CalendarSymbols {
+  return (
+    parseCalendarSymbols(state.location.search["layout.symbols"]) ??
+    DEFAULT_CALENDAR_SYMBOLS
+  );
 }
 
 /** Shortest signed angle difference from `from` to `to`, in (-180, 180]. */
@@ -444,59 +490,4 @@ function syncIncomingSky(
   renderMotionFrame(container, motion);
 
   return shouldAnimate && !playback.playing;
-}
-
-/** Updates aspect polylines and midpoint labels to follow animated celestial bodies. */
-function updateAspectElements(
-  spinGroup: SVGElement,
-  bodies: ReadonlyMap<string, SkyfieldBodyPoint>,
-  transformSuffix: string,
-): void {
-  for (const node of spinGroup.querySelectorAll<SVGElement>(
-    "[data-body-a][data-body-b]",
-  )) {
-    const posA = bodies.get(node.dataset["bodyA"] ?? "");
-    const posB = bodies.get(node.dataset["bodyB"] ?? "");
-
-    if (posA === undefined || posB === undefined) {
-      continue;
-    }
-
-    if (node.tagName.toLowerCase() === "polyline") {
-      node.setAttribute(
-        "points",
-        `${posA.x.toFixed(1)},${posA.y.toFixed(1)} ${posB.x.toFixed(1)},${posB.y.toFixed(1)}`,
-      );
-    } else {
-      const midX = ((posA.x + posB.x) / 2).toFixed(1);
-      const midY = ((posA.y + posB.y) / 2).toFixed(1);
-
-      node.setAttribute(
-        "transform",
-        `translate(${midX} ${midY}) ${transformSuffix}`,
-      );
-    }
-  }
-}
-
-/** Keeps body markers and zodiac glyphs upright at their current animated or static positions. */
-function updateUprightMarkers(
-  spinGroup: SVGElement,
-  bodies: ReadonlyMap<string, SkyfieldBodyPoint>,
-  transformSuffix: string,
-): void {
-  for (const marker of spinGroup.querySelectorAll<SVGElement>(
-    "[data-skyfield-upright]:not([data-body-a])",
-  )) {
-    const point = bodies.get(marker.dataset["body"] ?? "");
-    const x = point === undefined ? marker.dataset["x"] : point.x.toFixed(1);
-    const y = point === undefined ? marker.dataset["y"] : point.y.toFixed(1);
-
-    if (x !== undefined && y !== undefined) {
-      marker.setAttribute(
-        "transform",
-        `translate(${x} ${y}) ${transformSuffix}`,
-      );
-    }
-  }
 }

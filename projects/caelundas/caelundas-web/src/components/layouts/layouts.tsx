@@ -209,6 +209,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           <LayoutSkyfield
             {...shared}
             {...range}
+            events={loadedEvents}
           />
         ) : layout === "table" || layout === "timeline" ? (
           <LayoutSections

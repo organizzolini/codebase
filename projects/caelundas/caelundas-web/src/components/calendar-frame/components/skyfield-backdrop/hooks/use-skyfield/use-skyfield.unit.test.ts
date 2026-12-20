@@ -6,13 +6,13 @@ import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { SkyfieldDocument } from "../../../../../../graphql/generated/operations";
-
 import {
   advanceSkyfieldPlayback,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   toggleSkyfieldPlayback,
-} from "./hooks/use-skyfield-playback/skyfield-playback.utilities";
+} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+
 import { useSkyfield } from "./use-skyfield";
 
 /**
@@ -244,14 +244,22 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield[0]?.still).toBe(true);
   });
 
-  it("stands still in the Skyfield layout and forwards filter, date, pie, and stars overlays", async () => {
+  it("stands still in the Skyfield layout and forwards the shared filter, date, pie, and stars overlays", async () => {
     const api = serveCalendarApi();
 
     await renderSky({
       filter: {
         combinator: "and",
-        id: "skyfield-filter",
-        rules: [],
+        id: "calendar-signs-filter",
+        rules: [
+          {
+            id: "r1",
+            operator: "is_any_of",
+            path: ["tag:sign"],
+            type: "rule",
+            value: ["sign_transit_full"],
+          },
+        ],
         type: "group",
       },
       layout: "skyfield",
@@ -262,13 +270,38 @@ describe(useSkyfield, () => {
 
     expect(api.requests.skyfield[0]).toMatchObject({
       aspects: ["none"],
-      bodies: ["none"],
       fullDome: true,
       showStars: false,
       signPie: true,
-      signs: ["none"],
+      signs: [
+        "aries",
+        "taurus",
+        "gemini",
+        "cancer",
+        "leo",
+        "virgo",
+        "libra",
+        "scorpio",
+        "sagittarius",
+        "capricorn",
+        "aquarius",
+        "pisces",
+      ],
       still: true,
       time: "2026-12-18T00:00:00.000Z",
+    });
+
+    // Without a filter, Skyfield draws the full almanac (all 20 bodies, all 12 signs, Wheel of the Year)
+    const defaultApi = serveCalendarApi();
+
+    await renderSky({
+      layout: "skyfield",
+    });
+
+    expect(defaultApi.requests.skyfield[0]).toMatchObject({
+      aspects: ["none"],
+      fullDome: true,
+      wheel: ["quarters", "eighths", "helios"],
     });
   });
 

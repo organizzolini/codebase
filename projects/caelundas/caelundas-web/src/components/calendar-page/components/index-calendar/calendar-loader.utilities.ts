@@ -1,4 +1,3 @@
-import { publishSkyfieldFacets } from "../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
@@ -133,10 +132,11 @@ async function readBasics(linkSearch: CalendarSearch): Promise<{
   visible: DateSpan;
 }> {
   const { anchor, read, search, visible } = resolveWindow(linkSearch);
+  const facetDays = search.layout === "skyfield" ? undefined : toDays(visible);
+  const facetCacheKey =
+    facetDays === undefined ? "skyfield" : JSON.stringify(facetDays);
   const [facets, dataset, chosen] = await Promise.all([
-    readCached(FACETS_CACHE, JSON.stringify(toDays(visible)), async () =>
-      findFacets(toDays(visible)),
-    ),
+    readCached(FACETS_CACHE, facetCacheKey, async () => findFacets(facetDays)),
     readCached(CONSTANTS_CACHE, "constants", describeDataset),
     chooseMetrics({
       layout: search.layout,
@@ -144,8 +144,6 @@ async function readBasics(linkSearch: CalendarSearch): Promise<{
       sort: toSortLevels(search.sort),
     }),
   ]);
-
-  publishSkyfieldFacets(facets);
 
   return { anchor, chosen, dataset, facets, read, search, visible };
 }

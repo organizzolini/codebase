@@ -15,7 +15,7 @@ export interface UseSkyfieldNavigationParameters {
     ReturnType<typeof useSkyfieldControls>,
     "toSkyParameterChange"
   >;
-  inputs: Readonly<Record<string, QueryMenuInput>>;
+  inputs?: Readonly<Record<string, QueryMenuInput>> | undefined;
   playback: Readonly<SkyfieldPlaybackState>;
   settings: ReturnType<typeof useSkyfieldSettings>["settings"];
 }

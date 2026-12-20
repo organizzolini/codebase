@@ -11,13 +11,13 @@ import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../../../testing/render-with-search";
+import { publishSkyfieldDetails } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+
 import {
   getSkyfieldPlaybackClockMs,
   resetSkyfieldPlayback,
   toggleSkyfieldPlayback,
-} from "../../hooks/use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
-import { publishSkyfieldDetails } from "../../hooks/use-skyfield/skyfield-details.utilities";
-
+} from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { LayoutSkyfield } from "./layout-skyfield";
 
 import type { ToolbarNavigation } from "../../../../../layouts/hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";

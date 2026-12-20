@@ -348,63 +348,54 @@ describe(useFilterStrip, () => {
     expect(result.current.facets[0]?.label).toBe("Sign");
   });
 
-  it("shows the pinned date facet plus real database Sign, Body, and Aspect tag facets on the skyfield layout", async () => {
+  it("shows the pinned date facet and shared filter rules while hiding Daily facets on the skyfield layout", async () => {
     const skyFacets = [
       ...FACETS,
       facet({
-        id: "root-body",
-        name: "Body",
+        id: "planetary",
+        name: "Planetary",
         values: [
           facetValue({
             count: 5,
             depth: 2,
-            id: "tag-sun",
-            name: "Sun",
-            path: "Luminary / Sun",
+            id: "planetary_direction_retrograde",
+            name: "Retrograde",
+            path: "Direction / Retrograde",
           }),
         ],
       }),
       facet({
-        id: "root-aspect",
-        name: "Aspect",
+        id: "daily",
+        name: "Daily",
         values: [
           facetValue({
-            count: 5,
-            depth: 2,
-            id: "tag-major",
-            name: "Major",
-            path: "Simple / Major",
-          }),
-          facetValue({
             count: 2,
-            depth: 3,
-            id: "tag-quintile",
-            name: "Quintile",
-            path: "Simple / Specialty / Quintile",
-          }),
-          facetValue({
-            count: 1,
-            depth: 3,
-            id: "tag-grand-trine",
-            name: "Grand Trine",
-            path: "Compound / Triple / Grand Trine",
+            depth: 2,
+            id: "daily_solar_rise",
+            name: "Rise",
+            path: "Solar / Rise",
           }),
         ],
       }),
     ];
     const { result } = await setup(
-      { filter: filterGroup("and", fieldRule("text", "contains", "eclipse")) },
+      {
+        filter: filterGroup(
+          "and",
+          fieldRule("tag:planetary", "is_any_of", [
+            "planetary_direction_retrograde",
+          ]),
+        ),
+      },
       { date: RANGE, facets: skyFacets, layout: "skyfield" },
     );
 
     expect(result.current.facets.map((item) => item.key)).toStrictEqual([
       "date",
-      "skyfield-sign-default",
-      "skyfield-body-default",
-      "skyfield-aspect-default",
+      "tag:planetary-is_any_of",
     ]);
     expect(
       result.current.menu.items[0]?.children?.map((item) => item.label),
-    ).toStrictEqual(["Sign", "Body", "Aspect"]);
+    ).toStrictEqual(["Sign", "Planetary"]);
   });
 });

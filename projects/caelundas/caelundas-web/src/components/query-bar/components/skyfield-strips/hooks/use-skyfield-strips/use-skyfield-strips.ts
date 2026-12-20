@@ -4,19 +4,18 @@ import {
   getEmptySkyfieldPlayback,
   getSkyfieldPlayback,
   subscribeSkyfieldPlayback,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/hooks/use-skyfield-playback/skyfield-playback.utilities";
+} from "../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   getEmptySkyfieldDetails,
   getSkyfieldDetails,
   subscribeSkyfieldDetails,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
+} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { CENTER_ALTITUDE_OFFSET_DEGREES } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { useSkyfieldControls } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
-import { useDisplaySky } from "../../../../hooks/use-display-strip/hooks/use-display-sky/use-display-sky";
 
 import { useSkyfieldFocus } from "./hooks/use-skyfield-focus/use-skyfield-focus";
 import { useSkyfieldNavigation } from "./hooks/use-skyfield-navigation/use-skyfield-navigation";
-import { CENTER_ALTITUDE_OFFSET_DEGREES } from "./use-skyfield-strips.constants";
 
 import type { UseSkyfieldStripsResult } from "./use-skyfield-strips.types";
 
@@ -27,7 +26,6 @@ import type { UseSkyfieldStripsResult } from "./use-skyfield-strips.types";
  */
 export function useSkyfieldStrips(): UseSkyfieldStripsResult {
   // 🪝 Hooks
-  const sky = useDisplaySky();
   const { change, settings } = useSkyfieldSettings();
   const controls = useSkyfieldControls();
   const details = useSyncExternalStore(
@@ -46,7 +44,6 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
       settings.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
     change,
     controls,
-    inputs: sky.inputs,
     playback,
     settings,
   });

@@ -1,9 +1,15 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { publishSkyfieldEvents } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { useSkyfieldAspectEvent } from "./use-skyfield-aspect-event";
+import {
+  DAY_ASPECT_EVENTS_CACHE,
+  FAILED_DAY_READS,
+  MAXIMUM_CACHED_ASPECT_DAYS,
+} from "./use-skyfield-aspect-event.constants";
 
 const ASPECT = {
   actualAngleDegrees: 60.1,
@@ -15,6 +21,12 @@ const ASPECT = {
 };
 
 describe(useSkyfieldAspectEvent, () => {
+  afterEach(() => {
+    publishSkyfieldEvents([]);
+    DAY_ASPECT_EVENTS_CACHE.clear();
+    FAILED_DAY_READS.clear();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useSkyfieldAspectEvent({ aspect: undefined }),
@@ -177,5 +189,159 @@ describe(useSkyfieldAspectEvent, () => {
     expect(result.current.event?.id).toBe(
       "skyfield-aspect:sextile:neptune:pluto",
     );
+  });
+
+  it("matches published store events by exact eventId or eclipse tag and handles invalid timezone and LRU cache eviction", async () => {
+    const start = new Date("2026-08-12T17:00:00.000Z");
+    const end = new Date("2026-08-12T19:00:00.000Z");
+
+    publishSkyfieldEvents([
+      {
+        color: null,
+        durationMinutes: 120,
+        end,
+        id: "eclipse-exact-1",
+        name: "Total Solar Eclipse",
+        note: "Total Solar Eclipse",
+        start,
+        tags: [
+          {
+            depth: 2,
+            id: "eclipse_solar_total",
+            name: "Solar",
+            path: "Eclipse / Solar / Total",
+          },
+        ],
+        timezone: "UTC",
+      },
+    ]);
+
+    const initialProps: Parameters<typeof useSkyfieldAspectEvent>[0] = {
+      aspect: {
+        actualAngleDegrees: 0,
+        aspectGlyph: "☀︎",
+        aspectName: "Total Solar Eclipse",
+        aspectSlug: "solar",
+        bodyASlug: "sun",
+        bodyBSlug: "moon",
+        eventId: "eclipse-exact-1",
+      },
+      timeMs: start.getTime(),
+      timeZone: "Not/A_Zone",
+    };
+
+    const { rerender, result } = renderHook(
+      (parameters: Parameters<typeof useSkyfieldAspectEvent>[0]) =>
+        useSkyfieldAspectEvent(parameters),
+      { initialProps },
+    );
+
+    expect(result.current.event?.id).toBe("eclipse-exact-1");
+
+    // Also matches eclipse without eventId via Eclipse / tag path
+    rerender({
+      aspect: {
+        actualAngleDegrees: 0,
+        aspectGlyph: "☀︎",
+        aspectName: "Solar Eclipse",
+        aspectSlug: "solar",
+        bodyASlug: "sun",
+        bodyBSlug: "moon",
+      },
+      timeMs: end.getTime() + 10_000,
+      timeZone: "UTC",
+    });
+
+    expect(result.current.event?.id).toBe("eclipse-exact-1");
+
+    // Pre-fill LRU cache to capacity and verify eviction on next day load
+    publishSkyfieldEvents([]);
+
+    for (let index = 0; index < MAXIMUM_CACHED_ASPECT_DAYS; index += 1) {
+      DAY_ASPECT_EVENTS_CACHE.set(
+        `2025-01-${String(index + 1).padStart(2, "0")}`,
+        [],
+      );
+    }
+
+    serveCalendarApi({
+      events: [
+        {
+          end: "2026-08-13T18:00:00.000Z",
+          id: "ev-ecl-api",
+          name: "Solar Eclipse",
+          note: "Solar Eclipse",
+          start: "2026-08-13T17:00:00.000Z",
+          tagIds: ["eclipse_solar_total"],
+          timezone: "UTC",
+        },
+      ],
+      tags: [
+        { id: "eclipse", name: "Eclipse", parentId: null },
+        { id: "eclipse_solar", name: "Solar", parentId: "eclipse" },
+        {
+          id: "eclipse_solar_total",
+          name: "Total",
+          parentId: "eclipse_solar",
+        },
+      ],
+    });
+
+    rerender({
+      aspect: {
+        actualAngleDegrees: 0,
+        aspectGlyph: "☀︎",
+        aspectName: "Solar Eclipse",
+        aspectSlug: "solar",
+        bodyASlug: "sun",
+        bodyBSlug: "moon",
+      },
+      timeMs: Date.parse("2026-08-13T17:30:00.000Z"),
+      timeZone: "UTC",
+    });
+
+    await waitFor(() => {
+      expect(result.current.event?.id).toBe("ev-ecl-api");
+    });
+
+    expect(DAY_ASPECT_EVENTS_CACHE.size).toBe(MAXIMUM_CACHED_ASPECT_DAYS);
+    expect(DAY_ASPECT_EVENTS_CACHE.has("2025-01-01")).toBe(false);
+
+    // Lunar eclipse without body tags also matches Eclipse / Lunar tag path
+    publishSkyfieldEvents([
+      {
+        color: null,
+        durationMinutes: 60,
+        end: new Date("2026-08-28T05:00:00.000Z"),
+        id: "ev-lunar-eclipse",
+        name: "Partial Lunar Eclipse",
+        note: "Partial Lunar Eclipse",
+        start: new Date("2026-08-28T04:00:00.000Z"),
+        tags: [
+          {
+            depth: 2,
+            id: "eclipse_lunar_partial",
+            name: "Lunar",
+            path: "Eclipse / Lunar / Partial",
+          },
+        ],
+        timezone: "UTC",
+      },
+    ]);
+
+    rerender({
+      aspect: {
+        actualAngleDegrees: 180,
+        aspectGlyph: "☾",
+        aspectName: "Lunar Eclipse",
+        aspectSlug: "lunar",
+        bodyASlug: "sun",
+        bodyBSlug: "moon",
+      },
+      timeMs: Date.parse("2026-08-28T04:30:00.000Z"),
+      timeZone: "UTC",
+    });
+
+    expect(result.current.event?.id).toBe("ev-lunar-eclipse");
   });
 });

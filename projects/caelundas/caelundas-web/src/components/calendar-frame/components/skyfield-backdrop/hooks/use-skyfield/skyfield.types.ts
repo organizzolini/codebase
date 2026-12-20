@@ -18,17 +18,75 @@ export type ConstellationRegion =
   | "southern"
   | "zodiac";
 
+/** One aspect chord derived from an active `calendarEvents` record. */
+export interface SkyfieldAlmanacAspect {
+  bodyASlug: string;
+  bodyBSlug: string;
+  color: string;
+  compoundSlug?: string | undefined;
+  eventId: string;
+  glyph: string;
+  group: "compound" | "major" | "minor" | "specialty";
+  name: string;
+  slug: string;
+}
+
+/** One Sun–Moon eclipse chord derived from an active `calendarEvents` record. */
+export interface SkyfieldAlmanacEclipse {
+  color: string;
+  eventId: string;
+  glyph: string;
+  kind: "lunar" | "solar";
+  name: string;
+}
+
+/** Mutable accumulator while scanning loaded `calendarEvents` for Skyfield layers. */
+export interface SkyfieldAlmanacScanState {
+  aspects: Map<string, SkyfieldAlmanacAspect>;
+  bodyEvents: Map<string, SkyfieldBodyEventDetail[]>;
+  bodySlugs: Set<string>;
+  eclipses: SkyfieldAlmanacEclipse[];
+  hasExplicitSignFilter: boolean;
+  signSlugs: Set<string>;
+  wheelTokens: Set<string>;
+}
+
+/** Active celestial almanac layers derived from loaded `calendarEvents`. */
+export interface SkyfieldAlmanacSnapshot {
+  aspects: readonly SkyfieldAlmanacAspect[];
+  bodies: readonly string[];
+  bodyEvents: ReadonlyMap<string, readonly SkyfieldBodyEventDetail[]>;
+  eclipses: readonly SkyfieldAlmanacEclipse[];
+  signs: readonly string[];
+  wheel: readonly string[];
+}
+
 /** Computed position of a celestial body returned by the skyfield query. */
 export interface SkyfieldBodyDetail {
   color: string;
   declinationDegrees: number;
   eclipticLongitudeDegrees: number;
+  events?: null | readonly SkyfieldBodyEventDetail[] | undefined;
   glyph: string;
   name: string;
   radius: number;
   rightAscensionHours: number;
   signDegrees: number;
   signName: string;
+  slug: string;
+}
+
+/** Active database event attached to a plotted celestial body. */
+export interface SkyfieldBodyEventDetail {
+  eventId: string;
+  kind:
+    | "dignity"
+    | "helios"
+    | "lunar_apsis"
+    | "lunar_phase"
+    | "motion"
+    | "synodic";
+  name: string;
   slug: string;
 }
 
