@@ -8,7 +8,7 @@ import { useEventGroupFields } from "../use-event-group-fields/use-event-group-f
 
 import { useGroupStripChange } from "./hooks/use-group-strip-change/use-group-strip-change";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   GroupHandlersContext,
   GroupHandlersResult,

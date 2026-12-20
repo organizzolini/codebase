@@ -13,9 +13,6 @@ import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { UseLayoutCalendarClustersProperties } from "./use-layout-calendar-clusters.types";
-
-const NO_FIELDS: UseLayoutCalendarClustersProperties["fields"] = [];
 
 function event(
   id: string,
@@ -26,7 +23,6 @@ function event(
     color: null,
     durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
     end,
-    groups: [],
     id,
     name: id,
     note: id,
@@ -69,7 +65,6 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
-      fields: NO_FIELDS,
       grouping: [],
       layout,
       opening: OPENING,
@@ -95,7 +90,6 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: new Date(Date.UTC(2026, 2, 4)),
         events: [],
-        fields: NO_FIELDS,
         grouping: [],
         layout: "week",
         opening: OPENING,
@@ -119,7 +113,6 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: ANCHOR,
         events: EVENTS,
-        fields: NO_FIELDS,
         grouping: GROUPING,
         layout: "week",
         opening: OPENING,
@@ -159,8 +152,7 @@ describe(useLayoutCalendarClusters, () => {
         useLayoutCalendarClusters({
           anchor: ANCHOR,
           events,
-          fields: NO_FIELDS,
-          grouping: [{ field: "tag:*", tags: ["Aspect", "Sign"] }],
+          grouping: [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }],
           layout: "week",
           opening: OPENING,
           timeZone: "UTC",
@@ -226,7 +218,6 @@ describe(useLayoutCalendarClusters, () => {
       return useLayoutCalendarClusters({
         anchor: ANCHOR,
         events: EVENTS,
-        fields: NO_FIELDS,
         grouping: GROUPING,
         layout: "week",
         opening: {

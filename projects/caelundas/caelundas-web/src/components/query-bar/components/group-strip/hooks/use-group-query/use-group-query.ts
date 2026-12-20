@@ -10,10 +10,8 @@ import {
 } from "./event-group-layouts.utilities";
 import { useGroupRules } from "./hooks/use-group-rules/use-group-rules";
 
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { QueryParameters } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { EventGroupField } from "./event-groups.types";
@@ -57,7 +55,7 @@ export function useGroupQuery(
   const onChange: UseGroupQueryResult["onChange"] = (next) => {
     void navigate({
       replace: false,
-      search: (previous) => ({
+      search: (previous): QueryParameters => ({
         ...toGroupSearch(
           previous,
           layout === undefined

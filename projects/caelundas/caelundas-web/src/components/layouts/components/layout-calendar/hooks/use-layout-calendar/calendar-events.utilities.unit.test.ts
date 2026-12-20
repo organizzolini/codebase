@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { stubFetch } from "@codebase/testing";
+
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../../../testing/calendar/calendar-fixture";
 
 import { readEveryEvent, toSpanningFilter } from "./calendar-events.utilities";
 
-import type { EventFilterGroupInput } from "../../../../../../graphql/generated/operations";
+import type { EventFilterGroupInput } from "../../../../../calendar-frame/events-api.types";
 
 const WEEKS = [["2026-03-01", "2026-03-04", "2026-03-07"]];
 const SPANNING: EventFilterGroupInput = {
@@ -37,11 +39,11 @@ describe("calendar events", () => {
 
       expect(events).toHaveLength(1001);
       expect(
-        api.requests.eventPages.map((request) => request.page),
+        api.requests.calendarEvents.map((request) => request.pagination),
       ).toStrictEqual([
-        { flat: true, limit: 500, page: 1 },
-        { flat: true, limit: 500, page: 2 },
-        { flat: true, limit: 500, page: 3 },
+        { limit: 500, page: 1 },
+        { limit: 500, page: 2 },
+        { limit: 500, page: 3 },
       ]);
     });
   });
@@ -61,13 +63,13 @@ describe("calendar events", () => {
       );
 
       await vi.waitFor(() => {
-        expect(api.requests.eventPages).toHaveLength(1);
+        expect(api.requests.calendarEvents).toHaveLength(1);
       });
       controller.abort();
 
       await expect(reading).rejects.toMatchObject({ name: "AbortError" });
 
-      expect(api.requests.eventPages).toHaveLength(1);
+      expect(api.requests.calendarEvents).toHaveLength(1);
     });
 
     it("sends nothing when it is aborted before it begins", async () => {
@@ -81,7 +83,26 @@ describe("calendar events", () => {
         ),
       ).rejects.toMatchObject({ name: "AbortError" });
 
-      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.calendarEvents).toHaveLength(0);
+    });
+
+    it("throws when calendarEvents returns no eventPage", async () => {
+      stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [],
+            },
+          },
+        }),
+      );
+
+      await expect(
+        readEveryEvent({ days: ["2026-03-01", "2026-03-31"] }, 500),
+      ).rejects.toThrow("Missing eventPage in calendarEvents response.");
     });
   });
 

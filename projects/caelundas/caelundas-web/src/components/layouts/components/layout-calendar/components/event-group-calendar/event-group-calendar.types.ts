@@ -1,5 +1,7 @@
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  EventGroupLevelInput,
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,

@@ -9,10 +9,10 @@ import { CalendarGroupsContext } from "../../src/components/layouts/components/l
 
 import type {
   CalendarEventRecord,
+  EventGroupLevelInput,
   LoadedGroup,
 } from "../../src/components/calendar-frame/events-api.types";
 import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 import type { ReactNode } from "react";
 
 const NO_FIELDS: readonly EventGroupField[] = [];

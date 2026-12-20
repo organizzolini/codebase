@@ -28,7 +28,6 @@ const INSIDE: CalendarEventRecord = {
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-12T14:00:00.000Z"),
-  groups: [],
   id: "event-inside",
   name: "Inside",
   note: "",

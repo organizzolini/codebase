@@ -1,4 +1,4 @@
-import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../calendar-frame/events-api.types";
 import type { LayoutGroupsValue } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";

@@ -11,7 +11,7 @@ import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-le
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../../../../../../../../graphql/generated/operations";
+} from "../../../../../../../../../calendar-frame/events-api.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
   GridLayoutName,
@@ -31,12 +31,13 @@ export function toCalendarInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: EventFilterGroupInput | null | undefined;
+    groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     layout: GridLayoutName;
     sort?: readonly QuerySortLevel[] | undefined;
   }>,
 ): GroupLevelsQuery {
-  const { anchor, filter, grouping, layout, sort } = options;
+  const { anchor, filter, groupableParents, grouping, layout, sort } = options;
   const { read } = getLayoutDays(layout, anchor);
 
   return toGroupLevelsQuery({
@@ -44,6 +45,7 @@ export function toCalendarInputQuery(
     // Each group counts its events on every day, which draws its pill in each cell; an open one reads its events whole, without a selection.
     extras: { days: true },
     filter,
+    groupableParents,
     // The week and day read every event for the hour grid, and group the all-day ones themselves, so they read no groups.
     grouping: layout === "month" ? grouping : [],
     pageSize: CALENDAR_PAGE_SIZE,
@@ -60,15 +62,34 @@ export function toMetricInputQuery(
     Pick<LoadedMetrics, "days" | "readMetrics"> &
       Pick<MetricLayoutOptions, "compare" | "grouping" | "sort"> & {
         filter?: EventFilterGroupInput | null | undefined;
+        groupableParents?: readonly string[] | undefined;
+        previews?: readonly string[] | undefined;
+        zeroIfEmpty?: readonly string[] | undefined;
       }
   >,
 ): GroupLevelsQuery {
-  const { compare, days, filter, grouping, readMetrics, sort } = options;
+  const {
+    compare,
+    days,
+    filter,
+    groupableParents,
+    grouping,
+    previews,
+    readMetrics,
+    sort,
+    zeroIfEmpty,
+  } = options;
 
   return toGroupLevelsQuery({
     days,
-    extras: { compareToPrevious: compare, metrics: [...readMetrics] },
+    extras: {
+      compareToPrevious: compare,
+      metrics: [...readMetrics],
+      ...(previews && previews.length > 0 ? { previews: [...previews] } : {}),
+      ...(zeroIfEmpty === undefined ? {} : { zeroIfEmpty: [...zeroIfEmpty] }),
+    },
     filter,
+    groupableParents,
     grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
@@ -95,6 +116,7 @@ export function toTableQuery(
     days: [days.first, days.last],
     extras: { columns: counted },
     filter: options.filter,
+    groupableParents: options.groupableParents,
     grouping: options.grouping,
     page: pageQuery?.page,
     pageSize: pageQuery?.limit ?? DEFAULT_PAGE_SIZE,
@@ -110,12 +132,13 @@ export function toTimelineInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: EventFilterGroupInput | null | undefined;
+    groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     scale: TimelineScale;
     sort?: readonly QuerySortLevel[] | undefined;
   }>,
 ): GroupLevelsQuery {
-  const { anchor, filter, grouping, scale, sort } = options;
+  const { anchor, filter, groupableParents, grouping, scale, sort } = options;
   const { read } = getLayoutDays("timeline", anchor, { scale });
 
   return toGroupLevelsQuery({
@@ -123,6 +146,7 @@ export function toTimelineInputQuery(
     // The bars are drawn from every event, so the events are read as the loader reads them, without a selection or counts.
     extras: undefined,
     filter,
+    groupableParents,
     grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,

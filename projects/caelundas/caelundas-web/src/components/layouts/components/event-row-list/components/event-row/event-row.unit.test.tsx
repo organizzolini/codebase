@@ -14,7 +14,6 @@ describe(EventRow, () => {
           color: null,
           durationMinutes: 0,
           end: new Date("2026-03-04T15:20:00.000Z"),
-          groups: [],
           id: "event-mars-conjunct-venus",
           name: "Mars Conjunct Venus",
           note: "Mars and Venus meet",

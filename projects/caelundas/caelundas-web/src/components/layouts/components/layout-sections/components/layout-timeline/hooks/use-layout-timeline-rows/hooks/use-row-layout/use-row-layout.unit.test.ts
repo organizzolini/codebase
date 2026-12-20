@@ -84,7 +84,6 @@ function record(minute: number): CalendarEventRecord {
     color: null,
     durationMinutes: 0,
     end: at,
-    groups: [],
     id: `event-${String(minute)}`,
     name: `Event ${String(minute)}`,
     note: "",

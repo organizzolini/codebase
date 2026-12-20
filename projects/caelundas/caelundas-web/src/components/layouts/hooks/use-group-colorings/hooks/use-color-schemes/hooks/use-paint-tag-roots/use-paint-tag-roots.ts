@@ -4,8 +4,10 @@ import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filt
 import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  EventGroupLevelInput,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,

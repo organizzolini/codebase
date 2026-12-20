@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   facet,
   facetValue,
-  groupKey,
 } from "../../../../../../../testing/calendar/calendar-builders";
 import { emptyStore } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 import { LayoutGroupsContext } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
@@ -72,7 +71,6 @@ function event(
     color: null,
     durationMinutes: 0,
     end: at,
-    groups: [[groupKey({ key: tag.id, label: tag.name, path: tag.name })]],
     id,
     name: `Event ${id}`,
     note: "",

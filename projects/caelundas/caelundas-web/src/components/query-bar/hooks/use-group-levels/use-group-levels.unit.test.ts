@@ -11,7 +11,7 @@ import { createEventGroupFields } from "../../components/layout-strips/component
 
 import { useGroupLevels } from "./use-group-levels";
 
-import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../calendar-frame/events-api.types";
 import type { LayoutGroupsValue } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 
 const { getCollapseHandlers, labelGroupLevel, toGroupValue } = renderHook(() =>

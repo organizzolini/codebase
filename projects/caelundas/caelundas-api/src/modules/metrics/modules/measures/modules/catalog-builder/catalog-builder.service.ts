@@ -1,10 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import { EXPRESSION_OPERATORS, SLUG_PATTERN } from "../../measures.constants";
-import { MEASURE_REGISTRY } from "../measure-registry/measure-registry.constants";
-import { MeasureRegistryService } from "../measure-registry/measure-registry.service";
+import {
+  EXPRESSION_OPERATORS,
+  MEASURE_REGISTRY,
+  SLUG_PATTERN,
+} from "../../measures.constants";
 
-import { MetricUnit } from "./catalog-builder.entities";
+import { MetricUnit } from "./metric-unit.entities";
 
 import type {
   CatalogMeasure,
@@ -25,7 +27,7 @@ import type { Measure, MetricExpression } from "@codebase/caelundas-db";
 export class CatalogBuilderService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly registry: MeasureRegistryService) {}
+  constructor() {}
 
   // 🔐 Private Fields
 
@@ -181,20 +183,6 @@ export class CatalogBuilderService {
   }
 
   /**
-   * Sets each metric's derived `additive` and `zeroIfEmpty`; only a catalog with no cycle may.
-   */
-  private deriveMetrics(catalog: MetricCatalog): void {
-    for (const metric of catalog.metrics.values()) {
-      metric.additive = this.registry.deriveAdditive(
-        metric.expression,
-        catalog,
-      );
-      metric.zeroIfEmpty =
-        this.registry.deriveEmptyValue(metric.expression, catalog) === 0;
-    }
-  }
-
-  /**
    * Each node's children in operand order.
    */
   private groupChildren(
@@ -324,7 +312,6 @@ export class CatalogBuilderService {
     const catalog: MetricCatalog = { measures, metrics };
 
     this.checkReferences(catalog);
-    this.deriveMetrics(catalog);
 
     return catalog;
   }

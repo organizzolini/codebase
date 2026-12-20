@@ -57,7 +57,6 @@ function bar(row: string, minute: number, length = 0): GanttEvent<TimelineBar> {
           color: null,
           durationMinutes: length,
           end,
-          groups: [],
           id,
           name: id,
           note: id,

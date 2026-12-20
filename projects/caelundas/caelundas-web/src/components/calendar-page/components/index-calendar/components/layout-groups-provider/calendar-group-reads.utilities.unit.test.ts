@@ -4,10 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-import {
-  EventPageDocument,
-  GroupPagesDocument,
-} from "../../../../../../graphql/generated/operations";
+import { extractCalendarEventsCalls } from "../../../../../../../testing/calendar/calendar-api/calendar-events-api";
 
 import { readGroupTree } from "./calendar-group-reads.utilities";
 import {
@@ -64,41 +61,43 @@ const SEVERAL_MONTHS = [
   onDay("2026-04-10", "april"),
   onDay("2026-05-10", "spring"),
 ];
-const FIFTH = "/0:2026-03/1:2026-03-05";
-
-/**
- * The pages asked of each list, by the parents it names, in the order sent.
- */
-function listPagesAsked(
-  requests: readonly Readonly<{
-    page?: null | undefined | { page?: null | number | undefined };
-    parents?: null | readonly string[] | string | undefined;
-  }>[],
-): Record<string, number[]> {
-  const asked: Record<string, number[]> = {};
-
-  for (const request of requests) {
-    const parents = [request.parents ?? []].flat().join(",");
-
-    asked[parents] = [...(asked[parents] ?? []), request.page?.page ?? 1];
-  }
-
-  return asked;
-}
+const MARCH_2026 = "/0:month_2026_03";
+const FIFTH = "/0:month_2026_03/1:day_2026_03_05";
 
 describe(readGroupTree, () => {
-  it("sends one group pages request for the top level, at the query's page, when nothing is open", async () => {
+  it("sends one calendarEvents request of three calls for a link with two open groups, one nested", async () => {
+    const api = serveCalendarApi({ events: SEVERAL_MONTHS });
+    const open = [MARCH_2026, FIFTH];
+    const tree = await readGroupTree(toQuery(["month", "day"]), {
+      isEveryPage: false,
+      open,
+    });
+
+    expect(api.requests.calendarEventsBatches).toBe(1);
+    expect(api.requests.calendarEvents).toHaveLength(3);
+    expect([...tree.store.levels.keys()].toSorted()).toStrictEqual([
+      "",
+      MARCH_2026,
+    ]);
+    expect(tree.store.levels.get(MARCH_2026)?.nodes).toHaveLength(5);
+    expect(tree.store.events.get(FIFTH)?.events).toHaveLength(5);
+    expect(findMissing(tree.store, open, 2)).toStrictEqual({
+      events: [],
+      parents: [],
+    });
+  });
+
+  it("sends one calendarEvents request for the top level, at the query's page, when nothing is open", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const query = toQuery(["month", "day"], { page: 2, pageSize: 2 });
     const tree = await readGroupTree(query, { isEveryPage: false, open: [] });
 
-    expect(api.requests.groupPages).toHaveLength(1);
-    expect(api.requests.groupPages[0]).toMatchObject({
-      depth: 1,
-      page: { limit: 2, page: 2 },
-      parents: [],
+    expect(api.requests.calendarEventsBatches).toBe(1);
+    expect(api.requests.calendarEvents).toHaveLength(1);
+    expect(api.requests.calendarEvents[0]).toMatchObject({
+      grouping: [["month"], ["day"]],
+      pagination: { limit: 2, page: 2 },
     });
-    expect(api.requests.eventPages).toHaveLength(0);
     expect(tree.query).toBe(query);
     expect(tree.store.key).toBe(JSON.stringify(query));
     expect(tree.store.levels.get("")?.page).toMatchObject({
@@ -108,60 +107,37 @@ describe(readGroupTree, () => {
     });
   });
 
-  it("reads the top level, one request for every open parent, and the events of each open last-level group", async () => {
-    const api = serveCalendarApi({ events: SEVERAL_MONTHS });
-    const open = ["/0:2026-03", FIFTH];
-    const tree = await readGroupTree(toQuery(["month", "day"]), {
-      isEveryPage: false,
-      open,
-    });
-
-    expect(listPagesAsked(api.requests.groupPages)).toStrictEqual({
-      "": [1],
-      "/0:2026-03": [1],
-    });
-    expect(api.requests.eventPages).toHaveLength(1);
-    expect(api.requests.eventPages[0]).toMatchObject({ parent: FIFTH });
-    expect([...tree.store.levels.keys()].toSorted()).toStrictEqual([
-      "",
-      "/0:2026-03",
-    ]);
-    expect(tree.store.levels.get("/0:2026-03")?.nodes).toHaveLength(5);
-    expect(tree.store.events.get(FIFTH)?.events).toHaveLength(5);
-    expect(findMissing(tree.store, open, 2)).toStrictEqual({
-      events: [],
-      parents: [],
-    });
-  });
-
-  it("names every open parent in one request, whatever their depth", async () => {
+  it("batches every open parent and leaf into one request, whatever their depth", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
 
     await readGroupTree(toQuery(["year", "month", "day"]), {
       isEveryPage: false,
-      open: ["/0:2026", "/0:2026/1:2026-03", "/0:2026/1:2026-03/2:2026-03-05"],
+      open: [
+        "/0:year_2026",
+        "/0:year_2026/1:month_2026_03",
+        "/0:year_2026/1:month_2026_03/2:day_2026_03_05",
+      ],
     });
 
-    expect(listPagesAsked(api.requests.groupPages)).toStrictEqual({
-      "": [1],
-      "/0:2026,/0:2026/1:2026-03": [1],
-    });
-    expect(api.requests.eventPages).toHaveLength(1);
+    expect(api.requests.calendarEventsBatches).toBe(1);
+    expect(api.requests.calendarEvents).toHaveLength(4);
   });
 
-  it("has at most six open groups' events read at once, however many are open", async () => {
+  it("batches all open leaf groups into one request without serial round-trips", async () => {
     const days = Array.from({ length: 8 }, (_, index) =>
       onDay(`2026-03-0${String(index + 1)}`, `day-${String(index + 1)}`),
     );
-    const api = serveCalendarApi({ eventPagesDelay: 60, events: days });
-    const open = days.map(({ start }) => `/0:${start.slice(0, 10)}`);
+    const api = serveCalendarApi({ events: days });
+    const open = days.map(
+      ({ start }) => `/0:day_${start.slice(0, 10).replaceAll("-", "_")}`,
+    );
     const tree = await readGroupTree(toQuery(["day"]), {
       isEveryPage: false,
       open,
     });
 
-    expect(api.requests.eventPages).toHaveLength(8);
-    expect(api.pending.maximumEventPages).toBe(6);
+    expect(api.requests.calendarEventsBatches).toBe(1);
+    expect(api.requests.calendarEvents).toHaveLength(9);
     expect(tree.store.events.size).toBe(8);
   });
 
@@ -171,38 +147,29 @@ describe(readGroupTree, () => {
       toQuery(["month", "day"], { pageSize: 2 }),
       {
         isEveryPage: false,
-        open: ["/0:2026-03", FIFTH],
+        open: [MARCH_2026, FIFTH],
       },
     );
 
-    expect(listPagesAsked(api.requests.groupPages)).toStrictEqual({
-      "": [1],
-      "/0:2026-03": [1],
-    });
-    expect(listPagesAsked(api.requests.eventPages)).toStrictEqual({ "": [1] });
+    expect(api.requests.calendarEventsBatches).toBe(1);
+    expect(api.requests.calendarEvents).toHaveLength(3);
     expect(tree.store.levels.get("")?.nodes).toHaveLength(2);
     expect(tree.store.events.get(FIFTH)?.events).toHaveLength(2);
   });
 
-  it("reads the top level, each open level and each open group's events to the last page, one page after another", async () => {
+  it("reads the top level, each open level and each open group's events to the last page, batching each wave", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const tree = await readGroupTree(
       toQuery(["month", "day"], { pageSize: 2 }),
       {
         isEveryPage: true,
-        open: ["/0:2026-03", FIFTH],
+        open: [MARCH_2026, FIFTH],
       },
     );
 
-    expect(listPagesAsked(api.requests.groupPages)).toStrictEqual({
-      "": [1, 2],
-      "/0:2026-03": [1, 2, 3],
-    });
-    expect(api.requests.eventPages.map(({ page }) => page?.page)).toStrictEqual(
-      [1, 2, 3],
-    );
+    expect(api.requests.calendarEventsBatches).toBe(3);
     expect(tree.store.levels.get("")?.nodes).toHaveLength(3);
-    expect(tree.store.levels.get("/0:2026-03")?.nodes).toHaveLength(5);
+    expect(tree.store.levels.get(MARCH_2026)?.nodes).toHaveLength(5);
     expect(tree.store.events.get(FIFTH)?.events).toHaveLength(5);
     expect(tree.store.events.get(FIFTH)?.page.page).toBe(3);
   });
@@ -215,39 +182,59 @@ describe(readGroupTree, () => {
       open: [],
     });
 
-    expect(listPagesAsked(api.requests.groupPages)).toStrictEqual({
-      "": [2, 3],
-    });
+    expect(
+      api.requests.calendarEvents.map((call) => call.pagination?.page),
+    ).toStrictEqual([2, 3]);
   });
 
   it("leaves an open id the answers hold nothing for with an empty level or no events, and reads nothing twice", async () => {
     serveGraphqlApi(
-      caelundasApi.query(GroupPagesDocument, () =>
-        HttpResponse.json({ data: { eventGroupPages: [] } }),
-      ),
-      caelundasApi.query(EventPageDocument, () =>
-        HttpResponse.json({
-          data: {
-            eventPage: {
-              nodes: [],
-              pageInfo: { count: 1, limit: 100, page: 1 },
-              totalCount: 0,
-            },
-          },
-        }),
-      ),
+      caelundasApi.operation(({ query, variables }) => {
+        const calls = extractCalendarEventsCalls(query, variables);
+        const data: Record<string, unknown> = {};
+
+        for (const call of calls) {
+          const isGrouped =
+            Array.isArray(call.variables.grouping) &&
+            call.variables.grouping.length > 0;
+
+          data[call.alias] = isGrouped
+            ? {
+                eventPage: null,
+                groupPage: {
+                  nodes: [],
+                  pageInfo: { count: 1, limit: 100, page: 1 },
+                  totalCount: 0,
+                },
+                timezone: "UTC",
+                values: [],
+              }
+            : {
+                eventPage: {
+                  nodes: [],
+                  pageInfo: { count: 1, limit: 100, page: 1 },
+                  totalCount: 0,
+                },
+                groupPage: null,
+                timezone: "UTC",
+                values: [],
+              };
+        }
+
+        return HttpResponse.json({ data });
+      }),
     );
 
-    const open = ["/0:2026-03", "/0:2026-03/1:2026-03-09"];
+    const open = [MARCH_2026, "/0:month_2026_03/1:day_2026_03_09"];
     const tree = await readGroupTree(toQuery(["month", "day"]), {
       isEveryPage: true,
       open,
     });
 
-    expect(tree.store.levels.get("/0:2026-03")?.nodes).toStrictEqual([]);
+    expect(tree.store.levels.get(MARCH_2026)?.nodes).toStrictEqual([]);
     expect(tree.store.levels.get("")?.page.total).toBe(0);
     expect(
-      tree.store.events.get("/0:2026-03/1:2026-03-09")?.events,
+      tree.store.events.get("/0:month_2026_03/1:day_2026_03_09")?.events,
     ).toStrictEqual([]);
     expect(findMissing(tree.store, open, 2)).toStrictEqual({
       events: [],
@@ -257,86 +244,14 @@ describe(readGroupTree, () => {
 
   it("asks for an open id the mock API's answers lack once", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
-    const open = ["/0:2026-03/1:2026-03-09", "/0:2026-09"];
+    const open = ["/0:month_2026_03/1:day_2026_03_09", "/0:month_2026_09"];
     const tree = await readGroupTree(toQuery(["month", "day"]), {
       isEveryPage: false,
       open,
     });
 
-    expect(api.requests.groupPages).toHaveLength(2);
-    expect(api.requests.eventPages).toHaveLength(1);
-    expect(findMissing(tree.store, open, 2)).toStrictEqual({
-      events: [],
-      parents: [],
-    });
-  });
-
-  it("reads the events of an open id it first asked for as a parent, once the top level shows it has no children", async () => {
-    const parentsAsked: string[][] = [];
-    const eventsAsked: (null | string | undefined)[] = [];
-
-    serveGraphqlApi(
-      caelundasApi.query(GroupPagesDocument, ({ variables }) => {
-        const parents = [variables.parents ?? []].flat();
-
-        parentsAsked.push(parents);
-
-        return HttpResponse.json({
-          data: {
-            eventGroupPages:
-              parents.length > 0
-                ? []
-                : [
-                    {
-                      nodes: [
-                        {
-                          childPage: null,
-                          columnCounts: null,
-                          count: 1,
-                          dayCounts: null,
-                          eventPage: null,
-                          hasChildren: false,
-                          id: "/0:2026-03",
-                          key: "2026-03",
-                          label: "March",
-                          level: 0,
-                          previews: null,
-                          values: null,
-                        },
-                      ],
-                      pageInfo: { count: 1, limit: 100, page: 1 },
-                      parent: "",
-                      totalCount: 1,
-                    },
-                  ],
-          },
-        });
-      }),
-      caelundasApi.query(EventPageDocument, ({ variables }) => {
-        eventsAsked.push(variables.parent);
-
-        return HttpResponse.json({
-          data: {
-            eventPage: {
-              nodes: [],
-              pageInfo: { count: 1, limit: 100, page: 1 },
-              totalCount: 0,
-            },
-          },
-        });
-      }),
-    );
-
-    const open = ["/0:2026-03"];
-    const tree = await readGroupTree(toQuery(["month", "day"]), {
-      isEveryPage: true,
-      open,
-    });
-
-    // The first round cannot tell it from a parent; the second reads its events, which is nothing to ask a level of again.
-    expect(parentsAsked).toStrictEqual([[], ["/0:2026-03"]]);
-    expect(eventsAsked).toStrictEqual(["/0:2026-03"]);
-    expect(tree.store.events.has("/0:2026-03")).toBe(true);
+    expect(api.requests.calendarEventsBatches).toBe(1);
+    expect(api.requests.calendarEvents).toHaveLength(3);
     expect(findMissing(tree.store, open, 2)).toStrictEqual({
       events: [],
       parents: [],
@@ -347,22 +262,25 @@ describe(readGroupTree, () => {
     const pagesAsked: number[] = [];
 
     serveGraphqlApi(
-      caelundasApi.query(GroupPagesDocument, ({ variables }) => {
-        pagesAsked.push(variables.page?.page ?? 1);
+      caelundasApi.operation(({ query, variables }) => {
+        const calls = extractCalendarEventsCalls(query, variables);
+        const data: Record<string, unknown> = {};
 
-        // Whatever page is asked, the answer says it is the first of three.
-        return HttpResponse.json({
-          data: {
-            eventGroupPages: [
-              {
-                nodes: [],
-                pageInfo: { count: 3, limit: 100, page: 1 },
-                parent: "",
-                totalCount: 0,
-              },
-            ],
-          },
-        });
+        for (const call of calls) {
+          pagesAsked.push(call.variables.pagination?.page ?? 1);
+          data[call.alias] = {
+            eventPage: null,
+            groupPage: {
+              nodes: [],
+              pageInfo: { count: 3, limit: 100, page: 1 },
+              totalCount: 0,
+            },
+            timezone: "UTC",
+            values: [],
+          };
+        }
+
+        return HttpResponse.json({ data });
       }),
     );
 
@@ -372,102 +290,6 @@ describe(readGroupTree, () => {
     });
 
     expect(pagesAsked).toStrictEqual([1, 2, 3]);
-  });
-
-  it("stops the event workers once a read has failed, rather than reading on for a load that has failed", async () => {
-    let asked = 0;
-
-    serveGraphqlApi(
-      caelundasApi.query(GroupPagesDocument, () =>
-        HttpResponse.json({ data: { eventGroupPages: [] } }),
-      ),
-      caelundasApi.query(EventPageDocument, async () => {
-        asked += 1;
-
-        if (asked === 1) {
-          return HttpResponse.json({
-            errors: [{ message: "The events are down" }],
-          });
-        }
-
-        await delay(30);
-
-        return HttpResponse.json({
-          data: {
-            eventPage: {
-              nodes: [],
-              pageInfo: { count: 1, limit: 100, page: 1 },
-              totalCount: 0,
-            },
-          },
-        });
-      }),
-    );
-
-    const open = Array.from(
-      { length: 24 },
-      (_unused, index) =>
-        `/0:2026-03/1:2026-03-${String(index + 1).padStart(2, "0")}`,
-    );
-
-    await expect(
-      readGroupTree(toQuery(["month", "day"]), { isEveryPage: false, open }),
-    ).rejects.toThrow("The events are down");
-
-    // Let any worker that did not stop read on.
-    await delay(200);
-
-    expect(asked).toBeLessThan(open.length);
-  });
-
-  it("stops reading the pages of one group once a read of another has failed", async () => {
-    const pagesAsked: string[] = [];
-    const slow = "/0:2026-03/1:2026-03-01";
-    const failing = "/0:2026-03/1:2026-03-02";
-
-    serveGraphqlApi(
-      caelundasApi.query(GroupPagesDocument, () =>
-        HttpResponse.json({ data: { eventGroupPages: [] } }),
-      ),
-      caelundasApi.query(EventPageDocument, async ({ variables }) => {
-        if (variables.parent === failing) {
-          return HttpResponse.json({
-            errors: [{ message: "The events are down" }],
-          });
-        }
-
-        pagesAsked.push(
-          `${variables.parent ?? ""}:${String(variables.page?.page ?? 1)}`,
-        );
-        await delay(30);
-
-        return HttpResponse.json({
-          data: {
-            eventPage: {
-              nodes: [],
-              pageInfo: {
-                count: 5,
-                limit: 100,
-                page: variables.page?.page ?? 1,
-              },
-              totalCount: 0,
-            },
-          },
-        });
-      }),
-    );
-
-    await expect(
-      readGroupTree(toQuery(["month", "day"]), {
-        isEveryPage: true,
-        open: [slow, failing],
-      }),
-    ).rejects.toThrow("The events are down");
-
-    // Let any worker that did not stop read on.
-    await delay(200);
-
-    expect(pagesAsked).toStrictEqual([`${slow}:1`]);
   });
 
   it("fails when a read fails", async () => {
@@ -483,7 +305,7 @@ describe(readGroupTree, () => {
     ).rejects.toThrow("The groups are down");
   });
 
-  it("sends no further group page request once aborted, and rejects", async () => {
+  it("sends no further wave request once aborted, and rejects", async () => {
     const api = serveCalendarApi({
       events: SEVERAL_MONTHS,
       groupPagesDelay: 50,
@@ -496,7 +318,7 @@ describe(readGroupTree, () => {
     });
 
     await vi.waitFor(() => {
-      expect(api.requests.groupPages).toHaveLength(1);
+      expect(api.requests.calendarEventsBatches).toBe(1);
     });
     controller.abort();
 
@@ -505,10 +327,10 @@ describe(readGroupTree, () => {
     // Let any loop that did not stop read on.
     await delay(200);
 
-    expect(api.requests.groupPages).toHaveLength(1);
+    expect(api.requests.calendarEventsBatches).toBe(1);
   });
 
-  it("sends no further event page request once aborted, and rejects", async () => {
+  it("sends no further event wave once aborted, and rejects", async () => {
     const api = serveCalendarApi({
       eventPagesDelay: 50,
       events: SEVERAL_MONTHS,
@@ -516,12 +338,12 @@ describe(readGroupTree, () => {
     const controller = new AbortController();
     const reading = readGroupTree(toQuery(["month", "day"], { pageSize: 2 }), {
       isEveryPage: true,
-      open: ["/0:2026-03", FIFTH],
+      open: [MARCH_2026, FIFTH],
       signal: controller.signal,
     });
 
     await vi.waitFor(() => {
-      expect(api.requests.eventPages).toHaveLength(1);
+      expect(api.requests.calendarEventsBatches).toBe(1);
     });
     controller.abort();
 
@@ -529,7 +351,7 @@ describe(readGroupTree, () => {
 
     await delay(200);
 
-    expect(api.requests.eventPages).toHaveLength(1);
+    expect(api.requests.calendarEventsBatches).toBe(1);
   });
 
   it("sends nothing when it is aborted before it begins", async () => {
@@ -543,6 +365,94 @@ describe(readGroupTree, () => {
       }),
     ).rejects.toMatchObject({ name: "AbortError" });
 
-    expect(api.requests.groupPages).toHaveLength(0);
+    expect(api.requests.calendarEventsBatches).toBe(0);
+  });
+
+  it("fills empty levels and events when answers return null pages, using default page and pageSize", async () => {
+    serveGraphqlApi(
+      caelundasApi.operation(({ query, variables }) => {
+        const calls = extractCalendarEventsCalls(query, variables);
+        const data: Record<string, unknown> = {};
+
+        for (const call of calls) {
+          data[call.alias] = {
+            eventPage: null,
+            groupPage: null,
+            timezone: "UTC",
+            values: [],
+          };
+        }
+
+        return HttpResponse.json({ data });
+      }),
+    );
+
+    const open = [MARCH_2026, FIFTH];
+    const tree = await readGroupTree(
+      {
+        days: ["2026-03-01", "2026-05-31"],
+        grouping: { levels: [{ field: "month" }, { field: "day" }] },
+      },
+      { isEveryPage: false, open },
+    );
+
+    expect(tree.store.levels.get("")?.nodes).toStrictEqual([]);
+    expect(tree.store.levels.get(MARCH_2026)?.nodes).toStrictEqual([]);
+    expect(tree.store.events.get(FIFTH)?.events).toStrictEqual([]);
+  });
+
+  it("scopes default tag:* opening to the opened root and reads leaf tags directly as events", async () => {
+    const api = serveCalendarApi();
+    const query = toGroupLevelsQuery({
+      days: ["2026-03-01", "2026-03-31"],
+      extras: undefined,
+      groupableParents: [
+        "aspect",
+        "aspect_simple",
+        "aspect_simple_major",
+        "element",
+        "planetary",
+        "planetary_direction",
+      ],
+      grouping: [
+        { field: "tag:*", tags: ["aspect", "planetary", "element"] },
+        {
+          depth: 1,
+          field: "tag:*",
+          tags: ["aspect_simple", "planetary_direction", "element_fire"],
+        },
+        {
+          depth: 2,
+          field: "tag:*",
+          tags: ["aspect_simple_major", "planetary_direction_retrograde"],
+        },
+      ],
+      pageSize: 100,
+      select: undefined,
+      sort: undefined,
+    });
+    const tree = await readGroupTree(query, {
+      isEveryPage: false,
+      open: ["/0:aspect", "/0:element", "/0:element/1:element_fire"],
+    });
+
+    const aspectCall = api.requests.calendarEvents.find(
+      (call) =>
+        Array.isArray(call.filtering) &&
+        call.filtering.some((rule) => rule.values?.includes("aspect")),
+    );
+
+    expect(aspectCall?.grouping).toStrictEqual([["aspect"]]);
+    expect(
+      tree.store.levels.get("/0:aspect")?.nodes.map((node) => node.key),
+    ).toStrictEqual(["aspect_simple"]);
+    expect(
+      tree.store.levels
+        .get("/0:element")
+        ?.nodes.map((node) => [node.key, node.hasChildren]),
+    ).toStrictEqual([["element_fire", false]]);
+    expect(
+      tree.store.events.get("/0:element/1:element_fire")?.events.length,
+    ).toBeGreaterThan(0);
   });
 });

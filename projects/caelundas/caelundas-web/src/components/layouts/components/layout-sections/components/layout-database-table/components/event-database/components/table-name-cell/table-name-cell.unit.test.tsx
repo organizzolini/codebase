@@ -12,7 +12,6 @@ const SYMBOLIC: CalendarEventRecord = {
   color: null,
   durationMinutes: 0,
   end: AT,
-  groups: [],
   id: "event-mars-conjunct-venus",
   name: "♂️☌♀️ Mars Conjunct Venus",
   note: "Mars Conjunct Venus",

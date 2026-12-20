@@ -213,6 +213,19 @@ describe("calendar group store utilities", () => {
         findMissing(emptyStore("k"), ["/0:a", "/0:a/1:x"], 2),
       ).toStrictEqual({ events: ["/0:a/1:x"], parents: ["/0:a"] });
     });
+
+    it("asks for events directly for unseen shallow leaves and Other when groupableParents is given", () => {
+      expect(
+        findMissing(
+          emptyStore("k"),
+          ["/0:temporality", "/0:temporality/1:temporality_perfective", "/0:"],
+          { groupableParents: ["aspect", "temporality"], levelCount: 3 },
+        ),
+      ).toStrictEqual({
+        events: ["/0:temporality/1:temporality_perfective", "/0:"],
+        parents: ["/0:temporality"],
+      });
+    });
   });
 
   describe(toGroupLevelsQuery, () => {

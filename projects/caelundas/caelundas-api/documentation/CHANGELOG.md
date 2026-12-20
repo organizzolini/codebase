@@ -1,3 +1,9 @@
+## 0.0.48 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ serve the calendar's events through one calendarEvents query ([#3369](https://github.com/organizzolini/codebase/pull/3369), [#3309](https://github.com/organizzolini/codebase/issues/3309))
+
 ## 0.0.47 (2026-12-20)
 
 ### 🚀 Features

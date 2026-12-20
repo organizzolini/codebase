@@ -2,7 +2,7 @@ import { createElement, useCallback, useMemo } from "react";
 
 import { EventGroupTimeline } from "../../../../components/event-group-timeline/event-group-timeline";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseLevelIconsResult } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons.types";
 import type { TimelineGroup } from "../../../../layout-timeline.types";
 import type { UseRowLabelsResult } from "./use-row-labels.types";

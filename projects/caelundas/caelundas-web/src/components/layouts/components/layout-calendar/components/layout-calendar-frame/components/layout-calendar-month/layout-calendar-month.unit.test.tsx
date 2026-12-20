@@ -5,7 +5,7 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 
 import { LayoutCalendarMonth } from "./layout-calendar-month";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 

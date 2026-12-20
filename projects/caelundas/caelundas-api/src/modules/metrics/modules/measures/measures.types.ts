@@ -1,15 +1,34 @@
 import type { EventRecord } from "../../../events/events.types";
+import type { TagIndex } from "../../../tags/tags.types";
 import type {
   AGGREGATE_KINDS,
   EXPRESSION_OPERATORS,
 } from "./measures.constants";
-import type { MetricUnit } from "./modules/catalog-builder/catalog-builder.entities";
+import type { MetricUnit } from "./modules/catalog-builder/metric-unit.entities";
 import type { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 // 🏷️ Types
 
+/** What a measure reads of the events it measures. */
+export interface AggregateContext {
+  index: TagIndex;
+  /** Whether the group lies inside a During period. */
+  isPeriod: boolean;
+  /** The span the clipped measures cut events to, in epoch milliseconds. */
+  span: MeasuredSpan;
+  /** Limits the tags counted to those beneath this tag. */
+  tagRoot: null | string;
+}
+
 /** How a measure's rows combine. */
 export type AggregateKind = (typeof AGGREGATE_KINDS)[number];
+
+/** One kind's aggregate over a group's events. */
+export type Aggregator = (
+  events: readonly EventRecord[],
+  measure: Readonly<{ argument: null | number; read: EventReader | null }>,
+  context: AggregateContext,
+) => null | number;
 
 /** A thing measured about a group of events. */
 export interface CatalogMeasure {
@@ -44,6 +63,9 @@ export interface CatalogMetric {
   zeroIfEmpty: boolean;
 }
 
+/** What a metric reads over no events: a number, or none. */
+export type EmptyValue = null | number;
+
 /** Reads the one value of an event a measure aggregates. */
 export type EventReader = (event: EventRecord) => number | string;
 
@@ -66,6 +88,25 @@ export type ExpressionNode =
 
 /** An operator an expression node may name. */
 export type ExpressionOperator = keyof typeof EXPRESSION_OPERATORS;
+
+/** A half-open span of time, in epoch milliseconds. */
+export interface MeasuredSpan {
+  end: number;
+  start: number;
+}
+
+/** How a measure is computed from events, keyed by its slug. */
+export interface MeasureSpec {
+  aggregate: AggregateKind;
+  /** The percentile of a progressive-percentile, 0 to 1. */
+  argument?: number | undefined;
+  /** Narrows it to the events that last. */
+  progressiveOnly?: boolean | undefined;
+  /** What it reads of an event; none for the kinds that read the event whole. */
+  read?: EventReader | undefined;
+  /** What it is measured in, checked against its row. */
+  unit: MetricUnit;
+}
 
 /** The measures and the metrics, each by its slug. */
 export interface MetricCatalog {

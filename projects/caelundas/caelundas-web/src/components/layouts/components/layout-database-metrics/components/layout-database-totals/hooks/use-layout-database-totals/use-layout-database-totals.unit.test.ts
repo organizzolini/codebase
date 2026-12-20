@@ -83,7 +83,7 @@ describe(useLayoutDatabaseTotals, () => {
       cards: [expect.objectContaining({ total: expect.anything() as unknown })],
       data: createLoadedMetrics().data,
       expanded: new Set<string>(),
-      groups: [expect.objectContaining({ id: "/0:2026" }) as unknown],
+      groups: [expect.objectContaining({ id: "/0:year_2026" }) as unknown],
       readError: null,
       toggle: expect.any(Function) as () => void,
     });
@@ -111,7 +111,7 @@ describe(useLayoutDatabaseTotals, () => {
 
     await waitFor(() => {
       expect(result.current.groups.map((group) => group.id)).toStrictEqual([
-        "/0:2026",
+        "/0:year_2026",
       ]);
     });
 
@@ -137,10 +137,10 @@ describe(useLayoutDatabaseTotals, () => {
     });
 
     act(() => {
-      result.current.toggle("/0:2026");
+      result.current.toggle("/0:year_2026");
     });
 
-    expect([...result.current.expanded]).toStrictEqual(["/0:2026"]);
+    expect([...result.current.expanded]).toStrictEqual(["/0:year_2026"]);
 
     await waitFor(() => {
       expect(result.current.groups[0]?.children?.length).toBeGreaterThan(0);

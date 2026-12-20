@@ -102,7 +102,7 @@ describe(CalendarMonthGrid, () => {
   it("draws an event through a week in its week's bar, and one through the month in the month's, with every group closed", () => {
     render(
       <CalendarGroupsHarness
-        grouping={[{ field: "tag:*", tags: ["a"] }]}
+        grouping={[{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }]}
         groups={[
           createLoadedGroup("id-Aspect", {
             days: { "2026-03-10": 2, "2026-03-17": 2 },
@@ -150,7 +150,7 @@ describe(CalendarMonthGrid, () => {
   it("sets every bar from the menu, a group opened by hand closing with the rest", () => {
     render(
       <CalendarGroupsHarness
-        grouping={[{ field: "tag:*", tags: ["a"] }]}
+        grouping={[{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }]}
         groups={[]}
       >
         <CalendarMonthGrid

@@ -16,7 +16,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **average**:
 - **azimuth**: Compass bearing along the horizon, which a unit test reads to tell east from west.
 - **beneath**:
-- **benefic**:
 - **cancer**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
@@ -32,7 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **either**:
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
-- **equinox**: The moment the Sun crosses the celestial equator, used as a sample event and tag in filter tests.
+- **extreme**: The minimum or maximum value read across a set of events by `MeasureRegistryService`.
 - **filterable**:
 - **gamma**:
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.
@@ -40,9 +39,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
 - **hipparco**:
 - **horizon**: The line where the sky meets the ground; also the `astronomy-engine` function a unit test checks positions with.
-- **instant**: An event whose start and end are equal, the `Instant` value of the temporality field.
+- **instant**: An event whose start and end are equal, lasting zero minutes.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
+- **jupiter**: The fifth planet from the Sun, used as an astronomical body tag in event fixtures.
 - **lack**:
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
 - **leo**:
@@ -50,7 +50,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **luminary**:
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
-- **measurer**:
 - **median**:
 - **mercury**:
 - **moon**: The Moon, as a body named in sample events and tag paths.
@@ -76,18 +75,19 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
 - **skyfield**: The real stars drawn as an animated SVG backdrop, served by the skyfield query.
+- **solstice**: Either of the two points in the year when the Sun reaches its highest or lowest declination, used as a fixture tag key.
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
-- **synodic**: The branch under the `Planetary` tag root holding the shared Sun-planet cycle stages, such as `planetary_synodic` (`views.constants.ts`).
 - **taurus**:
-- **temporality**: Filter field classing an event as `Instant` or `Duration`.
+- **temporality**: The tag root classing an event as `Perfective` or `Progressive`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
-- **tuesday**: Test name for a count of events that fall on a Tuesday.
 - **under**:
 - **unlabelled**:
 - **unnamed**:
+- **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
+- **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.
 - **ursa**: First word of Ursa Major, written `ursa_major` when naming a constellation to draw.
 - **vega**: A bright star of Lyra, used as a fixture when no database is present.
 - **visible**: The period of days a calendar view shows, as opposed to the wider period read around it.

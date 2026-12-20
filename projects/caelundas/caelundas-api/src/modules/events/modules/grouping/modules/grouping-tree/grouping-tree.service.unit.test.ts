@@ -3,35 +3,26 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../../../testing/event-record";
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
-import { GroupingLabelsService } from "../grouping-labels/grouping-labels.service";
+import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.service";
 
 import { GroupingTreeService } from "./grouping-tree.service";
 
 import type { EventRecord } from "../../../../events.types";
-import type { EventGroupKeyEntity } from "../../grouping.entities";
-import type { EventGroupLevel, GroupNode } from "../../grouping.types";
-import type { GraphQLData } from "@codebase/interface";
+import type {
+  EventGroupKey,
+  EventGroupLevel,
+  GroupNode,
+} from "../../grouping.types";
 
 /** A derived group key. */
-function derivedKey(key: string): GraphQLData<EventGroupKeyEntity> {
+function derivedKey(key: string): EventGroupKey {
   return { key, label: null, path: null, rank: null };
 }
 
 /** An event with a list of group keys for each level. */
-function event(
-  id: string,
-  groups: GraphQLData<EventGroupKeyEntity>[][],
-): EventRecord {
+function event(id: string, groups: EventGroupKey[][]): EventRecord {
   return createEventRecord({ groups, id });
-}
-
-const LABELS = new GroupingLabelsService();
-
-/** Writes a derived key as its heading. */
-function format(field: string, key: string): string {
-  return LABELS.formatDerivedKey(field, key);
 }
 
 /** The ids of a group list. */
@@ -52,15 +43,9 @@ function tagKey(
   id: string,
   path: string,
   rank: null | string = path,
-): GraphQLData<EventGroupKeyEntity> {
+): EventGroupKey {
   return { key: id, label: path.split(" / ").at(-1) ?? path, path, rank };
 }
-
-const NAMES = new Map([
-  ["mars", "Mars"],
-  ["planet", "Planet"],
-]);
-const TREE_LABELS = { format, keys: new Map<string, string>(), names: NAMES };
 
 /** The children of the group with a key, or none when the list holds no such group. */
 function under(nodes: readonly GroupNode[], key: string): GroupNode[] {
@@ -94,7 +79,6 @@ describe(GroupingTreeService, () => {
           event("c", [[mars]]),
         ],
         [level("tag:planet")],
-        TREE_LABELS,
       );
 
       expect(ids(tree)).toStrictEqual(["/0:mars", "/0:venus"]);
@@ -103,39 +87,34 @@ describe(GroupingTreeService, () => {
       expect(tree[0]).toMatchObject({ key: "mars", label: "Mars" });
     });
 
-    it("puts the events with no key last, in a group named after the root", () => {
+    it("puts the events with no key last, in an Other group", () => {
       expect.hasAssertions();
 
       const tree = service.buildGroupTree(
         [event("a", [[]]), event("b", [[tagKey("mars", "Planet / Mars")]])],
         [level("tag:planet")],
-        TREE_LABELS,
       );
 
       expect(tree.map(({ key }) => key)).toStrictEqual(["mars", null]);
-      expect(tree[1]).toMatchObject({ id: "/0:", label: "No Planet" });
+      expect(tree[1]).toMatchObject({ id: "/0:", label: "Other" });
     });
 
-    it("names the group of a level by the parent tag, the field, or the all-tags field", () => {
+    it("names the group of unmatched events Other regardless of parent tag, field, or all-tags field", () => {
       expect.hasAssertions();
 
       const lacking = [event("a", [[]])];
 
       expect(
-        service.buildGroupTree(
-          lacking,
-          [level("tag:planet", { parent: "mars" })],
-          TREE_LABELS,
-        )[0]?.label,
-      ).toBe("No Mars");
+        service.buildGroupTree(lacking, [
+          level("tag:planet", { parent: "mars" }),
+        ])[0]?.label,
+      ).toBe("Other");
       expect(
-        service.buildGroupTree(lacking, [level("tag:other")], TREE_LABELS)[0]
-          ?.label,
-      ).toBe("No tag:other");
-      expect(
-        service.buildGroupTree(lacking, [level("tag:*")], TREE_LABELS)[0]
-          ?.label,
-      ).toBe("No Tags");
+        service.buildGroupTree(lacking, [level("tag:other")])[0]?.label,
+      ).toBe("Other");
+      expect(service.buildGroupTree(lacking, [level("tag:*")])[0]?.label).toBe(
+        "Other",
+      );
     });
 
     it("nests a level inside each group of the one before", () => {
@@ -143,21 +122,26 @@ describe(GroupingTreeService, () => {
 
       const tree = service.buildGroupTree(
         [
-          event("a", [[derivedKey("2026-03")], [derivedKey("2026-03-04")]]),
-          event("b", [[derivedKey("2026-03")], [derivedKey("2026-03-02")]]),
+          event("a", [
+            [derivedKey("month_2026_03")],
+            [derivedKey("day_2026_03_04")],
+          ]),
+          event("b", [
+            [derivedKey("month_2026_03")],
+            [derivedKey("day_2026_03_02")],
+          ]),
         ],
         [level("month"), level("day")],
-        TREE_LABELS,
       );
 
-      expect(ids(tree)).toStrictEqual(["/0:2026-03"]);
+      expect(ids(tree)).toStrictEqual(["/0:month_2026_03"]);
       expect(ids(tree[0]?.children ?? [])).toStrictEqual([
-        "/0:2026-03/1:2026-03-02",
-        "/0:2026-03/1:2026-03-04",
+        "/0:month_2026_03/1:day_2026_03_02",
+        "/0:month_2026_03/1:day_2026_03_04",
       ]);
       expect(tree[0]?.children[0]).toMatchObject({
         label: "Monday, March 2, 2026",
-        rank: "2026-03-02",
+        rank: "day_2026_03_02",
       });
     });
 
@@ -173,7 +157,6 @@ describe(GroupingTreeService, () => {
           event("b", [[venus], [retrograde]]),
         ],
         [level("tag:planet"), level("tag:planet", { parent: "mars" })],
-        TREE_LABELS,
       );
 
       expect(tree[0]?.children.map(({ key }) => key)).toStrictEqual([
@@ -194,14 +177,13 @@ describe(GroupingTreeService, () => {
           event("c", [[]]),
         ],
         [level("tag:*", { depth: 2 }), level("tag:*", { depth: 3 })],
-        TREE_LABELS,
       );
 
       expect(tree.map(({ key }) => key)).toStrictEqual(["mars", null]);
       expect(tree[0]?.children.map(({ key }) => key)).toStrictEqual([
         "retrograde",
       ]);
-      // The "No Tags" group has no tag to look beneath.
+      // The "Other" group has no tag to look beneath.
       expect(tree[1]?.children).toStrictEqual([]);
     });
 
@@ -212,13 +194,12 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [[mars], []])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
-        TREE_LABELS,
       );
 
       expect(tree[0]?.children).toStrictEqual([]);
     });
 
-    it("names a no group beneath a scoped parent after the parent", () => {
+    it("names an unmatched group beneath a scoped parent Other", () => {
       expect.hasAssertions();
 
       const mars = tagKey("mars", "Planet / Mars");
@@ -226,12 +207,11 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [[mars], [retrograde]]), event("b", [[mars], []])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
-        TREE_LABELS,
       );
 
       expect(tree[0]?.children.map(({ label }) => label)).toStrictEqual([
         "Retrograde",
-        "No Mars",
+        "Other",
       ]);
     });
 
@@ -242,15 +222,13 @@ describe(GroupingTreeService, () => {
       const lacking = service.buildGroupTree(
         [event("a", [])],
         [level("tag:planet")],
-        TREE_LABELS,
       );
       const scoped = service.buildGroupTree(
         [event("b", [[mars], [derivedKey("2026")]])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
-        TREE_LABELS,
       );
 
-      expect(lacking.map(({ label }) => label)).toStrictEqual(["No Planet"]);
+      expect(lacking.map(({ label }) => label)).toStrictEqual(["Other"]);
       expect(scoped[0]?.children).toStrictEqual([]);
     });
 
@@ -272,7 +250,6 @@ describe(GroupingTreeService, () => {
           event("e", [[], [venus]]),
         ],
         [level("tag:tag-aspect"), level("tag:tag-body")],
-        { format, keys: new Map(), names: new Map([["tag-aspect", "Aspect"]]) },
       );
       const flatten = (nodes: readonly GroupNode[]): string[] =>
         nodes.flatMap((node) => [node.id, ...flatten(node.children)]);
@@ -292,7 +269,7 @@ describe(GroupingTreeService, () => {
     it("names a tag group by its key when its key has no label", () => {
       expect.hasAssertions();
 
-      const unlabelled: GraphQLData<EventGroupKeyEntity> = {
+      const unlabelled: EventGroupKey = {
         key: "mars",
         label: null,
         path: "Planet / Mars",
@@ -301,7 +278,6 @@ describe(GroupingTreeService, () => {
       const [group] = service.buildGroupTree(
         [event("a", [[unlabelled]])],
         [level("tag:planet")],
-        TREE_LABELS,
       );
 
       expect(group?.label).toBe("mars");
@@ -310,20 +286,51 @@ describe(GroupingTreeService, () => {
     it("returns no groups for no levels", () => {
       expect.hasAssertions();
 
-      expect(
-        service.buildGroupTree([event("a", [])], [], TREE_LABELS),
-      ).toStrictEqual([]);
+      expect(service.buildGroupTree([event("a", [])], [])).toStrictEqual([]);
+    });
+
+    it("labels unmatched events at any level as Other and omits Other when empty", () => {
+      expect.hasAssertions();
+
+      const mars = tagKey("body_planet_mars", "Body / Planet / Mars");
+      const withUnmatched = service.buildGroupTree(
+        [event("mars", [[mars]]), event("moon", [[]])],
+        [level("tag:body")],
+      );
+      const allMatched = service.buildGroupTree(
+        [event("mars", [[mars]])],
+        [level("tag:body")],
+      );
+
+      expect(withUnmatched.map(({ key, label }) => [key, label])).toStrictEqual(
+        [
+          ["body_planet_mars", "Mars"],
+          [null, "Other"],
+        ],
+      );
+      expect(withUnmatched[1]).toMatchObject({
+        events: [expect.objectContaining({ id: "moon" })],
+        id: "/0:",
+        key: null,
+        label: "Other",
+      });
+      expect(allMatched.map(({ key, label }) => [key, label])).toStrictEqual([
+        ["body_planet_mars", "Mars"],
+      ]);
     });
   });
 
   describe("days", () => {
-    const MONTHS = [derivedKey("2026-03"), derivedKey("2026-04")];
+    const MONTHS = [
+      derivedKey("during_month_2026_03"),
+      derivedKey("during_month_2026_04"),
+    ];
     const DAYS = [
-      "2026-03-30",
-      "2026-03-31",
-      "2026-04-01",
-      "2026-04-02",
-      "2026-04-03",
+      "during_day_2026_03_30",
+      "during_day_2026_03_31",
+      "during_day_2026_04_01",
+      "during_day_2026_04_02",
+      "during_day_2026_04_03",
     ].map((key) => derivedKey(key));
 
     it("holds only the parent period's days under it, with each day's id unchanged", () => {
@@ -331,22 +338,22 @@ describe(GroupingTreeService, () => {
 
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, DAYS])],
-        [level("during-month"), level("during-day")],
-        TREE_LABELS,
+        [level("during_month"), level("during_day")],
       );
 
-      expect(under(tree, "2026-03").map(({ key }) => key)).toStrictEqual([
-        "2026-03-30",
-        "2026-03-31",
+      expect(
+        under(tree, "during_month_2026_03").map(({ key }) => key),
+      ).toStrictEqual(["during_day_2026_03_30", "during_day_2026_03_31"]);
+      expect(
+        under(tree, "during_month_2026_04").map(({ key }) => key),
+      ).toStrictEqual([
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+        "during_day_2026_04_03",
       ]);
-      expect(under(tree, "2026-04").map(({ key }) => key)).toStrictEqual([
-        "2026-04-01",
-        "2026-04-02",
-        "2026-04-03",
-      ]);
-      expect(ids(under(tree, "2026-03"))).toStrictEqual([
-        "/0:2026-03/1:2026-03-30",
-        "/0:2026-03/1:2026-03-31",
+      expect(ids(under(tree, "during_month_2026_03"))).toStrictEqual([
+        "/0:during_month_2026_03/1:during_day_2026_03_30",
+        "/0:during_month_2026_03/1:during_day_2026_03_31",
       ]);
     });
 
@@ -355,15 +362,14 @@ describe(GroupingTreeService, () => {
 
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, DAYS])],
-        [level("during-month"), level("during-day")],
-        TREE_LABELS,
+        [level("during_month"), level("during_day")],
       );
 
       expect(tree.map(({ days }) => days)).toStrictEqual([
         ["2026-03-01", "2026-03-31"],
         ["2026-04-01", "2026-04-30"],
       ]);
-      expect(under(tree, "2026-03")[0]?.days).toStrictEqual([
+      expect(under(tree, "during_month_2026_03")[0]?.days).toStrictEqual([
         "2026-03-30",
         "2026-03-30",
       ]);
@@ -373,13 +379,14 @@ describe(GroupingTreeService, () => {
       expect.hasAssertions();
 
       const tree = service.buildGroupTree(
-        [event("a", [MONTHS, [derivedKey("2026-03-29")]])],
-        [level("during-month"), level("during-week")],
-        TREE_LABELS,
+        [event("a", [MONTHS, [derivedKey("during_week_2026_03_29")]])],
+        [level("during_month"), level("during_week")],
       );
 
       expect(
-        under(tree, "2026-04").find(({ key }) => key === "2026-03-29")?.days,
+        under(tree, "during_month_2026_04").find(
+          ({ key }) => key === "during_week_2026_03_29",
+        )?.days,
       ).toStrictEqual(["2026-04-01", "2026-04-04"]);
     });
 
@@ -389,16 +396,23 @@ describe(GroupingTreeService, () => {
       const mars = tagKey("mars", "Planet / Mars");
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, [mars], DAYS])],
-        [level("during-month"), level("tag:planet"), level("during-day")],
-        TREE_LABELS,
+        [level("during_month"), level("tag:planet"), level("during_day")],
       );
 
       expect(
-        under(under(tree, "2026-04"), "mars").map(({ key }) => key),
-      ).toStrictEqual(["2026-04-01", "2026-04-02", "2026-04-03"]);
+        under(under(tree, "during_month_2026_04"), "mars").map(
+          ({ key }) => key,
+        ),
+      ).toStrictEqual([
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+        "during_day_2026_04_03",
+      ]);
       expect(
-        under(under(tree, "2026-03"), "mars").map(({ key }) => key),
-      ).toStrictEqual(["2026-03-30", "2026-03-31"]);
+        under(under(tree, "during_month_2026_03"), "mars").map(
+          ({ key }) => key,
+        ),
+      ).toStrictEqual(["during_day_2026_03_30", "during_day_2026_03_31"]);
     });
 
     it("lists every day a Start group's event covers, those past the Start month included, as intended", () => {
@@ -407,21 +421,23 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [
           event("a", [
-            [derivedKey("2026-01")],
-            ["2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02"].map(
-              (key) => derivedKey(key),
-            ),
+            [derivedKey("month_2026_01")],
+            [
+              "during_day_2026_01_30",
+              "during_day_2026_01_31",
+              "during_day_2026_02_01",
+              "during_day_2026_02_02",
+            ].map((key) => derivedKey(key)),
           ]),
         ],
-        [level("month"), level("during-day")],
-        TREE_LABELS,
+        [level("month"), level("during_day")],
       );
 
-      expect(under(tree, "2026-01").map(({ key }) => key)).toStrictEqual([
-        "2026-01-30",
-        "2026-01-31",
-        "2026-02-01",
-        "2026-02-02",
+      expect(under(tree, "month_2026_01").map(({ key }) => key)).toStrictEqual([
+        "during_day_2026_01_30",
+        "during_day_2026_01_31",
+        "during_day_2026_02_01",
+        "during_day_2026_02_02",
       ]);
     });
 
@@ -431,10 +447,64 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [[tagKey("mars", "Planet / Mars")]])],
         [level("tag:planet")],
-        TREE_LABELS,
       );
 
       expect(tree[0]).not.toHaveProperty("days");
+    });
+  });
+
+  describe("formatDerivedKey", () => {
+    it.each([
+      { expected: "2026", field: "year", key: "year_2026" },
+      { expected: "March 2026", field: "month", key: "month_2026_03" },
+      {
+        expected: "Week of March 1, 2026",
+        field: "week",
+        key: "week_2026_03_01",
+      },
+      {
+        expected: "Wednesday, March 4, 2026",
+        field: "day",
+        key: "day_2026_03_04",
+      },
+      { expected: "Sunday", field: "weekday", key: "weekday_0" },
+      { expected: "Saturday", field: "weekday", key: "weekday_6" },
+      { expected: "12 AM", field: "hour", key: "hour_00" },
+      { expected: "3 PM", field: "hour", key: "hour_15" },
+      { expected: "12 PM", field: "hour", key: "hour_12" },
+    ])(
+      "writes the $field key $key as $expected",
+      ({ expected, field, key }) => {
+        expect.hasAssertions();
+        expect(service.formatDerivedKey(field, key)).toBe(expected);
+      },
+    );
+
+    it("writes an end field as its start's, and any other key as it is", () => {
+      expect.hasAssertions();
+      expect(service.formatDerivedKey("end_month", "end_month_2026_03")).toBe(
+        "March 2026",
+      );
+      expect(service.formatDerivedKey("end-month", "end_month_2026_03")).toBe(
+        "March 2026",
+      );
+      expect(
+        service.formatDerivedKey("during_month", "during_month_2026_03"),
+      ).toBe("March 2026");
+      expect(
+        service.formatDerivedKey("during-month", "during_month_2026_03"),
+      ).toBe("March 2026");
+      expect(service.formatDerivedKey("end_hour", "end_hour_07")).toBe("7 AM");
+      expect(service.formatDerivedKey("duration", "duration_minutes")).toBe(
+        "minutes",
+      );
+      expect(service.formatDerivedKey("weekday", "weekday_9")).toBe(
+        "weekday_9",
+      );
+      expect(service.formatDerivedKey("hour", "hour_25")).toBe("hour_25");
+      expect(service.formatDerivedKey("hour", "hour_ab")).toBe("hour_ab");
+      expect(service.formatDerivedKey("year", "plain")).toBe("plain");
+      expect(service.formatDerivedKey("", "month_2026_03")).toBe("March 2026");
     });
   });
 });

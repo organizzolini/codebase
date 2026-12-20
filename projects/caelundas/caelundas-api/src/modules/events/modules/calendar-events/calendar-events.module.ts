@@ -1,29 +1,16 @@
 import { Module } from "@nestjs/common";
-import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
-
-import { FilteringModule } from "../filtering/filtering.module";
-import { GroupingModule } from "../grouping/grouping.module";
-import { TagsModule } from "../tags/tags.module";
-
-import { CalendarEventsService } from "./calendar-events.service";
-import { SortingModule } from "./modules/sorting/sorting.module";
+import { CalendarEventsResolver } from "./calendar-events.resolver";
+import { CalendarEventsReadModule } from "./modules/calendar-events-read/calendar-events-read.module";
+import { CalendarTagsModule } from "./modules/calendar-tags/calendar-tags.module";
 
 /**
- * Calendar events module: reads the calendar's events, tag facets and dataset
- * span from the Caelundas Postgres through TypeORM repositories.
+ * Calendar events module: serves the calendarEvents and tags GraphQL queries.
  */
 @Module({
   controllers: [],
-  exports: [CalendarEventsService],
-  imports: [
-    TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
-    FilteringModule,
-    GroupingModule,
-    SortingModule,
-    TagsModule,
-  ],
-  providers: [CalendarEventsService],
+  exports: [CalendarEventsReadModule],
+  imports: [CalendarEventsReadModule, CalendarTagsModule],
+  providers: [CalendarEventsResolver],
 })
 export class CalendarEventsModule {}

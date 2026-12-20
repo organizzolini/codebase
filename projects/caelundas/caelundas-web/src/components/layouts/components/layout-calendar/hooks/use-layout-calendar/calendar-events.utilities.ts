@@ -1,17 +1,16 @@
 import {
-  findEventPage,
+  readCalendarEvents,
   toEventGroupingInput,
 } from "../../../../../calendar-frame/events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DERIVED_FIELD_IDS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import type {
+  CalendarEventRecord,
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupLevelInput,
-} from "../../../../../../graphql/generated/operations";
-import type {
-  CalendarEventRecord,
   EventsReadQuery,
 } from "../../../../../calendar-frame/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
@@ -32,13 +31,20 @@ export async function readEveryEvent(
   for (let page = 1; page <= count; page += 1) {
     signal?.throwIfAborted();
 
-    const read = await findEventPage({
-      ...query,
-      page: { flat: true, limit, page },
-    });
+    const [answer] = await readCalendarEvents([
+      toCalendarEventsInput({
+        ...query,
+        grouping: undefined,
+        pagination: { limit, page },
+      }),
+    ]);
 
-    events.push(...read.events);
-    count = read.page.count;
+    if (!answer?.eventPage) {
+      throw new Error("Missing eventPage in calendarEvents response.");
+    }
+
+    events.push(...answer.eventPage.events);
+    count = answer.eventPage.page.count;
   }
 
   return events;

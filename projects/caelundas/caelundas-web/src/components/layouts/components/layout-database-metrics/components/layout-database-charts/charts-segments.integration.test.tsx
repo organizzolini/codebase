@@ -11,7 +11,7 @@ import { GroupStrip } from "../../../../../query-bar/components/group-strip/grou
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {
@@ -49,6 +49,7 @@ function readBars(): string[] {
 
 async function renderChartWithStrip(
   grouping: EventGroupLevelInput[] = GROUPING,
+  previews?: readonly string[],
 ): Promise<void> {
   serveCalendarApi();
 
@@ -57,6 +58,7 @@ async function renderChartWithStrip(
     compare: false,
     grouping,
     loadedMetrics,
+    previews,
   });
 
   await renderWithSearch(
@@ -120,10 +122,13 @@ describe("charts segments", () => {
   });
 
   it("stacks a closed tag group's bar by the child tags the API previews", async () => {
-    await renderChartWithStrip([{ field: "tag:aspect" }]);
+    await renderChartWithStrip(
+      [{ field: "tag:*", tags: ["aspect", "body"] }],
+      ["aspect", "body"],
+    );
 
     await waitFor(() => {
-      expect(readBars()).toStrictEqual(["Simple: 1", "No Aspect: 3"]);
+      expect(readBars()).toStrictEqual(["Aspect: 1", "Body: 4"]);
     });
     await waitFor(() => {
       expect(findPieces().length).toBeGreaterThan(readBars().length);

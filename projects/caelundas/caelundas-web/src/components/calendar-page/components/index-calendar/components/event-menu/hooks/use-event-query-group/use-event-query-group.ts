@@ -13,8 +13,10 @@ import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags"
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  EventGroupLevelInput,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { DerivedGroupDefinition } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryItem,

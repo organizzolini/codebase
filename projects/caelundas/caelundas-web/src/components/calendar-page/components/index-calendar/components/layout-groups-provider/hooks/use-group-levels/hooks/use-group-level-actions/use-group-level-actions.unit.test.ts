@@ -27,6 +27,7 @@ describe(useGroupLevelActions, () => {
       useGroupLevelActions(useGroupLevelStore(tree, new Set(), undefined), {
         readEvents: vi.fn(),
         readLevels: vi.fn(),
+        readOpen: vi.fn(),
       }),
     );
 
@@ -50,6 +51,7 @@ describe(useGroupLevelActions, () => {
           useGroupLevelActions(useGroupLevelStore(tree, new Set(), undefined), {
             readEvents: vi.fn(),
             readLevels,
+            readOpen: vi.fn(),
           }),
         { initialProps: { tree: createTree() } },
       );
@@ -133,13 +135,19 @@ describe(useGroupLevelActions, () => {
 
     // The open ids are what the latest render held: "P" unless a test names others.
     const setup = (
-      readers: GroupLevelReaders,
+      readers: Partial<Pick<GroupLevelReaders, "readOpen">> &
+        Pick<GroupLevelReaders, "readEvents" | "readLevels">,
       holder: Parameters<typeof useGroupLevelActions>[0] = held,
       open: string[] = ["P"],
     ): RenderHookResult<UseGroupLevelActionsResult, unknown> => {
       holder.latest.current.open = open;
 
-      return renderHook(() => useGroupLevelActions(holder, readers));
+      return renderHook(() =>
+        useGroupLevelActions(holder, {
+          readOpen: vi.fn(),
+          ...readers,
+        }),
+      );
     };
 
     it("reads the next page of a level again, and clears the failure it left", async () => {
@@ -326,6 +334,51 @@ describe(useGroupLevelActions, () => {
       expect(readLevels.mock.calls).toStrictEqual([
         [{ depth: 1, page: 3, parents: [] }],
       ]);
+      expect(result.current.error).toBeNull();
+    });
+
+    it("retries a failed mixed open batch via readOpen with both parents and leaf events, and keeps the failure if retry rejects", async () => {
+      const readOpen = vi
+        .fn<GroupLevelReaders["readOpen"]>()
+        .mockRejectedValueOnce(new Error("still down"))
+        .mockResolvedValueOnce();
+      const { result } = setup(
+        { readEvents: vi.fn(), readLevels: vi.fn(), readOpen },
+        held,
+        ["/0:a", "/0:b/1:x", "/0:b/1:y"],
+      );
+
+      act(() => {
+        result.current.fail(
+          new Error("open batch failed"),
+          ["/0:a", "/0:b/1:x", "/0:b/1:y"],
+          {
+            events: ["/0:b/1:x", "/0:b/1:y"],
+            kind: "open",
+            parents: ["/0:a"],
+          },
+        );
+      });
+
+      let retried: string[] = [];
+
+      await act(async () => {
+        retried = result.current.retry();
+        await Promise.resolve();
+      });
+
+      expect(retried).toStrictEqual(["/0:a", "/0:b/1:x", "/0:b/1:y"]);
+      expect(readOpen.mock.calls).toStrictEqual([
+        [{ events: ["/0:b/1:x", "/0:b/1:y"], parents: ["/0:a"] }],
+      ]);
+      expect(result.current.error?.message).toBe("still down");
+
+      await act(async () => {
+        result.current.retry();
+        await Promise.resolve();
+      });
+
+      expect(readOpen).toHaveBeenCalledTimes(2);
       expect(result.current.error).toBeNull();
     });
 

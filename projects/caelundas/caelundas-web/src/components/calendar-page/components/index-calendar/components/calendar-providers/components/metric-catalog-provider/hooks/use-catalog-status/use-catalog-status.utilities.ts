@@ -1,4 +1,4 @@
-import { MetricCatalogDocument } from "../../../../../../../../../../graphql/generated/operations";
+import { MetricsDocument } from "../../../../../../../../../../graphql/generated/operations";
 import { queryApi } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import {
   CATALOG_CACHE,
@@ -6,7 +6,7 @@ import {
 } from "../../metric-catalog-provider.constants";
 import { buildMetricCatalog } from "../use-build-metric-catalog/use-build-metric-catalog.utilities";
 
-import type { MetricCatalogQuery } from "../../../../../../../../../../graphql/generated/operations";
+import type { MetricsQuery } from "../../../../../../../../../../graphql/generated/operations";
 import type { MetricCatalog } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 
 // 🌎 Public Functions
@@ -14,21 +14,19 @@ import type { MetricCatalog } from "../../../../../../../../../layouts/component
 /**
  * Asks the API for the catalog once and keeps the answer; a failed read is forgotten.
  */
-export async function askMetricCatalog(): Promise<
-  MetricCatalogQuery["metricCatalog"]
-> {
+export async function askMetricCatalog(): Promise<MetricsQuery["metrics"]> {
   let read = CATALOG_CACHE.get(CATALOG_KEY);
 
   if (read === undefined) {
     // The stack of a read stays shallow, so the query is made here.
-    read = queryApi(MetricCatalogDocument, {});
+    read = queryApi(MetricsDocument, {});
     CATALOG_CACHE.set(CATALOG_KEY, read);
   }
 
   try {
-    const { metricCatalog } = await read;
+    const { metrics } = await read;
 
-    return metricCatalog;
+    return metrics;
   } catch (error) {
     CATALOG_CACHE.delete(CATALOG_KEY);
 

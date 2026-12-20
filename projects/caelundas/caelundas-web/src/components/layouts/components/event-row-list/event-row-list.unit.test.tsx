@@ -9,7 +9,6 @@ const RECORD: CalendarEventRecord = {
   color: "#f43f5e",
   durationMinutes: 0,
   end: new Date("2026-03-03T10:00:00.000Z"),
-  groups: [],
   id: "event-mars-square-saturn",
   name: "Mars Square Saturn",
   note: "Mars and Saturn stand ninety degrees apart",

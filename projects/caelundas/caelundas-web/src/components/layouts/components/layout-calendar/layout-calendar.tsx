@@ -5,6 +5,7 @@ import { useGroupLevels } from "../../../calendar-page/components/index-calendar
 import { useLayoutOpen } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { createTagTree } from "../../event-group-keys.utilities";
 
 import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
@@ -61,6 +62,7 @@ export function LayoutCalendar(
     groups: levels.groups,
   });
   const { fields, groups } = shared;
+  const tags = useMemo(() => createTagTree(fields), [fields]);
   // The week and day read no groups: theirs are made from the events they draw.
   const drawn = useMemo(
     () =>
@@ -104,6 +106,7 @@ export function LayoutCalendar(
           className="contents"
           fields={fields}
           opening={shared}
+          tags={tags}
         />
       </CalendarGroupsContext>
     </div>

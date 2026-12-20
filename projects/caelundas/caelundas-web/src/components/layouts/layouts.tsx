@@ -16,11 +16,11 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./layouts.constants";
 
+import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type {
+  CalendarEventRecord,
   EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
+} from "../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";

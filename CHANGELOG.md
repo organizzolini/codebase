@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.4.1](https://github.com/organizzolini/codebase/compare/v7.4.0...v7.4.1) (2026-12-20)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ serve the calendar's events through one calendarEvents query ([#3369](https://github.com/organizzolini/codebase/issues/3369)) ([adfb069](https://github.com/organizzolini/codebase/commit/adfb069625924113b80cc3db13e8a5044ad17ae8)), closes [#3309](https://github.com/organizzolini/codebase/issues/3309) [#3308](https://github.com/organizzolini/codebase/issues/3308) [#3360](https://github.com/organizzolini/codebase/issues/3360) [#3290](https://github.com/organizzolini/codebase/issues/3290)
+
 ## [7.4.0](https://github.com/organizzolini/codebase/compare/v7.3.0...v7.4.0) (2026-12-20)
 
 ### ✨ Features

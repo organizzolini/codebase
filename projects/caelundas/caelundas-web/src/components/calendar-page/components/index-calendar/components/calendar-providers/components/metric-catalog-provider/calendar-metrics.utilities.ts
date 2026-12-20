@@ -1,20 +1,20 @@
-import { MetricsDocument } from "../../../../../../../../graphql/generated/operations";
-import { METRICS_CACHE } from "../../../../../../../calendar-frame/events-api.constants";
-import {
-  queryApi,
-  withDateRule,
-} from "../../../../../../../calendar-frame/events-api.utilities";
+import { readCalendarEvents } from "../../../../../../../calendar-frame/events-api.utilities";
 import { resolveMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options.utilities";
 import { getSortMetric } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
 import { isComparing } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { isMetricLayout } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { readCached } from "../../../../../../calendar-cache.utilities";
+import {
+  shiftPreviousDays,
+  toCalendarEventsInput,
+} from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 
 import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
 import { askMetricCatalog } from "./hooks/use-catalog-status/use-catalog-status.utilities";
 
-import type { MetricsInput } from "../../../../../../../../graphql/generated/operations";
-import type { MetricsData } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  MetricFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../../../../../../graphql/generated/operations";
 import type {
   ChooseMetricsOptions,
   ChosenMetrics,
@@ -50,52 +50,106 @@ export async function chooseMetrics(
     }
   }
 
-  return { metrics, readMetrics: [...wanted] };
+  const zeroIfEmpty: string[] = [];
+
+  for (const slug of wanted) {
+    const metric = catalog.bySlug.get(slug);
+
+    if (metric !== undefined && isZeroIfEmptyMetric(metric)) {
+      zeroIfEmpty.push(slug);
+    }
+  }
+
+  return { metrics, readMetrics: [...wanted], zeroIfEmpty };
 }
 
 /**
- * Reads the chosen metrics over the days, once for the same input, with the change from the period before when comparing.
+ * Reads the chosen metrics over the days through `calendarEvents`, with the equal-length period before when comparing.
  */
 export async function readLayoutMetrics(
   options: Readonly<ReadLayoutMetricsOptions>,
 ): Promise<LoadedMetrics> {
   const { chosen, compare, days, filter, grouping } = options;
-  const input: MetricsInput = {
-    compareToPrevious: isComparing(compare, grouping),
-    filter: withDateRule(filter, days),
-    metrics: [...chosen.readMetrics],
-  };
-  const read = await readCached(
-    METRICS_CACHE,
-    JSON.stringify(input),
-    // The query is made here, so the stack of a read stays shallow.
-    async () => {
-      const { metrics } = await queryApi(MetricsDocument, { input });
+  const comparing = isComparing(compare, grouping);
+  const currentCall = toCalendarEventsInput({
+    days,
+    filter,
+    metrics: chosen.readMetrics,
+    pagination: { limit: 1, page: 1 },
+  });
+  const calls = comparing
+    ? [
+        currentCall,
+        toCalendarEventsInput({
+          days: shiftPreviousDays(days),
+          filter,
+          metrics: chosen.readMetrics,
+          pagination: { limit: 1, page: 1 },
+        }),
+      ]
+    : [currentCall];
+  const [current, previous] = await readCalendarEvents(calls);
 
-      return metrics;
+  if (current === undefined) {
+    throw new Error("Missing calendarEvents result for layout metrics.");
+  }
+
+  return {
+    data: {
+      timezone: current.timezone,
+      total: toShownTotals(current.values, previous?.values, chosen.metrics),
     },
-  );
-
-  return { data: toShownTotals(read, chosen.metrics), days, ...chosen };
+    days,
+    ...chosen,
+  };
 }
 
 // 🔏 Private Functions
 
 /**
- * The metrics' answer with the totals of the metrics shown only, the others having been read to sort by.
+ * Whether a catalog metric reads 0 over an empty group rather than null.
+ */
+function isZeroIfEmptyMetric(metric: MetricFieldsFragment): boolean {
+  if (metric.additive || metric.unit === "COUNT" || metric.unit === "NONE") {
+    return true;
+  }
+
+  return (
+    metric.unit === "DURATION" &&
+    metric.measures.length === 1 &&
+    metric.measures[0] === "covered-duration"
+  );
+}
+
+/**
+ * The totals of the metrics shown only, merging optional previous-period values.
  */
 function toShownTotals(
-  read: MetricsData,
+  current: readonly MetricValueFieldsFragment[],
+  previous: readonly MetricValueFieldsFragment[] | undefined,
   shown: readonly string[],
-): MetricsData {
-  const total: MetricsData["total"][number][] = [];
+): MetricValueFieldsFragment[] {
+  const previousByMetric = new Map<string, null | number>();
+
+  for (const entry of previous ?? []) {
+    previousByMetric.set(entry.metric, entry.value);
+  }
+
+  const total: MetricValueFieldsFragment[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const value of read.total) {
-    if (shown.includes(value.metric)) {
-      total.push(value);
+  for (const entry of current) {
+    if (shown.includes(entry.metric)) {
+      total.push({
+        metric: entry.metric,
+        previous:
+          previous === undefined
+            ? null
+            : (previousByMetric.get(entry.metric) ?? null),
+        value: entry.value,
+      });
     }
   }
 
-  return total.length === read.total.length ? read : { ...read, total };
+  return total;
 }

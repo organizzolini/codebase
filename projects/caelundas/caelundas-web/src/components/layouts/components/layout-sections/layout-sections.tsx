@@ -1,11 +1,11 @@
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
 import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
+  CalendarEventRecord,
   EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
+} from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { TimelineScale } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";

@@ -3,11 +3,11 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { Tag } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { FacetsService } from "../../src/modules/events/modules/tags/modules/facets/facets.service";
-import { NaturalOrderService } from "../../src/modules/events/modules/tags/modules/natural-order/natural-order.service";
-import { TagsService } from "../../src/modules/events/modules/tags/tags.service";
+import { FacetsService } from "../../src/modules/tags/modules/facets/facets.service";
+import { NaturalOrderService } from "../../src/modules/tags/modules/natural-order/natural-order.service";
+import { TagsService } from "../../src/modules/tags/tags.service";
 
-import type { TagIndex } from "../../src/modules/events/modules/tags/tags.types";
+import type { TagIndex } from "../../src/modules/tags/tags.types";
 
 /** The menu flags of a tag, true unless a test says otherwise. */
 type TagFlags = Partial<

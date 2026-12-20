@@ -1,18 +1,22 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  ALL_TAGS_FIELD,
   COVERED_PERIODS,
   DAYS_PER_WEEK,
   DURING_FIELD_PREFIX,
+  END_FIELD_PREFIX,
+  LEGACY_DURING_FIELD_PREFIX,
+  LEGACY_END_FIELD_PREFIX,
   MILLISECONDS_PER_DAY,
 } from "../../grouping.constants";
 
-import type { DateRange } from "../../../filtering/filtering.types";
+import type { DateRange } from "../../../../../filtering/filtering.types";
 import type { CoveredPeriod } from "../../grouping.types";
 
 /**
- * Lists the periods a range of local days covers, as the keys of a During
- * field, and reads a key back into the days it stands for.
+ * Lists the periods a range of local days covers, as time keys, and reads a
+ * During key back into the days it stands for.
  */
 @Injectable()
 export class GroupingPeriodsService {
@@ -27,33 +31,35 @@ export class GroupingPeriodsService {
   // 🔏 Private Methods
 
   /**
-   * The day a period's key begins on: the key itself for a day or week.
+   * The day a period's raw value begins on, as YYYY-MM-DD.
    */
-  private dayOfKey(period: CoveredPeriod, key: string): string {
+  private dayOfValue(period: CoveredPeriod, value: string): string {
+    const dashed = value.replaceAll("_", "-");
+
     if (period === "month") {
-      return `${key}-01`;
+      return `${dashed}-01`;
     }
 
     if (period === "year") {
-      return `${key}-01-01`;
+      return `${dashed}-01-01`;
     }
 
-    return key;
+    return dashed;
   }
 
   /**
-   * The key a period beginning on a day is named by.
+   * The time key a period beginning on a day is named by.
    */
-  private keyOf(period: CoveredPeriod, start: string): string {
+  private keyOf(period: CoveredPeriod, start: string, prefix = ""): string {
     if (period === "month") {
-      return start.slice(0, 7);
+      return `${prefix}month_${start.slice(0, 4)}_${start.slice(5, 7)}`;
     }
 
     if (period === "year") {
-      return start.slice(0, 4);
+      return `${prefix}year_${start.slice(0, 4)}`;
     }
 
-    return start;
+    return `${prefix}${period}_${start.replaceAll("-", "_")}`;
   }
 
   /**
@@ -73,6 +79,26 @@ export class GroupingPeriodsService {
     const step = period === "week" ? DAYS_PER_WEEK : 1;
 
     return this.writeDay(this.readDay(start) + step * MILLISECONDS_PER_DAY);
+  }
+
+  /**
+   * The covered period a `during_<period>_...` key names, or null.
+   */
+  private periodOfKey(key: string): CoveredPeriod | null {
+    if (!key.startsWith(DURING_FIELD_PREFIX)) {
+      return null;
+    }
+
+    const rest = key.slice(DURING_FIELD_PREFIX.length);
+    const separator = rest.indexOf("_");
+
+    if (separator === -1) {
+      return null;
+    }
+
+    const name = rest.slice(0, separator);
+
+    return COVERED_PERIODS.find((period) => period === name) ?? null;
   }
 
   /**
@@ -125,9 +151,13 @@ export class GroupingPeriodsService {
   }
 
   /**
-   * The keys of every period the local days touch, earliest first.
+   * The time keys of every period the local days touch, earliest first.
    */
-  public listKeys(period: CoveredPeriod, days: DateRange): string[] {
+  public listKeys(
+    period: CoveredPeriod,
+    days: DateRange,
+    prefix = "",
+  ): string[] {
     const [first, last] = days;
     const keys: string[] = [];
 
@@ -136,21 +166,38 @@ export class GroupingPeriodsService {
       first <= last && start <= last;
       start = this.nextStart(period, start)
     ) {
-      keys.push(this.keyOf(period, start));
+      keys.push(this.keyOf(period, start, prefix));
     }
 
     return keys;
   }
 
   /**
+   * Normalizes legacy hyphenated end/during prefixes to underscore form.
+   */
+  public normalizeField(field: string): string {
+    if (field.startsWith(LEGACY_END_FIELD_PREFIX)) {
+      return `${END_FIELD_PREFIX}${field.slice(LEGACY_END_FIELD_PREFIX.length)}`;
+    }
+
+    if (field.startsWith(LEGACY_DURING_FIELD_PREFIX)) {
+      return `${DURING_FIELD_PREFIX}${field.slice(LEGACY_DURING_FIELD_PREFIX.length)}`;
+    }
+
+    return field;
+  }
+
+  /**
    * The period a During field groups by, or null for any other field.
    */
   public periodOf(field: string): CoveredPeriod | null {
-    if (!field.startsWith(DURING_FIELD_PREFIX)) {
+    const normalized = this.normalizeField(field);
+
+    if (!normalized.startsWith(DURING_FIELD_PREFIX)) {
       return null;
     }
 
-    const name = field.slice(DURING_FIELD_PREFIX.length);
+    const name = normalized.slice(DURING_FIELD_PREFIX.length);
 
     return COVERED_PERIODS.find((period) => period === name) ?? null;
   }
@@ -160,13 +207,21 @@ export class GroupingPeriodsService {
    * non-During field or malformed key.
    */
   public toDays(field: string, key: string): DateRange | null {
-    const period = this.periodOf(field);
+    const period =
+      this.periodOf(field) ??
+      (field === "" || field === ALL_TAGS_FIELD ? this.periodOfKey(key) : null);
 
     if (period === null) {
       return null;
     }
 
-    const day = this.dayOfKey(period, key);
+    const expectedPrefix = `${DURING_FIELD_PREFIX}${period}_`;
+
+    if (!key.startsWith(expectedPrefix)) {
+      return null;
+    }
+
+    const day = this.dayOfValue(period, key.slice(expectedPrefix.length));
     const instant = this.readDay(day);
 
     if (!Number.isFinite(instant) || this.writeDay(instant) !== day) {
@@ -175,7 +230,7 @@ export class GroupingPeriodsService {
 
     const start = this.startOf(period, day);
 
-    if (this.keyOf(period, start) !== key) {
+    if (this.keyOf(period, start, DURING_FIELD_PREFIX) !== key) {
       return null;
     }
 

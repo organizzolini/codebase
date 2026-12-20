@@ -15,7 +15,7 @@ import {
 
 import { planGroupTree } from "./calendar-group-plan.utilities";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
@@ -159,6 +159,7 @@ describe(planGroupTree, () => {
           grouping: GROUPING,
           readMetrics: METRICS,
           sort: [],
+          zeroIfEmpty: METRICS,
         }),
       );
       expect(planned?.query).toMatchObject({

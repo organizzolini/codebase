@@ -1,4 +1,4 @@
-import type { MetricCatalogQuery } from "../../../../../../../../../../graphql/generated/operations";
+import type { MetricsQuery } from "../../../../../../../../../../graphql/generated/operations";
 import type { UseMetricCatalogResult } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { MetricCatalog } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { SettledCatalog } from "../../metric-catalog-provider.types";
@@ -12,7 +12,7 @@ export interface UseCatalogStatusResult {
   /**
    * Asks the API for the catalog once and keeps the answer.
    */
-  askMetricCatalog: () => Promise<MetricCatalogQuery["metricCatalog"]>;
+  askMetricCatalog: () => Promise<MetricsQuery["metrics"]>;
   /**
    * Forgets the catalog kept, so the next read asks the API.
    */

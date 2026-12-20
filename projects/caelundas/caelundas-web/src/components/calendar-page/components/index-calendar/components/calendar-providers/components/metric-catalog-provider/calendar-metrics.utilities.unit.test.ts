@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { stubFetch } from "@codebase/testing";
+
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 import { CACHED_READS } from "../../../../../../../calendar-frame/events-api.constants";
@@ -37,18 +39,27 @@ describe("calendar metrics", () => {
       ).resolves.toStrictEqual({
         metrics: ["progressive-events"],
         readMetrics: ["progressive-events"],
+        zeroIfEmpty: ["progressive-events"],
       });
       await expect(
         chooseMetrics({ layout: "totals", linked: ["unknown-slug"], sort: [] }),
       ).resolves.toStrictEqual({
         metrics: CATALOG.defaults.totals,
         readMetrics: CATALOG.defaults.totals,
+        zeroIfEmpty: [
+          "events",
+          "unique-names",
+          "unique-tags",
+          "days-with-events",
+          "duration",
+        ],
       });
       await expect(
         chooseMetrics({ layout: "charts", linked: undefined, sort: [] }),
       ).resolves.toStrictEqual({
         metrics: CATALOG.defaults.charts,
         readMetrics: CATALOG.defaults.charts,
+        zeroIfEmpty: CATALOG.defaults.charts,
       });
     });
 
@@ -64,16 +75,36 @@ describe("calendar metrics", () => {
       ).resolves.toStrictEqual({
         metrics: ["events"],
         readMetrics: ["events"],
+        zeroIfEmpty: ["events"],
       });
       await expect(
         chooseMetrics({
           layout: "totals",
-          linked: ["first-start", "events"],
+          linked: [
+            "first-start",
+            "events",
+            "covered-duration",
+            "covered-percent",
+            "average-duration",
+          ],
           sort: [],
         }),
       ).resolves.toStrictEqual({
-        metrics: ["first-start", "events"],
-        readMetrics: ["first-start", "events"],
+        metrics: [
+          "first-start",
+          "events",
+          "covered-duration",
+          "covered-percent",
+          "average-duration",
+        ],
+        readMetrics: [
+          "first-start",
+          "events",
+          "covered-duration",
+          "covered-percent",
+          "average-duration",
+        ],
+        zeroIfEmpty: ["events", "covered-duration", "covered-percent"],
       });
     });
 
@@ -97,6 +128,7 @@ describe("calendar metrics", () => {
       ).resolves.toStrictEqual({
         metrics: ["unique-names"],
         readMetrics: ["unique-names", "events"],
+        zeroIfEmpty: ["unique-names", "events"],
       });
     });
 
@@ -132,7 +164,7 @@ describe("calendar metrics", () => {
   });
 
   describe(readLayoutMetrics, () => {
-    it("asks for the metrics read, over the days, and answers the totals of those shown", async () => {
+    it("asks for the metrics read through ungrouped calendarEvents, over the days, and answers the totals of those shown", async () => {
       const api = serveCalendarApi();
       const loaded = await readLayoutMetrics(
         createOptions({
@@ -143,16 +175,14 @@ describe("calendar metrics", () => {
         }),
       );
 
-      expect(api.requests.metrics).toStrictEqual([
+      expect(api.requests.calendarEventsBatches).toBe(1);
+      expect(api.requests.calendarEvents).toStrictEqual([
         {
-          compareToPrevious: false,
-          filter: {
-            combinator: "AND",
-            rules: [
-              { filterOperator: "BETWEEN", path: ["date"], values: [...DAYS] },
-            ],
-          },
-          metrics: ["unique-names", "events"],
+          filtering: [
+            { field: "date", operator: "BETWEEN", values: [...DAYS] },
+          ],
+          pagination: { limit: 1, page: 1 },
+          selection: [{ metric: "unique-names" }, { metric: "events" }],
         },
       ]);
       expect(loaded.days).toStrictEqual(DAYS);
@@ -161,6 +191,11 @@ describe("calendar metrics", () => {
       expect(loaded.data.total.map((value) => value.metric)).toStrictEqual([
         "unique-names",
       ]);
+      expect(loaded.data.total[0]).toStrictEqual({
+        metric: "unique-names",
+        previous: null,
+        value: 4,
+      });
     });
 
     it("sends the filter's rules beside the days", async () => {
@@ -174,40 +209,106 @@ describe("calendar metrics", () => {
               {
                 filterOperator: "IS_ANY_OF",
                 path: ["tag:body"],
-                values: ["tag-sun"],
+                values: ["body_luminary_sun"],
               },
             ],
           },
         }),
       );
 
-      expect(api.requests.metrics[0]?.filter).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          { filterOperator: "BETWEEN", path: ["date"], values: [...DAYS] },
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["tag:body"],
-            values: ["tag-sun"],
-          },
-        ],
-      });
+      expect(api.requests.calendarEvents[0]?.filtering).toStrictEqual([
+        { field: "date", operator: "BETWEEN", values: [...DAYS] },
+        {
+          field: "body",
+          operator: "IS_ANY_OF",
+          values: ["body_luminary_sun"],
+        },
+      ]);
     });
 
-    it("compares with the period before only when the grouping leaves one to compare with", async () => {
+    it("compares with the period before only when the grouping leaves one to compare with, batching both spans in one request", async () => {
       const api = serveCalendarApi();
       const comparable = await readLayoutMetrics(
         createOptions({ compare: true, grouping: [{ field: "weekday" }] }),
       );
-
-      await readLayoutMetrics(
+      const nonComparable = await readLayoutMetrics(
         createOptions({ compare: true, grouping: [{ field: "month" }] }),
       );
 
-      expect(
-        api.requests.metrics.map((request) => request.compareToPrevious),
-      ).toStrictEqual([true, false]);
-      expect(comparable.data.total[0]?.previous).toBe(9);
+      expect(api.requests.calendarEventsBatches).toBe(1);
+      expect(api.requests.calendarEvents).toStrictEqual([
+        {
+          filtering: [
+            { field: "date", operator: "BETWEEN", values: [...DAYS] },
+          ],
+          pagination: { limit: 1, page: 1 },
+          selection: [{ metric: "events" }],
+        },
+        {
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-01-29", "2026-02-28"],
+            },
+          ],
+          pagination: { limit: 1, page: 1 },
+          selection: [{ metric: "events" }],
+        },
+      ]);
+      expect(comparable.data.total[0]).toStrictEqual({
+        metric: "events",
+        previous: 1,
+        value: 4,
+      });
+      expect(nonComparable.data.total[0]).toStrictEqual({
+        metric: "events",
+        previous: null,
+        value: 4,
+      });
+    });
+
+    it("falls back to null when the previous period answer omits a shown metric", async () => {
+      stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "America/New_York",
+              values: [
+                { metric: "events", previous: null, value: 4 },
+                { metric: "duration", previous: null, value: 120 },
+              ],
+            },
+            c1: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "America/New_York",
+              values: [{ metric: "events", previous: null, value: 1 }],
+            },
+          },
+        }),
+      );
+
+      const loaded = await readLayoutMetrics(
+        createOptions({
+          chosen: {
+            metrics: ["events", "duration"],
+            readMetrics: ["events", "duration"],
+          },
+          compare: true,
+          grouping: [{ field: "weekday" }],
+        }),
+      );
+
+      expect(loaded.data).toStrictEqual({
+        timezone: "America/New_York",
+        total: [
+          { metric: "events", previous: 1, value: 4 },
+          { metric: "duration", previous: null, value: 120 },
+        ],
+      });
     });
 
     it("asks once for the same input, and again for another", async () => {
@@ -216,13 +317,13 @@ describe("calendar metrics", () => {
       await readLayoutMetrics(createOptions());
       await readLayoutMetrics(createOptions());
 
-      expect(api.requests.metrics).toHaveLength(1);
+      expect(api.requests.calendarEvents).toHaveLength(1);
 
       await readLayoutMetrics(
         createOptions({ days: ["2026-03-01", "2026-03-07"] }),
       );
 
-      expect(api.requests.metrics).toHaveLength(2);
+      expect(api.requests.calendarEvents).toHaveLength(2);
     });
 
     it("keeps only the most recent reads, so the oldest is asked again", async () => {
@@ -236,15 +337,15 @@ describe("calendar metrics", () => {
         await readLayoutMetrics(through(day));
       }
 
-      expect(api.requests.metrics).toHaveLength(CACHED_READS + 1);
+      expect(api.requests.calendarEvents).toHaveLength(CACHED_READS + 1);
 
       await readLayoutMetrics(through(CACHED_READS + 1));
 
-      expect(api.requests.metrics).toHaveLength(CACHED_READS + 1);
+      expect(api.requests.calendarEvents).toHaveLength(CACHED_READS + 1);
 
       await readLayoutMetrics(through(1));
 
-      expect(api.requests.metrics).toHaveLength(CACHED_READS + 2);
+      expect(api.requests.calendarEvents).toHaveLength(CACHED_READS + 2);
     });
 
     it("fails when the read fails, and asks again after it", async () => {
@@ -259,7 +360,7 @@ describe("calendar metrics", () => {
       await expect(readLayoutMetrics(createOptions())).resolves.toMatchObject({
         metrics: ["events"],
       });
-      expect(api.requests.metrics).toHaveLength(1);
+      expect(api.requests.calendarEvents).toHaveLength(1);
     });
   });
 });

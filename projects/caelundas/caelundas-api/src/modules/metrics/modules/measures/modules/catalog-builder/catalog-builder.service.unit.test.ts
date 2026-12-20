@@ -9,13 +9,12 @@ import {
   createSeedTrees,
   SEEDED_METRIC_SLUGS,
 } from "../../../../../../../testing/metrics/metric-catalog";
-import { MeasureRegistryService } from "../measure-registry/measure-registry.service";
 
 import { CatalogBuilderService } from "./catalog-builder.service";
 
 import type { MetricCatalogRows } from "../../measures.types";
 
-const builder = new CatalogBuilderService(new MeasureRegistryService());
+const builder = new CatalogBuilderService();
 
 /** The seeded rows, changed by `change`, built into a catalog. */
 function build(change: (rows: MetricCatalogRows) => void): void {
@@ -38,9 +37,7 @@ describe(CatalogBuilderService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(CatalogBuilderService, {
-      providers: [MeasureRegistryService],
-    });
+    const { instance } = await buildTestingModule(CatalogBuilderService);
 
     expect(instance).toBeInstanceOf(CatalogBuilderService);
   });

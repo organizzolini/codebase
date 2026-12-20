@@ -12,7 +12,6 @@ const RECORD: CalendarEventRecord = {
   color: null,
   durationMinutes: 0,
   end: new Date(Date.UTC(2026, 2, 4)),
-  groups: [],
   id: "a",
   name: "♂️ → ♈ Mars enters Aries",
   note: "Mars enters Aries",

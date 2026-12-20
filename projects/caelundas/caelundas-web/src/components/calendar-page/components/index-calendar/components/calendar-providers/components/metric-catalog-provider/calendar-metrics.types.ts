@@ -1,8 +1,8 @@
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../../../../../../graphql/generated/operations";
-import type { MetricsData } from "../../../../../../../calendar-frame/events-api.types";
+  MetricsData,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
@@ -23,7 +23,10 @@ export interface ChooseMetricsOptions {
 /**
  * The metrics shown, and those read for the sorts.
  */
-export type ChosenMetrics = Pick<LoadedMetrics, "metrics" | "readMetrics">;
+export type ChosenMetrics = Pick<
+  LoadedMetrics,
+  "metrics" | "readMetrics" | "zeroIfEmpty"
+>;
 
 /**
  * The metrics one load read, and what it read them by.
@@ -42,6 +45,10 @@ export interface LoadedMetrics {
    * Those shown, and those a sort orders by.
    */
   readMetrics: readonly string[];
+  /**
+   * Slugs among readMetrics that read 0 over no events.
+   */
+  zeroIfEmpty?: readonly string[] | undefined;
 }
 
 /**

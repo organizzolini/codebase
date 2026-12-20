@@ -5,7 +5,7 @@ import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-m
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { DEFAULT_GROUP_LABEL } from "../../../use-group-query/event-groups.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type { GroupRun } from "../../../../group-strip.types";
 import type {
   EventGroupField,

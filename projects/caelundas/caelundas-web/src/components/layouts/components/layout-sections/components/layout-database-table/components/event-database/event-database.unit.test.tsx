@@ -18,7 +18,6 @@ const ROW: Extract<TableRowModel, { kind: "event" }> = {
     color: null,
     durationMinutes: 0,
     end: AT,
-    groups: [],
     id: "event-id",
     name: "Mars Conjunct Venus",
     note: "",

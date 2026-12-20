@@ -1,5 +1,8 @@
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type {
+  EventGroupField,
+  TagTree,
+} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   CalendarLayoutProperties,
   LayoutCalendarGeometry,
@@ -60,6 +63,10 @@ export type UseLayoutCalendarProperties = Pick<
    * The open groups the calendar shares, and what toggles one in a place.
    */
   opening: UseLayoutCalendarClustersProperties["opening"];
+  /**
+   * Prebuilt tag hierarchy for client group key derivation.
+   */
+  tags?: TagTree;
 };
 
 /**

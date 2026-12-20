@@ -1,4 +1,4 @@
-import type { MetricCatalogQuery } from "../../../../../../../../../../graphql/generated/operations";
+import type { MetricsQuery } from "../../../../../../../../../../graphql/generated/operations";
 import type { MetricCatalog } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 
 // 🏷️ Types
@@ -11,6 +11,6 @@ export interface UseBuildMetricCatalogResult {
    * Indexes the API's metrics by slug, with each layout's default metrics the catalog has.
    */
   buildMetricCatalog: (
-    answer: Readonly<MetricCatalogQuery["metricCatalog"]>,
+    answer: Readonly<MetricsQuery["metrics"]>,
   ) => MetricCatalog;
 }

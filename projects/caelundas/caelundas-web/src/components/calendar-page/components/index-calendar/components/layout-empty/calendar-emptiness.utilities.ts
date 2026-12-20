@@ -1,10 +1,12 @@
-import { findEventPage } from "../../../../../calendar-frame/events-api.utilities";
+import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import { isMetricLayout } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { toDays } from "../../hooks/use-calendar-days/calendar-days.utilities";
+import { toCalendarEventsInput } from "../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
   CalendarEventRecord,
+  CalendarEventsRead,
   DateSpan,
 } from "../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -73,12 +75,14 @@ async function describeEmptiness(
   }
 
   // One unfiltered event in the shown days is all the notice asks of the API.
-  const probe = await findEventPage({
-    days: toDays(visible),
-    page: { flat: true, limit: 1, page: 1 },
-  });
+  const [answer] = await readCalendarEvents([
+    toCalendarEventsInput({
+      days: toDays(visible),
+      pagination: { limit: 1, page: 1 },
+    }),
+  ]);
 
-  return hasShown(probe.events, visible)
+  return hasShown(readProbeEvents(answer), visible)
     ? { kind: "filter" }
     : { kind: "match" };
 }
@@ -98,4 +102,13 @@ function hasShown(
   }
 
   return false;
+}
+
+/**
+ * Extracts event records from an optional `calendarEvents` probe answer.
+ */
+function readProbeEvents(
+  answer: CalendarEventsRead | undefined,
+): readonly CalendarEventRecord[] {
+  return answer?.eventPage?.events ?? [];
 }

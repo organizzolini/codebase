@@ -1,8 +1,8 @@
 import { DEFAULT_METRICS } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 
 import type {
-  MetricCatalogQuery,
   MetricFieldsFragment,
+  MetricsQuery,
 } from "../../../../../../../../../../graphql/generated/operations";
 import type { MetricCatalog } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 
@@ -12,7 +12,7 @@ import type { MetricCatalog } from "../../../../../../../../../layouts/component
  * Indexes the API's metrics by slug, in order, with layout defaults.
  */
 export function buildMetricCatalog(
-  answer: Readonly<MetricCatalogQuery["metricCatalog"]>,
+  answer: Readonly<MetricsQuery["metrics"]>,
 ): MetricCatalog {
   const bySlug = new Map<string, MetricFieldsFragment>();
 

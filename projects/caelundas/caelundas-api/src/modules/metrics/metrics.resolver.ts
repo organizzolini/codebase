@@ -1,54 +1,31 @@
-import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
+import { Query, Resolver } from "@nestjs/graphql";
 
-import { MetricsInputEntity, MetricsResultEntity } from "./metrics.entities";
 import { MeasuresService } from "./modules/measures/measures.service";
-import { MetricCatalogEntity } from "./modules/measures/modules/catalog-builder/catalog-builder.entities";
-import { MetricsReadService } from "./modules/metrics-read/metrics-read.service";
+import { MetricCatalogEntity } from "./modules/measures/modules/catalog-builder/metric-catalog.entities";
 
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Serves the `metrics` query: numbers computed over the events a calendar
- * shows.
+ * Serves the `metrics` query: available measures and metrics.
  */
 @Resolver()
 export class MetricsResolver {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly measuresService: MeasuresService,
-    private readonly metricsService: MetricsReadService,
-  ) {}
+  constructor(private readonly measuresService: MeasuresService) {}
 
   // 🔎 Queries
 
   /**
-   * The measures and the metrics a metrics query may name.
+   * The measures and the metrics a calendarEvents query may name.
    */
   @Query(() => MetricCatalogEntity, {
     description:
-      "The metrics a metrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.",
-    name: "metricCatalog",
-  })
-  public async metricCatalog(): Promise<GraphQLData<MetricCatalogEntity>> {
-    return this.measuresService.describe();
-  }
-
-  /**
-   * The metrics over the whole set.
-   */
-  @Query(() => MetricsResultEntity, {
-    description:
-      "Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days; the metrics of each group come with eventGroupPages. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100.",
+      "The metrics a calendarEvents query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.",
     name: "metrics",
   })
-  public async metrics(
-    @Arguments("input", { type: () => MetricsInputEntity })
-    input: GraphQLData<MetricsInputEntity>,
-  ): Promise<GraphQLData<MetricsResultEntity>> {
-    return this.metricsService.findMetrics(
-      await this.metricsService.toQuery(input),
-    );
+  public async metrics(): Promise<GraphQLData<MetricCatalogEntity>> {
+    return this.measuresService.describe();
   }
 
   // 🖋️ Mutations

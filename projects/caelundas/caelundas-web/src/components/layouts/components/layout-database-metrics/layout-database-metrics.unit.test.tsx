@@ -114,12 +114,16 @@ describe(LayoutDatabaseMetrics, () => {
       }),
     );
 
+    const callsBeforeRender = readServedApi().requests.calendarEvents.length;
+
     render(renderMetrics(createProperties("charts", { loadedMetrics, tree })));
 
     await screen.findByRole("heading", { name: "Progressive events" });
 
     expect(screen.getAllByTestId("metric-chart")).toHaveLength(1);
-    expect(readServedApi().requests.metrics).toHaveLength(0);
+    expect(readServedApi().requests.calendarEvents).toHaveLength(
+      callsBeforeRender,
+    );
   });
 
   it("shows the layout's skeleton, with the catalog read, until the load's metrics are in", () => {
@@ -131,7 +135,7 @@ describe(LayoutDatabaseMetrics, () => {
     ).toBe("true");
     expect(screen.queryByTestId("layout-database-totals")).toBeNull();
     expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
-    expect(readServedApi().requests.metrics).toHaveLength(0);
+    expect(readServedApi().requests.calendarEvents).toHaveLength(0);
   });
 
   it("asks for no metrics, and shows a skeleton, until the catalog is read", () => {
@@ -142,7 +146,7 @@ describe(LayoutDatabaseMetrics, () => {
       screen.getByTestId("metrics-pending").getAttribute("aria-busy"),
     ).toBe("true");
     expect(screen.queryByTestId("layout-database-charts")).toBeNull();
-    expect(readServedApi().requests.metrics).toHaveLength(0);
+    expect(readServedApi().requests.calendarEvents).toHaveLength(0);
   });
 
   it("draws the Charts' skeleton in the charts layout and the Totals' in the totals layout, until the catalog is read", () => {

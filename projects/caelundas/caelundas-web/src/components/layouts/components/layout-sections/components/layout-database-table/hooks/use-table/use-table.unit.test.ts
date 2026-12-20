@@ -72,7 +72,6 @@ function record(id: string, start: string): CalendarEventRecord {
     color: null,
     durationMinutes: 0,
     end: new Date(at.getTime() + 3_600_000),
-    groups: [],
     id,
     name: `Event ${id}`,
     note: "",

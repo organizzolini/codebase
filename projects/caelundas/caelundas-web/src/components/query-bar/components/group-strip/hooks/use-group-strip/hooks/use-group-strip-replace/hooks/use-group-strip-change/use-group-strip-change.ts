@@ -2,7 +2,7 @@ import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-fi
 import { resolveEventGrouping } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useEventGroupFields } from "../../../use-event-group-fields/use-event-group-fields";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../use-group-query/event-groups.types";
 import type { UseGroupStripChangeResult } from "./use-group-strip-change.types";
 

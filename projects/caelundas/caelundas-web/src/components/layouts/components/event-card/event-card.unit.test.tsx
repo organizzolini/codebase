@@ -9,7 +9,6 @@ const EVENT: CalendarEventRecord = {
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-04T10:00:00Z"),
-  groups: [],
   id: "event",
   name: "Mars Retrograde",
   note: "",

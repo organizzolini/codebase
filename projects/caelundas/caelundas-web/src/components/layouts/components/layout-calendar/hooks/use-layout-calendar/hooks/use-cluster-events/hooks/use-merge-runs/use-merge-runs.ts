@@ -50,7 +50,6 @@ export function useMergeRuns(): UseMergeRunsResult {
           (endTime - startTime) / MINUTE_MILLISECONDS,
         ),
         end: new Date(endTime),
-        groups: [],
         id: `${CLUSTER_ID_PREFIX}${first.id}`,
         name: `${String(cluster.length)} ${group.label}`,
         note: `${String(cluster.length)} events run together here.`,
