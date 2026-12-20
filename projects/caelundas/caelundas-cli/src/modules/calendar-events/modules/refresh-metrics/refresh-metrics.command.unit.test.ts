@@ -44,12 +44,20 @@ describe(RefreshMetricsCommand, () => {
     await expectLoggerContext(RefreshMetricsCommand, testingModuleOptions);
   });
 
-  it("refreshes the metrics through the calendar events service", async () => {
+  it("seeds known tags before refreshing metrics through the calendar events service", async () => {
     await command.run();
 
     expect(
+      calendarEventsService.seedKnownTags,
+    ).toHaveBeenCalledExactlyOnceWith();
+    expect(
       calendarEventsService.refreshMetrics,
     ).toHaveBeenCalledExactlyOnceWith();
+    expect(
+      calendarEventsService.seedKnownTags.mock.invocationCallOrder[0],
+    ).toBeLessThan(
+      calendarEventsService.refreshMetrics.mock.invocationCallOrder[0] ?? 0,
+    );
   });
 
   it("logs how long the refresh took", async () => {

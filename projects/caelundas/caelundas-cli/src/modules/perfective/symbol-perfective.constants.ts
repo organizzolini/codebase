@@ -11,61 +11,33 @@ export const symbolByOrbitalDirection = {
 
 /** Maps Venus's phases and synodic events to emoji combinations. */
 export const symbolByVenusianPhase = {
-  "inferior conjunction": "🌑☌",
-  new: "🌑",
-
-  "morning rise": "🌄↥",
-  "morning set": "🌄↧",
-  "western brightest": "🔆",
-  "western elongation": "⬅️📏",
-
-  full: "🌕",
-  "superior conjunction": "🌕☌",
-
   "eastern brightest": "🔆",
   "eastern elongation": "📏➡️",
   "evening rise": "🌇↥",
   "evening set": "🌇↧",
+  "morning rise": "🌄↥",
+  "morning set": "🌄↧",
+  "western brightest": "🔆",
+  "western elongation": "⬅️📏",
 } as const;
 
 /** Maps Mercury's phases and synodic events to emoji combinations. */
 export const symbolByMercurianPhase = {
-  "inferior conjunction": "🌑☌",
-  new: "🌑",
-  "promethian conjunction": "🌑☌",
-
-  "morning rise": "🌄↥",
-  "morning set": "🌄↧",
-  "western brightest": "🔆",
-  "western elongation": "⬅️📏",
-
-  "epimethian conjunction": "🌕☌",
-  full: "🌕",
-  "superior conjunction": "🌕☌",
-
   "eastern brightest": "🔆",
   "eastern elongation": "📏➡️",
   "evening rise": "🌇↥",
   "evening set": "🌇↧",
+  "morning rise": "🌄↥",
+  "morning set": "🌄↧",
+  "western brightest": "🔆",
+  "western elongation": "⬅️📏",
 } as const;
 
 /** Maps Mars's phases and synodic events to emoji combinations. */
 export const symbolByMartianPhase = {
-  conjunction: "🌑☌",
-  "morning star": "🌄🌟",
-  new: "🌑",
-
-  "morning first": "🌄🌖",
-  "morning rise": "🌄↥",
-  "morning set": "🌄↧",
-
-  "evening star": "🌇🌟",
-  full: "🌕",
-  opposition: "🌕☍",
-
-  brightest: "🌟",
-
-  "evening last": "🌇🌘",
   "evening rise": "🌇↥",
   "evening set": "🌇↧",
+  "morning rise": "🌄↥",
+  "morning set": "🌄↧",
+  opposition: "🌕☍",
 } as const;

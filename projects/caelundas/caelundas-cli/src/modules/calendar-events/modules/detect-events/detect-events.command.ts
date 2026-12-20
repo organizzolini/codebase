@@ -135,7 +135,7 @@ export class DetectEventsCommand extends CommandRunner {
     });
     await this.storeInChunks(progressiveEvents, store);
     await this.storeBoundaries(perfectiveEvents, progressiveEvents, store);
-
+    await this.calendarEventsService.seedKnownTags();
     await this.calendarEventsService.refreshMetrics();
 
     this.logger.info("🏁 Completed a caelundas run", undefined, {

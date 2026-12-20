@@ -34,10 +34,11 @@ export class RefreshMetricsCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Refreshes the tag sets and the facts, and logs how long it took. */
+  /** Seeds the known tag taxonomy, refreshes the tag sets and facts, and logs how long it took. */
   async run(): Promise<void> {
     const started = Date.now();
 
+    await this.calendarEventsService.seedKnownTags();
     await this.calendarEventsService.refreshMetrics();
 
     this.logger.info("🔄 Refreshed the metrics facts", undefined, {

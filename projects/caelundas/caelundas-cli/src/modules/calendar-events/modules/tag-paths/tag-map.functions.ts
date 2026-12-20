@@ -72,9 +72,8 @@ export function mapPlanetaryPhases(args: {
   marker: string;
   phases: readonly string[];
   planetPaths: readonly TagPath[];
-  stageByPhase?: Readonly<Record<string, string>>;
 }): TagMap {
-  const { marker, phases, planetPaths, stageByPhase = {} } = args;
+  const { marker, phases, planetPaths } = args;
   const synodicPath: TagPath = [TAG_ROOT.planetary, "Synodic"];
 
   return {
@@ -82,8 +81,7 @@ export function mapPlanetaryPhases(args: {
     ...Object.fromEntries(
       phases.map((phase): [string, readonly TagPath[]] => {
         const name = _.startCase(phase);
-        const stage =
-          stageByPhase[phase] ?? SYNODIC_STAGE_BY_PHASE[phase] ?? name;
+        const stage = SYNODIC_STAGE_BY_PHASE[phase] ?? name;
         const stagePath: TagPath = [...synodicPath, stage];
         return [name, one(name === stage ? stagePath : [...stagePath, name])];
       }),
