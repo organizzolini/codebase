@@ -4,10 +4,8 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import { VIEWS } from "../../../src/components/query-bar/components/layout-strips/components/view-strip/view-strip.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
-import type { EventFilterNode } from "../../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type {
   CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
@@ -128,9 +126,6 @@ const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
 const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
 const TIMESTAMP_FORMATS = new Map<string, Intl.DateTimeFormat>();
 
-/** Tag keys referenced by built-in `VIEWS` beyond the small `FIXTURE_TAGS` tree. */
-const VIEW_TAG_KEYS = collectViewTagKeys();
-
 /**
  * Evaluates one `calendarEvents` call against the fixture events and tag tree.
  */
@@ -145,6 +140,7 @@ export function answerCalendarEvents(
 
   validateFiltering(filtering, tree);
   validateGrouping(grouping, tree);
+  validateSorting(sorting, tree);
 
   const selection = parseSelection(toList(variables.selection), tree);
   const overlapDates = readOverlapDates(filtering);
@@ -285,10 +281,6 @@ function assertTagAllowed(
   const tag = tree.byId.get(field);
 
   if (tag === undefined) {
-    if (VIEW_TAG_KEYS.has(field)) {
-      return;
-    }
-
     throw new Error(`Unknown tag "${field}".`);
   }
 
@@ -477,62 +469,6 @@ function buildPickedBuckets(
   }
 
   return ordered;
-}
-
-/** Collects every bare tag key named in built-in view filters, groups, and sorts. */
-function collectViewTagKeys(): Set<string> {
-  const keys = new Set<string>();
-  const strip = (raw: string): string =>
-    raw.startsWith("tag:") ? raw.slice("tag:".length) : raw;
-  const walkFilter = (node: EventFilterNode | undefined): void => {
-    if (node === undefined) {
-      return;
-    }
-
-    if (node.type === "group") {
-      for (const child of node.rules) {
-        walkFilter(child);
-      }
-
-      return;
-    }
-
-    for (const part of node.path) {
-      keys.add(strip(part));
-    }
-
-    const values = Array.isArray(node.value) ? node.value : [node.value];
-
-    for (const value of values) {
-      if (typeof value === "string") {
-        keys.add(strip(value));
-      }
-    }
-  };
-
-  for (const view of VIEWS) {
-    walkFilter(view.search.filter);
-
-    for (const level of view.search.group ?? []) {
-      keys.add(strip(level.field));
-
-      if (level.parent !== undefined) {
-        keys.add(strip(level.parent));
-      }
-
-      for (const tag of level.tags ?? []) {
-        keys.add(strip(tag));
-      }
-    }
-
-    for (const sort of view.search.sort ?? []) {
-      if (sort.tag !== undefined) {
-        keys.add(strip(sort.tag));
-      }
-    }
-  }
-
-  return keys;
 }
 
 /**
@@ -1777,10 +1713,6 @@ function validateGrouping(
       const tag = tree.byId.get(entry);
 
       if (tag === undefined) {
-        if (VIEW_TAG_KEYS.has(entry)) {
-          continue;
-        }
-
         throw new Error(`Unknown grouping entry "${entry}".`);
       }
 
@@ -1789,6 +1721,42 @@ function validateGrouping(
           `The tag ${entry} cannot be grouped by: its isGroupable flag is off.`,
         );
       }
+    }
+  }
+}
+
+/**
+ * Validates every `TAG` sort level against prefixes, existence, and `isSortable`.
+ */
+function validateSorting(
+  sorting: readonly SortLevelInput[],
+  tree: CalendarApiTree,
+): void {
+  for (const level of sorting) {
+    if (
+      level.sortKey !== "TAG" ||
+      typeof level.tag !== "string" ||
+      level.tag === ""
+    ) {
+      continue;
+    }
+
+    if (level.tag.startsWith("tag:")) {
+      throw new Error(
+        `Tag keys must not use the "tag:" prefix: "${level.tag}".`,
+      );
+    }
+
+    const tag = tree.byId.get(level.tag);
+
+    if (tag === undefined) {
+      throw new Error(`Unknown tag "${level.tag}".`);
+    }
+
+    if ((tag.hiddenFrom ?? []).includes("sort")) {
+      throw new Error(
+        `The tag ${level.tag} cannot be sorted by: its isSortable flag is off.`,
+      );
     }
   }
 }

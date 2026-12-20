@@ -31,6 +31,162 @@ describe("calendar reads", () => {
       expect(queries.filter).toBeNull();
       expect(queries.selected.days).toStrictEqual(toDays(READ));
     });
+
+    it("reconciles absent filter roots, sort tags, and selected columns against loaded facets while keeping known tags", () => {
+      const value = (
+        id: string,
+        path: string,
+      ): {
+        alsoUnder: string[];
+        count: number;
+        depth: number;
+        icon: null;
+        id: string;
+        isDefaultGroup: boolean;
+        isFilterable: boolean;
+        isGroupable: boolean;
+        isSelectable: boolean;
+        isSortable: boolean;
+        name: string;
+        note: null;
+        path: string;
+      } => ({
+        alsoUnder: [],
+        count: 1,
+        depth: path.split(" / ").length,
+        icon: null,
+        id,
+        isDefaultGroup: false,
+        isFilterable: true,
+        isGroupable: true,
+        isSelectable: true,
+        isSortable: true,
+        name: id,
+        note: null,
+        path,
+      });
+      const facets = [
+        {
+          icon: null,
+          id: "sign",
+          isDefaultGroup: true,
+          isDerived: false,
+          isFilterable: false,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+          name: "Sign",
+          note: null,
+          values: [
+            {
+              ...value("sign_transit_full", "Transit / Full"),
+              isSortable: false,
+            },
+          ],
+        },
+      ];
+      const search: CalendarSearch = {
+        filter: {
+          combinator: "and",
+          id: "root",
+          rules: [
+            {
+              id: "r1",
+              operator: "is_any_of",
+              path: ["tag:sign"],
+              type: "rule",
+              value: ["sign_transit_full"],
+            },
+            {
+              id: "r2",
+              operator: "is_none_of",
+              path: ["tag:temporality"],
+              type: "rule",
+              value: ["temporality_perfective_boundary"],
+            },
+            {
+              id: "r3",
+              operator: "greater_than",
+              path: ["tag:temporality"],
+              type: "rule",
+              value: 1,
+            },
+          ],
+          type: "group",
+        },
+        layout: "table",
+        "layout.colors": false,
+        "layout.date": "2026-03-15",
+        "select.columns": ["name", "tag:sign", "tag:unknown"],
+        sort: [
+          { direction: "asc", key: "tag", tag: "tag:sign" },
+          { direction: "asc", key: "tag", tag: "sign_transit_full" },
+          { direction: "asc", key: "tag", tag: "tag:unknown" },
+          { direction: "desc", key: "count" },
+        ],
+      };
+
+      const queries = resolveQueries(search, { facets, read: READ });
+      const inputs = resolveTreeInputs(search, {
+        anchor: ANCHOR,
+        chosen: { metrics: ["events"], readMetrics: ["events"] },
+        facets,
+        filter: queries.filter,
+        grouping: queries.grouping,
+      });
+
+      expect(queries.filter).toStrictEqual({
+        combinator: "AND",
+        rules: [
+          {
+            filterOperator: "IS_ANY_OF",
+            path: ["tag:sign"],
+            values: ["sign_transit_full"],
+          },
+          {
+            filterOperator: "IS_NONE_OF",
+            path: [],
+            values: ["temporality_perfective_boundary"],
+          },
+        ],
+      });
+      expect(queries.selected.sort).toStrictEqual([
+        { sortDirection: "ASC", sortKey: "TAG", tag: "tag:sign" },
+        { sortDirection: "DESC", sortKey: "COUNT" },
+      ]);
+      expect(queries.selected.select).toStrictEqual({
+        columns: ["name"],
+        tags: ["tag:sign"],
+      });
+      expect(inputs.sort).toStrictEqual([
+        { sortDirection: "ASC", sortKey: "TAG", tag: "tag:sign" },
+        { sortDirection: "DESC", sortKey: "COUNT" },
+      ]);
+      expect(inputs.table.columnIds).toStrictEqual(["name", "tag:sign"]);
+    });
+
+    it("drops unknown metric sorts from tree inputs when a metric catalog is chosen", () => {
+      const inputs = resolveTreeInputs(
+        {
+          layout: "totals",
+          sort: [
+            { direction: "desc", key: "metric", metric: "events" },
+            { direction: "asc", key: "metric", metric: "removed-metric" },
+          ],
+        },
+        {
+          anchor: ANCHOR,
+          chosen: { metrics: ["events"], readMetrics: ["events"] },
+          facets: [],
+          filter: null,
+          grouping: GROUPING,
+        },
+      );
+
+      expect(inputs.sort).toStrictEqual([
+        { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
+      ]);
+    });
   });
 
   describe(resolveTreeInputs, () => {

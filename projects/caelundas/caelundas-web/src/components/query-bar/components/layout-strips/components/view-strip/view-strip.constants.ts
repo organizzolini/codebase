@@ -34,9 +34,7 @@ const BODY_KEYS: string[] = [
   "body_asteroid_chiron",
   "body_point_lilith",
   "body_point_north-lunar-node",
-  "body_point_south-lunar-node",
   "body_point_lunar-apogee",
-  "body_point_lunar-perigee",
 ];
 
 /** Parameters of the Signs view, which bare links open on. */
@@ -161,16 +159,10 @@ export const VIEWS: readonly ViewLink[] = [
             "aspect_harmonic_harmonic-10_tredecile",
             "aspect_harmonic_harmonic-5_biquintile",
             "aspect_compound_triple_grand-trine",
-            "aspect_compound_triple_hammer",
             "aspect_compound_triple_t-square",
             "aspect_compound_triple_yod",
-            "aspect_compound_quadruple_boomerang",
-            "aspect_compound_quadruple_butterfly",
-            "aspect_compound_quadruple_cradle",
             "aspect_compound_quadruple_grand-cross",
-            "aspect_compound_quadruple_hourglass",
             "aspect_compound_quadruple_kite",
-            "aspect_compound_quadruple_mystic-rectangle",
             "aspect_compound_quintuple_pentagram",
             "aspect_compound_sextuple_hexagram",
             "aspect_compound_stellium_3-body",
@@ -399,7 +391,6 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "tag:planetary",
           tags: [
-            "planetary_synodic_conjunction",
             "planetary_synodic_rise-and-set",
             "planetary_synodic_visibility",
             "planetary_synodic_widening",

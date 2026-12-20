@@ -36,9 +36,7 @@ const EXPECTED_BODIES = [
   "body_asteroid_chiron",
   "body_point_lilith",
   "body_point_north-lunar-node",
-  "body_point_south-lunar-node",
   "body_point_lunar-apogee",
-  "body_point_lunar-perigee",
 ];
 
 function parseHrefSearch(
@@ -141,7 +139,6 @@ describe(ViewStrip, () => {
         {
           field: "tag:planetary",
           tags: [
-            "planetary_synodic_conjunction",
             "planetary_synodic_rise-and-set",
             "planetary_synodic_visibility",
             "planetary_synodic_widening",

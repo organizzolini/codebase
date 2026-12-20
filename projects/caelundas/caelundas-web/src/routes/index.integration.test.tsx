@@ -916,6 +916,47 @@ describe("index", () => {
     });
   });
 
+  it("renders cleanly when a link carries absent tags in group, filter, sort, or select", async () => {
+    const staleGroup = encodeURIComponent(
+      JSON.stringify([
+        {
+          field: "tag:sign",
+          tags: ["sign_zodiac_aries", "sign_zodiac_taurus"],
+        },
+        {
+          field: "tag:body",
+          tags: ["body_luminary_sun", "body_point_south-lunar-node"],
+        },
+      ]),
+    );
+    const staleSort = encodeURIComponent(
+      JSON.stringify([
+        { direction: "asc", key: "tag", tag: "tag:sign" },
+        { direction: "asc", key: "tag", tag: "tag:removed_root" },
+      ]),
+    );
+    const staleFilter = filterLink(
+      "2026-03-01",
+      filterGroup(
+        "and",
+        tagRule("sign", "is_any_of", ["sign_transit_full"]),
+        tagRule("temporality", "is_none_of", [
+          "temporality_perfective_boundary",
+        ]),
+      ),
+    );
+    const staleColumns = encodeURIComponent(
+      JSON.stringify(["name", "tag:body", "tag:removed_root"]),
+    );
+
+    await renderCalendarRoute(
+      `${staleFilter}&layout=table&layout.colors=false&group=${staleGroup}&sort=${staleSort}&select.columns=${staleColumns}`,
+    );
+
+    await screen.findAllByText("Aries", {}, BUILDER_WAIT);
+    expect(screen.queryByTestId("layout-error")).toBeNull();
+  });
+
   it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
     const blockedGroup = encodeURIComponent(
       JSON.stringify([{ field: "tag:body", tags: ["body_planet_mars"] }]),

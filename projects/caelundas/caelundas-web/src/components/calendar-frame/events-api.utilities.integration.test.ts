@@ -526,6 +526,28 @@ describe("events api", () => {
     ).rejects.toThrow(
       "The tag no_select_tag cannot be selected: its isSelectable flag is off.",
     );
+
+    await expect(
+      readCalendarEvents([
+        {
+          sorting: [{ sortDirection: "ASC", sortKey: "TAG", tag: "tag:body" }],
+        },
+      ]),
+    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+
+    await expect(
+      readCalendarEvents([
+        {
+          sorting: [
+            { sortDirection: "ASC", sortKey: "TAG", tag: "unknown_sort_tag" },
+          ],
+        },
+      ]),
+    ).rejects.toThrow('Unknown tag "unknown_sort_tag"');
+
+    await expect(
+      readCalendarEvents([{ grouping: [["body_point_south-lunar-node"]] }]),
+    ).rejects.toThrow('Unknown grouping entry "body_point_south-lunar-node"');
   });
 
   it("groups and filters by during_week and preserves mixed METRIC + TAG sort priority", async () => {
