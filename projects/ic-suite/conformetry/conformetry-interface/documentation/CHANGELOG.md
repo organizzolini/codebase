@@ -1,3 +1,7 @@
+## 0.0.131 (2026-12-20)
+
+This was a version bump only for conformetry-interface to align it with other projects, there were no code changes.
+
 ## 0.0.130 (2026-12-17)
 
 ### 🚀 Features

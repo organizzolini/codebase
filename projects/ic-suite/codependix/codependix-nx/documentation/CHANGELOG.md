@@ -1,3 +1,16 @@
+## 0.0.122 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/pull/3371), [#3326](https://github.com/organizzolini/codebase/issues/3326))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.129
+- Updated codependix-output to 0.0.135
+- Updated codependix-input to 0.0.134
+- Updated codependix-core to 0.0.133
+
 ## 0.0.121 (2026-12-17)
 
 ### 🚀 Features

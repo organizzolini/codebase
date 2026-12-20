@@ -1,3 +1,10 @@
+## 0.0.43 (2026-12-20)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.130
+- Updated codometer-core to 0.0.134
+
 ## 0.0.42 (2026-12-17)
 
 ### 🚀 Features
