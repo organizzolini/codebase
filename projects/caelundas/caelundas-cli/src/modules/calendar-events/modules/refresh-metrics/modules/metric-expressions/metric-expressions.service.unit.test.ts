@@ -173,6 +173,17 @@ describe(MetricExpressionsService, () => {
     expect(fs.readFileSync(file, "utf8")).toBe("# Stale\n");
   });
 
+  it("rethrows non-ENOENT read errors during sync", async () => {
+    const directory = path.dirname(file);
+
+    await expect(
+      new MetricExpressionsService(...repositories()).sync({
+        check: true,
+        outputMarkdown: directory,
+      }),
+    ).rejects.toThrow(/EISDIR/u);
+  });
+
   describe("drawing methods", () => {
     const subject = new MetricExpressionsService(
       createMock<Repository<Metric>>(),

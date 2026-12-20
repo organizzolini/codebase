@@ -203,6 +203,23 @@ export class MetricExpressionsService {
     return text.replaceAll('"', "'").replaceAll(/[<>]/gu, "");
   }
 
+  /** Reads `filePath`, returning `undefined` when it does not exist yet. */
+  private readCurrent(filePath: string): string | undefined {
+    try {
+      return fs.readFileSync(filePath, "utf8");
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "ENOENT"
+      ) {
+        return undefined;
+      }
+
+      throw error;
+    }
+  }
+
   /**
    * The metrics as one flowchart: a subgraph each, top to bottom inside, laid out
    * in rows. Every node is declared once where it first appears, operands of a
@@ -399,9 +416,7 @@ export class MetricExpressionsService {
    * @throws MetricExpressionsCheckError when `check` finds the file stale.
    */
   async sync({ check, outputMarkdown }: MetricExpressionsSync): Promise<void> {
-    const current = fs.existsSync(outputMarkdown)
-      ? fs.readFileSync(outputMarkdown, "utf8")
-      : undefined;
+    const current = this.readCurrent(outputMarkdown);
     const next = this.spliceMetricExpressionsMarkdown(
       current,
       await this.read(),

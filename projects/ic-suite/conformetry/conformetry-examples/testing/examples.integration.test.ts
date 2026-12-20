@@ -190,17 +190,36 @@ const readTargetCommands = (target: string): string[] => {
   return options?.commands ?? [];
 };
 
+/** Allowed characters for documented CLI arguments in `project.json`. */
+const SAFE_ARGUMENT_TOKEN = /^[A-Za-z0-9._/@:-]+$/u;
+
+/** Splits a documented `node` command into validated arguments. */
+const parseNodeArguments = (command: string): string[] => {
+  const [executable, ...argumentsList] = command.trim().split(/\s+/u);
+
+  if (executable !== "node") {
+    throw new Error(`Expected a node command, got: ${command}`);
+  }
+
+  for (const argument of argumentsList) {
+    if (!SAFE_ARGUMENT_TOKEN.test(argument)) {
+      throw new Error(`Unexpected token in documented command: ${argument}`);
+    }
+  }
+
+  return argumentsList;
+};
+
 /** One run of an example's documented commands, stopped at the first failure. */
 const runExample = (target: string): { exitCode: number; output: string } => {
   const commands = readTargetCommands(target);
   let output = "";
 
   for (const command of commands) {
-    const result = spawnSync(command, {
+    const result = spawnSync(process.execPath, parseNodeArguments(command), {
       cwd: workspaceRoot,
       encoding: "utf8",
       env: { ...process.env, ...COMMAND_ENVIRONMENT },
-      shell: true,
     });
 
     output += `${result.stdout}${result.stderr}`;
