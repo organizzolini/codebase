@@ -187,8 +187,8 @@ catalogs:
       specifier: ^5.5.2
       version: 5.5.2
     '@as-integrations/express5':
-      specifier: ^1.1.2
-      version: 1.1.2
+      specifier: ^2.0.0
+      version: 2.0.0
     '@base-ui/react':
       specifier: ^1.9.0
       version: 1.9.0
@@ -1608,7 +1608,7 @@ importers:
         version: 5.5.2(graphql@17.1.0)(supports-color@8.1.1)
       '@as-integrations/express5':
         specifier: 'catalog:'
-        version: 1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
+        version: 2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
       '@codebase/caelundas-db':
         specifier: workspace:*
         version: link:../caelundas-db
@@ -1623,7 +1623,7 @@ importers:
         version: link:../../common/persistence
       '@nestjs/apollo':
         specifier: 'catalog:'
-        version: 14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)
+        version: 14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -4323,7 +4323,7 @@ importers:
         version: 5.5.2(graphql@17.1.0)(supports-color@8.1.1)
       '@as-integrations/express5':
         specifier: 'catalog:'
-        version: 1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
+        version: 2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
       '@codebase/interface':
         specifier: workspace:*
         version: link:../../common/interface
@@ -4338,7 +4338,7 @@ importers:
         version: link:../../common/persistence
       '@nestjs/apollo':
         specifier: 'catalog:'
-        version: 14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)
+        version: 14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -4705,7 +4705,7 @@ importers:
         version: 5.5.2(graphql@17.1.0)(supports-color@8.1.1)
       '@as-integrations/express5':
         specifier: 'catalog:'
-        version: 1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
+        version: 2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
       '@codebase/interface':
         specifier: workspace:*
         version: link:../../common/interface
@@ -4723,7 +4723,7 @@ importers:
         version: link:../../common/persistence
       '@nestjs/apollo':
         specifier: 'catalog:'
-        version: 14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)
+        version: 14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -5338,11 +5338,11 @@ packages:
     peerDependencies:
       graphql: '*'
 
-  '@as-integrations/express5@1.1.2':
-    resolution: {integrity: sha512-BxfwtcWNf2CELDkuPQxi5Zl3WqY/dQVJYafeCBOGoFQjv5M0fjhxmAFZ9vKx/5YKKNeok4UY6PkFbHzmQrdxIA==}
-    engines: {node: '>=20'}
+  '@as-integrations/express5@2.0.0':
+    resolution: {integrity: sha512-wlhFuDZ5XLUWqkDuCxvLrxg61NdBNx9KLAaH/u1aAoScPbJRy07oiYqmhQHoHeDW1pLU0jHeWHIs40wBvzlu3w==}
+    engines: {node: '>=22.18'}
     peerDependencies:
-      '@apollo/server': ^4.0.0 || ^5.0.0
+      '@apollo/server': ^6.0.0
       express: ^5.0.0
 
   '@aws-sdk/client-bedrock-agent-runtime@3.1180.0':
@@ -17885,7 +17885,7 @@ snapshots:
       immutable: 5.2.1
       invariant: 2.2.4
 
-  '@as-integrations/express5@1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))':
+  '@as-integrations/express5@2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))':
     dependencies:
       '@apollo/server': 5.5.2(graphql@17.1.0)(supports-color@8.1.1)
       express: 5.3.0(supports-color@8.1.1)
@@ -20866,7 +20866,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@nestjs/apollo@14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)':
+  '@nestjs/apollo@14.2.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(@as-integrations/express5@2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1)))(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/graphql@14.2.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(graphql@17.1.0)(reflect-metadata@0.2.2)(typescript@6.0.3))(graphql@17.1.0)':
     dependencies:
       '@apollo/server': 5.5.2(graphql@17.1.0)(supports-color@8.1.1)
       '@nestjs/common': 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -20877,7 +20877,7 @@ snapshots:
       lodash.omit: 4.18.0
       tslib: 2.8.1
     optionalDependencies:
-      '@as-integrations/express5': 1.1.2(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
+      '@as-integrations/express5': 2.0.0(@apollo/server@5.5.2(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
 
   '@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)':
     dependencies:
