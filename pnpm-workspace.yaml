@@ -37,11 +37,6 @@ allowBuilds:
   sweph: true
   unrs-resolver: true
 minimumReleaseAge: 10080
-# Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.1
-# fixes GHSA-w3gc-668g-rf8f, and tar@8.0.2 fixes GHSA-25mm-r35j-6hgm and GHSA-7c32-79xj-j3jp.
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.1
-  - tar@8.0.2
 catalogMode: strict
 cleanupUnusedCatalogs: true
 overrides:
