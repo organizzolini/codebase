@@ -4,7 +4,6 @@ import {
   applySkyfieldSymbolMode,
   ensureSvgTintFilter,
   formatSvgBadgeMarkup,
-  formatSvgSymbolIcons,
   resolveSkyfieldIconFiles,
   splitEventLabelSymbols,
 } from "./skyfield-symbols.utilities";
@@ -63,18 +62,8 @@ describe("skyfield-symbols.utilities", () => {
     expect(svg.querySelectorAll("defs filter")).toHaveLength(2);
   });
 
-  it("formats tinted SVG symbol icons and outlined badge labels in glyph and emoji modes", () => {
+  it("formats outlined badge labels in glyph and emoji modes", () => {
     const icons = resolveSkyfieldIconFiles("△");
-
-    expect(
-      formatSvgSymbolIcons("sky-tint-fff", {
-        icons,
-        opacity: "0.7",
-        size: 14,
-        startX: -7,
-        y: -7,
-      }),
-    ).toContain('opacity="0.7"');
 
     const glyphBadge = formatSvgBadgeMarkup({
       color: "#38bdf8",
@@ -121,16 +110,20 @@ describe("skyfield-symbols.utilities", () => {
     const { spinGroup, svg } = createSkyfieldSvg(
       '<g data-layer="bodies">' +
         '<g data-body="sun"><text x="12" fill="#ffd166">☉ Sun</text></g>' +
+        '<g data-body="mars"><text x="0">Mars</text></g>' +
         '<g data-body="lunar_apogee"><text fill="#94a3b8">⚸ Lunar Apogee</text></g>' +
         '<g data-body="unknown"><text>?</text></g>' +
+        '<g data-body=""><text>?</text></g>' +
         "</g>" +
         '<g data-layer="sign-boundaries">' +
         '<g data-sign="aries"><text fill="#c4b5fd" fill-opacity="0.72">♈</text></g>' +
         '<g data-sign="unknown"><text>?</text></g>' +
+        '<g data-sign=""><text>?</text></g>' +
         "</g>" +
         '<g data-layer="wheel-of-the-year">' +
         '<g data-wheel="spring"><text fill="#f9a8d4" fill-opacity="0.8">🌸 Spring</text></g>' +
         '<g data-wheel="unknown"><text>?</text></g>' +
+        '<g data-wheel=""><text>?</text></g>' +
         "</g>",
     );
 

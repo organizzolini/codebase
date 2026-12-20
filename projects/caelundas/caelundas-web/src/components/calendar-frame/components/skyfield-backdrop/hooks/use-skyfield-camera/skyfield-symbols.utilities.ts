@@ -130,30 +130,6 @@ export function formatSvgBadgeMarkup(
   );
 }
 
-/** Builds tinted SVG `<image>` markup for one or more Caelundas glyph icons. */
-export function formatSvgSymbolIcons(
-  filterId: string,
-  options: Readonly<{
-    icons: readonly { file: string; url: string }[];
-    opacity?: string | undefined;
-    size: number;
-    startX: number;
-    y: number;
-  }>,
-): string {
-  const opacityAttribute =
-    options.opacity === undefined ? "" : ` opacity="${options.opacity}"`;
-  let markup = "";
-
-  for (const [index, icon] of options.icons.entries()) {
-    const x = (options.startX + index * options.size).toFixed(1);
-
-    markup += `<image href="${icon.url}" x="${x}" y="${options.y.toFixed(1)}" width="${String(options.size)}" height="${String(options.size)}" filter="url(#${filterId})"${opacityAttribute} data-symbol-kind="glyph" data-icon="${icon.file}"/>`;
-  }
-
-  return markup;
-}
-
 /** Resolves a Caelundas symbol string into its ordered icon asset files and URLs. */
 export function resolveSkyfieldIconFiles(
   symbols: string,
@@ -197,13 +173,66 @@ export function splitEventLabelSymbols(text: string): {
 
 // 🔏 Private Functions
 
-/** Escapes XML special characters for safe SVG attribute and text interpolation. */
-function escapeAttribute(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+/** Appends tinted SVG `<image>` elements for one or more Caelundas glyph icons. */
+function appendSvgSymbolIcons(
+  group: SVGElement,
+  filterId: string,
+  options: Readonly<{
+    icons: readonly { file: string; url: string }[];
+    opacity?: string | undefined;
+    size: number;
+    startX: number;
+    y: number;
+  }>,
+): void {
+  const { ownerDocument } = group;
+
+  for (const [index, icon] of options.icons.entries()) {
+    const image = ownerDocument.createElementNS(
+      SKYFIELD_SVG_NAMESPACE,
+      "image",
+    );
+    const attributes: Record<string, string | undefined> = {
+      "data-icon": icon.file,
+      "data-symbol-kind": "glyph",
+      filter: `url(#${filterId})`,
+      height: String(options.size),
+      href: icon.url,
+      opacity: options.opacity,
+      width: String(options.size),
+      x: (options.startX + index * options.size).toFixed(1),
+      y: options.y.toFixed(1),
+    };
+
+    for (const [name, value] of Object.entries(attributes)) {
+      if (value !== undefined) {
+        image.setAttribute(name, value);
+      }
+    }
+
+    group.append(image);
+  }
+}
+
+/** Appends an SVG `<text>` element with attributes and safe `textContent`. */
+function appendSvgText(
+  group: SVGElement,
+  attributes: Readonly<Record<string, string | undefined>>,
+  text: string,
+): void {
+  const element = group.ownerDocument.createElementNS(
+    SKYFIELD_SVG_NAMESPACE,
+    "text",
+  );
+
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value !== undefined) {
+      element.setAttribute(name, value);
+    }
+  }
+
+  element.textContent = text;
+  group.append(element);
 }
 
 /** Caches original label metadata from an API-rendered `<text>` element onto its parent `<g>`. */
@@ -240,20 +269,15 @@ function readCachedLabel(marker: SVGElement): {
   };
 }
 
-/** Replaces the symbol/label child of an upright marker group in place. */
-function replaceMarkerLabel(marker: SVGElement, markup: string): void {
-  const parsed = new DOMParser()
-    .parseFromString(
-      `<svg xmlns="${SKYFIELD_SVG_NAMESPACE}"><g data-skyfield-symbol="">${markup}</g></svg>`,
-      "image/svg+xml",
-    )
-    .querySelector("[data-skyfield-symbol]");
+/** Replaces the symbol/label child of an upright marker group with a fresh `<g>` wrapper. */
+function replaceMarkerSymbolGroup(marker: SVGElement): SVGElement {
+  const replacement = marker.ownerDocument.createElementNS(
+    SKYFIELD_SVG_NAMESPACE,
+    "g",
+  );
 
-  if (parsed === null) {
-    return;
-  }
+  replacement.dataset["skyfieldSymbol"] = "";
 
-  const replacement = marker.ownerDocument.importNode(parsed, true);
   const existing =
     marker.querySelector("[data-skyfield-symbol]") ??
     marker.querySelector("text");
@@ -263,6 +287,8 @@ function replaceMarkerLabel(marker: SVGElement, markup: string): void {
   } else {
     existing.replaceWith(replacement);
   }
+
+  return replacement;
 }
 
 /** Switches `[data-layer="bodies"]` labels between custom glyph icons and emojis. */
@@ -284,12 +310,42 @@ function updateBodySymbols(
     const { fill, label, x } = readCachedLabel(marker);
     const startX = Number(x) || 10;
     const icons = mode === "glyphs" ? resolveSkyfieldIconFiles(emoji) : [];
-    const markup =
-      icons.length > 0
-        ? `${formatSvgSymbolIcons(ensureSvgTintFilter(svg, fill), { icons, size: 13, startX, y: -6.5 })}<text x="${(startX + icons.length * 13 + 3).toFixed(1)}" y="4" fill="${escapeAttribute(fill)}" font-size="12" font-family="${SKYFIELD_LABEL_FONT}" font-weight="600">${escapeAttribute(label)}</text>`
-        : `<text x="${startX.toFixed(1)}" y="4" fill="${escapeAttribute(fill)}" font-size="12" font-family="${SKYFIELD_EMOJI_FONT}" font-weight="600" data-symbol-kind="emoji">${escapeAttribute(emoji)} ${escapeAttribute(label)}</text>`;
+    const group = replaceMarkerSymbolGroup(marker);
 
-    replaceMarkerLabel(marker, markup);
+    if (icons.length > 0) {
+      appendSvgSymbolIcons(group, ensureSvgTintFilter(svg, fill), {
+        icons,
+        size: 13,
+        startX,
+        y: -6.5,
+      });
+      appendSvgText(
+        group,
+        {
+          fill,
+          "font-family": SKYFIELD_LABEL_FONT,
+          "font-size": "12",
+          "font-weight": "600",
+          x: (startX + icons.length * 13 + 3).toFixed(1),
+          y: "4",
+        },
+        label,
+      );
+    } else {
+      appendSvgText(
+        group,
+        {
+          "data-symbol-kind": "emoji",
+          fill,
+          "font-family": SKYFIELD_EMOJI_FONT,
+          "font-size": "12",
+          "font-weight": "600",
+          x: startX.toFixed(1),
+          y: "4",
+        },
+        `${emoji} ${label}`,
+      );
+    }
   }
 }
 
@@ -311,18 +367,32 @@ function updateSignSymbols(
 
     const { fill, opacity } = readCachedLabel(marker);
     const icons = mode === "glyphs" ? resolveSkyfieldIconFiles(emoji) : [];
-    const markup =
-      icons.length > 0
-        ? formatSvgSymbolIcons(ensureSvgTintFilter(svg, fill), {
-            icons,
-            opacity,
-            size: 15,
-            startX: -7.5,
-            y: -7.5,
-          })
-        : `<text x="0" y="5" text-anchor="middle" fill="${escapeAttribute(fill)}" fill-opacity="${escapeAttribute(opacity)}" font-size="13" font-family="${SKYFIELD_EMOJI_FONT}" data-symbol-kind="emoji">${escapeAttribute(emoji)}</text>`;
+    const group = replaceMarkerSymbolGroup(marker);
 
-    replaceMarkerLabel(marker, markup);
+    if (icons.length > 0) {
+      appendSvgSymbolIcons(group, ensureSvgTintFilter(svg, fill), {
+        icons,
+        opacity,
+        size: 15,
+        startX: -7.5,
+        y: -7.5,
+      });
+    } else {
+      appendSvgText(
+        group,
+        {
+          "data-symbol-kind": "emoji",
+          fill,
+          "fill-opacity": opacity,
+          "font-family": SKYFIELD_EMOJI_FONT,
+          "font-size": "13",
+          "text-anchor": "middle",
+          x: "0",
+          y: "5",
+        },
+        emoji,
+      );
+    }
   }
 }
 
@@ -346,11 +416,46 @@ function updateWheelSymbols(
     const icons = mode === "glyphs" ? resolveSkyfieldIconFiles(emoji) : [];
     const estimatedWidth = icons.length * 13 + 3 + label.length * 6.2;
     const iconStartX = -estimatedWidth / 2;
-    const markup =
-      icons.length > 0
-        ? `${formatSvgSymbolIcons(ensureSvgTintFilter(svg, fill), { icons, opacity, size: 13, startX: iconStartX, y: -6.5 })}<text x="${(iconStartX + icons.length * 13 + 3).toFixed(1)}" y="4" text-anchor="start" fill="${escapeAttribute(fill)}" fill-opacity="${escapeAttribute(opacity)}" font-size="11" font-family="${SKYFIELD_LABEL_FONT}" font-weight="600">${escapeAttribute(label)}</text>`
-        : `<text x="0" y="4" text-anchor="middle" fill="${escapeAttribute(fill)}" fill-opacity="${escapeAttribute(opacity)}" font-size="11" font-family="${SKYFIELD_EMOJI_FONT}" font-weight="600" data-symbol-kind="emoji">${escapeAttribute(emoji)} ${escapeAttribute(label)}</text>`;
+    const group = replaceMarkerSymbolGroup(marker);
 
-    replaceMarkerLabel(marker, markup);
+    if (icons.length > 0) {
+      appendSvgSymbolIcons(group, ensureSvgTintFilter(svg, fill), {
+        icons,
+        opacity,
+        size: 13,
+        startX: iconStartX,
+        y: -6.5,
+      });
+      appendSvgText(
+        group,
+        {
+          fill,
+          "fill-opacity": opacity,
+          "font-family": SKYFIELD_LABEL_FONT,
+          "font-size": "11",
+          "font-weight": "600",
+          "text-anchor": "start",
+          x: (iconStartX + icons.length * 13 + 3).toFixed(1),
+          y: "4",
+        },
+        label,
+      );
+    } else {
+      appendSvgText(
+        group,
+        {
+          "data-symbol-kind": "emoji",
+          fill,
+          "fill-opacity": opacity,
+          "font-family": SKYFIELD_EMOJI_FONT,
+          "font-size": "11",
+          "font-weight": "600",
+          "text-anchor": "middle",
+          x: "0",
+          y: "4",
+        },
+        `${emoji} ${label}`,
+      );
+    }
   }
 }
