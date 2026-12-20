@@ -1,12 +1,9 @@
 import { useMemo } from "react";
 
-import { DEFAULT_VIEW_ID } from "../../../../../layout-strips/components/view-strip/view-strip.constants";
 import { EMPTY_EVENT_FILTER } from "../../../use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../../../use-filter-query/use-filter-query";
 import { useEventFilterFields } from "../use-event-filter-fields/use-event-filter-fields";
 
-import type { ResolvedView } from "../../../../../layout-strips/components/view-strip/view-strip.types";
-import type { EventFilterQuery } from "../../../use-filter-query/event-filters.types";
 import type {
   UseFilterScopeOptions,
   UseFilterScopeResult,
@@ -20,12 +17,12 @@ import type {
 export function useFilterScope(
   options: Readonly<UseFilterScopeOptions>,
 ): UseFilterScopeResult {
-  const { effectiveFilter, facets, views } = options;
+  const { effectiveFilter, facets } = options;
 
   // 🪝 Hooks
   const { createEventFilterFields } = useEventFilterFields();
   const { onChange, value: query } = useFilterQuery({
-    effectiveFilter: effectiveFilter ?? getDefaultFilter(views),
+    effectiveFilter: effectiveFilter ?? EMPTY_EVENT_FILTER,
   });
 
   // 🏗 Setup
@@ -40,16 +37,4 @@ export function useFilterScope(
 
   // 🎁 Result
   return { fields, onChange, query };
-}
-
-// 🔏 Private Functions
-
-/**
- * The filter of the default view, or none when the data has no such view.
- */
-function getDefaultFilter(views: readonly ResolvedView[]): EventFilterQuery {
-  return (
-    views.find((view) => view.id === DEFAULT_VIEW_ID)?.filter ??
-    EMPTY_EVENT_FILTER
-  );
 }

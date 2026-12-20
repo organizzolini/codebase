@@ -78,11 +78,11 @@ describe(EventMenuContent, () => {
       ...query.filter,
       rules: [
         {
-          id: "menu-tag:root-aspect",
+          id: "menu-tag:aspect",
           operator: "is_any_of",
-          path: ["tag:root-aspect"],
+          path: ["tag:aspect"],
           type: "rule",
-          value: ["tag-major", "tag-conjunct"],
+          value: ["aspect_simple_major", "aspect_harmonic_harmonic-1_conjunct"],
         },
       ],
     });
@@ -114,10 +114,17 @@ describe(EventMenuContent, () => {
 
     expect(query.onGroupingChange).toHaveBeenCalledTimes(1);
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:root-body", tags: ["tag-sun", "tag-mars"] },
       {
-        field: "tag:root-aspect",
-        tags: ["tag-simple", "tag-major", "tag-conjunct"],
+        field: "tag:body",
+        tags: ["body_luminary_sun", "body_planet_mars"],
+      },
+      {
+        field: "tag:aspect",
+        tags: [
+          "aspect_simple",
+          "aspect_simple_major",
+          "aspect_harmonic_harmonic-1_conjunct",
+        ],
       },
     ]);
   });
@@ -126,7 +133,11 @@ describe(EventMenuContent, () => {
     const query = createQueryValue({
       sort: [
         { sortDirection: "DESC", sortKey: "END" },
-        { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
+        {
+          sortDirection: "DESC",
+          sortKey: "TAG",
+          tag: "aspect_simple_major",
+        },
       ],
     });
 
@@ -154,16 +165,19 @@ describe(EventMenuContent, () => {
     expect(query.onSortChange).toHaveBeenCalledTimes(1);
     expect(query.onSortChange).toHaveBeenCalledWith([
       { sortDirection: "DESC", sortKey: "END" },
-      { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
-      { sortDirection: "ASC", sortKey: "TAG", tag: "tag-simple" },
+      { sortDirection: "DESC", sortKey: "TAG", tag: "aspect_simple_major" },
+      { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple" },
     ]);
   });
 
   it("removes grouped descendants without removing unrelated groups", async () => {
     const query = createQueryValue({
       grouping: [
-        { field: "tag:root-body", tags: ["tag-sun"] },
-        { field: "tag:root-aspect", tags: ["tag-major", "tag-conjunct"] },
+        { field: "tag:body", tags: ["body_luminary_sun"] },
+        {
+          field: "tag:aspect",
+          tags: ["aspect_simple_major", "aspect_harmonic_harmonic-1_conjunct"],
+        },
       ],
       isDefaultGrouping: false,
     });
@@ -189,7 +203,7 @@ describe(EventMenuContent, () => {
     );
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:root-body", tags: ["tag-sun"] },
+      { field: "tag:body", tags: ["body_luminary_sun"] },
     ]);
   });
 
@@ -197,8 +211,8 @@ describe(EventMenuContent, () => {
     const query = createQueryValue({
       sort: [
         { sortDirection: "DESC", sortKey: "END" },
-        { sortDirection: "ASC", sortKey: "TAG", tag: "tag-simple" },
-        { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
+        { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "aspect_simple_major" },
       ],
     });
 
@@ -236,9 +250,13 @@ describe(EventMenuContent, () => {
           {
             id: "aspect",
             operator: "is_any_of",
-            path: ["tag:root-aspect"],
+            path: ["tag:aspect"],
             type: "rule",
-            value: ["tag-simple", "tag-major", "tag-conjunct"],
+            value: [
+              "aspect_simple",
+              "aspect_simple_major",
+              "aspect_harmonic_harmonic-1_conjunct",
+            ],
           },
         ],
         type: "group",
@@ -271,9 +289,9 @@ describe(EventMenuContent, () => {
         {
           id: "aspect",
           operator: "is_any_of",
-          path: ["tag:root-aspect"],
+          path: ["tag:aspect"],
           type: "rule",
-          value: ["tag-simple"],
+          value: ["aspect_simple"],
         },
       ],
     });
@@ -281,7 +299,9 @@ describe(EventMenuContent, () => {
 
   it("flips an existing sort when its tag is picked", async () => {
     const query = createQueryValue({
-      sort: [{ sortDirection: "ASC", sortKey: "TAG", tag: "tag-major" }],
+      sort: [
+        { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple_major" },
+      ],
     });
 
     render(
@@ -297,7 +317,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(await screen.findByRole("checkbox", { name: "Major" }));
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
+      { sortDirection: "DESC", sortKey: "TAG", tag: "aspect_simple_major" },
     ]);
   });
 
@@ -320,11 +340,11 @@ describe(EventMenuContent, () => {
       ...query.filter,
       rules: [
         {
-          id: "menu-tag:root-aspect",
+          id: "menu-tag:aspect",
           operator: "is_any_of",
-          path: ["tag:root-aspect"],
+          path: ["tag:aspect"],
           type: "rule",
-          value: ["tag-simple"],
+          value: ["aspect_simple"],
         },
       ],
     });
@@ -332,7 +352,7 @@ describe(EventMenuContent, () => {
 
   it("counts grouped tags outside the event in a branch", async () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:root-body", tags: ["tag-sun"] }],
+      grouping: [{ field: "tag:body", tags: ["body_luminary_sun"] }],
       isDefaultGrouping: false,
     });
 

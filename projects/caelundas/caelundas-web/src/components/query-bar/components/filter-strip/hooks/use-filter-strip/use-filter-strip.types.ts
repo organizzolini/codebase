@@ -2,7 +2,6 @@
 
 import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { ResolvedView } from "../../../layout-strips/components/view-strip/view-strip.types";
 import type {
   QueryStripModel,
   StripFold,
@@ -28,10 +27,6 @@ export interface UseFilterStripOptions {
    */
   fold?: StripFold | undefined;
   layout: LayoutName;
-  /**
-   * The views, whose default one stands for a link naming no filter when no effective filter is given.
-   */
-  views?: readonly ResolvedView[] | undefined;
 }
 
 /**

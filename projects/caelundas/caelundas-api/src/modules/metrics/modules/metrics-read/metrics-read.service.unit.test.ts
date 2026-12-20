@@ -79,7 +79,12 @@ async function build(
   service: MetricsReadService;
 }> {
   const { index, service: tags } = await createTags([
-    { children: [{ id: MARS, name: "Mars" }], id: PLANET, name: "Planet" },
+    {
+      children: [{ id: MARS, key: "planet_mars", name: "Mars" }],
+      id: PLANET,
+      key: "planet",
+      name: "Planet",
+    },
   ]);
   const measures = createMeasuresService();
 
@@ -361,7 +366,7 @@ describe(MetricsReadService, () => {
       const { query, service } = await build(
         [
           turnEvent(months, [
-            { key: PLANET, label: "Planet", path: "Planet", rank: "Planet" },
+            { key: "planet", label: "Planet", path: "Planet", rank: "Planet" },
           ]),
         ],
         "UTC",
@@ -526,7 +531,7 @@ describe(MetricsReadService, () => {
         compareToPrevious: true,
         grouping: [{ field: "year" }],
         metrics: ["events"],
-        tagRoot: "root",
+        tagRoot: "planet",
       }),
     ).resolves.toStrictEqual({
       compareToPrevious: true,
@@ -534,7 +539,15 @@ describe(MetricsReadService, () => {
       grouping: [{ field: "year", tags: [] }],
       index,
       metrics: ["events"],
-      tagRoot: "root",
+      tagRoot: PLANET,
+    });
+    await expect(
+      service.toQuery({
+        metrics: ["events"],
+        tagRoot: "sign_zodiac_nowhere",
+      }),
+    ).resolves.toMatchObject({
+      tagRoot: "",
     });
     expect(sanitizeFilter).toHaveBeenCalledWith(undefined, index);
     expect(sanitizeGrouping).toHaveBeenCalledWith(index, [{ field: "year" }]);

@@ -323,7 +323,7 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 6 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 6 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
 ### Simplicity
 

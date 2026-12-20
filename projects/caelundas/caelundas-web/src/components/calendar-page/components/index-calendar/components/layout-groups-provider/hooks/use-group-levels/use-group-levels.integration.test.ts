@@ -28,14 +28,14 @@ const DAYS = ["2026-01-01", "2026-12-31"] as const;
  * The ids the API's grouping tree test pins for the same grouping.
  */
 const PINNED_GROUP_IDS = [
-  "/0:tag-simple",
-  "/0:tag-simple/1:tag-mars",
-  "/0:tag-simple/1:tag-saturn",
-  "/0:tag-simple/1:tag-venus",
+  "/0:aspect_simple",
+  "/0:aspect_simple/1:body_planet_mars",
+  "/0:aspect_simple/1:body_planet_saturn",
+  "/0:aspect_simple/1:body_planet_venus",
   "/0:",
-  "/0:/1:tag-mercury",
-  "/0:/1:tag-sun",
-  "/0:/1:tag-venus",
+  "/0:/1:body_planet_mercury",
+  "/0:/1:body_luminary_sun",
+  "/0:/1:body_planet_venus",
 ];
 
 let facets: Awaited<ReturnType<typeof findFacets>> = [];
@@ -93,10 +93,7 @@ describe("the mock API's group tree", () => {
   });
 
   it("gives each group the id the API gives it, listing them in the API's order", async () => {
-    const tree = await group([
-      { field: "tag:tag-aspect" },
-      { field: "tag:tag-body" },
-    ]);
+    const tree = await group([{ field: "tag:aspect" }, { field: "tag:body" }]);
 
     expect(listIds(tree)).toStrictEqual(PINNED_GROUP_IDS);
   });
@@ -116,10 +113,7 @@ describe("the mock API's group tree", () => {
   });
 
   it("counts an event under two planets in each, and once above them, with the No group last", async () => {
-    const tree = await group([
-      { field: "tag:tag-aspect" },
-      { field: "tag:tag-body" },
-    ]);
+    const tree = await group([{ field: "tag:aspect" }, { field: "tag:body" }]);
 
     expect(summarize(tree)).toStrictEqual([
       ["Simple 2", ["Mars 2", "Saturn 1", "Venus 1"]],
@@ -128,7 +122,7 @@ describe("the mock API's group tree", () => {
   });
 
   it("gathers events with no tag in a dimension into a last group", async () => {
-    const tree = await group([{ field: "tag:tag-zodiac" }]);
+    const tree = await group([{ field: "tag:sign" }]);
 
     expect(summarize(tree)).toStrictEqual([
       "Aries 2",
@@ -139,11 +133,11 @@ describe("the mock API's group tree", () => {
 
   it('adds no "No" group beside a refinement, though it does for a level of its own', async () => {
     const refined = await group([
-      { field: "tag:tag-aspect" },
-      { field: "tag:tag-aspect", parent: "tag-simple" },
+      { field: "tag:aspect" },
+      { field: "tag:aspect", parent: "aspect_simple" },
     ]);
     const alone = await group([
-      { field: "tag:tag-aspect", parent: "tag-simple" },
+      { field: "tag:aspect", parent: "aspect_simple" },
     ]);
 
     expect(refined.map((node) => node.label)).not.toContain("No Simple");
@@ -154,8 +148,8 @@ describe("the mock API's group tree", () => {
   });
 
   it("counts an event once in a group it is keyed to twice", async () => {
-    const [first] = await readEvents([{ field: "tag:tag-aspect" }]);
-    const twice = groupKey({ key: "tag-x", label: null, path: "Type / X" });
+    const [first] = await readEvents([{ field: "tag:aspect" }]);
+    const twice = groupKey({ key: "aspect_x", label: null, path: "Type / X" });
 
     expect(
       first === undefined
@@ -163,9 +157,9 @@ describe("the mock API's group tree", () => {
         : summarize(
             buildGroupTree([{ ...first, groups: [[twice, twice]] }], {
               facets,
-              levels: [{ field: "tag:tag-aspect" }],
+              levels: [{ field: "tag:aspect" }],
             }),
           ),
-    ).toStrictEqual(["tag-x 1"]);
+    ).toStrictEqual(["aspect_x 1"]);
   });
 });

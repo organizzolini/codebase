@@ -52,9 +52,15 @@ function rightClick(surface: Element | undefined): void {
   fireEvent.contextMenu(trigger ?? document.body);
 }
 
+const ALL_EVENTS = `&filter=${encodeURIComponent(
+  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
+)}`;
+
 describe("the event menu on every surface", () => {
   it("opens from the box of a time-grid event in the week", async () => {
-    await renderCalendarRoute("/?layout=week&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
 
     rightClick(
       await screen.findByRole("button", {
@@ -68,7 +74,9 @@ describe("the event menu on every surface", () => {
   });
 
   it("opens from the box of a time-grid event in the day", async () => {
-    await renderCalendarRoute("/?layout=day&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=day&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
 
     rightClick(
       await screen.findByRole("button", {
@@ -86,7 +94,7 @@ describe("the event menu on every surface", () => {
     "opens from the pill of an event in the all-day row (state %j)",
     async (state) => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&layout.ad=${state}`,
+        `/?layout=week&layout.date=2026-03-04&layout.ad=${state}${ALL_EVENTS}`,
       );
 
       const [pill] = await findPills("Mercury");
@@ -100,7 +108,7 @@ describe("the event menu on every surface", () => {
   );
 
   it("opens from the pill of an event in a month cell", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
 
     const [pill] = await findPills("Mars Conjunct Venus");
 
@@ -112,7 +120,7 @@ describe("the event menu on every surface", () => {
   });
 
   it("opens from the pill of an event in an opened group card", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`, {
       api: {
         events: [
           ...FIXTURE_EVENTS,

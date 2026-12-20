@@ -85,6 +85,7 @@ function buildTreeModel(
       node.disabled !== true &&
       context.inputs?.[node.value] === undefined &&
       canPick(model.selectable, node),
+    links: context.links ?? {},
     model,
     parentContext: {
       canPick:
@@ -344,6 +345,7 @@ function toRowModel(
           },
     input: facts.context.inputs?.[row.node.value],
     isPicked: toPicked(facts, row.node),
+    search: facts.links[row.node.value],
   };
 }
 

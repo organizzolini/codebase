@@ -170,7 +170,10 @@ describe("metric layouts", () => {
   it.each(["charts", "totals"] as const)(
     "asks for the %s metrics under the Filter strip's rules",
     async (view) => {
-      const filter = filterGroup("and", tagRule("body", "in", ["mars"]));
+      const filter = filterGroup(
+        "and",
+        tagRule("body", "in", ["body_planet_mars"]),
+      );
 
       await renderCalendarRoute(
         `/?layout=${view}&layout.date=2026-03-04&filter=${encodeURIComponent(JSON.stringify(filter))}`,
@@ -243,7 +246,9 @@ describe("metric layouts", () => {
   });
 
   it("registers the metrics' groups, so a pill can expand them all, none being open", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=charts&layout.date=2026-03-04&filter=${encodeURIComponent(JSON.stringify(filterGroup("and")))}`,
+    );
     await screen.findAllByTestId("metric-chart");
 
     const group = await screen.findByRole("group", { name: "Group" });

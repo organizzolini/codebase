@@ -24,7 +24,7 @@ describe("calendar reads", () => {
     it("reads the filter in both forms, the grouping, and the events' days", () => {
       const queries = resolveQueries(
         { layout: "table", "layout.date": "2026-03-15" },
-        { defaultFilter: undefined, facets: [], read: READ },
+        { facets: [], read: READ },
       );
 
       expect(queries.effectiveFilter).toBeUndefined();
@@ -73,7 +73,7 @@ describe("calendar reads", () => {
   describe(readEvents, () => {
     const SELECTED = resolveQueries(
       { layout: "week" },
-      { defaultFilter: undefined, facets: [], read: READ },
+      { facets: [], read: READ },
     ).selected;
 
     it.each(["table", "timeline", "charts", "totals"] as const)(

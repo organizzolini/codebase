@@ -35,7 +35,6 @@ const LOADED: CalendarData = {
   metrics: null,
   page: null,
   spanning: [],
-  views: [],
 };
 
 describe(IndexCalendar, () => {

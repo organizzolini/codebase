@@ -28,8 +28,14 @@ other. `exclude` exempts directory globs and their descendants, though an
 excluded directory still counts as one entry in its parent. `exempt` skips a
 directory's own entries but still judges everything beneath it (`.` names the
 measured root, so the project root is never judged); it applies to breadth only,
-since depth is where a folder sits. The workspace also excludes `**/configuration`,
+since depth is where a folder sits. The workspace also excludes the project root's own
+`configuration` (a nested `configuration` module is still judged),
 `**/assets`, `**/migrations`, and the vendored `**/components/ui` and
 `**/components/reui`. The tree is rebuilt from discovered files, so ignored
 files are never entries. A depth breach names the shallowest directory past the
 ceiling once. The measured root is named `.`. Never raise the ceiling to pass.
+
+**A folder that cannot reach the ceiling needs a named blocker for each move
+left**: a module cycle, a plain function exported from a published `src/index.ts`,
+the file line limit, or the depth ceiling. Extra dependency injection wiring and
+tests that need porting are work, not blockers. Report what remains to the user.

@@ -9,14 +9,12 @@ import {
   EventsDocument,
   SkyfieldDocument,
   TagRootsDocument,
-  ViewsDocument,
 } from "../../graphql/generated/operations";
 
 import {
   describeDataset,
   findEventPage,
   findFacets,
-  findViews,
   queryApi,
 } from "./events-api.utilities";
 
@@ -95,17 +93,6 @@ describe("events api", () => {
     ).resolves.toStrictEqual({
       tagRoots: [],
     });
-  });
-
-  it("reads the views", async () => {
-    expect.hasAssertions();
-
-    const data = { defaultView: null, views: [] };
-    serveGraphqlApi(
-      caelundasApi.query(ViewsDocument, () => HttpResponse.json({ data })),
-    );
-
-    await expect(queryApi(ViewsDocument, {})).resolves.toStrictEqual(data);
   });
 
   it("reads the skyfield", async () => {
@@ -331,16 +318,5 @@ describe("events api", () => {
     await findFacets();
 
     expect(filters).toStrictEqual([DATE_FILTER, null]);
-  });
-
-  it("reads the views and the one the calendar opens on", async () => {
-    expect.hasAssertions();
-
-    const data = { defaultView: null, views: [] };
-    serveGraphqlApi(
-      caelundasApi.query(ViewsDocument, () => HttpResponse.json({ data })),
-    );
-
-    await expect(findViews()).resolves.toStrictEqual(data);
   });
 });

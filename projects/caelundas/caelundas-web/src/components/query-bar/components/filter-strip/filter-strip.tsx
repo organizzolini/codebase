@@ -4,7 +4,6 @@ import { useFilterStrip } from "./hooks/use-filter-strip/use-filter-strip";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type { LayoutName } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { ResolvedView } from "../layout-strips/components/view-strip/view-strip.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 import type { FilterDateRange } from "./filter-strip.types";
 import type { EventFilterQuery } from "./hooks/use-filter-query/event-filters.types";
@@ -12,7 +11,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The facets, layout, opening filter and views. */
+/** The facets, layout, and opening filter. */
 export interface FilterStripProperties {
   className?: string;
   /** The days the layout shows, drawn as the date range facet. */
@@ -23,8 +22,6 @@ export interface FilterStripProperties {
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   layout: LayoutName;
-  /** The named filters, whose default one the calendar opens on. */
-  views?: readonly ResolvedView[];
 }
 
 // 🧩 Component
@@ -42,7 +39,6 @@ export function FilterStrip(
     facets,
     fold,
     layout,
-    views,
   } = properties;
 
   // 🪝 Hooks
@@ -52,7 +48,6 @@ export function FilterStrip(
     facets,
     fold,
     layout,
-    views,
   });
 
   // 🏗 Setup

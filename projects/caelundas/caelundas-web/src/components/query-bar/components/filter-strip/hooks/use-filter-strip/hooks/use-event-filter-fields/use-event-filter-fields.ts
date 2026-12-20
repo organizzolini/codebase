@@ -92,8 +92,7 @@ function isNumericFacet(facet: FacetFieldsFragment): boolean {
   return facet.values.every((value) => NUMERIC_TAG_NAME.test(value.name));
 }
 /**
- * Builds the field for one tag root. Each option is labeled with its path
- * beneath the root, so a nested tag reads in context.
+ * Builds the field for one tag root, its offered tags labeled as the API answers them.
  */
 function toTagField(facet: FacetFieldsFragment): EventFilterField {
   if (isNumericFacet(facet)) {
@@ -109,7 +108,6 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
   }
 
   const options = createTagOptions(
-    facet,
     listOfferedValues(facet.values, "isFilterable"),
   );
 

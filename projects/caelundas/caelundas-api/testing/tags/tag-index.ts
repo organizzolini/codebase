@@ -34,6 +34,7 @@ export interface TagSpec {
   children?: readonly TagSpec[];
   flags?: TagFlags;
   id: string;
+  key?: string;
   name: string;
   rank?: number;
 }
@@ -48,6 +49,7 @@ interface TagTree {
   isGroupable: boolean;
   isSelectable: boolean;
   isSortable: boolean;
+  key: string;
   name: string;
   note: null;
   rank: number;
@@ -108,6 +110,7 @@ function toTree(spec: TagSpec): TagTree {
     isGroupable: spec.flags?.isGroupable ?? true,
     isSelectable: spec.flags?.isSelectable ?? true,
     isSortable: spec.flags?.isSortable ?? true,
+    key: spec.key ?? spec.id,
     name: spec.name,
     note: null,
     rank: spec.rank ?? 0,

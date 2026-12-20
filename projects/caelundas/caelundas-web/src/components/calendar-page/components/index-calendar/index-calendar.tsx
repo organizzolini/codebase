@@ -107,7 +107,6 @@ export function IndexCalendar(
                 facets={loaded.facets}
                 layout={layout}
                 page={findPagePlace(loaded, layout)}
-                views={loaded.views}
               />
             )}
             firstPosition={derived.firstPosition}

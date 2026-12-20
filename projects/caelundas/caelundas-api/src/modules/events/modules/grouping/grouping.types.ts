@@ -42,6 +42,8 @@ export interface GroupBucket {
 export interface GroupLabels {
   /** Writes a derived key as its heading. */
   format: (field: string, key: string) => string;
+  /** Each tag's key by its id. */
+  keys: ReadonlyMap<string, string>;
   /** Tag ids and their names, for a "No ..." group's label. */
   names: ReadonlyMap<string, string>;
 }

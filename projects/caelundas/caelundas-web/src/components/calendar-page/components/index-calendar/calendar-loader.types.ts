@@ -10,7 +10,6 @@ import type {
 } from "../../../calendar-frame/events-api.types";
 import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { ResolvedView } from "../../../query-bar/components/layout-strips/components/view-strip/view-strip.types";
 import type { LoadedMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
@@ -32,8 +31,7 @@ export interface CalendarData {
    */
   facets: FacetFieldsFragment[];
   /**
-   * The filter the events were read through: the link's, or the default
-   * view's when the link names none.
+   * The filter the events were read through: the link's, or undefined when none is set.
    */
   filter: EventFilterQuery | undefined;
   /**
@@ -60,11 +58,6 @@ export interface CalendarData {
    * Whole-week events the grouped month's bars draw; none elsewhere.
    */
   spanning: CalendarEventRecord[];
-  /**
-   * The named filters the calendar offers, resolved against the data's tags
-   * by the API.
-   */
-  views: ResolvedView[];
 }
 
 /**

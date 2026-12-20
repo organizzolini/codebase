@@ -65,6 +65,12 @@ and callers side by side before choosing the seam. Breadth only descends, and
 narrowing a callable adds frames, so depth may rise in the same commit: raise
 that project's depth number there, never its breadth.
 
+**That allowance stops at the project itself.** A helper split out of a shared
+package adds a frame to every consumer's stacks, so after
+changing one, run the gates of every project that depends on it, not only the
+package's own. When a consumer breaches, remove the added frame in the package; never raise the consumer's
+limit.
+
 ## A React gate that failed
 
 The static JSX tree under an `entryPoints.addresses` root exceeded

@@ -45,7 +45,6 @@ import type {
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
@@ -122,12 +121,11 @@ export async function readEvents(
 export function resolveQueries(
   search: CalendarSearch,
   context: Readonly<{
-    defaultFilter: EventFilterQuery | undefined;
     facets: readonly FacetFieldsFragment[];
     read: DateSpan;
   }>,
 ): LoadQueries {
-  const effectiveFilter = search.filter ?? context.defaultFilter;
+  const effectiveFilter = search.filter;
   const filter = toEventFilterInput(effectiveFilter);
   const { grouping, isDefaultGrouping } = resolveGrouping(
     search,

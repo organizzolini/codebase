@@ -60,6 +60,7 @@ const NAMES = new Map([
   ["mars", "Mars"],
   ["planet", "Planet"],
 ]);
+const TREE_LABELS = { format, keys: new Map<string, string>(), names: NAMES };
 
 /** The children of the group with a key, or none when the list holds no such group. */
 function under(nodes: readonly GroupNode[], key: string): GroupNode[] {
@@ -93,7 +94,7 @@ describe(GroupingTreeService, () => {
           event("c", [[mars]]),
         ],
         [level("tag:planet")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(ids(tree)).toStrictEqual(["/0:mars", "/0:venus"]);
@@ -108,7 +109,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [[]]), event("b", [[tagKey("mars", "Planet / Mars")]])],
         [level("tag:planet")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(tree.map(({ key }) => key)).toStrictEqual(["mars", null]);
@@ -124,23 +125,16 @@ describe(GroupingTreeService, () => {
         service.buildGroupTree(
           lacking,
           [level("tag:planet", { parent: "mars" })],
-          {
-            format,
-            names: NAMES,
-          },
+          TREE_LABELS,
         )[0]?.label,
       ).toBe("No Mars");
       expect(
-        service.buildGroupTree(lacking, [level("tag:other")], {
-          format,
-          names: NAMES,
-        })[0]?.label,
+        service.buildGroupTree(lacking, [level("tag:other")], TREE_LABELS)[0]
+          ?.label,
       ).toBe("No tag:other");
       expect(
-        service.buildGroupTree(lacking, [level("tag:*")], {
-          format,
-          names: NAMES,
-        })[0]?.label,
+        service.buildGroupTree(lacking, [level("tag:*")], TREE_LABELS)[0]
+          ?.label,
       ).toBe("No Tags");
     });
 
@@ -153,7 +147,7 @@ describe(GroupingTreeService, () => {
           event("b", [[derivedKey("2026-03")], [derivedKey("2026-03-02")]]),
         ],
         [level("month"), level("day")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(ids(tree)).toStrictEqual(["/0:2026-03"]);
@@ -179,7 +173,7 @@ describe(GroupingTreeService, () => {
           event("b", [[venus], [retrograde]]),
         ],
         [level("tag:planet"), level("tag:planet", { parent: "mars" })],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(tree[0]?.children.map(({ key }) => key)).toStrictEqual([
@@ -200,7 +194,7 @@ describe(GroupingTreeService, () => {
           event("c", [[]]),
         ],
         [level("tag:*", { depth: 2 }), level("tag:*", { depth: 3 })],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(tree.map(({ key }) => key)).toStrictEqual(["mars", null]);
@@ -218,7 +212,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [[mars], []])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(tree[0]?.children).toStrictEqual([]);
@@ -232,7 +226,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [[mars], [retrograde]]), event("b", [[mars], []])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(tree[0]?.children.map(({ label }) => label)).toStrictEqual([
@@ -248,15 +242,12 @@ describe(GroupingTreeService, () => {
       const lacking = service.buildGroupTree(
         [event("a", [])],
         [level("tag:planet")],
-        {
-          format,
-          names: NAMES,
-        },
+        TREE_LABELS,
       );
       const scoped = service.buildGroupTree(
         [event("b", [[mars], [derivedKey("2026")]])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(lacking.map(({ label }) => label)).toStrictEqual(["No Planet"]);
@@ -281,7 +272,7 @@ describe(GroupingTreeService, () => {
           event("e", [[], [venus]]),
         ],
         [level("tag:tag-aspect"), level("tag:tag-body")],
-        { format, names: new Map([["tag-aspect", "Aspect"]]) },
+        { format, keys: new Map(), names: new Map([["tag-aspect", "Aspect"]]) },
       );
       const flatten = (nodes: readonly GroupNode[]): string[] =>
         nodes.flatMap((node) => [node.id, ...flatten(node.children)]);
@@ -310,7 +301,7 @@ describe(GroupingTreeService, () => {
       const [group] = service.buildGroupTree(
         [event("a", [[unlabelled]])],
         [level("tag:planet")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(group?.label).toBe("mars");
@@ -320,7 +311,7 @@ describe(GroupingTreeService, () => {
       expect.hasAssertions();
 
       expect(
-        service.buildGroupTree([event("a", [])], [], { format, names: NAMES }),
+        service.buildGroupTree([event("a", [])], [], TREE_LABELS),
       ).toStrictEqual([]);
     });
   });
@@ -341,7 +332,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, DAYS])],
         [level("during-month"), level("during-day")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(under(tree, "2026-03").map(({ key }) => key)).toStrictEqual([
@@ -365,7 +356,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, DAYS])],
         [level("during-month"), level("during-day")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(tree.map(({ days }) => days)).toStrictEqual([
@@ -384,7 +375,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, [derivedKey("2026-03-29")]])],
         [level("during-month"), level("during-week")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(
@@ -399,7 +390,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, [mars], DAYS])],
         [level("during-month"), level("tag:planet"), level("during-day")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(
@@ -423,7 +414,7 @@ describe(GroupingTreeService, () => {
           ]),
         ],
         [level("month"), level("during-day")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(under(tree, "2026-01").map(({ key }) => key)).toStrictEqual([
@@ -440,7 +431,7 @@ describe(GroupingTreeService, () => {
       const tree = service.buildGroupTree(
         [event("a", [[tagKey("mars", "Planet / Mars")]])],
         [level("tag:planet")],
-        { format, names: NAMES },
+        TREE_LABELS,
       );
 
       expect(tree[0]).not.toHaveProperty("days");

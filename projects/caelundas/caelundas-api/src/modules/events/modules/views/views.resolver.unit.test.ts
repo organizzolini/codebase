@@ -1,49 +1,31 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTagIndex } from "../../../../../testing/tags/tag-index";
-import { CalendarEventsService } from "../calendar-events/calendar-events.service";
-import { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
-import { TagsService } from "../tags/tags.service";
-
+import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsResolver } from "./views.resolver";
 import { ViewsService } from "./views.service";
 
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-import type { TagIndex } from "../tags/tags.types";
-import type { ResolvedView } from "./views.types";
+import type { EventFilterRuleEntity } from "../filtering/modules/filterable/event-filter-rule.entities";
+import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
+import type { GraphQLData } from "@codebase/interface";
 
-const rankFacets = vi.fn<(index: TagIndex) => EventFacetEntity[]>();
-const resolve = vi.fn<(facets: unknown) => ResolvedView[]>();
-
-/** A resolved view, the fields a test does not set left at their defaults. */
-function view(id: string): ResolvedView {
-  return {
-    description: "Everything notable",
-    filter: { combinator: EventFilterCombinator.AND, groups: [], rules: [] },
-    id,
-    name: id,
-  };
+/** Collects every rule nested inside a GraphQL filter group. */
+function collectRules(
+  group: GraphQLData<EventFilterGroupEntity>,
+): GraphQLData<EventFilterRuleEntity>[] {
+  return [
+    ...(group.rules ?? []),
+    ...(group.groups ?? []).flatMap((child) => collectRules(child)),
+  ];
 }
 
 describe(ViewsResolver, () => {
   let resolver: ViewsResolver;
-  let index: TagIndex;
 
   beforeAll(async () => {
-    index = await createTagIndex([]);
     ({ instance: resolver } = await buildTestingModule(ViewsResolver, {
-      providers: [
-        { provide: CalendarEventsService, useValue: { rankFacets } },
-        {
-          provide: TagsService,
-          useValue: {
-            index: vi.fn<() => Promise<TagIndex>>().mockResolvedValue(index),
-          },
-        },
-        { provide: ViewsService, useValue: { resolve } },
-      ],
+      providers: [ViewsService],
     }));
   });
 
@@ -51,48 +33,67 @@ describe(ViewsResolver, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(ViewsResolver, {
-      providers: [
-        { provide: CalendarEventsService, useValue: {} },
-        { provide: TagsService, useValue: {} },
-        { provide: ViewsService, useValue: {} },
-      ],
+      providers: [{ provide: ViewsService, useValue: {} }],
     });
 
     expect(instance).toBeInstanceOf(ViewsResolver);
   });
 
-  it("resolves the views against the tag index, reading no events", async () => {
+  it("returns Highlights from defaultView with aspect_simple_major under tag:aspect", () => {
     expect.hasAssertions();
 
-    const facets: EventFacetEntity[] = [];
-    const resolved = [view("major-aspects"), view("highlights")];
+    const defaultView = resolver.defaultView();
 
-    rankFacets.mockReturnValue(facets);
-    resolve.mockReturnValue(resolved);
-
-    await expect(resolver.views()).resolves.toBe(resolved);
-    expect(rankFacets).toHaveBeenLastCalledWith(index);
-    expect(resolve).toHaveBeenLastCalledWith(facets);
+    expect(defaultView?.id).toBe(DEFAULT_VIEW_ID);
+    expect(defaultView?.name).toBe("Highlights");
+    expect(defaultView?.filter.groups?.[0]?.groups?.[0]?.rules).toStrictEqual([
+      {
+        negated: false,
+        operator: "is_any_of",
+        path: ["tag:aspect"],
+        values: ["aspect_simple_major"],
+      },
+      {
+        negated: false,
+        operator: "is_none_of",
+        path: ["tag:body"],
+        values: ["body_luminary_moon"],
+      },
+    ]);
   });
 
-  it("serves the views and the default view from the same resolution", async () => {
+  it("serves every view directly from tag keys without resolving tag names", () => {
     expect.hasAssertions();
 
-    const resolved = [view("major-aspects"), view("highlights")];
+    const views = resolver.views();
+    const rules = views.flatMap((view) => collectRules(view.filter));
 
-    rankFacets.mockReturnValue([]);
-    resolve.mockReturnValue(resolved);
+    expect(views.map(({ id }) => id)).toStrictEqual([
+      "highlights",
+      "major-aspects",
+      "aspects-without-the-moon",
+      "aspect-patterns",
+      "planet-sign-events",
+      "planetary-cycles",
+      "daily-cycles",
+    ]);
 
-    await expect(resolver.views()).resolves.toBe(resolved);
-    await expect(resolver.defaultView()).resolves.toBe(resolved[1]);
+    for (const rule of rules) {
+      expect(rule.path[0]).toMatch(/^tag:[a-z]+$/u);
+
+      for (const value of rule.values ?? []) {
+        expect(value).toMatch(/^[a-z]+(?:_[a-z\d-]+)+$/u);
+      }
+    }
   });
 
-  it("answers no default view or view when the data cannot serve it", async () => {
+  it("answers null when no resolved view matches the default view id", async () => {
     expect.hasAssertions();
 
-    rankFacets.mockReturnValue([]);
-    resolve.mockReturnValue([]);
+    const { instance } = await buildTestingModule(ViewsResolver, {
+      providers: [{ provide: ViewsService, useValue: { listViews: () => [] } }],
+    });
 
-    await expect(resolver.defaultView()).resolves.toBeNull();
+    expect(instance.defaultView()).toBeNull();
   });
 });

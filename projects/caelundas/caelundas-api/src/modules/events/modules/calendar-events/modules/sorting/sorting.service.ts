@@ -16,14 +16,13 @@ import type {
 } from "../../../../events.entities";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
-import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
+import type { TagIndex } from "../../../tags/tags.types";
 import type { SortLevel, SortLevelKey, TagRanks } from "./sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the isSortable flag: it offers the tags the Sort strip may order by
- * as sort facets, rejects a sort by a tag it keeps out, and orders events and
- * the groups they fall in.
+ * Reads the isSortable flag: it rejects a sort by a tag it keeps out, and
+ * orders events and the groups they fall in.
  */
 @Injectable()
 export class SortingService {
@@ -46,13 +45,6 @@ export class SortingService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * The sort facets: the tag roots the flag offers, with the tags beneath them.
-   */
-  public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "sort");
-  }
 
   /**
    * The events ordered by the levels, ties kept in the order they came in.
@@ -132,7 +124,12 @@ export class SortingService {
     const blocked = this.tagsService.findBlocked(index, "sort");
 
     for (const { tag } of parsed) {
-      if (tag !== undefined && blocked.has(tag.replace(TAG_ROOT_PREFIX, ""))) {
+      const id =
+        tag === undefined
+          ? undefined
+          : index.idByKey.get(tag.replace(TAG_ROOT_PREFIX, ""));
+
+      if (id !== undefined && blocked.has(id)) {
         throw new BadRequestException(
           `The tag ${tag} cannot be sorted by: its isSortable flag is off.`,
         );

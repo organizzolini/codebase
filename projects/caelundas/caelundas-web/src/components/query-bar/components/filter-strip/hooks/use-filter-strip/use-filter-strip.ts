@@ -21,13 +21,12 @@ import type {
 export function useFilterStrip(
   options: Readonly<UseFilterStripOptions>,
 ): UseFilterStripResult {
-  const { date, effectiveFilter, facets: data, fold, views = [] } = options;
+  const { date, effectiveFilter, facets: data, fold } = options;
 
   // 🪝 Hooks
   const { fields, onChange, query } = useFilterScope({
     effectiveFilter,
     facets: data,
-    views,
   });
   const cascader = useFilterCascader();
   const menu = useFilterOpener({ cascader, fields, onChange, query });

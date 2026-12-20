@@ -13,7 +13,7 @@ import {
 // runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify([{ field: "tag:tag-body" }]));
+const GROUP = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
 const API = { api: { compareOnlyGroups: true, groupsLikeMetrics: true } };
 
 /**

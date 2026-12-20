@@ -48,10 +48,6 @@ export async function readFollowing<TLoaded>(
 
   askedLinks.run = run;
 
-  if (!options.isPreload) {
-    loadedKeys.current = firstLink.key;
-  }
-
   try {
     const { link, outcome } = await readUntilCurrent(firstLink, options);
 

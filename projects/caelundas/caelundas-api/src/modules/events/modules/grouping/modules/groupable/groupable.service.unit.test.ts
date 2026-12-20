@@ -12,11 +12,6 @@ import type { TagSpec } from "../../../../../../../testing/tags/tag-index";
 import type { TagIndex } from "../../../tags/tags.types";
 
 const BLOCKED = new Set(["header"]);
-const NO_GROUP: TagSpec = {
-  flags: { isGroupable: false },
-  id: "no-group",
-  name: "Hidden",
-};
 
 /** The service over a graph of the given roots. */
 async function build(
@@ -53,12 +48,25 @@ describe(GroupableService, () => {
     });
   });
 
-  it("drops silently what the flag keeps out of the levels and the color", async () => {
+  it("drops silently what the flag keeps out of the levels and the color, translating keys to ids", async () => {
     expect.hasAssertions();
 
+    const rootId = "0199b1a0-0000-7000-8000-000000000010";
+    const keptId = "0199b1a0-0000-7000-8000-000000000011";
+    const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
     const { index, service } = await build([
-      NO_GROUP,
-      { id: "kept", name: "Kept" },
+      {
+        flags: { isGroupable: false },
+        id: hiddenId,
+        key: "no-group",
+        name: "Hidden",
+      },
+      {
+        children: [{ id: keptId, key: "root_kept", name: "Kept" }],
+        id: rootId,
+        key: "root",
+        name: "Root",
+      },
     ]);
 
     expect(
@@ -66,58 +74,36 @@ describe(GroupableService, () => {
         index,
         [
           { field: "tag:root", parent: "no-group" },
-          { field: "tag:root", parent: "kept" },
+          { field: "tag:root", parent: "root_kept" },
+          { field: "tag:root", parent: "sign_zodiac_nowhere" },
+          { depth: 2, field: "tag:*" },
+          { field: "day" },
+          {
+            field: "tag:root",
+            tags: ["no-group", "root_kept", "sign_zodiac_nowhere"],
+          },
         ],
         { field: "tag:root", parent: "no-group" },
       ),
     ).toStrictEqual({
       colorBy: null,
-      levels: [{ field: "tag:root", parent: "kept" }],
+      levels: [
+        { field: `tag:${rootId}`, parent: keptId },
+        { field: `tag:${rootId}`, parent: "" },
+        { depth: 2, field: "tag:*" },
+        { field: "day" },
+        { field: `tag:${rootId}`, tags: [keptId, ""] },
+      ],
     });
-  });
-
-  it("offers the group facets of the roots the flag allows, Element, Modality and Polarity inside Zodiac", async () => {
-    expect.hasAssertions();
-
-    const { index, service, tags } = await build([
-      { id: "sign", name: "Sign" },
-      NO_GROUP,
-      {
-        children: [
-          { id: "element", name: "Element", rank: 1 },
-          { id: "zodiac", name: "Zodiac", rank: 2 },
-          { id: "polarity", name: "Polarity", rank: 3 },
-        ],
-        id: "astro",
-        name: "Astro",
-        rank: 1,
-      },
-    ]);
-    const facets = service.facets(tags.toFacetRows(index));
-    const astro = facets.find((facet) => facet.tag.name === "Astro");
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
-      "Astro",
-      "Sign",
-    ]);
-    expect(astro?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Zodiac",
-    ]);
     expect(
-      astro?.children[0]?.children.map((child) => child.tag.name),
-    ).toStrictEqual(["Element", "Polarity"]);
-  });
-
-  it("offers as default only the roots a default grouping uses", async () => {
-    expect.hasAssertions();
-
-    const { index, service, tags } = await build([
-      { id: "planet", name: "Planet" },
-      { flags: { isDefaultGroup: false }, id: "body", name: "Body" },
-    ]);
-    const facets = service.defaultFacets(tags.toFacetRows(index));
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Planet"]);
+      service.sanitize(index, null, {
+        field: "tag:root",
+        parent: "root_kept",
+      }),
+    ).toStrictEqual({
+      colorBy: { field: `tag:${rootId}`, parent: keptId },
+      levels: null,
+    });
   });
 
   describe("level filtering", () => {

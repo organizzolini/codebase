@@ -23,9 +23,9 @@ const MARS_FILTER: EventFilterQuery = {
     {
       id: "rule-body",
       operator: "is_any_of",
-      path: ["tag:root-body"],
+      path: ["tag:body"],
       type: "rule",
-      value: ["tag-sun"],
+      value: ["body_luminary_sun"],
     },
   ],
   type: "group",
@@ -75,11 +75,11 @@ describe(useEventQueryFilter, () => {
         ...query.filter,
         rules: [
           {
-            id: "menu-tag:root-body",
+            id: "menu-tag:body",
             operator: "is_any_of",
-            path: ["tag:root-body"],
+            path: ["tag:body"],
             type: "rule",
-            value: ["tag-mars"],
+            value: ["body_planet_mars"],
           },
         ],
       });
@@ -99,9 +99,9 @@ describe(useEventQueryFilter, () => {
           {
             id: "rule-body",
             operator: "is_any_of",
-            path: ["tag:root-body"],
+            path: ["tag:body"],
             type: "rule",
-            value: ["tag-sun", "tag-mars"],
+            value: ["body_luminary_sun", "body_planet_mars"],
           },
         ],
       });
@@ -129,11 +129,11 @@ describe(useEventQueryFilter, () => {
         rules: [
           either,
           {
-            id: "menu-tag:root-body",
+            id: "menu-tag:body",
             operator: "is_any_of",
-            path: ["tag:root-body"],
+            path: ["tag:body"],
             type: "rule",
-            value: ["tag-mars"],
+            value: ["body_planet_mars"],
           },
         ],
         type: "group",
@@ -144,7 +144,7 @@ describe(useEventQueryFilter, () => {
       const query = createQueryValue({
         filter: {
           ...MARS_FILTER,
-          rules: [{ ...MARS_FILTER.rules[0], value: ["tag-mars"] }],
+          rules: [{ ...MARS_FILTER.rules[0], value: ["body_planet_mars"] }],
         } as EventFilterQuery,
       });
       const mars = buildFilterSections(QUERY_EVENT, query).tags.find(

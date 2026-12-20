@@ -32,6 +32,7 @@ import type { Repository } from "typeorm";
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
+const MARS_KEY = "planet_mars";
 
 /** Builds the service over the given rows and links, with the real services beside it. */
 async function build(
@@ -46,8 +47,9 @@ async function build(
 }> {
   const { index, service: tags } = await createTags([
     {
-      children: [{ id: MARS, name: "Mars" }],
+      children: [{ id: MARS, key: MARS_KEY, name: "Mars" }],
       id: PLANET,
+      key: "planet",
       name: "Planet",
     },
   ]);
@@ -184,7 +186,7 @@ describe(CalendarEventsService, () => {
       expect(event?.tags).toStrictEqual([
         {
           depth: 1,
-          id: MARS,
+          id: MARS_KEY,
           name: "Mars",
           path: "Planet / Mars",
           slug: "mars",
@@ -309,9 +311,9 @@ describe(CalendarEventsService, () => {
       const facets = await service.findFacets({}, null, index);
 
       expect(facets.map((facet) => facet.name)).toStrictEqual(["Planet"]);
-      expect(facets[0]?.values.find((value) => value.id === MARS)?.count).toBe(
-        1,
-      );
+      expect(
+        facets[0]?.values.find((value) => value.id === MARS_KEY)?.count,
+      ).toBe(1);
     });
   });
 

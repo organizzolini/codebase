@@ -86,7 +86,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     return {
       groups: await measureGroups(application, {
         ...input,
-        grouping: [{ field: `tag:${kind.id}` }],
+        grouping: [{ field: `tag:${kind.key}` }],
       }),
       total: metrics.total,
     };

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   readRequestedDays,
@@ -22,24 +22,19 @@ import {
 
 import type { FixtureEvent } from "../../../../../testing/calendar/calendar-fixture";
 
-// The view the API resolved against the fixture's tags, as it answers:
-// the events that stand still.
-const HIGHLIGHTS = {
-  description: "The events most worth a look.",
-  filter: {
-    combinator: "AND" as const,
-    groups: null,
-    rules: [
-      {
-        negated: false,
-        operator: "is_any_of",
-        path: ["tag:tag-aspect"],
-        values: ["tag-retrograde"],
-      },
-    ],
-  },
-  id: "highlights",
-  name: "Highlights",
+const RETROGRADE_FILTER = {
+  combinator: "and" as const,
+  id: "retrograde-filter",
+  rules: [
+    {
+      id: "retrograde-rule",
+      operator: "is_any_of",
+      path: ["tag:planetary"],
+      type: "rule" as const,
+      value: ["planetary_direction_retrograde"],
+    },
+  ],
+  type: "group" as const,
 };
 // A week, whose events are read flat; a grouped month reads none.
 const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
@@ -52,25 +47,13 @@ const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
 const MARCH_MONTH = { layout: "month", "layout.date": "2026-03-15" } as const;
 
 describe(loadCalendar, () => {
-  it("opens on the default view when the link names no filter", async () => {
-    serveCalendarApi({ defaultId: "highlights", views: [HIGHLIGHTS] });
+  it("reads unfiltered events when the link names no filter", async () => {
+    serveCalendarApi();
 
     const data = await loadCalendar(MARCH);
 
-    expect(data.filter?.rules).toHaveLength(1);
-    expect(data.events.map((event) => event.id)).toStrictEqual([
-      "event-mercury-retrograde",
-    ]);
-    expect(data.views.map((view) => view.id)).toStrictEqual(["highlights"]);
-  });
-
-  it("offers the views without opening on one the API has none default", async () => {
-    serveCalendarApi({ views: [HIGHLIGHTS] });
-
-    const data = await loadCalendar(MARCH);
-
-    expect(data.views).toHaveLength(1);
     expect(data.filter).toBeUndefined();
+    expect(data.events.length).toBeGreaterThan(1);
   });
 
   it("shows every event when the link holds an empty filter", async () => {
@@ -95,9 +78,9 @@ describe(loadCalendar, () => {
           {
             id: "rule",
             operator: "is_any_of",
-            path: ["tag:tag-body"],
+            path: ["tag:body"],
             type: "rule",
-            value: ["tag-venus"],
+            value: ["body_planet_venus"],
           },
         ],
         type: "group",
@@ -115,8 +98,8 @@ describe(loadCalendar, () => {
         },
         {
           filterOperator: "IS_ANY_OF",
-          path: ["tag:tag-body"],
-          values: ["tag-venus"],
+          path: ["tag:body"],
+          values: ["body_planet_venus"],
         },
       ],
     });
@@ -148,21 +131,13 @@ describe(loadCalendar, () => {
     expect(data.emptiness).toStrictEqual({ kind: "database" });
   });
 
-  it("applies no filter when the data has none of the default's tags", async () => {
-    const api = serveCalendarApi();
-
-    const data = await loadCalendar(MARCH);
-
-    expect(data.filter).toBeUndefined();
-    expect(api.requests.views).toBe(1);
-  });
-
   it("counts each tag's events only in the days the view shows", async () => {
     const api = serveCalendarApi();
     const countOf = (data: Awaited<ReturnType<typeof loadCalendar>>): number =>
       data.facets
         .flatMap((facet) => facet.values)
-        .find((value) => value.id === "tag-conjunct")?.count ?? -1;
+        .find((value) => value.id === "aspect_harmonic_harmonic-1_conjunct")
+        ?.count ?? -1;
     // Mars conjunct Venus is on 4 March, so a day on either side of it holds
     // it and a week in April does not.
     const march = await loadCalendar({
@@ -214,27 +189,27 @@ describe(loadCalendar, () => {
     const data = await loadCalendar({
       ...MARCH,
       filter: EMPTY_EVENT_FILTER,
-      group: [{ field: "tag:tag-body" }],
+      group: [{ field: "tag:body" }],
       "layout.date": "2026-03-04",
     });
     const conjunction = data.events.find(
       (event) => event.id === "event-mars-conjunct-venus",
     );
 
-    expect(data.grouping).toStrictEqual([{ field: "tag:tag-body" }]);
+    expect(data.grouping).toStrictEqual([{ field: "tag:body" }]);
     expect(api.requests.eventPages[0]?.grouping).toStrictEqual({
-      levels: [{ field: "tag:tag-body" }],
+      levels: [{ field: "tag:body" }],
     });
     expect(
       conjunction?.groups[0]?.map(({ key }) => key).toSorted(),
-    ).toStrictEqual(["tag-mars", "tag-venus"]);
+    ).toStrictEqual(["body_planet_mars", "body_planet_venus"]);
   });
 
   describe("the sort", () => {
     const SORTED = {
       ...MARCH,
       filter: EMPTY_EVENT_FILTER,
-      group: [{ field: "tag:tag-body" }],
+      group: [{ field: "tag:body" }],
       sort: [{ direction: "desc", key: "name" }],
     } as const;
     const LEVELS = [
@@ -405,7 +380,7 @@ describe(loadCalendar, () => {
 
   describe("the month's bars", () => {
     const GROUPED_MONTH = {
-      group: [{ field: "tag:tag-body" }],
+      group: [{ field: "tag:body" }],
       layout: "month",
       "layout.date": "2026-03-10",
     } as const;
@@ -486,16 +461,16 @@ describe(loadCalendar, () => {
       await loadCalendar({
         ...MARCH,
         filter: EMPTY_EVENT_FILTER,
-        group: [{ field: "tag:tag-body" }],
+        group: [{ field: "tag:body" }],
         layout: "table",
         "layout.colors": false,
-        "select.columns": ["name", "duration", "tag:tag-body"],
+        "select.columns": ["name", "duration", "tag:body"],
         sort: [{ direction: "asc", key: "name" }],
       });
 
       expect(api.requests.eventPages[0]?.select).toStrictEqual({
         columns: ["name", "duration"],
-        tags: ["tag:tag-body"],
+        tags: ["tag:body"],
       });
     });
 
@@ -617,7 +592,7 @@ describe(loadCalendar, () => {
         name: id,
         note: "",
         start,
-        tagIds: ["tag-mars"],
+        tagIds: ["body_planet_mars"],
         timezone: zone,
       });
       const api = serveCalendarApi({
@@ -789,7 +764,7 @@ describe(loadCalendar, () => {
         serveCalendarApi({
           events: [
             ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000).map(
-              (one) => ({ ...one, tagIds: ["tag-venus"] }),
+              (one) => ({ ...one, tagIds: ["body_planet_venus"] }),
             ),
             ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
               ...one,
@@ -807,9 +782,9 @@ describe(loadCalendar, () => {
               {
                 id: "rule",
                 operator: "is_any_of",
-                path: ["tag:tag-body"],
+                path: ["tag:body"],
                 type: "rule",
-                value: ["tag-venus"],
+                value: ["body_planet_venus"],
               },
             ],
             type: "group",
@@ -848,9 +823,9 @@ describe(loadCalendar, () => {
         {
           id: "rule",
           operator: "is_any_of",
-          path: ["tag:tag-body"],
+          path: ["tag:body"],
           type: "rule" as const,
-          value: ["tag-venus"],
+          value: ["body_planet_venus"],
         },
       ],
       type: "group" as const,
@@ -980,12 +955,12 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({
         ...MARCH,
-        group: [DORMANT, { field: "tag:tag-body" }],
+        group: [DORMANT, { field: "tag:body" }],
       });
 
-      expect(data.grouping).toStrictEqual([{ field: "tag:tag-body" }]);
+      expect(data.grouping).toStrictEqual([{ field: "tag:body" }]);
       expect(api.requests.eventPages[0]?.grouping).toStrictEqual({
-        levels: [{ field: "tag:tag-body" }],
+        levels: [{ field: "tag:body" }],
       });
     });
 
@@ -1045,7 +1020,7 @@ describe(loadCalendar, () => {
 
   describe("the metrics", () => {
     const TOTALS = {
-      group: [{ field: "tag:tag-body" }],
+      group: [{ field: "tag:body" }],
       layout: "totals",
       "layout.date": "2026-03-04",
     } as const;
@@ -1073,12 +1048,10 @@ describe(loadCalendar, () => {
     });
 
     it("reads the days through the last the link names, and under the filter the events are read through", async () => {
-      const api = serveCalendarApi({
-        defaultId: "highlights",
-        views: [HIGHLIGHTS],
-      });
+      const api = serveCalendarApi();
       const data = await loadCalendar({
         ...TOTALS,
+        filter: RETROGRADE_FILTER,
         "layout.end": "2026-03-07",
       });
 
@@ -1093,8 +1066,8 @@ describe(loadCalendar, () => {
           },
           {
             filterOperator: "IS_ANY_OF",
-            path: ["tag:tag-aspect"],
-            values: ["tag-retrograde"],
+            path: ["tag:planetary"],
+            values: ["planetary_direction_retrograde"],
           },
         ],
       });
@@ -1214,9 +1187,9 @@ describe(loadCalendar, () => {
         {
           id: "rule",
           operator: "is_any_of",
-          path: ["tag:tag-body"],
+          path: ["tag:body"],
           type: "rule" as const,
-          value: ["tag-venus"],
+          value: ["body_planet_venus"],
         },
       ],
       type: "group" as const,
@@ -1477,41 +1450,41 @@ describe(loadCalendar, () => {
 
   describe("a load nobody waits for", () => {
     it("stops reading the pages that remain when its signal is aborted, and rejects", async () => {
-      const api = serveCalendarApi({
-        eventPagesDelay: 100,
-        events: WEEK_LONG_EVENTS,
-      });
+      const api = serveCalendarApi({ events: WEEK_LONG_EVENTS });
+      const firstPage = api.hold("eventPages");
       const controller = new AbortController();
       const loading = loadCalendar(MARCH_MONTH, controller.signal);
 
-      await vi.waitFor(() => {
-        expect(api.requests.eventPages).toHaveLength(1);
-      });
+      await firstPage.requested;
       controller.abort();
+      firstPage.release();
 
       await expect(loading).rejects.toMatchObject({ name: "AbortError" });
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      await api.settle();
 
       expect(api.requests.eventPages).toHaveLength(1);
     });
 
     it("stops the other reads of the load when one fails", async () => {
       const api = serveCalendarApi({
-        eventPagesDelay: 100,
         events: WEEK_LONG_EVENTS,
         groupPagesError: "The groups are down",
       });
+      const firstEventPage = api.hold("eventPages");
+      const firstGroupPage = api.hold("groupPages");
+      const loading = loadCalendar(MARCH_MONTH);
 
-      await expect(loadCalendar(MARCH_MONTH)).rejects.toThrow(
-        "The groups are down",
-      );
+      await Promise.all([firstEventPage.requested, firstGroupPage.requested]);
+      firstGroupPage.release();
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 400);
-      });
+      try {
+        await expect(loading).rejects.toThrow("The groups are down");
+      } finally {
+        firstEventPage.release();
+      }
+
+      await api.settle();
 
       // Only the first page, already requested when the groups failed, was sent.
       expect(api.requests.eventPages).toHaveLength(1);

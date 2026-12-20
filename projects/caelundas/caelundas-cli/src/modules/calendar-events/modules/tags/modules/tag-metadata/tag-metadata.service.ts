@@ -82,7 +82,7 @@ export class TagMetadataService {
       note:
         note ??
         TAG_NOTES[key] ??
-        (key.startsWith("Planetary / Synodic / ") && path.length > 4
+        (key.startsWith("Planetary / Synodic / ") && path.length > 3
           ? "A phase of the planet's cycle with the Sun."
           : null),
     };

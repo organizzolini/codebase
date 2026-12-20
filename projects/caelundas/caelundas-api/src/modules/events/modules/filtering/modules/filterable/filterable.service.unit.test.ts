@@ -161,12 +161,21 @@ describe(FilterableService, () => {
     ]);
   });
 
-  it("drops silently what the flag keeps out of the filter", async () => {
+  it("drops silently what the flag keeps out of the filter, matching by tag key", async () => {
     expect.hasAssertions();
 
     const { index, service } = await build([
-      { flags: { isFilterable: false }, id: "no-filter", name: "Hidden" },
-      { id: "kept", name: "Kept" },
+      {
+        flags: { isFilterable: false },
+        id: "0199b1a0-0000-7000-8000-000000000001",
+        key: "no_filter",
+        name: "Hidden",
+      },
+      {
+        id: "0199b1a0-0000-7000-8000-000000000002",
+        key: "kept_key",
+        name: "Kept",
+      },
     ]);
 
     expect(
@@ -177,7 +186,7 @@ describe(FilterableService, () => {
             {
               filterOperator: "is_any_of",
               path: ["tag:root"],
-              values: ["no-filter", "kept"],
+              values: ["no_filter", "kept_key"],
             },
           ],
         },
@@ -187,9 +196,72 @@ describe(FilterableService, () => {
       combinator: "and",
       groups: [],
       rules: [
-        { filterOperator: "is_any_of", path: ["tag:root"], values: ["kept"] },
+        {
+          filterOperator: "is_any_of",
+          path: ["tag:root"],
+          values: ["kept_key"],
+        },
       ],
     });
+  });
+
+  it("splits an any-of rule by branch when roots and values are named by key", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          {
+            id: "0199b1a0-0000-7000-8000-000000000011",
+            key: "sign_transit",
+            name: "Transit",
+            rank: 1,
+          },
+          {
+            children: [
+              {
+                id: "0199b1a0-0000-7000-8000-000000000013",
+                key: "sign_zodiac_aries",
+                name: "Aries",
+              },
+            ],
+            id: "0199b1a0-0000-7000-8000-000000000012",
+            key: "sign_zodiac",
+            name: "Zodiac",
+            rank: 2,
+          },
+        ],
+        id: "0199b1a0-0000-7000-8000-000000000010",
+        key: "sign",
+        name: "Sign",
+      },
+    ]);
+    const filter = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            filterOperator: "is_any_of",
+            path: ["tag:sign"],
+            values: ["sign_transit", "sign_zodiac_aries"],
+          },
+        ],
+      },
+      index,
+    );
+
+    expect(filter?.groups?.[0]?.rules).toStrictEqual([
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:sign"],
+        values: ["sign_transit"],
+      },
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:sign"],
+        values: ["sign_zodiac_aries"],
+      },
+    ]);
   });
 
   it("keeps the negation of a rule, splits rules in nested groups, and joins unknown tags to the first branch", async () => {
@@ -302,19 +374,134 @@ describe(FilterableService, () => {
     });
   });
 
-  it("offers the filter facets of the roots the flag allows", async () => {
+  it("splits nested classifying branches under a depth-1 parent while keeping same-branch alternatives together", async () => {
     expect.hasAssertions();
 
-    const { index, service, tags } = await build([
-      { children: [{ id: "mars", name: "Mars" }], id: "body", name: "Body" },
-      { flags: { isFilterable: false }, id: "hidden", name: "Hidden" },
+    const aries: TagSpec = {
+      id: "0199b1a0-0000-7000-8000-000000000101",
+      key: "sign_zodiac_aries",
+      name: "Aries",
+      rank: 1,
+    };
+    const leo: TagSpec = {
+      id: "0199b1a0-0000-7000-8000-000000000102",
+      key: "sign_zodiac_leo",
+      name: "Leo",
+      rank: 2,
+    };
+    const cancer: TagSpec = {
+      id: "0199b1a0-0000-7000-8000-000000000103",
+      key: "sign_zodiac_cancer",
+      name: "Cancer",
+      rank: 3,
+    };
+    const { index, service } = await build([
+      {
+        id: "0199b1a0-0000-7000-8000-000000000098",
+        key: "empty",
+        name: "Empty",
+      },
+      {
+        children: [
+          {
+            children: [
+              aries,
+              leo,
+              cancer,
+              {
+                children: [
+                  {
+                    children: [aries, leo],
+                    id: "0199b1a0-0000-7000-8000-000000000111",
+                    key: "sign_zodiac_element_fire",
+                    name: "Fire",
+                  },
+                  {
+                    children: [cancer],
+                    id: "0199b1a0-0000-7000-8000-000000000112",
+                    key: "sign_zodiac_element_water",
+                    name: "Water",
+                  },
+                ],
+                id: "0199b1a0-0000-7000-8000-000000000110",
+                key: "sign_zodiac_element",
+                name: "Element",
+              },
+              {
+                children: [
+                  {
+                    children: [aries, cancer],
+                    id: "0199b1a0-0000-7000-8000-000000000121",
+                    key: "sign_zodiac_modality_cardinal",
+                    name: "Cardinal",
+                  },
+                ],
+                id: "0199b1a0-0000-7000-8000-000000000120",
+                key: "sign_zodiac_modality",
+                name: "Modality",
+              },
+            ],
+            id: "0199b1a0-0000-7000-8000-000000000100",
+            key: "sign_zodiac",
+            name: "Zodiac",
+          },
+        ],
+        id: "0199b1a0-0000-7000-8000-000000000099",
+        key: "sign",
+        name: "Sign",
+      },
     ]);
-    const facets = service.facets(tags.toFacetRows(index));
 
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Body"]);
-    expect(facets[0]?.operation).toBe("filter");
-    expect(facets[0]?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Mars",
+    const across = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            filterOperator: "is_any_of",
+            path: ["tag:sign"],
+            values: [
+              "sign_zodiac_element_fire",
+              "sign_zodiac_element_water",
+              "sign_zodiac_modality_cardinal",
+            ],
+          },
+        ],
+      },
+      index,
+    );
+    const sameSigns = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            filterOperator: "is_any_of",
+            path: ["tag:sign"],
+            values: ["sign_zodiac_aries", "sign_zodiac_leo"],
+          },
+        ],
+      },
+      index,
+    );
+
+    expect(across?.groups?.[0]?.rules).toStrictEqual([
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:sign"],
+        values: ["sign_zodiac_element_fire", "sign_zodiac_element_water"],
+      },
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:sign"],
+        values: ["sign_zodiac_modality_cardinal"],
+      },
+    ]);
+    expect(sameSigns?.groups ?? []).toStrictEqual([]);
+    expect(sameSigns?.rules).toStrictEqual([
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:sign"],
+        values: ["sign_zodiac_aries", "sign_zodiac_leo"],
+      },
     ]);
   });
 });

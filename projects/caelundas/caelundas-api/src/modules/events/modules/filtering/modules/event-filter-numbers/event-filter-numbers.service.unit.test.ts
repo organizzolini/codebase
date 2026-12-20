@@ -83,14 +83,17 @@ describe(EventFilterNumbersService, () => {
     expect(numbers.isNumberOperator("sideways")).toBe(false);
   });
 
-  it("tests the number a tag's name ends in, or compiles none", async () => {
+  it("tests the number a tag's name ends in by root key, or compiles none", async () => {
     expect.hasAssertions();
 
     const index = await createTagIndex([
       {
-        children: [{ id: HARMONIC, name: "Harmonic 6" }],
+        children: [
+          { id: HARMONIC, key: "aspect_harmonic-6", name: "Harmonic 6" },
+        ],
         id: ROOT,
-        name: "Root",
+        key: "aspect",
+        name: "Aspect",
       },
     ]);
     const matching = createEventRecord({
@@ -98,12 +101,18 @@ describe(EventFilterNumbersService, () => {
       id: "a",
     });
     const plain = createEventRecord({ allTagIds: new Set([ROOT]), id: "b" });
-    const test = numbers.compileTagNumberRule(ROOT, rule("eq", "6"), index);
+    const test = numbers.compileTagNumberRule("aspect", rule("eq", "6"), index);
+    const unknown = numbers.compileTagNumberRule(
+      "sign_zodiac_nowhere",
+      rule("eq", "6"),
+      index,
+    );
 
     expect(test?.(matching)).toBe(true);
     expect(test?.(plain)).toBe(false);
+    expect(unknown?.(matching)).toBe(false);
     expect(
-      numbers.compileTagNumberRule(ROOT, rule("gt", "x"), index),
+      numbers.compileTagNumberRule("aspect", rule("gt", "x"), index),
     ).toBeNull();
   });
 });

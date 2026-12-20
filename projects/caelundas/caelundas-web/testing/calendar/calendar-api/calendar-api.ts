@@ -1,5 +1,7 @@
 import { HttpResponse } from "msw";
 
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
+
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
@@ -15,7 +17,6 @@ import {
   MetricsDocument,
   SkyfieldDocument,
   TagRootsDocument,
-  ViewsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
 import { serveGraphqlApi } from "../../api/graphql-api";
@@ -46,7 +47,6 @@ import type {
   SkyfieldQuery,
   TagRootsQuery,
   TagRootsQueryVariables,
-  ViewsQuery,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
 
@@ -58,6 +58,13 @@ export interface CalendarApi {
    * Makes every read fail with the message, until `recover`.
    */
   fail: (message: string) => void;
+  /**
+   * Holds the next page response until released; `requested` resolves on arrival.
+   */
+  hold: (kind: "eventPages" | "groupPages") => {
+    release: () => void;
+    requested: Promise<void>;
+  };
   /**
    * How many page reads wait for an answer at once, and the most event page reads that ever did.
    */
@@ -79,8 +86,11 @@ export interface CalendarApi {
     metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
     tagRoots: TagRootsQueryVariables[];
-    views: number;
   };
+  /**
+   * Waits for every request in flight or starting to finish.
+   */
+  settle: () => Promise<void>;
 }
 
 /**
@@ -96,7 +106,6 @@ export interface CalendarApiOptions {
    * Adds a group only the previous period had, with no events now.
    */
   compareOnlyGroups?: boolean;
-  defaultId?: string;
   /**
    * How long every events, page or group page read after the first takes, as a slow connection
    * would.
@@ -149,11 +158,6 @@ export interface CalendarApiOptions {
    */
   skyfieldError?: string;
   tags?: readonly FixtureTag[];
-  /**
-   * The views the API offers, the one with the `defaultId` the
-   * view the calendar opens on; none by default.
-   */
-  views?: readonly View[];
 }
 
 /**
@@ -179,12 +183,10 @@ interface Tree {
   root: (id: string) => string;
 }
 
-/**
- * One filter view as the API answers it.
- */
-type View = ViewsQuery["views"][number];
-
 let served: CalendarApi | undefined;
+
+const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
+const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
 
 /**
  * One group key, as the API answers it.
@@ -241,9 +243,40 @@ export function serveCalendarApi(
   const roots = [...tree.byId.values()].filter(
     (tag) => tag.parentId === null && (tag.alsoParentIds ?? []).length === 0,
   );
+  const held: Record<
+    "eventPages" | "groupPages",
+    { arrive: () => void; wait: Promise<void> }[]
+  > = {
+    eventPages: [],
+    groupPages: [],
+  };
+  const waitForRelease = async (
+    kind: "eventPages" | "groupPages",
+  ): Promise<void> => {
+    const gate = held[kind].shift();
+
+    if (gate !== undefined) {
+      gate.arrive();
+      await gate.wait;
+    }
+  };
   const api: CalendarApi = {
     fail: (message) => {
       failure = message;
+    },
+    hold: (kind) => {
+      let arrive = (): void => {};
+      let release = (): void => {};
+      const requested = new Promise<void>((resolve) => {
+        arrive = resolve;
+      });
+      const wait = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      held[kind].push({ arrive, wait });
+
+      return { release, requested };
     },
     pending: {
       eventPages: 0,
@@ -262,8 +295,8 @@ export function serveCalendarApi(
       metrics: [],
       skyfield: [],
       tagRoots: [],
-      views: 0,
     },
+    settle: settleGraphqlMockServer,
   };
   let failure: string | undefined;
   const answer = async (data: () => unknown): Promise<Response> => {
@@ -301,6 +334,8 @@ export function serveCalendarApi(
         api.pending.maximumEventPages,
         api.pending.eventPages,
       );
+
+      await waitForRelease("eventPages");
 
       if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
         await new Promise((resolve) => {
@@ -354,6 +389,8 @@ export function serveCalendarApi(
     caelundasApi.query(GroupPagesDocument, async ({ variables }) => {
       api.requests.groupPages.push(variables);
       api.pending.groupPages += 1;
+
+      await waitForRelease("groupPages");
 
       if (api.requests.groupPages.length > 1 && (options.delay ?? 0) > 0) {
         await new Promise((resolve) => {
@@ -436,15 +473,6 @@ export function serveCalendarApi(
 
       return answer(() => ({
         tagRoots: findFacets(events, tree, roots, variables),
-      }));
-    }),
-    caelundasApi.query(ViewsDocument, async () => {
-      api.requests.views += 1;
-
-      return answer(() => ({
-        defaultView:
-          options.views?.find(({ id }) => id === options.defaultId) ?? null,
-        views: [...(options.views ?? [])],
       }));
     }),
     caelundasApi.query(SkyfieldDocument, async ({ variables }) => {
@@ -623,9 +651,17 @@ function findFacets(
   roots: readonly FixtureTag[],
   variables: TagRootsQueryVariables,
 ): TagRootsQuery["tagRoots"] {
-  const counted = events.filter((event) =>
-    matches(event, tree, variables.filter),
-  );
+  const counts = new Map<string, number>();
+
+  for (const event of events) {
+    if (!matches(event, tree, variables.filter)) {
+      continue;
+    }
+
+    for (const tagId of listEventTags(event, tree)) {
+      counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
+    }
+  }
 
   const found = roots
     .toSorted((left, right) => left.name.localeCompare(right.name))
@@ -656,9 +692,7 @@ function findFacets(
             .map((other) =>
               other.path.slice(0, other.path.length - tag.name.length - 3),
             ),
-          count: counted.filter((event) =>
-            listEventTags(event, tree).has(tag.id),
-          ).length,
+          count: counts.get(tag.id) ?? 0,
           depth: appearance.depth,
           icon: null,
           id: tag.id,
@@ -900,23 +934,37 @@ function readDerivedKey(event: FixtureEvent, field: string): string {
  * The calendar day an event starts on in its own zone, as `YYYY-MM-DD`.
  */
 function readLocalDay(event: FixtureEvent): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: event.timezone,
-    year: "numeric",
-  }).format(new Date(event.start));
+  let format = DAY_FORMATS.get(event.timezone);
+
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: event.timezone,
+      year: "numeric",
+    });
+    DAY_FORMATS.set(event.timezone, format);
+  }
+
+  return format.format(new Date(event.start));
 }
 
 /**
  * The hour an event starts in in its own zone, two digits.
  */
 function readLocalHour(event: FixtureEvent): string {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    hourCycle: "h23",
-    timeZone: event.timezone,
-  }).format(new Date(event.start));
+  let format = HOUR_FORMATS.get(event.timezone);
+
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      hourCycle: "h23",
+      timeZone: event.timezone,
+    });
+    HOUR_FORMATS.set(event.timezone, format);
+  }
+
+  return format.format(new Date(event.start));
 }
 
 /**

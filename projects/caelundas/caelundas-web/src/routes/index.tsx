@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
 import { CalendarPage } from "../components/calendar-page/calendar-page";
@@ -11,6 +11,7 @@ import { LayoutError } from "../components/layout-error/layout-error";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
 import { validateCalendarSearch } from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { OPENING_VIEW_SEARCH } from "../components/query-bar/components/layout-strips/components/view-strip/view-strip.constants";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -24,6 +25,21 @@ import type { ReactNode } from "react";
 //
 // Later loads reload in the background, so the page stays up; search is read from the location, not loader dependencies.
 export const Route = createFileRoute("/")({
+  beforeLoad: ({ cause, search }) => {
+    if (
+      cause !== "stay" &&
+      search.filter === undefined &&
+      search.group === undefined &&
+      search.sort === undefined
+    ) {
+      redirect({
+        replace: true,
+        search: { ...search, ...OPENING_VIEW_SEARCH },
+        throw: true,
+        to: "/",
+      });
+    }
+  },
   component: IndexPage,
   errorComponent: IndexError,
   // The tab is named for the application, not for the project it is built in.
@@ -77,7 +93,7 @@ function IndexPage(): ReactNode {
   const loaded = Route.useLoaderData();
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isFetching = Route.useMatch({
-    select: (match) => match.isFetching !== false,
+    select: (match) => match.isFetching === "loader",
   });
   const { columns, filter, group, sort } = Route.useSearch({
     select: (search) => ({

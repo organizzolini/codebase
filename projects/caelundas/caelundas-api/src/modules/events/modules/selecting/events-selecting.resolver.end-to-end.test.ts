@@ -105,8 +105,8 @@ describe("events selecting end-to-end suite", { timeout: 60_000 }, () => {
   it("returns only the tags beneath those selected, none for an empty list", async () => {
     expect.hasAssertions();
 
-    const [kept] = await select({ tags: [`tag:${base["planet"]?.id ?? ""}`] });
-    const [other] = await select({ tags: [base["aspect"]?.id ?? ""] });
+    const [kept] = await select({ tags: [`tag:${base["planet"]?.key ?? ""}`] });
+    const [other] = await select({ tags: [base["aspect"]?.key ?? ""] });
     const [none] = await select({ tags: [] });
 
     expect(kept?.tags.map((tag) => tag.path)).toStrictEqual([

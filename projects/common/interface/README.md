@@ -57,11 +57,13 @@ nx run interface:start
 From `@codebase/interface/testing`:
 
 - For a client: `graphqlMockServer` with `startGraphqlMockServer`,
-  `resetGraphqlMockServer`, and `stopGraphqlMockServer`, the msw server its
-  tests answer GraphQL requests with, through a typed `graphql.link` in each
-  app's `testing/`. Await `resetGraphqlMockServer` from Vitest's
-  `afterEach`: it waits for the requests a test left in flight before
-  dropping its handlers, so none answers with the next test's.
+  `settleGraphqlMockServer`, `resetGraphqlMockServer`, and
+  `stopGraphqlMockServer`, the msw server its tests answer GraphQL requests
+  with, through a typed `graphql.link` in each app's `testing/`. Await
+  `resetGraphqlMockServer` from Vitest's `afterEach`: it waits for the
+  requests a test left in flight before dropping its handlers, so none
+  answers with the next test's; `settleGraphqlMockServer` waits the same way
+  while keeping the handlers.
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
 

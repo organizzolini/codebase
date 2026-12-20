@@ -68,7 +68,7 @@ export function TagLead(properties: Readonly<TagLeadProperties>): ReactNode {
       {mode === "glyphs" ? (
         <EventGlyphs
           glyphs={lead.value}
-          name={label}
+          name={label.split(" / ").at(-1) ?? label}
         />
       ) : null}
       {mode === "emoji" ? lead.value : null}
