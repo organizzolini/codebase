@@ -416,16 +416,12 @@ export function serveCalendarApi(
     eventGate?.arrive();
     groupGate?.arrive();
 
-    if (
-      eventGate !== undefined &&
-      groupGate !== undefined &&
-      hasGrouped &&
-      options.groupPagesError !== undefined
-    ) {
-      await groupGate.wait;
-    } else {
-      await Promise.all([eventGate?.wait, groupGate?.wait]);
-    }
+    await (eventGate !== undefined &&
+    groupGate !== undefined &&
+    hasGrouped &&
+    options.groupPagesError !== undefined
+      ? groupGate.wait
+      : Promise.all([eventGate?.wait, groupGate?.wait]));
 
     if (hasMetrics) {
       metricsBatches += 1;
