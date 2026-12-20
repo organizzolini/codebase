@@ -143,7 +143,25 @@ describe(LayoutSkyfield, () => {
     }
 
     try {
-      fireEvent.pointerMove(screen.getByTestId("skyfield-explorer-surface"), {
+      const surface = screen.getByTestId("skyfield-explorer-surface");
+
+      expect(surface.className).toContain("cursor-grab");
+
+      fireEvent.pointerDown(surface, {
+        button: 0,
+        clientX: 120,
+        clientY: 120,
+        pointerId: 1,
+      });
+
+      expect(surface.className).toContain("cursor-grabbing");
+
+      fireEvent.pointerUp(surface, {
+        clientX: 120,
+        clientY: 120,
+        pointerId: 1,
+      });
+      fireEvent.pointerMove(surface, {
         clientX: 120,
         clientY: 120,
       });

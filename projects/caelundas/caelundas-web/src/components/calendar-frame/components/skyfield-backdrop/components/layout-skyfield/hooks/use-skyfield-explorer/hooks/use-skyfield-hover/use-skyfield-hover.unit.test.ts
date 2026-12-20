@@ -27,6 +27,9 @@ function mountSpinSvg(): SVGSVGElement {
     '<polyline data-aspect="trine" data-aspect-name="Trine" data-aspect-glyph="△\uFE0E" data-angle="120.2" data-body-a="sun" data-body-b="moon" points="500,500 560,500"></polyline>' +
     '<polyline data-aspect="bad" points="600,600 620,600"></polyline>' +
     "</g>" +
+    '<g data-layer="eclipses">' +
+    '<polyline data-eclipse="solar" data-body-a="sun" data-body-b="moon" points="700,700 760,700"></polyline>' +
+    "</g>" +
     '<circle data-star="54061|1.80|11.06|61.70|0.60" cx="200" cy="200" r="2"></circle>' +
     '<circle data-star="99999|bad|1|2|0" cx="250" cy="250" r="2"></circle>' +
     '<circle data-star="77777|3.10|5.00|10.00|0.20" cx="270" cy="270" r="2"></circle>' +
@@ -154,6 +157,22 @@ describe(useSkyfieldHover, () => {
       svg.querySelector<SVGElement>('[data-layer="aspects"] polyline')?.style
         .strokeWidth,
     ).toBe("2.8");
+
+    // Eclipse polyline hit uses fallback angle/glyph/name when omitted
+    act(() => {
+      result.current.updateHover(730, 700);
+    });
+
+    expect(result.current.hovered?.aspect).toStrictEqual({
+      actualAngleDegrees: 0,
+      aspectGlyph: "",
+      aspectName: "solar",
+      aspectSlug: "solar",
+      bodyASlug: "sun",
+      bodyBSlug: "moon",
+      compoundSlug: undefined,
+      eventId: undefined,
+    });
 
     // Aspect without body slugs returns undefined safely
     act(() => {

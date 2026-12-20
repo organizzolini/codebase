@@ -238,7 +238,22 @@ describe(useSkyfieldAspectEvent, () => {
 
     expect(result.current.event?.id).toBe("eclipse-exact-1");
 
-    // Also matches eclipse without eventId via Eclipse / tag path
+    // Also matches eclipse without eventId via Eclipse / tag path (both before and after the window)
+    rerender({
+      aspect: {
+        actualAngleDegrees: 0,
+        aspectGlyph: "☀︎",
+        aspectName: "Solar Eclipse",
+        aspectSlug: "solar",
+        bodyASlug: "sun",
+        bodyBSlug: "moon",
+      },
+      timeMs: start.getTime() - 10_000,
+      timeZone: "UTC",
+    });
+
+    expect(result.current.event?.id).toBe("eclipse-exact-1");
+
     rerender({
       aspect: {
         actualAngleDegrees: 0,
@@ -254,7 +269,60 @@ describe(useSkyfieldAspectEvent, () => {
 
     expect(result.current.event?.id).toBe("eclipse-exact-1");
 
+    // Pre-populated day cache resolves immediately on mount without firing another request
+    DAY_ASPECT_EVENTS_CACHE.set("2026-08-14", [
+      {
+        color: null,
+        durationMinutes: 60,
+        end: new Date("2026-08-14T15:00:00.000Z"),
+        id: "ev-grand-trine",
+        name: "Grand Trine",
+        note: "Grand Trine",
+        start: new Date("2026-08-14T14:00:00.000Z"),
+        tags: [
+          {
+            depth: 2,
+            id: "aspect_compound_grand_trine",
+            name: "Grand Trine",
+            path: "Aspect / Compound / Grand Trine",
+          },
+          {
+            depth: 2,
+            id: "body_luminary_sun",
+            name: "Sun",
+            path: "Body / Sun",
+          },
+          {
+            depth: 2,
+            id: "body_planet_jupiter",
+            name: "Jupiter",
+            path: "Body / Jupiter",
+          },
+        ],
+        timezone: "UTC",
+      },
+    ]);
+
+    const cachedHook = renderHook(() =>
+      useSkyfieldAspectEvent({
+        aspect: {
+          actualAngleDegrees: 120,
+          aspectGlyph: "△\uFE0E",
+          aspectName: "Trine",
+          aspectSlug: "trine",
+          bodyASlug: "sun",
+          bodyBSlug: "jupiter",
+          compoundSlug: "grand_trine",
+        },
+        timeMs: Date.parse("2026-08-14T14:30:00.000Z"),
+        timeZone: "UTC",
+      }),
+    );
+
+    expect(cachedHook.result.current.event?.id).toBe("ev-grand-trine");
+
     // Pre-fill LRU cache to capacity and verify eviction on next day load
+    DAY_ASPECT_EVENTS_CACHE.clear();
     publishSkyfieldEvents([]);
 
     for (let index = 0; index < MAXIMUM_CACHED_ASPECT_DAYS; index += 1) {
