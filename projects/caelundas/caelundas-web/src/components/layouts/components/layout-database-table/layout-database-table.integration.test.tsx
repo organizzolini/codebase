@@ -308,7 +308,10 @@ describe("table layout", () => {
       await renderCalendarRoute(
         `${filterLink(
           "2026-04-01",
-          filterGroup("and", tagRule("body", "is_any_of", ["mercury"])),
+          filterGroup(
+            "and",
+            tagRule("body", "is_any_of", ["body_planet_mercury"]),
+          ),
         )}&layout=table`,
         { api: { delay: 400 } },
       );

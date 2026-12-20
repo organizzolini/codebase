@@ -98,11 +98,15 @@ async function resizeTo(width: number): Promise<void> {
 // follows the other integration suites'.
 vi.setConfig({ testTimeout: 30_000 });
 
+const ALL_EVENTS = `&filter=${encodeURIComponent(
+  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
+)}`;
+
 // The views are tested through the `/` route, the way the page uses them;
 // they live apart from the route's own tests only to keep each file short.
 describe("calendar views", () => {
   it("switches to the week view from the toolbar", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-04");
+    await renderCalendarRoute(`/?layout.date=2026-03-04${ALL_EVENTS}`);
 
     await pickCalendarLayout("Week");
 
@@ -116,7 +120,7 @@ describe("calendar views", () => {
   it.each([
     {
       hidden: "Venus",
-      link: "/?layout=day&layout.date=2026-03-20",
+      link: `/?layout=day&layout.date=2026-03-20${ALL_EVENTS}`,
       shown: "Sun",
     },
   ])("shows only the days $link names", async ({ hidden, link, shown }) => {
@@ -135,7 +139,7 @@ describe("calendar views", () => {
   });
 
   it("lists every event of a busy day's open group, with no overflow button", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`, {
       api: withBusyEvents("2026-03-12T14:00:00.000Z", 400),
     });
 
@@ -177,7 +181,9 @@ describe("calendar views", () => {
 
   it("keeps the view the link names whatever the width", async () => {
     setViewportWidth(375);
-    await renderCalendarRoute("/?layout=week&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
 
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
     act(() => {
@@ -226,7 +232,7 @@ describe("calendar views", () => {
       link: "table&layout.date=2026-03-04&layout.end=2026-06-01",
     },
   ])("reads only the days the $link view shows", async (expected) => {
-    await renderCalendarRoute(`/?layout=${expected.link}`);
+    await renderCalendarRoute(`/?layout=${expected.link}${ALL_EVENTS}`);
     const api = readServedApi();
 
     // A grouped layout reads its days as group pages, once it has drawn; a week and a day read their events flat instead, for the hour grid and the all-day row.
@@ -267,7 +273,7 @@ describe("calendar views", () => {
   });
 
   it("keeps the calendar on screen while a slow move reloads", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`, {
       api: { delay: 600 },
     });
     fireEvent.click(
@@ -294,7 +300,9 @@ describe("calendar views", () => {
   });
 
   it("says which days hold no events in the view shown", async () => {
-    await renderCalendarRoute("/?layout=week&layout.date=2026-05-06");
+    await renderCalendarRoute(
+      `/?layout=week&layout.date=2026-05-06${ALL_EVENTS}`,
+    );
 
     await expect(
       screen.findByText("No events this week"),
@@ -302,7 +310,9 @@ describe("calendar views", () => {
   });
 
   it("reads a week already seen only once", async () => {
-    await renderCalendarRoute("/?layout=week&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
     const api = readServedApi();
 
     const toolbar = await findToolbar();
@@ -320,7 +330,9 @@ describe("calendar views", () => {
 
   it("scrolls a phone's week sideways under a sticky hour column", async () => {
     setViewportWidth(375);
-    await renderCalendarRoute("/?layout=week&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
 
     const event = await screen.findByRole("button", {
       name: /^Mars Conjunct Venus/u,
@@ -335,7 +347,7 @@ describe("calendar views", () => {
   });
 
   it("hides the last window's empty notice while the next one loads", async () => {
-    await renderCalendarRoute("/?layout.date=2026-05-01", {
+    await renderCalendarRoute(`/?layout.date=2026-05-01${ALL_EVENTS}`, {
       api: { delay: 600 },
     });
     await screen.findByText("No events this month");

@@ -69,11 +69,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decile**: Aspect of 36 degrees, one tenth of the circle, drawn with its own decile-36 icon image in calendar glyphs.
 - **declination**: Celestial north-south angle (`declinationDegrees`) used for stars, bodies, and focus targeting in `skyfield-details.utilities.ts`.
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
-- **deepen**:
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **designation**: Three-letter IAU constellation code shown on constellation hover cards in `SkyfieldHoverCard`.
 - **dignity**:
-- **dimension**:
 - **dome**: Whole-sky stereographic mode (`fullDome`) requested in the Skyfield layout by `useSkyfield`.
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
@@ -176,7 +174,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own PNG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
 - **older**: Names a shared link written before a rename, whose rule the Group facet still reads and rewrites on the next grouping change.
-- **omission**: Tags of a view that its kept events must not carry, ANDed beside the view's own tags, as the `omit` field of a view in view-strip.constants.ts sets them.
 - **openable**: Names the levels a time label's menu can open, listed in the `OPENABLE_LEVELS` constant of use-time-label-levels.constants.ts.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.

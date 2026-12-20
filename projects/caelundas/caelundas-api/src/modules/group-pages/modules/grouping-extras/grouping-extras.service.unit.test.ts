@@ -16,6 +16,8 @@ const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const PLANET = "0199b1a0-0000-7000-8000-000000000003";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const RETROGRADE = "0199b1a0-0000-7000-8000-000000000004";
+const ROOT_KEY = "body";
+const PLANET_KEY = "body_planet";
 
 /** The tag columns' graph: Body / Planet / Mars / Retrograde. */
 const INDEX = createTagIndex([
@@ -24,16 +26,25 @@ const INDEX = createTagIndex([
       {
         children: [
           {
-            children: [{ id: RETROGRADE, name: "Retrograde" }],
+            children: [
+              {
+                id: RETROGRADE,
+                key: "body_planet_mars_retrograde",
+                name: "Retrograde",
+              },
+            ],
             id: MARS,
+            key: "body_planet_mars",
             name: "Mars",
           },
         ],
         id: PLANET,
+        key: PLANET_KEY,
         name: "Planet",
       },
     ],
     id: ROOT,
+    key: ROOT_KEY,
     name: "Body",
   },
 ]);
@@ -168,7 +179,7 @@ describe(GroupingExtrasService, () => {
 
       // Planet's labels: "Mars" and "Mars / Retrograde"; Body's: "Planet / Mars" and "Planet / Mars / Retrograde".
       expect(
-        service.countColumns(node, [PLANET, ROOT], {
+        service.countColumns(node, [PLANET_KEY, `tag:${ROOT_KEY}`], {
           index: await INDEX,
           timeZone: "UTC",
         }),

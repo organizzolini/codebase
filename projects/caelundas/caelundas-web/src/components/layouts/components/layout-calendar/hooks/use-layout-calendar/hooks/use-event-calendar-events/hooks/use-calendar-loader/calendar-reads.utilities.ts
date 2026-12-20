@@ -42,7 +42,6 @@ import type {
   PageQuery,
 } from "../../../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ChosenMetrics } from "../../../../../../../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
-import type { EventFilterQuery } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../../../../../../../query-bar/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
@@ -123,12 +122,11 @@ export async function readEvents(
 export function resolveQueries(
   search: CalendarSearch,
   context: Readonly<{
-    defaultFilter: EventFilterQuery | undefined;
     facets: readonly FacetFieldsFragment[];
     read: DateSpan;
   }>,
 ): LoadQueries {
-  const effectiveFilter = search.filter ?? context.defaultFilter;
+  const effectiveFilter = search.filter;
   const filter = toEventFilterInput(effectiveFilter);
   const { grouping, isDefaultGrouping } = resolveGrouping(
     search,

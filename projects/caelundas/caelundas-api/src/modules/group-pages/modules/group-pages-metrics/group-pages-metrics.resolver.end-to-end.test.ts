@@ -155,7 +155,7 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
     application = await startEventsApplication();
     base = await seedEvents(application.database);
     filterTags = await seedFilterTags(application.database);
-    planetField = `tag:${filterTags.planet.id}`;
+    planetField = `tag:${filterTags.planet.key}`;
 
     const tags = tagRepository(application.database.dataSource);
     const venus = await tags.save(
@@ -288,9 +288,9 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
       { isPreview: true, label: "Retrograde", level: 1 },
     ]);
     expect(previews?.[0]?.values).toStrictEqual(
-      await measure(base["retrograde"]?.id ?? null),
+      await measure(base["retrograde"]?.key ?? null),
     );
-    expect(find(page, "Moon").previews).toStrictEqual([]);
+    expect(find(page, "Planet Moon").previews).toStrictEqual([]);
   });
 
   it("includes a group only the previous days had, with no events, when compared", async () => {
@@ -359,7 +359,7 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
         const variables = {
           extras: { compareToPrevious: true, metrics: [metric] },
           grouping: {
-            levels: [{ field: "tag:*", tags: tags.map((tag) => tag?.id) }],
+            levels: [{ field: "tag:*", tags: tags.map((tag) => tag?.key) }],
           },
         };
         const [compared] = await read(variables);

@@ -47,9 +47,13 @@ function readGroupRules(): LinkedRule[] {
   return rules.filter((rule) => rule.id.startsWith("group:"));
 }
 
+const ALL_EVENTS = encodeURIComponent(
+  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
+);
+
 describe("the Group facet's filter rules", () => {
   it("adds a rule for an explicit pick, and removes it when the pick is cleared", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01&filter=${ALL_EVENTS}`);
 
     const strip = await screen.findByTestId("group-strip");
 
@@ -69,7 +73,7 @@ describe("the Group facet's filter rules", () => {
 
     expect(readGroupRules()[0]).toMatchObject({
       operator: "has_any_of",
-      value: ["tag-transit"],
+      value: ["sign_transit_full"],
     });
 
     fireEvent.click(findRow("Transit"));

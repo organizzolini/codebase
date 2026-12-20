@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef as useReference, useState } from "react";
 
 import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QueryMenuSearchBar } from "./components/query-menu-search-bar/query-menu-search-bar";
@@ -58,6 +58,7 @@ export function QueryMenuTree(
   } = properties;
 
   // 🪝 Hooks
+  const treeReference = useReference<HTMLDivElement>(null);
   const tree = useQueryMenuTree();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<readonly string[]>(() =>
@@ -104,6 +105,15 @@ export function QueryMenuTree(
 
     if (kind === "open") {
       toggleBranch(value);
+      return;
+    }
+
+    const link = treeReference.current?.querySelector(
+      'a[data-highlighted="true"]',
+    );
+
+    if (link instanceof HTMLAnchorElement) {
+      link.click();
     } else if (row !== undefined) {
       model.pressRow(row, () => {
         toggleBranch(value);
@@ -130,6 +140,7 @@ export function QueryMenuTree(
   // 🎨 Markup
   return (
     <div
+      ref={treeReference}
       className={className}
       data-testid="query-menu-tree"
     >

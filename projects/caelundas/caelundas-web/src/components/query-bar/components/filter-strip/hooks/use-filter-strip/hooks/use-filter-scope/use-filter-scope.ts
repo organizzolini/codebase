@@ -4,7 +4,6 @@ import {
   createDefaultSkyfieldFilter,
   publishSkyfieldFacets,
 } from "../../../../../../../skyfield-backdrop/hooks/use-skyfield/skyfield-details.utilities";
-import { DEFAULT_VIEW_ID } from "../../../../../view-strip/view-strip.constants";
 import {
   EMPTY_EVENT_FILTER,
   TAG_FIELD_PREFIX,
@@ -13,7 +12,6 @@ import { useFilterQuery } from "../../../use-filter-query/use-filter-query";
 import { useEventFilterFields } from "../use-event-filter-fields/use-event-filter-fields";
 
 import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { ResolvedView } from "../../../../../view-strip/view-strip.types";
 import type { EventFilterQuery } from "../../../use-filter-query/event-filters.types";
 import type {
   UseFilterScopeOptions,
@@ -28,7 +26,7 @@ import type {
 export function useFilterScope(
   options: Readonly<UseFilterScopeOptions>,
 ): UseFilterScopeResult {
-  const { effectiveFilter, facets, layout, views } = options;
+  const { effectiveFilter, facets, layout } = options;
   const isSkyfield = layout === "skyfield";
 
   // 🪝 Hooks
@@ -41,7 +39,7 @@ export function useFilterScope(
   const { onChange, value: rawQuery } = useFilterQuery({
     effectiveFilter: isSkyfield
       ? defaultSkyFilter
-      : (effectiveFilter ?? getDefaultFilter(views)),
+      : (effectiveFilter ?? EMPTY_EVENT_FILTER),
   });
 
   // 🏗 Setup
@@ -72,16 +70,6 @@ export function useFilterScope(
 }
 
 // 🔏 Private Functions
-
-/**
- * The filter of the default view, or none when the data has no such view.
- */
-function getDefaultFilter(views: readonly ResolvedView[]): EventFilterQuery {
-  return (
-    views.find((view) => view.id === DEFAULT_VIEW_ID)?.filter ??
-    EMPTY_EVENT_FILTER
-  );
-}
 
 /** Keeps only the real `Sign`, `Body`, and `Aspect` database tag facets for the Skyfield layout. */
 function listSkyfieldFacets(

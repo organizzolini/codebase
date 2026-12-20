@@ -54,5 +54,5 @@ export function tagRepository(dataSource: DataSource): TagRepository {
 
 /** The key a saved tag takes: its first parent's key, then its slug. */
 function tagKey(parent: Tag | undefined, slug: string): string {
-  return parent === undefined ? slug : `${parent.key}/${slug}`;
+  return parent === undefined ? slug : `${parent.key}_${slug}`;
 }

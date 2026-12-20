@@ -37,7 +37,6 @@ describe(useFilterScope, () => {
         useFilterScope({
           effectiveFilter: undefined,
           facets: FACETS,
-          views: [],
         }),
       { wrapper },
     );
@@ -58,7 +57,6 @@ describe(useFilterScope, () => {
         useFilterScope({
           effectiveFilter: undefined,
           facets: FACETS,
-          views: [],
         }),
       { wrapper },
     );
@@ -125,7 +123,6 @@ describe(useFilterScope, () => {
           effectiveFilter: undefined,
           facets: skyFacets,
           layout: "skyfield",
-          views: [],
         }),
       { wrapper },
     );

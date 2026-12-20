@@ -1,7 +1,5 @@
-import {
-  TAG_ALSO_UNDER,
-  TAG_FOLDER,
-} from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader.constants";
+import { TAG_ALSO_UNDER } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader.constants";
+import { TAG_NODE_DATA } from "../../../../../../../query-bar/hooks/use-group-strip-items/use-group-strip-items.constants";
 
 import type { EventFilterOption } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { TagOptionData, UseTagOptionResult } from "./use-tag-option.types";
@@ -64,7 +62,7 @@ function readDepth(item: EventFilterOption): number {
  * Whether a tag option is a folder: listed to open its tags, but not offered to pick.
  */
 function readFolder(item: EventFilterOption): boolean {
-  return TAG_FOLDER.safeParse(item.data).data?.folder === true;
+  return TAG_NODE_DATA.safeParse(item.data).data?.folder === true;
 }
 
 /**

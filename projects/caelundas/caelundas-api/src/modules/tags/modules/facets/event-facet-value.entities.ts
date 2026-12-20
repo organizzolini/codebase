@@ -64,7 +64,10 @@ export class EventFacetValueEntity {
   })
   isSortable!: boolean;
 
-  @Field(() => String, { description: "The tag's own label." })
+  @Field(() => String, {
+    description:
+      "The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.",
+  })
   name!: string;
 
   @Field(() => String, {

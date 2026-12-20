@@ -82,16 +82,30 @@ describe(TagMetadataService, () => {
         isSelectable: true,
         isSortable: false,
       });
+
+      for (const marker of ["Mercurian", "Venusian", "Martian"]) {
+        expect(
+          subject.tagMenuFlags(["Planetary", "Synodic", marker]),
+        ).toStrictEqual({
+          isDefaultGroup: true,
+          isFilterable: true,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: false,
+        });
+      }
     });
 
     it("offers a header no event carries in Group and Sort alone", () => {
-      expect(subject.tagMenuFlags(["Sign", "Element"])).toStrictEqual({
-        isDefaultGroup: true,
-        isFilterable: false,
-        isGroupable: true,
-        isSelectable: true,
-        isSortable: true,
-      });
+      expect(subject.tagMenuFlags(["Sign", "Zodiac", "Element"])).toStrictEqual(
+        {
+          isDefaultGroup: true,
+          isFilterable: false,
+          isGroupable: true,
+          isSelectable: true,
+          isSortable: true,
+        },
+      );
     });
 
     it("keeps a header out of Filter, and its values in, unless a view names it", () => {
@@ -241,11 +255,13 @@ describe(TagMetadataService, () => {
         subject.tagMetadata([
           "Planetary",
           "Synodic",
-          "Venusian",
           "Rise and set",
           "Morning Rise",
-        ]).icon,
-      ).toBe("sunrise");
+        ]),
+      ).toStrictEqual({
+        icon: "sunrise",
+        note: "The planet rises in the morning.",
+      });
     });
 
     it("gives an empty path no icon and no note", () => {

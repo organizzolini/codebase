@@ -44,15 +44,23 @@ async function readGrouping(): Promise<string> {
 // Tested through the `/` route, as the page uses it; each test needs over 5 seconds on a loaded CI runner.
 vi.setConfig({ testTimeout: 30_000 });
 
+const ALL_EVENTS = `&filter=${encodeURIComponent(
+  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
+)}`;
+
 describe("event grouping", () => {
   it("starts the table grouped by Tags unless told otherwise", async () => {
-    await renderCalendarRoute("/?layout=table&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
 
     await expect(readGrouping()).resolves.toBe("GroupTags");
   });
 
   it("starts the table with the tag roots as its first rows, then the tags beneath each", async () => {
-    await renderCalendarRoute("/?layout=table&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
     const api = readServedApi();
 
     await waitFor(() => {
@@ -73,7 +81,7 @@ describe("event grouping", () => {
 
   it("reads the table's groups again with the grouping picked", async () => {
     await renderCalendarRoute(
-      groupedLink("2026-03-04", [{ field: "tag:tag-aspect" }]),
+      groupedLink("2026-03-04", [{ field: "tag:aspect" }]),
     );
     const api = readServedApi();
 
@@ -101,8 +109,8 @@ describe("event grouping", () => {
     );
 
     expect(grouped?.grouping?.levels?.[1]).toMatchObject({
-      field: "tag:tag-element",
-      tags: ["tag-fire"],
+      field: "tag:element",
+      tags: ["element_fire"],
     });
 
     await waitFor(async () => {
@@ -113,8 +121,8 @@ describe("event grouping", () => {
   it("restores the grouping a link holds", async () => {
     await renderCalendarRoute(
       groupedLink("2026-03-04", [
-        { field: "tag:tag-body" },
-        { field: "tag:tag-aspect", parent: "tag-simple" },
+        { field: "tag:body" },
+        { field: "tag:aspect", parent: "aspect_simple" },
       ]),
     );
 
@@ -123,7 +131,7 @@ describe("event grouping", () => {
 
   it("returns to the Tags facet when the last level is removed from the link", async () => {
     await renderCalendarRoute(
-      groupedLink("2026-03-04", [{ field: "tag:tag-aspect" }]),
+      groupedLink("2026-03-04", [{ field: "tag:aspect" }]),
     );
 
     fireEvent.click(
@@ -142,12 +150,12 @@ describe("event grouping", () => {
     { expected: "GroupTags", group: "not-a-grouping" },
     {
       expected: "GroupStart / Month",
-      group: [{ field: "tag:tag-moon" }, { field: "month" }],
+      group: [{ field: "tag:moon" }, { field: "month" }],
     },
     {
       expected: "GroupAspectStart / Month",
       group: [
-        { depth: 0, field: "tag:tag-aspect" },
+        { depth: 0, field: "tag:aspect" },
         { field: 7 },
         { field: "month" },
       ],
@@ -155,9 +163,9 @@ describe("event grouping", () => {
     {
       expected: "GroupElementStart / MonthBody",
       group: [
-        { field: "tag:tag-element" },
+        { field: "tag:element" },
         { field: "month" },
-        { field: "tag:tag-body" },
+        { field: "tag:body" },
         { field: "hour" },
       ],
     },
@@ -165,7 +173,7 @@ describe("event grouping", () => {
     "falls back quietly from a stale grouping to $expected",
     async ({ expected, group }) => {
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-04&group=${encodeURIComponent(JSON.stringify(group))}`,
+        `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}&group=${encodeURIComponent(JSON.stringify(group))}`,
       );
 
       await expect(readGrouping()).resolves.toBe(expected);
@@ -187,7 +195,9 @@ describe("event grouping", () => {
   it.each(["Charts", "Totals"])(
     "keeps a closed group closed through the %s layout and back to the table",
     async (layout) => {
-      await renderCalendarRoute("/?layout=table&layout.date=2026-03-04");
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}`,
+      );
 
       // Nothing is open at first: Aspect opens to show Simple, which is then opened and closed.
       fireEvent.click(await screen.findByRole("button", { name: "Aspect" }));
@@ -214,7 +224,9 @@ describe("event grouping", () => {
   );
 
   it("colors the month by the first group, shown as Tags", async () => {
-    await renderCalendarRoute("/?layout=month&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=month&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
 
     await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayTags");
   });

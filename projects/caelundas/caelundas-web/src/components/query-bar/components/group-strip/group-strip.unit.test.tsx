@@ -536,4 +536,80 @@ describe(GroupStrip, () => {
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();
     });
   });
+
+  it("draws disambiguated API tag labels in a Group facet's menu while keeping plain labels as before", async () => {
+    expect.hasAssertions();
+
+    await renderWithSearch(
+      <GroupStrip
+        facets={[
+          facet({
+            id: "tag-aspect",
+            name: "Aspect",
+            values: [
+              facetValue({
+                count: 2,
+                depth: 1,
+                id: "tag-major",
+                name: "Major",
+                path: "Major",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "tag-major-conjunction",
+                name: "Major Conjunction",
+                path: "Major / Conjunction",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "tag-square",
+                name: "Square",
+                path: "Major / Square",
+              }),
+            ],
+          }),
+          facet({
+            id: "tag-planetary",
+            name: "Planetary",
+            values: [
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "tag-synodic",
+                name: "Synodic",
+                path: "Synodic",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "tag-synodic-conjunction",
+                name: "Synodic Conjunction",
+                path: "Synodic / Conjunction",
+              }),
+            ],
+          }),
+        ]}
+        layout="table"
+      />,
+      {},
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
+    fireEvent.click(await screen.findByText("Aspect"));
+    fireEvent.click(await screen.findByText("Major"));
+    fireEvent.click(await screen.findByText("Planetary"));
+    fireEvent.click(await screen.findByText("Synodic"));
+
+    await expect(
+      screen.findByRole("treeitem", { name: /^Major Conjunction/u }),
+    ).resolves.toBeDefined();
+    await expect(
+      screen.findByRole("treeitem", { name: /^Synodic Conjunction/u }),
+    ).resolves.toBeDefined();
+    await expect(
+      screen.findByRole("treeitem", { name: /^Square/u }),
+    ).resolves.toBeDefined();
+  });
 });

@@ -8,15 +8,15 @@ import type { View, ViewGroup, ViewRule } from "./views.types";
 /** Tags a Moon-free view drops, since lunar aspects change often. */
 const WITHOUT_THE_MOON: ViewRule = {
   operator: TAG_OPERATORS.isNoneOf,
-  paths: ["Luminary / Moon"],
-  root: "Body",
+  root: "body",
+  tags: ["body_luminary_moon"],
 };
 
 /** Boundary moments and stations, which the spans show instead. */
 const WITHOUT_BOUNDARIES: ViewRule = {
   operator: TAG_OPERATORS.isNoneOf,
-  paths: ["Perfective / Boundary"],
-  root: "Temporality",
+  root: "temporality",
+  tags: ["temporality_perfective_boundary"],
 };
 
 /** Long cycles, few enough to read without a filter, across four roots. */
@@ -25,34 +25,66 @@ const LONG_CYCLES: ViewGroup = {
   rules: [
     {
       operator: TAG_OPERATORS.isAnyOf,
-      paths: ["Direction"],
-      root: "Planetary",
+      root: "planetary",
+      tags: ["planetary_direction"],
     },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Synodic"], root: "Planetary" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Solar"], root: "Eclipse" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Lunar"], root: "Eclipse" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Phase"], root: "Lunar" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Apsides"], root: "Lunar" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Quarters"], root: "Yearly" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Eighths"], root: "Yearly" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Hexadecan"], root: "Yearly" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Interval"], root: "Yearly" },
-    { operator: TAG_OPERATORS.isAnyOf, paths: ["Helios"], root: "Yearly" },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "planetary",
+      tags: ["planetary_synodic"],
+    },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "eclipse",
+      tags: ["eclipse_solar"],
+    },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "eclipse",
+      tags: ["eclipse_lunar"],
+    },
+    { operator: TAG_OPERATORS.isAnyOf, root: "lunar", tags: ["lunar_phase"] },
+    { operator: TAG_OPERATORS.isAnyOf, root: "lunar", tags: ["lunar_apsides"] },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "yearly",
+      tags: ["yearly_quarters"],
+    },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "yearly",
+      tags: ["yearly_eighths"],
+    },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "yearly",
+      tags: ["yearly_hexadecan"],
+    },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "yearly",
+      tags: ["yearly_interval"],
+    },
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      root: "yearly",
+      tags: ["yearly_helios"],
+    },
   ],
 };
 
 /** Major aspects, as a rule. */
 const MAJOR_ASPECTS: ViewRule = {
   operator: TAG_OPERATORS.isAnyOf,
-  paths: ["Simple / Major"],
-  root: "Aspect",
+  root: "aspect",
+  tags: ["aspect_simple_major"],
 };
 
-/** A planet's whole stay in a sign, which Full holds apart from its decan and half stays. */
+/** Whole stay of a planet in a sign. */
 const SIGN_STAYS: ViewRule = {
   operator: TAG_OPERATORS.isAnyOf,
-  paths: ["Transit / Full"],
-  root: "Sign",
+  root: "sign",
+  tags: ["sign_transit_full"],
 };
 
 // 🔑 Public Constants
@@ -103,13 +135,13 @@ const VIEW_DEFINITIONS: readonly View[] = [
           rules: [
             {
               operator: TAG_OPERATORS.isAnyOf,
-              paths: ["Simple"],
-              root: "Aspect",
+              root: "aspect",
+              tags: ["aspect_simple"],
             },
             {
               operator: TAG_OPERATORS.isAnyOf,
-              paths: ["Compound"],
-              root: "Aspect",
+              root: "aspect",
+              tags: ["aspect_compound"],
             },
           ],
         },
@@ -127,8 +159,8 @@ const VIEW_DEFINITIONS: readonly View[] = [
       rules: [
         {
           operator: TAG_OPERATORS.isAnyOf,
-          paths: ["Compound"],
-          root: "Aspect",
+          root: "aspect",
+          tags: ["aspect_compound"],
         },
         WITHOUT_THE_MOON,
       ],
@@ -144,15 +176,15 @@ const VIEW_DEFINITIONS: readonly View[] = [
       rules: [
         {
           operator: TAG_OPERATORS.isAnyOf,
-          paths: [
-            "Transit / Full",
-            "Transit / Decan / First Decan",
-            "Transit / Decan / Second Decan",
-            "Transit / Decan / Third Decan",
-            "Transit / Half / First Half",
-            "Transit / Half / Second Half",
+          root: "sign",
+          tags: [
+            "sign_transit_full",
+            "sign_transit_decan_first-decan",
+            "sign_transit_decan_second-decan",
+            "sign_transit_decan_third-decan",
+            "sign_transit_half_first-half",
+            "sign_transit_half_second-half",
           ],
-          root: "Sign",
         },
       ],
     },
@@ -172,9 +204,21 @@ const VIEW_DEFINITIONS: readonly View[] = [
     filter: {
       combinator: EventFilterCombinator.OR,
       rules: [
-        { operator: TAG_OPERATORS.isAnyOf, paths: ["Solar"], root: "Daily" },
-        { operator: TAG_OPERATORS.isAnyOf, paths: ["Lunar"], root: "Daily" },
-        { operator: TAG_OPERATORS.isAnyOf, paths: ["Twilight"], root: "Daily" },
+        {
+          operator: TAG_OPERATORS.isAnyOf,
+          root: "daily",
+          tags: ["daily_solar"],
+        },
+        {
+          operator: TAG_OPERATORS.isAnyOf,
+          root: "daily",
+          tags: ["daily_lunar"],
+        },
+        {
+          operator: TAG_OPERATORS.isAnyOf,
+          root: "daily",
+          tags: ["daily_twilight"],
+        },
       ],
     },
     id: "daily-cycles",

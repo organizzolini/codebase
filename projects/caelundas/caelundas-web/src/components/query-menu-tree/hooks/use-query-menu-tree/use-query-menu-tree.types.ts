@@ -1,3 +1,4 @@
+import type { ViewSearch } from "../../../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type {
   ParentContext,
   PickModel,
@@ -99,6 +100,8 @@ export interface QueryMenuRowModel {
    */
   input?: QueryMenuInput | undefined;
   isPicked: boolean;
+  /** Link parameters the row navigates to when drawn as a link. */
+  search?: undefined | ViewSearch;
 }
 
 /** A number set on a slider within its declared range. */
@@ -124,6 +127,8 @@ export interface QueryMenuTreeContext {
    * Rows by value that draw an input and are never picked.
    */
   inputs?: Readonly<Record<string, QueryMenuInput>> | undefined;
+  /** Link parameters each row navigates to, keyed by value. */
+  links?: Readonly<Record<string, ViewSearch>> | undefined;
   /**
    * Whether several rows can be picked, else one.
    */
@@ -165,6 +170,7 @@ export interface QueryMenuTreeModel {
 export interface TreeFacts {
   context: QueryMenuTreeContext;
   isPick: (node: CascaderNode) => boolean;
+  links: Readonly<Record<string, ViewSearch>>;
   model: PickModel;
   parentContext: ParentContext;
   relations: ReadonlyMap<string, Readonly<Record<NodeRelation, string[]>>>;

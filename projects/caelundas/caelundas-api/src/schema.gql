@@ -108,7 +108,9 @@ type EventFacetValue {
   """
   isSortable: Boolean!
 
-  """The tag's own label."""
+  """
+  The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.
+  """
   name: String!
 
   """What the tag means, if it says."""
@@ -659,7 +661,7 @@ type Query {
   dataset: EventsDataset
 
   """
-  The view the calendar opens on, or null when the data has none of the tags it names.
+  The constant view the calendar opens on, written in tag keys, or null when no view matches the default id.
   """
   defaultView: View
 
@@ -802,7 +804,7 @@ type Query {
   ): [EventTagRoot!]!
 
   """
-  The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
+  The constant named filters the calendar offers, each written directly in tag keys.
   """
   views: [View!]!
 }
