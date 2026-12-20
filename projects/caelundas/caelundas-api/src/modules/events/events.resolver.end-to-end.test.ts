@@ -78,7 +78,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
           timezone
           startLocalDay
           startLocalHour
-          tags { depth name path slug }
+          tags { depth id name path slug }
         }
       }
     `;
@@ -102,6 +102,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
           tags: [
             {
               depth: 2,
+              id: "planet_mars_retrograde",
               name: "Retrograde",
               path: "Planet / Mars / Retrograde",
               slug: "retrograde",
@@ -120,6 +121,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
           tags: [
             {
               depth: 1,
+              id: "aspect_conjunct",
               name: "Conjunct",
               path: "Aspect / Conjunct",
               slug: "conjunct",
@@ -266,10 +268,10 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       expect(planet?.values.find(({ path }) => path === "Mars")).toMatchObject({
         alsoUnder: ["Benefic"],
         count: 1,
-        id: mars.id,
+        id: mars.key,
       });
       expect(under?.values).toMatchObject([
-        { alsoUnder: ["Planet"], count: 1, id: mars.id, path: "Mars" },
+        { alsoUnder: ["Planet"], count: 1, id: mars.key, path: "Mars" },
         { alsoUnder: [], path: "Mars / Retrograde" },
       ]);
     });
@@ -342,6 +344,122 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
         true,
         true,
       ]);
+    });
+
+    it("lists sign_zodiac_aries as a facet value id and emits no tag uuid", async () => {
+      expect.hasAssertions();
+
+      const repository = tagRepository(application.database.dataSource);
+      const sign = await repository.save({ name: "Sign", slug: "sign" });
+      const zodiac = await repository.save({
+        name: "Zodiac",
+        parent: sign,
+        slug: "zodiac",
+      });
+
+      await repository.save({
+        name: "Aries",
+        parent: zodiac,
+        slug: "aries",
+      });
+      await refreshTagViews(application.database);
+
+      const { tagRoots } = (await query(`
+        { tagRoots { id name values { id name path } } }
+      `)) as {
+        tagRoots: {
+          id: string;
+          name: string;
+          values: { id: string; name: string; path: string }[];
+        }[];
+      };
+      const signRoot = tagRoots.find(({ name }) => name === "Sign");
+      const allIds = tagRoots.flatMap((facet) => [
+        facet.id,
+        ...facet.values.map((value) => value.id),
+      ]);
+
+      expect(signRoot?.id).toBe("sign");
+      expect(signRoot?.values.map(({ id }) => id)).toContain(
+        "sign_zodiac_aries",
+      );
+      expect(
+        allIds.some((id) =>
+          /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu.test(
+            id,
+          ),
+        ),
+      ).toBe(false);
+    });
+
+    it("labels same-named tags apart in tagRoots without counting a multi-parent tag twice", async () => {
+      expect.hasAssertions();
+
+      const repository = tagRepository(application.database.dataSource);
+      const planetary = await repository.save({
+        name: "Planetary",
+        slug: "planetary",
+      });
+      const synodic = await repository.save({
+        name: "Synodic",
+        parent: planetary,
+        slug: "synodic",
+      });
+
+      await repository.save({
+        name: "Conjunction",
+        parent: synodic,
+        slug: "conjunction",
+      });
+
+      const aspect = await repository.findOneByOrFail({ key: "aspect" });
+      const simple = await repository.save({
+        name: "Simple",
+        parent: aspect,
+        slug: "simple",
+      });
+      const major = await repository.save({
+        name: "Major",
+        parent: simple,
+        slug: "major",
+      });
+
+      await repository.save({
+        name: "Conjunction",
+        parent: major,
+        slug: "conjunction",
+      });
+      await refreshTagViews(application.database);
+
+      const { tagRoots } = (await query(`
+        { tagRoots { name values { id name path } } }
+      `)) as {
+        tagRoots: {
+          name: string;
+          values: { id: string; name: string; path: string }[];
+        }[];
+      };
+      const planetaryRoot = tagRoots.find(({ name }) => name === "Planetary");
+      const aspectRoot = tagRoots.find(({ name }) => name === "Aspect");
+      const planetRoot = tagRoots.find(({ name }) => name === "Planet");
+      const beneficRoot = tagRoots.find(({ name }) => name === "Benefic");
+
+      expect(planetaryRoot?.values).toContainEqual({
+        id: "planetary_synodic_conjunction",
+        name: "Synodic Conjunction",
+        path: "Synodic / Conjunction",
+      });
+      expect(aspectRoot?.values).toContainEqual({
+        id: "aspect_simple_major_conjunction",
+        name: "Major Conjunction",
+        path: "Simple / Major / Conjunction",
+      });
+      expect(planetRoot?.values.find(({ path }) => path === "Mars")?.name).toBe(
+        "Mars",
+      );
+      expect(
+        beneficRoot?.values.find(({ path }) => path === "Mars")?.name,
+      ).toBe("Mars");
     });
   });
 

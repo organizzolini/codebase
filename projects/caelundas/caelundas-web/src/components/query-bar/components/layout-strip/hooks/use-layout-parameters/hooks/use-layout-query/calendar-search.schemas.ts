@@ -283,6 +283,18 @@ const skyShape = Object.fromEntries(
 export const layoutSearchSchema = z.object(layoutShape);
 
 /**
+ * The three search keys a view link sets.
+ */
+export const viewSearchSchema = z.object({
+  filter: queryShape.filter,
+  group: queryShape.group,
+  sort: queryShape.sort,
+});
+
+/** The filter, grouping and sort parameters a view link sets. */
+export type ViewSearch = z.infer<typeof viewSearchSchema>;
+
+/**
  * The calendar's own keys, without the backdrop's.
  */
 export const pageSearchSchema = z.object({ ...layoutShape, ...queryShape });

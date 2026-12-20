@@ -1,8 +1,5 @@
 import { Query, Resolver } from "@nestjs/graphql";
 
-import { EventsService } from "../events/events.service";
-import { TagsService } from "../tags/tags.service";
-
 import { ViewEntity } from "./view.entities";
 import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsService } from "./views.service";
@@ -16,23 +13,7 @@ import type { GraphQLData } from "@codebase/interface";
 export class ViewsResolver {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly eventsService: EventsService,
-    private readonly tagsService: TagsService,
-    private readonly viewsService: ViewsService,
-  ) {}
-
-  // 🔏 Private Methods
-
-  /**
-   * The views the data can serve, in menu order.
-   */
-  private async resolveViews(): Promise<GraphQLData<ViewEntity>[]> {
-    const index = await this.tagsService.index();
-
-    // Which tags exist decides the views, so no event is read.
-    return this.viewsService.resolve(this.eventsService.rankFacets(index));
-  }
+  constructor(private readonly viewsService: ViewsService) {}
 
   // 🔎 Queries
 
@@ -41,14 +22,15 @@ export class ViewsResolver {
    */
   @Query(() => ViewEntity, {
     description:
-      "The view the calendar opens on, or null when the data has none of the tags it names.",
+      "The constant view the calendar opens on, written in tag keys, or null when no view matches the default id.",
     name: "defaultView",
     nullable: true,
   })
-  public async defaultView(): Promise<GraphQLData<ViewEntity> | null> {
-    const views = await this.resolveViews();
-
-    return views.find(({ id }) => id === DEFAULT_VIEW_ID) ?? null;
+  public defaultView(): GraphQLData<ViewEntity> | null {
+    return (
+      this.viewsService.listViews().find(({ id }) => id === DEFAULT_VIEW_ID) ??
+      null
+    );
   }
 
   /**
@@ -56,11 +38,11 @@ export class ViewsResolver {
    */
   @Query(() => [ViewEntity], {
     description:
-      "The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
+      "The constant named filters the calendar offers, each written directly in tag keys.",
     name: "views",
   })
-  public async views(): Promise<GraphQLData<ViewEntity>[]> {
-    return this.resolveViews();
+  public views(): GraphQLData<ViewEntity>[] {
+    return this.viewsService.listViews();
   }
 
   // 🖋️ Mutations

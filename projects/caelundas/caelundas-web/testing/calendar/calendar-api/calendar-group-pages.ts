@@ -203,6 +203,8 @@ function countColumns(
   });
 }
 
+const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
+
 /**
  * How many of a group's events fall on each day they cover, days ascending, as the days of the events' own zones.
  */
@@ -213,12 +215,19 @@ function countDays(
   const counts = new Map<string, number>();
 
   for (const event of listEvents(group, events)) {
-    const last = new Intl.DateTimeFormat("en-CA", {
-      day: "2-digit",
-      month: "2-digit",
-      timeZone: event.timezone,
-      year: "numeric",
-    }).format(new Date(event.end));
+    let format = DAY_FORMATS.get(event.timezone);
+
+    if (format === undefined) {
+      format = new Intl.DateTimeFormat("en-CA", {
+        day: "2-digit",
+        month: "2-digit",
+        timeZone: event.timezone,
+        year: "numeric",
+      });
+      DAY_FORMATS.set(event.timezone, format);
+    }
+
+    const last = format.format(new Date(event.end));
 
     for (
       let day = event.startLocalDay;

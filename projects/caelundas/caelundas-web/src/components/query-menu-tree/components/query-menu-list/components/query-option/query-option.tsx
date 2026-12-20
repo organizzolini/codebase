@@ -7,7 +7,8 @@ import { QueryOptionExpandButton } from "./components/query-option-expand-button
 import { QueryOptionName } from "./components/query-option-name/query-option-name";
 import { QueryOptionNote } from "./components/query-option-note/query-option-note";
 import { QueryOptionSymbol } from "./components/query-option-symbol/query-option-symbol";
-import { INPUT_SLOT } from "./query-option.constants";
+import { QueryOptionLink } from "./query-option-link";
+import { INPUT_SLOT, ROW_CLASS_NAME } from "./query-option.constants";
 
 import type { QueryMenuRow } from "../../../../hooks/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
 import type { QueryMenuRowModel } from "../../../../hooks/use-query-menu-tree/use-query-menu-tree.types";
@@ -48,8 +49,8 @@ export function QueryOption(
   properties: Readonly<QueryOptionProperties>,
 ): ReactNode {
   const {
-    className = "hover:bg-accent data-[highlighted=true]:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none data-[disabled=true]:opacity-50",
-    isHighlighted = false,
+    className = ROW_CLASS_NAME,
+    isHighlighted,
     model,
     onHighlight,
     onPress,
@@ -65,33 +66,16 @@ export function QueryOption(
   const isDisabled = node.disabled === true;
 
   // 💪 Handlers
-  // What happens inside the row's input, or in a panel it portals out, is its own, never a press.
-  const handleClick = (event: MouseEvent): void => {
-    const { currentTarget, target } = event;
+  const handleKeyDown = (event: KeyboardEvent): void => {
+    const { currentTarget, key, target } = event;
 
     if (
-      !isDisabled &&
       target instanceof Node &&
       currentTarget.contains(target) &&
-      !(target instanceof Element && target.closest(INPUT_SLOT))
+      !(target instanceof Element && target.closest(INPUT_SLOT)) &&
+      (key === "Enter" || key === " ")
     ) {
-      onPress();
-    }
-  };
-  const handleKeyDown = (event: KeyboardEvent): void => {
-    const { currentTarget, target } = event;
-
-    if (
-      !(target instanceof Node) ||
-      !currentTarget.contains(target) ||
-      (target instanceof Element && target.closest(INPUT_SLOT))
-    ) {
-      return;
-    }
-
-    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-
       if (!isDisabled) {
         onPress();
       }
@@ -101,6 +85,22 @@ export function QueryOption(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (model.search !== undefined) {
+    return (
+      <div
+        className={properties.className ?? "contents"}
+        data-testid="query-option"
+      >
+        <QueryOptionLink
+          isHighlighted={Boolean(isHighlighted)}
+          model={model}
+          onHighlight={onHighlight}
+          onPress={onPress}
+          row={row}
+        />
+      </div>
+    );
+  }
 
   // 🎨 Markup
   return (
@@ -108,25 +108,31 @@ export function QueryOption(
       aria-checked={
         model.control?.state === "indeterminate" ? "mixed" : undefined
       }
-      aria-disabled={isDisabled || undefined}
+      aria-disabled={isDisabled}
       aria-expanded={row.isBranch ? row.isExpanded : undefined}
       aria-level={row.depth + 1}
       aria-selected={model.isPicked}
       className={className}
       data-disabled={isDisabled}
-      data-highlighted={isHighlighted}
+      data-highlighted={Boolean(isHighlighted)}
       data-testid="query-option"
       data-value={node.value}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      onMouseDown={(event: MouseEvent) => {
-        // The row keeps the search box's focus, but an input inside takes it.
-        const { currentTarget, target } = event;
-
+      onClick={({ currentTarget, target }: MouseEvent) => {
         if (
+          !isDisabled &&
           target instanceof Node &&
           currentTarget.contains(target) &&
           !(target instanceof Element && target.closest(INPUT_SLOT))
+        ) {
+          onPress();
+        }
+      }}
+      onKeyDown={handleKeyDown}
+      onMouseDown={(event: MouseEvent) => {
+        if (
+          event.target instanceof Node &&
+          event.currentTarget.contains(event.target) &&
+          !(event.target instanceof Element && event.target.closest(INPUT_SLOT))
         ) {
           event.preventDefault();
         }

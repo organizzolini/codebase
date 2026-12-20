@@ -17,9 +17,15 @@ import type { TagSpec } from "../../../../../testing/tags/tag-index";
 
 const SIGN: TagSpec = {
   children: [
-    { id: "element", name: "Element", rank: 1 },
-    { id: "zodiac", name: "Zodiac", rank: 2 },
-    { id: "polarity", name: "Polarity", rank: 3 },
+    {
+      children: [
+        { id: "element", name: "Element", rank: 1 },
+        { id: "polarity", name: "Polarity", rank: 2 },
+      ],
+      id: "zodiac",
+      name: "Zodiac",
+      rank: 1,
+    },
   ],
   id: "sign",
   name: "Sign",
@@ -27,7 +33,8 @@ const SIGN: TagSpec = {
 };
 const HIDDEN: TagSpec = {
   flags: { isSortable: false },
-  id: "hidden",
+  id: "0199b1a0-0000-7000-8000-000000000099",
+  key: "hidden",
   name: "Hidden",
   rank: 2,
 };
@@ -53,23 +60,6 @@ describe(SortingService, () => {
     });
 
     expect(instance).toBeInstanceOf(SortingService);
-  });
-
-  it("offers the sort facets of the tags the isSortable flag allows", async () => {
-    expect.hasAssertions();
-
-    const { service, tags } = await create();
-    const index = await createTagIndex([SIGN, HIDDEN]);
-    const facets = service.facets(tags.toFacetRows(index));
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Sign"]);
-    expect(facets[0]?.operation).toBe("sort");
-    expect(facets[0]?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Zodiac",
-    ]);
-    expect(
-      facets[0]?.children[0]?.children.map((child) => child.tag.name),
-    ).toStrictEqual(["Element", "Polarity"]);
   });
 
   describe("sanitize", () => {
@@ -158,15 +148,35 @@ describe(SortingService, () => {
       ).toThrow("isSortable");
     });
 
-    it("keeps a sort by a sortable tag", async () => {
+    it("rejects an invalid sort key or direction", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const index = await createTagIndex([]);
+
+      expect(() =>
+        service.sanitize([{ sortKey: "BOGUS" as unknown as SortKey }], index),
+      ).toThrow("sort level");
+    });
+
+    it("keeps a sort by a sortable tag alongside non-tag sort levels", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const index = await createTagIndex([SIGN, HIDDEN]);
 
       expect(
-        service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:sign" }], index),
-      ).toStrictEqual([{ direction: "asc", key: "tag", tag: "tag:sign" }]);
+        service.sanitize(
+          [
+            { metric: "name", sortKey: SortKey.METRIC },
+            { sortKey: SortKey.TAG, tag: "tag:sign" },
+          ],
+          index,
+        ),
+      ).toStrictEqual([
+        { direction: "asc", key: "name", tag: undefined },
+        { direction: "asc", key: "tag", tag: "tag:sign" },
+      ]);
     });
   });
 

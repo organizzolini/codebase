@@ -14,6 +14,8 @@ import type { GraphQLData } from "@codebase/interface";
 
 const TAG = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
 const HIDDEN = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+const TAG_KEY = "sign_aries";
+const HIDDEN_KEY = "hidden";
 const EVENT: GraphQLData<CalendarEventEntity> = {
   durationMinutes: 60,
   end: "2026-03-01T01:00:00.000Z",
@@ -48,13 +50,15 @@ describe(SelectingService, () => {
   beforeEach(async () => {
     ({ index, service } = await build([
       {
-        children: [{ id: TAG, name: "Aries" }],
+        children: [{ id: TAG, key: TAG_KEY, name: "Aries" }],
         id: "75c2f6c2-1111-4c6d-8e9f-0a1b2c3d4e5f",
+        key: "sign",
         name: "Sign",
       },
       {
         flags: { isSelectable: false },
         id: HIDDEN,
+        key: HIDDEN_KEY,
         name: "Hidden",
       },
     ]));
@@ -68,36 +72,6 @@ describe(SelectingService, () => {
     });
 
     expect(instance).toBeInstanceOf(SelectingService);
-  });
-
-  it("offers the select facets of the tags the isSelectable flag allows, Element, Modality and Polarity inside Zodiac", async () => {
-    expect.hasAssertions();
-
-    const built = await build([
-      { id: "sign", name: "Sign" },
-      { flags: { isSelectable: false }, id: "hidden", name: "Hidden" },
-      {
-        children: [
-          { id: "element", name: "Element", rank: 1 },
-          { id: "zodiac", name: "Zodiac", rank: 2 },
-          { id: "polarity", name: "Polarity", rank: 3 },
-        ],
-        id: "astro",
-        name: "Astro",
-        rank: 1,
-      },
-    ]);
-    const facets = built.service.facets(built.tags.toFacetRows(built.index));
-    const astro = facets.find((facet) => facet.tag.name === "Astro");
-
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
-      "Astro",
-      "Sign",
-    ]);
-    expect(astro?.operation).toBe("select");
-    expect(
-      astro?.children[0]?.children.map((child) => child.tag.name),
-    ).toStrictEqual(["Element", "Polarity"]);
   });
 
   describe("sanitize", () => {
@@ -136,12 +110,12 @@ describe(SelectingService, () => {
       });
     });
 
-    it("reads the paths of the selectable tags named, a root by its field id too", () => {
+    it("reads the paths of the selectable tags named by key, a root by its field id too", () => {
       expect.hasAssertions();
 
       expect(
         service.sanitize(
-          { tags: [`tag:${TAG}`, TAG, "not-an-id", HIDDEN] },
+          { tags: [`tag:${TAG_KEY}`, TAG_KEY, "not-a-key", HIDDEN_KEY, TAG] },
           index,
         ),
       ).toStrictEqual({
@@ -150,14 +124,11 @@ describe(SelectingService, () => {
       });
     });
 
-    it("selects no path for a tag id the graph lacks", () => {
+    it("selects no path for a tag key the graph lacks or a raw uuid", () => {
       expect.hasAssertions();
 
       expect(
-        service.sanitize(
-          { tags: ["0199b1a0-0000-7000-8000-0000000000ff"] },
-          index,
-        ),
+        service.sanitize({ tags: ["sign_zodiac_nowhere", TAG] }, index),
       ).toStrictEqual({ columns: null, tagPaths: [] });
     });
 

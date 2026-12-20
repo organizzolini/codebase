@@ -13,11 +13,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **applicable**:
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
 - **aspect**: An angular relationship between two bodies, the root tag most calendar events are filed under.
-- **astro**:
 - **average**:
 - **azimuth**: Compass bearing along the horizon, which a unit test reads to tell east from west.
 - **beneath**:
 - **benefic**:
+- **cancer**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **cut**: One page taken out of a list of rows, with the counts of the whole list.
@@ -26,7 +26,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
-- **dimension**:
 - **divide**:
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
@@ -46,6 +45,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
 - **lack**:
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
+- **leo**:
 - **longitude**: The observer's east-west position in degrees, which with sidereal time sets the sky's rotation.
 - **luminary**:
 - **lyra**: A constellation used as a fixture when no database is present.
@@ -80,6 +80,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
+- **synodic**: The branch under the `Planetary` tag root holding the shared Sun-planet cycle stages, such as `planetary_synodic` (`views.constants.ts`).
 - **taurus**:
 - **temporality**: Filter field classing an event as `Instant` or `Duration`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.

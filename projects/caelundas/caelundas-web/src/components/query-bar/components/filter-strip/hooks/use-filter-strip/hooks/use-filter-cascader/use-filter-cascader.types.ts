@@ -1,5 +1,4 @@
 import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
-import type { UseGroupStripItemsResult } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 import type {
   EventFilterField,
   EventFilterQuery,
@@ -13,8 +12,7 @@ import type { CascaderNode } from "@codebase/presentation";
 export type DescribeTagOption = UseEventFilterFieldsResult["describeTagOption"];
 
 /** The group strip tools the Filter list borrows. */
-export type GroupStripTools = Pick<UseGroupLevelsResult, "createTagParent"> &
-  Pick<UseGroupStripItemsResult, "nestZodiacNodes">;
+export type GroupStripTools = Pick<UseGroupLevelsResult, "createTagParent">;
 
 /**
  * An option's node and how far beneath its root it sits.

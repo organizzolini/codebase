@@ -2,9 +2,9 @@ import { useCallback } from "react";
 
 import { flattenFilterRules } from "@codebase/presentation";
 
-import { SIGN_ROOT_NAME } from "../../../../../../../layouts/components/event-menu/event-menu.constants";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
+import { TAG_NODE_DATA } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.constants";
 import { SHARED_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
 import {
   DERIVED_FIELD_IDS,
@@ -17,7 +17,6 @@ import {
   COMBINATOR,
   OPTION_DEPTH,
   TAG_ALSO_UNDER,
-  TAG_FOLDER,
   TAG_PARENT_VALUE,
   VALUE_SEPARATOR,
 } from "./use-filter-cascader.constants";
@@ -45,18 +44,15 @@ export function useFilterCascader(): UseFilterCascaderResult {
   // 🪝 Hooks
   const { describeTagOption } = useEventFilterFields();
   const { createTagParent } = useGroupLevels();
-  const { isOfferedRow, nestZodiacNodes } = useGroupStripItems();
+  const { isOfferedRow } = useGroupStripItems();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const createItems = useCallback(
     (fields: readonly EventFilterField[]): CascaderNode[] =>
-      createFilterItems(fields, describeTagOption, {
-        createTagParent,
-        nestZodiacNodes,
-      }),
-    [createTagParent, describeTagOption, nestZodiacNodes],
+      createFilterItems(fields, describeTagOption, { createTagParent }),
+    [createTagParent, describeTagOption],
   );
   const isValue = useCallback(
     (node: CascaderNode): boolean =>
@@ -84,7 +80,7 @@ function createFilterItems(
   describeOption: DescribeTagOption,
   tools: GroupStripTools,
 ): CascaderNode[] {
-  const { createTagParent, nestZodiacNodes } = tools;
+  const { createTagParent } = tools;
   const roots: CascaderNode[] = [];
   const others: CascaderNode[] = [];
 
@@ -112,7 +108,7 @@ function createFilterItems(
     tagRoot: boolean,
   ): CascaderNode {
     return {
-      children: field.label === SIGN_ROOT_NAME ? nestZodiacNodes(nodes) : nodes,
+      children: nodes,
       ...(tagRoot && field.selectable !== true
         ? { data: { folder: true } }
         : {}),
@@ -260,10 +256,10 @@ function toCascaderNode(
   value: string,
 ): CascaderNode {
   const description = describeOption(option) ?? option.description;
-  const isFolder = TAG_FOLDER.safeParse(option.data).data?.folder === true;
+  const data = TAG_NODE_DATA.safeParse(option.data).data;
 
   return {
-    ...(isFolder ? { data: { folder: true } } : {}),
+    ...(data === undefined ? {} : { data }),
     ...(description === undefined ? {} : { description }),
     ...(option.icon === undefined ? {} : { icon: option.icon }),
     ...(option.keywords === undefined ? {} : { keywords: option.keywords }),

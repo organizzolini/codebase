@@ -6,8 +6,6 @@ import {
 import {
   describeDataset,
   findFacets,
-  findViews,
-  toView,
 } from "../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
 import { planGroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-plan.utilities";
 import { readGroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-reads.utilities";
@@ -36,9 +34,7 @@ import type {
   EventsDataset,
 } from "../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { ChosenMetrics } from "../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
-import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { CalendarSearch } from "../query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { ResolvedView } from "../query-bar/components/view-strip/view-strip.types";
 import type { CalendarData } from "./calendar-loader.types";
 
 // 🌎 Public Functions
@@ -50,23 +46,14 @@ export async function loadCalendar(
   linkSearch: CalendarSearch,
   wanted: AbortSignal = new AbortController().signal,
 ): Promise<CalendarData> {
-  const {
-    anchor,
-    chosen,
-    dataset,
-    defaultFilter,
-    facets,
-    read,
-    search,
-    views,
-    visible,
-  } = await readBasics(linkSearch);
+  const { anchor, chosen, dataset, facets, read, search, visible } =
+    await readBasics(linkSearch);
 
   wanted.throwIfAborted();
 
   const failure = new AbortController();
   const signal = AbortSignal.any([wanted, failure.signal]);
-  const queries = resolveQueries(search, { defaultFilter, facets, read });
+  const queries = resolveQueries(search, { facets, read });
   const inputs = resolveTreeInputs(search, {
     ...queries,
     anchor,
@@ -127,32 +114,29 @@ export async function loadCalendar(
     metrics: metricRead,
     page: eventRead.page,
     spanning: eventRead.spanning,
-    views,
   };
 }
 
 // 🔏 Private Functions
 
 /**
- * Resolves the link's days, then reads the facets, dataset and views, and asks the catalog beside them for the layout's metrics.
+ * Resolves the link's days, then reads the facets and dataset, and asks the catalog beside them for the layout's metrics.
  */
 async function readBasics(linkSearch: CalendarSearch): Promise<{
   anchor: Date;
   chosen: ChosenMetrics | null;
   dataset: EventsDataset | null;
-  defaultFilter: EventFilterQuery | undefined;
   facets: FacetFieldsFragment[];
   read: DateSpan;
   search: CalendarSearch;
-  views: ResolvedView[];
   visible: DateSpan;
 }> {
   const { anchor, read, search, visible } = resolveWindow(linkSearch);
-  const [facets, constants, chosen] = await Promise.all([
+  const [facets, dataset, chosen] = await Promise.all([
     readCached(FACETS_CACHE, JSON.stringify(toDays(visible)), async () =>
       findFacets(toDays(visible)),
     ),
-    readCached(CONSTANTS_CACHE, "constants", readConstants),
+    readCached(CONSTANTS_CACHE, "constants", describeDataset),
     chooseMetrics({
       layout: search.layout,
       linked: search["select.metrics"],
@@ -160,35 +144,7 @@ async function readBasics(linkSearch: CalendarSearch): Promise<{
     }),
   ]);
 
-  return { ...constants, anchor, chosen, facets, read, search, visible };
-}
-
-/**
- * Reads the dataset and the views, with the default one's filter, which the
- * API resolved against the data.
- */
-async function readConstants(): Promise<{
-  dataset: EventsDataset | null;
-  defaultFilter: EventFilterQuery | undefined;
-  views: ResolvedView[];
-}> {
-  const [dataset, { defaultView, views: found }] = await Promise.all([
-    describeDataset(),
-    findViews(),
-  ]);
-  const views: ResolvedView[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const view of found) {
-    views.push(toView(view));
-  }
-
-  return {
-    dataset,
-    defaultFilter:
-      defaultView === null ? undefined : toView(defaultView).filter,
-    views,
-  };
+  return { anchor, chosen, dataset, facets, read, search, visible };
 }
 
 /**

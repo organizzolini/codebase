@@ -86,7 +86,7 @@ export function createEventGroupFields(
       levels: levels.map((names) => [...new Set(names)]),
       menus: toMenus(facet),
       nodes: listGroupNodes(facet.values),
-      options: createTagOptions(facet, listOfferedValues(facet.values)),
+      options: createTagOptions(listOfferedValues(facet.values)),
       values: facet.values,
     });
   }
@@ -105,26 +105,12 @@ export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
 }
 
 /**
- * Lists a root's offered tags as options in tree order, labeled by name, or by path where two tags share a name.
+ * Lists a root's offered tags as options in tree order, each labeled as the API answers it.
  */
 export function createTagOptions(
-  facet: FacetFieldsFragment,
   offered: readonly OfferedValue[],
 ): EventFilterOption[] {
   const options: EventFilterOption[] = [];
-  // The tag first seen under each name: another tag with that name, not the same tag listed under a second parent, makes the name ambiguous.
-  const seen = new Map<string, string>();
-  const shared = new Set<string>();
-
-  for (const value of facet.values) {
-    const first = seen.get(value.name) ?? value.id;
-
-    if (first !== value.id) {
-      shared.add(value.name);
-    }
-
-    seen.set(value.name, first);
-  }
 
   for (const { folder, value } of offered) {
     // Written here rather than through a function, which would be one more
@@ -141,10 +127,10 @@ export function createTagOptions(
       icon: createElement(TagLead, {
         icon: value.icon ?? undefined,
         id: value.id,
-        label: value.name,
+        label: value.path,
       }),
       keywords: [value.name, value.path],
-      label: shared.has(value.name) ? value.path : value.name,
+      label: value.name,
       value: value.id,
     });
   }
@@ -377,7 +363,7 @@ function listGroupNodes(
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
-          label: value.name,
+          label: value.path,
         }),
         id: value.id,
         name: value.name,

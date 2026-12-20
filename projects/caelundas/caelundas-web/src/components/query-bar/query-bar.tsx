@@ -16,7 +16,6 @@ import type { PageData } from "../layout-groups-provider/hooks/use-group-levels/
 import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
 import type { EventFilterQuery } from "./components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutName } from "./components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { ResolvedView } from "./components/view-strip/view-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -32,15 +31,13 @@ export interface QueryBarProperties {
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
   page?: null | PageData | undefined;
-  views: readonly ResolvedView[];
 }
 
 // 🧩 Component
 
 /** Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then filter. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { className, date, effectiveFilter, facets, layout, page, views } =
-    properties;
+  const { className, date, effectiveFilter, facets, layout, page } = properties;
 
   // 🪝 Hooks
   const { onChange, value } = useFoldQuery();
@@ -72,11 +69,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         className="contents"
         layout={layout}
       />
-      <ViewStrip
-        className="contents"
-        effectiveFilter={effectiveFilter}
-        facets={facets}
-      />
+      <ViewStrip className="contents" />
       <PageStrip
         className="contents"
         layout={layout}
@@ -108,7 +101,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         facets={facets}
         fold={folds.filter}
         layout={layout}
-        views={views}
       />
     </div>
   );
