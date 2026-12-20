@@ -180,6 +180,13 @@ export class SkyfieldInput {
   })
   verticalFieldOfViewDegrees?: number;
 
+  @Field(() => [String], {
+    description:
+      "Wheel of the Year pie divisions to draw along the ecliptic (quarters, eighths, hexadecans, helios, or active season slug).",
+    nullable: true,
+  })
+  wheel?: string[];
+
   @Field(() => Int, { description: "Pixel width of the area the SVG fills." })
   width!: number;
 }

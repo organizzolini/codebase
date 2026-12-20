@@ -39,6 +39,13 @@ describe(SkyfieldOptionsService, () => {
       bodies: [],
       constellationSegments: [],
       signs: [],
+      signSubdivisions: { decans: false, halves: false },
+      wheel: {
+        eighths: false,
+        helios: false,
+        hexadecans: false,
+        quarters: false,
+      },
     });
   });
 
@@ -67,9 +74,16 @@ describe(SkyfieldOptionsService, () => {
       showStars: false,
       signPie: true,
       signs: ["aries"],
+      signSubdivisions: { decans: true, halves: false },
       starScale: 2,
       still: true,
       verticalFieldOfViewDegrees: 30,
+      wheel: {
+        eighths: true,
+        helios: false,
+        hexadecans: false,
+        quarters: true,
+      },
     };
 
     expect(service.withDefaults(given)).toStrictEqual(given);

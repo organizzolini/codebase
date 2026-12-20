@@ -1,18 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Body, EquatorFromVector, GeoVector } from "astronomy-engine";
 import { Repository } from "typeorm";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
-import {
-  OBLIQUITY_DEGREES,
-  RADIANS_PER_DEGREE,
-  SKYFIELD_BODIES,
-  SKYFIELD_CACHE_SIZE,
-  ZODIAC_SIGNS,
-} from "../../skyfield.constants";
+import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
 import { SkyfieldAspectsService } from "../skyfield-aspects/skyfield-aspects.service";
+import { SkyfieldBodiesService } from "../skyfield-bodies/skyfield-bodies.service";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
 import { SkyfieldSvgService } from "../skyfield-svg/skyfield-svg.service";
@@ -20,10 +14,11 @@ import { SkyfieldSvgService } from "../skyfield-svg/skyfield-svg.service";
 import type {
   ParsedSkyfieldInput,
   Skyfield,
-  SkyfieldBodyPlacement,
   SkyfieldCatalog,
   SkyfieldConstellationStar,
   SkyfieldConstellationSummary,
+  SkyfieldSignSubdivisions,
+  SkyfieldWheelSelection,
   StarRow,
 } from "../../skyfield.types";
 import type { SkyfieldInput } from "../skyfield-input/skyfield-input.entities";
@@ -44,25 +39,13 @@ export class SkyfieldCatalogService implements OnModuleInit {
     @InjectRepository(Constellation)
     private readonly constellationRepository: Repository<Constellation>,
     private readonly aspects: SkyfieldAspectsService,
+    private readonly bodies: SkyfieldBodiesService,
     private readonly input: SkyfieldInputService,
     private readonly siderealTime: SkyfieldSiderealTimeService,
     private readonly svg: SkyfieldSvgService,
   ) {}
 
   // 🔐 Private Fields
-
-  private readonly astronomyBodyBySlug: Readonly<Record<string, Body>> = {
-    jupiter: Body.Jupiter,
-    mars: Body.Mars,
-    mercury: Body.Mercury,
-    moon: Body.Moon,
-    neptune: Body.Neptune,
-    pluto: Body.Pluto,
-    saturn: Body.Saturn,
-    sun: Body.Sun,
-    uranus: Body.Uranus,
-    venus: Body.Venus,
-  };
 
   /** Built skies by snapped input, least recently used first. */
   private readonly cache = new Map<string, Skyfield>();
@@ -74,64 +57,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
   // 🔏 Private Methods
 
   /**
-   * Computes geocentric sky positions for the requested bodies at `time`.
-   */
-  private computeBodies(
-    time: Date,
-    requested: readonly string[],
-  ): SkyfieldBodyPlacement[] {
-    if (requested.length === 0) {
-      return [];
-    }
-
-    const wanted = new Set(requested);
-    const definitions = wanted.has("all")
-      ? SKYFIELD_BODIES
-      : SKYFIELD_BODIES.filter((definition) => wanted.has(definition.slug));
-    const obliquityRadians = OBLIQUITY_DEGREES * RADIANS_PER_DEGREE;
-
-    return definitions.flatMap((definition) => {
-      const astronomyBody = this.astronomyBodyBySlug[definition.slug];
-
-      if (astronomyBody === undefined) {
-        return [];
-      }
-
-      const vector = GeoVector(astronomyBody, time, true);
-      const equatorial = EquatorFromVector(vector);
-      const rightAscensionRadians = equatorial.ra * 15 * RADIANS_PER_DEGREE;
-      const declinationRadians = equatorial.dec * RADIANS_PER_DEGREE;
-      const eclipticY =
-        Math.cos(declinationRadians) *
-          Math.sin(rightAscensionRadians) *
-          Math.cos(obliquityRadians) +
-        Math.sin(declinationRadians) * Math.sin(obliquityRadians);
-      const eclipticX =
-        Math.cos(declinationRadians) * Math.cos(rightAscensionRadians);
-      const rawLongitude = (Math.atan2(eclipticY, eclipticX) * 180) / Math.PI;
-      const eclipticLongitudeDegrees = ((rawLongitude % 360) + 360) % 360;
-      const signIndex = Math.floor(eclipticLongitudeDegrees / 30) % 12;
-      const sign = ZODIAC_SIGNS[signIndex] ?? ZODIAC_SIGNS[0];
-
-      return [
-        {
-          color: definition.color,
-          declinationDegrees: equatorial.dec,
-          eclipticLongitudeDegrees,
-          glyph: definition.glyph,
-          name: definition.name,
-          radius: definition.radius,
-          rightAscensionHours: equatorial.ra,
-          signDegrees: eclipticLongitudeDegrees % 30,
-          signName: sign?.name ?? "Aries",
-          slug: definition.slug,
-        },
-      ];
-    });
-  }
-
-  /**
-   * Draws the sky for a snapped input.
+   * Draws the sky for a snapped input using pure astronomical coordinates and geometric ecliptic divisions.
    */
   private draw(input: ParsedSkyfieldInput): Skyfield {
     const {
@@ -139,15 +65,20 @@ export class SkyfieldCatalogService implements OnModuleInit {
       bodies: requestedBodies,
       constellations,
       showStars,
+      signs: requestedSigns,
       time,
+      wheel: requestedWheel,
       ...options
     } = input;
-    const bodies = this.computeBodies(time, requestedBodies);
-    const aspects = this.aspects.compute(bodies, requestedAspects);
+    const plottedBodies = this.bodies.compute(time, requestedBodies);
+    const plottedAspects = this.aspects.compute(
+      plottedBodies,
+      requestedAspects,
+    );
     const built = this.svg.build({
       ...options,
-      aspects,
-      bodies,
+      aspects: plottedAspects,
+      bodies: plottedBodies,
       constellationSegments: this.input.selectConstellationSegments(
         this.catalog.segments,
         constellations,
@@ -157,12 +88,45 @@ export class SkyfieldCatalogService implements OnModuleInit {
         options.longitudeDegrees,
       ),
       showStars,
+      signs: requestedSigns,
+      signSubdivisions: this.parseSignSubdivisions(requestedSigns),
       stars: showStars ? this.catalog.stars : [],
+      wheel: this.parseWheel(requestedWheel),
     });
 
     return {
       ...built,
       constellations: this.catalog.constellations,
+    };
+  }
+
+  /** Extracts optional `decans` and `halves` flags from requested `signs` tokens. */
+  private parseSignSubdivisions(
+    tokens: readonly string[],
+  ): SkyfieldSignSubdivisions {
+    const set = new Set(tokens);
+
+    return {
+      decans: set.has("decans"),
+      halves: set.has("halves"),
+    };
+  }
+
+  /** Parses Wheel of the Year geometry tokens (`quarters`, `eighths`, `hexadecans`, `intervals`, `helios`, season). */
+  private parseWheel(tokens: readonly string[]): SkyfieldWheelSelection {
+    const set = new Set(tokens);
+    const activeSeason = ["spring", "summer", "autumn", "winter"].find((s) =>
+      set.has(s),
+    );
+
+    return {
+      activeSeason,
+      eighths: set.has("eighths") || set.has("all"),
+      helios: set.has("helios") || set.has("all"),
+      hexadecans: set.has("hexadecans"),
+      intervals: set.has("intervals") || set.has("all"),
+      quarters:
+        set.has("quarters") || set.has("all") || activeSeason !== undefined,
     };
   }
 

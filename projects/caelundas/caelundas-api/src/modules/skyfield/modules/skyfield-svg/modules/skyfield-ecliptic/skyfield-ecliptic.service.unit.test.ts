@@ -108,14 +108,15 @@ describe(SkyfieldEclipticService, () => {
   });
 
   describe("formatSignBoundaries", () => {
-    it("draws perpendicular boundary ticks and upright sign glyphs for all signs", () => {
+    it("draws perpendicular boundary ticks and paired start/end upright sign glyphs for all signs", () => {
       const markup = service.formatSignBoundaries(WIDE, {
         ...STYLE,
         signs: ["all"],
       });
 
       expect(markup).toContain('data-layer="sign-boundaries"');
-      expect(markup).toContain('data-sign="aries"');
+      expect(markup).toContain('data-sign="aries" data-sign-edge="start"');
+      expect(markup).toContain('data-sign="aries" data-sign-edge="end"');
       expect(markup).toContain("<polyline");
     });
 
@@ -131,7 +132,8 @@ describe(SkyfieldEclipticService, () => {
       });
 
       expect(pie).toContain('stroke-dasharray="4 6"');
-      expect(pie).toContain('data-sign="aries"');
+      expect(pie).toContain('data-sign="aries" data-sign-edge="start"');
+      expect(pie).toContain('data-sign="aries" data-sign-edge="end"');
       expect(pie).not.toContain('data-sign="taurus"');
     });
 
@@ -216,6 +218,7 @@ describe(SkyfieldEclipticService, () => {
       };
       const compound = {
         ...major,
+        compoundSlug: "grand_trine",
         group: "compound" as const,
       };
 
@@ -234,6 +237,7 @@ describe(SkyfieldEclipticService, () => {
       expect(markup).toContain('data-layer="aspects"');
       expect(markup).toContain('data-aspect="trine" data-aspect-name="Trine"');
       expect(markup).toContain('data-angle="120.2"');
+      expect(markup).toContain('data-compound="grand_trine"');
       expect(markup).toContain('data-body-a="sun"');
       expect(markup).toContain('data-body-b="moon"');
       expect(markup).toContain('stroke-dasharray="4 4"');

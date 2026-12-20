@@ -123,7 +123,17 @@ export class SkyfieldOptionsService {
       showStars: options.showStars ?? DEFAULT_OPTIONS.showStars,
       signPie: options.signPie ?? DEFAULT_OPTIONS.signPie,
       signs: options.signs ?? [],
+      signSubdivisions: options.signSubdivisions ?? {
+        decans: false,
+        halves: false,
+      },
       stars: options.stars,
+      wheel: options.wheel ?? {
+        eighths: false,
+        helios: false,
+        hexadecans: false,
+        quarters: false,
+      },
       width: options.width,
     };
   }

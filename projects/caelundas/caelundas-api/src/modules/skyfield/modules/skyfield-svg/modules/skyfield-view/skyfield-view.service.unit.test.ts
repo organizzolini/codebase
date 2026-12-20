@@ -20,7 +20,14 @@ const OPTIONS: ResolvedSkyfieldOptions = {
   showStars: true,
   signPie: false,
   signs: [],
+  signSubdivisions: { decans: false, halves: false },
   stars: [],
+  wheel: {
+    eighths: false,
+    helios: false,
+    hexadecans: false,
+    quarters: false,
+  },
   width: 1100,
 };
 

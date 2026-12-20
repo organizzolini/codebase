@@ -51,43 +51,16 @@ export class SkyfieldInputService {
     const strokeWidth = z.number().min(0).max(10);
 
     return z.object({
-      aspects: z
-        .array(z.string())
-        .default([])
-        .transform((names) => {
-          const slugs = names
-            .map((name) => this.toSlug(name))
-            .filter((name) => name !== "");
-
-          return slugs.includes("none") ? [] : slugs;
-        }),
+      aspects: this.slugList(),
       backgroundBottomColor: this.color(DEFAULT_OPTIONS.backgroundBottomColor),
       backgroundTopColor: this.color(DEFAULT_OPTIONS.backgroundTopColor),
-      bodies: z
-        .array(z.string())
-        .default([])
-        .transform((names) => {
-          const slugs = names
-            .map((name) => this.toSlug(name))
-            .filter((name) => name !== "");
-
-          return slugs.includes("none") ? [] : slugs;
-        }),
+      bodies: this.slugList(),
       bottomAltitudeDegrees: z
         .number()
         .min(-45)
         .max(89)
         .default(DEFAULT_OPTIONS.bottomAltitudeDegrees),
-      constellations: z
-        .array(z.string())
-        .default(["zodiac"])
-        .transform((names) => {
-          const slugs = names
-            .map((name) => this.toSlug(name))
-            .filter((name) => name !== "");
-
-          return slugs.includes("none") ? [] : slugs;
-        }),
+      constellations: this.slugList(["zodiac"]),
       debug: z.boolean().default(DEFAULT_OPTIONS.debug),
       ecliptic: z.boolean().default(DEFAULT_OPTIONS.ecliptic),
       eclipticColor: this.color(DEFAULT_OPTIONS.eclipticColor),
@@ -112,16 +85,7 @@ export class SkyfieldInputService {
         .default(DEFAULT_OPTIONS.pixelsPerSecond),
       showStars: z.boolean().default(DEFAULT_OPTIONS.showStars),
       signPie: z.boolean().default(DEFAULT_OPTIONS.signPie),
-      signs: z
-        .array(z.string())
-        .default([])
-        .transform((names) => {
-          const slugs = names
-            .map((name) => this.toSlug(name))
-            .filter((name) => name !== "");
-
-          return slugs.includes("none") ? [] : slugs;
-        }),
+      signs: this.slugList(),
       starScale: z
         .number()
         .positive()
@@ -134,8 +98,27 @@ export class SkyfieldInputService {
         .positive()
         .max(90)
         .default(DEFAULT_OPTIONS.verticalFieldOfViewDegrees),
+      wheel: this.slugList(),
       width: z.number().int().min(1).max(MAXIMUM_SIZE_PIXELS),
     });
+  }
+
+  /**
+   * A list of normalized slugs where `"none"` clears the selection.
+   */
+  private slugList(
+    fallback: readonly string[] = [],
+  ): z.ZodType<string[], string[] | undefined> {
+    return z
+      .array(z.string())
+      .default([...fallback])
+      .transform((names) => {
+        const slugs = names
+          .map((name) => this.toSlug(name))
+          .filter((name) => name !== "");
+
+        return slugs.includes("none") ? [] : slugs;
+      });
   }
 
   // 🌎 Public Methods
@@ -196,11 +179,13 @@ export class SkyfieldInputService {
   }
 
   /**
-   * A constellation's name as a query writes it: lower case, with spaces and
-   * hyphens as underscores, so `Ursa Major` is `ursa_major`.
+   * A constellation's name as a query writes it: lower case, without diacritics,
+   * with spaces and hyphens as underscores, so `Boötes` is `bootes`.
    */
   public toSlug(name: string): string {
     return name
+      .normalize("NFD")
+      .replaceAll(/\p{Diacritic}/gu, "")
       .trim()
       .toLowerCase()
       .replaceAll(/[\s-]+/gu, "_");

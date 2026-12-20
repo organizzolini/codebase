@@ -10,6 +10,7 @@ import {
   RADIANS_PER_DEGREE,
   SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
   SIGN_BOUNDARY_STEPS,
+  SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
   SIGN_GLYPH_LATITUDE_DEGREES,
   SIGN_PIE_STEPS,
   SKYFIELD_SYMBOL_FONT,
@@ -110,6 +111,13 @@ export class SkyfieldEclipticService {
     const midY = ((pointA.y + pointB.y) / 2).toFixed(1);
     const angleLabel = `${aspect.glyph} ${aspect.actualAngleDegrees.toFixed(1)}°`;
 
+    const compoundAttribute =
+      aspect.compoundSlug === undefined
+        ? ""
+        : ` data-compound="${aspect.compoundSlug}"`;
+    const eventIdAttribute =
+      aspect.eventId === undefined ? "" : ` data-event-id="${aspect.eventId}"`;
+
     return {
       label:
         `<g data-skyfield-upright="" data-x="${midX}" data-y="${midY}" data-aspect="${aspect.slug}" ` +
@@ -120,7 +128,7 @@ export class SkyfieldEclipticService {
         `font-size="11" font-family="${SKYFIELD_SYMBOL_FONT}" font-weight="600">${angleLabel}</text></g>`,
       line:
         `<polyline data-aspect="${aspect.slug}" data-aspect-name="${aspect.name}" ` +
-        `data-aspect-glyph="${aspect.glyph}" data-angle="${aspect.actualAngleDegrees.toFixed(1)}" ` +
+        `data-aspect-glyph="${aspect.glyph}" data-angle="${aspect.actualAngleDegrees.toFixed(1)}"${compoundAttribute}${eventIdAttribute} ` +
         `data-body-a="${aspect.bodyA.slug}" data-body-b="${aspect.bodyB.slug}" ` +
         `points="${pointA.x.toFixed(1)},${pointA.y.toFixed(1)} ${pointB.x.toFixed(1)},${pointB.y.toFixed(1)}" ` +
         `stroke="${aspect.color}" stroke-opacity="${opacity}" stroke-width="${strokeWidth}"${dash} fill="none" stroke-linecap="round"/>`,
@@ -175,6 +183,7 @@ export class SkyfieldEclipticService {
   public formatBodies(
     geometry: SkyGeometry,
     bodies: readonly SkyfieldBodyPlacement[],
+    formatOverlay?: (body: Readonly<SkyfieldBodyPlacement>) => string,
   ): string {
     if (bodies.length === 0) {
       return "";
@@ -194,13 +203,15 @@ export class SkyfieldEclipticService {
       const y = point.y.toFixed(1);
       const halo = (body.radius * 2.4).toFixed(1);
       const radius = body.radius.toFixed(1);
+      const overlay = formatOverlay === undefined ? "" : formatOverlay(body);
 
       return [
         `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" data-body="${body.slug}" ` +
           `transform="translate(${x} ${y})" style="pointer-events:all;cursor:pointer">` +
           `<circle r="${halo}" fill="${body.color}" fill-opacity="0.22"/>` +
-          `<circle r="${radius}" fill="${body.color}" stroke="#04060f" stroke-width="1"/>` +
-          `<text x="${(body.radius + 5).toFixed(1)}" y="4" fill="${body.color}" ` +
+          `<circle r="${radius}" fill="${body.color}" stroke="#04060f" stroke-width="1"/>${
+            overlay
+          }<text x="${(body.radius + 5).toFixed(1)}" y="4" fill="${body.color}" ` +
           `font-size="12" font-family="${SKYFIELD_SYMBOL_FONT}" font-weight="600">` +
           `${body.glyph} ${body.name}</text></g>`,
       ];
@@ -289,30 +300,39 @@ export class SkyfieldEclipticService {
       )
       .map((run) => this.projection.formatPolyline(run))
       .join("");
-    const labels = selected.flatMap((sign) => {
-      const point = this.projection.project(
-        geometry,
-        this.toEclipticPoint(
-          sign.midpointLongitude,
-          SIGN_GLYPH_LATITUDE_DEGREES,
-        ),
-      );
+    const labels = selected.flatMap((sign) =>
+      [
+        {
+          edge: "start",
+          longitude: sign.startLongitude + SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
+        },
+        {
+          edge: "end",
+          longitude:
+            sign.startLongitude + 30 - SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
+        },
+      ].flatMap(({ edge, longitude }) => {
+        const point = this.projection.project(
+          geometry,
+          this.toEclipticPoint(longitude, SIGN_GLYPH_LATITUDE_DEGREES),
+        );
 
-      if (!this.projection.isOnVisibleRing(geometry, point.radius)) {
-        return [];
-      }
+        if (!this.projection.isOnVisibleRing(geometry, point.radius)) {
+          return [];
+        }
 
-      const x = point.x.toFixed(1);
-      const y = point.y.toFixed(1);
+        const x = point.x.toFixed(1);
+        const y = point.y.toFixed(1);
 
-      return [
-        `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" data-sign="${sign.slug}" ` +
-          `transform="translate(${x} ${y})">` +
-          `<text x="0" y="5" text-anchor="middle" fill="${color}" ` +
-          `fill-opacity="${String(Math.min(1, Math.max(options.eclipticOpacity * 3, 0.72)))}" ` +
-          `font-size="15" font-family="${SKYFIELD_SYMBOL_FONT}">${sign.glyph}</text></g>`,
-      ];
-    });
+        return [
+          `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" data-sign="${sign.slug}" data-sign-edge="${edge}" ` +
+            `transform="translate(${x} ${y})">` +
+            `<text x="0" y="5" text-anchor="middle" fill="${color}" ` +
+            `fill-opacity="${String(Math.min(1, Math.max(options.eclipticOpacity * 3, 0.72)))}" ` +
+            `font-size="14" font-family="${SKYFIELD_SYMBOL_FONT}">${sign.glyph}</text></g>`,
+        ];
+      }),
+    );
     const lineOpacity = signPie
       ? Math.min(1, Math.max(options.eclipticOpacity * 1.8, 0.28))
       : Math.min(1, Math.max(options.eclipticOpacity * 3, 0.6));

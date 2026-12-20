@@ -3,7 +3,6 @@
 import type {
   ColorSegment,
   SkyfieldAspectDefinition,
-  SkyfieldBodyDefinition,
   ZodiacSignDefinition,
 } from "./skyfield.types";
 
@@ -96,8 +95,11 @@ export const FULL_DOME_OUTER_POLAR_DEGREES = 135;
 /** Half-length in ecliptic latitude degrees of perpendicular zodiac sign boundary ticks. */
 export const SIGN_BOUNDARY_HALF_LATITUDE_DEGREES = 12;
 
-/** Ecliptic latitude degrees where zodiac sign glyphs sit beside the ecliptic. */
-export const SIGN_GLYPH_LATITUDE_DEGREES = -10;
+/** Longitude inset in degrees placing each sign's glyphs beside its start and end boundaries. */
+export const SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES = 3;
+
+/** Ecliptic latitude degrees where zodiac sign glyphs sit just outside the ecliptic. */
+export const SIGN_GLYPH_LATITUDE_DEGREES = -3.5;
 
 /** Steps along each perpendicular zodiac boundary tick. */
 export const SIGN_BOUNDARY_STEPS = 6;
@@ -278,68 +280,6 @@ export const SKYFIELD_COMPOUND_SLUGS = new Set([
   "triple",
   "yod",
 ]);
-
-/** Celestial bodies rendered on the skyfield in classical and outer order. */
-export const SKYFIELD_BODIES: readonly SkyfieldBodyDefinition[] = [
-  { color: "#ffd166", glyph: "☉\uFE0E", name: "Sun", radius: 7, slug: "sun" },
-  { color: "#e2e8f0", glyph: "☽\uFE0E", name: "Moon", radius: 6, slug: "moon" },
-  {
-    color: "#cbd5e1",
-    glyph: "☿\uFE0E",
-    name: "Mercury",
-    radius: 4,
-    slug: "mercury",
-  },
-  {
-    color: "#fde68a",
-    glyph: "♀\uFE0E",
-    name: "Venus",
-    radius: 5,
-    slug: "venus",
-  },
-  {
-    color: "#f87171",
-    glyph: "♂\uFE0E",
-    name: "Mars",
-    radius: 4.5,
-    slug: "mars",
-  },
-  {
-    color: "#fdba74",
-    glyph: "♃\uFE0E",
-    name: "Jupiter",
-    radius: 5.5,
-    slug: "jupiter",
-  },
-  {
-    color: "#fcd34d",
-    glyph: "♄\uFE0E",
-    name: "Saturn",
-    radius: 5,
-    slug: "saturn",
-  },
-  {
-    color: "#67e8f9",
-    glyph: "♅\uFE0E",
-    name: "Uranus",
-    radius: 4.5,
-    slug: "uranus",
-  },
-  {
-    color: "#60a5fa",
-    glyph: "♆\uFE0E",
-    name: "Neptune",
-    radius: 4.5,
-    slug: "neptune",
-  },
-  {
-    color: "#c4b5fd",
-    glyph: "♇\uFE0E",
-    name: "Pluto",
-    radius: 3.8,
-    slug: "pluto",
-  },
-];
 
 /** Twelve tropical zodiac signs spaced every 30 degrees along the ecliptic. */
 export const ZODIAC_SIGNS: readonly ZodiacSignDefinition[] = [

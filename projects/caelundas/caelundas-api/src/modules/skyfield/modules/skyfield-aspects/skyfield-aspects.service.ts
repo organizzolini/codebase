@@ -128,14 +128,14 @@ export class SkyfieldAspectsService {
     );
   }
 
-  /** Whether any compound aspect pattern slug is requested. */
+  /** Whether any compound aspect pattern or focal-body slug is requested. */
   private wantsCompound(wanted: ReadonlySet<string>): boolean {
     if (wanted.has("all")) {
       return true;
     }
 
     for (const slug of wanted) {
-      if (SKYFIELD_COMPOUND_SLUGS.has(slug)) {
+      if (SKYFIELD_COMPOUND_SLUGS.has(slug) || slug.endsWith("_focal")) {
         return true;
       }
     }

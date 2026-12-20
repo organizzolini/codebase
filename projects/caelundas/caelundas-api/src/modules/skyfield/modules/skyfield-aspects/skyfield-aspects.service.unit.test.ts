@@ -139,10 +139,15 @@ describe(SkyfieldAspectsService, () => {
     expect(instance.compute(stelliumBodies, ["4_body"])).toHaveLength(0);
     expect(instance.compute(stelliumBodies, ["all"]).length).toBeGreaterThan(0);
 
-    // Focal-body filtering on T-square and unmatched non-aspect combinations
+    // Focal-body filtering on T-square, standalone focal-body-only filter, and unmatched combinations
     expect(
       instance.compute(crossBodies, ["t_square", "sun_focal"]),
     ).toHaveLength(3);
+
+    const focalOnlyKite = instance.compute(kiteBodies, ["venus_focal"]);
+
+    expect(focalOnlyKite).toHaveLength(6);
+    expect(focalOnlyKite[0]?.compoundSlug).toBe("kite");
     expect(instance.compute(crossBodies, ["yod", "pluto_focal"])).toHaveLength(
       0,
     );

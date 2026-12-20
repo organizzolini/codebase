@@ -68,13 +68,16 @@ export type ParsedSkyfieldInput = Omit<
   | "bodies"
   | "constellationSegments"
   | "localSiderealDegrees"
+  | "signSubdivisions"
   | "stars"
+  | "wheel"
 > & {
   aspects: readonly string[];
   bodies: readonly string[];
   constellations: readonly string[];
   longitudeDegrees: number;
   time: Date;
+  wheel: readonly string[];
 };
 
 /** A point projected about the pole, in the rotating frame. */
@@ -137,6 +140,8 @@ export interface SkyfieldAspectPlacement {
   bodyA: SkyfieldBodyPlacement;
   bodyB: SkyfieldBodyPlacement;
   color: string;
+  compoundSlug?: string;
+  eventId?: string;
   exactAngleDegrees: number;
   glyph: string;
   group: SkyfieldAspectGroup;
@@ -268,6 +273,8 @@ export interface SkyfieldOptions {
   signPie?: boolean;
   /** Zodiac sign slugs whose perpendicular boundaries and glyphs are drawn. */
   signs?: readonly string[];
+  /** Optional decan and half-sign subdivision ticks along the ecliptic. */
+  signSubdivisions?: SkyfieldSignSubdivisions;
   /** Catalog rows, brightest first. */
   stars: readonly StarRow[];
   /** Multiplier on dot size. Defaults to 1. */
@@ -279,8 +286,27 @@ export interface SkyfieldOptions {
   still?: boolean;
   /** Degrees of altitude shown, top to bottom. Defaults to 20. */
   verticalFieldOfViewDegrees?: number;
+  /** Wheel of the Year ecliptic pie divisions and solar apsides. */
+  wheel?: SkyfieldWheelSelection;
   /** Pixel width of the area the SVG fills. */
   width: number;
+}
+
+/** Optional decan and half-sign subdivision ticks along the ecliptic. */
+export interface SkyfieldSignSubdivisions {
+  decans: boolean;
+  halves: boolean;
+}
+
+/** Active Wheel of the Year ecliptic divisions and solar apsis state. */
+export interface SkyfieldWheelSelection {
+  activeInterval?: string | undefined;
+  activeSeason?: string | undefined;
+  eighths: boolean;
+  helios: boolean;
+  hexadecans: boolean;
+  intervals?: boolean;
+  quarters: boolean;
 }
 
 /** Where the pole sits, and each star ring's radius. */
@@ -317,6 +343,17 @@ export interface Viewport {
   ground: string;
   overlay: string;
   viewBox: string;
+}
+
+/** Static definition for one Wheel of the Year division boundary. */
+export interface WheelDivisionDefinition {
+  color: string;
+  glyph: string;
+  kind: "eighth" | "quarter";
+  longitudeDegrees: number;
+  name: string;
+  seasonName?: string;
+  slug: string;
 }
 
 /** Static metadata for one tropical zodiac sign along the ecliptic. */

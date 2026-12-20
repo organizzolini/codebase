@@ -18,6 +18,7 @@
     "graphql": "catalog:",
     "lightship": "catalog:",
     "reflect-metadata": "catalog:",
+    "sweph": "catalog:",
     "tslib": "catalog:",
     "typeorm": "catalog:",
     "zod": "catalog:"

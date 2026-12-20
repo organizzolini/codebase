@@ -7,6 +7,7 @@ import { Injectable } from "@nestjs/common";
 
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
+import { SkyfieldAlmanacService } from "./modules/skyfield-almanac/skyfield-almanac.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-options/skyfield-options.service";
@@ -32,6 +33,7 @@ export class SkyfieldSvgService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly almanac: SkyfieldAlmanacService,
     private readonly colors: SkyfieldColorsService,
     private readonly ecliptic: SkyfieldEclipticService,
     private readonly lines: SkyfieldLinesService,
@@ -91,12 +93,12 @@ export class SkyfieldSvgService {
   }
 
   /**
-   * Formats the sky overlays (map boundary, ecliptic, signs, constellations, bodies).
+   * Formats background sky overlays (map boundary, ecliptic, signs, wheel of the year, constellations).
    */
-  private formatLayers(
+  private formatBackgroundLayers(
     geometry: SkyGeometry,
     resolved: ResolvedSkyfieldOptions,
-  ): { bodies: string; lines: string; segmentsDrawn: number } {
+  ): { lines: string; segmentsDrawn: number } {
     const lines = this.lines.formatConstellationLines(
       geometry,
       resolved.constellationSegments,
@@ -112,14 +114,33 @@ export class SkyfieldSvgService {
       geometry,
       resolved,
     );
-    const aspects = this.ecliptic.formatAspects(geometry, resolved.aspects);
-    const bodies = `${aspects}${this.ecliptic.formatBodies(geometry, resolved.bodies)}`;
+    const signSubdivisions = this.almanac.formatSignSubdivisions(
+      geometry,
+      resolved.signSubdivisions,
+    );
+    const wheel = this.almanac.formatWheelOfTheYear(
+      geometry,
+      resolved.wheel,
+      resolved.signPie,
+    );
 
     return {
-      bodies,
-      lines: `${mapBoundary}${eclipticMarkup}${signBoundaries}${lines.markup}`,
+      lines: `${mapBoundary}${eclipticMarkup}${signBoundaries}${signSubdivisions}${wheel}${lines.markup}`,
       segmentsDrawn: lines.segmentsDrawn,
     };
+  }
+
+  /**
+   * Formats foreground celestial layers (aspects and body markers).
+   */
+  private formatForegroundLayers(
+    geometry: SkyGeometry,
+    resolved: ResolvedSkyfieldOptions,
+  ): string {
+    const aspects = this.ecliptic.formatAspects(geometry, resolved.aspects);
+    const bodies = this.ecliptic.formatBodies(geometry, resolved.bodies);
+
+    return `${aspects}${bodies}`;
   }
 
   /**
@@ -150,11 +171,12 @@ export class SkyfieldSvgService {
     const { inCatalog, rendered } = this.stars.select(geometry, resolved);
     const motion = this.view.computeMotion(geometry, resolved);
     const viewport = this.view.buildViewport(geometry, resolved);
-    const layers = this.formatLayers(geometry, resolved);
+    const background = this.formatBackgroundLayers(geometry, resolved);
+    const bodies = this.formatForegroundLayers(geometry, resolved);
     const svg = this.assemble({
-      bodies: layers.bodies,
+      bodies,
       geometry,
-      lines: layers.lines,
+      lines: background.lines,
       motion,
       options: resolved,
       rendered,
@@ -171,7 +193,7 @@ export class SkyfieldSvgService {
         periodSeconds: motion.periodSeconds,
         poleDistanceAboveScreen: -geometry.poleY,
         realTimeMultiple: motion.realTimeMultiple,
-        segmentsDrawn: layers.segmentsDrawn,
+        segmentsDrawn: background.segmentsDrawn,
         starsDrawn: rendered.length,
         starsInCatalog: inCatalog,
         svgLength: svg.length,

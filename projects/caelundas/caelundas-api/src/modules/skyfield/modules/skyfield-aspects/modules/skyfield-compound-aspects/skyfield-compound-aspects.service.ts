@@ -1,5 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
+import {
+  collectSubsetEdges,
+  combinations,
+  getIndexedEdge,
+  minimumVertexDegree,
+  pairKey,
+} from "./skyfield-compound-aspects.utilities";
+
 import type {
   SkyfieldAspectPlacement,
   SkyfieldBodyPlacement,
@@ -29,10 +37,12 @@ export class SkyfieldCompoundAspectsService {
   private addEdges(
     target: EdgeMap,
     edges: readonly SkyfieldAspectPlacement[] | undefined,
+    compoundSlug: string,
   ): void {
     for (const edge of edges ?? []) {
-      target.set(this.pairKey(edge.bodyA.slug, edge.bodyB.slug), {
+      target.set(pairKey(edge.bodyA.slug, edge.bodyB.slug), {
         ...edge,
+        compoundSlug,
         group: "compound",
       });
     }
@@ -45,7 +55,7 @@ export class SkyfieldCompoundAspectsService {
   ): void {
     const trines: { edges: SkyfieldAspectPlacement[]; slugs: string[] }[] = [];
 
-    for (const triple of this.combinations(bodies, 3)) {
+    for (const triple of combinations(bodies, 3)) {
       const edges = this.matchTriangle(context.index, triple, "trine");
 
       if (edges !== undefined) {
@@ -56,7 +66,11 @@ export class SkyfieldCompoundAspectsService {
     for (const [left, first] of trines.entries()) {
       for (const second of trines.slice(left + 1)) {
         if (first.slugs.every((slug) => !second.slugs.includes(slug))) {
-          this.addEdges(context.matches, [...first.edges, ...second.edges]);
+          this.addEdges(
+            context.matches,
+            [...first.edges, ...second.edges],
+            "hexagram",
+          );
         }
       }
     }
@@ -95,14 +109,14 @@ export class SkyfieldCompoundAspectsService {
     bodies: readonly SkyfieldBodyPlacement[],
     context: PatternContext,
   ): void {
-    for (const group of this.combinations(bodies, 5)) {
-      const edges = this.collectSubsetEdges(group, context.index, [
+    for (const group of combinations(bodies, 5)) {
+      const edges = collectSubsetEdges(group, context.index, [
         "quintile",
         "biquintile",
       ]);
 
-      if (edges.length >= 5 && this.minimumVertexDegree(group, edges) >= 2) {
-        this.addEdges(context.matches, edges);
+      if (edges.length >= 5 && minimumVertexDegree(group, edges) >= 2) {
+        this.addEdges(context.matches, edges, "pentagram");
       }
     }
   }
@@ -112,31 +126,35 @@ export class SkyfieldCompoundAspectsService {
     bodies: readonly SkyfieldBodyPlacement[],
     context: PatternContext,
   ): void {
+    const focalOnly = this.isFocalOnlyRequest(context);
     const wantCross = this.wants(context.wanted, [
       "compound",
       "quadruple",
       "grand_cross",
     ]);
-    const wantKite = this.wants(context.wanted, [
-      "compound",
-      "quadruple",
-      "kite",
-    ]);
+    const wantKite =
+      focalOnly ||
+      this.wants(context.wanted, ["compound", "quadruple", "kite"]);
 
     if (!wantCross && !wantKite) {
       return;
     }
 
-    for (const quad of this.combinations(bodies, 4)) {
+    for (const quadruple of combinations(bodies, 4)) {
       if (wantCross) {
         this.addEdges(
           context.matches,
-          this.matchGrandCross(quad, context.index),
+          this.matchGrandCross(quadruple, context.index),
+          "grand_cross",
         );
       }
 
       if (wantKite) {
-        this.addEdges(context.matches, this.matchKite(quad, context));
+        this.addEdges(
+          context.matches,
+          this.matchKite(quadruple, context),
+          "kite",
+        );
       }
     }
   }
@@ -155,43 +173,14 @@ export class SkyfieldCompoundAspectsService {
 
       const needed = (size * (size - 1)) / 2;
 
-      for (const group of this.combinations(bodies, size)) {
-        const edges = this.collectSubsetEdges(group, context.index, [
-          "conjunct",
-        ]);
+      for (const group of combinations(bodies, size)) {
+        const edges = collectSubsetEdges(group, context.index, ["conjunct"]);
 
         if (edges.length === needed) {
-          this.addEdges(context.matches, edges);
+          this.addEdges(context.matches, edges, "stellium");
         }
       }
     }
-  }
-
-  /** Collects matching aspect edges across all pairs inside a body subset. */
-  private collectSubsetEdges(
-    subset: readonly SkyfieldBodyPlacement[],
-    index: EdgeIndex,
-    slugs: readonly string[],
-  ): SkyfieldAspectPlacement[] {
-    const edges: SkyfieldAspectPlacement[] = [];
-
-    for (const [left, bodyA] of subset.entries()) {
-      for (const bodyB of subset.slice(left + 1)) {
-        const key = this.pairKey(bodyA.slug, bodyB.slug);
-
-        for (const aspectSlug of slugs) {
-          const hit = index.get(`${aspectSlug}|${key}`);
-
-          if (hit !== undefined) {
-            edges.push(hit);
-
-            break;
-          }
-        }
-      }
-    }
-
-    return edges;
   }
 
   /** Detects grand trines, T-squares, and yods among all 3-body combinations. */
@@ -199,27 +188,28 @@ export class SkyfieldCompoundAspectsService {
     bodies: readonly SkyfieldBodyPlacement[],
     context: PatternContext,
   ): void {
+    const focalOnly = this.isFocalOnlyRequest(context);
     const wantTrine = this.wants(context.wanted, [
       "compound",
       "triple",
       "grand_trine",
     ]);
-    const wantTSquare = this.wants(context.wanted, [
-      "compound",
-      "triple",
-      "t_square",
-    ]);
-    const wantYod = this.wants(context.wanted, ["compound", "triple", "yod"]);
+    const wantTSquare =
+      focalOnly ||
+      this.wants(context.wanted, ["compound", "triple", "t_square"]);
+    const wantYod =
+      focalOnly || this.wants(context.wanted, ["compound", "triple", "yod"]);
 
     if (!wantTrine && !wantTSquare && !wantYod) {
       return;
     }
 
-    for (const triple of this.combinations(bodies, 3)) {
+    for (const triple of combinations(bodies, 3)) {
       if (wantTrine) {
         this.addEdges(
           context.matches,
           this.matchTriangle(context.index, triple, "trine"),
+          "grand_trine",
         );
       }
 
@@ -231,6 +221,7 @@ export class SkyfieldCompoundAspectsService {
             base: "opposite",
             legs: "square",
           }),
+          "t_square",
         );
       }
 
@@ -242,46 +233,28 @@ export class SkyfieldCompoundAspectsService {
             base: "sextile",
             legs: "quincunx",
           }),
+          "yod",
         );
       }
     }
   }
 
-  /** Generates all k-element combinations of `items`. */
-  private combinations<T>(items: readonly T[], count: number): T[][] {
-    const results: T[][] = [];
-    const pick = (start: number, current: T[]): void => {
-      if (current.length === count) {
-        results.push([...current]);
+  /** Whether the user selected only `*_focal` tags without naming a specific pattern. */
+  private isFocalOnlyRequest(context: PatternContext): boolean {
+    if (context.focalFilter.size === 0) {
+      return false;
+    }
 
-        return;
-      }
-
-      const limit = items.length - (count - current.length) + 1;
-
-      for (const [offset, item] of items.slice(start, limit).entries()) {
-        current.push(item);
-        pick(start + offset + 1, current);
-        current.pop();
-      }
-    };
-
-    pick(0, []);
-
-    return results;
-  }
-
-  /** Looks up one specific aspect edge between two body slugs. */
-  private getEdge(
-    index: EdgeIndex,
-    aspectSlug: string,
-    pair: readonly [string | undefined, string | undefined],
-  ): SkyfieldAspectPlacement | undefined {
-    const [left, right] = pair;
-
-    return left === undefined || right === undefined
-      ? undefined
-      : index.get(`${aspectSlug}|${this.pairKey(left, right)}`);
+    return !this.wants(context.wanted, [
+      "compound",
+      "triple",
+      "quadruple",
+      "grand_trine",
+      "t_square",
+      "yod",
+      "grand_cross",
+      "kite",
+    ]);
   }
 
   /** Checks whether a 3-body set forms an apex pattern (T-square or Yod). */
@@ -291,12 +264,16 @@ export class SkyfieldCompoundAspectsService {
   ): SkyfieldAspectPlacement[] | undefined {
     const slugs = triple.map((body) => body.slug);
 
-    for (const [li, ri, ai] of [
+    for (const [leftIndex, rightIndex, apexIndex] of [
       [0, 1, 2],
       [0, 2, 1],
       [1, 2, 0],
     ] as const) {
-      const [left, right, apex] = [slugs[li], slugs[ri], slugs[ai]];
+      const [left, right, apex] = [
+        slugs[leftIndex],
+        slugs[rightIndex],
+        slugs[apexIndex],
+      ];
 
       if (
         context.focalFilter.size > 0 &&
@@ -306,9 +283,9 @@ export class SkyfieldCompoundAspectsService {
       }
 
       const edges = [
-        this.getEdge(context.index, context.base, [left, right]),
-        this.getEdge(context.index, context.legs, [left, apex]),
-        this.getEdge(context.index, context.legs, [right, apex]),
+        getIndexedEdge(context.index, context.base, [left, right]),
+        getIndexedEdge(context.index, context.legs, [left, apex]),
+        getIndexedEdge(context.index, context.legs, [right, apex]),
       ].filter((edge): edge is SkyfieldAspectPlacement => edge !== undefined);
 
       if (edges.length === 3) {
@@ -321,29 +298,29 @@ export class SkyfieldCompoundAspectsService {
 
   /** Checks whether 4 bodies form a Grand Cross (2 oppositions + 4 squares). */
   private matchGrandCross(
-    quad: readonly SkyfieldBodyPlacement[],
+    quadruple: readonly SkyfieldBodyPlacement[],
     index: EdgeIndex,
   ): SkyfieldAspectPlacement[] | undefined {
-    const slugs = quad.map((body) => body.slug);
+    const slugs = quadruple.map((body) => body.slug);
 
-    for (const [index_, index__, index___, l] of [
+    for (const [first, second, third, fourth] of [
       [0, 1, 2, 3],
       [0, 2, 1, 3],
       [0, 3, 1, 2],
     ] as const) {
       const [a, b, c, d] = [
-        slugs[index_],
-        slugs[index__],
-        slugs[index___],
-        slugs[l],
+        slugs[first],
+        slugs[second],
+        slugs[third],
+        slugs[fourth],
       ];
       const edges = [
-        this.getEdge(index, "opposite", [a, b]),
-        this.getEdge(index, "opposite", [c, d]),
-        this.getEdge(index, "square", [a, c]),
-        this.getEdge(index, "square", [a, d]),
-        this.getEdge(index, "square", [b, c]),
-        this.getEdge(index, "square", [b, d]),
+        getIndexedEdge(index, "opposite", [a, b]),
+        getIndexedEdge(index, "opposite", [c, d]),
+        getIndexedEdge(index, "square", [a, c]),
+        getIndexedEdge(index, "square", [a, d]),
+        getIndexedEdge(index, "square", [b, c]),
+        getIndexedEdge(index, "square", [b, d]),
       ].filter((edge): edge is SkyfieldAspectPlacement => edge !== undefined);
 
       if (edges.length === 6) {
@@ -356,10 +333,10 @@ export class SkyfieldCompoundAspectsService {
 
   /** Checks whether 4 bodies form a Kite (Grand Trine + focal body opposite one, sextile two). */
   private matchKite(
-    quad: readonly SkyfieldBodyPlacement[],
+    quadruple: readonly SkyfieldBodyPlacement[],
     context: PatternContext,
   ): SkyfieldAspectPlacement[] | undefined {
-    for (const [focalIndex, focal] of quad.entries()) {
+    for (const [focalIndex, focal] of quadruple.entries()) {
       if (
         context.focalFilter.size > 0 &&
         !context.focalFilter.has(focal.slug)
@@ -367,7 +344,7 @@ export class SkyfieldCompoundAspectsService {
         continue;
       }
 
-      const others = quad.filter((_, index) => index !== focalIndex);
+      const others = quadruple.filter((_, index) => index !== focalIndex);
       const trine = this.matchTriangle(context.index, others, "trine");
       const tail =
         trine === undefined
@@ -390,12 +367,14 @@ export class SkyfieldCompoundAspectsService {
   ): SkyfieldAspectPlacement[] | undefined {
     const slugs = trine.map((body) => body.slug);
 
-    for (const [oppIndex, oppSlug] of slugs.entries()) {
-      const [wingA, wingB] = slugs.filter((_, index_) => index_ !== oppIndex);
+    for (const [oppositeIndex, oppositeSlug] of slugs.entries()) {
+      const [wingA, wingB] = slugs.filter(
+        (_, index_) => index_ !== oppositeIndex,
+      );
       const edges = [
-        this.getEdge(index, "opposite", [focalSlug, oppSlug]),
-        this.getEdge(index, "sextile", [focalSlug, wingA]),
-        this.getEdge(index, "sextile", [focalSlug, wingB]),
+        getIndexedEdge(index, "opposite", [focalSlug, oppositeSlug]),
+        getIndexedEdge(index, "sextile", [focalSlug, wingA]),
+        getIndexedEdge(index, "sextile", [focalSlug, wingB]),
       ].filter((edge): edge is SkyfieldAspectPlacement => edge !== undefined);
 
       if (edges.length === 3) {
@@ -414,32 +393,12 @@ export class SkyfieldCompoundAspectsService {
   ): SkyfieldAspectPlacement[] | undefined {
     const [a, b, c] = triple.map((body) => body.slug);
     const edges = [
-      this.getEdge(index, aspectSlug, [a, b]),
-      this.getEdge(index, aspectSlug, [b, c]),
-      this.getEdge(index, aspectSlug, [a, c]),
+      getIndexedEdge(index, aspectSlug, [a, b]),
+      getIndexedEdge(index, aspectSlug, [b, c]),
+      getIndexedEdge(index, aspectSlug, [a, c]),
     ].filter((edge): edge is SkyfieldAspectPlacement => edge !== undefined);
 
     return edges.length === 3 ? edges : undefined;
-  }
-
-  /** Computes the minimum vertex degree among `group` for `edges`. */
-  private minimumVertexDegree(
-    group: readonly SkyfieldBodyPlacement[],
-    edges: readonly SkyfieldAspectPlacement[],
-  ): number {
-    const counts = new Map<string, number>(group.map((body) => [body.slug, 0]));
-
-    for (const edge of edges) {
-      counts.set(edge.bodyA.slug, (counts.get(edge.bodyA.slug) ?? 0) + 1);
-      counts.set(edge.bodyB.slug, (counts.get(edge.bodyB.slug) ?? 0) + 1);
-    }
-
-    return Math.min(...counts.values());
-  }
-
-  /** Canonical order-independent pair key for two body slugs. */
-  private pairKey(slugA: string, slugB: string): string {
-    return slugA < slugB ? `${slugA}|${slugB}` : `${slugB}|${slugA}`;
   }
 
   /** Extracts optional focal-body slugs from `*_focal` filter tags. */

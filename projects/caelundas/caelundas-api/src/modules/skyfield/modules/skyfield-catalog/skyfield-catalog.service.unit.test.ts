@@ -7,9 +7,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
 import { SkyfieldCompoundAspectsService } from "../skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
 import { SkyfieldAspectsService } from "../skyfield-aspects/skyfield-aspects.service";
+import { SkyfieldBodiesService } from "../skyfield-bodies/skyfield-bodies.service";
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
+import { SkyfieldAlmanacService } from "../skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service";
 import { SkyfieldEclipticService } from "../skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "../skyfield-svg/modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "../skyfield-svg/modules/skyfield-options/skyfield-options.service";
@@ -92,7 +94,9 @@ const repositories = [
 ];
 
 const PROVIDERS = [
+  SkyfieldAlmanacService,
   SkyfieldAspectsService,
+  SkyfieldBodiesService,
   SkyfieldCompoundAspectsService,
   SkyfieldColorsService,
   SkyfieldEclipticService,
@@ -166,9 +170,9 @@ describe(SkyfieldCatalogService, () => {
   it("builds a sky from the loaded catalog", () => {
     expect.hasAssertions();
 
-    expect(service.build({ height: 600, width: 800 }).svg).toContain(
-      'viewBox="0 0 832 640"',
-    );
+    const built = service.build({ height: 600, width: 800 });
+
+    expect(built.svg).toContain('viewBox="0 0 832 640"');
   });
 
   it("refuses input the builder cannot draw", () => {
@@ -220,7 +224,7 @@ describe(SkyfieldCatalogService, () => {
     expect(service.build({ height: 64, width: 8192 })).toBe(kept);
   });
 
-  it("hides stars when showStars is false and draws active aspects with angles", () => {
+  it("hides stars when showStars is false and draws active aspects, wheel of the year, and subdivisions", () => {
     expect.hasAssertions();
 
     const built = service.build({
@@ -242,13 +246,16 @@ describe(SkyfieldCatalogService, () => {
       bodies: ["sun", "moon", "unknown"],
       fullDome: true,
       height: 700,
-      signs: ["aries"],
+      signs: ["aries", "decans", "halves"],
       time: new Date("2026-12-17T12:00:00Z"),
+      wheel: ["quarters", "eighths", "autumn"],
       width: 1100,
     });
 
     expect(filtered.bodies).toHaveLength(2);
     expect(filtered.svg).toContain('data-sign="aries"');
+    expect(filtered.svg).toContain('data-layer="sign-subdivisions"');
+    expect(filtered.svg).toContain('data-layer="wheel-of-the-year"');
 
     const singleBody = service.build({
       aspects: ["major"],

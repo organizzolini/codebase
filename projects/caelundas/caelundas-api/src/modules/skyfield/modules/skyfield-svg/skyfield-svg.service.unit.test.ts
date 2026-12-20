@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
 
+import { SkyfieldAlmanacService } from "./modules/skyfield-almanac/skyfield-almanac.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-options/skyfield-options.service";
@@ -90,6 +91,7 @@ describe(SkyfieldSvgService, () => {
   let service: SkyfieldSvgService;
 
   const providers = [
+    SkyfieldAlmanacService,
     SkyfieldColorsService,
     SkyfieldEclipticService,
     SkyfieldLinesService,

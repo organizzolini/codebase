@@ -77,7 +77,11 @@
     "spell-check": {},
     "start": {
       "continuous": true,
-      "dependsOn": ["caelundas-db:start", "prepare-local-env"],
+      "dependsOn": [
+        "caelundas-cli:download-ephemeris",
+        "caelundas-db:start",
+        "prepare-local-env"
+      ],
       "description": "Start the CaelundasApi GraphQL API",
       "executor": "nx:run-commands",
       "options": {
@@ -95,7 +99,9 @@
     "type-coverage": {},
     "typecheck": {},
     "typecheck-code": {},
-    "vitest": {},
+    "vitest": {
+      "dependsOn": ["caelundas-cli:download-ephemeris"]
+    },
     "yaml-lint": {}
   }
 }
