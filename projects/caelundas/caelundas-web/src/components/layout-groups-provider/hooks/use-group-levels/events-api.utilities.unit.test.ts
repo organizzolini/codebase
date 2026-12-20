@@ -8,26 +8,24 @@ import {
   filterGroup,
   tagRule,
 } from "../../../../../testing/event-filters";
-import { DatasetDocument } from "../../../../graphql/generated/operations";
+import { TagsDocument } from "../../../../graphql/generated/operations";
 import { FILTER_OPERATORS } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
-import { DEFAULT_CAELUNDAS_API_URL, PAGES_CACHE } from "./events-api.constants";
 import {
+  CALENDAR_EVENTS_CACHE,
+  DEFAULT_CAELUNDAS_API_URL,
+} from "./events-api.constants";
+import {
+  describeDataset,
   findEventPage,
   getSelectedColumnIds,
   queryApi,
   toEventFilterInput,
   toEventGroupingInput,
   toEventSelectInput,
-  toView,
-  withDateRule,
 } from "./events-api.utilities";
 
-import type {
-  EventFilterGroupInput,
-  EventFilterRuleInput,
-  FilterOperator,
-} from "../../../../graphql/generated/operations";
+import type { FilterOperator } from "../../../../graphql/generated/operations";
 
 // A record over the generated type: the API's enum gaining or losing a member
 // fails to compile here until the list is brought up to date.
@@ -64,10 +62,10 @@ describe("events api", () => {
     it("calls the local default address when the build variable is empty", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { dataset: null } });
+      const stub = answer({ data: { tags: [] } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await queryApi(DatasetDocument, {});
+      await queryApi(TagsDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
@@ -78,10 +76,10 @@ describe("events api", () => {
     it("calls the address the build variable gives", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { dataset: null } });
+      const stub = answer({ data: { tags: [] } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "https://api.example.test/graphql");
 
-      await queryApi(DatasetDocument, {});
+      await queryApi(TagsDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         "https://api.example.test/graphql",
@@ -92,13 +90,11 @@ describe("events api", () => {
     it("posts the printed document to the API and returns its data", async () => {
       expect.hasAssertions();
 
-      const data = {
-        dataset: { count: 1, end: "b", start: "a", timezone: "UTC" },
-      };
+      const data = { tags: [] };
       const stub = answer({ data });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await expect(queryApi(DatasetDocument, {})).resolves.toStrictEqual(data);
+      await expect(queryApi(TagsDocument, {})).resolves.toStrictEqual(data);
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
         expect.objectContaining({ method: "POST" }),
@@ -110,7 +106,7 @@ describe("events api", () => {
 
       answer({ errors: [{ message: "no window" }] });
 
-      await expect(queryApi(DatasetDocument, {})).rejects.toThrow("no window");
+      await expect(queryApi(TagsDocument, {})).rejects.toThrow("no window");
     });
 
     describe("the page cache", () => {
@@ -124,22 +120,107 @@ describe("events api", () => {
           page: { limit: 10, page: 1 },
         };
         const failing = findEventPage(query);
-        const [key] = [...PAGES_CACHE.keys()];
+        const [key] = [...CALENDAR_EVENTS_CACHE.keys()];
         const later = Promise.resolve({
           eventPage: {
-            groups: [],
-            nodes: [],
-            pageInfo: { count: 1, limit: 10, page: 1 },
-            totalCount: 0,
+            events: [],
+            page: { count: 1, limit: 10, page: 1, total: 0 },
+          },
+          groupPage: null,
+          timezone: "UTC",
+          values: [],
+        });
+
+        CALENDAR_EVENTS_CACHE.set(key ?? "", later);
+
+        await expect(failing).rejects.toThrow("no page");
+        expect(CALENDAR_EVENTS_CACHE.get(key ?? "")).toBe(later);
+
+        CALENDAR_EVENTS_CACHE.clear();
+      });
+
+      it("throws when calendarEvents returns no eventPage for a page read", async () => {
+        expect.hasAssertions();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [],
+            },
           },
         });
 
-        PAGES_CACHE.set(key ?? "", later);
+        await expect(
+          findEventPage({
+            days: ["2026-01-01", "2026-01-31"],
+            page: { limit: 10, page: 1 },
+          }),
+        ).rejects.toThrow("Missing eventPage in calendarEvents response.");
+      });
 
-        await expect(failing).rejects.toThrow("no page");
-        expect(PAGES_CACHE.get(key ?? "")).toBe(later);
+      it("returns null from describeDataset when metrics are null or empty", async () => {
+        expect.hasAssertions();
 
-        PAGES_CACHE.clear();
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: null },
+                { metric: "first-start", previous: null, value: null },
+                { metric: "last-start", previous: null, value: null },
+                { metric: "other", previous: null, value: 1 },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: 1 },
+                { metric: "first-start", previous: null, value: null },
+                { metric: "last-start", previous: null, value: 10 },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
+
+        answer({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [
+                { metric: "events", previous: null, value: 1 },
+                { metric: "first-start", previous: null, value: 10 },
+                { metric: "last-start", previous: null, value: null },
+              ],
+            },
+          },
+        });
+
+        await expect(describeDataset()).resolves.toBeNull();
+
+        CALENDAR_EVENTS_CACHE.clear();
       });
     });
   });
@@ -168,7 +249,7 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "and",
-            tagRule("body", "has_any_of", ["planet", "asteroid"]),
+            tagRule("body", "has_any_of", ["body_planet", "body_asteroid"]),
           ),
         ),
       ).toStrictEqual({
@@ -176,8 +257,8 @@ describe("events api", () => {
         rules: [
           {
             filterOperator: "HAS_ANY_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-planet", "tag-asteroid"],
+            path: ["tag:body"],
+            values: ["body_planet", "body_asteroid"],
           },
         ],
       });
@@ -188,7 +269,7 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "or",
-            tagRule("body", "is_any_of", ["mars"]),
+            tagRule("body", "is_any_of", ["body_planet_mars"]),
             fieldRule("hour", "between", [22, 23]),
             fieldRule("duration-minutes", "gt", 90),
             fieldRule("text", "contains", "ingress"),
@@ -199,8 +280,8 @@ describe("events api", () => {
         rules: [
           {
             filterOperator: "IS_ANY_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-mars"],
+            path: ["tag:body"],
+            values: ["body_planet_mars"],
           },
           { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
           { filterOperator: "GT", path: ["duration-minutes"], values: ["90"] },
@@ -214,9 +295,12 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "and",
-            filterGroup("or", tagRule("body", "is_any_of", ["sun"])),
+            filterGroup(
+              "or",
+              tagRule("body", "is_any_of", ["body_luminary_sun"]),
+            ),
             {
-              ...tagRule("aspect", "is_any_of", ["simple"]),
+              ...tagRule("aspect", "is_any_of", ["aspect_simple"]),
               negated: true,
             },
           ),
@@ -229,8 +313,8 @@ describe("events api", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tag:tag-body"],
-                values: ["tag-sun"],
+                path: ["tag:body"],
+                values: ["body_luminary_sun"],
               },
             ],
           },
@@ -239,8 +323,8 @@ describe("events api", () => {
           {
             filterOperator: "IS_ANY_OF",
             negated: true,
-            path: ["tag:tag-aspect"],
-            values: ["tag-simple"],
+            path: ["tag:aspect"],
+            values: ["aspect_simple"],
           },
         ],
       });
@@ -249,13 +333,13 @@ describe("events api", () => {
     it("leaves out the rules that are not finished, and the groups they empty", () => {
       const unfinished = filterGroup(
         "and",
-        fieldRule("tag:tag-body", "", ["tag-mars"]),
-        fieldRule("tag:tag-body", "bogus", ["tag-mars"]),
-        fieldRule("tag:tag-body", "constructor", ["tag-mars"]),
-        fieldRule("tag:tag-body", "__proto__", ["tag-mars"]),
-        fieldRule("tag:tag-body", "is_any_of", []),
-        fieldRule("tag:tag-body", "is_any_of", undefined),
-        fieldRule("tag:tag-body", "is_any_of", [null]),
+        fieldRule("tag:body", "", ["body_planet_mars"]),
+        fieldRule("tag:body", "bogus", ["body_planet_mars"]),
+        fieldRule("tag:body", "constructor", ["body_planet_mars"]),
+        fieldRule("tag:body", "__proto__", ["body_planet_mars"]),
+        fieldRule("tag:body", "is_any_of", []),
+        fieldRule("tag:body", "is_any_of", undefined),
+        fieldRule("tag:body", "is_any_of", [null]),
         fieldRule("hour", "between", [22, null]),
         fieldRule("text", "contains", ""),
         filterGroup("or"),
@@ -266,8 +350,8 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "or",
-            fieldRule("tag:tag-body", "is_any_of", []),
-            tagRule("body", "is_any_of", ["saturn"]),
+            fieldRule("tag:body", "is_any_of", []),
+            tagRule("body", "is_any_of", ["body_planet_saturn"]),
           ),
         ),
       ).toStrictEqual({
@@ -275,8 +359,8 @@ describe("events api", () => {
         rules: [
           {
             filterOperator: "IS_ANY_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-saturn"],
+            path: ["tag:body"],
+            values: ["body_planet_saturn"],
           },
         ],
       });
@@ -284,14 +368,16 @@ describe("events api", () => {
 
     it("writes a lone rule as a group of one", () => {
       expect(
-        toEventFilterInput(tagRule("body", "is_none_of", ["moon"])),
+        toEventFilterInput(
+          tagRule("body", "is_none_of", ["body_luminary_moon"]),
+        ),
       ).toStrictEqual({
         combinator: "AND",
         rules: [
           {
             filterOperator: "IS_NONE_OF",
-            path: ["tag:tag-body"],
-            values: ["tag-moon"],
+            path: ["tag:body"],
+            values: ["body_luminary_moon"],
           },
         ],
       });
@@ -302,7 +388,10 @@ describe("events api", () => {
         toEventFilterInput(
           filterGroup(
             "or",
-            filterGroup("and", tagRule("body", "is_any_of", ["sun"])),
+            filterGroup(
+              "and",
+              tagRule("body", "is_any_of", ["body_luminary_sun"]),
+            ),
           ),
         ),
       ).toStrictEqual({
@@ -313,72 +402,12 @@ describe("events api", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tag:tag-body"],
-                values: ["tag-sun"],
+                path: ["tag:body"],
+                values: ["body_luminary_sun"],
               },
             ],
           },
         ],
-      });
-    });
-  });
-
-  describe(withDateRule, () => {
-    const DAYS: [string, string] = ["2026-12-01", "2026-12-31"];
-    const DATE: EventFilterRuleInput = {
-      filterOperator: "BETWEEN",
-      path: ["date"],
-      values: [...DAYS],
-    };
-
-    it("leads a filter's rules with the layout's days, or stands alone without one", () => {
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-
-      expect(withDateRule(null, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-      expect(
-        withDateRule({ combinator: "AND", rules: [hour] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, hour] });
-    });
-
-    it("keeps no date rule of the link's own, which would narrow the events below the range the page shows", () => {
-      const link: EventFilterRuleInput = {
-        filterOperator: "BETWEEN",
-        path: ["date"],
-        values: ["2026-12-01", "2026-12-15"],
-      };
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-
-      expect(
-        withDateRule({ combinator: "AND", rules: [link, hour] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, hour] });
-      expect(
-        withDateRule({ combinator: "AND", rules: [link] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE] });
-    });
-
-    it("nests an OR beneath the AND that holds the days", () => {
-      const hour: EventFilterRuleInput = {
-        filterOperator: "EQ",
-        path: ["hour"],
-        values: ["5"],
-      };
-      const or: EventFilterGroupInput = { combinator: "OR", rules: [hour] };
-
-      expect(withDateRule(or, DAYS)).toStrictEqual({
-        combinator: "AND",
-        groups: [or],
-        rules: [DATE],
       });
     });
   });
@@ -443,209 +472,6 @@ describe("events api", () => {
         expect(toEventSelectInput(["name", "tag:body"], true)).toStrictEqual({
           columns: ["name"],
         });
-      });
-    });
-  });
-
-  describe(toView, () => {
-    it("reads a view the API answered as the builder's tree, rules first then groups", () => {
-      const view = toView({
-        description: "Planets and signs.",
-        filter: {
-          combinator: "OR",
-          groups: [
-            {
-              combinator: "AND",
-              groups: null,
-              rules: [
-                {
-                  negated: true,
-                  operator: "is_none_of",
-                  path: ["tag:tag-body"],
-                  values: ["tag-moon"],
-                },
-              ],
-            },
-          ],
-          rules: [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: ["tag:tag-aspect"],
-              values: ["tag-ingress"],
-            },
-          ],
-        },
-        id: "planet-sign-events",
-        name: "Planet-sign events",
-      });
-
-      expect(view).toStrictEqual({
-        description: "Planets and signs.",
-        filter: {
-          combinator: "or",
-          id: "planet-sign-events-0",
-          rules: [
-            {
-              id: "planet-sign-events-0-0",
-              operator: "is_any_of",
-              path: ["tag:tag-aspect"],
-              type: "rule",
-              value: ["tag-ingress"],
-            },
-            {
-              combinator: "and",
-              id: "planet-sign-events-0-1",
-              rules: [
-                {
-                  id: "planet-sign-events-0-1-0",
-                  negated: true,
-                  operator: "is_none_of",
-                  path: ["tag:tag-body"],
-                  type: "rule",
-                  value: ["tag-moon"],
-                },
-              ],
-              type: "group",
-            },
-          ],
-          type: "group",
-        },
-        id: "planet-sign-events",
-        name: "Planet-sign events",
-      });
-    });
-
-    it("writes back to the input it was read from", () => {
-      const filter = {
-        combinator: "AND" as const,
-        rules: [
-          {
-            negated: false,
-            operator: "is_any_of",
-            path: ["tag:tag-aspect"],
-            values: ["tag-ingress"],
-          },
-        ],
-      };
-
-      expect(
-        toEventFilterInput(
-          toView({
-            description: "",
-            filter: { ...filter, groups: null },
-            id: "any",
-            name: "Any",
-          }).filter,
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["tag:tag-aspect"],
-            values: ["tag-ingress"],
-          },
-        ],
-      });
-    });
-
-    it("reads a rule with no values as one with none to pick from", () => {
-      const { filter } = toView({
-        description: "",
-        filter: {
-          combinator: "AND",
-          groups: null,
-          rules: [
-            { negated: null, operator: "eq", path: ["text"], values: null },
-          ],
-        },
-        id: "empty",
-        name: "Empty",
-      });
-
-      expect(filter.rules).toStrictEqual([
-        {
-          id: "empty-0-0",
-          operator: "eq",
-          path: ["text"],
-          type: "rule",
-          value: [],
-        },
-      ]);
-    });
-
-    it("reads a group that holds only nested groups", () => {
-      const { filter } = toView({
-        description: "",
-        filter: {
-          combinator: "OR",
-          groups: [
-            {
-              combinator: "AND",
-              groups: null,
-              rules: [
-                {
-                  negated: false,
-                  operator: "is_any_of",
-                  path: ["tag:tag-aspect"],
-                  values: ["tag-ingress"],
-                },
-              ],
-            },
-          ],
-          rules: null,
-        },
-        id: "nested",
-        name: "Nested",
-      });
-
-      expect(filter.rules).toHaveLength(1);
-      expect(filter.rules[0]).toMatchObject({
-        id: "nested-0-0",
-        type: "group",
-      });
-    });
-  });
-
-  describe(withDateRule, () => {
-    const DATE = {
-      filterOperator: "BETWEEN",
-      path: ["date"],
-      values: ["2026-03-01", "2026-03-31"],
-    };
-    const DAYS = ["2026-03-01", "2026-03-31"] as const;
-
-    it("is the date rule alone when there is no filter", () => {
-      expect(withDateRule(null, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-    });
-
-    it("puts the date rule first among an AND's rules, and adds one to an AND with none", () => {
-      const rule: EventFilterRuleInput = {
-        filterOperator: "IS_ANY_OF",
-        path: ["tag:body"],
-        values: ["tag-sun"],
-      };
-
-      expect(
-        withDateRule({ combinator: "AND", rules: [rule] }, DAYS),
-      ).toStrictEqual({ combinator: "AND", rules: [DATE, rule] });
-      expect(withDateRule({ combinator: "AND" }, DAYS)).toStrictEqual({
-        combinator: "AND",
-        rules: [DATE],
-      });
-    });
-
-    it("nests an OR under an AND that holds the date rule", () => {
-      const filter: EventFilterGroupInput = { combinator: "OR", rules: [] };
-
-      expect(withDateRule(filter, DAYS)).toStrictEqual({
-        combinator: "AND",
-        groups: [filter],
-        rules: [DATE],
       });
     });
   });

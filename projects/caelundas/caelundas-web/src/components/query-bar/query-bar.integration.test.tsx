@@ -151,13 +151,13 @@ describe("folding the query strips", () => {
     await within(sort).findByRole("button", { name: /Tag order options/u });
 
     forgetCachedReads();
-    const loads = api.requests.eventPages.length;
+    const loads = api.requests.calendarEvents.length;
 
     await foldFrom(sort, "Tag order options");
     await within(sort).findByRole("button", { name: /1 Facet,/u });
 
     expect(readLink()["fold"]).toBe("sort");
-    expect(api.requests.eventPages).toHaveLength(loads);
+    expect(api.requests.calendarEvents).toHaveLength(loads);
 
     const filters = await findStrip("filter-strip");
     const [facet] = await within(filters).findAllByRole(
@@ -172,7 +172,7 @@ describe("folding the query strips", () => {
       expect(readLink()["fold"]).toBe("sort,filter");
     });
 
-    expect(api.requests.eventPages).toHaveLength(loads);
+    expect(api.requests.calendarEvents).toHaveLength(loads);
   });
 
   it("folds the metrics' Select strip in the Charts and the Totals", async () => {

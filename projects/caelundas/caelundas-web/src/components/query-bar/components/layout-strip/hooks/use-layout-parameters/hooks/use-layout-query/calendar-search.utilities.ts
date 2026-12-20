@@ -6,7 +6,6 @@ import {
   EVENT_COUNT_NOUNS,
 } from "../../../../../filter-strip/hooks/use-filter-query/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import { OPTION_DEPTH } from "../../../../../filter-strip/hooks/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader.constants";
 import {
   ALL_TAGS_FIELD,
   DERIVED_GROUPS,
@@ -23,11 +22,11 @@ import {
 } from "./calendar-search.schemas";
 
 import type {
-  EventGroupLevelInput,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../../../../../graphql/generated/operations";
 import type {
+  EventGroupLevelInput,
   OfferedValue,
   TagMenuFlag,
 } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
@@ -86,7 +85,7 @@ export function createEventGroupFields(
       levels: levels.map((names) => [...new Set(names)]),
       menus: toMenus(facet),
       nodes: listGroupNodes(facet.values),
-      options: createTagOptions(facet, listOfferedValues(facet.values)),
+      options: createTagOptions(listOfferedValues(facet.values)),
       values: facet.values,
     });
   }
@@ -105,26 +104,12 @@ export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
 }
 
 /**
- * Lists a root's offered tags as options in tree order, labeled by name, or by path where two tags share a name.
+ * Lists a root's offered tags as options in tree order, each labeled as the API answers it.
  */
 export function createTagOptions(
-  facet: FacetFieldsFragment,
   offered: readonly OfferedValue[],
 ): EventFilterOption[] {
   const options: EventFilterOption[] = [];
-  // The tag first seen under each name: another tag with that name, not the same tag listed under a second parent, makes the name ambiguous.
-  const seen = new Map<string, string>();
-  const shared = new Set<string>();
-
-  for (const value of facet.values) {
-    const first = seen.get(value.name) ?? value.id;
-
-    if (first !== value.id) {
-      shared.add(value.name);
-    }
-
-    seen.set(value.name, first);
-  }
 
   for (const { folder, value } of offered) {
     // Written here rather than through a function, which would be one more
@@ -141,10 +126,10 @@ export function createTagOptions(
       icon: createElement(TagLead, {
         icon: value.icon ?? undefined,
         id: value.id,
-        label: value.name,
+        label: value.path,
       }),
       keywords: [value.name, value.path],
-      label: shared.has(value.name) ? value.path : value.name,
+      label: value.name,
       value: value.id,
     });
   }
@@ -189,25 +174,20 @@ export function getCalendarReloadKey(
 }
 
 /**
- * The grouping every view starts with when the link names none: the tag roots, then each depth of tags beneath them.
+ * The grouping every view starts with when the link names none: the groupable tag roots, then each depth beneath them.
  */
 export function getDefaultGrouping(
   fields: readonly EventGroupField[],
 ): readonly EventGroupLevelInput[] {
   const roots: string[] = [];
-  // The tags at each depth beneath a root, across every root; depth 1 first.
-  const beneath: string[][] = [];
+  // The groupable tags at each depth beneath a root, across every root; depth 1 first.
+  const beneath: (Set<string> | undefined)[] = [];
 
   // Loops rather than filter callbacks keep the call stacks shallow.
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (field.id.startsWith(TAG_FIELD_PREFIX) && field.menus.isGroupable) {
       roots.push(field.id.slice(TAG_FIELD_PREFIX.length));
-
-      for (const option of field.options) {
-        const depth = readOptionDepth(option.data);
-
-        beneath[depth] = [...(beneath[depth] ?? []), option.value];
-      }
+      collectGroupableBeneath(field.values, beneath);
     }
   }
 
@@ -215,15 +195,10 @@ export function getDefaultGrouping(
     return [];
   }
 
-  const grouping: EventGroupLevelInput[] = [
+  return [
     { field: ALL_TAGS_FIELD, tags: roots },
+    ...buildBeneathLevels(beneath),
   ];
-
-  for (const [index, tags] of beneath.entries()) {
-    grouping.push({ depth: index + 1, field: ALL_TAGS_FIELD, tags });
-  }
-
-  return grouping;
 }
 
 /**
@@ -306,6 +281,47 @@ export function validateCalendarSearch(
 // 🔏 Private Functions
 
 /**
+ * Turns non-empty depth tag sets into grouping levels, 1-indexed by depth.
+ */
+function buildBeneathLevels(
+  beneath: readonly (Set<string> | undefined)[],
+): EventGroupLevelInput[] {
+  const levels: EventGroupLevelInput[] = [];
+
+  for (const [index, tags] of beneath.entries()) {
+    if (tags !== undefined && tags.size > 0) {
+      levels.push({
+        depth: index + 1,
+        field: ALL_TAGS_FIELD,
+        tags: [...tags],
+      });
+    }
+  }
+
+  return levels;
+}
+
+/**
+ * Adds a root's groupable tags into the depth-indexed sets beneath it.
+ */
+function collectGroupableBeneath(
+  values: readonly FacetValueFieldsFragment[],
+  beneath: (Set<string> | undefined)[],
+): void {
+  for (const value of values) {
+    if (!value.isGroupable) {
+      continue;
+    }
+
+    const index = value.depth - 1;
+    const level = beneath[index] ?? new Set<string>();
+
+    level.add(value.id);
+    beneath[index] = level;
+  }
+}
+
+/**
  * The edge, period label and icon of a derived root; one with no period has no edge.
  */
 function findDerivedRoot(
@@ -377,7 +393,7 @@ function listGroupNodes(
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
-          label: value.name,
+          label: value.path,
         }),
         id: value.id,
         name: value.name,
@@ -389,13 +405,6 @@ function listGroupNodes(
   }
 
   return nodes;
-}
-
-/**
- * How deep an option sits beneath its root: none when its data names no depth.
- */
-function readOptionDepth(data: unknown): number {
-  return OPTION_DEPTH.safeParse(data).data?.depth ?? 0;
 }
 
 /**

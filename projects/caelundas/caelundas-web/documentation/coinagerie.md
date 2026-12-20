@@ -35,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **brightness**: Glyph for the maximum brightness event, keyed by a bright emoji and drawn from maximum-brightness-icon.svg.
 - **butterfly**: Emoji-keyed icon image, butterfly-icon.png, the calendar shows for one of its event label symbols.
 - **cancer**: Zodiac sign whose ingress event, such as event-sun-ingress-cancer, the filter tests and collections reference by id.
+- **capacity**: Maximum number of batched calendar-event read promises retained in the in-memory LRU cache.
 - **capricorn**: Zodiac sign whose glyph maps to capricorn-icon.svg, which the calendar icon utilities test checks by name.
 - **cardinal**: Modality value for a zodiac sign, one of cardinal, fixed or mutable, offered as a filter value.
 - **cartesian**:
@@ -57,10 +58,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decan**: Ten-degree third of a zodiac sign, numbered and drawn with the decan digit keycap in calendar glyphs.
 - **decile**: Aspect of 36 degrees, one tenth of the circle, drawn with its own decile-36 icon image in calendar glyphs.
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
-- **deepen**:
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **dignity**:
-- **dimension**:
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
@@ -144,7 +143,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own PNG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
 - **older**: Names a shared link written before a rename, whose rule the Group facet still reads and rewrites on the next grouping change.
-- **omission**: Tags of a view that its kept events must not carry, ANDed beside the view's own tags, as the `omit` field of a view in view-strip.constants.ts sets them.
 - **openable**: Names the levels a time label's menu can open, listed in the `OPENABLE_LEVELS` constant of use-time-label-levels.constants.ts.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.
@@ -192,7 +190,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sesquiquadrate**:
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
 - **sextuple**: Stellium label for six bodies clustered together, mapped to its own PNG icon in the glyph set.
-- **shallower**:
 - **sizer**:
 - **sky**: The night-sky backdrop behind the calendar, also the old spelling of the skyfield link keys, which links still read.
 - **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top, skyfield.lat and skyfield.lon.
@@ -223,6 +220,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **under**:
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
 - **unoffered**:
+- **untyped**: GraphQL AST argument evaluation via `valueFromASTUntyped` in the mocked API handler.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **venusian**: Marker tag of Venus's synodic cycle, drawn with the Venus glyph.
 - **verb**: The word a Start or End row's description uses for its event time, starts or ends.

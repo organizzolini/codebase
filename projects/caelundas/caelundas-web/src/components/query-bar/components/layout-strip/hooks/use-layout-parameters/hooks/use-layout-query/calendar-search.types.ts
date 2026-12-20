@@ -1,4 +1,4 @@
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { SkyfieldParameters } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 import type { EventFilterQuery } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";

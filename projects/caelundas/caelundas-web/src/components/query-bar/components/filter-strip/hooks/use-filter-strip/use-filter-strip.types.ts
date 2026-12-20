@@ -6,7 +6,6 @@ import type {
   QueryStripModel,
   StripFold,
 } from "../../../query-strip/query-strip.types";
-import type { ResolvedView } from "../../../view-strip/view-strip.types";
 import type { FilterDateRange } from "../../filter-strip.types";
 import type { EventFilterQuery } from "../use-filter-query/event-filters.types";
 
@@ -28,10 +27,6 @@ export interface UseFilterStripOptions {
    */
   fold?: StripFold | undefined;
   layout: LayoutName;
-  /**
-   * The views, whose default one stands for a link naming no filter when no effective filter is given.
-   */
-  views?: readonly ResolvedView[] | undefined;
 }
 
 /**

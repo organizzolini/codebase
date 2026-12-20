@@ -13,7 +13,7 @@ import {
 // runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify([{ field: "tag:tag-body" }]));
+const GROUP = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
 const API = { api: { compareOnlyGroups: true, groupsLikeMetrics: true } };
 
 /**
@@ -111,21 +111,42 @@ describe("compare-only groups", () => {
     );
 
     await waitFor(() => {
-      expect(readServedApi().requests.groupPages.length).toBeGreaterThan(0);
+      expect(readServedApi().requests.calendarEvents.length).toBeGreaterThan(0);
     }, BUILDER_WAIT);
 
-    expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
-      compareToPrevious: false,
-    });
+    // Date-grouped reads send only the current period (no shifted previous-period companion call).
+    const beforeNavigation = readServedApi().requests.calendarEvents.length;
+
+    expect(
+      readServedApi().requests.calendarEvents.filter(
+        (call) =>
+          Array.isArray(call.filtering) &&
+          call.filtering.some(
+            (item) =>
+              item.field === "date" &&
+              (item.values?.[0] ?? "2026-03-01") < "2026-03-01",
+          ),
+      ),
+    ).toHaveLength(0);
 
     await navigateCalendarRoute(
       `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select.metrics=events`,
     );
 
     await waitFor(() => {
-      expect(readServedApi().requests.groupPages.at(-1)?.extras).toMatchObject({
-        compareToPrevious: true,
-      });
+      expect(
+        readServedApi()
+          .requests.calendarEvents.slice(beforeNavigation)
+          .some(
+            (call) =>
+              Array.isArray(call.filtering) &&
+              call.filtering.some(
+                (item) =>
+                  item.field === "date" &&
+                  (item.values?.[0] ?? "2026-03-01") < "2026-03-01",
+              ),
+          ),
+      ).toBe(true);
     }, BUILDER_WAIT);
 
     expect(readLinkSearch()).toMatchObject({ "layout.compare": true });

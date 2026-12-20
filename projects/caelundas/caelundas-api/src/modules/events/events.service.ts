@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
+import { In, LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
@@ -9,20 +9,18 @@ import { GroupingService } from "../grouping/grouping.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
-import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
+import { MILLISECONDS_PER_MINUTE } from "./events.constants";
 import { SortingService } from "./modules/sorting/sorting.service";
 
-import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { GroupNode } from "../grouping/grouping.types";
+import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
-import type { EventsDatasetEntity } from "./events.entities";
 import type {
+  DatasetSummary,
   EventRecord,
+  EventsDataset,
   EventsRange,
   EventsReadOptions,
-  OrderedEvents,
-  OrderedReadOptions,
 } from "./events.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
@@ -59,6 +57,43 @@ export class EventsService {
   // 🔏 Private Methods
 
   /**
+   * The primary timezone across stored events, or undefined when none exist.
+   */
+  private async findPrimaryTimezone(): Promise<string | undefined> {
+    const zone = await this.events
+      .createQueryBuilder("event")
+      .select("event.timezone", "timezone")
+      .groupBy("event.timezone")
+      .orderBy("count(event.id)", "DESC")
+      .addOrderBy("event.timezone", "ASC")
+      .limit(1)
+      .getRawOne<{ timezone: string }>();
+
+    return zone?.timezone;
+  }
+
+  /**
+   * Groups event-tag link rows by event id in linear time.
+   */
+  private groupTagLinks(
+    links: readonly CalendarEventTag[],
+  ): Map<string, string[]> {
+    const tagsOf = new Map<string, string[]>();
+
+    for (const { calendarEventId, tagId } of links) {
+      const list = tagsOf.get(calendarEventId);
+
+      if (list === undefined) {
+        tagsOf.set(calendarEventId, [tagId]);
+      } else {
+        list.push(tagId);
+      }
+    }
+
+    return tagsOf;
+  }
+
+  /**
    * The hour an instant falls in, in a zone, from 0 to 23.
    */
   private readHour(instant: Date, timezone: string): number {
@@ -73,6 +108,25 @@ export class EventsService {
     this.hourFormats.set(timezone, format);
 
     return Number(format.format(instant));
+  }
+
+  /**
+   * The dates clipping During groups: the filter's overlap dates, else the range's dates when no filter date bounds it.
+   */
+  private resolveDates(
+    range: EventsRange,
+    filter: EventFilterGroup | null | undefined,
+  ): DateRange | null {
+    if (filter === null || filter === undefined) {
+      return range.dates ?? null;
+    }
+
+    return (
+      this.filteringService.readOverlapDateRange(filter) ??
+      (this.filteringService.readBoundingDateRange(filter) === null
+        ? (range.dates ?? null)
+        : null)
+    );
   }
 
   /**
@@ -106,7 +160,7 @@ export class EventsService {
       )
       .map((path) => ({
         depth: path.depth,
-        id: path.tagId,
+        id: path.tagKey,
         name: path.name,
         path: path.path,
         slug: index.nodes.get(path.tagId)?.slug ?? "",
@@ -129,7 +183,6 @@ export class EventsService {
       startLocalDay: row.startLocalDay,
       startLocalHour: row.startLocalHour,
       tags,
-      temporality: start.getTime() === end.getTime() ? INSTANT : DURATION,
       timezone: row.timezone,
     };
   }
@@ -139,26 +192,19 @@ export class EventsService {
   /**
    * The span and zone of the whole dataset, or null when it holds no event.
    */
-  public async describeDataset(): Promise<GraphQLData<EventsDatasetEntity> | null> {
+  public async describeDataset(): Promise<EventsDataset | null> {
     const total = await this.events
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
       .addSelect("min(event.start)", "start")
       .addSelect("max(event.end)", "end")
       .getRawOne<{ count: string; end: Date; start: Date }>();
-    const zone = await this.events
-      .createQueryBuilder("event")
-      .select("event.timezone", "timezone")
-      .groupBy("event.timezone")
-      .orderBy("count(event.id)", "DESC")
-      .addOrderBy("event.timezone", "ASC")
-      .limit(1)
-      .getRawOne<{ timezone: string }>();
+    const timezone = await this.findPrimaryTimezone();
 
     if (
       total === undefined ||
       Number(total.count) === 0 ||
-      zone === undefined
+      timezone === undefined
     ) {
       return null;
     }
@@ -167,7 +213,7 @@ export class EventsService {
       count: Number(total.count),
       end: total.end,
       start: total.start,
-      timezone: zone.timezone,
+      timezone,
     };
   }
 
@@ -184,14 +230,7 @@ export class EventsService {
       this.events.find({ where: this.restrict(range) }),
       this.links.find({ where: { calendarEvent: this.restrict(range) } }),
     ]);
-    const tagsOf = new Map<string, string[]>();
-
-    for (const { calendarEventId, tagId } of links) {
-      tagsOf.set(calendarEventId, [
-        ...(tagsOf.get(calendarEventId) ?? []),
-        tagId,
-      ]);
-    }
+    const tagsOf = this.groupTagLinks(links);
 
     const test = this.filteringService.compile(filter, index);
     const events = rows
@@ -205,7 +244,7 @@ export class EventsService {
       );
 
     this.groupingService.annotate(events, grouping, {
-      dates: range.dates ?? null,
+      dates: this.resolveDates(range, filter),
       index,
     });
 
@@ -228,6 +267,35 @@ export class EventsService {
   }
 
   /**
+   * Earliest events in default order, at most `limit`, with their tags.
+   */
+  public async findFirstEvents(
+    limit: number,
+    index: TagIndex,
+  ): Promise<EventRecord[]> {
+    const rows = await this.events
+      .createQueryBuilder("event")
+      .orderBy("event.start", "ASC")
+      .addOrderBy("event.name", "ASC")
+      .addOrderBy("event.id", "ASC")
+      .limit(limit)
+      .getMany();
+
+    if (rows.length === 0) {
+      return [];
+    }
+
+    const links = await this.links.find({
+      where: { calendarEventId: In(rows.map((row) => row.id)) },
+    });
+    const tagsOf = this.groupTagLinks(links);
+
+    return rows.map((row) =>
+      this.toRecord(row, tagsOf.get(row.id) ?? [], index),
+    );
+  }
+
+  /**
    * The events ordered by the sort, ties in the order they came in.
    */
   public orderEvents<Event extends EventRecord>(
@@ -243,31 +311,6 @@ export class EventsService {
   }
 
   /**
-   * The groups the events fall in, as a tree a level each, every level ordered by the sort; each group counts its distinct events.
-   */
-  public orderGroups(
-    events: readonly EventRecord[],
-    sort: readonly SortLevel[],
-    options: EventsReadOptions,
-  ): GroupNode[] {
-    const { grouping = [], index } = options;
-
-    if (grouping.length === 0) {
-      return [];
-    }
-
-    return this.sortingService.orderGroups(
-      this.groupingService.tree(
-        events,
-        grouping,
-        this.tagsService.nameTags(index),
-      ),
-      sort,
-      this.sortingService.rank(this.rankFacets(index)),
-    );
-  }
-
-  /**
    * Every tag root and its tags with no counts, for ranking.
    */
   public rankFacets(index: TagIndex): EventFacetEntity[] {
@@ -275,27 +318,34 @@ export class EventsService {
   }
 
   /**
-   * The events that meet a filter in sort order, with their group tree when the options ask for it.
+   * Count, earliest and latest start, and busiest zone of the whole dataset, or null when empty.
    */
-  public async readOrdered(
-    range: EventsRange,
-    filter: EventFilterGroup | null | undefined,
-    options: OrderedReadOptions,
-  ): Promise<OrderedEvents> {
-    const { grouping, index, sort, withGroups } = options;
-    const found = await this.findEvents(range, filter, {
-      grouping: this.groupingService.parse(grouping),
-      index,
-    });
-    const events =
-      sort.length === 0 ? found : this.orderEvents(found, sort, index);
-    const groups = withGroups
-      ? this.orderGroups(events, sort, {
-          grouping: this.groupingService.parse({ levels: grouping.levels }),
-          index,
-        })
-      : [];
+  public async summarizeDataset(): Promise<DatasetSummary | null> {
+    const total = await this.events
+      .createQueryBuilder("event")
+      .select("count(event.id)", "count")
+      .addSelect("min(event.start)", "firstStart")
+      .addSelect("max(event.start)", "lastStart")
+      .getRawOne<{
+        count: string;
+        firstStart: Date | string;
+        lastStart: Date | string;
+      }>();
+    const timezone = await this.findPrimaryTimezone();
 
-    return { events, groups };
+    if (
+      total === undefined ||
+      Number(total.count) === 0 ||
+      timezone === undefined
+    ) {
+      return null;
+    }
+
+    return {
+      count: Number(total.count),
+      firstStart: new Date(total.firstStart),
+      lastStart: new Date(total.lastStart),
+      timezone,
+    };
   }
 }

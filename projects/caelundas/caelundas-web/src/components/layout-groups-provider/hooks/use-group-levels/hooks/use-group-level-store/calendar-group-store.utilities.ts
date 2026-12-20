@@ -2,12 +2,13 @@ import { toEventGroupingInput } from "../../events-api.utilities";
 
 import { TOP_LEVEL } from "./calendar-group-tree.constants";
 
+import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
-} from "../../../../../../graphql/generated/operations";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
-import type { EventsReadQuery, GroupPageRead } from "../../events-api.types";
+  EventsReadQuery,
+  GroupPageRead,
+} from "../../events-api.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
@@ -60,7 +61,12 @@ export function emptyStore(key: string): GroupLevelsStore {
 export function findMissing(
   store: GroupLevelsStore,
   open: readonly string[],
-  levelCount = 0,
+  scope:
+    | number
+    | Readonly<{
+        groupableParents?: readonly string[] | undefined;
+        levelCount?: number | undefined;
+      }> = 0,
 ): { events: string[]; parents: string[] } {
   const known = new Map<string, boolean>();
   const events: string[] = [];
@@ -76,7 +82,7 @@ export function findMissing(
     const missing = findMissingRead(
       store,
       id,
-      known.get(id) ?? !isLastLevel(id, levelCount),
+      known.get(id) ?? inferHasChildren(id, scope),
     );
 
     if (missing === "events") {
@@ -158,6 +164,8 @@ export function toGroupLevelsQuery(
     extras: GroupLevelsQuery["extras"];
     /** The filter as the API reads it: written by the caller, so its call stack is not under every read. */
     filter?: EventFilterGroupInput | null | undefined;
+    /** Groupable parent tag keys for scoping default `tag:*` levels. */
+    groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     /** The top level's page, from 1; the first when absent. */
     page?: number | undefined;
@@ -172,6 +180,9 @@ export function toGroupLevelsQuery(
     days: options.days,
     extras: options.extras,
     filter: options.filter ?? null,
+    ...(options.groupableParents === undefined
+      ? {}
+      : { groupableParents: [...options.groupableParents] }),
     grouping: toEventGroupingInput(options.grouping),
     page: options.page ?? 1,
     pageSize: options.pageSize,
@@ -205,13 +216,32 @@ function findMissingRead(
 }
 
 /**
- * Whether an id names a group at the last of a grouping's levels, which has no children; false when the grouping has none.
+ * Infers whether an unseen open group id can open further levels.
  */
-function isLastLevel(id: string, levelCount: number): boolean {
-  // Counted here rather than by a helper, which would be one more frame beneath every read.
-  const named = id.match(/\/\d+:/gu)?.length ?? 0;
+function inferHasChildren(
+  id: string,
+  scope:
+    | number
+    | Readonly<{
+        groupableParents?: readonly string[] | undefined;
+        levelCount?: number | undefined;
+      }>,
+): boolean {
+  const { groupableParents, levelCount = 0 } =
+    typeof scope === "number" ? { levelCount: scope } : scope;
+  const named = id.split("/").length - 1;
 
-  return levelCount > 0 && named >= levelCount;
+  if (levelCount > 0 && named >= levelCount) {
+    return false;
+  }
+
+  if (groupableParents === undefined) {
+    return true;
+  }
+
+  const key = id.slice(id.lastIndexOf(":") + 1);
+
+  return key !== "" && groupableParents.includes(key);
 }
 
 /**

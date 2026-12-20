@@ -66,7 +66,7 @@ export function mapNone(names: readonly string[]): TagMap {
 }
 
 /**
- * Raw tags of one planet's phase events, keyed by the marker tag such as `Venusian`; each phase sits under its stage, and a phase named like its stage is that stage.
+ * Raw tags of a planet's phase events, keyed by its cycle marker; stages sit directly beneath Synodic, with distinct phase names beneath them.
  */
 export function mapPlanetaryPhases(args: {
   marker: string;
@@ -75,16 +75,16 @@ export function mapPlanetaryPhases(args: {
   stageByPhase?: Readonly<Record<string, string>>;
 }): TagMap {
   const { marker, phases, planetPaths, stageByPhase = {} } = args;
-  const markerPath: TagPath = [TAG_ROOT.planetary, "Synodic", marker];
+  const synodicPath: TagPath = [TAG_ROOT.planetary, "Synodic"];
 
   return {
-    [marker]: [markerPath, ...planetPaths],
+    [marker]: [[...synodicPath, marker], ...planetPaths],
     ...Object.fromEntries(
       phases.map((phase): [string, readonly TagPath[]] => {
         const name = _.startCase(phase);
         const stage =
           stageByPhase[phase] ?? SYNODIC_STAGE_BY_PHASE[phase] ?? name;
-        const stagePath: TagPath = [...markerPath, stage];
+        const stagePath: TagPath = [...synodicPath, stage];
         return [name, one(name === stage ? stagePath : [...stagePath, name])];
       }),
     ),
@@ -121,7 +121,7 @@ export function one(path: TagPath): readonly TagPath[] {
 }
 
 /**
- * The nodes a sign stands for: the sign itself, and beside it, in the Sign root,
+ * The nodes a sign stands for: the sign itself, and beneath Zodiac,
  * the element, modality and polarity it implies.
  */
 export function signPaths(sign: Sign): readonly TagPath[] {
@@ -129,8 +129,8 @@ export function signPaths(sign: Sign): readonly TagPath[] {
 
   return [
     [TAG_ROOT.sign, "Zodiac", _.startCase(sign)],
-    [TAG_ROOT.sign, "Element", element],
-    [TAG_ROOT.sign, "Modality", MODALITY_BY_SIGN[sign]],
-    [TAG_ROOT.sign, "Polarity", POLARITY_BY_ELEMENT[element]],
+    [TAG_ROOT.sign, "Zodiac", "Element", element],
+    [TAG_ROOT.sign, "Zodiac", "Modality", MODALITY_BY_SIGN[sign]],
+    [TAG_ROOT.sign, "Zodiac", "Polarity", POLARITY_BY_ELEMENT[element]],
   ];
 }

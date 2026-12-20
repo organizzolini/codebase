@@ -1,7 +1,6 @@
 import { createElement, useMemo } from "react";
 
 import { getSelectedColumnIds } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.utilities";
-import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
 import { TagLead } from "../../../layouts/components/tag-lead/tag-lead";
 import {
   EVENT_COUNT_FORMAT,
@@ -312,25 +311,15 @@ function listFields(
 }
 
 /**
- * Nests rows depth first under each parent, a Sign root's Element, Modality and Polarity inside its Zodiac.
+ * Nests rows depth first under each parent from the tag graph's depths.
  */
 function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
   const roots: CascaderNode[] = [];
   // The last row seen at each depth, which the next one deeper joins.
   const parents: CascaderNode[] = [];
 
-  // Element, Modality and Polarity, listed beside Zodiac, sit one step deeper: inside it, after its signs.
-  let shift = 0;
-  let zodiac = false;
-
   for (const row of rows) {
-    if (row.depth === 1) {
-      shift = zodiac && ZODIAC_DIMENSIONS.includes(row.node.label) ? 1 : 0;
-      zodiac ||= row.node.label === "Zodiac";
-    }
-
-    const depth = row.depth + shift;
-    const parent = parents[depth - 1];
+    const parent = parents[row.depth - 1];
 
     if (parent === undefined) {
       roots.push(row.node);
@@ -338,8 +327,8 @@ function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
       parent.children = [...(parent.children ?? []), row.node];
     }
 
-    parents[depth] = row.node;
-    parents.length = depth + 1;
+    parents[row.depth] = row.node;
+    parents.length = row.depth + 1;
   }
 
   return roots;
@@ -414,7 +403,7 @@ function toTagItemRows(
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
-          label: value.name,
+          label: value.path,
         }),
         keywords: [value.name, value.path],
         label: value.name,

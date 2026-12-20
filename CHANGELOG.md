@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.4.1](https://github.com/organizzolini/codebase/compare/v7.4.0...v7.4.1) (2026-12-20)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ serve the calendar's events through one calendarEvents query ([#3369](https://github.com/organizzolini/codebase/issues/3369)) ([adfb069](https://github.com/organizzolini/codebase/commit/adfb069625924113b80cc3db13e8a5044ad17ae8)), closes [#3309](https://github.com/organizzolini/codebase/issues/3309) [#3308](https://github.com/organizzolini/codebase/issues/3308) [#3360](https://github.com/organizzolini/codebase/issues/3360) [#3290](https://github.com/organizzolini/codebase/issues/3290)
+
+## [7.4.0](https://github.com/organizzolini/codebase/compare/v7.3.0...v7.4.0) (2026-12-20)
+
+### ✨ Features
+
+* **caelundas:** ✨ name tags by key in the link and make views plain links ([#3360](https://github.com/organizzolini/codebase/issues/3360)) ([8492665](https://github.com/organizzolini/codebase/commit/849266515bc2c1c133e7c4ce21139933ee5f521f)), closes [#3293](https://github.com/organizzolini/codebase/issues/3293) [#3290](https://github.com/organizzolini/codebase/issues/3290) [#3294](https://github.com/organizzolini/codebase/issues/3294) [#3295](https://github.com/organizzolini/codebase/issues/3295) [#3296](https://github.com/organizzolini/codebase/issues/3296) [#3297](https://github.com/organizzolini/codebase/issues/3297) [#3298](https://github.com/organizzolini/codebase/issues/3298) [#3299](https://github.com/organizzolini/codebase/issues/3299) [#3300](https://github.com/organizzolini/codebase/issues/3300)
+
+### 📝 Documentation
+
+* **documentation,ic-suite:** 📝 record the lessons from nesting modules, components and hooks ([#3355](https://github.com/organizzolini/codebase/issues/3355)) ([9cd47f4](https://github.com/organizzolini/codebase/commit/9cd47f4d777dffa53bc7cdca99b0daea98305286)), closes [#3326](https://github.com/organizzolini/codebase/issues/3326) [#3354](https://github.com/organizzolini/codebase/issues/3354) [#3195](https://github.com/organizzolini/codebase/issues/3195) [#2999](https://github.com/organizzolini/codebase/issues/2999) [#3326](https://github.com/organizzolini/codebase/issues/3326) [#3353](https://github.com/organizzolini/codebase/issues/3353)
+
 ## [7.3.0](https://github.com/organizzolini/codebase/compare/v7.2.1...v7.3.0) (2026-12-17)
 
 ### ✨ Features

@@ -1,10 +1,22 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
 import {
   forgetCachedReads,
+  isCalendarEventsDatasetCall,
+  isCalendarEventsEventPageCall,
+  isCalendarEventsTotalsCall,
+  readCalendarEventsDays,
+  readCalendarEventsOpenKeys,
   readServedApi,
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api/calendar-api";
@@ -38,7 +50,7 @@ import { createLevelsLink } from "../../testing/metrics/calendar-links";
 import { readOpenLink, renderCalendarRoute } from "../../testing/render-route";
 import { setViewportWidth } from "../../testing/viewport";
 import { loadCalendar } from "../components/layouts/calendar-loader.utilities";
-import { resetFollowing } from "../components/query-bar/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-follow.utilities";
+import { resetFollowing } from "../components/query-bar/calendar-follow.utilities";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
@@ -116,28 +128,44 @@ async function findPillTrigger(): Promise<HTMLElement> {
 }
 
 // The year the levels link opens, when it opens one: its first level's id.
-const YEAR = "/0:2026";
+const YEAR = "/0:year_2026";
+const ALL_EVENTS = `&filter=${encodeURIComponent(
+  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
+)}`;
 
 /**
  * How many reads the mock API has answered or is answering, of every kind the loader sends.
  */
 function countRequests(): number {
-  const { requests } = readServedApi();
-
-  return (
-    requests.eventPages.length +
-    requests.events.length +
-    requests.groupPages.length +
-    requests.metrics.length
-  );
+  return readServedApi().requests.calendarEventsBatches;
 }
 
 /**
- * The parents the group page requests named, the top level first.
+ * The open-group filter key chains the grouped `calendarEvents` calls named (excluding `during_day` and preview calls).
  */
-function readGroupParents(): string[][] {
+function readGroupOpenKeys(): string[][] {
   return readServedApi()
-    .requests.groupPages.map((read) => [read.parents ?? []].flat())
+    .requests.calendarEvents.filter((call) => {
+      const first = Array.isArray(call.grouping) ? call.grouping[0] : undefined;
+
+      if (!Array.isArray(first) || first.length === 0) {
+        return false;
+      }
+
+      if (first[0] === "during_day") {
+        return false;
+      }
+
+      const openKeys = readCalendarEventsOpenKeys(call.filtering);
+
+      return !(
+        call.grouping?.length === 1 &&
+        first.length === 1 &&
+        first[0] !== undefined &&
+        openKeys.includes(first[0])
+      );
+    })
+    .map((call) => readCalendarEventsOpenKeys(call.filtering))
     .toSorted((left, right) => left.length - right.length);
 }
 
@@ -208,7 +236,7 @@ describe("index", () => {
   });
 
   it("draws the month's week bars in the same paint as the grid, from the load, with no event page read after it", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
     const api = readServedApi();
 
     // Checked without waiting, as a read of the bars' own would still be
@@ -217,7 +245,7 @@ describe("index", () => {
       screen.getAllByTestId("calendar-all-week-bar").length,
     ).toBeGreaterThan(0);
 
-    const loads = api.requests.eventPages.length;
+    const loads = api.requests.calendarEvents.length;
 
     await waitFor(() => {
       expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
@@ -225,11 +253,11 @@ describe("index", () => {
       );
     }, BUILDER_WAIT);
 
-    expect(api.requests.eventPages).toHaveLength(loads);
+    expect(api.requests.calendarEvents).toHaveLength(loads);
   });
 
   it("shows each event at its time in the observer's zone", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
 
     const event = await findMonthEvent(/^Mars Conjunct Venus/u);
 
@@ -242,7 +270,7 @@ describe("index", () => {
   });
 
   it("tells a span apart from an instant by its derived duration", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
 
     const [span] = await findMonthEvents(/^Mercury Retrograde/u);
 
@@ -255,7 +283,7 @@ describe("index", () => {
   });
 
   it("moves to the next month and reads its events", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
 
     const toolbar = await findToolbar();
 
@@ -268,7 +296,7 @@ describe("index", () => {
   });
 
   it("offers the covered dates for a month outside the data", async () => {
-    await renderCalendarRoute("/?layout.date=2025-01-01");
+    await renderCalendarRoute(`/?layout.date=2025-01-01${ALL_EVENTS}`);
 
     await screen.findByRole("grid", { name: "January 2025" });
 
@@ -287,7 +315,7 @@ describe("index", () => {
   });
 
   it("offers the last covered day for a month after the data", async () => {
-    await renderCalendarRoute("/?layout.date=2030-01-01");
+    await renderCalendarRoute(`/?layout.date=2030-01-01${ALL_EVENTS}`);
 
     await screen.findByRole("grid", { name: "January 2030" });
 
@@ -301,7 +329,7 @@ describe("index", () => {
   });
 
   it("says when a month inside the data holds no events", async () => {
-    await renderCalendarRoute("/?layout.date=2026-05-01");
+    await renderCalendarRoute(`/?layout.date=2026-05-01${ALL_EVENTS}`);
 
     await screen.findByRole("grid", { name: "May 2026" });
 
@@ -371,7 +399,7 @@ describe("index", () => {
     await renderCalendarRoute(
       filterLink(
         "2026-03-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["venus"])),
+        filterGroup("and", tagRule("body", "is_any_of", ["body_planet_venus"])),
       ),
     );
 
@@ -389,7 +417,10 @@ describe("index", () => {
     await renderCalendarRoute(
       filterLink(
         "2026-03-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["benefic"])),
+        filterGroup(
+          "and",
+          tagRule("body", "is_any_of", ["body_planet_polarity_benefic"]),
+        ),
       ),
       { api: { tags: DAG_FIXTURE_TAGS } },
     );
@@ -412,7 +443,10 @@ describe("index", () => {
       await renderCalendarRoute(
         filterLink(
           "2026-03-01",
-          filterGroup("and", tagRule("body", "is_any_of", ["mercury"])),
+          filterGroup(
+            "and",
+            tagRule("body", "is_any_of", ["body_planet_mercury"]),
+          ),
         ),
         { api },
       );
@@ -434,7 +468,7 @@ describe("index", () => {
     await renderCalendarRoute(
       filterLink(
         "2026-05-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["venus"])),
+        filterGroup("and", tagRule("body", "is_any_of", ["body_planet_venus"])),
       ),
     );
 
@@ -452,10 +486,13 @@ describe("index", () => {
           "and",
           filterGroup(
             "or",
-            tagRule("body", "is_any_of", ["sun"]),
-            tagRule("body", "is_any_of", ["venus"]),
+            tagRule("body", "is_any_of", ["body_luminary_sun"]),
+            tagRule("body", "is_any_of", ["body_planet_venus"]),
           ),
-          { ...tagRule("aspect", "is_any_of", ["simple"]), negated: true },
+          {
+            ...tagRule("aspect", "is_any_of", ["aspect_simple"]),
+            negated: true,
+          },
         ),
       ),
     );
@@ -487,7 +524,7 @@ describe("index", () => {
   });
 
   it("opens the Filter list over the calendar, with attributes to search", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
 
     fireEvent.click(
       within(await findToolbar()).getByRole("button", {
@@ -507,7 +544,7 @@ describe("index", () => {
     "filters the calendar by a value ticked in the Filter list",
     BUILDER_TEST,
     async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01");
+      await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
       fireEvent.click(
         within(await findToolbar()).getByRole("button", {
           name: /^Filter(,|$)/u,
@@ -560,8 +597,8 @@ describe("index", () => {
           "2026-03-01",
           filterGroup(
             "and",
-            tagRule("body", "is_any_of", ["venus"]),
-            tagRule("zodiac", "is_any_of", ["aries"]),
+            tagRule("body", "is_any_of", ["body_planet_venus"]),
+            tagRule("sign", "is_any_of", ["sign_zodiac_aries"]),
             tagRule("aspect", "is_any_of", []),
           ),
         ),
@@ -602,7 +639,7 @@ describe("index", () => {
     await renderCalendarRoute(
       filterLink(
         "2026-03-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["venus"])),
+        filterGroup("and", tagRule("body", "is_any_of", ["body_planet_venus"])),
       ),
     );
 
@@ -665,7 +702,7 @@ describe("index", () => {
   });
 
   it("draws the group strip from the link at once, not from the reload still running", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-04");
+    await renderCalendarRoute(`/?layout.date=2026-03-04${ALL_EVENTS}`);
     const router = getRenderedRouter();
 
     await screen.findByRole("button", { name: "Open the week of 2026-03-12" });
@@ -684,7 +721,7 @@ describe("index", () => {
     await router.navigate({
       search: (previous) => ({
         ...previous,
-        group: [{ field: "tag:tag-zodiac" }],
+        group: [{ field: "tag:sign" }],
       }),
       to: "/",
     });
@@ -798,25 +835,29 @@ describe("index", () => {
   });
 
   it("filters and sorts by an event's tags from its right-click menu in the month, which lists no timing to group by", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
     const router = getRenderedRouter();
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Filter by" }));
-    const readsBeforeFilter = readServedApi().requests.eventPages.length;
+    const readsBeforeFilter = readServedApi().requests.calendarEvents.filter(
+      isCalendarEventsEventPageCall,
+    ).length;
 
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
 
     await waitFor(() => {
       expect(JSON.stringify(router.state.location.search.filter)).toContain(
-        "tag-mars",
+        "body_planet_mars",
       );
     });
     // The filtered reads are new queries, so they reach the API only once the reload runs.
     await waitFor(() => {
-      expect(readServedApi().requests.eventPages.length).toBeGreaterThan(
-        readsBeforeFilter,
-      );
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ).length,
+      ).toBeGreaterThan(readsBeforeFilter);
     }, BUILDER_WAIT);
     await waitFor(() => {
       expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
@@ -848,14 +889,22 @@ describe("index", () => {
   });
 
   it("drops a tag the Sort menu leaves out from the link, in place", async () => {
-    const sort = [{ direction: "asc", key: "tag", tag: "tag-square" }];
+    const sort = [
+      {
+        direction: "asc",
+        key: "tag",
+        tag: "aspect_harmonic_harmonic-4_square",
+      },
+    ];
 
     await renderCalendarRoute(
       `/?layout.date=2026-03-01&sort=${encodeURIComponent(JSON.stringify(sort))}`,
       {
         api: {
           tags: FIXTURE_TAGS.map((tag) =>
-            tag.id === "tag-square" ? { ...tag, hiddenFrom: ["sort"] } : tag,
+            tag.id === "aspect_harmonic_harmonic-4_square"
+              ? { ...tag, hiddenFrom: ["sort"] }
+              : tag,
           ),
         },
       },
@@ -867,8 +916,64 @@ describe("index", () => {
     });
   });
 
+  it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
+    const blockedGroup = encodeURIComponent(
+      JSON.stringify([{ field: "tag:body", tags: ["body_planet_mars"] }]),
+    );
+
+    await renderCalendarRoute(
+      `/?layout=table&layout.date=2026-03-01&group=${blockedGroup}`,
+      {
+        api: {
+          tags: FIXTURE_TAGS.map((tag) =>
+            tag.id === "body_planet_mars"
+              ? { ...tag, hiddenFrom: ["group"] }
+              : tag,
+          ),
+        },
+      },
+    );
+
+    const groupError = await screen.findByTestId(
+      "layout-error",
+      {},
+      BUILDER_WAIT,
+    );
+
+    expect(groupError.textContent).toContain("The events could not be loaded");
+    expect(groupError.textContent).toContain("isGroupable");
+  });
+
+  it("renders LayoutError when a link names a flag-blocked tag in filter", async () => {
+    const blockedFilter = filterLink(
+      "2026-03-01",
+      filterGroup("and", tagRule("body", "is_any_of", ["body_planet_venus"])),
+    );
+
+    await renderCalendarRoute(`${blockedFilter}&layout=table`, {
+      api: {
+        tags: FIXTURE_TAGS.map((tag) =>
+          tag.id === "body_planet_venus"
+            ? { ...tag, hiddenFrom: ["filter", "group"] }
+            : tag,
+        ),
+      },
+    });
+
+    const filterError = await screen.findByTestId(
+      "layout-error",
+      {},
+      BUILDER_WAIT,
+    );
+
+    expect(filterError.textContent).toContain("The events could not be loaded");
+    expect(filterError.textContent).toContain("isFilterable");
+  });
+
   it("keeps the all-day state in the link, and never loads again for it", async () => {
-    await renderCalendarRoute("/?layout=week&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+    );
     const router = getRenderedRouter();
     const api = readServedApi();
 
@@ -878,7 +983,9 @@ describe("index", () => {
     await screen.findByRole("button", { name: /^W\d+: Card/u });
 
     expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
-    expect(api.requests.eventPages).toHaveLength(1);
+    expect(
+      api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
+    ).toHaveLength(1);
   });
 
   describe("what the layout reads decides a reload", () => {
@@ -936,25 +1043,41 @@ describe("index", () => {
       await screen.findByRole("grid", { name: "March 2026" });
       await settle();
 
-      expect(readServedApi().requests.metrics).toHaveLength(0);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsTotalsCall,
+        ),
+      ).toHaveLength(0);
 
       await pickCalendarLayout("Charts");
 
       await waitFor(() => {
-        expect(readServedApi().requests.metrics.length).toBeGreaterThan(0);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            isCalendarEventsTotalsCall,
+          ).length,
+        ).toBeGreaterThan(0);
       }, BUILDER_WAIT);
 
-      expect(readServedApi().requests.metrics.at(-1)?.compareToPrevious).toBe(
-        true,
-      );
+      expect(
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsTotalsCall)
+          .map((call) => readCalendarEventsDays(call.filtering)),
+      ).toStrictEqual([
+        ["2026-03-01", "2026-03-31"],
+        ["2026-01-29", "2026-02-28"],
+      ]);
     });
   });
 
   describe("a link that arrives while a load runs", () => {
     it("ends on the second month's own load after two steps in one load", async () => {
-      await renderCalendarRoute("/?layout=month&layout.date=2026-03-01", {
-        api: { eventPagesDelay: 400 },
-      });
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+        {
+          api: { eventPagesDelay: 400 },
+        },
+      );
       const toolbar = await findToolbar();
       const first = vi.mocked(loadCalendar).mock.calls.length;
 
@@ -981,9 +1104,12 @@ describe("index", () => {
     });
 
     it("ends on the middle month's own data after next, next and previous in one load", async () => {
-      await renderCalendarRoute("/?layout=month&layout.date=2026-03-01", {
-        api: { eventPagesDelay: 400 },
-      });
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+        {
+          api: { eventPagesDelay: 400 },
+        },
+      );
       const toolbar = await findToolbar();
       const first = vi.mocked(loadCalendar).mock.calls.length;
 
@@ -1013,21 +1139,28 @@ describe("index", () => {
     });
 
     it("asks for no further page of the week left behind when two weeks are stepped through in one load, and ends on the last week's data", async () => {
-      await renderCalendarRoute("/?layout=week&layout.date=2026-03-05", {
-        api: {
-          eventPagesDelay: 300,
-          events: [
-            ...FIXTURE_EVENTS,
-            ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
-          ],
+      await renderCalendarRoute(
+        `/?layout=week&layout.date=2026-03-05${ALL_EVENTS}`,
+        {
+          api: {
+            eventPagesDelay: 300,
+            events: [
+              ...FIXTURE_EVENTS,
+              ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
+            ],
+          },
         },
-      });
+      );
       const toolbar = await findToolbar();
 
       // The next week holds the busy events, three pages of them; its first is on its way when the link moves on.
       fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
       await waitFor(() => {
-        expect(readServedApi().requests.eventPages).toHaveLength(2);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            isCalendarEventsEventPageCall,
+          ),
+        ).toHaveLength(2);
       }, BUILDER_WAIT);
       fireEvent.click(
         within(screen.getByTestId("calendar-toolbar")).getByRole("button", {
@@ -1045,22 +1178,25 @@ describe("index", () => {
       await settle();
 
       expect(
-        readServedApi().requests.eventPages.filter(
-          (request) => (request.page?.page ?? 1) > 1,
-        ),
+        readServedApi()
+          .requests.calendarEvents.filter(isCalendarEventsEventPageCall)
+          .filter((request) => (request.pagination?.page ?? 1) > 1),
       ).toHaveLength(0);
       // The busy events, with no tag, are the left week's alone.
       expect(
         [
           ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-        ].some((drawn) => drawn.textContent.includes("No Tags")),
+        ].some((drawn) => drawn.textContent.includes("Other")),
       ).toBe(false);
     });
 
     it("keeps the data of a load a change to the sky link arrives during, and sends no second load", async () => {
-      await renderCalendarRoute("/?layout=month&layout.date=2026-03-01", {
-        api: { eventPagesDelay: 400 },
-      });
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+        {
+          api: { eventPagesDelay: 400 },
+        },
+      );
       const router = getRenderedRouter();
       const toolbar = await findToolbar();
       const first = vi.mocked(loadCalendar).mock.calls.length;
@@ -1131,9 +1267,12 @@ describe("index", () => {
 
         return original.loadCalendar(search, signal);
       });
-      await renderCalendarRoute("/?layout=month&layout.date=2026-03-01", {
-        waitForLoad: false,
-      });
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+        {
+          waitForLoad: false,
+        },
+      );
       const router = getRenderedRouter();
 
       await screen.findByRole("status", {}, BUILDER_WAIT);
@@ -1181,9 +1320,12 @@ describe("index", () => {
 
         return original.loadCalendar(search);
       });
-      await renderCalendarRoute("/?layout=month&layout.date=2026-03-01", {
-        waitForLoad: false,
-      });
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+        {
+          waitForLoad: false,
+        },
+      );
       const router = getRenderedRouter();
 
       await screen.findByRole("status", {}, BUILDER_WAIT);
@@ -1348,14 +1490,14 @@ describe("index", () => {
       // The loader caches its reads, so they are forgotten for the requests
       // to show whether the loader ran again.
       forgetCachedReads();
-      const loads = api.requests.eventPages.length;
+      const loads = api.requests.calendarEvents.length;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
         to: "/",
       });
 
-      expect(api.requests.eventPages).toHaveLength(loads);
+      expect(api.requests.calendarEvents).toHaveLength(loads);
       expect(router.state.location.search).toMatchObject({
         "skyfield.lat": 51.5,
       });
@@ -1368,11 +1510,11 @@ describe("index", () => {
 
       await screen.findByRole("grid", { name: "March 2026" });
       await waitFor(() => {
-        expect(api.requests.groupPages.length).toBeGreaterThan(0);
+        expect(api.requests.calendarEventsBatches).toBeGreaterThan(0);
       });
 
       forgetCachedReads();
-      const loads = api.requests.groupPages.length;
+      const loads = api.requests.calendarEventsBatches;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
@@ -1380,24 +1522,31 @@ describe("index", () => {
       });
 
       await waitFor(() => {
-        expect(api.requests.groupPages.length).toBeGreaterThan(loads);
+        expect(api.requests.calendarEventsBatches).toBeGreaterThan(loads);
       });
     });
   });
 
   describe("loading every page", () => {
     it("reads a week's pages in order and draws the events of all of them", async () => {
-      await renderCalendarRoute("/?layout=week&layout.date=2026-03-12", {
-        api: {
-          events: [
-            ...FIXTURE_EVENTS,
-            ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
-          ],
+      await renderCalendarRoute(
+        `/?layout=week&layout.date=2026-03-12${ALL_EVENTS}`,
+        {
+          api: {
+            events: [
+              ...FIXTURE_EVENTS,
+              ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
+            ],
+          },
         },
-      });
+      );
 
       await waitFor(() => {
-        expect(readServedApi().requests.eventPages).toHaveLength(3);
+        expect(
+          readServedApi().requests.calendarEvents.filter(
+            isCalendarEventsEventPageCall,
+          ),
+        ).toHaveLength(3);
       }, BUILDER_WAIT);
 
       // The week draws what the pages brought in, the busy events with no tag as a group of their own, not only asks for them.
@@ -1405,38 +1554,44 @@ describe("index", () => {
         expect(
           [
             ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-          ].some((drawn) => drawn.textContent.includes("No Tags")),
+          ].some((drawn) => drawn.textContent.includes("Other")),
         ).toBe(true);
       }, BUILDER_WAIT);
 
-      const pages = readServedApi().requests.eventPages;
+      const pages = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsEventPageCall,
+      );
 
-      expect(pages.map((request) => request.page?.page)).toStrictEqual([
+      expect(pages.map((request) => request.pagination?.page)).toStrictEqual([
         1, 2, 3,
       ]);
-      expect(pages.every((request) => request.page?.flat === true)).toBe(true);
     });
 
     it("draws the week with the events of every page, and reads no page once it has settled", async () => {
-      await renderCalendarRoute("/?layout=week&layout.date=2026-03-12", {
-        api: {
-          delay: 100,
-          events: [
-            ...FIXTURE_EVENTS,
-            ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
-          ],
+      await renderCalendarRoute(
+        `/?layout=week&layout.date=2026-03-12${ALL_EVENTS}`,
+        {
+          api: {
+            delay: 100,
+            events: [
+              ...FIXTURE_EVENTS,
+              ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
+            ],
+          },
         },
-      });
+      );
 
       await waitFor(() => {
         expect(
           [
             ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
-          ].some((drawn) => drawn.textContent.includes("No Tags")),
+          ].some((drawn) => drawn.textContent.includes("Other")),
         ).toBe(true);
       }, BUILDER_WAIT);
 
-      const loads = readServedApi().requests.eventPages.length;
+      const loads = readServedApi().requests.calendarEvents.filter(
+        isCalendarEventsEventPageCall,
+      ).length;
 
       expect(loads).toBe(3);
 
@@ -1446,7 +1601,11 @@ describe("index", () => {
         ).toBe("false");
       }, BUILDER_WAIT);
 
-      expect(readServedApi().requests.eventPages).toHaveLength(loads);
+      expect(
+        readServedApi().requests.calendarEvents.filter(
+          isCalendarEventsEventPageCall,
+        ),
+      ).toHaveLength(loads);
     });
   });
 
@@ -1455,9 +1614,9 @@ describe("index", () => {
 
     // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
     const tags = encodeURIComponent(
-      JSON.stringify([{ field: "tag:tag-aspect" }, { field: "tag:tag-body" }]),
+      JSON.stringify([{ field: "tag:aspect" }, { field: "tag:body" }]),
     );
-    const SIMPLE = "/0:tag-simple";
+    const SIMPLE = "/0:aspect_simple";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
@@ -1512,13 +1671,10 @@ describe("index", () => {
         }, BUILDER_WAIT);
         await settle();
 
-        // One request for the top level and one for the open group, the loader's: the layout's own would add more.
-        expect(readGroupParents()).toStrictEqual([[], [opened]]);
-        expect(
-          readServedApi().requests.eventPages.filter(
-            (read) => read.parent !== null && read.parent !== undefined,
-          ),
-        ).toHaveLength(0);
+        // One batched request for the top level and the open group, the loader's: the layout's own would add more.
+        const openKey = opened.split(":").at(-1) ?? "";
+
+        expect(readGroupOpenKeys()).toStrictEqual([[], [openKey]]);
         expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
         expect(readOpenLink()).toStrictEqual([opened]);
       },
@@ -1531,22 +1687,32 @@ describe("index", () => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
             // A date grouping rules the comparison out, so the levels are tags.
-            group: [{ field: "tag:tag-aspect" }, { field: "tag:tag-body" }],
+            group: [{ field: "tag:aspect" }, { field: "tag:body" }],
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
         );
         await settle();
 
-        expect(readGroupParents()).toStrictEqual([[], [SIMPLE]]);
+        expect(readGroupOpenKeys()).toStrictEqual([[], ["aspect_simple"]]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
         await waitFor(() => {
-          expect(readServedApi().requests.metrics).toHaveLength(2);
+          expect(
+            readServedApi().requests.calendarEvents.filter(
+              isCalendarEventsTotalsCall,
+            ),
+          ).toHaveLength(2);
         }, BUILDER_WAIT);
         await settle();
 
-        expect(readGroupParents()).toStrictEqual([[], [], [SIMPLE], [SIMPLE]]);
+        // Current-period calls are cached from the first load, so Compare only sends the two shifted previous-period calls.
+        expect(readGroupOpenKeys()).toStrictEqual([
+          [],
+          [],
+          ["aspect_simple"],
+          ["aspect_simple"],
+        ]);
 
         fireEvent.click(
           screen.getByRole("button", { name: "Unique names options" }),
@@ -1555,17 +1721,23 @@ describe("index", () => {
           await screen.findByRole("menuitem", { name: "Remove" }),
         );
         await waitFor(() => {
-          expect(readServedApi().requests.metrics).toHaveLength(3);
+          expect(
+            readServedApi().requests.calendarEvents.filter(
+              isCalendarEventsTotalsCall,
+            ),
+          ).toHaveLength(4);
         }, BUILDER_WAIT);
         await settle();
 
-        expect(readGroupParents()).toStrictEqual([
+        expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
           [],
-          [SIMPLE],
-          [SIMPLE],
-          [SIMPLE],
+          [],
+          ["aspect_simple"],
+          ["aspect_simple"],
+          ["aspect_simple"],
+          ["aspect_simple"],
         ]);
       },
       BUILDER_TEST.timeout,
@@ -1575,11 +1747,11 @@ describe("index", () => {
       await renderCalendarRoute(createLevelsLink("table"));
       await settle();
 
-      const { tagRoots } = readServedApi().requests;
-      const reads = readServedApi().requests.groupPages.length;
+      const { tags } = readServedApi().requests;
+      const reads = readServedApi().requests.calendarEventsBatches;
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
-      expect(readGroupParents()).toStrictEqual([[]]);
+      expect(readGroupOpenKeys()).toStrictEqual([[]]);
 
       fireEvent.click(
         await within(screen.getByTestId("layout-database-table")).findByRole(
@@ -1593,17 +1765,15 @@ describe("index", () => {
       );
       await settle();
 
-      expect(readGroupParents()).toStrictEqual([[], [YEAR]]);
-      expect(readServedApi().requests.groupPages).toHaveLength(reads + 1);
-      expect(readServedApi().requests.tagRoots).toStrictEqual(tagRoots);
+      expect(readGroupOpenKeys()).toStrictEqual([[], ["year_2026"]]);
+      expect(readServedApi().requests.calendarEventsBatches).toBe(reads + 1);
+      expect(readServedApi().requests.tags).toStrictEqual(tags);
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
       expect(readOpenLink()).toStrictEqual([YEAR]);
     });
 
     it("ends with a group open and its children drawn when it was opened while a month's reload ran", async () => {
-      const body = encodeURIComponent(
-        JSON.stringify([{ field: "tag:tag-body" }]),
-      );
+      const body = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
 
       await renderCalendarRoute(
         `/?layout=month&layout.date=2026-03-04&group=${body}`,
@@ -1631,8 +1801,12 @@ describe("index", () => {
 
       // The group's events are read once after that load, by the page, not again by the layout.
       expect(
-        readServedApi().requests.eventPages.filter(
-          (read) => read.parent === "/0:tag-mercury",
+        readServedApi().requests.calendarEvents.filter(
+          (call) =>
+            call.grouping === undefined &&
+            readCalendarEventsOpenKeys(call.filtering).includes(
+              "body_planet_mercury",
+            ),
         ),
       ).toHaveLength(1);
 
@@ -1642,7 +1816,9 @@ describe("index", () => {
         ).toHaveLength(1);
       }, BUILDER_WAIT);
 
-      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:tag-mercury"]);
+      expect(readOpenLink()).toStrictEqual([
+        "2026-03-16/0:body_planet_mercury",
+      ]);
     });
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
@@ -1688,8 +1864,231 @@ describe("index", () => {
       await settle();
 
       expect(
-        readServedApi().requests.groupPages.map((read) => read.page?.page),
+        readServedApi()
+          .requests.calendarEvents.filter(
+            (call) => !isCalendarEventsDatasetCall(call),
+          )
+          .map((read) => read.pagination?.page),
       ).toStrictEqual([1, 2]);
+    });
+  });
+
+  describe("views as plain links of tag keys", () => {
+    it("renders the same page when picking Signs as when pasting its URL", async () => {
+      const allEvents = encodeURIComponent(
+        JSON.stringify({
+          combinator: "and",
+          id: "root",
+          rules: [],
+          type: "group",
+        }),
+      );
+
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&filter=${allEvents}`,
+      );
+      await settle();
+
+      const toolbar = await findToolbar();
+
+      expect(
+        within(toolbar).getByRole("group", { name: "View" }).textContent,
+      ).toBe("ViewAll Events");
+
+      fireEvent.click(within(toolbar).getByRole("button", { name: "View" }));
+
+      const signsLink = await screen.findByRole("link", { name: /^Signs/u });
+      const href = signsLink.getAttribute("href") ?? "";
+
+      expect(href).toContain("sign_transit_full");
+      expect(href).toContain("sign_zodiac_aries");
+
+      fireEvent.click(signsLink);
+
+      await waitFor(() => {
+        expect(
+          within(screen.getByTestId("calendar-toolbar")).getByRole("group", {
+            name: "View",
+          }).textContent,
+        ).toBe("ViewSigns");
+      }, BUILDER_WAIT);
+      await settle();
+
+      const pickedHref = getRenderedRouter().state.location.href;
+      const pickedToolbar = screen.getByTestId("calendar-toolbar").textContent;
+      const pickedTable = screen.getByTestId(
+        "layout-database-table",
+      ).textContent;
+
+      expect(pickedTable).toContain("Aries");
+
+      const { cleanup } = await import("@testing-library/react");
+
+      cleanup();
+      forgetCachedReads();
+
+      await renderCalendarRoute(href);
+      await settle();
+
+      expect(getRenderedRouter().state.location.href).toBe(pickedHref);
+      expect(screen.getByTestId("calendar-toolbar").textContent).toBe(
+        pickedToolbar,
+      );
+      expect(screen.getByTestId("layout-database-table").textContent).toBe(
+        pickedTable,
+      );
+    });
+
+    it("opens a link with none of filter, group and sort on Signs at once, without waiting for facets", async () => {
+      vi.mocked(loadCalendar).mockClear();
+      forgetCachedReads();
+
+      await renderCalendarRoute(
+        "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
+      );
+      await settle();
+
+      expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
+      expect(
+        within(await findToolbar()).getByRole("group", { name: "View" })
+          .textContent,
+      ).toBe("ViewSigns");
+      expect(screen.getByTestId("layout-database-table").textContent).toContain(
+        "Aries",
+      );
+    });
+
+    it("loads a link written with tag keys against the mocked API serving keys", async () => {
+      const filter = encodeURIComponent(
+        JSON.stringify(
+          filterGroup(
+            "and",
+            fieldRule("tag:aspect", "is_any_of", [
+              "aspect_harmonic_harmonic-1_conjunct",
+            ]),
+          ),
+        ),
+      );
+      const group = encodeURIComponent(
+        JSON.stringify([
+          {
+            field: "tag:body",
+            tags: ["body_planet_mars", "body_planet_venus"],
+          },
+        ]),
+      );
+      const open = encodeURIComponent(JSON.stringify(["/0:body_planet_mars"]));
+      const sort = encodeURIComponent(
+        JSON.stringify([{ direction: "asc", key: "tag", tag: "tag:body" }]),
+      );
+
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&filter=${filter}&group=${group}&open=${open}&sort=${sort}`,
+      );
+      await settle();
+
+      const table = screen.getByTestId("layout-database-table");
+
+      expect(table.textContent).toContain("Mars");
+      expect(table.textContent).toContain("Mars Conjunct Venus");
+      expect(table.textContent).not.toContain("Sun Ingress Aries");
+      expect(
+        readServedApi().requests.calendarEvents.some(
+          (call) =>
+            call.grouping === undefined &&
+            readCalendarEventsOpenKeys(call.filtering).includes(
+              "body_planet_mars",
+            ),
+        ),
+      ).toBe(true);
+    });
+
+    it("does not abort an in-flight bare opening Signs load or reload when a skyfield update arrives", async () => {
+      expect.hasAssertions();
+
+      const original = await vi.importActual<typeof CalendarLoader>(
+        "../components/layouts/calendar-loader.utilities",
+      );
+      const gate = createGate();
+      const signals: AbortSignal[] = [];
+
+      serveCalendarApi();
+      forgetCachedReads();
+
+      const router = getRouter();
+
+      router.update({
+        ...router.options,
+        history: createMemoryHistory({
+          initialEntries: [
+            "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
+          ],
+        }),
+        scrollRestoration: false,
+      });
+
+      // Preloading caches a ready match without recording a loaded key, so shouldReload runs during the opening load.
+      await router.preloadRoute({
+        search: {
+          layout: "table",
+          "layout.date": "2026-03-01",
+          "layout.end": "2026-03-30",
+        },
+        to: "/",
+      });
+
+      vi.mocked(loadCalendar).mockClear();
+      vi.mocked(loadCalendar).mockImplementationOnce(async (search, signal) => {
+        if (signal !== undefined) {
+          signals.push(signal);
+        }
+
+        await gate.wait;
+
+        return original.loadCalendar(search, signal);
+      });
+
+      const loading = router.load();
+
+      await waitFor(() => {
+        expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
+      });
+
+      void router.navigate({
+        search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
+        to: "/",
+      });
+      await waitFor(() => {
+        expect(router.state.location.search).toMatchObject({
+          "skyfield.lat": 51.5,
+        });
+      });
+
+      gate.open();
+      await loading;
+      render(<RouterProvider router={router} />);
+      await waitFor(() => {
+        expect(router.state.location.search.filter).toBeDefined();
+      }, BUILDER_WAIT);
+      await settle();
+
+      expect({
+        aborted: signals[0]?.aborted,
+        calls: vi.mocked(loadCalendar).mock.calls.length,
+      }).toStrictEqual({
+        aborted: false,
+        calls: 1,
+      });
+      expect(router.state.location.search).toMatchObject({
+        "skyfield.lat": 51.5,
+      });
+      expect(
+        within(await findToolbar()).getByRole("group", { name: "View" })
+          .textContent,
+      ).toBe("ViewSigns");
+      expect(screen.getByTestId("layout-database-table").textContent).toContain(
+        "Aries",
+      );
     });
   });
 });

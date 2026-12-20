@@ -1,9 +1,11 @@
 import type {
-  EventGroupLevelInput,
   MeasureFieldsFragment,
   MetricFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { MetricDirection } from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
+import type {
+  EventGroupLevelInput,
+  MetricDirection,
+} from "../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { GroupTree } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { LoadedMetrics } from "../../../metric-catalog-provider/hooks/use-catalog-status/calendar-metrics.types";
 import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";

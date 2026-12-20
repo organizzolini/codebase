@@ -11,7 +11,7 @@ import {
   TAG_FIELD_PREFIX,
 } from "./event-filters.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseEventQueryFilterRulesResult } from "../../../group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules.types";
 import type { QueryParameters } from "../../../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseEventFilterTreeResult } from "../use-filter-strip/hooks/use-event-filter-tree/use-event-filter-tree.types";
@@ -71,7 +71,7 @@ export function useFilterQuery(
 
     void navigate({
       replace: true,
-      search: (previous) => ({
+      search: (previous): QueryParameters => ({
         ...toFilterSearch(previous, next, {
           effectiveFilter,
           readRuleValues,
@@ -85,7 +85,7 @@ export function useFilterQuery(
     setEdited(undefined);
     void navigate({
       replace: true,
-      search: (previous) => ({
+      search: (previous): QueryParameters => ({
         ...toFilterSearch(previous, effectiveFilter, {
           effectiveFilter,
           readRuleValues,

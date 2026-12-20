@@ -2,77 +2,938 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { stubFetch } from "@codebase/testing";
 
-import { findGroupPages } from "./group-pages-api.utilities";
+import { CALENDAR_EVENTS_CACHE } from "../../events-api.constants";
+
+import { toCalendarEventsInput } from "./calendar-events-api.utilities";
+import { parseGroupPath } from "./calendar-group-extras.utilities";
+import {
+  findGroupPages,
+  readGroupBatch,
+  toOpenGroupCall,
+} from "./group-pages-api.utilities";
+
+import type { PaginationInput } from "../../../../../../graphql/generated/operations";
+import type {
+  CalendarEventsCall,
+  OpenGroupCallQuery,
+  OpenGroupStep,
+} from "../../events-api.types";
 
 const PAGE_INFO = { count: 1, limit: 100, page: 1 };
-const BARE = { columnCounts: null, dayCounts: null, eventPage: null };
 
-describe(findGroupPages, () => {
+function openCall(
+  query: OpenGroupCallQuery,
+  path: readonly OpenGroupStep[],
+  pagination?: PaginationInput,
+  isLeaf?: boolean,
+): CalendarEventsCall {
+  return toOpenGroupCall(
+    {
+      base: toCalendarEventsInput(
+        isLeaf ? { ...query, extras: undefined } : query,
+      ),
+      groupableParents: query.groupableParents,
+      grouping: query.grouping,
+      isLeaf,
+      pagination,
+    },
+    path,
+  );
+}
+
+describe("group pages api", () => {
   afterEach(() => {
+    CALENDAR_EVENTS_CACHE.clear();
     vi.unstubAllEnvs();
   });
 
-  it("lists every page the answer holds, the levels a depth opened after the ones asked for", async () => {
-    expect.hasAssertions();
+  describe(parseGroupPath, () => {
+    it("parses empty, single, Other, and nested group ids into open-group steps", () => {
+      expect(parseGroupPath("")).toStrictEqual([]);
+      expect(parseGroupPath("/0:body_planet_mars")).toStrictEqual([
+        { key: "body_planet_mars" },
+      ]);
+      expect(parseGroupPath("/0:")).toStrictEqual([{ key: null }]);
+      expect(
+        parseGroupPath("/0:aspect_simple/1:body_planet_mars"),
+      ).toStrictEqual([{ key: "aspect_simple" }, { key: "body_planet_mars" }]);
+      expect(parseGroupPath("/0:/1:")).toStrictEqual([
+        { key: null },
+        { key: null },
+      ]);
+    });
+  });
 
-    const leaf = {
-      ...BARE,
-      childPage: null,
-      count: 1,
-      eventPage: { nodes: [], pageInfo: PAGE_INFO, totalCount: 0 },
-      hasChildren: false,
-      id: "/0:a/1:x",
-      key: "x",
-      label: "X",
-      level: 1,
-      values: [{ metric: "count", previous: null, value: 1 }],
-    };
-    const stub = stubFetch(
-      Response.json({
-        data: {
-          eventGroupPages: [
-            {
-              nodes: [
-                {
-                  ...BARE,
-                  childPage: {
-                    nodes: [leaf],
-                    pageInfo: PAGE_INFO,
-                    parent: "/0:a",
-                    totalCount: 1,
-                  },
-                  count: 1,
-                  hasChildren: true,
-                  id: "/0:a",
-                  key: "a",
-                  label: "A",
-                  level: 0,
-                },
+  describe(toOpenGroupCall, () => {
+    it("removes one level per opened tag step, adds HAS_ANY_OF filters, and ensures events metric", () => {
+      const call = openCall(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: {
+            levels: [{ field: "tag:aspect" }, { field: "tag:body" }],
+          },
+        },
+        [{ key: "aspect_simple" }],
+      );
+
+      expect(call).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          {
+            operator: "HAS_ANY_OF",
+            values: ["aspect_simple"],
+          },
+        ],
+        grouping: [["body"]],
+        selection: [{ metric: "events" }],
+      });
+    });
+
+    it("adds time-key filters for start, end_, and during_ edges", () => {
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            grouping: {
+              levels: [
+                { field: "month" },
+                { field: "end-day" },
+                { field: "during-month" },
+                { field: "tag:body" },
               ],
-              pageInfo: PAGE_INFO,
-              parent: null,
-              totalCount: 1,
             },
+          },
+          [
+            { key: "month_2026_03" },
+            { key: "end_day_2026_03_04" },
+            { key: "during_month_2026_03" },
+          ],
+        ),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          { operator: "HAS_ANY_OF", values: ["month_2026_03"] },
+          { operator: "HAS_ANY_OF", values: ["end_day_2026_03_04"] },
+          { operator: "HAS_ANY_OF", values: ["during_month_2026_03"] },
+        ],
+        grouping: [["body"]],
+        selection: [{ metric: "events" }],
+      });
+    });
+
+    it("negates the opened level's entries for Other on single-entry and multi-entry levels", () => {
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            grouping: {
+              levels: [{ field: "tag:aspect" }, { field: "tag:body" }],
+            },
+          },
+          [{ key: null }],
+        ).filtering,
+      ).toStrictEqual([
+        {
+          field: "date",
+          operator: "BETWEEN",
+          values: ["2026-03-01", "2026-03-31"],
+        },
+        {
+          negated: true,
+          operator: "HAS_ANY_OF",
+          values: ["aspect"],
+        },
+      ]);
+
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            grouping: {
+              levels: [
+                {
+                  field: "tag:*",
+                  tags: ["body_planet_mars", "body_luminary_sun"],
+                },
+                { field: "tag:sign" },
+              ],
+            },
+          },
+          [{ key: null }],
+        ).filtering,
+      ).toStrictEqual([
+        {
+          field: "date",
+          operator: "BETWEEN",
+          values: ["2026-03-01", "2026-03-31"],
+        },
+        {
+          negated: true,
+          operator: "HAS_ANY_OF",
+          values: ["body_planet_mars", "body_luminary_sun"],
+        },
+      ]);
+    });
+
+    it("omits grouping and extras columns when a nested path reaches leaf events, and applies pagination override", () => {
+      const call = openCall(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          extras: { columns: ["group", "name", "tag:sign"] },
+          grouping: {
+            levels: [{ field: "tag:aspect" }, { field: "tag:body" }],
+          },
+          select: { columns: ["name", "start"] },
+        },
+        [{ key: "aspect_simple" }, { key: "body_planet_mars" }],
+        { limit: 25, page: 2 },
+        true,
+      );
+
+      expect(call).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          { operator: "HAS_ANY_OF", values: ["aspect_simple"] },
+          { operator: "HAS_ANY_OF", values: ["body_planet_mars"] },
+        ],
+        pagination: { limit: 25, page: 2 },
+        selection: [{ column: "name" }, { column: "start" }],
+      });
+    });
+
+    it("scopes default tag:* opening to the opened parent key and opens leaf or Other directly as events", () => {
+      const defaultGrouping = {
+        levels: [
+          { field: "tag:*", tags: ["aspect", "body", "temporality"] },
+          {
+            depth: 1,
+            field: "tag:*",
+            tags: ["aspect_simple", "body_planet", "temporality_perfective"],
+          },
+          {
+            depth: 2,
+            field: "tag:*",
+            tags: ["aspect_simple_major", "body_planet_mars"],
+          },
+        ],
+      };
+      const groupableParents = [
+        "aspect",
+        "aspect_simple",
+        "body",
+        "body_planet",
+        "temporality",
+      ];
+
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            groupableParents,
+            grouping: defaultGrouping,
+          },
+          [{ key: "aspect" }],
+        ),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          { operator: "HAS_ANY_OF", values: ["aspect"] },
+        ],
+        grouping: [["aspect"]],
+        selection: [{ metric: "events" }],
+      });
+
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            groupableParents,
+            grouping: defaultGrouping,
+            select: { columns: ["name"] },
+          },
+          [{ key: "temporality" }, { key: "temporality_perfective" }],
+        ),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          { operator: "HAS_ANY_OF", values: ["temporality"] },
+          { operator: "HAS_ANY_OF", values: ["temporality_perfective"] },
+        ],
+        selection: [{ column: "name" }],
+      });
+
+      expect(
+        openCall(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            groupableParents,
+            grouping: defaultGrouping,
+          },
+          [{ key: null }],
+        ),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+          {
+            negated: true,
+            operator: "HAS_ANY_OF",
+            values: ["aspect", "body", "temporality"],
+          },
+        ],
+      });
+    });
+  });
+
+  describe(findGroupPages, () => {
+    it("reads nested levels and leaf events through batched calendarEvents calls without parents or depth", async () => {
+      expect.hasAssertions();
+
+      const stub = vi.fn<typeof fetch>();
+
+      stub
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "aspect_simple",
+                      label: "Simple",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 1,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "body_planet_mars",
+                      label: "Mars",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 1,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: {
+                  nodes: [],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 0,
+                },
+                groupPage: null,
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        );
+      vi.stubGlobal("fetch", stub);
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: {
+            levels: [{ field: "tag:aspect" }, { field: "tag:body" }],
+          },
+        },
+        { depth: 3, page: { limit: 100, page: 1 }, parents: [] },
+      );
+
+      expect(pages.map((read) => read.parent)).toStrictEqual([
+        "",
+        "/0:aspect_simple",
+      ]);
+      expect(pages[0]?.nodes[0]).toMatchObject({
+        count: 1,
+        events: null,
+        hasChildren: true,
+        id: "/0:aspect_simple",
+        level: 0,
+      });
+      expect(pages[1]?.nodes[0]).toMatchObject({
+        count: 1,
+        events: { page: { total: 0 } },
+        hasChildren: false,
+        id: "/0:aspect_simple/1:body_planet_mars",
+        level: 1,
+      });
+      expect(pages[1]?.nodes[0]).not.toHaveProperty("columnCounts");
+
+      for (const [, init] of stub.mock.calls) {
+        const body = typeof init?.body === "string" ? init.body : "";
+
+        expect(body).toContain("calendarEvents");
+        expect(body).not.toContain("eventGroupPages");
+      }
+    });
+
+    it("maps columnCounts from calendarEvents values when extras.columns is requested", async () => {
+      expect.hasAssertions();
+
+      stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: {
+                nodes: [
+                  {
+                    key: "body_planet_mars",
+                    label: "Mars",
+                    values: [
+                      { metric: "events", previous: null, value: 2 },
+                      { metric: "column:name", previous: null, value: 2 },
+                      { metric: "tag:sign", previous: null, value: 1 },
+                    ],
+                  },
+                ],
+                pageInfo: PAGE_INFO,
+                totalCount: 1,
+              },
+              timezone: "UTC",
+              values: [],
+            },
+          },
+        }),
+      );
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: { levels: [{ field: "tag:body" }] },
+        },
+        {
+          depth: 1,
+          extras: { columns: ["group", "number", "name", "tag:sign"] },
+          page: { limit: 100, page: 1 },
+          parents: [],
+        },
+      );
+
+      expect(pages[0]?.nodes[0]).toMatchObject({
+        columnCounts: [0, 0, 2, 1],
+        count: 2,
+      });
+    });
+
+    it("returns empty batch without fetching when readGroupBatch has no targets", async () => {
+      expect.hasAssertions();
+
+      const stub = stubFetch(Response.json({ data: {} }));
+
+      await expect(
+        readGroupBatch(
+          { days: ["2026-03-01", "2026-03-31"] },
+          { events: [], levels: [] },
+        ),
+      ).resolves.toStrictEqual({ events: [], levels: [] });
+      expect(stub).not.toHaveBeenCalled();
+    });
+
+    it("attaches dayCounts for keyed and Other groups when extras.days is set", async () => {
+      expect.hasAssertions();
+
+      const stub = vi.fn<typeof fetch>();
+
+      stub
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "aspect_simple",
+                      label: "Simple",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                    {
+                      key: null,
+                      label: "Other",
+                      values: [{ metric: "events", previous: null, value: 2 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 2,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "during_day_2026_03_04",
+                      label: "Day",
+                      values: [
+                        { metric: "duration", previous: null, value: 15 },
+                        { metric: "events", previous: null, value: 1 },
+                      ],
+                    },
+                    {
+                      key: "during_day_2026_03_06",
+                      label: "Day",
+                      values: [
+                        { metric: "events", previous: null, value: null },
+                      ],
+                    },
+                    {
+                      key: null,
+                      label: "Other",
+                      values: [],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 2,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+              c1: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "during_day_2026_03_05",
+                      label: "Day",
+                      values: [{ metric: "events", previous: null, value: 2 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 1,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        );
+      vi.stubGlobal("fetch", stub);
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: { levels: [{ field: "tag:aspect" }] },
+        },
+        {
+          depth: 1,
+          extras: { days: true },
+          page: { limit: 100, page: 1 },
+          parents: [],
+        },
+      );
+
+      expect(pages[0]?.nodes[0]?.dayCounts).toStrictEqual([
+        { count: 1, day: "2026-03-04" },
+        { count: 0, day: "2026-03-06" },
+      ]);
+      expect(pages[0]?.nodes[1]?.dayCounts).toStrictEqual([
+        { count: 2, day: "2026-03-05" },
+      ]);
+    });
+
+    it("merges compare-to-previous values, compare-only groups before Other, and compared tag previews", async () => {
+      expect.hasAssertions();
+
+      const stub = vi.fn<typeof fetch>();
+
+      stub
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "aspect_simple",
+                      label: "Simple",
+                      values: [
+                        { metric: "events", previous: null, value: 2 },
+                        { metric: "unique-names", previous: null, value: 2 },
+                      ],
+                    },
+                    {
+                      key: null,
+                      label: "Other",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 2,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+              c1: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "aspect_simple",
+                      label: "Simple",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                    {
+                      key: "aspect_compound",
+                      label: "Compound",
+                      values: [
+                        { metric: "events", previous: null, value: 3 },
+                        { metric: "unique-names", previous: null, value: 2 },
+                      ],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 2,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: { nodes: [], pageInfo: PAGE_INFO, totalCount: 0 },
+                timezone: "UTC",
+                values: [],
+              },
+              c1: {
+                eventPage: null,
+                groupPage: { nodes: [], pageInfo: PAGE_INFO, totalCount: 0 },
+                timezone: "UTC",
+                values: [],
+              },
+              c2: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "aspect_simple_major",
+                      label: "Major",
+                      values: [{ metric: "events", previous: null, value: 2 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 1,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+              c3: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "aspect_simple_major",
+                      label: "Major",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 1,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        );
+      vi.stubGlobal("fetch", stub);
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: { levels: [{ field: "tag:aspect" }] },
+        },
+        {
+          depth: 1,
+          extras: {
+            compareToPrevious: true,
+            metrics: ["events", "unique-names"],
+            previews: ["aspect_compound", "aspect_simple"],
+          },
+          page: { limit: 100, page: 1 },
+          parents: [],
+        },
+      );
+
+      expect(pages[0]?.nodes.map((node) => node.key)).toStrictEqual([
+        "aspect_compound",
+        "aspect_simple",
+        null,
+      ]);
+      expect(pages[0]?.nodes[0]?.values).toStrictEqual([
+        { metric: "events", previous: 3, value: 0 },
+        { metric: "unique-names", previous: 2, value: null },
+      ]);
+      expect(pages[0]?.nodes[1]?.previews?.[0]?.values).toStrictEqual([
+        { metric: "events", previous: 1, value: 2 },
+        { metric: "unique-names", previous: null, value: null },
+      ]);
+    });
+
+    it("stops expanding once depth passes leaf events, handles sorting, and reads 0 when events metric is absent", async () => {
+      expect.hasAssertions();
+
+      const stub = vi.fn<typeof fetch>();
+
+      stub
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "body_planet_mars",
+                      label: "Mars",
+                      values: [],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 1,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: { nodes: [], pageInfo: PAGE_INFO, totalCount: 0 },
+                groupPage: null,
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        );
+      vi.stubGlobal("fetch", stub);
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: { levels: [{ field: "tag:body" }] },
+          sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
+        },
+        { depth: 4, page: { limit: 100, page: 1 }, parents: [] },
+      );
+
+      expect(stub).toHaveBeenCalledTimes(2);
+      expect(pages[0]?.nodes[0]).toMatchObject({
+        count: 0,
+        events: { events: [] },
+      });
+    });
+
+    it("covers non-compared previews, self/null preview filtering, non-events day metrics, and explicit parent reads", async () => {
+      expect.hasAssertions();
+
+      const stub = vi.fn<typeof fetch>();
+
+      stub
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "body_planet_mars",
+                      label: "Mars",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 1,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            data: {
+              c0: {
+                eventPage: null,
+                groupPage: {
+                  nodes: [
+                    {
+                      key: "body_planet_mars",
+                      label: "Mars",
+                      values: [{ metric: "events", previous: null, value: 1 }],
+                    },
+                    {
+                      key: null,
+                      label: "Other",
+                      values: [],
+                    },
+                    {
+                      key: "body_planet_mars_sub",
+                      label: "Sub",
+                      values: [
+                        { metric: "duration", previous: null, value: 10 },
+                      ],
+                    },
+                  ],
+                  pageInfo: PAGE_INFO,
+                  totalCount: 3,
+                },
+                timezone: "UTC",
+                values: [],
+              },
+            },
+          }),
+        );
+      vi.stubGlobal("fetch", stub);
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: {
+            levels: [{ field: "tag:aspect" }, { field: "tag:body" }],
+          },
+        },
+        {
+          depth: 1,
+          extras: {
+            metrics: ["events", "duration"],
+            previews: ["body_planet_mars"],
+          },
+          page: { limit: 100, page: 1 },
+          parents: ["/0:aspect_simple"],
+        },
+      );
+
+      expect(pages[0]?.parent).toBe("/0:aspect_simple");
+      expect(pages[0]?.nodes[0]?.previews).toStrictEqual([
+        {
+          id: "/0:aspect_simple/1:body_planet_mars/2:body_planet_mars_sub",
+          isPreview: true,
+          key: "body_planet_mars_sub",
+          label: "Sub",
+          level: 2,
+          path: null,
+          rank: null,
+          values: [
+            { metric: "events", previous: null, value: null },
+            { metric: "duration", previous: null, value: 10 },
           ],
         },
-      }),
-    );
-
-    vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
-
-    const pages = await findGroupPages(
-      { days: ["2026-03-01", "2026-03-31"] },
-      { depth: 2, page: { limit: 100, page: 1 }, parents: [] },
-    );
-    const [, init] = stub.mock.calls[0] ?? [];
-
-    expect(pages.map((read) => read.parent)).toStrictEqual(["", "/0:a"]);
-    expect(pages[0]?.nodes[0]).toMatchObject({ events: null, id: "/0:a" });
-    expect(pages[1]?.nodes[0]).toMatchObject({
-      events: { page: { total: 0 } },
-      values: [{ metric: "count", previous: null, value: 1 }],
+      ]);
     });
-    expect(pages[1]?.nodes[0]).not.toHaveProperty("columnCounts");
-    expect(JSON.stringify(init)).toContain(String.raw`\"depth\":2`);
+
+    it("handles event-only readGroupBatch with null eventPage, Other past grouping depth, and non-events day metrics", async () => {
+      expect.hasAssertions();
+
+      expect(
+        openCall({ days: ["2026-03-01", "2026-03-31"] }, [{ key: null }]),
+      ).toStrictEqual({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-03-01", "2026-03-31"],
+          },
+        ],
+      });
+
+      stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: null,
+              timezone: "UTC",
+              values: [],
+            },
+          },
+        }),
+      );
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      await expect(
+        readGroupBatch(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            grouping: { levels: [{ field: "tag:body" }] },
+          },
+          { events: [{ page: 1, parent: "/0:body_planet_mars" }], levels: [] },
+        ),
+      ).resolves.toStrictEqual({ events: [], levels: [] });
+    });
   });
 });

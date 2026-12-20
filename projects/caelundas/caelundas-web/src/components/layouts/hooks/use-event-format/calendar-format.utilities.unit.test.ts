@@ -18,7 +18,6 @@ const EVENT: CalendarEventRecord = {
   color: null,
   durationMinutes: 0,
   end: START,
-  groups: [],
   id: "event",
   name: "Event",
   note: "",

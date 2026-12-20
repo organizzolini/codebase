@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { UUID_PATTERN } from "../filtering/modules/event-filter-values/event-filter-values.constants";
-
 import type { EventGroupLevel } from "./grouping.types";
 
 // 🔐 Private Constants
@@ -14,14 +12,20 @@ export const TAG_PREFIX = "tag:";
 /** The field that groups by the tags of every root, at a depth. */
 export const ALL_TAGS_FIELD = "tag:*";
 
-/** What the "No ..." group of the all-tags field is named after. */
-export const DEFAULT_GROUP_LABEL = "Tags";
+/** The group of events matching no group at a level. */
+export const OTHER_GROUP_LABEL = "Other";
 
 /** The prefix that makes a derived field read an event's end, not its start. */
-export const END_FIELD_PREFIX = "end-";
+export const END_FIELD_PREFIX = "end_";
 
 /** The prefix of the fields that group by every period covered. */
-export const DURING_FIELD_PREFIX = "during-";
+export const DURING_FIELD_PREFIX = "during_";
+
+/** Legacy hyphenated end prefix accepted alongside `end_`. */
+export const LEGACY_END_FIELD_PREFIX = "end-";
+
+/** Legacy hyphenated during prefix accepted alongside `during_`. */
+export const LEGACY_DURING_FIELD_PREFIX = "during-";
 
 /** The periods a During field groups by, one key each. */
 export const COVERED_PERIODS = ["day", "month", "week", "year"] as const;
@@ -34,9 +38,6 @@ export const DAYS_PER_WEEK = 7;
 
 /** The column that names a group, and so counts the group itself. */
 export const NAME_COLUMN_ID = "name";
-
-/** Columns that number an event's place, not show its value. */
-export const POSITION_COLUMN_IDS: readonly string[] = ["group", "number"];
 
 /** The column of an event's start time. */
 export const START_COLUMN_ID = "start";
@@ -67,7 +68,7 @@ export const WEEKDAY_NAMES: readonly string[] = [
 /** Where events with no value at a level sort: last. */
 export const NO_GROUP_RANK = "￿";
 
-/** Most levels a grouping nests, not counting the color level. */
+/** Most levels a grouping nests. */
 export const MAXIMUM_GROUP_LEVELS = 16;
 
 /**
@@ -89,16 +90,16 @@ export const CALENDAR_GROUP_IDS = [
   "day",
   "weekday",
   "hour",
-  "end-year",
-  "end-month",
-  "end-week",
-  "end-day",
-  "end-weekday",
-  "end-hour",
-  "during-year",
-  "during-month",
-  "during-week",
-  "during-day",
+  "end_year",
+  "end_month",
+  "end_week",
+  "end_day",
+  "end_weekday",
+  "end_hour",
+  "during_year",
+  "during_month",
+  "during_week",
+  "during_day",
   "duration",
 ] as const;
 
@@ -114,7 +115,6 @@ export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
   field: z.string().max(MAXIMUM_GROUP_FIELD_LENGTH),
   parent: z
     .string()
-    .regex(UUID_PATTERN)
     .nullish()
     .transform((parent) => parent ?? undefined),
   tags: z
@@ -126,9 +126,6 @@ export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
 
 /** Validates a grouping from GraphQL, with at most the maximum levels. */
 export const eventGroupingSchema = z.object({
-  colorBy: eventGroupLevelSchema
-    .nullish()
-    .transform((level) => level ?? undefined),
   levels: eventGroupLevelSchema
     .array()
     .max(MAXIMUM_GROUP_LEVELS)

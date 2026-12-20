@@ -221,15 +221,15 @@ export class TagPathsService {
   }
 
   /**
-   * A tag's stable identity across databases: its slugs joined by `/` along its shortest path, ties by text, so a tag under several parents takes the same key whichever path declares it.
+   * A tag's stable identity across databases: slugs joined by `_` along its shortest path, ties by text.
    */
   public tagKey(path: readonly string[]): string {
     const keys = this.nodePaths(path).map((nodePath) =>
-      nodePath.map((name) => this.tagSlug(name)).join("/"),
+      nodePath.map((name) => this.tagSlug(name)).join("_"),
     );
 
     return (
-      _.sortBy(keys, [(key) => key.split("/").length, (key) => key])[0] ?? ""
+      _.sortBy(keys, [(key) => key.split("_").length, (key) => key])[0] ?? ""
     );
   }
 

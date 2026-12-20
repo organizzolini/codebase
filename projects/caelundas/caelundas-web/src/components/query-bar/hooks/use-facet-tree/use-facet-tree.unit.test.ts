@@ -135,7 +135,7 @@ describe(useFacetTree, () => {
       "shared@@Shared / Shared",
     );
     expect(JSON.stringify(outline(build("group", fixture)))).toContain(
-      "tag-sun",
+      "body_luminary_sun",
     );
   });
 
@@ -147,8 +147,8 @@ describe(useFacetTree, () => {
     expect(roots.map((root) => root.value)).toStrictEqual(
       fixture.filter((root) => !root.isDerived).map((root) => `tag:${root.id}`),
     );
-    expect(JSON.stringify(outline(roots))).not.toContain("tag-sun");
-    expect(JSON.stringify(outline(roots))).toContain("tag-major");
+    expect(JSON.stringify(outline(roots))).not.toContain("body_luminary_sun");
+    expect(JSON.stringify(outline(roots))).toContain("aspect_simple_major");
   });
 
   it("offers Select the same tag roots as Sort, with no derived period", () => {
@@ -158,11 +158,14 @@ describe(useFacetTree, () => {
   });
 
   it("limits the roots to those a selected column names or holds", () => {
-    const [tags] = build("sort", fixture, ["tag:tag-aspect", "tag-direction"]);
+    const [tags] = build("sort", fixture, [
+      "tag:aspect",
+      "planetary_direction",
+    ]);
 
     expect(tags?.children?.map((root) => root.value)).toStrictEqual([
-      "tag:tag-aspect",
-      "tag:tag-planetary",
+      "tag:aspect",
+      "tag:planetary",
     ]);
   });
 
@@ -440,7 +443,7 @@ describe(useFacetTree, () => {
       );
     });
 
-    it("nests Element and what lies beneath it inside Zodiac after its signs", () => {
+    it("nests rows strictly from their depth in the tag data", () => {
       const sign = facet({
         id: "sign",
         name: "Sign",
@@ -461,17 +464,17 @@ describe(useFacetTree, () => {
           }),
           facetValue({
             count: 1,
-            depth: 1,
+            depth: 2,
             id: "e",
-            name: "Element",
-            path: "Element",
+            name: "Zodiac Element",
+            path: "Zodiac / Element",
           }),
           facetValue({
             count: 1,
-            depth: 2,
+            depth: 3,
             id: "f",
             name: "Fire",
-            path: "Element / Fire",
+            path: "Zodiac / Element / Fire",
           }),
           facetValue({
             count: 1,
@@ -488,8 +491,70 @@ describe(useFacetTree, () => {
       expect(dignity?.label).toBe("Dignity");
       expect(zodiac?.children?.map((row) => row.label)).toStrictEqual([
         "Aries",
-        "Element",
+        "Zodiac Element",
       ]);
+      expect(
+        zodiac?.children?.[1]?.children?.map((row) => row.label),
+      ).toStrictEqual(["Fire"]);
+    });
+
+    it("draws API tag names while deriving lead symbols from path leaves", () => {
+      const facets = [
+        facet({
+          id: "aspect",
+          name: "Aspect",
+          values: [
+            facetValue({
+              count: 2,
+              depth: 1,
+              id: "major",
+              name: "Major",
+              path: "Major",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "major-conjunction",
+              name: "Major Conjunction",
+              path: "Major / Conjunction",
+            }),
+          ],
+        }),
+        facet({
+          id: "planetary",
+          name: "Planetary",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "synodic",
+              name: "Synodic",
+              path: "Synodic",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "synodic-conjunction",
+              name: "Synodic Conjunction",
+              path: "Synodic / Conjunction",
+            }),
+          ],
+        }),
+      ];
+      const [aspect, phase] = build("group", facets)[0]?.children ?? [];
+      const majorConjunction = aspect?.children?.[0]?.children?.[0];
+      const synodicConjunction = phase?.children?.[0]?.children?.[0];
+
+      expect(aspect?.children?.[0]?.label).toBe("Major");
+      expect(majorConjunction?.label).toBe("Major Conjunction");
+      expect(majorConjunction?.keywords).toStrictEqual([
+        "Major Conjunction",
+        "Major / Conjunction",
+      ]);
+      expect(majorConjunction?.icon).toMatchObject({
+        props: { label: "Major / Conjunction" },
+      });
+      expect(synodicConjunction?.label).toBe("Synodic Conjunction");
     });
   });
 

@@ -5,7 +5,7 @@ import { useLevelIcons } from "../../../../../layout-groups-provider/hooks/use-l
 import { useCollapsedGroups } from "./hooks/use-collapsed-groups/use-collapsed-groups";
 import { useRowLabels } from "./hooks/use-row-labels/use-row-labels";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../../../../layout-groups-provider/hooks/use-group-levels/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { TimelineRows } from "../../../../layout-timeline.types";
 import type { UseGanttGroupsResult } from "./use-gantt-groups.types";

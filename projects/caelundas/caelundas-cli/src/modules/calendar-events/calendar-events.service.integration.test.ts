@@ -732,14 +732,9 @@ describe(
           opposition === undefined ? [] : await treeOf(opposition, "ancestors");
 
         expect(row?.tags).toStrictEqual(
-          expect.arrayContaining(["Mars", "Opposition"]),
+          expect.arrayContaining(["Mars", "Martian", "Opposition"]),
         );
-        expect(ancestors).toStrictEqual([
-          "Martian",
-          "Opposition",
-          "Planetary",
-          "Synodic",
-        ]);
+        expect(ancestors).toStrictEqual(["Opposition", "Planetary", "Synodic"]);
       });
 
       it("puts Venus under Planet and Benefic as one node, however many events carry it", async () => {

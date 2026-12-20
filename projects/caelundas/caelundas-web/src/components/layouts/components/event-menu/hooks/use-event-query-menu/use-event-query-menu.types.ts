@@ -31,10 +31,6 @@ export interface UseEventQueryMenuResult {
     fields: readonly EventGroupField[],
   ) => EventQueryTag[];
   /**
-   * Nests Element, Modality, Polarity and their tags one step inside Zodiac.
-   */
-  nestZodiacDimensions: (tags: readonly EventQueryTag[]) => EventQueryTag[];
-  /**
    * The hour of day, 0 to 23, an instant falls.
    */
   readLocalHour: (date: Date, timeZone: string) => number;

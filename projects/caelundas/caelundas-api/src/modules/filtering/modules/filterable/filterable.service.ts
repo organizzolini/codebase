@@ -1,22 +1,28 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 import {
+  CALENDAR_FIELD_IDS,
+  NUMBER_OPERATORS,
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 import { EventFilterCombinator } from "./event-filter-combinator.entities";
 
-import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
-import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
-import type { EventFilterGroupInputEntity } from "./event-filter.entities";
-import type { BranchedPath, TagBranches } from "./filterable.types";
-import type { GraphQLData } from "@codebase/interface";
+import type { TagIndex } from "../../../tags/tags.types";
+import type {
+  BranchedPath,
+  EventFilterGroupInput,
+  EventFilterRuleInput,
+  NormalizedFilterGroup,
+  TagBranches,
+} from "./filterable.types";
 
 /**
- * Reads the isFilterable flag: it drops, silently, the tags the Filter menu leaves out, and offers the rest as filter facets. It also splits an any-of rule on a tag field by branch.
+ * Reads the isFilterable and isGroupable flags: rejects a filter naming a tag
+ * both keep out, and splits any-of rules by branch.
  */
 @Injectable()
 export class FilterableService {
@@ -29,71 +35,175 @@ export class FilterableService {
 
   // 🔐 Private Fields
 
+  private readonly calendarFields = new Set<string>(
+    Object.values(CALENDAR_FIELD_IDS),
+  );
+
+  private readonly numberOperators = new Set<string>(
+    Object.values(NUMBER_OPERATORS),
+  );
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
   /**
-   * The filter without the tags a menu leaves out: a rule left with none of its values is dropped, silently.
+   * Normalizes the filter while rejecting any rule naming a tag both flags keep out.
    */
-  private dropBlocked(
-    filter: GraphQLData<EventFilterGroupInputEntity>,
+  private assertAllowed(
+    filter: EventFilterGroupInput,
     blocked: ReadonlySet<string>,
-  ): GraphQLData<EventFilterGroupInputEntity> {
-    const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
-    const groups: GraphQLData<EventFilterGroupInputEntity>[] = [];
+    index: TagIndex,
+  ): NormalizedFilterGroup {
+    const rules: EventFilterRuleInput[] = [];
+    const groups: NormalizedFilterGroup[] = [];
 
     // Loops rather than callbacks keep the call stacks shallow.
     for (const rule of filter.rules ?? []) {
-      const kept = this.keepRule(rule, blocked);
-
-      if (kept !== undefined) {
-        rules.push(kept);
-      }
+      this.assertRuleAllowed(rule, blocked, index);
+      rules.push(rule);
     }
 
     for (const group of filter.groups ?? []) {
-      groups.push(this.dropBlocked(group, blocked));
+      groups.push(this.assertAllowed(group, blocked, index));
     }
 
     return { combinator: filter.combinator, groups, rules };
   }
 
   /**
-   * Each tag's branch under each root: the root's child on its shortest path, the lowest rank first when paths tie.
+   * Rejects a tag number rule whose root tag is kept out by both isFilterable and isGroupable.
+   */
+  private assertNumberRuleAllowed(
+    fieldId: string,
+    blocked: ReadonlySet<string>,
+    index: TagIndex,
+  ): void {
+    const isTagField = fieldId.startsWith(TAG_FIELD_PREFIX);
+    const rootKey = isTagField
+      ? fieldId.slice(TAG_FIELD_PREFIX.length)
+      : fieldId;
+
+    if (!isTagField && this.calendarFields.has(rootKey)) {
+      return;
+    }
+
+    const rootId = index.idByKey.get(rootKey);
+
+    if (rootId !== undefined && blocked.has(rootId)) {
+      throw new BadRequestException(
+        `The tag ${rootKey} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
+      );
+    }
+  }
+
+  /**
+   * Rejects a tag rule naming any tag kept out by both isFilterable and isGroupable.
+   */
+  private assertRuleAllowed(
+    rule: EventFilterRuleInput,
+    blocked: ReadonlySet<string>,
+    index: TagIndex,
+  ): void {
+    const fieldId = rule.path.join(".");
+
+    if (this.numberOperators.has(rule.filterOperator)) {
+      this.assertNumberRuleAllowed(fieldId, blocked, index);
+
+      return;
+    }
+
+    const values = rule.values ?? [];
+
+    if (
+      (fieldId !== "" && !fieldId.startsWith(TAG_FIELD_PREFIX)) ||
+      values.length === 0
+    ) {
+      return;
+    }
+
+    for (const value of values) {
+      const id = index.idByKey.get(value);
+
+      if (id !== undefined && blocked.has(id)) {
+        throw new BadRequestException(
+          `The tag ${value} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
+        );
+      }
+    }
+  }
+
+  /**
+   * Tag ids kept out of filters: neither isFilterable nor isGroupable.
+   */
+  private findBlocked(index: TagIndex): Set<string> {
+    const filterBlocked = this.tagsService.findBlocked(index, "filter");
+    const groupBlocked = this.tagsService.findBlocked(index, "group");
+    const blocked = new Set<string>();
+
+    for (const id of filterBlocked) {
+      if (groupBlocked.has(id)) {
+        blocked.add(id);
+      }
+    }
+
+    return blocked;
+  }
+
+  /**
+   * Each tag's branch under each root: the root's child (or nested classifying branch) on its shortest path, the lowest rank first when paths tie.
    */
   private findBranches(index: TagIndex): TagBranches {
     const branches = new Map<string, Map<string, string>>();
+    const nested = this.findNestedBranches(index);
 
-    for (const [tagId, paths] of index.paths) {
-      const placed = paths
+    for (const paths of index.paths.values()) {
+      const [best] = paths
         .filter((path): path is BranchedPath => path.branchId !== null)
-        .toSorted((left, right) => left.depth - right.depth);
-      const [shortest] = placed;
+        .toSorted(
+          (left, right) =>
+            left.depth - right.depth ||
+            this.naturalOrder.compareText(left.rankPath, right.rankPath),
+        );
 
-      if (shortest === undefined) {
+      if (best === undefined) {
         continue;
       }
 
-      let best = shortest;
+      const branchOf = branches.get(best.rootKey) ?? new Map<string, string>();
+      const step = best.ids[2];
 
-      for (const path of placed) {
-        if (
-          path.depth === shortest.depth &&
-          this.naturalOrder.compareText(path.rankPath, best.rankPath) < 0
-        ) {
-          best = path;
-        }
-      }
-
-      const branchOf =
-        branches.get(shortest.rootId) ?? new Map<string, string>();
-
-      branchOf.set(tagId, best.branchId);
-      branches.set(shortest.rootId, branchOf);
+      branchOf.set(
+        best.tagKey,
+        step !== undefined && nested.has(step) ? step : best.branchId,
+      );
+      branches.set(best.rootKey, branchOf);
     }
 
     return branches;
+  }
+
+  /**
+   * Depth-2 nodes whose descendants include one of their own siblings: orthogonal sub-branches such as Element under Zodiac or Polarity under Planet.
+   */
+  private findNestedBranches(index: TagIndex): Set<string> {
+    const nested = new Set<string>();
+
+    for (const rootId of index.roots) {
+      for (const branchId of index.children.get(rootId) ?? []) {
+        const siblings = index.children.get(branchId) ?? [];
+
+        for (const childId of siblings) {
+          if (
+            siblings.some((other) => index.ancestors.get(other)?.has(childId))
+          ) {
+            nested.add(childId);
+          }
+        }
+      }
+    }
+
+    return nested;
   }
 
   /**
@@ -131,12 +241,10 @@ export class FilterableService {
   /**
    * Whether a filter holds a rule the branches could split.
    */
-  private hasBranchRule(
-    filter: GraphQLData<EventFilterGroupInputEntity>,
-  ): boolean {
+  private hasBranchRule(filter: NormalizedFilterGroup): boolean {
     return (
-      (filter.rules ?? []).some((rule) => this.isBranchRule(rule)) ||
-      (filter.groups ?? []).some((group) => this.hasBranchRule(group))
+      filter.rules.some((rule) => this.isBranchRule(rule)) ||
+      filter.groups.some((group) => this.hasBranchRule(group))
     );
   }
 
@@ -144,8 +252,8 @@ export class FilterableService {
    * Whether a rule picks any of several tags of one tag field, which is the only kind the branches split.
    */
   private isBranchRule(
-    rule: GraphQLData<EventFilterRuleInputEntity>,
-  ): rule is GraphQLData<EventFilterRuleInputEntity> & { values: string[] } {
+    rule: EventFilterRuleInput,
+  ): rule is EventFilterRuleInput & { values: string[] } {
     return (
       rule.filterOperator === TAG_OPERATORS.isAnyOf &&
       rule.negated !== true &&
@@ -155,37 +263,16 @@ export class FilterableService {
   }
 
   /**
-   * A tag rule without the tags a menu leaves out, or nothing when it had values and none are left.
-   */
-  private keepRule(
-    rule: GraphQLData<EventFilterRuleInputEntity>,
-    blocked: ReadonlySet<string>,
-  ): GraphQLData<EventFilterRuleInputEntity> | undefined {
-    const values = rule.values ?? [];
-
-    if (
-      !rule.path.join(".").startsWith(TAG_FIELD_PREFIX) ||
-      values.length === 0
-    ) {
-      return rule;
-    }
-
-    const kept = values.filter((value) => !blocked.has(value));
-
-    return kept.length === 0 ? undefined : this.withValues(rule, kept);
-  }
-
-  /**
    * The filter with each any-of rule on a tag field split by branch, the branch being the child of the field's root a tag sits under: a tag of one branch is an alternative, every branch must hold.
    */
   private splitByBranch(
-    filter: GraphQLData<EventFilterGroupInputEntity>,
+    filter: NormalizedFilterGroup,
     branches: TagBranches,
-  ): GraphQLData<EventFilterGroupInputEntity> {
-    const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
-    const groups: GraphQLData<EventFilterGroupInputEntity>[] = [];
+  ): NormalizedFilterGroup {
+    const rules: EventFilterRuleInput[] = [];
+    const groups: NormalizedFilterGroup[] = [];
 
-    for (const rule of filter.rules ?? []) {
+    for (const rule of filter.rules) {
       const parts = this.isBranchRule(rule)
         ? this.groupByBranch(
             rule.values,
@@ -204,7 +291,7 @@ export class FilterableService {
       }
     }
 
-    for (const group of filter.groups ?? []) {
+    for (const group of filter.groups) {
       groups.push(this.splitByBranch(group, branches));
     }
 
@@ -215,9 +302,9 @@ export class FilterableService {
    * A copy of a rule with other values, keeping its negation, operator and path.
    */
   private withValues(
-    rule: GraphQLData<EventFilterRuleInputEntity>,
+    rule: EventFilterRuleInput,
     values: string[],
-  ): GraphQLData<EventFilterRuleInputEntity> {
+  ): EventFilterRuleInput {
     return {
       ...(rule.negated === undefined ? {} : { negated: rule.negated }),
       filterOperator: rule.filterOperator,
@@ -229,30 +316,24 @@ export class FilterableService {
   // 🌎 Public Methods
 
   /**
-   * The filter facets: the tag roots the flag offers, with the tags beneath them.
-   */
-  public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "filter");
-  }
-
-  /**
-   * The same filter without the tags a flag keeps out, its any-of rules split by branch.
+   * The filter checked against isFilterable and isGroupable, with any-of rules split by branch.
    */
   public sanitize(
-    filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
+    filter: EventFilterGroupInput | null | undefined,
     index: TagIndex,
-  ): GraphQLData<EventFilterGroupInputEntity> | null | undefined {
+  ): EventFilterGroupInput | null | undefined {
     if (filter === null || filter === undefined) {
       return filter;
     }
 
-    const kept = this.dropBlocked(
+    const normalized = this.assertAllowed(
       filter,
-      this.tagsService.findBlocked(index, "filter"),
+      this.findBlocked(index),
+      index,
     );
 
-    return this.hasBranchRule(kept)
-      ? this.splitByBranch(kept, this.findBranches(index))
-      : kept;
+    return this.hasBranchRule(normalized)
+      ? this.splitByBranch(normalized, this.findBranches(index))
+      : normalized;
   }
 }

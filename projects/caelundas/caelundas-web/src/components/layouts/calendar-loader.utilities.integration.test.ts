@@ -16,7 +16,10 @@ describe("calendar states", () => {
     await renderCalendarRoute(
       filterLink(
         "2026-04-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["mercury"])),
+        filterGroup(
+          "and",
+          tagRule("body", "is_any_of", ["body_planet_mercury"]),
+        ),
       ),
     );
 
@@ -35,7 +38,10 @@ describe("calendar states", () => {
     await renderCalendarRoute(
       `${filterLink(
         "2026-04-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["mercury"])),
+        filterGroup(
+          "and",
+          tagRule("body", "is_any_of", ["body_planet_mercury"]),
+        ),
       )}&layout=table`,
     );
 
@@ -52,7 +58,9 @@ describe("calendar states", () => {
   });
 
   it("offers the jump to the data from the notice a grouped table shows outside it", async () => {
-    await renderCalendarRoute("/?layout=table&layout.date=2030-06-01");
+    await renderCalendarRoute(
+      `${filterLink("2030-06-01", filterGroup("and"))}&layout=table`,
+    );
 
     await expect(
       screen.findByRole("button", { name: /^Go to / }),
