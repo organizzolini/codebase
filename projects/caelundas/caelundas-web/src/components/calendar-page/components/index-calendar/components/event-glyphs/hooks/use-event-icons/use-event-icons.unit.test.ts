@@ -2,6 +2,14 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { useEventIcons } from "./use-event-icons";
+import {
+  FILE_BY_DECAN,
+  FILE_BY_EVENT_NAME,
+  FILE_BY_LEADING_SYMBOL,
+  FILE_BY_SYMBOL,
+  FILES_BY_COMPOSITE_SYMBOL,
+  URL_BY_FILE,
+} from "./use-event-icons.constants";
 
 const { toGlyphParts } = renderHook(() => useEventIcons()).result.current;
 
@@ -260,6 +268,77 @@ describe(useEventIcons, () => {
       expect(result.current).toStrictEqual({
         toGlyphParts: expect.any(Function),
       });
+    });
+  });
+
+  describe("minor planets and Earth", () => {
+    it.each([
+      ["⯙", "astraea-icon.svg"],
+      ["⯚", "hygiea-icon.svg"],
+      ["⯛", "pholus-icon.svg"],
+      ["⯜", "nessus-icon.svg"],
+      ["⯰", "eris-icon.svg"],
+      ["⯲", "sedna-icon.svg"],
+      ["🝻", "haumea-icon.svg"],
+      ["🝼", "makemake-icon.svg"],
+      ["🝽", "gonggong-icon.svg"],
+      ["🝾", "quaoar-icon.svg"],
+      ["🝿", "orcus-icon.svg"],
+      ["⬡", "hebe-icon.svg"],
+      ["⬢", "ixion-icon.svg"],
+      ["⬟", "typhon-icon.svg"],
+      ["🌍", "earth-icon.svg"],
+    ])("draws %s as %s with a served URL", (symbol, file) => {
+      const parts = toGlyphParts(symbol);
+
+      expect(parts).toStrictEqual([
+        {
+          file,
+          id: "0",
+          kind: "icon",
+          symbol,
+          url: expect.stringMatching(/.+/),
+        },
+      ]);
+    });
+
+    it.each([
+      ["♂☊", ["mars-icon.svg", "north-node-icon.svg"]],
+      ["♂☋", ["mars-icon.svg", "south-node-icon.svg"]],
+      ["♂🔥", ["mars-icon.svg", "periapsis-icon.svg"]],
+      ["♂❄️", ["mars-icon.svg", "apoapsis-icon.svg"]],
+      ["🌍🔥", ["earth-icon.svg", "periapsis-icon.svg"]],
+      ["🌍❄️", ["earth-icon.svg", "apoapsis-icon.svg"]],
+    ])("splits the composite %s into two icons", (glyphs, expected) => {
+      expect(files(glyphs)).toStrictEqual(expected);
+    });
+
+    it("draws a second focus, which has no icon, as its planet's icon and its text", () => {
+      expect(files("♂◉")).toStrictEqual(["mars-icon.svg", '"◉"']);
+    });
+  });
+
+  describe("icon maps", () => {
+    it("keeps every symbol key unique once variation selectors are stripped", () => {
+      const keys = Object.keys(FILE_BY_SYMBOL).map((key) =>
+        key.replaceAll(/[\uFE0E\uFE0F]/gu, ""),
+      );
+
+      expect(new Set(keys).size).toBe(keys.length);
+    });
+
+    it("serves every icon file that a map names", () => {
+      const names = [
+        ...Object.values(FILE_BY_SYMBOL),
+        ...Object.values(FILE_BY_DECAN),
+        ...Object.values(FILE_BY_EVENT_NAME),
+        ...Object.values(FILE_BY_LEADING_SYMBOL),
+        ...Object.values(FILES_BY_COMPOSITE_SYMBOL).flat(),
+      ];
+
+      expect(
+        names.filter((name) => URL_BY_FILE[name] === undefined),
+      ).toStrictEqual([]);
     });
   });
 });

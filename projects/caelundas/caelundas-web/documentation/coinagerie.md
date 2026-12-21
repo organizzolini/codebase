@@ -120,6 +120,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **halo**:
 - **hammer**: The event glyph for the hammer emoji, mapped to its PNG icon file in the calendar icon table.
 - **harmonic**: A numbered aspect family, such as Harmonic 4, whose tags the calendar filters and groups under Type.
+- **haumea**:
 - **hebe**: A main-belt asteroid whose name no source or test file uses, leaving only the glossary headword.
 - **helio**:
 - **hexadecan**: A sixteenth-harmonic point of the zodiac, named by ordinal such as Fifth Hexadecan, which the CLI emits as an event.
