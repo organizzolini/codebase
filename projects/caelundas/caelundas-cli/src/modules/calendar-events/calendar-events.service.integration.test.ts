@@ -936,7 +936,9 @@ describe(
         expect(keys).not.toContain("body_point_south-lunar-node");
         expect(keys).not.toContain("body_point_lunar-perigee");
         expect(keys).not.toContain("aspect_compound_triple_hammer");
-        expect(keys).not.toContain("planetary_synodic_conjunction");
+        expect(keys).toContain(
+          "planetary_synodic_conjunction_solar-conjunction",
+        );
       });
 
       it("refuses to give a node a parent that already has a different child of its name", async () => {

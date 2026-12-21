@@ -8,6 +8,7 @@ import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-
 import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
 import { TagPathsService } from "./tag-paths.service";
+import { TAG_CHILD_RANKS } from "./tag-rank.constants";
 
 import type { TagPath } from "../tags/tags.types";
 
@@ -292,6 +293,9 @@ describe(TagPathsService, () => {
       ["Mercurian", "Mercury", "Morning Rise", "Rise and set"],
       ["Martian", "Mars", "Morning Widening", "Widening"],
       ["Martian", "Mars", "Evening Closing", "Closing"],
+      ["Venusian", "Venus", "Inferior Conjunction", "Conjunction"],
+      ["Mercurian", "Mercury", "Superior Conjunction", "Conjunction"],
+      ["Martian", "Mars", "Solar Conjunction", "Conjunction"],
     ])(
       "files a %s %s event under Planetary Synodic, beneath its shared %s stage",
       (marker, planet, phase, stage) => {
@@ -325,6 +329,14 @@ describe(TagPathsService, () => {
         ["Planetary", "Synodic", "Martian"],
         ["Planetary", "Synodic", "Opposition"],
       ]);
+    });
+
+    it("gives Mars only its solar conjunction, never an inner planet's", () => {
+      for (const phase of ["Inferior Conjunction", "Superior Conjunction"]) {
+        expect(
+          under(classify(["Planetary Phase", "Martian", phase]), "Planetary"),
+        ).toStrictEqual([["Planetary", "Synodic", "Martian"]]);
+      }
     });
 
     it("tags a decan ingress with the decan it enters", () => {
@@ -664,6 +676,7 @@ describe(TagPathsService, () => {
 
     it("ranks the synodic stages in cycle order directly beneath Planetary / Synodic", () => {
       const stages = [
+        "Conjunction",
         "Rise and set",
         "Visibility",
         "Widening",
@@ -681,6 +694,22 @@ describe(TagPathsService, () => {
         ranks.toSorted((first, second) => first - second),
       );
       expect(new Set(ranks).size).toBe(stages.length);
+    });
+
+    it("ranks exactly the synodic markers and stages the detectors emit", () => {
+      const synodicChildren = subject
+        .knownTagPaths()
+        .filter(
+          (path) =>
+            path.length === 3 &&
+            path[0] === "Planetary" &&
+            path[1] === "Synodic",
+        )
+        .map((path) => path[2]);
+
+      expect(synodicChildren.toSorted()).toStrictEqual(
+        TAG_CHILD_RANKS["Planetary / Synodic"]?.toSorted(),
+      );
     });
 
     it("lists every known taxonomy path without never-emitted tags", () => {
@@ -701,7 +730,13 @@ describe(TagPathsService, () => {
       expect(keys).not.toContain("aspect_compound_quadruple_cradle");
       expect(keys).not.toContain("aspect_compound_quadruple_hourglass");
       expect(keys).not.toContain("aspect_compound_quadruple_mystic-rectangle");
-      expect(keys).not.toContain("planetary_synodic_conjunction");
+      expect(keys).toContain(
+        "planetary_synodic_conjunction_inferior-conjunction",
+      );
+      expect(keys).toContain(
+        "planetary_synodic_conjunction_superior-conjunction",
+      );
+      expect(keys).toContain("planetary_synodic_conjunction_solar-conjunction");
     });
 
     it("gives a node its parent's list does not name 0", () => {

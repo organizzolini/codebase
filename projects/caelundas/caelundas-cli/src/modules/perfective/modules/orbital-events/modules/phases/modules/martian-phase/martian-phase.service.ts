@@ -56,6 +56,10 @@ export class MartianPhaseService {
       [this.phaseCalculationService.isEveningRise(parameters), "evening rise"],
       [this.phaseCalculationService.isEveningSet(parameters), "evening set"],
       [this.phaseCalculationService.isOpposition(parameters), "opposition"],
+      [
+        this.phaseCalculationService.isWestwardConjunction(parameters),
+        "solar conjunction",
+      ],
     ];
     for (const [condition, phase] of checks) {
       if (condition) {
@@ -69,7 +73,7 @@ export class MartianPhaseService {
 
   /**
    * Creates a Martian phase event; Mars has no elongation maximum, as it
-   * reaches 180° from the Sun, at opposition.
+   * reaches 180° from the Sun, at opposition, and no inferior conjunction.
    */
   buildMartianPhaseEvent(
     args: BuildPlanetPhaseEventArguments<MartianPhase>,

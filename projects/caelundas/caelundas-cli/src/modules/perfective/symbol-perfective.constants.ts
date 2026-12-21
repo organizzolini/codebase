@@ -15,8 +15,10 @@ export const symbolByVenusianPhase = {
   "eastern elongation": "📏➡️",
   "evening rise": "🌇↥",
   "evening set": "🌇↧",
+  "inferior conjunction": "🌑☌",
   "morning rise": "🌄↥",
   "morning set": "🌄↧",
+  "superior conjunction": "🌕☌",
   "western brightest": "🔆",
   "western elongation": "⬅️📏",
 } as const;
@@ -27,8 +29,10 @@ export const symbolByMercurianPhase = {
   "eastern elongation": "📏➡️",
   "evening rise": "🌇↥",
   "evening set": "🌇↧",
+  "inferior conjunction": "🌑☌",
   "morning rise": "🌄↥",
   "morning set": "🌄↧",
+  "superior conjunction": "🌕☌",
   "western brightest": "🔆",
   "western elongation": "⬅️📏",
 } as const;
@@ -40,4 +44,5 @@ export const symbolByMartianPhase = {
   "morning rise": "🌄↥",
   "morning set": "🌄↧",
   opposition: "🌕☍",
+  "solar conjunction": "🌕☌",
 } as const;

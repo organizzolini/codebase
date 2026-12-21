@@ -109,6 +109,7 @@ const PHASE_NOTES: Readonly<Record<string, string>> = {
   "Evening Visibility": "The span the planet is seen in the evening.",
   "Evening Widening":
     "The span from rise to greatest elongation, as the planet widens from the Sun.",
+  "Inferior Conjunction": "The planet passes between the Earth and the Sun.",
   "Morning Closing":
     "The span from greatest elongation to set, as the planet closes on the Sun.",
   "Morning Rise": "The planet rises in the morning.",
@@ -116,7 +117,9 @@ const PHASE_NOTES: Readonly<Record<string, string>> = {
   "Morning Visibility": "The span the planet is seen in the morning.",
   "Morning Widening":
     "The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.",
-  Opposition: "The planet is opposite the Sun and at its nearest.",
+  Opposition: "Mars stands opposite the Sun, at its nearest and its brightest.",
+  "Solar Conjunction": "Mars passes behind the Sun, at its farthest.",
+  "Superior Conjunction": "The planet passes behind the Sun.",
   "Western Brightest": "The planet shines brightest in the morning sky.",
   "Western Elongation": "The planet stands farthest west of the Sun.",
 };
@@ -126,6 +129,7 @@ const STAGE_NOTES: Readonly<Record<string, string>> = {
   Brightest: "The planet shines at its brightest.",
   Closing:
     "The span the planet closes on the Sun, from greatest elongation or opposition to set.",
+  Conjunction: "The planet lines up with the Sun, hidden in its glare.",
   Elongation: "The planet stands farthest from the Sun.",
   Opposition: "The planet is opposite the Sun.",
   "Rise and set": "The planet rises or sets with the Sun's light.",

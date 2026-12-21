@@ -54,6 +54,9 @@ const configurePhaseCalculationServiceMock = (
   vi.mocked(phaseCalculationService.isMorningRise).mockReturnValue(false);
   vi.mocked(phaseCalculationService.isOpposition).mockReturnValue(false);
   vi.mocked(phaseCalculationService.isMorningSet).mockReturnValue(false);
+  vi.mocked(phaseCalculationService.isWestwardConjunction).mockReturnValue(
+    false,
+  );
 };
 
 describe(MartianPhaseService, () => {
@@ -112,6 +115,21 @@ describe(MartianPhaseService, () => {
   });
 
   describe("getMartianPhaseEvents", () => {
+    it("emits Mars's solar conjunction as it crosses the Sun westward", () => {
+      phaseCalculationService.isWestwardConjunction.mockReturnValueOnce(true);
+
+      const events = service.getMartianPhaseEvents({
+        marsCoordinateEphemeris: {},
+        marsIlluminationEphemeris: {},
+        minute: createTimestamp(),
+        sunCoordinateEphemeris: {},
+      });
+
+      expect(
+        events.map(({ summary, tags }) => [summary, tags.at(-1)]),
+      ).toStrictEqual([["♂️🌕☌ Mars Solar Conjunction", "Solar Conjunction"]]);
+    });
+
     it("emits rise/set Mars events when all checks pass", () => {
       phaseCalculationService.isMorningRise.mockReturnValue(true);
       phaseCalculationService.isMorningSet.mockReturnValue(true);
