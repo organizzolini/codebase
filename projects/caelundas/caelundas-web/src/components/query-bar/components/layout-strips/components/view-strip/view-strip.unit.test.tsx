@@ -19,26 +19,46 @@ const LUNAR = VIEWS.find((view) => view.id === "lunar");
 const SIGNS = VIEWS.find((view) => view.id === OPENING_VIEW_ID);
 const SYNODIC = VIEWS.find((view) => view.id === "synodic");
 
-const EXPECTED_BODIES = [
-  "body_luminary_sun",
-  "body_luminary_moon",
-  "body_planet_mercury",
-  "body_planet_venus",
-  "body_planet_mars",
-  "body_planet_jupiter",
-  "body_planet_saturn",
-  "body_planet_uranus",
-  "body_planet_neptune",
-  "body_planet_pluto",
-  "body_asteroid_ceres",
-  "body_asteroid_pallas",
-  "body_asteroid_juno",
-  "body_asteroid_vesta",
-  "body_asteroid_chiron",
-  "body_point_lilith",
-  "body_point_north-lunar-node",
-  "body_point_lunar-apogee",
-];
+// Every body and point in rank order: luminaries, planets, asteroids, then points.
+const EXPECTED_BODIES = `
+  body_luminary_sun body_luminary_moon
+  body_planet_mercury body_planet_venus body_planet_mars body_planet_jupiter
+  body_planet_saturn body_planet_uranus body_planet_neptune body_planet_pluto
+  body_asteroid_ceres body_asteroid_pallas body_asteroid_juno body_asteroid_vesta
+  body_asteroid_chiron body_asteroid_astraea body_asteroid_hebe body_asteroid_hygiea
+  body_asteroid_pholus body_asteroid_nessus body_asteroid_typhon body_asteroid_ixion
+  body_asteroid_quaoar body_asteroid_sedna body_asteroid_orcus body_asteroid_haumea
+  body_asteroid_eris body_asteroid_makemake body_asteroid_gonggong
+  body_point_earth-aphelion body_point_earth-perihelion
+  body_point_interpolated-lunar-apogee body_point_interpolated-lunar-perigee
+  body_point_lilith body_point_lunar-apogee body_point_lunar-perigee
+  body_point_mean-lunar-node body_point_north-lunar-node body_point_south-lunar-node
+  body_point_mercury-aphelion body_point_mercury-north-node body_point_mercury-perihelion body_point_mercury-second-focus body_point_mercury-south-node
+  body_point_venus-aphelion body_point_venus-north-node body_point_venus-perihelion body_point_venus-second-focus body_point_venus-south-node
+  body_point_mars-aphelion body_point_mars-north-node body_point_mars-perihelion body_point_mars-second-focus body_point_mars-south-node
+  body_point_jupiter-aphelion body_point_jupiter-north-node body_point_jupiter-perihelion body_point_jupiter-second-focus body_point_jupiter-south-node
+  body_point_saturn-aphelion body_point_saturn-north-node body_point_saturn-perihelion body_point_saturn-second-focus body_point_saturn-south-node
+  body_point_uranus-aphelion body_point_uranus-north-node body_point_uranus-perihelion body_point_uranus-second-focus body_point_uranus-south-node
+  body_point_neptune-aphelion body_point_neptune-north-node body_point_neptune-perihelion body_point_neptune-second-focus body_point_neptune-south-node
+  body_point_pluto-aphelion body_point_pluto-north-node body_point_pluto-perihelion body_point_pluto-second-focus body_point_pluto-south-node
+  body_point_andromeda-galaxy body_point_cmb-dipole-apex body_point_crab-nebula
+  body_point_dipole-repeller body_point_galactic-center body_point_galactic-north-pole
+  body_point_great-attractor body_point_orion-nebula body_point_pleiades
+  body_point_shapley-attractor body_point_solar-apex body_point_supergalactic-center
+`
+  .trim()
+  .split(/\s+/u);
+
+// Every body but the Sun and the planets, which the Aspects view drops.
+const OMITTED_BODIES = EXPECTED_BODIES.filter(
+  (key) => key !== "body_luminary_sun" && !key.startsWith("body_planet_"),
+);
+
+function bodyGroup(
+  search: undefined | ViewSearch,
+): NonNullable<ViewSearch["group"]>[number] | undefined {
+  return search?.group?.find((group) => group.field === "tag:body");
+}
 
 function parseHrefSearch(
   element: HTMLElement,
@@ -145,17 +165,7 @@ describe(ViewStrip, () => {
             operator: "is_none_of",
             path: ["tag:body"],
             type: "rule",
-            value: [
-              "body_luminary_moon",
-              "body_asteroid_ceres",
-              "body_asteroid_pallas",
-              "body_asteroid_juno",
-              "body_asteroid_vesta",
-              "body_asteroid_chiron",
-              "body_point_lilith",
-              "body_point_north-lunar-node",
-              "body_point_lunar-apogee",
-            ],
+            value: OMITTED_BODIES,
           },
           {
             id: "view-omit-boundary",
@@ -212,9 +222,19 @@ describe(ViewStrip, () => {
         { direction: "asc", key: "tag", tag: "tag:body" },
       ],
     });
-    expect(JSON.stringify(ASPECTS?.search)).not.toMatch(
-      /south-lunar-node|lunar-perigee/u,
-    );
+  });
+
+  it("lists every body and point once, in rank order, in the Signs and Synodic views", () => {
+    expect(EXPECTED_BODIES).toHaveLength(91);
+    expect(new Set(EXPECTED_BODIES).size).toBe(91);
+    expect(bodyGroup(SIGNS?.search)).toStrictEqual({
+      field: "tag:body",
+      tags: EXPECTED_BODIES,
+    });
+    expect(bodyGroup(SYNODIC?.search)).toStrictEqual({
+      field: "tag:body",
+      tags: EXPECTED_BODIES,
+    });
   });
 
   it("groups Synodic by stage in cycle order, then by body", () => {
