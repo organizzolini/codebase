@@ -63,9 +63,10 @@ inputs:
     default: "false"
   postgres-image:
     description: |
-      Set up Docker Buildx, so the job can build the analytical Postgres image
-      (`persistence:postgres-image:ci`) that the integration tests start. Needs
-      no registry login: the image stays in the runner's Docker daemon.
+      Set up Docker Buildx and sign in to ghcr.io, so the job can build the
+      analytical Postgres image (`persistence:postgres-image:ci`) that the
+      integration tests start, from its registry cache. Needs `packages: read`,
+      and `packages: write` to export the cache.
     default: "false"
   infrastructure:
     description: |
@@ -290,7 +291,7 @@ runs:
     # The token is the workflow's own, read from the `github` context rather
     # than passed in, so a caller never handles it.
     - name: 🔐 Login to GitHub Container Registry
-      if: inputs.deployment == 'true'
+      if: inputs.deployment == 'true' || inputs.postgres-image == 'true'
       uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
       with:
         registry: ghcr.io

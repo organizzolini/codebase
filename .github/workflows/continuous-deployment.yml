@@ -52,13 +52,13 @@ jobs:
             name: Devcontainer
             emoji: 🧑‍🏭
             timeout: 12
-          # The last 30 successful runs took 3.8 minutes at the median and 23.5 at
-          # most. Three cold image builds with pushes add about 12 (one took
-          # 2.2 here, 4.5 on a runner), so 40 holds; a timeout before the push leaves nothing.
+          # Runs take 3.8 minutes at the median and 23.5 at most. A cold
+          # analytical image build measured about 60 minutes, so 80 keeps a
+          # release without a registry cache from being killed before its push.
           - id: push-releases
             name: Releases
             emoji: 🦸
-            timeout: 40
+            timeout: 80
           # Applies the Terraform root on a push to main that changes it. State has no
           # lock, so the never-cancelling concurrency group prevents overlap.
           - id: apply-terraform
@@ -307,16 +307,6 @@ jobs:
         run: |
           pnpm exec nx run-many --target=coinagerie-check \
             --configuration=write
-
-      # Exposes the cache URL and runtime token that BuildKit's GitHub Actions cache needs for
-      # the Compose build of 🐳 Push Images. Only JavaScript actions receive them, so the `run:`
-      # step cannot read them. Only the release leg pushes, and a superseded run pushes nothing.
-      - name: 🐘 Expose GitHub Runtime
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'push-releases' &&
-          env.RELEASE_SUPERSEDED != 'true'
-        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
 
       # Pushes each image whose version has no release tag or is missing from the registry,
       # unless `main` has moved, then writes each project's version into its Helm values,

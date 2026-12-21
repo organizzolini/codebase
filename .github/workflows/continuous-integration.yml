@@ -18,15 +18,11 @@ on:
         type: boolean
         default: false
 
+# Read-only here; each job that writes asks for it itself.
 permissions:
   actions: read
-  # The Guard leg reads commit check runs to verify CodeQL on pull requests.
-  checks: read
-  contents: write
-  # The devcontainer leg signs in to the registry to read the image it caches from.
+  contents: read
   packages: read
-  pull-requests: write
-  issues: write
 
 # The shared Nx cache bucket. Only trusted runs get read-write keys: a pull request
 # or a manual run off `main` gets read-only keys, which cannot write.
@@ -47,12 +43,68 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # Compiles the analytical Postgres image once and exports the registry cache the
+  # test legs read. A cold build took about 60 minutes, so 80 leaves room. A
+  # fork's token cannot write the cache, so its legs build the image themselves.
+  postgres-image:
+    name: 🐘 Postgres Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    if: >-
+      github.event_name != 'pull_request' || (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: 🕋 Setup Codebase
+        uses: ./.github/actions/setup-codebase
+        with:
+          postgres-image: "true"
+          python-dependencies: "false"
+          nx-cache: "false"
+          nx-graph-cache: "true"
+          nx-shas: "true"
+          nx-base: push-before
+
+      # The test legs run `nx affected --target=test-code`; with no such project,
+      # nothing starts the image.
+      - name: 🚦 Skip Conditionally
+        id: check-skip
+        run: |
+          projects="$(pnpm exec nx show projects --affected --with-target=test-code \
+            --base="$NX_BASE" --head="$NX_HEAD")"
+          if [ -z "$projects" ]; then
+            echo "⏭️ No affected tests need the image."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 🐘 Build Postgres Image
+        if: steps.check-skip.outputs.skip != 'true'
+        run: pnpm exec nx run persistence:postgres-image:ci-cache
+
   continuous-integration:
     name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
     runs-on: ubuntu-latest
-    # The test legs first build the analytical Postgres image, which takes tens of
-    # minutes on a cold layer cache, so they get the longer ceiling.
-    timeout-minutes: ${{ matrix.check.timeout-minutes || (matrix.check.target == 'test-code' && 60 || 12) }}
+    # Shared with `test-code` through the anchor.
+    permissions: &permissions
+      actions: read
+      # The Guard leg reads commit check runs to verify CodeQL on pull requests.
+      checks: read
+      contents: write
+      # The devcontainer leg signs in to the registry to read its cache image, and
+      # the test legs to read the Postgres image's.
+      packages: read
+      pull-requests: write
+      issues: write
+    timeout-minutes: ${{ matrix.check.timeout-minutes || 12 }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     strategy:
       fail-fast: false
@@ -66,6 +118,10 @@ jobs:
             targets: typecheck-code,format-code,deprecate-code
             name: Static
             emoji: 🧑‍⚕️
+            # Blank: declares, for actionlint, keys the shared steps read.
+            exclude: ""
+            shard: ""
+            postgres-client: false
           # A lockfile change lints every project in one eslint batch, which caches
           # nothing until it ends; cold on a merge-queue commit it ran past 12.
           - target: lint-code
@@ -100,49 +156,6 @@ jobs:
           - target: conformetry-validate
             name: Conformetry Validate
             emoji: 👔
-          # New projects stay in Test Codebase until they are explicitly split
-          # into their own suite here.
-          - target: test-code
-            name: Test Codebase
-            emoji: 🧑‍🔬
-            exclude: projects/affirmancy/**,projects/caelundas/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
-            shard: codebase
-          - target: test-code
-            name: Test Common
-            emoji: 🧑‍🔬
-            exclude: "*,!projects/common/**"
-            shard: common
-            postgres-client: true
-          - target: test-code
-            name: Test Affirmancy
-            emoji: 🧑‍🔬
-            exclude: "*,!projects/affirmancy/**"
-            shard: affirmancy
-            postgres-client: true
-          - target: test-code
-            name: Test Caelundas
-            emoji: 🧑‍🔬
-            exclude: "*,!projects/caelundas/**"
-            shard: caelundas
-            # A cold test run takes about 15 minutes (web suite 815s), and building
-            # the analytical Postgres image first takes tens more, so 60 leaves room.
-            timeout-minutes: 60
-          - target: test-code
-            name: Test IC Suite
-            emoji: 🧑‍🔬
-            exclude: "*,!projects/ic-suite/**"
-            shard: ic-suite
-          - target: test-code
-            name: Test Lexico
-            emoji: 🧑‍🔬
-            exclude: "*,!projects/lexico/**"
-            shard: lexico
-            postgres-client: true
-          - target: test-code
-            name: Test Meanderaw
-            emoji: 🧑‍🔬
-            exclude: "*,!projects/meanderaw/**"
-            shard: meanderaw
           - target: secure-code
             name: Secure
             emoji: 🕵️
@@ -171,7 +184,8 @@ jobs:
             emoji: 🧑‍🏭
             timeout-minutes: 24
 
-    steps:
+    # Shared with `test-code` through the anchor.
+    steps: &steps
       # Decides first whether the job has work to do, so the skip decision below knows
       # it up front. Only same-repository pull requests are planned, since a fork gets
       # no secrets. The action reads changed files through the API, so no clone is needed.
@@ -277,7 +291,7 @@ jobs:
             matrix.check.target == 'plan-terraform') && 'true' || 'false' }}
           nx-cache: "true"
           nx-cache-scope: >-
-            ${{ github.job }}-${{ matrix.check.target }}${{ matrix.check.shard
+            continuous-integration-${{ matrix.check.target }}${{ matrix.check.shard
             && format('-{0}', matrix.check.shard) || '' }}
           nx-graph-cache: "true"
           nx-shas: "true"
@@ -380,15 +394,6 @@ jobs:
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
           runCmd: |
             bash .devcontainer/scripts/test-devcontainer.sh
-
-      # Exposes the cache URL and runtime token that BuildKit's GitHub Actions cache
-      # needs. Only JavaScript actions receive them, so a `run:` step cannot read
-      # them from the Buildx setup.
-      - name: 🐘 Expose GitHub Runtime
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.target == 'test-code'
-        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
 
       - name: 🐘 Build Postgres Image
         if: >-
@@ -509,3 +514,65 @@ jobs:
           eslint-cache: >-
             ${{ matrix.check.target == 'lint-code' &&
             github.event_name != 'merge_group' && 'true' || 'false' }}
+
+  # The test legs, apart from the other checks so only they wait for the image.
+  # `!cancelled()` keeps a failed or skipped image job from skipping them, since
+  # GitHub counts a skipped required check as passed.
+  test-code:
+    name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
+    needs: postgres-image
+    runs-on: ubuntu-latest
+    permissions: *permissions
+    # A cold test run takes about 15 minutes (web suite 815s). A leg builds the
+    # image itself only when the registry cache is missing.
+    timeout-minutes: 60
+    if: >-
+      !cancelled() &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          # New projects stay in Test Codebase until they are explicitly split
+          # into their own suite here.
+          - target: test-code
+            name: Test Codebase
+            emoji: 🧑‍🔬
+            exclude: projects/affirmancy/**,projects/caelundas/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
+            shard: codebase
+            # Blank: declares, for actionlint, a key the shared steps read.
+            targets: ""
+          - target: test-code
+            name: Test Common
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/common/**"
+            shard: common
+            postgres-client: true
+          - target: test-code
+            name: Test Affirmancy
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/affirmancy/**"
+            shard: affirmancy
+            postgres-client: true
+          - target: test-code
+            name: Test Caelundas
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/caelundas/**"
+            shard: caelundas
+          - target: test-code
+            name: Test IC Suite
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/ic-suite/**"
+            shard: ic-suite
+          - target: test-code
+            name: Test Lexico
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/lexico/**"
+            shard: lexico
+            postgres-client: true
+          - target: test-code
+            name: Test Meanderaw
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/meanderaw/**"
+            shard: meanderaw
+    steps: *steps
