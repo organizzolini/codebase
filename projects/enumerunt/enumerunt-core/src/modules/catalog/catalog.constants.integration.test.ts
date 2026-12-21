@@ -11,8 +11,8 @@ import {
   TAGS,
 } from "./modules/tags/tags.constants";
 
-// The CI runner is 5 to 7 times slower than a laptop, so the build gets room.
-const TIMEOUT = 120_000;
+// The catalog sweep took 96 s on a passing CI run, against seconds on a laptop.
+const TIMEOUT = 300_000;
 const MAX = 10_000;
 
 /** The A067698 Robin violators from 3 up to 5040. */

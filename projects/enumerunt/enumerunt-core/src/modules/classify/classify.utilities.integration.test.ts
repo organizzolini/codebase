@@ -8,8 +8,8 @@ import type { RangeContext, TagSlug } from "./classify.types";
 
 const MAX = 10_000;
 
-// The CI runner is 5 to 7 times slower than a laptop, so the build gets room.
-const TIMEOUT = 60_000;
+// The catalog sweep took 96 s on a passing CI run, against seconds on a laptop.
+const TIMEOUT = 300_000;
 
 let context: RangeContext;
 let tagsByN: ReadonlySet<TagSlug>[];
