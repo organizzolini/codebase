@@ -21,6 +21,10 @@ export class LatinLibraryBuilderService {
     @Inject(LibraryService) private readonly libraryService: LibraryService,
   ) {}
 
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
   // 🔏 Private Methods
 
   /**
@@ -404,4 +408,6 @@ export class LatinLibraryBuilderService {
     });
     return paragraphs;
   }
+
+  // 🌎 Public Methods
 }

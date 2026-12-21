@@ -10,8 +10,8 @@ import {
   RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
   RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE,
   RESEARCH_SOURCE_SEPARATOR,
+  TRACKING_PARAMETER_PATTERN,
 } from "./research.constants";
-import { normalizeAddress } from "./research.utilities";
 
 import type { SearxngResult } from "./modules/searxng/searxng.types";
 import type { ExtractedSource } from "./modules/source-extraction/source-extraction.types";
@@ -70,7 +70,7 @@ export class ResearchService {
     const positionsByAddress = new Map<string, number>();
 
     return results.filter((result) => {
-      const address = normalizeAddress(result.url);
+      const address = this.normalizeAddress(result.url);
       const earlier = positionsByAddress.get(address);
 
       if (earlier === undefined) {
@@ -85,6 +85,30 @@ export class ResearchService {
 
       return false;
     });
+  }
+
+  /**
+   * An address without fragment, tracking parameters or trailing slash;
+   * unparsable ones stay as written.
+   */
+  private normalizeAddress(address: string): string {
+    try {
+      const url = new URL(address);
+
+      url.hash = "";
+
+      url.search = new URLSearchParams(
+        [...url.searchParams].filter(
+          ([name]) => !TRACKING_PARAMETER_PATTERN.test(name),
+        ),
+      ).toString();
+
+      url.pathname = url.pathname.replace(/\/+$/u, "") || "/";
+
+      return url.toString();
+    } catch {
+      return address;
+    }
   }
 
   /** Why the text is not a source, or `undefined` when it is one. */

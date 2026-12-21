@@ -44,18 +44,22 @@ nx g conformetry:<generator> --name=<name> --project=<project> --dry-run
 |               | Nx plugin                           | Command-line host                                                           |
 | ------------- | ----------------------------------- | --------------------------------------------------------------------------- |
 | Invocation    | `nx g conformetry:<name>`           | `conformetry generate --config <path> --template <name> --directory <path>` |
-| Inputs        | every declared input is required    | every declared input is required                                            |
+| Inputs        | required unless marked optional     | required unless marked optional                                             |
 | Missing input | prompts at a terminal, else refuses | prompts at a terminal, else refuses naming the flag                         |
 | Destination   | resolved from the workspace         | `--directory` required, no default                                          |
+| Nesting       | `parent` input, with `project`      | `--parent <name>`, with `--directory` as the scope root to search           |
 
 - **Pass every input explicitly**, plus `--template` and `--directory` at the
   command line. An agent shell is not a terminal, so nothing is prompted: a
   missing input is a hard error naming the flag, never a silent default.
 - **The flag is `--template`, not `--generator`**; the old flag is refused by
   name. Names are full, with no short aliases.
-- A template that means "optional" says so with a section,
-  `{{#owner}}…{{/owner}}`, not a bare `{{owner}}`. Generation refuses a
-  placeholder nobody supplied with `MissingSubstitutionError`.
+- **An optional input** is a zod `.optional()` field in `defineInputs`, which
+  writes `optional: true` on its definition. The Nx schema leaves it out of
+  `required`, the command line neither demands nor prompts for it, and a
+  template that names it renders empty when nobody supplied it (`parent` is one).
+- A placeholder that is not a declared input, and that nobody supplied, is
+  refused with `MissingSubstitutionError`.
 
 ## Where the output lands
 
@@ -65,12 +69,16 @@ On the Nx path, first match wins:
    wildcard, a directory outside them is refused.
 2. No `project` input: a new project, placed by its `type` input beside projects
    of that type, else by the first untagged instance glob, else refused.
-3. A `module` input: that existing module. An unknown module is an error.
-4. The generator's own scoped directory, from its first tagged pattern.
-5. The directory already holding the most instances of that generator.
-6. The project root.
+3. A `parent` input: a new unit nested under an existing one, in
+   `<parent>/<scope folder>/`. See [Generating under a parent](#generating-under-a-parent).
+4. A `module` input: that existing module, an instance or a folder of that name
+   inside any folder named like the generator's scoped directory, at any depth.
+   An unknown module is an error.
+5. The generator's own scoped directory, from its first tagged pattern.
+6. The directory already holding the most instances of that generator.
+7. The project root.
 
-Steps 4 and 5 are why a generator usually needs no destination. On the
+Steps 5 and 6 are why a generator usually needs no destination. On the
 command-line host only `--directory` applies: the parent folder, so a template
 that produces a folder lands in a child of it.
 
@@ -88,6 +96,27 @@ missing slash glues the folder and the name into one segment.
    contract; adding is always allowed, removing is what breaks. A generated
    file the project does not use stays anyway, because `conformetry-validate`
    requires every file the generator emits.
+
+## Generating under a parent
+
+Modules, components and hooks nest the same way: `<kind>/<name>/<kind>/<child>`.
+Name the existing unit, and the new one lands in its `<kind>/` folder. The kind
+comes from the generator's first instance pattern, so a hook generator whose
+pattern is `src/components/**/hooks/use-*` writes to `hooks/` inside a component.
+
+- **Nx plugin:** pass `parent: <unit>` beside `project`. The unit is searched
+  for under the generator's scoped directory, such as `src/components`.
+- **Command line:** pass `--parent <unit>`, and `--directory <scope root>` names
+  the folder to search, such as `projects/x/src/components`. Without `--parent`,
+  `--directory` is the destination as before.
+
+Both entry points write the same tree: `parent: "events-calendar"` writes
+`src/components/events-calendar/components/<name>/` with a component generator
+and `src/components/events-calendar/hooks/<name>/` with a hook generator. The
+parent sits directly in the scope root, or at any depth in a folder named like
+the scope root or the new unit's kind. An unknown parent is an
+error naming the scope root, and a name matching two units is an error listing
+both paths: pass the generator a parent that is unique.
 
 ## When a generator or template must change
 

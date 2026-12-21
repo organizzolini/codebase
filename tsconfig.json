@@ -71,16 +71,16 @@
       "path": "./projects/ic-suite/callidescope/callidescope-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/callidescope/callidescope-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/callidescope/callidescope-input/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/callidescope/callidescope-core/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/callidescope/callidescope-interface/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/callidescope/callidescope-examples/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/callidescope/callidescope-trace/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/callidescope/callidescope-core/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/callidescope/callidescope-nx/configuration/tsconfig.json"
@@ -92,28 +92,19 @@
       "path": "./projects/ic-suite/codependix/codependix-agents/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codependix/codependix-boundaries/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codependix/codependix-core/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codependix/codependix-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codependix/codependix-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codependix/codependix-input/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codependix/codependix-core/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codependix/codependix-interface/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codependix/codependix-examples/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codependix/codependix-file-imports/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codependix/codependix-nestjs-modules/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codependix/codependix-nx-projects/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codependix/codependix-nx/configuration/tsconfig.json"
@@ -128,19 +119,16 @@
       "path": "./projects/ic-suite/codometer/codometer-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codometer/codometer-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codometer/codometer-input/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codometer/codometer-core/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codometer/codometer-interface/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codometer/codometer-examples/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codometer/codometer-languages/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codometer/codometer-measurement/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codometer/codometer-core/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codometer/codometer-nx/configuration/tsconfig.json"
@@ -155,16 +143,16 @@
       "path": "./projects/ic-suite/coinagerie/coinagerie-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/coinagerie/coinagerie-configuration/configuration/tsconfig.json"
-    },
-    {
       "path": "./projects/ic-suite/coinagerie/coinagerie-core/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/coinagerie/coinagerie-examples/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/coinagerie/coinagerie-input/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/coinagerie/coinagerie-languages/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/coinagerie/coinagerie-interface/configuration/tsconfig.json"
+    },
+    {
+      "path": "./projects/ic-suite/coinagerie/coinagerie-examples/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/coinagerie/coinagerie-nx/configuration/tsconfig.json"
@@ -173,37 +161,28 @@
       "path": "./projects/ic-suite/coinagerie/coinagerie-output/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/coinagerie/coinagerie-vocabulary/configuration/tsconfig.json"
-    },
-    {
       "path": "./projects/ic-suite/conformetry/conformetry-agents/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/conformetry/conformetry-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/conformetry/conformetry-input/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/conformetry/conformetry-core/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/conformetry/conformetry-interface/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-examples/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/conformetry/conformetry-generation/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/conformetry/conformetry-languages/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/conformetry/conformetry-core/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-nx/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-output/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/conformetry/conformetry-validation/configuration/tsconfig.json"
     },
     {
       "path": "./projects/lexico/lexico-api/configuration/tsconfig.json"

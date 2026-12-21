@@ -28,20 +28,30 @@ src/
   meanderaw-api.ts            # Bootstrap — do not modify
   meanderaw-api.module.ts     # Root module
   meanderaw-api.constants.ts  # environmentSchema
-  cors.service.ts             # The CORS options the bootstrap enables
   modules/
     characteristics/          # `characteristics`: the catalog with per-value counts
+    cors/                     # The CORS options the bootstrap enables
+    meander-groups/           # `meanderGroups`: grouped counts from aggregate tables or meanders
+      modules/
+        meander-group-tree/   #   level resolution, natural key ordering, and tree nesting
     meanders/                 # `meanders` and `Meander.svg`
-      meanders.service.ts     #   keyset paging, sorting, total, drawing
-      meander-sort.entities.ts, sort-direction.entities.ts, meanders.entities.ts, meander-connection.entities.ts
-      meanders.constants.ts   #   limits and the Zod schemas
+      meanders.entities.ts    #   MeanderEntity, MeanderConnection, and MeandersArgs
+      meanders.service.ts     #   paging orchestration and SVG drawing
+      modules/
+        meander-aggregate/    #   snapshot reads from aggregate tables
+        meander-characteristics/ # batched `Meander.characteristics` loader and resolver
+        meander-filter/       #   rule-tree validation and SQL compilation
+        meander-filter-plan/  #   flat-AND driver rule selection and rule evaluation
+        meander-query/        #   cursor decoding, keyset query building, and total counts
+        meander-sort/         #   sort field resolution and bridge joins
 testing/
   meanderaw-application.ts    # Serves modules over HTTP from a migrated, seeded Postgres
   fixtures.ts                 # catalogEntry, meanderRow
   golden-svg.ts               # The SVG the CLI draws for two Codes, one with dots
+  groups-brute-force.ts       # Brute-force oracle for grouped counts and totals
 ```
 
-Scaffold with the `nestjs-service-module` template, then add the resolver and entities, and register the module in `meanderaw-api.module.ts`. Keep one class per file: GraphQL entities, inputs and enums each go in a `*.entities.ts` file; constants files hold only `const` declarations, including Zod schemas.
+Scaffold with the `nestjs-service-module` template, then add the resolver and entities, and register top-level feature modules in `meanderaw-api.module.ts`. Group a module's GraphQL entities, inputs and enums in its `<module>.entities.ts` file; constants files hold only `const` declarations, including Zod schemas.
 
 ## Sorting and Paging
 

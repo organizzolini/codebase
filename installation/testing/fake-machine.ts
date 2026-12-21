@@ -1,6 +1,5 @@
 import { vi } from "vitest";
 
-import { commandLine } from "@codebase/processes";
 import { createProcessesFake } from "@codebase/processes/testing";
 
 import type {
@@ -65,7 +64,7 @@ export function createFakeMachine(
     command: Command,
     runOptions: ExecutionOptions | undefined,
   ): void => {
-    const line = commandLine(command);
+    const line = execution.commandLine(command);
     const sequence = machine.sequences?.[line];
     const run = counts.get(line) ?? 0;
 
@@ -96,7 +95,7 @@ export function createFakeMachine(
     startDetached(command);
     // Detached lines are kept apart from the commands that ran to completion.
     fake.commands.pop();
-    detached.push(commandLine(command));
+    detached.push(execution.commandLine(command));
   });
   vi.spyOn(supervisor, "wait").mockImplementation(async (seconds) => {
     fake.commands.push(`sleep ${String(seconds)}`);

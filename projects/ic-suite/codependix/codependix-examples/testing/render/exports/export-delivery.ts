@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { missingInputError, RUN_MODE_SUBJECT } from "@codependix/configuration";
+import { missingInputError, RUN_MODE_SUBJECT } from "@codependix/input";
 import { MARKDOWN_SECTION_INTRO_LINE } from "@codependix/output";
 
 import {
@@ -12,14 +12,14 @@ import {
 } from "../builders";
 import { fence, fenceJson, table } from "../document";
 import { buildJsonExports } from "../graphs/graph-levels";
-import { buildExampleAnchor } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   CodependixExportTarget,
+  CodependixRunMode,
   MapCommandOptions,
-} from "@codependix/configuration";
-import type { CodependixRunMode, ProjectRunResult } from "@codependix/core";
+  ProjectRunResult,
+} from "@codependix/interface";
 
 // 🏷️ Types
 
@@ -40,7 +40,14 @@ const SAMPLE_JSON_PATH = "codependix-nx-graph.json";
 /** The four export targets, in the order the example walks them. */
 const EXPORT_TARGETS = ["none", "json", "markdown", "both"] as const;
 
+/** Anchor-name prefix; examples must never print real `codependix-*` names. */
+const EXAMPLE_ANCHOR_PREFIX = "example";
+
 // 🔑 Public Constants
+
+/** Builds an anchor name no real codependix run will ever claim. */
+export const buildExampleAnchor = (suffix: string): string =>
+  `${EXAMPLE_ANCHOR_PREFIX}-${suffix}`;
 
 /** The graph every export-target example delivers, so only the target varies. */
 export const SAMPLE_DIAGRAM = [
@@ -243,7 +250,7 @@ async function buildModesDocument(): Promise<ExampleDocument> {
         note: "Refused, because an export cannot be stale in the run that just wrote it. `--write --check boundaries` is legal for the mirror-image reason: a boundary has no destination to be stale, so writing every export and judging every graph in one run is two independent things rather than a contradiction.",
       },
       {
-        body: "`GraphRunService.run` attempts every project regardless of whether an earlier one failed, collecting each failure as a `ProjectRunFailure` rather than aborting the loop. `MapCommand.reportOutcome` then reports the failures and the stale exports together, and fails the run if either list is non-empty. That is the whole of the guarantee: `--write` either fully succeeds, or names exactly which projects failed while still completing every other one.",
+        body: "`GraphRunService.exportGraphs` attempts every project regardless of whether an earlier one failed, collecting each failure as a `ProjectRunFailure` rather than aborting the loop. `ReportingService.reportOutcome` then reports the failures and the stale exports together, and fails the run if either list is non-empty. That is the whole of the guarantee: `--write` either fully succeeds, or names exactly which projects failed while still completing every other one.",
         heading: "One project failing names itself and stops nothing",
         note: "[container-rooting](../../graphs/container-rooting) shows the same guarantee acting on three real containers, one of which refuses to load.",
       },

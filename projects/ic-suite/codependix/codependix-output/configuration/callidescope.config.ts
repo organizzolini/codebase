@@ -3,7 +3,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What codependix-output is held to, measured rather than assumed.
  *
- * Fourteen frames: one graph-type pass, down through the per-project pass
+ * Twelve frames: one graph-type pass, down through the per-project pass
  * that builds and renders it, into the delivery that splices it into an
  * anchor. This is the stack the command-line host used to own, one frame
  * shorter now that the command itself sits above the package rather than
@@ -21,6 +21,6 @@ export default {
   ...projectDefaults,
   limits: {
     maximumCallableBreadth: 7,
-    maximumCallableDepth: 14,
+    maximumCallableDepth: 12,
   },
 };

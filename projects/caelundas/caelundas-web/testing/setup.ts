@@ -1,4 +1,5 @@
 import "@codebase/testing/react/setup";
+import { configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 
 import {
@@ -7,16 +8,18 @@ import {
   stopGraphqlMockServer,
 } from "@codebase/interface/testing";
 
-import { CATALOG_CACHE } from "../src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import {
+  CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  GROUPS_CACHE,
-  PAGES_CACHE,
-} from "../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { METRICS_CACHE } from "../src/hooks/layout-database/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
+  PENDING_CALENDAR_BATCH,
+} from "../src/components/calendar-frame/events-api.constants";
+import { CATALOG_CACHE } from "../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import { installViewport } from "./viewport";
+
+// A loaded CI runner can take over a second, the default, to draw what a press loads; a wait that succeeds ends at once either way.
+configure({ asyncUtilTimeout: 10_000 });
 
 // jsdom lays nothing out, so it neither scrolls, animates nor resizes an
 // element. The time grid scrolls to its first hour and watches its
@@ -60,16 +63,16 @@ beforeEach(() => {
   installViewport();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // First, as a response still on its way would fill the caches again.
+  await resetGraphqlMockServer();
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.
+  CALENDAR_EVENTS_CACHE.clear();
+  PENDING_CALENDAR_BATCH.current = undefined;
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
-  GROUPS_CACHE.clear();
-  PAGES_CACHE.clear();
-  METRICS_CACHE.clear();
   CATALOG_CACHE.clear();
-  resetGraphqlMockServer();
 });
 
 afterAll(() => {

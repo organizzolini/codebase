@@ -4,11 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  ExecutionService,
-  requireSuccess,
-  requireVariable,
-} from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { MainTipService } from "../main-tip/main-tip.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
@@ -51,16 +47,16 @@ export class VersionPackagesService {
 
   /** Points `origin` at the release token, for this push and every later one. */
   private pointRemoteAtToken(): void {
-    const token = requireVariable(
+    const token = this.execution.requireVariable(
       "GITHUB_TOKEN",
       this.configService.get("GITHUB_TOKEN", { infer: true }),
     );
-    const repository = requireVariable(
+    const repository = this.execution.requireVariable(
       "GITHUB_REPOSITORY",
       this.configService.get("GITHUB_REPOSITORY", { infer: true }),
     );
 
-    requireSuccess(
+    this.execution.requireSuccess(
       this.execution.execute([
         "git",
         "remote",

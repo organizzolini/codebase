@@ -10,16 +10,17 @@ import {
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit } from "@codebase/testing";
-import { buildTestingModule } from "@codebase/testing/nestjs";
+import { bootModule, buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestContextService } from "./modules/context/pull-request-context.service";
-import { PullRequestLabelVocabularyService } from "./modules/labels/pull-request-label-vocabulary.service";
-import { PullRequestAncestorIssuesService } from "./modules/linked-issues/pull-request-ancestor-issues.service";
+import { PullRequestContextService } from "./modules/pull-request-context/pull-request-context.service";
+import { PullRequestLabelVocabularyService } from "./modules/pull-request-labels/pull-request-label-vocabulary.service";
+import { PullRequestAncestorIssuesService } from "./modules/pull-request-linked-issues/pull-request-ancestor-issues.service";
+import { PullRequestValidationService } from "./modules/pull-request-validation/pull-request-validation.service";
 import { PullRequestReportService } from "./pull-request-report.service";
-import { PullRequestValidationService } from "./pull-request-validation.service";
 import { PullRequestCommand } from "./pull-request.command";
+import { PullRequestModule } from "./pull-request.module";
 
-import type { PullRequestContext } from "./modules/context/pull-request-context.types";
+import type { PullRequestContext } from "./modules/pull-request-context/pull-request-context.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const context: PullRequestContext = {
@@ -103,6 +104,14 @@ describe(PullRequestCommand, () => {
     );
 
     expect(instance).toBeInstanceOf(PullRequestCommand);
+  });
+
+  it("boots the pull request module with its child modules", async () => {
+    expect.hasAssertions();
+
+    const booted = await bootModule(PullRequestModule);
+
+    expect(booted.get(PullRequestCommand)).toBeInstanceOf(PullRequestCommand);
   });
 
   it("writes, reloads, validates, and exits 0 when everything passes", async () => {

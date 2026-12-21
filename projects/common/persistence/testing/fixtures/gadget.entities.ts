@@ -1,6 +1,6 @@
 import { Column, Entity } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /**
  * A table no migration creates, with one generated column: what the

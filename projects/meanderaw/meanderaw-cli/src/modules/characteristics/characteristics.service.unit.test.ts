@@ -4,7 +4,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "./characteristic-context.service";
 import {
   BOOLEAN_CHARACTERISTIC_KEY_SET,
   BOOLEAN_CHARACTERISTIC_KEYS,
@@ -14,7 +13,8 @@ import {
   PATTERN_CHARACTERISTIC_KEYS,
 } from "./characteristics.constants";
 import { CharacteristicsService } from "./characteristics.service";
-import { TileCrossingComponentDeltaCountCharacteristicService } from "./modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service";
+import { CharacteristicContextService } from "./modules/characteristic-context/characteristic-context.service";
+import { TileCrossingComponentDeltaCountCharacteristicService } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-characteristic/tile-crossing-component-delta-count-characteristic.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { ModuleMetadata } from "@nestjs/common";

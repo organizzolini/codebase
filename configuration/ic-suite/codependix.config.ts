@@ -1,15 +1,16 @@
-import {
-  type CodependixConfiguration,
-  type CodependixProjectConfiguration,
-} from "@codependix/configuration";
+import type {
+  CodependixConfiguration,
+  CodependixProjectConfiguration,
+} from "@codependix/interface";
 
 /** Settings a project's `codependix.config.ts` spreads for its README graph. */
 export const projectDefaults = {
   /**
-   * Each anchor is named after the package that builds the graph it holds —
-   * `codependix-file-imports`, `codependix-nestjs-modules`,
+   * Each anchor is named after the `codependix-core` module that builds the
+   * graph it holds — `codependix-file-imports`, `codependix-nestjs-modules`,
    * `codependix-nx-projects` — so a block in a README names the thing that
-   * wrote it rather than an abbreviation of it.
+   * wrote it rather than an abbreviation of it. The modules were packages
+   * before they folded into `codependix-core`, and the names stayed.
    *
    * **Renaming one of these is a two-place change, and doing half of it
    * stops every release.** An anchor a README no longer carries is not an
@@ -72,9 +73,12 @@ const codependixConfiguration: CodependixConfiguration = {
    * nobody can act on teaches people to ignore it.
    *
    * The ic-suite rules are stated twice on purpose, and the two statements
-   * catch different mistakes. Five generic rules keyed on `layer:*` say the
-   * spine once for all five toolchains — a layer reaches its own layer and
-   * every layer beneath it — and gate a package nobody wrote a name rule for.
+   * catch different mistakes. Six generic rules keyed on `layer:*` say the
+   * six-package spine once for all five toolchains, `interface <- input,
+   * output <- core <- cli, nx`: interface reaches nothing, input and output
+   * reach interface, core reaches those three and itself, and cli and nx each
+   * reach those four and never each other. They gate a package nobody wrote a
+   * name rule for.
    * The per-package `name:*` rules below them stay, and catch what a generic
    * rule waves through: a package tagged into the wrong layer, and a
    * cross-toolchain edge, which `layer:*` cannot express at all because there
@@ -82,9 +86,9 @@ const codependixConfiguration: CodependixConfiguration = {
    * generic one. No generic rule carries an exception for any one toolchain,
    * which is what the convergence had to be able to say.
    *
-   * Five rather than four because the contracts leaf reaches nothing, and the
+   * One of the six is a forbid because the contracts leaf reaches nothing, and the
    * schema compels that one to be a forbid: `boundarySelectorSchema` in
-   * `codependix-configuration` refuses a selector with no `id`, `path`,
+   * `codependix-input` refuses a selector with no `id`, `path`,
    * `project` or `tags`, so an allow reaching nothing cannot be written down.
    * The four `*-core-is-a-leaf` rules below already set the idiom.
    *
@@ -99,14 +103,18 @@ const codependixConfiguration: CodependixConfiguration = {
    * new ic-suite package's definition of done is what closes it, and that is
    * a review question rather than a gate.
    *
-   * `configuration` is tagged `name:configuration` and is not a layer: every
-   * project's tool configuration imports it, so each `allow` rule below names
-   * that tag as a permitted target and each `*-is-a-leaf` rule reaches every
+   * `configuration` is tagged `name:configuration` and is not a layer. No
+   * ic-suite package's source imports it, but every project's own
+   * `configuration/*.config.ts` does, and this graph counts those edges, so
+   * each `allow` rule below names that tag as a permitted target. ESLint
+   * reads only source imports and so allows it nowhere in a package's name
+   * rule. Rules are ANDed, so the generic layer rules' allowance is dead for
+   * a package a name rule covers. Each `*-is-a-leaf` rule reaches every
    * project but it. It reaches nothing in return (`implicitDependencies` in its
    * `project.json` removes the edges to the packages it imports), which is what
    * keeps the graph free of cycles.
    *
-   * The `nxProjects` block restates all 32 `depConstraints` from
+   * The `nxProjects` block restates all 43 `depConstraints` from
    * `configuration/eslint.config.ts`, translated mechanically:
    * `onlyDependOnLibsWithTags` is an `allow` rule, `notDependOnLibsWithTags`
    * is a `forbid` rule, and an empty `onlyDependOnLibsWithTags` — "may depend
@@ -206,41 +214,23 @@ const codependixConfiguration: CodependixConfiguration = {
       },
       // 🧬 The ic-suite spine
       {
-        from: { tags: ["layer:core"] },
+        from: { tags: ["layer:interface"] },
         kind: "forbid",
         message:
-          "A contracts leaf declares types and reaches nothing at all. This is the ic-suite spine stated once for every toolchain rather than four times: core, then configuration, then analysis, then output, then cli, each layer reaching its own layer and every layer beneath it. A forbid because the configuration schema refuses a selector naming no nodes, so the allow that would say the same thing cannot be written.",
-        name: "core-is-a-leaf",
+          "An interface leaf declares what a user meets and reaches nothing in its toolchain. This is the six-package ic-suite spine stated once for every toolchain: interface <- input, output <- core <- cli, nx. A forbid because the configuration schema refuses a selector naming no nodes, so the allow that would say the same thing cannot be written.",
+        name: "interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["layer:configuration"] },
+        from: { tags: ["layer:input"] },
         kind: "allow",
         message:
-          "The configuration layer resolves the config file and the command line into one object, and the only thing beneath it is the contracts leaf whose vocabulary that object is written in.",
-        name: "configuration-layer-reaches-core",
+          "The input layer resolves the config file and the command line into one object, and the only layer beneath it is the interface leaf whose vocabulary that object is written in.",
+        name: "input-layer-reaches-interface",
         to: {
           tags: [
+            "layer:interface",
             "name:configuration",
-            "layer:configuration",
-            "layer:core",
-            "name:observability",
-            "name:testing",
-          ],
-        },
-      },
-      {
-        from: { tags: ["layer:analysis"] },
-        kind: "allow",
-        message:
-          "The analysis layer is what a toolchain actually does. It reads the contracts and the resolved configuration, and composes its sibling analyzers — the one layer named for what it analyzes rather than for its place in the spine — but never renders and never wires a command.",
-        name: "analysis-layer-reaches-configuration",
-        to: {
-          tags: [
-            "name:configuration",
-            "layer:analysis",
-            "layer:configuration",
-            "layer:core",
             "name:observability",
             "name:testing",
           ],
@@ -250,15 +240,30 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:output"] },
         kind: "allow",
         message:
-          "The output layer owns every render target — JSON, markdown, mermaid, anchor blocks, destination routing, delivery — so it reads what analysis produced and renders it without running any analysis of its own.",
-        name: "output-layer-reaches-analysis",
+          "The output layer owns every render target and reads only the interface leaf, so it renders what the run produced without running any analysis or resolving any input of its own.",
+        name: "output-layer-reaches-interface",
         to: {
           tags: [
+            "layer:interface",
             "name:configuration",
-            "layer:analysis",
-            "layer:configuration",
+            "name:observability",
+            "name:testing",
+          ],
+        },
+      },
+      {
+        from: { tags: ["layer:core"] },
+        kind: "allow",
+        message:
+          "The core layer holds all analysis and the run itself: it reaches the interface leaf, the input and output layers beneath it, and itself, never a cli or nx wrapper above it.",
+        name: "core-layer-reaches-spine",
+        to: {
+          tags: [
             "layer:core",
+            "layer:input",
+            "layer:interface",
             "layer:output",
+            "name:configuration",
             "name:observability",
             "name:testing",
           ],
@@ -268,16 +273,33 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:cli"] },
         kind: "allow",
         message:
-          "The cli layer is entrypoints: command modules and Nx plugins, which is why an Nx plugin carries `layer:cli` rather than a sixth tag of its own. It composes every layer beneath it and implements none of them, and reaches its own layer because a plugin delegates to the command-line host beside it.",
-        name: "cli-layer-reaches-output",
+          "The cli layer is a thin wrapper that composes the interface, input, output, and core layers and implements none of them. It never reaches the nx layer beside it: the two wrap the same four packages and neither delegates to the other.",
+        name: "cli-layer-reaches-spine",
         to: {
           tags: [
-            "name:configuration",
-            "layer:analysis",
-            "layer:cli",
-            "layer:configuration",
             "layer:core",
+            "layer:input",
+            "layer:interface",
             "layer:output",
+            "name:configuration",
+            "name:observability",
+            "name:testing",
+          ],
+        },
+      },
+      {
+        from: { tags: ["layer:nx"] },
+        kind: "allow",
+        message:
+          "The nx layer is a thin wrapper that composes the interface, input, output, and core layers and implements none of them. It never reaches the cli layer beside it: the two wrap the same four packages and neither delegates to the other.",
+        name: "nx-layer-reaches-spine",
+        to: {
+          tags: [
+            "layer:core",
+            "layer:input",
+            "layer:interface",
+            "layer:output",
+            "name:configuration",
             "name:observability",
             "name:testing",
           ],
@@ -285,39 +307,40 @@ const codependixConfiguration: CodependixConfiguration = {
       },
       // 🔬 Callidescope
       {
-        from: { tags: ["name:callidescope-core"] },
+        from: { tags: ["name:callidescope-interface"] },
         kind: "forbid",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
-        name: "callidescope-core-is-a-leaf",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
+        name: "callidescope-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:callidescope-configuration"] },
+        from: { tags: ["name:callidescope-input"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
-        name: "callidescope-configuration-layer",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
+        name: "callidescope-input-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-core",
-            "name:observability",
+            "name:callidescope-interface",
             "name:testing",
           ],
         },
       },
       {
-        from: { tags: ["name:callidescope-trace"] },
+        from: { tags: ["name:callidescope-core"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
-        name: "callidescope-trace-layer",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
+        name: "callidescope-core-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-configuration",
             "name:callidescope-core",
+            "name:callidescope-input",
+            "name:callidescope-interface",
+            "name:callidescope-output",
             "name:observability",
             "name:testing",
           ],
@@ -327,14 +350,12 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-output"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-configuration",
-            "name:callidescope-core",
-            "name:callidescope-trace",
+            "name:callidescope-interface",
             "name:observability",
             "name:testing",
           ],
@@ -344,14 +365,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-cli"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-cli-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-configuration",
+            "name:callidescope-input",
+            "name:callidescope-interface",
             "name:callidescope-core",
-            "name:callidescope-trace",
             "name:callidescope-output",
             "name:observability",
             "name:testing",
@@ -362,15 +383,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-nx"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-cli",
-            "name:callidescope-configuration",
+            "name:callidescope-input",
+            "name:callidescope-interface",
             "name:callidescope-core",
-            "name:callidescope-trace",
             "name:callidescope-output",
             "name:observability",
             "name:testing",
@@ -379,59 +399,41 @@ const codependixConfiguration: CodependixConfiguration = {
       },
       // 🕸️ Codependix
       {
-        from: { tags: ["name:codependix-core"] },
+        from: { tags: ["name:codependix-interface"] },
         kind: "forbid",
         message:
-          "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, the four analyzers read both, the output renderer reads all of them, and the command-line host composes the lot.",
-        name: "codependix-core-is-a-leaf",
+          "The codependix chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the config file and the command line, output renders, core analyzes and runs, and the command-line host composes the lot.",
+        name: "codependix-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:codependix-configuration"] },
+        from: { tags: ["name:codependix-input"] },
         kind: "allow",
         message:
-          "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, the four analyzers read both, the output renderer reads all of them, and the command-line host composes the lot.",
-        name: "codependix-configuration-layer",
-        to: {
-          tags: ["name:configuration", "name:codependix-core", "name:testing"],
-        },
-      },
-      {
-        from: {
-          id: [
-            "codependix-file-imports",
-            "codependix-nestjs-modules",
-            "codependix-nx-projects",
-          ],
-        },
-        kind: "allow",
-        message:
-          "The three graph builders are analysis leaves: each reads the contracts and the resolved configuration and nothing else, which is what lets a host take one graph builder without dragging the others behind it. Narrowed from the rule that let them reach no codependix package at all, now that core and configuration sit beneath them.",
-        name: "codependix-graph-builders-are-leaves",
+          "The codependix chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the config file and the command line, output renders, core analyzes and runs, and the command-line host composes the lot.",
+        name: "codependix-input-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-configuration",
-            "name:codependix-core",
-            "name:observability",
+            "name:codependix-interface",
             "name:testing",
           ],
         },
       },
       {
-        from: { tags: ["name:codependix-boundaries"] },
+        from: { tags: ["name:codependix-core"] },
         kind: "allow",
         message:
-          "codependix-boundaries builds each level's graph and judges it, and is called by a host rather than calling one. It sits at the top of the analysis layer — the one analyzer that reads the other three — and may never reach the renderer or the host above it.",
-        name: "codependix-boundaries-layer",
+          "codependix-core holds every analysis and the whole run behind `map` and `path`: the three graph builders, the boundary check that reads them, and the passes that hand each result to the renderer. It reads the interface, the input, and the output package it delivers through, is called by a host rather than calling one, and may never reach the host above it.",
+        name: "codependix-core-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-configuration",
             "name:codependix-core",
-            "name:codependix-file-imports",
-            "name:codependix-nestjs-modules",
-            "name:codependix-nx-projects",
+            "name:codependix-input",
+            "name:codependix-interface",
+            "name:codependix-output",
+            "name:observability",
             "name:testing",
           ],
         },
@@ -440,17 +442,12 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-output"] },
         kind: "allow",
         message:
-          "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, the four analyzers read both, the output renderer reads all of them, and the command-line host composes the lot.",
+          "codependix-output renders and delivers what it is handed, and writes or checks the files. It reads only the contracts leaf: the core package builds each graph and the input package resolves each destination, then pass them in, so nothing here may reach either.",
         name: "codependix-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-boundaries",
-            "name:codependix-configuration",
-            "name:codependix-core",
-            "name:codependix-file-imports",
-            "name:codependix-nestjs-modules",
-            "name:codependix-nx-projects",
+            "name:codependix-interface",
             "name:observability",
             "name:testing",
           ],
@@ -460,14 +457,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-cli"] },
         kind: "allow",
         message:
-          "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, the four analyzers read both, the output renderer reads all of them, and the command-line host composes the lot.",
+          "The codependix chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the config file and the command line, core runs the whole map and path, and the command-line host only parses options, prints, logs, and sets the exit code.",
         name: "codependix-cli-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-boundaries",
-            "name:codependix-configuration",
             "name:codependix-core",
+            "name:codependix-input",
+            "name:codependix-interface",
             "name:codependix-output",
             "name:observability",
             "name:testing",
@@ -478,64 +475,55 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-nx"] },
         kind: "allow",
         message:
-          "The codependix chain points one way, and the Nx plugin sits on top of it so `@nx/devkit` never reaches a package that builds or judges a graph. It runs the command-line host rather than importing the analyzers, and imports the configuration layer for the one check that a configuration path was given, so nothing below may depend back on it.",
+          "The codependix Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that builds or judges a graph. It never reaches codependix-cli, and nothing in the chain may depend back on it.",
         name: "codependix-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-cli",
-            "name:codependix-configuration",
+            "name:codependix-core",
+            "name:codependix-input",
+            "name:codependix-interface",
+            "name:codependix-output",
             "name:testing",
           ],
         },
       },
       // ⏲️ Codometer
       {
-        from: { tags: ["name:codometer-core"] },
+        from: { tags: ["name:codometer-interface"] },
         kind: "forbid",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
-        name: "codometer-core-is-a-leaf",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The interface package is the leaf: it holds what a user writes, is handed, and sees, and imports nothing in the toolchain.",
+        name: "codometer-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:codometer-configuration"] },
+        from: { tags: ["name:codometer-input"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
-        name: "codometer-configuration-layer",
-        to: {
-          tags: ["name:configuration", "name:codometer-core", "name:testing"],
-        },
-      },
-      {
-        from: { tags: ["name:codometer-languages"] },
-        kind: "allow",
-        message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
-        name: "codometer-languages-layer",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The input package resolves the config file and the command line over the interface, and reaches nothing above it.",
+        name: "codometer-input-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
-            "name:codometer-core",
-            "name:observability",
+            "name:codometer-interface",
             "name:testing",
           ],
         },
       },
       {
-        from: { tags: ["name:codometer-measurement"] },
+        from: { tags: ["name:codometer-core"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
-        name: "codometer-measurement-layer",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The core package holds every analysis and the whole run: it reads the interface, the input, and the output it renders and writes through, and never reaches the hosts above it.",
+        name: "codometer-core-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
             "name:codometer-core",
-            "name:codometer-languages",
+            "name:codometer-input",
+            "name:codometer-interface",
+            "name:codometer-output",
             "name:observability",
             "name:testing",
           ],
@@ -545,14 +533,12 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-output"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The output package owns every render target, including report diffing, reads only the interface, and never reaches core or the hosts above it.",
         name: "codometer-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
-            "name:codometer-core",
-            "name:codometer-measurement",
+            "name:codometer-interface",
             "name:observability",
             "name:testing",
           ],
@@ -562,14 +548,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-cli"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The command-line host only parses options, prints, logs, and sets the exit code over the four packages below it; the run itself is core's.",
         name: "codometer-cli-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
             "name:codometer-core",
-            "name:codometer-measurement",
+            "name:codometer-input",
+            "name:codometer-interface",
             "name:codometer-output",
             "name:observability",
             "name:testing",
@@ -580,15 +566,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-nx"] },
         kind: "allow",
         message:
-          "The codometer Nx plugin sits on top of the spine `core <- configuration <- measurement <- output <- cli`, so `@nx/devkit` never reaches a package that measures a codebase. Nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The codometer Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that measures a codebase. It never reaches codometer-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "codometer-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-cli",
-            "name:codometer-configuration",
             "name:codometer-core",
-            "name:codometer-measurement",
+            "name:codometer-input",
+            "name:codometer-interface",
             "name:codometer-output",
             "name:observability",
             "name:testing",
@@ -597,51 +582,40 @@ const codependixConfiguration: CodependixConfiguration = {
       },
       // 🪙 Coinagerie
       {
-        from: { tags: ["name:coinagerie-core"] },
+        from: { tags: ["name:coinagerie-interface"] },
         kind: "forbid",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
-        name: "coinagerie-core-is-a-leaf",
+          "The coinagerie chain is the ic-suite spine: `interface <- input, output <- core <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, output owns every render target and the glossary comparison, core turns source into headwords and runs the whole collect, check, and write, and the command-line host only wraps it. No coinagerie package imports another toolchain; it re-implements what it needs.",
+        name: "coinagerie-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:coinagerie-configuration"] },
+        from: { tags: ["name:coinagerie-input"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
-        name: "coinagerie-configuration-layer",
-        to: {
-          tags: ["name:configuration", "name:coinagerie-core", "name:testing"],
-        },
-      },
-      {
-        from: { tags: ["name:coinagerie-languages"] },
-        kind: "allow",
-        message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
-        name: "coinagerie-languages-layer",
+          "The coinagerie chain is the ic-suite spine: `interface <- input, output <- core <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, output owns every render target and the glossary comparison, core turns source into headwords and runs the whole collect, check, and write, and the command-line host only wraps it. No coinagerie package imports another toolchain; it re-implements what it needs.",
+        name: "coinagerie-input-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
-            "name:coinagerie-core",
-            "name:observability",
+            "name:coinagerie-interface",
             "name:testing",
           ],
         },
       },
       {
-        from: { tags: ["name:coinagerie-vocabulary"] },
+        from: { tags: ["name:coinagerie-core"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
-        name: "coinagerie-vocabulary-layer",
+          "The coinagerie chain is the ic-suite spine: `interface <- input, output <- core <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, output owns every render target and the glossary comparison, core turns source into headwords and runs the whole collect, check, and write, and the command-line host only wraps it. No coinagerie package imports another toolchain; it re-implements what it needs.",
+        name: "coinagerie-core-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
             "name:coinagerie-core",
-            "name:coinagerie-languages",
+            "name:coinagerie-input",
+            "name:coinagerie-interface",
+            "name:coinagerie-output",
             "name:observability",
             "name:testing",
           ],
@@ -651,14 +625,12 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-output"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
+          "The coinagerie chain is the ic-suite spine: `interface <- input, output <- core <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, output owns every render target and the glossary comparison, core turns source into headwords and runs the whole collect, check, and write, and the command-line host only wraps it. No coinagerie package imports another toolchain; it re-implements what it needs.",
         name: "coinagerie-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
-            "name:coinagerie-core",
-            "name:coinagerie-vocabulary",
+            "name:coinagerie-interface",
             "name:observability",
             "name:testing",
           ],
@@ -668,15 +640,15 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-cli"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
+          "The coinagerie chain is the ic-suite spine: `interface <- input, output <- core <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, output owns every render target and the glossary comparison, core turns source into headwords and runs the whole collect, check, and write, and the command-line host only wraps it. No coinagerie package imports another toolchain; it re-implements what it needs.",
         name: "coinagerie-cli-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
             "name:coinagerie-core",
+            "name:coinagerie-input",
+            "name:coinagerie-interface",
             "name:coinagerie-output",
-            "name:coinagerie-vocabulary",
             "name:observability",
             "name:testing",
           ],
@@ -686,16 +658,15 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-nx"] },
         kind: "allow",
         message:
-          "The coinagerie Nx plugin sits on top of the spine `core <- configuration <- languages <- vocabulary <- output <- cli`, so `@nx/devkit` never reaches a package that reads a codebase. Nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The coinagerie Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that reads a codebase. It never reaches coinagerie-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "coinagerie-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-cli",
-            "name:coinagerie-configuration",
             "name:coinagerie-core",
+            "name:coinagerie-input",
+            "name:coinagerie-interface",
             "name:coinagerie-output",
-            "name:coinagerie-vocabulary",
             "name:observability",
             "name:testing",
           ],
@@ -703,65 +674,40 @@ const codependixConfiguration: CodependixConfiguration = {
       },
       // 👔 Conformetry
       {
-        from: { tags: ["name:conformetry-core"] },
+        from: { tags: ["name:conformetry-interface"] },
         kind: "forbid",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and `conformetry-core` is the contracts leaf, so it declares types and reaches nothing at all, bar the testing package its tests use.",
-        name: "conformetry-core-is-a-leaf",
+          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and `conformetry-interface` is the contracts leaf, so it declares types and reaches nothing at all, bar the testing package its tests use.",
+        name: "conformetry-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:conformetry-configuration"] },
+        from: { tags: ["name:conformetry-input"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the configuration layer resolves the config file, the CLI flags, and the placeholder substitution every template path needs, so it reaches only the contracts leaf.",
-        name: "conformetry-configuration-layer",
-        to: {
-          tags: ["name:configuration", "name:conformetry-core", "name:testing"],
-        },
-      },
-      {
-        from: { tags: ["name:conformetry-generation"] },
-        kind: "allow",
-        message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and generation is an analysis package, so it consumes rendering upward from the configuration layer rather than owning it.",
-        name: "conformetry-generation-layer",
+          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and the input layer resolves the config file, the CLI flags, and the placeholder substitution every template path needs, so it reaches only the contracts leaf.",
+        name: "conformetry-input-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
-            "name:conformetry-core",
+            "name:conformetry-interface",
             "name:testing",
           ],
         },
       },
       {
-        from: { tags: ["name:conformetry-languages"] },
+        from: { tags: ["name:conformetry-core"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the languages package is the analysis package that owns every per-format validator, the extension-agnostic existence pass, and the difference and scoring primitives they all share.",
-        name: "conformetry-languages-layer",
+          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and core holds all analysis and owns the run: generation, the per-language comparisons, and validation share one package, which resolves through the input layer and renders through the output layer, so the hosts only wrap it.",
+        name: "conformetry-core-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
             "name:conformetry-core",
-            "name:testing",
-          ],
-        },
-      },
-      {
-        from: { tags: ["name:conformetry-validation"] },
-        kind: "allow",
-        message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and validation is the analysis package that drives the language validators, so it reaches its sibling analysis package and the two layers beneath.",
-        name: "conformetry-validation-layer",
-        to: {
-          tags: [
-            "name:configuration",
-            "name:conformetry-configuration",
-            "name:conformetry-core",
-            "name:conformetry-languages",
+            "name:conformetry-input",
+            "name:conformetry-interface",
+            "name:conformetry-output",
             "name:testing",
           ],
         },
@@ -770,32 +716,30 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:conformetry-output"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the output package owns every render target, so it reads what analysis produced and renders it without running any analysis of its own.",
+          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and the output package owns every render target, so it renders what it is handed and reads nothing from the toolchain but the contracts leaf.",
         name: "conformetry-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-core",
-            "name:conformetry-languages",
-            "name:conformetry-validation",
+            "name:conformetry-interface",
+            "name:observability",
             "name:testing",
           ],
         },
       },
       {
-        from: { tags: ["name:conformetry"] },
+        from: { tags: ["name:conformetry-cli"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the command-line host holds command modules only, so it composes every layer beneath it and implements none of them.",
-        name: "conformetry-layer",
+          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and the command-line host holds command modules only, so it composes every layer beneath it and implements none of them.",
+        name: "conformetry-cli-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
             "name:conformetry-core",
-            "name:conformetry-generation",
+            "name:conformetry-input",
+            "name:conformetry-interface",
             "name:conformetry-output",
-            "name:conformetry-validation",
             "name:observability",
             "name:testing",
           ],
@@ -805,16 +749,15 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:conformetry-nx"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the Nx plugin is a second entrypoint at the same layer as the command-line host rather than a layer of its own.",
+          "The conformetry chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`, and the Nx plugin is a second entrypoint at the same layer as the command-line host rather than a layer of its own.",
         name: "conformetry-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
             "name:conformetry-core",
-            "name:conformetry-generation",
+            "name:conformetry-input",
+            "name:conformetry-interface",
             "name:conformetry-output",
-            "name:conformetry-validation",
             "name:observability",
             "name:testing",
           ],
@@ -830,12 +773,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
             "name:conformetry-core",
-            "name:conformetry-generation",
+            "name:conformetry-input",
+            "name:conformetry-interface",
             "name:conformetry-nx",
             "name:conformetry-output",
-            "name:conformetry-validation",
             "name:testing",
           ],
         },

@@ -39,8 +39,12 @@ describe(PostgresqlMergeLinksService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlMergeLinksService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlMergeLinksService, {
+      providers: [PostgresqlMergeSqlService],
+    });
+
+    expect(instance).toBeInstanceOf(PostgresqlMergeLinksService);
   });
 
   it("names the parents outside the selection", async () => {

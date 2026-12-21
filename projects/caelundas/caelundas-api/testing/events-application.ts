@@ -16,14 +16,13 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/caelundas-api.constants";
 import { EventsModule } from "../src/modules/events/events.module";
+import { CalendarEventsModule } from "../src/modules/events/modules/calendar-events/calendar-events.module";
+import { GroupingModule } from "../src/modules/events/modules/grouping/grouping.module";
 import { FilteringModule } from "../src/modules/filtering/filtering.module";
-import { GroupingModule } from "../src/modules/grouping/grouping.module";
-import { LayoutsModule } from "../src/modules/layouts/layouts.module";
 import { MetricsModule } from "../src/modules/metrics/metrics.module";
-import { ViewsModule } from "../src/modules/views/views.module";
 
 import { toMoment } from "./calendar-event-rows";
-import { tagRepository } from "./tag-repository";
+import { tagRepository } from "./tags/tag-repository";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication } from "@nestjs/common";
@@ -32,39 +31,11 @@ import type { Server } from "node:http";
 /** Starting Postgres and running the migration takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 
-/** The filter that holds the events touching the days from the first to the last. */
-export function dateFilter(first: string, last: string): DateFilter {
-  return {
-    combinator: "AND",
-    groups: [],
-    rules: [
-      { filterOperator: "BETWEEN", path: ["date"], values: [first, last] },
-    ],
-  };
-}
-
-/** The filter that holds the events of March 2026, the month the seed lies in. */
-export const MARCH_FILTER = dateFilter("2026-03-01", "2026-03-31");
-
-/** The filter that holds the events of March 2026 and also meet another filter. */
-export function inMarch(filter: unknown): DateFilter {
-  return filter === null || filter === undefined
-    ? MARCH_FILTER
-    : { ...MARCH_FILTER, groups: [filter] };
-}
-
 /** Validates the body of a GraphQL response. */
 const graphqlResponseSchema = z.object({
   data: z.record(z.string(), z.unknown()).nullish(),
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
-
-/** A filter group as a client sends it, its rules and groups left loose. */
-export interface DateFilter {
-  combinator: string;
-  groups: unknown[];
-  rules: unknown[];
-}
 
 /** The events API served over HTTP from a migrated, seeded test database. */
 export interface EventsApplication {
@@ -380,12 +351,11 @@ export async function startEventsApplication(): Promise<EventsApplication> {
         driver: ApolloDriver,
         playground: false,
       }),
+      CalendarEventsModule,
       EventsModule,
       FilteringModule,
       GroupingModule,
-      LayoutsModule,
       MetricsModule,
-      ViewsModule,
     ],
     migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
     project: CAELUNDAS_PROJECT,

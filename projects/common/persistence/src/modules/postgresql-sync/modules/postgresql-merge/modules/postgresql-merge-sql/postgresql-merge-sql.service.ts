@@ -9,6 +9,8 @@ import type {
 /**
  * Builds the SQL statements of a merge from identifiers Postgres has already
  * quoted: it reads no database and calls nothing of this workspace.
+ * Nullable key columns compare as arrays: two nulls match, and unlike
+ * `IS NOT DISTINCT FROM`, Postgres can hash it.
  */
 @Injectable()
 export class PostgresqlMergeSqlService {
@@ -45,12 +47,12 @@ export class PostgresqlMergeSqlService {
       const nullable = columns.nullable.includes(column);
       matching.push(
         nullable
-          ? `t.${column} IS NOT DISTINCT FROM s.${column}`
+          ? `ARRAY[t.${column}] = ARRAY[s.${column}]`
           : `t.${column} = s.${column}`,
       );
       found.push(
         nullable
-          ? `k.${column} IS NOT DISTINCT FROM s.${column}`
+          ? `ARRAY[k.${column}] = ARRAY[s.${column}]`
           : `k.${column} = s.${column}`,
       );
     }
@@ -101,7 +103,7 @@ export class PostgresqlMergeSqlService {
     for (const column of columns.matchKey) {
       matching.push(
         columns.nullable.includes(column)
-          ? `t.${column} IS NOT DISTINCT FROM s.${column}`
+          ? `ARRAY[t.${column}] = ARRAY[s.${column}]`
           : `t.${column} = s.${column}`,
       );
     }

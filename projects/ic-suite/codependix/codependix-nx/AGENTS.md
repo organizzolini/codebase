@@ -8,66 +8,62 @@ workspace root, so `nx affected -t codependix-bound` checks codependix
 boundaries per project and fails the task named after the project whose
 boundary broke.
 
-The executor runs `codependix map --check boundaries --projects <project>
---config <configuration>`
-**as a child process**, from the workspace root, under `node --import
-<file URL of @codependix/nx/loader>`. A child process rather than an
-in-process call, because the boundary check boots NestJS containers from
-their TypeScript sources and constructor injection there needs the decorator
-metadata only `@swc-node/register` emits — `tsx` and esbuild silently break
-it. `src/executors/gate/loader.mjs` registers those hooks resolved from this
-package's own dependencies, never the consumer's root. The command line's
-entry is resolved through `@codependix/cli`'s `./main` package export, so an
-installed copy runs `dist/src/codependix-cli.main.js`.
+The executor runs `@codependix/core`'s `RunService.mapWorkspace` **in the Nx
+process**, over a NestJS application context it opens for the run and closes
+in `finally`, a failed run included. Nothing spawns: findings come back as a
+`MapRun` value, judged by `GateService`. The run imports each NestJS project's
+TypeScript, and constructor injection there needs decorator metadata, which
+Nx's own transpiler hook no longer provides once the plugin is loaded. So
+`openRunContext` (`plugin-context.utilities.ts`) registers the
+`@swc-node/register` hooks (`gate-transpiler.utilities.ts`). The ESM loader
+(`module.register`) is registered once per process, flagged on `globalThis`, and
+cannot be undone: it stays for the rest of that Nx process, also applies to
+other `.ts` imports in it, and Node prints one DEP0205 warning per process. The
+CommonJS hook is reference-counted, so overlapping contexts share one
+registration and the last to close unregisters it. `tsx` and esbuild
+silently break the metadata.
 
-The command line builds over the project's Nx dependency closure and fails
+The run builds over the project's Nx dependency closure and fails
 only on a finding charged to the project; this plugin adds selection and
 caching, not judgment. It deliberately ships **no CLI of its own**, and it
-depends on `@codependix/cli` and `@codependix/configuration` alone, the second
-only for the check that a configuration path was given — the
-`codependix-nx-layer` rule in `configuration/ic-suite/codependix.config.ts`
-holds it to that.
+depends on `@codependix/core`, `-input`, `-interface` and `-output`, never on
+`@codependix/cli` — the `codependix-nx-layer` rule in
+`configuration/ic-suite/codependix.config.ts` holds it to that.
 
 The executor is also a **batch executor**: `executors.json` names a
 `batchImplementation` and sets `preferBatch`, so `nx affected -t codependix-bound`
-hands Nx's whole batch to `BatchService` in one process. One gate per project
-started the command line once per project, and most of a gate's cost is that
-start. A batch runs `codependix map --check boundaries --format json` over the
-projects of every task that judges only its own project, split round-robin
-across up to four runs that go at once and never past `MAX_PROJECTS_ARGUMENT_BYTES`
-in one argument. The JSON report names the projects each finding is charged to,
-and a task fails only when a finding names its own project — a finding charged to
-another project of the batch is that project's, and one in a dependency is a
-note. A failed task is run again by itself to get exactly the report a single
-gate prints, and Nx never prints a batch task's output, so the batch executor
-prints each failure under its task id. Nothing is ever read as a pass it did not
-earn: output that is not the report, or a failing exit that charges no task, fails
-every task of that run. A task that judges other projects or tags runs on its own,
-and `--batch=false` turns batching off. Each task is still hashed, cached and
-replayed on its own.
+hands Nx's whole batch to `BatchService` in one process, with one context for
+the batch, closed once even when a project fails. Configuration groups run
+sequentially in that one context. `planRuns` groups the tasks
+that judge only their own project by configuration and dependencies, so each
+group is one `mapWorkspace` run; a task judging other projects or tags runs on
+its own. A task fails only when a finding is charged to its own project — one
+charged to another project of the batch is that project's, and one in a
+dependency is a note. Nx never prints a batch task's output, so the batch
+executor prints each failure under its task id. A run that failed or made no
+boundary pass fails every task it judged. `--batch=false` turns batching off.
+Each task is still hashed, cached and replayed on its own.
 
 ## Modules
 
 - **Framework**: NestJS application context (`NestFactory.createApplicationContext`),
-  built once per process and cached on `globalThis`
+  cached on `globalThis` for plugin inference, and opened afresh for each executor run
 - **Nx**: `@nx/devkit` — `createNodes`, an executor, and
   Nx's `logger` for warnings
-- **Loader**: `@swc-node/register`, registered by this package's own shim
+- **Transpiler**: `@swc-node/register`, ESM loader once per process, CommonJS hook per run
 - **Language**: Strict TypeScript
 
 This plugin departs from the other NestJS packages in one way: it has no environment schema, no bootstrap file, and no logger module. Nx calls plugins from bare module-level functions, which bootstrap the context and hand back a service.
 
 ```text
-src/index.ts — createNodes
-  ├─ resolveToolInputs (plugin-inputs.utilities.ts)   ← the command line's cache inputs
-  ├─ resolveTsconfigInputs (plugin-tsconfig.utilities.ts) ← the loader's tsconfig chain
-  └─ PluginService.inferTargets                       ← one gate per project.json
+src/index.ts — createNodes → PluginService.inferTargets
+  ├─ ToolInputsService.resolveToolInputs         ← the run's cache inputs
+  └─ TsconfigInputsService.resolveTsconfigInputs ← the hooks' tsconfig chain
 
-src/executors/gate/executor.ts → GateService.run
-  └─ node --import <loader URL> <@codependix/cli/main> map --check boundaries …
+src/executors/gate/executor.ts → RunService.mapWorkspace → GateService.judgeRun
 
-src/executors/gate/batch-executor.ts → BatchService.runBatch
-  └─ the same command line, --format json, once per share of the batched projects
+src/executors/gate/batch-executor.ts → BatchService.planRuns
+  └─ RunService.mapWorkspace once per planned run → BatchService.settleRun
 ```
 
 ```text
@@ -75,17 +71,17 @@ src/
   index.ts                          # Plugin entry: createNodes, public exports
   codependix-nx.module.ts  # Root module: GateModule, PluginModule
   executors/gate/
-    batch-executor.ts               # Nx batch executor → BatchService.runBatch
-    executor.ts                     # Nx executor → GateService.run
-    loader.mjs                      # Registers the swc hooks; passed to --import
+    batch-executor.ts               # Nx batch executor → BatchService.planRuns, settleRun
+    executor.ts                     # Nx executor → RunService.mapWorkspace, GateService.judgeRun
     schema.json                     # Executor options; shipped as-is in the tarball
   modules/
     batch/                          # BatchService: judges many gate tasks from a few runs
-    gate/                           # GateService: arguments, selection, spawn, hashing
+    gate/                           # GateService: run options, selection, verdict; the swc hooks
     plugin/                         # PluginService: options and inference
-      plugin-context.utilities.ts   # Builds and caches the NestJS context
-      plugin-inputs.utilities.ts    # resolveToolInputs: the command line's inputs
-      plugin-tsconfig.utilities.ts  # resolveTsconfigInputs: the root tsconfig's extends chain
+      plugin-context.utilities.ts   # Caches the plugin context; opens a run context
+      modules/
+        tool-inputs/                # ToolInputsService: the run's inputs
+        tsconfig-inputs/            # TsconfigInputsService: the root tsconfig's extends chain
 testing/                            # Shared test setup
 ```
 
@@ -98,10 +94,10 @@ The schema is named by path and listed in `files`, so the tarball ships it.
 
 - **Tool inputs** (`resolveToolInputs`): inside this workspace, a
   `package.json` and `src/**/!(*.test.*|*.spec.*)` glob per package in
-  `@codependix/cli`'s `workspace:` closure. Each package is located
+  `@codependix/core`'s `workspace:` closure. Each package is located
   through its entry and the manifest that names it; one that cannot be
-  located is named in an Nx `logger.warn` and skipped. An installed command
-  line yields one `externalDependencies` input instead. Never throws.
+  located is named in an Nx `logger.warn` and skipped. An installed
+  core yields one `externalDependencies` input instead. Never throws.
 - **Tsconfig inputs** (`resolveTsconfigInputs`): `@swc-node/register` reads
   its options from `tsconfig.json` in the gate's working directory (the
   workspace root) and every base it `extends`, never from a package's own
@@ -116,12 +112,12 @@ The schema is named by path and listed in `files`, so the tarball ships it.
   computation reads only positive `{workspaceRoot}` inputs and ignores a
   `!`-prefixed one, so a negated input would not stop a test-only edit from
   selecting every gate.
-- **Selection runs are never cached.** `GateService.run` throws when a cached
+- **Selection runs are never cached.** `GateService.prepareRun` throws when a cached
   target's effective `projects` or `tags` select any project but its own; such
   a target must set `cache: false`.
 
 Fixtures live under this package's gitignored `tmp/`, never `os.tmpdir()`:
-the swc loader resolves its helpers from the importing file's directory, so a
+the swc hooks resolve their helpers from the importing file's directory, so a
 fixture outside the workspace passes on macOS and fails on Linux. The tool
 input tests write a fixture closure with real `node_modules` links rather than
 reading this repository's, whose size changes with every new dependency.
@@ -131,10 +127,10 @@ resolves bare specifiers by climbing parent directories, so a consumer under
 `tmp/` silently borrows this workspace's `node_modules`.
 
 - [src/index.ts](src/index.ts): Plugin entry Nx loads
-- [src/modules/gate/gate.service.ts](src/modules/gate/gate.service.ts): The gate run and its hashing
+- [src/modules/gate/gate.service.ts](src/modules/gate/gate.service.ts): The run's options and verdict
 - [src/modules/batch/batch.service.ts](src/modules/batch/batch.service.ts): The batched gate run
-- [src/modules/plugin/plugin-inputs.utilities.ts](src/modules/plugin/plugin-inputs.utilities.ts): Tool inputs
-- [src/modules/plugin/plugin-tsconfig.utilities.ts](src/modules/plugin/plugin-tsconfig.utilities.ts): Tsconfig inputs
-- [src/executors/gate/loader.mjs](src/executors/gate/loader.mjs): The `--import` shim
+- [src/modules/plugin/modules/tool-inputs/tool-inputs.service.ts](src/modules/plugin/modules/tool-inputs/tool-inputs.service.ts): Tool inputs
+- [src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts](src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts): Tsconfig inputs
+- [src/modules/gate/gate-transpiler.utilities.ts](src/modules/gate/gate-transpiler.utilities.ts): The swc hooks for a run
 - [executors.json](executors.json): Executor and schema
 - [project.json](project.json): Nx targets

@@ -4,8 +4,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@conformetry/core": "workspace:*",
-    "@conformetry/languages": "workspace:*",
+    "@conformetry/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "reflect-metadata": "catalog:"
   },
@@ -25,8 +24,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
@@ -65,5 +64,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.127"
+  "version": "0.0.137"
 }

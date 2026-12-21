@@ -21,14 +21,15 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startCaelundasDatabase,
 } from "../../../testing/support/database";
-import { findStoredEvents } from "../../../testing/support/stored-events.utilities";
+import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
 import { tagRepository } from "../../../testing/support/tag-repository";
-import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
-import { TagsService } from "../tags/tags.service";
+import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
+import { TagsService } from "./modules/tags/tags.service";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -70,7 +71,7 @@ function tagged(
 /** Two minutes: one upsert of over a batch of events took 23 s on a loaded CI run (temporary). */
 const BULK_UPSERT_TIMEOUT_MILLISECONDS = 120_000;
 
-const tagPaths = new TagPathsService();
+const tagPaths = new TagPathsService(new EphemerisConstantsService());
 
 /** Every upsert refreshes the views and facts, over twenty seconds on a loaded CI run. */
 const UPSERT_TIMEOUT_MILLISECONDS = 60_000;
@@ -704,7 +705,7 @@ describe(
         expect(under).toStrictEqual(["Aries", "Fire", "Leo"]);
       });
 
-      it("files a planetary phase under Synodic as Planetary, with its planet", async () => {
+      it("files a planetary phase under its Synodic stage, with its planet", async () => {
         expect.hasAssertions();
 
         const start = "2026-09-12T00:00:00Z";
@@ -726,19 +727,14 @@ describe(
           longitude: philadelphia.longitude,
           start: moment.utc(start),
         });
-        const [opposition] = await tags.findBy({ name: "Martian Opposition" });
+        const [opposition] = await tags.findBy({ name: "Opposition" });
         const ancestors =
           opposition === undefined ? [] : await treeOf(opposition, "ancestors");
 
         expect(row?.tags).toStrictEqual(
-          expect.arrayContaining(["Mars", "Martian Opposition", "Opposition"]),
+          expect.arrayContaining(["Mars", "Martian", "Opposition"]),
         );
-        expect(ancestors).toStrictEqual([
-          "Martian",
-          "Martian Opposition",
-          "Planetary",
-          "Synodic",
-        ]);
+        expect(ancestors).toStrictEqual(["Opposition", "Planetary", "Synodic"]);
       });
 
       it("puts Venus under Planet and Benefic as one node, however many events carry it", async () => {
@@ -923,6 +919,24 @@ describe(
             ]),
           ),
         ).rejects.toThrow('share the slug "group-clash" under');
+      });
+
+      it("seeds the full known taxonomy including rare tags and excludes never-emitted keys", async () => {
+        expect.hasAssertions();
+
+        await service.seedKnownTags();
+
+        const stored = await tags.find();
+        const keys = new Set(stored.map(({ key }) => key));
+
+        expect(keys).toContain("aspect_compound_stellium_12-body");
+        expect(keys).toContain("eclipse_solar_hybrid");
+        expect(keys).toContain("eclipse_lunar_penumbral");
+        expect(keys).toContain("body_point_north-lunar-node");
+        expect(keys).not.toContain("body_point_south-lunar-node");
+        expect(keys).not.toContain("body_point_lunar-perigee");
+        expect(keys).not.toContain("aspect_compound_triple_hammer");
+        expect(keys).not.toContain("planetary_synodic_conjunction");
       });
 
       it("refuses to give a node a parent that already has a different child of its name", async () => {

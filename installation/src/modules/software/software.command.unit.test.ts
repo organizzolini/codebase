@@ -14,17 +14,18 @@ import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
-import { SoftwareBrewService } from "./modules/platform/software-brew.service";
-import { SoftwareLinuxService } from "./modules/platform/software-linux.service";
-import { SoftwareDockerService } from "./modules/runtimes/software-docker.service";
-import { SoftwareOllamaService } from "./modules/runtimes/software-ollama.service";
-import { SoftwarePythonService } from "./modules/runtimes/software-python.service";
-import { SoftwareDatabaseService } from "./modules/tooling/software-database.service";
-import { SoftwareGoToolsService } from "./modules/tooling/software-go-tools.service";
-import { SoftwareGpgService } from "./modules/tooling/software-gpg.service";
-import { SoftwareHelmPluginsService } from "./modules/tooling/software-helm-plugins.service";
-import { SoftwareInfraService } from "./modules/tooling/software-infra.service";
-import { SoftwareNamedService } from "./modules/tooling/software-named.service";
+import { SoftwareBrewService } from "./modules/software-brew/software-brew.service";
+import { SoftwareDatabaseService } from "./modules/software-database/software-database.service";
+import { SoftwareLinuxService } from "./modules/software-linux/software-linux.service";
+import { SoftwareDockerService } from "./modules/software-mac/modules/software-docker/software-docker.service";
+import { SoftwareGpgService } from "./modules/software-mac/modules/software-gpg/software-gpg.service";
+import { SoftwareInfraService } from "./modules/software-mac/modules/software-infra/software-infra.service";
+import { SoftwareOllamaService } from "./modules/software-mac/modules/software-ollama/software-ollama.service";
+import { SoftwareMacService } from "./modules/software-mac/software-mac.service";
+import { SoftwareGoToolsService } from "./modules/software-named/modules/software-go-tools/software-go-tools.service";
+import { SoftwareHelmPluginsService } from "./modules/software-named/modules/software-helm-plugins/software-helm-plugins.service";
+import { SoftwareNamedService } from "./modules/software-named/software-named.service";
+import { SoftwarePythonService } from "./modules/software-python/software-python.service";
 import { SoftwareCommand } from "./software.command";
 import { SoftwareService } from "./software.service";
 
@@ -98,6 +99,7 @@ describe(SoftwareCommand, () => {
         SoftwareHelmPluginsService,
         SoftwareInfraService,
         SoftwareLinuxService,
+        SoftwareMacService,
         SoftwareNamedService,
         SoftwareOllamaService,
         SoftwarePythonService,

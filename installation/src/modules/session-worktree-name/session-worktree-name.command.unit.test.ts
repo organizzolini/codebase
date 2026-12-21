@@ -12,7 +12,7 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SessionWorktreeNameGitService } from "./session-worktree-name-git.service";
+import { SessionWorktreeNameGitService } from "./modules/session-worktree-name-git/session-worktree-name-git.service";
 import { SessionWorktreeNameCommand } from "./session-worktree-name.command";
 import { SessionWorktreeNameService } from "./session-worktree-name.service";
 

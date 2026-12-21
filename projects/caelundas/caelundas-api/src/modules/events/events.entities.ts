@@ -1,8 +1,34 @@
-import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
-
-import { EventGroupKeyEntity } from "../grouping/event-group-key.entities";
+import { Field, ID, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
 
 // 🧬 Entities
+
+/** Which way a sort level orders. */
+export const SortDirection = {
+  ASC: "asc",
+  DESC: "desc",
+} as const;
+
+/** One direction of {@link SortDirection}. */
+export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
+
+registerEnumType(SortDirection, {
+  description: "Which way a sort level orders.",
+  name: "SortDirection",
+});
+
+/** What a sort level orders by: a tag, or a metric by its slug. */
+export const SortKey = {
+  METRIC: "metric",
+  TAG: "tag",
+} as const;
+
+/** One key of {@link SortKey}. */
+export type SortKey = (typeof SortKey)[keyof typeof SortKey];
+
+registerEnumType(SortKey, {
+  description: "What a sort level orders by.",
+  name: "SortKey",
+});
 
 /**
  * A node of the tag tree attached to an event.
@@ -47,12 +73,6 @@ export class CalendarEventEntity {
   @Field(() => Date, { description: "When the event ends, as an instant." })
   end!: Date | string;
 
-  @Field(() => [[EventGroupKeyEntity]], {
-    description:
-      "The groups the event falls in, one list per level of the query's grouping, then one for its color level when it has one: several for an event with several tags in a dimension, none for one with no key there. Empty when the query asked for neither.",
-  })
-  groups!: EventGroupKeyEntity[][];
-
   @Field(() => ID)
   id!: string;
 
@@ -88,32 +108,6 @@ export class CalendarEventEntity {
 
   @Field(() => String, {
     description: "The observer's IANA time zone.",
-  })
-  timezone!: string;
-}
-
-/**
- * The span the whole dataset covers and the zone its events were computed
- * in.
- */
-@ObjectType("EventsDataset")
-export class EventsDatasetEntity {
-  @Field(() => Int, { description: "How many events the dataset holds." })
-  count!: number;
-
-  @Field(() => Date, {
-    description: "The end of the latest event, as an instant.",
-  })
-  end!: Date | string;
-
-  @Field(() => Date, {
-    description: "The start of the earliest event, as an instant.",
-  })
-  start!: Date | string;
-
-  @Field(() => String, {
-    description:
-      "The IANA zone most events were computed in, for rendering local time.",
   })
   timezone!: string;
 }

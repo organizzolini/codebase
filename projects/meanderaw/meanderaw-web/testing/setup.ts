@@ -26,8 +26,8 @@ beforeEach(() => {
   installViewport();
 });
 
-afterEach(() => {
-  resetGraphqlMockServer();
+afterEach(async () => {
+  await resetGraphqlMockServer();
 });
 
 afterAll(() => {

@@ -4,9 +4,11 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 import { GraphqlServerService } from "@codebase/interface";
 
 import { LiteratureService } from "./literature.service";
-import { LiteratureMappingService } from "./modules/mapping/literature-mapping.service";
-import { LiteratureSearchResult } from "./modules/search/literature-search-result.entities";
-import { SearchLiteratureArguments } from "./modules/search/search-literature-arguments.entities";
+import { LiteratureMappingService } from "./modules/literature-mapping/literature-mapping.service";
+import {
+  LiteratureSearchResult,
+  SearchLiteratureArguments,
+} from "./modules/literature-search/literature-search.entities";
 
 /**
  * GraphQL resolver for aggregated Literature search.

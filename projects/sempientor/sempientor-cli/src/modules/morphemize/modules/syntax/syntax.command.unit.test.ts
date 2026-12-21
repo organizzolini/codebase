@@ -25,7 +25,12 @@ const RESULT: SyntaxResult = {
       commentary: "Un negates kind.",
       commentaryFailure: null,
       corpusOccurrences: null,
-      flags: { belowFloor: false, blockedByMeaning: false, soundScored: true },
+      flags: {
+        blockedByMeaning: false,
+        breaksSpelling: false,
+        newSense: false,
+        partOfSpeechMatches: true,
+      },
       form: "unkindly",
       occupants: [],
       parts: [
@@ -40,7 +45,8 @@ const RESULT: SyntaxResult = {
       ],
       rank: 1,
       rationale: "Joins un and kind.",
-      scores: { combined: 0.6, fit: 0.7, reach: 0.3, sound: 0.8 },
+      scores: { combined: 0.35, fit: 0.7, score: 0.5 },
+      wordId: null,
     },
   ],
   composed: 4,
@@ -99,13 +105,12 @@ describe(SyntaxCommand, () => {
       expect(() => instance.parseFormat("JSON")).toThrow('not "JSON"');
     });
 
-    it("turns the dictionary on and off", async () => {
+    it("turns the dictionary on", async () => {
       expect.hasAssertions();
 
       const { instance } = await build();
 
       expect(instance.parseIncludeDictionary()).toBe(true);
-      expect(instance.parseNoIncludeDictionary()).toBe(false);
     });
 
     it("passes the language through", async () => {

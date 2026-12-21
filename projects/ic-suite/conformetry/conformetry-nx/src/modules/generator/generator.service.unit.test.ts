@@ -30,7 +30,10 @@ async function createConfigurationPath(workspaceRoot: string): Promise<string> {
       },
       {
         description: "Generate a NestJS service module",
-        inputs: { name: { type: "string" } },
+        inputs: {
+          name: { type: "string" },
+          parent: { optional: true, type: "string" },
+        },
         name: "nestjs-service-module",
         templatePath: "templates/nestjs-service-module",
       },
@@ -121,6 +124,34 @@ describe(GeneratorService, () => {
       );
     });
 
+    it("keeps a generator named like an object prototype as an own entry", async () => {
+      const configurationPath = path.join(
+        readWorkspaceRoot(),
+        "prototype.config.json",
+      );
+
+      await writeFile(
+        configurationPath,
+        JSON.stringify([
+          {
+            inputs: { name: { type: "string" } },
+            name: "__proto__",
+            templatePath: "templates/prototype",
+          },
+        ]),
+        "utf8",
+      );
+
+      const emitted = await service.emitPlugin({
+        configurationPath,
+        outputPath: "tools/generators",
+        packageName: "@scope/generators",
+      });
+      const { generators } = parseEmittedJson(emitted, "generators.json");
+
+      expect(Object.keys(new Object(generators))).toStrictEqual(["__proto__"]);
+    });
+
     it("points each factory at the module named after its generator", () => {
       expect(findFile(files, "generators.json").content).toContain(
         "./src/generators/nestjs-service-module#generate",
@@ -148,6 +179,22 @@ describe(GeneratorService, () => {
         properties: { name: { type: "string" } },
         required: ["name"],
       });
+    });
+
+    it("leaves an optional parameter out of required, without the marker", () => {
+      const schema: unknown = JSON.parse(
+        findFile(files, "schemas/nestjs-service-module.json").content,
+      );
+
+      expect(schema).toStrictEqual(
+        expect.objectContaining({
+          properties: {
+            name: { type: "string" },
+            parent: { type: "string" },
+          },
+          required: ["name"],
+        }),
+      );
     });
 
     it("declares the plugin the wrappers import", () => {

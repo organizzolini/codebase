@@ -8,7 +8,6 @@ export {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
   AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
 } from "./modules/affirmation-graph/affirmation-graph.constants";
 export { AffirmationGraphModule } from "./modules/affirmation-graph/affirmation-graph.module";
 export { AffirmationGraphService } from "./modules/affirmation-graph/affirmation-graph.service";
@@ -18,19 +17,22 @@ export type {
   AffirmationReview,
   GrammarOutcome,
   IdentifiedGrammar,
-  RetryDelay,
   ReviewVerdict,
   ValidationCriterion,
 } from "./modules/affirmation-graph/affirmation-graph.types";
 export {
   affirmationSchema,
+  distinctnessVerdictSchema,
+  facetAssignmentSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
+  writtenFacetsSchema,
 } from "./modules/prompt/prompt.constants";
 export { PromptModule } from "./modules/prompt/prompt.module";
 export { PromptService } from "./modules/prompt/prompt.service";
 export type {
   GrammarDescription,
+  PromptAssignFacetsInput,
   PromptDocumentInput,
   PromptGenerateAffirmationsInput,
   PromptGrammar,
@@ -78,8 +80,10 @@ export type {
   ThreadMetadata,
 } from "./modules/research-graph/research-graph.types";
 export {
+  SEARXNG_DEFAULT_HOST,
   SEARXNG_RESULT_COUNT,
   SEARXNG_START_COMMAND,
+  searxngEnvironmentSchema,
   SearxngUnreachableError,
 } from "./modules/research/modules/searxng/searxng.constants";
 export { SearxngModule } from "./modules/research/modules/searxng/searxng.module";
@@ -96,10 +100,6 @@ export type {
 } from "./modules/research/modules/source-extraction/source-extraction.types";
 export {
   affirmancyEnvironmentSchema,
-  SEARXNG_DEFAULT_HOST,
-  searxngEnvironmentSchema,
-} from "./modules/research/research.constants";
-export {
   NoSourcesError,
   RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
   RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE,

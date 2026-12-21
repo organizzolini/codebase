@@ -10,10 +10,11 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FormsTransientWordsService } from "../forms-transient-words/forms-transient-words.service";
+
 import { FormsBuilderGuardsService } from "./forms-builder-guards.service";
 import { FormsBuilderVerbService } from "./forms-builder-verb.service";
 import { FormsBuilderService } from "./forms-builder.service";
-import { FormsTransientWordsService } from "./forms-transient-words.service";
 
 describe(FormsBuilderService, () => {
   let formsBuilderVerbService: FormsBuilderVerbService;

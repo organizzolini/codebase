@@ -43,7 +43,7 @@ Register it in `nx.json`:
 
 | Option                     | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configurationPath`        | Required. Where the workspace callidescope configuration lives, relative to the workspace root (the plugin and every executor resolve it there). Nothing is searched for: a registration that omits it is refused, naming this option. The refusal is decided by `@callidescope/configuration`, which every surface shares                                                                                                                                       |
+| `configurationPath`        | Required. Where the workspace callidescope configuration lives, relative to the workspace root (the plugin and every executor resolve it there). Nothing is searched for: a registration that omits it is refused, naming this option. The refusal is decided by `@callidescope/input`, which every surface shares                                                                                                                                               |
 | `projectConfigurationPath` | Required. Where each project keeps its own callidescope configuration, relative to the project root. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectConfigurationPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. The plugin names it in the gate's cache inputs, and Nx fixes `createNodes`'s glob (`**/project.json`) before it reads any option |
 | `projectTsconfigPath`      | Required. Where each project keeps its TypeScript configuration, relative to the project root, such as `tsconfig.json` or `configuration/tsconfig.json`. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectTsconfigPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. A project holding no file there gets no targets                                   |
 | `sourceInput`              | Named input each target hashes for a project and, as `^`, its dependencies. `default` when omitted. Name one that holds only the files the trace reads, so a test, a document, or a generated report never invalidates a gate                                                                                                                                                                                                                                    |
@@ -211,7 +211,7 @@ run that is scoped to it. The graph also names dependencies no import closure
 can find — an implicit dependency, or an edge that exists only at run time.
 
 The two sets are not the same. The Nx graph gives `callidescope-nx` six
-projects; the import closure reaches seven, adding `codometer-configuration`,
+projects; the import closure reaches seven, adding `codometer-input`,
 which this project's tsconfig pulls in through its own
 `codometer.config.ts` — a file the manifest has no reason to mention.
 
@@ -283,13 +283,13 @@ a workspace to build one from.
 
 ## Packages
 
-| Package                                                                  | Role                                                                       |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| [`@callidescope/nx`](.)                                                  | Nx plugin: per-project trace targets, resolved through the Nx graph        |
-| [`@callidescope/cli`](../callidescope-cli/README.md)                     | Orchestrates a run: traces the workspace, plans what to check, and reports |
-| [`@callidescope/configuration`](../callidescope-configuration/README.md) | Reads `callidescope.config.ts` and resolves the limits                     |
-| [`@callidescope/trace`](../callidescope-trace/README.md)                 | Builds the call graph from traced source and measures depth and breadth    |
-| [`@callidescope/output`](../callidescope-output/README.md)               | Renders findings into markdown, mermaid, and JSON                          |
+| Package                                                    | Role                                                                       |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`@callidescope/nx`](.)                                    | Nx plugin: per-project trace targets, resolved through the Nx graph        |
+| [`@callidescope/cli`](../callidescope-cli/README.md)       | The command line over the same run; this plugin never imports it           |
+| [`@callidescope/input`](../callidescope-input/README.md)   | Reads `callidescope.config.ts` and resolves the limits                     |
+| [`@callidescope/core`](../callidescope-core/README.md)     | Builds the call graph, measures it, and runs the whole trace               |
+| [`@callidescope/output`](../callidescope-output/README.md) | Renders findings into markdown, mermaid, and JSON                          |
 
 ## Test
 

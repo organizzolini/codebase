@@ -64,8 +64,20 @@ describe(RenderEdgesService, () => {
     }));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(RenderEdgesService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderEdgesService, {
+      providers: [
+        RenderEdgesLinksService,
+        RenderEdgesCyclesService,
+        RenderMermaidService,
+        RenderMermaidFlowchartService,
+        RenderMermaidSectionsService,
+        RenderOptionsSqlService,
+        RenderOptionsColumnsService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(RenderEdgesService);
   });
 
   describe("limitEdgesGraph", () => {

@@ -466,4 +466,49 @@ describe(ExecutionService, () => {
       });
     });
   });
+
+  describe("the words of a failure", () => {
+    const result = { status: 0, stderr: "", stdout: "out", timedOut: false };
+
+    it("writes a command as one line", () => {
+      expect(service.commandLine(["git", "status", "-s"])).toBe(
+        "git status -s",
+      );
+    });
+
+    it.each([
+      [new Error("boom"), "boom"],
+      [42, "42"],
+    ])("describes %j as %j", (error, described) => {
+      expect(service.describeError(error)).toBe(described);
+    });
+
+    it.each([undefined, ""])("fails naming a variable that is %j", (value) => {
+      expect(() => service.requireVariable("A", value)).toThrow(
+        new Error("❌ A is unset"),
+      );
+      expect(service.requireVariable("A", "b")).toBe("b");
+    });
+
+    it.each([
+      [{ ...result, status: 4 }, "❌ a b exited 4"],
+      [
+        { ...result, failure: { message: "spawn x ENOENT" }, status: 1 },
+        "❌ a b exited 1: spawn x ENOENT",
+      ],
+    ])("requires the success of %j, else throws %j", (failed, message) => {
+      expect(service.requireSuccess(result, "a")).toBe("out");
+      expect(() => service.requireSuccess(failed, "a b")).toThrow(
+        new Error(message),
+      );
+    });
+
+    it.each([
+      [{ stderr: "api down" }, "api down"],
+      [{ failure: { message: "spawn npm" }, stderr: "" }, "spawn npm"],
+      [{ failure: { message: "killed" }, stderr: "oops\n" }, "oops\nkilled"],
+    ])("says %j on standard error as %j", (printed, said) => {
+      expect(service.stderrOf(printed)).toBe(said);
+    });
+  });
 });

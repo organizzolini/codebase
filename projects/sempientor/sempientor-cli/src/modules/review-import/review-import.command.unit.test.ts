@@ -15,8 +15,8 @@ vi.mock(import("node:fs/promises"));
 
 const MOCKS = [SempientorImportReviewService];
 
-/** The tally of a decision with nothing imported. */
-const NONE = { imported: 0, unchanged: 0, updated: 0 };
+/** The tally of a decision with nothing changed. */
+const NONE = { unchanged: 0, updated: 0 };
 
 /** The command's testing module with its mocked service. */
 interface Built extends BuiltTestingModule<ReviewImportCommand> {
@@ -32,11 +32,10 @@ async function build(): Promise<Built> {
 
   vi.mocked(readFile).mockResolvedValue("# review\n");
   service.importReview.mockResolvedValue({
-    approved: { ...NONE, imported: 2 },
-    awaitingDefinition: [{ candidateId: "a", form: "unnew", row: 1 }],
+    approved: { ...NONE, updated: 2 },
+    awaitingDefinition: [{ coinageId: "a", form: "unnew", row: 1 }],
     changed: true,
-    coinages: { recorded: 1, revised: 0 },
-    errors: [{ candidateId: "b", line: 12, message: "bad", row: 3 }],
+    errors: [{ coinageId: "b", line: 12, message: "bad", row: 3 }],
     rejected: NONE,
     rows: 4,
     skipped: 1,

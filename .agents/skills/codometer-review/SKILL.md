@@ -86,7 +86,8 @@ A `custom.<label>` metric for a comment budget carries `instances` naming each
 over-budget block's file and line. Each is a place where prose is standing in for
 structure: a long explanation of code that should have been named or split. A
 `tree` selector's instances name directories instead; read a breadth breach as a
-folder that needs grouping.
+folder whose parts belong under the unit that uses them. A project's own
+`maximumBreadth` that was raised, rather than lowered or left, is a finding.
 
 ## Questions to ask
 

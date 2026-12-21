@@ -41,7 +41,7 @@ export const PROJECT_TSCONFIG_OPTION_SURFACE =
 export const WORKSPACE_PROJECT_ROOT = ".";
 
 /** The package whose code decides every gate's verdict. */
-export const CLI_PACKAGE_NAME = "@codependix/cli";
+export const CORE_PACKAGE_NAME = "@codependix/core";
 
 /** The dependency specifier prefix marking a package of the same workspace. */
 export const WORKSPACE_PROTOCOL = "workspace:";

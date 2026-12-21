@@ -38,23 +38,20 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model: the events in a
-   period, the facets, the views (saved queries), grouping, and the skyfield.
-   Filters, groupings, sorts, selects and pages are compiled to SQL there, not here.
-3. The browser sends one generated document per query through `queryApi`. The
-   client holds only what the API cannot know: lane packing, clustering, and
-   the tree of groups a layout draws.
+2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or first-level groups with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `view-strip.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and batches `calendarEvents` calls (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as aliased `calendarEvents` fields in one GraphQL request via `readCalendarEvents`. The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
-Tests run on the mocked API: `serveGraphqlApi(...handlers)` from
-`testing/graphql-api.ts` registers the generated MSW handlers on the shared
-server in `testing/setup.ts`, with fixtures from `testing/calendar/calendar-api.ts`.
+Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
+in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
+from `testing/api/graphql-api.ts` serves handlers on it through the shared server in
+`testing/setup.ts`, with fixtures from `testing/calendar/calendar-api/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
 The web app reads the `caelundas-api` schema through typed operations, as
-`lexico-web` does. `codegen.ts` reads the documents in `src/graphql/operations/` (one per query:
-dataset, events with filter, group, sort, select and page, tag roots, views, skyfield, metrics and the metric catalog) and writes `operations.ts` (types and typed documents) and
-`mocks.ts` (MSW handlers) to `src/graphql/generated/`. The generated files are
+`lexico-web` does. `codegen.ts` reads the four documents in `src/graphql/operations/`
+(`calendar-events.graphql`, `tags.graphql`, `metrics.graphql`, and `skyfield.graphql`) and writes `operations.ts` (the types and typed documents) to
+`src/graphql/generated/`. The generated file is
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
 validators: those redeclare the enums and inputs these operations take.
@@ -67,88 +64,70 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts` sends a generated
-document to the API with `queryApi`. The API's address is the
+`src/components/calendar-frame/events-api.utilities.ts` sends `tags`
+to the API with `queryApi` and batches aliased `calendarEvents` calls in one GraphQL request via
+`readCalendarEvents` (used by `describeDataset`, `findEventPage`, `readLayoutMetrics`, and
+`readGroupBatch`), while `calendar-events-api.utilities.ts` builds
+`calendarEvents` variables (`toCalendarEventsInput`, `shiftPreviousDays`). The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
 
 - **Calendar**: the vendored ReUI event calendar from `@codebase/presentation`, composed here and never edited.
 
-The layouts add their data layer. Every component folder is
-`src/components/<feature>/<component>/`, and a conformetry instance: `<component>.tsx`
-with a `div` root that takes a `className`, and a `<component>.unit.test.tsx` whose first
-case checks it. Nested pieces are `<component>/components/<piece>/`. There is no
-`hooks/` folder in a component folder: the structure lint forbids it.
+The layouts add their data layer. A component folder is a conformetry instance
+(`<component>.tsx` with a `div` root that takes a `className`, and a
+`<component>.unit.test.tsx` whose first case checks it). A unit nests under what
+renders or calls it: a component renders its children from
+`<component>/components/<child>/`, and a component or hook calls its hooks from
+`<unit>/hooks/<use-child>/`. A unit several others share sits at their nearest
+shared owner, and a hook the route calls sits with the component that most owns its
+concept (`use-filter-query` in the filter strip, `use-layout-parameters` in the layout
+strip). A hook never owns a component, and there are no topic folders: `src/` has no
+`hooks/` folder.
 
 ```text
 src/
-  components/
-    layouts/                     # layouts: the routed page (Layouts, with its viewport, groups
-                                 # provider and skeleton), then one folder a layout:
-                                 # layout-calendar (month, week and day, week and day sharing one
-                                 # component), layout-timeline, layout-database-table,
-                                 # layout-database-charts, layout-database-totals and
-                                 # layout-database-metrics (charts and totals share it)
-    events/                      # An event drawn, and each layout's way of drawing it: event-calendar,
-                                 # event-timeline, event-database-totals, with the card, row, tooltip,
-                                 # glyphs, overflow list, cluster dialog and the right-click event-menu
-    event-groups/                # A group of events in each layout: event-group-calendar,
-                                 # event-group-timeline and event-group-database-totals
-    tags/                        # The tag icon, lead, pills and icons provider
-    time-labels/                 # time-label, time-label-menu and time-label-option
-    layout-states/               # layout-empty, layout-error, page-not-found, virtual-list
-                                 # and layout-skeleton
-    controls/                    # The pill, the query menu tree (the tag tree every strip and the
-                                 # event menu share), the query strip and its facets, the state box
-    querying/query-bar/          # The query bar, its strips and their facet buttons; its
-                                 # components/query-data holds data-api, data-loader, data-days,
-                                 # data-search, data-groups, data-colors, data-color-schemes and
-                                 # data-format
-    page/                        # Page chrome: toolbar, date picker and the skyfield backdrop
+  components/                    # What the routes render, each with its own tree beneath it
+    calendar-frame/              # The root document shell wrapping routes over skyfield-backdrop and events-api
+    calendar-page/               # The `/` page wrapper (calendar-cache) and its index-calendar/ subtree:
+                                 # loader (calendar-loader), providers (calendar-providers,
+                                 # layout-groups-provider), emptiness notice (layout-empty), and shared
+                                 # primitives (event-glyphs, event-menu, tag-icon, tag-lead)
+    layouts/                     # The routed layout switcher and toolbar; its components/ hold
+                                 # calendar-toolbar, layout-calendar, layout-database-metrics,
+                                 # layout-sections (layout-database-table, layout-timeline, calendar-reads),
+                                 # event-card, event-row-list, pill, and tag-pills
+    layouts-skeleton/            # The skeleton each layout shows while it loads
+    layout-error/, page-not-found/
+    query-bar/                   # The query bar: layout-strips (layout, display, view, page),
+                                 # filter, group, select, sort, query-strip and query-facet-button
+    query-menu-tree/             # The tag tree every strip and the event menu share
   graphql/
     operations/                  # One .graphql document per query
-    generated/                   # Generated typed documents and MSW handlers
-  hooks/                         # Hooks live only here, as <group>/use-*/, never in a component folder
-    query/                       # The link's query keys, one use*Query hook each (use-filter-query,
-                                 # use-group-query, use-sort-query, use-select-query, use-page-query,
-                                 # use-fold-query, use-view-query, use-layout-query, use-display-query),
-                                 # use-facet-tree and use-query-menu-tree
-    query-strip/                 # One use*Strip hook a strip over its query hook, and the
-                                 # use-query-strip family they share
-    filter-strip/, group-strip/  # The Filter and Group strips' own hooks
-    query-data/                  # The data layer's hooks: use-events-api, use-calendar-loader,
-                                 # use-calendar-days, use-event-groups (the one group tree), use-calendar-format
-                                 # and the color hooks
-    events/                      # The hooks under event drawing and its time labels
-    layouts/                     # The routed page: use-layouts, use-calendar-viewport,
-                                 # use-calendar-pages, use-layout-group-expansion, the link's
-                                 # layout keys and names (use-layout-parameters, use-layout-names)
-                                 # and use-layout-timeline, whose rows, tree, scale, window,
-                                 # clusters, lanes and bar dialog sit in its hooks/
-    layout-calendar/             # use-layout-calendar, whose scale, grid and week hooks sit in
-                                 # its hooks/, and the cluster, month, week-edge and all-day hooks
-    layout-database/             # The metrics, charts and totals hooks, among them
-                                 # use-layout-metrics and use-metric-catalog
-    layout-database-table/       # The table hooks every layout reads (use-table and its cells,
-                                 # groups, group row and navigation) and use-layout-database-table
-    controls/                    # The hooks under the pills and the tag icons and leads
-    page/                        # The hooks under page chrome: the date picker, the skyfield
-                                 # (use-skyfield, use-skyfield-parameters) and the virtual list
-                                 # and its empty-state helpers
+    generated/                   # Generated typed documents
 testing/
-  graphql-api.ts                 # Serves generated MSW handlers over the shared server
-  calendar/calendar-api.ts, calendar/calendar-fixture.ts
+  api/graphql-api.ts             # Serves handlers on the typed link over the shared server
+  calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
-  render-with-search.tsx         # Renders a component on a memory router: its hooks read and write a real link
+  render-with-search.tsx
+                                 # Renders a component on a memory router: its hooks read and write a real link
 ```
 
 ### Conventions
 
-- **Hooks.** Each piece of logic is a memoizing hook member (`useMemo` or
-  `useCallback`), so a hook's result is stable across rerenders. A sub-hook lives at
-  `use-*/hooks/use-*/`, beside its parent and never in a component folder.
-  Callidescope's call-depth limit of 6 shapes where a sub-hook goes: a deeper
-  call chain splits into sub-hooks.
+- **Hooks.** A hook file has no private module functions. Each piece of logic
+  becomes a `useMemo` or `useCallback` member, so results stay stable.
+  Callidescope counts a member as a frame under its hook and as one callee toward
+  its breadth (limits: depth 6, breadth 8). A member that calls another member of
+  the same hook, a property it received, or a destructured result adds neither.
+  When a hook has no frame left, flatten its chain: the caller calls the sub-hook
+  and passes the result down as an argument, instead of the hook calling it. This
+  trades depth for breadth. A function with one user lives in that user; it
+  becomes its own sub-hook only as a separate concern. A sub-hook lives at
+  `use-*/hooks/use-*/` beneath its caller (or, when several hooks share it,
+  beneath one of them, and the others import it from there), and a component's
+  hooks sit in its own `hooks/` folder. Where nesting would pass the folder depth
+  ceiling, it sits beside its caller, and it may import its parent's constants.
 - **Non-React code** (the loader, the API client, the search schema reader, route test
   helpers) lives only in `*.utilities.ts` files, next to `*.constants.ts`,
   `*.schemas.ts` and `*.types.ts`.
@@ -173,7 +152,7 @@ the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/page/use-skyfield/hooks/use-skyfield-controls/`)
+the ecliptic, both drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
@@ -191,7 +170,7 @@ The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
 
-The layouts' route tests live in `src/components/layouts/layouts/layouts.integration.test.tsx`, beside
+The layouts' route tests live in `src/components/layouts/layouts.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
 
@@ -207,22 +186,27 @@ Page, Select, Group, Sort and Filter, each a labelled row of facets (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The layouts are month, week, day, timeline, table, charts and totals, listed in
-  `src/hooks/layouts/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
+  `src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
 - Charts and Totals measure the events of the table's days (`layout.date` and `layout.end`,
-  the same days and the same filter and grouping) instead of listing them. The API
-  returns their groups, so the same grouping gives the labels the tree has, and a
-  metric group exists even with no event.
-  `useMetrics` reads the API's `metrics` query through `queryApi`,
-  keyed by its input and keeping the last answer while the next loads;
-  `useLayoutMetrics` adds the sorts, navigation by days and the table's shared
-  open groups (`LayoutGroupsContext`, which both layouts register their group ids
-  in, so open groups carry across Table, Charts and Totals), and
-  `useMetricGroupRows` flattens the tree to the groups shown now. The metric
+  the same days and the same filter and grouping) instead of listing them. `calendarEvents`
+  returns their first-level groups (`CalendarGroup`), so the same grouping gives the labels the tree has, and a
+  compare-only group exists even with no current event.
+  The route loader reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
+  and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, batching a second call on `shiftPreviousDays(days)` when comparing) and the groups of the same
+  days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
+  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` run the loader again.
+  Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
+  bar or card from its `values`, stacked by the child tags `buildExtraCalls` fetches as `previews`, and opening it
+  (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
+  layout) shows its subgroups, which `useLayoutMetricGroups` takes in the group's place, reading any
+  the load did not. A group the API has no values for draws as having no data. The loader reads no
+  events for a grouped Charts or Totals.
+  The metric
   catalog is not in this app: `MetricCatalogProvider` (mounted on the page beside
-  the other providers) reads the API's `metricCatalog` query once, keeps it in
+  the other providers) reads the API's `metrics` query once, keeps it in
   memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
   status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
   `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts
@@ -231,28 +215,26 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
   (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `layout.compare` asks for the period before. No group is ever hidden: the
-  table's and the timeline's trees are built from events, so a group exists
-  only if an event in the days shown has its key, and the metric layouts show
-  every group the API returns, empty ones too (a link still carrying the
+  `layout.compare` batches a second aliased `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
+  that splits the period (see Date groups below). No group is ever hidden: every layout
+  draws its groups from the loader's tree, which the client builds one level at a time via batched `calendarEvents` calls, so a group
+  exists only if an event in the days shown has its key, while the metric layouts
+  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
   picks tags narrows the events through a real Filter rule instead (see below),
-  never by pruning. Colors are shaped from the whole tree
-  (`colorGroups`); a total is the API's, never the visible groups' sum. The
+  never by pruning. Colors are shaped from the groups loaded; a total is `CalendarEventsResult.values`, never the visible groups' sum. The
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
-  (`src/components/layouts/layout-database-metrics/`): `DURATION` is minutes
+  (`src/components/layouts/components/layout-database-metrics/`): `DURATION` is minutes
   written as years down to minutes, `COUNT` a separated number (a change names the
   metric's lowercased name, singular for one), `NONE` a percent on a 0 to 100 scale (a change in points) and
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
   groups metrics by unit (Counts, Durations, Share of time, Times); the Charts hide
-  the `INSTANT` ones; `additive` says a stack adds up to its bar. Every group
-  the API returns also carries its child tags (`isPreview: true`, one level
-  only), so every bar with subgroups stacks by them and a row opens at once; a
-  preview is data of its parent, never a group of the table, so
-  `describeMetricGroups` lists none of them (nor lets the first path open into
-  one) and the shared open groups gain no id. Their Select strip
+  the `INSTANT` ones; `additive` says a stack adds up to its bar. For Charts, `buildExtraCalls` batches
+  child-tag `calendarEvents` calls (`grouping: [[key]]`) to attach `previews` onto parent tag groups, so a closed bar stacks
+  by them; a preview is data of its parent, never a group of the table, so
+  the shared open groups gain no id. Their Select strip
   lists metrics, there is no Page strip, and Sort may order by a metric (`key:
   "metric"`).
 - **Group levels own Filter rules.** A level that picks tags of one tag root
@@ -316,17 +298,17 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   A strip with no facet to fold stays plain. Unselecting a table column also
   drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes
   the page back to the first.
-- **Deviations from the query spec (#2755).** The `select` argument is sent only
-  for the table layout (`toQueriedSelect`), since month, week and timeline need
-  names, times and tags whatever the Select strip says. A `metric` sort is not
-  applied on the table, timeline or month until the metrics read lands (13c): the
-  API rejects the metric key on events, so the loader (`calendar-loader.utilities.ts`) leaves it out of
-  the sent sort. The Sort strip offers a metric sort only on the metric layouts
+- **Deviations from the query spec (#2755).** The `selection` argument is sent only
+  for the table layout (`toQueries`), since month, week and timeline need
+  names, times and tags whatever the Select strip says. A `metric` sort is applied
+  only on the metric layouts: `toQueriedSort` leaves catalog `METRIC` levels out of
+  event and non-metric group reads, while `toGroupSort` drops leading catalog `METRIC`
+  levels when building `calendarEvents` group queries so `toMetricSort` can sort them client-side. The Sort strip offers a metric sort only on the metric layouts
   (charts, totals), never on those three; a link carrying one keeps it in the
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
-- Three widths are told apart, in `useCalendarViewport` (`src/hooks/layouts/use-calendar-viewport/`): a
+- Three widths are told apart, in `useWideViewport` (`src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/`): a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
@@ -347,33 +329,43 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header lists the events running through every day of the month once; the
-  day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `layout.ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The loader reads the bars' events flat, with the page's other reads, whatever groups are open: those overlapping both the Sunday and the Saturday of a week. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `layout.ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
-  Every layout groups its events one way: `useEventGroups` builds the tree
-  (`buildEventGroups`), and an event falls in every group it has a key for, so a
-  pill's count is its group's distinct events and counts across pills can add up
-  to more than the events. With no grouping in the link the default is every tag
+  Every layout groups its events consistently: the table, timeline and
+  metric layouts and the month's cells draw the group tree the loader read (see
+  below), while an All day or All week bar and the
+  week and day's all-day row group the events they hold on the client with `readGroupKeys` /
+  `readLevelGroupKeys` (`event-group-keys.utilities.ts`) and `toKeyedGroups` (in `use-layout-calendar-groups.utilities.ts`), and an event falls in
+  every group it has a key for, so a pill's count is its group's distinct events
+  and counts across pills can add up to more than the events. With no grouping in the link the default is every tag
   root, Body and Temporality included, and a pill opens one tag depth at a time.
-  An event with no key at a level is drawn in a "No …" group, as the table does.
-  Every layout orders groups the same way: by the API's order under a Sort (the
-  table's page lists it, and the loader reads `eventGroups` for the timeline,
-  month, week and day, which the calendar applies to each cell's tree by group
-  id), and by tag rank
-  otherwise. `buildCalendarGroups` also colors a cell's tree: a group takes the
-  scheme's color for its key, else its events' most common color. Pills show the group's icon, name and count
-  and open in place. The week and day's all-day row
+  An event with no key at a level is drawn in an "Other" group, as the table does.
+  Every layout orders groups the same way, the Sort in the link and then tag
+  rank: `calendarEvents` orders each level a group page returns, and the keyed bars and
+  all-day row rank the groups they build themselves (`rankKeyed`); no layout reads
+  a whole group tree. A group takes the scheme's color for its
+  key (`groupColors`), else its parent's, and none when neither has one. Pills show the group's icon, name and count
+  and open in place, each card on its own: an entry of the link's `open` names the place it is open
+  in (`open-places.utilities.ts`), a month's day (`2026-12-15`), a column of the all-day row
+  (`a2026-12-15`), an hour-grid block (`b` and its first event's id), a week's bar (`w` and its Sunday) or the month's (`m` and its first day), then the
+  group, with `!` before one closed there, `/*` for the whole place and `/1:*` for one level of it. An entry with no place, as
+  Expand all and the other layouts write, is open everywhere a place has no choice of its own.
+  Expand all and Collapse all are in each Group facet's menu in every layout, for that facet's level:
+  a layout registers the groups it draws (`useLayoutSync`; the week and day, which read none, make theirs from
+  their events), and the menu offers what those allow, so no layout is named there.
+  The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,
   every group open as a card), which a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
   draws the icon of the state the row is in; a click steps to the next (Icon to
   Name to Card and back), a right click lists the three with the current one
-  checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. In Icon a pill that is pressed opens its
+  checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. A click or a menu pick resets every card of its bar (`usePlaceMode`), open in Card and closed in Icon and Name, whatever was opened one by one; a bar that arrives in Card, from a link or a step to another week, opens only the places with no choice of their own. In Icon a pill that is pressed opens its
   group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; pills that do not fit the column end in a "+N" button whose
   popover lists them the same way (`useLayoutCalendarFittingCount`, `getFittingCount`). Nested
-  subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`); every open card, group block card and pill
+  subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`), so only the outermost list is a container a pill hides its name by; every open card, group block card and pill
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
   starfield shows through it in light and dark, while its fill keeps its color. A group
   of exactly one event is drawn as a group like any other, with its pill or card and a count of
@@ -383,11 +375,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - Right clicking an event (a pill, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
   has: its tags with the tags above them, then its timings. `EventMenu`
-  (`src/components/events/event-menu/`) wraps each event in a
+  (`src/components/calendar-page/components/index-calendar/components/event-menu/`) wraps each event in a
   `display: contents` box, whose trigger box (`triggerClassName`) must fill the
   whole surface the event is drawn on (a grid event's button, a pill's padding),
   as a right click outside it opens nothing, and reads the link's query from `EventQueryContext`,
-  which `routes/index.tsx` provides; with no provider it only holds its
+  which `EventQueryProvider` provides; with no provider it only holds its
   children, so tests and standalone uses are unchanged. Group appends the item
   as the innermost level through `toGroupingChange` (one already grouped moves
   to the end), Sort appends an ascending sort or flips one, and Filter adds the
@@ -410,22 +402,24 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   further editing. Ineligible rows have no checkbox. Group
   enables every tag its flags offer, Sort a root with tags beneath or a tag with
   some beneath it, Filter a carried tag that is no number (a root is a
-  folder). The menu draws Element, Modality and Polarity inside Zodiac after its
-  signs (`nestZodiacDimensions`): display only, as the data lists them
-  beside Zodiac, and the facet menus draw them there too (`nestZodiacNodes`); tag ids are unchanged. Timings follow; the submenu scrolls within `SUBMENU_CLASS_NAME`.
+  folder). The menu draws every tag at its depth from the API's tag tree (with Element, Modality and Polarity sitting beneath Zodiac in the data). Timings follow; the submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group pill. An
   event in several groups is drawn in each group's block, except that one alone in
   a group's run but merged with others in another group's run is drawn only in the
   merged block (`useMergeRuns`). Open
-  in place (`EventGroupCalendarBlock`; closed is the default), its events are drawn as a
+  in place (`EventGroupCalendarBlock`; closed is the default, and the link's `open` keeps it as `b` and its first event's id), its events are drawn as a
   time grid draws them (`placeSpans`): each card at its own start and as tall as
   it runs, in lanes side by side where they overlap, clipped to the block, text
   truncated, with the start and end in the card when it fits and always in its
-  title. Nested subgroup cards span their events' time and hold theirs the same
-  way. The block grows downward only by what a legible card (1.5rem) and its
-  header need, never past ten hours or its day.
+  title. The block and each subgroup in it are the all-day row's card
+  (`EventGroupCalendarCard` with a `box`): each opens by its own caret, starts closed, and is
+  kept in `open` at the block's place. Their pills press as spans (`PillInlineButton`), since the
+  vendored block is a button already. A subgroup's card spans its events' time, open or closed. The block grows downward
+  only by what a legible card (1.5rem) and its header need, never past ten hours
+  or its day. Its color is the same closed, open and clicked
+  (`GROUP_BLOCK_CLASS_NAMES`); only a closed block brightens under the pointer.
 - A long event also draws, in the hour grid, a block from its start to midnight
   on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`); the days between show it in the all-day row alone. The
@@ -434,37 +428,85 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getLayoutDays` in `src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts`), through a cache
+  (`getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), through a cache
   keyed by days and filter. The table, Charts and Totals show the whole month
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
   a range by its own length.
-- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): `layout=table` sends `eventPage` a `page` (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. The page's groups are the API's counted tree: `keepListedGroups` keeps its top-level groups, in its order and with its counts, which the headers and the Show more rows show; the events of each group are still gathered from the page's events. A group's own Show more row loads its events `DEFAULT_PAGE_SIZE` at a time.
-- The route reads its search from the location and reloads with
-  `shouldReload: true`, rather than through loader dependencies, so a later
-  load runs in the background and the page it replaces stays on screen.
+- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `limit`.
+- **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-loader`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-plan.utilities.ts`) plans
+  the query each layout's tree is read by, and none for the week, the day or an ungrouped load: the
+  month's is read every page, with its days' counts (`toCalendarInputQuery`); the timeline's every
+  page (`toTimelineInputQuery`); the table's only its top-level page (`toTableQuery`); the metric
+  layouts' only their first pages, once the catalog names their metrics (`toMetricInputQuery`); all
+  four are in `src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts`. The
+  layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
+  (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
+  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, using `{ operator: "HAS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
+  events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The store
+  the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
+- `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
+  only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
+  Expand all, which walks every level beneath the top in batched `calendarEvents` waves (`useExpandAllAnswer`), and
+  Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
+  live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
+  kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
+  what is drawn. The top level's page is the Page strip's (`findPagePlace`).
+- **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
+  read (caching constants and facets through `src/components/calendar-page/calendar-cache.utilities.ts`), reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
+  the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` and `toSpanningQuery` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the month and timeline their group tree; the
+  table its top-level page of groups over the table's days, or its page of events when nothing is
+  grouped; the week and day every page of their events over the days shown and a day either side; the
+  month also its spanning bars, every page of the events running through each whole week; the
+  charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice
+  from the tree's top-level total when a tree was read, else from the events read; an ungrouped
+  metric layout has none.
+- The route reads its search from the location and reloads when `shouldReload` finds that
+  `getCalendarReloadKey` changed: the link's calendar search with `layout` as the layout the page
+  opens on, and without what that layout's load does not read. Never in the key: `fold`, `layout.ad`,
+  `layout.symbols` and `open` (a change to `open` alone never reloads, though the loader reads it).
+  Only on the table: `layout.colors`, `select.columns`, `page` and `limit`. Only on the timeline:
+  `layout.scale`. Only on Charts and Totals: `layout.compare` and `select.metrics`. With no window to
+  measure, the link reads as the month. The page draws each of these from the link, not from the
+  loaded data, so a change that does not reload is drawn at once. A later load runs in the
+  background, and the page it replaces stays on screen. With no `layout` in the link, a width change
+  that changes the layout it opens on reloads the route (`useWidthReload`), since the date groups a
+  layout offers follow that layout.
+- A link that arrives while a load runs is read before that load returns (`readFollowing`, with
+  `answerReload`, in `calendar-follow.utilities.ts`, which alone holds what was loaded and asked for;
+  `resetFollowing` clears it for a test, and `renderCalendarRoute` calls it). The
+  route has one match id for every link, so the router hands such a link the running load's answer,
+  and the loader reads the last link asked for before it returns. This holds only once the route has
+  loaded: the router asks `shouldReload` of a match that has succeeded, so a link asked for during
+  the first load is joined without being recorded and waits for the next reload. Recording it in
+  `beforeLoad` instead re-renders the page for a sky-only change that needs no load, so it is not
+  done. Do not add `loaderDeps` or a timer for this: `loaderDeps` would swap the page for its
+  skeleton on every change.
+- A load nobody waits for stops. `readFollowing` gives each read an `AbortSignal`, aborted when a
+  link with another reload key is asked for, or when the router aborts its own controller;
+  `loadCalendar` adds one aborted when any of its reads fails. `readEveryEvent` and the loops of
+  `readGroupTree` check it before each request, so a request already sent finishes but no more
+  follow, and an aborted read rejects, with nothing partial kept in a cache. A read dropped for a
+  later link is read again for the last link asked for, even one with its own key (March, April,
+  then March ends on March's whole data), and its abort is never the page's error.
 
-- Every layout but Charts and Totals groups its events through the Group strip's
+- Every layout groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
   out like a filter rule, a field and what to group it by. A tag root opens
   the filter's own tag tree (the shared query menu tree), and
   each tag ticked becomes a group of the events under it, so several tags are
   one pick; with none ticked it groups by the root's first level, and a link
   from before tags could be picked still names a `depth`. A level may instead
-  be a year, month, week, day, weekday, or hour
-  read in each event's own zone, of its start or of its end (a perfective event's end is its start).
-  The menu lists them as Start and End folders beside Perfective and Progressive beneath the Temporality root
-  (`useGroupStripItems`; at the top when the data has no such root), the catalog being `DERIVED_GROUPS` in
-  `event-groups.constants.ts`: a start period keeps its bare id (`month`, as links made before the end existed
-  name it) and an end period is `end-month`; facets read `Start / Month` and `End / Month`. They are computed
+  be a date group (see Date groups below). The menu lists them as During, Start and End
+  folders in a Date row at the top of the menu (`useGroupStripItems`). They are computed
   by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
-  `toEventGroupingInput` in `events-api.utilities.ts` turns a grouping
-  into the query's grouping input, and the API returns each event's group keys
-  in its `groups`; `useEventGroups` builds the tree from them, for every layout. An event
+  `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
+  into `calendarEvents`'s `grouping` input (`[[String!]!]`), and the client computes each event's group keys
+  locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid, timeline bars, and all-day row; the groups themselves come from the loader's tree, which `useGroupLevels` draws. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. A
   tag above the chosen depth stands for itself, and events with no key at a
-  level, or under none of the tags ticked, gather in a last "No …" group.
+  level, or under none of the tags ticked, gather in a last "Other" group.
 - Without a `group` search parameter, or with an empty or unparsable one,
   every view groups by Tags: every tag root, in order, one "Tags" facet
   whose menu cannot remove it. Removing the last facet, or clearing every
@@ -472,13 +514,41 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the same rule: an empty `sort` is the "Tags" sort, which cannot be
   removed. Levels that do not parse or name a field the data lacks are
   dropped one by one.
+- **Date groups.** The During, Start and End folders each list the periods of an
+  event's time, from `DERIVED_GROUPS` in `event-groups.constants.ts`. During lists
+  Year, Month, Week and Day, the periods it covers; Start and End list Year, Month,
+  Week, Day, Weekday and Hour, of one moment each. A start period keeps its bare id
+  (`month`, as links made before the end existed name it), an end period is
+  `end-month` and a During period is `during-month`; facets read `Start / Month`,
+  `End / Month` and `During / Month`. A field's `edge` and `period` come from
+  `DERIVED_GROUPS_BY_ID`, never from parsing its id. During puts an event in every
+  period it covers, and weeks run Sunday to Saturday, keyed by their Sunday.
+  `useGroupQuery(facets, { layout })` keeps only the levels the layout offers
+  (`pickOfferedGroups`, `isOfferedGroup`): every tag field, no date group in Month,
+  Week or Day, which already divide by date, only Start and End Weekday and Hour in
+  the timeline, and every date group in Table, Charts and Totals. A level the layout
+  does not offer is dormant: it stays in the link with no effect, and
+  `mergeDormantGroups` puts it back where it was when the grouping changes, dropping
+  the last dormant level first when more than three would remain.
+  The Group strip also shows the facets a layout sets itself (`useLockedFacets`, from
+  `LOCKED_CALENDAR_GROUPS` and `LOCKED_TIMELINE_GROUPS`): a calendar's come before the
+  user's groups, the timeline's after. Month shows Month, Week and Day; Week shows Week
+  and Day; Day shows Day; the timeline shows Year and Month at the year scale, Month and
+  Day at the month scale, Week and Day at the week scale, and Day at the day scale. Each
+  reads `Set by the <layout label> layout` as its tooltip, and none reaches the link or a query.
+  While the grouping has a Year, Month, Week or Day of During, Start or End, comparing
+  is disabled: `isComparable` is false for such a level. Weekday, Hour and tag levels
+  stay comparable, as every period has the same weekdays and hours. The Display strip's
+  Compare to previous period row then shows with no tick and disabled, with its note, and
+  `layout.compare` stays as the link has it, so the comparison returns when the date
+  group goes. `Layouts` passes `compare` to the metric layouts only when `isComparing`
+  finds a comparable `loaded.grouping`, so no comparison is requested either.
 - Events are colored by a level picked the way a grouping's level is: the
   `color` search parameter holds one, a field and, for a tag root, the tags or
   the depth of its tree, from the same fields the filters and the grouping
   offer, and the Color menu's panel picks it, under its Color events switch, with the same field
-  picker and tag tree. The loader reads it as one more level after the
-  grouping's, so each event arrives with its keys for it in `groups`;
-  `createColorScheme` (`useCalendarColorSchemes`) turns
+  picker and tag tree. The client evaluates each event's color keys locally with `readGroupKeys` / `readLevelGroupKeys` (and `usePaintValues` for derived fields);
+  `createColorScheme` (`useColorSchemes`) turns
   them into colors, handing out the palette in the tree's order, from the
   weekdays, hours and durations known ahead, or from a key's own text for a
   period. An event with several values, such as an aspect between two planets,
@@ -491,6 +561,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   row's events. The `layout.scale` search parameter holds the span it shows, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
+  A grouped timeline's rows come from the loader's tree, which reads every page of every level over
+  the span the scale shows and no flat page: a closed group is its title and count with no bars, and
+  an open leaf's events are all read before the load lands.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
   true length, and markers closer than one marker's width at the scale and
   zoom shown are clustered into a count
@@ -529,45 +602,56 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   generated `FilterOperator` enum's), and the value button a tree searched as
   "Search signs..." or an input panel for a number, text or day. The date range
   is pinned: it shows while the strip is folded and cannot be folded or removed.
-- The API's views (the `views` and `defaultView` queries) are named
-  filters. They are written by tag names, such as `Type` and
-  `Aspect / Simple Aspect / Major Aspect`, and resolved against the data's
-  facets, so a view that names a tag the data lacks applies to the ones it
-  has, and an `and` that loses a condition is dropped whole. A link with no
-  `filter` opens on the default view, Highlights: major aspects and sign ingresses without the Moon,
-  plus stations, eclipses, and the long cycles. "No filter" is therefore
-  written to the link as an empty group, never left out.
-- The View strip's views (`view-strip.constants.ts`: Body Signs, Major
-  Aspects, Retrogrades, Daily Cycles, Lunar Phases, Planetary Cycles, Eclipses,
-  All Events) are the web's own, written by tag names and resolved against the
-  facets (a view whose tags the data lacks is left out). Each sets three link
-  parameters at once: `filter` to its tags, `group` to the tag's children, and
-  `sort` by its tag order. The date, layout and display are untouched, and the
-  facet reads Custom once the three stop matching one view.
-- A tag field's value button opens the same tree as the
+- The View strip's views (`view-strip.constants.ts`: Aspects,
+  Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
+  All Events) are constant links in `_`-joined tag keys (`search: { filter, group, sort }`,
+  typed with `calendar-search.schemas.ts`), and each menu item is a TanStack
+  Router `<Link>` to the current location with `filter`, `group` and `sort`
+  replaced by the view's. Every view is always listed. Every view but All Events
+  also omits the boundary moments (`tag:temporality` `is_none_of`
+  `temporality_perfective_boundary`, a moment a span starts or ends on, and each
+  station), ANDed beside its kept tags. Signs groups by each sign
+  (`sign_zodiac_*`) then each body (`body_*`), Aspects by each pattern leaf then
+  each body, and Synodic by each stage (`planetary_synodic_*`, in cycle order)
+  then each body, sorted by their tag orders. The date, layout and display are
+  untouched; a menu item is active and the facet shows its name while the link's
+  three equal the view's, else Custom. A link with none of `filter`, `group` and
+  `sort` redirects in place to Signs (`OPENING_VIEW_SEARCH`) inside the route's
+  `beforeLoad`, with no wait for facets; an omitted `filter` when
+  `group` or `sort` is set means unfiltered.
+- Tags are named by their `_`-joined key everywhere in the link (`tag:<root>`
+  fields, filter values, `group` `parent` and `tags`, `sort` `tag`,
+  `select.columns` and `open` group ids), and display `name`s come from the
+  API's facets (which name same-named tags apart, such as "Synodic Conjunction"
+  and "Major Conjunction", drawn as given by the menus). A tag field's value
+  button opens the same tree as the
   Filter menu, scoped to that field. Picking a parent selects that tag alone,
   not its descendants; a branch's ellipsis can pick its children, descendants,
   or leaves. Non-filterable folders have no checkbox. A tag under two parents
-  (the API lists it once a path, with the same id and count, and `alsoUnder`
+  (the API lists it once a path, with the same key and count, and `alsoUnder`
   naming its other parents) is a row under each, with "also Benefic" under its
   name; ticking it anywhere ticks it everywhere, and the rule's facet carries a
-  link mark. Event pills show it once. The Filter menu's tree (`use-filter-cascader.ts`, under `useQueryMenuTree`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere. Like Group and Sort, each branch has an ellipsis menu to tick or clear its filterable descendants, children or leaves; a filterable tag root or parent has its own box, while a non-filterable folder has none. The Group menu lists the groupable tags, leaves too,
-and a shared tag is a row under each parent with "also Benefic" in its description and one id
-(the menu tree holds one row to a value, so a shared row's value is `id@@path` and
+  link mark. Event pills show it once. The Filter menu's tree (`use-filter-cascader.ts`, under `useQueryMenuTree`) gives a shared tag `key@@path` row values, a click on any row ticking or clearing it everywhere. Like Group and Sort, each branch has an ellipsis menu to tick or clear its filterable descendants, children or leaves; a filterable tag root or parent has its own box, while a non-filterable folder has none. The Group menu lists the groupable tags, leaves too,
+and a shared tag is a row under each parent with "also Benefic" in its description and one key
+(the menu tree holds one row to a value, so a shared row's value is `key@@path` and
 `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).
-Every tag ticked in the Group list or a Group facet's menu, a tag with tags beneath it too, is one group of one level of its tag root (`tags` on the level), with no depth and no parent or child implied: an event falls in every group of the ticked tags it carries (or sits beneath), so with Inner and Jupiter both ticked it shows under both at that level, and the web never removes the duplicate. In the Group, Sort and Filter lists and the facets' menus (the query menu tree's parent boxes), pressing a parent row anywhere but its box, a tag root and the Tag row too, only opens or closes it and never changes a pick; only a leaf's press picks it. Every parent has a box at the head of its row (`role="checkbox"`): a parent that is a pick has an interactive box, focusable by Tab and pressed by Enter or Space, that ticks or clears that tag alone, and a parent that cannot be picked (the Tag row, a folder, or a tag the facet does not offer: the menu's `isFilterable`, `isGroupable` or `isSortable` flag says which) has no box, only its caret, icon and label, in full text color like any row, so the box marks exactly the rows a press can pick. A box means that tag alone and has two states, ticked or empty, never a dash. A root tag is a pick in its own right; the default grouping of its children does not tick that root's box. The Filter list opens as wide as the Group and Sort lists. Only a ticked box is a solid fill, and no state changes its fill under the pointer. Left on an open parent row closes that row and keeps focus on it; on a leaf or a closed parent it closes the parent above and moves to it (`findLeftTarget`). Enter on the highlighted parent row opens or closes it, as the list's focus stays in its search box. A leaf that cannot be picked has no box (`createTagPickModel`, `branchTags` and `branchBoxes`). The facet menus open up to 32rem wide, bounded by the screen, and the list grows to 40rem or 75% of the screen's height before it scrolls; the box and the icon sit apart with a gap. The box of a parent that can be picked is that tag alone (one group; the API matches events that carry it or sit beneath it). Every parent row with a descendant picked also shows a muted pill at its right (`data-slot="branch-count"`, a `trailing` node on the row) of picked descendants over all its descendants, "3/12", in tabular numerals that never squeeze the name, which truncates first; it is hidden at 0, and the event menu's Group by rows carry it too (`countTag`). The Group, Sort and Filter lists draw Element, Modality and Polarity inside Zodiac after its twelve signs, as the event menu does (`nestZodiacNodes`, display only: each is still its own tag, and a sign that sits beneath Zodiac more than once counts once in a parent's total and picked count, `listBranchRelations`). A level of one root is one facet: a tag picked in another facet's menu from a root the grouping already holds joins that root's level (`replaceGroupRun`). A facet of several tags counts only picked leaves, as the plural of the nearest tag above them all, through each tag's shortest path (`summarizeTags`: "12 Lunars" when every leaf beneath is picked, "3 of 12 Lunars" when some are, M counting leaves, never the tags between), or the root's own name when none is; a parent picked itself is named first ("Lunar", or "Lunar, 12 Lunars" beside its leaves), every tag is named in its tooltip, and one tag says its own name. A link from before (`parent`, or a root alone) still parses and groups as it did; its menu ticks the tags it groups by. Each tag has four
+Every tag ticked in the Group list or a Group facet's menu, a tag with tags beneath it too, is one group of one level of its tag root (`tags` on the level), with no depth and no parent or child implied: an event falls in every group of the ticked tags it carries (or sits beneath), so with Inner and Jupiter both ticked it shows under both at that level, and the web never removes the duplicate. In the Group, Sort and Filter lists and the facets' menus (the query menu tree's parent boxes), pressing a parent row anywhere but its box, a tag root and the Tag row too, only opens or closes it and never changes a pick; only a leaf's press picks it. Every parent has a box at the head of its row (`role="checkbox"`): a parent that is a pick has an interactive box, focusable by Tab and pressed by Enter or Space, that ticks or clears that tag alone, and a parent that cannot be picked (the Tag row, a folder, or a tag the facet does not offer: the menu's `isFilterable`, `isGroupable` or `isSortable` flag says which) has no box, only its caret, icon and label, in full text color like any row, so the box marks exactly the rows a press can pick. A box means that tag alone and has two states, ticked or empty, never a dash. A root tag is a pick in its own right; the default grouping of its children does not tick that root's box. The Filter list opens as wide as the Group and Sort lists. Only a ticked box is a solid fill, and no state changes its fill under the pointer. Left on an open parent row closes that row and keeps focus on it; on a leaf or a closed parent it closes the parent above and moves to it (`findLeftTarget`). Enter on the highlighted parent row opens or closes it, as the list's focus stays in its search box. A leaf that cannot be picked has no box (`createTagPickModel`, `branchTags` and `branchBoxes`). The facet menus open up to 32rem wide, bounded by the screen, and the list grows to 40rem or 75% of the screen's height before it scrolls; the box and the icon sit apart with a gap. The box of a parent that can be picked is that tag alone (one group; the API matches events that carry it or sit beneath it). Every parent row with a descendant picked also shows a muted pill at its right (`data-slot="branch-count"`, a `trailing` node on the row) of picked descendants over all its descendants, "3/12", in tabular numerals that never squeeze the name, which truncates first; it is hidden at 0, and the event menu's Group by rows carry it too (`countTag`). The Group, Sort and Filter lists draw tags strictly from their depths in the API's tag tree (where Element, Modality and Polarity sit under Zodiac after its twelve signs; a sign that sits beneath Zodiac more than once counts once in a parent's total and picked count, `listBranchRelations`). A level of one root is one facet: a tag picked in another facet's menu from a root the grouping already holds joins that root's level (`replaceGroupRun`). A facet of several tags is a count, as the plural of the nearest tag above them all (`summarizeTags`): of every leaf beneath it when only leaves are picked ("12 Lunars" when every leaf beneath is picked, "3 of 12 Lunars" when some are, M counting leaves, never the tags between), else of the tags beside the picked ones, their parents' children (the Aspects kinds read "8 Aspects"), through each tag's shortest path, or the root's plural when no tag is above them. Every tag is named in its tooltip, and one tag says its own name. A link from before (`parent`, or a root alone) still parses and groups as it did; its menu ticks the tags it groups by. Each tag has four
 flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
 tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
-opens, when a tag beneath it is offered, and goes with none, so no folder is empty; the flags
-shape the menus, and a link naming such a tag has it dropped, silently: the API ignores it in a filter or grouping, and `dropUnofferedTags` (`useUnofferedTags`, which the page runs against its facets) rewrites the link without it (filter picks, group levels, sorts and columns) once the facets load.
+opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
+`caelundas-api` rejects blocked tags in query inputs with a 400 error (except `filtering` accepts
+`isFilterable || isGroupable`), so a direct link naming a blocked tag in `filter` or `group` fails
+the route loader and shows `LayoutError`; once a page's facets have loaded, `dropUnofferedTags`
+(`useUnofferedTags`) rewrites the link in place without unoffered tags (filter picks, group levels,
+sorts, and columns).
 The table's Select button and its facet buttons use the same tree and branch
 actions: a facet pick replaces that facet, while its branch actions add or
 remove selections without replacing the facet or unrelated selections.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for those days and cached per range of days), not of
   the whole dataset.
-- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `src/hooks/query-strip/use-view-strip/use-view-strip.ts`).
+- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule per branch under an `or`.
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and
@@ -582,26 +666,26 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `LayoutError`, announced as an alert, with Retry.
+  `LayoutError`, announced as an alert, with Retry; a read that fails in the loader fails the load,
+  and Retry runs the loader again (`IndexError` in `src/routes/index.tsx`).
 - Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
   first covered day, or "No events this month" (or week, or day) inside the
   covered dates. It is announced as a status. When the filters are what
   emptied the period, "No events match the filters" offers Clear filters.
   While a reload runs the page is marked busy and the notice waits.
-- **The period is a filter.** The web has no period input: every read sends the
-  required date rule (`withDateRule`: path `date`, operator `between`, the first
-  and last local day) first among the filter's top-level rules, so `events`,
-  `eventGroups`, `eventPage`, `tagRoots` and `metrics` take only a `filter`. The
+- **The period is a filter.** The web has no period input: `toCalendarEventsInput` and
+  `findFacets` place the required date rule (`field: "date"`, `operator: "BETWEEN"`, the first
+  and last local day) first in `filtering`, so `calendarEvents` and `tags` receive the visible window via `filtering` (and `metrics` takes no arguments). The
   days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
   worked out here by `getLayoutDays`, a day wider either side. The date
   control beside the strip opens the date picker that sets them. A `date` rule in a
-  link's own `filter` is left out of the read (`withDateRule`): the layout's days
+  link's own `filter` is left out of the read (`toCalendarEventsInput`): the layout's days
   stand in its place, as the control shows them.
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts`; one that does not parse is
+  by the schemas in `src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -613,12 +697,16 @@ Each key is named for the strip or area it drives, read by one hook:
 `compare`, `colors`, `symbols`, `ad`), the `use*Query` hooks own the strips'
 keys (`filter`, `group`, `sort`, `select.columns`, `select.metrics`, `fold`,
 `page`, `limit`; a view is the strips' keys set together) and
-`useSkyfieldParameters` owns `skyfield.*`. Old links need not keep working,
+`useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag (a
+`tag:<root>` field, filter values, `group` `parent` or `tags`, `sort` `tag`,
+`select.columns`, or `open` group paths), it uses the tag's `_`-joined key
+(such as `sign_zodiac_aries` or `planetary_synodic_conjunction`), never a
+database UUID. Old links need not keep working,
 apart from the retired layouts above. Sort, select and page are answered by
-the API; a sort by a catalog metric stays in the web for the metric layouts,
-because the API rejects it on events and groups for now. The link and the strips
+`calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
+(`toMetricSort`, while `toQueriedSort` and `toGroupSort` omit it from API calls even though `calendarEvents` accepts catalog metrics on grouped queries). The link and the strips
 keep the sort keys `order`, `name`, `count`, `duration`, `start`, `end`, `tag` and
-`metric`, so old links parse unchanged; `toSortLevelInputs` writes them as the
+`metric`, so old links parse unchanged; `toCalendarEventsInput` (`toSortingPart`) writes them as the
 API's two keys: `order` is a tag sort with no tag, and `name`, `count`,
 `duration`, `start` and `end` are metric sorts of the same slug.
 
@@ -639,15 +727,27 @@ and the title shows whole. The Filter button opens its menu as a popover at each
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/hooks/layouts/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
+`src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region
 focusable by themselves.
 
+### Checking a refactor against main
+
+A refactor should change nothing on screen, so compare it with `main` tab by
+tab. Run `main` from a detached worktree on other ports against the same
+database: its API with `CAELUNDAS_API_PORT`, its own Lightship port and
+`CAELUNDAS_API_CORS_ORIGINS` naming the second web port, and its web app with
+`VITE_CAELUNDAS_API_URL` pointing there. Open the same link in both, wait until
+the text holds still with nothing `aria-busy`, and compare a hash of
+`document.body.innerText` and every `aria-label`. Bring each tab to the front
+before measuring: a background tab windows the timeline differently.
+
 ## Key files
 
-- [src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts](src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
-- [src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts](src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/components/calendar-frame/events-api.types.ts](src/components/calendar-frame/events-api.types.ts): The event, facet, dataset and `calendarEvents` types the views share
+- [src/components/calendar-frame/events-api.utilities.ts](src/components/calendar-frame/events-api.utilities.ts): `queryApi`, `readCalendarEvents`, `findFacets`, `findEventPage`, and `describeDataset`
+- [src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts](src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts): `toCalendarEventsInput` and `shiftPreviousDays`
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

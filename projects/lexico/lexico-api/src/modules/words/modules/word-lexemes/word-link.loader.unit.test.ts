@@ -7,7 +7,8 @@ import { Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 
 import { WordLinkLoader } from "./word-link.loader";
 
-import type { WordsService } from "../../words.service";
+import type { WordFormsService } from "../word-forms/word-forms.service";
+import type { WordLexemesService } from "./word-lexemes.service";
 
 const AMO = Object.assign(new Word(), { data: "amo", id: "word-1" });
 const AMAS = Object.assign(new Word(), { data: "amas", id: "word-2" });
@@ -17,13 +18,14 @@ describe(WordLinkLoader, () => {
     expect.hasAssertions();
 
     const findWordFormsByIds = vi
-      .fn<WordsService["findWordFormsByIds"]>()
+      .fn<WordFormsService["findWordFormsByIds"]>()
       .mockResolvedValue([
         Object.assign(new WordForm(), { id: "word-form-2", word: AMAS }),
         Object.assign(new WordForm(), { id: "word-form-1", word: AMO }),
       ]);
     const loader = new WordLinkLoader(
-      createMock<WordsService>({ findWordFormsByIds }),
+      createMock<WordFormsService>({ findWordFormsByIds }),
+      createMock<WordLexemesService>(),
     );
 
     const words = await Promise.all([
@@ -43,12 +45,13 @@ describe(WordLinkLoader, () => {
     expect.hasAssertions();
 
     const findWordLexemesByIds = vi
-      .fn<WordsService["findWordLexemesByIds"]>()
+      .fn<WordLexemesService["findWordLexemesByIds"]>()
       .mockResolvedValue([
         Object.assign(new WordLexeme(), { id: "word-lexeme-1", word: AMO }),
       ]);
     const loader = new WordLinkLoader(
-      createMock<WordsService>({ findWordLexemesByIds }),
+      createMock<WordFormsService>(),
+      createMock<WordLexemesService>({ findWordLexemesByIds }),
     );
 
     await expect(loader.byWordLexemeId.load("word-lexeme-1")).resolves.toBe(
@@ -61,11 +64,12 @@ describe(WordLinkLoader, () => {
     expect.hasAssertions();
 
     const loader = new WordLinkLoader(
-      createMock<WordsService>({
+      createMock<WordFormsService>({
         findWordFormsByIds: vi
-          .fn<WordsService["findWordFormsByIds"]>()
+          .fn<WordFormsService["findWordFormsByIds"]>()
           .mockResolvedValue([]),
       }),
+      createMock<WordLexemesService>(),
     );
 
     await expect(loader.byWordFormId.load("word-form-9")).rejects.toThrow(

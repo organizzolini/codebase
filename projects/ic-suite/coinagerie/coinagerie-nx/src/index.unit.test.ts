@@ -1,4 +1,7 @@
+import path from "node:path";
+
 import { createMock } from "@golevelup/ts-vitest";
+import { readJsonFile, workspaceRoot } from "@nx/devkit";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createFakeWorkspace } from "../testing/fake-workspace";
@@ -55,7 +58,6 @@ describe("coinageriePlugin", () => {
       [
         "COINAGERIE_NX_PLUGIN_NAME",
         "DEFAULT_CHECK_TARGET_NAME",
-        "DEFAULT_COMMAND",
         "MainModule",
         "OptionsModule",
         "OptionsService",
@@ -99,7 +101,6 @@ describe("coinageriePlugin", () => {
                     "{workspaceRoot}/GLOSSARY.md",
                   ],
                   options: {
-                    command: "coinagerie",
                     projectConfigurationPath: "coinagerie.config.ts",
                   },
                 },
@@ -151,5 +152,49 @@ describe("coinageriePlugin", () => {
     await expect(
       createNodes({ files: {}, matched: [], options: {} }),
     ).rejects.toThrow("projectConfigurationPath is required");
+  });
+
+  describe("registration in this workspace", () => {
+    /** The inputs `nx.json` adds to every inferred check, with the workspace root stripped. */
+    function registeredInputs(): string[] {
+      const nxJson = readJsonFile<{
+        plugins: (
+          | string
+          | { options?: { inputs?: string[] }; plugin: string }
+        )[];
+      }>(path.join(workspaceRoot, "nx.json"));
+      const registration = nxJson.plugins.find(
+        (entry) =>
+          typeof entry !== "string" && entry.plugin === "@coinagerie/nx",
+      );
+      const inputs =
+        typeof registration === "object"
+          ? (registration.options?.inputs ?? [])
+          : [];
+
+      return inputs.map((input) => input.replace("{workspaceRoot}/", ""));
+    }
+
+    it("makes a change to coinagerie-core's source invalidate every cached check", () => {
+      expect.hasAssertions();
+
+      const source =
+        "projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.ts";
+
+      expect(
+        registeredInputs().some((input) => path.matchesGlob(source, input)),
+      ).toBe(true);
+    });
+
+    it("leaves a test of coinagerie-core out of the inputs", () => {
+      expect.hasAssertions();
+
+      const test =
+        "projects/ic-suite/coinagerie/coinagerie-core/src/modules/run/run.service.unit.test.ts";
+
+      expect(
+        registeredInputs().some((input) => path.matchesGlob(test, input)),
+      ).toBe(false);
+    });
   });
 });

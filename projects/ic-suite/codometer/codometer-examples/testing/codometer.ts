@@ -10,7 +10,7 @@ import type {
   CodometerReport,
   ReportMetric,
   ReportTarget,
-} from "@codometer/core";
+} from "@codometer/interface";
 
 /**
  * Drives the real codometer command line over the sample corpus.
@@ -78,11 +78,11 @@ const typescriptConfigurationPath = path.resolve(
 /**
  * The report shape, re-exported from the tool that produces it.
  *
- * Tests read it from here rather than from `@codometer/core` directly, so the
+ * Tests read it from here rather than from `@codometer/interface` directly, so the
  * harness stays the one seam this package tests through — and so the day the
  * tool's report type changes, it changes here.
  */
-export type { CodometerReport } from "@codometer/core";
+export type { CodometerReport } from "@codometer/interface";
 
 /** What one run of the command line left behind. */
 export interface CodometerRun {

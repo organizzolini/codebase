@@ -5,6 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -15,6 +16,7 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
+import { MainTipService } from "../main-tip/main-tip.service";
 
 import { PushImagesCommand } from "./push-images.command";
 import { PushImagesService } from "./push-images.service";
@@ -31,7 +33,10 @@ const WEB_VALUES =
 describe(PushImagesCommand, () => {
   let workspace: string;
 
-  const moduleOptions = { mocks: [PushImagesService] };
+  const moduleOptions = {
+    mocks: [PushImagesService],
+    providers: [ExecutionService],
+  };
   const originalExitCode = process.exitCode;
 
   /** Runs the command over a full or empty registry, pushes exiting `pushStatus`. */
@@ -53,6 +58,7 @@ describe(PushImagesCommand, () => {
       PushImagesCommand,
       {
         providers: [
+          MainTipService,
           PushImagesService,
           { provide: ConfigService, useValue: new ConfigService() },
         ],

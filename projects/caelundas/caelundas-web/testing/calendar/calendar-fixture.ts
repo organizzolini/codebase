@@ -1,5 +1,5 @@
 // The calendar the mocked API serves: a few weeks around March 2026 with a gap until late June, one New York observer, a tag tree.
-// Short ids, such as `tag-mars`, stand in for database uuids.
+// Tags carry their `_`-joined keys, such as `body_planet_mars`.
 
 /**
  * A fixture event, with the tags it was given directly.
@@ -36,29 +36,37 @@ const NEW_YORK = {
 } as const;
 
 export const FIXTURE_TAGS: readonly FixtureTag[] = [
-  { id: "tag-aspect", name: "Aspect", parentId: null },
-  { id: "tag-simple", name: "Simple", parentId: "tag-aspect" },
-  { id: "tag-major", name: "Major", parentId: "tag-simple" },
-  { id: "tag-conjunct", name: "Conjunct", parentId: "tag-major" },
-  { id: "tag-square", name: "Square", parentId: "tag-major" },
-  { id: "tag-planetary", name: "Planetary", parentId: null },
-  { id: "tag-direction", name: "Direction", parentId: "tag-planetary" },
+  { id: "aspect", name: "Aspect", parentId: null },
+  { id: "aspect_simple", name: "Simple", parentId: "aspect" },
+  { id: "aspect_simple_major", name: "Major", parentId: "aspect_simple" },
   {
-    id: "tag-retrograde",
-    name: "Retrograde Period",
-    parentId: "tag-direction",
+    id: "aspect_harmonic_harmonic-1_conjunct",
+    name: "Conjunct",
+    parentId: "aspect_simple_major",
   },
-  { hiddenFrom: ["default"], id: "tag-body", name: "Body", parentId: null },
-  { id: "tag-sun", name: "Sun", parentId: "tag-body" },
-  { id: "tag-mercury", name: "Mercury", parentId: "tag-body" },
-  { id: "tag-venus", name: "Venus", parentId: "tag-body" },
-  { id: "tag-mars", name: "Mars", parentId: "tag-body" },
-  { id: "tag-saturn", name: "Saturn", parentId: "tag-body" },
-  { id: "tag-zodiac", name: "Sign", parentId: null },
-  { id: "tag-transit", name: "Transit", parentId: "tag-zodiac" },
-  { id: "tag-aries", name: "Aries", parentId: "tag-zodiac" },
-  { id: "tag-element", name: "Element", parentId: null },
-  { id: "tag-fire", name: "Fire", parentId: "tag-element" },
+  {
+    id: "aspect_harmonic_harmonic-4_square",
+    name: "Square",
+    parentId: "aspect_simple_major",
+  },
+  { id: "planetary", name: "Planetary", parentId: null },
+  { id: "planetary_direction", name: "Direction", parentId: "planetary" },
+  {
+    id: "planetary_direction_retrograde",
+    name: "Retrograde Period",
+    parentId: "planetary_direction",
+  },
+  { hiddenFrom: ["default"], id: "body", name: "Body", parentId: null },
+  { id: "body_luminary_sun", name: "Sun", parentId: "body" },
+  { id: "body_planet_mercury", name: "Mercury", parentId: "body" },
+  { id: "body_planet_venus", name: "Venus", parentId: "body" },
+  { id: "body_planet_mars", name: "Mars", parentId: "body" },
+  { id: "body_planet_saturn", name: "Saturn", parentId: "body" },
+  { id: "sign", name: "Sign", parentId: null },
+  { id: "sign_transit_full", name: "Transit", parentId: "sign" },
+  { id: "sign_zodiac_aries", name: "Aries", parentId: "sign" },
+  { id: "element", name: "Element", parentId: null },
+  { id: "element_fire", name: "Fire", parentId: "element" },
 ];
 
 export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
@@ -68,7 +76,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Mercury Retrograde",
     note: "Mercury appears to move backward through the zodiac",
     start: "2026-02-26T06:48:00.000Z",
-    tagIds: ["tag-retrograde", "tag-mercury"],
+    tagIds: ["planetary_direction_retrograde", "body_planet_mercury"],
     ...NEW_YORK,
   },
   {
@@ -77,7 +85,11 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Mars Conjunct Venus",
     note: "Mars and Venus meet at the same zodiacal longitude",
     start: "2026-03-04T15:20:00.000Z",
-    tagIds: ["tag-conjunct", "tag-mars", "tag-venus"],
+    tagIds: [
+      "aspect_harmonic_harmonic-1_conjunct",
+      "body_planet_mars",
+      "body_planet_venus",
+    ],
     ...NEW_YORK,
   },
   {
@@ -86,7 +98,12 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Sun Ingress Aries",
     note: "The Sun enters Aries at the vernal equinox",
     start: "2026-03-20T14:46:00.000Z",
-    tagIds: ["tag-transit", "tag-sun", "tag-aries", "tag-fire"],
+    tagIds: [
+      "sign_transit_full",
+      "body_luminary_sun",
+      "sign_zodiac_aries",
+      "element_fire",
+    ],
     ...NEW_YORK,
   },
   {
@@ -95,7 +112,12 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Venus Ingress Aries",
     note: "Venus enters Aries",
     start: "2026-03-26T03:12:00.000Z",
-    tagIds: ["tag-transit", "tag-venus", "tag-aries", "tag-fire"],
+    tagIds: [
+      "sign_transit_full",
+      "body_planet_venus",
+      "sign_zodiac_aries",
+      "element_fire",
+    ],
     ...NEW_YORK,
   },
   {
@@ -104,7 +126,11 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Mars Square Saturn",
     note: "Mars and Saturn stand ninety degrees apart",
     start: "2026-04-10T22:05:00.000Z",
-    tagIds: ["tag-square", "tag-mars", "tag-saturn"],
+    tagIds: [
+      "aspect_harmonic_harmonic-4_square",
+      "body_planet_mars",
+      "body_planet_saturn",
+    ],
     ...NEW_YORK,
   },
   {
@@ -113,7 +139,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Sun Ingress Cancer",
     note: "The Sun enters Cancer at the summer solstice",
     start: "2026-06-21T08:24:00.000Z",
-    tagIds: ["tag-transit", "tag-sun"],
+    tagIds: ["sign_transit_full", "body_luminary_sun"],
     ...NEW_YORK,
   },
 ];
@@ -143,12 +169,12 @@ export function createBusyEvents(start: string, count: number): FixtureEvent[] {
  */
 export const DAG_FIXTURE_TAGS: readonly FixtureTag[] = [
   ...FIXTURE_TAGS.map((tag) =>
-    tag.id === "tag-venus"
-      ? { ...tag, alsoParentIds: ["tag-benefic"] }
-      : tag.id === "tag-mars"
-        ? { ...tag, alsoParentIds: ["tag-malefic"] }
+    tag.id === "body_planet_venus"
+      ? { ...tag, alsoParentIds: ["body_planet_polarity_benefic"] }
+      : tag.id === "body_planet_mars"
+        ? { ...tag, alsoParentIds: ["body_planet_polarity_malefic"] }
         : tag,
   ),
-  { id: "tag-benefic", name: "Benefic", parentId: "tag-body" },
-  { id: "tag-malefic", name: "Malefic", parentId: "tag-body" },
+  { id: "body_planet_polarity_benefic", name: "Benefic", parentId: "body" },
+  { id: "body_planet_polarity_malefic", name: "Malefic", parentId: "body" },
 ];

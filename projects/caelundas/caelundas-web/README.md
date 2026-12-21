@@ -45,7 +45,7 @@ needs the API running. After changing the API's resolvers or types, regenerate
 the schema with `nx run caelundas-api:graphql-schema:write`.
 
 The metrics the Charts and Totals measure are not listed here: their names,
-icons, notes, units and defaults are loaded from the API's `metricCatalog`
+icons, notes, units and defaults are loaded from the API's `metrics`
 query when the page opens, and each metric is written by its unit.
 
 ```bash

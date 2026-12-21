@@ -15,8 +15,8 @@ send a rehearsal to the real registry:
 So the manifest is edited only in a scratch copy, npm and pnpm read only a
 scratch configuration holding a placeholder token, and the last step checks
 npmjs.org directly. Below, `<scratch>` is any directory outside the workspace,
-`<project>` is the package's Nx project name (`codometer-core` for
-`@codometer/core`), and `<name>` is its package name.
+`<project>` is the package's Nx project name (`codometer-interface` for
+`@codometer/interface`), and `<name>` is its package name.
 
 ## Steps
 

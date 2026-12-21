@@ -199,6 +199,7 @@ and flips each dimension edge so the coarser dimension is the parent; `179630000
 quarter dimension and group, with the facts filtered by it, and links a year over its months; `1796400000000` names each natural key `<table>_natural_key`,
 renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`;
 `1796600000000` adds `tags.key`, each tag's slugs along its shortest path joined by `/` (`sign/zodiac/aries`), backfills it, and makes `tags_natural_key` unique on it, so a merge matches tags. `metric_expressions` stays keyed on its id.
+`1797300000000` renames `filters.period` to `date` where an earlier version of `1796200000000` left it.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
@@ -282,22 +283,22 @@ own, or add `--page 1`, repeating `--page` for several, to draw only those. Or p
 
 ## Committed diagrams
 
-[`tag-tree-flowchart-data.md`](documentation/tag-tree-flowchart-data.md),
-[`tag-tree-filetree-data.md`](documentation/tag-tree-filetree-data.md),
-[`tag-graph-data.md`](documentation/tag-graph-data.md) and
-[`constellation-graph-data.md`](documentation/constellation-graph-data.md)
+[`tag-tree-flowchart-data.md`](documentation/diagrams/tag-tree-flowchart-data.md),
+[`tag-tree-filetree-data.md`](documentation/diagrams/tag-tree-filetree-data.md),
+[`tag-graph-data.md`](documentation/diagrams/tag-graph-data.md) and
+[`constellation-graph-data.md`](documentation/diagrams/constellation-graph-data.md)
 hold the diagrams of a local database, named `{entity}-{tree|graph}-data.md`,
 with the tag tree's `--diagram` between them. Each opens with an index of links and
 holds one small diagram per root group (a tag shared by several parents is drawn
 once, in orange, with all its parent edges), so none is one tall stack; the file tree
 is a plain text tree, a tag under several parents listed once and marked `(also under …)`. Regenerate them with the
 connection variables set (`render-tag-graph --args="--output-markdown
-projects/caelundas/caelundas-db/documentation/tag-graph-data.md --overwrite"` draws the edges):
+projects/caelundas/caelundas-db/documentation/diagrams/tag-graph-data.md --overwrite"` draws the edges):
 
 ```bash
-nx run caelundas-db:render-tag-tree --args="--diagram flowchart --output-markdown projects/caelundas/caelundas-db/documentation/tag-tree-flowchart-data.md --overwrite"
-nx run caelundas-db:render-tag-tree --args="--diagram filetree --output-markdown projects/caelundas/caelundas-db/documentation/tag-tree-filetree-data.md --overwrite"
-nx run caelundas-db:render-constellation-graph --args="--output-markdown projects/caelundas/caelundas-db/documentation/constellation-graph-data.md --overwrite"
+nx run caelundas-db:render-tag-tree --args="--diagram flowchart --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/tag-tree-flowchart-data.md --overwrite"
+nx run caelundas-db:render-tag-tree --args="--diagram filetree --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/tag-tree-filetree-data.md --overwrite"
+nx run caelundas-db:render-constellation-graph --args="--output-markdown projects/caelundas/caelundas-db/documentation/diagrams/constellation-graph-data.md --overwrite"
 ```
 
 ## Drawing the metric expressions
@@ -311,7 +312,7 @@ The `metric-expressions` target runs the `caelundas-cli` `metric-expressions`
 command, which reads `metrics` and `metric_expressions` through
 `CAELUNDAS_POSTGRES_*` (export them as for the diagrams above) and rewrites the
 marker block of
-[`metric-expressions.md`](documentation/metric-expressions.md): a table of every
+[`metric-expressions.md`](documentation/diagrams/metric-expressions.md): a table of every
 metric's slug, name, unit and expression in infix form, then one Mermaid
 flowchart per unit, each metric a small subgraph in rows. Operators are hexagons, measures rectangles named with
 their slug, and metrics read by another metric stadiums; each

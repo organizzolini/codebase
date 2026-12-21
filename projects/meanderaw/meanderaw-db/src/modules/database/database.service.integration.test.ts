@@ -22,7 +22,7 @@ import { DatabaseService } from "./database.service";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
 
-import type { MeanderRecord } from "./database.types";
+import type { MeanderRecord } from "./modules/meander/meander.types";
 
 // 🧪 Tests
 

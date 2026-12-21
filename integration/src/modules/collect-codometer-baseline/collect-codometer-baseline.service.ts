@@ -4,11 +4,12 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, GithubService, stderrOf } from "@codebase/processes";
+import { ExecutionService, GithubService } from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,
   BASELINE_DIRECTORY,
+  buildFindBaselineArguments,
   collectedMessage,
   NO_PREVIOUS_BASELINE_MESSAGE,
   NO_REPORTS_MESSAGE,
@@ -19,7 +20,6 @@ import {
   restoredMessage,
   SKIPPED_DIRECTORIES,
 } from "./collect-codometer-baseline.constants";
-import { buildFindBaselineArguments } from "./collect-codometer-baseline.utilities";
 
 import type { Environment } from "../../integration.types";
 import type { CollectCodometerBaselineReport } from "./collect-codometer-baseline.types";
@@ -134,7 +134,9 @@ export class CollectCodometerBaselineService {
     ]);
 
     if (listed.status !== 0) {
-      return previousBaselineSkippedMessage(stderrOf(listed).trim());
+      return previousBaselineSkippedMessage(
+        this.execution.stderrOf(listed).trim(),
+      );
     }
 
     const runId = listed.stdout.trim();
@@ -150,7 +152,9 @@ export class CollectCodometerBaselineService {
     );
 
     if (downloaded.status !== 0) {
-      return previousBaselineSkippedMessage(stderrOf(downloaded).trim());
+      return previousBaselineSkippedMessage(
+        this.execution.stderrOf(downloaded).trim(),
+      );
     }
 
     return restoredMessage(

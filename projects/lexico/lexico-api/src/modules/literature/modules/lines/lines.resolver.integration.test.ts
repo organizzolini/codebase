@@ -14,15 +14,17 @@ import {
   type ReadingPassage,
   seedReadingPassage,
 } from "../../../../../testing/fixtures/reading-passage";
-import { createLiteratureServices } from "../../../../../testing/literature-services";
+import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
-import { LinesArguments } from "./line-arguments.entities";
-import { LinesRangeInput } from "./lines-range-input.entities";
 import { LinesResolver } from "./lines.resolver";
+import {
+  LinesArguments,
+  LinesRangeInput,
+  type LineType,
+} from "./modules/line-queries/line-queries.entities";
 
-import type { LineType } from "./line.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -83,9 +85,9 @@ describe("lines resolver integration suite", () => {
       Word,
     ]);
     passage = await seedReadingPassage(database.dataSource);
-    const { createLoader, service } = createLiteratureServices(database);
+    const { createLoader, lines } = createLiteratureServices(database);
     resolver = new LinesResolver(
-      service,
+      lines,
       createLoader(),
       createLiteratureMapper(),
       new GraphqlServerService(),

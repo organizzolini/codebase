@@ -45,14 +45,23 @@ export interface InduceDefinitionsSummary {
   /** Senses left undefined, each with its reason. */
   readonly failures: InductionFailure[];
 
+  /** Whether every morpheme is induced, so the run has nothing left to resume. */
+  readonly finished: boolean;
+
   /** Definitions written by this run. */
   readonly induced: number;
 
   /** The model that defined them, null when no sense needed one. */
   readonly model: null | string;
 
+  /** Morphemes this run clustered and wrote. */
+  readonly morphemes: number;
+
   /** Whether the daily quota ended the run early. */
   readonly quotaExhausted: boolean;
+
+  /** Whether this run picked up an unfinished one from an earlier invocation. */
+  readonly resumed: boolean;
 
   /** Senses left alone for having a definition already. */
   readonly skipped: number;
@@ -63,26 +72,30 @@ export interface InduceDefinitionsSummary {
 
 /** A sense a run left without a definition, and why. */
 export interface InductionFailure {
-  /** The affix's spelling. */
+  /** The morpheme's spelling. */
   readonly form: string;
 
-  /** The affix's kind of position. */
+  /** The morpheme's kind of position. */
   readonly kind: string;
 
-  /** The sense's place among its affix's senses. */
+  /** The morpheme row. */
+  readonly morphemeId: string;
+
+  /** The sense's place among its morpheme's senses. */
   readonly position: number;
 
   /** What went wrong. */
   readonly reason: string;
-
-  /** The sense row. */
-  readonly senseId: string;
 }
 
-/** A sense waiting for a definition. */
-export interface PendingMorphemeSense {
-  readonly form: string;
-  readonly id: string;
-  readonly kind: string;
-  readonly position: number;
+/** What one run has done so far, which the summary reports. */
+export interface Tally {
+  asked: boolean;
+  failures: InductionFailure[];
+  induced: number;
+  morphemes: number;
+  skipped: number;
+
+  /** Timeouts since the model last answered. */
+  timeouts: number;
 }

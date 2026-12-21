@@ -3,7 +3,7 @@ import {
   COINAGERIE_HEADING,
   COINAGERIE_START_ANCHOR,
   MalformedGlossaryError,
-} from "@coinagerie/core";
+} from "@coinagerie/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -22,7 +22,7 @@ import type {
   BlockParserState,
   RenderMarkdownArguments,
 } from "./markdown.types";
-import type { Glossary } from "@coinagerie/core";
+import type { Glossary } from "@coinagerie/interface";
 
 /**
  * Renders, parses, and splices the markdown glossary block: a `## 🪙 Coinagerie`

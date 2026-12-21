@@ -59,16 +59,15 @@ src/
   modules/database/                      # The database module
     database.module.ts                   # CaelundasDatabaseModule
     database.service.ts                  # isConnected, refreshViews
-    database.constants.ts                # Project and coordinate scale
-    database.utilities.ts                # Value transformers
+    database.constants.ts                # The project key
     data-source.constants.ts             # Entities, migrations, databaseDataSource
     modules/                             # *.entities.ts per module, several tables or views each
-      calendar-events/                   # Calendar events and their tags
+      calendar-events/                   # Calendar events and their tags, coordinate transformers
       facets/                            # Tags, dimensions, groups, filters: FacetEntity and CatalogEntity
       facts/                             # The facts and the tag sets
       measures/                          # Measures
       metrics/                           # Metrics and their expression trees
-      skyfield/                          # The star and constellation catalog
+      skyfield/                          # The star and constellation catalog, bigint transformer
 migrations/                              # The migrations, each with its .sql pair
 ```
 
@@ -107,7 +106,7 @@ longitude)`; never insert an event without it. Its columns are `name`, `note`, `
   `target_node`, the `@Graph` decorator's defaults; it is a hand-written edge entity because the
   generated form has no owner column.
 - **Instants are `timestamptz`, coordinates `numeric(9,6)`, whole numbers `bigint`.** Each
-  has a transformer in `database.utilities.ts`; `squawk` rejects `integer` in a table.
+  has a transformer in its module's `*.utilities.ts`; `squawk` rejects `integer` in a table.
 - **`calendar_events` stores its local time.** `start_local_day` and `end_local_day` (`date`) and
   `start_local_hour` (`smallint`) are `GENERATED ALWAYS AS (...) STORED` from `start`/`end` `at time zone
 timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), declared on the entity with
@@ -153,9 +152,9 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   `expression` and `predicate`, SQL over `calendar_events` as `e` that the CLI's refresh and the API's
   reads build their statements from. They are seeded by the migration, never written from user input.
 - **Natural keys are named `<table>_natural_key`** (the sync merges on them). `tags` key on `key`, a tag's slugs joined by `/` along its shortest path (ties by text), such as `sign/zodiac/aries`: `slug` repeats across the tree, and a tag under several parents takes the same key whichever path declares it. `caelundas-cli` computes it for a new tag (`TagPathsService.tagKey`); a migration backfilled the rest. The migration's SQL and `tagKey` choose the same path, so a backfilled and a fresh database agree. `metric_expressions` stays keyed on `id`: a node has no content column, and its parent is an id that differs per database, so a merge duplicates its trees. `filters_natural_key` is `NULLS NOT DISTINCT`, which TypeORM cannot declare.
-- **Five migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It is unreleased, so it holds only those changes; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. `1796400000000` renames the unique indexes to `<table>_natural_key` and adds the two id keys. `1796600000000` adds `tags.key`, backfilled from the edges, and rebuilds `tags_natural_key` over it; it fails, naming the count, if a tag is unreachable or two share a key, and deletes nothing. Never edit a migration that has run; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
+- **Six migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It also renames `filters.period` to `date`, but that was added after it had run in production; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. `1796400000000` renames the unique indexes to `<table>_natural_key` and adds the two id keys. `1796600000000` adds `tags.key`, backfilled from the edges, and rebuilds `tags_natural_key` over it; it fails, naming the count, if a tag is unreachable or two share a key, and deletes nothing. `1797300000000` does that rename where it never ran. Never edit a migration that has run: TypeORM records it by name, so a database that ran it never sees the edit; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
 
-- **`documentation/metric-expressions.md` is generated** between its markers by
+- **`documentation/diagrams/metric-expressions.md` is generated** between its markers by
   `nx run caelundas-db:metric-expressions` (the `caelundas-cli` `metric-expressions` command, kept
   there because this project's callidescope limits leave no room for it) from the local database
   (`:check` compares); do not edit the block, and rewrite it when a metric or its expression changes.

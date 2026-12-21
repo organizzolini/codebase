@@ -3,9 +3,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EclipseEventService } from "./eclipse-event.service";
 import { EclipsesService } from "./eclipses.service";
-import { EclipseCalculationService } from "./modules/calculation/eclipse-calculation.service";
+import { EclipseCalculationService } from "./modules/eclipse-calculation/eclipse-calculation.service";
+import { EclipseEventService } from "./modules/eclipse-event/eclipse-event.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 

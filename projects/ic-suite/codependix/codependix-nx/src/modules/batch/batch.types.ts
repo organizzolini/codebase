@@ -1,21 +1,8 @@
 // 🏷️ Types
 
-import type { GateOptions } from "../gate/gate.types";
-
-/** What a command line run left behind, however it ended. */
-export interface CapturedRun {
-  /** Why the process could not be started, when it could not. */
-  readonly error?: string;
-  readonly exitCode: null | number;
-  readonly standardError: string;
-  readonly standardOutput: string;
-}
-
-/** One task's outcome: whether it passed, and its output. */
-export interface GateBatchTaskResult {
-  readonly success: boolean;
-  readonly terminalOutput: string;
-}
+import type { GateOptions, GateVerdict } from "../gate/gate.types";
+import type { MapRun } from "@codependix/core";
+import type { MapCommandOptions } from "@codependix/interface";
 
 /** Tasks of a batch that one boundary check can judge together. */
 export interface GateRunGroup {
@@ -24,21 +11,22 @@ export interface GateRunGroup {
   readonly tasks: RunGateBatchTask[];
 }
 
-/** A batch task, plus the command line explaining a failure. */
-export interface JudgedTask {
-  /** The command line that judges this project alone, for its own report. */
-  readonly singleArguments: string[];
-  readonly task: RunGateBatchTask;
+/** The runs a batch makes, and the tasks settled without one. */
+export interface PlannedBatch {
+  readonly runs: PlannedRun[];
+  readonly settled: Record<string, GateVerdict>;
 }
 
-/** Arguments for judging several tasks of this gate together. */
-export interface RunGateBatchArguments {
-  /**
-   * How many command line runs the batch may start at once.
-   *
-   * Defaults to the cores available, up to `MAX_PARALLEL_RUNS`.
-   */
-  readonly concurrency?: number | undefined;
+/** One run a batch makes, and the tasks it judges. */
+export interface PlannedRun {
+  readonly options: MapCommandOptions;
+  /** Whether each task is judged by the findings charged to its own project. */
+  readonly shared: boolean;
+  readonly tasks: RunGateBatchTask[];
+}
+
+/** Arguments for planning the runs that judge several tasks of this gate. */
+export interface PlanRunsArguments {
   readonly tasks: readonly RunGateBatchTask[];
   readonly workspaceRoot: string;
 }
@@ -57,4 +45,10 @@ export interface RunGateBatchTask {
   readonly options: GateOptions;
   /** The project the task's target belongs to. */
   readonly project: string;
+}
+
+/** Arguments for settling a planned run's tasks. */
+export interface SettleRunArguments {
+  readonly planned: PlannedRun;
+  readonly run: MapRun;
 }

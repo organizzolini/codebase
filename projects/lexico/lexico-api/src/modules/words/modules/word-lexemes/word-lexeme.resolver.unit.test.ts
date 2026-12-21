@@ -8,11 +8,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createWordsMapper } from "../../../../../testing/mappers";
 import { WordsService } from "../../words.service";
-import { WordType } from "../word-queries/word.entities";
+import { WordType } from "../word-queries/word-queries.entities";
 
 import { WordLexemeType } from "./word-lexeme.entities";
 import { WordLexemeResolver } from "./word-lexeme.resolver";
 import { WordLinkLoader } from "./word-link.loader";
+
+import type { WordFormsService } from "../word-forms/word-forms.service";
+import type { WordLexemesService } from "../word-lexemes/word-lexemes.service";
 
 describe(WordLexemeResolver, () => {
   it("resolves with its dependencies", async () => {
@@ -27,7 +30,10 @@ describe(WordLexemeResolver, () => {
     expect.hasAssertions();
 
     const word = Object.assign(new Word(), { data: "amo", id: "word-1" });
-    const loader = new WordLinkLoader(createMock<WordsService>());
+    const loader = new WordLinkLoader(
+      createMock<WordFormsService>(),
+      createMock<WordLexemesService>(),
+    );
     vi.spyOn(loader.byWordLexemeId, "load").mockResolvedValue(word);
     const wordLexemeResolver = new WordLexemeResolver(
       loader,

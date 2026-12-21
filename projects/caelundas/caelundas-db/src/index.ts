@@ -7,9 +7,9 @@ export {
 export { DATABASE_PROJECT as CAELUNDAS_PROJECT } from "./modules/database/database.constants";
 export { DatabaseModule as CaelundasDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as CaelundasDatabaseService } from "./modules/database/database.service";
-export { createMomentTransformer } from "./modules/database/database.utilities";
 export { CalendarEventTag } from "./modules/database/modules/calendar-events/calendar-events.entities";
 export { CalendarEvent } from "./modules/database/modules/calendar-events/calendar-events.entities";
+export { createMomentTransformer } from "./modules/database/modules/calendar-events/calendar-events.utilities";
 export { Dimension } from "./modules/database/modules/facets/facets.entities";
 export { FacetEntity } from "./modules/database/modules/facets/facets.entities";
 export { Filter } from "./modules/database/modules/facets/facets.entities";

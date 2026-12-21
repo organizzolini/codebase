@@ -17,35 +17,42 @@ service, constants, types and service unit test, because the conformetry
 `nestjs-service-module` template reads each one as a module instance and the
 `nestjs-database-project` template fixes `database` and its data source file.
 A domain nests the domains and entities that belong to it under its own
-`modules` folder, one level at a time, and a plain grouping folder may sit
-between them. Keep every folder under the codometer Directory Breadth limit of
-12 entries, counting `.gitkeep`, by grouping rather than by widening. The
-domains are:
+`modules` folder, one level at a time, and an entity folder holds
+`<name>.entities.ts` as the `nestjs-entity-module` template writes it. There
+are no grouping folders: nest a unit under the one that uses it, within the
+default codometer Directory Breadth limit of eight entries, and keep unit and
+integration tests co-located beside the service they test. The domains are:
 
-- `astrology`: its entities grouped as `zodiac` (signs, decans, modality,
-  polarity), `celestial-body` (planets, asteroids, nodes, weekdays) and `chart`
-  (houses, aspects, aspect classes).
-- `body`, with the nested `hand` and `chakra` domains.
-- `card`: the tarot and Lenormand cards and their lookups. It sits at the top,
-  not under astrology, because it links to astrology, Kabbalah and the chakras
-  and is none of their parts.
-- `christianity`: sins, virtues and the angelic choirs.
-- `database`: the data source, the number transformers and the full seeding
-  test; its data source tests sit under `database/modules/data-source`.
-- `element`: the elements grouped as `elemental`, `material` and `cycle`, plus
-  the number subject.
-- `grammar`: the nine grammatical axes and the grammars (the axes are grouped
-  as `verbal-axes` and `clausal-axes`), with the nested `generation` domain,
-  the affirmations, because an affirmation is generated in one grammar.
-- `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
-  nested `kabbalah-world` domain, because the elements link to the worlds.
-- `music`: pitches, hexachords and the Guidonian hand, with the nested
-  `solfeggio` domain, because the Solfeggio tones are musical.
-- `rune`: the runes, with the nested `rune` and `rune-aett` domains.
-- `subject`: the `Subject` base, the subject type list and the lookup base.
+- `database`: the data source, the number transformers and the nested
+  `database-seeding` module (`DatabaseSeedingService.slugify` and `slugify`).
+- `grammar`: the grammars (with `grammar.utilities.ts`), `grammatical-axis` (the
+  `GrammaticalAxis` and `GrammaticalExample` bases, all nine grammatical axes,
+  their example tables and their seed constants), and the nested `generation`
+  domain, the affirmations, because an affirmation is generated in one grammar.
+- `subject`: the `Subject` base (`subject.utilities.ts` holds `findSubject`,
+  `subjectEntityOf` and the seeding helpers), the subject type list and the
+  lookup base, with the eight subject domains nested under
+  `subject/modules/subject/modules`:
+  - `astrology`: its entities, each nested under the one that uses it: the
+    sign holds the modalities, polarities and sign decans (which co-locate the
+    decans), the planet holds the weekdays, and the aspect holds the aspect
+    classes, beside the asteroids, nodes and houses.
+  - `body`, with the nested `hand` and `chakra` domains.
+  - `card`: the tarot and Lenormand cards and their lookups. It sits beside the
+    other subject domains, not under astrology, because it links to astrology,
+    Kabbalah and the chakras and is none of their parts.
+  - `christianity`: sins, virtues and the angelic choirs.
+  - `element`: the element holds its compositions and operators, and the color
+    holds the gemstones, beside the directions, seasons, times of day, metals
+    and the number subject.
+  - `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
+    nested `kabbalah-world` domain, because the elements link to the worlds.
+  - `music`: pitches, hexachords and the Guidonian hand, with the nested
+    `solfeggio` domain, because the Solfeggio tones are musical.
+  - `rune`: the runes, with the nested `rune` and `rune-aett` domains.
 
-`src/modules` holds these eleven folders and its `.gitkeep`, which is the limit of
-12, so a twelfth domain nests under one of them.
+`src/modules` holds `database`, `grammar` and `subject`, plus its `.gitkeep`,
+which the template requires.
 
 ## Entity relationship diagram
 
@@ -56,8 +63,10 @@ content between the PostgreSQL entity relationship diagram markers.
 
 ## Grammar
 
-`src/modules/grammar` holds the nine grammatical axis tables, each with an
-`<axis>_example` child table, and `grammars`, which chooses one
+`src/modules/grammar` holds the nine grammatical axis tables and their
+`<axis>_examples` child tables (defined together under
+`src/modules/grammar/modules/grammatical-axis` alongside their `GrammaticalAxis`
+and `GrammaticalExample` bases), and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
 value means; an example is ranked from 1 within its value. `GrammarService.seed(entityManager)` fills them from the
@@ -66,7 +75,7 @@ in the caller's transaction and writes only what differs, so a second run change
 nothing, and it never deletes.
 
 A `grammars` row has a Title Case `name` and a unique kebab `slug` too, built at
-seed time by `describeGrammarName` in `grammar.utilities.ts` (a column cannot
+seed time by `describeGrammarName` in `src/modules/grammar/modules/grammar/grammar.utilities.ts` (a column cannot
 read other tables, so it is not a generated column). It joins the chosen values
 in the order of `GRAMMAR_NAME_ORDER` (person, number, polarity, deixis, tense,
 aspect, voice, mood, form), says "First Person" for the person, and drops
@@ -86,7 +95,7 @@ the schema changes before anything has shipped, regenerate it (delete the files,
 against a scratch database, never `affirmancy_development`) and re-apply the hand edits
 above. The generate target also runs `eslint --fix` over the project; format the migration
 by hand instead, then run `sqlfluff-format:write` for the extracted SQL. Setting
-`AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. `data-source.constants.integration.test.ts` runs it up and down and fails when
+`AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. `database.service.integration.test.ts` runs it up and down and fails when
 the entities would change anything.
 
 ## Subjects
@@ -103,7 +112,7 @@ are unique, and so is the `rank` (a deferrable constraint, checked at commit, so
 a seed in a transaction may shift or swap ranks). The `emoji` is not null and
 unique in each table the same way. No emoji repeats across subject tables either:
 a database constraint cannot span tables, so
-`full-seeding.service.integration.test.ts` asserts it over every seeded subject
+`testing/database-seeding.integration.test.ts` asserts it over every seeded subject
 (ignoring the variation selector U+FE0F), and that every subject has a non-empty
 emoji and `note`. Where Unicode has no spare emoji, a subject uses a pair (a
 keycap digit pair for numbers 11 to 32, a suit emoji and a keycap for the minor
@@ -118,7 +127,7 @@ each class states `static readonly subjectType`, its kebab case singular name
 the seeding order, the CLI `--type` flag, the address `<type>/<slug>`, the
 prompts and the thread metadata `subjectType`. A new kind of subject is a new
 class that extends `Subject`, listed in `SUBJECT_ENTITIES` and
-`DATABASE_ENTITIES`; `subject.constants.unit.test.ts` fails when the two lists
+`DATABASE_ENTITIES`; `subject.service.unit.test.ts` fails when the two lists
 disagree.
 
 - `SymbolicEntity` declares the nullable columns `note` and `symbol`,
@@ -134,7 +143,7 @@ disagree.
   followed by U+FE0E (U+2648 to U+2653 and U+26CE, Ophiuchus, are such glyphs: the
   text selector is the only way to ask for text, and no other zodiac code points
   exist). It is null where Unicode has no real character for the subject;
-  `full-seeding.service.integration.test.ts` asserts all of this over every table
+  `testing/database-seeding.integration.test.ts` asserts all of this over every table
   with a `symbol`, lookups included, not only the subject tables. A coloured circle or
   square is an emoji only for a color, never for a weekday or anything else.
 - Postgres checks the text columns, declared with `@Check` on the base classes so
@@ -164,12 +173,13 @@ disagree.
     (`name`, optional `emoji`, `note` and `symbol`); returns the rows by name.
   - `loadSubjects(entityManager, SubjectEntity)` reads an earlier module's
     subjects by name, to link to. `requireRow` and `linkedRow` in
-    `subject.utilities.ts` read a named row from the maps these return.
+    `src/modules/subject/modules/subject/subject.utilities.ts`
+    read a named row from the maps these return.
   A `name` is a Title Case display name (a, an, and, as, at, but, by, for, in, nor,
   of, on, or, the, to and up stay lower case unless first or last), and the slug is
   `slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
-  chakras, runes and sefirot do to keep a short slug. `toTitleCase` and `slugify`
-  live in `database.utilities.ts`; `full-seeding.service.integration.test.ts` fails
+  chakras, runes and sefirot do to keep a short slug. `toTitleCase` in `testing/title-case.ts`
+  checks Title Case and `DatabaseSeedingService.slugify` (wrapping `slugify` in `database-seeding.utilities.ts`) derives slugs; `testing/database-seeding.integration.test.ts` fails
   on a name that is not Title Case, unless the allow-list there gives a reason.
   Both match an existing row (subjects by slug within their table, lookups by
   slug), write only what differs, never delete, and treat an omitted symbolic
@@ -187,7 +197,7 @@ disagree.
 
 ## Astrology
 
-`src/modules/astrology` holds the tables of the astrology sign, planet, node,
+`src/modules/subject/modules/subject/modules/astrology` holds the tables of the astrology sign, planet, node,
 asteroid, aspect and house subjects, and of the modality, polarity and weekday
 subjects, plus the `aspect_classes` lookup (Major, Minor), and of the
 `astrology_decans` (the First, Second and Third Decan) and `astrology_sign_decans`
@@ -221,7 +231,7 @@ selectors included).
 
 ## Elements, colors and materials
 
-`src/modules/element` holds the tables of the element, color, metal,
+`src/modules/subject/modules/subject/modules/element` holds the tables of the element, color, metal,
 gemstone and number subjects, the lookups `seasons`,
 `time_of_days` (the naming strategy pluralizes `time_of_day`), `directions` and
 `element_operators`, and `element_compositions`.
@@ -251,14 +261,14 @@ Five domains hold these tables, each with its own service and the same
 module; the seed modules were generated from the specification's data (keep
 emoji, Hebrew letters and rune glyphs byte-exact):
 
-- `src/modules/kabbalah` holds the Sefirah and Hebrew letter subjects and the
+- `src/modules/subject/modules/subject/modules/kabbalah` holds the Sefirah and Hebrew letter subjects and the
   lookup `hebrew_letter_classes` (Mother, Double, Simple), and nests
   `kabbalah-world` (`KabbalahWorldService`), whose four worlds the elements
   link to, so it seeds first.
-- `src/modules/body/modules/chakra` holds the chakras (`ChakraService`).
-- `src/modules/music/modules/solfeggio` holds the Solfeggio tones
+- `src/modules/subject/modules/subject/modules/body/modules/chakra` holds the chakras (`ChakraService`).
+- `src/modules/subject/modules/subject/modules/music/modules/solfeggio` holds the Solfeggio tones
   (`SolfeggioService`); the chakras link to them.
-- `src/modules/rune` holds the runes and the lookup `rune_aetts`
+- `src/modules/subject/modules/subject/modules/rune` holds the runes and the lookup `rune_aetts`
   (`RuneService`), nested as `rune` and `rune-aett`.
 
 - Table names come from the naming strategy, which pluralizes every name:
@@ -318,7 +328,7 @@ emoji, Hebrew letters and rune glyphs byte-exact):
 
 ## Tarot and Lenormand cards
 
-`src/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
+`src/modules/subject/modules/subject/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
 and the lookups `card_decks`, `card_suits` (the four suits and the Major
 Arcana), `playing_card_suits` and `card_ranks`; the decan subjects
 they link to live in the astrology module (see "Astrology").
@@ -367,8 +377,8 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
 - A pip card links to an astrology sign decan (`astrology_sign_decan_id`), and its
   sign and planet are the sign decan's. There are only three astrology decans: the
   First, Second and Third Decan (`astrology_decans`, ranked 1 to 3, roughly days 1
-  to 10, 11 to 20 and 21 to 30 of a sign), and they live in `src/modules/astrology`
-  beside the signs, as do the 36 astrology sign decans (`astrology_sign_decans`,
+  to 10, 11 to 20 and 21 to 30 of a sign), and they live in
+  `src/modules/subject/modules/subject/modules/astrology/modules/astrology-sign/modules/astrology-sign-decan` alongside the 36 astrology sign decans (`astrology_sign_decans`,
   named "First Decan of Aries" and so on, ranked 1 to 36 in zodiac order). A sign
   decan joins a sign, an astrology decan (`astrology_decan_id`) and a ruling planet,
   all not null, and a sign and a decan are unique together. They are the Golden Dawn
@@ -406,7 +416,7 @@ subject row also has the symbolic columns from `SymbolicEntity`; the
 workbook has no notes for these sheets, so the notes and
 any missing emoji are written for this project.
 
-- `src/modules/body`: `body_regions` (12 regions of the zodiac man). A region
+- `src/modules/subject/modules/subject/modules/body`: `body_regions` (12 regions of the zodiac man). A region
   links to the sign that rules it (not null, unique, RESTRICT): Aries head,
   Taurus neck, Gemini arms, Cancer chest, Leo heart, Virgo stomach, Libra lower
   back, Scorpio genitals, Sagittarius thighs, Capricorn knees, Aquarius ankles,
@@ -415,7 +425,7 @@ any missing emoji are written for this project.
   regions 5 and 6 were swapped, and this is the corrected order. Regions have
   no Latin name, so the table has no such column. `BodyService.seed` reads the
   signs with `loadSubjects` and never imports the astrology module.
-- `src/modules/body/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
+- `src/modules/subject/modules/subject/modules/body/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
   `hand_fingers` lookup (Thumb, Pointer, Middle, Ring, Pinky). `palm_lines` holds
   the 17 traditional lines (Life, Head and Heart first, then Fate, Sun, Mercury and
   the minor lines), ranked in that order. A region has a
@@ -436,7 +446,7 @@ any missing emoji are written for this project.
   Aquarius) and bases mutable (Gemini, Virgo, Sagittarius, Pisces); the thumb has
   no sign. The workbook has no emoji for phalanges or palm lines, so the seeds
   choose them. `HandService.seed` reads planets and signs with `loadSubjects`.
-- `src/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
+- `src/modules/subject/modules/subject/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
   `angelic_choir_spheres` lookup (First, Second, Third). A sin links to its virtue (not
   null, unique), and the pairs are the usual ones: Pride and Humility, Envy and
   Kindness, Wrath and Patience, Sloth and Diligence, Greed and Charity, Gluttony
@@ -451,7 +461,7 @@ any missing emoji are written for this project.
   Sins, choirs and virtues deliberately link to no planet, chakra or Sefirah:
   traditions disagree. `ChristianityService.seed` links only within its own
   tables and needs nothing from another module.
-- `src/modules/music`: `pitches`, `hexachords`, `guidonian_hand_positions` and the
+- `src/modules/subject/modules/subject/modules/music`: `pitches`, `hexachords`, `guidonian_hand_positions` and the
   join `guidonian_hand_position_syllables`, which is not a subject and is not in
   `SUBJECT_ENTITIES`. `pitches` has 128 rows, one per MIDI note number from 0
   (C-1) to 127 (G9), the standard scale: it covers the piano (A0 to C8), the
@@ -532,7 +542,7 @@ table with a repository.
   index serves `thread_id`.
 - The earlier design stored runs, sources, documents, model calls, models and
   verdicts in six tables with six enumerations; they are gone, and only passing
-  texts are kept. `data-source.constants.integration.test.ts` checks the
+  texts are kept. `database.service.integration.test.ts` checks the
   `affirmations` columns and constraints.
 - Migration enum types are schema-qualified (`"affirmancy"."name"`), which is what
   the TypeORM generator writes.
@@ -544,7 +554,7 @@ astrology tables link to elements and metals, and the chakras link to the
 Solfeggio tones, so the seed order is not the module order. Every module's
 service has a public `seed(entityManager)`, and the CLI seed command runs all
 thirteen in one transaction, in this order (the full-database test
-`full-seeding.service.integration.test.ts` runs exactly this twice and
+`testing/database-seeding.integration.test.ts` runs exactly this twice and
 compares every table):
 
 1. `KabbalahWorldService.seed` (the four worlds; reads nothing).

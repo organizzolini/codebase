@@ -11,14 +11,12 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // @codependix/cli: run as a child process.
-          // @swc-node/register, @swc/core: the loader's runtime, named by string.
-          // typescript: the loader's peer, declared so consumers install it.
+          // @swc-node/register, @swc/core: the hooks that import a workspace's TypeScript, named by string.
+          // typescript: codependix-core's peer, declared so consumers install it.
           // @golevelup/ts-vitest: a devDependency used only in test files.
           // vitest: named in tsconfig "types"; this rule misreads it as a production dependency.
           ignoredDependencies: [
             "@codebase/testing",
-            "@codependix/cli",
             "@golevelup/ts-vitest",
             "@swc-node/register",
             "@swc/core",

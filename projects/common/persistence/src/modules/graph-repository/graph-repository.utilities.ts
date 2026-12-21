@@ -3,7 +3,7 @@ import { In } from "typeorm";
 import {
   generatedEdgeOf,
   isGraphEntity,
-} from "../render/modules/render-entities/render-entities-generated.utilities";
+} from "../render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 import { getGraphEdgeMetadata } from "../render/modules/render-entities/render-entities.utilities";
 
 import {

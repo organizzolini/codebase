@@ -3,23 +3,30 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What codependix-nx is held to, measured rather than assumed.
  *
- * Six frames, from the gate executor through re-reading this plugin's own
- * `nx.json` registration down to the record it narrows. The deepest work a
- * gate does happens in the codependix command line it spawns, which is a
- * separate process and so is no part of this project's stacks.
+ * Fifteen frames from an executor, which runs codependix in-process, into the
+ * run in `codependix-core`: the executor, then the fourteen frames of the
+ * run's deepest stack, which walks a Python project's import statements. Five
+ * callees at the widest, in the batch executor, which opens a context, plans
+ * the batch, runs each planned run, settles its verdicts, and prints the
+ * failures.
  *
- * Measured by a run scoped to this project and its dependency closure, and set
- * **at** what it measured rather than above it: a stack at the limit passes, so
- * this gate is green the day it arrives and the number is a starting point to
- * ratchet down from rather than a target to grow into.
+ * The executors call the run themselves, since a helper between them and the
+ * run would make the stack sixteen deep.
+ *
+ * Set **at** what the gate measured rather than above it: a stack at the
+ * limit passes, so the number is a starting point to ratchet down from rather
+ * than a target to grow into.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override
  */
 export default {
   ...projectDefaults,
+  // Before running in-process: breadth 5, depth 6. After: breadth 5, depth 15,
+  // never above the highest of the packages that held this run: `codependix-cli`
+  // (breadth 7, depth 15) before it moved, then `codependix-core` (8, 12).
   limits: {
     maximumCallableBreadth: 5,
-    maximumCallableDepth: 6,
+    maximumCallableDepth: 15,
   },
 };

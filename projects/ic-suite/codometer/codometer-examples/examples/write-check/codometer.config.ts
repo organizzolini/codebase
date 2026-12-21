@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [output guide](./README.md).
 /** Both destinations and one breaching limit, for the flag matrix. */

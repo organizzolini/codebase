@@ -38,7 +38,6 @@ There is no `test` target. `vitest:end-to-end` runs end-to-end tests against sou
 | Job                                                | Helper                                                                                                                      |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Build a Nest class with its dependencies mocked    | `buildTestingModule` (`/nestjs`) — see [nestjs.md](references/nestjs.md)                                                    |
-| Assert a module's wiring                           | `expectModuleProvides`, `expectModuleExports`, `expectModuleImports`, `bootModule`                                          |
 | Assert a logger context                            | `expectLoggerContext` (`@codebase/observability/testing`)                                                                   |
 | Real files                                         | `createTemporaryDirectory`, `useTemporaryDirectory`, `createFileTree`, `useWorkingDirectory`                                |
 | Output, exit codes, environment, clock, fixtures   | `captureOutput`, `captureExitCode`, `mockProcessExit`, `overrideEnvironment`, `mockDates`, `loadFixture`                    |
@@ -48,6 +47,10 @@ There is no `test` target. `vitest:end-to-end` runs end-to-end tests against sou
 | GraphQL and Postgres                               | `@codebase/interface/testing`, `@codebase/persistence/testing`                                                              |
 
 List each package a test imports as a development dependency. Domain fixture builders stay in the suite's own `testing/` folder; only generic helpers belong in the shared package.
+
+## What Gets No Unit Test
+
+**A `*.module.ts` and a `*.constants.ts` have no unit test.** A module is wiring that its services' tests and the booted application prove, and a test of a constant repeats its value. When a constants file holds a function worth testing, the function belongs in the service that uses it: move it there as a method and test it there.
 
 ## The Mocking Standard
 
@@ -64,7 +67,9 @@ List each package a test imports as a development dependency. Domain fixture bui
 - Start async tests with `expect.hasAssertions()`.
 - Prefer `toStrictEqual` for values, and type-guard a mock's call arguments rather than casting them ([mocking.md](references/mocking.md#asserting-call-arguments)).
 - Keep fixtures minimal and specific to the assertion.
+- Test a resumable command by stopping it partway, resuming it, and comparing the stored result with an uninterrupted run's. A first run that finishes proves nothing about resuming, because the next one starts fresh anyway.
 - Fix clocks and random sources for time- or math-heavy logic so a branch test stays stable.
+- Control the order of asynchronous work; never rely on it. Have the stand-in hold a response until the test releases it, and await the request itself. A fixed delay, a default `vi.waitFor` limit, or an assumption that one request leaves before another passes locally and fails on the slower CI runner.
 - Give a slow test its own timeout, sized from CI, rather than raising the project's default ([performance.md](references/performance.md)).
 
 ## References

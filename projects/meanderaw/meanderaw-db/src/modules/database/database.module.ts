@@ -6,7 +6,8 @@ import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persisten
 import { DATABASE_ENTITIES } from "./data-source.constants";
 import { DATABASE_PROJECT } from "./database.constants";
 import { DatabaseService } from "./database.service";
-import { MeanderawDatabaseAggregatesService } from "./modules/aggregate/meanderaw-database-aggregates.service";
+import { MeanderawDatabaseAggregatesModule } from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.module";
+import { MeanderawDatabasePatternsModule } from "./modules/meanderaw-database-patterns/meanderaw-database-patterns.module";
 
 /**
  * Connects an application to the Postgres database `MEANDERAW_POSTGRES_*` names, through the shared `DatabaseModule.forRoot` and its naming strategy, with every meanderaw entity registered. Never synchronizes or runs migrations on start: `nx run meanderaw-db:migration:run` does that.
@@ -15,14 +16,16 @@ import { MeanderawDatabaseAggregatesService } from "./modules/aggregate/meandera
  */
 @Module({
   controllers: [],
-  exports: [MeanderawDatabaseAggregatesService, DatabaseService, TypeOrmModule],
+  exports: [MeanderawDatabaseAggregatesModule, DatabaseService, TypeOrmModule],
   imports: [
+    MeanderawDatabaseAggregatesModule,
+    MeanderawDatabasePatternsModule,
     PersistenceDatabaseModule.forRoot({
       entities: [...DATABASE_ENTITIES],
       project: DATABASE_PROJECT,
     }),
     TypeOrmModule.forFeature([...DATABASE_ENTITIES]),
   ],
-  providers: [MeanderawDatabaseAggregatesService, DatabaseService],
+  providers: [DatabaseService],
 })
 export class DatabaseModule {}

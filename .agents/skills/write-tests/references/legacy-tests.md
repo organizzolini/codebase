@@ -7,7 +7,7 @@ Most suites already use `buildTestingModule` and the `@codebase/testing` helpers
 | `Test.createTestingModule({ providers: [...] })` with a hand-listed mock per provider | `buildTestingModule(Target, { mocks: [...] })`; keep `providers` only for tokens such as repositories |
 | A hand-written logger mock                                                            | Nothing: `buildTestingModule` provides one; assert it with `expectLoggerContext`                      |
 | An `"is defined"` test                                                                | Nothing: resolving the class is the wiring check                                                      |
-| Reading `@Module` metadata by hand                                                    | `expectModuleImports`, `expectModuleProvides`, `expectModuleExports`                                  |
+| A `*.module.unit.test.ts` or `*.constants.unit.test.ts`                               | Nothing: delete it, and move any function a constants file holds into its service                     |
 | `vi.mock("node:fs")` with stubbed `readdirSync` results                               | A real directory from `createTemporaryDirectory` or `createFileTree`                                  |
 | A `child_process` module written out in a factory                                     | `mockChildProcess(await importOriginal())`                                                            |
 | A route test that mocks `__root`                                                      | `renderRoute(getRouter(), path)`                                                                      |

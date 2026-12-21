@@ -3,7 +3,7 @@ import { Column, Entity, PrimaryColumn } from "typeorm";
 import {
   GraphIncomingEdges,
   GraphOutgoingEdges,
-} from "../../../../src/modules/render/modules/render-entities/render-entities-generated.utilities";
+} from "../../../../src/modules/render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 import { GraphLabel } from "../../../../src/modules/render/modules/render-entities/render-entities.utilities";
 
 import type { GraphEdgeRow } from "../../../../src/modules/render/modules/render-entities/render-entities.types";

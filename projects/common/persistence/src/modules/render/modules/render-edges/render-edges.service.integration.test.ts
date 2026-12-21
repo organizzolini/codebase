@@ -8,7 +8,7 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../../../../testing/fixture-persistence";
+} from "../../../../../testing/fixtures/fixture-persistence";
 import { RenderEntitiesModule } from "../render-entities/render-entities.module";
 import { RenderEntitiesService } from "../render-entities/render-entities.service";
 import { RenderMermaidModule } from "../render-mermaid/render-mermaid.module";
@@ -18,7 +18,7 @@ import { RenderOptionsService } from "../render-options/render-options.service";
 import { RenderEdgesLinksModule } from "./modules/render-edges-links/render-edges-links.module";
 import { RenderEdgesService } from "./render-edges.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
 import type { GraphEdgesOptions } from "./render-edges.types";
 
 /** The task edge entity, which reads the `task_links` table. */

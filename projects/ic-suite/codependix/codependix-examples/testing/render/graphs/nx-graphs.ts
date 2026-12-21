@@ -1,13 +1,13 @@
-import { neighborhoodService, workspaceGraphService } from "../builders";
+import {
+  mermaidService,
+  neighborhoodService,
+  workspaceGraphService,
+} from "../builders";
 import { fence } from "../document";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
-import type {
-  Neighborhood,
-  NxProject,
-  NxProjectGraph,
-  WorkspaceGraph,
-} from "@codependix/nx-projects";
+import type { NxProject, NxProjectGraph } from "@codependix/core";
+import type { Neighborhood, WorkspaceGraph } from "@codependix/interface";
 
 // 🏷️ Types
 
@@ -189,14 +189,14 @@ export function renderNeighborhood(
   /* v8 ignore next -- every example names a project its own graph holds */
   if (neighborhood === undefined) return "";
 
-  return neighborhoodService.renderMermaid(neighborhood);
+  return mermaidService.renderNeighborhood(neighborhood);
 }
 
 // 📄 Documents
 
 /** Renders an example workspace's whole-repository Workspace Graph. */
 export function renderWorkspaceGraph(workspace: ExampleWorkspace): string {
-  return workspaceGraphService.renderMermaid(buildWorkspaceGraph(workspace));
+  return mermaidService.renderWorkspaceGraph(buildWorkspaceGraph(workspace));
 }
 
 /** Builds the drift example, comparing one Neighborhood before and after. */

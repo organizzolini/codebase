@@ -1,6 +1,5 @@
 {
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["codependix-cli"],
   "name": "codependix-nx",
   "projectType": "library",
   "sourceRoot": "projects/ic-suite/codependix/codependix-nx",
@@ -8,7 +7,7 @@
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",
-    "layer:cli",
+    "layer:nx",
     "name:codependix-nx",
     "type:package"
   ],

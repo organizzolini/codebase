@@ -1,11 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import {
-  commandLine,
-  ExecutionService,
-  requireSuccess,
-} from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 /** What a fixture tarball's package declares. */
 export interface FixtureTarballOptions {
@@ -48,9 +44,11 @@ export async function createFixtureTarball(
 
   const tarball = path.join(directory, `${flatName}-${version}.tgz`);
   const pack = ["tar", "-czf", tarball, "-C", staging, "package"] as const;
-  requireSuccess(
-    await new ExecutionService().executeAsync(pack),
-    commandLine(pack),
+  const execution = new ExecutionService();
+
+  execution.requireSuccess(
+    await execution.executeAsync(pack),
+    execution.commandLine(pack),
   );
   fs.rmSync(staging, { force: true, recursive: true });
 

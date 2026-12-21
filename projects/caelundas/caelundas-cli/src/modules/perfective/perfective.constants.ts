@@ -39,3 +39,50 @@ export const familyEphemerisNeeds: Record<
   solarCycle: { coordinate: ["sun"], distance: ["sun"] },
   twilights: { azimuthElevation: ["sun"] },
 };
+
+/** Eclipse event phases: start, peak, and end. */
+export const eclipsePhases = ["beginning", "maximum", "ending"] as const;
+
+/** Bodies that retrograde; Lilith, the mean apogee, never stations. */
+export const retrogradeBodies = [
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+] as const;
+
+/** Bodies tracked for sign and decan ingress events. */
+export const ingressBodies = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "lilith",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+  "north lunar node",
+  "lunar apogee",
+] as const;
+
+/**
+ * Margin in minutes added before/after date ranges for ephemeris queries (30).
+ */
+export const MARGIN_MINUTES = 30;

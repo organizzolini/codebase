@@ -1,27 +1,28 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
-import { FAKE_COMMAND } from "../../../testing/fake-command-line";
+import { spyOnRun } from "../../../testing/run-spies";
 
 import checkBatchExecutor from "./batch-executor";
 
+import type { RunSpies } from "../../../testing/run-spies";
 import type {
   CheckBatchExecutorArguments,
   CheckExecutorOptions,
 } from "./executor.types";
+import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 
-/** Workspace root: this project, so the fake command resolves. */
-const ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../..",
-);
+vi.mock("node:child_process", async (importOriginal) => {
+  const { mockChildProcess } =
+    await vi.importActual<typeof Testing>("@codebase/testing");
+
+  return mockChildProcess(await importOriginal());
+});
+
+const ROOT = "/workspace";
 const OPTIONS: CheckExecutorOptions = {
-  command: FAKE_COMMAND,
   projectConfigurationPath: "coinagerie.config.ts",
 };
 
@@ -54,13 +55,15 @@ function buildArguments(
 
 describe(checkBatchExecutor, () => {
   let output: CapturedOutput;
+  let spies: RunSpies;
 
   beforeEach(() => {
     vi.clearAllMocks();
     output = captureOutput();
+    spies = spyOnRun();
   });
 
-  it("judges every task from one process, each by its own verdict", async () => {
+  it("judges every task in one run, each by its own verdict", async () => {
     expect.hasAssertions();
 
     const results = await checkBatchExecutor(
@@ -75,6 +78,24 @@ describe(checkBatchExecutor, () => {
       },
       "c:coinagerie-check": { success: true, terminalOutput: "" },
     });
+    expect(spies.batch).toHaveBeenCalledExactlyOnceWith({
+      directories: ["packages/a", "packages/bad-b", "packages/c"],
+      mode: "check",
+      projectConfigurationPath: "coinagerie.config.ts",
+      workspaceRoot: ROOT,
+    });
+  });
+
+  it("starts no process, and closes its context once even when a project fails", async () => {
+    expect.hasAssertions();
+
+    const childProcess = await import("node:child_process");
+
+    await checkBatchExecutor(...buildArguments(["a", "bad-b"]));
+
+    expect(childProcess.spawn).not.toHaveBeenCalled();
+    expect(spies.opened()).toBe(1);
+    expect(spies.closed()).toBe(1);
   });
 
   it("prints a failed task's report under its id, and nothing for a passing one", async () => {
@@ -90,7 +111,7 @@ describe(checkBatchExecutor, () => {
     expect(printed).not.toContain("a:coinagerie-check");
   });
 
-  it("writes the tasks that ask to write, in a process of their own", async () => {
+  it("writes the tasks that ask to write in a run of their own, in the same context", async () => {
     expect.hasAssertions();
 
     const results = await checkBatchExecutor(
@@ -101,9 +122,12 @@ describe(checkBatchExecutor, () => {
 
     expect(results["a:coinagerie-check"]?.terminalOutput).toBe("wrote");
     expect(results["b:coinagerie-check"]?.terminalOutput).toBe("");
+    expect(spies.batch).toHaveBeenCalledTimes(2);
+    expect(spies.opened()).toBe(1);
+    expect(spies.closed()).toBe(1);
   });
 
-  it("fails a task the process printed no verdict for, without losing its peers", async () => {
+  it("fails a task the run gave no verdict for, without losing its peers", async () => {
     expect.hasAssertions();
 
     const results = await checkBatchExecutor(
@@ -117,7 +141,7 @@ describe(checkBatchExecutor, () => {
     );
   });
 
-  it("fails every task of a group whose process printed no verdicts, with what it printed", async () => {
+  it("fails every task of a group whose run threw, and still closes its context", async () => {
     expect.hasAssertions();
 
     const results = await checkBatchExecutor(
@@ -130,22 +154,20 @@ describe(checkBatchExecutor, () => {
     expect(results["a:coinagerie-check"]?.terminalOutput).toContain(
       "something broke",
     );
+    expect(spies.closed()).toBe(1);
   });
 
-  it.each([
-    ["JSON that is no list", "object-b"],
-    ["a list holding something that is no verdict", "junk-b"],
-  ])("fails every task when the process printed %s", async (_name, project) => {
+  it("fails every task of a group whose run rejected with no error, naming what it rejected with", async () => {
     expect.hasAssertions();
 
-    const results = await checkBatchExecutor(...buildArguments(["a", project]));
+    spies.batch.mockRejectedValueOnce("plain failure");
 
-    expect(
-      Object.values(results).map((result) => result.success),
-    ).toStrictEqual([false, false]);
-    expect(results["a:coinagerie-check"]?.terminalOutput).toContain(
-      "without a verdict",
-    );
+    const results = await checkBatchExecutor(...buildArguments(["a"]));
+
+    expect(results["a:coinagerie-check"]).toStrictEqual({
+      success: false,
+      terminalOutput: "plain failure",
+    });
   });
 
   it("fails a task whose project the graph does not know without losing its peers", async () => {
@@ -162,11 +184,27 @@ describe(checkBatchExecutor, () => {
     expect(results["b:coinagerie-check"]?.success).toBe(true);
   });
 
-  it("starts nothing for a batch of no tasks", async () => {
+  it("refuses the removed command option before opening anything", async () => {
+    expect.hasAssertions();
+
+    const legacy = { ...OPTIONS, command: "coinagerie" };
+
+    await expect(
+      checkBatchExecutor(
+        ...buildArguments(["a"], { "a:coinagerie-check": legacy }),
+      ),
+    ).rejects.toThrow(
+      'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
+    );
+    expect(spies.opened()).toBe(0);
+  });
+
+  it("opens nothing for a batch of no tasks", async () => {
     expect.hasAssertions();
 
     await expect(
       checkBatchExecutor(...buildArguments([])),
     ).resolves.toStrictEqual({});
+    expect(spies.opened()).toBe(0);
   });
 });

@@ -1,9 +1,11 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { WordArguments } from "./modules/word-queries/word-arguments.entities";
-import { WordType } from "./modules/word-queries/word.entities";
-import { WordsArguments } from "./modules/word-queries/words-arguments.entities";
+import {
+  WordArguments,
+  WordsArguments,
+  WordType,
+} from "./modules/word-queries/word-queries.entities";
 import { WordsService } from "./words.service";
 
 /**

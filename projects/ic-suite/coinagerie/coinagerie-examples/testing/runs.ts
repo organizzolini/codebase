@@ -23,16 +23,20 @@ export const EXCLUSIONS_SCRATCH_FILES = {
 
 /** The check-failures configurations, each with the exit code `--check` gives it. */
 export const CHECK_FAILURE_EXIT_CODES: Record<string, number> = {
-  "bad-shape": 1,
   "broken-json": 1,
   duplicate: 1,
-  "empty-fold": 1,
   missing: 1,
-  "no-destination": 1,
   stale: 1,
-  "throwing-words": 1,
   undefined: 0,
   unparsable: 1,
+};
+
+/** The configuration-failures configurations, each with its `--check` exit code. */
+export const CONFIGURATION_FAILURE_EXIT_CODES: Record<string, number> = {
+  "bad-shape": 1,
+  "empty-fold": 1,
+  "no-destination": 1,
+  "throwing-words": 1,
 };
 
 /** The `--config` every guide names; none is searched for. */
@@ -74,5 +78,12 @@ export const EXAMPLE_RUNS: ExampleRun[] = [
     example: "check-failures",
     exitCode: 1,
   },
+  ...Object.entries(CONFIGURATION_FAILURE_EXIT_CODES).map(
+    ([name, exitCode]): ExampleRun => ({
+      args: ["--config", `${name}.config.ts`, "--check"],
+      example: "configuration-failures",
+      exitCode,
+    }),
+  ),
   { args: [], example: "minimal-config", exitCode: 1 },
 ];

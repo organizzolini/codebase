@@ -1,0 +1,265 @@
+import { Injectable } from "@nestjs/common";
+
+import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
+import { EphemerisCoordinateService } from "../ephemeris-coordinate/ephemeris-coordinate.service";
+import { EphemerisHorizonService } from "../ephemeris-horizon/ephemeris-horizon.service";
+import { EphemerisPhenomenaService } from "../ephemeris-phenomena/ephemeris-phenomena.service";
+import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
+
+import type {
+  AzimuthElevationEphemeris,
+  AzimuthElevationEphemerisBody,
+  Body,
+  CoordinateEphemeris,
+  DistanceEphemeris,
+  DistanceEphemerisBody,
+  EphemerisAccumulators,
+  EphemerisEntries,
+  EphemerisFeatureSets,
+  IlluminationEphemeris,
+  IlluminationEphemerisBody,
+  Node,
+  NonNodeBodyMinuteProcessingArguments,
+} from "../../ephemeris.types";
+import type { Moment } from "moment-timezone";
+
+/**
+ * Single-pass multi-feature ephemeris aggregation orchestrator.
+ * Coordinates coordinate, phenomena, and horizon computations for optimal efficiency.
+ */
+@Injectable()
+export class EphemerisAggregationService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    private readonly constant: EphemerisConstantsService,
+    private readonly coordinate: EphemerisCoordinateService,
+    private readonly horizon: EphemerisHorizonService,
+    private readonly phenomena: EphemerisPhenomenaService,
+    private readonly time: EphemerisTimeService,
+  ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /**
+   * Computes minute-by-minute ephemeris for a single non-node body.
+   * Performs single-pass aggregation of coordinate, azimuth, and illumination data.
+   */
+  private computeNonNodeBodyMinutes(args: {
+    body: Exclude<Body, Node>;
+    end: Moment;
+    needsAzimuth: boolean;
+    needsDistance: boolean;
+    needsIllumination: boolean;
+    observerLatitude: number;
+    observerLongitude: number;
+    start: Moment;
+    swissEphemerisConstant: number;
+  }): EphemerisAccumulators {
+    const {
+      body,
+      end,
+      needsAzimuth,
+      needsDistance,
+      needsIllumination,
+      observerLatitude,
+      observerLongitude,
+      start,
+      swissEphemerisConstant,
+    } = args;
+    const accumulators: EphemerisAccumulators = {
+      azimuthElevationEphemeris: {},
+      coordinateEphemeris: {},
+      distanceEphemeris: {},
+      illuminationEphemeris: {},
+    };
+    for (const date of this.time.generateMinutes(start, end)) {
+      this.processNonNodeBodyMinute({
+        accumulators,
+        body,
+        date,
+        needsAzimuth,
+        needsDistance,
+        needsIllumination,
+        observerLatitude,
+        observerLongitude,
+        swissEphemerisConstant,
+      });
+    }
+    return accumulators;
+  }
+
+  /**
+   * Processes a single minute of non-node body data.
+   * Computes coordinates, distance, azimuth/elevation, and illumination as requested.
+   */
+  private processNonNodeBodyMinute(
+    args: NonNodeBodyMinuteProcessingArguments,
+  ): void {
+    const {
+      accumulators,
+      body,
+      date,
+      needsAzimuth,
+      needsDistance,
+      needsIllumination,
+      observerLatitude,
+      observerLongitude,
+      swissEphemerisConstant,
+    } = args;
+    const { julianDayEphemerisTime, julianDayUniversalTime } =
+      this.time.dateToJulianDays(date);
+    const timestamp = date.toISOString();
+    const { distance, distanceSpeed, latitude, longitude } =
+      this.coordinate.getBodyCoordinatesWithDistance(
+        body,
+        julianDayEphemerisTime,
+      );
+    accumulators.coordinateEphemeris[timestamp] = { latitude, longitude };
+    if (needsDistance) {
+      accumulators.distanceEphemeris[timestamp] = { distance, distanceSpeed };
+    }
+    if (needsAzimuth && this.constant.isHorizonBody(body)) {
+      accumulators.azimuthElevationEphemeris[timestamp] =
+        this.horizon.computeAzimuthElevationForMinute({
+          body,
+          julianDayEphemerisTime,
+          julianDayUniversalTime,
+          observerLatitude,
+          observerLongitude,
+        });
+    }
+    if (needsIllumination) {
+      this.phenomena.computePhenoForMinute({
+        body,
+        illuminationEphemeris: accumulators.illuminationEphemeris,
+        julianDayUniversalTime,
+        needsIllumination,
+        swissEphemerisConstant,
+        timestamp,
+      });
+    }
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Accumulates one body's ephemeris across the date range into the shared
+   * entries, dispatching on node or non-node.
+   */
+  public accumulateBodyEphemeris(args: {
+    allEntries: EphemerisEntries;
+    body: Body;
+    end: Moment;
+    featureSets: EphemerisFeatureSets;
+    observerLatitude: number;
+    observerLongitude: number;
+    start: Moment;
+  }): void {
+    const {
+      allEntries,
+      body,
+      end,
+      featureSets,
+      observerLatitude,
+      observerLongitude,
+      start,
+    } = args;
+    if (this.constant.isNode(body)) {
+      allEntries.coordinateEntries.push([
+        body,
+        this.coordinate.computeNodeBodyMinutes({ body, end, start }),
+      ]);
+      return;
+    }
+    const needsAzimuth = featureSets.azimuthElevationSet.has(body);
+    const needsIllumination = featureSets.illuminationSet.has(body);
+    const needsDistance = featureSets.distanceSet.has(body);
+    const swissEphemerisConstant =
+      this.constant.getSwissEphemerisConstantForBody(body);
+    const result = this.computeNonNodeBodyMinutes({
+      body,
+      end,
+      needsAzimuth,
+      needsDistance,
+      needsIllumination,
+      observerLatitude,
+      observerLongitude,
+      start,
+      swissEphemerisConstant,
+    });
+    allEntries.coordinateEntries.push([body, result.coordinateEphemeris]);
+    if (needsAzimuth)
+      allEntries.azimuthEntries.push([body, result.azimuthElevationEphemeris]);
+    if (needsIllumination)
+      allEntries.illuminationEntries.push([body, result.illuminationEphemeris]);
+    if (needsDistance)
+      allEntries.distanceEntries.push([body, result.distanceEphemeris]);
+  }
+
+  /**
+   * Creates empty entry lists for each ephemeris type.
+   * Used during single-pass accumulation before final conversion to by-body maps.
+   */
+  public buildEphemerisEntries(): EphemerisEntries {
+    return {
+      azimuthEntries: [],
+      coordinateEntries: [],
+      distanceEntries: [],
+      illuminationEntries: [],
+    };
+  }
+
+  /**
+   * Builds feature request sets from requested body lists.
+   * Used to skip unnecessary computations during single-pass aggregation.
+   */
+  public buildEphemerisFeatureSets(args: {
+    azimuthElevationBodies: AzimuthElevationEphemerisBody[];
+    distanceBodies: DistanceEphemerisBody[];
+    illuminationBodies: IlluminationEphemerisBody[];
+  }): EphemerisFeatureSets {
+    const { azimuthElevationBodies, distanceBodies, illuminationBodies } = args;
+    return {
+      azimuthElevationSet: new Set<Body>(azimuthElevationBodies),
+      distanceSet: new Set<Body>(distanceBodies),
+      illuminationSet: new Set<Body>(illuminationBodies),
+    };
+  }
+
+  /**
+   * Converts collected entries (per-type tuple arrays) to per-body maps.
+   */
+  public entriesToEphemerides(allEntries: EphemerisEntries): {
+    azimuthElevationEphemerisByBody: Record<Body, AzimuthElevationEphemeris>;
+    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
+    illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
+  } {
+    return {
+      azimuthElevationEphemerisByBody: this.entriesToRecord(
+        allEntries.azimuthEntries,
+      ),
+      coordinateEphemerisByBody: this.entriesToRecord(
+        allEntries.coordinateEntries,
+      ),
+      distanceEphemerisByBody: this.entriesToRecord(allEntries.distanceEntries),
+      illuminationEphemerisByBody: this.entriesToRecord(
+        allEntries.illuminationEntries,
+      ),
+    };
+  }
+
+  /**
+   * A typed `Object.fromEntries` that keeps the key union; the cast lives here
+   * so callers need none.
+   */
+  public entriesToRecord<K extends string, V>(entries: [K, V][]): Record<K, V> {
+    // type-coverage:ignore-next-line
+    return Object.fromEntries(entries) as Record<K, V>;
+  }
+}

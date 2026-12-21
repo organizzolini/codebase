@@ -11,7 +11,7 @@ import gateBatchExecutor from "./batch-executor";
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
 import type { GateExecutorOptions } from "./executor.types";
-import type { ConfigurationService } from "@callidescope/configuration";
+import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
@@ -20,7 +20,7 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
 const pluginService = createMock<PluginService>();
 
-vi.mock("../../modules/plugin/plugin-context.utilities", () => ({
+vi.mock("../../plugin-context.utilities", () => ({
   resolveOptionsService: async (): Promise<OptionsService> =>
     await Promise.resolve(
       new OptionsService(
@@ -329,5 +329,40 @@ describe(gateBatchExecutor, () => {
     );
 
     expect(pluginService.runGateBatch).not.toHaveBeenCalled();
+  });
+
+  // Nx hands a task no options of its own when its target declares none, so
+  // the overrides it was invoked with are what the task is read by.
+  it("reads a task the options do not name by the overrides it was given", async () => {
+    expect.hasAssertions();
+
+    await gateBatchExecutor(
+      buildTaskGraph(["alpha"]),
+      {},
+      { configuration: "overridden.config.ts" },
+      CONTEXT,
+    );
+
+    expect(pluginService.runGateBatch).toHaveBeenCalledWith(
+      expect.objectContaining({ configurationPath: "overridden.config.ts" }),
+    );
+  });
+
+  it("fails a task whose selection threw something that is not an error, naming it", async () => {
+    expect.hasAssertions();
+
+    pluginService.resolveTraceScope.mockRejectedValue("not an error object");
+
+    const results = await gateBatchExecutor(
+      buildTaskGraph(["alpha"]),
+      buildOptions(["alpha"]),
+      { configuration: CONFIGURATION_PATH },
+      CONTEXT,
+    );
+
+    expect(results["alpha:callidescope-restrict"]).toStrictEqual({
+      success: false,
+      terminalOutput: "not an error object",
+    });
   });
 });

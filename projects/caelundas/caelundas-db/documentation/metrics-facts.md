@@ -20,7 +20,7 @@ concurrently, and `FactsService.refresh(manager)` of `caelundas-cli` then adds t
 the events need, drops the ones they no longer do, and brings the facts up to date, all in
 the caller's transaction when it has one, so an ingest needs nothing more.
 `nx run caelundas-cli:start:refresh-metrics` does the same from a shell. The refresh is in
-`caelundas-cli/src/modules/facts`, written with repositories and the query builder.
+`caelundas-cli/src/modules/calendar-events/modules/facts`, written with repositories and the query builder.
 
 ## Dimensions, groups and filters
 
@@ -197,7 +197,7 @@ A metric's tree is rooted by the metric: `metrics.expression_id` is the root nod
 the tree that computes it. A node is a `measure`, a `metric` (another metric whose
 own tree is evaluated there) or an `operator` over its children in `position`
 order (`divide`, `percent`, ...). The 18 measures, the 18 metrics and their
-expression trees are in [metric-expressions.md](metric-expressions.md) and the
+expression trees are in [metric-expressions.md](diagrams/metric-expressions.md) and the
 migration.
 
 ## Refreshing

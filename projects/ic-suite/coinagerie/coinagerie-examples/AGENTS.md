@@ -26,8 +26,8 @@ coinagerie --config missing.config.ts --check
 | `Found a glossary out of step with the code`, with a `missing` list    | The code uses a word the glossary lacks. Run `--write`, then define the new bullet. Never add the word to `exclude.words` just to quiet it.                                                             | [`check-failures`](examples/check-failures/README.md) (`missing.config.ts`)                                                                                                                                  |
 | `Found a glossary out of step with the code`, with a `stale` list      | The glossary lists a word the code no longer uses, or a word an `exclude.words` now covers. `--write` deletes it with its definition.                                                                   | [`check-failures`](examples/check-failures/README.md) (`stale.config.ts`), [`layered-glossaries`](examples/layered-glossaries/README.md)                                                                     |
 | `Refused a glossary it cannot parse`                                   | A stray line, a duplicated word, invalid JSON, or a non-string value. Nothing was written. Fix the glossary by hand; `--write` will not touch it.                                                       | [`check-failures`](examples/check-failures/README.md) (`unparsable`, `duplicate`, `broken-json`)                                                                                                             |
-| `Found no glossary destination to check` (or `to write`)               | The configuration has no `outputs` and no `--output-json` or `--output-markdown` flag named one.                                                                                                        | [`check-failures`](examples/check-failures/README.md) (`no-destination.config.ts`), [`outputs`](examples/outputs/README.md)                                                                                  |
-| `Rejected the configuration`, naming a file                            | The file would not import, has the wrong shape, or its `exclude.words` or `fold` threw or returned the wrong type.                                                                                      | [`check-failures`](examples/check-failures/README.md) (`bad-shape`, `throwing-words`, `empty-fold`)                                                                                                          |
+| `Found no glossary destination to check` (or `to write`)               | The configuration has no `outputs` and no `--output-json` or `--output-markdown` flag named one.                                                                                                        | [`configuration-failures`](examples/configuration-failures/README.md) (`no-destination.config.ts`), [`outputs`](examples/outputs/README.md)                                                                  |
+| `Rejected the configuration`, naming a file                            | The file would not import, has the wrong shape, or its `exclude.words` or `fold` threw or returned the wrong type.                                                                                      | [`configuration-failures`](examples/configuration-failures/README.md) (`bad-shape`, `throwing-words`, `empty-fold`)                                                                                          |
 | `Rejected the command line`: `--check and --write cannot be combined`  | Pick one mode.                                                                                                                                                                                          | [`check-failures`](examples/check-failures/README.md)                                                                                                                                                        |
 | A word you expected is missing from the glossary                       | It sits in a comment or a string, a file `.gitignore` hides, an `exclude.paths` glob, or an `exclude.words` list — or it folded into another headword (`aspects` into `aspect`, `booking` into `book`). | [`minimal-config`](examples/minimal-config/README.md), [`exclusions`](examples/exclusions/README.md), [`exclusion-patterns`](examples/exclusion-patterns/README.md), [`folding`](examples/folding/README.md) |
 | A word appears that you did not expect                                 | A quoted key, a file name, or a folder name counts as an identifier.                                                                                                                                    | [`minimal-config`](examples/minimal-config/README.md)                                                                                                                                                        |
@@ -70,15 +70,17 @@ coinagerie-examples/
 
 ## Do not fix a deliberately broken example
 
-Nine of the ten `check-failures` configurations are meant to fail, and
-`missing`, `stale`, `unparsable`, `duplicate`, `broken-json`, `no-destination`,
-`bad-shape`, `throwing-words`, and `empty-fold` each exit non-zero on purpose.
-Each is the reproduction of a message a reader will hit, and "fixing" one
-deletes the only place that message is demonstrated.
+Five of the six `check-failures` configurations and all four
+`configuration-failures` configurations are meant to fail: `missing`, `stale`,
+`unparsable`, `duplicate`, `broken-json`, `no-destination`, `bad-shape`,
+`throwing-words`, and `empty-fold` each exit non-zero on purpose. Each is the
+reproduction of a message a reader will hit, and "fixing" one deletes the only
+place that message is demonstrated.
 
-The exit code each produces is recorded in `CHECK_FAILURE_EXIT_CODES` and in
-the guide beside it. If a run disagrees with both, the tool changed — that is
-the regression this package exists to catch.
+The exit code each produces is recorded in `CHECK_FAILURE_EXIT_CODES` or
+`CONFIGURATION_FAILURE_EXIT_CODES` and in the guide beside it. If a run
+disagrees with both, the tool changed — that is the regression this package
+exists to catch.
 
 Nothing ignored may be committed under `examples/`: a file both tracked and
 ignored makes `git add` fail, and lint-staged re-stages every file it touches,

@@ -39,12 +39,13 @@ export type ExecutionOutput =
 export interface ExecutionProgress {
   /** Bytes each captured stream may hold. */
   readonly cap: number;
+  /** Aborts once the run passes its timeout, when it has one. */
+  deadline?: AbortSignal | undefined;
   failure?: ExecutionFailure | undefined;
   /** Whether each chunk is also written to this process's own stream. */
   readonly relay: boolean;
   stderr: string;
   stdout: string;
-  timedOut: boolean;
 }
 
 /** What a finished child process printed, and how it ended. */

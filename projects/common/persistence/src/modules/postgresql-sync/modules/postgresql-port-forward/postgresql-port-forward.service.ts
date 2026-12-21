@@ -4,7 +4,8 @@ import net from "node:net";
 import { Injectable } from "@nestjs/common";
 
 import {
-  forwardFailureMessage,
+  forwardExitedMessage,
+  forwardTimeoutMessage,
   POSTGRES_CLUSTER_NAMESPACE,
   POSTGRES_CLUSTER_PORT,
   POSTGRES_CLUSTER_SERVICE,
@@ -182,7 +183,7 @@ export class PostgresqlPortForwardService {
     if (outcome.kind !== "ready") {
       child.kill();
       throw new PostgresPortForwardError(
-        forwardFailureMessage(outcome, stderr),
+        this.forwardFailureMessage(outcome, stderr),
       );
     }
     return child;
@@ -200,6 +201,24 @@ export class PostgresqlPortForwardService {
   }
 
   // 🌎 Public Methods
+
+  /** Message: why the forward never became ready. */
+  forwardFailureMessage(
+    outcome: Exclude<PostgresqlForwardOutcome, { kind: "ready" }>,
+    stderr: string,
+  ): string {
+    if (outcome.kind === "timeout") {
+      return forwardTimeoutMessage(
+        POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS / 1000,
+      );
+    }
+    if (outcome.kind === "error") return forwardExitedMessage(outcome.detail);
+    return forwardExitedMessage(
+      stderr.trim() === ""
+        ? `exit code ${String(outcome.code)}`
+        : stderr.trim(),
+    );
+  }
 
   /**
    * Opens a forward to the cluster's Postgres, which the caller closes; it

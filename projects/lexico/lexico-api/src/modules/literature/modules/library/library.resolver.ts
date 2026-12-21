@@ -1,15 +1,19 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { LIBRARY_WORKS_PAGE_SIZE } from "./library.constants";
 import { LibraryService } from "./library.service";
-import { LibraryPageType } from "./modules/cards/library-page.entities";
-import { LibraryTextsPageType } from "./modules/cards/library-texts-page.entities";
-import { LibraryArguments } from "./modules/filtering/library-arguments.entities";
-import { LibraryChildrenArguments } from "./modules/filtering/library-children-arguments.entities";
-import { LibraryFacetsType } from "./modules/filtering/library-facets.entities";
-import { LibraryWorksArguments } from "./modules/filtering/library-works-arguments.entities";
-import { LibraryQueryService } from "./modules/query/library-query.service";
+import {
+  LibraryPageType,
+  LibraryTextsPageType,
+} from "./modules/cards/cards.entities";
+import {
+  LibraryArguments,
+  LibraryChildrenArguments,
+  LibraryFacetsType,
+  LibraryWorksArguments,
+} from "./modules/filtering/filtering.entities";
+import { LIBRARY_WORKS_PAGE_SIZE } from "./modules/library-query/library-query.constants";
+import { LibraryQueryService } from "./modules/library-query/library-query.service";
 
 /**
  * GraphQL resolver for the library: author cards, paged and searched.

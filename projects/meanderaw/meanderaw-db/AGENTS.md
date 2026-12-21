@@ -38,17 +38,21 @@ migrations, and the service that persists and reads meander rows.
   makes `Meander` the table `meanders`. Do not write a naming strategy here.
 
 ```text
+migrations/                              # Migrations and their .sql pairs
 src/
   index.ts                               # Public exports
   modules/database/                      # The database module
     database.module.ts                   # MeanderawDatabaseModule
     database.service.ts                  # Save, read, and count meander rows
     database.constants.ts                # Project, insert chunk size, bigint transformer
-    database.types.ts                    # Record, shape, and count types
-    data-source.constants.ts             # Entities, migrations, meanderawDataSource
-    entities/                            # *.entities.ts per module, several tables each
-    migrations/                          # Migrations and their .sql pairs
+    data-source.constants.ts             # Entities, migrations, databaseDataSource
+    modules/
+      characteristic/                    # Characteristic catalog, bridge, and record types
+      meander/                           # Meander entity and record/shape types
+      meanderaw-database-aggregates/     # Aggregate count entities and rebuild service
+      meanderaw-database-patterns/       # Pattern shape counts and batched row streaming
 testing/
+  characteristics.ts                     # characteristicRecord fixtures for the tests
   meanders.ts                            # meanderRecord fixture for the tests
 ```
 

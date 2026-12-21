@@ -1,8 +1,11 @@
 // 🛠️ Utilities
 
-import { resolveGateService } from "../../modules/plugin/plugin-context.utilities";
+import { RunService } from "@codependix/core";
 
-import type { GateExecutorOptions } from "./executor.types";
+import { GateService } from "../../modules/gate/gate.service";
+import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
+
+import type { GateOptions, GateVerdict } from "../../modules/gate/gate.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /**
@@ -10,22 +13,41 @@ import type { ExecutorContext } from "@nx/devkit";
  * boundary in a dependency is only a note here.
  */
 export default async function gateExecutor(
-  options: GateExecutorOptions,
+  options: GateOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
-  const gateService = await resolveGateService();
   const targetConfiguration =
     context.projectName === undefined || context.targetName === undefined
       ? undefined
       : context.projectGraph.nodes[context.projectName]?.data.targets?.[
           context.targetName
         ];
-  const success = await gateService.run({
-    cached: targetConfiguration?.cache === true,
-    options,
-    projectName: context.projectName,
-    workspaceRoot: context.root,
-  });
+  const runContext = await openRunContext();
+  let verdict: GateVerdict;
 
-  return { success };
+  // The run is called from here, not through a helper: every frame between
+  // this and the analysis deepens the call stack the gate measures.
+  try {
+    const gateService = runContext.get(GateService);
+
+    verdict = gateService.judgeRun(
+      await runContext.get(RunService).mapWorkspace(
+        gateService.prepareRun({
+          cached: targetConfiguration?.cache === true,
+          options,
+          projectName: context.projectName,
+          workspaceRoot: context.root,
+        }),
+        context.root,
+      ),
+    );
+  } finally {
+    await runContext.close();
+  }
+
+  if (verdict.terminalOutput !== "") {
+    process.stdout.write(`${verdict.terminalOutput}\n`);
+  }
+
+  return { success: verdict.success };
 }

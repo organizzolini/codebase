@@ -3,9 +3,14 @@ import { GraphqlServerService } from "@codebase/interface";
 import { LexemesService } from "../src/modules/lexemes/lexemes.service";
 import { FormsService } from "../src/modules/lexemes/modules/forms/forms.service";
 import { InflectionsService } from "../src/modules/lexemes/modules/inflections/inflections.service";
-import { LibraryQueryService } from "../src/modules/literature/modules/library/modules/query/library-query.service";
-import { LiteratureMappingService } from "../src/modules/literature/modules/mapping/literature-mapping.service";
-import { SearchMatchingService } from "../src/modules/search/modules/matching/search-matching.service";
+import { LexemeDetailsService } from "../src/modules/lexemes/modules/lexeme-details/lexeme-details.service";
+import { LexemeQueriesService } from "../src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service";
+import { LibraryQueryService } from "../src/modules/literature/modules/library/modules/library-query/library-query.service";
+import { LiteratureMappingService } from "../src/modules/literature/modules/literature-mapping/literature-mapping.service";
+import { SearchMatchingService } from "../src/modules/search/modules/search-matching/search-matching.service";
+import { WordFormsService } from "../src/modules/words/modules/word-forms/word-forms.service";
+import { WordLexemesService } from "../src/modules/words/modules/word-lexemes/word-lexemes.service";
+import { WordLookupsService } from "../src/modules/words/modules/word-lookups/word-lookups.service";
 import { WordsService } from "../src/modules/words/words.service";
 
 import { createRepositoryMock } from "./mocks";
@@ -14,11 +19,13 @@ import type { Lexeme, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 
 /** A lexemes service whose repository is a mock, for its mapping alone. */
 export function createLexemesMapper(): LexemesService {
+  const graphqlServerService = new GraphqlServerService();
   return new LexemesService(
-    createRepositoryMock<Lexeme>(),
+    new LexemeQueriesService(createRepositoryMock<Lexeme>()),
     new FormsService(),
     new InflectionsService(),
-    new GraphqlServerService(),
+    new LexemeDetailsService(graphqlServerService),
+    graphqlServerService,
   );
 }
 
@@ -43,14 +50,34 @@ export function createSearchMatcher(): SearchMatchingService {
   );
 }
 
+/** A word-forms service whose repository is a mock, for its mapping alone. */
+export function createWordFormsMapper(): WordFormsService {
+  return new WordFormsService(
+    createRepositoryMock<WordForm>(),
+    new FormsService(),
+    new GraphqlServerService(),
+  );
+}
+
+/** A word-lexemes service whose repository is a mock, for its mapping alone. */
+export function createWordLexemesMapper(): WordLexemesService {
+  return new WordLexemesService(
+    createRepositoryMock<WordLexeme>(),
+    createLexemesMapper(),
+    new GraphqlServerService(),
+  );
+}
+
 /** A words service whose repositories are mocks, for its mapping alone. */
 export function createWordsMapper(): WordsService {
   return new WordsService(
-    createRepositoryMock<Word>(),
-    createRepositoryMock<WordForm>(),
-    createRepositoryMock<WordLexeme>(),
-    createLexemesMapper(),
-    new FormsService(),
+    new WordLookupsService(
+      createRepositoryMock<Word>(),
+      createRepositoryMock<WordForm>(),
+      createRepositoryMock<WordLexeme>(),
+    ),
+    createWordFormsMapper(),
+    createWordLexemesMapper(),
     new GraphqlServerService(),
   );
 }

@@ -1,29 +1,61 @@
-import { ConfigurationModule } from "@codependix/configuration";
-import { beforeAll, describe, expect, it } from "vitest";
+import { ConfigurationModule } from "@codependix/input";
+import { createMock } from "@golevelup/ts-vitest";
+import { logger as devkitLogger } from "@nx/devkit";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ToolInputsModule } from "./modules/tool-inputs/tool-inputs.module";
+import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
+import { TsconfigInputsModule } from "./modules/tsconfig-inputs/tsconfig-inputs.module";
+import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import { PluginService } from "./plugin.service";
 
+import type { ToolInputsLogger } from "./plugin.types";
+
 describe(PluginService, () => {
+  let logger: ToolInputsLogger;
   let service: PluginService;
+  let toolInputsService: ReturnType<typeof createMock<ToolInputsService>>;
+  let tsconfigInputsService: ReturnType<
+    typeof createMock<TsconfigInputsService>
+  >;
 
   beforeAll(async () => {
+    toolInputsService = createMock<ToolInputsService>();
+    tsconfigInputsService = createMock<TsconfigInputsService>();
     ({ instance: service } = await buildTestingModule(PluginService, {
       imports: [ConfigurationModule],
+      providers: [
+        { provide: ToolInputsService, useValue: toolInputsService },
+        { provide: TsconfigInputsService, useValue: tsconfigInputsService },
+      ],
     }));
   });
 
+  beforeEach(() => {
+    vi.clearAllMocks();
+    logger = createMock<ToolInputsLogger>();
+    toolInputsService.resolveToolInputs.mockReturnValue([
+      "{workspaceRoot}/tool/src/**/*",
+    ]);
+    tsconfigInputsService.resolveTsconfigInputs.mockReturnValue([
+      "{workspaceRoot}/tsconfig.json",
+    ]);
+  });
+
   it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
     const { instance } = await buildTestingModule(PluginService, {
-      imports: [ConfigurationModule],
+      imports: [ConfigurationModule, ToolInputsModule, TsconfigInputsModule],
     });
 
     expect(instance).toBeInstanceOf(PluginService);
   });
 
   describe("inferTargets", () => {
-    it("infers a cached gate delegating to this plugin's executor", () => {
+    it("uses explicit toolInputs directly without resolving from the workspace", () => {
       expect.hasAssertions();
 
       const targets = service.inferTargets({
@@ -33,14 +65,56 @@ describe(PluginService, () => {
           projectTsconfigPath: "configuration/tsconfig.json",
         },
         projectConfigurationFiles: ["packages/alpha/project.json"],
-        toolInputs: ["{workspaceRoot}/tool/src/**/*"],
+        toolInputs: ["{workspaceRoot}/explicit/src/**/*"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(targets).toStrictEqual(
+        new Map([
+          [
+            "packages/alpha",
+            {
+              "codependix-bound": {
+                cache: true,
+                executor: "@codependix/nx:gate",
+                inputs: [
+                  "default",
+                  "^default",
+                  "{workspaceRoot}/configuration/codependix.config.ts",
+                  "{projectRoot}/configuration/codependix.config.ts",
+                  "{projectRoot}/configuration/tsconfig.json",
+                  "{workspaceRoot}/explicit/src/**/*",
+                ],
+                options: {},
+              },
+            },
+          ],
+        ]),
+      );
+      expect(toolInputsService.resolveToolInputs).not.toHaveBeenCalled();
+      expect(
+        tsconfigInputsService.resolveTsconfigInputs,
+      ).not.toHaveBeenCalled();
+    });
+
+    it("resolves cache inputs and infers a cached gate when toolInputs is omitted", () => {
+      expect.hasAssertions();
+
+      const targets = service.inferTargets({
+        logger,
+        options: {
+          configurationPath: "configuration/codependix.config.ts",
+          projectConfigurationPath: "configuration/codependix.config.ts",
+          projectTsconfigPath: "configuration/tsconfig.json",
+        },
+        projectConfigurationFiles: ["packages/alpha/project.json"],
         workspaceRoot: "/workspace",
       });
 
       // Pinned exactly: the inputs are what make `nx affected` and the cache
-      // correct — the command line's own sources last, since no judged project
-      // depends on them — and `configurations` is absent so an aggregator's
-      // own configuration falls through to the defaults.
+      // correct — the command line's own sources and root tsconfig chain last,
+      // since no judged project depends on them — and `configurations` is
+      // absent so an aggregator's own configuration falls through to the defaults.
       expect(targets).toStrictEqual(
         new Map([
           [
@@ -56,6 +130,7 @@ describe(PluginService, () => {
                   "{projectRoot}/configuration/codependix.config.ts",
                   "{projectRoot}/configuration/tsconfig.json",
                   "{workspaceRoot}/tool/src/**/*",
+                  "{workspaceRoot}/tsconfig.json",
                 ],
                 options: {},
               },
@@ -63,12 +138,52 @@ describe(PluginService, () => {
           ],
         ]),
       );
+      expect(
+        toolInputsService.resolveToolInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
+        logger,
+        workspaceRoot: "/workspace",
+      });
+      expect(
+        tsconfigInputsService.resolveTsconfigInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
+        logger,
+        workspaceRoot: "/workspace",
+      });
+    });
+
+    it("defaults to Nx's logger when resolving cache inputs without a caller logger", () => {
+      expect.hasAssertions();
+
+      service.inferTargets({
+        options: {
+          configurationPath: "configuration/codependix.config.ts",
+          projectConfigurationPath: "configuration/codependix.config.ts",
+          projectTsconfigPath: "configuration/tsconfig.json",
+        },
+        projectConfigurationFiles: ["packages/alpha/project.json"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(
+        toolInputsService.resolveToolInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
+        logger: devkitLogger,
+        workspaceRoot: "/workspace",
+      });
+      expect(
+        tsconfigInputsService.resolveTsconfigInputs,
+      ).toHaveBeenCalledExactlyOnceWith({
+        logger: devkitLogger,
+        workspaceRoot: "/workspace",
+      });
     });
 
     it("skips the workspace root, whose closure is the whole workspace", () => {
       expect.hasAssertions();
 
       const targets = service.inferTargets({
+        logger,
         options: {
           configurationPath: "codependix.config.ts",
           projectConfigurationPath: "codependix.config.ts",
@@ -78,7 +193,6 @@ describe(PluginService, () => {
           "project.json",
           "packages/alpha/project.json",
         ],
-        toolInputs: ["{workspaceRoot}/tool/src/**/*"],
         workspaceRoot: "/workspace",
       });
 
@@ -91,13 +205,13 @@ describe(PluginService, () => {
       // The glob matches it only so that editing it re-runs inference.
       expect(
         service.inferTargets({
+          logger,
           options: {
             configurationPath: "codependix.config.ts",
             projectConfigurationPath: "codependix.config.ts",
             projectTsconfigPath: "configuration/tsconfig.json",
           },
           projectConfigurationFiles: ["packages/alpha/codependix.config.ts"],
-          toolInputs: ["{workspaceRoot}/tool/src/**/*"],
           workspaceRoot: "/workspace",
         }).size,
       ).toBe(0);
@@ -107,6 +221,7 @@ describe(PluginService, () => {
       expect.hasAssertions();
 
       const targets = service.inferTargets({
+        logger,
         options: {
           configurationPath: "codependix.config.ts",
           gateTargetName: "boundaries",
@@ -114,7 +229,6 @@ describe(PluginService, () => {
           projectTsconfigPath: "configuration/tsconfig.json",
         },
         projectConfigurationFiles: ["packages/alpha/project.json"],
-        toolInputs: ["{workspaceRoot}/tool/src/**/*"],
         workspaceRoot: "/workspace",
       });
 
@@ -131,9 +245,9 @@ describe(PluginService, () => {
 
       expect(() =>
         service.inferTargets({
+          logger,
           options: {},
           projectConfigurationFiles: ["packages/alpha/project.json"],
-          toolInputs: ["{workspaceRoot}/tool/src/**/*"],
           workspaceRoot: "/workspace",
         }),
       ).toThrow(/`configurationPath` option on the @codependix\/nx plugin/);

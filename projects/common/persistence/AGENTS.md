@@ -31,6 +31,7 @@ already depend on it; lexico-db gains it only transitively.
 ```text
 src/
   index.ts                          # Public API, the library only
+  persistence.constants.ts          # CommandFactory logger and error handler options
   persistence.main.ts               # The command line's entry point
   persistence.module.ts             # MainModule: the command line's root, not PostgresqlModule
   persistence.repl.ts               # NestJS REPL over MainModule
@@ -40,12 +41,13 @@ src/
       postgresql.module.ts            # PostgresqlModule.forRoot over TypeOrmModule.forRootAsync
       postgresql.service.ts           # The TypeORM options factory forRoot hands TypeORM
       postgresql.types.ts
-      postgresql.utilities.ts         # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/base-entities/        # identifiable → creatable → updatable → deletable
-      modules/shared-columns/       # Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins and their check constants
-      postgresql-container.*.ts       # startPostgresContainer, the testing entry's harness
-    postgresql-export/              # The postgresql-export command: options, plan, dry run, atomic write
-    postgresql-import/              # The postgresql-import command: options, plan, --clean (no prompt), dry run
+      modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
+      modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
+    postgresql-erd/                 # The postgresql-erd command and module
+      modules/postgresql-erd-model/   # PostgresqlErdModelService (exported as PostgresqlErdService): reads TypeORM entity metadata into the validated ERD model
+      modules/postgresql-erd-render/  # Renders the ERD model as Mermaid and splices it between Markdown anchors
+      modules/postgresql-erd-sections/  # Groups ERD tables into sections
     postgresql-sync/                # The postgresql-sync command: --source and --target, each local, production, or staging
       modules/postgresql-merge/     # Matches rows on the `<table>_natural_key` index (else the primary key), translates child foreign keys through each parent's source-to-target id map, upserts through JSON, in one transaction, deleting none
         modules/postgresql-merge-catalog/  # Reads both sides' columns and match key, refuses an unusable natural key
@@ -56,26 +58,35 @@ src/
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
     graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
+      modules/postgresql-credentials/
+      modules/postgresql-dump/
+      modules/postgresql-export/    # The postgresql-export command: options, plan, dry run, atomic write
+      modules/postgresql-import/    # The postgresql-import command: options, plan, --clean (no prompt), dry run
+      modules/postgresql-tables/
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
-      modules/render-command/       # RenderCommand: the flags and run flow every drawing command shares
-      modules/render-entities/      # @DirectedAcyclicGraph, @Graph (two forms), the endpoint and reverse-relation decorators, the generated edge entity; globs to entity classes; the @Tree pick
+      modules/render-command/       # RenderCommandService: the run flow every drawing command shares
+        modules/render-tree-data/   # The render-tree-data command: draws a @Tree entity
+          modules/render-trees/     # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
+        modules/render-directed-acyclic-graph-data/  # The render-directed-acyclic-graph-data command: refuses a @Graph entity
+        modules/render-graph-data/  # The render-graph-data command: refuses a @DirectedAcyclicGraph entity
+      modules/render-entities/      # @DirectedAcyclicGraph, @Graph (two forms), the endpoint and reverse-relation decorators; globs to entity classes; the @Tree pick
+        modules/render-entities-generated/  # The generated edge entity, reverse relations, and decorator metadata records up the class chain
       modules/render-options/       # Options every drawing command shares: connection, filter, sort, paging, caps, outputs
       modules/render-edges/         # Reads an edge table, finds roots and cycles, then pages and caps the edges
       modules/render-nodes/         # Reads the labels of only the drawn nodes and owners, and relabels them through the edge's relations
       modules/render-mermaid/       # Pure renderer: a graph model to Mermaid text, with its limit warnings
-      modules/render-trees/         # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
-      modules/render-tree-data/     # The render-tree-data command: draws a @Tree entity
-      modules/render-directed-acyclic-graph-data/      # The render-directed-acyclic-graph-data command: refuses a @Graph entity
-      modules/render-graph-data/    # The render-graph-data command: refuses a @DirectedAcyclicGraph entity
     typeorm-migration-sql/          # The typeorm-migration-sql command: check or write each migration's SQL
 testing/
   index.ts                          # The @codebase/persistence/testing entry
-  persistence-testing.*.ts          # startDatabaseTestingModule, the entry's Nest helper
   command-line-runner.ts            # runCliCommandLine: argv through the real nest-commander runner
-  fixture-persistence.ts            # A migrated container for the command line's integration tests
-  fixtures/                         # Entities, modules, and the widgets and parts migrations
+  database-testing/                 # startDatabaseTestingModule, the entry's Nest helper, and its sample fixtures
+  fixtures/                         # Entities, migrations, and fixture-persistence.ts (a migrated container for integration tests)
+  fixtures/postgresql-erd/          # The postgresql-erd suites' entities (external/ holds the chain of external references)
+  natural-key/                      # expectNaturalKeys and its entity fixtures (invalid/ holds the ones it rejects)
+  postgres-container/               # startPostgresContainer, the testing entry's harness
   fixtures/graphs/, fixtures/trees/ # @DirectedAcyclicGraph and @Graph edge entities (graphs/generated/ for the generated form), and @Tree entities, for the drawing commands
-  setup.ts, mocks.ts                # Vitest setup and mocks
+  scenarios/                        # Entry bootstrap unit tests and postgresql-export, postgresql-import (clean/ for --clean), and render CLI scenarios
+  mocks.ts                          # Vitest mocks
 ```
 
 ## Infrastructure
@@ -100,6 +111,26 @@ the modules, so the roots carry no `moved` blocks.
   container's admin login, loaded by Nx into every task.
 - **Never let `synchronize` be configured on.** The schema changes only
   through reviewed migrations, which Postgres runs as their own step.
+- **Never edit a migration that has run on any shared database.** TypeORM
+  records it by name, so production skips the edit, and the missing column fails
+  only when a query reads it. Add a new migration that checks for the old shape
+  first. Read the cluster's `migrations` table to learn what has run, rather than
+  trusting a note that says "unreleased".
+- **Write set-based SQL that Postgres can hash.** A small fixture passes with any
+  plan; a nested loop over hundreds of thousands of rows never finishes. Delete
+  with `not exists`, not `not in (…)`. Join nullable keys as
+  `array[a] = array[b]`, which matches nulls, not `is not distinct from`. Read
+  `explain` against a full-size local database before a large ingest or sync,
+  and assert the plan's join in an integration test.
+- **Run `analyze` after a bulk insert that the same command then queries.**
+  Until Postgres next analyzes them itself, the statistics describe only the
+  earlier rows, so the planner expects about one row for a new key and picks
+  nested loops that never finish. Analyze the tables written, inside the same
+  transaction. A test proves it only when earlier rows were already analyzed,
+  since tables with no statistics plan differently.
+- **Test a migration against populated tables.** An empty database passes a
+  `set not null` or a validated check that aborts on real rows. Insert rows in
+  the old shape, migrate, then assert what was kept, moved, and deleted.
 - **Add a unique constraint through an index.** `squawk` bans adding one
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`
@@ -191,7 +222,7 @@ the modules, so the roots carry no `moved` blocks.
   and `targetNode` (`source_node`, `target_node`); the `sourceColumn` and
   `targetColumn` options rename them. A graph with subgraphs writes its edge
   entity by hand, with an owner column and relations of its own.
-- **Labels:** `RenderCommand` calls `RenderNodesService.relabel` after
+- **Labels:** `RenderCommandService` calls `RenderNodesService.relabel` after
   `RenderEdgesService` has paged and capped the edges, so node labels and neighborhood titles are read for
   only the nodes drawn. `relabel` reads the entities the edge's relations join:
   the source column's labels each node, and the `@GraphLabel` column's titles

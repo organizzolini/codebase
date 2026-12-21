@@ -47,52 +47,45 @@ export const PACKAGE_MANIFEST_SCHEMA = z.looseObject({
   version: z.string().min(1),
 });
 
-/** All 37 publishable package directories across the five IC suites. */
+/** All 36 publishable package directories across the five IC suites. */
 export const PUBLISHABLE_PACKAGE_PROJECTS = [
-  // Conformetry (8)
+  // Conformetry (6)
   "projects/ic-suite/conformetry/conformetry-cli",
-  "projects/ic-suite/conformetry/conformetry-configuration",
+  "projects/ic-suite/conformetry/conformetry-input",
+  "projects/ic-suite/conformetry/conformetry-interface",
   "projects/ic-suite/conformetry/conformetry-core",
-  "projects/ic-suite/conformetry/conformetry-generation",
-  "projects/ic-suite/conformetry/conformetry-languages",
   "projects/ic-suite/conformetry/conformetry-nx",
   "projects/ic-suite/conformetry/conformetry-output",
-  "projects/ic-suite/conformetry/conformetry-validation",
 
-  // Codometer (7)
+  // Codometer (6)
   "projects/ic-suite/codometer/codometer-cli",
-  "projects/ic-suite/codometer/codometer-configuration",
+  "projects/ic-suite/codometer/codometer-input",
+  "projects/ic-suite/codometer/codometer-interface",
   "projects/ic-suite/codometer/codometer-core",
-  "projects/ic-suite/codometer/codometer-languages",
-  "projects/ic-suite/codometer/codometer-measurement",
   "projects/ic-suite/codometer/codometer-nx",
   "projects/ic-suite/codometer/codometer-output",
 
   // Callidescope (6)
   "projects/ic-suite/callidescope/callidescope-cli",
-  "projects/ic-suite/callidescope/callidescope-configuration",
+  "projects/ic-suite/callidescope/callidescope-input",
+  "projects/ic-suite/callidescope/callidescope-interface",
   "projects/ic-suite/callidescope/callidescope-core",
-  "projects/ic-suite/callidescope/callidescope-trace",
   "projects/ic-suite/callidescope/callidescope-nx",
   "projects/ic-suite/callidescope/callidescope-output",
 
-  // Codependix (9)
-  "projects/ic-suite/codependix/codependix-boundaries",
-  "projects/ic-suite/codependix/codependix-cli",
-  "projects/ic-suite/codependix/codependix-configuration",
+  // Codependix (6)
   "projects/ic-suite/codependix/codependix-core",
-  "projects/ic-suite/codependix/codependix-file-imports",
-  "projects/ic-suite/codependix/codependix-nestjs-modules",
+  "projects/ic-suite/codependix/codependix-cli",
+  "projects/ic-suite/codependix/codependix-input",
+  "projects/ic-suite/codependix/codependix-interface",
   "projects/ic-suite/codependix/codependix-nx",
-  "projects/ic-suite/codependix/codependix-nx-projects",
   "projects/ic-suite/codependix/codependix-output",
 
-  // Coinagerie (7)
+  // Coinagerie (6)
   "projects/ic-suite/coinagerie/coinagerie-cli",
-  "projects/ic-suite/coinagerie/coinagerie-configuration",
   "projects/ic-suite/coinagerie/coinagerie-core",
-  "projects/ic-suite/coinagerie/coinagerie-languages",
+  "projects/ic-suite/coinagerie/coinagerie-input",
+  "projects/ic-suite/coinagerie/coinagerie-interface",
   "projects/ic-suite/coinagerie/coinagerie-nx",
   "projects/ic-suite/coinagerie/coinagerie-output",
-  "projects/ic-suite/coinagerie/coinagerie-vocabulary",
 ] as const;

@@ -7,10 +7,6 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
 export const MOCK_PATTERNS = {
-  databaseUtilities: `vi.mock("../../database.utilities", () => ({
-  upsertEvents: vi.fn(),
-}));`,
-
   fileSystem: `vi.mock("fs", () => ({
   default: {
     writeFileSync: vi.fn(),

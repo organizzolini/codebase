@@ -1,7 +1,7 @@
 # 🪙 Check Failures
 
-One fixture, ten configurations, and every message coinagerie can fail a run
-with.
+One fixture, six configurations, and every glossary message coinagerie can
+finish a check with.
 
 ## Run it
 
@@ -28,10 +28,6 @@ different glossary under [`glossaries/`](project/glossaries).
 | `unparsable` | 1 | `Refused a glossary it cannot parse`: a stray line inside the block |
 | `duplicate` | 1 | `Refused a glossary it cannot parse`: `lunar` listed twice |
 | `broken-json` | 1 | `Refused a glossary it cannot parse`: a JSON destination holding invalid JSON |
-| `no-destination` | 1 | `Found no glossary destination to check` |
-| `bad-shape` | 1 | `Rejected the configuration`: `exclude` must be an object |
-| `throwing-words` | 1 | `Rejected the configuration`: `exclude.words` threw, and the file is named |
-| `empty-fold` | 1 | `Rejected the configuration`: `fold` returned an empty string |
 
 Add `--write` and the three parse refusals still exit 1 and leave the glossary
 untouched, so a malformed edit never deletes a hand-written definition. Passing
@@ -39,4 +35,5 @@ untouched, so a malformed edit never deletes a hand-written definition. Passing
 
 ## Next
 
-Back to the [guided tour](../../README.md).
+[configuration-failures](../configuration-failures/README.md) — every message a
+broken configuration or missing destination prints.

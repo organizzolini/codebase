@@ -1,6 +1,6 @@
 import { Entity, Index, TableInheritance } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /** A single-table-inheritance parent that declares the natural key its children share. */
 @Entity({ name: "single_table_rows" })

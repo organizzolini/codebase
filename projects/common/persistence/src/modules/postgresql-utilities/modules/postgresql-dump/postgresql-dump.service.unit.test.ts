@@ -55,8 +55,10 @@ describe(PostgresqlDumpService, () => {
     ({ instance: service } = await buildTestingModule(PostgresqlDumpService));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlDumpService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlDumpService);
+
+    expect(instance).toBeInstanceOf(PostgresqlDumpService);
   });
 
   describe("parsePostgresDumpContents", () => {

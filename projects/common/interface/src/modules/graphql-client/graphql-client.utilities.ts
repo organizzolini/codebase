@@ -10,8 +10,8 @@ import type { CodegenConfig } from "@graphql-codegen/cli";
 // 🌎 Public Functions
 
 /**
- * Code generator configuration shared by web clients: typed operations, Zod
- * validators, and MSW handlers. A client passes its API's schema.
+ * Code generator configuration shared by web clients: typed operations and Zod
+ * validators. A client passes its API's schema.
  */
 export function createGraphqlCodegenConfig(
   options: Readonly<GraphqlCodegenOptions>,
@@ -40,15 +40,6 @@ export function createGraphqlCodegenConfig(
   return {
     documents,
     generates: {
-      [`${generatedDirectory}/mocks.ts`]: {
-        config: {
-          importSchemaTypesFrom: `${generatedDirectory}/operations`,
-          namespacedImportName: "Schema",
-          scalars: GRAPHQL_CODEGEN_SCALARS,
-          useTypeImports: true,
-        },
-        plugins: ["typescript-operations", "typescript-msw"],
-      },
       [`${generatedDirectory}/operations.ts`]: {
         config: {
           importSchemaTypesFrom: `${generatedDirectory}/operations`,

@@ -1,37 +1,27 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-import { ProcessesModule } from "@codebase/processes";
 
 import { IssueReportService } from "./issue-report.service";
 import { IssueCommand } from "./issue.command";
-import { IssueAssigningService } from "./modules/assignees/issue-assigning.service";
-import { IssueAuditService } from "./modules/audit/issue-audit.service";
-import { IssuePlanService } from "./modules/audit/issue-plan.service";
-import { IssueFieldsService } from "./modules/fields/issue-fields.service";
-import { IssueGithubService } from "./modules/github/issue-github.service";
-import { IssueLabelingService } from "./modules/labels/issue-labeling.service";
-import { IssueLabelsService } from "./modules/labels/issue-labels.service";
-import { IssueMetadataTypeService } from "./modules/metadata/issue-metadata-type.service";
-import { IssueMetadataService } from "./modules/metadata/issue-metadata.service";
+import { IssueAssigningModule } from "./modules/issue-assigning/issue-assigning.module";
+import { IssueAuditModule } from "./modules/issue-audit/issue-audit.module";
+import { IssueFieldsModule } from "./modules/issue-fields/issue-fields.module";
+import { IssueLabelsModule } from "./modules/issue-labels/issue-labels.module";
+import { IssueMetadataModule } from "./modules/issue-metadata/issue-metadata.module";
 
 /** Provides the issue compliance command and the services behind it. */
 @Module({
   controllers: [],
-  exports: [IssueCommand, IssueFieldsService, IssueMetadataService],
-  imports: [LoggerModule, ProcessesModule],
-  providers: [
-    IssueAssigningService,
-    IssueAuditService,
-    IssueCommand,
-    IssueFieldsService,
-    IssueGithubService,
-    IssueLabelingService,
-    IssueLabelsService,
-    IssueMetadataService,
-    IssueMetadataTypeService,
-    IssuePlanService,
-    IssueReportService,
+  exports: [IssueCommand, IssueFieldsModule, IssueMetadataModule],
+  imports: [
+    IssueAssigningModule,
+    IssueAuditModule,
+    IssueFieldsModule,
+    IssueLabelsModule,
+    IssueMetadataModule,
+    LoggerModule,
   ],
+  providers: [IssueCommand, IssueReportService],
 })
 export class IssueModule {}

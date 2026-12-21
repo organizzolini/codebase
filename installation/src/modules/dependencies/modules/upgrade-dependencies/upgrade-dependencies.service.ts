@@ -5,14 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  ExecutionService,
-  stderrOf,
-  SupervisorService,
-} from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 
 import { UpdateReuiSkillService } from "../installed-skills/modules/update-reui-skill/update-reui-skill.service";
 
+import { UpgradeDependenciesReportService } from "./modules/upgrade-dependencies-report/upgrade-dependencies-report.service";
 import { UpgradeNodeService } from "./modules/upgrade-node/upgrade-node.service";
 import { UpgradePnpmService } from "./modules/upgrade-pnpm/upgrade-pnpm.service";
 import { UpgradePythonService } from "./modules/upgrade-python/upgrade-python.service";
@@ -26,10 +23,6 @@ import {
   unrestoredMessage,
   WORKFLOW_URL,
 } from "./upgrade-dependencies.constants";
-import {
-  renderPullRequestBody,
-  warningsOf,
-} from "./upgrade-dependencies.utilities";
 
 import type {
   Environment,
@@ -62,6 +55,7 @@ export class UpgradeDependenciesService {
     private readonly upgradePnpm: UpgradePnpmService,
     private readonly upgradePython: UpgradePythonService,
     private readonly updateReuiSkill: UpdateReuiSkillService,
+    private readonly reportService: UpgradeDependenciesReportService,
   ) {
     this.tasks = {
       node: this.upgradeNode,
@@ -98,7 +92,7 @@ export class UpgradeDependenciesService {
 
     if (added.status !== 0 || written.status !== 0) {
       throw new Error(
-        `Could not record the working tree: ${stderrOf(added)}${stderrOf(written)}`.trim(),
+        `Could not record the working tree: ${this.execution.stderrOf(added)}${this.execution.stderrOf(written)}`.trim(),
       );
     }
 
@@ -109,7 +103,7 @@ export class UpgradeDependenciesService {
   private tail(
     result: Pick<ExecutionResult, "failure" | "stderr" | "stdout">,
   ): string {
-    const stderr = stderrOf(result);
+    const stderr = this.execution.stderrOf(result);
     const text = stderr.trim() === "" ? result.stdout : stderr;
 
     return text
@@ -135,7 +129,7 @@ export class UpgradeDependenciesService {
       const result = this.git(args);
 
       if (result.status !== 0) {
-        return `git ${args.join(" ")} exited ${String(result.status)}: ${stderrOf(result).trim()}`;
+        return `git ${args.join(" ")} exited ${String(result.status)}: ${this.execution.stderrOf(result).trim()}`;
       }
     }
 
@@ -157,7 +151,7 @@ export class UpgradeDependenciesService {
 
       return {
         status: sequence.status,
-        stderr: stderrOf(sequence),
+        stderr: this.execution.stderrOf(sequence),
         stdout: sequence.stdout,
       };
     }
@@ -198,7 +192,7 @@ export class UpgradeDependenciesService {
           ]).stdout.trim(),
           label: step.label,
           summary: result.summary,
-          warnings: warningsOf(output),
+          warnings: this.reportService.warningsOf(output),
         },
       };
     }
@@ -239,7 +233,7 @@ export class UpgradeDependenciesService {
     if (changed) {
       fs.writeFileSync(
         body,
-        renderPullRequestBody(
+        this.reportService.renderPullRequestBody(
           reports,
           runId === undefined ? WORKFLOW_URL : `${RUNS_URL}/${runId}`,
         ),

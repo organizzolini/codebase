@@ -1,4 +1,4 @@
-import { MalformedGlossaryError } from "@coinagerie/core";
+import { MalformedGlossaryError } from "@coinagerie/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";

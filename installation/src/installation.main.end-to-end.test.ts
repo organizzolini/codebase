@@ -5,8 +5,11 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
+import { bootModule } from "@codebase/testing/nestjs";
 
 import { environmentSchema } from "./installation.constants";
+import { MainModule } from "./installation.module";
+import { SetupCommand } from "./modules/setup/setup.command";
 
 import type { SpawnSyncReturns } from "node:child_process";
 
@@ -59,6 +62,16 @@ describe("main end-to-end suite", () => {
       expect.hasAssertions();
       expect(environmentSchema.parse({})).toStrictEqual({});
     });
+  });
+
+  it("compiles MainModule with every command and child module wired", async () => {
+    expect.hasAssertions();
+
+    const booted = await bootModule(MainModule);
+
+    await expect(booted.resolve(SetupCommand)).resolves.toBeInstanceOf(
+      SetupCommand,
+    );
   });
 
   // A dependency-injection gap fails when the container is built, which unit

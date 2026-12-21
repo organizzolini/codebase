@@ -12,10 +12,6 @@ import {
   getEntityRelations,
   getEntityTableMetadata,
 } from "../../../testing/entity-definition-assertions";
-import { partsOfSpeech } from "../dictionary/modules/lexemes/part-of-speech.entities";
-import { pronunciationVariants } from "../dictionary/modules/lexemes/pronunciation.entities";
-
-import { DATABASE_ENTITIES, databaseDataSource } from "./data-source.constants";
 import {
   adjectiveDegreeValues,
   adverbDegrees,
@@ -32,7 +28,11 @@ import {
   nounGenders,
   prepositionCases,
   verbConjugationValues,
-} from "./database.constants";
+} from "../dictionary/dictionary.constants";
+import { partsOfSpeech } from "../dictionary/modules/lexeme/part-of-speech.entities";
+import { pronunciationVariants } from "../dictionary/modules/lexeme/pronunciation.entities";
+
+import { DATABASE_ENTITIES, databaseDataSource } from "./data-source.constants";
 
 class MetadataDataSource extends DataSource {
   public async buildMetadataForTests(): Promise<void> {

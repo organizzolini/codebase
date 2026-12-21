@@ -45,8 +45,9 @@ export class RateLimiterService {
     this.refilledAt = now;
   }
 
-  /** Waits for a free token, then spends it and records the request. */
-  private async take(): Promise<void> {
+  /** Waits for the caller before and for a free token, then spends it and records the request. */
+  private async take(previous: Promise<void>): Promise<void> {
+    await previous;
     this.refill();
 
     const dayStart = Date.now() - MILLISECONDS_PER_DAY;
@@ -76,7 +77,7 @@ export class RateLimiterService {
 
   /** Resolves when a request may go out; callers are served in order. */
   async acquire(): Promise<void> {
-    const turn = this.queue.then(async () => this.take());
+    const turn = this.take(this.queue);
 
     this.queue = turn.catch(() => {});
 

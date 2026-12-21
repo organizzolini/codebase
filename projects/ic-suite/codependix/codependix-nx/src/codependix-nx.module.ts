@@ -1,3 +1,4 @@
+import { RunModule } from "@codependix/core";
 import { Module } from "@nestjs/common";
 
 import { BatchModule } from "./modules/batch/batch.module";
@@ -13,8 +14,8 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [BatchModule, GateModule, PluginModule],
-  imports: [BatchModule, GateModule, PluginModule],
+  exports: [BatchModule, GateModule, PluginModule, RunModule],
+  imports: [BatchModule, GateModule, PluginModule, RunModule],
   providers: [],
 })
 export class MainModule {}

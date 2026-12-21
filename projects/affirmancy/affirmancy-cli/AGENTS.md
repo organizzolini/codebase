@@ -21,7 +21,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   chakras, Sefirot and Hebrew letters, runes, cards, body, hand, Christianity,
   music (pitches and the Guidonian hand), grammar. That is the order
   `affirmancy-db` documents under "Seeding order", and
-  `full-seeding.service.integration.test.ts` there runs the same sequence. Steps
+  `testing/database-seeding.integration.test.ts` there runs the same sequence. Steps
   1 to 6 and 8 must stay in that order, since each reads rows an earlier step wrote.
 - `affirmancy-db` has no aggregate entry point, so the orchestration lives in
   the command and `affirmancy-db` was not changed. Each service has a public
@@ -72,7 +72,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   upfront check only covers the start. A grammar that exhausts its attempts is not a
   failure: the outcome says so and the thread succeeds.
 - Output goes through the logger (`✅ Generated <type name> / <subject> (<type>/<slug>):
-thread <thread id>, N affirmations kept[, M grammars exhausted], T tokens (I input, O output)`),
+thread <thread id>, N affirmations kept[, M grammars exhausted][, R rewritten for distinctness][, K known repeat(s)], T tokens (I input, O output)`), then one `🔁 Stayed as written: "<text>" / "<text>"` row per known repeat group,
   with the numbers also as structured fields. The logger requires a message to begin
   with a verb, after the emoji, which is why failures read `Failed <subject>: ...`.
 

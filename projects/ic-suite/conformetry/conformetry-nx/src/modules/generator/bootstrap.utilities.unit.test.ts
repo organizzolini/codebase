@@ -16,14 +16,14 @@ import {
   resolveGeneratorService,
   resolveOptionsService,
   resolveProjectsService,
-} from "../plugin/plugin-context.utilities";
+} from "../../plugin-context.utilities";
 
 import { bootstrapPlugin, runBootstrapCli } from "./bootstrap.utilities";
 import { DEFAULT_OUTPUT_PATH } from "./generator.constants";
 
 // What the emitted files contain is the generator service's business and is
 // tested there; what these functions own is putting them where Nx looks.
-vi.mock("../plugin/plugin-context.utilities", () => ({
+vi.mock("../../plugin-context.utilities", () => ({
   resolveGeneratorService: vi.fn(),
   resolveOptionsService: vi.fn(),
   resolveProjectsService: vi.fn(),

@@ -1,0 +1,60 @@
+import type {
+  SkyfieldBodyDetail,
+  SkyfieldConstellationDetail,
+} from "../../../../hooks/use-skyfield/skyfield.types";
+import type { PointerEvent, RefObject as ReferenceObject } from "react";
+
+// 🏷️ Types
+
+/** One planetary aspect line hovered on the interactive skyfield. */
+export interface SkyfieldHoveredAspect {
+  actualAngleDegrees: number;
+  aspectGlyph: string;
+  aspectName: string;
+  aspectSlug: string;
+  bodyASlug: string;
+  bodyBSlug: string;
+  compoundSlug?: string | undefined;
+  eventId?: string | undefined;
+}
+
+/** One star hovered on the interactive skyfield. */
+export interface SkyfieldHoveredStar {
+  colorIndex: number;
+  constellationName?: string | undefined;
+  declinationDegrees: number;
+  hipparcosNumber: number;
+  magnitude: number;
+  rightAscensionHours: number;
+  screenX: number;
+  screenY: number;
+}
+
+/** The constellation, star, aspect, or body currently under the pointer. */
+export interface SkyfieldHoverTarget {
+  aspect?: SkyfieldHoveredAspect | undefined;
+  body?: SkyfieldBodyDetail | undefined;
+  constellation?: SkyfieldConstellationDetail | undefined;
+  star?: SkyfieldHoveredStar | undefined;
+  x: number;
+  y: number;
+}
+
+/** Coordinates updated during interactive panning and zooming. */
+export interface SkyfieldViewPosition {
+  bottomAltitudeDegrees: number;
+  longitudeDegrees: number;
+  verticalFieldOfViewDegrees: number;
+}
+
+/** Interactive drag state, hover target, pointer handlers, and surface ref. */
+export interface UseSkyfieldExplorerResult {
+  dragging: boolean;
+  hovered: SkyfieldHoverTarget | undefined;
+  onPointerCancel: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerLeave: () => void;
+  onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerUp: (event: PointerEvent<HTMLDivElement>) => void;
+  surfaceRef: ReferenceObject<HTMLDivElement | null>;
+}

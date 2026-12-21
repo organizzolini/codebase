@@ -4,11 +4,20 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
+    "@codependix/input": "workspace:*",
+    "@codependix/interface": "workspace:*",
+    "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
+    "@nestjs/config": "catalog:",
+    "@nestjs/core": "catalog:ic-suite",
+    "@nx/devkit": "catalog:",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:"
   },
-  "description": "Graph models, boundary rule definitions, and traversal contracts for the Codependix toolchain",
+  "description": "Boundary rule validation, cycle detection, and the file-import, NestJS module, and Nx project graphs for Codependix",
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -16,6 +25,7 @@
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "exports": {
@@ -23,23 +33,26 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-core#readme",
   "keywords": [
-    "architecture",
     "boundaries",
     "codependix",
-    "contracts",
+    "cycle-detection",
     "dependency-graph",
-    "types"
+    "linting",
+    "typescript"
   ],
   "license": "MIT",
   "main": "src/index.ts",
   "name": "@codependix/core",
+  "peerDependencies": {
+    "typescript": "catalog:"
+  },
   "publishConfig": {
     "access": "public",
     "exports": {
@@ -64,5 +77,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.124"
+  "version": "0.0.134"
 }

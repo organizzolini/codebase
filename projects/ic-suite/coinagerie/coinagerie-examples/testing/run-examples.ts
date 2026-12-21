@@ -13,7 +13,11 @@ import {
   runCoinagerie,
   stageExample,
 } from "./coinagerie.js";
-import { CHECK_FAILURE_EXIT_CODES, EXAMPLE_RUNS } from "./runs.js";
+import {
+  CHECK_FAILURE_EXIT_CODES,
+  CONFIGURATION_FAILURE_EXIT_CODES,
+  EXAMPLE_RUNS,
+} from "./runs.js";
 
 import type { ExampleRun } from "./runs.js";
 
@@ -27,9 +31,9 @@ import type { ExampleRun } from "./runs.js";
  * It also holds the checks that keep the guides complete rather than correct:
  * every example must carry a `README.md` linked from the package guide, must
  * hold a `project/` folder, and must have at least one documented run, and
- * every `check-failures` configuration must be named in `runs.ts`. Each fails
- * on an example added without documenting it, which is the drift no assertion
- * about output would ever notice.
+ * every `check-failures` and `configuration-failures` configuration must be
+ * named in `runs.ts`. Each fails on an example added without documenting it,
+ * which is the drift no assertion about output would ever notice.
  */
 
 // 🔍 Discovery
@@ -52,32 +56,33 @@ function findDocumentationGaps(
   ].filter((problem) => problem !== "");
 }
 
-/** The problems with the `check-failures` table, empty when it matches the disk. */
-function findFailureGaps(): string[] {
-  const onDisk = readCheckFailureNames();
-  const named = Object.keys(CHECK_FAILURE_EXIT_CODES).toSorted();
+/** The problems with a failure example, empty when it matches the disk. */
+function findFailureGaps(
+  exampleName: string,
+  label: string,
+  exitCodes: Record<string, number>,
+): string[] {
+  const onDisk = readFailureNames(exampleName);
+  const named = Object.keys(exitCodes).toSorted();
 
   return [
     ...onDisk
       .filter((name) => !named.includes(name))
       .map(
-        (name) => `check-failures/${name}.config.ts has no expected exit code`,
+        (name) => `${exampleName}/${name}.config.ts has no expected exit code`,
       ),
     ...named
       .filter((name) => !onDisk.includes(name))
-      .map(
-        (name) =>
-          `CHECK_FAILURE_EXIT_CODES names ${name}, which does not exist`,
-      ),
+      .map((name) => `${label} names ${name}, which does not exist`),
   ];
 }
 
 // 🏃 Running
 
-/** The names of the `check-failures` configurations on disk. */
-function readCheckFailureNames(): string[] {
+/** The configuration names on disk for a failure example. */
+function readFailureNames(exampleName: string): string[] {
   return fs
-    .readdirSync(path.join(examplesDirectory, "check-failures", "project"))
+    .readdirSync(path.join(examplesDirectory, exampleName, "project"))
     .filter((entry) => entry.endsWith(".config.ts"))
     .map((entry) => entry.replace(".config.ts", ""))
     .toSorted();
@@ -116,7 +121,16 @@ const gaps = [
   ...listExampleNames(examplesDirectory).flatMap((exampleName) =>
     findDocumentationGaps(exampleName, packageGuide),
   ),
-  ...findFailureGaps(),
+  ...findFailureGaps(
+    "check-failures",
+    "CHECK_FAILURE_EXIT_CODES",
+    CHECK_FAILURE_EXIT_CODES,
+  ),
+  ...findFailureGaps(
+    "configuration-failures",
+    "CONFIGURATION_FAILURE_EXIT_CODES",
+    CONFIGURATION_FAILURE_EXIT_CODES,
+  ),
 ];
 
 for (const gap of gaps) {

@@ -1,13 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   CodeModule,
@@ -31,14 +23,11 @@ import {
 
 import { storedCharacteristics } from "../../../testing/bridge";
 import { CharacteristicsModule } from "../characteristics/characteristics.module";
-import { CorpusService } from "../corpus/corpus.service";
-import { GraphService } from "../graph/graph.service";
 
 import { DrawCommand } from "./draw.command";
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
-import { DrawEnumerationService } from "./modules/enumeration/draw-enumeration.service";
-import { DrawRecordService } from "./modules/enumeration/draw-record.service";
-import { DrawIndexService } from "./modules/index/draw-index.service";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+import { DrawRecordService } from "./modules/draw-record/draw-record.service";
+import { DrawRunService } from "./modules/draw-run/draw-run.service";
 
 import type { Repository } from "typeorm";
 
@@ -70,26 +59,15 @@ describe("drawCommand --code mode", () => {
         DrawCodeService,
         DrawRecordService,
         GeometryService,
-        GraphService,
         TileService,
         SvgService,
         {
-          provide: DrawEnumerationService,
-          useValue: createMock<DrawEnumerationService>(),
-        },
-        {
-          provide: DrawIndexService,
-          useValue: createMock<DrawIndexService>(),
+          provide: DrawRunService,
+          useValue: createMock<DrawRunService>(),
         },
         {
           provide: LoggerService,
           useValue: createMock<LoggerService>(),
-        },
-        {
-          provide: CorpusService,
-          useValue: createMock<CorpusService>({
-            ingest: vi.fn<() => Promise<Meander[]>>().mockResolvedValue([]),
-          }),
         },
       ],
     });

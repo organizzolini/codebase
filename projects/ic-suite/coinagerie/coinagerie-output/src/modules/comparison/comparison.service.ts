@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import type { Comparison } from "./comparison.types";
-import type { Glossary } from "@coinagerie/core";
+import type { Glossary } from "@coinagerie/interface";
 
 /**
  * Compares a glossary with the codebase's vocabulary, and reconciles one to

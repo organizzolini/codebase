@@ -1,25 +1,24 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
-import { FAKE_COMMAND } from "../../../testing/fake-command-line";
+import { spyOnRun } from "../../../testing/run-spies";
 
 import checkExecutor from "./executor";
 
+import type { RunSpies } from "../../../testing/run-spies";
 import type { CheckExecutorContext } from "./executor.types";
+import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 
-const ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../..",
-);
-const OPTIONS = {
-  command: FAKE_COMMAND,
-  projectConfigurationPath: "coinagerie.config.ts",
-};
+vi.mock("node:child_process", async (importOriginal) => {
+  const { mockChildProcess } =
+    await vi.importActual<typeof Testing>("@codebase/testing");
+
+  return mockChildProcess(await importOriginal());
+});
+
+const OPTIONS = { projectConfigurationPath: "coinagerie.config.ts" };
 
 /** A context for the named project, which the workspace knows as `a` and `bad-b`. */
 function contextFor(projectName: string | undefined): CheckExecutorContext {
@@ -29,29 +28,50 @@ function contextFor(projectName: string | undefined): CheckExecutorContext {
       projects: {
         a: { root: "packages/a" },
         "bad-b": { root: "packages/bad-b" },
+        "crash-c": { root: "packages/crash-c" },
       },
     },
-    root: ROOT,
+    root: "/workspace",
   };
 }
 
 describe(checkExecutor, () => {
   let output: CapturedOutput;
+  let spies: RunSpies;
 
   beforeEach(() => {
     vi.clearAllMocks();
     output = captureOutput();
+    spies = spyOnRun();
   });
 
-  it("passes a project the command line passes", async () => {
+  it("passes a project the run passes, asking it about that project alone", async () => {
     expect.hasAssertions();
 
     await expect(
       checkExecutor(OPTIONS, contextFor("a")),
     ).resolves.toStrictEqual({ success: true });
+    expect(spies.batch).toHaveBeenCalledExactlyOnceWith({
+      directories: ["packages/a"],
+      mode: "check",
+      projectConfigurationPath: "coinagerie.config.ts",
+      workspaceRoot: "/workspace",
+    });
   });
 
-  it("fails a project the command line fails, and prints its report", async () => {
+  it("starts no process, and closes the context it opened", async () => {
+    expect.hasAssertions();
+
+    const childProcess = await import("node:child_process");
+
+    await checkExecutor(OPTIONS, contextFor("a"));
+
+    expect(childProcess.spawn).not.toHaveBeenCalled();
+    expect(spies.opened()).toBe(1);
+    expect(spies.closed()).toBe(1);
+  });
+
+  it("fails a project the run fails, and prints its report", async () => {
     expect.hasAssertions();
 
     await expect(
@@ -60,12 +80,44 @@ describe(checkExecutor, () => {
     expect(output.stdout()).toContain("missing: argv");
   });
 
+  it("fails a project whose run threw, closing the context all the same", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      checkExecutor(OPTIONS, contextFor("crash-c")),
+    ).resolves.toStrictEqual({ success: false });
+    expect(output.stdout()).toContain("something broke");
+    expect(spies.closed()).toBe(1);
+  });
+
+  it("fails a project whose run rejected with no error, naming what it rejected with", async () => {
+    expect.hasAssertions();
+
+    spies.batch.mockRejectedValueOnce("plain failure");
+
+    await expect(
+      checkExecutor(OPTIONS, contextFor("a")),
+    ).resolves.toStrictEqual({ success: false });
+    expect(output.stdout()).toContain("plain failure");
+  });
+
   it("writes when asked to", async () => {
     expect.hasAssertions();
 
     await checkExecutor({ ...OPTIONS, write: true }, contextFor("a"));
 
     expect(output.stdout()).toContain("wrote");
+  });
+
+  it("refuses the removed command option", async () => {
+    expect.hasAssertions();
+
+    const legacy = { ...OPTIONS, command: "coinagerie" };
+
+    await expect(checkExecutor(legacy, contextFor("a"))).rejects.toThrow(
+      'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
+    );
+    expect(spies.opened()).toBe(0);
   });
 
   it("refuses to run with no project", async () => {

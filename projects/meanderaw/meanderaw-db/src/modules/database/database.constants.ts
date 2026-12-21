@@ -13,9 +13,6 @@ export const MEANDER_INSERT_CHUNK_SIZE = 500;
 /** Bridge rows per `INSERT`, carried as three arrays. */
 export const CHARACTERISTIC_INSERT_CHUNK_SIZE = 50_000;
 
-/** Rows `patternRows` reads at once: few queries, bounded memory. */
-export const MEANDER_READ_BATCH_SIZE = 5000;
-
 /** A Postgres `bigint` as `number`, which meanders never outgrow. */
 export const BIGINT_NUMBER_TRANSFORMER: ValueTransformer = {
   from: (value: null | string): null | number =>

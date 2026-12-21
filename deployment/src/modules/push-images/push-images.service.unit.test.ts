@@ -19,6 +19,7 @@ import {
   streamedLines,
   TEMPORARY_ROOT,
 } from "../../../testing/mocks";
+import { MainTipService } from "../main-tip/main-tip.service";
 
 import { VALUES_GLOB } from "./push-images.constants";
 import { PushImagesService } from "./push-images.service";
@@ -80,6 +81,10 @@ describe(PushImagesService, () => {
   const inspect = (reference: string): string =>
     `docker buildx imagetools inspect ${reference}`;
 
+  /** The command line that looks for an image's release tag. */
+  const findTag = (reference: string): string =>
+    `git rev-parse --quiet --verify refs/tags/${path.basename(reference).replace(":", "@")}`;
+
   /** The digest the registry gives an image, 64 characters of its own. */
   const digestOf = (reference: string): string =>
     String(Object.values(REFERENCES).indexOf(reference)).repeat(64);
@@ -94,8 +99,12 @@ describe(PushImagesService, () => {
     held?: string[];
     /** Whether the workflow's output and scratch variables are set. */
     inWorkflow?: boolean;
+    /** Whether a newer commit reached `main` during the run. */
+    mainMoved?: boolean;
     /** Exit codes of the streamed pushes, by command line. */
     pushes?: Record<string, number>;
+    /** Image references whose version has its release tag; every one by default. */
+    released?: string[];
     /** Whether the registry reports no digest for an image. */
     withoutDigest?: boolean;
   }
@@ -105,11 +114,14 @@ describe(PushImagesService, () => {
     dryRun,
     held = Object.values(REFERENCES),
     inWorkflow = false,
+    mainMoved = false,
     pushes = {},
+    released = Object.values(REFERENCES),
     withoutDigest = false,
   }: BuildOptions = {}): Promise<PushImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
     vi.stubEnv("RUNNER_TEMP", inWorkflow ? workspace : undefined);
+    vi.stubEnv("GITHUB_ENV", path.join(workspace, "github-env"));
     vi.stubEnv(
       "GITHUB_OUTPUT",
       inWorkflow ? path.join(workspace, "github-output") : undefined,
@@ -118,16 +130,25 @@ describe(PushImagesService, () => {
     const { fake, module } = await buildProcessesTestingModule(
       PushImagesService,
       {
-        providers: [{ provide: ConfigService, useValue: new ConfigService() }],
+        providers: [
+          MainTipService,
+          { provide: ConfigService, useValue: new ConfigService() },
+        ],
       },
     );
 
     runs = scriptCommands(fake, {
+      "git rev-parse FETCH_HEAD": succeeded(mainMoved ? "newer\n" : "base\n"),
+      "git rev-parse HEAD": succeeded("base\n"),
       ...Object.fromEntries(
         Object.values(REFERENCES).flatMap((reference) => [
           [
             inspect(reference),
             held.includes(reference) ? succeeded() : failed(),
+          ],
+          [
+            findTag(reference),
+            released.includes(reference) ? succeeded() : failed(),
           ],
           [
             `${inspect(reference)} --format {{.Manifest.Digest}}`,
@@ -165,7 +186,7 @@ describe(PushImagesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(PushImagesService, {
-      mocks: [ConfigService, ExecutionService],
+      mocks: [ConfigService, ExecutionService, MainTipService],
     });
 
     expect(instance).toBeInstanceOf(PushImagesService);
@@ -268,6 +289,34 @@ describe(PushImagesService, () => {
     expect(read(API_VALUES)).toContain('tag: "0.0.4"');
   });
 
+  it("pushes again an image the registry holds but no release tagged", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      released: [REFERENCES.cli, REFERENCES.web],
+    });
+
+    expect(service.run()).toBe(0);
+    expect(streamedLines(runs)).toStrictEqual([push("caelundas-api")]);
+    expect(read(API_VALUES)).toContain('tag: "0.0.4"');
+  });
+
+  it("steps aside before pushing anything when main has moved", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [],
+      inWorkflow: true,
+      mainMoved: true,
+    });
+
+    expect(service.run()).toBe(0);
+    expect(streamedLines(runs)).toHaveLength(0);
+    expect(read("github-env")).toBe("RELEASE_SUPERSEDED=true\n");
+    expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
+    expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
+  });
+
   it("pushes nothing when the registry holds every image, and says so", async () => {
     expect.hasAssertions();
 
@@ -326,6 +375,7 @@ describe(PushImagesService, () => {
       dryRun: "1",
       held: [REFERENCES.api],
       inWorkflow: true,
+      mainMoved: true,
     });
 
     service.run();

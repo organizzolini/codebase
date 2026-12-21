@@ -2,6 +2,8 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
 
+// 🧬 Entities
+
 /**
  * One row of the `characteristics` catalog: a characteristic the draw run
  * measures, described once. Each draw run rewrites it from the registered

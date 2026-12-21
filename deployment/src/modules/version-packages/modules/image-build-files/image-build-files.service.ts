@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { ExecutionService, requireSuccess } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { ReleaseGroupService } from "../../../release-group/release-group.service";
 
@@ -39,33 +39,36 @@ export class ImageBuildFilesService {
   /** Whether a commit since `tag` touched the shared build files. */
   private buildFilesChangedSince(tag: string): boolean {
     return (
-      requireSuccess(
-        this.execution.execute([
-          "git",
-          "log",
-          "-1",
-          "--format=%H",
-          `${tag}..HEAD`,
-          "--",
-          ...IMAGE_BUILD_PATHS,
-        ]),
-        "git log",
-      ).trim() !== ""
+      this.execution
+        .requireSuccess(
+          this.execution.execute([
+            "git",
+            "log",
+            "-1",
+            "--format=%H",
+            `${tag}..HEAD`,
+            "--",
+            ...IMAGE_BUILD_PATHS,
+          ]),
+          "git log",
+        )
+        .trim() !== ""
     );
   }
 
   /** The highest `<project>@<version>` tag, or none for a project never tagged. */
   private latestTag(project: string): string | undefined {
-    return requireSuccess(
-      this.execution.execute([
-        "git",
-        "tag",
-        "--list",
-        `${project}@*`,
-        "--sort=-v:refname",
-      ]),
-      "git tag --list",
-    )
+    return this.execution
+      .requireSuccess(
+        this.execution.execute([
+          "git",
+          "tag",
+          "--list",
+          `${project}@*`,
+          "--sort=-v:refname",
+        ]),
+        "git tag --list",
+      )
       .split("\n")
       .find((line) => line !== "");
   }

@@ -10,7 +10,7 @@ import { createFixtureTree } from "../testing/fixture-tree";
 
 import { environmentSchema } from "./codometer-cli.constants";
 
-import type { CodometerReport } from "@codometer/core";
+import type { CodometerReport } from "@codometer/interface";
 
 const COMMAND_PATH = path.resolve(import.meta.dirname, "codometer-cli.main.ts");
 

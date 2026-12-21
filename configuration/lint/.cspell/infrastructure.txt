@@ -109,11 +109,13 @@ recordset
 regclass
 regconfig
 regtype
+reltuples
 resolv
 retag
 rhysd
 roaringbitmap
 rolsuper
+ryuk
 schemaname
 SEARCHPATH
 seccomp

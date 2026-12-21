@@ -1,11 +1,11 @@
-import { MalformedGlossaryError } from "@coinagerie/core";
+import { MalformedGlossaryError } from "@coinagerie/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MarkdownService } from "./markdown.service";
 
-import type { Glossary } from "@coinagerie/core";
+import type { Glossary } from "@coinagerie/interface";
 
 const START = "<!-- coinagerie:start -->";
 const END = "<!-- coinagerie:end -->";

@@ -35,7 +35,7 @@ nx run lexico-web:start     # http://localhost:7797
 | `start` | Vite dev server with hot reload, once the API is ready |
 | `stop` | Free port 7797; `nx stop lexico-api` stops this and then the API |
 | `build` | Production SSR bundle |
-| `codegen` | Generate typed GraphQL operations, Zod schemas, and MSW handlers |
+| `codegen` | Generate typed GraphQL operations and Zod schemas |
 | `codegen-watch` | Regenerate GraphQL artifacts as operations or schema change |
 | `preview` | Build, then serve the production build locally |
 | `codometer` | Measure the entry, route, CSS, and server bundles and gate the limit each declares |
@@ -49,7 +49,10 @@ src/
 ├── routes/              # File-based routing (TanStack Router)
 │   ├── __root.tsx       # Root layout and sidebar
 │   ├── index.tsx        # / (redirects to /search)
-│   └── search.tsx       # /search — loader, server function, page
+│   ├── history/route.tsx
+│   ├── library/route.tsx
+│   ├── search/route.tsx # /search — loader, server function, page
+│   └── texts/$slug.tsx  # /texts/$slug — reader page
 ├── routeTree.gen.ts     # Generated route tree, never edited
 ├── components/          # One component and its test per file
 ├── styles/              # Lexico's accent color over the shadcn tokens
@@ -57,7 +60,7 @@ src/
 └── router.tsx           # Router construction
 ```
 
-Routes are defined by file structure: `src/routes/search.tsx` serves `/search`.
+Routes are defined by file structure: `src/routes/search/route.tsx` serves `/search`.
 
 Data access goes through a TanStack Start **server function** — type-safe RPC
 from client to server — defined beside the route that uses it and called from
@@ -66,7 +69,8 @@ for Latin and English matches at once and merges them, best first; set
 `LEXICO_API_URL` to point it somewhere other than `http://localhost:5003/graphql`.
 GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
-types, Zod validators, and MSW mock helpers for tests.
+types and Zod validators. Tests answer GraphQL through a typed `graphql.link`
+in `testing/`.
 
 ## Technology
 
