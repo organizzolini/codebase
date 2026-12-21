@@ -1,7 +1,7 @@
 // Stars are the HYG v4.1 database (CC BY-SA 4.0), stored by caelundas-cli to
 // magnitude 6.5 and declination -45 degrees or north. Keep its license and
-// credit to David Nash and the HYG contributors. The constellation figures are
-// d3-celestial's (BSD-3-Clause, Olaf Frohn).
+// credit to David Nash and the HYG contributors. The constellation figures and
+// borders are d3-celestial's (BSD-3-Clause, Olaf Frohn).
 
 import { Injectable } from "@nestjs/common";
 

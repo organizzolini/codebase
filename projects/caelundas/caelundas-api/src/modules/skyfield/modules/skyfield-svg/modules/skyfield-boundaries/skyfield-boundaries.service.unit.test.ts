@@ -76,14 +76,40 @@ describe(SkyfieldBoundariesService, () => {
       expect(hours.every((hour) => hour >= 23 || hour <= 0.5)).toBe(true);
     });
 
+    it("keeps right ascension within a day when stepping west across 0h", () => {
+      const points = service.interpolatePolyline([
+        [0.5, 10],
+        [23, 10],
+      ]);
+      const hours = points.map(([hour]) => hour);
+
+      expect(hours[0]).toBe(0.5);
+      expect(hours.at(-1)).toBeCloseTo(23);
+      expect(points.length).toBeGreaterThan(3);
+      expect(hours.every((hour) => hour >= 0 && hour < 24)).toBe(true);
+      expect(hours.every((hour) => hour >= 23 || hour <= 0.5)).toBe(true);
+    });
+
     it("keeps a polar east-west border near its declination instead of cutting across the pole", () => {
       const points = service.interpolatePolyline([
         [8.7, 86],
         [14.2, 86],
       ]);
 
+      const hours = points.map(([hour]) => hour);
+
       expect(points.length).toBeGreaterThan(10);
       expect(points.every(([, declination]) => declination === 86)).toBe(true);
+      expect(
+        hours.slice(1, -1).every((hour) => hour > 8.7 && hour < 14.2),
+      ).toBe(true);
+      expect(hours.at(-1)).toBeCloseTo(14.2);
+      expect(
+        hours.every(
+          (hour, index) =>
+            index === 0 || (hour - (hours[index - 1] ?? hour)) * 15 <= 2,
+        ),
+      ).toBe(true);
     });
 
     it("does not repeat the vertex where two edges join", () => {

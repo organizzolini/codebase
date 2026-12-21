@@ -57,7 +57,7 @@ export class SkyfieldBoundariesService {
       const fraction = (index + 1) / steps;
 
       return [
-        (fromHours + deltaHours * fraction) % 24,
+        (((fromHours + deltaHours * fraction) % 24) + 24) % 24,
         fromDegrees + deltaDegrees * fraction,
       ];
     });
