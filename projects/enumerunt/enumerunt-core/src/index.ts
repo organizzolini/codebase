@@ -1,10 +1,10 @@
+// 📤 Exports
 export {
   MEASURES,
   METRICS,
 } from "./modules/catalog/catalog-measures.constants";
 export { CatalogModule } from "./modules/catalog/catalog.module";
 export { CatalogService } from "./modules/catalog/catalog.service";
-// 📤 Exports
 export { FIELDS } from "./modules/catalog/modules/groups/fields.constants";
 export { GROUPS } from "./modules/catalog/modules/groups/groups.constants";
 export { OEIS_SEQUENCES } from "./modules/catalog/modules/tags/oeis.constants";

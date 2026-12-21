@@ -15,7 +15,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**:
 - **ingest**:
 - **numerator**:
-- **oei**:
+- **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerunt links to its tags, groups and fields.
 - **partner**:
 - **perfect**:
 - **primality**:
