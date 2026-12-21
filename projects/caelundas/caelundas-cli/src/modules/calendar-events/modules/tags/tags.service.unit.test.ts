@@ -1,5 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Tag } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -22,5 +22,49 @@ describe(TagsService, () => {
     });
 
     expect(instance).toBeInstanceOf(TagsService);
+  });
+
+  it("syncs rank, icon, and note onto a stored node", async () => {
+    const stored = {
+      icon: "old-icon",
+      id: "asteroid-id",
+      isDefaultGroup: false,
+      isFilterable: true,
+      isGroupable: true,
+      isSelectable: true,
+      isSortable: true,
+      name: "Asteroid",
+      note: "old note",
+      rank: 99,
+      slug: "asteroid",
+    };
+    const root = { ...stored, id: "body-id", name: "Body", slug: "body" };
+    const update = vi.fn();
+    const { instance } = await buildTestingModule(TagsService, {
+      providers: [
+        EphemerisConstantsService,
+        {
+          provide: getRepositoryToken(Tag),
+          useValue: {
+            findDescendantsTree: async () => ({
+              ...root,
+              children: [{ ...stored, children: [] }],
+            }),
+            getRoots: async () => [root],
+          },
+        },
+        TagMetadataService,
+        TagPathsService,
+      ],
+    });
+    const paths = new TagPathsService(new EphemerisConstantsService());
+    const manager = { getRepository: () => ({ update }) };
+
+    await instance.resolve(manager as never, [["Body", "Asteroid"]]);
+
+    expect(update).toHaveBeenCalledWith(
+      "asteroid-id",
+      expect.objectContaining({ rank: paths.tagRank(["Body", "Asteroid"]) }),
+    );
   });
 });

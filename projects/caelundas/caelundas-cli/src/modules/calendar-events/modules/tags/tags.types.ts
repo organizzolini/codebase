@@ -19,7 +19,7 @@ export interface ClassifiedCalendarEvent {
 /** Stored tags by id, parent and slug, and their edges. */
 export interface KnownTags {
   edges: Set<string>;
-  flags: Map<string, TagMenuFlags>;
+  fields: Map<string, TagFields>;
   ids: Map<string, string>;
   slugs: Map<string, string>;
 }
@@ -41,6 +41,9 @@ export interface TagEdgeRow {
 
 /** An element of the signs. */
 export type TagElement = "Air" | "Earth" | "Fire" | "Water";
+
+/** What a stored tag holds that a rerun may update. */
+export type TagFields = TagMenuFlags & TagMetadata & { rank: number };
 
 /**
  * Raw tag strings and the paths each stands for.
