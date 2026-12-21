@@ -3,7 +3,6 @@ import {
   Float,
   InputType,
   Int,
-  ObjectType,
   registerEnumType,
 } from "@nestjs/graphql";
 
@@ -114,71 +113,6 @@ export class GroupingInput {
     description: `Group slugs, outermost first; at most ${GROUPING_MAXIMUM_LEVELS}.`,
   })
   levels!: string[];
-}
-
-/**
- * A metric's value over a heading's items.
- */
-@ObjectType("HeadingMetric")
-export class HeadingMetric {
-  @Field(() => String, { description: "The metric's slug." })
-  slug!: string;
-
-  @Field(() => Float, {
-    description: "Null when the metric is undefined, as a division by zero.",
-    nullable: true,
-  })
-  value?: null | number;
-}
-
-/**
- * One heading of a level: a filter, its name, its note and how many items it holds.
- */
-@ObjectType("Heading")
-export class Heading {
-  @Field(() => Int, { description: "The heading's count of items." })
-  count!: number;
-
-  @Field(() => String, { description: "The filter's slug, as group/filter." })
-  filter!: string;
-
-  @Field(() => [HeadingMetric], {
-    description: "The metrics asked for, over this heading's items.",
-  })
-  metrics: HeadingMetric[] = [];
-
-  @Field(() => String)
-  name!: string;
-
-  @Field(() => String, { nullable: true })
-  note?: null | string;
-}
-
-/**
- * Where a level page sits among the pages of a level.
- */
-@ObjectType("LevelPageInfo")
-export class LevelPageInfo {
-  @Field(() => Int)
-  page!: number;
-
-  @Field(() => Int)
-  size!: number;
-
-  @Field(() => Int, { description: "How many headings the level holds." })
-  total!: number;
-}
-
-/**
- * One page of a level's headings.
- */
-@ObjectType("LevelPage")
-export class LevelPage {
-  @Field(() => [Heading])
-  headings!: Heading[];
-
-  @Field(() => LevelPageInfo)
-  pageInfo!: LevelPageInfo;
 }
 
 /**

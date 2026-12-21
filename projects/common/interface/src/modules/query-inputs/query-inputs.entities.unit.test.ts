@@ -4,24 +4,24 @@ import { describe, expect, it } from "vitest";
 
 import { GraphqlSchemaService } from "../graphql-schema/graphql-schema.service";
 
-import { LevelPage, QueryInput } from "./query-inputs.entities";
+import { QueryInput } from "./query-inputs.entities";
 
-/** Declares one query over the standard inputs and outputs, so NestJS prints them. */
+/** Declares one query over the standard inputs, so NestJS prints them. */
 @Resolver()
-class LevelPageResolver {
-  @Query(() => LevelPage)
-  public levelPage(
+class QueryResolver {
+  @Query(() => String)
+  public run(
     @Args("query", { type: () => QueryInput }) _query: QueryInput,
-  ): LevelPage {
+  ): string {
     throw new Error("Only printed, never run.");
   }
 }
 
-@Module({ providers: [LevelPageResolver] })
+@Module({ providers: [QueryResolver] })
 class QueryInputsTestModule {}
 
 describe("query inputs schema", () => {
-  it("prints every input and output type", async () => {
+  it("prints every input type", async () => {
     expect.hasAssertions();
 
     const sdl = await new GraphqlSchemaService().print(QueryInputsTestModule);
@@ -40,19 +40,6 @@ describe("query inputs schema", () => {
     ]) {
       expect(sdl).toContain(`input ${name} {`);
     }
-    for (const name of [
-      "Heading",
-      "HeadingMetric",
-      "LevelPage",
-      "LevelPageInfo",
-    ]) {
-      expect(sdl).toContain(`type ${name} {`);
-    }
-
     expect(sdl).toContain("enum SortDirection {");
-    expect(sdl).toMatch(/type Heading \{[^}]*metrics: \[HeadingMetric!\]!/s);
-    expect(sdl).toMatch(
-      /type HeadingMetric \{[^}]*slug: String![^}]*value: Float\n/s,
-    );
   });
 });
