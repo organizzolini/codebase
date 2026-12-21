@@ -63,6 +63,10 @@ export class MercurianPhaseService {
   ): DetectedCalendarEvent[] {
     const events: DetectedCalendarEvent[] = [];
     const checks: [boolean, MercurianPhase][] = [
+      [
+        this.phaseCalculationService.isEastwardConjunction(parameters),
+        "superior conjunction",
+      ],
       [this.phaseCalculationService.isEveningRise(parameters), "evening rise"],
       [
         this.phaseCalculationService.isEasternElongation(parameters),
@@ -93,6 +97,10 @@ export class MercurianPhaseService {
   ): DetectedCalendarEvent[] {
     const events: DetectedCalendarEvent[] = [];
     const checks: [boolean, MercurianPhase][] = [
+      [
+        this.phaseCalculationService.isWestwardConjunction(parameters),
+        "inferior conjunction",
+      ],
       [this.phaseCalculationService.isMorningRise(parameters), "morning rise"],
       [
         this.phaseCalculationService.isWesternBrightest(parameters),
