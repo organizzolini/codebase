@@ -43,7 +43,7 @@ vi.mock("../../ephemeris.constants", async (importOriginal) => {
       : {};
   return {
     ...actual,
-    swissEphemerisConstantByNode: {
+    swissEphemerisConstantByCalculatedPoint: {
       "lunar apogee": 22,
       "mean lunar node": 33,
       "south lunar node": 11,
@@ -61,7 +61,7 @@ import { MathService } from "../math/math.service";
 
 import { EphemerisCoordinateService } from "./ephemeris-coordinate.service";
 
-import type { Node } from "../../ephemeris.types";
+import type { CalculatedPoint } from "../../ephemeris.types";
 
 const JULIAN_DAY_J2000 = 2_451_545;
 
@@ -133,7 +133,7 @@ describe(EphemerisCoordinateService, () => {
 
   it("throws when a node has no Swiss Ephemeris constant", () => {
     expect(() =>
-      service.computeNodeBodyMinutes({
+      service.computeCalculatedPointBodyMinutes({
         body: "north lunar node",
         end: moment.utc("2024-03-21T00:00:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),
@@ -151,7 +151,7 @@ describe(EphemerisCoordinateService, () => {
     } as never);
 
     expect(() =>
-      service.computeNodeBodyMinutes({
+      service.computeCalculatedPointBodyMinutes({
         body: "south lunar node",
         end: moment.utc("2024-03-21T00:00:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),
@@ -167,7 +167,7 @@ describe(EphemerisCoordinateService, () => {
     } as never);
 
     expect(() =>
-      service.computeNodeBodyMinutes({
+      service.computeCalculatedPointBodyMinutes({
         body: "south lunar node",
         end: moment.utc("2024-03-21T00:00:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),
@@ -175,11 +175,11 @@ describe(EphemerisCoordinateService, () => {
     ).toThrow("calc failed for south lunar node: calc failed");
   });
 
-  describe("computeNodeBodyMinutes", () => {
+  describe("computeCalculatedPointBodyMinutes", () => {
     const instant = moment.utc("2024-03-21T00:00:00.000Z");
 
     it("reads the lunar perigee from the osculating perihelion", () => {
-      const result = service.computeNodeBodyMinutes({
+      const result = service.computeCalculatedPointBodyMinutes({
         body: "lunar perigee",
         end: instant,
         start: instant,
@@ -199,7 +199,7 @@ describe(EphemerisCoordinateService, () => {
       });
 
       expect(() =>
-        service.computeNodeBodyMinutes({
+        service.computeCalculatedPointBodyMinutes({
           body: "lunar perigee",
           end: instant,
           start: instant,
@@ -208,7 +208,7 @@ describe(EphemerisCoordinateService, () => {
     });
 
     it("offsets the south lunar node by 180 degrees", () => {
-      const result = service.computeNodeBodyMinutes({
+      const result = service.computeCalculatedPointBodyMinutes({
         body: "south lunar node",
         end: instant,
         start: instant,
@@ -218,7 +218,7 @@ describe(EphemerisCoordinateService, () => {
     });
 
     it("leaves other nodes at their computed longitude", () => {
-      const result = service.computeNodeBodyMinutes({
+      const result = service.computeCalculatedPointBodyMinutes({
         body: "lunar apogee",
         end: instant,
         start: instant,
@@ -279,7 +279,7 @@ describe(EphemerisCoordinateService, () => {
     let julianDayUniversalTime = 2_470_000.5;
 
     const coordinateOf = (
-      body: Node,
+      body: CalculatedPoint,
     ): { latitude: number; longitude: number } => {
       const instant = moment.utc("2030-01-01T00:00:00.000Z");
       julianDayUniversalTime += 1;
@@ -292,7 +292,7 @@ describe(EphemerisCoordinateService, () => {
         error: "",
         flag: 0,
       });
-      const result = orbitalService.computeNodeBodyMinutes({
+      const result = orbitalService.computeCalculatedPointBodyMinutes({
         body,
         end: instant,
         start: instant,
@@ -372,7 +372,7 @@ describe(EphemerisCoordinateService, () => {
       const instant = moment.utc("2030-01-01T00:00:00.000Z");
 
       expect(() =>
-        orbitalService.computeNodeBodyMinutes({
+        orbitalService.computeCalculatedPointBodyMinutes({
           body: "venus north node",
           end: instant,
           start: instant,
@@ -387,7 +387,7 @@ describe(EphemerisCoordinateService, () => {
         flag: constants.SEFLG_MOSEPH | constants.SEFLG_SPEED,
       } as never);
       const instant = moment.utc("2030-01-01T00:00:00.000Z");
-      const result = orbitalService.computeNodeBodyMinutes({
+      const result = orbitalService.computeCalculatedPointBodyMinutes({
         body: "mean lunar node",
         end: instant,
         start: instant,
@@ -403,7 +403,7 @@ describe(EphemerisCoordinateService, () => {
     let deepSkyService: EphemerisCoordinateService;
 
     const coordinateAt = (
-      body: Node,
+      body: CalculatedPoint,
       julianDayEphemerisTime: number,
     ): { latitude: number; longitude: number } => {
       const instant = moment.utc("2030-01-01T00:00:00.000Z");
@@ -411,7 +411,7 @@ describe(EphemerisCoordinateService, () => {
         julianDayEphemerisTime,
         julianDayUniversalTime: julianDayEphemerisTime,
       });
-      const result = deepSkyService.computeNodeBodyMinutes({
+      const result = deepSkyService.computeCalculatedPointBodyMinutes({
         body,
         end: instant,
         start: instant,

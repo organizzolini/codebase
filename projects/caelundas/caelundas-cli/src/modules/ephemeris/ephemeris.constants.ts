@@ -19,12 +19,12 @@ import type {
   Asteroid,
   AzimuthElevationEphemerisBody,
   Body,
+  CalculatedPoint,
   DeepSkyPoint,
   DeepSkyPosition,
   DistanceEphemerisBody,
   EphemerisNeeds,
   IlluminationEphemerisBody,
-  Node,
   OrbitalPointKind,
   OrbitalPointSource,
   Planet,
@@ -282,7 +282,9 @@ export const swissEphemerisConstantByAsteroid: Record<Asteroid, number> = {
 };
 
 /** Each lunar point `calc` reports, by its Swiss Ephemeris id. */
-export const swissEphemerisConstantByNode: Partial<Record<Node, number>> = {
+export const swissEphemerisConstantByCalculatedPoint: Partial<
+  Record<CalculatedPoint, number>
+> = {
   "interpolated lunar apogee": constants.SE_INTP_APOG,
   "interpolated lunar perigee": constants.SE_INTP_PERG,
   "lunar apogee": constants.SE_OSCU_APOG,
@@ -292,11 +294,12 @@ export const swissEphemerisConstantByNode: Partial<Record<Node, number>> = {
 };
 
 /** Lunar points computed analytically, so the data files are not required. */
-export const analyticalLunarPoints: ReadonlySet<string> = new Set<Node>([
-  "interpolated lunar apogee",
-  "interpolated lunar perigee",
-  "mean lunar node",
-]);
+export const analyticalLunarPoints: ReadonlySet<string> =
+  new Set<CalculatedPoint>([
+    "interpolated lunar apogee",
+    "interpolated lunar perigee",
+    "mean lunar node",
+  ]);
 
 /** Which element of `nod_aps_ut`'s answer each orbital point kind reads. */
 const elementByOrbitalPointKind: Record<
@@ -311,22 +314,23 @@ const elementByOrbitalPointKind: Record<
 };
 
 /** The Earth's apsides, read geocentrically from the Sun's osculating orbit. */
-const earthOrbitalPoints: Partial<Record<Node, OrbitalPointSource>> = {
-  "earth aphelion": {
-    element: "aphelion",
-    method: OSCULATING_ORBITAL_ELEMENTS_FLAG,
-    planet: constants.SE_SUN,
-  },
-  "earth perihelion": {
-    element: "perihelion",
-    method: OSCULATING_ORBITAL_ELEMENTS_FLAG,
-    planet: constants.SE_SUN,
-  },
-};
+const earthOrbitalPoints: Partial<Record<CalculatedPoint, OrbitalPointSource>> =
+  {
+    "earth aphelion": {
+      element: "aphelion",
+      method: OSCULATING_ORBITAL_ELEMENTS_FLAG,
+      planet: constants.SE_SUN,
+    },
+    "earth perihelion": {
+      element: "perihelion",
+      method: OSCULATING_ORBITAL_ELEMENTS_FLAG,
+      planet: constants.SE_SUN,
+    },
+  };
 
 /** How `nod_aps_ut` reports each orbital point. */
-export const orbitalPointSourceByNode: Partial<
-  Record<Node, OrbitalPointSource>
+export const orbitalPointSourceByCalculatedPoint: Partial<
+  Record<CalculatedPoint, OrbitalPointSource>
 > = {
   ...earthOrbitalPoints,
   ...Object.fromEntries(

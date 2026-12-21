@@ -39,18 +39,22 @@ describe(TagsService, () => {
       slug: "asteroid",
     };
     const root = { ...stored, id: "body-id", name: "Body", slug: "body" };
-    const update = vi.fn();
+    const update = vi.fn<(id: string, fields: object) => void>();
     const { instance } = await buildTestingModule(TagsService, {
       providers: [
         EphemerisConstantsService,
         {
           provide: getRepositoryToken(Tag),
           useValue: {
-            findDescendantsTree: async () => ({
-              ...root,
-              children: [{ ...stored, children: [] }],
-            }),
-            getRoots: async () => [root],
+            findDescendantsTree: vi
+              .fn<() => Promise<object>>()
+              .mockResolvedValue({
+                ...root,
+                children: [{ ...stored, children: [] }],
+              }),
+            getRoots: vi
+              .fn<() => Promise<object[]>>()
+              .mockResolvedValue([root]),
           },
         },
         TagMetadataService,

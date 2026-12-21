@@ -73,8 +73,8 @@ export class EphemerisService {
   }): CoordinateEphemeris {
     const { body, end, start } = args;
 
-    if (this.getConstantsService().isNode(body)) {
-      return this.getCoordinateService().computeNodeBodyMinutes({
+    if (this.getConstantsService().isCalculatedPoint(body)) {
+      return this.getCoordinateService().computeCalculatedPointBodyMinutes({
         body,
         end,
         start,

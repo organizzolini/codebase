@@ -118,7 +118,7 @@ export const symbolByDeepSkyPoint = {
 } as const;
 
 /** Maps every calculated point beyond Lilith to its symbol. */
-export const symbolByNode = {
+export const symbolByCalculatedPoint = {
   "earth aphelion": "🌍❄️",
   "earth perihelion": "🌍🔥",
   "interpolated lunar apogee": "◕",
@@ -136,7 +136,7 @@ export const symbolByNode = {
 export const symbolByBody = {
   ...symbolByPlanet,
   ...symbolByAsteroid,
-  ...symbolByNode,
+  ...symbolByCalculatedPoint,
 } as const;
 
 /** Maps lunar phases to their emoji. */
@@ -155,12 +155,12 @@ export const symbolByLunarPhase = {
 export const signs = typedObjectKeys(symbolBySign);
 
 /**
- * Array of lunar node names.
- * Includes ascending/descending nodes and apogee/perigee points.
+ * Array of calculated point names.
+ * Includes nodes, apsides, foci, and deep-sky points.
  */
-export const nodes = typedObjectKeys(symbolByNode);
+export const calculatedPoints = typedObjectKeys(symbolByCalculatedPoint);
 
-/** All tracked celestial bodies: planets, asteroids, comets, and nodes. */
+/** All tracked celestial bodies: planets, asteroids, comets, and calculated points. */
 export const bodies = typedObjectKeys(symbolByBody);
 
 /**

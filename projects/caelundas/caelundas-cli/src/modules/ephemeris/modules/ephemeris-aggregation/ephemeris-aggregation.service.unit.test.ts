@@ -76,10 +76,12 @@ describe(EphemerisAggregationService, () => {
     vi.mocked(constantsService.isHorizonBody).mockImplementation(
       (body: string) => body === "sun" || body === "moon",
     );
-    vi.mocked(constantsService.isNode).mockImplementation(
+    vi.mocked(constantsService.isCalculatedPoint).mockImplementation(
       (body: string) => body.includes("node") || body === "lunar perigee",
     );
-    vi.mocked(coordinateService.computeNodeBodyMinutes).mockReturnValue({
+    vi.mocked(
+      coordinateService.computeCalculatedPointBodyMinutes,
+    ).mockReturnValue({
       "2024-03-21T00:00:00.000Z": { latitude: 0, longitude: 45 },
     });
     vi.mocked(coordinateService.getBodyCoordinatesWithDistance).mockReturnValue(
@@ -173,7 +175,9 @@ describe(EphemerisAggregationService, () => {
       });
 
       expect(allEntries.coordinateEntries).toHaveLength(1);
-      expect(coordinateService.computeNodeBodyMinutes).toHaveBeenCalledWith({
+      expect(
+        coordinateService.computeCalculatedPointBodyMinutes,
+      ).toHaveBeenCalledWith({
         body: "north lunar node",
         end: moment.utc("2024-03-21T00:01:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),

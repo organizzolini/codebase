@@ -10,6 +10,7 @@ import type {
   AzimuthElevationEphemeris,
   AzimuthElevationEphemerisBody,
   Body,
+  CalculatedPoint,
   CoordinateEphemeris,
   DistanceEphemeris,
   DistanceEphemerisBody,
@@ -18,8 +19,7 @@ import type {
   EphemerisFeatureSets,
   IlluminationEphemeris,
   IlluminationEphemerisBody,
-  Node,
-  NonNodeBodyMinuteProcessingArguments,
+  NonCalculatedPointBodyMinuteProcessingArguments,
 } from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
 
@@ -49,8 +49,8 @@ export class EphemerisAggregationService {
    * Computes minute-by-minute ephemeris for a single non-node body.
    * Performs single-pass aggregation of coordinate, azimuth, and illumination data.
    */
-  private computeNonNodeBodyMinutes(args: {
-    body: Exclude<Body, Node>;
+  private computeNonCalculatedPointBodyMinutes(args: {
+    body: Exclude<Body, CalculatedPoint>;
     end: Moment;
     needsAzimuth: boolean;
     needsDistance: boolean;
@@ -78,7 +78,7 @@ export class EphemerisAggregationService {
       illuminationEphemeris: {},
     };
     for (const date of this.time.generateMinutes(start, end)) {
-      this.processNonNodeBodyMinute({
+      this.processNonCalculatedPointBodyMinute({
         accumulators,
         body,
         date,
@@ -97,8 +97,8 @@ export class EphemerisAggregationService {
    * Processes a single minute of non-node body data.
    * Computes coordinates, distance, azimuth/elevation, and illumination as requested.
    */
-  private processNonNodeBodyMinute(
-    args: NonNodeBodyMinuteProcessingArguments,
+  private processNonCalculatedPointBodyMinute(
+    args: NonCalculatedPointBodyMinuteProcessingArguments,
   ): void {
     const {
       accumulators,
@@ -169,10 +169,10 @@ export class EphemerisAggregationService {
       observerLongitude,
       start,
     } = args;
-    if (this.constant.isNode(body)) {
+    if (this.constant.isCalculatedPoint(body)) {
       allEntries.coordinateEntries.push([
         body,
-        this.coordinate.computeNodeBodyMinutes({ body, end, start }),
+        this.coordinate.computeCalculatedPointBodyMinutes({ body, end, start }),
       ]);
       return;
     }
@@ -181,7 +181,7 @@ export class EphemerisAggregationService {
     const needsDistance = featureSets.distanceSet.has(body);
     const swissEphemerisConstant =
       this.constant.getSwissEphemerisConstantForBody(body);
-    const result = this.computeNonNodeBodyMinutes({
+    const result = this.computeNonCalculatedPointBodyMinutes({
       body,
       end,
       needsAzimuth,

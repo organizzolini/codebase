@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 
 import { Tag } from "@codebase/caelundas-db";
 
+import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { TagPathsService } from "../tag-paths/tag-paths.service";
 
 import { TagMetadataService } from "./modules/tag-metadata/tag-metadata.service";
@@ -220,9 +221,7 @@ export class TagsService {
 
     if (
       stored === undefined ||
-      (Object.keys(wanted) as (keyof typeof wanted)[]).some(
-        (field) => stored[field] !== wanted[field],
-      )
+      typedObjectKeys(wanted).some((field) => stored[field] !== wanted[field])
     ) {
       await manager.getRepository(Tag).update(node.id, wanted);
       known.fields.set(node.id, wanted);

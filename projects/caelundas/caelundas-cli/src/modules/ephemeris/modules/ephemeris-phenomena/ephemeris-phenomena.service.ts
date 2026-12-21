@@ -5,7 +5,11 @@ import { SWISS_EPHEMERIS_FLAGS } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
 
-import type { Body, IlluminationEphemeris, Node } from "../../ephemeris.types";
+import type {
+  Body,
+  CalculatedPoint,
+  IlluminationEphemeris,
+} from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -42,7 +46,7 @@ export class EphemerisPhenomenaService {
    * for requested bodies; throws when pheno_ut fails for a non-Sun body.
    */
   public computeIlluminationForBody(args: {
-    body: Exclude<Body, Node>;
+    body: Exclude<Body, CalculatedPoint>;
     end: Moment;
     start: Moment;
   }): IlluminationEphemeris {
@@ -80,7 +84,7 @@ export class EphemerisPhenomenaService {
    * moment, storing them when requested; throws when pheno_ut fails.
    */
   public computePhenoForBodyMinute(args: {
-    body: Exclude<Body, Node>;
+    body: Exclude<Body, CalculatedPoint>;
     illuminationEphemeris: IlluminationEphemeris;
     julianDayUniversalTime: number;
     needsIllumination: boolean;
@@ -117,7 +121,7 @@ export class EphemerisPhenomenaService {
    * The Sun is fixed at 100% and never calls pheno_ut.
    */
   public computePhenoForMinute(args: {
-    body: Exclude<Body, Node>;
+    body: Exclude<Body, CalculatedPoint>;
     illuminationEphemeris: IlluminationEphemeris;
     julianDayUniversalTime: number;
     needsIllumination: boolean;

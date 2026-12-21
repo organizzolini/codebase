@@ -59,16 +59,16 @@ describe(EphemerisConstantsService, () => {
     });
   });
 
-  describe("isNode", () => {
-    it("returns true for node bodies", () => {
-      expect(service.isNode("north lunar node")).toBe(true);
-      expect(service.isNode("south lunar node")).toBe(true);
-      expect(service.isNode("lunar perigee")).toBe(true);
+  describe("isCalculatedPoint", () => {
+    it("returns true for calculated points", () => {
+      expect(service.isCalculatedPoint("north lunar node")).toBe(true);
+      expect(service.isCalculatedPoint("south lunar node")).toBe(true);
+      expect(service.isCalculatedPoint("lunar perigee")).toBe(true);
     });
 
-    it("returns false for non-node bodies", () => {
-      expect(service.isNode("sun")).toBe(false);
-      expect(service.isNode("moon")).toBe(false);
+    it("returns false for other bodies", () => {
+      expect(service.isCalculatedPoint("sun")).toBe(false);
+      expect(service.isCalculatedPoint("moon")).toBe(false);
     });
   });
 
@@ -253,11 +253,11 @@ describe(EphemerisConstantsService, () => {
   describe("calculated points", () => {
     const nodeCount = 61;
 
-    it("tracks 91 bodies, 61 of them nodes", () => {
+    it("tracks 91 bodies, 61 of them calculated points", () => {
       expect(bodies).toHaveLength(91);
-      expect(bodies.filter((body) => service.isNode(body))).toHaveLength(
-        nodeCount,
-      );
+      expect(
+        bodies.filter((body) => service.isCalculatedPoint(body)),
+      ).toHaveLength(nodeCount);
     });
 
     it.each([
@@ -267,9 +267,9 @@ describe(EphemerisConstantsService, () => {
       "pluto second focus",
       "galactic center",
       "crab nebula",
-    ])("treats %s as a node body", (body) => {
+    ])("treats %s as a calculated point", (body) => {
       expect(service.isBody(body)).toBe(true);
-      expect(service.isNode(body)).toBe(true);
+      expect(service.isCalculatedPoint(body)).toBe(true);
     });
   });
 });

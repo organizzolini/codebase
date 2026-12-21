@@ -1,10 +1,10 @@
 import type {
   symbolByAsteroid,
   symbolByBody,
+  symbolByCalculatedPoint,
   symbolByDecan,
   symbolByDeepSkyPoint,
   symbolByLunarPhase,
-  symbolByNode,
   symbolByOrbitalPointKind,
   symbolByPlanet,
   symbolBySign,
@@ -33,6 +33,9 @@ export type AzimuthElevationEphemerisBody = Extract<Body, "moon" | "sun">;
  */
 export type Body = keyof typeof symbolByBody;
 
+/** Calculated points beyond Lilith: lunar, Earth and planetary orbital, deep-sky. */
+export type CalculatedPoint = keyof typeof symbolByCalculatedPoint;
+
 /** Ecliptic longitude and latitude in degrees, by ISO timestamp. */
 export type CoordinateEphemeris = Record<
   string,
@@ -40,7 +43,7 @@ export type CoordinateEphemeris = Record<
 >;
 
 /**
- * Bodies with coordinate ephemerides: planets, asteroids, comets, nodes.
+ * Bodies with coordinate ephemerides: planets, asteroids, comets, calculated points.
  */
 export type CoordinateEphemerisBody = Body;
 
@@ -181,15 +184,12 @@ export type Longitude = number;
 /** Eight Moon phases, new (0°) through full (180°) and back. */
 export type LunarPhase = keyof typeof symbolByLunarPhase;
 
-/** Calculated points beyond Lilith: lunar, Earth and planetary orbital, deep-sky. */
-export type Node = keyof typeof symbolByNode;
-
 /**
  * Arguments for minute-level coordinate and feature computations.
  */
-export interface NonNodeBodyMinuteProcessingArguments {
+export interface NonCalculatedPointBodyMinuteProcessingArguments {
   readonly accumulators: EphemerisAccumulators;
-  readonly body: Exclude<Body, Node>;
+  readonly body: Exclude<Body, CalculatedPoint>;
   readonly date: Moment;
   readonly needsAzimuth: boolean;
   readonly needsDistance: boolean;
@@ -227,7 +227,7 @@ export type Sign = keyof typeof symbolBySign;
 
 /** Swiss Ephemeris call being computed, named in errors. */
 export interface SwissEphemerisSubject {
-  /** The body or node the call was for. */
+  /** The body or calculated point the call was for. */
   body: string;
   /** The Swiss Ephemeris function that was called. */
   tool: string;

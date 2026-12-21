@@ -119,6 +119,17 @@ describe(EphemerisService, () => {
               ) => { latitude: number; longitude: number }
             >()
             .mockReturnValue({ latitude: -1.2, longitude: 120.5 }),
+          computeCalculatedPointBodyMinutes: vi
+            .fn<
+              (args: {
+                body: string;
+                end: Moment;
+                start: Moment;
+              }) => CoordinateEphemeris
+            >()
+            .mockReturnValue({
+              "2024-03-21T00:00:00.000Z": { latitude: 0, longitude: 45 },
+            }),
           computeDistanceForBody: vi
             .fn<
               (args: {
@@ -133,23 +144,12 @@ describe(EphemerisService, () => {
                 distanceSpeed: 0,
               },
             }),
-          computeNodeBodyMinutes: vi
-            .fn<
-              (args: {
-                body: string;
-                end: Moment;
-                start: Moment;
-              }) => CoordinateEphemeris
-            >()
-            .mockReturnValue({
-              "2024-03-21T00:00:00.000Z": { latitude: 0, longitude: 45 },
-            }),
         }),
       },
       {
         provide: EphemerisConstantsService,
         useValue: createMock<EphemerisConstantsService>({
-          isNode: vi.fn<(body: string) => boolean>(
+          isCalculatedPoint: vi.fn<(body: string) => boolean>(
             (body: string) => body.includes("node") || body === "lunar perigee",
           ),
         }),
@@ -547,7 +547,7 @@ describe(EphemerisService, () => {
       });
 
       expect(
-        ephemerisCoordinateService.computeNodeBodyMinutes,
+        ephemerisCoordinateService.computeCalculatedPointBodyMinutes,
       ).toHaveBeenCalledWith({
         body: "north lunar node",
         end: moment.utc("2024-03-21T00:01:00.000Z"),

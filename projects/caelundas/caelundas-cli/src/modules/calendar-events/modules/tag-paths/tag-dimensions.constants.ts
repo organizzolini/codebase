@@ -12,8 +12,8 @@ import {
 import type {
   Asteroid,
   Body,
+  CalculatedPoint,
   DeepSkyPoint,
-  Node,
   OrbitalPointKind,
   Sign,
 } from "../../../ephemeris/ephemeris.types";
@@ -245,7 +245,10 @@ export const POINT_SUBGROUP_METADATA: Record<
 };
 
 /** Where each point sits beneath Body / Point: its subgroup, in rank order. */
-export const POINT_SUBGROUP_BY_POINT: Record<"lilith" | Node, PointSubgroup> = {
+export const POINT_SUBGROUP_BY_POINT: Record<
+  "lilith" | CalculatedPoint,
+  PointSubgroup
+> = {
   "earth aphelion": "Solar Apsis",
   "earth perihelion": "Solar Apsis",
   "interpolated lunar apogee": "Lunar",

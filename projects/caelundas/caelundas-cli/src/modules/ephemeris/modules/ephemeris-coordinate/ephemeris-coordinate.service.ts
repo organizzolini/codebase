@@ -6,10 +6,10 @@ import {
   JULIAN_DAY_J2000,
   OBLIQUITY_J2000_DEGREES,
   OBSERVER_ELEVATION_METERS,
-  orbitalPointSourceByNode,
+  orbitalPointSourceByCalculatedPoint,
   OSCULATING_ORBITAL_ELEMENTS_FLAG,
   SWISS_EPHEMERIS_FLAGS,
-  swissEphemerisConstantByNode,
+  swissEphemerisConstantByCalculatedPoint,
   TOPOCENTRIC_EPHEMERIS_FLAGS,
 } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
@@ -23,17 +23,17 @@ import { MathService } from "../math/math.service";
 
 import type {
   Body,
+  CalculatedPoint,
   CoordinateEphemeris,
   DeepSkyPoint,
   DistanceEphemeris,
-  Node,
   OrbitalPointElements,
   OrbitalPointSource,
 } from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
 
 /**
- * Body and node coordinate computation for equatorial and ecliptic coordinates.
+ * Body and calculated point coordinate computation for equatorial and ecliptic coordinates.
  */
 @Injectable()
 export class EphemerisCoordinateService {
@@ -64,7 +64,7 @@ export class EphemerisCoordinateService {
    * Computes body ecliptic coordinates (longitude, latitude, distance) with the given flags.
    */
   private computeBodyCoordinates(
-    body: Exclude<Body, Node>,
+    body: Exclude<Body, CalculatedPoint>,
     julianDayEphemerisTime: number,
     flags: number = SWISS_EPHEMERIS_FLAGS,
   ): {
@@ -86,6 +86,35 @@ export class EphemerisCoordinateService {
       latitude: result.data[1],
       longitude: result.data[0],
     };
+  }
+
+  /**
+   * Computes a calculated point coordinate (a node, apsis, focus, or fixed point).
+   * Dispatches to the appropriate computation based on point.
+   */
+  private computeCalculatedPointCoordinate(
+    point: CalculatedPoint,
+    julianDayEphemerisTime: number,
+    julianDayUniversalTime: number,
+  ): { latitude: number; longitude: number } {
+    if (point === "lunar perigee") {
+      return this.computeLunarPerigeeCoordinate(julianDayUniversalTime);
+    }
+    if (this.isDeepSkyPoint(point)) {
+      return this.computeDeepSkyCoordinate(point, julianDayEphemerisTime);
+    }
+    const source = orbitalPointSourceByCalculatedPoint[point];
+    if (source !== undefined) {
+      return this.computeOrbitalPointCoordinate(
+        point,
+        source,
+        julianDayUniversalTime,
+      );
+    }
+    return this.computeRegularCalculatedPointCoordinate(
+      point,
+      julianDayEphemerisTime,
+    );
   }
 
   /**
@@ -160,37 +189,11 @@ export class EphemerisCoordinateService {
   }
 
   /**
-   * Computes node coordinate (lunar node or perigee).
-   * Dispatches to the appropriate computation based on node type.
-   */
-  private computeNodeCoordinate(
-    node: Node,
-    julianDayEphemerisTime: number,
-    julianDayUniversalTime: number,
-  ): { latitude: number; longitude: number } {
-    if (node === "lunar perigee") {
-      return this.computeLunarPerigeeCoordinate(julianDayUniversalTime);
-    }
-    if (this.isDeepSkyPoint(node)) {
-      return this.computeDeepSkyCoordinate(node, julianDayEphemerisTime);
-    }
-    const source = orbitalPointSourceByNode[node];
-    if (source !== undefined) {
-      return this.computeOrbitalPointCoordinate(
-        node,
-        source,
-        julianDayUniversalTime,
-      );
-    }
-    return this.computeRegularNodeCoordinate(node, julianDayEphemerisTime);
-  }
-
-  /**
    * An orbital point's geocentric position, from the element its source names
    * in the planet's `nod_aps_ut` answer, which the planet's points share.
    */
   private computeOrbitalPointCoordinate(
-    node: Node,
+    point: CalculatedPoint,
     source: OrbitalPointSource,
     julianDayUniversalTime: number,
   ): { latitude: number; longitude: number } {
@@ -207,7 +210,7 @@ export class EphemerisCoordinateService {
         source.method,
       );
       if (result.flag < 0) {
-        throw new Error(`nod_aps_ut failed for ${node}: ${result.error}`);
+        throw new Error(`nod_aps_ut failed for ${point}: ${result.error}`);
       }
       answer = {
         aphelion: result.data.aphelion,
@@ -226,17 +229,18 @@ export class EphemerisCoordinateService {
   }
 
   /**
-   * Computes regular lunar/solar node ecliptic coordinates.
+   * Computes regular lunar node ecliptic coordinates.
    * Adjusts south lunar node longitude by 180°.
    */
-  private computeRegularNodeCoordinate(
-    node: Node,
+  private computeRegularCalculatedPointCoordinate(
+    point: CalculatedPoint,
     julianDayEphemerisTime: number,
   ): { latitude: number; longitude: number } {
-    const swissEphemerisConstant = swissEphemerisConstantByNode[node];
+    const swissEphemerisConstant =
+      swissEphemerisConstantByCalculatedPoint[point];
     if (swissEphemerisConstant === undefined) {
       throw new Error(
-        `No Swiss Ephemeris constant configured for node: ${node}`,
+        `No Swiss Ephemeris constant configured for node: ${point}`,
       );
     }
     const result = calc(
@@ -245,19 +249,19 @@ export class EphemerisCoordinateService {
       SWISS_EPHEMERIS_FLAGS,
     );
     this.ephemerisConstantsService.assertSwissEphemerisResult(result, {
-      body: node,
+      body: point,
       tool: "calc",
     });
     const longitude =
-      node === "south lunar node"
+      point === "south lunar node"
         ? this.mathService.normalizeDegrees(result.data[0] + 180)
         : this.mathService.normalizeDegrees(result.data[0]);
     return { latitude: 0, longitude };
   }
 
-  /** Whether the node is a deep-sky point, a fixed place in the sky. */
-  private isDeepSkyPoint(node: Node): node is DeepSkyPoint {
-    return Object.hasOwn(deepSkyPositionByPoint, node);
+  /** Whether the point is a deep-sky point, a fixed place in the sky. */
+  private isDeepSkyPoint(point: CalculatedPoint): point is DeepSkyPoint {
+    return Object.hasOwn(deepSkyPositionByPoint, point);
   }
 
   // 🌎 Public Methods
@@ -267,7 +271,7 @@ export class EphemerisCoordinateService {
    * Returns latitude and longitude in ecliptic coordinates.
    */
   public computeBodyCoordinate(
-    body: Exclude<Body, Node>,
+    body: Exclude<Body, CalculatedPoint>,
     julianDayEphemerisTime: number,
   ): { latitude: number; longitude: number } {
     const coords = this.getBodyCoordinatesWithDistance(
@@ -278,11 +282,35 @@ export class EphemerisCoordinateService {
   }
 
   /**
+   * Computes minute-by-minute coordinates for a calculated point.
+   * Returns latitude and longitude in ecliptic coordinates.
+   */
+  public computeCalculatedPointBodyMinutes(args: {
+    body: CalculatedPoint;
+    end: Moment;
+    start: Moment;
+  }): CoordinateEphemeris {
+    const { body, end, start } = args;
+    const coordinateEphemeris: CoordinateEphemeris = {};
+    for (const date of this.time.generateMinutes(start, end)) {
+      const { julianDayEphemerisTime, julianDayUniversalTime } =
+        this.time.dateToJulianDays(date);
+      const coord = this.computeCalculatedPointCoordinate(
+        body,
+        julianDayEphemerisTime,
+        julianDayUniversalTime,
+      );
+      coordinateEphemeris[date.toISOString()] = coord;
+    }
+    return coordinateEphemeris;
+  }
+
+  /**
    * Geocentric distance for a body per minute, in AU from calc() data[2]; throws
    * when calc fails.
    */
   public computeDistanceForBody(args: {
-    body: Exclude<Body, Node>;
+    body: Exclude<Body, CalculatedPoint>;
     end: Moment;
     start: Moment;
   }): DistanceEphemeris {
@@ -302,35 +330,11 @@ export class EphemerisCoordinateService {
   }
 
   /**
-   * Computes minute-by-minute coordinates for a node (lunar/solar nodes and lunar perigee).
-   * Returns latitude (always 0 for nodes) and longitude in ecliptic coordinates.
-   */
-  public computeNodeBodyMinutes(args: {
-    body: Node;
-    end: Moment;
-    start: Moment;
-  }): CoordinateEphemeris {
-    const { body, end, start } = args;
-    const coordinateEphemeris: CoordinateEphemeris = {};
-    for (const date of this.time.generateMinutes(start, end)) {
-      const { julianDayEphemerisTime, julianDayUniversalTime } =
-        this.time.dateToJulianDays(date);
-      const coord = this.computeNodeCoordinate(
-        body,
-        julianDayEphemerisTime,
-        julianDayUniversalTime,
-      );
-      coordinateEphemeris[date.toISOString()] = coord;
-    }
-    return coordinateEphemeris;
-  }
-
-  /**
    * Computes body ecliptic coordinates (longitude, latitude, distance).
    * Used internally by horizon and aggregation services.
    */
   public getBodyCoordinatesWithDistance(
-    body: Exclude<Body, Node>,
+    body: Exclude<Body, CalculatedPoint>,
     julianDayEphemerisTime: number,
   ): {
     distance: number;
@@ -346,7 +350,7 @@ export class EphemerisCoordinateService {
    * `set_topo` is global state, so it is set on every call.
    */
   public getTopocentricBodyCoordinates(args: {
-    body: Exclude<Body, Node>;
+    body: Exclude<Body, CalculatedPoint>;
     julianDayEphemerisTime: number;
     observerLatitude: number;
     observerLongitude: number;
