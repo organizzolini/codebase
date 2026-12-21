@@ -84,7 +84,7 @@ Owner prerequisites, all in one place:
 - **Actions secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_ZONE_ID` (secrets, not variables).
 - **`LINODE_TOKEN`**: Object Storage and Kubernetes read and write.
 - **`GH_TOKEN`**: able to write Actions secrets.
-- **`GHCR_PULL_TOKEN`**: a classic personal access token with only `read:packages`, owned by the login in `ghcr_pull_username` (default `JimmyPaolini`), who must be able to read the three Caelundas packages and `persistence-postgres-extension`. The images stay private: Terraform turns the token into the `ghcr-pull` Secret in the `caelundas` namespace and attaches it to that namespace's default service account, so every pod pulls with it, and writes a `ghcr-pull` Secret in `organizzolini` for the Postgres cluster, which names it in its `imagePullSecrets`. GHCR takes only classic tokens for this. Plans fail on an empty token.
+- **`GHCR_PULL_TOKEN`**: a classic personal access token with only `read:packages`, owned by the login in `ghcr_pull_username` (default `JimmyPaolini`), who must be able to read the three Caelundas packages and `persistence`. The images stay private: Terraform turns the token into the `ghcr-pull` Secret in the `caelundas` namespace and attaches it to that namespace's default service account, so every pod pulls with it, and writes a `ghcr-pull` Secret in `organizzolini` for the Postgres cluster, which names it in its `imagePullSecrets`. GHCR takes only classic tokens for this. Plans fail on an empty token.
 
 ### Run Local Services
 
