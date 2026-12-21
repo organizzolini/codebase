@@ -124,6 +124,20 @@ export function childrenOf(slug: string): string[] {
   ).map(({ slug: child }) => child);
 }
 
+/** The slugs of every tag beneath `slug`, each once, however many parents it has. */
+export function descendantsOf(slug: string): string[] {
+  const found = new Set<string>();
+  const visit = (current: string): void => {
+    for (const child of childrenOf(current)) {
+      found.add(child);
+      visit(child);
+    }
+  };
+  visit(slug);
+
+  return [...found];
+}
+
 /** One edge from n / p to n for each distinct prime p dividing n. */
 export function divisorEdgesOf(n: bigint): EdgeRow[] {
   return [...factorize(n).keys()].map((prime) => ({
@@ -192,7 +206,10 @@ export function fateOf(
     : follow(n, kind, caps);
 }
 
-/** The filters of one group: a tag group's children, or a value or range group's non-empty buckets. */
+/**
+ * The filters of one group: one per tag beneath a tag group's root (the root
+ * itself when it has none), or one per non-empty bucket of a value or range group.
+ */
 export function filterRowsOf(options: {
   readonly group: GroupSpec;
   readonly groupId: string;
@@ -202,13 +219,17 @@ export function filterRowsOf(options: {
 }): FilterRow[] {
   const { group, groupId, ids, membersByTag, numbers } = options;
   if (group.kind === "tag") {
-    return childrenOf(group.tag ?? "").map((child) => ({
+    if (group.tag === undefined) return [];
+
+    const beneath = descendantsOf(group.tag);
+
+    return (beneath.length === 0 ? [group.tag] : beneath).map((tag) => ({
       end: null,
       groupId,
-      members: membersBeneath(child, membersByTag),
-      slug: child,
+      members: membersBeneath(tag, membersByTag),
+      slug: tag,
       start: null,
-      tagId: ids.tags.get(child) ?? null,
+      tagId: ids.tags.get(tag) ?? null,
       value: null,
     }));
   }

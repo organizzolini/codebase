@@ -16,6 +16,7 @@ import {
   bucketKey,
   bucketRow,
   childrenOf,
+  descendantsOf,
   divisorEdgesOf,
   expressionNodesOf,
   fateOf,
@@ -177,6 +178,20 @@ describe("ingest utilities", () => {
     });
   });
 
+  describe(descendantsOf, () => {
+    it("lists every tag beneath a slug once, at any depth", () => {
+      const beneath = descendantsOf("abundance");
+
+      expect(beneath).toContain("abundant");
+      expect(beneath).toContain("weird");
+      expect(new Set(beneath).size).toBe(beneath.length);
+    });
+
+    it("lists nothing for a tag with no children", () => {
+      expect(descendantsOf("untouchable")).toStrictEqual([]);
+    });
+  });
+
   describe(filterRowsOf, () => {
     const rows = numberRows(12, DEFAULT_SEQUENCE_CAPS);
     const membersByTag = membersByTagOf(rows.numbers);
@@ -197,6 +212,51 @@ describe("ingest utilities", () => {
       expect(
         filters.every(({ start, value }) => value === null && start === null),
       ).toBe(true);
+    });
+
+    describe("a tag group's filters", () => {
+      const range = numberRows(70, DEFAULT_SEQUENCE_CAPS);
+      const rangeMembers = membersByTagOf(range.numbers);
+
+      /** The filters of the group `slug` over 1..70, by tag slug. */
+      const filtersOf = (slug: string): Map<string, readonly number[]> => {
+        const group = GROUPS.find((candidate) => candidate.slug === slug);
+        if (group === undefined) throw new Error(`no ${slug} group`);
+
+        return new Map(
+          filterRowsOf({
+            group,
+            groupId: "g",
+            ids: catalogIds(),
+            membersByTag: rangeMembers,
+            numbers: range.numbers,
+          }).map(({ members, slug: tag }) => [tag, members]),
+        );
+      };
+
+      it("makes one filter for a childless root, holding its numbers", () => {
+        // 5 is untouchable: no number's proper divisors sum to 5.
+        expect(filtersOf("untouchable").get("untouchable")).toContain(5);
+      });
+
+      it("makes a filter for a tag nested below the group's children", () => {
+        // 70 is the first weird number: abundant, yet no sum of its divisors is 70.
+        expect(filtersOf("abundance").get("weird")).toStrictEqual([70]);
+        // 3 = 2^2 - 1 is the first Mersenne prime.
+        expect(filtersOf("primality").get("mersenne-prime")).toContain(3);
+      });
+
+      it("makes one filter for a tag several parents share", () => {
+        const slugs = filterRowsOf({
+          group: groupOf("tag"),
+          groupId: "g",
+          ids: catalogIds(),
+          membersByTag: rangeMembers,
+          numbers: range.numbers,
+        }).map(({ slug }) => slug);
+
+        expect(new Set(slugs).size).toBe(slugs.length);
+      });
     });
 
     it("makes no filter for a tag group with no tag", () => {
