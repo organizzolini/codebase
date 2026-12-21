@@ -46,6 +46,15 @@ that module imports, and prints the schema from its resolvers without a database
 or a running API. An API builds its schema in memory at startup
 (`autoSchemaFile: true`) and sorts it (`sortSchema: true`), so this command is the only thing that writes the file and its field order never follows module load order.
 
+## query-inputs
+
+The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`,
+`not`, `filter` and `range` nodes), `grouping`, `sorting`, `selecting`, `pagination`,
+`path`, `metrics` and `viewing`, validated with Zod. Its caps live in
+`query-inputs.constants.ts`: a filter tree nests 8 levels and holds 64 nodes, grouping
+and sorting hold 8 levels, a selection holds 64 fields and 64 tags, a level query asks
+for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
+
 ## Start
 
 ```bash
