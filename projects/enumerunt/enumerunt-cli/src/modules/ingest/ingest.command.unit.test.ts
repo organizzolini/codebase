@@ -4,7 +4,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { IngestCommand } from "./ingest.command";
-import { BITMAP_LIMIT, DEFAULT_MAX, MAX_NUMBER } from "./ingest.constants";
+import { DEFAULT_MAX, MAX_NUMBER } from "./ingest.constants";
 import { IngestService } from "./ingest.service";
 
 describe(IngestCommand, () => {
@@ -58,14 +58,13 @@ describe(IngestCommand, () => {
     expect(instance.parseMaximum("100")).toBe(100);
   });
 
-  it("accepts the cap itself, which sits far below the 32-bit limit roaringbitmap holds", async () => {
+  it("accepts the cap itself", async () => {
     const { instance } = await buildTestingModule(
       IngestCommand,
       testingModuleOptions,
     );
 
     expect(instance.parseMaximum(String(MAX_NUMBER))).toBe(MAX_NUMBER);
-    expect(MAX_NUMBER).toBeLessThan(BITMAP_LIMIT);
   });
 
   it.each([

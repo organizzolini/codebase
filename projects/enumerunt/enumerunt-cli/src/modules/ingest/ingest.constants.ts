@@ -8,10 +8,7 @@ import type { NumberEntity } from "@codebase/enumerunt-db";
 /** The `--max` when none is given. */
 export const DEFAULT_MAX = 10_000;
 
-/** The largest value a roaringbitmap holds: it stores 32-bit integers. */
-export const BITMAP_LIMIT = 2_147_483_647;
-
-/** The largest `--max`; its README gives the timings. */
+/** The largest `--max`, far below roaringbitmap's 32-bit ceiling; the README gives timings. */
 export const MAX_NUMBER = 50_000;
 
 /** Rows per insert statement, which bounds its parameters. */

@@ -60,6 +60,10 @@ nx run enumerunt-db:sync -- --source staging --target production --dry-run
 nx run enumerunt-db:sync -- --source staging --target production
 ```
 
+The default merge only adds and updates rows. If a later run used a lower `--max`, or
+a filter or heading disappeared, production keeps the stale rows: sync with
+`--mode replace` instead (with `--dry-run` first).
+
 Start a run from Actions, then **enumerunt-cli**, then **Run workflow**; its one input
 is `max`. A green run means the Job was created, not that the ingest finished: follow
 the Job with the commands the run summary prints. The `sync` target is described in

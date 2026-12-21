@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aliquot**:
 - **beneath**:
 - **bi**:
-- **bitmap**: The compressed integer set stored in each filter row. Its 32-bit ceiling is `BITMAP_LIMIT` in `ingest.constants.ts`, which `--max` stays far below.
 - **cardinality**: The number of integers a roaringbitmap holds, as `rb_cardinality` returns it, not persistence's ERD relation category.
 - **coarser**:
 - **db**:
