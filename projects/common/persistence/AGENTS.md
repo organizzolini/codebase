@@ -111,7 +111,7 @@ the modules, so the roots carry no `moved` blocks.
 - **Never read an unprefixed `POSTGRES_*` variable.** They are the shared
   container's admin login, loaded by Nx into every task.
 - **Never let `synchronize` be configured on.** The schema changes only
-  through reviewed migrations, which Postgres runs as their own step.
+  through reviewed migrations.
 - **Never edit a migration that has run on any shared database.** TypeORM
   records it by name, so production skips the edit, and the missing column fails
   only when a query reads it. Add a new migration that checks for the old shape
