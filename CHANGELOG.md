@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.7.1](https://github.com/organizzolini/codebase/compare/v7.7.0...v7.7.1) (2026-12-21)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ name the Aspects body rule for what it keeps and say why it is negative ([#3415](https://github.com/organizzolini/codebase/issues/3415)) ([643ee2f](https://github.com/organizzolini/codebase/commit/643ee2f72ad739aab7489a2b3583a498b4e76a7f)), closes [#3414](https://github.com/organizzolini/codebase/issues/3414) [#3357](https://github.com/organizzolini/codebase/issues/3357) [organizzolini/codebase#3413](https://github.com/organizzolini/codebase/issues/3413)
+
 ## [7.7.0](https://github.com/organizzolini/codebase/compare/v7.6.1...v7.7.0) (2026-12-21)
 
 ### ✨ Features

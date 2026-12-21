@@ -1,3 +1,9 @@
+## 0.0.60 (2026-12-21)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ name the Aspects body rule for what it keeps and say why it is negative ([#3415](https://github.com/organizzolini/codebase/pull/3415), [#3414](https://github.com/organizzolini/codebase/issues/3414))
+
 ## 0.0.59 (2026-12-21)
 
 ### 🚀 Features
