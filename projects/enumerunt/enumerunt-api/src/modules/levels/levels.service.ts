@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
+import { metricsSchema } from "@codebase/interface";
 import { BitmapQueryService } from "@codebase/persistence";
 
 import { headingsOf, measuresOf, metricsOf } from "./levels-headings.utilities";
@@ -60,7 +61,7 @@ export class LevelsService {
   ): Promise<GraphQLData<LevelPage>> {
     return guarded(async () => {
       const request = toBitmapRequest(input);
-      const metrics = metricsOf(metricSlugs);
+      const metrics = metricsOf(metricsSchema.parse(metricSlugs));
       const { headings, total } = await this.bitmapQueryService.level(
         BITMAP_TABLES,
         { ...request.query, measures: measuresOf(metrics) },

@@ -336,6 +336,15 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
       expect(error.message).toContain("no-such-metric");
     });
 
+    it("rejects more than eight metrics with BAD_USER_INPUT", async () => {
+      const error = await application.fail(LEVEL, {
+        metrics: Array.from({ length: 9 }, () => "mean-divisor-sum"),
+        query: { grouping: { levels: ["primality"] }, pagination: PAGE },
+      });
+
+      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+    });
+
     it("rejects a malformed query with BAD_USER_INPUT", async () => {
       const error = await application.fail(LEVEL, {
         query: { pagination: { page: 0, size: 10 } },

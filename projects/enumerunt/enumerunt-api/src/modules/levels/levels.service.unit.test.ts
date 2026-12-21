@@ -104,6 +104,17 @@ describe(LevelsService, () => {
     );
   });
 
+  it("rejects more metrics than a level query may ask for as BAD_USER_INPUT", async () => {
+    const service = await build();
+
+    await expect(
+      service.level(
+        { ...PAGE, grouping: { levels: ["primality"] } },
+        Array.from({ length: 9 }, () => "mean-divisor-sum"),
+      ),
+    ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
+  });
+
   it("turns the service's unknown slug into NOT_FOUND", async () => {
     const service = await build();
     level.mockRejectedValue(new UnknownSlugError("nope"));
