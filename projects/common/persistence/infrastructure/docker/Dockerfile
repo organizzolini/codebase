@@ -40,6 +40,7 @@ ARG CURL_COMMIT=e84766b621302deca6061aa5687a24e73bfaabbe
 ARG BUILD_JOBS=6
 
 FROM postgres:${POSTGRES_TAG} AS builder
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG PG_DUCKLAKE_COMMIT
 ARG PG_CRON_COMMIT
 ARG PGVECTOR_COMMIT
@@ -51,15 +52,23 @@ ENV CMAKE_BUILD_PARALLEL_LEVEL=${BUILD_JOBS}
 # calls to functions an older server lacks (18.7 headers against 18.4 failed
 # with `undefined symbol: heap_datum_check`). PGDG drops superseded minors from
 # its live repository, so read them from its archive.
-RUN apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates && \
+# Every package is pinned to its trixie version. ninja-build's binNMU suffix
+# differs by architecture, so its pin is chosen by the build's architecture.
+RUN apt-get update -qq && apt-get install -y --no-install-recommends "ca-certificates=20250419+deb13u1" && \
     echo "deb [signed-by=/usr/local/share/keyrings/postgres.gpg.asc] https://apt-archive.postgresql.org/pub/repos/apt trixie-pgdg-archive main" \
       > /etc/apt/sources.list.d/pgdg.list && \
     apt-get update -qq && \
+    ninja_version=$([ "$(dpkg --print-architecture)" = arm64 ] && echo 1.12.1-1+b1 || echo 1.12.1-1) && \
     apt-get install -y --no-install-recommends \
-      bison build-essential clang cmake curl flex git libcurl4-openssl-dev \
-      libglib2.0-dev libicu-dev liblz4-dev libreadline-dev libssl-dev libxml2-dev \
-      libxslt1-dev ninja-build libpq-dev=${PG_VERSION} pkg-config postgresql-server-dev-${PG_MAJOR}=${PG_VERSION} \
-      unzip xsltproc zip zlib1g-dev && \
+      "bison=2:3.8.2+dfsg-1+b2" "build-essential=12.12" "clang=1:19.0-63" "cmake=3.31.6-2" \
+      "curl=8.14.1-2+deb13u7" "flex=2.6.4-8.2+b4" "git=1:2.47.3-0+deb13u1" \
+      "libcurl4-openssl-dev=8.14.1-2+deb13u7" "libglib2.0-dev=2.84.4-3~deb13u5" \
+      "libicu-dev=76.1-4" "liblz4-dev=1.10.0-4" "libreadline-dev=8.2-6" \
+      "libssl-dev=3.5.10-1~deb13u1" "libxml2-dev=2.12.7+dfsg+really2.9.14-2.1+deb13u3" \
+      "libxslt1-dev=1.1.35-1.2+deb13u3" "ninja-build=${ninja_version}" \
+      "libpq-dev=${PG_VERSION}" "pkg-config=1.8.1-4" "postgresql-server-dev-${PG_MAJOR}=${PG_VERSION}" \
+      "unzip=6.0-29+deb13u1" "xsltproc=1.1.35-1.2+deb13u3" "zip=3.0-15+deb13u1" \
+      "zlib1g-dev=1:1.3.dfsg+really1.3.1-1+deb13u1" && \
     rm -rf /var/lib/apt/lists/*
 
 # vcpkg supplies CRoaring and libpq 18 (declared in pg_ducklake/vcpkg.json),
@@ -74,9 +83,11 @@ RUN git clone --quiet https://github.com/microsoft/vcpkg.git /vcpkg && \
     /vcpkg/bootstrap-vcpkg.sh -disableMetrics
 
 # fetch_commit <repository> <commit> <directory>: a shallow checkout of one commit.
-RUN printf '%s\n' '#!/bin/sh' 'set -eu' \
-      'git init --quiet "$3" && git -C "$3" remote add origin "$1"' \
-      'git -C "$3" fetch --quiet --depth 1 origin "$2" && git -C "$3" checkout --quiet FETCH_HEAD' \
+RUN printf '%s\n' \
+      "#!/bin/sh" \
+      "set -eu" \
+      "git init --quiet \"\$3\" && git -C \"\$3\" remote add origin \"\$1\"" \
+      "git -C \"\$3\" fetch --quiet --depth 1 origin \"\$2\" && git -C \"\$3\" checkout --quiet FETCH_HEAD" \
       > /usr/local/bin/fetch_commit && chmod +x /usr/local/bin/fetch_commit
 
 WORKDIR /build
@@ -100,7 +111,7 @@ RUN fetch_commit https://github.com/curl/curl "${CURL_COMMIT}" curl && \
 # PG_DUCKDB_LINK_FLAGS repeats the Makefile's own, with static curl for -lcurl.
 RUN VCPKG_TARGET_TRIPLET="$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')-linux" \
     make -C pg_ducklake/pg_duckdb -j"${BUILD_JOBS}" \
-      PG_DUCKDB_LINK_FLAGS='$(FULL_DUCKDB_LIB) /opt/curl/lib/libcurl.a -lssl -lcrypto -lz -lstdc++ -llz4 -Wl,--exclude-libs,ALL -Wl,-Bsymbolic' && \
+      PG_DUCKDB_LINK_FLAGS="\$(FULL_DUCKDB_LIB) /opt/curl/lib/libcurl.a -lssl -lcrypto -lz -lstdc++ -llz4 -Wl,--exclude-libs,ALL -Wl,-Bsymbolic" && \
     make -C pg_ducklake/pg_duckdb install DESTDIR=/out
 RUN VCPKG_TARGET_TRIPLET="$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')-linux" \
     make -C pg_ducklake -j"${BUILD_JOBS}" && \
@@ -126,7 +137,7 @@ COPY --from=builder /extension/ /
 FROM postgres:${POSTGRES_TAG} AS local
 # libcurl and liblz4 are linked dynamically by pg_duckdb and pg_ducklake.
 RUN apt-get update -qq && \
-    apt-get install -y --no-install-recommends ca-certificates libcurl4t64 liblz4-1 && \
+    apt-get install -y --no-install-recommends "ca-certificates=20250419+deb13u1" "libcurl4t64=8.14.1-2+deb13u7" "liblz4-1=1.10.0-4" && \
     rm -rf /var/lib/apt/lists/*
 COPY --from=builder /out/ /
 COPY --from=builder /vector/ /
