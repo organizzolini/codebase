@@ -1,6 +1,6 @@
 // The stars come from the HYG database v4.1 (https://github.com/astronexus/HYG-Database),
 // CC BY-SA 4.0, David Nash and the HYG contributors; the stored catalog is a
-// derived work under the same license. The figures come from d3-celestial
+// derived work under the same license. The figures and borders come from d3-celestial
 // (https://github.com/ofrohn/d3-celestial), BSD-3-Clause, Olaf Frohn, after
 // the IAU's constellation charts.
 
@@ -262,7 +262,7 @@ export class SkyfieldService {
   // 🌎 Public Methods
 
   /**
-   * Builds the skyfield's rows from the three files: stars as bright as the eye
+   * Builds the skyfield's rows from the four files: stars as bright as the eye
    * sees, plus any fainter one a figure joins.
    */
   public buildSkyfieldRows(sources: SkyfieldSources): SkyfieldRows {
@@ -343,7 +343,7 @@ export class SkyfieldService {
   }
 
   /**
-   * Reads the three files, builds the rows and replaces the tables' rows
+   * Reads the four files, builds the rows and replaces the tables' rows
    * with them, returning what was written.
    */
   async ingest(files: SkyfieldFiles): Promise<SkyfieldRows> {

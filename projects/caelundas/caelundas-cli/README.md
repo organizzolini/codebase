@@ -437,9 +437,9 @@ writes
 The `skyfield` command fills the tables the skyfield behind `caelundas-web`
 is drawn from, `stars`, `constellations`, `constellation_edges` and `constellation_boundaries`, in the same
 database, which the API reads. `caelundas-api` reads them once at startup, so run the command before
-starting the API, or restart the API after it. Without it the sky has no stars,
-replacing what an earlier run wrote, in one transaction. It reads four files downloaded beforehand, never
-committed:
+starting the API, or restart the API after it. Without it the sky has no stars.
+The command replaces what an earlier run wrote, in one transaction. It reads
+four files downloaded beforehand, never committed:
 
 ```bash
 curl -LO https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
@@ -465,8 +465,8 @@ The stars are the [HYG star database](https://github.com/astronexus/HYG-Database
 v4.1, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), David
 Nash and the HYG contributors; the stored catalog is a derived work under the same license. The constellations and figures are
 [d3-celestial](https://github.com/ofrohn/d3-celestial)'s, BSD-3-Clause, Olaf
-Frohn, after the IAU's constellation charts. The borders are the same
-d3-celestial's, from `constellations.borders.json`.
+Frohn, after the IAU's constellation charts, and so are the borders, from
+`constellations.borders.json`.
 
 ## Image
 

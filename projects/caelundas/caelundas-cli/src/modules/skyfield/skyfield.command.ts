@@ -38,7 +38,7 @@ export class SkyfieldCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
-   * The three paths, or an error naming the first option missing.
+   * The four paths, or an error naming the first option missing.
    *
    * @throws SkyfieldSourceError when an option is missing.
    */
@@ -97,7 +97,7 @@ export class SkyfieldCommand extends CommandRunner {
     return value;
   }
 
-  /** Ingests the three files. */
+  /** Ingests the four files. */
   async run(
     _passedParameters: string[],
     options: SkyfieldCommandOptions = {},

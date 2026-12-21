@@ -57,7 +57,7 @@ export interface SkyfieldCommandOptions {
 }
 
 /**
- * The paths of the three files the skyfield is ingested from.
+ * The paths of the four files the skyfield is ingested from.
  */
 export type SkyfieldFiles = Required<SkyfieldCommandOptions>;
 
@@ -71,7 +71,7 @@ export interface SkyfieldRows {
 }
 
 /**
- * The text of the three files the skyfield is ingested from.
+ * The text of the four files the skyfield is ingested from.
  */
 export interface SkyfieldSources {
   borders: string;
