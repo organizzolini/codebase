@@ -8,14 +8,16 @@ from the `enumerunt-api` GraphQL API, read in the browser.
 
 ## Develop
 
+The app holds no data of its own, so fill the database and serve the API first:
+
 ```bash
-# 1. Start the local Postgres and fill it, as the enumerunt-cli README describes
 nx run enumerunt-cli:start --args="ingest --max 1000"
-
-# 2. Serve the API on port 9434
 nx run enumerunt-api:start
+```
 
-# 3. Serve the app
+Then serve the app:
+
+```bash
 nx run enumerunt-web:start
 ```
 
@@ -34,10 +36,10 @@ app's origin.
 
 ## Routes
 
-| Route | Shows |
-| --- | --- |
-| `/` | The query bar, the headings of the opened group, and the numbers beneath them. The whole query lives in the link. |
-| `/numbers/$value` | One number's page. A value outside 1 to 10,000 is not found. |
+| Route             | Shows                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `/`               | The query bar, the headings of the opened group, and the numbers beneath them. The whole query lives in the link. |
+| `/numbers/$value` | One number's page. A value outside 1 to 10,000 is not found.                                                      |
 
 ## Generate the API client
 
