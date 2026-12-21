@@ -117,8 +117,9 @@ const PHASE_NOTES: Readonly<Record<string, string>> = {
   "Morning Visibility": "The span the planet is seen in the morning.",
   "Morning Widening":
     "The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.",
-  Opposition: "Mars stands opposite the Sun, at its nearest and its brightest.",
   "Solar Conjunction": "Mars passes behind the Sun, at its farthest.",
+  "Solar Opposition":
+    "Mars stands opposite the Sun, at its nearest and its brightest.",
   "Superior Conjunction": "The planet passes behind the Sun.",
   "Western Brightest": "The planet shines brightest in the morning sky.",
   "Western Elongation": "The planet stands farthest west of the Sun.",

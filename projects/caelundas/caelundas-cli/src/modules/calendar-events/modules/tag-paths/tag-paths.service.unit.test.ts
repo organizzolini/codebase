@@ -295,7 +295,6 @@ describe(TagPathsService, () => {
       ["Martian", "Mars", "Evening Closing", "Closing"],
       ["Venusian", "Venus", "Inferior Conjunction", "Conjunction"],
       ["Mercurian", "Mercury", "Superior Conjunction", "Conjunction"],
-      ["Martian", "Mars", "Solar Conjunction", "Conjunction"],
     ])(
       "files a %s %s event under Planetary Synodic, beneath its shared %s stage",
       (marker, planet, phase, stage) => {
@@ -322,13 +321,21 @@ describe(TagPathsService, () => {
       },
     );
 
-    it("files Mars's opposition as the shared Opposition stage itself", () => {
-      const paths = classify(["Planetary Phase", "Martian", "Opposition"]);
+    it.each([
+      ["Solar Opposition", "Opposition"],
+      ["Solar Conjunction", "Conjunction"],
+    ])("files Mars's %s beneath the shared %s stage", (phase, stage) => {
+      const paths = under(
+        classify(["Planetary Phase", "Martian", phase]),
+        "Planetary",
+      );
 
-      expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Synodic", "Martian"],
-        ["Planetary", "Synodic", "Opposition"],
-      ]);
+      expect(paths.toSorted()).toStrictEqual(
+        [
+          ["Planetary", "Synodic", "Martian"],
+          ["Planetary", "Synodic", stage, phase],
+        ].toSorted(),
+      );
     });
 
     it("gives Mars only its solar conjunction, never an inner planet's", () => {

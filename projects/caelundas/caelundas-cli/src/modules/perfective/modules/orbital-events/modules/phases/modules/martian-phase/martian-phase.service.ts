@@ -55,7 +55,10 @@ export class MartianPhaseService {
       [this.phaseCalculationService.isMorningSet(parameters), "morning set"],
       [this.phaseCalculationService.isEveningRise(parameters), "evening rise"],
       [this.phaseCalculationService.isEveningSet(parameters), "evening set"],
-      [this.phaseCalculationService.isOpposition(parameters), "opposition"],
+      [
+        this.phaseCalculationService.isOpposition(parameters),
+        "solar opposition",
+      ],
       [
         this.phaseCalculationService.isWestwardConjunction(parameters),
         "solar conjunction",

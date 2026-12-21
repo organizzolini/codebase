@@ -232,7 +232,7 @@ describe(MartianPhaseService, () => {
       expect(events[0]?.description).toBe("Mars Evening Set");
     });
 
-    it("emits Mars's opposition, tagged like a phase of the planet", () => {
+    it("emits Mars's solar opposition, tagged like a phase of the planet", () => {
       phaseCalculationService.isMorningRise.mockReturnValue(false);
       phaseCalculationService.isMorningSet.mockReturnValue(false);
       phaseCalculationService.isEveningRise.mockReturnValue(false);
@@ -246,16 +246,16 @@ describe(MartianPhaseService, () => {
         sunCoordinateEphemeris: {},
       });
 
-      expect(event?.description).toBe("Mars Opposition");
+      expect(event?.description).toBe("Mars Solar Opposition");
       expect(event?.summary).toBe(
-        `♂️${symbolByMartianPhase.opposition} Mars Opposition`,
+        `♂️${symbolByMartianPhase["solar opposition"]} Mars Solar Opposition`,
       );
       expect(event?.tags).toStrictEqual([
         "Astronomy",
         "Astrology",
         "Planetary Phase",
         "Martian",
-        "Opposition",
+        "Solar Opposition",
       ]);
     });
 

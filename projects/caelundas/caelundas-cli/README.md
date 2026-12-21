@@ -376,9 +376,9 @@ Every passage of a planet past the Sun is filed under `Conjunction`, by its
 canonical name: Mercury's and Venus's `Inferior Conjunction` (crossing from
 east of the Sun to west, between it and the Earth) and `Superior Conjunction`
 (west to east, behind it), and Mars's `Solar Conjunction` (east to west, behind
-it). These are synodic events of their own, as Mars's `Opposition` is, beside
-the Sun's conjunction aspects. Mars is brightest near opposition, so it has no
-`Brightest` phase.
+it). Mars's `Solar Opposition` sits under `Opposition` the same way. These are
+synodic events of their own, beside the Sun's conjunction and opposition
+aspects. Mars is brightest near opposition, so it has no `Brightest` phase.
 
 A focal body is typed as `Sun Focal`, so no event carries one name twice.
 

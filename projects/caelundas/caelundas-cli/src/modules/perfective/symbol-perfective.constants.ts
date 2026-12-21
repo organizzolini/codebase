@@ -43,6 +43,6 @@ export const symbolByMartianPhase = {
   "evening set": "🌇↧",
   "morning rise": "🌄↥",
   "morning set": "🌄↧",
-  opposition: "🌕☍",
   "solar conjunction": "🌕☌",
+  "solar opposition": "🌕☍",
 } as const;
