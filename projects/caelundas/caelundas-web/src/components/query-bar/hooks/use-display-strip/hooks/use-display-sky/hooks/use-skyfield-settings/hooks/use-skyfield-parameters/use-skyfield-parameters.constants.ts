@@ -8,6 +8,10 @@
 export const SKYFIELD_KEYS = [
   "skyfield",
   "skyfield.altBottom",
+  "skyfield.boundaries",
+  "skyfield.boundaryColor",
+  "skyfield.boundaryOpacity",
+  "skyfield.boundaryWidth",
   "skyfield.bottom",
   "skyfield.constellationCards",
   "skyfield.constellations",
@@ -20,6 +24,7 @@ export const SKYFIELD_KEYS = [
   "skyfield.lineColor",
   "skyfield.lineOpacity",
   "skyfield.lineWidth",
+  "skyfield.lines",
   "skyfield.lon",
   "skyfield.maxMag",
   "skyfield.opacity",

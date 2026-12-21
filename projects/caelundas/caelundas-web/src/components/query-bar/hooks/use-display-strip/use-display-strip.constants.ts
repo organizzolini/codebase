@@ -3,6 +3,8 @@ import { Shapes, Smile } from "lucide-react";
 import {
   ANGLE_SLIDERS,
   BACKGROUND_COLORS,
+  BOUNDARY_COLOR,
+  BOUNDARY_SLIDERS,
   ECLIPTIC_COLOR,
   ECLIPTIC_SLIDERS,
   LINE_COLOR,
@@ -64,10 +66,31 @@ export const SKY_BRANCHES: readonly DisplayBranch[] = [
   {
     label: "Constellation lines",
     options: [
+      {
+        kind: "checkbox",
+        label: "Show constellation lines",
+        value: "sky:lines",
+      },
       { control: LINE_COLOR, kind: "color" },
       ...LINE_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
     ],
     value: "branch:lines",
+  },
+  {
+    label: "Constellation boundaries",
+    options: [
+      {
+        kind: "checkbox",
+        label: "Show constellation boundaries",
+        value: "sky:boundaries",
+      },
+      { control: BOUNDARY_COLOR, kind: "color" },
+      ...BOUNDARY_SLIDERS.map((control) => ({
+        control,
+        kind: "slider" as const,
+      })),
+    ],
+    value: "branch:boundaries",
   },
   {
     label: "Stars",
@@ -101,7 +124,9 @@ export const SKY_BRANCHES: readonly DisplayBranch[] = [
 export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:angles": "Where and how wide the sky is viewed.",
   "branch:background": "The colors the sky fades between.",
-  "branch:constellations": "Which star figures the skyfield draws.",
+  "branch:boundaries": "How the constellations' borders are drawn.",
+  "branch:constellations":
+    "Which constellation figures and boundaries the skyfield draws.",
   "branch:ecliptic": "The path of the sun across the sky.",
   "branch:lines": "How the figures' lines are drawn.",
   "branch:others": "Figures outside the zodiac.",
@@ -113,11 +138,17 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "constellations:all": "Draw every figure.",
   "constellations:none": "Draw no figures.",
   "constellations:zodiac": "Draw only the zodiac figures.",
+  "sky:boundaries": "Draw the borders of the constellations.",
   "sky:ecliptic": "Draw the sun's path across the sky.",
+  "sky:lines": "Draw the lines joining each constellation's stars.",
   "sky:reset": "Put every skyfield setting back to its default.",
   "sky:visible": "Draw the skyfield behind the calendar.",
   "skyfield.altBottom": "The lowest altitude shown above the horizon.",
   "skyfield.bottom": "The color at the bottom of the sky.",
+  "skyfield.boundaryColor": "The color of the constellations' borders.",
+  "skyfield.boundaryOpacity":
+    "How see-through the constellations' borders are.",
+  "skyfield.boundaryWidth": "How thick the constellations' borders are.",
   "skyfield.eclipticColor": "The color of the ecliptic line.",
   "skyfield.eclipticOpacity": "How see-through the ecliptic line is.",
   "skyfield.eclipticWidth": "How thick the ecliptic line is.",

@@ -233,4 +233,55 @@ describe(useSkyfieldOverrides, () => {
       });
     });
   });
+
+  describe("the constellation boundaries", () => {
+    it("draws the lines but not the boundaries by default, in a faint thin white", () => {
+      expect(readSkyfieldOverrides({})).toMatchObject({
+        boundaries: false,
+        boundaryColor: "#ffffff",
+        boundaryOpacity: 0.12,
+        boundaryWidth: 0.8,
+        lines: true,
+        rejectedKeys: [],
+      });
+    });
+
+    it("reads the switches and the style, clamping a number out of range", () => {
+      expect(
+        readSkyfieldOverrides({
+          "skyfield.boundaries": true,
+          "skyfield.boundaryColor": "#F80",
+          "skyfield.boundaryOpacity": 3,
+          "skyfield.boundaryWidth": 99,
+          "skyfield.lines": false,
+        }),
+      ).toMatchObject({
+        boundaries: true,
+        boundaryColor: "#ff8800",
+        boundaryOpacity: 1,
+        boundaryWidth: 10,
+        lines: false,
+        rejectedKeys: [],
+      });
+    });
+
+    it("falls back for a style it cannot read, and names its key once", () => {
+      expect(
+        readSkyfieldOverrides({
+          "skyfield.boundaryColor": "chartreuse",
+          "skyfield.boundaryOpacity": "abc",
+          "skyfield.boundaryWidth": "thick",
+        }),
+      ).toMatchObject({
+        boundaryColor: "#ffffff",
+        boundaryOpacity: 0.12,
+        boundaryWidth: 0.8,
+        rejectedKeys: [
+          "skyfield.boundaryColor",
+          "skyfield.boundaryOpacity",
+          "skyfield.boundaryWidth",
+        ],
+      });
+    });
+  });
 });

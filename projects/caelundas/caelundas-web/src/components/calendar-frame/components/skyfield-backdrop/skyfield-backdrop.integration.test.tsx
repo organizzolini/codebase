@@ -126,6 +126,10 @@ describe("skyfield backdrop", () => {
       backgroundBottomColor: "#0d1533",
       backgroundTopColor: "#04060f",
       bottomAltitudeDegrees: 0,
+      boundaries: false,
+      boundaryColor: "#ffffff",
+      boundaryOpacity: 0.12,
+      boundaryWidth: 0.8,
       constellations: ["all"],
       debug: false,
       ecliptic: true,
@@ -137,6 +141,7 @@ describe("skyfield backdrop", () => {
       latitudeDegrees: 90,
       lineColor: "#ffffff",
       lineOpacity: 0.24,
+      lines: true,
       lineWidth: 0.8,
       longitudeDegrees: -74,
       pixelsPerSecond: 3,
@@ -193,6 +198,20 @@ describe("skyfield backdrop", () => {
       lineColor: "#ff8800",
       lineOpacity: 0.5,
       lineWidth: 2,
+    });
+  });
+
+  it("asks for the constellation boundaries and lines the link sets", async () => {
+    await expect(
+      findRequest(
+        "/?layout.date=2026-03-01&skyfield.lines=false&skyfield.boundaries=true&skyfield.boundaryColor=%23ff8800&skyfield.boundaryOpacity=0.4&skyfield.boundaryWidth=2",
+      ),
+    ).resolves.toMatchObject({
+      boundaries: true,
+      boundaryColor: "#ff8800",
+      boundaryOpacity: 0.4,
+      boundaryWidth: 2,
+      lines: false,
     });
   });
 

@@ -94,6 +94,14 @@ function listTicked(tools: SkyTools): string[] {
     ticked.push("sky:ecliptic");
   }
 
+  if (settings.lines) {
+    ticked.push("sky:lines");
+  }
+
+  if (settings.boundaries) {
+    ticked.push("sky:boundaries");
+  }
+
   for (const name of controls.listShownFigures(
     settings.constellations,
     constellations,
@@ -113,6 +121,9 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
   const name = leaf.slice(leaf.indexOf(":") + 1);
   const choice = CONSTELLATION_CHOICES.find((entry) => entry.value === name);
   const actions: Readonly<Record<string, (() => void) | undefined>> = {
+    "sky:boundaries": () => {
+      change(controls.toBoundariesChange(!settings.boundaries));
+    },
     "sky:constellationCards": () => {
       change({
         "skyfield.constellationCards": settings.constellationCards
@@ -122,6 +133,9 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
     },
     "sky:ecliptic": () => {
       change(controls.toEclipticChange(!settings.ecliptic));
+    },
+    "sky:lines": () => {
+      change(controls.toLinesChange(!settings.lines));
     },
     "sky:reset": () => {
       change(controls.toResetChange());

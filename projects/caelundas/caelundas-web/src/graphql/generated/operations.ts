@@ -77,6 +77,14 @@ export type SkyfieldInput = {
   bodies?: Array<string> | null | undefined;
   /** Altitude at the bottom edge, from -45 to 89. Defaults to 0. */
   bottomAltitudeDegrees?: number | null | undefined;
+  /** Draws the IAU constellation borders of the figures chosen by constellations. Defaults to false. */
+  boundaries?: boolean | null | undefined;
+  /** Hexadecimal color of the borders. */
+  boundaryColor?: string | null | undefined;
+  /** Opacity of the borders, from 0 to 1. Defaults to 0.12. */
+  boundaryOpacity?: number | null | undefined;
+  /** Width of the borders in pixels, from 0 to 10. Defaults to 0.8. */
+  boundaryWidth?: number | null | undefined;
   /** Figures to draw: constellation names such as ursa_major, or all, zodiac or none. Defaults to the zodiac. */
   constellations?: Array<string> | null | undefined;
   /** Draws the zoomed-out tuning view instead of the backdrop. */
@@ -103,6 +111,8 @@ export type SkyfieldInput = {
   lineOpacity?: number | null | undefined;
   /** Width of the figures in pixels, from 0 to 10. Defaults to 0.8. */
   lineWidth?: number | null | undefined;
+  /** Draws the constellation figures. Defaults to true. */
+  lines?: boolean | null | undefined;
   /** Observer longitude, east positive, from -360 to 360. Defaults to -74. */
   longitudeDegrees?: number | null | undefined;
   /** On-screen drift speed at the window center, up to 1000. Defaults to 3. */

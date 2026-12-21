@@ -61,8 +61,10 @@ export function useSkyfieldDisplay(
     : new Set<string>();
   const value = enabled
     ? buildDisplayValues({
+        boundaries: settings.boundaries,
         constellationCards: settings.constellationCards,
         ecliptic: settings.ecliptic,
+        lines: settings.lines,
         shownConstellations,
         signPie: settings.signPie,
         starCards: settings.starCards,
@@ -167,7 +169,7 @@ function applyDisplayPick(
   }
 }
 
-/** Builds the cascading checkbox tree for all 88 constellations plus line styling controls. */
+/** Builds the cascading checkbox tree for all 88 constellations plus line and boundary styling controls. */
 function buildConstellationsBranch(
   lineControls: readonly CascaderNode[],
 ): CascaderNode {
@@ -228,7 +230,7 @@ function buildConstellationsBranch(
       ...lineControls,
     ],
     description:
-      "Check or uncheck constellations and adjust constellation line style.",
+      "Check or uncheck constellations and adjust constellation line and boundary style.",
     icon: createElement(Waypoints, { "aria-hidden": "true" }),
     label: "Constellations",
     value: "branch:lines-constellations",
@@ -267,7 +269,10 @@ function buildDisplayItems(
       label: "Stars",
       value: "sky:stars",
     },
-    buildConstellationsBranch(readBranchChildren(byValue, "branch:lines")),
+    buildConstellationsBranch([
+      ...readBranchChildren(byValue, "branch:lines"),
+      ...readBranchChildren(byValue, "branch:boundaries"),
+    ]),
     {
       children: [
         ...eclipticStyle,
@@ -320,8 +325,10 @@ function buildDisplayItems(
 /** Collects active menu values for stars, constellations, ecliptic, pie divisions, and info cards. */
 function buildDisplayValues(
   context: Readonly<{
+    boundaries: boolean;
     constellationCards: boolean;
     ecliptic: boolean;
+    lines: boolean;
     shownConstellations: ReadonlySet<string>;
     signPie: boolean;
     starCards: boolean;
@@ -337,6 +344,8 @@ function buildDisplayValues(
   const toggles: readonly (readonly [boolean, string])[] = [
     [context.stars, "sky:stars"],
     [context.ecliptic, "sky:ecliptic"],
+    [context.lines, "sky:lines"],
+    [context.boundaries, "sky:boundaries"],
     [context.constellationCards, "sky:constellationCards"],
     [context.starCards, "sky:starCards"],
     [context.signPie, "signs:pie"],
