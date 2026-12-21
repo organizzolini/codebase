@@ -70,7 +70,7 @@ describe("enumerunt database", () => {
       [source, target],
     );
 
-  /** A data source on the container's database that reads the migration files, without running them. */
+  /** A data source that reads the migration files without running them. */
   const createMigrator = (): DataSource =>
     createDataSource(
       {
