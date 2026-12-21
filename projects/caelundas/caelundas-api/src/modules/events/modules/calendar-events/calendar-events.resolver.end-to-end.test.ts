@@ -686,5 +686,107 @@ describe(
         await refreshTagViews(application.database);
       }
     });
+
+    it("reads only the events that start or end in the days asked for, leaving out events running through them", async () => {
+      expect.hasAssertions();
+
+      const weekRule = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-12-07", "2026-12-13"],
+      };
+      // An event ending at local midnight on 14 Dec ends on 13 Dec, so the
+      // following day's end key is also asked for; it reads the 14 Dec end.
+      const startsOrEndsRule = {
+        operator: "HAS_ANY_OF",
+        values: [
+          ...[7, 8, 9, 10, 11, 12, 13].map(
+            (day) => `day_2026_12_${String(day).padStart(2, "0")}`,
+          ),
+          ...[7, 8, 9, 10, 11, 12, 13, 14].map(
+            (day) => `end_day_2026_12_${String(day).padStart(2, "0")}`,
+          ),
+        ],
+      };
+      const seeds = [
+        {
+          end: "2026-12-08T15:00:00.000Z",
+          name: "Ends Inside",
+          start: "2026-12-05T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-20T15:00:00.000Z",
+          name: "Starts Inside",
+          start: "2026-12-12T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-31T15:00:00.000Z",
+          name: "Runs Through",
+          start: "2026-12-01T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-09T16:00:00.000Z",
+          name: "Inside One Day",
+          start: "2026-12-09T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-14T05:00:00.000Z",
+          name: "Ends At Midnight After",
+          start: "2026-12-06T15:00:00.000Z",
+        },
+      ];
+      const inserted = [];
+
+      for (const seed of seeds) {
+        inserted.push(
+          await insertCalendarEvent(application.database, {
+            ...seed,
+            tags: [bodyPlanetVenus],
+            timezone: "America/New_York",
+          }),
+        );
+      }
+
+      await refreshTagViews(application.database);
+
+      try {
+        const [startsOrEnds, overlap] = await Promise.all([
+          read({
+            filtering: [weekRule, startsOrEndsRule],
+            selection: [{ metric: "events" }],
+          }),
+          read({
+            filtering: [weekRule],
+            selection: [{ metric: "events" }],
+          }),
+        ]);
+
+        expect(
+          startsOrEnds.eventPage?.nodes.map((event) => event.name).toSorted(),
+        ).toStrictEqual([
+          "Ends At Midnight After",
+          "Ends Inside",
+          "Inside One Day",
+          "Starts Inside",
+        ]);
+        expect(startsOrEnds.eventPage?.totalCount).toBe(4);
+
+        expect(
+          overlap.eventPage?.nodes.map((event) => event.name).toSorted(),
+        ).toStrictEqual([
+          "Ends At Midnight After",
+          "Ends Inside",
+          "Inside One Day",
+          "Runs Through",
+          "Starts Inside",
+        ]);
+        expect(overlap.eventPage?.totalCount).toBe(5);
+      } finally {
+        await application.database
+          .repository(CalendarEvent)
+          .delete(inserted.map((event) => event.id));
+        await refreshTagViews(application.database);
+      }
+    });
   },
 );
