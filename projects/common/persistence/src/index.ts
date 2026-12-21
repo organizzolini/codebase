@@ -23,6 +23,7 @@ export { AnalyticalIngestModule } from "./modules/postgresql/modules/analytical-
 export { AnalyticalIngestService } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
 export {
   installAnalyticalIngest,
+  queryAnalytical,
   uninstallAnalyticalIngest,
 } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.utilities";
 export {

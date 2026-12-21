@@ -1,9 +1,13 @@
 import { DataSource } from "typeorm";
 
+import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-connection.utilities";
+
 import {
   CRON_DATABASE,
   IDENTIFIER_PATTERN,
   INGEST_PROCEDURE_SQL,
+  SET_DUCKLAKE_MEMORY_LIMIT_SQL,
+  SET_DUCKLAKE_SPILL_DIRECTORY_SQL,
 } from "./analytical-ingest.constants";
 
 import type { QueryRunner } from "typeorm";
@@ -63,6 +67,43 @@ export async function installAnalyticalIngest(
 }
 
 /**
+ * Runs `sql` on `<schema>_analytical`, capped and spilled, in one transaction.
+ * The schema comes from configuration, never a parameter.
+ */
+export async function queryAnalytical<
+  Row extends object = Record<string, unknown>,
+>(
+  dataSource: DataSource,
+  sql: string,
+  parameters: readonly unknown[] = [],
+): Promise<Row[]> {
+  const { options } = dataSource;
+  if (options.type !== "postgres" || !options.schema) {
+    throw new Error(
+      "The analytical query needs a schema on a Postgres data source",
+    );
+  }
+  const analytical = `${options.schema}_analytical`;
+
+  const runner = dataSource.createQueryRunner();
+  try {
+    await runner.startTransaction();
+    // Local to the transaction, so the pooled connection keeps its search path.
+    await runner.query(postgresSetLocalSearchPath(analytical));
+    const rows = await queryCapped<Row>(runner, sql, parameters);
+    await runner.commitTransaction();
+    return rows;
+  } catch (error) {
+    if (runner.isTransactionActive) {
+      await runner.rollbackTransaction();
+    }
+    throw error;
+  } finally {
+    await runner.release();
+  }
+}
+
+/**
  * Call from the migration's `down`. Removes the job, triggers, procedure, and
  * change marks, leaving the analytical schema and its tables.
  */
@@ -89,6 +130,17 @@ export async function uninstallAnalyticalIngest(
 }
 
 // 🔏 Private Functions
+
+/** Sets the session's memory cap and spill directory, then runs the query on the same session. */
+async function queryCapped<Row extends object>(
+  runner: QueryRunner,
+  sql: string,
+  parameters: readonly unknown[],
+): Promise<Row[]> {
+  await runner.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
+  await runner.query(SET_DUCKLAKE_SPILL_DIRECTORY_SQL);
+  return (await runner.query(sql, [...parameters])) as Row[];
+}
 
 /** Runs one statement in the cron database, as the migration's own role. */
 async function queryCronDatabase(

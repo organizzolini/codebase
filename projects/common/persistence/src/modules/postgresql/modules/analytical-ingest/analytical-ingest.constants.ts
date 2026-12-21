@@ -10,6 +10,15 @@ const INGEST_MEMORY_LIMIT = "256MB";
 /** How young a snapshot must be to stay. */
 const SNAPSHOT_RETENTION = "10 minutes";
 
+/** The spill check, as PL/pgSQL with `spill text` in scope. */
+const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spill
+    FROM ducklake.query('SELECT current_setting(''temp_directory'') AS directory') AS configured;
+  IF coalesce(spill, '') = '' THEN
+    PERFORM ducklake.raw_query(
+      format('SET temp_directory = %L', current_setting('ducklake.default_table_path') || '/.spill')
+    );
+  END IF;`;
+
 // 🔑 Public Constants
 
 /** pg_cron's database; `cron.database_name` is superuser-only. */
@@ -17,6 +26,9 @@ export const CRON_DATABASE = "cron";
 
 /** Caps a session's DuckLake queries at `duckdb.max_memory`. */
 export const SET_DUCKLAKE_MEMORY_LIMIT_SQL = `SELECT ${setDuckLakeMemoryLimit("current_setting('duckdb.max_memory')")}`;
+
+/** Sets DuckDB's spill directory once: DuckDB refuses a second. */
+export const SET_DUCKLAKE_SPILL_DIRECTORY_SQL = `DO $spill$ DECLARE spill text; BEGIN ${setDuckLakeSpillDirectory} END $spill$`;
 
 /** A name safe to put into SQL unquoted. */
 export const IDENTIFIER_PATTERN = /^[a-z_][a-z0-9_]*$/;
@@ -48,13 +60,7 @@ BEGIN
   PERFORM ${setDuckLakeMemoryLimit(`'${INGEST_MEMORY_LIMIT}'`)};
   -- pg_ducklake's DuckDB has nowhere to spill by default, and refuses a second
   -- directory once one has been used.
-  SELECT configured['directory']::text INTO spill
-    FROM ducklake.query('SELECT current_setting(''temp_directory'') AS directory') AS configured;
-  IF coalesce(spill, '') = '' THEN
-    PERFORM ducklake.raw_query(
-      format('SET temp_directory = %L', current_setting('ducklake.default_table_path') || '/.spill')
-    );
-  END IF;
+  ${setDuckLakeSpillDirectory}
   -- Consumed first: a write committed later keeps its mark for the next run.
   EXECUTE format('DELETE FROM %I.ingest_changes', analytical);
   GET DIAGNOSTICS changes = ROW_COUNT;

@@ -7,6 +7,7 @@ import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-c
 import { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./analytical-ingest.constants";
 import {
   installAnalyticalIngest,
+  queryAnalytical,
   uninstallAnalyticalIngest,
 } from "./analytical-ingest.utilities";
 
@@ -51,6 +52,23 @@ class FixtureAnalyticalMigration1700000000000 implements MigrationInterface {
        CALL ducklake.set_sort('fixture_analytical.event'::regclass, 'start');
        CREATE VIEW fixture_analytical.event_tag_source AS
          SELECT t.event_id, t.tag, e."start" FROM fixture.event_tag t JOIN fixture.event e ON e.id = t.event_id`,
+    );
+  }
+}
+
+/** A project migration that makes a small DuckLake table in `fixture_analytical`, for the query helper. */
+class FixtureLakeMigration1700000000001 implements MigrationInterface {
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query("DROP SCHEMA fixture_analytical CASCADE");
+  }
+
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(
+      `CREATE SCHEMA fixture_analytical;
+       CREATE TABLE fixture_analytical.event (region text, amount integer) USING ducklake;
+       INSERT INTO fixture_analytical.event
+         SELECT CASE n % 3 WHEN 0 THEN 'north' WHEN 1 THEN 'south' ELSE 'west' END, n
+         FROM generate_series(1, 300) AS n`,
     );
   }
 }
@@ -426,5 +444,49 @@ describe("analytical ingest", () => {
     await expect(
       rows("SELECT count(*)::int AS n FROM fixture_analytical.event"),
     ).resolves.not.toStrictEqual([{ n: 0 }]);
+  });
+
+  describe("analytical query", () => {
+    let lakeContainer: StartedPostgresContainer;
+    let lake: DataSource;
+
+    beforeAll(async () => {
+      lakeContainer = await startPostgresContainer({
+        analytical: true,
+        migrations: [FixtureLakeMigration1700000000001],
+        project: "fixture",
+      });
+      lake = await open(lakeContainer.connection);
+    });
+
+    afterAll(async () => {
+      await lake.destroy();
+      await lakeContainer.stop();
+    });
+
+    it("runs a grouped query over the schema's DuckLake table and returns its rows", async () => {
+      await expect(
+        queryAnalytical(
+          lake,
+          "SELECT region, count(*)::int AS n, sum(amount)::int AS total FROM event GROUP BY region ORDER BY region",
+        ),
+      ).resolves.toStrictEqual([
+        { n: 100, region: "north", total: 15150 },
+        { n: 100, region: "south", total: 14950 },
+        { n: 100, region: "west", total: 15050 },
+      ]);
+    });
+
+    it("runs the query at the configured memory cap, on the session it runs in", async () => {
+      await expect(
+        queryAnalytical<{ memory: string }>(
+          lake,
+          "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')",
+        ),
+      ).resolves.toStrictEqual([
+        // duckdb.max_memory = 24MB, which DuckDB reports in binary units.
+        { memory: "22.8 MiB" },
+      ]);
+    });
   });
 });
