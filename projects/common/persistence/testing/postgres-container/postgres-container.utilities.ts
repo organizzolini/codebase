@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { DataSource } from "typeorm";
@@ -121,7 +121,8 @@ export async function startPostgresContainer({
     project,
   });
   const database = `${project}_testing`;
-  const settingsText = await readFile(ANALYTICAL_SETTINGS_URL, "utf8");
+  // Read from `node:fs`, which suites that mock `node:fs/promises` leave real.
+  const settingsText = readFileSync(ANALYTICAL_SETTINGS_URL, "utf8");
   const settings = analyticalSettingFlags(settingsText);
   const cronDatabase = analyticalSettingValue(
     settingsText,
