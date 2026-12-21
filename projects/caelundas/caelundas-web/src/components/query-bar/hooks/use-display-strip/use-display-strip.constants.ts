@@ -120,7 +120,7 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:angles": "Where and how wide the sky is viewed.",
   "branch:background": "The colors the sky fades between.",
   "branch:constellations":
-    "Which constellation figures the skyfield draws, and how their lines and boundaries are drawn.",
+    "The figures drawn, with their lines and boundaries.",
   "branch:ecliptic": "The path of the sun across the sky.",
   "branch:others": "Figures outside the zodiac.",
   "branch:sky": "The skyfield drawn behind the calendar.",
@@ -139,8 +139,7 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "skyfield.altBottom": "The lowest altitude shown above the horizon.",
   "skyfield.bottom": "The color at the bottom of the sky.",
   "skyfield.boundaryColor": "The color of the constellations' borders.",
-  "skyfield.boundaryOpacity":
-    "How see-through the constellations' borders are.",
+  "skyfield.boundaryOpacity": "How see-through the borders are.",
   "skyfield.boundaryWidth": "How thick the constellations' borders are.",
   "skyfield.eclipticColor": "The color of the ecliptic line.",
   "skyfield.eclipticOpacity": "How see-through the ecliptic line is.",
