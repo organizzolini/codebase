@@ -98,6 +98,13 @@ type-coverage, ESLint, oxlint, oxfmt, prettier, stylelint, knip, codometer,
 callidescope, dependency-cruiser, and spell-check through their ignore lists. Keep
 them identical to upstream; compose them from code outside those directories.
 
+### Query Bar
+
+`QueryBar` (in `src/components/querying/`, written by hand) edits a `QueryState`
+against a `QueryCatalog`; `toQueryInput` maps the state to the API's query input.
+Its `PageStrip` takes the rows' `total` to show the last page and stop the next
+button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names none.
+
 ### Theming Strategy
 
 - Tailwind CSS + CSS variables
