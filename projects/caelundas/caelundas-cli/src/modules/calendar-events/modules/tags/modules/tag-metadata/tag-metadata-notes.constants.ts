@@ -1,6 +1,10 @@
 // 🔐 Private Constants
 
-import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import {
+  orbitalPoints,
+  signs,
+} from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import {
   ELEMENT_BY_SIGN,
@@ -8,7 +12,10 @@ import {
   SYNODIC_STAGE_BY_PHASE,
 } from "../../../tag-paths/tag-dimensions.constants";
 
-import type { Sign } from "../../../../../ephemeris/ephemeris.types";
+import type {
+  OrbitalPointKind,
+  Sign,
+} from "../../../../../ephemeris/ephemeris.types";
 
 /** The animal or figure each sign is drawn as, by sign. */
 const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
@@ -113,6 +120,54 @@ const BODY_NOTES: Readonly<Record<string, string>> = {
   Uranus: "The planet of change and surprise.",
   Venus: "The planet of love and value.",
   Vesta: "The asteroid of devotion and focus.",
+};
+
+/** What each point is, beyond the planets' orbital points. */
+const POINT_NOTES: Readonly<Record<string, string>> = {
+  "Andromeda Galaxy": "The nearest large galaxy, M31, in Andromeda.",
+  "Cmb Dipole Apex":
+    "The direction of our motion against the cosmic microwave background.",
+  "Crab Nebula": "The supernova remnant M1 in Taurus, seen in 1054.",
+  "Dipole Repeller":
+    "The void that large-scale flows move away from, opposite the Great Attractor.",
+  "Earth Aphelion": "The Earth's farthest point from the Sun, seen from Earth.",
+  "Earth Perihelion": "The Earth's nearest point to the Sun, seen from Earth.",
+  "Galactic Center":
+    "Sagittarius A*, the black hole at the heart of the Galaxy.",
+  "Galactic North Pole":
+    "The north pole of the Milky Way's plane, in Coma Berenices.",
+  "Great Attractor":
+    "The gravitational anomaly in Norma that pulls the Local Group.",
+  "Interpolated Lunar Apogee":
+    "The Moon's far point as a smoothed curve through the true apogees.",
+  "Interpolated Lunar Perigee":
+    "The Moon's near point as a smoothed curve through the true perigees.",
+  "Lunar Perigee": "The point where the Moon is nearest the Earth.",
+  "Mean Lunar Node": "The Moon's node, averaged over its wobble.",
+  "Orion Nebula": "The stellar nursery M42 in Orion's sword.",
+  Pleiades: "The Seven Sisters, the open cluster M45 in Taurus.",
+  "Shapley Attractor":
+    "The supercluster in Centaurus that the Great Attractor flows toward.",
+  "Solar Apex": "The direction in Hercules the Sun travels among nearby stars.",
+  "South Lunar Node": "Where the Moon crosses the ecliptic heading south.",
+  "Supergalactic Center":
+    "Virgo's M87, near the heart of the local supercluster.",
+};
+
+/** What each kind of planetary orbital point is, for a planet. */
+const ORBITAL_POINT_NOTES: Readonly<
+  Record<OrbitalPointKind, (planet: string) => string>
+> = {
+  aphelion: (planet) =>
+    `Where ${planet} lies farthest from the Sun, seen from Earth.`,
+  "north node": (planet) =>
+    `Where ${planet}'s orbit crosses the ecliptic heading north, seen from Earth.`,
+  perihelion: (planet) =>
+    `Where ${planet} comes nearest the Sun, seen from Earth.`,
+  "second focus": (planet) =>
+    `The empty focus of ${planet}'s orbit, seen from Earth.`,
+  "south node": (planet) =>
+    `Where ${planet}'s orbit crosses the ecliptic heading south, seen from Earth.`,
 };
 
 /** What each phase of a planet's cycle is. */
@@ -333,6 +388,20 @@ export const TAG_NOTES: Readonly<Record<string, string>> = {
         "Point",
       ].map((bodyClass) => [`Body / ${bodyClass} / ${name}`, note] as const),
     ]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(POINT_NOTES).map(
+      ([name, note]) => [`Body / Point / ${name}`, note] as const,
+    ),
+  ),
+  ...Object.fromEntries(
+    orbitalPoints.map(
+      ({ kind, name, planet }) =>
+        [
+          `Body / Point / ${bodyDisplayName(name)}`,
+          ORBITAL_POINT_NOTES[kind](bodyDisplayName(planet)),
+        ] as const,
+    ),
   ),
   ...Object.fromEntries(
     Object.entries(STAGE_NOTES).map(

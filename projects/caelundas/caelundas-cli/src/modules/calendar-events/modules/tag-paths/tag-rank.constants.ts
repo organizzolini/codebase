@@ -1,6 +1,13 @@
 // 🔐 Private Constants
 
+import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
+
+import {
+  POINT_SUBGROUP_BY_POINT,
+  POINT_SUBGROUPS,
+} from "./tag-dimensions.constants";
 
 /** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
 const SYNODIC_STAGES: readonly string[] = [
@@ -12,6 +19,12 @@ const SYNODIC_STAGES: readonly string[] = [
   "Opposition",
   "Closing",
 ];
+
+/** Every point's name and subgroup, in rank order. */
+const POINTS = typedObjectKeys(POINT_SUBGROUP_BY_POINT).map((point) => ({
+  name: bodyDisplayName(point),
+  subgroup: POINT_SUBGROUP_BY_POINT[point],
+}));
 
 // 🔑 Public Constants
 
@@ -146,7 +159,15 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   "Body / Planet / Polarity": ["Benefic", "Malefic"],
   "Body / Planet / Polarity / Benefic": ["Jupiter", "Venus"],
   "Body / Planet / Polarity / Malefic": ["Saturn", "Mars"],
-  "Body / Point": ["Lilith", "North Lunar Node", "Lunar Apogee"],
+  "Body / Point": [...POINT_SUBGROUPS, ...POINTS.map(({ name }) => name)],
+  ...Object.fromEntries(
+    POINT_SUBGROUPS.map((subgroup): [string, readonly string[]] => [
+      `Body / Point / ${subgroup}`,
+      POINTS.filter((point) => point.subgroup === subgroup).map(
+        ({ name }) => name,
+      ),
+    ]),
+  ),
   Daily: ["Solar", "Lunar", "Twilight"],
   "Daily / Lunar": ["Rise", "Zenith", "Set", "Nadir", "Moon Up", "Moon Down"],
   "Daily / Solar": ["Rise", "Zenith", "Set", "Nadir", "Daylight", "Night"],

@@ -5,9 +5,18 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { bodies } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
+import {
+  BODY_CLASS_BY_BODY,
+  POINT_SUBGROUP_BY_POINT,
+} from "./tag-dimensions.constants";
+import { bodyPaths } from "./tag-map.functions";
 import { TagPathsService } from "./tag-paths.service";
+import { TAG_CHILD_RANKS } from "./tag-rank.constants";
 
 import type { TagPath } from "../tags/tags.types";
 
@@ -779,6 +788,78 @@ describe(TagPathsService, () => {
       expect(
         subject.tagExtraParents(["Body", "Asteroid", "Pholus"]),
       ).toContainEqual(["Body", "Asteroid", "Centaur"]);
+    });
+  });
+  describe("point tag groups", () => {
+    const subject = new TagPathsService(new EphemerisConstantsService());
+    const points = typedObjectKeys(POINT_SUBGROUP_BY_POINT);
+
+    it("classifies all 62 points beneath Body / Point", () => {
+      expect(points).toHaveLength(62);
+      expect(
+        bodies.filter((body) => BODY_CLASS_BY_BODY[body][0] === "Point"),
+      ).toHaveLength(62);
+    });
+
+    it("keeps the primary path of each point, so existing keys hold", () => {
+      expect(subject.tagKey(["Body", "Point", "Lilith"])).toBe(
+        "body_point_lilith",
+      );
+      expect(subject.tagKey(["Body", "Point", "North Lunar Node"])).toBe(
+        "body_point_north-lunar-node",
+      );
+      expect(subject.tagKey(["Body", "Point", "Pluto Second Focus"])).toBe(
+        "body_point_pluto-second-focus",
+      );
+
+      for (const point of points) {
+        expect(bodyPaths(point)).toStrictEqual([
+          ["Body", "Point", bodyDisplayName(point)],
+        ]);
+      }
+    });
+
+    it("gives each point its subgroup as an extra parent", () => {
+      for (const point of points) {
+        expect(
+          subject.tagExtraParents(["Body", "Point", bodyDisplayName(point)]),
+        ).toContainEqual(["Body", "Point", POINT_SUBGROUP_BY_POINT[point]]);
+      }
+    });
+
+    it.each([
+      ["lilith", "Lunar"],
+      ["south lunar node", "Lunar"],
+      ["interpolated lunar perigee", "Lunar"],
+      ["earth aphelion", "Solar Apsis"],
+      ["venus south node", "Planetary Node"],
+      ["neptune aphelion", "Planetary Apsis"],
+      ["mars second focus", "Planetary Focus"],
+      ["crab nebula", "Deep Sky"],
+    ] as const)("places %s under %s", (point, subgroup) => {
+      expect(POINT_SUBGROUP_BY_POINT[point]).toBe(subgroup);
+    });
+
+    it("lists the six subgroups and every point in the rank tables", () => {
+      expect(TAG_CHILD_RANKS["Body / Point"]).toStrictEqual(
+        expect.arrayContaining([
+          "Lunar",
+          "Solar Apsis",
+          "Planetary Node",
+          "Planetary Apsis",
+          "Planetary Focus",
+          "Deep Sky",
+          ...points.map((point) => bodyDisplayName(point)),
+        ]),
+      );
+      expect(TAG_CHILD_RANKS["Body / Point / Planetary Node"]).toHaveLength(16);
+      expect(TAG_CHILD_RANKS["Body / Point / Planetary Apsis"]).toHaveLength(
+        16,
+      );
+      expect(TAG_CHILD_RANKS["Body / Point / Planetary Focus"]).toHaveLength(8);
+      expect(TAG_CHILD_RANKS["Body / Point / Deep Sky"]).toHaveLength(12);
+      expect(TAG_CHILD_RANKS["Body / Point / Solar Apsis"]).toHaveLength(2);
+      expect(TAG_CHILD_RANKS["Body / Point / Lunar"]).toHaveLength(8);
     });
   });
 });

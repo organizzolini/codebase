@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { constants } from "sweph";
 
 import {
+  analyticalLunarPoints,
   azimuthElevationBodies,
   EphemerisUnavailableError,
   swissEphemerisConstantByAsteroid,
@@ -54,7 +55,8 @@ export class EphemerisConstantsService {
 
   /**
    * Throws unless a `calc` or `pheno_ut` result came from the Swiss Ephemeris
-   * files; a built-in fallback throws `EphemerisUnavailableError`.
+   * files; a built-in fallback throws `EphemerisUnavailableError`, except for
+   * the lunar points computed analytically, which need no files.
    */
   public assertSwissEphemerisResult(
     result: { error: string; flag: number },
@@ -66,7 +68,10 @@ export class EphemerisConstantsService {
       );
     }
 
-    if ((result.flag & constants.SEFLG_SWIEPH) === 0) {
+    if (
+      (result.flag & constants.SEFLG_SWIEPH) === 0 &&
+      !analyticalLunarPoints.has(subject.body)
+    ) {
       throw new EphemerisUnavailableError(subject, result.error);
     }
   }

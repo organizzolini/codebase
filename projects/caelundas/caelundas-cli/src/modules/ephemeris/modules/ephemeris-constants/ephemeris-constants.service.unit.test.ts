@@ -212,4 +212,64 @@ describe(EphemerisConstantsService, () => {
       }
     });
   });
+  describe("analytical lunar points", () => {
+    const analyticalFlag = constants.SEFLG_MOSEPH | constants.SEFLG_SPEED;
+
+    it.each([
+      "mean lunar node",
+      "interpolated lunar apogee",
+      "interpolated lunar perigee",
+    ])("accepts the analytical answer for %s", (body) => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "", flag: analyticalFlag },
+          { body, tool: "calc" },
+        );
+      }).not.toThrow();
+    });
+
+    it.each(["mars", "ceres", "eris", "lilith", "north lunar node"])(
+      "still refuses the built-in ephemeris for %s",
+      (body) => {
+        expect(() => {
+          service.assertSwissEphemerisResult(
+            { error: "", flag: analyticalFlag },
+            { body, tool: "calc" },
+          );
+        }).toThrow(EphemerisUnavailableError);
+      },
+    );
+
+    it("still reports a failed analytical call", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "boom", flag: -1 },
+          { body: "mean lunar node", tool: "calc" },
+        );
+      }).toThrow("calc failed for mean lunar node: boom");
+    });
+  });
+
+  describe("calculated points", () => {
+    const nodeCount = 61;
+
+    it("tracks 91 bodies, 61 of them nodes", () => {
+      expect(bodies).toHaveLength(91);
+      expect(bodies.filter((body) => service.isNode(body))).toHaveLength(
+        nodeCount,
+      );
+    });
+
+    it.each([
+      "mean lunar node",
+      "earth perihelion",
+      "mercury north node",
+      "pluto second focus",
+      "galactic center",
+      "crab nebula",
+    ])("treats %s as a node body", (body) => {
+      expect(service.isBody(body)).toBe(true);
+      expect(service.isNode(body)).toBe(true);
+    });
+  });
 });

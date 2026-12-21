@@ -24,6 +24,15 @@ export interface KnownTags {
   slugs: Map<string, string>;
 }
 
+/** The group a point sits in beneath Body / Point. */
+export type PointSubgroup =
+  | "Deep Sky"
+  | "Lunar"
+  | "Planetary Apsis"
+  | "Planetary Focus"
+  | "Planetary Node"
+  | "Solar Apsis";
+
 /** One row of `tag_edges`: a parent and its child. */
 export interface TagEdgeRow {
   sourceNode: string;

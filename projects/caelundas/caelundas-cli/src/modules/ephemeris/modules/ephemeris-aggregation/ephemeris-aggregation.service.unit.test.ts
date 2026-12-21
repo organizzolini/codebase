@@ -1,16 +1,40 @@
 import moment from "moment-timezone";
+import { constants, type nod_aps_ut, nod_aps_ut as nodApsUt } from "sweph";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+vi.mock("sweph", async (importOriginal) => {
+  const importedModule = await importOriginal();
+  const actual =
+    typeof importedModule === "object" && importedModule !== null
+      ? importedModule
+      : {};
+  return {
+    ...actual,
+    nod_aps_ut: vi.fn<typeof nod_aps_ut>().mockReturnValue({
+      data: {
+        aphelion: [280, 0, 0, 0, 0, 0],
+        ascending: [10, 0, 0, 0, 0, 0],
+        descending: [190, 0, 0, 0, 0, 0],
+        perihelion: [100, 0, 0, 0, 0, 0],
+      } as never,
+      error: "",
+      flag: 0,
+    }),
+  };
+});
 
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "../ephemeris-coordinate/ephemeris-coordinate.service";
 import { EphemerisHorizonService } from "../ephemeris-horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "../ephemeris-phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
+import { MathService } from "../math/math.service";
 
 import { EphemerisAggregationService } from "./ephemeris-aggregation.service";
 
+import type { Body } from "../../ephemeris.types";
 import type { createMock } from "@golevelup/ts-vitest";
 
 describe(EphemerisAggregationService, () => {
@@ -219,6 +243,75 @@ describe(EphemerisAggregationService, () => {
       const result = service.entriesToEphemerides(entries);
 
       expect(result.coordinateEphemerisByBody.sun).toBeDefined();
+    });
+  });
+  describe("orbital points of one planet", () => {
+    const minutes = 3;
+
+    async function accumulate(bodies: readonly Body[]): Promise<void> {
+      const { instance } = await buildTestingModule(
+        EphemerisAggregationService,
+        {
+          mocks: [EphemerisHorizonService, EphemerisPhenomenaService],
+          providers: [
+            EphemerisConstantsService,
+            EphemerisCoordinateService,
+            EphemerisTimeService,
+            MathService,
+          ],
+        },
+      );
+      const allEntries = instance.buildEphemerisEntries();
+      const featureSets = instance.buildEphemerisFeatureSets({
+        azimuthElevationBodies: [],
+        distanceBodies: [],
+        illuminationBodies: [],
+      });
+
+      for (const body of bodies) {
+        instance.accumulateBodyEphemeris({
+          allEntries,
+          body,
+          end: moment.utc("2030-01-01T00:02:00.000Z"),
+          featureSets,
+          observerLatitude: 0,
+          observerLongitude: 0,
+          start: moment.utc("2030-01-01T00:00:00.000Z"),
+        });
+      }
+    }
+
+    it("calls nod_aps_ut once a minute for the four points sharing an orbit", async () => {
+      await accumulate([
+        "mars north node",
+        "mars south node",
+        "mars perihelion",
+        "mars aphelion",
+      ]);
+
+      expect(nodApsUt).toHaveBeenCalledTimes(minutes);
+      expect(nodApsUt).toHaveBeenCalledWith(
+        expect.any(Number),
+        constants.SE_MARS,
+        expect.any(Number),
+        constants.SE_NODBIT_OSCU_BAR,
+      );
+    });
+
+    it("gives the second focus its own call, with its own method", async () => {
+      await accumulate([
+        "mars north node",
+        "mars perihelion",
+        "mars second focus",
+      ]);
+
+      expect(nodApsUt).toHaveBeenCalledTimes(2 * minutes);
+    });
+
+    it("calls again for the next planet", async () => {
+      await accumulate(["mars north node", "venus north node"]);
+
+      expect(nodApsUt).toHaveBeenCalledTimes(2 * minutes);
     });
   });
 });

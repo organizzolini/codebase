@@ -1,3 +1,8 @@
+import {
+  POINT_SUBGROUP_METADATA,
+  POINT_SUBGROUPS,
+} from "../../../tag-paths/tag-dimensions.constants";
+
 import type { TagMenuFlag } from "../../tags.types";
 
 // 🔐 Private Constants
@@ -38,6 +43,7 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "Body / Planet / Polarity / Malefic",
   "Body / Planet / Outer",
   "Body / Point",
+  ...POINT_SUBGROUPS.map((subgroup) => `Body / Point / ${subgroup}`),
   "Daily",
   "Daily / Lunar",
   "Daily / Solar",
@@ -96,6 +102,7 @@ const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "Body / Luminary",
   "Body / Planet",
   "Body / Point",
+  ...POINT_SUBGROUPS.map((subgroup) => `Body / Point / ${subgroup}`),
   "Daily / Lunar",
   "Daily / Solar",
   "Daily / Twilight",
@@ -214,8 +221,14 @@ export const TAG_METADATA: Readonly<
   ],
   "Body / Point": [
     "map-pin",
-    "Calculated points: Lilith, the lunar nodes and apsides.",
+    "Calculated points: lunar, orbital and deep-sky, by kind.",
   ],
+  ...Object.fromEntries(
+    POINT_SUBGROUPS.map((subgroup) => [
+      `Body / Point / ${subgroup}`,
+      POINT_SUBGROUP_METADATA[subgroup],
+    ]),
+  ),
   Daily: ["clock", "Events that repeat every day."],
   "Daily / Lunar": ["moon", "The Moon's day: rise, zenith, set and nadir."],
   "Daily / Lunar / Moon Down": [

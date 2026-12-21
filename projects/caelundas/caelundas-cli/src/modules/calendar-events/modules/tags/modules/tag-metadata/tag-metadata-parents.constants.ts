@@ -17,6 +17,7 @@ import {
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
+  POINT_SUBGROUP_BY_POINT,
 } from "../../../tag-paths/tag-dimensions.constants";
 import { COMPOUND_CLASSES } from "../../../tag-paths/tag-map.constants";
 import {
@@ -103,6 +104,12 @@ export const TAG_EXTRA_PARENTS: Readonly<
           ASTEROID_SUBGROUP_BY_ASTEROID[asteroid],
         ] as const,
       ],
+    ]),
+  ),
+  ...typedObjectKeys(POINT_SUBGROUP_BY_POINT).flatMap((point) =>
+    bodyPaths(point).map((path): [string, readonly TagPath[]] => [
+      path.join(" / "),
+      [[TAG_ROOT.body, "Point", POINT_SUBGROUP_BY_POINT[point]] as const],
     ]),
   ),
   ...Object.entries(KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT).map(

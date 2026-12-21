@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import { typedObjectKeys } from "./symbol-keys.utilities";
+import { typedObjectKeys, typedRecord } from "./symbol-keys.utilities";
 
 // 🔑 Public Constants
 
@@ -65,12 +65,71 @@ export const symbolByAsteroid = {
   vesta: "⚶",
 } as const;
 
-/** Maps lunar nodes and apsides to their symbols. */
+/** Mercury to Pluto, the planets with orbital points of their own. */
+export const orbitalPointPlanets = [
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+] as const;
+
+/** Each planetary orbital point kind's mark, joined to the planet's symbol. */
+export const symbolByOrbitalPointKind = {
+  aphelion: "❄️",
+  "north node": "☊",
+  perihelion: "🔥",
+  "second focus": "◉",
+  "south node": "☋",
+} as const;
+
+/** Every planet's five orbital points, planet by planet, with symbols. */
+export const orbitalPoints = orbitalPointPlanets.flatMap((planet) =>
+  typedObjectKeys(symbolByOrbitalPointKind).map((kind) => ({
+    kind,
+    name: `${planet} ${kind}` as const,
+    planet,
+    symbol: `${symbolByPlanet[planet]}${symbolByOrbitalPointKind[kind]}`,
+  })),
+);
+
+/** Maps each geocentric planetary orbital point to its composite symbol. */
+export const symbolByOrbitalPoint = typedRecord(
+  orbitalPoints.map(({ name, symbol }) => [name, symbol] as const),
+);
+
+/** Maps each deep-sky point to its symbol. */
+export const symbolByDeepSkyPoint = {
+  "andromeda galaxy": "✵",
+  "cmb dipole apex": "✧",
+  "crab nebula": "✸",
+  "dipole repeller": "✼",
+  "galactic center": "✺",
+  "galactic north pole": "✻",
+  "great attractor": "⊛",
+  "orion nebula": "❂",
+  pleiades: "✽",
+  "shapley attractor": "✹",
+  "solar apex": "➶",
+  "supergalactic center": "✷",
+} as const;
+
+/** Maps every calculated point beyond Lilith to its symbol. */
 export const symbolByNode = {
+  "earth aphelion": "🌍❄️",
+  "earth perihelion": "🌍🔥",
+  "interpolated lunar apogee": "◕",
+  "interpolated lunar perigee": "◒",
   "lunar apogee": "🌚",
   "lunar perigee": "🌝",
+  "mean lunar node": "◔",
   "north lunar node": "☊",
   "south lunar node": "☋",
+  ...symbolByOrbitalPoint,
+  ...symbolByDeepSkyPoint,
 } as const;
 
 /** Maps every celestial body to its symbol. */

@@ -10,4 +10,15 @@ export function typedObjectKeys<T extends object>(object: T): (keyof T)[] {
   return Object.keys(object) as (keyof T)[];
 }
 
+/**
+ * A typed `Object.fromEntries` that keeps the key union; the cast lives here
+ * so callers need none.
+ */
+export function typedRecord<K extends string, V>(
+  entries: readonly (readonly [K, V])[],
+): Record<K, V> {
+  // type-coverage:ignore-next-line
+  return Object.fromEntries(entries) as Record<K, V>;
+}
+
 // 🔏 Private Functions

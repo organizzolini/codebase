@@ -1,8 +1,38 @@
 // 🔐 Private Constants
 
-import type { Asteroid, Body, Sign } from "../../../ephemeris/ephemeris.types";
+import {
+  orbitalPoints,
+  symbolByDeepSkyPoint,
+} from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import {
+  typedObjectKeys,
+  typedRecord,
+} from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
+
+import type {
+  Asteroid,
+  Body,
+  DeepSkyPoint,
+  Node,
+  OrbitalPointKind,
+  Sign,
+} from "../../../ephemeris/ephemeris.types";
 import type { Aspect } from "../../../perfective/modules/aspects/aspects.types";
-import type { AsteroidSubgroup, TagElement } from "../tags/tags.types";
+import type {
+  AsteroidSubgroup,
+  PointSubgroup,
+  TagElement,
+} from "../tags/tags.types";
+
+/** The subgroup of each kind of planetary orbital point. */
+const SUBGROUP_BY_ORBITAL_POINT_KIND: Record<OrbitalPointKind, PointSubgroup> =
+  {
+    aphelion: "Planetary Apsis",
+    "north node": "Planetary Node",
+    perihelion: "Planetary Apsis",
+    "second focus": "Planetary Focus",
+    "south node": "Planetary Node",
+  };
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
@@ -179,8 +209,72 @@ export const ASTEROID_SUBGROUP_BY_ASTEROID: Record<
   vesta: "Main Belt",
 };
 
+/** The subgroups of Body / Point, in rank order. */
+export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
+  "Lunar",
+  "Solar Apsis",
+  "Planetary Node",
+  "Planetary Apsis",
+  "Planetary Focus",
+  "Deep Sky",
+];
+
+/** The icon slug and note of each subgroup of Body / Point. */
+export const POINT_SUBGROUP_METADATA: Record<
+  PointSubgroup,
+  readonly [icon: string, note: string]
+> = {
+  "Deep Sky": ["sparkles", "Fixed places in the deep sky, precessed to date."],
+  Lunar: [
+    "moon-star",
+    "Points of the Moon's orbit, mean, true and osculating.",
+  ],
+  "Planetary Apsis": [
+    "orbit",
+    "Where each planet comes nearest the Sun and lies farthest from it.",
+  ],
+  "Planetary Focus": ["focus", "The empty focus of each planet's orbit."],
+  "Planetary Node": [
+    "waypoints",
+    "Where each planet's orbit crosses the ecliptic.",
+  ],
+  "Solar Apsis": [
+    "sun",
+    "Where the Earth comes nearest the Sun and lies farthest.",
+  ],
+};
+
+/** Where each point sits beneath Body / Point: its subgroup, in rank order. */
+export const POINT_SUBGROUP_BY_POINT: Record<"lilith" | Node, PointSubgroup> = {
+  "earth aphelion": "Solar Apsis",
+  "earth perihelion": "Solar Apsis",
+  "interpolated lunar apogee": "Lunar",
+  "interpolated lunar perigee": "Lunar",
+  lilith: "Lunar",
+  "lunar apogee": "Lunar",
+  "lunar perigee": "Lunar",
+  "mean lunar node": "Lunar",
+  "north lunar node": "Lunar",
+  "south lunar node": "Lunar",
+  ...typedRecord(
+    orbitalPoints.map(
+      ({ kind, name }) => [name, SUBGROUP_BY_ORBITAL_POINT_KIND[kind]] as const,
+    ),
+  ),
+  ...typedRecord(
+    typedObjectKeys(symbolByDeepSkyPoint).map(
+      (point): readonly [DeepSkyPoint, PointSubgroup] => [point, "Deep Sky"],
+    ),
+  ),
+};
+
 /** Where each body sits beneath Body: its class, and a planet's kind. */
 export const BODY_CLASS_BY_BODY: Record<Body, readonly string[]> = {
+  ...typedRecord(
+    typedObjectKeys(POINT_SUBGROUP_BY_POINT).map(
+      (point) => [point, ["Point"]] as const,
+    ),
+  ),
   astraea: ["Asteroid"],
   ceres: ["Asteroid"],
   chiron: ["Asteroid"],
@@ -192,16 +286,12 @@ export const BODY_CLASS_BY_BODY: Record<Body, readonly string[]> = {
   ixion: ["Asteroid"],
   juno: ["Asteroid"],
   jupiter: ["Planet", "Inner", "Social"],
-  lilith: ["Point"],
-  "lunar apogee": ["Point"],
-  "lunar perigee": ["Point"],
   makemake: ["Asteroid"],
   mars: ["Planet", "Inner", "Personal"],
   mercury: ["Planet", "Inner", "Personal"],
   moon: ["Luminary"],
   neptune: ["Planet", "Outer"],
   nessus: ["Asteroid"],
-  "north lunar node": ["Point"],
   orcus: ["Asteroid"],
   pallas: ["Asteroid"],
   pholus: ["Asteroid"],
@@ -209,7 +299,6 @@ export const BODY_CLASS_BY_BODY: Record<Body, readonly string[]> = {
   quaoar: ["Asteroid"],
   saturn: ["Planet", "Inner", "Social"],
   sedna: ["Asteroid"],
-  "south lunar node": ["Point"],
   sun: ["Luminary"],
   typhon: ["Asteroid"],
   uranus: ["Planet", "Outer"],

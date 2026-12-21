@@ -2,8 +2,10 @@ import type {
   symbolByAsteroid,
   symbolByBody,
   symbolByDecan,
+  symbolByDeepSkyPoint,
   symbolByLunarPhase,
   symbolByNode,
+  symbolByOrbitalPointKind,
   symbolByPlanet,
   symbolBySign,
 } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
@@ -47,6 +49,15 @@ export type Coordinates = [Longitude, Latitude];
 
 /** 10-degree subdivision of a sign, like "aries 1". */
 export type Decan = keyof typeof symbolByDecan;
+
+/** A fixed place in the deep sky, followed as it precesses. */
+export type DeepSkyPoint = keyof typeof symbolByDeepSkyPoint;
+
+/** J2000 equatorial position of a deep-sky point, in degrees. */
+export interface DeepSkyPosition {
+  declination: number;
+  rightAscension: number;
+}
 
 /** Distance (AU) and radial speed (AU/day); positive while receding. */
 export type DistanceEphemeris = Record<
@@ -170,7 +181,7 @@ export type Longitude = number;
 /** Eight Moon phases, new (0°) through full (180°) and back. */
 export type LunarPhase = keyof typeof symbolByLunarPhase;
 
-/** Lunar nodes and apsides: Moon's orbit crossings and perigee/apogee points. */
+/** Calculated points beyond Lilith: lunar, Earth and planetary orbital, deep-sky. */
 export type Node = keyof typeof symbolByNode;
 
 /**
@@ -186,6 +197,24 @@ export interface NonNodeBodyMinuteProcessingArguments {
   readonly observerLatitude: number;
   readonly observerLongitude: number;
   readonly swissEphemerisConstant: number;
+}
+
+/** A `nod_aps_ut` answer: each point of the orbit as [longitude, latitude, ...]. */
+export type OrbitalPointElements = Record<
+  OrbitalPointSource["element"],
+  readonly number[]
+>;
+
+/** What a planetary orbital point is: a node, an apsis or the second focus. */
+export type OrbitalPointKind = keyof typeof symbolByOrbitalPointKind;
+
+/** An orbital point `nod_aps_ut` reports, and the call that reports it. */
+export interface OrbitalPointSource {
+  element: "aphelion" | "ascending" | "descending" | "perihelion";
+  /** The `SE_NODBIT_*` method flags. */
+  method: number;
+  /** The body whose orbit `nod_aps_ut` reads, as a Swiss Ephemeris id. */
+  planet: number;
 }
 
 /**

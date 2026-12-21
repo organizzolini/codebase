@@ -8,6 +8,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **air**: Element name in the tag dimensions, under which signs such as Aquarius, Gemini, and Libra are grouped for classification.
 - **airless**: Horizon elevation mode with no atmospheric refraction, used once in integration tests to check moonrise against USNO times.
 - **altitude**: The refracted apparent elevation of a body above the horizon, as Swiss Ephemeris reports it, for rise, set and zenith events.
+- **analytical**: Describes lunar points the Swiss Ephemeris computes from formulas rather than its data files, such as the mean lunar node.
+- **andromeda**: The Andromeda Galaxy, M31, tracked as a deep-sky point in the ephemeris and the tag tree.
 - **angle**: A degree value in ephemeris and aspect calculations, normalized to the range zero to 360 before bodies are compared.
 - **angular**: Adjective for the separation between two bodies in ecliptic longitude, checked against an aspect's orb in degrees.
 - **annual**: Yearly solar-cycle group in the annual-solar-cycle module, covering solstices, equinoxes, cross-quarter days, and perihelion and aphelion.
@@ -24,6 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **asteroid**: One of the four tracked asteroids, such as Ceres or Juno, included as bodies in aspect and ephemeris calculations.
 - **astraea**: The main-belt minor planet Astraea, tracked as a body in the ephemeris and the tag tree.
 - **astronomical**: The celestial-event domain of the project, and the twilight kind for dawn and dusk, alongside civil and nautical.
+- **attractor**: A mass that pulls the Local Group, as in the Great Attractor and Shapley Attractor deep-sky points.
 - **autumn**: Fall window of the annual solar cycle, collecting its autumn-season events for each year the detector finds.
 - **autumnal**: The autumnal equinox event, built by the annual solar cycle events service with the title Autumnal Equinox.
 - **azalt**: Swiss Ephemeris azalt function that converts ecliptic positions to azimuth and altitude in the horizon ephemeris service.
@@ -42,10 +45,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **century**:
 - **chiron**: The body Chiron, tracked alongside the planets in aspects and listed in the caelundas body constants.
 - **civil**: First of three twilight kinds, with nautical and astronomical, that the twilight module emits to mark dawn and dusk.
+- **cmb**: The cosmic microwave background, whose dipole apex is a deep-sky point.
 - **conjunct**: The zero-degree aspect, written as an adjective the way every aspect is named, as in Sun conjunct Moon; conjunction is the noun.
 - **conjunction**: The zero-degree alignment of two bodies, the aspect that every pair in a stellium must satisfy within the orb.
 - **constellation**: A star-chart region stored in the constellation table with its designation and zodiac, loaded by the skyfield command.
 - **coordinate**: A longitude, latitude, or azimuth pair for a body or observer, validated as the LATITUDE and LONGITUDE inputs.
+- **crab**: The Crab Nebula, M1, tracked as a deep-sky point in the ephemeris and the tag tree.
 - **crescent**: Moon phase span of 45 degrees of elongation from new Moon toward first quarter, one of the eight phases the caelundas times.
 - **culmination**: The moment a body reaches its highest altitude in the sky, used for lunar zenith events and the rise and set detection.
 - **danjon**: Limit named for Danjon in eclipse geometry comments, the angular threshold where the Moon's limb touches the shadow boundary.
@@ -62,6 +67,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **detriment**:
 - **dignity**: A planet's standing in a sign, such as domicile, exaltation, or peregrine, which tag-dimensions uses to rank sign ingress tags.
 - **dimension**: One root of the tag tree, grouping related tags such as Motion or Season, so each event carries one tag per root.
+- **dipole**: The cosmic microwave background's dipole, whose apex and repeller are deep-sky points.
 - **disc**: Apparent circular face of the Sun or Moon as seen from the observer, whose radius decides eclipse overlap geometry.
 - **divide**:
 - **domicile**:
@@ -80,6 +86,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **equinox**: Moment the Sun crosses the celestial equator in spring or autumn, one of the annual solar cycle's marked events.
 - **eris**: The trans-Neptunian dwarf planet Eris, tracked as a body in the ephemeris and the tag tree.
 - **estimate**: Provisional eclipse type assigned to an eclipse when it first appears, replaced by a settled type later.
+- **eta**: Meeus's precession angle between the ecliptic of J2000 and the ecliptic of date.
 - **exaltation**:
 - **fall**:
 - **family**: Group of related events, such as Aspects, Eclipses, or Twilights, that a README table and service folder share.
@@ -87,7 +94,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **finder**: A service that finds the boundary events a sweep window cut off, which the progressive pass pairs with the ones it detected.
 - **fire**: Element tag for the fire signs Aries, Leo, and Sagittarius, a root tag node that ingress tags link to.
 - **focal**: Body at the apex or focus of a compound aspect pattern, such as the Venus focal body in a kite, named in event summaries.
+- **fopoint**: Swiss Ephemeris method flag that makes the aphelion of an orbit report its second focus.
 - **fortune**:
+- **galactic**: Describes the Milky Way, as in the galactic center and galactic north pole deep-sky points.
 - **gamma**: Closest approach of the shadow axis to Earth's center, in Earth radii, that classifies an eclipse as partial, central, or total.
 - **gap**: Difference between two longitudes or times, such as the separation that closes through an aspect's orb threshold.
 - **gemini**: Zodiac sign spanning 60 to 90 degrees of ecliptic longitude, the Gemini tag used in ingress detection and symbols.
@@ -96,6 +105,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gibbous**: Moon phase between half and full, spanning 135 and 225 degrees of elongation, with waxing and waning forms.
 - **gonggong**: The trans-Neptunian dwarf planet Gonggong, tracked as a body in the ephemeris and the tag tree.
 - **grand**: Prefix naming large compound patterns like trine, cross, or sextile, built from several aspects in balanced figures.
+- **great**: First word of Great Attractor, the deep-sky point where the Local Group is pulled.
 - **greenwich**:
 - **groupable**:
 - **hard**:
@@ -117,7 +127,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
 - **instant**: Moment with equal start and end, such as a single-minute event, stored as the same timestamp in both columns.
+- **intp**: Short for interpolated, as in the Swiss Ephemeris interpolated lunar apogee and perigee ids.
 - **ixion**: The plutino Ixion, a trans-Neptunian body tracked with its own symbol.
+- **j2000**: The astronomical epoch of 1 January 2000 at noon, the reference for deep-sky positions and precession.
 - **jd**: Julian Day number, the continuous day count from the utc_to_jd function that Swiss Ephemeris uses for time.
 - **jpl**: NASA Jet Propulsion Laboratory, whose DE431 planetary ephemeris data files and Horizons service supply reference positions.
 - **julian**: Continuous day count that Swiss Ephemeris time conversions turn UTC moments into, as a Julian Day number.
@@ -150,18 +162,21 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mutable**:
 - **nadir**: Lowest altitude a body reaches each day, timed as the lunar or solar nadir daily-cycle event.
 - **nautical**: Twilight stage between civil and astronomical, detected as dawn and dusk boundary events for each day.
+- **nebula**: A cloud of gas in the sky, as in the Orion and Crab nebula deep-sky points.
 - **neptune**: Outer planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **neptunian**: The second part of Trans-Neptunian, the group of bodies that orbit beyond Neptune.
 - **nessus**: The centaur Nessus, tracked as a body in the ephemeris and the tag tree.
 - **nonuple**: Stellium of nine mutually conjunct bodies, named in the stellium constants and mapped to a symbol.
 - **north**: Osculating lunar node where the Moon's orbit crosses the ecliptic northward, tracked as a body in aspects.
 - **novile**: Harmonic aspect at 40 degrees, a ninth-harmonic angle with a tight 1 degree orb in the specialty aspect table.
+- **obliquity**: The tilt of the Earth's axis to its orbit, which turns equatorial coordinates into ecliptic ones.
 - **observer**: Location from which positions and rises are computed, set by the LATITUDE and LONGITUDE environment variables.
 - **octuple**: Compound stellium of eight mutually conjunct bodies, named octuple stellium in the stellium constants.
 - **opposition**: Event when a planet sits 180 degrees from the Sun, such as Mars's opposition in the planetary phase events.
 - **orb**: Tolerance in degrees around an exact aspect angle within which a body pair counts as in aspect.
 - **orbital**: Describes Earth's position and speed around the Sun, which drive annual solar cycle events such as apsis timing.
 - **orcus**: The plutino Orcus, a trans-Neptunian body tracked as a body in the ephemeris and the tag tree.
+- **orion**: The Orion Nebula, M42, tracked as a deep-sky point in the ephemeris and the tag tree.
 - **osculate**: Verb describing an orbit's instantaneous values, which the lunar apogee follows rather than the mean apogee.
 - **pallas**: One of the four asteroids in the body list, tracked for aspects and ingresses.
 - **parallax**: Shift in a body's apparent position from the observer's surface, used in daily-cycle and eclipse topocentric timing.
@@ -170,6 +185,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pentagram**: Compound aspect of five bodies forming a five-pointed star configuration, shown with a star emoji.
 - **penumbral**: Eclipse type in which the Moon crosses only Earth's penumbra, with no umbral contact at all.
 - **peregrine**:
+- **perg**: Short for perigee, as in the Swiss Ephemeris interpolated lunar perigee id.
 - **perigee**: Point on the Moon's orbit nearest Earth, where its radial speed changes sign, detected as a lunar apsis.
 - **perihelion**: Solar apsis event at Earth's closest approach to the Sun, built by the annual solar cycle events service.
 - **personal**:
@@ -179,8 +195,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pisces**: Zodiac sign spanning 330 to 360 degrees of longitude, named in the skyfield seed as Psc.
 - **planet**: Tag category grouping the bodies events are about. Unlike the astronomical term, it includes the Sun and Moon. Named Planet in the events seed data.
 - **planetary**: Describes phase and direction events of the non-luminary planets, such as Mercury's conjunctions or Mars's opposition.
+- **pleiade**: Stem of Pleiades, the star cluster M45 tracked as a deep-sky point.
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **polarity**: Positive or negative classification of each element, with fire and air signs positive and earth and water negative.
+- **pole**: The north pole of the Milky Way's plane, a deep-sky point in Coma Berenices.
+- **precession**: The slow drift of the equinoxes, which carries a deep-sky point's J2000 position to the ecliptic of date.
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **prograde**: Direction of a body moving eastward against the stars, tagged with a prograde symbol in the caelundas constants.
 - **progressive**: Second detection pass that turns exact moments into the spans around them, such as days in orb or weeks retrograde.
@@ -196,6 +215,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **radius**: Apparent angular size of the Sun or Moon's disc, which the daily-cycle timing accounts for at rise and set.
 - **reentry**: A retrograde body crossing back into the sign it left, which starts a new stay in that sign.
 - **refraction**: Atmospheric bending of light near the horizon, a 34 arcminute correction applied to rise and set times.
+- **repeller**: The Dipole Repeller, the void that large-scale flows move away from, a deep-sky point.
 - **retrograde**: Apparent backward motion of a planet across the sky, detected as stations and the periods between them.
 - **rise**: Daily-cycle event when a body's upper limb crosses above the horizon, the counterpart to set.
 - **sagittarius**: Zodiac sign and constellation spanning 240 to 270 degrees of longitude, listed as Sgr in the skyfield seed.
@@ -211,9 +231,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **septile**: Specialty aspect at about 51.43 degrees, one seventh of a circle, detected by the specialty-aspects module.
 - **septuple**: Compound pattern of seven bodies in conjunction, labelled a septuple stellium in the stellium constants.
 - **sesquiquadrate**: Minor aspect at exactly 135 degrees between two bodies, grouped with quincunx and the semi-aspects as a minor aspect type.
+- **sexagesimal**: Describes degrees, minutes and seconds, which the deep-sky constants convert to decimal degrees.
 - **sextile**: Major aspect at 60 degrees of separation, one of the five major aspects alongside conjunct, opposite, square, and trine.
 - **sextuple**: Compound pattern of six bodies, such as a hexagram, that the sextuple-aspects module detects from its hexagon arrangement.
 - **shadow**: Umbra or penumbra cone that Earth or the Moon casts, whose geometry decides eclipse type and the totality of each eclipse.
+- **shapley**: The Shapley Attractor, a supercluster in Centaurus tracked as a deep-sky point.
 - **sixteenth**:
 - **sky**: The skyfield module's catalog of stars, constellations, and figure lines, and the command that renders that stored sky.
 - **skyfield**: The command that ingests the star catalog and constellation figures.
@@ -233,6 +255,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sun**: The Sun body, the subject of solar events, and the reference body for twilight, sunrise, sunset, and eclipse geometry.
 - **sunrise**: Daily-cycle event where the Sun's upper limb crosses the horizon at minus 0.8333 degrees, computed by the daily-cycles module.
 - **sunset**: Daily-cycle event where the Sun's upper limb dips below the horizon, the counterpart of sunrise in the daily-cycles module.
+- **supergalactic**: Describes the plane of the local supercluster, whose center near M87 is a deep-sky point.
 - **swiss**: Short for Swiss Ephemeris, the sweph library and its data files that compute every body position locally without network calls.
 - **synodic**: Adjective for the cycle of a planet's conjunctions with the Sun, which the phase model uses for Mercury, Venus, and Mars stages.
 - **taurus**: The second zodiac sign, spanning 30 to 60 degrees of longitude, mapped to the Earth element and its symbol.

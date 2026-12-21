@@ -52,6 +52,7 @@ epimethean
 epimethian
 ERFA
 Espenak
+FOPOINT
 Frohn
 geopos
 Gomeisa
@@ -62,9 +63,11 @@ hexadecans
 Hipparcos
 hygdata
 Hygiea
+ICRS
 illum
 imbolc
 imum
+INTP
 Kaus
 keplerian
 Kornephoros
@@ -89,6 +92,7 @@ novile
 octile
 OSCU
 ostara
+PERG
 periapsis
 perifocus
 Phact
@@ -114,9 +118,14 @@ sepl
 septile
 sesquiquadrate
 sextile
+Shapley
+shapley
 skyfield
 stellium
 stelliums
+supercluster
+Supergalactic
+supergalactic
 sweph
 SWIEPH
 Tongva

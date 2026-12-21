@@ -9,6 +9,7 @@ import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-downlo
 import { EphemerisService } from "./ephemeris.service";
 import { EphemerisAggregationService } from "./modules/ephemeris-aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/ephemeris-constants/ephemeris-constants.service";
+import { bodies } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 import { EphemerisCoordinateService } from "./modules/ephemeris-coordinate/ephemeris-coordinate.service";
 import { EphemerisHorizonService } from "./modules/ephemeris-horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/ephemeris-phenomena/ephemeris-phenomena.service";
@@ -570,42 +571,7 @@ describe(EphemerisService, () => {
 
       expect(spy).toHaveBeenCalledWith({
         azimuthElevationBodies: ["sun", "moon"],
-        coordinateBodies: [
-          "jupiter",
-          "mars",
-          "mercury",
-          "moon",
-          "neptune",
-          "pluto",
-          "saturn",
-          "sun",
-          "uranus",
-          "venus",
-          "astraea",
-          "ceres",
-          "chiron",
-          "eris",
-          "gonggong",
-          "haumea",
-          "hebe",
-          "hygiea",
-          "ixion",
-          "juno",
-          "lilith",
-          "makemake",
-          "nessus",
-          "orcus",
-          "pallas",
-          "pholus",
-          "quaoar",
-          "sedna",
-          "typhon",
-          "vesta",
-          "lunar apogee",
-          "lunar perigee",
-          "north lunar node",
-          "south lunar node",
-        ],
+        coordinateBodies: bodies,
         coordinates: [-74.006, 40.7128],
         distanceBodies: ["sun", "moon", "mercury", "venus", "mars"],
         end: moment.utc("2024-03-21T00:01:00.000Z"),

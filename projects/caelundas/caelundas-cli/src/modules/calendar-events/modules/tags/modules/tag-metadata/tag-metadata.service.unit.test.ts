@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { BODY_CLASS_BY_BODY } from "../../../tag-paths/tag-dimensions.constants";
 import { TagPathsService } from "../../../tag-paths/tag-paths.service";
 import { TAG_CHILD_RANKS } from "../../../tag-paths/tag-rank.constants";
 
@@ -289,6 +292,64 @@ describe(TagMetadataService, () => {
       expect(TAG_CHILD_RANKS["Body / Asteroid"]).toStrictEqual(
         expect.arrayContaining(["Main Belt", "Centaur", "Trans-Neptunian"]),
       );
+    });
+  });
+  describe("point tag groups", () => {
+    const groups = [
+      "Body / Point / Lunar",
+      "Body / Point / Solar Apsis",
+      "Body / Point / Planetary Node",
+      "Body / Point / Planetary Apsis",
+      "Body / Point / Planetary Focus",
+      "Body / Point / Deep Sky",
+    ];
+
+    it("gives each group a note and an icon", () => {
+      for (const group of groups) {
+        expect(TAG_METADATA[group]).toBeDefined();
+        expect(iconNames).toContain(TAG_METADATA[group]?.[0]);
+      }
+    });
+
+    it("makes each group groupable, and leaves it out of Filter as Body / Point is", () => {
+      for (const group of groups) {
+        expect(GROUPABLE_TAGS.has(group)).toBe(true);
+        expect(GROUPED_ONLY_TAGS.has(group)).toBe(false);
+      }
+    });
+
+    it("ranks the groups beneath Body / Point", () => {
+      for (const group of groups) {
+        expect(TAG_CHILD_RANKS["Body / Point"]).toContain(
+          group.replace("Body / Point / ", ""),
+        );
+      }
+    });
+
+    it("notes and icons every point", () => {
+      const points = bodies.filter(
+        (body) => BODY_CLASS_BY_BODY[body][0] === "Point",
+      );
+
+      for (const point of points) {
+        const metadata = subject.tagMetadata([
+          "Body",
+          "Point",
+          bodyDisplayName(point),
+        ]);
+
+        expect(metadata.note).not.toBeNull();
+        expect(metadata.icon).not.toBeNull();
+      }
+    });
+
+    it("words a planet's orbital point note from the planet and the point", () => {
+      expect(
+        subject.tagMetadata(["Body", "Point", "Mars North Node"]).note,
+      ).toContain("Mars");
+      expect(
+        subject.tagMetadata(["Body", "Point", "Mars Second Focus"]).note,
+      ).toContain("focus");
     });
   });
 });
