@@ -46,6 +46,21 @@ through `POSTGRES_EXTENSIONS`; to run just that step by hand:
 docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d sempientor_development -c "CREATE EXTENSION vector SCHEMA sempientor;"'
 ```
 
+### Analytical Postgres extension image
+
+`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, and pg_cron
+for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
+(`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
+(the official `postgres` image plus the extensions and pgvector). They need
+`shared_preload_libraries = 'pg_duckdb,pg_ducklake,pg_cron'`.
+
+```bash
+pnpm exec nx run persistence:postgres-image:build   # both targets, host platform
+pnpm exec nx run persistence:postgres-image:test    # start the local image, create each extension
+```
+
+Compiling the bundled query engine takes a long time on a cold layer cache.
+
 Key exports and responsibilities:
 
 - `postgresEnvironmentSchema`: The zod fragment for a project's six

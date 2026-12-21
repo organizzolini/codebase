@@ -16,6 +16,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
 - **describable**:
 - **district**:
+- **duckdb**:
+- **ducklake**:
 - **emotable**:
 - **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
@@ -25,6 +27,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**:
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
 - **initdb**:
+- **isready**:
 - **keyless**:
 - **kid**:
 - **letter**:
@@ -35,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
   `postgresqlErdColumnSchema` flag is rendered by `renderColumn` in
   `postgresql-erd.utilities.ts`.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
+- **psql**:
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quoter**:
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.

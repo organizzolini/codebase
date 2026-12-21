@@ -1,0 +1,37 @@
+#!/bin/sh
+# Starts the local image with the preload list the extensions need and checks
+# that each extension can be created. Run it after building the image:
+#   nx run persistence:postgres-image:test
+set -eu
+
+image="${1:-persistence-postgres:local}"
+name="persistence-postgres-image-test-$$"
+trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+
+docker run -d --name "$name" -e POSTGRES_PASSWORD=test "$image" \
+  -c shared_preload_libraries=pg_duckdb,pg_ducklake,pg_cron >/dev/null
+
+ready=0
+for _ in $(seq 1 60); do
+    if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" != 1 ]; then
+  docker logs "$name" >&2
+  echo "postgres did not become ready" >&2
+  exit 1
+fi
+
+docker exec "$name" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "show shared_preload_libraries" \
+  -c "create extension pg_duckdb" \
+  -c "create extension pg_ducklake" \
+  -c "create extension pg_cron" \
+  -c "create extension vector" \
+  -c "create table lake_check (id int, name text) using ducklake" \
+  -c "insert into lake_check values (1, 'a'), (2, 'b')" \
+  -c "select count(*) as rows from lake_check" \
+  -c "select * from duckdb.query('select 42 as answer')" \
+  -c "select extname, extversion from pg_extension order by extname"

@@ -77,6 +77,23 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "postgres-image": {
+      "cache": false,
+      "configurations": {
+        "build": {
+          "command": "docker build --target extension -t persistence-postgres-extension:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker build --target local -t persistence-postgres:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+        },
+        "test": {
+          "command": "{projectRoot}/infrastructure/docker/test-postgres-image.sh persistence-postgres:local"
+        }
+      },
+      "defaultConfiguration": "build",
+      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "prettier": {},
     "spell-check": {},
     "start": {

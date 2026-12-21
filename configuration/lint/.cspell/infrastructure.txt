@@ -28,6 +28,8 @@ dbname
 distroless
 dockerfiles
 dshm
+duckdb
+ducklake
 einvalidghtoken
 endgroup
 enochange
