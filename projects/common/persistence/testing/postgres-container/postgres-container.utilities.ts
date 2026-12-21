@@ -39,6 +39,24 @@ export function analyticalSettingFlags(settings: string): string[] {
 }
 
 /**
+ * The value of one named setting in the analytical settings file, unquoted, or
+ * `undefined` when the file does not set it. Parsed the same way as the flags.
+ */
+export function analyticalSettingValue(
+  settings: string,
+  name: string,
+): string | undefined {
+  for (const line of settings.split("\n")) {
+    const setting = line.replace(/#.*$/, "").replaceAll("'", "").trim();
+    const [key = "", ...value] = setting.split("=");
+    if (key.trim() === name && value.length > 0) {
+      return value.join("=").trim();
+    }
+  }
+  return undefined;
+}
+
+/**
  * The SQL the image runs on first start: the role, database, and schema the
  * local Docker init creates, plus each project extension. With `analytical`,
  * also the DuckLake extensions and role grant, and pg_cron in the cron database,
@@ -48,9 +66,12 @@ export function postgresInitializationSql(
   connection: PostgresConnection,
   {
     analytical = false,
+    cronDatabase,
     extensions = [],
   }: {
     readonly analytical?: boolean;
+    /** The database pg_cron lives in, from `cron.database_name`. */
+    readonly cronDatabase?: string;
     readonly extensions?: readonly string[];
   } = {},
 ): string {
@@ -59,7 +80,8 @@ export function postgresInitializationSql(
         "CREATE EXTENSION pg_duckdb;",
         "CREATE EXTENSION pg_ducklake;",
         `GRANT ducklake_superuser TO ${connection.username};`,
-        String.raw`\connect postgres`,
+        `CREATE DATABASE ${requireIdentifier(cronDatabase, "cronDatabase")};`,
+        String.raw`\connect ${cronDatabase}`,
         "CREATE EXTENSION pg_cron;",
       ]
     : [];
@@ -99,9 +121,15 @@ export async function startPostgresContainer({
     project,
   });
   const database = `${project}_testing`;
-  const settings = analyticalSettingFlags(
-    await readFile(ANALYTICAL_SETTINGS_URL, "utf8"),
+  const settingsText = await readFile(ANALYTICAL_SETTINGS_URL, "utf8");
+  const settings = analyticalSettingFlags(settingsText);
+  const cronDatabase = analyticalSettingValue(
+    settingsText,
+    "cron.database_name",
   );
+  if (cronDatabase === undefined) {
+    throw new Error(`${ANALYTICAL_SETTINGS_URL} must set cron.database_name`);
+  }
   const container = await new PostgreSqlContainer(POSTGRES_CONTAINER_IMAGE)
     .withCommand(["postgres", ...settings])
     .withEnvironment({
@@ -111,7 +139,7 @@ export async function startPostgresContainer({
       {
         content: postgresInitializationSql(
           { ...layout, database },
-          { analytical, extensions },
+          { analytical, cronDatabase, extensions },
         ),
         target: POSTGRES_CONTAINER_INITIALIZATION_PATH,
       },
@@ -145,7 +173,7 @@ export async function startPostgresContainer({
 
   return {
     admin: {
-      database: "postgres",
+      database: cronDatabase,
       host: connection.host,
       password: container.getPassword(),
       port: connection.port,
@@ -179,4 +207,12 @@ async function assertLocalImageBuilt(image: string): Promise<void> {
       }
     });
   });
+}
+
+/** Returns the name when it is a plain lowercase identifier, which SQL can take unquoted. */
+function requireIdentifier(value: string | undefined, option: string): string {
+  if (value === undefined || !/^[a-z][a-z0-9_]*$/.test(value)) {
+    throw new Error(`Invalid ${option}: ${value}`);
+  }
+  return value;
 }

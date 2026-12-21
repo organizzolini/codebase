@@ -102,8 +102,11 @@ configs:
           fi
         done
       done
-      # pg_cron keeps its jobs in the one database named by cron.database_name.
-      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -c "CREATE EXTENSION IF NOT EXISTS pg_cron;"
+      # pg_cron keeps its jobs in the database named by cron.database_name. The
+      # server already runs with that setting, so ask it rather than repeat the name.
+      cron_database=$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SHOW cron.database_name")
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -c "CREATE DATABASE \"$$cron_database\";"
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$cron_database" -c "CREATE EXTENSION pg_cron;"
 
 volumes:
   postgres_data:

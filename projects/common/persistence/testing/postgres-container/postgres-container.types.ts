@@ -27,8 +27,8 @@ export interface PostgresContainerOptions {
 /** A running test container, migrated and ready to connect to. */
 export interface StartedPostgresContainer {
   /**
-   * The container's admin login on the `postgres` database, where pg_cron keeps
-   * its jobs. Only it may schedule a job for another role, such as the project's.
+   * The container's admin login on the cron database, from `cron.database_name`,
+   * where pg_cron keeps its jobs. Only it may schedule a job for another role, such as the project's.
    */
   readonly admin: Omit<PostgresConnection, "schema">;
 

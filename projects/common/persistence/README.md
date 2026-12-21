@@ -26,7 +26,7 @@ The Compose init script creates each project's role, database, and schema, and i
 runs only when the `postgres_data` volume is first created. Only the projects
 listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
 pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
-pg_cron is created once, in the `postgres` database.
+pg_cron is created once, in the `cron` database (`cron.database_name` in the settings file).
 
 Limitation: in a DuckLake-enabled database, `postgresql-import --clean --ddl`
 fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers

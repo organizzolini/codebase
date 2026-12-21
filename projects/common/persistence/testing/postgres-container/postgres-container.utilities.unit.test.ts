@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   analyticalSettingFlags,
+  analyticalSettingValue,
   postgresInitializationSql,
   startPostgresContainer,
 } from "./postgres-container.utilities";
@@ -72,6 +73,25 @@ describe("postgres-container utilities", () => {
     });
   });
 
+  describe(analyticalSettingValue, () => {
+    it("reads one setting's value, unquoted, and ignores comments", () => {
+      const settings = [
+        "# cron.database_name = 'wrong'",
+        "cron.database_name = 'cron'   # the cron database",
+      ].join("\n");
+
+      expect(analyticalSettingValue(settings, "cron.database_name")).toBe(
+        "cron",
+      );
+    });
+
+    it("returns undefined for a setting the file does not name", () => {
+      expect(
+        analyticalSettingValue("duckdb.threads = 2", "cron.database_name"),
+      ).toBeUndefined();
+    });
+  });
+
   describe(postgresInitializationSql, () => {
     it("creates the role, database, and schema without DuckLake by default", () => {
       expect(postgresInitializationSql(connection)).toBe(
@@ -86,7 +106,12 @@ describe("postgres-container utilities", () => {
     });
 
     it("gives an analytical database pg_duckdb, pg_ducklake, the grant, and pg_cron", () => {
-      expect(postgresInitializationSql(connection, { analytical: true })).toBe(
+      expect(
+        postgresInitializationSql(connection, {
+          analytical: true,
+          cronDatabase: "cron",
+        }),
+      ).toBe(
         [
           "CREATE ROLE sempientor_username LOGIN PASSWORD 'sempientor_password';",
           "CREATE DATABASE sempientor_testing OWNER sempientor_username;",
@@ -95,7 +120,8 @@ describe("postgres-container utilities", () => {
           "CREATE EXTENSION pg_duckdb;",
           "CREATE EXTENSION pg_ducklake;",
           "GRANT ducklake_superuser TO sempientor_username;",
-          String.raw`\connect postgres`,
+          "CREATE DATABASE cron;",
+          String.raw`\connect cron`,
           "CREATE EXTENSION pg_cron;",
           "",
         ].join("\n"),

@@ -2,6 +2,7 @@ suite: postgres
 templates:
   - templates/cluster.yaml
   - templates/databases.yaml
+  - templates/cron-database.yaml
   - templates/pooler.yaml
   - templates/object-store.yaml
   - templates/scheduled-backup.yaml
@@ -111,7 +112,7 @@ tests:
       - template: templates/cluster.yaml
         lengthEqual:
           path: spec.managed.roles
-          count: 2
+          count: 3
       - template: templates/databases.yaml
         hasDocuments:
           count: 3
@@ -210,7 +211,7 @@ tests:
           value: "2"
       - equal:
           path: spec.postgresql.parameters["cron.database_name"]
-          value: postgres
+          value: cron
       - equal:
           path: spec.postgresql.parameters["ducklake.default_table_path"]
           value: /var/lib/postgresql/data/ducklake
@@ -226,6 +227,66 @@ tests:
       - contains:
           path: spec.managed.roles[0].inRoles
           content: ducklake_superuser
+
+  - it: declares ducklake_superuser as a role that cannot log in, before any grant
+    template: templates/cluster.yaml
+    asserts:
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: ducklake_superuser
+            ensure: present
+            login: false
+
+  - it: gives pg_cron its own cron database owned by postgres
+    template: templates/cron-database.yaml
+    asserts:
+      - isKind:
+          of: Database
+      - equal:
+          path: metadata.name
+          value: cron
+      - equal:
+          path: spec.name
+          value: cron
+      - equal:
+          path: spec.owner
+          value: postgres
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_cron
+            ensure: present
+
+  - it: lists each preloaded library once
+    values:
+      - ../values/base.yaml
+      - fixtures/release.yaml
+      - fixtures/duplicate-preload.yaml
+    template: templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.postgresql.shared_preload_libraries
+          value:
+            - pg_stat_statements
+            - pg_duckdb
+            - pg_ducklake
+            - pg_cron
+
+  - it: drops an empty preload entry
+    values:
+      - ../values/base.yaml
+      - fixtures/release.yaml
+      - fixtures/empty-preload.yaml
+    template: templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.postgresql.shared_preload_libraries
+          value:
+            - pg_stat_statements
+            - pg_duckdb
+            - pg_ducklake
+            - pg_cron
 
   - it: adds the DuckLake extensions to each project database
     template: templates/databases.yaml

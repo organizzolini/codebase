@@ -1,0 +1,13 @@
+{{- $settings := include "postgres.analyticalSettings" . | fromYaml -}}
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: {{ get $settings "cron.database_name" }}
+spec:
+  name: {{ get $settings "cron.database_name" }}
+  owner: postgres
+  cluster:
+    name: {{ .Values.cluster.name }}
+  extensions:
+    - name: pg_cron
+      ensure: present

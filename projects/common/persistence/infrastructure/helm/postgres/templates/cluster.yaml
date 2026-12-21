@@ -17,7 +17,7 @@ spec:
     {{- toYaml .Values.cluster.resources | nindent 4 }}
   postgresql:
     shared_preload_libraries:
-      {{- toYaml (concat .Values.cluster.postgresql.shared_preload_libraries (regexSplit "\\s*,\\s*" (get $settings "shared_preload_libraries") -1)) | nindent 6 }}
+      {{- toYaml (uniq (compact (concat .Values.cluster.postgresql.shared_preload_libraries (regexSplit "\\s*,\\s*" (get $settings "shared_preload_libraries") -1)))) | nindent 6 }}
     parameters:
       {{- toYaml (mergeOverwrite (deepCopy .Values.cluster.postgresql.parameters) (omit $settings "shared_preload_libraries")) | nindent 6 }}
     extensions:
@@ -35,6 +35,11 @@ spec:
         passwordSecret:
           name: {{ .name }}-postgres
       {{- end }}
+      # The role CREATE EXTENSION pg_ducklake creates. Declared here so inRoles
+      # grants never wait for the extension; it cannot log in, so it needs no password.
+      - name: ducklake_superuser
+        ensure: present
+        login: false
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
