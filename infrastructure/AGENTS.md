@@ -119,7 +119,7 @@ The default `--mode merge` inserts the rows the target lacks and updates the one
 
 **Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
-The enumerunt ingest Job writes `enumerunt_staging`, and the API reads `enumerunt_production`, so promote each run the same way: `nx run enumerunt-db:sync -- --source staging --target production`, with `--dry-run` first. Until then the site shows the previous data.
+The enumerunt ingest Job writes `enumerunt_staging`, and the API reads `enumerunt_production`, so promote each run the same way: `nx run enumerunt-db:sync -- --source staging --target production`, with `--dry-run` first. Until then the site shows the previous data. The default merge only adds and updates rows, so a run whose bound shrank, or whose filters or headings were removed, leaves the old rows in production: use `--mode replace` for that run, with `--dry-run` first.
 
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget`, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
@@ -206,7 +206,7 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 
 ## Enumerunt Ingestion
 
-**Start a run**: Actions, then **enumerunt-cli**, then **Run workflow**. The one input is `max`, the largest number to ingest, up to 50000 (10000 by default; a larger bound sieves for minutes). The workflow writes it to a file and runs `helm install enumerunt-cli-<run_id>` into the `enumerunt` namespace with `--set-file args[3]=<file>`, replacing the Job's `--max` argument, and the CLI's own parser validates it. A green run means the Job was created, not that the ingest finished: follow it with the commands in the run summary. The Job writes `enumerunt_staging` through `postgres-rw`; promote it afterwards as the Postgres runbook describes. The API and the CLI migrate their database when they start, so no migration step runs first. One ingest takes about two minutes at the 50000 cap and seconds at the default, and a failed pod retries up to three more times; the ingest truncates and refills its tables in one transaction, so a retry repeats no row.
+**Start a run**: Actions, then **enumerunt-cli**, then **Run workflow**. The one input is `max`, the largest number to ingest, up to 50000 (10000 by default; a larger bound sieves for minutes). The workflow writes it to a file and runs `helm install enumerunt-cli-<run_id>` into the `enumerunt` namespace with `--set-file args[3]=<file>`, replacing the Job's `--max` argument, and the CLI's own parser validates it. A green run means the Job was created, not that the ingest finished: follow it with the commands in the run summary. The Job writes `enumerunt_staging` through `postgres-rw`; promote it afterwards as the Postgres runbook describes. The API and the CLI migrate their database when they start, so no migration step runs first. One ingest took about 103 s at the 50000 cap on a laptop (a local measurement; the Job's 1 CPU limit and shared node will be slower) and seconds at the default; the Job has no `activeDeadlineSeconds`, so only the cap bounds its cost, not a hang, and a failed pod retries up to three more times; the ingest truncates and refills its tables in one transaction, so a retry repeats no row.
 
 ## Troubleshooting
 
