@@ -90,6 +90,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exaltation**:
 - **fall**:
 - **family**: Group of related events, such as Aspects, Eclipses, or Twilights, that a README table and service folder share.
+- **fastest**: The greatest daily longitude change a body is seen to make, tested against its top-speed bound.
 - **filterable**:
 - **finder**: A service that finds the boundary events a sweep window cut off, which the progressive pass pairs with the ones it detected.
 - **fire**: Element tag for the fire signs Aries, Leo, and Sagittarius, a root tag node that ingress tags link to.

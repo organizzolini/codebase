@@ -201,16 +201,20 @@ const speedByNamedBody: Partial<Record<Body, number>> = {
 };
 
 /**
- * An outer planet's orbital points lie as far from the Earth as the planet
- * does, so they swing no faster than it: each takes its planet's top speed.
+ * An outer planet's nodes, perihelion and aphelion lie as far from the Earth as
+ * the planet does, so they swing no faster than it: each takes its planet's top
+ * speed. Its second focus sits 2ae from the Sun, nearer the Earth, and swings
+ * far faster, so it is left out and never leaps.
  */
 const speedByOuterOrbitalPoint: ReadonlyMap<Body, number> = new Map(
-  orbitalPoints.flatMap(({ name, planet }): [Body, number][] => {
+  orbitalPoints.flatMap(({ kind, name, planet }): [Body, number][] => {
     const speed = speedByNamedBody[planet];
 
     return ["jupiter", "neptune", "pluto", "saturn", "uranus"].includes(
       planet,
-    ) && speed !== undefined
+    ) &&
+      kind !== "second focus" &&
+      speed !== undefined
       ? [[name, speed]]
       : [];
   }),
@@ -226,6 +230,9 @@ export const maximumSpeedFromSunByBody: Partial<Record<Body, number>> = {
   "mercury second focus": 0.3,
   "venus second focus": 0.05,
 };
+
+/** The speed given to a body with no sound slow bound, so it never leaps. */
+export const UNBOUNDED_SPEED_DEGREES_PER_DAY = 40;
 
 /** The centaurs and the minor planets beyond Neptune. */
 const otherMinorPlanets: ReadonlySet<Body> = new Set(minorPlanets);
@@ -243,7 +250,10 @@ export const maximumSpeedByBody: Record<Body, number> = typedRecord(
     const outer = speedByOuterOrbitalPoint.get(body);
     if (outer !== undefined) return [body, outer];
 
-    return [body, otherMinorPlanets.has(body) ? 0.5 : 40];
+    return [
+      body,
+      otherMinorPlanets.has(body) ? 0.5 : UNBOUNDED_SPEED_DEGREES_PER_DAY,
+    ];
   }),
 );
 
