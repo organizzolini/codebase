@@ -99,6 +99,7 @@ dist/** linguist-generated
 .agents/skills/table-state/** linguist-vendored
 .agents/skills/test-driven-development/** linguist-vendored
 .agents/skills/using-git-worktrees/** linguist-vendored
+.agents/skills/using-superpowers/** linguist-vendored
 .agents/skills/verification-before-completion/** linguist-vendored
 .agents/skills/wayfinder/** linguist-vendored
 .agents/skills/write-connector/** linguist-vendored
