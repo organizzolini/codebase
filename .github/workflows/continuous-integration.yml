@@ -384,16 +384,25 @@ jobs:
           runCmd: |
             bash .devcontainer/scripts/test-devcontainer.sh
 
-      # Nx's task-based affected selects each task by its own inputs, so this
-      # only adds the one correction it cannot make: a changed conformetry
-      # template selects no instance project, because `.nxignore` hides it. See
-      # the `run-affected` command of the `integration` project.
+      # Exposes the cache URL and runtime token that BuildKit's GitHub Actions cache
+      # needs. Only JavaScript actions receive them, so a `run:` step cannot read
+      # them from the Buildx setup.
+      - name: 🐘 Expose GitHub Runtime
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check.target == 'test-code'
+        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
+
       - name: 🐘 Build Postgres Image
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.target == 'test-code'
         run: pnpm exec nx run persistence:postgres-image:ci
 
+      # Nx's task-based affected selects each task by its own inputs, so this
+      # only adds the one correction it cannot make: a changed conformetry
+      # template selects no instance project, because `.nxignore` hides it. See
+      # the `run-affected` command of the `integration` project.
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         id: run-check
         if: >-
