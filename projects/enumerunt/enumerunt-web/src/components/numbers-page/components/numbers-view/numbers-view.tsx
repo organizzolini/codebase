@@ -6,7 +6,7 @@ import { NumbersDocument } from "../../../../graphql/generated/operations";
 import { useApiRead } from "../../hooks/use-api-read/use-api-read";
 import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
 import { toApiQuery } from "../../numbers-page.utilities";
-import { LevelPager } from "../level-pager/level-pager";
+import { LevelPageStrip } from "../level-page-strip/level-page-strip";
 import { QueryFailure } from "../query-failure/query-failure";
 
 import { NumbersList } from "./components/numbers-list/numbers-list";
@@ -72,7 +72,7 @@ export function NumbersView(
       data-testid="numbers-view"
     >
       {path.length > 0 ? (
-        <LevelPager
+        <LevelPageStrip
           className="mb-2 flex items-center gap-2 text-sm"
           onPageChange={setPage}
           page={page}

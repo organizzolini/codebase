@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { LevelPager } from "./level-pager";
+import { LevelPageStrip } from "./level-page-strip";
 
-describe(LevelPager, () => {
+describe(LevelPageStrip, () => {
   it("applies its class name", () => {
     render(
-      <LevelPager
-        className="level-pager"
+      <LevelPageStrip
+        className="level-page-strip"
         onPageChange={vi.fn<(page: number) => void>()}
         page={1}
         size={50}
@@ -15,12 +15,14 @@ describe(LevelPager, () => {
       />,
     );
 
-    expect(screen.getByTestId("level-pager").className).toBe("level-pager");
+    expect(screen.getByTestId("level-page-strip").className).toBe(
+      "level-page-strip",
+    );
   });
 
   it("renders nothing before the level has been read", () => {
     render(
-      <LevelPager
+      <LevelPageStrip
         onPageChange={vi.fn<(page: number) => void>()}
         page={1}
         size={50}
@@ -28,12 +30,12 @@ describe(LevelPager, () => {
       />,
     );
 
-    expect(screen.queryByTestId("level-pager")).toBeNull();
+    expect(screen.queryByTestId("level-page-strip")).toBeNull();
   });
 
   it("shows the page, the last page and the total", () => {
     render(
-      <LevelPager
+      <LevelPageStrip
         onPageChange={vi.fn<(page: number) => void>()}
         page={2}
         size={50}
@@ -48,7 +50,7 @@ describe(LevelPager, () => {
     const onPageChange = vi.fn<(page: number) => void>();
 
     render(
-      <LevelPager
+      <LevelPageStrip
         onPageChange={onPageChange}
         page={2}
         size={50}
@@ -68,7 +70,7 @@ describe(LevelPager, () => {
 
   it("has no page before the first or after the last", () => {
     const { rerender } = render(
-      <LevelPager
+      <LevelPageStrip
         onPageChange={vi.fn<(page: number) => void>()}
         page={1}
         size={50}
@@ -81,7 +83,7 @@ describe(LevelPager, () => {
     ).toHaveProperty("disabled", true);
 
     rerender(
-      <LevelPager
+      <LevelPageStrip
         onPageChange={vi.fn<(page: number) => void>()}
         page={3}
         size={50}

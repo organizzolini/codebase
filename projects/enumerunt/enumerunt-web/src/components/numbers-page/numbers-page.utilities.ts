@@ -7,6 +7,7 @@ import { LevelDocument } from "../../graphql/generated/operations";
 
 import {
   ApiError,
+  COUNT_SORT,
   DEFAULT_ENUMERUNT_API_URL,
   FILTER_PAGE_SIZE,
   LAYOUTS,
@@ -110,8 +111,13 @@ export function toApiQuery(
   state: QueryState,
   path: readonly string[],
 ): QueryInput {
+  const input = toQueryInput(state);
+
   return {
-    ...toQueryInput(state),
+    ...input,
+    ...(input.sorting === undefined
+      ? {}
+      : { sorting: { levels: latestSortLevels(input.sorting.levels) } }),
     ...(path.length === 0 ? {} : { path: [...path] }),
   };
 }
@@ -165,6 +171,18 @@ export function validateNumbersSearch(
 }
 
 // 🔏 Private Functions
+
+/** The sort levels the API takes: only the latest chosen count level and field level. */
+function latestSortLevels<TLevel extends { slug: string }>(
+  levels: readonly TLevel[],
+): TLevel[] {
+  const lastCount = levels.findLastIndex(({ slug }) => slug === COUNT_SORT);
+  const lastField = levels.findLastIndex(({ slug }) => slug !== COUNT_SORT);
+
+  return levels.filter(
+    (_level, index) => index === lastCount || index === lastField,
+  );
+}
 
 /** An option, linking each OEIS sequence it cites. */
 function toOption(

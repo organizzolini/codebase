@@ -34,6 +34,13 @@ VITE_ENUMERUNT_API_URL=https://api.example.test/graphql nx run enumerunt-web:bui
 The browser calls the API directly, so the API's `ENUMERUNT_API_CORS_ORIGINS` must allow this
 app's origin.
 
+## Filter menu
+
+The filter menu lists a group's headings, as the API's `level` query returns them. A
+nested tag such as `primality/mersenne-prime` is not a heading, so the menu does not
+offer it: the API still filters by it when the link names it, and a number's page
+shows it.
+
 ## Routes
 
 | Route             | Shows                                                                                                             |

@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * Properties for the LevelPager component.
+ * Properties for the LevelPageStrip component.
  */
-export interface LevelPagerProperties {
+export interface LevelPageStripProperties {
   className?: string;
   onPageChange: (page: number) => void;
   page: number;
@@ -21,8 +21,8 @@ export interface LevelPagerProperties {
 /**
  * Renders the page of an opened heading, its last page and its total, with a step to the page before or after.
  */
-export function LevelPager(
-  properties: Readonly<LevelPagerProperties>,
+export function LevelPageStrip(
+  properties: Readonly<LevelPageStripProperties>,
 ): ReactNode {
   const { className, onPageChange, page, size, total } = properties;
 
@@ -44,7 +44,7 @@ export function LevelPager(
   return (
     <div
       className={className}
-      data-testid="level-pager"
+      data-testid="level-page-strip"
     >
       <Button
         aria-label="Previous page of this heading"

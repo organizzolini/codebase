@@ -36,6 +36,9 @@ const filterNodeSchema: z.ZodType<QueryFilterNode> = z.lazy(() =>
 
 // 🔑 Public Constants
 
+/** The sort level that orders headings by count. */
+export const COUNT_SORT = "count";
+
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERUNT_API_URL = "http://localhost:9434/graphql";
 

@@ -134,6 +134,25 @@ describe("numbers-page utilities", () => {
       });
     });
 
+    it("keeps the latest field level and the latest count level of a sorting", () => {
+      const sorted: QueryState = {
+        ...state,
+        sorting: {
+          levels: [
+            { direction: "ASCENDING", slug: "digit-sum" },
+            { direction: "ASCENDING", slug: "count" },
+            { direction: "DESCENDING", slug: "abundancy" },
+            { direction: "DESCENDING", slug: "count" },
+          ],
+        },
+      };
+
+      expect(toApiQuery(sorted, []).sorting?.levels).toStrictEqual([
+        { direction: "DESCENDING", slug: "abundancy" },
+        { direction: "DESCENDING", slug: "count" },
+      ]);
+    });
+
     it("carries the path of the heading opened", () => {
       expect(toApiQuery(state, ["parity/even"]).path).toStrictEqual([
         "parity/even",
