@@ -188,11 +188,12 @@ function aggregateOf(
   return `${aggregate}(m.${quote(column)}) as ${alias}`;
 }
 
-/** Fails on a measure name used twice, which would collapse into one key. */
+/** Fails on a measure name that is not an identifier, or used twice, which would collapse into one key. */
 function assertDistinct(measures: readonly BitmapMeasure[]): void {
   const seen = new Set<string>();
 
   for (const { name } of measures) {
+    quote(name);
     if (seen.has(name)) {
       throw new BitmapIdentifierError(
         name,
@@ -210,15 +211,6 @@ function assertPage({ limit, offset }: BitmapPosition["page"]): void {
       throw new RangeError(bitmapRangeMessage("A page number", value));
     }
   }
-}
-
-/** The name itself, after checking that it is a plain lowercase identifier. */
-function checked(name: string): string {
-  if (!BITMAP_IDENTIFIER_PATTERN.test(name)) {
-    throw new BitmapIdentifierError(name);
-  }
-
-  return name;
 }
 
 /** `rb_and` or `rb_or` of two bitmap expressions. */
@@ -324,7 +316,7 @@ function measuresOf(
   );
   const pairs = measures.map(
     ({ name }, index) =>
-      `${names.bind(checked(name))}::text, measured.measure_${String(index)}`,
+      `${names.bind(name)}::text, measured.measure_${String(index)}`,
   );
 
   return {
@@ -388,7 +380,11 @@ function nameTables({ filters, groups, members }: BitmapTables): {
 
 /** Quotes a name that is a plain lowercase identifier. */
 function quote(name: string): string {
-  return `"${checked(name)}"`;
+  if (!BITMAP_IDENTIFIER_PATTERN.test(name)) {
+    throw new BitmapIdentifierError(name);
+  }
+
+  return `"${name}"`;
 }
 
 /** The bitmap of the members whose column falls in `[start, end)`. */
