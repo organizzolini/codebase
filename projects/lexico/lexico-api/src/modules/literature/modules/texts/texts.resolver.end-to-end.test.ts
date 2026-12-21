@@ -17,7 +17,7 @@ import {
   nodesOf,
   walkBackward,
   walkForward,
-} from "../../../../../testing/relay-connection-walk";
+} from "../../../../../testing/literature/relay-connection-walk";
 
 /** A line as the `TEXT` query selects one. */
 interface LineNode {

@@ -19,6 +19,10 @@ export const ROARINGBITMAP_DOCKERFILE = path.resolve(
   "../../infrastructure/docker/postgres-roaringbitmap.Dockerfile",
 );
 
+/** Testcontainers' reaper, from Google's mirror; the version testcontainers pins. */
+export const REAPER_CONTAINER_IMAGE =
+  "mirror.gcr.io/testcontainers/ryuk:0.14.0";
+
 /** Where the official image runs scripts from on its first start. */
 export const POSTGRES_CONTAINER_INITIALIZATION_PATH =
   "/docker-entrypoint-initdb.d/project.sql";

@@ -37,11 +37,6 @@ allowBuilds:
   sweph: true
   unrs-resolver: true
 minimumReleaseAge: 10080
-# Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.1
-# fixes GHSA-w3gc-668g-rf8f, and tar@8.0.2 fixes GHSA-25mm-r35j-6hgm and GHSA-7c32-79xj-j3jp.
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.1
-  - tar@8.0.2
 catalogMode: strict
 cleanupUnusedCatalogs: true
 overrides:
@@ -57,18 +52,23 @@ overrides:
   glob@>=9.0.0 <=14.0.5: ^14.0.6
   ip-address@<=10.7.3: ^10.7.4
   js-yaml@>=4.0.0 <4.3.1: ^4.3.1
+  katex@>=0.11.0 <0.18.2: ^0.18.2
   lodash@<=4.17.23: ^4.18.0
   markdown-it@<=14.1.1: ^14.2.0
-  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
   multer@<2.5.0: ^2.5.0
   re2js@<2.8.7: ^2.8.7
+  semver@>=7.0.0 <7.8.6: ^7.8.6
   tar@>=7.5.22 <8.0.2: ^8.0.2
   undici@>=6.0.0 <6.29.1: ^6.29.1
   undici@>=7.0.0 <7.30.1: ^7.30.1
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  # recharts leaves react-is to its app. Unpinned, each project resolves another
+  # old copy and so its own recharts, and production charts draw nothing.
+  recharts>react-is: ^19.3.1
 catalog:
-  "@apollo/server": ^5.5.2
-  "@as-integrations/express5": ^1.1.2
+  "@apollo/server": ^6.0.0
+  "@as-integrations/express5": ^2.0.0
   "@commitlint/cli": ^21.3.0
   "@commitlint/config-conventional": ^21.3.0
   "@commitlint/types": ^21.3.0
@@ -80,7 +80,6 @@ catalog:
   "@graphql-codegen/cli": ^8.0.0
   "@graphql-codegen/typed-document-node": ^8.0.0
   "@graphql-codegen/typescript": ^7.0.1
-  "@graphql-codegen/typescript-msw": ^5.0.0
   "@graphql-codegen/typescript-operations": ^7.0.3
   "@graphql-typed-document-node/core": ^3.2.0
   "@langchain/core": ^1.5.1
@@ -115,7 +114,7 @@ catalog:
   "@swc/helpers": ^0.5.24
   "@tailwindcss/vite": ^4.3.5
   # Exact pin: rolldown imports its decorator helpers from this package, so it must stay at the version rolldown's oxc is built from.
-  "@oxc-project/runtime": 0.161.0
+  "@oxc-project/runtime": 0.162.0
   "@photostructure/tz-lookup": ^11.8.0
   "@tanstack/react-router": ^1.170.46
   "@tanstack/react-router-devtools": ^1.167.4
@@ -181,7 +180,7 @@ catalog:
   lodash: ^4.18.1
   lucide-react: ^1.84.0
   markdownlint-cli2: ^0.24.2
-  msw: ^2.15.0
+  msw: ^3
   mdast: ^3.0.0
   mdast-util-to-string: ^4.0.0
   mustache: ^4.2.0
@@ -191,7 +190,7 @@ catalog:
   next-themes: ^0.4.6
   number-to-words: ^1.2.5
   nx: ^24.1.0
-  oxfmt: ^0.81.0
+  oxfmt: ^0.82.0
   oxlint: ^1.95.0
   pg: ^8.23.1
   pino: ^10.4.0
@@ -209,7 +208,7 @@ catalog:
   remark-frontmatter: ^5.0.0
   remark-gfm: ^4.0.1
   # Exact pin, kept version-aligned with @oxc-project/runtime above.
-  rolldown: 1.4.0
+  rolldown: 1.5.0
   semantic-release: ^26.0.1
   sonner: ^2.0.8
   squawk-cli: ^2.74.0
@@ -229,7 +228,7 @@ catalog:
   typescript-eslint: ^8.74.0
   validate-branch-name: ^1.3.2
   verdaccio: ^7.1.3
-  vite: 8.4.1
+  vite: 8.4.2
   vite-plugin-dts: ^5.1.2
   vite-plugin-static-copy: ^4.1.1
   vite-tsconfig-paths: ^6.1.1

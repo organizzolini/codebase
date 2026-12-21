@@ -30,7 +30,7 @@ component. These are the deliberate exceptions.
 - `src/components/forms/verb-forms/non-finite-forms.tsx`: each section's divider takes `px-3 py-1`, since it sits in a flush panel, and a hairline `span` like the lexeme section's.
 - `projects/common/presentation/src/components/ui/separator.tsx`: the `data-horizontal` and `data-vertical` variants read `data-[orientation=...]`, for the same reason as the tabs, or the rule has no height and never shows.
 - `projects/common/presentation/src/components/reui/marker.tsx`: vendored from the shadcn registry unchanged, and exported.
-- `src/routes/texts.$slug.tsx`: the reader surface takes `bg-amber-50 dark:bg-background`, a warm paper tone in light mode over the dark theme's near-black.
+- `src/routes/texts/$slug.tsx`: the reader surface takes `bg-amber-50 dark:bg-background`, a warm paper tone in light mode over the dark theme's near-black.
 - `projects/common/presentation/src/components/reui/filters/filters.tsx`: the advanced builder is removed and opt-in through `FiltersAdvanced` children, so basic consumers do not bundle it.
 - `projects/common/presentation/src/components/ui/tabs.tsx`: the `data-horizontal` and `data-vertical` variants read `data-[orientation=horizontal]` and `data-[orientation=vertical]`, because Base UI writes `data-orientation` and never the bare attribute, so the stock variants never matched and the tab list rendered as a tall sideways column.
 - `src/components/reader/reader-history/reader-history.tsx`: the card takes `h-full min-h-0`, the tab list `w-full shrink-0`, and each tab panel `min-h-0 overflow-y-auto`, so the title and tabs stay fixed while only the entries scroll inside the full-height card.

@@ -9,20 +9,22 @@ import {
 
 import { GraphqlServerService } from "@codebase/interface";
 
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
-import { LiteratureService } from "../../literature.service";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
+import {
+  TokenConnectionType,
+  type TokenType,
+} from "../tokens/modules/token-queries/token-queries.entities";
+
+import { LinesService } from "./lines.service";
 import {
   LineConnectionType,
-  TokenConnectionType,
-} from "../connections/literature-connection.entities";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { SearchLinesArguments } from "../search/search-lines-arguments.entities";
+  LinesArguments,
+  LineType,
+  SearchLinesArguments,
+} from "./modules/line-queries/line-queries.entities";
 
-import { LinesArguments } from "./line-arguments.entities";
-import { LineType } from "./line.entities";
-
-import type { TokenType } from "../tokens/token.entities";
 import type { Connection } from "@codebase/interface";
 
 /**
@@ -33,8 +35,8 @@ export class LinesResolver {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(LiteratureService)
-    private readonly literatureService: LiteratureService,
+    @Inject(LinesService)
+    private readonly linesService: LinesService,
     @Inject(LiteratureRelationsLoader)
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
     @Inject(LiteratureMappingService)
@@ -52,7 +54,7 @@ export class LinesResolver {
   public async lines(
     @Arguments() arguments_: LinesArguments,
   ): Promise<Connection<LineType>> {
-    const lines = await this.literatureService.listLinesConnection(
+    const lines = await this.linesService.listLinesConnection(
       arguments_.textId,
       {
         endIndex: arguments_.range?.endIndex ?? null,
@@ -70,7 +72,7 @@ export class LinesResolver {
   public async searchLines(
     @Arguments() arguments_: SearchLinesArguments,
   ): Promise<Connection<LineType>> {
-    const lines = await this.literatureService.searchLines(
+    const lines = await this.linesService.searchLines(
       arguments_.query,
       arguments_.textId,
       arguments_,

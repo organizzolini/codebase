@@ -1,8 +1,5 @@
-import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/configuration";
-import {
-  ConfigurationListingService,
-  RenderConfigurationService,
-} from "@codometer/output";
+import { RunService } from "@codometer/core";
+import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
@@ -14,6 +11,7 @@ import { ConfigurationCommand } from "./configuration.command";
 
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+import type { ConfigurationRun } from "@codometer/core";
 
 /** A configuration path every listing run must now name. */
 const CONFIG = "codometer.config.ts";
@@ -21,13 +19,23 @@ const CONFIG = "codometer.config.ts";
 /** What the ConfigurationCommand is built with. */
 const DEPENDENCIES = {
   imports: [CodometerConfigurationModule],
-  mocks: [ConfigurationListingService, RenderConfigurationService],
+  mocks: [RunService],
 } satisfies TestingModuleOptions;
+
+/** Builds a listing that found nothing wrong, unless told otherwise. */
+function buildListing(found: Partial<ConfigurationRun> = {}): ConfigurationRun {
+  return {
+    configurationCount: 0,
+    document: "rendered",
+    rootError: undefined,
+    unreadableCount: 0,
+    ...found,
+  };
+}
 
 describe(ConfigurationCommand, () => {
   let command: ConfigurationCommand;
-  let configurationService: ConfigurationListingService;
-  let renderConfigurationService: RenderConfigurationService;
+  let runService: RunService;
   let logger: LoggerService;
   let output: CapturedOutput;
 
@@ -38,18 +46,12 @@ describe(ConfigurationCommand, () => {
     );
 
     command = instance;
-    configurationService = module.get(ConfigurationListingService);
-    renderConfigurationService = module.get(RenderConfigurationService);
+    runService = module.get(RunService);
     logger = module.get(LoggerService);
   });
 
   beforeEach(() => {
-    vi.mocked(configurationService.describeConfigurations).mockResolvedValue({
-      described: [],
-      rootError: undefined,
-    });
-    vi.mocked(configurationService.toLimitRows).mockReturnValue([]);
-    vi.mocked(renderConfigurationService.render).mockReturnValue("rendered");
+    vi.mocked(runService.listConfigurations).mockResolvedValue(buildListing());
     output = captureOutput();
   });
 
@@ -72,12 +74,24 @@ describe(ConfigurationCommand, () => {
     expect(output.stdout()).toBe("rendered\n");
   });
 
-  it("passes the limits flag through to the renderer", async () => {
-    await command.run([], { config: CONFIG, limits: true });
+  it("hands its options and the working directory to the run", async () => {
+    const options = { config: CONFIG, limits: true };
 
-    expect(renderConfigurationService.render).toHaveBeenCalledWith(
-      expect.objectContaining({ limitsOnly: true }),
+    await command.run([], options);
+
+    expect(runService.listConfigurations).toHaveBeenCalledExactlyOnceWith(
+      options,
+      process.cwd(),
     );
+  });
+
+  it("lets a refusal from the run reach the command line", async () => {
+    vi.mocked(runService.listConfigurations).mockRejectedValue(
+      new Error("--config is required"),
+    );
+
+    await expect(command.run([], {})).rejects.toThrow("--config is required");
+    expect(output.stdout()).toBe("");
   });
 
   it("reads the directory it is given, and falls back to the working directory", () => {
@@ -86,24 +100,10 @@ describe(ConfigurationCommand, () => {
     expect(command.parseDirectory(true)).toBe(process.cwd());
   });
 
-  it("hands the configuration it was pointed at to the walk", async () => {
-    await command.run([], { config: "configuration/codometer.config.ts" });
-
-    expect(configurationService.describeConfigurations).toHaveBeenCalledWith({
-      configurationPath: "configuration/codometer.config.ts",
-      workingDirectory: process.cwd(),
-    });
-  });
-
   it("reads the configuration path it is given", () => {
     expect(command.parseConfig("configuration/codometer.config.ts")).toBe(
       "configuration/codometer.config.ts",
     );
-  });
-
-  it("refuses a run that names no --config, naming the flag", async () => {
-    await expect(command.run([], {})).rejects.toThrow("--config is required");
-    expect(configurationService.describeConfigurations).not.toHaveBeenCalled();
   });
 
   it("reads the format it is given, and falls back to markdown", () => {
@@ -117,17 +117,9 @@ describe(ConfigurationCommand, () => {
   });
 
   it("counts the configurations it could not read when it logs", async () => {
-    vi.mocked(configurationService.describeConfigurations).mockResolvedValue({
-      described: [
-        {
-          configuration: undefined,
-          directory: "packages/broken",
-          error: "Cannot find module",
-          path: "packages/broken/codometer.config.ts",
-        },
-      ],
-      rootError: undefined,
-    });
+    vi.mocked(runService.listConfigurations).mockResolvedValue(
+      buildListing({ configurationCount: 1, unreadableCount: 1 }),
+    );
 
     await command.run([], { config: CONFIG });
 
@@ -141,10 +133,9 @@ describe(ConfigurationCommand, () => {
   it("fails the run when nothing answers for the walk root, and still writes the listing", async () => {
     const readExitCode = captureExitCode();
 
-    vi.mocked(configurationService.describeConfigurations).mockResolvedValue({
-      described: [],
-      rootError: "needs a format",
-    });
+    vi.mocked(runService.listConfigurations).mockResolvedValue(
+      buildListing({ rootError: "needs a format" }),
+    );
 
     await command.run([], { config: CONFIG });
 
@@ -153,21 +144,28 @@ describe(ConfigurationCommand, () => {
     // exclusions were read when they never were.
     expect(output.stdout()).toBe("rendered\n");
     expect(readExitCode()).toBe(1);
-  });
-
-  it("refuses a format it does not know, naming the ones it takes", async () => {
-    await expect(
-      command.run([], { config: CONFIG, format: "yaml" }),
-    ).rejects.toThrow(
-      '--format does not accept "yaml". It takes one of json and markdown.',
+    expect(logger.error).toHaveBeenCalledWith(
+      "🔧 Found no configuration answering for the walk root",
+      undefined,
+      { reason: "needs a format" },
     );
   });
 
-  it("defaults the format to markdown", async () => {
+  it("logs what it listed before it reports the walk root", async () => {
+    const order: string[] = [];
+
+    vi.mocked(logger.info).mockImplementation(() => {
+      order.push("info");
+    });
+    vi.mocked(logger.error).mockImplementation(() => {
+      order.push("error");
+    });
+    vi.mocked(runService.listConfigurations).mockResolvedValue(
+      buildListing({ rootError: "needs a format" }),
+    );
+
     await command.run([], { config: CONFIG });
 
-    expect(renderConfigurationService.render).toHaveBeenCalledWith(
-      expect.objectContaining({ format: "markdown" }),
-    );
+    expect(order).toStrictEqual(["info", "error"]);
   });
 });

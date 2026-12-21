@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [documentation guide](./README.md).
 /** YAML comment-block budget, gated apart from JSDoc `comment` selectors. */

@@ -3,6 +3,7 @@ import path from "node:path";
 import semanticRelease from "semantic-release";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -31,7 +32,9 @@ describe(SemanticReleaseService, () => {
 
   /** Builds the service, over a workspace holding `configuration`. */
   const buildService = async (): Promise<SemanticReleaseService> => {
-    const { instance } = await buildTestingModule(SemanticReleaseService);
+    const { instance } = await buildTestingModule(SemanticReleaseService, {
+      providers: [ExecutionService],
+    });
 
     return instance;
   };
@@ -50,7 +53,9 @@ describe(SemanticReleaseService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(SemanticReleaseService);
+    const { instance } = await buildTestingModule(SemanticReleaseService, {
+      providers: [ExecutionService],
+    });
 
     expect(instance).toBeInstanceOf(SemanticReleaseService);
   });

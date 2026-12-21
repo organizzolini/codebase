@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { Characteristic, Meander } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MeanderAggregateService } from "../meanders/modules/aggregates/meander-aggregate.service";
-import { MeanderFilterService } from "../meanders/modules/filters/meander-filter.service";
+import { MeanderAggregateService } from "../meanders/modules/meander-aggregate/meander-aggregate.service";
+import { MeanderFilterService } from "../meanders/modules/meander-filter/meander-filter.service";
 
 import { MeanderGroupsService } from "./meander-groups.service";
+import { MeanderGroupTreeService } from "./modules/meander-group-tree/meander-group-tree.service";
 
 import type { Mock } from "vitest";
 
@@ -16,6 +17,7 @@ async function buildService(): Promise<MeanderGroupsService> {
   const { instance } = await buildTestingModule(MeanderGroupsService, {
     mocks: [MeanderAggregateService, MeanderFilterService],
     providers: [
+      MeanderGroupTreeService,
       { provide: getRepositoryToken(Characteristic), useValue: {} },
       { provide: getRepositoryToken(Meander), useValue: {} },
     ],
@@ -31,6 +33,7 @@ describe(MeanderGroupsService, () => {
     const { instance } = await buildTestingModule(MeanderGroupsService, {
       mocks: [MeanderAggregateService, MeanderFilterService],
       providers: [
+        MeanderGroupTreeService,
         { provide: getRepositoryToken(Characteristic), useValue: {} },
         { provide: getRepositoryToken(Meander), useValue: {} },
       ],
@@ -84,6 +87,7 @@ describe(MeanderGroupsService, () => {
     const { instance } = await buildTestingModule(MeanderGroupsService, {
       mocks: [MeanderAggregateService, MeanderFilterService],
       providers: [
+        MeanderGroupTreeService,
         {
           provide: getRepositoryToken(Characteristic),
           useValue: {

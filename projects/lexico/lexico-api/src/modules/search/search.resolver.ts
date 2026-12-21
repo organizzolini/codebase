@@ -3,14 +3,16 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { GraphqlServerService } from "@codebase/interface";
 
-import { SearchMatchingService } from "./modules/matching/search-matching.service";
-import { SearchEnglishArguments } from "./modules/search-arguments/search-english-arguments.entities";
-import { SearchLatinArguments } from "./modules/search-arguments/search-latin-arguments.entities";
+import {
+  SearchEnglishArguments,
+  SearchLatinArguments,
+} from "./modules/search-arguments/search-arguments.entities";
+import { ENGLISH_SEARCH_RESULT_LIMIT } from "./modules/search-matching/search-matching.constants";
+import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
 import {
   LexemeSearchConnection,
   LexemeSearchResult,
-} from "./modules/search-results/search.entities";
-import { ENGLISH_SEARCH_RESULT_LIMIT } from "./search.constants";
+} from "./modules/search-results/search-results.entities";
 import { SearchService } from "./search.service";
 
 import type { Connection } from "@codebase/interface";

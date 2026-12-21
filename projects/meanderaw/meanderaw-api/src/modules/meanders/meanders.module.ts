@@ -6,11 +6,11 @@ import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 
 import { MeandersResolver } from "./meanders.resolver";
 import { MeandersService } from "./meanders.service";
-import { MeanderAggregateService } from "./modules/aggregates/meander-aggregate.service";
-import { MeanderCharacteristicsLoader } from "./modules/characteristics/meander-characteristics.loader";
-import { MeanderCharacteristicsResolver } from "./modules/characteristics/meander-characteristics.resolver";
-import { MeanderFilterPlanService } from "./modules/filters/meander-filter-plan.service";
-import { MeanderFilterService } from "./modules/filters/meander-filter.service";
+import { MeanderAggregateModule } from "./modules/meander-aggregate/meander-aggregate.module";
+import { MeanderCharacteristicsModule } from "./modules/meander-characteristics/meander-characteristics.module";
+import { MeanderFilterModule } from "./modules/meander-filter/meander-filter.module";
+import { MeanderQueryModule } from "./modules/meander-query/meander-query.module";
+import { MeanderSortModule } from "./modules/meander-sort/meander-sort.module";
 
 /**
  * Serves the `meanders` query from the tables `MeanderawDatabaseModule` opens,
@@ -18,21 +18,18 @@ import { MeanderFilterService } from "./modules/filters/meander-filter.service";
  */
 @Module({
   controllers: [],
-  exports: [MeanderAggregateService, MeanderFilterService, MeandersService],
+  exports: [MeanderAggregateModule, MeanderFilterModule, MeandersService],
   imports: [
     CodeModule,
     DrawingModule,
     GraphqlServerModule,
+    MeanderAggregateModule,
+    MeanderCharacteristicsModule,
+    MeanderFilterModule,
+    MeanderQueryModule,
+    MeanderSortModule,
     MeanderawDatabaseModule,
   ],
-  providers: [
-    MeanderCharacteristicsLoader,
-    MeanderCharacteristicsResolver,
-    MeandersResolver,
-    MeandersService,
-    MeanderAggregateService,
-    MeanderFilterPlanService,
-    MeanderFilterService,
-  ],
+  providers: [MeandersResolver, MeandersService],
 })
 export class MeandersModule {}

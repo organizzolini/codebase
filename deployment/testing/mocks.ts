@@ -2,8 +2,6 @@ import path from "node:path";
 
 import { vi } from "vitest";
 
-import { commandLine } from "@codebase/processes";
-
 import type {
   Command,
   ExecutionOptions,
@@ -75,7 +73,7 @@ export function scriptCommands(
   const runs: CommandCall[] = [];
 
   const answer = (command: Command, options: ExecutionOptions = {}): void => {
-    const line = commandLine(command);
+    const line = execution.commandLine(command);
 
     runs.push({ line, options });
     lookUp(effects, line)?.(command);

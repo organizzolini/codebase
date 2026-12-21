@@ -1,37 +1,15 @@
 import { Module } from "@nestjs/common";
 
-import { EventsModule } from "../events/events.module";
-import { FactsModule } from "../facts/facts.module";
-import { FilteringModule } from "../filtering/filtering.module";
-import { GroupingModule } from "../grouping/grouping.module";
-import { MeasuresModule } from "../measures/measures.module";
-import { TagsModule } from "../tags/tags.module";
-
 import { MetricsResolver } from "./metrics.resolver";
-import { MetricsService } from "./metrics.service";
-import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
-import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
+import { MeasuresModule } from "./modules/measures/measures.module";
 
 /**
- * Metrics module: computes the metrics of the events that meet a filter, as
- * a whole and for the groups a grouping makes, from the measures.
+ * Metrics module: serves the metric catalog and provides measures.
  */
 @Module({
   controllers: [],
-  exports: [MetricsService],
-  imports: [
-    EventsModule,
-    FactsModule,
-    FilteringModule,
-    GroupingModule,
-    MeasuresModule,
-    TagsModule,
-  ],
-  providers: [
-    MetricsResolver,
-    MetricsRowsService,
-    MetricsService,
-    MetricsTreeService,
-  ],
+  exports: [MeasuresModule],
+  imports: [MeasuresModule],
+  providers: [MetricsResolver],
 })
 export class MetricsModule {}

@@ -10,12 +10,12 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { NX_CONFIGURATION_FILENAME } from "../options/options.constants";
 import {
   resolveGeneratorService,
   resolveOptionsService,
   resolveProjectsService,
-} from "../plugin/plugin-context.utilities";
+} from "../../plugin-context.utilities";
+import { NX_CONFIGURATION_FILENAME } from "../options/options.constants";
 
 import {
   DEFAULT_OUTPUT_PATH,
@@ -34,22 +34,7 @@ import type { EmittedFile } from "./generator.types";
 export async function bootstrapPlugin(
   workspaceRoot: string,
 ): Promise<EmittedFile[]> {
-  const generatorService = await resolveGeneratorService();
-  const optionsService = await resolveOptionsService();
-  const projectsService = await resolveProjectsService();
-  const files = await generatorService.emitPlugin({
-    // Taken from the workspace's own plugin registration rather than assumed:
-    // this runs from a `postinstall`, where Nx passes nothing.
-    configurationPath: path.resolve(
-      workspaceRoot,
-      optionsService.resolveConfigurationPath({
-        nxConfiguration: readNxConfiguration(workspaceRoot),
-      }),
-    ),
-    outputPath: DEFAULT_OUTPUT_PATH,
-    packageName: DEFAULT_PACKAGE_NAME,
-    projects: projectsService.listWorkspaceProjects(workspaceRoot),
-  });
+  const files = await emitPluginFiles(workspaceRoot);
 
   writePlugin({ files, workspaceRoot });
   linkPlugin(workspaceRoot);
@@ -80,6 +65,32 @@ export async function runBootstrapCli(workspaceRoot: string): Promise<void> {
 }
 
 // 🔏 Private Functions
+
+/**
+ * Asks the generator service for every file the plugin consists of.
+ *
+ * Reads the configuration path and the workspace's projects first, since
+ * `postinstall` hands over nothing else.
+ */
+async function emitPluginFiles(workspaceRoot: string): Promise<EmittedFile[]> {
+  const generatorService = await resolveGeneratorService();
+  const optionsService = await resolveOptionsService();
+  const projectsService = await resolveProjectsService();
+
+  return await generatorService.emitPlugin({
+    // Taken from the workspace's own plugin registration rather than assumed:
+    // this runs from a `postinstall`, where Nx passes nothing.
+    configurationPath: path.resolve(
+      workspaceRoot,
+      optionsService.resolveConfigurationPath({
+        nxConfiguration: readNxConfiguration(workspaceRoot),
+      }),
+    ),
+    outputPath: DEFAULT_OUTPUT_PATH,
+    packageName: DEFAULT_PACKAGE_NAME,
+    projects: projectsService.listWorkspaceProjects(workspaceRoot),
+  });
+}
 
 /**
  * Whether a path resolves to the emitted plugin, and so is ours to replace.

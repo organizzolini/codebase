@@ -7,7 +7,7 @@ export interface SyntaxCommandOptions {
   /** The output format. */
   readonly format?: SyntaxFormat;
 
-  /** Whether existing words stay in the ranking, marked. */
+  /** Whether existing words stay in the ranking, marked; hidden by default. */
   readonly includeDictionary?: boolean;
 
   /** The language of the description. */

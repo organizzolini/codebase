@@ -5,11 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  describeError,
-  ExecutionService,
-  NxService,
-} from "@codebase/processes";
+import { ExecutionService, NxService } from "@codebase/processes";
 
 import {
   DEFAULT_NPM_REGISTRY,
@@ -46,21 +42,6 @@ export class ReleaseGroupService {
 
   // 🔏 Private Methods
 
-  /** Runs one task, turning a thrown error into a failed outcome. */
-  private static async settle<Item>(
-    task: (item: Item) => Promise<ParallelOutcome>,
-    item: Item,
-  ): Promise<ParallelOutcome> {
-    try {
-      return await task(item);
-    } catch (error: unknown) {
-      return {
-        lines: [describeError(error)],
-        succeeded: false,
-      };
-    }
-  }
-
   /**
    * Lists the named projects with their directories from a written project
    * graph, failing when the graph cannot locate one.
@@ -91,6 +72,21 @@ export class ReleaseGroupService {
         fs.readFileSync(path.resolve("nx.json"), "utf8"),
       ) as NxReleaseConfiguration
     ).release.projects.join(",");
+  }
+
+  /** Runs one task, turning a thrown error into a failed outcome. */
+  private async settle<Item>(
+    task: (item: Item) => Promise<ParallelOutcome>,
+    item: Item,
+  ): Promise<ParallelOutcome> {
+    try {
+      return await task(item);
+    } catch (error: unknown) {
+      return {
+        lines: [this.execution.describeError(error)],
+        succeeded: false,
+      };
+    }
   }
 
   // 🌎 Public Methods
@@ -148,9 +144,12 @@ export class ReleaseGroupService {
         this.nx.showProjects(this.releasePatterns()),
       );
     } catch (error: unknown) {
-      throw new Error(`${GROUP_UNREADABLE_MESSAGE}: ${describeError(error)}`, {
-        cause: error,
-      });
+      throw new Error(
+        `${GROUP_UNREADABLE_MESSAGE}: ${this.execution.describeError(error)}`,
+        {
+          cause: error,
+        },
+      );
     } finally {
       fs.rmSync(directory, { force: true, recursive: true });
     }
@@ -212,7 +211,7 @@ export class ReleaseGroupService {
       await acquire();
 
       try {
-        return await ReleaseGroupService.settle(task, item);
+        return await this.settle(task, item);
       } finally {
         release();
       }

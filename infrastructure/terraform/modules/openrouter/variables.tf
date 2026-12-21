@@ -40,6 +40,12 @@ variable "guardrail_allowed_models" {
   }
 }
 
+variable "guardrail_non_free_models" {
+  description = "Non-free models the refresh-documentation guardrail also permits, for affirmancy-cli, which uses the same key."
+  type        = list(string)
+  default     = []
+}
+
 variable "refresh_documentation_limit_usd" {
   description = "Monthly spend cap in USD for the refresh-documentation guardrail."
   type        = number

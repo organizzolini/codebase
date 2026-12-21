@@ -1,4 +1,7 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import {
+  buildReactResult,
+  buildSourceLocation,
+} from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -6,7 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   buildEmptyCallGraphResult,
   buildProjectLimitsLookup,
-  buildReactResult,
   buildStackFrame,
 } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
@@ -23,12 +25,12 @@ import {
 import type {
   ProjectLimits,
   ProjectLimitsLookup,
-} from "@callidescope/configuration";
+} from "../project-reports/project-reports.types";
 import type {
   CallableBreadthReport,
   CallStack,
   ProjectReport,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** A callable with the given breadth and no callees, named uniquely. */
 function callableBreadth(args: {
@@ -503,7 +505,33 @@ describe(MarkdownReportService, () => {
       wideCallables: [],
     });
 
-    expect(rendered).toMatchSnapshot();
+    expect(rendered).toBe(
+      [
+        "## Call stacks over the depth limit (0)",
+        "",
+        "None.",
+        "",
+        "## Callables over the breadth limit (0)",
+        "",
+        "None.",
+        "",
+        "## React results (2)",
+        "",
+        "**1. `component-depth` — 2 > 1**",
+        "",
+        "```text",
+        "🚀 component <App> [src/app.tsx:4]",
+        "  └─> component <Card> [src/card.tsx:9]",
+        "```",
+        "",
+        "**2. `dom-depth` — ≥ 3 > 2**",
+        "",
+        "```text",
+        "🚀 vendored-component <LegacyPanel> [src/app.tsx:7]",
+        "  └─> dom-element <main> [src/app.tsx:8]",
+        "```",
+      ].join("\n"),
+    );
     expect(rendered).toContain("component-depth");
     expect(rendered).toContain("2 > 1");
     expect(rendered).toContain("component <App> [src/app.tsx:4]");
@@ -668,7 +696,59 @@ describe(MarkdownReportService, () => {
       }),
     });
 
-    expect(rendered).toMatchSnapshot();
+    expect(rendered).toBe(
+      [
+        "# 🔬 Callidescope",
+        "",
+        "| Measure | Value |",
+        "| --- | --- |",
+        "| Callables | 0 |",
+        "| Files | 0 |",
+        "| Calls traced | 0 |",
+        "| Call stacks | 0 |",
+        "| Deepest stack | 0 |",
+        "| Stacks through recursion | 0 |",
+        "| Unfollowable calls | 0 |",
+        "",
+        "## Projects",
+        "",
+        "None.",
+        "",
+        "## Depth headroom",
+        "",
+        "| Headroom | Projects |",
+        "| --- | --- |",
+        "| over limit | 0 |",
+        "| 0 — at limit | 0 |",
+        "| 1 | 0 |",
+        "| 2–3 | 0 |",
+        "| 4+ | 0 |",
+        "| no stacks | 0 |",
+        "",
+        "## Call stacks over the depth limit (0)",
+        "",
+        "None.",
+        "",
+        "## Callables over the breadth limit (0)",
+        "",
+        "None.",
+        "",
+        "## React results (2)",
+        "",
+        "**1. `component-depth` — 2 > 1**",
+        "",
+        "**2. `dom-depth` — ≥ 3 > 2**",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        '  n0(["component #lt;App#gt; [src/app.tsx:4]"])',
+        '  n1(["vendored-component #lt;LegacyPanel#gt; [src/legacy.tsx:8]"])',
+        '  n2["dom-element #lt;main#gt; [src/legacy.tsx:9]"]',
+        "  n1 --> n2",
+        "```",
+        "",
+      ].join("\n"),
+    );
     expect(rendered).toContain("React results (2)");
     expect(rendered).toContain("flowchart LR");
     expect(rendered).toContain("component #lt;App#gt;");
@@ -684,11 +764,6 @@ describe(MarkdownReportService, () => {
       limits: limitsLookup({
         maximumCallableBreadth: 7,
         maximumCallableDepth: 4,
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-        path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
       rendering: "tree",
@@ -709,11 +784,6 @@ describe(MarkdownReportService, () => {
       limits: limitsLookup({
         maximumCallableBreadth: undefined,
         maximumCallableDepth: 4,
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-        path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
       rendering: "tree",

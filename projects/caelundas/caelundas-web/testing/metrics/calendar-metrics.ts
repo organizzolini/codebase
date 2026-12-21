@@ -1,14 +1,7 @@
-import type {
-  MetricsInput,
-  MetricsQuery,
-} from "../../src/graphql/generated/operations";
+import type { MetricValueFieldsFragment } from "../../src/graphql/generated/operations";
 
-// A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1); two levels answer the first two, and a grouping of exactly three levels also splits Alpha's first group (3 and 1).
+// A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1), and Alpha's first group in two more (3 and 1).
 
-/**
- * What the metrics query answers.
- */
-type Answer = MetricsQuery["metrics"];
 /**
  * A group of the tree and its share of ten events.
  */
@@ -16,15 +9,10 @@ interface Share {
   id: string;
   label: string;
   parts: readonly Share[];
+  /** The share of the days before, for a group only they had. */
+  previousShare?: number;
   share: number;
 }
-
-/**
- * One metric's value in the answer.
- */
-type Value = Answer["total"][number];
-
-const DEEP_GROUPING = 3;
 
 const FIRST_START_MILLISECONDS = Date.UTC(2026, 2, 1, 12);
 
@@ -82,93 +70,85 @@ const WITH_EMPTY_GROUPS: readonly Share[] = [
   },
 ];
 
+// The tree with a group only the previous period had, Azure, which the API places among the groups by key, as it does every group.
+const WITH_COMPARE_ONLY: readonly Share[] = [
+  ...TREE.filter((part) => part.id === "/0:alpha"),
+  { id: "/0:azure", label: "Azure", parts: [], previousShare: 3, share: 0 },
+  ...TREE.filter((part) => part.id === "/0:beta"),
+];
+
 /**
- * The metrics the mocked API answers for a request: the total and a group per level asked, with empty groups among them if asked.
+ * The parts the mocked API groups by, with the empty groups among them if asked.
  */
-export function findMetrics(
-  input: MetricsInput,
+export function listMetricParts(
   withEmptyGroups = false,
-): Answer {
-  const asked = input.grouping?.length ?? 0;
-  const levels = asked === DEEP_GROUPING ? DEEP_GROUPING : Math.min(asked, 2);
-  const compare = input.compareToPrevious === true;
-  const tree = withEmptyGroups ? WITH_EMPTY_GROUPS : TREE;
+  withCompareOnly = false,
+): readonly Share[] {
+  if (withCompareOnly) {
+    return WITH_COMPARE_ONLY;
+  }
 
-  return {
-    groups:
-      levels === 0 ? [] : tree.map((part) => toGroup(part, input, levels)),
-    timezone: "America/New_York",
-    total: toValues(input.metrics, { compare, share: 10 }),
-  };
+  return withEmptyGroups ? WITH_EMPTY_GROUPS : TREE;
 }
 
 /**
- * A group of the tree and the subgroups beneath it down to the levels asked.
+ * The share of the days before that only they had, for a group of the tree; none for any other.
  */
-function toGroup(
-  part: Share,
-  input: MetricsInput,
-  levels: number,
-): Answer["groups"][number] {
-  const compare = input.compareToPrevious === true;
-  const level = part.id.split("/").length - 2;
-  const key = part.id.split(":").at(-1) ?? "";
-
-  return {
-    // A group the levels asked do not split carries its subgroups one level, as previews.
-    children:
-      level + 1 < levels
-        ? part.parts.map((child) => toGroup(child, input, levels))
-        : part.parts.map((child) => toPreview(child, input)),
-    id: part.id,
-    isPreview: false,
-    key,
-    label: part.label,
-    level,
-    path: null,
-    rank: key,
-    values: toValues(input.metrics, { compare, share: part.share }),
-  };
+export function readPreviousShare(id: string): number | undefined {
+  return WITH_COMPARE_ONLY.find((part) => part.id === id)?.previousShare;
 }
 
 /**
- * A group's subgroup as the preview the API adds beneath it: no subgroups of its own.
+ * The values of every metric asked for a share of the events.
  */
-function toPreview(part: Share, input: MetricsInput): Answer["groups"][number] {
-  return {
-    ...toGroup({ ...part, parts: [] }, input, 0),
-    children: [],
-    isPreview: true,
-  };
+export function toValues(
+  metrics: readonly string[],
+  options: Readonly<{
+    compare: boolean;
+    previousShare?: number | undefined;
+    share: number;
+  }>,
+): MetricValueFieldsFragment[] {
+  return metrics.map((metric) => toValue(metric, options));
 }
 
 /**
- * A metric's number for a share of the events, one less before when compared.
+ * A metric's number over a share of the events.
+ */
+function measure(metric: string, share: number): number {
+  if (metric === "first-start") {
+    return FIRST_START_MILLISECONDS;
+  }
+
+  return metric === "last-start"
+    ? FIRST_START_MILLISECONDS + 86_400_000
+    : share * (metric === "events" ? 1 : 2);
+}
+
+/**
+ * A metric's number for a share of the events; a group of only the days before reads none now.
  */
 function toValue(
   metric: string,
-  options: Readonly<{ compare: boolean; share: number }>,
-): Value {
-  const value =
-    metric === "first-start"
-      ? FIRST_START_MILLISECONDS
-      : metric === "last-start"
-        ? FIRST_START_MILLISECONDS + 86_400_000
-        : options.share * (metric === "events" ? 1 : 2);
+  options: Readonly<{
+    compare: boolean;
+    previousShare?: number | undefined;
+    share: number;
+  }>,
+): MetricValueFieldsFragment {
+  if (options.previousShare !== undefined) {
+    return {
+      metric,
+      previous: options.compare ? measure(metric, options.previousShare) : null,
+      value: metric === "events" ? 0 : null,
+    };
+  }
+
+  const value = measure(metric, options.share);
 
   return {
     metric,
     previous: options.compare ? Math.max(0, value - 1) : null,
     value,
   };
-}
-
-/**
- * The values of every metric asked for a share of the events.
- */
-function toValues(
-  metrics: readonly string[],
-  options: Readonly<{ compare: boolean; share: number }>,
-): Value[] {
-  return metrics.map((metric) => toValue(metric, options));
 }

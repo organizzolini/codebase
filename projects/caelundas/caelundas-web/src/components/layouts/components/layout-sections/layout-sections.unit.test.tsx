@@ -1,0 +1,46 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { LayoutSections } from "./layout-sections";
+
+describe(LayoutSections, () => {
+  it("applies its class name", () => {
+    render(
+      <LayoutSections
+        anchor={new Date("2026-03-04T12:00:00.000Z")}
+        className="layout-sections"
+        events={[]}
+        facets={[]}
+        grouping={[]}
+        layout="table"
+        onDateChange={() => {}}
+        onNavigationChange={() => {}}
+        timeZone="UTC"
+        tree={null}
+      />,
+    );
+
+    expect(screen.getByTestId("layout-sections").className).toBe(
+      "layout-sections",
+    );
+    expect(screen.getByTestId("layout-database-table")).toBeDefined();
+  });
+
+  it("renders the timeline layout when selected", () => {
+    render(
+      <LayoutSections
+        anchor={new Date("2026-03-04T12:00:00.000Z")}
+        events={[]}
+        facets={[]}
+        grouping={[]}
+        layout="timeline"
+        onDateChange={() => {}}
+        onNavigationChange={() => {}}
+        timeZone="UTC"
+        tree={null}
+      />,
+    );
+
+    expect(screen.getByTestId("layout-timeline")).toBeDefined();
+  });
+});

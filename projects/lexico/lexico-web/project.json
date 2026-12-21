@@ -23,7 +23,7 @@
     },
     "build-projects": {},
     "codegen": {
-      "description": "Generate typed GraphQL operations and test mocks",
+      "description": "Generate typed GraphQL operations",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/configuration/codegen.ts",
@@ -34,10 +34,7 @@
         "command": "pnpm run codegen",
         "cwd": "{projectRoot}"
       },
-      "outputs": [
-        "{projectRoot}/src/graphql/generated/mocks.ts",
-        "{projectRoot}/src/graphql/generated/operations.ts"
-      ]
+      "outputs": ["{projectRoot}/src/graphql/generated/operations.ts"]
     },
     "codegen-watch": {
       "continuous": true,

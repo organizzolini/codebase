@@ -2,7 +2,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 
 /**
  * A rule on any field by its id, complete unless a test leaves something
@@ -43,8 +43,8 @@ export function filterLink(date: string, filter: unknown): string {
 }
 
 /**
- * A rule on a tag root's field by the seed's short names: the root "body"
- * and the tag "mars" name `tag-body` and `tag-mars`.
+ * A rule on a tag root's field by its root key and tag keys, such as
+ * `tagRule("body", "is_any_of", ["body_planet_mars"])`.
  */
 export function tagRule(
   root: string,
@@ -54,8 +54,8 @@ export function tagRule(
   return {
     id: `rule-${root}-${operator}-${tags.join("-")}`,
     operator,
-    path: [`tag:tag-${root}`],
+    path: [`tag:${root}`],
     type: "rule",
-    value: tags.map((tag) => `tag-${tag}`),
+    value: [...tags],
   };
 }

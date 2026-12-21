@@ -1,20 +1,24 @@
-import { delay, graphql, HttpResponse } from "msw";
+import { delay, HttpResponse } from "msw";
+
+import {
+  CharacteristicsDocument,
+  MeandersDocument,
+} from "../src/graphql/generated/operations";
 
 import { refuseFilter } from "./filter-api-contract";
 import { serveGraphqlApi } from "./graphql-api";
+import { meanderawApi } from "./meanderaw-api";
 
 import type {
   GalleryGroup,
   GalleryMeander,
-} from "../src/components/gallery/meander-gallery/meanders-api.types";
+} from "../src/components/gallery-controls/hooks/use-meanders/use-meanders.types";
 import type {
   CharacteristicsQuery,
-  CharacteristicsQueryVariables,
   MeanderFilterGroupInput,
   MeanderFilterRuleInput,
   MeanderGroupsQueryVariables,
   MeanderSortInput,
-  MeandersQuery,
   MeandersQueryVariables,
 } from "../src/graphql/generated/operations";
 
@@ -132,86 +136,81 @@ export function serveMeandersApi(
   };
 
   serveGraphqlApi(
-    graphql.query<MeandersQuery, MeandersQueryVariables>(
-      "Meanders",
-      async ({ variables }) => {
-        api.requests.push(variables);
-        await delay(delayMs);
+    meanderawApi.query(MeandersDocument, async ({ variables }) => {
+      api.requests.push(variables);
+      await delay(delayMs);
 
-        const message =
-          failure ?? meandersFailure ?? refuseInput(variables.filter);
+      const message =
+        failure ?? meandersFailure ?? refuseInput(variables.filter);
 
-        if (message !== undefined) {
-          return HttpResponse.json({ errors: [{ message }] });
-        }
+      if (message !== undefined) {
+        return HttpResponse.json({ errors: [{ message }] });
+      }
 
-        const start =
-          (variables.after === null || variables.after === undefined
-            ? 0
-            : Number(variables.after) + 1) + (variables.offset ?? 0);
-        const positions = sortedPositions(count, variables.sort).filter(
-          (position) =>
-            variables.filter === null ||
-            variables.filter === undefined ||
-            matchesGroup(fixtureMeander(position), variables.filter),
-        );
-        const end = Math.min(start + (variables.first ?? 50), positions.length);
-        const edges = positions.slice(start, end).map((position, offset) => ({
-          cursor: String(start + offset),
-          node: fixtureMeander(position, variables.repeats ?? 1),
-        }));
+      const start =
+        (variables.after === null || variables.after === undefined
+          ? 0
+          : Number(variables.after) + 1) + (variables.offset ?? 0);
+      const positions = sortedPositions(count, variables.sort).filter(
+        (position) =>
+          variables.filter === null ||
+          variables.filter === undefined ||
+          matchesGroup(fixtureMeander(position), variables.filter),
+      );
+      const end = Math.min(start + (variables.first ?? 50), positions.length);
+      const edges = positions.slice(start, end).map((position, offset) => ({
+        cursor: String(start + offset),
+        node: fixtureMeander(position, variables.repeats ?? 1),
+      }));
 
-        return HttpResponse.json({
-          data: {
-            meanders: {
-              edges,
-              pageInfo: {
-                endCursor: edges.at(-1)?.cursor ?? null,
-                hasNextPage: end < positions.length,
-              },
-              totalCount: positions.length,
+      return HttpResponse.json({
+        data: {
+          meanders: {
+            edges,
+            pageInfo: {
+              endCursor: edges.at(-1)?.cursor ?? null,
+              hasNextPage: end < positions.length,
             },
+            totalCount: positions.length,
           },
-        });
-      },
-    ),
+        },
+      });
+    }),
     // The generated result stops at four levels; the groups here nest freely.
-    graphql.query<{ meanderGroups: RawGroup[] }, MeanderGroupsQueryVariables>(
-      "MeanderGroups",
-      ({ variables }) => {
-        api.groupRequests.push(variables);
+    meanderawApi.query<
+      { meanderGroups: RawGroup[] },
+      MeanderGroupsQueryVariables
+    >("MeanderGroups", ({ variables }) => {
+      api.groupRequests.push(variables);
 
-        if (failure !== undefined) {
-          return HttpResponse.json({ errors: [{ message: failure }] });
-        }
+      if (failure !== undefined) {
+        return HttpResponse.json({ errors: [{ message: failure }] });
+      }
 
-        const fixtures = Array.from({ length: count }, (_, position) =>
-          fixtureMeander(position),
-        ).filter(
-          (meander) =>
-            variables.filter === null ||
-            variables.filter === undefined ||
-            matchesGroup(meander, variables.filter),
-        );
+      const fixtures = Array.from({ length: count }, (_, position) =>
+        fixtureMeander(position),
+      ).filter(
+        (meander) =>
+          variables.filter === null ||
+          variables.filter === undefined ||
+          matchesGroup(meander, variables.filter),
+      );
 
-        return HttpResponse.json({
-          data: {
-            meanderGroups: groupMeanders(
-              fixtures,
-              [variables.groupBy].flat().map(({ field }) => field),
-            ),
-          },
-        });
-      },
-    ),
-    graphql.query<CharacteristicsQuery, CharacteristicsQueryVariables>(
-      "Characteristics",
-      () =>
-        failure === undefined
-          ? HttpResponse.json({
-              data: { characteristics: FIXTURE_CHARACTERISTICS },
-            })
-          : HttpResponse.json({ errors: [{ message: failure }] }),
+      return HttpResponse.json({
+        data: {
+          meanderGroups: groupMeanders(
+            fixtures,
+            [variables.groupBy].flat().map(({ field }) => field),
+          ),
+        },
+      });
+    }),
+    meanderawApi.query(CharacteristicsDocument, () =>
+      failure === undefined
+        ? HttpResponse.json({
+            data: { characteristics: FIXTURE_CHARACTERISTICS },
+          })
+        : HttpResponse.json({ errors: [{ message: failure }] }),
     ),
   );
 

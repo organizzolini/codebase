@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { usePackedSandbox } from "@codebase/testing/end-to-end";
 
-import type { CodometerReport } from "@codometer/core";
+import type { CodometerReport } from "@codometer/interface";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -15,10 +15,9 @@ describe("the packed codometer command", () => {
     binary: "codometer",
     packages: [
       "@codometer/cli",
-      "@codometer/configuration",
+      "@codometer/input",
+      "@codometer/interface",
       "@codometer/core",
-      "@codometer/languages",
-      "@codometer/measurement",
       "@codometer/output",
     ],
     workspaceRoot: WORKSPACE_ROOT,
@@ -68,5 +67,30 @@ describe("the packed codometer command", () => {
 
     expect(report.targets.length).toBeGreaterThan(0);
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
+  });
+
+  it("types a configuration imported from its interface package", async () => {
+    expect.hasAssertions();
+
+    fs.writeFileSync(
+      path.join(packed.directory, "consumer.ts"),
+      `import type { CodometerConfiguration } from "@codometer/interface";\nexport const configuration: Partial<CodometerConfiguration> = {};\n`,
+    );
+
+    const result = await packed
+      .command(process.execPath, [
+        path.join(WORKSPACE_ROOT, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--strict",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "consumer.ts",
+      ])
+      .run();
+
+    expect(result.stdout).toBe("");
+    expect(result.exitCode).toBe(0);
   });
 });

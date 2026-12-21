@@ -25,14 +25,15 @@ const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 vi.mock("@codebase/processes", () => ({
   ExecutionService: class {
     public executeAsync = executeAsync;
+
+    public stderrOf = ({
+      failure,
+      stderr,
+    }: {
+      failure?: { message: string };
+      stderr: string;
+    }): string => `${stderr}${failure?.message ?? ""}`;
   },
-  stderrOf: ({
-    failure,
-    stderr,
-  }: {
-    failure?: { message: string };
-    stderr: string;
-  }): string => `${stderr}${failure?.message ?? ""}`,
 }));
 
 const CONFIGURATION = "configuration/lint/markdownlint-cli2.config.jsonc";

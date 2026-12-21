@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "conformetry-input",
+  "projectType": "library",
+  "sourceRoot": "projects/ic-suite/conformetry/conformetry-input",
+  "tags": [
+    "framework:nestjs",
+    "generator:nestjs-service-project",
+    "language:typescript",
+    "layer:input",
+    "name:conformetry-input",
+    "type:package"
+  ],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vite build --config configuration/vite.config.ts",
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "build-projects": {},
+    "dependency-cruiser": {},
+    "deprecate-code": {},
+    "eslint": {},
+    "format-code": {},
+    "guard-code": {},
+    "knip": {},
+    "lint-code": {},
+    "markdown-lint": {},
+    "oxfmt": {},
+    "oxlint": {},
+    "pack": {},
+    "prettier": {},
+    "spell-check": {},
+    "test-code": {
+      "inputs": [
+        "{workspaceRoot}/configuration/ic-suite/conformetry.config.ts",
+        "default"
+      ]
+    },
+    "type-coverage": {},
+    "typecheck": {},
+    "typecheck-code": {},
+    "vitest": {
+      "inputs": [
+        "^production",
+        "default",
+        {
+          "dependencies": true,
+          "fileset": "{projectRoot}/tsconfig.spec.json"
+        },
+        {
+          "dependencies": true,
+          "fileset": "{projectRoot}/tsconfig.storybook.json"
+        },
+        {
+          "fields": ["compilerOptions"],
+          "json": "{workspaceRoot}/configuration/tsconfig.json"
+        },
+        {
+          "fields": ["compilerOptions"],
+          "json": "{workspaceRoot}/configuration/typescript/tsconfig.workspace.json"
+        },
+        {
+          "externalDependencies": ["vitest"]
+        },
+        {
+          "env": "CI"
+        },
+        {
+          "dependentTasksOutputFiles": "**/*.js",
+          "transitive": true
+        },
+        "{workspaceRoot}/configuration/ic-suite/conformetry.config.ts"
+      ]
+    },
+    "yaml-lint": {}
+  }
+}

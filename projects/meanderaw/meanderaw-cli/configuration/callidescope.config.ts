@@ -14,11 +14,11 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
  * limit passes, so this gate is green the day it arrives and each number is a
  * starting point to ratchet down from rather than a target to grow into.
  *
- * Fourteen direct callees at the widest, `MeanderGenerationService.generate`,
- * which walks eight validators in sequence, then computes the grid geometry,
- * builds the paths, resolves the motif's right edge, formats three
- * coordinates, and renders the SVG. One sequential flow, so the next step
- * this pipeline gains is what moves the number.
+ * Seven is the widest callable: four read seven collaborators each,
+ * `IsForkCharacteristicService.compute` and `DrawRecordService.record` among
+ * them. `CorpusService.ingestOne` made twelve calls until it named its steps
+ * (`canonical`, `record`), so an eighth callee is a callable to split into
+ * named steps.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override
@@ -26,7 +26,7 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 14,
+    maximumCallableBreadth: 7,
     maximumCallableDepth: 16,
   },
 };

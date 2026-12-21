@@ -1,19 +1,20 @@
-import { spawn } from "node:child_process";
+import { CommandOptionRemovedError } from "../../modules/options/options.constants";
 
 import type {
   CheckBatchExecutorArguments,
   CheckBatchTaskResult,
+  CheckExecutorContext,
   CheckExecutorOptions,
+  CheckTask,
   CheckTaskGroup,
-  CheckVerdictRecord,
-  ProcessOutput,
 } from "./executor.types";
+import type { BatchVerdict } from "@coinagerie/core";
 
 // 🌎 Public Functions
 
 /**
- * Groups batch tasks that share a command and mode, so each group shares one
- * process. A task whose project is unknown fails alone.
+ * Groups batch tasks that share a configuration path and mode, so each group
+ * shares one run. A task whose project is unknown fails alone.
  */
 export function groupTasks(
   ...[taskGraph, options, overrides, context]: CheckBatchExecutorArguments
@@ -26,8 +27,9 @@ export function groupTasks(
 
   for (const [id, task] of Object.entries(taskGraph.tasks)) {
     const root = context.projectGraph.nodes[task.target.project]?.data.root;
-    const { command, projectConfigurationPath, write }: CheckExecutorOptions =
-      options[id] ?? overrides;
+    const taskOptions = options[id] ?? overrides;
+
+    refuseRemovedCommand(taskOptions);
 
     if (root === undefined) {
       failures[id] = {
@@ -37,10 +39,10 @@ export function groupTasks(
       continue;
     }
 
-    const mode = write === true ? "write" : "check";
-    const key = `${mode}\0${projectConfigurationPath}\0${command}`;
+    const mode = taskOptions.write === true ? "write" : "check";
+    const { projectConfigurationPath } = taskOptions;
+    const key = `${mode}\0${projectConfigurationPath}`;
     const group = groups.get(key) ?? {
-      command,
       mode,
       projectConfigurationPath,
       tasks: [],
@@ -53,150 +55,60 @@ export function groupTasks(
   return { failures, groups: [...groups.values()] };
 }
 
-/**
- * Judges every task of a batch, one process per group, each task by its own
- * verdict.
- */
-export async function runBatch(
-  ...args: CheckBatchExecutorArguments
-): Promise<Record<string, CheckBatchTaskResult>> {
-  const { failures, groups } = groupTasks(...args);
-  const results = { ...failures };
+/** The context's project as a task, refusing no project, an unknown one, or the removed `command`. */
+export function resolveTask(args: {
+  context: CheckExecutorContext;
+  options: CheckExecutorOptions;
+}): CheckTask {
+  refuseRemovedCommand(args.options);
 
-  for (const group of groups) {
-    Object.assign(results, await runGroup({ group, root: args[3].root }));
+  const id = args.context.projectName;
+
+  if (id === undefined) {
+    throw new Error(
+      "The coinagerie check executor must be run against a project.",
+    );
   }
 
-  return results;
+  const project = args.context.projectsConfigurations.projects[id];
+
+  if (project === undefined) {
+    throw new Error(`Unknown project: ${id}.`);
+  }
+
+  return { directory: project.root, id };
 }
 
-/**
- * Judges each task of a group from one process. Failure, or a task with no
- * verdict, is never read as a pass.
- */
-export async function runGroup(args: {
-  group: CheckTaskGroup;
-  root: string;
-}): Promise<Record<string, CheckBatchTaskResult>> {
+/** Reads each task's result from its run's outcome. A failed run or a missing verdict never passes. */
+export function settle(args: {
+  outcome: BatchVerdict[] | Error;
+  tasks: readonly CheckTask[];
+}): Record<string, CheckBatchTaskResult> {
   const results: Record<string, CheckBatchTaskResult> = {};
 
-  try {
-    const verdicts = parseVerdicts(await runProcess(args));
-
-    for (const { directory, id } of args.group.tasks) {
-      const verdict = verdicts.find((entry) => entry.directory === directory);
-
-      results[id] =
-        verdict === undefined
-          ? { success: false, terminalOutput: `No verdict for ${directory}.` }
-          : { success: verdict.ok, terminalOutput: verdict.report };
+  for (const { directory, id } of args.tasks) {
+    if (args.outcome instanceof Error) {
+      results[id] = { success: false, terminalOutput: args.outcome.message };
+      continue;
     }
-  } catch (error) {
-    for (const { id } of args.group.tasks) {
-      results[id] = {
-        success: false,
-        terminalOutput: error instanceof Error ? error.message : String(error),
-      };
-    }
+
+    const verdict = args.outcome.find((entry) => entry.directory === directory);
+
+    results[id] =
+      verdict === undefined
+        ? { success: false, terminalOutput: `No verdict for ${directory}.` }
+        : { success: verdict.ok, terminalOutput: verdict.report };
   }
 
   return results;
 }
 
-// 🔏 Private Functions
-
-/** The shell command that judges every directory of a group in one process. */
-function buildCommand(group: CheckTaskGroup): string {
-  const flags = group.mode === "write" ? " --write" : "";
-  let directories = "";
-
-  for (const { directory } of group.tasks) {
-    directories += ` ${quote(directory)}`;
-  }
-
-  return `${group.command} batch --project-configuration-path ${quote(group.projectConfigurationPath)}${flags}${directories}`;
-}
-
-/** Whether a parsed value is a list of verdicts, as the `batch` command prints them. */
-function isVerdictList(value: unknown): value is CheckVerdictRecord[] {
-  if (!Array.isArray(value)) {
-    return false;
-  }
-
-  for (const entry of value as unknown[]) {
-    if (!isVerdictRecord(entry)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-/** Whether a parsed value is one verdict as the `batch` command prints it. */
-function isVerdictRecord(value: unknown): value is CheckVerdictRecord {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "directory" in value &&
-    typeof value.directory === "string" &&
-    "ok" in value &&
-    typeof value.ok === "boolean" &&
-    "report" in value &&
-    typeof value.report === "string"
-  );
-}
-
 /**
- * Reads the verdicts a process printed. A run that printed none is an error, never a pass.
+ * Refuses options that still set the removed `command`, which named the
+ * process this plugin no longer starts.
  */
-function parseVerdicts(output: ProcessOutput): CheckVerdictRecord[] {
-  try {
-    const parsed = JSON.parse(output.stdout) as unknown;
-
-    if (isVerdictList(parsed)) {
-      return parsed;
-    }
-  } catch {
-    // Not JSON: reported below with what the process did print.
+function refuseRemovedCommand(options: object): void {
+  if ("command" in options && options.command !== undefined) {
+    throw new CommandOptionRemovedError();
   }
-
-  throw new Error(
-    `The coinagerie command line exited ${String(output.status)} without a verdict.\n${output.stderr}${output.stdout}`,
-  );
-}
-
-/** Quotes one argument for the shell the command line is started through. */
-function quote(argument: string): string {
-  return `'${argument.replaceAll("'", String.raw`'\''`)}'`;
-}
-
-/**
- * Starts the command line once for a group. The command is a shell string,
- * since a source-run workspace names a loader.
- */
-async function runProcess(args: {
-  group: CheckTaskGroup;
-  root: string;
-}): Promise<ProcessOutput> {
-  const child = spawn(buildCommand(args.group), {
-    cwd: args.root,
-    env: { ...process.env, NX_WORKSPACE_ROOT: args.root },
-    shell: true,
-  });
-  let stdout = "";
-  let stderr = "";
-
-  child.stdout.on("data", (chunk: Buffer) => {
-    stdout += chunk.toString();
-  });
-  child.stderr.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString();
-  });
-
-  const status = await new Promise<null | number>((resolve, reject) => {
-    child.on("error", reject);
-    child.on("close", resolve);
-  });
-
-  return { status, stderr, stdout };
 }

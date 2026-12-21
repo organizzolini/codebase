@@ -6,17 +6,19 @@ import { Line, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
-import { LiteratureService } from "../../literature.service";
-import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { SearchTextsArguments } from "../search/search-texts-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
+import { PaginationService } from "../../../pagination/pagination.service";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 
-import { TextArguments } from "./text-argument.entities";
-import { TextLookupInput } from "./text-lookup-input.entities";
-import { TextsArguments } from "./texts-arguments.entities";
+import {
+  SearchTextsArguments,
+  TextArguments,
+  TextLookupInput,
+  TextsArguments,
+} from "./modules/text-queries/text-queries.entities";
 import { TextsResolver } from "./texts.resolver";
+import { TextsService } from "./texts.service";
 
 import type { Connection } from "@codebase/interface";
 
@@ -25,7 +27,7 @@ const graphqlServerService = new GraphqlServerService();
 const mapper = createLiteratureMapper();
 const toLineType = mapper.toLineType.bind(mapper);
 const toTextType = mapper.toTextType.bind(mapper);
-const pagination = new LiteraturePaginationService(new GraphqlServerService());
+const pagination = new PaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -51,7 +53,7 @@ describe(TextsResolver, () => {
     const { instance } = await buildTestingModule(TextsResolver, {
       mocks: [
         LiteratureMappingService,
-        LiteratureService,
+        TextsService,
         LiteratureRelationsLoader,
       ],
       providers: [GraphqlServerService],
@@ -67,9 +69,9 @@ describe(TextsResolver, () => {
     text.id = "text-1";
     text.title = "Aeneid";
 
-    const mockService = createMock<LiteratureService>({
+    const mockService = createMock<TextsService>({
       findTextByLookup: vi
-        .fn<LiteratureService["findTextByLookup"]>()
+        .fn<TextsService["findTextByLookup"]>()
         .mockResolvedValue(text),
     });
 
@@ -110,9 +112,9 @@ describe(TextsResolver, () => {
     const text = new Text();
     text.id = "text-1";
 
-    const mockService = createMock<LiteratureService>({
+    const mockService = createMock<TextsService>({
       listTextsConnection: vi
-        .fn<LiteratureService["listTextsConnection"]>()
+        .fn<TextsService["listTextsConnection"]>()
         .mockResolvedValue({
           edges: [{ cursor: "t", node: text }],
           pageInfo: Object.assign(new PageInfo(), {
@@ -172,8 +174,8 @@ describe(TextsResolver, () => {
     text.id = "text-1";
     text.parentText = new Text();
 
-    const mockService = createMock<LiteratureService>({
-      searchTexts: vi.fn<LiteratureService["searchTexts"]>().mockResolvedValue({
+    const mockService = createMock<TextsService>({
+      searchTexts: vi.fn<TextsService["searchTexts"]>().mockResolvedValue({
         edges: [{ cursor: "t", node: text }],
         pageInfo: Object.assign(new PageInfo(), {
           endCursor: "t",
@@ -237,7 +239,7 @@ describe(TextsResolver, () => {
       .mockResolvedValueOnce(grandparent)
       .mockResolvedValueOnce(null);
     const textsResolver = new TextsResolver(
-      createMock<LiteratureService>(),
+      createMock<TextsService>(),
       createMock<LiteratureRelationsLoader>({
         parentTextByText: createMock<
           LiteratureRelationsLoader["parentTextByText"]
@@ -264,7 +266,7 @@ describe(TextsResolver, () => {
     expect.hasAssertions();
 
     const textsResolver = new TextsResolver(
-      createMock<LiteratureService>(),
+      createMock<TextsService>(),
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
       new GraphqlServerService(),
@@ -295,7 +297,7 @@ describe(TextsResolver, () => {
       .fn<LiteratureRelationsLoader["linesByText"]["load"]>()
       .mockResolvedValue(connectionOf(orderedLines));
     const textsResolver = new TextsResolver(
-      createMock<LiteratureService>(),
+      createMock<TextsService>(),
       createMock<LiteratureRelationsLoader>({
         linesByText: createMock<LiteratureRelationsLoader["linesByText"]>({
           load,
@@ -331,7 +333,7 @@ describe(TextsResolver, () => {
       .fn<LiteratureRelationsLoader["childTextsByParent"]["load"]>()
       .mockResolvedValue(connectionOf([child]));
     const textsResolver = new TextsResolver(
-      createMock<LiteratureService>(),
+      createMock<TextsService>(),
       createMock<LiteratureRelationsLoader>({
         childTextsByParent: createMock<
           LiteratureRelationsLoader["childTextsByParent"]

@@ -4,10 +4,17 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
+    "@coinagerie/input": "workspace:*",
+    "@coinagerie/interface": "workspace:*",
+    "@coinagerie/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "reflect-metadata": "catalog:"
+    "ignore": "catalog:",
+    "pluralize": "catalog:",
+    "reflect-metadata": "catalog:",
+    "typescript": "catalog:",
+    "wink-lemmatizer": "catalog:"
   },
-  "description": "Contracts for the coinagerie vocabulary toolchain: the glossary, the vocabulary report, and shared constants",
+  "description": "Coinagerie analysis: per-language tokenizers, file discovery, word splitting, and folding that turn a codebase into a sorted list of headwords",
   "devDependencies": {
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
@@ -15,6 +22,7 @@
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
+    "@types/pluralize": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"
   },
@@ -23,17 +31,18 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/coinagerie/coinagerie-core#readme",
   "keywords": [
     "coinagerie",
-    "contracts",
     "glossary",
-    "vocabulary"
+    "tokenizers",
+    "vocabulary",
+    "words"
   ],
   "license": "MIT",
   "main": "src/index.ts",
@@ -62,5 +71,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.64"
+  "version": "0.0.74"
 }

@@ -17,6 +17,7 @@ import {
   GraphSource,
   GraphTarget,
   GraphWeight,
+  importEntityClasses,
   listGraphEdgeEntities,
   pickTreeCandidate,
   resolveEntityFiles,
@@ -308,6 +309,17 @@ describe("graph entity utilities", () => {
       expect(() =>
         resolveEntityFiles([`${FIXTURE_TREES}/nothing-*.ts`]),
       ).toThrow("--entities matched no files: ");
+    });
+  });
+
+  describe(importEntityClasses, () => {
+    it("keeps the entity classes a file exports and skips its other exports", async () => {
+      const entities = await importEntityClasses([
+        path.join(import.meta.dirname, "render-entities.constants.ts"),
+        path.join(FIXTURE_TREES, "closure-tag.entities.ts"),
+      ]);
+
+      expect(entities).toStrictEqual([ClosureTag]);
     });
   });
 

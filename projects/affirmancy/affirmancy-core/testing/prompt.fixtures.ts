@@ -1,7 +1,10 @@
 // Generated from the Python `prompts.py` and `grammars.py` with langchain-core: the
-// oracle for every expected string below. Do not edit by hand.
+// oracle for every expected string below. Do not edit those by hand. `FACET_INPUTS` and
+// the facet list in `affirmationsGenerateAffirmations` have no Python oracle, so they are
+// maintained by hand.
 
 import type {
+  Facet,
   PromptGrammar,
   PromptSubject,
 } from "../src/modules/prompt/prompt.types";
@@ -335,6 +338,12 @@ export const SUBJECT: PromptSubject = {
   typeName: "Tarot Card",
 };
 
+export const FACET_INPUTS: readonly Facet[] = [
+  { imagery: "a cliff edge", lesson: "trust the first step", name: "Leap" },
+  { imagery: "a white dog", lesson: "stay curious", name: "Companion" },
+  { imagery: "a small bundle", lesson: "carry little", name: "Bundle" },
+];
+
 export const EXPECTED_MESSAGES = {
   affirmationsAnalyzeDocument: [
     {
@@ -414,6 +423,22 @@ Generate exactly 3 affirmations for "The Fool" that:
 5. Are 12 words or fewer — be concise and direct
 6. Do not end with a period
 
+Write one affirmation for each facet below, in the order listed: the first affirmation draws on the first facet, the second on the second, and so on. Use vocabulary specific to each facet's imagery and lesson, and do not reuse another facet's imagery.
+When a facet lists affirmations already written from it, say something they do not: another side of that image or lesson. Do not reuse their wording or restate their message.
+
+Facets:
+Facet 1: Leap
+Imagery: a cliff edge
+Lesson: trust the first step
+
+Facet 2: Companion
+Imagery: a white dog
+Lesson: stay curious
+
+Facet 3: Bundle
+Imagery: a small bundle
+Lesson: carry little
+
 Return a JSON object with an "affirmations" key containing a list of exactly 3 affirmation strings.`,
       role: "user",
     },
@@ -481,7 +506,7 @@ Interleave these topics freely wherever connections arise. Let the structure eme
       content: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.
 Use ONLY the provided descriptions and examples as your criteria — never invent or apply grammar rules beyond what is explicitly stated in those descriptions.
 If the affirmation structurally matches the descriptions and examples and violates no explicitly stated rule, it is valid.
-If valid, return {"valid": true}. If invalid, return {"valid": false, "reason": "brief explanation"}.`,
+Explain briefly, then give the verdict your explanation supports: return {"reason": "brief explanation", "valid": true} or {"reason": "brief explanation", "valid": false}.`,
       role: "system",
     },
     {
@@ -503,8 +528,8 @@ Grammar examples: I was {adjective}...; I {verb-past}...; I {verb-past} {noun}..
 Does this affirmation match the grammatical constraints (FINITE, INDICATIVE, ACTIVE, PAST, SIMPLE, FIRST, SINGULAR)?
 Judge only against the descriptions and examples above — do not apply any unstated grammar rules.
 
-If valid: {"valid": true}
-If invalid: {"valid": false, "reason": "brief explanation"}`,
+If valid: {"reason": "brief explanation", "valid": true}
+If invalid: {"reason": "brief explanation of what is wrong", "valid": false}`,
       role: "user",
     },
   ],
@@ -513,7 +538,7 @@ If invalid: {"valid": false, "reason": "brief explanation"}`,
       content: `You are a subject relevance validator. Check whether an affirmation is thematically appropriate for a given subject.
 An affirmation is valid if its themes, imagery, and meaning are genuinely rooted in the subject's symbolism as described in the reference document.
 An affirmation is invalid if it is too generic, contradicts the subject's meaning, or could apply equally to any subject.
-If valid, return {"valid": true}. If invalid, return {"valid": false, "reason": "brief explanation"}.`,
+Explain briefly, then give the verdict your explanation supports: return {"reason": "brief explanation", "valid": true} or {"reason": "brief explanation", "valid": false}.`,
       role: "system",
     },
     {
@@ -527,8 +552,8 @@ DOCUMENT TEXT
 
 Is this affirmation thematically grounded in the meaning and symbolism of "The Fool" as described in the reference document above?
 
-If valid: {"valid": true}
-If invalid: {"valid": false, "reason": "brief explanation"}`,
+If valid: {"reason": "brief explanation", "valid": true}
+If invalid: {"reason": "brief explanation of what is wrong", "valid": false}`,
       role: "user",
     },
   ],

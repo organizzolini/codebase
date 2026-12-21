@@ -1,0 +1,191 @@
+import { Gantt, GanttView } from "@codebase/presentation";
+
+import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
+import { useGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutPaging } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
+import { useLayoutSync } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { LayoutTimelineSkeleton } from "../../../../../layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton";
+
+import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
+import { useLayoutTimelineRows } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows";
+import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layout-timeline-tree";
+import { useLayoutTimeline } from "./hooks/use-layout-timeline/use-layout-timeline";
+import {
+  DAY_VIEW_CLASS,
+  GANTT_SURFACE_CLASS_NAMES,
+  LANE_ROWS,
+  QUIET_VIEW_CLASS,
+  renderBar,
+  renderBarCard,
+  renderBarMenu,
+  TIMELINE_GANTT_PROPS,
+  TREE_PANE_FIT,
+} from "./layout-timeline.constants";
+
+import type {
+  CalendarEventRecord,
+  EventGroupLevelInput,
+} from "../../../../../calendar-frame/events-api.types";
+import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { TimelineScale } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * Events, row grouping, the shown period, and a navigation reporter.
+ */
+export interface LayoutTimelineProperties {
+  anchor: Date;
+  className?: string;
+  /**
+   * Colors an event as the loaded ones are, for the events of the groups it reads; they stay uncolored when absent.
+   */
+  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
+  /**
+   * Narrows the row names for a phone, leaving the time more room.
+   */
+  compact?: boolean | undefined;
+  /**
+   * The events of an ungrouped timeline; a grouped one draws its groups.
+   */
+  events: readonly CalendarEventRecord[];
+  /**
+   * The colors of the groups by tag id, for the rows' names; absent when colors are off.
+   */
+  groupColors?: ReadonlyMap<string, string> | undefined;
+  /**
+   * The levels the rows nest by.
+   */
+  grouping: readonly EventGroupLevelInput[];
+  /**
+   * Called with the new day when the toolbar moves the timeline.
+   */
+  onDateChange: (date: Date) => void;
+  /**
+   * Called with how the timeline moves, whenever that changes, for the
+   * toolbar that sits above it.
+   */
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  /**
+   * The span the timeline shows at once, from a day in columns of minutes
+   * to a year in months; a month when absent.
+   */
+  scale?: TimelineScale;
+  timeZone: string;
+  /**
+   * The groups the load read for the grouped timeline; none before it lands, and without a grouping.
+   */
+  tree: GroupTree | null;
+}
+
+// 🧩 Component
+
+/**
+ * Renders the events as a Gantt timeline: a row per group, instants as circles, spans as true-length bars, and clustered markers.
+ */
+export function LayoutTimeline(
+  properties: Readonly<LayoutTimelineProperties>,
+): ReactNode {
+  const {
+    anchor,
+    className,
+    colorOf,
+    compact = false,
+    events,
+    groupColors,
+    grouping,
+    onDateChange,
+    onNavigationChange,
+    scale = "month",
+    timeZone,
+    tree,
+  } = properties;
+
+  // 🪝 Hooks
+  // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the timeline.
+  const open = useLayoutOpen();
+  const levels = useGroupLevels(tree, open.read, open.prune);
+  useLayoutSync({ levels, open, query: tree?.query });
+  useLayoutPaging({ ...levels, open: open.read });
+  const timelineRows = useLayoutTimelineRows({
+    colorOf,
+    events,
+    expanded: open.state.expanded,
+    groupColors,
+    grouping,
+    groups: levels.groups,
+  });
+  const timeline = useLayoutTimeline({ scale, timelineRows, timeZone });
+  const timelineTree = useLayoutTimelineTree({
+    compact,
+    grouping,
+    open,
+    resources: timeline.resources,
+    rows: timelineRows.rows,
+  });
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+  // A grouped layout is loading until the load's tree lands.
+  if (grouping.length > 0 && tree === null) {
+    return (
+      <div
+        aria-busy="true"
+        className={className}
+        data-testid="layout-timeline"
+      >
+        <LayoutTimelineSkeleton />
+      </div>
+    );
+  }
+
+  // 🎨 Markup
+  return (
+    <div
+      ref={timeline.setContainer}
+      className={className}
+      data-testid="layout-timeline"
+      style={timelineTree.style}
+    >
+      <LayoutGroupsError
+        error={levels.error}
+        onRetry={levels.retry}
+        subject="timeline"
+      />
+      <Gantt<TimelineBar>
+        {...TIMELINE_GANTT_PROPS}
+        className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
+        columns={timelineRows.columns}
+        {...timelineTree.groups}
+        date={anchor}
+        events={timeline.shownBars}
+        onDateChange={onDateChange}
+        onEventClick={timeline.handleEventClick}
+        onZoomChange={timeline.handleZoomChange}
+        renderEvent={renderBar}
+        renderEventMenu={renderBarMenu}
+        renderEventTooltip={renderBarCard}
+        resources={timeline.resources}
+        scale={scale}
+        timeZone={timeZone}
+        treePanel={timelineTree.panel}
+        zoom={timeline.zoom}
+        zoomRange={timeline.zoomRange}
+      >
+        <TimelineNavigation onNavigationChange={onNavigationChange} />
+        <GanttView
+          className={scale === "day" ? DAY_VIEW_CLASS : QUIET_VIEW_CLASS}
+        />
+      </Gantt>
+      {timeline.dialog}
+    </div>
+  );
+}

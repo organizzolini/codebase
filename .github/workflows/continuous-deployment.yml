@@ -221,7 +221,7 @@ jobs:
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases'
-        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
@@ -308,9 +308,9 @@ jobs:
           pnpm exec nx run-many --target=coinagerie-check \
             --configuration=write
 
-      # Pushes each image whose version the registry lacks, then writes each project's
-      # version into its Helm values, uncommitted. It runs before 🔖 Tag Codebase so no
-      # release commit names a missing image, and images no longer wait for a codebase release.
+      # Pushes each image whose version has no release tag or is missing from the registry,
+      # unless `main` has moved, then writes each project's version into its Helm values,
+      # uncommitted. It runs before 🔖 Tag Codebase so no release commit names a missing image.
       - name: 🐳 Push Images
         id: push-images
         if: >-

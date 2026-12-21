@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule, GraphRunsService } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -12,11 +13,12 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { EmbedSensesService } from "../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
-import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
+import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 
 import {
   CANDIDATE_COUNT,
@@ -34,7 +36,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine lexicon slice whose senses are searched. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/english-lexicon.jsonl",
+  "../../../testing/fixtures/wiktionary/english-lexicon.jsonl",
 );
 
 /** Building and indexing a thousand full-width vectors takes longer than the default. */
@@ -112,7 +114,10 @@ describe(SimilarSensesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -120,10 +125,14 @@ describe(SimilarSensesService, () => {
     const text = await readFile(FIXTURE, "utf8");
     const lines = text.split("\n").filter(Boolean);
 
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: Readable.from(lines.map((line) => `${line}\n`)),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          Readable.from(lines.map((line) => `${line}\n`)),
+          "jsonl",
+        ),
+      );
     const rows = await database.dataSource.query<{ id: string }[]>(
       "select id from senses order by id",
     );
@@ -143,6 +152,7 @@ describe(SimilarSensesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -193,6 +203,7 @@ describe(SimilarSensesService, () => {
     await new EmbedSensesService(
       database.dataSource,
       new DeterministicModelService(),
+      database.module.get(GraphRunsService),
     ).embedSenses();
 
     const [sense] = await database.dataSource.query<
@@ -227,6 +238,7 @@ describe(SimilarSensesService, () => {
         await new EmbedSensesService(
           database.dataSource,
           new DeterministicModelService(),
+          database.module.get(GraphRunsService),
         ).embedSenses();
 
         // Ten senses fan out from the query among hundreds of unrelated hash vectors,
@@ -323,7 +335,11 @@ describe(SimilarSensesService, () => {
 
       const model = new DeterministicModelService();
 
-      await new EmbedSensesService(database.dataSource, model).embedSenses();
+      await new EmbedSensesService(
+        database.dataSource,
+        model,
+        database.module.get(GraphRunsService),
+      ).embedSenses();
       await database.dataSource.query(
         "update senses set embedding_model = 'retired/model' where id <> all($1::uuid[])",
         [ids.slice(0, 30)],

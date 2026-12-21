@@ -1,24 +1,30 @@
-import { createMock } from "@golevelup/ts-vitest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { spawn } from "node:child_process";
+import path from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
+import { spyOnRun } from "../../../testing/run-spies";
+
 import gateBatchExecutor from "./batch-executor";
 
-import type { BatchService } from "../../modules/batch/batch.service";
-import type { GateService } from "../../modules/gate/gate.service";
+import type { RunSpies } from "../../../testing/run-spies";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
+import type * as ChildProcessModule from "node:child_process";
 
-const batchService = createMock<BatchService>();
-const gateService = createMock<GateService>();
-
-vi.mock("../../modules/plugin/plugin-context.utilities", () => ({
-  resolveBatchService: async (): Promise<BatchService> =>
-    await Promise.resolve(batchService),
-  resolveGateService: async (): Promise<GateService> =>
-    await Promise.resolve(gateService),
+vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
+  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
 }));
+
+vi.mock("node:child_process", async (importOriginal) => ({
+  ...(await importOriginal<typeof ChildProcessModule>()),
+  spawn: vi.fn<typeof spawn>(),
+}));
+
+/** The configuration every task without one of its own is judged against. */
+const OPTIONS = { configuration: "codependix.config.ts" };
 
 /** A context whose graph says which projects' gate target is cached. */
 function buildContext(cachedProjects: string[]): ExecutorContext {
@@ -71,121 +77,141 @@ function buildTaskGraph(projectNames: string[]): TaskGraph {
 
 describe(gateBatchExecutor, () => {
   let output: CapturedOutput;
+  let run: RunSpies;
 
   beforeEach(() => {
-    vi.clearAllMocks();
     output = captureOutput();
-    batchService.runBatch.mockResolvedValue({});
-    gateService.resolveConfigurationPath.mockImplementation(
-      ({ configuration }) => configuration ?? "registered.config.ts",
-    );
+    run = spyOnRun();
   });
 
-  it("hands the batch service one task per project, with each task's own options", async () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("judges the tasks that share a configuration from one in-process run, never spawning a command line", async () => {
+    expect.hasAssertions();
+
+    await gateBatchExecutor(
+      buildTaskGraph(["alpha", "beta"]),
+      {},
+      OPTIONS,
+      buildContext([]),
+    );
+
+    expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        check: "boundaries",
+        config: path.resolve("/workspace", "codependix.config.ts"),
+        projects: "alpha,beta",
+      }),
+      "/workspace",
+    );
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it("gives each task its own options, and a task Nx gave none the run's overrides", async () => {
     expect.hasAssertions();
 
     await gateBatchExecutor(
       buildTaskGraph(["alpha", "beta"]),
       { "alpha:codependix-bound": { configuration: "alpha.config.ts" } },
       { configuration: "overrides.config.ts" },
-      buildContext(["alpha"]),
+      buildContext([]),
     );
 
-    // The graph says `alpha`'s target is cached and `beta`'s is not, and a
-    // task Nx gave no options of its own falls back to the run's overrides.
-    expect(batchService.runBatch).toHaveBeenCalledWith({
-      tasks: [
-        {
-          cached: true,
-          configurationPath: "alpha.config.ts",
-          id: "alpha:codependix-bound",
-          options: { configuration: "alpha.config.ts" },
-          project: "alpha",
-        },
-        {
-          cached: false,
-          configurationPath: "overrides.config.ts",
-          id: "beta:codependix-bound",
-          options: { configuration: "overrides.config.ts" },
-          project: "beta",
-        },
-      ],
-      workspaceRoot: "/workspace",
-    });
+    expect(
+      run.mapWorkspace.mock.calls.map(([options]) => options.config).toSorted(),
+    ).toStrictEqual(
+      [
+        path.resolve("/workspace", "alpha.config.ts"),
+        path.resolve("/workspace", "overrides.config.ts"),
+      ].toSorted(),
+    );
   });
 
   it("fails a task whose configuration cannot be resolved without losing its peers", async () => {
     expect.hasAssertions();
 
-    gateService.resolveConfigurationPath.mockImplementation(
-      ({ configuration }) => {
-        if (configuration === "missing.config.ts") {
-          throw new Error("no configuration registered");
-        }
-
-        return configuration ?? "registered.config.ts";
-      },
-    );
-    batchService.runBatch.mockResolvedValue({
-      "beta:codependix-bound": { success: true, terminalOutput: "" },
-    });
-
     const results = await gateBatchExecutor(
       buildTaskGraph(["alpha", "beta"]),
-      {
-        "alpha:codependix-bound": { configuration: "missing.config.ts" },
-        "beta:codependix-bound": { configuration: "beta.config.ts" },
-      },
-      { configuration: "overrides.config.ts" },
+      { "alpha:codependix-bound": { configuration: "" } },
+      OPTIONS,
       buildContext([]),
     );
 
-    expect(results["alpha:codependix-bound"]).toStrictEqual({
-      success: false,
-      terminalOutput: "no configuration registered",
-    });
+    expect(results["alpha:codependix-bound"]?.success).toBe(false);
     expect(results["beta:codependix-bound"]?.success).toBe(true);
-    expect(batchService.runBatch).toHaveBeenCalledWith(
-      expect.objectContaining({
-        tasks: [expect.objectContaining({ id: "beta:codependix-bound" })],
-      }),
-    );
   });
 
-  it("returns what the batch service settled on for every task", async () => {
+  it("closes its context once, even when a project fails", async () => {
     expect.hasAssertions();
 
-    const results = {
-      "alpha:codependix-bound": { success: true, terminalOutput: "" },
-    };
+    const results = await gateBatchExecutor(
+      buildTaskGraph(["alpha", "bad-beta", "crash-gamma"]),
+      {},
+      OPTIONS,
+      buildContext([]),
+    );
 
-    batchService.runBatch.mockResolvedValue(results);
+    expect(results["bad-beta:codependix-bound"]?.success).toBe(false);
+    expect(run.opened()).toBe(1);
+    expect(run.closed()).toBe(1);
+  });
+
+  it("closes its context once when a run fails to the end", async () => {
+    expect.hasAssertions();
+
+    run.mapWorkspace.mockRejectedValue(new Error("the run itself broke"));
 
     await expect(
       gateBatchExecutor(
         buildTaskGraph(["alpha"]),
         {},
-        { configuration: "codependix.config.ts" },
+        OPTIONS,
         buildContext([]),
       ),
-    ).resolves.toStrictEqual(results);
+    ).rejects.toThrow("the run itself broke");
+    expect(run.closed()).toBe(1);
+  });
+
+  it("makes no run, and still closes its context, for a batch that settles every task itself", async () => {
+    expect.hasAssertions();
+
+    await gateBatchExecutor(
+      buildTaskGraph(["alpha"]),
+      { "alpha:codependix-bound": { configuration: "" } },
+      OPTIONS,
+      buildContext([]),
+    );
+
+    expect(run.mapWorkspace).not.toHaveBeenCalled();
+    expect(run.closed()).toBe(1);
+  });
+
+  it("returns a verdict for every task", async () => {
+    expect.hasAssertions();
+
+    const results = await gateBatchExecutor(
+      buildTaskGraph(["alpha", "bad-beta"]),
+      {},
+      OPTIONS,
+      buildContext([]),
+    );
+
+    expect(results["alpha:codependix-bound"]).toStrictEqual({
+      success: true,
+      terminalOutput: "",
+    });
+    expect(results["bad-beta:codependix-bound"]?.success).toBe(false);
   });
 
   it("prints a failed task's report under its id, and nothing for a passing one", async () => {
     expect.hasAssertions();
 
-    batchService.runBatch.mockResolvedValue({
-      "alpha:codependix-bound": {
-        success: false,
-        terminalOutput: "a-is-a-leaf: a must not depend on b",
-      },
-      "beta:codependix-bound": { success: true, terminalOutput: "" },
-    });
-
     await gateBatchExecutor(
-      buildTaskGraph(["alpha", "beta"]),
+      buildTaskGraph(["alpha", "bad-beta"]),
       {},
-      { configuration: "codependix.config.ts" },
+      OPTIONS,
       buildContext([]),
     );
 
@@ -193,8 +219,8 @@ describe(gateBatchExecutor, () => {
     // failed gate would be a red task that does not say which rule broke.
     const printed = output.stdout();
 
-    expect(printed).toContain("alpha:codependix-bound");
-    expect(printed).toContain("a-is-a-leaf: a must not depend on b");
-    expect(printed).not.toContain("beta:codependix-bound");
+    expect(printed).toContain("bad-beta:codependix-bound");
+    expect(printed).toContain("a-is-a-leaf");
+    expect(printed).not.toContain("alpha:codependix-bound");
   });
 });

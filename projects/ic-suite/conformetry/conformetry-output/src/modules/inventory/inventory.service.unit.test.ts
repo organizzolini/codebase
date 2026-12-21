@@ -10,7 +10,7 @@ import type {
   InventoriedInstance,
   InventoriedPairing,
   InventoriedTemplate,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /** A complete pairing: every file the template declares is present. */
 const COMPLETE: InventoriedPairing = {

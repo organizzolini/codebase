@@ -4,7 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import semanticRelease from "semantic-release";
 
-import { describeError } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import {
   aggregateFailureSchema,
@@ -28,7 +28,7 @@ import type {
 export class SemanticReleaseService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly execution: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -46,7 +46,7 @@ export class SemanticReleaseService {
       ? aggregate.data.errors
           .map((failure) => this.describeFailure(failure))
           .join("\n")
-      : describeError(error);
+      : this.execution.describeError(error);
   }
 
   /** Reads the release configuration under `cwd`, or throws why it cannot. */

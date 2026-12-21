@@ -2,6 +2,8 @@ import { Column, Entity, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+// 🧬 Entities
+
 /**
  * One word of a frequency corpus and how often it occurs there.
  *

@@ -14,9 +14,9 @@ import type { DynamicModule } from "@nestjs/common";
  * CheckpointerModule.forRoot({ project: "affirmancy" })
  * ```
  *
- * Global, so the graph modules of the application find the checkpointer
- * without importing it. Reads `<PROJECT>_POSTGRES_*`, so `ConfigModule` must
- * be global.
+ * Global, so the graph modules of the application find the checkpointer, and
+ * its options, without importing it. Reads `<PROJECT>_POSTGRES_*`, so
+ * `ConfigModule` must be global.
  */
 @Module({
   controllers: [],
@@ -28,6 +28,7 @@ export class CheckpointerModule {
   /** Connects the importing application as `options.project`. */
   static forRoot(options: CheckpointerModuleOptions): DynamicModule {
     return {
+      exports: [CHECKPOINTER_OPTIONS],
       global: true,
       module: CheckpointerModule,
       providers: [{ provide: CHECKPOINTER_OPTIONS, useValue: options }],

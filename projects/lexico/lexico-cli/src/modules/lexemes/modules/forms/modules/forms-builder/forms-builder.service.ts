@@ -22,10 +22,10 @@ import {
   nominalPartOfSpeechSet,
   unsupportedPartOfSpeechSet,
 } from "../../forms.constants";
+import { FormsTransientWordsService } from "../forms-transient-words/forms-transient-words.service";
 
 import { FormsBuilderGuardsService } from "./forms-builder-guards.service";
 import { FormsBuilderVerbService } from "./forms-builder-verb.service";
-import { FormsTransientWordsService } from "./forms-transient-words.service";
 
 import type { FormGender } from "../../forms.types";
 

@@ -4,10 +4,7 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
-import { Author } from "../literature/author.entities";
-import { Line } from "../literature/line.entities";
-import { Text } from "../literature/text.entities";
-import { Token } from "../literature/token.entities";
+import { Author, Line, Text, Token } from "../literature/literature.entities";
 
 import {
   DATABASE_ENTITIES,

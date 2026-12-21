@@ -38,6 +38,9 @@
         {
           "children": [
             {
+              "ruleId": "kebab-case-folder"
+            },
+            {
               "ruleId": "restricted-file"
             }
           ],
@@ -278,14 +281,6 @@
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
-    "component-feature-folder": {
-      "children": [
-        {
-          "ruleId": "component-folder"
-        }
-      ],
-      "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
-    },
     "component-file": {
       "name": "^([a-z0-9-]+(.(constants|schemas|types|utilities))?(.(unit|integration).test)?.(ts|tsx)|[a-z0-9-]+.worker.ts)$"
     },
@@ -298,6 +293,14 @@
             }
           ],
           "name": "components"
+        },
+        {
+          "children": [
+            {
+              "ruleId": "hook-folder"
+            }
+          ],
+          "name": "hooks"
         },
         {
           "ruleId": "component-file"
@@ -325,6 +328,9 @@
         },
         {
           "children": [
+            {
+              "ruleId": "kebab-case-folder"
+            },
             {
               "ruleId": "restricted-file"
             }
@@ -610,14 +616,6 @@
       ],
       "name": "^use-[a-z0-9-]+$"
     },
-    "hook-group-folder": {
-      "children": [
-        {
-          "ruleId": "hook-folder"
-        }
-      ],
-      "name": "^(?!use-)[a-z0-9-]+$"
-    },
     "infrastructure-project": {
       "children": [
         {
@@ -638,6 +636,9 @@
         },
         {
           "children": [
+            {
+              "ruleId": "kebab-case-folder"
+            },
             {
               "ruleId": "restricted-file"
             }
@@ -709,7 +710,7 @@
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
     "module-file": {
-      "name": "^[a-z0-9-]+.(command|constants|entities|factories|functions|inputs|loader|module|resolver|service|types|utilities)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$"
+      "name": "^[a-z0-9-]+.(command|constants|entities|factories|functions|loader|module|resolver|service|types|utilities)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$"
     },
     "module-folder": {
       "children": [
@@ -777,6 +778,9 @@
         {
           "children": [
             {
+              "ruleId": "kebab-case-folder"
+            },
+            {
               "ruleId": "restricted-file"
             }
           ],
@@ -795,7 +799,7 @@
             {
               "children": [
                 {
-                  "ruleId": "component-feature-folder"
+                  "ruleId": "component-folder"
                 }
               ],
               "name": "components"
@@ -808,6 +812,15 @@
               ],
               "enforceExistence": "__constants_folders_are_forbidden_in_web_applications__",
               "name": "constants"
+            },
+            {
+              "children": [
+                {
+                  "ruleId": "non-bare-file"
+                }
+              ],
+              "enforceExistence": "__a_hook_lives_in_the_component_that_uses_it__",
+              "name": "hooks"
             },
             {
               "children": [
@@ -835,17 +848,6 @@
               ],
               "enforceExistence": "__utilities_folders_are_forbidden_in_web_applications__",
               "name": "utilities"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "hook-folder"
-                },
-                {
-                  "ruleId": "hook-group-folder"
-                }
-              ],
-              "name": "hooks"
             },
             {
               "children": [

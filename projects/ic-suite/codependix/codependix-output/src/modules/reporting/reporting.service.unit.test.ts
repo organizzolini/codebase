@@ -1,22 +1,21 @@
-import {
-  type BoundaryCheckFailure,
-  BoundaryOutcomeReportService,
-  BoundaryReportService,
-  type BoundaryViolation,
-  type JudgedBoundaryFinding,
-} from "@codependix/boundaries";
-import { InputError } from "@codependix/configuration";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { captureExitCode } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
+import { BoundaryReportService } from "../boundary-report/boundary-report.service";
+
 import { ReportingService } from "./reporting.service";
 
-import type { MapRunResult } from "../graph-run/graph-run.types";
+import type {
+  BoundaryCheckFailure,
+  BoundaryViolation,
+  JudgedBoundaryFinding,
+} from "../boundary-report/boundary-report.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type { GraphRunOutcome } from "@codependix/core";
+import type { GraphRunOutcome } from "@codependix/interface";
 
 const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
   cycle: undefined,
@@ -291,17 +290,6 @@ describe(ReportingService, () => {
   });
 
   describe("reportFailure", () => {
-    it("reports an InputError as a rejected command line and fails the run", () => {
-      service.reportFailure(new InputError("bad flag"));
-
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "🕸️ Rejected the command line",
-        undefined,
-        { reason: "bad flag" },
-      );
-      expect(readExitCode()).toBe(1);
-    });
-
     it("reports any other Error as a failed run", () => {
       service.reportFailure(new Error("boom"));
 
@@ -321,6 +309,36 @@ describe(ReportingService, () => {
         undefined,
         { reason: "boom" },
       );
+    });
+  });
+
+  describe("reportRejection", () => {
+    it("reports a command-line rejection with every reason and fails the run", () => {
+      service.reportRejection({
+        kind: "command-line",
+        reasons: ["first", "second"],
+      });
+
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "🕸️ Rejected the command line",
+        undefined,
+        { reasons: ["first", "second"] },
+      );
+      expect(readExitCode()).toBe(1);
+    });
+
+    it("reports a configuration rejection as a failed run and fails it", () => {
+      service.reportRejection({
+        kind: "configuration",
+        reasons: ["Configuration file not found: a.ts"],
+      });
+
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "💥 Failed running codependix",
+        undefined,
+        { reason: "Configuration file not found: a.ts" },
+      );
+      expect(readExitCode()).toBe(1);
     });
   });
 
@@ -455,8 +473,7 @@ describe(ReportingService, () => {
   });
 
   describe("reportPassOutcomes", () => {
-    const CURRENT_RUN: MapRunResult = {
-      combinedGraphs: {},
+    const CURRENT_RUN: { outcome: GraphRunOutcome } = {
       outcome: { failures: [], results: [] },
     };
 
@@ -474,7 +491,6 @@ describe(ReportingService, () => {
       const passed = service.reportPassOutcomes({
         boundaryOutcome: undefined,
         exportRun: {
-          combinedGraphs: {},
           outcome: {
             failures: [],
             results: [

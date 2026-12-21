@@ -39,17 +39,18 @@ graph LR
   file_src_components_forms_adjective_forms_adjective_forms_tsx["src/components/forms/adjective-forms/adjective-forms.tsx"]
   file_src_components_forms_adjective_forms_adjective_forms_types_ts["src/components/forms/adjective-forms/adjective-forms.types.ts"]
   file_src_components_forms_adjective_forms_adjective_forms_unit_test_tsx["src/components/forms/adjective-forms/adjective-forms.unit.test.tsx"]
-  file_src_components_forms_adjective_forms_adjective_forms_utilities_ts["src/components/forms/adjective-forms/adjective-forms.utilities.ts"]
   file_src_components_forms_forms_table_forms_table_constants_ts["src/components/forms/forms-table/forms-table.constants.ts"]
   file_src_components_forms_forms_table_forms_table_tsx["src/components/forms/forms-table/forms-table.tsx"]
   file_src_components_forms_forms_table_forms_table_types_ts["src/components/forms/forms-table/forms-table.types.ts"]
   file_src_components_forms_forms_table_forms_table_unit_test_tsx["src/components/forms/forms-table/forms-table.unit.test.tsx"]
-  file_src_components_forms_forms_table_forms_table_utilities_ts["src/components/forms/forms-table/forms-table.utilities.ts"]
+  file_src_components_forms_inflection_tag_inflection_tag_constants_ts["src/components/forms/inflection-tag/inflection-tag.constants.ts"]
+  file_src_components_forms_inflection_tag_inflection_tag_tsx["src/components/forms/inflection-tag/inflection-tag.tsx"]
+  file_src_components_forms_inflection_tag_inflection_tag_types_ts["src/components/forms/inflection-tag/inflection-tag.types.ts"]
+  file_src_components_forms_inflection_tag_inflection_tag_unit_test_tsx["src/components/forms/inflection-tag/inflection-tag.unit.test.tsx"]
   file_src_components_forms_noun_forms_noun_forms_constants_ts["src/components/forms/noun-forms/noun-forms.constants.ts"]
   file_src_components_forms_noun_forms_noun_forms_tsx["src/components/forms/noun-forms/noun-forms.tsx"]
   file_src_components_forms_noun_forms_noun_forms_types_ts["src/components/forms/noun-forms/noun-forms.types.ts"]
   file_src_components_forms_noun_forms_noun_forms_unit_test_tsx["src/components/forms/noun-forms/noun-forms.unit.test.tsx"]
-  file_src_components_forms_noun_forms_noun_forms_utilities_ts["src/components/forms/noun-forms/noun-forms.utilities.ts"]
   file_src_components_forms_verb_forms_axis_tabs_tsx["src/components/forms/verb-forms/axis-tabs.tsx"]
   file_src_components_forms_verb_forms_axis_tabs_unit_test_tsx["src/components/forms/verb-forms/axis-tabs.unit.test.tsx"]
   file_src_components_forms_verb_forms_non_finite_forms_tsx["src/components/forms/verb-forms/non-finite-forms.tsx"]
@@ -58,120 +59,363 @@ graph LR
   file_src_components_forms_verb_forms_verb_forms_tsx["src/components/forms/verb-forms/verb-forms.tsx"]
   file_src_components_forms_verb_forms_verb_forms_types_ts["src/components/forms/verb-forms/verb-forms.types.ts"]
   file_src_components_forms_verb_forms_verb_forms_unit_test_tsx["src/components/forms/verb-forms/verb-forms.unit.test.tsx"]
-  file_src_components_forms_verb_forms_verb_forms_utilities_ts["src/components/forms/verb-forms/verb-forms.utilities.ts"]
+  file_src_components_history_history_card_history_card_constants_ts["src/components/history/history-card/history-card.constants.ts"]
+  file_src_components_history_history_card_history_card_tsx["src/components/history/history-card/history-card.tsx"]
+  file_src_components_history_history_card_history_card_types_ts["src/components/history/history-card/history-card.types.ts"]
+  file_src_components_history_history_card_history_card_unit_test_tsx["src/components/history/history-card/history-card.unit.test.tsx"]
+  file_src_components_history_history_lexeme_history_lexeme_api_constants_ts["src/components/history/history-lexeme/history-lexeme-api.constants.ts"]
+  file_src_components_history_history_lexeme_history_lexeme_constants_ts["src/components/history/history-lexeme/history-lexeme.constants.ts"]
+  file_src_components_history_history_lexeme_history_lexeme_tsx["src/components/history/history-lexeme/history-lexeme.tsx"]
+  file_src_components_history_history_lexeme_history_lexeme_types_ts["src/components/history/history-lexeme/history-lexeme.types.ts"]
+  file_src_components_history_history_lexeme_history_lexeme_unit_test_tsx["src/components/history/history-lexeme/history-lexeme.unit.test.tsx"]
+  file_src_components_history_history_lexeme_history_lexeme_utilities_ts["src/components/history/history-lexeme/history-lexeme.utilities.ts"]
+  file_src_components_history_history_lexeme_history_lexeme_utilities_unit_test_ts["src/components/history/history-lexeme/history-lexeme.utilities.unit.test.ts"]
+  file_src_components_history_history_list_history_list_tsx["src/components/history/history-list/history-list.tsx"]
+  file_src_components_history_history_list_history_list_unit_test_tsx["src/components/history/history-list/history-list.unit.test.tsx"]
   file_src_components_layout_application_sidebar_application_sidebar_constants_ts["src/components/layout/application-sidebar/application-sidebar.constants.ts"]
   file_src_components_layout_application_sidebar_application_sidebar_tsx["src/components/layout/application-sidebar/application-sidebar.tsx"]
   file_src_components_layout_application_sidebar_application_sidebar_types_ts["src/components/layout/application-sidebar/application-sidebar.types.ts"]
   file_src_components_layout_application_sidebar_application_sidebar_unit_test_tsx["src/components/layout/application-sidebar/application-sidebar.unit.test.tsx"]
-  file_src_components_layout_application_sidebar_application_sidebar_utilities_ts["src/components/layout/application-sidebar/application-sidebar.utilities.ts"]
   file_src_components_layout_application_sidebar_navigation_link_tsx["src/components/layout/application-sidebar/navigation-link.tsx"]
   file_src_components_layout_application_sidebar_navigation_link_unit_test_tsx["src/components/layout/application-sidebar/navigation-link.unit.test.tsx"]
-  file_src_components_layout_logo_logo_constants_ts["src/components/layout/logo/logo.constants.ts"]
   file_src_components_layout_logo_logo_tsx["src/components/layout/logo/logo.tsx"]
-  file_src_components_layout_logo_logo_types_ts["src/components/layout/logo/logo.types.ts"]
   file_src_components_layout_logo_logo_unit_test_tsx["src/components/layout/logo/logo.unit.test.tsx"]
-  file_src_components_layout_logo_logo_utilities_ts["src/components/layout/logo/logo.utilities.ts"]
-  file_src_components_lexeme_lexeme_card_lexeme_card_constants_ts["src/components/lexeme/lexeme-card/lexeme-card.constants.ts"]
+  file_src_components_layout_masonry_masonry_tsx["src/components/layout/masonry/masonry.tsx"]
+  file_src_components_layout_masonry_masonry_unit_test_tsx["src/components/layout/masonry/masonry.unit.test.tsx"]
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx["src/components/lexeme/lexeme-card/lexeme-card.tsx"]
   file_src_components_lexeme_lexeme_card_lexeme_card_types_ts["src/components/lexeme/lexeme-card/lexeme-card.types.ts"]
   file_src_components_lexeme_lexeme_card_lexeme_card_unit_test_tsx["src/components/lexeme/lexeme-card/lexeme-card.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_card_lexeme_card_utilities_ts["src/components/lexeme/lexeme-card/lexeme-card.utilities.ts"]
-  file_src_components_lexeme_lexeme_etymology_lexeme_etymology_constants_ts["src/components/lexeme/lexeme-etymology/lexeme-etymology.constants.ts"]
   file_src_components_lexeme_lexeme_etymology_lexeme_etymology_tsx["src/components/lexeme/lexeme-etymology/lexeme-etymology.tsx"]
-  file_src_components_lexeme_lexeme_etymology_lexeme_etymology_types_ts["src/components/lexeme/lexeme-etymology/lexeme-etymology.types.ts"]
   file_src_components_lexeme_lexeme_etymology_lexeme_etymology_unit_test_tsx["src/components/lexeme/lexeme-etymology/lexeme-etymology.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_etymology_lexeme_etymology_utilities_ts["src/components/lexeme/lexeme-etymology/lexeme-etymology.utilities.ts"]
   file_src_components_lexeme_lexeme_forms_forms_of_kind_tsx["src/components/lexeme/lexeme-forms/forms-of-kind.tsx"]
   file_src_components_lexeme_lexeme_forms_forms_of_kind_unit_test_tsx["src/components/lexeme/lexeme-forms/forms-of-kind.unit.test.tsx"]
   file_src_components_lexeme_lexeme_forms_lexeme_forms_constants_ts["src/components/lexeme/lexeme-forms/lexeme-forms.constants.ts"]
   file_src_components_lexeme_lexeme_forms_lexeme_forms_tsx["src/components/lexeme/lexeme-forms/lexeme-forms.tsx"]
   file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts["src/components/lexeme/lexeme-forms/lexeme-forms.types.ts"]
   file_src_components_lexeme_lexeme_forms_lexeme_forms_unit_test_tsx["src/components/lexeme/lexeme-forms/lexeme-forms.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_forms_lexeme_forms_utilities_ts["src/components/lexeme/lexeme-forms/lexeme-forms.utilities.ts"]
   file_src_components_lexeme_lexeme_forms_no_forms_tsx["src/components/lexeme/lexeme-forms/no-forms.tsx"]
   file_src_components_lexeme_lexeme_forms_no_forms_unit_test_tsx["src/components/lexeme/lexeme-forms/no-forms.unit.test.tsx"]
   file_src_components_lexeme_lexeme_header_lexeme_header_constants_ts["src/components/lexeme/lexeme-header/lexeme-header.constants.ts"]
   file_src_components_lexeme_lexeme_header_lexeme_header_tsx["src/components/lexeme/lexeme-header/lexeme-header.tsx"]
   file_src_components_lexeme_lexeme_header_lexeme_header_types_ts["src/components/lexeme/lexeme-header/lexeme-header.types.ts"]
   file_src_components_lexeme_lexeme_header_lexeme_header_unit_test_tsx["src/components/lexeme/lexeme-header/lexeme-header.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_header_lexeme_header_utilities_ts["src/components/lexeme/lexeme-header/lexeme-header.utilities.ts"]
-  file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_constants_ts["src/components/lexeme/lexeme-identifiers/lexeme-identifiers.constants.ts"]
-  file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_tsx["src/components/lexeme/lexeme-identifiers/lexeme-identifiers.tsx"]
-  file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_types_ts["src/components/lexeme/lexeme-identifiers/lexeme-identifiers.types.ts"]
-  file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_unit_test_tsx["src/components/lexeme/lexeme-identifiers/lexeme-identifiers.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_utilities_ts["src/components/lexeme/lexeme-identifiers/lexeme-identifiers.utilities.ts"]
   file_src_components_lexeme_lexeme_match_lexeme_match_constants_ts["src/components/lexeme/lexeme-match/lexeme-match.constants.ts"]
   file_src_components_lexeme_lexeme_match_lexeme_match_tsx["src/components/lexeme/lexeme-match/lexeme-match.tsx"]
   file_src_components_lexeme_lexeme_match_lexeme_match_types_ts["src/components/lexeme/lexeme-match/lexeme-match.types.ts"]
   file_src_components_lexeme_lexeme_match_lexeme_match_unit_test_tsx["src/components/lexeme/lexeme-match/lexeme-match.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_match_lexeme_match_utilities_ts["src/components/lexeme/lexeme-match/lexeme-match.utilities.ts"]
-  file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_constants_ts["src/components/lexeme/lexeme-pronunciations/lexeme-pronunciations.constants.ts"]
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_constants_ts["src/components/lexeme/lexeme-matched-forms/lexeme-matched-forms.constants.ts"]
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_tsx["src/components/lexeme/lexeme-matched-forms/lexeme-matched-forms.tsx"]
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_types_ts["src/components/lexeme/lexeme-matched-forms/lexeme-matched-forms.types.ts"]
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_unit_test_tsx["src/components/lexeme/lexeme-matched-forms/lexeme-matched-forms.unit.test.tsx"]
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts["src/components/lexeme/lexeme-matched-forms/lexeme-matched-forms.utilities.ts"]
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_unit_test_ts["src/components/lexeme/lexeme-matched-forms/lexeme-matched-forms.utilities.unit.test.ts"]
   file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_tsx["src/components/lexeme/lexeme-pronunciations/lexeme-pronunciations.tsx"]
   file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_types_ts["src/components/lexeme/lexeme-pronunciations/lexeme-pronunciations.types.ts"]
   file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_unit_test_tsx["src/components/lexeme/lexeme-pronunciations/lexeme-pronunciations.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_utilities_ts["src/components/lexeme/lexeme-pronunciations/lexeme-pronunciations.utilities.ts"]
+  file_src_components_lexeme_lexeme_section_lexeme_section_constants_ts["src/components/lexeme/lexeme-section/lexeme-section.constants.ts"]
+  file_src_components_lexeme_lexeme_section_lexeme_section_tsx["src/components/lexeme/lexeme-section/lexeme-section.tsx"]
+  file_src_components_lexeme_lexeme_section_lexeme_section_types_ts["src/components/lexeme/lexeme-section/lexeme-section.types.ts"]
+  file_src_components_lexeme_lexeme_section_lexeme_section_unit_test_tsx["src/components/lexeme/lexeme-section/lexeme-section.unit.test.tsx"]
   file_src_components_lexeme_lexeme_translations_lexeme_translations_constants_ts["src/components/lexeme/lexeme-translations/lexeme-translations.constants.ts"]
   file_src_components_lexeme_lexeme_translations_lexeme_translations_tsx["src/components/lexeme/lexeme-translations/lexeme-translations.tsx"]
-  file_src_components_lexeme_lexeme_translations_lexeme_translations_types_ts["src/components/lexeme/lexeme-translations/lexeme-translations.types.ts"]
   file_src_components_lexeme_lexeme_translations_lexeme_translations_unit_test_tsx["src/components/lexeme/lexeme-translations/lexeme-translations.unit.test.tsx"]
-  file_src_components_lexeme_lexeme_translations_lexeme_translations_utilities_ts["src/components/lexeme/lexeme-translations/lexeme-translations.utilities.ts"]
+  file_src_components_library_strip_library_chip_library_chip_constants_ts["src/components/library-strip/library-chip/library-chip.constants.ts"]
+  file_src_components_library_strip_library_chip_library_chip_tsx["src/components/library-strip/library-chip/library-chip.tsx"]
+  file_src_components_library_strip_library_chip_library_chip_unit_test_tsx["src/components/library-strip/library-chip/library-chip.unit.test.tsx"]
+  file_src_components_library_library_author_card_library_author_card_constants_ts["src/components/library/library-author-card/library-author-card.constants.ts"]
+  file_src_components_library_library_author_card_library_author_card_tsx["src/components/library/library-author-card/library-author-card.tsx"]
+  file_src_components_library_library_author_card_library_author_card_types_ts["src/components/library/library-author-card/library-author-card.types.ts"]
+  file_src_components_library_library_author_card_library_author_card_unit_test_tsx["src/components/library/library-author-card/library-author-card.unit.test.tsx"]
+  file_src_components_library_library_author_card_library_author_texts_tsx["src/components/library/library-author-card/library-author-texts.tsx"]
+  file_src_components_library_library_author_card_library_author_texts_unit_test_tsx["src/components/library/library-author-card/library-author-texts.unit.test.tsx"]
+  file_src_components_library_library_author_card_library_text_link_tsx["src/components/library/library-author-card/library-text-link.tsx"]
+  file_src_components_library_library_author_card_library_text_link_unit_test_tsx["src/components/library/library-author-card/library-text-link.unit.test.tsx"]
+  file_src_components_library_library_grid_library_grid_api_constants_ts["src/components/library/library-grid/library-grid-api.constants.ts"]
+  file_src_components_library_library_grid_library_grid_constants_ts["src/components/library/library-grid/library-grid.constants.ts"]
+  file_src_components_library_library_grid_library_grid_tsx["src/components/library/library-grid/library-grid.tsx"]
+  file_src_components_library_library_grid_library_grid_types_ts["src/components/library/library-grid/library-grid.types.ts"]
+  file_src_components_library_library_grid_library_grid_unit_test_tsx["src/components/library/library-grid/library-grid.unit.test.tsx"]
+  file_src_components_library_library_grid_library_grid_utilities_ts["src/components/library/library-grid/library-grid.utilities.ts"]
+  file_src_components_library_library_grid_library_grid_utilities_unit_test_ts["src/components/library/library-grid/library-grid.utilities.unit.test.ts"]
+  file_src_components_library_library_grid_library_group_heading_tsx["src/components/library/library-grid/library-group-heading.tsx"]
+  file_src_components_library_library_grid_library_group_heading_unit_test_tsx["src/components/library/library-grid/library-group-heading.unit.test.tsx"]
+  file_src_components_library_library_group_library_group_constants_ts["src/components/library/library-group/library-group.constants.ts"]
+  file_src_components_library_library_group_library_group_tsx["src/components/library/library-group/library-group.tsx"]
+  file_src_components_library_library_group_library_group_types_ts["src/components/library/library-group/library-group.types.ts"]
+  file_src_components_library_library_group_library_group_unit_test_tsx["src/components/library/library-group/library-group.unit.test.tsx"]
+  file_src_components_library_library_highlight_library_highlight_tsx["src/components/library/library-highlight/library-highlight.tsx"]
+  file_src_components_library_library_highlight_library_highlight_types_ts["src/components/library/library-highlight/library-highlight.types.ts"]
+  file_src_components_library_library_highlight_library_highlight_unit_test_tsx["src/components/library/library-highlight/library-highlight.unit.test.tsx"]
+  file_src_components_library_library_no_results_library_no_results_tsx["src/components/library/library-no-results/library-no-results.tsx"]
+  file_src_components_library_library_no_results_library_no_results_unit_test_tsx["src/components/library/library-no-results/library-no-results.unit.test.tsx"]
+  file_src_components_library_library_pagination_library_pagination_tsx["src/components/library/library-pagination/library-pagination.tsx"]
+  file_src_components_library_library_pagination_library_pagination_unit_test_tsx["src/components/library/library-pagination/library-pagination.unit.test.tsx"]
+  file_src_components_library_library_paging_library_paging_constants_ts["src/components/library/library-paging/library-paging.constants.ts"]
+  file_src_components_library_library_paging_library_paging_tsx["src/components/library/library-paging/library-paging.tsx"]
+  file_src_components_library_library_paging_library_paging_unit_test_tsx["src/components/library/library-paging/library-paging.unit.test.tsx"]
+  file_src_components_library_library_past_end_library_past_end_tsx["src/components/library/library-past-end/library-past-end.tsx"]
+  file_src_components_library_library_past_end_library_past_end_unit_test_tsx["src/components/library/library-past-end/library-past-end.unit.test.tsx"]
+  file_src_components_library_library_search_library_search_tsx["src/components/library/library-search/library-search.tsx"]
+  file_src_components_library_library_search_library_search_unit_test_tsx["src/components/library/library-search/library-search.unit.test.tsx"]
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_tsx["src/components/library/library-sort/components/library-option-menu/library-option-menu.tsx"]
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_types_ts["src/components/library/library-sort/components/library-option-menu/library-option-menu.types.ts"]
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_unit_test_tsx["src/components/library/library-sort/components/library-option-menu/library-option-menu.unit.test.tsx"]
+  file_src_components_library_library_sort_library_sort_constants_ts["src/components/library/library-sort/library-sort.constants.ts"]
+  file_src_components_library_library_sort_library_sort_tsx["src/components/library/library-sort/library-sort.tsx"]
+  file_src_components_library_library_sort_library_sort_types_ts["src/components/library/library-sort/library-sort.types.ts"]
+  file_src_components_library_library_sort_library_sort_unit_test_tsx["src/components/library/library-sort/library-sort.unit.test.tsx"]
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_tsx["src/components/library/library-text-tree/components/library-number-range/library-number-grid.tsx"]
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_unit_test_tsx["src/components/library/library-text-tree/components/library-number-range/library-number-grid.unit.test.tsx"]
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_range_tsx["src/components/library/library-text-tree/components/library-number-range/library-number-range.tsx"]
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_range_unit_test_tsx["src/components/library/library-text-tree/components/library-number-range/library-number-range.unit.test.tsx"]
+  file_src_components_library_library_text_tree_library_text_children_tsx["src/components/library/library-text-tree/library-text-children.tsx"]
+  file_src_components_library_library_text_tree_library_text_children_unit_test_tsx["src/components/library/library-text-tree/library-text-children.unit.test.tsx"]
+  file_src_components_library_library_text_tree_library_text_node_tsx["src/components/library/library-text-tree/library-text-node.tsx"]
+  file_src_components_library_library_text_tree_library_text_node_unit_test_tsx["src/components/library/library-text-tree/library-text-node.unit.test.tsx"]
+  file_src_components_library_library_text_tree_library_text_tree_api_constants_ts["src/components/library/library-text-tree/library-text-tree-api.constants.ts"]
+  file_src_components_library_library_text_tree_library_text_tree_constants_ts["src/components/library/library-text-tree/library-text-tree.constants.ts"]
+  file_src_components_library_library_text_tree_library_text_tree_tsx["src/components/library/library-text-tree/library-text-tree.tsx"]
+  file_src_components_library_library_text_tree_library_text_tree_types_ts["src/components/library/library-text-tree/library-text-tree.types.ts"]
+  file_src_components_library_library_text_tree_library_text_tree_unit_test_tsx["src/components/library/library-text-tree/library-text-tree.unit.test.tsx"]
+  file_src_components_library_library_text_tree_library_text_tree_utilities_ts["src/components/library/library-text-tree/library-text-tree.utilities.ts"]
+  file_src_components_library_library_text_tree_library_text_tree_utilities_unit_test_ts["src/components/library/library-text-tree/library-text-tree.utilities.unit.test.ts"]
+  file_src_components_library_library_toolbar_library_toolbar_api_constants_ts["src/components/library/library-toolbar/library-toolbar-api.constants.ts"]
+  file_src_components_library_library_toolbar_library_toolbar_api_utilities_ts["src/components/library/library-toolbar/library-toolbar-api.utilities.ts"]
+  file_src_components_library_library_toolbar_library_toolbar_api_utilities_unit_test_ts["src/components/library/library-toolbar/library-toolbar-api.utilities.unit.test.ts"]
+  file_src_components_library_library_toolbar_library_toolbar_constants_ts["src/components/library/library-toolbar/library-toolbar.constants.ts"]
+  file_src_components_library_library_toolbar_library_toolbar_integration_test_tsx["src/components/library/library-toolbar/library-toolbar.integration.test.tsx"]
+  file_src_components_library_library_toolbar_library_toolbar_tsx["src/components/library/library-toolbar/library-toolbar.tsx"]
+  file_src_components_library_library_toolbar_library_toolbar_types_ts["src/components/library/library-toolbar/library-toolbar.types.ts"]
+  file_src_components_library_library_toolbar_library_toolbar_unit_test_tsx["src/components/library/library-toolbar/library-toolbar.unit.test.tsx"]
+  file_src_components_reader_font_size_control_font_size_control_constants_ts["src/components/reader/font-size-control/font-size-control.constants.ts"]
+  file_src_components_reader_font_size_control_font_size_control_tsx["src/components/reader/font-size-control/font-size-control.tsx"]
+  file_src_components_reader_font_size_control_font_size_control_types_ts["src/components/reader/font-size-control/font-size-control.types.ts"]
+  file_src_components_reader_font_size_control_font_size_control_unit_test_tsx["src/components/reader/font-size-control/font-size-control.unit.test.tsx"]
+  file_src_components_reader_reader_header_reader_header_tsx["src/components/reader/reader-header/reader-header.tsx"]
+  file_src_components_reader_reader_header_reader_header_types_ts["src/components/reader/reader-header/reader-header.types.ts"]
+  file_src_components_reader_reader_header_reader_header_unit_test_tsx["src/components/reader/reader-header/reader-header.unit.test.tsx"]
+  file_src_components_reader_reader_hint_reader_hint_constants_ts["src/components/reader/reader-hint/reader-hint.constants.ts"]
+  file_src_components_reader_reader_hint_reader_hint_tsx["src/components/reader/reader-hint/reader-hint.tsx"]
+  file_src_components_reader_reader_hint_reader_hint_unit_test_tsx["src/components/reader/reader-hint/reader-hint.unit.test.tsx"]
+  file_src_components_reader_reader_history_reader_history_tsx["src/components/reader/reader-history/reader-history.tsx"]
+  file_src_components_reader_reader_history_reader_history_unit_test_tsx["src/components/reader/reader-history/reader-history.unit.test.tsx"]
+  file_src_components_reader_reader_line_reader_line_tsx["src/components/reader/reader-line/reader-line.tsx"]
+  file_src_components_reader_reader_line_reader_line_unit_test_tsx["src/components/reader/reader-line/reader-line.unit.test.tsx"]
+  file_src_components_reader_reader_lines_reader_lines_api_constants_ts["src/components/reader/reader-lines/reader-lines-api.constants.ts"]
+  file_src_components_reader_reader_lines_reader_lines_constants_ts["src/components/reader/reader-lines/reader-lines.constants.ts"]
+  file_src_components_reader_reader_lines_reader_lines_tsx["src/components/reader/reader-lines/reader-lines.tsx"]
+  file_src_components_reader_reader_lines_reader_lines_types_ts["src/components/reader/reader-lines/reader-lines.types.ts"]
+  file_src_components_reader_reader_lines_reader_lines_unit_test_tsx["src/components/reader/reader-lines/reader-lines.unit.test.tsx"]
+  file_src_components_reader_reader_lines_reader_lines_utilities_ts["src/components/reader/reader-lines/reader-lines.utilities.ts"]
+  file_src_components_reader_reader_lines_reader_lines_utilities_unit_test_ts["src/components/reader/reader-lines/reader-lines.utilities.unit.test.ts"]
+  file_src_components_reader_reader_navigation_reader_navigation_tsx["src/components/reader/reader-navigation/reader-navigation.tsx"]
+  file_src_components_reader_reader_navigation_reader_navigation_unit_test_tsx["src/components/reader/reader-navigation/reader-navigation.unit.test.tsx"]
+  file_src_components_reader_word_card_components_word_detail_word_detail_tsx["src/components/reader/word-card/components/word-detail/word-detail.tsx"]
+  file_src_components_reader_word_card_components_word_detail_word_detail_unit_test_tsx["src/components/reader/word-card/components/word-detail/word-detail.unit.test.tsx"]
+  file_src_components_reader_word_card_word_card_api_constants_ts["src/components/reader/word-card/word-card-api.constants.ts"]
+  file_src_components_reader_word_card_word_card_constants_ts["src/components/reader/word-card/word-card.constants.ts"]
+  file_src_components_reader_word_card_word_card_tsx["src/components/reader/word-card/word-card.tsx"]
+  file_src_components_reader_word_card_word_card_types_ts["src/components/reader/word-card/word-card.types.ts"]
+  file_src_components_reader_word_card_word_card_unit_test_tsx["src/components/reader/word-card/word-card.unit.test.tsx"]
+  file_src_components_reader_word_card_word_card_utilities_ts["src/components/reader/word-card/word-card.utilities.ts"]
+  file_src_components_reader_word_card_word_card_utilities_unit_test_ts["src/components/reader/word-card/word-card.utilities.unit.test.ts"]
   file_src_components_search_search_bar_search_bar_constants_ts["src/components/search/search-bar/search-bar.constants.ts"]
   file_src_components_search_search_bar_search_bar_tsx["src/components/search/search-bar/search-bar.tsx"]
-  file_src_components_search_search_bar_search_bar_types_ts["src/components/search/search-bar/search-bar.types.ts"]
   file_src_components_search_search_bar_search_bar_unit_test_tsx["src/components/search/search-bar/search-bar.unit.test.tsx"]
-  file_src_components_search_search_bar_search_bar_utilities_ts["src/components/search/search-bar/search-bar.utilities.ts"]
-  file_src_components_search_search_landing_search_landing_constants_ts["src/components/search/search-landing/search-landing.constants.ts"]
   file_src_components_search_search_landing_search_landing_tsx["src/components/search/search-landing/search-landing.tsx"]
-  file_src_components_search_search_landing_search_landing_types_ts["src/components/search/search-landing/search-landing.types.ts"]
   file_src_components_search_search_landing_search_landing_unit_test_tsx["src/components/search/search-landing/search-landing.unit.test.tsx"]
-  file_src_components_search_search_landing_search_landing_utilities_ts["src/components/search/search-landing/search-landing.utilities.ts"]
   file_src_components_search_search_results_search_api_constants_ts["src/components/search/search-results/search-api.constants.ts"]
-  file_src_components_search_search_results_search_results_constants_ts["src/components/search/search-results/search-results.constants.ts"]
   file_src_components_search_search_results_search_results_tsx["src/components/search/search-results/search-results.tsx"]
-  file_src_components_search_search_results_search_results_types_ts["src/components/search/search-results/search-results.types.ts"]
   file_src_components_search_search_results_search_results_unit_test_tsx["src/components/search/search-results/search-results.unit.test.tsx"]
-  file_src_components_search_search_results_search_results_utilities_ts["src/components/search/search-results/search-results.utilities.ts"]
   file_src_components_search_search_results_search_constants_ts["src/components/search/search-results/search.constants.ts"]
   file_src_components_search_search_results_search_types_ts["src/components/search/search-results/search.types.ts"]
   file_src_components_search_search_results_search_utilities_ts["src/components/search/search-results/search.utilities.ts"]
-  file_src_graphql_generated_mocks_ts["src/graphql/generated/mocks.ts"]
+  file_src_components_search_search_results_search_utilities_unit_test_ts["src/components/search/search-results/search.utilities.unit.test.ts"]
   file_src_graphql_generated_operations_ts["src/graphql/generated/operations.ts"]
-  file_src_graphql_generated_validation_ts["src/graphql/generated/validation.ts"]
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_ts["src/hooks/forms/use-inflection-tag/use-inflection-tag.ts"]
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_types_ts["src/hooks/forms/use-inflection-tag/use-inflection-tag.types.ts"]
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_unit_test_ts["src/hooks/forms/use-inflection-tag/use-inflection-tag.unit.test.ts"]
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_ts["src/hooks/forms/use-verb-forms/use-verb-forms.ts"]
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_types_ts["src/hooks/forms/use-verb-forms/use-verb-forms.types.ts"]
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_unit_test_ts["src/hooks/forms/use-verb-forms/use-verb-forms.unit.test.ts"]
+  file_src_hooks_history_use_entry_kind_use_entry_kind_ts["src/hooks/history/use-entry-kind/use-entry-kind.ts"]
+  file_src_hooks_history_use_entry_kind_use_entry_kind_types_ts["src/hooks/history/use-entry-kind/use-entry-kind.types.ts"]
+  file_src_hooks_history_use_entry_kind_use_entry_kind_unit_test_ts["src/hooks/history/use-entry-kind/use-entry-kind.unit.test.ts"]
+  file_src_hooks_history_use_history_card_use_history_card_ts["src/hooks/history/use-history-card/use-history-card.ts"]
+  file_src_hooks_history_use_history_card_use_history_card_types_ts["src/hooks/history/use-history-card/use-history-card.types.ts"]
+  file_src_hooks_history_use_history_card_use_history_card_unit_test_ts["src/hooks/history/use-history-card/use-history-card.unit.test.ts"]
+  file_src_hooks_history_use_history_list_use_history_list_ts["src/hooks/history/use-history-list/use-history-list.ts"]
+  file_src_hooks_history_use_history_list_use_history_list_types_ts["src/hooks/history/use-history-list/use-history-list.types.ts"]
+  file_src_hooks_history_use_history_list_use_history_list_unit_test_ts["src/hooks/history/use-history-list/use-history-list.unit.test.ts"]
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_ts["src/hooks/history/use-lookup-history/hooks/use-history-store/hooks/use-history-storage/use-history-storage.ts"]
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_types_ts["src/hooks/history/use-lookup-history/hooks/use-history-store/hooks/use-history-storage/use-history-storage.types.ts"]
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_unit_test_ts["src/hooks/history/use-lookup-history/hooks/use-history-store/hooks/use-history-storage/use-history-storage.unit.test.ts"]
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts["src/hooks/history/use-lookup-history/hooks/use-history-store/use-history-store.ts"]
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_types_ts["src/hooks/history/use-lookup-history/hooks/use-history-store/use-history-store.types.ts"]
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_unit_test_ts["src/hooks/history/use-lookup-history/hooks/use-history-store/use-history-store.unit.test.ts"]
+  file_src_hooks_history_use_lookup_history_use_lookup_history_constants_ts["src/hooks/history/use-lookup-history/use-lookup-history.constants.ts"]
+  file_src_hooks_history_use_lookup_history_use_lookup_history_ts["src/hooks/history/use-lookup-history/use-lookup-history.ts"]
+  file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts["src/hooks/history/use-lookup-history/use-lookup-history.types.ts"]
+  file_src_hooks_history_use_lookup_history_use_lookup_history_unit_test_ts["src/hooks/history/use-lookup-history/use-lookup-history.unit.test.ts"]
+  file_src_hooks_layout_use_masonry_key_use_masonry_key_ts["src/hooks/layout/use-masonry-key/use-masonry-key.ts"]
+  file_src_hooks_layout_use_masonry_key_use_masonry_key_types_ts["src/hooks/layout/use-masonry-key/use-masonry-key.types.ts"]
+  file_src_hooks_layout_use_masonry_key_use_masonry_key_unit_test_ts["src/hooks/layout/use-masonry-key/use-masonry-key.unit.test.ts"]
+  file_src_hooks_lexeme_use_clipped_count_use_clipped_count_ts["src/hooks/lexeme/use-clipped-count/use-clipped-count.ts"]
+  file_src_hooks_lexeme_use_clipped_count_use_clipped_count_types_ts["src/hooks/lexeme/use-clipped-count/use-clipped-count.types.ts"]
+  file_src_hooks_lexeme_use_clipped_count_use_clipped_count_unit_test_ts["src/hooks/lexeme/use-clipped-count/use-clipped-count.unit.test.ts"]
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_ts["src/hooks/lexeme/use-lexeme-header/use-lexeme-header.ts"]
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_types_ts["src/hooks/lexeme/use-lexeme-header/use-lexeme-header.types.ts"]
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_unit_test_ts["src/hooks/lexeme/use-lexeme-header/use-lexeme-header.unit.test.ts"]
+  file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_ts["src/hooks/lexeme/use-lexeme-match/use-lexeme-match.ts"]
+  file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_types_ts["src/hooks/lexeme/use-lexeme-match/use-lexeme-match.types.ts"]
+  file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_unit_test_ts["src/hooks/lexeme/use-lexeme-match/use-lexeme-match.unit.test.ts"]
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_ts["src/hooks/lexeme/use-matched-forms/use-matched-forms.ts"]
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_types_ts["src/hooks/lexeme/use-matched-forms/use-matched-forms.types.ts"]
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_unit_test_ts["src/hooks/lexeme/use-matched-forms/use-matched-forms.unit.test.ts"]
+  file_src_hooks_library_use_library_author_card_use_library_author_card_ts["src/hooks/library/use-library-author-card/use-library-author-card.ts"]
+  file_src_hooks_library_use_library_author_card_use_library_author_card_types_ts["src/hooks/library/use-library-author-card/use-library-author-card.types.ts"]
+  file_src_hooks_library_use_library_author_card_use_library_author_card_unit_test_ts["src/hooks/library/use-library-author-card/use-library-author-card.unit.test.ts"]
+  file_src_hooks_library_use_library_grid_use_library_grid_ts["src/hooks/library/use-library-grid/use-library-grid.ts"]
+  file_src_hooks_library_use_library_grid_use_library_grid_types_ts["src/hooks/library/use-library-grid/use-library-grid.types.ts"]
+  file_src_hooks_library_use_library_grid_use_library_grid_unit_test_ts["src/hooks/library/use-library-grid/use-library-grid.unit.test.ts"]
+  file_src_hooks_library_use_library_group_use_library_group_ts["src/hooks/library/use-library-group/use-library-group.ts"]
+  file_src_hooks_library_use_library_group_use_library_group_types_ts["src/hooks/library/use-library-group/use-library-group.types.ts"]
+  file_src_hooks_library_use_library_group_use_library_group_unit_test_ts["src/hooks/library/use-library-group/use-library-group.unit.test.ts"]
+  file_src_hooks_library_use_library_highlight_use_library_highlight_ts["src/hooks/library/use-library-highlight/use-library-highlight.ts"]
+  file_src_hooks_library_use_library_highlight_use_library_highlight_types_ts["src/hooks/library/use-library-highlight/use-library-highlight.types.ts"]
+  file_src_hooks_library_use_library_highlight_use_library_highlight_unit_test_ts["src/hooks/library/use-library-highlight/use-library-highlight.unit.test.ts"]
+  file_src_hooks_library_use_library_pagination_use_library_pagination_ts["src/hooks/library/use-library-pagination/use-library-pagination.ts"]
+  file_src_hooks_library_use_library_pagination_use_library_pagination_types_ts["src/hooks/library/use-library-pagination/use-library-pagination.types.ts"]
+  file_src_hooks_library_use_library_pagination_use_library_pagination_unit_test_ts["src/hooks/library/use-library-pagination/use-library-pagination.unit.test.ts"]
+  file_src_hooks_library_use_library_paging_use_library_paging_ts["src/hooks/library/use-library-paging/use-library-paging.ts"]
+  file_src_hooks_library_use_library_paging_use_library_paging_types_ts["src/hooks/library/use-library-paging/use-library-paging.types.ts"]
+  file_src_hooks_library_use_library_paging_use_library_paging_unit_test_ts["src/hooks/library/use-library-paging/use-library-paging.unit.test.ts"]
+  file_src_hooks_library_use_library_sort_use_library_sort_ts["src/hooks/library/use-library-sort/use-library-sort.ts"]
+  file_src_hooks_library_use_library_sort_use_library_sort_types_ts["src/hooks/library/use-library-sort/use-library-sort.types.ts"]
+  file_src_hooks_library_use_library_sort_use_library_sort_unit_test_ts["src/hooks/library/use-library-sort/use-library-sort.unit.test.ts"]
+  file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_ts["src/hooks/library/use-library-text-tree/hooks/use-title-numerals/use-title-numerals.ts"]
+  file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_types_ts["src/hooks/library/use-library-text-tree/hooks/use-title-numerals/use-title-numerals.types.ts"]
+  file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_unit_test_ts["src/hooks/library/use-library-text-tree/hooks/use-title-numerals/use-title-numerals.unit.test.ts"]
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts["src/hooks/library/use-library-text-tree/use-library-text-tree.ts"]
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_types_ts["src/hooks/library/use-library-text-tree/use-library-text-tree.types.ts"]
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_unit_test_ts["src/hooks/library/use-library-text-tree/use-library-text-tree.unit.test.ts"]
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_ts["src/hooks/library/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.ts"]
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_types_ts["src/hooks/library/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.types.ts"]
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_unit_test_ts["src/hooks/library/use-library-toolbar/hooks/use-filter-fields/use-filter-fields.unit.test.ts"]
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_ts["src/hooks/library/use-library-toolbar/hooks/use-filter-query/use-filter-query.ts"]
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_types_ts["src/hooks/library/use-library-toolbar/hooks/use-filter-query/use-filter-query.types.ts"]
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_unit_test_ts["src/hooks/library/use-library-toolbar/hooks/use-filter-query/use-filter-query.unit.test.ts"]
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts["src/hooks/library/use-library-toolbar/use-library-toolbar.ts"]
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_types_ts["src/hooks/library/use-library-toolbar/use-library-toolbar.types.ts"]
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_unit_test_ts["src/hooks/library/use-library-toolbar/use-library-toolbar.unit.test.ts"]
+  file_src_hooks_library_use_move_value_use_move_value_ts["src/hooks/library/use-move-value/use-move-value.ts"]
+  file_src_hooks_library_use_move_value_use_move_value_types_ts["src/hooks/library/use-move-value/use-move-value.types.ts"]
+  file_src_hooks_library_use_move_value_use_move_value_unit_test_ts["src/hooks/library/use-move-value/use-move-value.unit.test.ts"]
+  file_src_hooks_reader_use_font_size_use_font_size_ts["src/hooks/reader/use-font-size/use-font-size.ts"]
+  file_src_hooks_reader_use_font_size_use_font_size_types_ts["src/hooks/reader/use-font-size/use-font-size.types.ts"]
+  file_src_hooks_reader_use_font_size_use_font_size_unit_test_ts["src/hooks/reader/use-font-size/use-font-size.unit.test.ts"]
+  file_src_hooks_reader_use_reader_header_use_reader_header_ts["src/hooks/reader/use-reader-header/use-reader-header.ts"]
+  file_src_hooks_reader_use_reader_header_use_reader_header_types_ts["src/hooks/reader/use-reader-header/use-reader-header.types.ts"]
+  file_src_hooks_reader_use_reader_header_use_reader_header_unit_test_ts["src/hooks/reader/use-reader-header/use-reader-header.unit.test.ts"]
+  file_src_hooks_reader_use_reader_hint_use_reader_hint_ts["src/hooks/reader/use-reader-hint/use-reader-hint.ts"]
+  file_src_hooks_reader_use_reader_hint_use_reader_hint_types_ts["src/hooks/reader/use-reader-hint/use-reader-hint.types.ts"]
+  file_src_hooks_reader_use_reader_hint_use_reader_hint_unit_test_ts["src/hooks/reader/use-reader-hint/use-reader-hint.unit.test.ts"]
+  file_src_hooks_reader_use_reader_history_use_reader_history_ts["src/hooks/reader/use-reader-history/use-reader-history.ts"]
+  file_src_hooks_reader_use_reader_history_use_reader_history_types_ts["src/hooks/reader/use-reader-history/use-reader-history.types.ts"]
+  file_src_hooks_reader_use_reader_history_use_reader_history_unit_test_ts["src/hooks/reader/use-reader-history/use-reader-history.unit.test.ts"]
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_ts["src/hooks/reader/use-reader-lines/use-reader-lines.ts"]
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_types_ts["src/hooks/reader/use-reader-lines/use-reader-lines.types.ts"]
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_unit_test_ts["src/hooks/reader/use-reader-lines/use-reader-lines.unit.test.ts"]
+  file_src_hooks_reader_use_word_card_use_word_card_ts["src/hooks/reader/use-word-card/use-word-card.ts"]
+  file_src_hooks_reader_use_word_card_use_word_card_types_ts["src/hooks/reader/use-word-card/use-word-card.types.ts"]
+  file_src_hooks_reader_use_word_card_use_word_card_unit_test_ts["src/hooks/reader/use-word-card/use-word-card.unit.test.ts"]
+  file_src_hooks_search_use_debounce_use_debounce_ts["src/hooks/search/use-debounce/use-debounce.ts"]
+  file_src_hooks_search_use_debounce_use_debounce_types_ts["src/hooks/search/use-debounce/use-debounce.types.ts"]
+  file_src_hooks_search_use_debounce_use_debounce_unit_test_ts["src/hooks/search/use-debounce/use-debounce.unit.test.ts"]
   file_src_router_tsx["src/router.tsx"]
   file_src_routes___root_tsx["src/routes/__root.tsx"]
+  file_src_routes_history_integration_test_tsx["src/routes/history.integration.test.tsx"]
+  file_src_routes_history_tsx["src/routes/history.tsx"]
   file_src_routes_index_integration_test_tsx["src/routes/index.integration.test.tsx"]
   file_src_routes_index_tsx["src/routes/index.tsx"]
+  file_src_routes_library_integration_test_tsx["src/routes/library.integration.test.tsx"]
+  file_src_routes_library_tsx["src/routes/library.tsx"]
   file_src_routes_search_integration_test_tsx["src/routes/search.integration.test.tsx"]
   file_src_routes_search_tsx["src/routes/search.tsx"]
+  file_src_routes_texts__slug_integration_test_tsx["src/routes/texts.$slug.integration.test.tsx"]
+  file_src_routes_texts__slug_tsx["src/routes/texts.$slug.tsx"]
   file_src_routeTree_gen_ts["src/routeTree.gen.ts"]
+  file_testing_animations_ts["testing/animations.ts"]
+  file_testing_lexico_api_ts["testing/lexico-api.ts"]
   file_testing_setup_ts["testing/setup.ts"]
   file_src_components_forms_adjective_forms_adjective_forms_tsx --> file_src_components_forms_adjective_forms_adjective_forms_constants_ts
   file_src_components_forms_adjective_forms_adjective_forms_tsx --> file_src_components_forms_adjective_forms_adjective_forms_types_ts
+  file_src_components_forms_adjective_forms_adjective_forms_tsx --> file_src_components_forms_forms_table_forms_table_constants_ts
   file_src_components_forms_adjective_forms_adjective_forms_tsx --> file_src_components_forms_forms_table_forms_table_tsx
+  file_src_components_forms_adjective_forms_adjective_forms_tsx --> file_src_components_forms_inflection_tag_inflection_tag_tsx
   file_src_components_forms_adjective_forms_adjective_forms_unit_test_tsx --> file_src_components_forms_adjective_forms_adjective_forms_tsx
+  file_src_components_forms_forms_table_forms_table_tsx --> file_src_components_forms_forms_table_forms_table_constants_ts
   file_src_components_forms_forms_table_forms_table_tsx --> file_src_components_forms_forms_table_forms_table_types_ts
-  file_src_components_forms_forms_table_forms_table_tsx --> file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_constants_ts
+  file_src_components_forms_forms_table_forms_table_tsx --> file_src_components_forms_inflection_tag_inflection_tag_tsx
   file_src_components_forms_forms_table_forms_table_unit_test_tsx --> file_src_components_forms_forms_table_forms_table_tsx
+  file_src_components_forms_inflection_tag_inflection_tag_constants_ts --> file_src_components_forms_inflection_tag_inflection_tag_types_ts
+  file_src_components_forms_inflection_tag_inflection_tag_tsx --> file_src_hooks_forms_use_inflection_tag_use_inflection_tag_ts
+  file_src_components_forms_inflection_tag_inflection_tag_unit_test_tsx --> file_src_components_forms_inflection_tag_inflection_tag_tsx
+  file_src_components_forms_noun_forms_noun_forms_tsx --> file_src_components_forms_forms_table_forms_table_constants_ts
   file_src_components_forms_noun_forms_noun_forms_tsx --> file_src_components_forms_forms_table_forms_table_tsx
   file_src_components_forms_noun_forms_noun_forms_tsx --> file_src_components_forms_noun_forms_noun_forms_constants_ts
   file_src_components_forms_noun_forms_noun_forms_tsx --> file_src_components_forms_noun_forms_noun_forms_types_ts
   file_src_components_forms_noun_forms_noun_forms_unit_test_tsx --> file_src_components_forms_noun_forms_noun_forms_tsx
-  file_src_components_forms_verb_forms_axis_tabs_tsx --> file_src_components_forms_verb_forms_verb_forms_constants_ts
-  file_src_components_forms_verb_forms_axis_tabs_tsx --> file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_constants_ts
+  file_src_components_forms_verb_forms_axis_tabs_tsx --> file_src_components_forms_forms_table_forms_table_constants_ts
+  file_src_components_forms_verb_forms_axis_tabs_tsx --> file_src_components_forms_inflection_tag_inflection_tag_tsx
   file_src_components_forms_verb_forms_axis_tabs_unit_test_tsx --> file_src_components_forms_verb_forms_axis_tabs_tsx
-  file_src_components_forms_verb_forms_non_finite_forms_tsx --> file_src_components_forms_verb_forms_verb_forms_constants_ts
+  file_src_components_forms_verb_forms_non_finite_forms_tsx --> file_src_components_forms_forms_table_forms_table_tsx
   file_src_components_forms_verb_forms_non_finite_forms_tsx --> file_src_components_forms_verb_forms_verb_forms_types_ts
+  file_src_components_forms_verb_forms_non_finite_forms_tsx --> file_src_hooks_forms_use_verb_forms_use_verb_forms_ts
   file_src_components_forms_verb_forms_non_finite_forms_unit_test_tsx --> file_src_components_forms_verb_forms_non_finite_forms_tsx
+  file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_components_forms_forms_table_forms_table_constants_ts
   file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_components_forms_forms_table_forms_table_tsx
   file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_components_forms_verb_forms_axis_tabs_tsx
   file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_components_forms_verb_forms_non_finite_forms_tsx
   file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_components_forms_verb_forms_verb_forms_constants_ts
   file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_components_forms_verb_forms_verb_forms_types_ts
-  file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_components_forms_verb_forms_verb_forms_utilities_ts
+  file_src_components_forms_verb_forms_verb_forms_tsx --> file_src_hooks_forms_use_verb_forms_use_verb_forms_ts
+  file_src_components_forms_verb_forms_verb_forms_types_ts --> file_src_components_forms_forms_table_forms_table_types_ts
   file_src_components_forms_verb_forms_verb_forms_unit_test_tsx --> file_src_components_forms_verb_forms_verb_forms_tsx
   file_src_components_forms_verb_forms_verb_forms_unit_test_tsx --> file_src_components_forms_verb_forms_verb_forms_types_ts
-  file_src_components_forms_verb_forms_verb_forms_utilities_ts --> file_src_components_forms_verb_forms_verb_forms_constants_ts
-  file_src_components_forms_verb_forms_verb_forms_utilities_ts --> file_src_components_forms_verb_forms_verb_forms_types_ts
+  file_src_components_history_history_card_history_card_constants_ts --> file_src_components_history_history_card_history_card_types_ts
+  file_src_components_history_history_card_history_card_tsx --> file_src_components_history_history_card_history_card_constants_ts
+  file_src_components_history_history_card_history_card_tsx --> file_src_hooks_history_use_history_card_use_history_card_ts
+  file_src_components_history_history_card_history_card_tsx --> file_src_hooks_history_use_history_list_use_history_list_ts
+  file_src_components_history_history_card_history_card_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_history_history_card_history_card_unit_test_tsx --> file_src_components_history_history_card_history_card_tsx
+  file_src_components_history_history_card_history_card_unit_test_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_constants_ts --> file_src_components_history_history_lexeme_history_lexeme_api_constants_ts
+  file_src_components_history_history_lexeme_history_lexeme_constants_ts --> file_src_components_history_history_lexeme_history_lexeme_utilities_ts
+  file_src_components_history_history_lexeme_history_lexeme_constants_ts --> file_src_components_lexeme_lexeme_card_lexeme_card_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_tsx --> file_src_components_history_history_lexeme_history_lexeme_constants_ts
+  file_src_components_history_history_lexeme_history_lexeme_tsx --> file_src_components_history_history_lexeme_history_lexeme_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_tsx --> file_src_components_lexeme_lexeme_card_lexeme_card_tsx
+  file_src_components_history_history_lexeme_history_lexeme_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_types_ts --> file_src_components_history_history_lexeme_history_lexeme_api_constants_ts
+  file_src_components_history_history_lexeme_history_lexeme_types_ts --> file_src_components_lexeme_lexeme_card_lexeme_card_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_unit_test_tsx --> file_src_components_history_history_lexeme_history_lexeme_constants_ts
+  file_src_components_history_history_lexeme_history_lexeme_unit_test_tsx --> file_src_components_history_history_lexeme_history_lexeme_tsx
+  file_src_components_history_history_lexeme_history_lexeme_unit_test_tsx --> file_src_components_lexeme_lexeme_card_lexeme_card_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_unit_test_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_utilities_ts --> file_src_components_history_history_lexeme_history_lexeme_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_utilities_ts --> file_src_components_lexeme_lexeme_card_lexeme_card_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_utilities_ts --> file_src_components_search_search_results_search_types_ts
+  file_src_components_history_history_lexeme_history_lexeme_utilities_ts --> file_src_components_search_search_results_search_utilities_ts
+  file_src_components_history_history_lexeme_history_lexeme_utilities_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_history_history_lexeme_history_lexeme_utilities_unit_test_ts --> file_src_components_history_history_lexeme_history_lexeme_utilities_ts
+  file_src_components_history_history_list_history_list_tsx --> file_src_components_history_history_lexeme_history_lexeme_tsx
+  file_src_components_history_history_list_history_list_tsx --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_components_history_history_list_history_list_tsx --> file_src_hooks_history_use_history_list_use_history_list_ts
+  file_src_components_history_history_list_history_list_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_history_history_list_history_list_unit_test_tsx --> file_src_components_history_history_list_history_list_tsx
+  file_src_components_history_history_list_history_list_unit_test_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
   file_src_components_layout_application_sidebar_application_sidebar_constants_ts --> file_src_components_layout_application_sidebar_application_sidebar_types_ts
   file_src_components_layout_application_sidebar_application_sidebar_tsx --> file_src_components_layout_application_sidebar_application_sidebar_constants_ts
   file_src_components_layout_application_sidebar_application_sidebar_tsx --> file_src_components_layout_application_sidebar_navigation_link_tsx
@@ -180,23 +424,26 @@ graph LR
   file_src_components_layout_application_sidebar_navigation_link_tsx --> file_src_components_layout_application_sidebar_application_sidebar_types_ts
   file_src_components_layout_application_sidebar_navigation_link_unit_test_tsx --> file_src_components_layout_application_sidebar_navigation_link_tsx
   file_src_components_layout_logo_logo_unit_test_tsx --> file_src_components_layout_logo_logo_tsx
-  file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_card_lexeme_card_constants_ts
+  file_src_components_layout_masonry_masonry_tsx --> file_src_hooks_layout_use_masonry_key_use_masonry_key_ts
+  file_src_components_layout_masonry_masonry_unit_test_tsx --> file_src_components_layout_masonry_masonry_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_card_lexeme_card_types_ts
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_etymology_lexeme_etymology_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_header_lexeme_header_tsx
-  file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_match_lexeme_match_tsx
+  file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_tsx --> file_src_components_lexeme_lexeme_translations_lexeme_translations_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_types_ts --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
   file_src_components_lexeme_lexeme_card_lexeme_card_types_ts --> file_src_components_lexeme_lexeme_header_lexeme_header_types_ts
   file_src_components_lexeme_lexeme_card_lexeme_card_types_ts --> file_src_components_lexeme_lexeme_match_lexeme_match_types_ts
+  file_src_components_lexeme_lexeme_card_lexeme_card_types_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_types_ts
   file_src_components_lexeme_lexeme_card_lexeme_card_types_ts --> file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_types_ts
   file_src_components_lexeme_lexeme_card_lexeme_card_unit_test_tsx --> file_src_components_lexeme_lexeme_card_lexeme_card_tsx
   file_src_components_lexeme_lexeme_card_lexeme_card_unit_test_tsx --> file_src_components_lexeme_lexeme_card_lexeme_card_types_ts
   file_src_components_lexeme_lexeme_card_lexeme_card_unit_test_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
+  file_src_components_lexeme_lexeme_etymology_lexeme_etymology_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_tsx
   file_src_components_lexeme_lexeme_etymology_lexeme_etymology_unit_test_tsx --> file_src_components_lexeme_lexeme_etymology_lexeme_etymology_tsx
   file_src_components_lexeme_lexeme_forms_forms_of_kind_tsx --> file_src_components_forms_adjective_forms_adjective_forms_tsx
   file_src_components_lexeme_lexeme_forms_forms_of_kind_tsx --> file_src_components_forms_noun_forms_noun_forms_tsx
@@ -207,27 +454,270 @@ graph LR
   file_src_components_lexeme_lexeme_forms_lexeme_forms_tsx --> file_src_components_lexeme_lexeme_forms_forms_of_kind_tsx
   file_src_components_lexeme_lexeme_forms_lexeme_forms_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_constants_ts
   file_src_components_lexeme_lexeme_forms_lexeme_forms_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
+  file_src_components_lexeme_lexeme_forms_lexeme_forms_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_tsx
   file_src_components_lexeme_lexeme_forms_lexeme_forms_unit_test_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_tsx
   file_src_components_lexeme_lexeme_forms_lexeme_forms_unit_test_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
   file_src_components_lexeme_lexeme_forms_no_forms_unit_test_tsx --> file_src_components_lexeme_lexeme_forms_no_forms_tsx
   file_src_components_lexeme_lexeme_header_lexeme_header_tsx --> file_src_components_lexeme_lexeme_header_lexeme_header_types_ts
-  file_src_components_lexeme_lexeme_header_lexeme_header_tsx --> file_src_components_lexeme_lexeme_header_lexeme_header_utilities_ts
+  file_src_components_lexeme_lexeme_header_lexeme_header_tsx --> file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_ts
   file_src_components_lexeme_lexeme_header_lexeme_header_unit_test_tsx --> file_src_components_lexeme_lexeme_header_lexeme_header_tsx
-  file_src_components_lexeme_lexeme_header_lexeme_header_utilities_ts --> file_src_components_lexeme_lexeme_header_lexeme_header_constants_ts
-  file_src_components_lexeme_lexeme_header_lexeme_header_utilities_ts --> file_src_components_lexeme_lexeme_header_lexeme_header_types_ts
-  file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_tsx --> file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_constants_ts
-  file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_unit_test_tsx --> file_src_components_lexeme_lexeme_identifiers_lexeme_identifiers_tsx
   file_src_components_lexeme_lexeme_match_lexeme_match_constants_ts --> file_src_components_lexeme_lexeme_match_lexeme_match_types_ts
   file_src_components_lexeme_lexeme_match_lexeme_match_tsx --> file_src_components_lexeme_lexeme_match_lexeme_match_constants_ts
   file_src_components_lexeme_lexeme_match_lexeme_match_tsx --> file_src_components_lexeme_lexeme_match_lexeme_match_types_ts
-  file_src_components_lexeme_lexeme_match_lexeme_match_tsx --> file_src_components_lexeme_lexeme_match_lexeme_match_utilities_ts
+  file_src_components_lexeme_lexeme_match_lexeme_match_tsx --> file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_ts
   file_src_components_lexeme_lexeme_match_lexeme_match_unit_test_tsx --> file_src_components_lexeme_lexeme_match_lexeme_match_tsx
-  file_src_components_lexeme_lexeme_match_lexeme_match_utilities_ts --> file_src_components_lexeme_lexeme_match_lexeme_match_types_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_tsx --> file_src_components_forms_inflection_tag_inflection_tag_tsx
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_tsx --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_types_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_tsx --> file_src_hooks_lexeme_use_matched_forms_use_matched_forms_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_unit_test_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_unit_test_tsx --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_tsx
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_unit_test_tsx --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_constants_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_types_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_unit_test_ts --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
+  file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_unit_test_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts
   file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_tsx --> file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_types_ts
+  file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_tsx
   file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_unit_test_tsx --> file_src_components_lexeme_lexeme_pronunciations_lexeme_pronunciations_tsx
+  file_src_components_lexeme_lexeme_section_lexeme_section_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_constants_ts
+  file_src_components_lexeme_lexeme_section_lexeme_section_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_types_ts
+  file_src_components_lexeme_lexeme_section_lexeme_section_unit_test_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_tsx
+  file_src_components_lexeme_lexeme_translations_lexeme_translations_constants_ts --> file_src_components_lexeme_lexeme_section_lexeme_section_types_ts
+  file_src_components_lexeme_lexeme_translations_lexeme_translations_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_tsx
+  file_src_components_lexeme_lexeme_translations_lexeme_translations_tsx --> file_src_components_lexeme_lexeme_section_lexeme_section_types_ts
   file_src_components_lexeme_lexeme_translations_lexeme_translations_tsx --> file_src_components_lexeme_lexeme_translations_lexeme_translations_constants_ts
+  file_src_components_lexeme_lexeme_translations_lexeme_translations_tsx --> file_src_hooks_lexeme_use_clipped_count_use_clipped_count_ts
   file_src_components_lexeme_lexeme_translations_lexeme_translations_unit_test_tsx --> file_src_components_lexeme_lexeme_translations_lexeme_translations_tsx
+  file_src_components_library_strip_library_chip_library_chip_tsx --> file_src_components_library_strip_library_chip_library_chip_constants_ts
+  file_src_components_library_strip_library_chip_library_chip_unit_test_tsx --> file_src_components_library_strip_library_chip_library_chip_tsx
+  file_src_components_library_strip_library_chip_library_chip_unit_test_tsx --> file_testing_animations_ts
+  file_src_components_library_library_author_card_library_author_card_tsx --> file_src_components_library_library_author_card_library_author_card_constants_ts
+  file_src_components_library_library_author_card_library_author_card_tsx --> file_src_components_library_library_author_card_library_author_texts_tsx
+  file_src_components_library_library_author_card_library_author_card_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_author_card_library_author_card_tsx --> file_src_components_library_library_highlight_library_highlight_tsx
+  file_src_components_library_library_author_card_library_author_card_tsx --> file_src_hooks_library_use_library_author_card_use_library_author_card_ts
+  file_src_components_library_library_author_card_library_author_card_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_author_card_library_author_card_unit_test_tsx --> file_src_components_library_library_author_card_library_author_card_tsx
+  file_src_components_library_library_author_card_library_author_texts_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_author_card_library_author_texts_tsx --> file_src_components_library_library_text_tree_library_text_tree_api_constants_ts
+  file_src_components_library_library_author_card_library_author_texts_tsx --> file_src_components_library_library_text_tree_library_text_tree_constants_ts
+  file_src_components_library_library_author_card_library_author_texts_tsx --> file_src_components_library_library_text_tree_library_text_tree_tsx
+  file_src_components_library_library_author_card_library_author_texts_unit_test_tsx --> file_src_components_library_library_author_card_library_author_texts_tsx
+  file_src_components_library_library_author_card_library_author_texts_unit_test_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_author_card_library_text_link_tsx --> file_src_components_library_library_author_card_library_author_card_constants_ts
+  file_src_components_library_library_author_card_library_text_link_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_author_card_library_text_link_tsx --> file_src_components_library_library_highlight_library_highlight_tsx
+  file_src_components_library_library_author_card_library_text_link_tsx --> file_src_hooks_library_use_library_author_card_use_library_author_card_ts
+  file_src_components_library_library_author_card_library_text_link_unit_test_tsx --> file_src_components_library_library_author_card_library_text_link_tsx
+  file_src_components_library_library_author_card_library_text_link_unit_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_grid_library_grid_api_constants_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_grid_library_grid_constants_ts --> file_src_components_library_library_grid_library_grid_api_constants_ts
+  file_src_components_library_library_grid_library_grid_constants_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_grid_library_grid_constants_ts --> file_src_components_library_library_grid_library_grid_utilities_ts
+  file_src_components_library_library_grid_library_grid_tsx --> file_src_components_layout_masonry_masonry_tsx
+  file_src_components_library_library_grid_library_grid_tsx --> file_src_components_library_library_author_card_library_author_card_tsx
+  file_src_components_library_library_grid_library_grid_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_grid_library_grid_tsx --> file_src_components_library_library_grid_library_group_heading_tsx
+  file_src_components_library_library_grid_library_grid_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_grid_library_grid_tsx --> file_src_hooks_library_use_library_grid_use_library_grid_ts
+  file_src_components_library_library_grid_library_grid_types_ts --> file_src_components_library_library_grid_library_grid_api_constants_ts
+  file_src_components_library_library_grid_library_grid_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_grid_library_grid_unit_test_tsx --> file_src_components_library_library_grid_library_grid_tsx
+  file_src_components_library_library_grid_library_grid_unit_test_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_grid_library_grid_unit_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_grid_library_grid_utilities_ts --> file_src_components_library_library_grid_library_grid_api_constants_ts
+  file_src_components_library_library_grid_library_grid_utilities_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_grid_library_grid_utilities_ts --> file_src_components_search_search_results_search_utilities_ts
+  file_src_components_library_library_grid_library_grid_utilities_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_grid_library_grid_utilities_unit_test_ts --> file_src_components_library_library_grid_library_grid_utilities_ts
+  file_src_components_library_library_grid_library_group_heading_unit_test_tsx --> file_src_components_library_library_grid_library_group_heading_tsx
+  file_src_components_library_library_group_library_group_constants_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_group_library_group_constants_ts --> file_src_components_library_library_group_library_group_types_ts
+  file_src_components_library_library_group_library_group_constants_ts --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_types_ts
+  file_src_components_library_library_group_library_group_constants_ts --> file_src_components_library_library_sort_library_sort_constants_ts
+  file_src_components_library_library_group_library_group_constants_ts --> file_src_components_library_library_toolbar_library_toolbar_constants_ts
+  file_src_components_library_library_group_library_group_constants_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_group_library_group_tsx --> file_src_components_library_strip_library_chip_library_chip_tsx
+  file_src_components_library_library_group_library_group_tsx --> file_src_components_library_library_group_library_group_constants_ts
+  file_src_components_library_library_group_library_group_tsx --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_tsx
+  file_src_components_library_library_group_library_group_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_group_library_group_tsx --> file_src_hooks_library_use_library_group_use_library_group_ts
+  file_src_components_library_library_group_library_group_tsx --> file_src_hooks_library_use_move_value_use_move_value_ts
+  file_src_components_library_library_group_library_group_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_group_library_group_unit_test_tsx --> file_src_components_library_library_group_library_group_tsx
+  file_src_components_library_library_group_library_group_unit_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_group_library_group_unit_test_tsx --> file_testing_animations_ts
+  file_src_components_library_library_highlight_library_highlight_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_highlight_library_highlight_tsx --> file_src_hooks_library_use_library_highlight_use_library_highlight_ts
+  file_src_components_library_library_highlight_library_highlight_unit_test_tsx --> file_src_components_library_library_highlight_library_highlight_tsx
+  file_src_components_library_library_no_results_library_no_results_unit_test_tsx --> file_src_components_library_library_no_results_library_no_results_tsx
+  file_src_components_library_library_pagination_library_pagination_tsx --> file_src_hooks_library_use_library_pagination_use_library_pagination_ts
+  file_src_components_library_library_pagination_library_pagination_unit_test_tsx --> file_src_components_library_library_pagination_library_pagination_tsx
+  file_src_components_library_library_paging_library_paging_tsx --> file_src_components_library_strip_library_chip_library_chip_constants_ts
+  file_src_components_library_library_paging_library_paging_tsx --> file_src_components_library_library_grid_library_grid_api_constants_ts
+  file_src_components_library_library_paging_library_paging_tsx --> file_src_components_library_library_paging_library_paging_constants_ts
+  file_src_components_library_library_paging_library_paging_tsx --> file_src_hooks_library_use_library_paging_use_library_paging_ts
+  file_src_components_library_library_paging_library_paging_unit_test_tsx --> file_src_components_library_library_paging_library_paging_tsx
+  file_src_components_library_library_past_end_library_past_end_tsx --> file_src_hooks_library_use_library_pagination_use_library_pagination_ts
+  file_src_components_library_library_past_end_library_past_end_unit_test_tsx --> file_src_components_library_library_past_end_library_past_end_tsx
+  file_src_components_library_library_search_library_search_tsx --> file_src_components_search_search_bar_search_bar_constants_ts
+  file_src_components_library_library_search_library_search_tsx --> file_src_hooks_search_use_debounce_use_debounce_ts
+  file_src_components_library_library_search_library_search_unit_test_tsx --> file_src_components_library_library_search_library_search_tsx
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_tsx --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_types_ts
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_tsx --> file_src_components_library_library_toolbar_library_toolbar_constants_ts
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_tsx --> file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_unit_test_tsx --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_tsx
+  file_src_components_library_library_sort_components_library_option_menu_library_option_menu_unit_test_tsx --> file_testing_animations_ts
+  file_src_components_library_library_sort_library_sort_constants_ts --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_types_ts
+  file_src_components_library_library_sort_library_sort_constants_ts --> file_src_components_library_library_sort_library_sort_types_ts
+  file_src_components_library_library_sort_library_sort_constants_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_sort_library_sort_tsx --> file_src_components_library_strip_library_chip_library_chip_tsx
+  file_src_components_library_library_sort_library_sort_tsx --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_tsx
+  file_src_components_library_library_sort_library_sort_tsx --> file_src_components_library_library_sort_library_sort_constants_ts
+  file_src_components_library_library_sort_library_sort_tsx --> file_src_components_library_library_sort_library_sort_types_ts
+  file_src_components_library_library_sort_library_sort_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_sort_library_sort_tsx --> file_src_hooks_library_use_library_sort_use_library_sort_ts
+  file_src_components_library_library_sort_library_sort_tsx --> file_src_hooks_library_use_move_value_use_move_value_ts
+  file_src_components_library_library_sort_library_sort_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_sort_library_sort_unit_test_tsx --> file_src_components_library_library_sort_library_sort_tsx
+  file_src_components_library_library_sort_library_sort_unit_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_sort_library_sort_unit_test_tsx --> file_testing_animations_ts
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_tsx --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_unit_test_tsx --> file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_tsx
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_unit_test_tsx --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_range_tsx --> file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_tsx
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_range_tsx --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_range_unit_test_tsx --> file_src_components_library_library_text_tree_components_library_number_range_library_number_range_tsx
+  file_src_components_library_library_text_tree_components_library_number_range_library_number_range_unit_test_tsx --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_components_library_library_text_tree_library_text_children_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_text_tree_library_text_children_tsx --> file_src_components_library_library_text_tree_library_text_tree_constants_ts
+  file_src_components_library_library_text_tree_library_text_children_tsx --> file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts
+  file_src_components_library_library_text_tree_library_text_children_unit_test_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_text_tree_library_text_children_unit_test_tsx --> file_src_components_library_library_text_tree_library_text_children_tsx
+  file_src_components_library_library_text_tree_library_text_children_unit_test_tsx --> file_src_components_library_library_text_tree_library_text_tree_constants_ts
+  file_src_components_library_library_text_tree_library_text_children_unit_test_tsx --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_components_library_library_text_tree_library_text_node_tsx --> file_src_components_library_library_author_card_library_text_link_tsx
+  file_src_components_library_library_text_tree_library_text_node_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_text_tree_library_text_node_tsx --> file_src_components_library_library_highlight_library_highlight_tsx
+  file_src_components_library_library_text_tree_library_text_node_tsx --> file_src_components_library_library_text_tree_library_text_children_tsx
+  file_src_components_library_library_text_tree_library_text_node_unit_test_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_text_tree_library_text_node_unit_test_tsx --> file_src_components_library_library_text_tree_library_text_node_tsx
+  file_src_components_library_library_text_tree_library_text_tree_api_constants_ts --> file_src_components_library_library_grid_library_grid_api_constants_ts
+  file_src_components_library_library_text_tree_library_text_tree_constants_ts --> file_src_components_library_library_text_tree_library_text_tree_api_constants_ts
+  file_src_components_library_library_text_tree_library_text_tree_constants_ts --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_components_library_library_text_tree_library_text_tree_constants_ts --> file_src_components_library_library_text_tree_library_text_tree_utilities_ts
+  file_src_components_library_library_text_tree_library_text_tree_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_text_tree_library_text_tree_tsx --> file_src_components_library_library_text_tree_components_library_number_range_library_number_grid_tsx
+  file_src_components_library_library_text_tree_library_text_tree_tsx --> file_src_components_library_library_text_tree_components_library_number_range_library_number_range_tsx
+  file_src_components_library_library_text_tree_library_text_tree_tsx --> file_src_components_library_library_text_tree_library_text_node_tsx
+  file_src_components_library_library_text_tree_library_text_tree_tsx --> file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts
+  file_src_components_library_library_text_tree_library_text_tree_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_text_tree_library_text_tree_types_ts --> file_src_components_library_library_text_tree_library_text_tree_api_constants_ts
+  file_src_components_library_library_text_tree_library_text_tree_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_text_tree_library_text_tree_unit_test_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_text_tree_library_text_tree_unit_test_tsx --> file_src_components_library_library_text_tree_library_text_tree_tsx
+  file_src_components_library_library_text_tree_library_text_tree_utilities_ts --> file_src_components_library_library_grid_library_grid_utilities_ts
+  file_src_components_library_library_text_tree_library_text_tree_utilities_ts --> file_src_components_library_library_text_tree_library_text_tree_api_constants_ts
+  file_src_components_library_library_text_tree_library_text_tree_utilities_ts --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_components_library_library_text_tree_library_text_tree_utilities_ts --> file_src_components_search_search_results_search_utilities_ts
+  file_src_components_library_library_text_tree_library_text_tree_utilities_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_text_tree_library_text_tree_utilities_unit_test_ts --> file_src_components_library_library_text_tree_library_text_tree_utilities_ts
+  file_src_components_library_library_toolbar_library_toolbar_api_constants_ts --> file_src_components_library_library_toolbar_library_toolbar_api_utilities_ts
+  file_src_components_library_library_toolbar_library_toolbar_api_constants_ts --> file_src_components_library_library_toolbar_library_toolbar_types_ts
+  file_src_components_library_library_toolbar_library_toolbar_api_utilities_ts --> file_src_components_library_library_toolbar_library_toolbar_types_ts
+  file_src_components_library_library_toolbar_library_toolbar_api_utilities_ts --> file_src_components_search_search_results_search_utilities_ts
+  file_src_components_library_library_toolbar_library_toolbar_api_utilities_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_toolbar_library_toolbar_api_utilities_unit_test_ts --> file_src_components_library_library_toolbar_library_toolbar_api_utilities_ts
+  file_src_components_library_library_toolbar_library_toolbar_constants_ts --> file_src_components_library_library_sort_library_sort_constants_ts
+  file_src_components_library_library_toolbar_library_toolbar_constants_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_toolbar_library_toolbar_integration_test_tsx --> file_src_components_library_library_sort_library_sort_constants_ts
+  file_src_components_library_library_toolbar_library_toolbar_integration_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_toolbar_library_toolbar_integration_test_tsx --> file_src_router_tsx
+  file_src_components_library_library_toolbar_library_toolbar_integration_test_tsx --> file_testing_animations_ts
+  file_src_components_library_library_toolbar_library_toolbar_integration_test_tsx --> file_testing_lexico_api_ts
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_group_library_group_tsx
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_paging_library_paging_tsx
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_search_library_search_tsx
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_sort_library_sort_tsx
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_sort_library_sort_types_ts
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_toolbar_library_toolbar_constants_ts
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_components_library_library_toolbar_library_toolbar_types_ts
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_toolbar_library_toolbar_tsx --> file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts
+  file_src_components_library_library_toolbar_library_toolbar_types_ts --> file_src_components_library_library_toolbar_library_toolbar_constants_ts
+  file_src_components_library_library_toolbar_library_toolbar_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_toolbar_library_toolbar_unit_test_tsx --> file_src_components_library_library_toolbar_library_toolbar_tsx
+  file_src_components_library_library_toolbar_library_toolbar_unit_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_library_library_toolbar_library_toolbar_unit_test_tsx --> file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts
+  file_src_components_library_library_toolbar_library_toolbar_unit_test_tsx --> file_testing_animations_ts
+  file_src_components_reader_font_size_control_font_size_control_constants_ts --> file_src_components_reader_font_size_control_font_size_control_types_ts
+  file_src_components_reader_font_size_control_font_size_control_tsx --> file_src_components_reader_font_size_control_font_size_control_types_ts
+  file_src_components_reader_font_size_control_font_size_control_tsx --> file_src_hooks_reader_use_font_size_use_font_size_ts
+  file_src_components_reader_font_size_control_font_size_control_unit_test_tsx --> file_src_components_reader_font_size_control_font_size_control_tsx
+  file_src_components_reader_font_size_control_font_size_control_unit_test_tsx --> file_src_components_reader_font_size_control_font_size_control_types_ts
+  file_src_components_reader_font_size_control_font_size_control_unit_test_tsx --> file_src_hooks_reader_use_font_size_use_font_size_ts
+  file_src_components_reader_reader_header_reader_header_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_header_reader_header_tsx --> file_src_hooks_reader_use_reader_header_use_reader_header_ts
+  file_src_components_reader_reader_header_reader_header_unit_test_tsx --> file_src_components_reader_reader_header_reader_header_tsx
+  file_src_components_reader_reader_header_reader_header_unit_test_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_header_reader_header_unit_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_reader_reader_hint_reader_hint_tsx --> file_src_hooks_reader_use_reader_hint_use_reader_hint_ts
+  file_src_components_reader_reader_hint_reader_hint_unit_test_tsx --> file_src_components_reader_reader_hint_reader_hint_constants_ts
+  file_src_components_reader_reader_hint_reader_hint_unit_test_tsx --> file_src_components_reader_reader_hint_reader_hint_tsx
+  file_src_components_reader_reader_hint_reader_hint_unit_test_tsx --> file_src_hooks_reader_use_reader_hint_use_reader_hint_ts
+  file_src_components_reader_reader_history_reader_history_tsx --> file_src_components_history_history_list_history_list_tsx
+  file_src_components_reader_reader_history_reader_history_tsx --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_components_reader_reader_history_reader_history_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_reader_reader_history_reader_history_unit_test_tsx --> file_src_components_reader_reader_history_reader_history_tsx
+  file_src_components_reader_reader_history_reader_history_unit_test_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_reader_reader_line_reader_line_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_line_reader_line_tsx --> file_src_components_reader_word_card_word_card_tsx
+  file_src_components_reader_reader_line_reader_line_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_reader_reader_line_reader_line_unit_test_tsx --> file_src_components_reader_reader_line_reader_line_tsx
+  file_src_components_reader_reader_line_reader_line_unit_test_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_lines_reader_lines_constants_ts --> file_src_components_reader_reader_lines_reader_lines_api_constants_ts
+  file_src_components_reader_reader_lines_reader_lines_constants_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_lines_reader_lines_constants_ts --> file_src_components_reader_reader_lines_reader_lines_utilities_ts
+  file_src_components_reader_reader_lines_reader_lines_tsx --> file_src_components_reader_reader_line_reader_line_tsx
+  file_src_components_reader_reader_lines_reader_lines_tsx --> file_src_components_reader_reader_lines_reader_lines_constants_ts
+  file_src_components_reader_reader_lines_reader_lines_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_lines_reader_lines_tsx --> file_src_components_reader_reader_lines_reader_lines_utilities_ts
+  file_src_components_reader_reader_lines_reader_lines_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_components_reader_reader_lines_reader_lines_types_ts --> file_src_components_reader_reader_lines_reader_lines_api_constants_ts
+  file_src_components_reader_reader_lines_reader_lines_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_reader_reader_lines_reader_lines_unit_test_tsx --> file_src_components_reader_reader_lines_reader_lines_tsx
+  file_src_components_reader_reader_lines_reader_lines_unit_test_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_lines_reader_lines_unit_test_tsx --> file_src_components_reader_reader_lines_reader_lines_utilities_ts
+  file_src_components_reader_reader_lines_reader_lines_utilities_ts --> file_src_components_reader_reader_lines_reader_lines_api_constants_ts
+  file_src_components_reader_reader_lines_reader_lines_utilities_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_lines_reader_lines_utilities_ts --> file_src_components_search_search_results_search_utilities_ts
+  file_src_components_reader_reader_lines_reader_lines_utilities_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_reader_reader_lines_reader_lines_utilities_unit_test_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_lines_reader_lines_utilities_unit_test_ts --> file_src_components_reader_reader_lines_reader_lines_utilities_ts
+  file_src_components_reader_reader_navigation_reader_navigation_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_reader_navigation_reader_navigation_unit_test_tsx --> file_src_components_reader_reader_navigation_reader_navigation_tsx
+  file_src_components_reader_word_card_components_word_detail_word_detail_tsx --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_components_reader_word_card_components_word_detail_word_detail_unit_test_tsx --> file_src_components_reader_word_card_components_word_detail_word_detail_tsx
+  file_src_components_reader_word_card_components_word_detail_word_detail_unit_test_tsx --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_components_reader_word_card_word_card_constants_ts --> file_src_components_reader_word_card_word_card_api_constants_ts
+  file_src_components_reader_word_card_word_card_constants_ts --> file_src_components_reader_word_card_word_card_utilities_ts
+  file_src_components_reader_word_card_word_card_tsx --> file_src_components_reader_word_card_components_word_detail_word_detail_tsx
+  file_src_components_reader_word_card_word_card_tsx --> file_src_components_reader_word_card_word_card_constants_ts
+  file_src_components_reader_word_card_word_card_tsx --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_components_reader_word_card_word_card_tsx --> file_src_hooks_reader_use_word_card_use_word_card_ts
+  file_src_components_reader_word_card_word_card_types_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_components_reader_word_card_word_card_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_reader_word_card_word_card_unit_test_tsx --> file_src_components_reader_word_card_word_card_constants_ts
+  file_src_components_reader_word_card_word_card_unit_test_tsx --> file_src_components_reader_word_card_word_card_tsx
+  file_src_components_reader_word_card_word_card_unit_test_tsx --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_components_reader_word_card_word_card_utilities_ts --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_components_reader_word_card_word_card_utilities_ts --> file_src_components_search_search_results_search_utilities_ts
+  file_src_components_reader_word_card_word_card_utilities_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_reader_word_card_word_card_utilities_unit_test_ts --> file_src_components_reader_word_card_word_card_utilities_ts
   file_src_components_search_search_bar_search_bar_tsx --> file_src_components_search_search_bar_search_bar_constants_ts
+  file_src_components_search_search_bar_search_bar_tsx --> file_src_hooks_search_use_debounce_use_debounce_ts
   file_src_components_search_search_bar_search_bar_unit_test_tsx --> file_src_components_search_search_bar_search_bar_tsx
   file_src_components_search_search_landing_search_landing_tsx --> file_src_components_layout_logo_logo_tsx
   file_src_components_search_search_landing_search_landing_unit_test_tsx --> file_src_components_search_search_landing_search_landing_tsx
@@ -247,26 +737,264 @@ graph LR
   file_src_components_search_search_results_search_utilities_ts --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
   file_src_components_search_search_results_search_utilities_ts --> file_src_components_lexeme_lexeme_header_lexeme_header_types_ts
   file_src_components_search_search_results_search_utilities_ts --> file_src_components_lexeme_lexeme_match_lexeme_match_types_ts
+  file_src_components_search_search_results_search_utilities_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts
   file_src_components_search_search_results_search_utilities_ts --> file_src_components_search_search_results_search_api_constants_ts
   file_src_components_search_search_results_search_utilities_ts --> file_src_components_search_search_results_search_types_ts
   file_src_components_search_search_results_search_utilities_ts --> file_src_graphql_generated_operations_ts
-  file_src_graphql_generated_validation_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_search_search_results_search_utilities_unit_test_ts --> file_src_components_search_search_results_search_utilities_ts
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_ts --> file_src_components_forms_inflection_tag_inflection_tag_constants_ts
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_ts --> file_src_components_forms_inflection_tag_inflection_tag_types_ts
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_ts --> file_src_hooks_forms_use_inflection_tag_use_inflection_tag_types_ts
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_types_ts --> file_src_components_forms_inflection_tag_inflection_tag_types_ts
+  file_src_hooks_forms_use_inflection_tag_use_inflection_tag_unit_test_ts --> file_src_hooks_forms_use_inflection_tag_use_inflection_tag_ts
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_ts --> file_src_components_forms_verb_forms_verb_forms_constants_ts
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_ts --> file_src_components_forms_verb_forms_verb_forms_types_ts
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_ts --> file_src_hooks_forms_use_verb_forms_use_verb_forms_types_ts
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_types_ts --> file_src_components_forms_verb_forms_verb_forms_types_ts
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_unit_test_ts --> file_src_components_forms_verb_forms_verb_forms_types_ts
+  file_src_hooks_forms_use_verb_forms_use_verb_forms_unit_test_ts --> file_src_hooks_forms_use_verb_forms_use_verb_forms_ts
+  file_src_hooks_history_use_entry_kind_use_entry_kind_ts --> file_src_hooks_history_use_entry_kind_use_entry_kind_types_ts
+  file_src_hooks_history_use_entry_kind_use_entry_kind_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_entry_kind_use_entry_kind_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_entry_kind_use_entry_kind_unit_test_ts --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_hooks_history_use_entry_kind_use_entry_kind_unit_test_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_history_card_use_history_card_ts --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_hooks_history_use_history_card_use_history_card_ts --> file_src_hooks_history_use_history_card_use_history_card_types_ts
+  file_src_hooks_history_use_history_card_use_history_card_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_history_card_use_history_card_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_history_card_use_history_card_unit_test_ts --> file_src_hooks_history_use_history_card_use_history_card_ts
+  file_src_hooks_history_use_history_card_use_history_card_unit_test_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_history_list_use_history_list_ts --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_hooks_history_use_history_list_use_history_list_ts --> file_src_hooks_history_use_history_list_use_history_list_types_ts
+  file_src_hooks_history_use_history_list_use_history_list_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_history_list_use_history_list_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_history_list_use_history_list_unit_test_ts --> file_src_hooks_history_use_history_list_use_history_list_ts
+  file_src_hooks_history_use_history_list_use_history_list_unit_test_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_ts --> file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_types_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_constants_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_unit_test_ts --> file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts --> file_src_hooks_history_use_lookup_history_hooks_use_history_store_hooks_use_history_storage_use_history_storage_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts --> file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_types_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_constants_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_unit_test_ts --> file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts
+  file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_unit_test_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_lookup_history_use_lookup_history_ts --> file_src_hooks_history_use_lookup_history_hooks_use_history_store_use_history_store_ts
+  file_src_hooks_history_use_lookup_history_use_lookup_history_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_constants_ts
+  file_src_hooks_history_use_lookup_history_use_lookup_history_unit_test_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_constants_ts
+  file_src_hooks_history_use_lookup_history_use_lookup_history_unit_test_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_ts
+  file_src_hooks_layout_use_masonry_key_use_masonry_key_ts --> file_src_hooks_layout_use_masonry_key_use_masonry_key_types_ts
+  file_src_hooks_layout_use_masonry_key_use_masonry_key_unit_test_ts --> file_src_hooks_layout_use_masonry_key_use_masonry_key_ts
+  file_src_hooks_lexeme_use_clipped_count_use_clipped_count_ts --> file_src_hooks_lexeme_use_clipped_count_use_clipped_count_types_ts
+  file_src_hooks_lexeme_use_clipped_count_use_clipped_count_unit_test_ts --> file_src_hooks_lexeme_use_clipped_count_use_clipped_count_ts
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_ts --> file_src_components_lexeme_lexeme_header_lexeme_header_constants_ts
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_ts --> file_src_components_lexeme_lexeme_header_lexeme_header_types_ts
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_ts --> file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_types_ts
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_types_ts --> file_src_components_lexeme_lexeme_header_lexeme_header_types_ts
+  file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_unit_test_ts --> file_src_hooks_lexeme_use_lexeme_header_use_lexeme_header_ts
+  file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_ts --> file_src_components_lexeme_lexeme_match_lexeme_match_types_ts
+  file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_ts --> file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_types_ts
+  file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_types_ts --> file_src_components_lexeme_lexeme_match_lexeme_match_types_ts
+  file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_unit_test_ts --> file_src_hooks_lexeme_use_lexeme_match_use_lexeme_match_ts
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_constants_ts
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_types_ts
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_ts --> file_src_hooks_lexeme_use_matched_forms_use_matched_forms_types_ts
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_types_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_types_ts
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_unit_test_ts --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_unit_test_ts --> file_src_components_lexeme_lexeme_matched_forms_lexeme_matched_forms_utilities_ts
+  file_src_hooks_lexeme_use_matched_forms_use_matched_forms_unit_test_ts --> file_src_hooks_lexeme_use_matched_forms_use_matched_forms_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_ts --> file_src_components_library_library_author_card_library_author_card_constants_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_ts --> file_src_components_library_library_author_card_library_author_card_types_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_ts --> file_src_hooks_library_use_library_author_card_use_library_author_card_types_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_types_ts --> file_src_components_library_library_author_card_library_author_card_types_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_unit_test_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_author_card_use_library_author_card_unit_test_ts --> file_src_hooks_library_use_library_author_card_use_library_author_card_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_ts --> file_src_hooks_library_use_library_grid_use_library_grid_types_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_ts --> file_src_hooks_library_use_library_group_use_library_group_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_unit_test_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_grid_use_library_grid_unit_test_ts --> file_src_hooks_library_use_library_grid_use_library_grid_ts
+  file_src_hooks_library_use_library_group_use_library_group_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_group_use_library_group_ts --> file_src_components_library_library_group_library_group_constants_ts
+  file_src_hooks_library_use_library_group_use_library_group_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_group_use_library_group_ts --> file_src_hooks_library_use_library_group_use_library_group_types_ts
+  file_src_hooks_library_use_library_group_use_library_group_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_group_use_library_group_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_group_use_library_group_unit_test_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_group_use_library_group_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_group_use_library_group_unit_test_ts --> file_src_hooks_library_use_library_group_use_library_group_ts
+  file_src_hooks_library_use_library_highlight_use_library_highlight_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_highlight_use_library_highlight_ts --> file_src_components_library_library_highlight_library_highlight_types_ts
+  file_src_hooks_library_use_library_highlight_use_library_highlight_ts --> file_src_hooks_library_use_library_highlight_use_library_highlight_types_ts
+  file_src_hooks_library_use_library_highlight_use_library_highlight_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_highlight_use_library_highlight_types_ts --> file_src_components_library_library_highlight_library_highlight_types_ts
+  file_src_hooks_library_use_library_highlight_use_library_highlight_unit_test_ts --> file_src_hooks_library_use_library_highlight_use_library_highlight_ts
+  file_src_hooks_library_use_library_pagination_use_library_pagination_ts --> file_src_hooks_library_use_library_pagination_use_library_pagination_types_ts
+  file_src_hooks_library_use_library_pagination_use_library_pagination_unit_test_ts --> file_src_hooks_library_use_library_pagination_use_library_pagination_ts
+  file_src_hooks_library_use_library_paging_use_library_paging_ts --> file_src_hooks_library_use_library_paging_use_library_paging_types_ts
+  file_src_hooks_library_use_library_paging_use_library_paging_unit_test_ts --> file_src_hooks_library_use_library_paging_use_library_paging_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_ts --> file_src_components_library_library_sort_library_sort_constants_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_ts --> file_src_components_library_library_sort_library_sort_types_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_ts --> file_src_hooks_library_use_library_sort_use_library_sort_types_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_types_ts --> file_src_components_library_library_sort_library_sort_types_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_sort_use_library_sort_unit_test_ts --> file_src_hooks_library_use_library_sort_use_library_sort_ts
+  file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_ts --> file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_types_ts
+  file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_unit_test_ts --> file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts --> file_src_components_library_library_text_tree_library_text_tree_api_constants_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts --> file_src_hooks_library_use_library_text_tree_hooks_use_title_numerals_use_title_numerals_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts --> file_src_hooks_library_use_library_text_tree_use_library_text_tree_types_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_types_ts --> file_src_components_library_library_text_tree_library_text_tree_types_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_unit_test_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_text_tree_use_library_text_tree_unit_test_ts --> file_src_hooks_library_use_library_text_tree_use_library_text_tree_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_ts --> file_src_components_library_library_toolbar_library_toolbar_constants_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_ts --> file_src_components_library_library_toolbar_library_toolbar_types_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_ts --> file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_types_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_types_ts --> file_src_components_library_library_toolbar_library_toolbar_types_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_unit_test_ts --> file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_ts --> file_src_components_library_library_grid_library_grid_api_constants_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_ts --> file_src_components_library_library_toolbar_library_toolbar_constants_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_ts --> file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_types_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_unit_test_ts --> file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_types_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts --> file_src_hooks_library_use_library_toolbar_hooks_use_filter_fields_use_filter_fields_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts --> file_src_hooks_library_use_library_toolbar_hooks_use_filter_query_use_filter_query_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts --> file_src_hooks_library_use_library_toolbar_use_library_toolbar_types_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_types_ts --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_types_ts --> file_src_components_library_library_sort_components_library_option_menu_library_option_menu_types_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_types_ts --> file_src_components_library_library_toolbar_library_toolbar_types_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_library_use_library_toolbar_use_library_toolbar_unit_test_ts --> file_src_hooks_library_use_library_toolbar_use_library_toolbar_ts
+  file_src_hooks_library_use_move_value_use_move_value_ts --> file_src_hooks_library_use_move_value_use_move_value_types_ts
+  file_src_hooks_library_use_move_value_use_move_value_unit_test_ts --> file_src_hooks_library_use_move_value_use_move_value_ts
+  file_src_hooks_reader_use_font_size_use_font_size_ts --> file_src_components_reader_font_size_control_font_size_control_constants_ts
+  file_src_hooks_reader_use_font_size_use_font_size_ts --> file_src_components_reader_font_size_control_font_size_control_types_ts
+  file_src_hooks_reader_use_font_size_use_font_size_ts --> file_src_hooks_reader_use_font_size_use_font_size_types_ts
+  file_src_hooks_reader_use_font_size_use_font_size_types_ts --> file_src_components_reader_font_size_control_font_size_control_types_ts
+  file_src_hooks_reader_use_font_size_use_font_size_unit_test_ts --> file_src_components_reader_font_size_control_font_size_control_constants_ts
+  file_src_hooks_reader_use_font_size_use_font_size_unit_test_ts --> file_src_hooks_reader_use_font_size_use_font_size_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_ts --> file_src_components_library_library_author_card_library_author_card_constants_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_ts --> file_src_components_reader_reader_header_reader_header_types_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_ts --> file_src_hooks_library_use_library_author_card_use_library_author_card_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_ts --> file_src_hooks_reader_use_reader_header_use_reader_header_types_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_types_ts --> file_src_components_reader_reader_header_reader_header_types_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_types_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_unit_test_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_header_use_reader_header_unit_test_ts --> file_src_hooks_reader_use_reader_header_use_reader_header_ts
+  file_src_hooks_reader_use_reader_hint_use_reader_hint_ts --> file_src_components_reader_reader_hint_reader_hint_constants_ts
+  file_src_hooks_reader_use_reader_hint_use_reader_hint_ts --> file_src_hooks_reader_use_reader_hint_use_reader_hint_types_ts
+  file_src_hooks_reader_use_reader_hint_use_reader_hint_unit_test_ts --> file_src_hooks_reader_use_reader_hint_use_reader_hint_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_ts --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_ts --> file_src_hooks_reader_use_reader_history_use_reader_history_types_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_ts --> file_src_hooks_reader_use_reader_lines_use_reader_lines_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_types_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_unit_test_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_unit_test_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_unit_test_ts --> file_src_hooks_reader_use_reader_history_use_reader_history_ts
+  file_src_hooks_reader_use_reader_history_use_reader_history_unit_test_ts --> file_src_hooks_reader_use_reader_history_use_reader_history_types_ts
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_ts --> file_src_hooks_reader_use_reader_lines_use_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_types_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_types_ts --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_unit_test_ts --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_hooks_reader_use_reader_lines_use_reader_lines_unit_test_ts --> file_src_hooks_reader_use_reader_lines_use_reader_lines_ts
+  file_src_hooks_reader_use_word_card_use_word_card_ts --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_hooks_reader_use_word_card_use_word_card_ts --> file_src_hooks_reader_use_word_card_use_word_card_types_ts
+  file_src_hooks_reader_use_word_card_use_word_card_types_ts --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_hooks_reader_use_word_card_use_word_card_unit_test_ts --> file_src_components_reader_word_card_word_card_types_ts
+  file_src_hooks_reader_use_word_card_use_word_card_unit_test_ts --> file_src_hooks_reader_use_word_card_use_word_card_ts
+  file_src_hooks_search_use_debounce_use_debounce_ts --> file_src_hooks_search_use_debounce_use_debounce_types_ts
+  file_src_hooks_search_use_debounce_use_debounce_unit_test_ts --> file_src_hooks_search_use_debounce_use_debounce_ts
   file_src_router_tsx --> file_src_routeTree_gen_ts
   file_src_routes___root_tsx --> file_src_components_layout_application_sidebar_application_sidebar_tsx
+  file_src_routes_history_integration_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_routes_history_integration_test_tsx --> file_src_router_tsx
+  file_src_routes_history_integration_test_tsx --> file_src_routes_history_tsx
+  file_src_routes_history_integration_test_tsx --> file_testing_lexico_api_ts
+  file_src_routes_history_tsx --> file_src_components_history_history_card_history_card_tsx
+  file_src_routes_history_tsx --> file_src_hooks_history_use_entry_kind_use_entry_kind_ts
+  file_src_routes_history_tsx --> file_src_hooks_history_use_history_list_use_history_list_ts
+  file_src_routes_history_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_ts
+  file_src_routes_history_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_types_ts
   file_src_routes_index_integration_test_tsx --> file_src_router_tsx
   file_src_routes_index_integration_test_tsx --> file_src_routes_index_tsx
-  file_src_routes_search_integration_test_tsx --> file_src_graphql_generated_mocks_ts
+  file_src_routes_library_integration_test_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_routes_library_integration_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_routes_library_integration_test_tsx --> file_src_router_tsx
+  file_src_routes_library_integration_test_tsx --> file_src_routes_library_tsx
+  file_src_routes_library_integration_test_tsx --> file_testing_lexico_api_ts
+  file_src_routes_library_tsx --> file_src_components_library_library_grid_library_grid_api_constants_ts
+  file_src_routes_library_tsx --> file_src_components_library_library_grid_library_grid_constants_ts
+  file_src_routes_library_tsx --> file_src_components_library_library_grid_library_grid_tsx
+  file_src_routes_library_tsx --> file_src_components_library_library_grid_library_grid_types_ts
+  file_src_routes_library_tsx --> file_src_components_library_library_no_results_library_no_results_tsx
+  file_src_routes_library_tsx --> file_src_components_library_library_pagination_library_pagination_tsx
+  file_src_routes_library_tsx --> file_src_components_library_library_past_end_library_past_end_tsx
+  file_src_routes_library_tsx --> file_src_components_library_library_sort_library_sort_types_ts
+  file_src_routes_library_tsx --> file_src_components_library_library_toolbar_library_toolbar_api_constants_ts
+  file_src_routes_library_tsx --> file_src_components_library_library_toolbar_library_toolbar_tsx
+  file_src_routes_library_tsx --> file_src_graphql_generated_operations_ts
+  file_src_routes_library_tsx --> file_src_hooks_library_use_library_pagination_use_library_pagination_ts
+  file_src_routes_search_integration_test_tsx --> file_src_graphql_generated_operations_ts
   file_src_routes_search_integration_test_tsx --> file_src_router_tsx
   file_src_routes_search_integration_test_tsx --> file_src_routes_search_tsx
+  file_src_routes_search_integration_test_tsx --> file_testing_lexico_api_ts
   file_src_routes_search_tsx --> file_src_components_lexeme_lexeme_forms_lexeme_forms_types_ts
   file_src_routes_search_tsx --> file_src_components_search_search_bar_search_bar_tsx
   file_src_routes_search_tsx --> file_src_components_search_search_landing_search_landing_tsx
   file_src_routes_search_tsx --> file_src_components_search_search_results_search_results_tsx
   file_src_routes_search_tsx --> file_src_components_search_search_results_search_constants_ts
   file_src_routes_search_tsx --> file_src_components_search_search_results_search_types_ts
+  file_src_routes_search_tsx --> file_src_hooks_history_use_lookup_history_use_lookup_history_ts
+  file_src_routes_texts__slug_integration_test_tsx --> file_src_graphql_generated_operations_ts
+  file_src_routes_texts__slug_integration_test_tsx --> file_src_router_tsx
+  file_src_routes_texts__slug_integration_test_tsx --> file_src_routes_texts__slug_tsx
+  file_src_routes_texts__slug_integration_test_tsx --> file_testing_lexico_api_ts
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_font_size_control_font_size_control_constants_ts
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_font_size_control_font_size_control_tsx
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_font_size_control_font_size_control_types_ts
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_header_reader_header_tsx
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_hint_reader_hint_tsx
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_history_reader_history_tsx
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_lines_reader_lines_api_constants_ts
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_lines_reader_lines_constants_ts
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_lines_reader_lines_tsx
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_lines_reader_lines_types_ts
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_lines_reader_lines_utilities_ts
+  file_src_routes_texts__slug_tsx --> file_src_components_reader_reader_navigation_reader_navigation_tsx
+  file_src_routes_texts__slug_tsx --> file_src_hooks_reader_use_font_size_use_font_size_ts
+  file_src_routes_texts__slug_tsx --> file_src_hooks_reader_use_reader_history_use_reader_history_ts
   file_src_routeTree_gen_ts --> file_src_router_tsx
   file_src_routeTree_gen_ts --> file_src_routes___root_tsx
+  file_src_routeTree_gen_ts --> file_src_routes_history_tsx
   file_src_routeTree_gen_ts --> file_src_routes_index_tsx
+  file_src_routeTree_gen_ts --> file_src_routes_library_tsx
   file_src_routeTree_gen_ts --> file_src_routes_search_tsx
+  file_src_routeTree_gen_ts --> file_src_routes_texts__slug_tsx
+  file_testing_lexico_api_ts --> file_src_components_search_search_results_search_api_constants_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

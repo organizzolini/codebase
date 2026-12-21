@@ -1,12 +1,59 @@
 import { describe, expect, it } from "vitest";
 
-import * as core from "./index";
+import * as index from "./index.js";
 
-describe("@codependix/core", () => {
-  it("exports the service module components", () => {
-    expect(Object.keys(core)).toStrictEqual([
-      "CodependixCoreModule",
-      "CodependixCoreService",
+describe("codependix-core index", () => {
+  it("exports every analysis package's runtime surface", () => {
+    expect(Object.keys(index).toSorted()).toStrictEqual([
+      "BOUNDARY_LEVEL_ORDER",
+      "BoundariesModule",
+      "BoundariesService",
+      "BoundaryCheckModule",
+      "BoundaryCheckService",
+      "BoundaryCyclesService",
+      "BoundaryFailureService",
+      "BoundaryGraphService",
+      "BoundarySelectorService",
+      "CYCLE_SEPARATOR",
+      "FileImportsWorkspaceGraphModule",
+      "FileImportsWorkspaceGraphService",
+      "GraphRunModule",
+      "GraphRunService",
+      "InvalidProjectGraphError",
+      "MODULE_GRAPH_AMBIENT_MINIMUM_MODULES",
+      "ModuleGraphModule",
+      "ModuleGraphService",
+      "NESTJS_PROJECT_IGNORED_MODULES",
+      "NESTJS_PROJECT_MODULE_FILE_SUFFIX",
+      "NESTJS_PROJECT_SYNTHETIC_IGNORED_MODULES",
+      "NESTJS_PROJECT_TAG",
+      "NeighborhoodModule",
+      "NeighborhoodService",
+      "NestjsModulesWorkspaceGraphModule",
+      "NestjsModulesWorkspaceGraphService",
+      "NestjsProjectModule",
+      "NestjsProjectService",
+      "PathQueryModule",
+      "PathQueryService",
+      "PythonImportGraphService",
+      "PythonImportParserService",
+      "PythonModule",
+      "PythonProjectService",
+      "PythonService",
+      "RunContextModule",
+      "RunContextService",
+      "RunModule",
+      "RunService",
+      "TypescriptImportGraphService",
+      "TypescriptModule",
+      "TypescriptProjectService",
+      "TypescriptService",
+      "WORKSPACE_SCOPE",
+      "WorkspaceGraphModule",
+      "WorkspaceGraphService",
+      "describeCycle",
+      "describeDisallowedEdge",
+      "describeForbiddenEdge",
     ]);
   });
 });

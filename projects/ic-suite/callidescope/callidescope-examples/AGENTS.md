@@ -30,8 +30,8 @@ project and that is what it demonstrates.
 The run is not confined to this package, though. A scoped run also traces every
 project its imports transitively reach, so this one covers five projects: the
 two it is named at — `projects/ic-suite/callidescope/callidescope-examples` and the nested
-`gated-leaf` — plus `projects/ic-suite/callidescope/callidescope-configuration`,
-`projects/ic-suite/codometer/codometer-configuration`, and `projects/common/observability`. See
+`gated-leaf` — plus `projects/ic-suite/callidescope/callidescope-input`,
+`projects/ic-suite/codometer/codometer-input`, and `projects/common/observability`. See
 [`dependency-closure`](examples/resolution/dependency-closure/README.md).
 
 ## Callidescope said X — open this example
@@ -40,8 +40,8 @@ two it is named at — `projects/ic-suite/callidescope/callidescope-examples` an
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `🚨 [DEPTH n > limit]` and every frame's summary differs                       | [`deep-stack`](examples/stacks/deep-stack/README.md)                                                                                                 | The layering is real. Question whether the stages are all needed; do not delete one layer at a time                                                                                        |
 | `🚨 [DEPTH n > limit]` and a run of frames all say the same thing              | [`forwarding-stack`](examples/stacks/forwarding-stack/README.md)                                                                                     | Layers that only pass arguments along. Collapse them                                                                                                                                       |
-| `depth ≥ n` rather than `depth n`                                              | [`computed-member`](examples/resolution/computed-member/README.md)                                                                                   | Something on the path could not be followed. The number is a floor, not a bug                                                                                                              |
-| `Unfollowable calls` above zero                                                | [`computed-member`](examples/resolution/computed-member/README.md), [`implementation-fan-out`](examples/resolution/implementation-fan-out/README.md) | A computed member name, or a structural expansion dropped for exceeding the implementation-candidate cap                                                                                   |
+| `depth ≥ n` rather than `depth n`                                              | [`computed-member`](examples/opaque/computed-member/README.md)                                                                                       | Something on the path could not be followed. The number is a floor, not a bug                                                                                                              |
+| `Unfollowable calls` above zero                                                | [`computed-member`](examples/opaque/computed-member/README.md), [`implementation-fan-out`](examples/opaque/implementation-fan-out/README.md)         | A computed member name, or a structural expansion dropped for exceeding the implementation-candidate cap                                                                                   |
 | `Stacks through recursion` above zero                                          | [`mutual-recursion`](examples/stacks/mutual-recursion/README.md)                                                                                     | A cycle, collapsed before depth was measured. The depth is a floor                                                                                                                         |
 | A stack headed `· orphan-root`                                                 | [`entry-points`](examples/roots/entry-points/README.md)                                                                                              | Nothing claimed the callable. Either dead code, or an entry-point rule your configuration is missing                                                                                       |
 | A stack headed `· declared`                                                    | [`declared-entry-points`](examples/roots/declared-entry-points/README.md)                                                                            | A project named that address in its own `callidescope.config.ts`. That is the surface it asked to be measured on                                                                           |
@@ -175,7 +175,7 @@ the gate that matters to tidy a fixture package.
 that finding belongs to. The three dependency packages the closure reaches all
 declare their own limits now; a finding that used to appear here —
 `ConfigurationService.loadConfiguration` at eight frames against the run's
-default six — is gone because `projects/ic-suite/codometer/codometer-configuration` declares eight,
+default six — is gone because `projects/ic-suite/codometer/codometer-input` declares eight,
 and that guide reads it as the outcome rather than as drift.
 
 **This package gates `reports`, not `depth`.** Adding `--check depth` to its
@@ -200,7 +200,7 @@ it.
 
 Numbers can also move with no edit here at all. The committed reports cover the
 three projects the closure reaches, so a change to
-`projects/ic-suite/callidescope/callidescope-configuration`, `projects/ic-suite/codometer/codometer-configuration`, or
+`projects/ic-suite/callidescope/callidescope-input`, `projects/ic-suite/codometer/codometer-input`, or
 `projects/common/observability` makes them stale. The `examples` target names those packages'
 sources in its `inputs`, so the staleness is caught rather than cached over, and
 the three steps above are the fix. Their READMEs are not named there: this run
@@ -209,7 +209,7 @@ measures those packages but publishes nothing into them.
 A root `configuration/*.config.ts` moves them too, which is less obvious. Two of
 those projects are in the closure only because this package's own
 `eslint.config.ts` and `codometer.config.ts` spread the root ones, which import
-`@codebase/observability/eslint` and `@codometer/configuration` — so removing an import
+`@codebase/observability/eslint` and `@codometer/input` — so removing an import
 there drops a whole project from the committed reports. That glob is in `inputs`
 for exactly that reason, and belongs there rather than in `shared-globals`.
 
@@ -220,10 +220,10 @@ about fixtures.
 
 ## Key files
 
-| File                                                                               | What it is                                                                                                                                          |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [README.md](README.md)                                                             | The human guide — how to read a stack, and how to act on each finding                                                                               |
-| [callidescope.workspace.config.ts](callidescope.workspace.config.ts)               | Why this package's limits differ from the workspace's                                                                                               |
-| [callidescope.config.ts](configuration/callidescope.config.ts)                     | What this package declares about itself — a complete project configuration, every field written out inline rather than spread from a shared default |
-| [../callidescope-cli/README.md](../callidescope-cli/README.md)                     | The behavior being demonstrated                                                                                                                     |
-| [../callidescope-configuration/README.md](../callidescope-configuration/README.md) | Every configuration field                                                                                                                           |
+| File                                                                 | What it is                                                                                                                                          |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [README.md](README.md)                                               | The human guide — how to read a stack, and how to act on each finding                                                                               |
+| [callidescope.workspace.config.ts](callidescope.workspace.config.ts) | Why this package's limits differ from the workspace's                                                                                               |
+| [callidescope.config.ts](configuration/callidescope.config.ts)       | What this package declares about itself — a complete project configuration, every field written out inline rather than spread from a shared default |
+| [../callidescope-cli/README.md](../callidescope-cli/README.md)       | The behavior being demonstrated                                                                                                                     |
+| [../callidescope-input/README.md](../callidescope-input/README.md)   | Every configuration field                                                                                                                           |

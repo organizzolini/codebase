@@ -1,0 +1,47 @@
+## 0.0.74 (2026-12-21)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.70
+- Updated coinagerie-output to 0.0.74
+- Updated coinagerie-input to 0.0.73
+
+## 0.0.73 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/pull/3371), [#3326](https://github.com/organizzolini/codebase/issues/3326))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.69
+- Updated coinagerie-output to 0.0.73
+- Updated coinagerie-input to 0.0.72
+
+## 0.0.72 (2026-12-17)
+
+### 🚀 Features
+
+- **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/pull/3195), [#3004](https://github.com/organizzolini/codebase/issues/3004))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.68
+- Updated coinagerie-output to 0.0.72
+- Updated coinagerie-input to 0.0.71
+
+## 0.0.71 (2026-12-16)
+
+### 💅 Refactors
+
+- ⚠️  **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains ([#3282](https://github.com/organizzolini/codebase/pull/3282), [#3234](https://github.com/organizzolini/codebase/issues/3234))
+- ⚠️  **ic-suite:** 💥 give every toolchain the same six packages ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+### ⚠️  Breaking Changes
+
+- **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains  ([#3282](https://github.com/organizzolini/codebase/pull/3282), [#3234](https://github.com/organizzolini/codebase/issues/3234))
+- **ic-suite:** 💥 give every toolchain the same six packages  ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-output to 0.0.71

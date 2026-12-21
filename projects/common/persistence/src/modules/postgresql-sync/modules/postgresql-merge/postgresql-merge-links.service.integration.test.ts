@@ -4,7 +4,7 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../../../../testing/fixture-persistence";
+} from "../../../../../testing/fixtures/fixture-persistence";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
@@ -15,7 +15,7 @@ import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgr
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
 import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresMergeResult } from "./postgresql-merge.types";
 

@@ -1,0 +1,300 @@
+## 0.0.44 (2026-12-21)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.131
+- Updated codometer-core to 0.0.135
+
+## 0.0.43 (2026-12-20)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.130
+- Updated codometer-core to 0.0.134
+
+## 0.0.42 (2026-12-17)
+
+### 🚀 Features
+
+- **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/pull/3195), [#3004](https://github.com/organizzolini/codebase/issues/3004))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.129
+- Updated codometer-core to 0.0.133
+
+## 0.0.41 (2026-12-16)
+
+### 💅 Refactors
+
+- ⚠️  **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains ([#3282](https://github.com/organizzolini/codebase/pull/3282), [#3234](https://github.com/organizzolini/codebase/issues/3234))
+- ⚠️  **ic-suite:** 💥 give every toolchain the same six packages ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+### ⚠️  Breaking Changes
+
+- **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains  ([#3282](https://github.com/organizzolini/codebase/pull/3282), [#3234](https://github.com/organizzolini/codebase/issues/3234))
+- **ic-suite:** 💥 give every toolchain the same six packages  ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-core to 0.0.132
+
+## 0.0.40 (2026-12-16)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.131
+
+## 0.0.39 (2026-12-16)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.130
+
+## 0.0.38 (2026-12-16)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.129
+
+## 0.0.37 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.128
+
+## 0.0.36 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.127
+
+## 0.0.35 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.126
+
+## 0.0.34 (2026-12-12)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.125
+
+## 0.0.33 (2026-12-12)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.124
+
+## 0.0.32 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.123
+
+## 0.0.31 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.122
+
+## 0.0.30 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.121
+
+## 0.0.29 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.120
+
+## 0.0.28 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.119
+
+## 0.0.27 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.118
+
+## 0.0.26 (2026-12-06)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.117
+
+## 0.0.25 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.116
+
+## 0.0.24 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.115
+
+## 0.0.23 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.114
+
+## 0.0.22 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.113
+
+## 0.0.21 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.112
+
+## 0.0.20 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.111
+
+## 0.0.19 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.110
+
+## 0.0.18 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.109
+
+## 0.0.17 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.108
+
+## 0.0.16 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.107
+
+## 0.0.15 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.106
+
+## 0.0.14 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.105
+
+## 0.0.13 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.104
+
+## 0.0.12 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.103
+
+## 0.0.11 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.102
+
+## 0.0.10 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.101
+
+## 0.0.9 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.100
+
+## 0.0.8 (2026-11-28)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.99
+
+## 0.0.7 (2026-11-26)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.98
+
+## 0.0.6 (2026-11-26)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.97
+
+## 0.0.5 (2026-11-25)
+
+### 🚀 Features
+
+- **integration,documentation,callidescope:** ✨ reorganize agent skills and cap description length ([#2595](https://github.com/organizzolini/codebase/pull/2595), [#2562](https://github.com/organizzolini/codebase/issues/2562))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.96
+
+## 0.0.4 (2026-11-25)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.95
+
+## 0.0.3 (2026-11-23)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.94
+
+## 0.0.2 (2026-11-23)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.93
+
+## 0.0.1 (2026-11-23)
+
+### 🚀 Features
+
+- **codometer,configuration,integration:** ✨ add a Codometer Limit job that needs no build ([#2473](https://github.com/organizzolini/codebase/pull/2473), [#2472](https://github.com/organizzolini/codebase/issues/2472))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.92

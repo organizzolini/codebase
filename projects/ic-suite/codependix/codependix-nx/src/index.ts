@@ -4,8 +4,6 @@ import path from "node:path";
 import { logger } from "@nx/devkit";
 
 import { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
-import { resolveToolInputs } from "./modules/plugin/plugin-inputs.utilities";
-import { resolveTsconfigInputs } from "./modules/plugin/plugin-tsconfig.utilities";
 import { PROJECT_CONFIGURATION_GLOB } from "./modules/plugin/plugin.constants";
 
 import type {
@@ -18,10 +16,7 @@ export { MainModule } from "./codependix-nx.module";
 export { GateModule } from "./modules/gate/gate.module";
 export { GateService } from "./modules/gate/gate.service";
 export type { GateOptions, GateSelection } from "./modules/gate/gate.types";
-export {
-  resolveGateService,
-  resolvePluginService,
-} from "./modules/plugin/plugin-context.utilities";
+export { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
 export {
   CODEPENDIX_NX_PLUGIN_NAME,
   DEFAULT_GATE_TARGET_NAME,
@@ -40,15 +35,9 @@ const createNodes: CreateNodes = [
   ): Promise<CreateNodesResultArray> => {
     const pluginService = await resolvePluginService();
     const targetsByProjectRoot = pluginService.inferTargets({
+      logger,
       options,
       projectConfigurationFiles,
-      toolInputs: [
-        ...resolveToolInputs({ logger, workspaceRoot: context.workspaceRoot }),
-        ...resolveTsconfigInputs({
-          logger,
-          workspaceRoot: context.workspaceRoot,
-        }),
-      ],
       workspaceRoot: context.workspaceRoot,
     });
 

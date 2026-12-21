@@ -9,13 +9,13 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ConventionalConfigIoService } from "./conventional-config-io.service";
-import { ConventionalConfigValidatorsService } from "./conventional-config-validators.service";
 import {
   SYNC_CONVENTIONAL_CONFIG_ISSUE_TEMPLATE_FILES,
   SYNC_CONVENTIONAL_CONFIG_MARKDOWN_FILES,
 } from "./conventional-config.constants";
 import { ConventionalConfigService } from "./conventional-config.service";
+import { ConventionalConfigIoService } from "./modules/conventional-config-io/conventional-config-io.service";
+import { ConventionalConfigValidatorsService } from "./modules/conventional-config-validators/conventional-config-validators.service";
 
 import type {
   ConventionalConfig,

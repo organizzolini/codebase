@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { Network } from "../../../../../testing/fixtures/graphs/generated/network.entities";
 import { Station } from "../../../../../testing/fixtures/graphs/generated/station.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
-import { withGeneratedEdges } from "../render-entities/render-entities-generated.utilities";
+import { withGeneratedEdges } from "../render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 import { GraphLabel } from "../render-entities/render-entities.utilities";
 import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 

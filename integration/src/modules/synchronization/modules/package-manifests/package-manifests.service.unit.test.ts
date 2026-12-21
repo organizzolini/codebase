@@ -74,7 +74,7 @@ describe(PackageManifestsService, () => {
 
   describe("deriveMetadata", () => {
     it("derives expected metadata for a project", () => {
-      const projectPath = "projects/ic-suite/conformetry/conformetry-core";
+      const projectPath = "projects/ic-suite/conformetry/conformetry-interface";
       const derived = service.deriveMetadata({
         projectPath,
         rootManifest: mockRootManifest,
@@ -238,9 +238,9 @@ describe(PackageManifestsService, () => {
 
       const summary = service.checkAll(workspaceRoot);
 
-      expect(summary.checkedCount).toBe(37);
+      expect(summary.checkedCount).toBe(30);
       expect(summary.isSynchronized).toBe(true);
-      expect(summary.succeededProjects).toHaveLength(37);
+      expect(summary.succeededProjects).toHaveLength(30);
       expect(summary.failedProjects).toHaveLength(0);
     });
   });
@@ -282,7 +282,7 @@ describe(PackageManifestsService, () => {
   });
 
   describe("writeAll", () => {
-    it("writes metadata across all 37 packages", () => {
+    it("writes metadata across all 30 packages", () => {
       fileContents.set(rootManifestPath, JSON.stringify(mockRootManifest));
 
       for (const projectPath of PUBLISHABLE_PACKAGE_PROJECTS) {
@@ -302,7 +302,7 @@ describe(PackageManifestsService, () => {
 
       service.writeAll(workspaceRoot);
 
-      expect(writeFileSync).toHaveBeenCalledTimes(37);
+      expect(writeFileSync).toHaveBeenCalledTimes(30);
     });
   });
 });

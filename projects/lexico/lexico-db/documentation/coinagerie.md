@@ -7,7 +7,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **archaic**: Era value for the earliest period of Latin, one of the author era enum values.
 - **conjunction**: Part-of-speech value for conjunctions, stored in the lexemes part_of_speech enum with the other word classes.
 - **csel**: Collection value for the Corpus Scriptorum Ecclesiasticorum Latinorum editions, one of the text collection enum values.
-- **db**: The database half of the lexico project's name: the `lexico-db` project that owns the entities, data source and migrations.
 - **degree**: Comparison degree value, comparative, positive, or superlative, stored in the forms and inflections degree enums.
 - **deletable**: Name of the PostgresqlDeletableEntity base class from @codebase/persistence, which gives every entity soft-delete columns.
 - **dictionary**: The src/modules/dictionary module, whose child modules hold the Word, Lexeme, Form, Inflection, and Translation entity classes.

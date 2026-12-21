@@ -3,12 +3,11 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
 /**
  * What caelundas is held to, measured rather than assumed.
  *
- * Sixteen frames down `CaelundasCommand.run`, the astronomical-event
- * detection pipeline this application exists to run. Twelve is the widest
- * callable: `TwilightsDetectorService.buildTwilightTransitionEvents` checks
- * and builds one event per twilight boundary — astronomical, nautical, and
- * civil dawn and dusk — so its width is that fixed set of six boundaries
- * rather than a budget to hold down.
+ * Sixteen frames down `DetectEventsCommand.run`, the astronomical-event
+ * detection pipeline this application exists to run. Eight is the widest
+ * callable: `AnnualSolarCycleEventsService.getSpringEvents` and the rest of
+ * the eight-callee set each name the steps of one fixed sequence, so a
+ * ninth callee is a callable to split into named steps.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack at the limit passes, so
@@ -21,7 +20,7 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 12,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 16,
   },
 };

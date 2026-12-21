@@ -7,7 +7,6 @@ import { LoggerService } from "@codebase/observability";
 import { PromptService } from "../prompt/prompt.service";
 import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { invokeThread } from "../research-graph/research-graph.utilities";
 
 import {
   GENERATE_DOCUMENT_NODE,
@@ -93,11 +92,13 @@ export class ReferenceDocumentService {
       .addEdge(SEARCH_SOURCES_NODE, GENERATE_DOCUMENT_NODE)
       .addEdge(GENERATE_DOCUMENT_NODE, END)
       .compile({ checkpointer });
-    const { document, tokenUsage } = await invokeThread(threadId, async () =>
-      graph.invoke(
-        { subject, subjectId, subjectType, threadId },
-        configuration,
-      ),
+    const { document, tokenUsage } = await this.researchGraph.invokeThread(
+      threadId,
+      async () =>
+        graph.invoke(
+          { subject, subjectId, subjectType, threadId },
+          configuration,
+        ),
     );
 
     return { document, threadId, tokenUsage };

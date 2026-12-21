@@ -3,7 +3,7 @@ import "reflect-metadata";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { MalformedGlossaryError } from "@coinagerie/core";
+import { MalformedGlossaryError } from "@coinagerie/interface";
 import {
   afterEach,
   beforeAll,
@@ -23,7 +23,7 @@ import { MarkdownModule } from "../markdown/markdown.module";
 
 import { DeliveryService } from "./delivery.service";
 
-import type { ResolvedCoinagerieOutput } from "@coinagerie/configuration";
+import type { DeliveryDestination } from "./delivery.types";
 
 const START = "<!-- coinagerie:start -->";
 const END = "<!-- coinagerie:end -->";
@@ -45,7 +45,7 @@ describe(DeliveryService, () => {
   function markdown(
     relativePath: string,
     description?: string,
-  ): ResolvedCoinagerieOutput {
+  ): DeliveryDestination {
     return {
       description,
       path: path.join(directory, relativePath),
@@ -53,7 +53,7 @@ describe(DeliveryService, () => {
     };
   }
 
-  function json(relativePath: string): ResolvedCoinagerieOutput {
+  function json(relativePath: string): DeliveryDestination {
     return { path: path.join(directory, relativePath), type: "json" };
   }
 

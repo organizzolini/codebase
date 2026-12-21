@@ -52,7 +52,6 @@ export class PluginService {
       inputs: [LIMIT_INPUT, ...pluginOptions.inputs],
       options: {
         check: "limits",
-        command: pluginOptions.command,
         config: pluginOptions.projectConfigurationPath,
       },
       outputs: [],
@@ -81,7 +80,6 @@ export class PluginService {
         ...pluginOptions.inputs,
       ],
       options: {
-        command: pluginOptions.command,
         config: pluginOptions.projectConfigurationPath,
         outputJson: true,
       },

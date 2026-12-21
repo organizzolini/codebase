@@ -16,7 +16,6 @@ import { LoggerService } from "@codebase/observability";
 
 import { NumeralsService } from "../../../numerals/numerals.service";
 
-import { LiteratureWordLinkingService } from "./literature-word-linking.service";
 import {
   authorIdToName,
   DEFAULT_LINE_CHUNK_SIZE,
@@ -28,9 +27,10 @@ import {
   TOKEN_SEGMENT_PATTERN,
   WORD_TOKEN_PATTERN,
 } from "./literature.constants";
-import { LiteratureAttributesService } from "./modules/attributes/literature-attributes.service";
-import { LiteratureLibraryScanService } from "./modules/text-ingestion/literature-library-scan.service";
-import { LiteratureTextIngestionService } from "./modules/text-ingestion/literature-text-ingestion.service";
+import { LiteratureAttributesService } from "./modules/literature-attributes/literature-attributes.service";
+import { LiteratureLibraryScanService } from "./modules/literature-text-ingestion/literature-library-scan.service";
+import { LiteratureTextIngestionService } from "./modules/literature-text-ingestion/literature-text-ingestion.service";
+import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 
 import type {
   IngestTextArguments,

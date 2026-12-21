@@ -97,7 +97,7 @@ A perfective event is an instant: a boundary that starts or ends something, or
 a point inside it. A progressive event is the span between a start boundary and
 an end boundary. It classifies as `Temporality / Progressive`, and an instant as
 `Temporality / Perfective`. A progressive event is filed under one unit tag directly beneath `Progressive`, the
-largest unit its length reaches (see `DURATION_UNITS` in `tags/tag-dimensions.constants.ts`):
+largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constants.ts` in `calendar-events/modules/tag-paths/`):
 `Minutes` from 1 minute (a shorter span too), `Hours` from 60 minutes, `Days` from 24 hours,
 `Weeks` from 7 days, `Months` from 30 days, `Years` from 365 days,
 `Decades` from 3,650 days and `Centuries` from 36,500 days; an instant carries none.
@@ -128,17 +128,22 @@ largest unit its length reaches (see `DURATION_UNITS` in `tags/tag-dimensions.co
 
 #### Which instants are stored
 
-Every instant is stored, including the ones a span starts or ends on: forming and
+Every instant is stored. An instant a span of its family starts or ends on is
+tagged `Temporality / Perfective / Boundary`, as is every station: forming and
 dissolving, the moon phases, rise and set, the ingresses, eclipse beginning and
-ending, the points of the year, the twilight boundaries and the stations. Each is
-tagged as what it is, so a view can keep the spans, the instants, or both; a
-station is filed under `Planetary / Direction / Station` as `Retrograde` or
-`Prograde`.
+ending, the points of the year, the twilight boundaries and the stations. The
+spans show those periods, so the built-in views leave the tag out, and All Events
+keeps every instant. Exact aspects, eclipse maxima, sunrise and sunset, and the
+other instants no span replaces stay visible. A station is filed under
+`Planetary / Direction / Station` as `Retrograde` or `Prograde`, beside the
+`Boundary` tag.
 
 The run writes as it goes: each local day's perfective events are stored as the
-day is detected, then the progressive events in chunks of 100, and the read model
-is refreshed once at the end. A run that fails part way keeps what it wrote, and a
-re-run updates those rows in place.
+day is detected, then the progressive events in chunks of 100. The boundary
+moments are then stored again with the tag, and the read model is refreshed once
+at the end. A run that fails part way keeps what it wrote, and a re-run updates
+those rows in place, so a re-run is also how existing rows gain the tag. Nothing is
+deleted.
 
 Mars has no greatest elongation, because it reaches 180° from the Sun. Its
 apparition runs from its rise in the morning sky, widening from the Sun to
@@ -345,7 +350,7 @@ An event's tags live in two more tables rather than a column:
 
 The upsert classifies each event's raw tags into paths of the tree, inserting
 any node that is missing, and replaces the event's links, so a re-run that
-drops a tag drops its link. A static map in `src/modules/tags/` turns each raw
+drops a tag drops its link. A static map in `src/modules/calendar-events/modules/tag-paths/` turns each raw
 tag into one or more paths, implied tags included, and a raw tag the map does
 not know falls back to a root of its own. The roots follow the modules of
 this project, about ten of them at most, since every filter, group and sort menu opens
@@ -361,7 +366,7 @@ Cardinal` and `Sign / Polarity / Positive` side by side:
 | `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer` and `Polarity`, holding `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                        |
 | `Aspect`      | `Simple` (`Major`, `Minor` and `Specialty`) and `Compound` (`Triple`, `Quadruple`, `Quintuple`, `Sextuple` and `Stellium`) aspects by name, with their `Nature`, `Harmonic` (`Harmonic 1` to `Harmonic 12`) and `Phase` (`Exact`, the only phase stored); a compound pattern's `Focal Body` sits under `Compound`             |
 | `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                     |
-| `Planetary`   | `Direction` (`Retrograde` and `Prograde`), `Synodic` (`Mercurian`, `Venusian` and `Martian`) and `Synodic Stage`, a node for each of `Mercury`, `Venus` and `Mars` holding that planet's own stages (`Widening`, `Closing` and so on, one tag a planet, so planets share stage names)                                         |
+| `Planetary`   | `Direction` (`Retrograde` and `Prograde`), `Synodic` (`Mercurian`, `Venusian` and `Martian` cycle markers alongside the shared stages `Conjunction`, `Rise and set`, `Visibility`, `Widening`, `Elongation`, `Brightest`, `Opposition` and `Closing`, with each distinct phase beneath its shared stage)                      |
 | `Daily`       | The `Solar` and `Lunar` cycles of a day, each with its `Rise`, `Set`, `Zenith` and `Nadir` (and the Moon's `Moon Up` and `Moon Down` spans), its `Twilight` events and spans, and its `Daylight` and `Night` (under `Solar`)                                                                                                  |
 | `Yearly`      | The turning points of the Sun's year (`Quarters`, holding the solstices and equinoxes, the `Eighths`, hexadecans, `Helios`, holding the apsides and their spans, and the sixteen `Interval`s) and its `Season`                                                                                                                |
 | `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                   |
@@ -374,8 +379,8 @@ Conjunction`, and a focal body as `Sun Focal`, so no event carries one name
 twice.
 
 Each node also has an optional `note`, a sentence saying what it means, and
-an `icon`, the slug of a lucide icon, both from `tags/modules/tag-metadata/tag-metadata.constants.ts`,
-and a `rank`, its place among its siblings from `tags/modules/tag-metadata/tag-metadata-rank.constants.ts`
+an `icon`, the slug of a lucide icon, both from `calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts`,
+and a `rank`, its place among its siblings from `calendar-events/modules/tag-paths/tag-rank.constants.ts`
 (0 when unlisted, sorted first by name). All three are written when a node is
 first created.
 
@@ -424,7 +429,7 @@ metric's expression tree from the database as a small Mermaid subgraph, grouped 
 Markdown file, with a table of the expressions in infix form. Run it through
 `nx run caelundas-db:metric-expressions` (add `:check` to compare without writing), which
 writes
-[`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/metric-expressions.md).
+[`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/diagrams/metric-expressions.md).
 
 ## Skyfield
 
@@ -475,22 +480,17 @@ Measured against a local Postgres 18 with the Job's limits (`--memory 1536m --cp
 
 ```text
 src/
-├── main.ts                  # CommandFactory bootstrap
-├── constants.ts             # Environment schema (Zod)
+├── caelundas-cli.main.ts    # CommandFactory bootstrap
+├── caelundas-cli.constants.ts # Environment schema (Zod)
 └── modules/
-    ├── caelundas/           # Root command — the pipeline
-    ├── input/               # Coordinate and date validation, timezone lookup
-    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena;
-    │                        #   child modules include datetime/, math/, ephemeris-download/
-    ├── perfective/          # Exact-moment detection across every event service;
-    │                        #   child modules: eclipses/, phases/, retrogrades/, ingresses/,
-    │                        #   twilights/, daily-cycles/, annual-solar-cycle/, monthly-lunar-cycle/
-    ├── aspects/             # Aspect detection; child modules per aspect family, plus stellium/
-    ├── progressive/         # Spans derived from those moments
+    ├── input/               # Environment parsing
+    ├── boundary-search/     # Walks to the minute a state starts or stops holding
+    ├── perfective/          # Exact-moment detection: aspects/, orbital-events/, observational families, calendar/, datetime/
+    ├── progressive-utilities/
+    ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena, math/
+    ├── ephemeris-download/  # Downloads the Swiss Ephemeris data files
     ├── skyfield/            # Stars and constellation figures for the web's skyfield
-    ├── calendar-events/     # Upserting stored calendar events
-    ├── tags/                # Resolving raw tag strings to nodes of the tag tree
-    └── calendar/            # Building the instant events detectors report
+    └── calendar-events/     # Upserting stored calendar events; child modules detect-events/, facts/, refresh-metrics/, tag-paths/, tags/
 ```
 
 ## Start

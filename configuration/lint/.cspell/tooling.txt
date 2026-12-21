@@ -1,6 +1,7 @@
 addopts
 archi
 asdict
+asyncUtilTimeout
 automerge
 bandit
 bento
@@ -106,6 +107,7 @@ joor
 jsts
 jupyter
 jupyterlab
+katex
 keycap
 keyid
 keyof

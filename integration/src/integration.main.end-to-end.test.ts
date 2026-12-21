@@ -35,6 +35,7 @@ const COMMAND_NAMES = [
   "skill-descriptions",
   "skill-exclusions",
   "synchronization",
+  "verify-codeql",
   "verify-task-database",
   "vscode-extensions",
 ];

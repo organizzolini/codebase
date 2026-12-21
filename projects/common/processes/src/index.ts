@@ -7,13 +7,6 @@ export type {
   ExecutionOutput,
   ExecutionResult,
 } from "./modules/execution/execution.types";
-export {
-  commandLine,
-  describeError,
-  requireSuccess,
-  requireVariable,
-  stderrOf,
-} from "./modules/execution/execution.utilities";
 // 📤 Exports
 export { GitModule } from "./modules/git/git.module";
 export { GitService } from "./modules/git/git.service";

@@ -7,8 +7,9 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@codometer/configuration": "workspace:*",
-    "@codometer/measurement": "workspace:*",
+    "@codometer/core": "workspace:*",
+    "@codometer/input": "workspace:*",
+    "@codometer/interface": "workspace:*",
     "@codometer/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
@@ -23,7 +24,6 @@
   "devDependencies": {
     "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
-    "@codometer/core": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
@@ -39,8 +39,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
@@ -83,5 +83,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.127"
+  "version": "0.0.137"
 }

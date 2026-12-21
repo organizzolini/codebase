@@ -1,13 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { BoundaryOutcomeReportService } from "@codependix/boundaries";
-import { CODEPENDIX_GRAPH_TYPES } from "@codependix/configuration";
+import { CODEPENDIX_GRAPH_TYPES } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { AnchorsService } from "../anchors/anchors.service";
-import { JSON_INDENTATION } from "../delivery/delivery.constants";
-import { MARKDOWN_SECTION_INTRO_LINE } from "../graph-run/graph-run.constants";
+import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
+import {
+  JSON_INDENTATION,
+  MARKDOWN_SECTION_INTRO_LINE,
+} from "../delivery/delivery.constants";
 
 import {
   BOUNDARIES_KEY,
@@ -154,7 +156,7 @@ export class CombinedOutputService {
    * Produces the console print and any JSON or Markdown files a run asked for, even when no
    * graph type is active.
    */
-  run(args: CombinedOutputRunArguments): void {
+  writeCombined(args: CombinedOutputRunArguments): void {
     this.printConsole(args);
 
     if (args.jsonOutputPath !== undefined) {

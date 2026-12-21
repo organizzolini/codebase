@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { MetricUnit } from "@codometer/core";
+import type { MetricUnit } from "@codometer/interface";
 
 /**
  * Formats the counts, byte sizes, and deltas a codometer report shows.

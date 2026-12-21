@@ -1,12 +1,19 @@
 import { existsSync } from "node:fs";
 
-import { CallidescopeService } from "@callidescope/cli";
-import { ConfigurationService } from "@callidescope/configuration";
+import {
+  AddressService,
+  CallidescopeService,
+  FileFilterService,
+  RunService,
+} from "@callidescope/core";
+import { ConfigurationService } from "@callidescope/input";
+import { ConfigurationFileNotFoundError } from "@callidescope/interface";
 import {
   MarkdownReportService,
+  OutputJsonService,
   ProjectReportsService,
+  WriteDestinationsService,
 } from "@callidescope/output";
-import { FileFilterService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,19 +21,18 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
-import { RunConfigurationService } from "../run-configuration/run-configuration.service";
-import { VerdictService } from "../verdict/verdict.service";
 
+import { VerdictService } from "./modules/verdict/verdict.service";
 import { EMPTY_TRACE_REPORT } from "./plugin.constants";
 import { PluginService } from "./plugin.service";
 
 import type { ResolvedTraceScope } from "./plugin.types";
-import type { TraceOutcome } from "@callidescope/cli";
+import type { TraceOutcome } from "@callidescope/core";
 import type {
   ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type {
   CallGraphResult,
   CallGraphSummary,
@@ -34,8 +40,9 @@ import type {
   ProjectReport,
   ReactResult,
   WideCallableFinding,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { ProjectGraph } from "@nx/devkit";
 
 /** The workspace configuration every run must name. */
@@ -89,6 +96,7 @@ describe(PluginService, () => {
   let projectReportsService: ReturnType<
     typeof createMock<ProjectReportsService>
   >;
+  let logger: BuiltTestingModule<unknown>["logger"];
   let projectsService: ProjectsService;
   let service: PluginService;
 
@@ -100,7 +108,7 @@ describe(PluginService, () => {
     projectReportsService = createMock<ProjectReportsService>();
     projectsService = new ProjectsService();
 
-    ({ instance: service } = await buildTestingModule(PluginService, {
+    const built = await buildTestingModule(PluginService, {
       providers: [
         { provide: CallidescopeService, useValue: callidescopeService },
         { provide: ConfigurationService, useValue: configurationService },
@@ -112,12 +120,23 @@ describe(PluginService, () => {
         // The real one, over the mocked `ConfigurationService` beside it: what
         // configuration a run resolves is the thing several cases below pin,
         // and a stub of it would pin the stub instead.
-        RunConfigurationService,
+        RunService,
+        { provide: AddressService, useValue: createMock<AddressService>() },
+        {
+          provide: OutputJsonService,
+          useValue: createMock<OutputJsonService>(),
+        },
+        {
+          provide: WriteDestinationsService,
+          useValue: createMock<WriteDestinationsService>(),
+        },
         // The real one, over the mocked `ProjectReportsService`: the verdicts
         // below are its output, and a stub of it would pin the stub instead.
         VerdictService,
       ],
-    }));
+    });
+
+    ({ instance: service, logger } = built);
   });
 
   beforeEach(() => {
@@ -186,17 +205,20 @@ describe(PluginService, () => {
 
     const { instance } = await buildTestingModule(PluginService, {
       mocks: [
+        AddressService,
         CallidescopeService,
         ConfigurationService,
         FileFilterService,
         MarkdownReportService,
+        OutputJsonService,
         ProjectReportsService,
         ProjectsService,
+        WriteDestinationsService,
       ],
       providers: [
         OptionsService,
         // The real one, over the mocked `ConfigurationService` beside it.
-        RunConfigurationService,
+        RunService,
         // The real one, over the mocked `ProjectReportsService` beside it.
         VerdictService,
       ],
@@ -531,8 +553,44 @@ describe(PluginService, () => {
           projectConfigurationFiles: ["packages/alpha/project.json"],
           workspaceRoot: "/workspace",
         }),
-      ).rejects.toThrow("elsewhere.config.ts");
+      ).rejects.toThrow(
+        `The nx.json registration sets projectConfigurationPath to "elsewhere.config.ts", but ${CONFIGURATION_PATH} sets "${PROJECT_CONFIGURATION_PATH}". Both must name the same path.`,
+      );
     });
+
+    it.each([
+      ["projectConfigurationPath", { projectConfigurationPath: undefined }],
+      ["projectTsconfigPath", { projectTsconfigPath: undefined }],
+    ])(
+      "says none when the workspace configuration declares no %s",
+      async (_setting, declaration) => {
+        expect.hasAssertions();
+
+        configurationService.loadConfigurationFile.mockResolvedValueOnce({
+          authored: {},
+          configuration: createMock<ResolvedCallidescopeConfiguration>({
+            exclude: [],
+            excludeFrom: [],
+            projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+            projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+            ...declaration,
+          }),
+          path: "/workspace/callidescope.config.ts",
+        });
+
+        await expect(
+          service.inferTargets({
+            options: {
+              configurationPath: CONFIGURATION_PATH,
+              projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+              projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+            },
+            projectConfigurationFiles: ["packages/alpha/project.json"],
+            workspaceRoot: "/workspace",
+          }),
+        ).rejects.toThrow(`${CONFIGURATION_PATH} sets none.`);
+      },
+    );
 
     it("looks for each project's tsconfig at the registered path, and nowhere else", async () => {
       expect.hasAssertions();
@@ -568,7 +626,9 @@ describe(PluginService, () => {
           projectConfigurationFiles: ["packages/alpha/project.json"],
           workspaceRoot: "/workspace",
         }),
-      ).rejects.toThrow("projectTsconfigPath");
+      ).rejects.toThrow(
+        `The nx.json registration sets projectTsconfigPath to "tsconfig.json", but ${CONFIGURATION_PATH} sets "${PROJECT_TSCONFIG_PATH}". Both must name the same path.`,
+      );
     });
   });
 
@@ -698,6 +758,24 @@ describe(PluginService, () => {
       });
       markdownReportService.renderRun.mockReturnValue("# Report");
     }
+
+    it("reports a missing configuration file as a failed trace, tracing nothing", async () => {
+      expect.hasAssertions();
+
+      const error = new ConfigurationFileNotFoundError("/workspace/missing.ts");
+
+      configurationService.loadConfigurationFile.mockRejectedValue(error);
+
+      await expect(
+        service.runTrace({
+          configurationPath: "missing.ts",
+          directories: ["packages/alpha"],
+          judgedProjectNames: ["packages/alpha"],
+          workspaceRoot: "/workspace",
+        }),
+      ).resolves.toStrictEqual({ ok: false, report: error.message });
+      expect(callidescopeService.trace).not.toHaveBeenCalled();
+    });
 
     it("traces the directories it was given and renders the report", async () => {
       expect.hasAssertions();
@@ -878,6 +956,24 @@ describe(PluginService, () => {
       markdownReportService.renderFindings.mockReturnValue("## Findings");
     }
 
+    it("reports a missing configuration file as a failed gate, tracing nothing", async () => {
+      expect.hasAssertions();
+
+      const error = new ConfigurationFileNotFoundError("/workspace/missing.ts");
+
+      configurationService.loadConfigurationFile.mockRejectedValue(error);
+
+      await expect(
+        service.runGate({
+          configurationPath: "missing.ts",
+          directories: ["packages/alpha"],
+          judgedProjectNames: ["packages/alpha"],
+          workspaceRoot: "/workspace",
+        }),
+      ).resolves.toStrictEqual({ ok: false, report: error.message });
+      expect(callidescopeService.trace).not.toHaveBeenCalled();
+    });
+
     it("passes a workspace with nothing over a limit", async () => {
       expect.hasAssertions();
 
@@ -891,6 +987,33 @@ describe(PluginService, () => {
           workspaceRoot: "/workspace",
         }),
       ).resolves.toMatchObject({ ok: true });
+    });
+
+    it("logs the workspace it traces and what the analysis found", async () => {
+      expect.hasAssertions();
+
+      stubGate();
+
+      await service.runGate({
+        configurationPath: CONFIGURATION_PATH,
+        directories: ["packages/alpha"],
+        judgedProjectNames: ["packages/alpha"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(logger.info).toHaveBeenNthCalledWith(
+        1,
+        "🔬 Tracing a workspace",
+        undefined,
+        { workspaceRoot: "/workspace" },
+      );
+      expect(logger.info.mock.calls[1]?.slice(0, 2)).toStrictEqual([
+        "🔬 Finished an analysis",
+        undefined,
+      ]);
+      expect(logger.info.mock.calls[1]?.[2]).toHaveProperty(
+        "maximumDepthTraced",
+      );
     });
 
     it("fails on a stack that ran deeper than the project allows", async () => {
@@ -1224,6 +1347,42 @@ describe(PluginService, () => {
         false,
         false,
       ]);
+    });
+
+    it("answers every task with the refusal when the configuration file is missing", async () => {
+      expect.hasAssertions();
+
+      configurationService.loadConfigurationFile.mockRejectedValue(
+        new ConfigurationFileNotFoundError("/workspace/missing.ts"),
+      );
+
+      const results = await service.runGateBatch({
+        configurationPath: "missing.ts",
+        tasks: [
+          {
+            directories: ["packages/alpha"],
+            id: "alpha:gate",
+            judgedProjectNames: ["packages/alpha"],
+          },
+          {
+            directories: ["packages/beta"],
+            id: "beta:gate",
+            judgedProjectNames: ["packages/beta"],
+          },
+        ],
+        workspaceRoot: "/workspace",
+      });
+      const refused = {
+        ok: false,
+        report: new ConfigurationFileNotFoundError("/workspace/missing.ts")
+          .message,
+      };
+
+      expect(results).toStrictEqual({
+        "alpha:gate": refused,
+        "beta:gate": refused,
+      });
+      expect(callidescopeService.trace).not.toHaveBeenCalled();
     });
 
     it("answers a batch of no tasks without tracing", async () => {

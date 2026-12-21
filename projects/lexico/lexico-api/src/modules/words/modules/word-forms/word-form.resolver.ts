@@ -3,7 +3,7 @@ import { Parent, ResolveField, Resolver } from "@nestjs/graphql";
 
 import { WordsService } from "../../words.service";
 import { WordLinkLoader } from "../word-lexemes/word-link.loader";
-import { WordType } from "../word-queries/word.entities";
+import { WordType } from "../word-queries/word-queries.entities";
 
 import { WordFormType } from "./word-form.entities";
 

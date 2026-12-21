@@ -1,41 +1,45 @@
-import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
-import { ConfigurationService } from "@codependix/configuration";
+import { ConfigurationService } from "@codependix/input";
+import {
+  BoundaryOutcomeReportService,
+  BoundaryReportService,
+} from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
 import { PluginService } from "../plugin/plugin.service";
 
 import {
-  CLI_ENTRY_SPECIFIER,
+  BOUNDARIES_CHECK,
   EXECUTOR_OPTION_SURFACE,
-  LOADER_SPECIFIER,
   NX_CONFIGURATION_FILENAME,
   UNCACHEABLE_SELECTION_MESSAGE,
 } from "./gate.constants";
 
 import type {
-  BuildBatchArguments,
-  BuildCommandArguments,
+  BuildRunOptionsArguments,
+  DescribeFindingsArguments,
   GateOptions,
   GateSelection,
+  GateVerdict,
   RunGateArguments,
+  RunReview,
 } from "./gate.types";
+import type { MapRun } from "@codependix/core";
+import type { MapCommandOptions } from "@codependix/interface";
 
 /**
- * Runs `codependix map --check boundaries` for the projects one gate judges, as a child process.
- *
- * The check boots NestJS containers from TypeScript sources, which needs the decorator metadata
- * only the `@swc-node/register` loader emits. Only a fresh `node --import` can provide it.
+ * Prepares the run behind one gate, `--check boundaries` over the projects it judges, and judges
+ * what the run found. The host runs it in this process.
  */
 @Injectable()
 export class GateService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly boundaryOutcomeReportService: BoundaryOutcomeReportService,
+    private readonly boundaryReportService: BoundaryReportService,
     private readonly configurationService: ConfigurationService,
     private readonly pluginService: PluginService,
   ) {}
@@ -74,69 +78,75 @@ export class GateService {
     }
   }
 
-  /**
-   * Runs the command line, forwarding its output. A signal kill is a failure: no verdict was reached.
-   */
-  private async spawnCommandLine(args: {
-    argv: string[];
-    workspaceRoot: string;
-  }): Promise<boolean> {
-    return await new Promise((resolve, reject) => {
-      const child = spawn(process.execPath, args.argv, {
-        cwd: args.workspaceRoot,
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-
-      child.stdout.on("data", (chunk: Buffer) => process.stdout.write(chunk));
-      child.stderr.on("data", (chunk: Buffer) => process.stderr.write(chunk));
-      child.on("error", reject);
-      child.on("close", (exitCode: null | number) => {
-        resolve(exitCode === 0);
-      });
-    });
-  }
-
   // 🌎 Public Methods
 
   /**
-   * Builds the `node` arguments for a run whose configuration is already resolved, as a batch's is.
+   * Builds the run options judging a selection. The configuration resolves against the
+   * workspace root, since the run reads relative paths from the process's directory.
    */
-  public buildBatchArguments(args: BuildBatchArguments): string[] {
-    return this.buildCommandArguments({
-      cliEntryPath: createRequire(import.meta.url).resolve(CLI_ENTRY_SPECIFIER),
-      configurationPath: args.configurationPath,
+  public buildRunOptions(args: BuildRunOptionsArguments): MapCommandOptions {
+    return {
+      check: BOUNDARIES_CHECK,
+      config: path.resolve(args.workspaceRoot, args.configurationPath),
       dependencies: args.dependencies,
-      loaderUrl: pathToFileURL(
-        createRequire(import.meta.url).resolve(LOADER_SPECIFIER),
-      ).href,
-      projects: args.projects,
-      tags: args.tags,
-      workspaceRoot: args.workspaceRoot,
-    });
+      directory: args.workspaceRoot,
+      projects: args.projects.length > 0 ? args.projects.join(",") : undefined,
+      tags: args.tags.length > 0 ? args.tags.join(",") : undefined,
+    };
   }
 
   /**
-   * Builds the `node` arguments one gate runs. A finding fails the gate only when charged to a
-   * judged project.
+   * Describes a boundary pass, one line per finding. Findings on judged projects fail; others note.
    */
-  public buildCommandArguments(args: BuildCommandArguments): string[] {
-    return [
-      "--import",
-      args.loaderUrl,
-      args.cliEntryPath,
-      "map",
-      "--directory",
-      args.workspaceRoot,
-      "--config",
-      args.configurationPath,
-      "--check",
-      "boundaries",
-      ...(args.projects.length > 0
-        ? ["--projects", args.projects.join(",")]
-        : []),
-      ...(args.tags.length > 0 ? ["--tags", args.tags.join(",")] : []),
-      ...(args.dependencies ? [] : ["--no-dependencies"]),
+  public describeFindings(args: DescribeFindingsArguments): GateVerdict {
+    const { judgedProjects, outcome } = args;
+
+    return {
+      success: ![...outcome.failures, ...outcome.violations].some(
+        ({ verdict }) => verdict === "fail",
+      ),
+      terminalOutput: [
+        ...this.boundaryOutcomeReportService.renderFailures(
+          outcome.failures,
+          judgedProjects,
+        ),
+        ...outcome.violations.map((violation) =>
+          this.boundaryReportService.renderViolation({
+            isNote: violation.verdict === "note",
+            violation,
+          }),
+        ),
+      ].join("\n"),
+    };
+  }
+
+  /**
+   * Judges a finished run by its findings. A run that was refused, stopped part-way, or made
+   * no boundary pass fails.
+   */
+  public judgeRun(run: MapRun): GateVerdict {
+    const review = this.reviewRun(run);
+
+    if ("problem" in review) {
+      return { success: false, terminalOutput: review.problem };
+    }
+
+    const verdict = this.describeFindings({
+      judgedProjects: run.selectedProjects.map(({ name }) => name),
+      outcome: review.outcome,
+    });
+    const unmatched = [
+      ...(run.unmatched?.projects ?? []),
+      ...(run.unmatched?.tags ?? []),
     ];
+
+    return unmatched.length === 0
+      ? verdict
+      : {
+          ...verdict,
+          terminalOutput:
+            `Ignored selection entries that matched no project: ${unmatched.join(", ")}\n${verdict.terminalOutput}`.trim(),
+        };
   }
 
   /** Whether a selection names exactly the project the target belongs to. */
@@ -149,6 +159,28 @@ export class GateService {
       args.selection.projects.length === 1 &&
       args.selection.projects[0] === args.projectName
     );
+  }
+
+  /**
+   * Prepares the options of one gate's run. A cached target may judge only its own project, since
+   * its inputs cover nothing else.
+   */
+  public prepareRun(args: RunGateArguments): MapCommandOptions {
+    const selection = this.resolveSelection(args);
+
+    if (args.cached && !this.judgesOwnProject({ ...args, selection })) {
+      throw new Error(UNCACHEABLE_SELECTION_MESSAGE);
+    }
+
+    return this.buildRunOptions({
+      ...selection,
+      configurationPath: this.resolveConfigurationPath({
+        configuration: args.options.configuration,
+        workspaceRoot: args.workspaceRoot,
+      }),
+      dependencies: args.options.dependencies !== false,
+      workspaceRoot: args.workspaceRoot,
+    });
   }
 
   /**
@@ -198,32 +230,31 @@ export class GateService {
   }
 
   /**
-   * Runs one gate. A cached target may judge only its own project, since its inputs cover nothing else.
+   * Reads a run's boundary findings, or why it gave none. A refusal is the rejection and a
+   * tool fault the failure.
    */
-  public async run(args: RunGateArguments): Promise<boolean> {
-    const selection = this.resolveSelection(args);
+  public reviewRun(run: MapRun): RunReview {
+    if (run.rejection !== undefined) {
+      const { kind, reasons } = run.rejection;
 
-    if (args.cached && !this.judgesOwnProject({ ...args, selection })) {
-      throw new Error(UNCACHEABLE_SELECTION_MESSAGE);
+      return {
+        problem:
+          kind === "command-line"
+            ? `Rejected the command line: ${reasons.join("; ")}`
+            : `Failed running codependix: ${reasons.join(" ")}`,
+      };
     }
 
-    const argv = this.buildCommandArguments({
-      ...selection,
-      cliEntryPath: createRequire(import.meta.url).resolve(CLI_ENTRY_SPECIFIER),
-      configurationPath: this.resolveConfigurationPath({
-        configuration: args.options.configuration,
-        workspaceRoot: args.workspaceRoot,
-      }),
-      dependencies: args.options.dependencies !== false,
-      loaderUrl: pathToFileURL(
-        createRequire(import.meta.url).resolve(LOADER_SPECIFIER),
-      ).href,
-      workspaceRoot: args.workspaceRoot,
-    });
+    if (run.failure !== undefined) {
+      const { error } = run.failure;
 
-    return await this.spawnCommandLine({
-      argv,
-      workspaceRoot: args.workspaceRoot,
-    });
+      return {
+        problem: `Failed running codependix: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+
+    return run.boundaryOutcome === undefined
+      ? { problem: "The codependix run made no boundary pass." }
+      : { outcome: run.boundaryOutcome };
   }
 }

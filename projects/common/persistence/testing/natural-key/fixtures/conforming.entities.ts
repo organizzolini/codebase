@@ -1,6 +1,6 @@
 import { Column, Entity, Unique } from "typeorm";
 
-import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/identifiable.entities";
+import { PostgresqlIdentifiableEntity } from "../../../src/modules/postgresql/modules/base-entities/base-entities.entities";
 
 /** A table whose unique constraint is named after it and covers real properties. */
 @Entity({ name: "conforming_rows" })

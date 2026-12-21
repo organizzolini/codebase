@@ -6,11 +6,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
+import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
 
-import { TwilightsBuilderService } from "./twilights-builder.service";
-import { TwilightsComposerService } from "./twilights-composer.service";
-import { TwilightsDetectorService } from "./twilights-detector.service";
+import { TwilightsBuilderService } from "./modules/twilights-builder/twilights-builder.service";
+import { TwilightsComposerService } from "./modules/twilights-composer/twilights-composer.service";
+import { TwilightsDetectorService } from "./modules/twilights-detector/twilights-detector.service";
 import { TwilightsService } from "./twilights.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";

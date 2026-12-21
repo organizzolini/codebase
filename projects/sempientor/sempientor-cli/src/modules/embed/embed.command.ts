@@ -4,10 +4,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 import { SempientorEmbedSensesService } from "@codebase/sempientor-core";
 
-import {
-  positiveNumberSchema,
-  wholeNumberSchema,
-} from "../../sempientor-cli.constants";
+import { positiveNumberSchema } from "../../sempientor-cli.constants";
 
 import type { EmbedCommandOptions } from "./embed.types";
 
@@ -17,7 +14,7 @@ import type { EmbedCommandOptions } from "./embed.types";
  */
 @Command({
   description:
-    "Embed each word sense into its vector column with the configured model, skipping senses already embedded by it, in batches of at most 500, those of words bearing the affixes with the most words first, then by sense id; the senses are numbered in that order whether embedded or not, --offset skips that many places and --limit takes that many places after them, and only the senses in that window still lacking an embedding are embedded, so a window can embed fewer than --limit; day one is --limit N, day two --offset N --limit N, and so on; when the daily quota is spent it stops cleanly and the next run resumes",
+    "Embed each word sense into its vector column with the configured model, skipping senses already embedded by it, in batches of at most 500, senses of words split on the widest morpheme first, then by sense id; --limit caps how many senses this run embeds, and a run that stops at its limit, or when the daily quota is spent, leaves a checkpoint so the next run resumes after the last sense it embedded",
   name: "embed",
 })
 @Injectable()
@@ -41,27 +38,17 @@ export class EmbedCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Parses `--limit`, the places in the window. */
+  /** Parses `--limit`, the most senses this run embeds. */
   @Option({
     description:
-      "Places in the window, counted over every sense whether embedded or not; fewer may be embedded",
+      "Most senses this run embeds; a later run resumes where this one stopped",
     flags: "-n, --limit <count>",
   })
   parseLimit(value: string): number {
     return positiveNumberSchema.parse(value);
   }
 
-  /** Parses `--offset`, the places to skip. */
-  @Option({
-    description:
-      "Places to skip first, counted over every sense in the stated order, embedded or not",
-    flags: "-o, --offset <count>",
-  })
-  parseOffset(value: string): number {
-    return wholeNumberSchema.parse(value);
-  }
-
-  /** Embeds a slice of the pending senses and logs how many, how many were skipped and whether the quota ended the run. */
+  /** Embeds the pending senses up to `--limit` and logs the summary; a quota stop logs a warning instead. */
   async run(
     _passedParameters: string[],
     options: EmbedCommandOptions,

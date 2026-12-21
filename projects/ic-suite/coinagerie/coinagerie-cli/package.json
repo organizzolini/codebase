@@ -7,10 +7,8 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@coinagerie/configuration": "workspace:*",
     "@coinagerie/core": "workspace:*",
-    "@coinagerie/output": "workspace:*",
-    "@coinagerie/vocabulary": "workspace:*",
+    "@coinagerie/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
@@ -38,8 +36,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
@@ -80,5 +78,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.64"
+  "version": "0.0.74"
 }

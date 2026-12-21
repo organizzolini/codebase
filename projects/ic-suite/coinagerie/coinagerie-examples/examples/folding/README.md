@@ -32,7 +32,7 @@ glossary holds:
   would strip its last letter; naming it in `unfolded` skips every fold for it.
 
 `fold` must be synchronous and return a non-empty string. An empty return is
-refused; see [check-failures](../check-failures/README.md).
+refused; see [configuration-failures](../configuration-failures/README.md).
 
 ## Next
 

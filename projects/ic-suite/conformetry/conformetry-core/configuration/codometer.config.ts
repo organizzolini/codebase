@@ -14,6 +14,6 @@ export default {
   ],
   limits: [
     ...directoryLimits,
-    { metric: "Compiled JavaScript.size", value: "2 KB" },
+    { metric: "Compiled JavaScript.size", value: "48 KB" },
   ],
 };

@@ -44,8 +44,6 @@ export interface CheckExecutorContext {
 
 /** Options the check executor accepts. */
 export interface CheckExecutorOptions {
-  /** The shell command that starts the `coinagerie` command line. */
-  readonly command: string;
   /** Required. Each project's configuration, relative to its root. */
   readonly projectConfigurationPath: string;
   /** Rewrite each glossary to hold the code's words instead of judging it. */
@@ -58,24 +56,9 @@ export interface CheckTask {
   readonly id: string;
 }
 
-/** Tasks sharing one process: same command, path, and mode. */
+/** Tasks sharing one run: same path and mode. */
 export interface CheckTaskGroup {
-  readonly command: string;
   readonly mode: "check" | "write";
   readonly projectConfigurationPath: string;
   readonly tasks: CheckTask[];
-}
-
-/** One project's verdict, as the `batch` command prints it. */
-export interface CheckVerdictRecord {
-  readonly directory: string;
-  readonly ok: boolean;
-  readonly report: string;
-}
-
-/** What a finished process printed on each stream, and how it exited. */
-export interface ProcessOutput {
-  readonly status: null | number;
-  readonly stderr: string;
-  readonly stdout: string;
 }

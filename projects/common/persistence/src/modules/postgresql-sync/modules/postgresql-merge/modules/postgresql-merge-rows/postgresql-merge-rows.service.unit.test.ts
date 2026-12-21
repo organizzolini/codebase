@@ -55,8 +55,12 @@ describe(PostgresqlMergeRowsService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlMergeRowsService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlMergeRowsService, {
+      providers: [PostgresqlMergeSqlService],
+    });
+
+    expect(instance).toBeInstanceOf(PostgresqlMergeRowsService);
   });
 
   it("counts the rows a page inserted and updated", async () => {

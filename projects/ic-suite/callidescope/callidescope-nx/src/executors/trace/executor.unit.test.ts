@@ -9,7 +9,7 @@ import traceExecutor from "./executor";
 
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
-import type { ConfigurationService } from "@callidescope/configuration";
+import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
 
@@ -18,7 +18,7 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
 const pluginService = createMock<PluginService>();
 
-vi.mock("../../modules/plugin/plugin-context.utilities", () => ({
+vi.mock("../../plugin-context.utilities", () => ({
   resolveOptionsService: async (): Promise<OptionsService> =>
     await Promise.resolve(
       new OptionsService(

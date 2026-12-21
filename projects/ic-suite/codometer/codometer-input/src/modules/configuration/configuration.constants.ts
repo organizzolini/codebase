@@ -1,0 +1,89 @@
+import type {
+  CodometerCompression,
+  CodometerInput,
+  CodometerSeverity,
+} from "@codometer/interface";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** Extensions the configuration loader can read. */
+export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
+  ".cjs",
+  ".cts",
+  ".js",
+  ".json",
+  ".jsonc",
+  ".mjs",
+  ".mts",
+  ".ts",
+]);
+
+/** Default excluded globs: only what every ecosystem generates. */
+export const DEFAULT_EXCLUDE_GLOBS = [
+  "**/.nx/**",
+  "**/build/**",
+  "**/coverage/**",
+  "**/dist/**",
+  "**/node_modules/**",
+] as const;
+
+/** Badge colors for counters naming none, cycled to stay stable. */
+export const DEFAULT_CUSTOM_STATISTIC_COLORS = [
+  "7c3aed",
+  "0284c7",
+  "16a34a",
+  "ea580c",
+  "db2777",
+  "0ea5e9",
+  "059669",
+  "ca8a04",
+] as const;
+
+/** Badge group a configured counter is rendered into when it names none. */
+export const DEFAULT_CUSTOM_STATISTIC_GROUP = "conventions";
+
+/** Input every run measures; its files come from ignore files. */
+export const DEFAULT_INPUT_NAME = "codebase";
+
+/** Built-in `codebase` input, unless `inputs` declares its own. */
+export const DEFAULT_CODEBASE_INPUT: CodometerInput = {
+  analyses: ["language"],
+  include: ["**/*"],
+  name: DEFAULT_INPUT_NAME,
+};
+
+/** Default compression, gzip; `none` measures bytes on disk. */
+export const DEFAULT_INPUT_COMPRESSION = "gzip" satisfies CodometerCompression;
+
+/** Default input directory: the working directory; escapes need writing down. */
+export const DEFAULT_INPUT_DIRECTORY = ".";
+
+/** Default severity: strict, since a warning limit gates nothing. */
+export const DEFAULT_LIMIT_SEVERITY = "fail" satisfies CodometerSeverity;
+
+/** Multiplier per unit suffix; a map, so `constructor` finds nothing. */
+export const LIMIT_UNIT_MULTIPLIERS: ReadonlyMap<string, number> = new Map([
+  ["b", 1],
+  ["gb", 1_000_000_000],
+  ["kb", 1_000],
+  ["mb", 1_000_000],
+  ["tb", 1_000_000_000_000],
+]);
+
+/** Splits a limit into number and unit, rejecting trailing text. */
+export const LIMIT_VALUE_PATTERN = /^(\d+(?:\.\d+)?)\s*([a-z]*)$/i;
+
+/** Python interpreter when none is named; managed environments override it. */
+export const DEFAULT_PYTHON_COMMAND = "python3";
+
+/** Prefix turning an include glob into an exclusion. */
+export const NEGATION_PREFIX = "!";
+
+/** Repository root marker for upward search, skipping package manifests. */
+export const REPOSITORY_ROOT_MARKERS = [".git", "pnpm-workspace.yaml"] as const;
+
+/** Message for a configuration with no `format`, not the schema's. */
+export const MISSING_FORMAT_MESSAGE =
+  'A codometer configuration must name a `format` of "json" or "markdown", and nothing supplies one for it. Set it in this file, or spread a shared default object that sets it — every run has to be told which report shape it produces, and a configuration without one fails here rather than measuring with a format nobody chose.';

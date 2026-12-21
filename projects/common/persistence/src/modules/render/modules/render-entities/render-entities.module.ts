@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { RenderOptionsModule } from "../render-options/render-options.module";
 
+import { RenderEntitiesGeneratedModule } from "./modules/render-entities-generated/render-entities-generated.module";
 import { RenderEntitiesService } from "./render-entities.service";
 
 /**
@@ -11,7 +12,7 @@ import { RenderEntitiesService } from "./render-entities.service";
 @Module({
   controllers: [],
   exports: [RenderEntitiesService],
-  imports: [RenderOptionsModule],
+  imports: [RenderEntitiesGeneratedModule, RenderOptionsModule],
   providers: [RenderEntitiesService],
 })
 export class RenderEntitiesModule {}

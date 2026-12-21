@@ -109,7 +109,7 @@ const WEB_APPLICATION_FILE_KINDS = [
   "**/*.worker.ts",
   "src/client.tsx",
   "src/components/**/*.tsx",
-  "src/hooks/**/use-*.ts",
+  "src/components/**/hooks/**/use-*.ts",
   "src/modules/*/*.functions.ts",
   "src/routeTree.gen.ts",
   "src/router.tsx",
@@ -161,7 +161,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           ...RESTRICTED_SYNTAX,
           {
             message:
-              "This file fits no kind a web application allows. Put it in the component or hook folder it belongs to, src/components/<feature>/<name>/ or src/hooks/use-<name>/, named *.types.ts, *.constants.ts, *.utilities.ts, or *.schemas.ts.",
+              "This file fits no kind a web application allows. Put it in the component or hook folder it belongs to, src/components/<name>/, or its hooks/use-<name>/, named *.types.ts, *.constants.ts, *.utilities.ts, or *.schemas.ts.",
             selector: "Program",
           },
         ],
@@ -198,7 +198,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
     },
     {
       basePath,
-      files: ["src/hooks/**/use-*.ts"],
+      files: ["src/components/**/hooks/**/use-*.ts"],
       ignores: HOOK_SIBLING_FILES,
       rules: {
         "no-restricted-syntax": [
@@ -212,7 +212,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           },
           {
             message:
-              "A hook file exports one hook. Move this one to its own src/hooks/use-<name>/ folder.",
+              "A hook file exports one hook. Move this one to its own use-<name>/ folder.",
             selector:
               "Program > ExportNamedDeclaration[declaration.type='FunctionDeclaration'] ~ ExportNamedDeclaration[declaration.type='FunctionDeclaration']",
           },
@@ -246,36 +246,93 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: ["type:package"],
       sourceTag: "type:application",
     },
-    // Callidescope package graph. Core is the leaf; configuration resolves
-    // the file and flags over it; the graph builder analyzes; the output
-    // renderer depends on configuration and the graph; the CLI composes
-    // them. Dependencies only point one way.
+    // The ic-suite spine, stated once for every toolchain on the layer tags:
+    // `interface <- input, output <- core <- cli, nx`. The name rules below
+    // stay and catch what these cannot: a package tagged into the wrong layer
+    // and an edge into another toolchain.
+    {
+      onlyDependOnLibsWithTags: ["name:configuration", "name:testing"],
+      sourceTag: "layer:interface",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:interface",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:input",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:interface",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:output",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:core",
+        "layer:input",
+        "layer:interface",
+        "layer:output",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:core",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:core",
+        "layer:input",
+        "layer:interface",
+        "layer:output",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:cli",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:core",
+        "layer:input",
+        "layer:interface",
+        "layer:output",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:nx",
+    },
+    // Callidescope package graph, one way only. Interface is the leaf; input
+    // and output reach nothing but interface; core traces over input and
+    // output; the CLI wraps the run.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
+      sourceTag: "name:callidescope-interface",
+    },
+    {
+      onlyDependOnLibsWithTags: ["name:callidescope-interface", "name:testing"],
+      sourceTag: "name:callidescope-input",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:callidescope-core",
+        "name:callidescope-input",
+        "name:callidescope-interface",
+        "name:callidescope-output",
+        "name:observability",
+        "name:testing",
+      ],
       sourceTag: "name:callidescope-core",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-core",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:callidescope-configuration",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:callidescope-configuration",
-        "name:callidescope-core",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:callidescope-trace",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:callidescope-configuration",
-        "name:callidescope-core",
-        "name:callidescope-trace",
+        "name:callidescope-interface",
         "name:observability",
         "name:testing",
       ],
@@ -283,68 +340,106 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-configuration",
+        "name:callidescope-input",
+        "name:callidescope-interface",
         "name:callidescope-core",
-        "name:callidescope-trace",
         "name:callidescope-output",
         "name:observability",
         "name:testing",
       ],
       sourceTag: "name:callidescope-cli",
     },
-    // The Nx plugin sits on top of the whole chain and nothing in the
-    // chain may depend back on it, which is what keeps `@nx/devkit`
-    // out of every package that actually traces. It is the only
-    // callidescope package Nx is allowed to reach.
+    // The Nx plugin sits on the same four packages the CLI does, never on the
+    // CLI, and nothing may depend back on it. That keeps `@nx/devkit` out of
+    // every package that traces. It is the only callidescope package Nx reaches.
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-cli",
-        "name:callidescope-configuration",
+        "name:callidescope-input",
+        "name:callidescope-interface",
         "name:callidescope-core",
-        "name:callidescope-trace",
         "name:callidescope-output",
         "name:observability",
         "name:testing",
       ],
       sourceTag: "name:callidescope-nx",
     },
-    // Codometer package graph, on the ic-suite five-layer spine:
-    // `core <- configuration <- measurement <- output <- cli`. Contracts is the
-    // leaf; configuration resolves the config file and command line; analyzers
-    // and measurement do the measuring; output owns every render target; the
-    // command-line host wires them together.
+    // Codependix package graph, on the ic-suite spine:
+    // `interface <- input, output <- core <- cli, nx`. The Nx plugin wraps the
+    // run in-process and never reaches the cli.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
+      sourceTag: "name:codependix-interface",
+    },
+    {
+      onlyDependOnLibsWithTags: ["name:codependix-interface", "name:testing"],
+      sourceTag: "name:codependix-input",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-core",
+        "name:codependix-input",
+        "name:codependix-interface",
+        "name:codependix-output",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-core",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-interface",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-output",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-core",
+        "name:codependix-input",
+        "name:codependix-interface",
+        "name:codependix-output",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-cli",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-core",
+        "name:codependix-input",
+        "name:codependix-interface",
+        "name:codependix-output",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-nx",
+    },
+    // Codometer package graph, on the ic-suite spine:
+    // `interface <- input, output <- core <- cli, nx`. Interface is the leaf;
+    // input resolves the config and command line; output owns every render
+    // target; core measures and owns the run; the host only parses and prints.
+    {
+      onlyDependOnLibsWithTags: ["name:testing"],
+      sourceTag: "name:codometer-interface",
+    },
+    {
+      onlyDependOnLibsWithTags: ["name:codometer-interface", "name:testing"],
+      sourceTag: "name:codometer-input",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codometer-core",
+        "name:codometer-input",
+        "name:codometer-interface",
+        "name:codometer-output",
+        "name:observability",
+        "name:testing",
+      ],
       sourceTag: "name:codometer-core",
     },
     {
-      onlyDependOnLibsWithTags: ["name:codometer-core", "name:testing"],
-      sourceTag: "name:codometer-configuration",
-    },
-    {
       onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
-        "name:codometer-core",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:codometer-languages",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
-        "name:codometer-core",
-        "name:codometer-languages",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:codometer-measurement",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
-        "name:codometer-core",
-        "name:codometer-measurement",
+        "name:codometer-interface",
         "name:observability",
         "name:testing",
       ],
@@ -352,24 +447,23 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
         "name:codometer-core",
-        "name:codometer-measurement",
+        "name:codometer-input",
+        "name:codometer-interface",
         "name:codometer-output",
         "name:observability",
         "name:testing",
       ],
       sourceTag: "name:codometer-cli",
     },
-    // The Nx plugin sits on top of the whole chain and nothing in the
-    // chain may depend back on it, which keeps `@nx/devkit` out of
-    // every package that measures a codebase.
+    // The Nx plugin wraps codometer-core in-process and never reaches the
+    // cli, and nothing in the chain may depend back on it, which keeps
+    // `@nx/devkit` out of every package that measures a codebase.
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-cli",
-        "name:codometer-configuration",
         "name:codometer-core",
-        "name:codometer-measurement",
+        "name:codometer-input",
+        "name:codometer-interface",
         "name:codometer-output",
         "name:observability",
         "name:testing",
@@ -377,40 +471,30 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:codometer-nx",
     },
     // Coinagerie package graph, on the ic-suite spine:
-    // `core <- configuration <- languages <- vocabulary <- output <- cli`.
+    // `interface <- input, output <- core <- cli`.
     // No coinagerie package depends on another toolchain.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
+      sourceTag: "name:coinagerie-interface",
+    },
+    {
+      onlyDependOnLibsWithTags: ["name:coinagerie-interface", "name:testing"],
+      sourceTag: "name:coinagerie-input",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:coinagerie-core",
+        "name:coinagerie-input",
+        "name:coinagerie-interface",
+        "name:coinagerie-output",
+        "name:observability",
+        "name:testing",
+      ],
       sourceTag: "name:coinagerie-core",
     },
     {
-      onlyDependOnLibsWithTags: ["name:coinagerie-core", "name:testing"],
-      sourceTag: "name:coinagerie-configuration",
-    },
-    {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
-        "name:coinagerie-core",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:coinagerie-languages",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
-        "name:coinagerie-core",
-        "name:coinagerie-languages",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:coinagerie-vocabulary",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
-        "name:coinagerie-core",
-        "name:coinagerie-vocabulary",
+        "name:coinagerie-interface",
         "name:observability",
         "name:testing",
       ],
@@ -418,99 +502,82 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
         "name:coinagerie-core",
+        "name:coinagerie-input",
+        "name:coinagerie-interface",
         "name:coinagerie-output",
-        "name:coinagerie-vocabulary",
         "name:observability",
         "name:testing",
       ],
       sourceTag: "name:coinagerie-cli",
     },
-    // The Nx plugin sits on top of the whole chain and nothing in the
-    // chain may depend back on it, which keeps `@nx/devkit` out of
-    // every package that reads a codebase.
+    // The Nx plugin wraps coinagerie-core in-process and never reaches the
+    // cli, and nothing in the chain may depend back on it, which keeps
+    // `@nx/devkit` out of every package that reads a codebase.
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-cli",
-        "name:coinagerie-configuration",
         "name:coinagerie-core",
+        "name:coinagerie-input",
+        "name:coinagerie-interface",
         "name:coinagerie-output",
-        "name:coinagerie-vocabulary",
         "name:observability",
         "name:testing",
       ],
       sourceTag: "name:coinagerie-nx",
     },
-    // Conformetry package graph, on the five-layer spine: core, configuration,
-    // analysis, output, cli. `conformetry-core` is the contracts leaf, so
-    // nothing above it has to be imported to reach a type. Placeholder rendering
-    // lives in configuration, because resolving a path substitutes into it.
+    // Conformetry package graph, on the ic-suite spine:
+    // `interface <- input, output <- core <- cli, nx`. `conformetry-interface`
+    // is the contracts leaf, so nothing above it has to be imported to reach a
+    // type. Placeholder rendering lives in input, because resolving a path
+    // substitutes into it.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
+      sourceTag: "name:conformetry-interface",
+    },
+    {
+      onlyDependOnLibsWithTags: ["name:conformetry-interface", "name:testing"],
+      sourceTag: "name:conformetry-input",
+    },
+    // One rule for `conformetry-core`, which holds every
+    // Language, the existence pass, the scoring primitives, validation, and the
+    // run itself, so it reads the input layer and renders through the output
+    // layer. Jupyter's delegation to JSON, markdown, and Python is an
+    // intra-package import that no rule polices; accepted.
+    {
+      onlyDependOnLibsWithTags: [
+        "name:conformetry-core",
+        "name:conformetry-input",
+        "name:conformetry-interface",
+        "name:conformetry-output",
+        "name:testing",
+      ],
       sourceTag: "name:conformetry-core",
     },
     {
-      onlyDependOnLibsWithTags: ["name:conformetry-core", "name:testing"],
-      sourceTag: "name:conformetry-configuration",
-    },
-    {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
-        "name:conformetry-core",
-        "name:testing",
-      ],
-      sourceTag: "name:conformetry-generation",
-    },
-    // One rule for every Language, because they share one package,
-    // `conformetry-languages`, with the existence pass and the shared
-    // scoring primitives. Jupyter's delegation to JSON, markdown, and Python
-    // is an intra-package import that no rule polices; accepted.
-    {
-      onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
-        "name:conformetry-core",
-        "name:testing",
-      ],
-      sourceTag: "name:conformetry-languages",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
-        "name:conformetry-core",
-        "name:conformetry-languages",
-        "name:testing",
-      ],
-      sourceTag: "name:conformetry-validation",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:conformetry-core",
-        "name:conformetry-languages",
-        "name:conformetry-validation",
+        "name:conformetry-interface",
+        "name:observability",
         "name:testing",
       ],
       sourceTag: "name:conformetry-output",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
         "name:conformetry-core",
-        "name:conformetry-generation",
+        "name:conformetry-input",
+        "name:conformetry-interface",
         "name:conformetry-output",
-        "name:conformetry-validation",
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:conformetry",
+      sourceTag: "name:conformetry-cli",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
         "name:conformetry-core",
-        "name:conformetry-generation",
+        "name:conformetry-input",
+        "name:conformetry-interface",
         "name:conformetry-output",
-        "name:conformetry-validation",
         "name:observability",
         "name:testing",
       ],
@@ -518,16 +585,15 @@ const MODULE_BOUNDARIES = {
     },
     // The examples package demonstrates the whole toolchain, so it sits
     // above every runtime package and the Nx host. It may not depend on
-    // `name:conformetry`, the command-line host: the CLI holds no logic of its
+    // `name:conformetry-cli`, the command-line host: the CLI holds no logic of its
     // own, so nothing ever needs to import it.
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
         "name:conformetry-core",
-        "name:conformetry-generation",
+        "name:conformetry-input",
+        "name:conformetry-interface",
         "name:conformetry-nx",
         "name:conformetry-output",
-        "name:conformetry-validation",
         "name:testing",
       ],
       sourceTag: "name:conformetry-examples",
@@ -645,7 +711,7 @@ export default [
       "**/data/library/**",
       "**/projects/lexico/lexico-cli/data/**",
       // Genuine line-delimited JSON fixtures: one document per line, not one JSON document.
-      "**/testing/fixtures/*.jsonl",
+      "**/testing/fixtures/**/*.jsonl",
       "**/projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts",
       "**/projects/lexico/lexico-cli/src/modules/library/library.constants.ts",
       "**/library.json",
@@ -1315,11 +1381,6 @@ export default [
   // Type files should expose only imports plus top-level types and interfaces.
   {
     files: ["**/*.types.ts"],
-    ignores: [
-      "**/projects/caelundas/caelundas-cli/src/modules/caelundas/caelundas.types.ts",
-      "**/src/modules/caelundas/caelundas.types.ts",
-      "projects/caelundas/caelundas-cli/src/modules/caelundas/caelundas.types.ts",
-    ],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -1339,13 +1400,11 @@ export default [
   {
     files: ["**/*.constants.ts"],
     ignores: [
-      "**/projects/caelundas/caelundas-cli/src/modules/caelundas/caelundas.constants.ts",
       "**/projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts",
       "**/projects/lexico/lexico-cli/src/modules/lexemes/modules/forms/forms.constants.ts",
       "**/projects/lexico/lexico-cli/src/modules/manual/manual.constants.ts",
       "**/projects/lexico/lexico-cli/src/modules/lexemes/modules/part-of-speech/part-of-speech.constants.ts",
       "**/projects/lexico/lexico-db/src/modules/database/database.constants.ts",
-      "**/src/modules/caelundas/caelundas.constants.ts",
       "**/src/modules/postgresql/postgresql.constants.ts",
       "**/src/modules/ephemeris/ephemeris.constants.ts",
       "**/src/modules/forms/forms.constants.ts",
@@ -1371,11 +1430,11 @@ export default [
     },
   },
 
-  // 🧩 Entity and Input Files
-  // An entities or inputs file declares the TypeORM entities or the GraphQL object and
+  // 🧩 Entity Files
+  // An entities file declares the TypeORM entities or the GraphQL object and
   // input types of one module, so several classes belong in it; the module's name, not the class count, bounds it.
   {
-    files: ["**/*.entities.ts", "**/*.inputs.ts"],
+    files: ["**/*.entities.ts"],
     rules: {
       "max-classes-per-file": "off",
     },
@@ -1588,13 +1647,7 @@ export default [
         "error",
         {
           // The shared testing helpers assert for the test that calls them.
-          assertFunctionNames: [
-            "expect",
-            "expectLoggerContext",
-            "expectModuleExports",
-            "expectModuleImports",
-            "expectModuleProvides",
-          ],
+          assertFunctionNames: ["expect", "expectLoggerContext"],
         },
       ],
       "vitest/no-alias-methods": "error",

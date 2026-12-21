@@ -4,8 +4,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { overrideEnvironment } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlConnectionModule } from "./modules/postgresql-connection/postgresql-connection.module";
 import {
   DATABASE_OPTIONS,
+  MigrationFailedError,
   PluralSnakeNamingStrategy,
 } from "./postgresql.constants";
 import { PostgresqlService } from "./postgresql.service";
@@ -14,7 +16,10 @@ describe(PostgresqlService, () => {
   let service: PostgresqlService;
 
   const moduleOptions = {
-    imports: [ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true })],
+    imports: [
+      ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
+      PostgresqlConnectionModule,
+    ],
     providers: [
       {
         provide: DATABASE_OPTIONS,
@@ -73,11 +78,16 @@ describe(PostgresqlService, () => {
       migrationsRun: false,
       synchronize: false,
     });
+    expect(options.toRetry?.(new Error("connection refused"))).toBe(true);
+    expect(options.toRetry?.(new MigrationFailedError("failed"))).toBe(false);
   });
 
   it("refuses to connect when its module was imported without forRoot", async () => {
     const { module } = await buildTestingModule(PostgresqlService, {
-      imports: [ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true })],
+      imports: [
+        ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
+        PostgresqlConnectionModule,
+      ],
     });
 
     expect(() => module.get(PostgresqlService).connection()).toThrow(

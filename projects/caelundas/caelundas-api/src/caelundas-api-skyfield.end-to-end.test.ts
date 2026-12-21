@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { CaelundasDatabaseModule, Tag } from "@codebase/caelundas-db";
 
-import { NoDatabaseModule } from "../testing/no-database.module";
+import { NoDatabaseModule } from "../testing/no-database/no-database.module";
 
 import { CaelundasApiModule } from "./caelundas-api.module";
 

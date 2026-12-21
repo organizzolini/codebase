@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -125,7 +125,7 @@ describe(OptionsService, () => {
     });
   });
 
-  // The refusal itself lives in `@callidescope/configuration`, where its own
+  // The refusal itself lives in `@callidescope/input`, where its own
   // tests are; what is pinned here is only what this plugin hands it.
   describe("configurationPath", () => {
     it.each([

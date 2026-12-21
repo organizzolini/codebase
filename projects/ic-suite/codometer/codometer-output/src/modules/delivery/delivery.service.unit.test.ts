@@ -1,46 +1,39 @@
 import {
   buildCodeStatistics,
   buildCodometerReport,
-} from "@codometer/core/testing";
+} from "@codometer/interface/testing";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { JsonService } from "../json/json.service";
-import { MarkdownService } from "../markdown/markdown.service";
-
 import { DeliveryService } from "./delivery.service";
+import { JsonService } from "./modules/json/json.service";
+import { MarkdownService } from "./modules/markdown/markdown.service";
 
-import type { ResolvedMarkdownDestination } from "../destinations/destinations.types";
+import type { DeliveredMeasurement, DeliveryMode } from "./delivery.types";
+import type { ResolvedMarkdownDestination } from "./modules/markdown/markdown.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { RunMode } from "@codometer/configuration";
-import type { MeasurementResult } from "@codometer/measurement";
 
 const statistics = buildCodeStatistics();
 const report = buildCodometerReport();
 
 /** Builds a measurement carrying no inputs. */
 function buildMeasurement(
-  overrides: Partial<MeasurementResult> = {},
-): MeasurementResult {
+  overrides: Partial<DeliveredMeasurement> = {},
+): DeliveredMeasurement {
   return {
-    failures: [],
-    indexes: new Map(),
     inputs: [],
-    limits: [],
     statistics,
     ...overrides,
   };
 }
 
 /** Builds a run mode with every flag off unless overridden. */
-function buildMode(overrides: Partial<RunMode> = {}): RunMode {
+function buildMode(overrides: Partial<DeliveryMode> = {}): DeliveryMode {
   return {
-    checksLimits: false,
     checksReports: false,
-    checksWeigh: false,
     writesJson: false,
     writesMarkdown: false,
     ...overrides,
@@ -53,7 +46,6 @@ const markdownDestination: ResolvedMarkdownDestination = {
   endMarker: "<!-- codometer:end -->",
   path: "README.md",
   startMarker: "<!-- codometer:start -->",
-  type: "markdown",
   write: undefined,
 };
 
@@ -240,14 +232,10 @@ describe(DeliveryService, () => {
       measurement: buildMeasurement({
         inputs: [
           {
-            files: 5,
-            language: undefined,
             name: "Compiled JavaScript",
             size: { bytes: 5324, compression: "gzip", files: 5 },
           },
           {
-            files: 0,
-            language: undefined,
             name: "Unsized",
             size: undefined,
           },

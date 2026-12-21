@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { bodyDisplayName } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import {
   ingressBodies,
   retrogradeBodies,
-} from "../../src/modules/caelundas/caelundas.constants";
-import { bodyDisplayName } from "../../src/modules/caelundas/caelundas.types";
+} from "../../src/modules/perfective/perfective.constants";
 
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "./pipeline-window.constants";
 import { runPipelineWindow } from "./pipeline-window.functions";

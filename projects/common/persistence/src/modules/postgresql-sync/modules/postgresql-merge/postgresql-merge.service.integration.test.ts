@@ -4,7 +4,7 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../../../../testing/fixture-persistence";
+} from "../../../../../testing/fixtures/fixture-persistence";
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
@@ -15,7 +15,7 @@ import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgr
 import { PostgresMergeError } from "./postgresql-merge.constants";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
-import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
 import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresMergeResult } from "./postgresql-merge.types";
 
@@ -286,6 +286,59 @@ describe(PostgresqlMergeService, () => {
       await expect(
         target.query("SELECT id, note FROM fixture.items"),
       ).resolves.toStrictEqual([{ id: targetId, note: "from source" }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "joins a page to the target by hash when its key columns are nullable",
+    async () => {
+      expect.hasAssertions();
+
+      await target.query(
+        "CREATE TABLE fixture.items (id uuid PRIMARY KEY DEFAULT uuidv7(), code text, variant text, CONSTRAINT items_natural_key UNIQUE NULLS NOT DISTINCT (code, variant))",
+      );
+      await target.query(
+        "INSERT INTO fixture.items (code, variant) SELECT n::text, CASE WHEN n % 2 = 0 THEN 'even' END FROM generate_series(1, 5000) AS n",
+      );
+      await target.query("ANALYZE fixture.items");
+      await target.query(
+        "CREATE TABLE fixture.memos (source_id uuid PRIMARY KEY, target_id uuid)",
+      );
+      const details = {
+        columns: {
+          all: ["id", "code", "variant"],
+          matchKey: ["code", "variant"],
+          nullable: ["code", "variant"],
+          primary: ["id"],
+        },
+        links: [],
+        map: "fixture.memos",
+        name: "fixture.items",
+        table: "fixture.items",
+      };
+      const fill =
+        sql.fillMapSql(details, sql.translatedRowsSql(details)) ?? "";
+      const page = JSON.stringify([
+        { code: "1", id: WIDGET_ONE },
+        { code: "2", id: WIDGET_TWO, variant: "even" },
+        { code: "2", id: PART_ONE },
+      ]);
+      const plan = await target.query<{ "QUERY PLAN": string }>(
+        `EXPLAIN ${fill}`,
+        [page],
+      );
+      await target.query(fill, [page]);
+
+      expect(plan.map((row) => row["QUERY PLAN"]).join("\n")).toMatch(
+        /Hash Join/u,
+      );
+      await expect(
+        target.query("SELECT source_id FROM fixture.memos ORDER BY source_id"),
+      ).resolves.toStrictEqual([
+        { source_id: WIDGET_ONE },
+        { source_id: WIDGET_TWO },
+      ]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

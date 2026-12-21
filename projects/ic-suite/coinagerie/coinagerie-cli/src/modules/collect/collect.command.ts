@@ -1,30 +1,10 @@
-import {
-  ConfigurationPathRequiredError,
-  ConfigurationService,
-} from "@coinagerie/configuration";
-import {
-  InvalidConfigurationError,
-  MalformedGlossaryError,
-} from "@coinagerie/core";
-import {
-  ComparisonService,
-  DeliveryService,
-  JsonService,
-  MarkdownService,
-} from "@coinagerie/output";
-import { VocabularyService } from "@coinagerie/vocabulary";
+import { COLLECT_FORMATS, RunService } from "@coinagerie/core";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { COLLECT_FORMATS } from "./collect.constants";
-
-import type { CollectCommandOptions, CollectMode } from "./collect.types";
-import type {
-  ConfigurationOverrides,
-  ResolvedCoinagerieConfiguration,
-} from "@coinagerie/configuration";
+import type { CollectOptions } from "@coinagerie/core";
 
 /**
  * The `coinagerie` command: collects the vocabulary, then prints, checks, or writes glossaries.
@@ -43,12 +23,7 @@ export class CollectCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly configurationService: ConfigurationService,
-    private readonly vocabularyService: VocabularyService,
-    private readonly comparisonService: ComparisonService,
-    private readonly deliveryService: DeliveryService,
-    private readonly jsonService: JsonService,
-    private readonly markdownService: MarkdownService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -60,188 +35,6 @@ export class CollectCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Checks every destination, failing the run when any disagrees. */
-  private check(
-    configuration: ResolvedCoinagerieConfiguration,
-    words: string[],
-  ): void {
-    const differences = this.deliveryService
-      .check({ destinations: configuration.outputs, words })
-      .filter(
-        (difference) =>
-          difference.missing.length > 0 || difference.stale.length > 0,
-      );
-
-    for (const { missing, path, stale } of differences) {
-      this.fail("🪙 Found a glossary out of step with the code", {
-        missing,
-        path,
-        stale,
-      });
-    }
-
-    if (differences.length === 0) {
-      this.logger.info("✅ Found every glossary in step with the code");
-    }
-  }
-
-  /**
-   * Collects the vocabulary. A fault in `exclude.words` or `fold`, which are configuration code, surfaces here, naming the file.
-   */
-  private async collectWords(
-    configuration: ResolvedCoinagerieConfiguration,
-  ): Promise<string[] | undefined> {
-    try {
-      return await this.vocabularyService.collect(configuration);
-    } catch (error: unknown) {
-      if (!(error instanceof InvalidConfigurationError)) {
-        throw error;
-      }
-
-      this.fail("🪙 Rejected the configuration", { reason: error.message });
-      return undefined;
-    }
-  }
-
-  /** Checks or writes, refusing a glossary that cannot be parsed. */
-  private deliver(args: {
-    configuration: ResolvedCoinagerieConfiguration;
-    mode: "check" | "write";
-    words: string[];
-  }): void {
-    if (args.configuration.outputs.length === 0) {
-      this.fail(`🪙 Found no glossary destination to ${args.mode}`, {
-        configurationPath: args.configuration.configurationPath,
-      });
-      return;
-    }
-
-    try {
-      if (args.mode === "check") {
-        this.check(args.configuration, args.words);
-      } else {
-        this.write(args.configuration, args.words);
-      }
-    } catch (error: unknown) {
-      if (!(error instanceof MalformedGlossaryError)) {
-        throw error;
-      }
-
-      this.fail("🪙 Refused a glossary it cannot parse", {
-        reason: error.message,
-      });
-    }
-  }
-
-  /** Reports why the run failed, and fails it. */
-  private fail(message: string, context: Record<string, unknown>): void {
-    this.logger.error(message, undefined, context);
-    process.exitCode = 1;
-  }
-
-  /** Reads the configuration, or reports why it could not be read. */
-  private async loadConfiguration(
-    options: CollectCommandOptions,
-  ): Promise<ResolvedCoinagerieConfiguration | undefined> {
-    if (options.config === undefined) {
-      this.fail("🪙 Rejected the command line", {
-        reason: new ConfigurationPathRequiredError("--config").message,
-      });
-      return undefined;
-    }
-
-    try {
-      return await this.configurationService.loadConfiguration({
-        configurationPath: options.config,
-        overrides: this.overridesFrom(options),
-        workingDirectory: process.cwd(),
-      });
-    } catch (error: unknown) {
-      this.fail("🪙 Rejected the configuration", { reason: String(error) });
-      return undefined;
-    }
-  }
-
-  /** The flags that override the configuration file, as the configuration reads them. */
-  private overridesFrom(
-    options: CollectCommandOptions,
-  ): ConfigurationOverrides {
-    return {
-      description: options.description,
-      excludePaths: options.excludePaths,
-      include: options.include,
-      outputJson: options.outputJson,
-      outputMarkdown: options.outputMarkdown,
-    };
-  }
-
-  /**
-   * Prints the glossary for the vocabulary, every definition empty: the
-   * markdown block, or the flat JSON object when `--format json` asks.
-   */
-  private print(words: string[], format: string | undefined): void {
-    const glossary = this.comparisonService.reconcile(words, new Map());
-
-    process.stdout.write(
-      format === "json"
-        ? this.jsonService.render(glossary)
-        : `${this.markdownService.render({ glossary })}\n`,
-    );
-  }
-
-  /** Why the flags cannot be run, or `undefined` when they can. */
-  private rejectionOf(options: CollectCommandOptions): string | undefined {
-    if (options.check === true && options.write === true) {
-      return "--check and --write cannot be combined";
-    }
-
-    if (
-      options.format !== undefined &&
-      !COLLECT_FORMATS.includes(options.format)
-    ) {
-      return `--format must be one of ${COLLECT_FORMATS.join(", ")}, not "${options.format}"`;
-    }
-
-    return undefined;
-  }
-
-  /** The mode the flags ask for, or `undefined` when they are rejected. */
-  private selectMode(options: CollectCommandOptions): CollectMode | undefined {
-    const rejection = this.rejectionOf(options);
-
-    if (rejection !== undefined) {
-      this.fail("🪙 Rejected the command line", { reason: rejection });
-      return undefined;
-    }
-
-    if (options.check === true) {
-      return "check";
-    }
-
-    return options.write === true ? "write" : "print";
-  }
-
-  /** Writes every destination, saying which files changed. */
-  private write(
-    configuration: ResolvedCoinagerieConfiguration,
-    words: string[],
-  ): void {
-    const results = this.deliveryService.write({
-      destinations: configuration.outputs,
-      words,
-    });
-
-    for (const { missing, path, stale } of results.filter(
-      (result) => result.written,
-    )) {
-      this.logger.info("🪙 Wrote the glossary", undefined, {
-        added: missing,
-        deleted: stale,
-        path,
-      });
-    }
-  }
 
   // 🌎 Public Methods
 
@@ -333,34 +126,30 @@ export class CollectCommand extends CommandRunner {
     return true;
   }
 
-  /** Collects the vocabulary and prints, checks, or writes it. */
+  /** Runs the collect for the working directory: logs its entries, prints its glossary, and sets the exit code. */
   async run(
     _passedParameters: string[],
-    options: CollectCommandOptions = {},
+    options: CollectOptions = {},
   ): Promise<void> {
-    const mode = this.selectMode(options);
+    const { entries, failed, printed } = await this.runService.collect(
+      options,
+      process.cwd(),
+    );
 
-    if (mode === undefined) {
-      return;
+    for (const { context, level, message } of entries) {
+      if (level === "error") {
+        this.logger.error(message, undefined, context);
+      } else {
+        this.logger.info(message, undefined, context);
+      }
     }
 
-    const configuration = await this.loadConfiguration(options);
-
-    if (configuration === undefined) {
-      return;
+    if (printed !== undefined) {
+      process.stdout.write(printed);
     }
 
-    const words = await this.collectWords(configuration);
-
-    if (words === undefined) {
-      return;
+    if (failed) {
+      process.exitCode = 1;
     }
-
-    if (mode === "print") {
-      this.print(words, options.format);
-      return;
-    }
-
-    this.deliver({ configuration, mode, words });
   }
 }

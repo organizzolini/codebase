@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { LoggerService } from "@codebase/observability";
 
+import type { RunRejection } from "@conformetry/core";
 import type { CommandFactory } from "nest-commander";
 
 // 🔐 Private Constants
@@ -29,26 +30,23 @@ export const createCommandFactoryOptions = (): Readonly<
   };
 };
 
-/** Indent width for `--json` output, shared so every listing parses alike. */
-export const JSON_INDENT = 2;
+/** Logs why a run was refused, and fails the command. */
+export const reportRejection = (
+  logger: LoggerService,
+  rejection: RunRejection,
+): void => {
+  logger.error(
+    rejection.kind === "command-line"
+      ? "🚫 Rejected the command line"
+      : "🚫 Rejected the configuration",
+    undefined,
+    { reason: rejection.reasons.join(" ") },
+  );
+  process.exitCode = 1;
+};
 
 /** The `--config` flag's name, as refusals print it. */
 export const CONFIGURATION_FLAG_SURFACE = "the --config flag";
-
-/** Refuses an unknown template name, so `validate` cannot pass vacuously. */
-export const unknownTemplateError = (args: {
-  availableTemplateNames: readonly string[];
-  templateName: string;
-}): Error =>
-  new Error(
-    `Unknown template "${args.templateName}". Available: ${args.availableTemplateNames.join(", ")}`,
-  );
-
-/** Rejects the retired `--generator` flag, which commander would accept silently. */
-export const removedGeneratorOptionError = (): Error =>
-  new Error(
-    "--generator was removed. Pass --template instead: it is the word the configuration, the templates command, and the conformance report already use.",
-  );
 
 // 🌱 Add environment schema fields here
 export const environmentSchema = z.object({});

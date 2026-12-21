@@ -50,8 +50,6 @@ export interface MeasureExecutorContext {
 export interface MeasureExecutorOptions {
   /** What to fail the task on, as `--check` takes it: `limits`, `weigh` or both. */
   readonly check?: string | undefined;
-  /** The shell command that starts the `codometer` command line, before `measure`. */
-  readonly command: string;
   /** The configuration file, relative to the project root. */
   readonly config: string;
   /** Write the JSON report where the configuration says. */
@@ -64,19 +62,4 @@ export interface MeasureExecutorOptions {
 export interface MeasurementGroup {
   readonly options: MeasureExecutorOptions;
   readonly tasks: readonly BatchedTask[];
-}
-
-/** One directory's verdict, as `codometer measure` prints it for several. */
-export interface MeasureVerdict {
-  readonly directory: string;
-  readonly ok: boolean;
-  /** What failed the directory, as plain lines; empty when it passed. */
-  readonly report: string;
-}
-
-/** What a finished process printed on each stream, and how it exited. */
-export interface ProcessOutput {
-  readonly status: null | number;
-  readonly stderr: string;
-  readonly stdout: string;
 }

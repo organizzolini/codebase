@@ -3,6 +3,8 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
+import { MainTipModule } from "../main-tip/main-tip.module";
+
 import { PushImagesCommand } from "./push-images.command";
 import { PushImagesService } from "./push-images.service";
 
@@ -10,7 +12,7 @@ import { PushImagesService } from "./push-images.service";
 @Module({
   controllers: [],
   exports: [PushImagesCommand, PushImagesService],
-  imports: [LoggerModule, ProcessesModule],
+  imports: [LoggerModule, MainTipModule, ProcessesModule],
   providers: [PushImagesCommand, PushImagesService],
 })
 export class PushImagesModule {}

@@ -1,14 +1,20 @@
 import { Injectable } from "@nestjs/common";
 import { IsNull } from "typeorm";
 
-import { slugify } from "../database/database.utilities";
-import { assertDistinct, differsFrom } from "../subject/subject.utilities";
+import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
+import {
+  assertDistinct,
+  differsFrom,
+} from "../subject/modules/subject/subject.utilities";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
-import { describeGrammarName, describeGrammarSlug } from "./grammar.utilities";
 import { GrammarExample } from "./modules/grammar/grammar-example.entities";
 import { GRAMMAR_SEEDS } from "./modules/grammar/grammar.constants";
 import { Grammar } from "./modules/grammar/grammar.entities";
+import {
+  describeGrammarName,
+  describeGrammarSlug,
+} from "./modules/grammar/grammar.utilities";
 
 import type { SeedingService } from "../database/database.types";
 import type {
@@ -28,7 +34,9 @@ import type { EntityManager, Repository } from "typeorm";
 export class GrammarService implements SeedingService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly databaseSeedingService: DatabaseSeedingService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -101,7 +109,7 @@ export class GrammarService implements SeedingService {
     const rows = new Map<string, GrammaticalAxis>();
 
     for (const seed of definition.seeds) {
-      const slug = slugify(seed.name);
+      const slug = this.databaseSeedingService.slugify(seed.name);
       const row =
         existingBySlug.get(slug) ??
         repository.create({ name: seed.name, slug });

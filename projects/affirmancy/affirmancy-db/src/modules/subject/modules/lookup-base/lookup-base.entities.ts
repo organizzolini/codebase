@@ -2,6 +2,8 @@ import { Emotable, Nameable, Sluggable } from "@codebase/persistence";
 
 import { SymbolicEntity } from "../symbolic/symbolic.entities";
 
+// 🧬 Entities
+
 /** The widest name and slug a lookup holds, in characters. */
 const LOOKUP_TEXT_LENGTH = 64;
 

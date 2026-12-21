@@ -20,6 +20,6 @@ overwriting an existing file. Run migrations and ingestion separately.
 - `health/` — the health check query (`HealthService`).
 - `lexemes/` — dictionary lexeme lookup queries (`LexemesService`).
 - `literature/` — author, text, line, and token literature resolution (`LiteratureService`).
-- `macrons/` — handles Latin vowel-length marks on text crossing the API boundary (`MacronsService`).
-- `search/` — dictionary search across Latin forms and English translations (`SearchService`).
+- `pagination/` — pages a filtered query into a Relay connection for literature and search (`PaginationService`).
+- `search/` — dictionary search across Latin forms and English translations (`SearchService`); its `modules/macrons` handles Latin vowel-length marks on the query (`MacronsService`).
 - `words/` — resolves surface Latin words to their lexical and morphological mapping (`WordsService`).

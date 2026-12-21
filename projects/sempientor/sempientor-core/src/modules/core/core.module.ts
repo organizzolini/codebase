@@ -2,11 +2,10 @@ import { Module } from "@nestjs/common";
 
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
-import { IngestionModule } from "../ingestion/ingestion.module";
-import { MorphemizeModule } from "../morphemize/morphemize.module";
-import { PronunciationBackfillModule } from "../pronunciation-backfill/pronunciation-backfill.module";
-
 import { CoreService } from "./core.service";
+import { IngestionModule } from "./modules/ingestion/ingestion.module";
+import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
+import { PronunciationBackfillModule } from "./modules/pronunciation-backfill/pronunciation-backfill.module";
 
 /**
  * Wires up the sempientor logic over the shared database module and exposes

@@ -3,34 +3,33 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AspectsService } from "../aspects/aspects.service";
-import {
-  azimuthElevationBodies,
-  bodies,
-} from "../caelundas/caelundas.constants";
+import { azimuthElevationBodies } from "../ephemeris/ephemeris.constants";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
-import { DatetimeService } from "../ephemeris/modules/datetime/datetime.service";
+import { bodies } from "../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
-import { AnnualSolarCycleService } from "./modules/annual-solar-cycle/annual-solar-cycle.service";
+import { AspectsService } from "./modules/aspects/aspects.service";
 import { DailyCyclesService } from "./modules/daily-cycles/daily-cycles.service";
+import { DatetimeService } from "./modules/datetime/datetime.service";
 import { EclipsesService } from "./modules/eclipses/eclipses.service";
-import { IngressesService } from "./modules/ingresses/ingresses.service";
-import { MonthlyLunarCycleService } from "./modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
-import { PhasesService } from "./modules/phases/phases.service";
-import { RetrogradesService } from "./modules/retrogrades/retrogrades.service";
+import { AnnualSolarCycleService } from "./modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.service";
+import { IngressesService } from "./modules/orbital-events/modules/ingresses/ingresses.service";
+import { MonthlyLunarCycleService } from "./modules/orbital-events/modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
+import { PhasesService } from "./modules/orbital-events/modules/phases/phases.service";
+import { RetrogradesService } from "./modules/orbital-events/modules/retrogrades/retrogrades.service";
+import { OrbitalEventsService } from "./modules/orbital-events/orbital-events.service";
 import { TwilightsService } from "./modules/twilights/twilights.service";
 import { detectorFamilies } from "./perfective.constants";
 import { PerfectiveService } from "./perfective.service";
 
-import type { AspectBodies } from "../aspects/aspects.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type { EphemerisNeeds } from "../ephemeris/ephemeris.types";
 import type { Input } from "../input/input.types";
+import type { AspectBodies } from "./modules/aspects/aspects.types";
 import type {
   MartianPhaseEventArguments,
   MercurianPhaseEventArguments,
   VenusianPhaseEventArguments,
-} from "./modules/phases/phases.types";
+} from "./modules/orbital-events/modules/phases/phases.types";
 import type { DetectorFamily } from "./perfective.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Moment } from "moment-timezone";
@@ -94,6 +93,7 @@ describe(PerfectiveService, () => {
 
   const testingModuleOptions = {
     providers: [
+      OrbitalEventsService,
       { provide: DatetimeService, useValue: datetimeMock },
       { provide: EphemerisService, useValue: ephemerisAggMock },
       { provide: AspectsService, useValue: aspectsMock },

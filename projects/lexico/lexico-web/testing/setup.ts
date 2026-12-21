@@ -38,8 +38,8 @@ beforeAll(() => {
   startGraphqlMockServer();
 });
 
-afterEach(() => {
-  resetGraphqlMockServer();
+afterEach(async () => {
+  await resetGraphqlMockServer();
 });
 
 afterAll(() => {

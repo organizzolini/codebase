@@ -15,10 +15,13 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
 } from "../../../testing/database";
+import { createLiteratureServices } from "../../../testing/literature/literature-services";
 
-import { LiteratureService } from "./literature.service";
-import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
-
+import type { LiteratureService } from "./literature.service";
+import type { AuthorsService } from "./modules/authors/authors.service";
+import type { LinesService } from "./modules/lines/lines.service";
+import type { TextsService } from "./modules/texts/texts.service";
+import type { TokensService } from "./modules/tokens/tokens.service";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -50,7 +53,11 @@ function idsInOrder<Entity extends { id: string }>(
  */
 describe("literature pagination integration suite", () => {
   let database: DatabaseTestingModule;
-  let service: LiteratureService;
+  let authorsService: AuthorsService;
+  let linesService: LinesService;
+  let literatureService: LiteratureService;
+  let textsService: TextsService;
+  let tokensService: TokensService;
   const authors: Record<string, Author> = {};
   const texts: Record<string, Text> = {};
   let aeneidLines: Line[] = [];
@@ -103,13 +110,13 @@ describe("literature pagination integration suite", () => {
       Token,
       Word,
     ]);
-    service = new LiteratureService(
-      database.repository(Author),
-      database.repository(Line),
-      database.repository(Text),
-      database.repository(Token),
-      new LiteraturePaginationService(new GraphqlServerService()),
-    );
+    ({
+      authors: authorsService,
+      lines: linesService,
+      literature: literatureService,
+      texts: textsService,
+      tokens: tokensService,
+    } = createLiteratureServices(database));
 
     authors["vergil"] = await seedAuthor("Vergil", "vergil");
     authors["ovid"] = await seedAuthor("Ovid", "ovid");
@@ -180,7 +187,7 @@ describe("literature pagination integration suite", () => {
   it("orders lines by index within the requested range and counts the whole range", async () => {
     expect.hasAssertions();
 
-    const connection = await service.listLinesConnection(
+    const connection = await linesService.listLinesConnection(
       texts["aeneid"]?.id,
       { endIndex: 7, startIndex: 3 },
       { first: 2 },
@@ -197,7 +204,7 @@ describe("literature pagination integration suite", () => {
     expect(connection.edges[0]?.node.text.id).toBe(texts["aeneid"]?.id);
     expect(connection.edges[0]?.node.author.id).toBe(authors["vergil"]?.id);
 
-    const next = await service.listLinesConnection(
+    const next = await linesService.listLinesConnection(
       texts["aeneid"]?.id,
       { endIndex: 7, startIndex: 3 },
       { after: connection.pageInfo.endCursor ?? null, first: 10 },
@@ -209,7 +216,7 @@ describe("literature pagination integration suite", () => {
       hasPreviousPage: true,
     });
 
-    const previous = await service.listLinesConnection(
+    const previous = await linesService.listLinesConnection(
       texts["aeneid"]?.id,
       { endIndex: 7, startIndex: 3 },
       { before: next.pageInfo.startCursor ?? null, last: 1 },
@@ -225,12 +232,12 @@ describe("literature pagination integration suite", () => {
   it("returns an empty connection for a missing text and past the last line", async () => {
     expect.hasAssertions();
 
-    const missing = await service.listLinesConnection(
+    const missing = await linesService.listLinesConnection(
       undefined,
       {},
       { first: 5 },
     );
-    const pastEnd = await service.listLinesConnection(
+    const pastEnd = await linesService.listLinesConnection(
       texts["aeneid"]?.id,
       {},
       {
@@ -238,7 +245,7 @@ describe("literature pagination integration suite", () => {
         first: 5,
       },
     );
-    const emptyRange = await service.listLinesConnection(
+    const emptyRange = await linesService.listLinesConnection(
       texts["aeneid"]?.id,
       { endIndex: 2, startIndex: 5 },
       { first: 5 },
@@ -265,14 +272,14 @@ describe("literature pagination integration suite", () => {
         ids,
         georgicsLines[0]?.id ?? "",
         async (pagination) =>
-          service.listLinesConnection(texts["aeneid"]?.id, {}, pagination),
+          linesService.listLinesConnection(texts["aeneid"]?.id, {}, pagination),
         false,
       );
       await expectMatrixAgreement(
         ids.slice(2, 9),
         ids[0] ?? "",
         async (pagination) =>
-          service.listLinesConnection(
+          linesService.listLinesConnection(
             texts["aeneid"]?.id,
             { endIndex: 8, startIndex: 2 },
             pagination,
@@ -287,7 +294,7 @@ describe("literature pagination integration suite", () => {
     const { logger } = database.dataSource;
     const spy = vi.spyOn(logger, "logQuery");
 
-    const connection = await service.listLinesConnection(
+    const connection = await linesService.listLinesConnection(
       texts["aeneid"]?.id,
       {},
       {
@@ -315,7 +322,7 @@ describe("literature pagination integration suite", () => {
     async () => {
       expect.hasAssertions();
 
-      const all = await service.listAuthorsConnection({});
+      const all = await authorsService.listAuthorsConnection({});
       const names = all.edges.map((edge) => edge.node.name);
 
       expect(names).toStrictEqual([
@@ -338,7 +345,7 @@ describe("literature pagination integration suite", () => {
       await expectMatrixAgreement(
         idsInOrder(Object.values(authors), (author) => author.name),
         texts["aeneid"]?.id ?? "",
-        async (pagination) => service.listAuthorsConnection(pagination),
+        async (pagination) => authorsService.listAuthorsConnection(pagination),
       );
     },
   );
@@ -349,12 +356,14 @@ describe("literature pagination integration suite", () => {
     async () => {
       expect.hasAssertions();
 
-      const byVergil = await service.listTextsConnection(authors["vergil"]?.id);
-      const children = await service.listTextsConnection(
+      const byVergil = await textsService.listTextsConnection(
+        authors["vergil"]?.id,
+      );
+      const children = await textsService.listTextsConnection(
         undefined,
         texts["aeneid"]?.id,
       );
-      const all = await service.listTextsConnection();
+      const all = await textsService.listTextsConnection();
 
       expect(byVergil.edges.map((edge) => edge.node.title)).toStrictEqual([
         "Aeneid",
@@ -372,7 +381,7 @@ describe("literature pagination integration suite", () => {
         byVergil.edges.map((edge) => edge.node.id),
         texts["amores"]?.id ?? "",
         async (pagination) =>
-          service.listTextsConnection(
+          textsService.listTextsConnection(
             authors["vergil"]?.id,
             undefined,
             pagination,
@@ -390,7 +399,7 @@ describe("literature pagination integration suite", () => {
       expect.hasAssertions();
 
       const firstLineId = aeneidLines[0]?.id ?? "";
-      const all = await service.listTokensForLineConnection(firstLineId);
+      const all = await tokensService.listTokensForLineConnection(firstLineId);
 
       expect(all.edges.map((edge) => edge.node.data)).toStrictEqual([
         "arma",
@@ -405,7 +414,7 @@ describe("literature pagination integration suite", () => {
         tokens.map((token) => token.id),
         aeneidLines[1]?.id ?? "",
         async (pagination) =>
-          service.listTokensForLineConnection(firstLineId, pagination),
+          tokensService.listTokensForLineConnection(firstLineId, pagination),
       );
     },
   );
@@ -416,10 +425,13 @@ describe("literature pagination integration suite", () => {
     async () => {
       expect.hasAssertions();
 
-      const authorHits = await service.searchAuthors("SEN");
-      const textHits = await service.searchTexts("e", authors["vergil"]?.id);
-      const lineHits = await service.searchLines("arma");
-      const georgicsHits = await service.searchLines(
+      const authorHits = await authorsService.searchAuthors("SEN");
+      const textHits = await textsService.searchTexts(
+        "e",
+        authors["vergil"]?.id,
+      );
+      const lineHits = await linesService.searchLines("arma");
+      const georgicsHits = await linesService.searchLines(
         "arma",
         texts["georgics"]?.id,
       );
@@ -447,7 +459,9 @@ describe("literature pagination integration suite", () => {
       expect(textHits.edges[0]?.node.author.id).toBe(authors["vergil"]?.id);
       expect(lineHits.totalCount).toBe(7);
       expect(lineHits.edges.map((edge) => edge.node.id)).toStrictEqual(armaIds);
-      await expect(service.searchLiterature("arma")).resolves.toMatchObject({
+      await expect(
+        literatureService.searchLiterature("arma"),
+      ).resolves.toMatchObject({
         lines: {
           edges: armaIds.map((id) => ({ node: { id } })),
           totalCount: armaIds.length,
@@ -463,18 +477,18 @@ describe("literature pagination integration suite", () => {
         armaIds,
         aeneidLines[1]?.id ?? "",
         async (pagination) =>
-          service.searchLines("arma", undefined, pagination),
+          linesService.searchLines("arma", undefined, pagination),
       );
       await expectMatrixAgreement(
         textHits.edges.map((edge) => edge.node.id),
         texts["amores"]?.id ?? "",
         async (pagination) =>
-          service.searchTexts("e", authors["vergil"]?.id, pagination),
+          textsService.searchTexts("e", authors["vergil"]?.id, pagination),
       );
       await expectMatrixAgreement(
         senecaIds,
         authors["ovid"]?.id ?? "",
-        async (pagination) => service.searchAuthors("sen", pagination),
+        async (pagination) => authorsService.searchAuthors("sen", pagination),
       );
     },
   );

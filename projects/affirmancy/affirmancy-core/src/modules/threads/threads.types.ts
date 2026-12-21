@@ -1,13 +1,28 @@
 import type { ThreadKind } from "../research-graph/research-graph.types";
-import type { modelCallSchema, threadStateSchema } from "./threads.constants";
+import type {
+  modelCallSchema,
+  threadMetadataSchema,
+  threadStateSchema,
+} from "./threads.constants";
 import type {
   ThreadFormat,
   ThreadStatus,
+  ThreadStep,
+  ThreadSummary,
   TokenUsage,
 } from "@codebase/inference";
 import type { z } from "zod";
 
 // 🏷️ Types
+
+/** An affirmancy thread read back, with its table row. */
+export interface LoadedThread {
+  readonly metadata: z.infer<typeof threadMetadataSchema>;
+  readonly row: ThreadRow;
+  readonly state: ThreadState;
+  readonly steps?: readonly ThreadStep[] | undefined;
+  readonly thread: ThreadSummary;
+}
 
 /** A text the thread wrote, with its title. */
 export interface ThreadDocument {

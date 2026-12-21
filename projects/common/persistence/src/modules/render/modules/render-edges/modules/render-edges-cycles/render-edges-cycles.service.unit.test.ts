@@ -29,8 +29,10 @@ describe(RenderEdgesCyclesService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(cyclesService).toBeInstanceOf(RenderEdgesCyclesService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderEdgesCyclesService);
+
+    expect(instance).toBeInstanceOf(RenderEdgesCyclesService);
   });
 
   describe("findEdgesCycles", () => {

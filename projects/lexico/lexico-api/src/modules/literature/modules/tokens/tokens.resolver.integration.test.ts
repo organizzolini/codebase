@@ -15,13 +15,15 @@ import {
   type ReadingPassage,
   seedReadingPassage,
 } from "../../../../../testing/fixtures/reading-passage";
-import { createLiteratureServices } from "../../../../../testing/literature-services";
+import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 
-import { TokensArguments } from "./tokens-arguments.entities";
+import {
+  TokensArguments,
+  type TokenType,
+} from "./modules/token-queries/token-queries.entities";
 import { TokensResolver } from "./tokens.resolver";
 
-import type { TokenType } from "./token.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -83,7 +85,7 @@ describe("tokens resolver integration suite", () => {
     ]);
     passage = await seedReadingPassage(database.dataSource);
     resolver = new TokensResolver(
-      createLiteratureServices(database).service,
+      createLiteratureServices(database).tokens,
       createLiteratureMapper(),
       new GraphqlServerService(),
     );

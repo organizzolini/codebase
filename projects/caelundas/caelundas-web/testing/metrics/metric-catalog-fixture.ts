@@ -1,9 +1,9 @@
-import type { MetricCatalogQuery } from "../../src/graphql/generated/operations";
+import type { MetricsQuery } from "../../src/graphql/generated/operations";
 
 /**
  * The API's metric catalog as it answers, which the mocked API serves.
  */
-export const METRIC_CATALOG_FIXTURE: MetricCatalogQuery["metricCatalog"] = {
+export const METRIC_CATALOG_FIXTURE: MetricsQuery["metrics"] = {
   measures: [
     {
       icon: "layers-2",

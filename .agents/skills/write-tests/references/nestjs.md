@@ -75,7 +75,7 @@ Mocks go in `providers`, never `imports`. Each NestJS project's `tsconfig.json` 
 
 ## Module Wiring
 
-Assert a module's metadata with `expectModuleImports`, `expectModuleProvides`, and `expectModuleExports` rather than reading `@Module` by hand. `bootModule(MainModule)` compiles a root module with its real providers and closes it after the test, which is the test that the whole container resolves.
+A module has no unit test of its own: nothing asserts `@Module` metadata. When a service test needs a module's real providers, `bootModule(FeatureModule)` compiles it and closes it after the test.
 
 ## Against a Database
 

@@ -4,7 +4,8 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@codometer/configuration": "workspace:*",
+    "@codometer/core": "workspace:*",
+    "@codometer/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",
@@ -29,8 +30,8 @@
     "./src/executors/*": "./src/executors/*"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "executors.json",
     "LICENSE",
     "README.md",
@@ -76,5 +77,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.34"
+  "version": "0.0.44"
 }

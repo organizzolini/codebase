@@ -11,12 +11,12 @@ import { fence } from "../document";
 import { buildProjectGraph } from "../graphs/nx-graphs";
 
 import type { ExampleWorkspace } from "../graphs/nx-graphs";
+import type { NestjsRootModule } from "@codependix/core";
 import type {
-  BoundaryCheckOutcome,
   BoundaryReport,
-} from "@codependix/boundaries";
-import type { CodependixBoundaryRule } from "@codependix/configuration";
-import type { NestjsRootModule } from "@codependix/nestjs-modules";
+  CodependixBoundaryRule,
+} from "@codependix/interface";
+import type { BoundaryCheckOutcome } from "@codependix/output";
 
 // 🏷️ Types
 
@@ -134,7 +134,7 @@ export async function runBoundaryCheck(
       workingDirectory: args.workingDirectory,
     });
     const judged = context.selectedProjects.map((project) => project.name);
-    const outcome = await boundaryCheckService.run(context);
+    const outcome = await boundaryCheckService.judgeBoundaries(context);
 
     return {
       builtProjects: context.buildProjects.map((project) => project.name),

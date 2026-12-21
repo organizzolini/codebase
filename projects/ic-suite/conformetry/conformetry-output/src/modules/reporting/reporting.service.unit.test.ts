@@ -1,23 +1,41 @@
-import { ScoringService } from "@conformetry/languages";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ReportingService } from "./reporting.service";
 
-import type { InstanceScore, ValidationFileResult } from "@conformetry/core";
+import type {
+  InstanceScore,
+  RunTotal,
+  ScoredFileResult,
+  ValidationFileResult,
+} from "@conformetry/interface";
 
 const WORKING_DIRECTORY = "/workspace";
 
+/** Totals of a run with nothing to report, for calls that do not print one. */
+const EMPTY_TOTAL: RunTotal = { failedWeight: 0, score: 1, totalWeight: 0 };
+
+/**
+ * Builds a failing file with the figures the host computes for it: the weight
+ * its findings failed, and the score that weight leaves.
+ */
 function createFileResult(
   differences: ValidationFileResult["differences"],
-): ValidationFileResult {
+  totalWeight = 1,
+): ScoredFileResult {
+  const failedWeight = differences.reduce((total, difference) => {
+    return total + (difference.weight ?? 1);
+  }, 0);
+
   return {
     differences,
+    failedWeight,
     filename: "example.ts",
     instanceFilePath: "/workspace/packages/example/src/example.ts",
+    score: Math.min(1, Math.max(0, (totalWeight - failedWeight) / totalWeight)),
     templateFilePath: "/workspace/templates/example/src/example.ts",
-    totalWeight: 1,
+    totalWeight,
   };
 }
 
@@ -25,17 +43,13 @@ describe(ReportingService, () => {
   let service: ReportingService;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(ReportingService, {
-      providers: [ScoringService],
-    });
+    const built = await buildTestingModule(ReportingService);
 
     service = built.instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ReportingService, {
-      providers: [ScoringService],
-    });
+    const { instance } = await buildTestingModule(ReportingService);
 
     expect(instance).toBeInstanceOf(ReportingService);
   });
@@ -43,6 +57,7 @@ describe(ReportingService, () => {
   it("returns a success message when nothing failed", () => {
     const report = service.formatReport({
       fileResults: [],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -56,6 +71,7 @@ describe(ReportingService, () => {
           { differenceType: "code", fix: "Add it.", message: "Missing thing" },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -80,6 +96,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -104,6 +121,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -124,6 +142,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -143,6 +162,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -153,18 +173,19 @@ describe(ReportingService, () => {
   it("shows what a finding weighs when it stands for a whole subtree", () => {
     const report = service.formatReport({
       fileResults: [
-        {
-          ...createFileResult([
+        createFileResult(
+          [
             {
               differenceType: "code",
               fix: "Add it.",
               message: "Missing ClassDeclaration",
               weight: 38,
             },
-          ]),
-          totalWeight: 109,
-        },
+          ],
+          109,
+        ),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -186,6 +207,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -196,17 +218,18 @@ describe(ReportingService, () => {
   it("shows each file's own fraction on its heading", () => {
     const report = service.formatReport({
       fileResults: [
-        {
-          ...createFileResult([
+        createFileResult(
+          [
             {
               differenceType: "comment",
               fix: "Add it.",
               message: "Missing comment",
             },
-          ]),
-          totalWeight: 2,
-        },
+          ],
+          2,
+        ),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -233,6 +256,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({})],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -247,6 +271,7 @@ describe(ReportingService, () => {
         scores: [
           createScore({ failedWeight: 1, score: 0.993, totalWeight: 151 }),
         ],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -259,6 +284,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({})],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -272,6 +298,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({ ok: true, threshold: 0.75 })],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -285,6 +312,7 @@ describe(ReportingService, () => {
           createScore({}),
           createScore({ failedWeight: 0, ok: true, score: 1 }),
         ],
+        total: { failedWeight: 4, score: 0.9, totalWeight: 40 },
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -298,6 +326,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({ failedWeight: 0, ok: true, score: 1 })],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -318,6 +347,7 @@ describe(ReportingService, () => {
           ]),
         ],
         scores: [createScore({ ok: true, threshold: 0.75 })],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -330,6 +360,7 @@ describe(ReportingService, () => {
     it("renders a report with no scores at all", () => {
       const report = service.formatReport({
         fileResults: [],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 

@@ -8,16 +8,20 @@ import {
   Sluggable,
 } from "@codebase/persistence";
 
-import type { GrammaticalDeixis } from "../clausal-axes/modules/grammatical-deixis/grammatical-deixis.entities";
-import type { GrammaticalNumber } from "../clausal-axes/modules/grammatical-number/grammatical-number.entities";
-import type { GrammaticalPerson } from "../clausal-axes/modules/grammatical-person/grammatical-person.entities";
-import type { GrammaticalPolarity } from "../clausal-axes/modules/grammatical-polarity/grammatical-polarity.entities";
-import type { GrammaticalAspect } from "../verbal-axes/modules/grammatical-aspect/grammatical-aspect.entities";
-import type { GrammaticalForm } from "../verbal-axes/modules/grammatical-form/grammatical-form.entities";
-import type { GrammaticalMood } from "../verbal-axes/modules/grammatical-mood/grammatical-mood.entities";
-import type { GrammaticalTense } from "../verbal-axes/modules/grammatical-tense/grammatical-tense.entities";
-import type { GrammaticalVoice } from "../verbal-axes/modules/grammatical-voice/grammatical-voice.entities";
+import type {
+  GrammaticalAspect,
+  GrammaticalDeixis,
+  GrammaticalForm,
+  GrammaticalMood,
+  GrammaticalNumber,
+  GrammaticalPerson,
+  GrammaticalPolarity,
+  GrammaticalTense,
+  GrammaticalVoice,
+} from "../grammatical-axis/grammatical-axis.entities";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /** The width of a grammar emoji, in characters. */
 const GRAMMAR_EMOJI_LENGTH = 16;
