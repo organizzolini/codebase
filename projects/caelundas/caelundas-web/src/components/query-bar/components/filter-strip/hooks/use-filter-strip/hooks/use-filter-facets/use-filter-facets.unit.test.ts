@@ -51,12 +51,11 @@ function createFacets(
   const { createFilterFacets } = renderHook(() => useFilterFacets()).result
     .current;
 
-  const { createValueMenu, createValueSegment } = renderHook(() =>
+  const { createValueSegment } = renderHook(() =>
     useFilterValue({ cascader: CASCADER }),
   ).result.current;
 
   return createFilterFacets(query, {
-    createValueMenu,
     createValueSegment,
     date,
     fields: FIELDS,
@@ -180,13 +179,13 @@ describe(useFilterFacets, () => {
     expect(facets).toStrictEqual([]);
   });
 
-  it("draws a weekday rule with no field menu, as the date range facet holds it", () => {
+  it("draws a weekday rule as a standalone facet with its own field menu", () => {
     const [item] = createFacets(
       filterGroup("and", fieldRule("weekday", "is_any_of", ["1"])),
     );
 
     expect(item?.label).toBe("Weekday");
-    expect(item?.menu).toBeUndefined();
+    expect(item?.menu).toBeDefined();
     expect(item?.ellipsis?.onRemove).toBeDefined();
   });
 

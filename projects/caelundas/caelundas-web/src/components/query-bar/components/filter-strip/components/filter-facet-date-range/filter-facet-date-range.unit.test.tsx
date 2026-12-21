@@ -66,28 +66,13 @@ describe(FilterFacetDateRange, () => {
     renderPanel({ picker: { ...PICKER, layout: "month" } });
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Half-year" })).toBeNull();
     expect(screen.getByRole("button", { name: "Month" })).toBeDefined();
   });
 
-  it("offers the weekdays beneath the picker when it is given them", async () => {
-    const onValueChange = vi.fn<(value: string[]) => void>();
-
-    renderPanel({
-      weekday: {
-        items: [{ label: "Monday", value: "weekday|1" }],
-        onValueChange,
-        placeholder: "Search weekday...",
-        value: [],
-      },
-    });
-    fireEvent.click(await screen.findByText("Monday"));
-
-    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["weekday|1"]);
-  });
-
-  it("offers no weekdays without them", () => {
+  it("does not render a weekday menu inside the date range picker", () => {
     renderPanel();
 
-    expect(screen.queryByPlaceholderText("Search weekday...")).toBeNull();
+    expect(screen.queryByPlaceholderText("Search weekdays...")).toBeNull();
   });
 });

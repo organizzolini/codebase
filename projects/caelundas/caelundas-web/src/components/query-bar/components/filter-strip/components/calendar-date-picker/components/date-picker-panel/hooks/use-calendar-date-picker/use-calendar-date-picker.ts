@@ -101,17 +101,6 @@ function countRangeDays(range: DateRangeValue): number {
 }
 
 /**
- * What a cell of the grid says: a month's name, a half-year's number, a year.
- */
-function describeCell(mode: GridMode, month: number): string {
-  if (mode === "month") {
-    return MONTH_LABELS[month] ?? "";
-  }
-
-  return `H${month / MODE_MONTHS[mode] + 1}`;
-}
-
-/**
  * The smallest timeline scale whose span, opened on a range's first day, holds it all.
  */
 function fitScale(range: DateRangeValue): TimelineScale {
@@ -306,7 +295,7 @@ function listOfferedModes(layout: LayoutName): DatePickerMode[] {
 }
 
 /**
- * The cells of the month, half-year or year grid at a cursor: the year, or the first year of twelve.
+ * The cells of the month or year grid at a cursor: the year, or the first year of twelve.
  */
 function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
   const cells: PeriodCell[] = [];
@@ -322,12 +311,12 @@ function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
     return cells;
   }
 
-  for (let month = 0; month < 12; month += MODE_MONTHS[mode]) {
+  for (let month = 0; month < 12; month += 1) {
     const first = `${cursor}-${String(month + 1).padStart(2, "0")}-01`;
 
     cells.push({
-      label: describeCell(mode, month),
-      range: getPeriod(mode, first),
+      label: MONTH_LABELS[month] ?? "",
+      range: getPeriod("month", first),
     });
   }
 

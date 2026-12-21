@@ -1,47 +1,14 @@
 // 🏷️ Types
 
-import type {
-  QueryFacetModel,
-  QueryMenuModel,
-} from "../../../../../../../query-strip/query-strip.types";
+import type { QueryFacetModel } from "../../../../../../../query-strip/query-strip.types";
 import type { FilterDateRange } from "../../../../../../filter-strip.types";
-import type {
-  EventFilterField,
-  EventFilterQuery,
-} from "../../../../../use-filter-query/event-filters.types";
-import type { UseFilterValueResult } from "../../../use-filter-value/use-filter-value.types";
 
 /**
- * What the weekday menu is made from and where its picks go.
- */
-export interface FilterWeekdayContext {
-  /**
-   * Makes the tree of a field's values.
-   */
-  createValueMenu: UseFilterValueResult["createValueMenu"];
-  /**
-   * Every field, among which the weekday.
-   */
-  fields: readonly EventFilterField[];
-  onChange: (query: EventFilterQuery) => void;
-  query: EventFilterQuery;
-}
-
-/**
- * The date range facet and the Weekday menu it holds.
+ * The date range facet.
  */
 export interface UseFilterDateRangeResult {
   /**
-   * The pinned facet of back, the range button and forward; the range button opens the picker over the weekday menu.
+   * The pinned facet of back, the range button and forward; the range button opens the picker.
    */
-  createDateFacet: (
-    date: Readonly<FilterDateRange>,
-    weekday?: QueryMenuModel,
-  ) => QueryFacetModel;
-  /**
-   * The tree of weekdays, whose picks write the weekday rule; none when the data has no weekday field.
-   */
-  createWeekdayMenu: (
-    context: Readonly<FilterWeekdayContext>,
-  ) => QueryMenuModel | undefined;
+  createDateFacet: (date: Readonly<FilterDateRange>) => QueryFacetModel;
 }

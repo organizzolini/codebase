@@ -31,12 +31,11 @@ export function useFilterStrip(
   });
   const cascader = useFilterCascader();
   const menu = useFilterOpener({ cascader, fields, onChange, query });
-  const { createValueMenu, createValueSegment } = useFilterValue({ cascader });
+  const { createValueSegment } = useFilterValue({ cascader });
   const { createFilterFacets, listFacetNames } = useFilterFacets();
 
   // 🏗 Setup
   const facets = createFilterFacets(query, {
-    createValueMenu,
     createValueSegment,
     date,
     fields,

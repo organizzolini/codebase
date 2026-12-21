@@ -83,7 +83,7 @@ export interface UseCalendarDatePickerResult {
    */
   listOfferedModes: (layout: LayoutName) => DatePickerMode[];
   /**
-   * The cells of the month, half-year or year grid at a cursor.
+   * The cells of the month or year grid at a cursor.
    */
   listPeriodCells: (mode: GridMode, cursor: number) => PeriodCell[];
   /**
