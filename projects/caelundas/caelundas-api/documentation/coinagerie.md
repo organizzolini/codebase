@@ -21,6 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **azimuth**: Compass bearing along the horizon, which a unit test reads to tell east from west.
 - **beltane**:
 - **beneath**:
+- **border**: The line between two IAU constellations, drawn by `SkyfieldBoundariesService` along right ascension and declination.
 - **camera**: Outer SVG transform group (`data-skyfield-camera`) that translates and scales the full-dome skyfield view in `SkyfieldSvgService`.
 - **cancer**:
 - **chiron**:

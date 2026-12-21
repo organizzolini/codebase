@@ -8,6 +8,7 @@ import { Injectable } from "@nestjs/common";
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import { SkyfieldAlmanacService } from "./modules/skyfield-almanac/skyfield-almanac.service";
+import { SkyfieldBoundariesService } from "./modules/skyfield-boundaries/skyfield-boundaries.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-options/skyfield-options.service";
@@ -34,6 +35,7 @@ export class SkyfieldSvgService {
 
   constructor(
     private readonly almanac: SkyfieldAlmanacService,
+    private readonly boundaries: SkyfieldBoundariesService,
     private readonly colors: SkyfieldColorsService,
     private readonly ecliptic: SkyfieldEclipticService,
     private readonly lines: SkyfieldLinesService,
@@ -110,6 +112,11 @@ export class SkyfieldSvgService {
     const eclipticMarkup = resolved.ecliptic
       ? this.ecliptic.formatEcliptic(geometry, resolved)
       : "";
+    const constellationBorders = this.boundaries.formatBoundaries(
+      geometry,
+      resolved.constellationBoundaries,
+      resolved,
+    );
     const signBoundaries = this.ecliptic.formatSignBoundaries(
       geometry,
       resolved,
@@ -125,7 +132,7 @@ export class SkyfieldSvgService {
     );
 
     return {
-      lines: `${mapBoundary}${eclipticMarkup}${signBoundaries}${signSubdivisions}${wheel}${lines.markup}`,
+      lines: `${mapBoundary}${eclipticMarkup}${constellationBorders}${signBoundaries}${signSubdivisions}${wheel}${lines.markup}`,
       segmentsDrawn: lines.segmentsDrawn,
     };
   }

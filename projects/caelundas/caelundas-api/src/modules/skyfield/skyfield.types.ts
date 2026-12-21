@@ -1,6 +1,18 @@
 // 🏷️ Types
 
 /**
+ * How the constellation borders are stroked.
+ */
+export interface BoundaryStyle {
+  /** Hexadecimal color. Defaults to #ffffff. */
+  boundaryColor: string;
+  /** From 0 to 1. Defaults to 0.12. */
+  boundaryOpacity: number;
+  /** In on-screen pixels. Defaults to 0.8. */
+  boundaryWidth: number;
+}
+
+/**
  * One stretch of the color ramp, in B−V color index and RGB.
  */
 export interface ColorSegment {
@@ -8,6 +20,17 @@ export interface ColorSegment {
   fromColor: readonly [number, number, number];
   to: number;
   toColor: readonly [number, number, number];
+}
+
+/**
+ * A border between two constellations, as vertices along right ascension and declination.
+ */
+export interface ConstellationBoundaryLine {
+  /** The constellation on one side. */
+  first: { name: string; zodiac: boolean };
+  points: readonly SkyPoint[];
+  /** The constellation on the other side. */
+  second: { name: string; zodiac: boolean };
 }
 
 /** One segment of a constellation's figure, between two stars. */
@@ -66,7 +89,13 @@ export type ParsedSkyfieldInput = Omit<
   ResolvedSkyfieldOptions,
   | "aspects"
   | "bodies"
+  | "boundaries"
+  | "boundaryColor"
+  | "boundaryOpacity"
+  | "boundaryWidth"
+  | "constellationBoundaries"
   | "constellationSegments"
+  | "lines"
   | "localSiderealDegrees"
   | "signSubdivisions"
   | "stars"
@@ -237,6 +266,16 @@ export interface SkyfieldOptions {
   bodies?: readonly SkyfieldBodyPlacement[];
   /** Altitude at the bottom edge of the window. Defaults to 0. */
   bottomAltitudeDegrees?: number;
+  /** Draws the constellation borders. Defaults to false. */
+  boundaries?: boolean;
+  /** Hexadecimal color of the borders. Defaults to #ffffff. */
+  boundaryColor?: string;
+  /** Opacity of the borders, from 0 to 1. Defaults to 0.12. */
+  boundaryOpacity?: number;
+  /** Width of the borders in on-screen pixels. Defaults to 0.8. */
+  boundaryWidth?: number;
+  /** Constellation borders drawn beneath the figures. Defaults to none. */
+  constellationBoundaries?: readonly ConstellationBoundaryLine[];
   /** Figure segments drawn beneath the stars. Defaults to none. */
   constellationSegments?: readonly ConstellationSegment[];
   /** Draws the zoomed-out tuning view instead of the backdrop. */
@@ -261,6 +300,8 @@ export interface SkyfieldOptions {
   lineColor?: string;
   /** Opacity of the figures, from 0 to 1. Defaults to 0.24. */
   lineOpacity?: number;
+  /** Draws the constellation figures. Defaults to true. */
+  lines?: boolean;
   /** Width of the figures in on-screen pixels. Defaults to 0.8. */
   lineWidth?: number;
   /** Local sidereal time in degrees, from `computeLocalSiderealDegrees`. */
