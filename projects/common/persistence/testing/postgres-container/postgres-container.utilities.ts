@@ -39,8 +39,8 @@ export function analyticalSettingFlags(settings: string): string[] {
 }
 
 /**
- * The value of one named setting in the analytical settings file, unquoted, or
- * `undefined` when the file does not set it. Parsed the same way as the flags.
+ * One named setting from the analytical settings file, unquoted and parsed like
+ * the flags, or `undefined` when unset.
  */
 export function analyticalSettingValue(
   settings: string,
@@ -57,10 +57,8 @@ export function analyticalSettingValue(
 }
 
 /**
- * The SQL the image runs on first start: the role, database, and schema the
- * local Docker init creates, plus each project extension. With `analytical`,
- * also the DuckLake extensions and role grant, and pg_cron in the cron database,
- * as Compose does for an opted-in project.
+ * First-start SQL: the local Docker init's role, database, and schema, plus
+ * extensions. `analytical` adds DuckLake and pg_cron, as Compose does.
  */
 export function postgresInitializationSql(
   connection: PostgresConnection,
@@ -191,8 +189,8 @@ export async function startPostgresContainer({
 // 🔏 Private Functions
 
 /**
- * Fails with the build command when the image is not on this machine, since
- * Testcontainers would otherwise try, and fail, to pull a name no registry has.
+ * Fails with the build command when the image is missing, since Testcontainers
+ * would try to pull an unpublished name.
  */
 async function assertLocalImageBuilt(image: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {

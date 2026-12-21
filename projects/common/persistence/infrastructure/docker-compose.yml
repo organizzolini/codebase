@@ -1,6 +1,5 @@
-# Builds the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron): `docker compose build` builds it, `build --push` pushes it (the project's `docker` target runs both).
-# IMAGE_TAG (default local) tags it. The `extension` target is FROM scratch, the layout the CloudNativePG cluster mounts as an image volume.
-# The GitHub Actions cache is read from and written to the same scope: CI on main writes the shared builder layers, and each release refreshes them, so a release does not compile DuckDB cold.
+# Builds and pushes the analytical Postgres extension image, tagged IMAGE_TAG (default local). CloudNativePG mounts its FROM-scratch `extension` target as an image volume.
+# CI on main and each release share one GitHub Actions cache scope, so releases do not compile DuckDB cold.
 name: persistence
 
 services:

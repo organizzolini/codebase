@@ -8,9 +8,8 @@ import type {
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
   /**
-   * Gives the database DuckLake, as an opted-in project's Compose database gets it:
-   * pg_duckdb and pg_ducklake, the `ducklake_superuser` grant, and pg_cron. Off by
-   * default, since those extensions break `postgresql-import --clean` for a missing table.
+   * Adds DuckLake, its role grant, and pg_cron. Off by default, since they
+   * break `postgresql-import --clean` for a missing table.
    */
   readonly analytical?: boolean;
 
@@ -27,8 +26,8 @@ export interface PostgresContainerOptions {
 /** A running test container, migrated and ready to connect to. */
 export interface StartedPostgresContainer {
   /**
-   * The container's admin login on the cron database, from `cron.database_name`,
-   * where pg_cron keeps its jobs. Only it may schedule a job for another role, such as the project's.
+   * Admin login on the cron database. Only it may schedule a pg_cron job for
+   * another role.
    */
   readonly admin: Omit<PostgresConnection, "schema">;
 

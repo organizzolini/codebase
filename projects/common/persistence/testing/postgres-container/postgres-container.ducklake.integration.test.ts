@@ -21,7 +21,7 @@ import type { StartedPostgresContainer } from "./postgres-container.types";
 /** The fixture project: its `fixture_testing` database, `fixture` schema, and role. */
 const PROJECT = "fixture";
 
-/** Copies a heap table into a DuckLake or plain table, one statement each. */
+/** One-statement copies from heap tables into DuckLake or plain tables. */
 const COPY_LAKE_A =
   "INSERT INTO fixture.lake_a SELECT id, name FROM fixture.heap_a";
 const COPY_LAKE_B =
@@ -35,7 +35,7 @@ const COPY_PLAIN_B =
 const LAKE_COUNTS =
   "SELECT (SELECT count(*) FROM fixture.lake_a)::int AS a, (SELECT count(*) FROM fixture.lake_b)::int AS b";
 
-/** How long a pg_cron job has to finish one run, at one-second intervals. */
+/** How long a one-second pg_cron job has to finish a run. */
 const CRON_RUN_TIMEOUT_MS = 20_000;
 
 /** How many fresh connections the first-use timing measures. */
