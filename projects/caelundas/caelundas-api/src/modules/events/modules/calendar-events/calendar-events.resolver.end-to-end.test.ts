@@ -505,14 +505,23 @@ describe(
       ]);
     });
 
+    it("filters by a tag the Filter menu leaves out", async () => {
+      expect.hasAssertions();
+
+      const answer = await read({
+        filtering: [
+          { negated: true, operator: "IS_ANY_OF", values: [blockedTag.slug] },
+        ],
+      });
+
+      expect(answer.eventPage?.totalCount).toBe(6);
+    });
+
     it("rejects flag-blocked tags and appends column/tag distinct counts on groups", async () => {
       expect.hasAssertions();
 
-      const [badFilter, badGroupSecond, badSort, badSelect, withCounts] =
+      const [badGroupSecond, badSort, badSelect, withCounts] =
         await Promise.all([
-          application.query(CALENDAR_EVENTS_QUERY, {
-            filtering: [{ operator: "IS_ANY_OF", values: [blockedTag.slug] }],
-          }),
           application.query(CALENDAR_EVENTS_QUERY, {
             grouping: [["body_planet"], [blockedTag.slug]],
           }),
@@ -534,7 +543,6 @@ describe(
           }),
         ]);
 
-      expect(badFilter.errors?.[0]?.message).toMatch(/isFilterable/u);
       expect(badGroupSecond.errors?.[0]?.message).toMatch(/isGroupable/u);
       expect(badSort.errors?.[0]?.message).toMatch(/isSortable/u);
       expect(badSelect.errors?.[0]?.message).toMatch(/isSelectable/u);

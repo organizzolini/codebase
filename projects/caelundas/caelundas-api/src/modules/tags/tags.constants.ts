@@ -16,7 +16,6 @@ export const RANK_WIDTH = 5;
 
 /** The tag flag that offers a tag to each operation. */
 export const FACET_FLAGS = {
-  filter: "isFilterable",
   group: "isGroupable",
   select: "isSelectable",
   sort: "isSortable",

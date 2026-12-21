@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { DISCRETE_OPERATORS } from "../../../../event-filter-rule.entities";
 import { EventFilterValuesService } from "../../../event-filter-values/event-filter-values.service";
-import { DISCRETE_OPERATORS } from "../../../filterable/event-filter-rule.entities";
 import {
   DURATION_BUCKETS,
   DURING_TIME_PREFIX,

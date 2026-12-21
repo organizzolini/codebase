@@ -131,6 +131,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **under**:
 - **unlabelled**:
 - **unnamed**:
+- **unoffered**:
 - **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
 - **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.
 - **uranus**: The planet Uranus, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.

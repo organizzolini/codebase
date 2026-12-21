@@ -114,7 +114,6 @@ describe(TagsService, () => {
     expect(instance.findBlocked(index, "sort")).toStrictEqual(
       new Set(["secret"]),
     );
-    expect(instance.findBlocked(index, "filter")).toStrictEqual(new Set());
   });
 
   it("assembles each root with its tags in rank order, counting events", async () => {

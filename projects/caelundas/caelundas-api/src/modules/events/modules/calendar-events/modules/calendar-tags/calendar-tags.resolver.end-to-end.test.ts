@@ -278,7 +278,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const [
-      blockedFilter,
+      unofferedFilter,
       prefixedFilterField,
       prefixedFilterValue,
       unknownFilterField,
@@ -351,7 +351,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
       }),
     ]);
 
-    expect(blockedFilter.errors?.[0]?.message).toMatch(/isFilterable/u);
+    expect(unofferedFilter.errors).toBeUndefined();
     expect(prefixedFilterField.errors?.[0]?.message).toMatch(/tag:/u);
     expect(prefixedFilterValue.errors?.[0]?.message).toMatch(/tag:/u);
     expect(unknownFilterField.errors?.[0]?.message).toMatch(/Unknown tag/u);

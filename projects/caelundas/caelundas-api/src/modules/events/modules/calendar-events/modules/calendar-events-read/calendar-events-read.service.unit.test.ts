@@ -12,13 +12,12 @@ import {
   createTags,
   TAGS_PROVIDERS,
 } from "../../../../../../../testing/tags/tag-index";
+import { FilterOperator } from "../../../../../filtering/event-filter-rule.entities";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../../../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
-import { FilterOperator } from "../../../../../filtering/modules/filterable/event-filter-rule.entities";
-import { FilterableService } from "../../../../../filtering/modules/filterable/filterable.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { SortDirection, SortKey } from "../../../../events.entities";
@@ -60,7 +59,6 @@ async function createProviders(): Promise<Provider[]> {
     EventFilterNumbersService,
     EventFilterTimeKeysService,
     EventFilterCalendarFieldsService,
-    FilterableService,
     FilteringService,
     GroupingPeriodsService,
     GroupingTreeService,
@@ -201,7 +199,6 @@ describe(CalendarEventsReadService, () => {
           EventFilterNumbersService,
           EventFilterTimeKeysService,
           EventFilterCalendarFieldsService,
-          FilterableService,
           FilteringService,
           GroupingPeriodsService,
           GroupingTreeService,
@@ -364,7 +361,6 @@ describe(CalendarEventsReadService, () => {
           EventFilterNumbersService,
           EventFilterTimeKeysService,
           EventFilterCalendarFieldsService,
-          FilterableService,
           FilteringService,
           GroupingPeriodsService,
           GroupingTreeService,

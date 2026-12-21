@@ -16,7 +16,6 @@ import { EventFilterCalendarFieldsService } from "../filtering/modules/event-fil
 import { EventFilterTimeKeysService } from "../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
-import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
@@ -79,7 +78,6 @@ async function build(
       EventFilterNumbersService,
       EventFilterTimeKeysService,
       EventFilterValuesService,
-      FilterableService,
       FilteringService,
       GroupingPeriodsService,
       GroupingTreeService,

@@ -1,5 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
+import {
+  DISCRETE_OPERATORS,
+  NUMBER_OPERATORS,
+} from "./event-filter-rule.entities";
 import { eventFilterGroupSchema } from "./filtering.constants";
 import {
   CALENDAR_FIELD_IDS,
@@ -8,20 +12,15 @@ import {
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
-import {
-  DISCRETE_OPERATORS,
-  NUMBER_OPERATORS,
-} from "./modules/filterable/event-filter-rule.entities";
-import { FilterableService } from "./modules/filterable/filterable.service";
 
 import type { TagIndex } from "../tags/tags.types";
 import type {
   DateRange,
   EventFilterGroup,
+  EventFilterGroupInput,
   EventFilterRule,
   EventPredicate,
 } from "./filtering.types";
-import type { EventFilterGroupInput } from "./modules/filterable/filterable.types";
 
 /**
  * Validates the filter a query was given and turns it into a test of an
@@ -33,7 +32,6 @@ export class FilteringService {
 
   constructor(
     private readonly calendarFieldsService: EventFilterCalendarFieldsService,
-    private readonly filterableService: FilterableService,
     private readonly numbersService: EventFilterNumbersService,
     private readonly valuesService: EventFilterValuesService,
   ) {}
@@ -188,19 +186,14 @@ export class FilteringService {
   }
 
   /**
-   * Sanitizes, parses, and reads the bounding and overlap date ranges of a filter.
+   * Parses and reads the bounding and overlap date ranges of a filter.
    */
-  public read(
-    rawFilter: EventFilterGroupInput | null | undefined,
-    index: TagIndex,
-  ): {
+  public read(rawFilter: EventFilterGroupInput | null | undefined): {
     dates: DateRange | null;
     filter: EventFilterGroup | null;
     overlapDates: DateRange | null;
   } {
-    const filter = this.parse(
-      this.filterableService.sanitize(rawFilter, index),
-    );
+    const filter = this.parse(rawFilter);
 
     return {
       dates: this.readBoundingDateRange(filter),

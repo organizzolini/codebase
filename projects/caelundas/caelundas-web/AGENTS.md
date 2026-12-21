@@ -637,9 +637,9 @@ flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSorta
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
 tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
 opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
-`caelundas-api` rejects blocked tags in query inputs with a 400 error (except `filtering` accepts
-`isFilterable || isGroupable`), so a direct link naming a blocked tag in `filter` or `group` fails
-the route loader and shows `LayoutError`; once a page's facets have loaded, `dropUnofferedTags`
+`caelundas-api` rejects a tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
+error, so a direct link naming one in `group` fails the route loader and shows `LayoutError`.
+`isFilterable` is menu-only: a `filter` link is not rejected for it. Once a page's facets have loaded, `dropUnofferedTags`
 (`useUnofferedTags`) rewrites the link in place without unoffered tags (filter picks, group levels,
 sorts, and columns).
 The table's Select button and its facet buttons use the same tree and branch

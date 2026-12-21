@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /** What a tag's menu flags gate. */
-export type FacetOperation = "filter" | "group" | "select" | "sort";
+export type FacetOperation = "group" | "select" | "sort";
 
 /** One place a tag sits: a row of the facets a tag index and a count make. */
 export interface FacetRow {

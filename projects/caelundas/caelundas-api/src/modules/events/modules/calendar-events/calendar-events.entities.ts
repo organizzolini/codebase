@@ -7,8 +7,8 @@ import {
 
 import { Numbered, NumberedPageInput } from "@codebase/interface";
 
-import { EventFilterCombinator } from "../../../filtering/modules/filterable/event-filter-combinator.entities";
-import { FilterOperator } from "../../../filtering/modules/filterable/event-filter-rule.entities";
+import { EventFilterCombinator } from "../../../filtering/event-filter-combinator.entities";
+import { FilterOperator } from "../../../filtering/event-filter-rule.entities";
 import { MetricValueEntity } from "../../../metrics/metrics.entities";
 import { SortDirection, SortKey } from "../../events.entities";
 import { EventPageEntity } from "../pagination/event-page.entities";

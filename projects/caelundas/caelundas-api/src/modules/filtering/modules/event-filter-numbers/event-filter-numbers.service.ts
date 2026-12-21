@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
+import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
 import {
   CALENDAR_FIELD_IDS,
   COMPARISONS,
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
-import { NUMBER_OPERATORS } from "../filterable/event-filter-rule.entities";
 
 import type { EventRecord } from "../../../events/events.types";
 import type { TagIndex } from "../../../tags/tags.types";
