@@ -246,6 +246,7 @@ describe(SkyfieldCatalogService, () => {
       bodies: ["sun", "moon", "unknown"],
       fullDome: true,
       height: 700,
+      showStars: false,
       signs: ["aries", "decans", "halves"],
       time: new Date("2026-12-17T12:00:00Z"),
       wheel: ["quarters", "eighths", "autumn"],
@@ -262,6 +263,7 @@ describe(SkyfieldCatalogService, () => {
       bodies: ["sun"],
       fullDome: true,
       height: 700,
+      showStars: false,
       time: new Date("2026-12-17T12:00:00Z"),
       width: 1100,
     });
