@@ -1,3 +1,9 @@
+## 0.0.74 (2026-12-21)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.70
+
 ## 0.0.73 (2026-12-20)
 
 ### 🧱 Updated Dependencies

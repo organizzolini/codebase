@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.6.0](https://github.com/organizzolini/codebase/compare/v7.5.1...v7.6.0) (2026-12-21)
+
+### ✨ Features
+
+* **caelundas:** ✨ add interactive skyfield layout ([#3362](https://github.com/organizzolini/codebase/issues/3362)) ([43bf858](https://github.com/organizzolini/codebase/commit/43bf8587b4f55181f46386fd250d63816bd029ed)), closes [#3361](https://github.com/organizzolini/codebase/issues/3361)
+
 ## [7.5.1](https://github.com/organizzolini/codebase/compare/v7.5.0...v7.5.1) (2026-12-20)
 
 ### 🐛 Bug Fixes

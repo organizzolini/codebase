@@ -1,3 +1,10 @@
+## 0.0.138 (2026-12-21)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-input to 0.0.137
+- Updated conformetry-core to 0.0.136
+
 ## 0.0.137 (2026-12-20)
 
 ### 💅 Refactors

@@ -1,3 +1,9 @@
+## 0.0.57 (2026-12-21)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add interactive skyfield layout ([#3362](https://github.com/organizzolini/codebase/pull/3362), [#3361](https://github.com/organizzolini/codebase/issues/3361))
+
 ## 0.0.56 (2026-12-20)
 
 ### 🩹 Fixes

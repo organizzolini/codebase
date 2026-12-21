@@ -1,3 +1,11 @@
+## 0.0.135 (2026-12-21)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.131
+- Updated callidescope-output to 0.0.135
+- Updated callidescope-input to 0.0.135
+
 ## 0.0.134 (2026-12-20)
 
 ### 💅 Refactors
