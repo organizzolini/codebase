@@ -756,6 +756,32 @@ with `--table migrations`, so a sync does not mark a migration as run that the
 target has not applied; run the migrations after a `replace` of a table whose
 definition has changed.
 
+## Ingesting analytical data
+
+`ingest-analytical-data` calls a schema's ingest procedure, so its DuckLake
+copies in `<schema>_analytical` catch up now rather than at pg_cron's next
+minute. The command holds no ingest logic: the procedure copies every table in
+one repeatable-read transaction. It reaches a database as `postgresql-sync`
+does: `local` is the project's `<PROJECT>_POSTGRES_*` database, and `production`
+or `staging` is reached over a port forward that closes afterwards.
+
+```bash
+pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment staging --schema calendar --dry-run"
+pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_tags --replace"
+```
+
+| Option                | Does                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                    |
+| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                        |
+| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                      |
+| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has |
+| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                    |
+| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                      |
+
+A bad option, or a `--table` with no analytical twin, fails before anything is
+written. There is no confirmation, so run `--dry-run` first.
+
 ## Drawing diagrams
 
 Three commands read a database table and draw it as a Mermaid flowchart. They

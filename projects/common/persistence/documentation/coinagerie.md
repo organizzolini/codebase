@@ -75,6 +75,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **symbolizable**:
 - **texted**:
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
+- **twin**:
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
 - **uninstall**:
