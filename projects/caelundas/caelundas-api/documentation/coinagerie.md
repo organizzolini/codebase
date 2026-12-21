@@ -29,6 +29,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**:
 - **cut**: One page taken out of a list of rows, with the counts of the whole list.
+- **cygnus**:
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
 - **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
@@ -37,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divide**:
 - **division**:
 - **dome**: Whole-sky stereographic projection mode (`fullDome`) centered on the celestial pole in `SkyfieldViewService` and `SkyfieldSvgService`.
+- **draco**:
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.

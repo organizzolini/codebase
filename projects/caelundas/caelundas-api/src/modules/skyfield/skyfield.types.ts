@@ -89,13 +89,8 @@ export type ParsedSkyfieldInput = Omit<
   ResolvedSkyfieldOptions,
   | "aspects"
   | "bodies"
-  | "boundaries"
-  | "boundaryColor"
-  | "boundaryOpacity"
-  | "boundaryWidth"
   | "constellationBoundaries"
   | "constellationSegments"
-  | "lines"
   | "localSiderealDegrees"
   | "signSubdivisions"
   | "stars"
@@ -202,8 +197,9 @@ export interface SkyfieldBodyPlacement {
   slug: string;
 }
 
-/** Skyfield stars, brightest first, constellation segments, and summaries. */
+/** Skyfield stars, brightest first, constellation segments, borders, and summaries. */
 export interface SkyfieldCatalog {
+  boundaries: readonly ConstellationBoundaryLine[];
   constellations: SkyfieldConstellationSummary[];
   segments: readonly ConstellationSegment[];
   stars: readonly StarRow[];

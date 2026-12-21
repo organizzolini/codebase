@@ -11,6 +11,7 @@ import {
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import type {
+  ConstellationBoundaryLine,
   ConstellationSegment,
   ParsedSkyfieldInput,
 } from "../../skyfield.types";
@@ -60,6 +61,10 @@ export class SkyfieldInputService {
         .min(-45)
         .max(89)
         .default(DEFAULT_OPTIONS.bottomAltitudeDegrees),
+      boundaries: z.boolean().default(DEFAULT_OPTIONS.boundaries),
+      boundaryColor: this.color(DEFAULT_OPTIONS.boundaryColor),
+      boundaryOpacity: opacity.default(DEFAULT_OPTIONS.boundaryOpacity),
+      boundaryWidth: strokeWidth.default(DEFAULT_OPTIONS.boundaryWidth),
       constellations: this.slugList(["zodiac"]),
       debug: z.boolean().default(DEFAULT_OPTIONS.debug),
       ecliptic: z.boolean().default(DEFAULT_OPTIONS.ecliptic),
@@ -76,6 +81,7 @@ export class SkyfieldInputService {
       latitudeDegrees: z.number().gt(0).max(90).default(90),
       lineColor: this.color(DEFAULT_OPTIONS.lineColor),
       lineOpacity: opacity.default(DEFAULT_OPTIONS.lineOpacity),
+      lines: z.boolean().default(DEFAULT_OPTIONS.lines),
       lineWidth: strokeWidth.default(DEFAULT_OPTIONS.lineWidth),
       longitudeDegrees: z.number().min(-360).max(360).default(-74),
       pixelsPerSecond: z
@@ -135,6 +141,25 @@ export class SkyfieldInputService {
     }
 
     return result.data;
+  }
+
+  /**
+   * The borders the query asks for: every one for `all`, those touching a
+   * zodiac constellation for `zodiac`, and those touching each one named.
+   */
+  public selectConstellationBoundaries(
+    boundaries: readonly ConstellationBoundaryLine[],
+    names: readonly string[],
+  ): ConstellationBoundaryLine[] {
+    const wanted = new Set(names);
+
+    return boundaries.filter(
+      ({ first, second }) =>
+        wanted.has("all") ||
+        (wanted.has("zodiac") && (first.zodiac || second.zodiac)) ||
+        wanted.has(this.toSlug(first.name)) ||
+        wanted.has(this.toSlug(second.name)),
+    );
   }
 
   /**

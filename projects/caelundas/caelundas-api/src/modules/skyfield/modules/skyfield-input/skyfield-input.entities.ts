@@ -40,6 +40,32 @@ export class SkyfieldInput {
   })
   bottomAltitudeDegrees?: number;
 
+  @Field(() => Boolean, {
+    description:
+      "Draws the IAU constellation borders of the figures chosen by constellations. Defaults to false.",
+    nullable: true,
+  })
+  boundaries?: boolean;
+
+  @Field(() => String, {
+    description: "Hexadecimal color of the borders.",
+    nullable: true,
+  })
+  boundaryColor?: string;
+
+  @Field(() => Float, {
+    description: "Opacity of the borders, from 0 to 1. Defaults to 0.12.",
+    nullable: true,
+  })
+  boundaryOpacity?: number;
+
+  @Field(() => Float, {
+    description:
+      "Width of the borders in pixels, from 0 to 10. Defaults to 0.8.",
+    nullable: true,
+  })
+  boundaryWidth?: number;
+
   @Field(() => [String], {
     description:
       "Figures to draw: constellation names such as ursa_major, or all, zodiac or none. Defaults to the zodiac.",
@@ -112,6 +138,12 @@ export class SkyfieldInput {
     nullable: true,
   })
   lineOpacity?: number;
+
+  @Field(() => Boolean, {
+    description: "Draws the constellation figures. Defaults to true.",
+    nullable: true,
+  })
+  lines?: boolean;
 
   @Field(() => Float, {
     description:

@@ -1,7 +1,11 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import {
+  Constellation,
+  ConstellationBoundary,
+  Star,
+} from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SkyfieldCompoundAspectsService } from "./modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
@@ -23,10 +27,12 @@ import { SkyfieldSvgService } from "./modules/skyfield-svg/skyfield-svg.service"
 import { SkyfieldResolver } from "./skyfield.resolver";
 
 /** No stars in the database; only the ecliptic is drawn. */
-const EMPTY_DATABASE = [Star, Constellation].map((entity) => ({
-  provide: getRepositoryToken(entity),
-  useValue: { find: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]) },
-}));
+const EMPTY_DATABASE = [Star, Constellation, ConstellationBoundary].map(
+  (entity) => ({
+    provide: getRepositoryToken(entity),
+    useValue: { find: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]) },
+  }),
+);
 
 const PROVIDERS = [
   SkyfieldAlmanacService,
