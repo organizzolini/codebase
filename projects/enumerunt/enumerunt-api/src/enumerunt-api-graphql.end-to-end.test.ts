@@ -145,9 +145,15 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
         },
         grouping: { levels: ["number-hundreds"] },
       });
+      const { headings: primality } = await level({
+        grouping: { levels: ["primality"] },
+      });
 
       // 3, 7, 31 and 127: the primes 2^p - 1.
       expect(headings.reduce((sum, { count }) => sum + count, 0)).toBe(4);
+      expect(primality.map(({ filter }) => filter)).not.toContain(
+        "primality/mersenne-prime",
+      );
     });
 
     it("orders a range group's headings by where they start, not as text", async () => {
