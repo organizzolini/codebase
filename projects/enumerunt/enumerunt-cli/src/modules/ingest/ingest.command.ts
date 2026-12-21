@@ -36,7 +36,7 @@ export class IngestCommand extends CommandRunner {
 
   /** Parses `--max`, the largest number to ingest, as a whole number. */
   @Option({
-    description: `Largest number to ingest, ${DEFAULT_MAX} by default`,
+    description: `Largest number to ingest, ${DEFAULT_MAX} by default, at most ${MAX_NUMBER}`,
     flags: "--max <n>",
   })
   parseMaximum(value: string): number {

@@ -8,7 +8,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aliquot**:
 - **beneath**:
 - **bi**:
-- **cardinality**:
+- **bitmap**: The compressed integer set stored in each filter row. Its 32-bit ceiling is `BITMAP_LIMIT` in `ingest.constants.ts`, which `--max` stays far below.
+- **cardinality**: The number of integers a roaringbitmap holds, as `rb_cardinality` returns it, not persistence's ERD relation category.
 - **coarser**:
 - **db**:
 - **denominator**:
@@ -22,7 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **infinitary**:
 - **ingest**:
 - **numerator**:
-- **oei**:
+- **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences the ingest links to tags and groups.
 - **prime**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **roaringbitmap**:

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       max:
-        description: The largest number to ingest, a whole number (the enumerunt-cli ingest --max bound).
+        description: The largest number to ingest, a whole number up to 50000 (the enumerunt-cli ingest --max bound, about two minutes of sieving at that size).
         required: true
         default: "10000"
         type: string
