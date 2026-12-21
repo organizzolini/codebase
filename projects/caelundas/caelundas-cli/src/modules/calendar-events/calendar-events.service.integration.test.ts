@@ -935,7 +935,8 @@ describe(
         expect(keys).toContain("body_point_north-lunar-node");
         expect(keys).not.toContain("body_point_south-lunar-node");
         expect(keys).not.toContain("body_point_lunar-perigee");
-        expect(keys).not.toContain("aspect_compound_triple_hammer");
+        expect(keys).toContain("aspect_compound_triple_hammer");
+        expect(keys).toContain("aspect_compound_quadruple_mystic-rectangle");
         expect(keys).not.toContain("planetary_synodic_conjunction");
       });
 

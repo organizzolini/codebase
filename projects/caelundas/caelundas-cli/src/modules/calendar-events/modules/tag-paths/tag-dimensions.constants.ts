@@ -206,10 +206,16 @@ export const NATURE_AND_HARMONIC_BY_ASPECT: Record<
 export const NATURE_AND_HARMONIC_BY_PATTERN: Readonly<
   Record<string, readonly [string, number]>
 > = {
+  Boomerang: ["Neutral", 12],
+  Butterfly: ["Hard", 12],
+  Cradle: ["Soft", 6],
   "Grand Cross": ["Hard", 4],
   "Grand Trine": ["Soft", 3],
+  Hammer: ["Hard", 8],
   Hexagram: ["Soft", 6],
+  Hourglass: ["Hard", 8],
   Kite: ["Soft", 6],
+  "Mystic Rectangle": ["Soft", 6],
   Pentagram: ["Soft", 5],
   Stellium: ["Neutral", 1],
   "T Square": ["Hard", 4],
