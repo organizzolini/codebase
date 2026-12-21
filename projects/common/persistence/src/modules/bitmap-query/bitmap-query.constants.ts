@@ -2,7 +2,11 @@
 
 // 🔑 Public Constants
 
-/** A table, column or sort name that is not a plain lowercase identifier. */
+/**
+ * A name or measure the query cannot use: a table, column or sort name that is
+ * not a lowercase identifier, a bad aggregate, a measure missing its column, or
+ * a duplicate measure name. `identifier` is the offending name or aggregate.
+ */
 export class BitmapIdentifierError extends Error {
   constructor(
     public readonly identifier: string,

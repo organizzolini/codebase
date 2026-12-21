@@ -1,6 +1,7 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import {
   ROARINGBITMAP_DOCKERFILE,
@@ -603,18 +604,13 @@ describe(BitmapQueryService, () => {
   });
 
   describe("measure validation", () => {
-    const isMeasures = (value: unknown[]): value is BitmapMeasure[] =>
-      value.length >= 0;
-    const rejecting = async (measures: unknown[]): Promise<unknown> => {
-      if (!isMeasures(measures)) {
-        return undefined;
-      }
-
-      return service.level(TABLES, query({ measures }), {
+    // Measures the type forbids, passed on as the type allows: custom() without a check types its input and validates nothing.
+    const unchecked = z.custom<BitmapMeasure[]>();
+    const rejecting = async (measures: unknown): Promise<unknown> =>
+      service.level(TABLES, query({ measures: unchecked.parse(measures) }), {
         page: PAGE,
         path: [],
       });
-    };
 
     it.each([
       [
