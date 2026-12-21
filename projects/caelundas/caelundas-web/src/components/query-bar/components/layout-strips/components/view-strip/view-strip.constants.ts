@@ -15,6 +15,25 @@ const WITHOUT_BOUNDARIES: EventFilterRule = {
   value: ["temporality_perfective_boundary"],
 };
 
+/** The Moon, asteroids and points the Aspects view omits. */
+const WITHOUT_ASPECT_BODIES: EventFilterRule = {
+  id: "view-aspects-omit-bodies",
+  operator: "is_none_of",
+  path: ["tag:body"],
+  type: "rule",
+  value: [
+    "body_luminary_moon",
+    "body_asteroid_ceres",
+    "body_asteroid_pallas",
+    "body_asteroid_juno",
+    "body_asteroid_vesta",
+    "body_asteroid_chiron",
+    "body_point_lilith",
+    "body_point_north-lunar-node",
+    "body_point_lunar-apogee",
+  ],
+};
+
 /** Every body key in rank order, one group each. */
 const BODY_KEYS: string[] = [
   "body_luminary_sun",
@@ -104,7 +123,7 @@ export const CUSTOM_VIEW_ICON = "pencil-ruler";
 export const VIEWS: readonly ViewLink[] = [
   {
     description:
-      "Every aspect pattern, major, minor, specialty and compound, by pattern and then by each body it involves.",
+      "Every aspect pattern, major, minor, specialty and compound, by pattern, without the Moon, asteroids or points.",
     icon: "triangle",
     id: "aspects",
     name: "Aspects",
@@ -134,6 +153,7 @@ export const VIEWS: readonly ViewLink[] = [
             ],
             type: "group",
           },
+          WITHOUT_ASPECT_BODIES,
           WITHOUT_BOUNDARIES,
         ],
         type: "group",
@@ -177,7 +197,6 @@ export const VIEWS: readonly ViewLink[] = [
             "aspect_compound_stellium_12-body",
           ],
         },
-        { field: "tag:body", tags: BODY_KEYS },
       ],
       sort: [
         { direction: "asc", key: "tag", tag: "tag:aspect" },
