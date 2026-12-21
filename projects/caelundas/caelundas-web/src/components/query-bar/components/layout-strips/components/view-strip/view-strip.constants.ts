@@ -32,7 +32,7 @@ const ASTEROIDS =
 
 /** Calculated points in rank order, before the planet points. */
 const CALCULATED_POINTS =
-  "earth-aphelion earth-perihelion interpolated-lunar-apogee interpolated-lunar-perigee lilith lunar-apogee lunar-perigee mean-lunar-node north-lunar-node south-lunar-node".split(
+  "earth-aphelion earth-perihelion interpolated-lunar-apogee interpolated-lunar-perigee lilith lunar-apogee mean-lunar-node north-lunar-node".split(
     " ",
   );
 

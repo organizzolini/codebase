@@ -31,8 +31,8 @@ const EXPECTED_BODIES = `
   body_asteroid_eris body_asteroid_makemake body_asteroid_gonggong
   body_point_earth-aphelion body_point_earth-perihelion
   body_point_interpolated-lunar-apogee body_point_interpolated-lunar-perigee
-  body_point_lilith body_point_lunar-apogee body_point_lunar-perigee
-  body_point_mean-lunar-node body_point_north-lunar-node body_point_south-lunar-node
+  body_point_lilith body_point_lunar-apogee
+  body_point_mean-lunar-node body_point_north-lunar-node
   body_point_mercury-aphelion body_point_mercury-north-node body_point_mercury-perihelion body_point_mercury-second-focus body_point_mercury-south-node
   body_point_venus-aphelion body_point_venus-north-node body_point_venus-perihelion body_point_venus-second-focus body_point_venus-south-node
   body_point_mars-aphelion body_point_mars-north-node body_point_mars-perihelion body_point_mars-second-focus body_point_mars-south-node
@@ -225,8 +225,8 @@ describe(ViewStrip, () => {
   });
 
   it("lists every body and point once, in rank order, in the Signs and Synodic views", () => {
-    expect(EXPECTED_BODIES).toHaveLength(91);
-    expect(new Set(EXPECTED_BODIES).size).toBe(91);
+    expect(EXPECTED_BODIES).toHaveLength(89);
+    expect(new Set(EXPECTED_BODIES).size).toBe(89);
     expect(bodyGroup(SIGNS?.search)).toStrictEqual({
       field: "tag:body",
       tags: EXPECTED_BODIES,
@@ -235,6 +235,13 @@ describe(ViewStrip, () => {
       field: "tag:body",
       tags: EXPECTED_BODIES,
     });
+  });
+
+  it("omits the south lunar node and the lunar perigee from every view, as the CLI never emits them", () => {
+    const serialized = JSON.stringify(VIEWS);
+
+    expect(serialized).not.toContain('"body_point_south-lunar-node"');
+    expect(serialized).not.toContain('"body_point_lunar-perigee"');
   });
 
   it("groups Synodic by stage in cycle order, then by body", () => {
