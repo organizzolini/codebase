@@ -112,6 +112,28 @@ describe("index", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(4);
   });
 
+  it("links each number to its page in the list and the table", async () => {
+    await renderNumbersRoute(link({ layout: "list" }));
+
+    const listLink = await screen.findByRole("link", { name: "2" });
+
+    expect(listLink.getAttribute("href")).toBe("/numbers/2");
+
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Layout" })).getByRole(
+        "button",
+        { name: /Layout/u },
+      ),
+    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
+
+    const table = await screen.findByRole("table");
+
+    expect(
+      within(table).getByRole("link", { name: "4" }).getAttribute("href"),
+    ).toBe("/numbers/4");
+  });
+
   it("never sends the layout or the display to the API", async () => {
     const { api } = await renderNumbersRoute(
       link({

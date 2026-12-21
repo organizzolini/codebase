@@ -3,6 +3,7 @@ import { HttpResponse } from "msw";
 import {
   CatalogDocument,
   LevelDocument,
+  NumberDocument,
   NumbersDocument,
 } from "../../src/graphql/generated/operations";
 
@@ -12,6 +13,8 @@ import { serveGraphqlApi } from "./graphql-api";
 import type {
   CatalogQuery,
   LevelQueryVariables,
+  NumberQuery,
+  NumberQueryVariables,
   NumbersQueryVariables,
 } from "../../src/graphql/generated/operations";
 
@@ -21,24 +24,118 @@ export interface NumbersApi {
   fail: (message: string, code: string) => void;
   /** Answers the catalog's read with the error. */
   failCatalog: (message: string, code: string) => void;
+  /** Answers the number read with the error, not the catalog's. */
+  failNumber: (message: string, code: string) => void;
   levelRequests: LevelQueryVariables[];
+  numberRequests: NumberQueryVariables[];
   numbersRequests: NumbersQueryVariables[];
 }
 
-/** The catalog the fixture serves: two groups, two fields, one metric. */
+/** The catalog the fixture serves: two groups, three fields, one metric. */
 export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
   fields: [
-    { name: "Digit sum", note: "", oeis: ["A007953"], slug: "digit-sum" },
-    { name: "Divisor count", note: "", oeis: [], slug: "divisor-count" },
+    {
+      name: "Digit sum",
+      note: "The sum of its digits.",
+      oeis: ["A007953"],
+      slug: "digit-sum",
+    },
+    {
+      name: "Divisor count",
+      note: "How many divisors it has.",
+      oeis: [],
+      slug: "divisor-count",
+    },
+    {
+      name: "Repetend length",
+      note: "The digits that repeat in 1/n, when it has a repetend.",
+      oeis: [],
+      slug: "repetend-length",
+    },
   ],
   groups: [
     { name: "Parity", note: "", oeis: [], slug: "parity" },
     { name: "Size", note: "", oeis: [], slug: "size" },
   ],
   metrics: [{ name: "Mean digit sum", note: "", slug: "mean-digit-sum" }],
-  tags: [{ name: "Prime", note: "", oeis: ["A000040"], slug: "prime" }],
+  tags: [
+    { name: "Prime", note: "", oeis: ["A000040"], slug: "prime" },
+    { name: "Composite", note: "", oeis: [], slug: "composite" },
+    { name: "Abundant", note: "", oeis: [], slug: "abundant" },
+  ],
   views: [{ name: "By parity", note: "", slug: "by-parity" }],
 };
+
+// 12, 220 and 284 follow the API's own expectations and aliquot chains; 30 is a
+// rendering fixture, its last term set past the stored range rather than walked.
+/** Pages the fixture serves, by number. */
+export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
+  {
+    12: {
+      divisors: [1, 2, 3, 4, 6, 12],
+      fields: [
+        { slug: "digit-sum", value: 3 },
+        { slug: "divisor-count", value: 6 },
+        { slug: "repetend-length", value: null },
+      ],
+      partners: [],
+      sequences: [
+        {
+          ending: "missing",
+          kind: "aliquot",
+          terms: [12, 16, 15, 9, 4, 3, 1],
+        },
+      ],
+      tags: ["composite", "abundant"],
+      value: 12,
+    },
+    30: {
+      divisors: [1, 2, 3, 5, 6, 10, 15, 30],
+      fields: [
+        { slug: "digit-sum", value: 3 },
+        { slug: "divisor-count", value: 8 },
+        { slug: "repetend-length", value: null },
+      ],
+      partners: [],
+      sequences: [
+        {
+          ending: "beyond-range",
+          kind: "aliquot",
+          terms: [30, 42, 54, 66, 78, 90, 20000],
+        },
+      ],
+      tags: ["composite"],
+      value: 30,
+    },
+    220: {
+      divisors: [1, 2, 4, 5, 10, 11, 20, 22, 44, 55, 110, 220],
+      fields: [
+        { slug: "digit-sum", value: 4 },
+        { slug: "divisor-count", value: 12 },
+        { slug: "repetend-length", value: null },
+      ],
+      partners: [284],
+      sequences: [
+        { ending: "repeat", kind: "aliquot", terms: [220, 284, 220] },
+      ],
+      tags: ["composite", "amicable"],
+      value: 220,
+    },
+    284: {
+      divisors: [1, 2, 4, 71, 142, 284],
+      fields: [
+        { slug: "digit-sum", value: 14 },
+        { slug: "divisor-count", value: 6 },
+        { slug: "repetend-length", value: null },
+      ],
+      partners: [220],
+      sequences: [
+        { ending: "repeat", kind: "aliquot", terms: [284, 220, 284] },
+      ],
+      tags: ["composite"],
+      value: 284,
+    },
+  };
 
 /** The headings each group's level holds, as `group/filter`. */
 const HEADINGS: Readonly<Record<string, readonly string[]>> = {
@@ -46,13 +143,11 @@ const HEADINGS: Readonly<Record<string, readonly string[]>> = {
   size: ["large", "small"],
 };
 
-/**
- * Serves the fixture catalog, a heading level for each group and three numbers
- * a page, and returns a handle to watch the reads.
- */
+/** Serves the fixture catalog, levels, numbers and number pages, and returns a handle to watch the reads. */
 export function serveNumbersApi(): NumbersApi {
   let failure: undefined | { code: string; message: string };
   let catalogFailure: undefined | { code: string; message: string };
+  let numberFailure: undefined | { code: string; message: string };
   const api: NumbersApi = {
     fail: (message, code) => {
       failure = { code, message };
@@ -60,7 +155,11 @@ export function serveNumbersApi(): NumbersApi {
     failCatalog: (message, code) => {
       catalogFailure = { code, message };
     },
+    failNumber: (message, code) => {
+      numberFailure = { code, message };
+    },
     levelRequests: [],
+    numberRequests: [],
     numbersRequests: [],
   };
 
@@ -104,6 +203,20 @@ export function serveNumbersApi(): NumbersApi {
             },
           })
         : refuse();
+    }),
+    enumeruntApi.query(NumberDocument, ({ variables }) => {
+      api.numberRequests.push(variables);
+
+      const page = FIXTURE_NUMBERS[variables.value];
+
+      return numberFailure === undefined && page !== undefined
+        ? HttpResponse.json({ data: { number: page } })
+        : refuse(
+            numberFailure ?? {
+              code: "NOT_FOUND",
+              message: `No number is ${variables.value}.`,
+            },
+          );
     }),
     enumeruntApi.query(NumbersDocument, ({ variables }) => {
       api.numbersRequests.push(variables);

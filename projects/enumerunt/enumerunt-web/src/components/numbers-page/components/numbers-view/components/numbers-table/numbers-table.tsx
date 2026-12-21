@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 import {
   Badge,
   Table,
@@ -72,7 +74,14 @@ export function NumbersTable(
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.value}>
-              <TableCell className="font-medium">{row.value}</TableCell>
+              <TableCell className="font-medium">
+                <Link
+                  params={{ value: String(row.value) }}
+                  to="/numbers/$value"
+                >
+                  {row.value}
+                </Link>
+              </TableCell>
               {columns.map((slug) => (
                 <TableCell key={slug}>
                   {row.fields.find((field) => field.slug === slug)?.value ??

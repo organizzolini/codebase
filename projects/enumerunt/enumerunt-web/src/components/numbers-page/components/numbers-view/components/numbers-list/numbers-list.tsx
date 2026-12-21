@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 import {
   Badge,
   Card,
@@ -53,7 +55,14 @@ export function NumbersList(
           <li key={row.value}>
             <Card size="sm">
               <CardHeader>
-                <CardTitle>{row.value}</CardTitle>
+                <CardTitle>
+                  <Link
+                    params={{ value: String(row.value) }}
+                    to="/numbers/$value"
+                  >
+                    {row.value}
+                  </Link>
+                </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-1 text-sm">
                 {row.fields.map((field) => (

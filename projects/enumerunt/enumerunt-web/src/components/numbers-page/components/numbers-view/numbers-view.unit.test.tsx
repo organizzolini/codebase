@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { serveNumbersApi } from "../../../../../testing/api/numbers-api";
 import { CATALOG } from "../../../../../testing/numbers-catalog";
+import { RouterWrapper } from "../../../../../testing/router-wrapper";
 
 import { NumbersView } from "./numbers-view";
 
@@ -17,6 +18,7 @@ describe(NumbersView, () => {
         path={[]}
         value={{ display: [], layout: "list" }}
       />,
+      { wrapper: RouterWrapper },
     );
 
     await screen.findByTestId("numbers-view");
@@ -33,6 +35,7 @@ describe(NumbersView, () => {
         path={["parity/odd"]}
         value={{ display: [], layout: "list" }}
       />,
+      { wrapper: RouterWrapper },
     );
 
     await expect(screen.findByTestId("numbers-list")).resolves.toBeDefined();
@@ -48,6 +51,7 @@ describe(NumbersView, () => {
         path={[]}
         value={{ display: [], layout: "table" }}
       />,
+      { wrapper: RouterWrapper },
     );
 
     await expect(screen.findByText("Down.")).resolves.toBeDefined();

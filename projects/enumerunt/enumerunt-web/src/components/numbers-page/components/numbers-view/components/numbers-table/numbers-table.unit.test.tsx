@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { RouterWrapper } from "../../../../../../../testing/router-wrapper";
+
 import { NumbersTable } from "./numbers-table";
 
 describe(NumbersTable, () => {
@@ -20,6 +22,7 @@ describe(NumbersTable, () => {
         rows={[]}
         selected={[]}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(screen.getByTestId("numbers-table").className).toBe("numbers-table");
@@ -32,6 +35,7 @@ describe(NumbersTable, () => {
         rows={rows}
         selected={["missing", "digit-sum"]}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(
@@ -49,6 +53,7 @@ describe(NumbersTable, () => {
         rows={rows}
         selected={[]}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(
@@ -63,6 +68,7 @@ describe(NumbersTable, () => {
         rows={[]}
         selected={[]}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(screen.getAllByRole("columnheader")).toHaveLength(2);

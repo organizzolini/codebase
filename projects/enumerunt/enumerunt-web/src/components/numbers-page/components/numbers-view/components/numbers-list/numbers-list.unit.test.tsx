@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { RouterWrapper } from "../../../../../../../testing/router-wrapper";
+
 import { NumbersList } from "./numbers-list";
 
 describe(NumbersList, () => {
@@ -11,6 +13,7 @@ describe(NumbersList, () => {
         fields={[]}
         rows={[]}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(screen.getByTestId("numbers-list").className).toBe("numbers-list");
@@ -31,6 +34,7 @@ describe(NumbersList, () => {
           },
         ]}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(screen.getByText("Digit sum:")).toBeDefined();

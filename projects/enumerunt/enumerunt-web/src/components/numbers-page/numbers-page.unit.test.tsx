@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serveNumbersApi } from "../../../testing/api/numbers-api";
 import { CATALOG } from "../../../testing/numbers-catalog";
+import { RouterWrapper } from "../../../testing/router-wrapper";
 
 import { NumbersPage } from "./numbers-page";
 
@@ -19,6 +20,7 @@ describe(NumbersPage, () => {
         onChange={vi.fn<(next: QueryState) => void>()}
         value={{ display: [], layout: "list" }}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(screen.getByTestId("numbers-page").className).toBe("numbers-page");
@@ -34,6 +36,7 @@ describe(NumbersPage, () => {
         onChange={vi.fn<(next: QueryState) => void>()}
         value={{ display: [], layout: "list" }}
       />,
+      { wrapper: RouterWrapper },
     );
 
     expect(screen.getByTestId("query-bar")).toBeDefined();
@@ -53,6 +56,7 @@ describe(NumbersPage, () => {
           layout: "list",
         }}
       />,
+      { wrapper: RouterWrapper },
     );
 
     await expect(screen.findAllByTestId("heading-item")).resolves.toHaveLength(

@@ -1,0 +1,121 @@
+import { Link } from "@tanstack/react-router";
+
+import { Badge } from "@codebase/presentation";
+
+import { NumberSequence } from "./components/number-sequence/number-sequence";
+
+import type { NumberQuery } from "../../graphql/generated/operations";
+import type { ApiCatalog } from "../numbers-page/numbers-page.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * Properties for the NumberPage component.
+ */
+export interface NumberPageProperties {
+  catalog: ApiCatalog;
+  className?: string;
+  page: NumberQuery["number"];
+}
+
+// 🧩 Component
+
+/**
+ * Renders one number: its fields in catalog order with their notes, its tags, divisors, sequences and partners.
+ */
+export function NumberPage(
+  properties: Readonly<NumberPageProperties>,
+): ReactNode {
+  const { catalog, className, page } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="number-page"
+    >
+      <section
+        aria-label="Fields"
+        className="flex flex-col gap-2"
+      >
+        <dl className="flex flex-col gap-3">
+          {catalog.fields.map((field) => (
+            <div key={field.slug}>
+              <dt className="font-medium">{field.name}</dt>
+              <dd>
+                {page.fields.find((option) => option.slug === field.slug)
+                  ?.value ?? "—"}
+              </dd>
+              {field.note === "" ? null : (
+                <p className="text-muted-foreground text-sm">{field.note}</p>
+              )}
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section
+        aria-label="Tags"
+        className="flex flex-col gap-2"
+      >
+        <ul className="flex flex-wrap gap-1">
+          {page.tags.map((tag) => (
+            <li key={tag}>
+              <Badge variant="secondary">
+                {catalog.tags.find((option) => option.slug === tag)?.name ??
+                  tag}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section
+        aria-label="Divisors"
+        className="flex flex-col gap-2"
+      >
+        <h2 className="font-medium">Divisors</h2>
+        <p>{page.divisors.join(", ")}</p>
+      </section>
+      <section
+        aria-label="Sequences"
+        className="flex flex-col gap-3"
+      >
+        <h2 className="font-medium">Sequences</h2>
+        {page.sequences.map((sequence) => (
+          <NumberSequence
+            key={sequence.kind}
+            sequence={sequence}
+          />
+        ))}
+      </section>
+      <section
+        aria-label="Partners"
+        className="flex flex-col gap-2"
+      >
+        <h2 className="font-medium">Partners</h2>
+        <ul className="flex flex-wrap gap-1">
+          {page.partners.map((partner) => (
+            <li key={partner}>
+              <Link
+                params={{ value: String(partner) }}
+                to="/numbers/$value"
+              >
+                {partner}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
