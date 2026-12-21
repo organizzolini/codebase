@@ -21,10 +21,14 @@ import {
 } from "@codebase/persistence/testing";
 
 import { IngestService } from "./ingest.service";
-import { membersBeneath, membersByTagOf, numberRows } from "./ingest.utilities";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
 import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
+import {
+  membersBeneath,
+  membersByTagOf,
+} from "./modules/filters-ingest/filters-ingest.utilities";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
+import { numberRows } from "./modules/numbers-ingest/numbers-ingest.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

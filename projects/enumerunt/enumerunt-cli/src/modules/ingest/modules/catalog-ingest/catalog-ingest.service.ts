@@ -18,9 +18,9 @@ import {
 } from "@codebase/enumerunt-db";
 import { LoggerService } from "@codebase/observability";
 
-import { allExpressionNodes } from "../../ingest.utilities";
+import { allExpressionNodes } from "./catalog-ingest.utilities";
 
-import type { CatalogIds } from "../../ingest.types";
+import type { CatalogIds } from "./catalog-ingest.types";
 import type { EntityManager } from "typeorm";
 
 /**

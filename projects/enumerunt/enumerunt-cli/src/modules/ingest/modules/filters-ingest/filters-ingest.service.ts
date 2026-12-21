@@ -3,9 +3,11 @@ import { Injectable } from "@nestjs/common";
 import { GROUPS } from "@codebase/enumerunt-core";
 import { LoggerService } from "@codebase/observability";
 
-import { filterRowsOf, membersByTagOf } from "../../ingest.utilities";
+import { filterRowsOf, membersByTagOf } from "./filters-ingest.utilities";
 
-import type { CatalogIds, FilterRow, IngestedNumber } from "../../ingest.types";
+import type { CatalogIds } from "../catalog-ingest/catalog-ingest.types";
+import type { IngestedNumber } from "../numbers-ingest/numbers-ingest.types";
+import type { FilterRow } from "./filters-ingest.types";
 import type { EntityManager } from "typeorm";
 
 /**

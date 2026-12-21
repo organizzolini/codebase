@@ -9,7 +9,8 @@ import { NumbersIngestService } from "../numbers-ingest/numbers-ingest.service";
 
 import { FiltersIngestService } from "./filters-ingest.service";
 
-import type { CatalogIds, IngestedNumber } from "../../ingest.types";
+import type { CatalogIds } from "../catalog-ingest/catalog-ingest.types";
+import type { IngestedNumber } from "../numbers-ingest/numbers-ingest.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { EntityManager, ObjectLiteral } from "typeorm";
 

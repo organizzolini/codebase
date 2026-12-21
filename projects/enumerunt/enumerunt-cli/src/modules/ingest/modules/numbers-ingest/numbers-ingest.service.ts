@@ -4,9 +4,10 @@ import { AliquotEdge, DivisorEdge, NumberEntity } from "@codebase/enumerunt-db";
 import { LoggerService } from "@codebase/observability";
 
 import { BATCH_SIZE } from "../../ingest.constants";
-import { numberRows } from "../../ingest.utilities";
 
-import type { NumberRows } from "../../ingest.types";
+import { numberRows } from "./numbers-ingest.utilities";
+
+import type { NumberRows } from "./numbers-ingest.types";
 import type { SequenceCaps } from "@codebase/enumerunt-core";
 import type {
   EntityManager,

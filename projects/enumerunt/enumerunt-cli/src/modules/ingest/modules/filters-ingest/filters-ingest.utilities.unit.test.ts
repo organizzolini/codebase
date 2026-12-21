@@ -1,35 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  createRangeContext,
-  DEFAULT_SEQUENCE_CAPS,
-  follow,
-  followWithExceptions,
-  GROUPS,
-  METRICS,
-} from "@codebase/enumerunt-core";
+import { DEFAULT_SEQUENCE_CAPS, GROUPS } from "@codebase/enumerunt-core";
 import { NumberEntity } from "@codebase/enumerunt-db";
 
+import { numberRows } from "../numbers-ingest/numbers-ingest.utilities";
+
 import {
-  aliquotEdgesOf,
-  allExpressionNodes,
   bucketKey,
   bucketRow,
   childrenOf,
   descendantsOf,
-  divisorEdgesOf,
-  expressionNodesOf,
-  fateOf,
   filterRowsOf,
-  ingestedNumber,
   membersBeneath,
   membersByTagOf,
-  numberRows,
-} from "./ingest.utilities";
+} from "./filters-ingest.utilities";
 
-import type { CatalogIds, GroupSpec } from "./ingest.types";
-
-const SMALL_CAPS = { maxSteps: 2, maxValue: 1000n };
+import type { CatalogIds } from "../catalog-ingest/catalog-ingest.types";
+import type { GroupSpec } from "./filters-ingest.types";
 
 /** The first group of a kind, from enumerunt-core. */
 const groupOf = (kind: GroupSpec["kind"]): GroupSpec => {
@@ -44,116 +31,7 @@ const catalogIds = (): CatalogIds => ({
   tags: new Map(),
 });
 
-describe("ingest utilities", () => {
-  describe(fateOf, () => {
-    it("applies the known exceptions under the default caps", () => {
-      expect(fateOf(6n, "aliquot", DEFAULT_SEQUENCE_CAPS)).toStrictEqual(
-        followWithExceptions(6n, "aliquot"),
-      );
-    });
-
-    it("applies the known exceptions to a copy of the default caps, which equals them by value", () => {
-      const copy = { ...DEFAULT_SEQUENCE_CAPS };
-
-      expect(fateOf(840n, "aliquot", copy).tag).toBe("terminates");
-    });
-
-    it("follows the sequence under caps other than the default", () => {
-      expect(fateOf(12n, "aliquot", SMALL_CAPS)).toStrictEqual(
-        follow(12n, "aliquot", SMALL_CAPS),
-      );
-    });
-  });
-
-  describe(ingestedNumber, () => {
-    it("writes the arithmetic of 12 onto its row", () => {
-      const { row, tags } = ingestedNumber(
-        12,
-        createRangeContext(12),
-        DEFAULT_SEQUENCE_CAPS,
-      );
-
-      expect(row).toMatchObject({
-        aliquotSum: "16",
-        divisorCount: 6,
-        divisorSum: "28",
-        value: "12",
-      });
-      expect(tags.size).toBeGreaterThan(0);
-    });
-
-    it("leaves the length null and tags the sequence unresolved when a cap ends it", () => {
-      const { row, tags } = ingestedNumber(
-        12,
-        createRangeContext(12),
-        SMALL_CAPS,
-      );
-
-      expect(row.aliquotLength).toBeNull();
-      expect(tags.has("unresolved")).toBe(true);
-    });
-
-    it("counts the steps of an uncapped sequence", () => {
-      const { row } = ingestedNumber(
-        6,
-        createRangeContext(6),
-        DEFAULT_SEQUENCE_CAPS,
-      );
-
-      expect(row.aliquotLength).not.toBeNull();
-    });
-  });
-
-  describe(numberRows, () => {
-    it("builds one number per value, with edges, under the caps", () => {
-      const rows = numberRows(12, DEFAULT_SEQUENCE_CAPS);
-
-      expect(rows.numbers).toHaveLength(12);
-      expect(rows.divisorEdges).toContainEqual({ source: "6", target: "12" });
-      expect(rows.aliquotEdges).toContainEqual({
-        kind: "aliquot",
-        source: "12",
-        target: "16",
-      });
-    });
-
-    it("passes small caps through to every number's row", () => {
-      const rows = numberRows(12, SMALL_CAPS);
-      const twelve = rows.numbers.find(({ row }) => row.value === "12");
-
-      expect(twelve?.row.aliquotLength).toBeNull();
-    });
-  });
-
-  describe(divisorEdgesOf, () => {
-    it("writes one edge from n / p to n for each distinct prime p", () => {
-      expect(divisorEdgesOf(12n)).toStrictEqual([
-        { source: "6", target: "12" },
-        { source: "4", target: "12" },
-      ]);
-    });
-
-    it("writes none for 1", () => {
-      expect(divisorEdgesOf(1n)).toStrictEqual([]);
-    });
-  });
-
-  describe(aliquotEdgesOf, () => {
-    it("writes both kinds for a composite", () => {
-      expect(aliquotEdgesOf(12n)).toHaveLength(2);
-    });
-
-    it("skips the quasi-aliquot edge of a prime, whose quasi sum is 0", () => {
-      expect(aliquotEdgesOf(2n)).toStrictEqual([
-        { kind: "aliquot", source: "2", target: "1" },
-      ]);
-    });
-
-    it("gives 1 no edge, since its aliquot sum is 0 and its quasi sum is -1", () => {
-      expect(aliquotEdgesOf(1n)).toStrictEqual([]);
-    });
-  });
-
+describe("filters ingest utilities", () => {
   describe("tag closure", () => {
     it("lists the children of a parent tag", () => {
       expect(childrenOf("abundance")).toContain("abundant");
@@ -442,37 +320,6 @@ describe("ingest utilities", () => {
       });
 
       expect(row.start).toBe(0);
-    });
-  });
-
-  describe("expression nodes", () => {
-    it("names the root by the metric's slug and each operand by its position", () => {
-      const metric = METRICS[0];
-      if (metric === undefined) throw new Error("no metric");
-      const nodes = expressionNodesOf(metric);
-
-      expect(nodes[0]).toMatchObject({
-        parentPath: null,
-        path: metric.slug,
-        position: 0,
-      });
-
-      for (const node of nodes.slice(1)) {
-        expect(node.path.startsWith(`${metric.slug}/`)).toBe(true);
-      }
-    });
-
-    it("lists every node of every metric, parents before their operands", () => {
-      const nodes = allExpressionNodes();
-      const paths = nodes.map(({ path }) => path);
-      const parentsFirst = nodes.every(
-        ({ parentPath, path }) =>
-          parentPath === null ||
-          paths.indexOf(parentPath) < paths.indexOf(path),
-      );
-
-      expect(new Set(paths).size).toBe(paths.length);
-      expect(parentsFirst).toBe(true);
     });
   });
 });
