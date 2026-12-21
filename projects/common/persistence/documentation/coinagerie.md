@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **acyclic**: The mark of a directed acyclic graph, an edge entity marked `@DirectedAcyclicGraph()`, whose edges run from source to target and form no cycle.
 - **also**:
+- **analytical**: The DuckDB and DuckLake extension set, pg_duckdb, pg_ducklake, and pg_cron, built into `persistence-postgres:local` and switched on per database; `analytical.conf` in the chart's files folder holds its server settings, and the `analytical` option of `startPostgresContainer` in `postgres-container.utilities.ts` gives a test database it.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **clover**:
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
@@ -31,6 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **keyless**:
 - **kid**:
 - **letter**:
+- **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
 - **mislabelled**:
 - **nameable**:
 - **neighborhood**: One weakly connected group of nodes in a drawn graph, each tree of a forest or connected group, which gets its own Mermaid subgraph when the diagram has two or more.

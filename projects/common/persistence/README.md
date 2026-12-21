@@ -22,13 +22,23 @@ container and wait for it to be healthy. This creates a missing workspace `.env`
 from `.env.default`, preserves existing containers and volumes, and does not
 run migrations or ingest data. Docker must be running.
 
-The Compose init script creates each project's role, database, and schema, and
-it runs only when the `postgres_data` volume is first created. For a volume that
-already exists, first recreate the container on the new image with
-`docker compose up -d`, or `vector.control` is missing and `CREATE EXTENSION`
-fails. The swap moves the same data directory from Alpine (musl) to Debian
-(glibc) collation, so run `REINDEX DATABASE` per database or recreate the
-volume. Then add a new project by hand, naming only that project:
+The Compose init script creates each project's role, database, and schema, and it
+runs only when the `postgres_data` volume is first created. Only the projects
+listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
+pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
+pg_cron is created once, in the `postgres` database.
+
+Limitation: in a DuckLake-enabled database, `postgresql-import --clean --ddl`
+fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers
+reject the `ALTER TABLE IF EXISTS` that the restore emits for it, so keep DuckLake
+off the databases that import into, or create the table first.
+
+A volume that already exists predates
+the extensions and must be recreated once with
+`nx run persistence:postgres:recreate`, which removes its data. Reusing the
+volume instead needs `REINDEX DATABASE` per database, since the Debian image's
+glibc collation differs from the Alpine image's. Then add a new project by
+hand, naming only that project:
 
 ```bash
 docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:vector postgres sh /docker-entrypoint-initdb.d/databases.sh
@@ -45,21 +55,6 @@ through `POSTGRES_EXTENSIONS`; to run just that step by hand:
 ```bash
 docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d sempientor_development -c "CREATE EXTENSION vector SCHEMA sempientor;"'
 ```
-
-### Analytical Postgres extension image
-
-`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, and pg_cron
-for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
-(`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
-(the official `postgres` image plus the extensions and pgvector). They need
-`shared_preload_libraries = 'pg_duckdb,pg_ducklake,pg_cron'`.
-
-```bash
-pnpm exec nx run persistence:postgres-image:build   # both targets, host platform
-pnpm exec nx run persistence:postgres-image:test    # start the local image, create each extension
-```
-
-Compiling the bundled query engine takes a long time on a cold layer cache.
 
 Key exports and responsibilities:
 
@@ -79,6 +74,29 @@ Key exports and responsibilities:
   Postgres 18 container laid out like local Docker
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
+
+### Analytical Postgres extension image
+
+`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, and pg_cron
+for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
+(`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
+(the official `postgres` image plus the extensions and pgvector), tagged
+`persistence-postgres:local`. Compose builds the `local` target itself, and the
+Testcontainers harness starts that tag, so build it first on a machine that runs
+integration tests:
+
+```bash
+pnpm exec nx run persistence:postgres-image:build   # both targets, host platform
+pnpm exec nx run persistence:postgres-image:test    # start the local image, create each extension
+```
+
+Compiling the bundled query engine takes a long time on a cold layer cache.
+
+`infrastructure/helm/postgres/files/analytical.conf` holds the settings the
+image needs, in `postgresql.conf` syntax: the preload list, DuckDB's memory and
+threads, pg_cron's database, and the DuckLake data path on the data volume. Compose
+passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
+same, and the chart reads the same file. Change the settings there only.
 
 ## Usage
 
@@ -297,9 +315,9 @@ generated column or view:
 
 ### Integration tests
 
-`@codebase/persistence/testing` starts a throwaway `pgvector/pgvector:0.8.7-pg18`,
-falling back to Google's mirror of Docker Hub, laid out the way the local container
-is: a `<project>_username` role owning a `<project>_testing` database with a
+`@codebase/persistence/testing` starts a throwaway `persistence-postgres:local`
+(built by `persistence:postgres-image:build`, never pulled), laid out the way the
+local container is: a `<project>_username` role owning a `<project>_testing` database with a
 `<project>` schema in it. It then builds the schema by running the project's
 real migrations, so every integration suite exercises them too.
 

@@ -1,9 +1,30 @@
 name: codebase
 services:
   postgres:
-    image: pgvector/pgvector:0.8.7-pg18
+    # Built from this directory's Dockerfile, the `local` target. The
+    # `persistence:postgres-image:build` target builds the same image by hand.
+    build:
+      context: .
+      target: local
+    image: persistence-postgres:local
     container_name: postgres
     env_file: ../../../../../.env
+    # The production pod's limits (infrastructure/helm/postgres/values/base.yaml),
+    # so local timings predict production. The benchmark revisits them.
+    cpus: 2
+    mem_limit: 1g
+    # Each line of the analytical settings file becomes a `-c` flag. The
+    # official entrypoint forwards them to its init-time server too, so the
+    # extensions load while the init script creates them.
+    command:
+      - sh
+      - -c
+      - |
+        set -- postgres
+        for setting in $$(sed -e 's/#.*//' -e 's/ *= */=/' -e "s/'//g" /etc/postgresql/analytical.conf | grep .); do
+          set -- "$$@" -c "$$setting"
+        done
+        exec docker-entrypoint.sh "$$@"
     environment:
       # Byte-order collation, as the alpine image had, so ORDER BY matches code.
       POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
@@ -12,6 +33,11 @@ services:
       # Project:extension pairs created in that project's schema as admin,
       # since an untrusted extension such as vector needs a superuser.
       POSTGRES_EXTENSIONS: sempientor:vector
+      # Projects whose database gets DuckLake (pg_duckdb, pg_ducklake, and the
+      # ducklake_superuser grant). Only caelundas, the one project the chart runs
+      # DuckLake for; the rest stay off, since the extensions break an import of a
+      # table the target lacks.
+      POSTGRES_ANALYTICAL_PROJECTS: caelundas
     ports:
       - 5432:5432
     volumes:
@@ -22,6 +48,8 @@ services:
         # Executable, so the image runs it in its own shell rather than
         # sourcing it: its `set -eu` and `exit` stay out of the entrypoint.
         mode: "0555"
+      - source: analytical-settings
+        target: /etc/postgresql/analytical.conf
     healthcheck:
       test: [CMD-SHELL, "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -30,6 +58,9 @@ services:
     restart: unless-stopped
 
 configs:
+  # The chart reads the same file, so the two cannot drift.
+  analytical-settings:
+    file: ../helm/postgres/files/analytical.conf
   # Inline, so the container never depends on a checkout.
   # Runs only on an empty volume. For an existing one, run the script by hand.
   # Each project in `POSTGRES_PROJECTS` gets its own role, database, and schema.
@@ -58,7 +89,21 @@ configs:
               -c "CREATE EXTENSION $${pair#*:} SCHEMA $${project};"
           fi
         done
+        # DuckLake is opt-in: its extensions are not relocatable, so they go in the
+        # database's default schema, and their ALTER TABLE triggers reject a missing
+        # relation, which breaks `postgresql-import --clean` for that database.
+        for analytical in $${POSTGRES_ANALYTICAL_PROJECTS:-}; do
+          if [ "$$analytical" = "$$project" ]; then
+            psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$${project}_development" <<SQL
+      CREATE EXTENSION pg_duckdb;
+      CREATE EXTENSION pg_ducklake;
+      GRANT ducklake_superuser TO $${project}_username;
+      SQL
+          fi
+        done
       done
+      # pg_cron keeps its jobs in the one database named by cron.database_name.
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -c "CREATE EXTENSION IF NOT EXISTS pg_cron;"
 
 volumes:
   postgres_data:

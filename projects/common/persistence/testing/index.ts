@@ -4,7 +4,7 @@ export type {
 } from "./database-testing/database-testing.types";
 export { startDatabaseTestingModule } from "./database-testing/database-testing.utilities";
 export { expectNaturalKeys } from "./natural-key/natural-key.utilities";
-export { POSTGRES_CONTAINER_IMAGES } from "./postgres-container/postgres-container.constants";
+export { POSTGRES_CONTAINER_IMAGE } from "./postgres-container/postgres-container.constants";
 export type {
   PostgresContainerOptions,
   StartedPostgresContainer,

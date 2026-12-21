@@ -50,7 +50,9 @@ jobs:
   continuous-integration:
     name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.check.timeout-minutes || 12 }}
+    # The test legs first build the analytical Postgres image, which takes tens of
+    # minutes on a cold layer cache, so they get the longer ceiling.
+    timeout-minutes: ${{ matrix.check.timeout-minutes || (matrix.check.target == 'test-code' && 60 || 12) }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     strategy:
       fail-fast: false
@@ -125,8 +127,9 @@ jobs:
             # A cold run (no cached test output) takes up to about 15 minutes,
             # set by the web suite (815s) since the CLI's end-to-end tests
             # run in 5 to 8 minutes, so the default 12 cancels it on any
-            # change that invalidates the cache. 24 leaves room.
-            timeout-minutes: 24
+            # change that invalidates the cache. Its leg also builds the analytical
+            # Postgres image first, which can take tens of minutes cold, so 60 leaves room.
+            timeout-minutes: 60
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬
@@ -265,6 +268,9 @@ jobs:
             matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           persistence: >-
             ${{ matrix.check['postgres-client'] && 'true' || 'false' }}
+          # The integration tests start the analytical Postgres image, which the
+          # step before them builds into this job's Docker daemon.
+          postgres-image: ${{ matrix.check.target == 'test-code' && 'true' || 'false' }}
           uv: ${{ matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           # The infrastructure project's Terraform checks, tflint, kubeconform,
           # kube-linter, pluto, and hadolint run as part of lint-code, and its plan job
@@ -382,6 +388,12 @@ jobs:
       # only adds the one correction it cannot make: a changed conformetry
       # template selects no instance project, because `.nxignore` hides it. See
       # the `run-affected` command of the `integration` project.
+      - name: 🐘 Build Postgres Image
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check.target == 'test-code'
+        run: pnpm exec nx run persistence:postgres-image:ci
+
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         id: run-check
         if: >-

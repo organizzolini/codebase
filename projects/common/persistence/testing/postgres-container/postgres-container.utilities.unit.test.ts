@@ -1,16 +1,36 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  analyticalSettingFlags,
   postgresInitializationSql,
   startPostgresContainer,
 } from "./postgres-container.utilities";
 
 // 🎭 Mocks
 
-// Every image fails to start, so no Docker is needed to see what was set first.
+// Whether `docker image inspect` finds the local image, switched per test.
+const docker = vi.hoisted(() => ({ imageBuilt: true }));
+
+// The local image is present unless a test clears the flag, so no Docker is needed.
+vi.mock("node:child_process", () => ({
+  execFile: vi.fn(
+    (
+      _file: string,
+      _args: readonly string[],
+      callback: (error: Error | null) => void,
+    ) => {
+      callback(docker.imageBuilt ? null : new Error("No such image"));
+    },
+  ),
+}));
+
+// Every container fails to start, so no Docker is needed past the image check.
 vi.mock("@testcontainers/postgresql", () => ({
   PostgreSqlContainer: class {
     start = vi.fn().mockRejectedValue(new Error("no Docker in unit tests"));
+    withCommand(): this {
+      return this;
+    }
     withCopyContentToContainer(): this {
       return this;
     }
@@ -32,8 +52,28 @@ const connection = {
 };
 
 describe("postgres-container utilities", () => {
+  describe(analyticalSettingFlags, () => {
+    it("turns each setting into a -c flag, dropping comments, blank lines, and quotes", () => {
+      expect(
+        analyticalSettingFlags(
+          [
+            "# A comment",
+            "shared_preload_libraries = 'pg_duckdb,pg_ducklake,pg_cron'",
+            "",
+            "duckdb.max_memory = 24   # MB",
+          ].join("\n"),
+        ),
+      ).toStrictEqual([
+        "-c",
+        "shared_preload_libraries=pg_duckdb,pg_ducklake,pg_cron",
+        "-c",
+        "duckdb.max_memory=24",
+      ]);
+    });
+  });
+
   describe(postgresInitializationSql, () => {
-    it("creates the role, database, and schema without extensions", () => {
+    it("creates the role, database, and schema without DuckLake by default", () => {
       expect(postgresInitializationSql(connection)).toBe(
         [
           "CREATE ROLE sempientor_username LOGIN PASSWORD 'sempientor_password';",
@@ -45,18 +85,39 @@ describe("postgres-container utilities", () => {
       );
     });
 
+    it("gives an analytical database pg_duckdb, pg_ducklake, the grant, and pg_cron", () => {
+      expect(postgresInitializationSql(connection, { analytical: true })).toBe(
+        [
+          "CREATE ROLE sempientor_username LOGIN PASSWORD 'sempientor_password';",
+          "CREATE DATABASE sempientor_testing OWNER sempientor_username;",
+          String.raw`\connect sempientor_testing`,
+          "CREATE SCHEMA sempientor AUTHORIZATION sempientor_username;",
+          "CREATE EXTENSION pg_duckdb;",
+          "CREATE EXTENSION pg_ducklake;",
+          "GRANT ducklake_superuser TO sempientor_username;",
+          String.raw`\connect postgres`,
+          "CREATE EXTENSION pg_cron;",
+          "",
+        ].join("\n"),
+      );
+    });
+
     it("creates each extension in the schema after the schema exists", () => {
-      const sql = postgresInitializationSql(connection, ["vector"]);
+      const sql = postgresInitializationSql(connection, {
+        extensions: ["vector"],
+      });
 
       expect(sql).toContain("CREATE EXTENSION vector SCHEMA sempientor;");
       expect(sql.indexOf("CREATE SCHEMA")).toBeLessThan(
-        sql.indexOf("CREATE EXTENSION"),
+        sql.indexOf("CREATE EXTENSION vector"),
       );
     });
 
     it("rejects an extension name that is not an identifier", () => {
       expect(() =>
-        postgresInitializationSql(connection, ["vector; select 1"]),
+        postgresInitializationSql(connection, {
+          extensions: ["vector; select 1"],
+        }),
       ).toThrow("Invalid extension name");
     });
   });
@@ -64,6 +125,7 @@ describe("postgres-container utilities", () => {
   describe(startPostgresContainer, () => {
     afterEach(() => {
       vi.unstubAllEnvs();
+      docker.imageBuilt = true;
     });
 
     it("pulls the reaper from Google's mirror, so a Docker Hub rate limit cannot fail it", async () => {
@@ -71,7 +133,7 @@ describe("postgres-container utilities", () => {
 
       await expect(
         startPostgresContainer({ migrations: [], project: "fixture" }),
-      ).rejects.toThrow("Unable to start a Postgres test container");
+      ).rejects.toThrow("no Docker in unit tests");
 
       expect(process.env["RYUK_CONTAINER_IMAGE"]).toBe(
         "mirror.gcr.io/testcontainers/ryuk:0.14.0",
@@ -83,11 +145,19 @@ describe("postgres-container utilities", () => {
 
       await expect(
         startPostgresContainer({ migrations: [], project: "fixture" }),
-      ).rejects.toThrow("Unable to start a Postgres test container");
+      ).rejects.toThrow("no Docker in unit tests");
 
       expect(process.env["RYUK_CONTAINER_IMAGE"]).toBe(
         "registry.example/ryuk:1.0.0",
       );
+    });
+
+    it("names the build command when the local image is not built", async () => {
+      docker.imageBuilt = false;
+
+      await expect(
+        startPostgresContainer({ migrations: [], project: "fixture" }),
+      ).rejects.toThrow("nx run persistence:postgres-image:build");
     });
   });
 });

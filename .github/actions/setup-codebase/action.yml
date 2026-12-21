@@ -61,6 +61,12 @@ inputs:
       integration tests run for real. The runner's own package is older than
       the server.
     default: "false"
+  postgres-image:
+    description: |
+      Set up Docker Buildx, so the job can build the analytical Postgres image
+      (`persistence:postgres-image:ci`) that the integration tests start. Needs
+      no registry login: the image stays in the runner's Docker daemon.
+    default: "false"
   infrastructure:
     description: |
       Install the infrastructure toolchain the infrastructure project's
@@ -273,7 +279,7 @@ runs:
     # mirror first: Docker Hub rate-limits the shared runners' anonymous pulls,
     # which failed every release.
     - name: 🔧 Setup Docker Buildx
-      if: inputs.deployment == 'true'
+      if: inputs.deployment == 'true' || inputs.postgres-image == 'true'
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       with:
         driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1

@@ -7,11 +7,15 @@ import type {
 
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
+  /**
+   * Gives the database DuckLake, as an opted-in project's Compose database gets it:
+   * pg_duckdb and pg_ducklake, the `ducklake_superuser` grant, and pg_cron. Off by
+   * default, since those extensions break `postgresql-import --clean` for a missing table.
+   */
+  readonly analytical?: boolean;
+
   /** Extensions created in the project's schema as admin, such as `vector`. */
   readonly extensions?: readonly string[];
-
-  /** Overrides the images tried, in order; mainly for a private mirror. */
-  readonly images?: readonly string[];
 
   /** The project's real migrations, which build its schema. */
   readonly migrations: PostgresDataSourceSettings["migrations"];
