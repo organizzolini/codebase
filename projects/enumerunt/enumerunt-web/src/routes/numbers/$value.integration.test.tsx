@@ -24,6 +24,14 @@ describe("$value", () => {
     expect(Route.fullPath).toBe("/numbers/$value");
   });
 
+  it("titles the document with the number", async () => {
+    const { router } = await renderNumbersRoute("/numbers/12");
+
+    expect(
+      router.state.matches.flatMap(({ meta }) => meta ?? []),
+    ).toContainEqual({ title: "Number 12" });
+  });
+
   it("shows the fields with their notes, the tags, the divisors and the aliquot sequence of 12", async () => {
     await renderNumbersRoute("/numbers/12");
 

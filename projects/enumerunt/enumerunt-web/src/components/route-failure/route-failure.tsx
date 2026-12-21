@@ -39,6 +39,7 @@ export function RouteFailure(
       className={className}
       data-testid="route-failure"
     >
+      <h1 className="text-xl font-semibold">Something went wrong</h1>
       <QueryFailure error={toError(error)} />
     </div>
   );

@@ -16,6 +16,19 @@ describe(RouteFailure, () => {
     expect(screen.getByTestId("route-failure").className).toBe("route-failure");
   });
 
+  it("heads the failure with an h1", () => {
+    render(
+      <RouteFailure
+        error={new Error("The API is down.")}
+        reset={vi.fn<() => void>()}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Something went wrong" }),
+    ).toBeDefined();
+  });
+
   it("shows why the read failed", () => {
     render(
       <RouteFailure

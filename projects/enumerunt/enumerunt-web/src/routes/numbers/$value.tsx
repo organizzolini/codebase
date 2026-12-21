@@ -20,6 +20,9 @@ import type { ReactNode } from "react";
 export const Route = createFileRoute("/numbers/$value")({
   component: ValuePage,
   errorComponent: RouteFailure,
+  head: ({ params: parameters }: { params: { value: string } }) => ({
+    meta: [{ title: `Number ${parameters.value}` }],
+  }),
   loader: async ({ params: parameters }) =>
     readNumberPage(readValueParameter(parameters.value)),
   notFoundComponent: NumberNotFound,
