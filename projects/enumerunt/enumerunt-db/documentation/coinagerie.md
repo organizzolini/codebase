@@ -8,7 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **acyclic**: Having no cycle: the divisor edges and tag edges form a directed acyclic graph.
 - **aliquot**: Of the sequence n, s(n), s(s(n)), where s sums the proper divisors; a quasi-aliquot sequence subtracts one more.
 - **bi**: Prefix of bi-unitary, the divisors whose only common unitary divisor with the cofactor is 1.
-- **cardinality**: The number of integers a roaringbitmap holds, as `rb_cardinality` returns it.
+- **cardinality**: The number of integers a roaringbitmap holds, as `rb_cardinality` returns it. Persistence's `cardinality` is the unrelated ERD relation category.
 - **coarser**: A group a finer group rolls up into, such as hundreds over tens.
 - **db**: Suffix of the enumerunt-db library, which owns the enumerunt entities, migrations and data source.
 - **deferrable**: A constraint trigger that runs at commit, as the root-name guard on tags does.
@@ -21,7 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **initially**: Part of INITIALLY DEFERRED: the constraint trigger waits for commit by default.
 - **migrator**: A data source built over the migrations, to run the latest one down and up again.
 - **numerator**: The top of the abundancy fraction in lowest terms.
-- **oei**: The Open Encyclopedia of Integer Sequences, which gives each tag, group and field its A-number links.
+- **oei**: The On-Line Encyclopedia of Integer Sequences, which gives each tag, group and field its A-number links.
 - **plpgsql**: The Postgres procedural language the guard triggers are written in.
 - **roaringbitmap**: A compressed bitmap of integers, the `pg_roaringbitmap` extension's type that enumerunt stores its sets of numbers in.
 - **rolsuper**: The `rolsuper` column of `pg_roles`, true when the role is a superuser.
