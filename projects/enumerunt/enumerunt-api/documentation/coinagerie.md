@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **filterable**:
 - **groupable**:
 - **ingest**:
+- **mersenne**:
 - **numerator**:
 - **oei**:
 - **partner**:

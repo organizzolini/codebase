@@ -79,7 +79,7 @@ export class NumbersService {
     const tagRows = await this.dataSource.query<
       { slug: string; value: number }[]
     >(
-      `select v.value, f.slug
+      `select distinct v.value, f.slug
        from unnest($1::int[]) as v(value)
        join filters f on f.tag_id is not null and rb_contains(f.numbers, v.value)
        order by f.slug`,

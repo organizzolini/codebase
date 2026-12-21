@@ -127,15 +127,18 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
         ),
       ).toStrictEqual({
         "primality/composite": 74,
+        // 3, 7 and 31: the primes 2^p - 1, a nested tag filtered beside its parents.
+        "primality/mersenne-prime": 3,
         "primality/prime": 25,
         "primality/unit": 1,
       });
       expect(headings.map(({ name }) => name).toSorted()).toStrictEqual([
         "Composite",
+        "Mersenne prime",
         "Prime",
         "Unit",
       ]);
-      expect(pageInfo).toStrictEqual({ page: 1, size: 100, total: 3 });
+      expect(pageInfo).toStrictEqual({ page: 1, size: 100, total: 4 });
     });
 
     it("opens abundance/abundant grouped by divisor count", async () => {
@@ -466,6 +469,21 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
       );
       expect(twelve.tags).not.toContain("prime");
       expect(twelve.divisors).toStrictEqual([1, 2, 3, 4, 6, 12]);
+    });
+
+    it.each([
+      // 5 is untouchable: no number's proper divisors sum to 5.
+      [5, "untouchable"],
+      // 70 is the first weird number: abundant, yet no sum of its divisors is 70.
+      [70, "weird"],
+      // 3 = 2^2 - 1 is the first Mersenne prime.
+      [3, "mersenne-prime"],
+      // 6 = 1 + 2 + 3 is perfect, and sits under two parent tags.
+      [6, "perfect"],
+    ])("tags %i with %s exactly once", async (value, tag) => {
+      const { tags } = await numberOf(value);
+
+      expect(tags.filter((found) => found === tag)).toStrictEqual([tag]);
     });
 
     it("walks the aliquot sequence to a missing target", async () => {
