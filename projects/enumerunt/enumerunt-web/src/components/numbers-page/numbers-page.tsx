@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { QueryBar } from "@codebase/presentation";
 
 import { HeadingLevel } from "./components/heading-level/heading-level";
@@ -34,6 +36,8 @@ export function NumbersPage(
   // 🪝 Hooks
   const { catalog: filled, failures, loadFilters } = useGroupFilters(catalog);
 
+  const [total, setTotal] = useState<number>();
+
   // 🏗 Setup
   const isGrouped = (value.grouping?.levels.length ?? 0) > 0;
 
@@ -53,6 +57,7 @@ export function NumbersPage(
         catalog={filled}
         onChange={onChange}
         onLoadFilters={loadFilters}
+        total={total}
         value={value}
       />
       {Object.entries(failures).map(([group, error]) => (
@@ -70,6 +75,7 @@ export function NumbersPage(
         <HeadingLevel
           catalog={filled}
           className="mt-4"
+          onTotal={setTotal}
           path={[]}
           value={value}
         />
@@ -77,6 +83,7 @@ export function NumbersPage(
         <NumbersView
           catalog={filled}
           className="mt-4"
+          onTotal={setTotal}
           path={[]}
           value={value}
         />

@@ -29,6 +29,8 @@ export interface NumbersApi {
   levelRequests: LevelQueryVariables[];
   numberRequests: NumberQueryVariables[];
   numbersRequests: NumbersQueryVariables[];
+  /** The totals the levels' and the numbers' page infos report; change them to page. */
+  totals: { level: number; numbers: number };
 }
 
 /** The catalog the fixture serves: two groups, three fields, one metric. */
@@ -162,6 +164,7 @@ export function serveNumbersApi(): NumbersApi {
     levelRequests: [],
     numberRequests: [],
     numbersRequests: [],
+    totals: { level: 2, numbers: 3 },
   };
 
   /** The error response a failing API answers with. */
@@ -199,7 +202,11 @@ export function serveNumbersApi(): NumbersApi {
                   name: filter,
                   note: null,
                 })),
-                pageInfo: { page: 1, size: 50, total: 2 },
+                pageInfo: {
+                  page: variables.query.pagination.page,
+                  size: variables.query.pagination.size,
+                  total: api.totals.level,
+                },
               },
             },
           })
@@ -233,7 +240,11 @@ export function serveNumbersApi(): NumbersApi {
                   tags: value === 4 ? [] : ["prime"],
                   value,
                 })),
-                pageInfo: { page: 1, size: 50, total: 3 },
+                pageInfo: {
+                  page: variables.query.pagination.page,
+                  size: variables.query.pagination.size,
+                  total: api.totals.numbers,
+                },
               },
             },
           })

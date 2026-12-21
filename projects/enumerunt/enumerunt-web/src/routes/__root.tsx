@@ -16,7 +16,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf8" },
       { content: "width=device-width, initial-scale=1", name: "viewport" },
-      { title: "Enumerunt" },
+      { title: "EnumeruntWeb" },
     ],
   }),
   notFoundComponent: () => <RootNotFound />,

@@ -1,8 +1,12 @@
+import { useEffect } from "react";
+
 import { Spinner } from "@codebase/presentation";
 
 import { LevelDocument } from "../../../../graphql/generated/operations";
 import { useApiRead } from "../../hooks/use-api-read/use-api-read";
+import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
 import { toApiQuery } from "../../numbers-page.utilities";
+import { LevelPager } from "../level-pager/level-pager";
 import { NumbersView } from "../numbers-view/numbers-view";
 import { QueryFailure } from "../query-failure/query-failure";
 
@@ -19,6 +23,8 @@ import type { ReactNode } from "react";
 export interface HeadingLevelProperties {
   catalog: QueryCatalog;
   className?: string;
+  /** Told the total once read, for the query bar's page strip. */
+  onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach this level, outermost first. */
   path: readonly string[];
   value: QueryState;
@@ -32,13 +38,15 @@ export interface HeadingLevelProperties {
 export function HeadingLevel(
   properties: Readonly<HeadingLevelProperties>,
 ): ReactNode {
-  const { catalog, className, path, value } = properties;
+  const { catalog, className, onTotal, path, value } = properties;
 
   // 🪝 Hooks
+  const { page, query, setPage, size } = useLevelPage(value, path);
   const { data, error } = useApiRead(LevelDocument, {
     metrics: [...value.display],
-    query: toApiQuery(value, path),
+    query: toApiQuery(query, path),
   });
+  const total = data?.level.pageInfo.total;
 
   // 🏗 Setup
   const isLast = path.length + 1 >= (value.grouping?.levels.length ?? 0);
@@ -46,6 +54,9 @@ export function HeadingLevel(
   // 💪 Handlers
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    if (total !== undefined) onTotal?.(total);
+  }, [onTotal, total]);
 
   // 🏁 Early Returns
   if (error !== undefined) {
@@ -62,6 +73,15 @@ export function HeadingLevel(
       className={className}
       data-testid="heading-level"
     >
+      {path.length > 0 ? (
+        <LevelPager
+          className="mb-2 flex items-center gap-2 text-sm"
+          onPageChange={setPage}
+          page={page}
+          size={size}
+          total={total}
+        />
+      ) : null}
       <ul className="flex flex-col gap-2">
         {data.level.headings.map((heading) => (
           <li key={heading.filter}>

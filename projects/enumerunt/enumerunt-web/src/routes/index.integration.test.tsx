@@ -81,6 +81,57 @@ describe("index", () => {
     expect(api.levelRequests).toHaveLength(1);
   });
 
+  it("shows the last page and total, and stops Next at the last page", async () => {
+    const { router } = await renderNumbersRoute(
+      link({ pagination: { page: 2, size: 25 } }),
+      (api) => {
+        api.totals.numbers = 60;
+      },
+    );
+
+    await screen.findByText("Page 2 of 3 (60 total)");
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+    await screen.findByText("Page 3 of 3 (60 total)");
+    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    expect(router.state.location.search).toMatchObject({
+      pagination: { page: 3, size: 25 },
+    });
+  });
+
+  it("pages an opened heading on its own, leaving the URL's page alone", async () => {
+    const { api, router } = await renderNumbersRoute(
+      link({
+        grouping: { levels: ["parity"] },
+        pagination: { page: 1, size: 25 },
+      }),
+      (apiHandle) => {
+        apiHandle.totals.numbers = 60;
+      },
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: /even/u }));
+    await screen.findByText("Page 1 of 3 (60 total)");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Next page of this heading" }),
+    );
+
+    await screen.findByText("Page 2 of 3 (60 total)");
+    expect(api.numbersRequests.at(-1)?.query).toMatchObject({
+      pagination: { page: 2, size: 25 },
+      path: ["parity/even"],
+    });
+    expect(
+      api.levelRequests.every(({ query }) => query.pagination.page === 1),
+    ).toBe(true);
+    expect(router.state.location.search).toMatchObject({
+      pagination: { page: 1, size: 25 },
+    });
+  });
+
   it("opens a heading into a level while grouping levels remain", async () => {
     const { api } = await renderNumbersRoute(
       link({ grouping: { levels: ["parity", "size"] } }),
