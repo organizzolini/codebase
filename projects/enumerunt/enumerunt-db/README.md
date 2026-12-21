@@ -14,9 +14,14 @@ Keep entity classes under `src/` in `<module>.entities.ts` files, several per fi
 each entity to `DATABASE_ENTITIES` in
 `src/modules/database/data-source.constants.ts`; the shared
 `createDataSource` helper reads this list for TypeORM's migration commands.
-Keep migrations under `migrations/`. An application applies the pending ones at
-start, under an advisory lock, and never synchronizes the schema. The API and the
-CLI bundle the folder with them.
+Keep migrations under `migrations/`. They are never run or synchronized on
+application startup.
+
+**Exception:** `DatabaseModule` here does apply the pending migrations when an
+application starts, under an advisory lock, so replicas starting together migrate one
+at a time. `ENUMERUNT_DATABASE_MIGRATIONS` is the glob it reads (`.ts` beside the
+source, `.js` in an image), and the API and the CLI bundle the folder. It never
+synchronizes the schema.
 
 ### Entity relationship diagram
 
