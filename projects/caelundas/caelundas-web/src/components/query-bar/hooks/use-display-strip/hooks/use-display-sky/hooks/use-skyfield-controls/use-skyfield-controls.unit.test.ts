@@ -197,7 +197,7 @@ describe(useSkyfieldControls, () => {
   describe("boundary settings", () => {
     it("removes a boundary setting set back to its default", () => {
       expect(
-        controls().toSkyParameterChange("skyfield.boundaryOpacity", 0.12),
+        controls().toSkyParameterChange("skyfield.boundaryOpacity", 0.24),
       ).toStrictEqual({ "skyfield.boundaryOpacity": undefined });
       expect(
         controls().toSkyParameterChange("skyfield.boundaryWidth", 2),

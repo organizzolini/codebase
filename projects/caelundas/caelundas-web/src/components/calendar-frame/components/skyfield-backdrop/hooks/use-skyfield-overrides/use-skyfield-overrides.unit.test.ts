@@ -239,7 +239,7 @@ describe(useSkyfieldOverrides, () => {
       expect(readSkyfieldOverrides({})).toMatchObject({
         boundaries: false,
         boundaryColor: "#ffffff",
-        boundaryOpacity: 0.12,
+        boundaryOpacity: 0.24,
         boundaryWidth: 0.8,
         lines: true,
         rejectedKeys: [],
@@ -274,7 +274,7 @@ describe(useSkyfieldOverrides, () => {
         }),
       ).toMatchObject({
         boundaryColor: "#ffffff",
-        boundaryOpacity: 0.12,
+        boundaryOpacity: 0.24,
         boundaryWidth: 0.8,
         rejectedKeys: [
           "skyfield.boundaryColor",

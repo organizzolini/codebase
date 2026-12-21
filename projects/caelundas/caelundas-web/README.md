@@ -130,7 +130,7 @@ and rewritten when a setting next changes.
   the link writes `false` when they are hidden. `skyfield.boundaries=true` draws the
   IAU constellation borders beneath the stars, hidden by default.
   `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
-  stroke them like the figures' keys, `ffffff`, `0.12` and `0.8` by default.
+  stroke them like the figures' keys, `ffffff`, `0.24` and `0.8` by default.
 - The ecliptic, the Sun's yearly path and the line the zodiac lies along, is
   drawn as a dashed path beneath the stars; `skyfield.ecliptic=false` hides it.
   `skyfield.eclipticColor`, `skyfield.eclipticOpacity` and `skyfield.eclipticWidth` stroke it

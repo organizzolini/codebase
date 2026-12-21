@@ -81,7 +81,7 @@ export type SkyfieldInput = {
   boundaries?: boolean | null | undefined;
   /** Hexadecimal color of the borders. */
   boundaryColor?: string | null | undefined;
-  /** Opacity of the borders, from 0 to 1. Defaults to 0.12. */
+  /** Opacity of the borders, from 0 to 1. Defaults to 0.24. */
   boundaryOpacity?: number | null | undefined;
   /** Width of the borders in pixels, from 0 to 10. Defaults to 0.8. */
   boundaryWidth?: number | null | undefined;

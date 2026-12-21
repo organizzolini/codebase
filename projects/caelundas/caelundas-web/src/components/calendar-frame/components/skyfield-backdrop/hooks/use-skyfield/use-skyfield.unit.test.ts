@@ -384,7 +384,7 @@ describe(useSkyfield, () => {
       bottomAltitudeDegrees: 0,
       boundaries: false,
       boundaryColor: "#ffffff",
-      boundaryOpacity: 0.12,
+      boundaryOpacity: 0.24,
       boundaryWidth: 0.8,
       constellations: ["all"],
       debug: false,

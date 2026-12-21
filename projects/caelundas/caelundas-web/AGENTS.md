@@ -154,7 +154,7 @@ the query's input. `skyfield.constellations` (the zodiac when absent, none for `
 or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
 writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
-(`ffffff`, `0.12`, `0.8`), and `skyfield.ecliptic` with its three style keys
+(`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
 the ecliptic, all drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the

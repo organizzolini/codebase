@@ -3,6 +3,7 @@ import { createElement } from "react";
 
 import {
   CONSTELLATION_CHOICES,
+  CONSTELLATION_OPTIONS,
   DISPLAY_DESCRIPTIONS,
   SKY_BRANCHES,
 } from "../../use-display-strip.constants";
@@ -36,6 +37,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
     [OPACITY_SLIDER.key]: toSliderInput(OPACITY_SLIDER, tools),
   };
   const branches: CascaderNode[] = [];
+  const options = toOptions(CONSTELLATION_OPTIONS, tools, inputs);
 
   for (const branch of SKY_BRANCHES) {
     branches.push(toBranch(branch, tools, inputs));
@@ -55,7 +57,7 @@ export function useDisplaySky(): UseDisplaySkyResult {
         toNode("Show the skyfield", "sky:visible"),
         toNode("Default skyfield", "sky:reset"),
         toNode(OPACITY_SLIDER.label, OPACITY_SLIDER.key),
-        toFigures(sky.constellations),
+        toFigures(sky.constellations, options),
         ...branches,
       ],
       icon: createElement(Galaxy, { "aria-hidden": "true" }),
@@ -189,9 +191,12 @@ function toBranch(
 }
 
 /**
- * The figures drawn: radios for all, the zodiac or none, then the zodiac's and the others' as boxes.
+ * The figures drawn: radios, the zodiac's and the others' as boxes, then the lines and boundaries options.
  */
-function toFigures(listing: SkyTools["sky"]["constellations"]): CascaderNode {
+function toFigures(
+  listing: SkyTools["sky"]["constellations"],
+  options: readonly CascaderNode[],
+): CascaderNode {
   const choices: CascaderNode[] = [];
   const zodiac: CascaderNode[] = [];
   const others: CascaderNode[] = [];
@@ -215,6 +220,7 @@ function toFigures(listing: SkyTools["sky"]["constellations"]): CascaderNode {
       ...choices,
       toNode("Zodiac figures", "branch:zodiac", { children: zodiac }),
       toNode("Other figures", "branch:others", { children: others }),
+      ...options,
     ],
   });
 }
@@ -269,6 +275,24 @@ function toOptionNode(option: Readonly<DisplayOption>): CascaderNode {
   return option.kind === "checkbox"
     ? toNode(option.label, option.value)
     : toNode(option.control.label, option.control.key);
+}
+
+/**
+ * The rows of some options, each slider or color picker filed by link key.
+ */
+function toOptions(
+  options: readonly DisplayOption[],
+  tools: SkyTools,
+  inputs: Record<string, QueryMenuInput>,
+): CascaderNode[] {
+  const nodes: CascaderNode[] = [];
+
+  for (const option of options) {
+    nodes.push(toOptionNode(option));
+    toOptionInput(option, tools, inputs);
+  }
+
+  return nodes;
 }
 
 /**

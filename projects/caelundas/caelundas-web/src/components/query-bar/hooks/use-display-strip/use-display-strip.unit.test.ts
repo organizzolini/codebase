@@ -290,12 +290,40 @@ describe(useDisplayStrip, () => {
         "Opacity",
         "Constellations",
         "Ecliptic",
-        "Constellation lines",
-        "Constellation boundaries",
         "Stars",
         "Angles",
         "Background",
       ]);
+    });
+
+    it("groups the figure lines and the boundaries under Constellations after the picker", async () => {
+      const { result } = await render("table");
+      const constellations = find(
+        result.current.menu.items,
+        "branch:constellations",
+      );
+
+      expect(
+        constellations?.children?.map((child) => child.value),
+      ).toStrictEqual([
+        "constellations:all",
+        "constellations:zodiac",
+        "constellations:none",
+        "branch:zodiac",
+        "branch:others",
+        "sky:lines",
+        "skyfield.lineColor",
+        "skyfield.lineOpacity",
+        "skyfield.lineWidth",
+        "sky:boundaries",
+        "skyfield.boundaryColor",
+        "skyfield.boundaryOpacity",
+        "skyfield.boundaryWidth",
+      ]);
+      expect(find(result.current.menu.items, "branch:lines")).toBeUndefined();
+      expect(
+        find(result.current.menu.items, "branch:boundaries"),
+      ).toBeUndefined();
     });
 
     it("is shown unless the link says off, and a pick writes it", async () => {

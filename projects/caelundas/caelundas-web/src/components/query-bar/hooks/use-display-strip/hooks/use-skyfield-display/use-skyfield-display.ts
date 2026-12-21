@@ -18,6 +18,7 @@ import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfiel
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { useDisplayQuery } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-display-query/use-display-query";
 import {
+  CONSTELLATION_OPTION_VALUES,
   DISPLAY_DESCRIPTIONS,
   DISPLAY_MENU_TITLE,
   DISPLAY_PLACEHOLDER,
@@ -269,10 +270,11 @@ function buildDisplayItems(
       label: "Stars",
       value: "sky:stars",
     },
-    buildConstellationsBranch([
-      ...readBranchChildren(byValue, "branch:lines"),
-      ...readBranchChildren(byValue, "branch:boundaries"),
-    ]),
+    buildConstellationsBranch(
+      readBranchChildren(byValue, "branch:constellations").filter((item) =>
+        CONSTELLATION_OPTION_VALUES.has(item.value),
+      ),
+    ),
     {
       children: [
         ...eclipticStyle,
