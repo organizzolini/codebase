@@ -93,16 +93,11 @@ opening first saves progress. It runs
 [conformetry-review](.agents/skills/conformetry-review/SKILL.md)). Passing the
 IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
 
-These run with it every time, unprompted:
-
-- **Validate** with [validate-code](.agents/skills/validate-code/SKILL.md),
-  gated by
-  [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md),
-  and again after any review fix. CI runs the same checks, so a pull request
-  that skips it does not pass.
-- **Debt**: list each `shortcut:` comment the branch adds
-  ([ponytail-debt](.agents/skills/ponytail-debt/SKILL.md)) in the pull
-  request's 📝 Details, with its follow-up issue.
+Validate with it every time, unprompted:
+[validate-code](.agents/skills/validate-code/SKILL.md), gated by
+[verification-before-completion](.agents/skills/verification-before-completion/SKILL.md),
+and again after any review fix. CI runs the same checks, so a pull request that
+skips it does not pass.
 
 ### Submitting
 
