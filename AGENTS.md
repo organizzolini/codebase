@@ -84,8 +84,7 @@ stopping to ask, and keep going on a stacked branch
 **Required, and the step agents most often skip.** Before opening or updating
 a pull request, run [review-change](.agents/skills/review-change/SKILL.md): it
 runs [ponytail-review](.agents/skills/ponytail-review/SKILL.md) and all five
-IC-Suite `*-review` skills over a change in any project, not only the IC-Suite's
-own ([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
+IC-Suite `*-review` skills on every change, code or not ([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
 [codometer-review](.agents/skills/codometer-review/SKILL.md),
 [coinagerie-review](.agents/skills/coinagerie-review/SKILL.md),
 [codependix-review](.agents/skills/codependix-review/SKILL.md), and
@@ -180,7 +179,7 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-change](.agents/skills/review-change/SKILL.md) runs every toolchain's `*-review` skill over a change in any project. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-change](.agents/skills/review-change/SKILL.md) runs every toolchain's `*-review` skill on every change. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
 ### Simplicity
 
