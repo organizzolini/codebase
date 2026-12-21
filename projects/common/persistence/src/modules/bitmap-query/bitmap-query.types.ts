@@ -57,7 +57,7 @@ export interface BitmapMembers {
 /** Validated, quoted table and column names, and the parameter binder. */
 export interface BitmapNames {
   readonly bind: (value: unknown) => string;
-  readonly filters: Record<keyof BitmapTables["filters"], string>;
+  readonly filters: { readonly [K in keyof BitmapTables["filters"]]: string };
   readonly groups: Record<keyof BitmapTables["groups"], string>;
   readonly members: Record<keyof BitmapTables["members"], string>;
 }
@@ -120,6 +120,9 @@ export interface BitmapTables {
 
     /** The column holding the group's id. */
     readonly group: string;
+
+    /** Optional boolean column: only filters holding true are headings. */
+    readonly heading?: string;
 
     readonly slug: string;
     readonly table: string;

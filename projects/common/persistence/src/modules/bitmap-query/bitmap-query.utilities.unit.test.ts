@@ -49,6 +49,30 @@ describe("the bitmap query compiler", () => {
       expect(text).toContain("rb_and_cardinality");
     });
 
+    it("keeps only the filters whose heading column is true when the tables name one", () => {
+      const withHeading: BitmapTables = {
+        ...TABLES,
+        filters: { ...TABLES.filters, heading: "is_heading" },
+      };
+
+      expect(
+        compileLevel(withHeading, QUERY, { page: PAGE, path: [] }).text,
+      ).toContain('and f."is_heading"');
+      expect(
+        compileLevel(TABLES, QUERY, { page: PAGE, path: [] }).text,
+      ).not.toContain("is_heading");
+    });
+
+    it("throws for a heading column that is not a plain identifier", () => {
+      expect(() =>
+        compileLevel(
+          { ...TABLES, filters: { ...TABLES.filters, heading: INJECTION } },
+          QUERY,
+          { page: PAGE, path: [] },
+        ),
+      ).toThrow(BitmapIdentifierError);
+    });
+
     it("binds every slug and page number, even an injected one", () => {
       const { parameters, text } = compileLevel(
         TABLES,

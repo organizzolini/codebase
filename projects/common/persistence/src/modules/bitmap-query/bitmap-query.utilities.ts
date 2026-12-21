@@ -51,7 +51,7 @@ export function compileLevel(
   from ${filters.table} f
   join ${groups.table} g on g.${groups.id} = f.${filters.group}
   ${combined === undefined ? "" : "cross join c"}
-  where g.${groups.slug} = ${bind(query.levels[path.length])}
+  where g.${groups.slug} = ${bind(query.levels[path.length])}${filters.heading === undefined ? "" : ` and f.${filters.heading}`}
 )`,
     "kept as (select * from headings where heading_count > 0)",
     `paged as (select * from kept order by ${key} ${direction(query.sort)} nulls last, slug limit ${bind(page.limit)} offset ${bind(page.offset)})`,
@@ -364,6 +364,9 @@ function nameTables({ filters, groups, members }: BitmapTables): {
         bitmap: quote(filters.bitmap),
         count: quote(filters.count),
         group: quote(filters.group),
+        ...(filters.heading === undefined
+          ? {}
+          : { heading: quote(filters.heading) }),
         slug: quote(filters.slug),
         table: quote(filters.table),
       },
