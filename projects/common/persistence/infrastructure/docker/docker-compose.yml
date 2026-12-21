@@ -9,8 +9,9 @@ services:
     image: persistence-postgres:local
     container_name: postgres
     env_file: ../../../../../.env
-    # The production pod's limits (infrastructure/helm/postgres/values/base.yaml),
-    # so local timings predict production. The benchmark revisits them.
+    # The benchmark's pod-equal budget. 1 GB matches the chart's memory limit
+    # (infrastructure/helm/postgres/values/base.yaml); the pod has no CPU limit,
+    # and its node has 4 CPUs.
     cpus: 2
     mem_limit: 1g
     # Each line of the analytical settings file becomes a `-c` flag. The

@@ -1,29 +1,25 @@
 # syntax=docker/dockerfile:1
 # The analytical Postgres extensions: pg_duckdb, pg_ducklake and pg_cron, built
-# for the cluster's Postgres minor on Debian trixie. Platform-neutral: build
-# for the host (`docker build`) or for linux/amd64, the cluster's architecture.
-#
-# Targets:
-#   extension  FROM scratch, `lib/` and `share/` at the root, the layout a
-#              CloudNativePG image volume mounts (extension_control_path and
-#              dynamic_library_path point at it). Three extensions only.
-#   local      The official postgres image plus the three extensions and
-#              pgvector, for docker-compose and Testcontainers.
-#
+# for the cluster's Postgres minor on Debian trixie. Platform-neutral: build for
+# the host, or for linux/amd64, the cluster's architecture.
+
+# Targets: `extension`, FROM scratch with `lib/` and `share/` at the root, the
+# layout a CloudNativePG image volume mounts (three extensions only); and
+# `local`, the official postgres image plus those and pgvector, for
+# docker-compose and Testcontainers.
+
 # Keep POSTGRES_TAG equal to the postgres chart's `cluster.imageName`
 # (ghcr.io/cloudnative-pg/postgresql:<minor>-standard-trixie).
-#
-# One pg_ducklake commit supplies both pg_ducklake and pg_duckdb: pg_duckdb 1.2
-# lives in the same repository (it is the kernel's regression guard) and builds
-# from the same DuckDB submodule. pg_ducklake does NOT load pg_duckdb, but each
-# statically links its own DuckDB, so they build separately and coexist.
-#
-# Preload list (every worker or hook needs it before start):
+
+# One pg_ducklake commit supplies pg_ducklake and pg_duckdb: pg_duckdb 1.2 lives
+# in the same repository and builds from the same DuckDB submodule. pg_ducklake
+# does not load pg_duckdb, but each statically links its own DuckDB, so they
+# build separately and coexist.
+
+# Preload list, in the order upstream's benchmarks use:
 #   shared_preload_libraries = 'pg_duckdb,pg_ducklake,pg_cron'
-# That is the order upstream's benchmarks use for pg_duckdb with pg_ducklake.
-# pg_ducklake registers a background worker, so it must be preloaded;
-# `create extension pg_ducklake` needs no `pg_duckdb` first, and pg_cron wants
-# `cron.database_name` set to the database that holds its jobs.
+# pg_ducklake registers a background worker, so it must be preloaded. pg_cron
+# wants `cron.database_name` set to the database that holds its jobs.
 
 ARG POSTGRES_TAG=18.4-trixie
 

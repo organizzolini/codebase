@@ -28,10 +28,17 @@ listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
 pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
 pg_cron is created once, in the `cron` database (`cron.database_name` in the settings file).
 
-Limitation: in a DuckLake-enabled database, `postgresql-import --clean --ddl`
+Limitation: in a DuckLake-enabled database, a restore that drops and recreates
+tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
 fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers
-reject the `ALTER TABLE IF EXISTS` that the restore emits for it, so keep DuckLake
-off the databases that import into, or create the table first.
+reject the `ALTER TABLE IF EXISTS <missing table>` it emits; tables that exist
+restore normally. The caelundas databases have DuckLake and are sync and import
+targets, so migrate the target first, then sync:
+
+```bash
+nx run caelundas-db:migration:run   # the local database
+nx run caelundas-db:sync -- --source production --target local
+```
 
 A volume that already exists predates
 the extensions and must be recreated once with
