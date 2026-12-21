@@ -111,12 +111,7 @@ const TIME_PERIOD_IDS = new Set([
   "year",
 ]);
 
-const TAG_OPERATORS = new Set([
-  "HAS_ALL_OF",
-  "HAS_ANY_OF",
-  "IS_ANY_OF",
-  "IS_NONE_OF",
-]);
+const TAG_OPERATORS = new Set(["IS_ANY_OF", "IS_NONE_OF"]);
 
 const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
@@ -786,13 +781,10 @@ function matchesFilterItem(
     const matchValue = (value: string): boolean =>
       isTimeKey(value) ? matchesTimeKey(event, value) : eventTags.has(value);
 
-    if (operator === "HAS_ALL_OF") {
-      held = values.every((value) => matchValue(value));
-    } else if (operator === "IS_NONE_OF") {
-      held = !values.some((value) => matchValue(value));
-    } else {
-      held = values.some((value) => matchValue(value));
-    }
+    held =
+      operator === "IS_NONE_OF"
+        ? !values.some((value) => matchValue(value))
+        : values.some((value) => matchValue(value));
   }
 
   return item.negated === true ? !held : held;

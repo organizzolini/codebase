@@ -573,7 +573,7 @@ describe("events api", () => {
           filtering: [
             {
               field: "during_week",
-              operator: "HAS_ANY_OF",
+              operator: "IS_ANY_OF",
               values: ["during_week_2026_03_01"],
             },
           ],

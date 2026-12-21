@@ -31,8 +31,6 @@ export type FilterOperator =
   | 'EQ'
   | 'GT'
   | 'GTE'
-  | 'HAS_ALL_OF'
-  | 'HAS_ANY_OF'
   | 'IS_ANY_OF'
   | 'IS_NONE_OF'
   | 'LT'

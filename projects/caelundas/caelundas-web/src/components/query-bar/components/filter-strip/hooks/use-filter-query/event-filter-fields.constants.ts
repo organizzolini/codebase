@@ -75,8 +75,6 @@ export const TAG_FIELD_OPERATORS: EventFilterOperator[] = [
     label: "is any of",
     value: TAG_OPERATORS.isAnyOf,
   },
-  { arity: "many", label: "has all of", value: TAG_OPERATORS.hasAllOf },
-  { arity: "many", label: "has any of", value: TAG_OPERATORS.hasAnyOf },
   {
     arity: "many",
     inverse: TAG_OPERATORS.isAnyOf,

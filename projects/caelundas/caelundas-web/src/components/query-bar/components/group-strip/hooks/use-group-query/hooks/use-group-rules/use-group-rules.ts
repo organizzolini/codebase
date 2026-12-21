@@ -53,7 +53,7 @@ export function useGroupRules(): UseGroupRulesResult {
       if (!state.placed.has(field)) {
         rules.push({
           id: createOwnedId(state.taken, field),
-          operator: TAG_OPERATORS.hasAnyOf,
+          operator: TAG_OPERATORS.isAnyOf,
           path: [field],
           type: "rule",
           value: tags,
@@ -207,7 +207,7 @@ function rewriteNodes(
       rules.push(
         isSameValues(readValues(node), tags)
           ? node
-          : { ...node, operator: TAG_OPERATORS.hasAnyOf, value: tags },
+          : { ...node, operator: TAG_OPERATORS.isAnyOf, value: tags },
       );
     }
   }

@@ -14,8 +14,6 @@ export const TAG_FIELD_PREFIX = "tag:";
  * Tag operators; a tag also matches every node beneath it.
  */
 export const TAG_OPERATORS = {
-  hasAllOf: "has_all_of",
-  hasAnyOf: "has_any_of",
   isAnyOf: "is_any_of",
   isNoneOf: "is_none_of",
 } as const;
@@ -93,10 +91,9 @@ export const NUMBER_OPERATORS = {
 export const GROUP_RULE_PREFIX = "group:";
 
 /**
- * The operators a Group-owned rule may carry, older links included.
+ * The operators a Group-owned rule may carry.
  */
 export const OWNED_OPERATORS: ReadonlySet<string> = new Set([
-  TAG_OPERATORS.hasAnyOf,
   TAG_OPERATORS.isAnyOf,
 ]);
 
@@ -109,8 +106,6 @@ export const FILTER_OPERATORS: Readonly<Record<string, FilterOperator>> = {
   eq: "EQ",
   gt: "GT",
   gte: "GTE",
-  has_all_of: "HAS_ALL_OF",
-  has_any_of: "HAS_ANY_OF",
   is_any_of: "IS_ANY_OF",
   is_none_of: "IS_NONE_OF",
   lt: "LT",
