@@ -901,14 +901,6 @@ const codependixConfiguration: CodependixConfiguration = {
         export: "CodometerCliModule",
         file: "src/codometer-cli.module.ts",
       },
-      "enumerunt-api": {
-        export: "EnumeruntApiModule",
-        file: "src/enumerunt-api.module.ts",
-      },
-      "enumerunt-cli": {
-        export: "EnumeruntCliModule",
-        file: "src/enumerunt-cli.module.ts",
-      },
       "codometer-nx": {
         export: "MainModule",
         file: "src/codometer-nx.module.ts",
@@ -928,6 +920,14 @@ const codependixConfiguration: CodependixConfiguration = {
       "conformetry-nx": {
         export: "MainModule",
         file: "src/conformetry-nx.module.ts",
+      },
+      "enumerunt-api": {
+        export: "EnumeruntApiModule",
+        file: "src/enumerunt-api.module.ts",
+      },
+      "enumerunt-cli": {
+        export: "EnumeruntCliModule",
+        file: "src/enumerunt-cli.module.ts",
       },
       "lexico-cli": { export: "MainModule", file: "src/lexico-cli.module.ts" },
       "meanderaw-cli": {
