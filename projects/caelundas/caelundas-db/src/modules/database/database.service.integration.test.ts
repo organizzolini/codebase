@@ -254,6 +254,7 @@ describe(DatabaseService, () => {
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
 
     await expect(naturalKeys()).resolves.toStrictEqual([
       "calendar_events_natural_key",
@@ -281,6 +282,7 @@ describe(DatabaseService, () => {
       );
     };
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
@@ -318,6 +320,7 @@ describe(DatabaseService, () => {
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     await database.dataSource.query(
       `alter table tags disable trigger tags_root_guard`,
     );
@@ -340,7 +343,7 @@ describe(DatabaseService, () => {
       `alter table tags enable trigger tags_root_guard`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(3);
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(4);
   });
 
   it("renames a filter's period to date where the column was never renamed, keeping the rows and the natural key", async () => {
@@ -354,6 +357,7 @@ describe(DatabaseService, () => {
     };
     const expected = await naturalKey();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.query(
@@ -380,11 +384,12 @@ describe(DatabaseService, () => {
 
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     await database.dataSource.query(
       `insert into filters (group_id, "date") select id, '2026-12-06' from groups where slug = 'day'`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(2);
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(3);
 
     const rows = await database.dataSource.query<{ day: string }[]>(
       `select "date"::text as day from filters`,
