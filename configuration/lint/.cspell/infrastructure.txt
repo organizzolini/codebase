@@ -8,6 +8,7 @@ attisdropped
 attnotnull
 bitnami
 borchero
+buildcache
 buildkit
 buildx
 bullmq

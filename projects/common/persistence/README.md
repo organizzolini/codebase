@@ -103,10 +103,12 @@ The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
 `infrastructure/docker-compose.yml`. The release's `push-images` step tags it with this
 package's version (`package.json`) and pushes it only when the registry lacks that
-version. Its Compose build reads the shared builder layers from the GitHub Actions cache
-(scope `persistence-postgres`) that CI on `main` writes, so the release does not compile
-DuckDB cold. The `ghcr-pull` Secret in the `organizzolini` namespace, which
-`infrastructure/terraform/postgres-pull-secret` writes, lets the cluster pull that image.
+version. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
+which exports every layer to the registry cache
+`ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
+Compose build read it, so neither compiles DuckDB cold. The `ghcr-pull` Secret in
+the `organizzolini` namespace, which `infrastructure/terraform/postgres-pull-secret`
+writes, lets the cluster pull that image.
 
 `infrastructure/helm/postgres/files/analytical.conf` holds the settings the
 image needs, in `postgresql.conf` syntax: the preload list, DuckDB's memory and
