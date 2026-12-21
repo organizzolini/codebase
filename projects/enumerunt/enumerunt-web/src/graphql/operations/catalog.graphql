@@ -1,0 +1,32 @@
+query Catalog {
+  catalog {
+    fields {
+      name
+      note
+      oeis
+      slug
+    }
+    groups {
+      name
+      note
+      oeis
+      slug
+    }
+    metrics {
+      name
+      note
+      slug
+    }
+    tags {
+      name
+      note
+      oeis
+      slug
+    }
+    views {
+      name
+      note
+      slug
+    }
+  }
+}

@@ -1,0 +1,92 @@
+import { renderHook, waitFor } from "@testing-library/react";
+import { HttpResponse } from "msw";
+import { describe, expect, it, vi } from "vitest";
+
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
+
+import { enumeruntApi } from "../../../../../testing/api/enumerunt-api";
+import { serveGraphqlApi } from "../../../../../testing/api/graphql-api";
+import { FIXTURE_CATALOG } from "../../../../../testing/api/numbers-api";
+import { CatalogDocument } from "../../../../graphql/generated/operations";
+
+import { useApiRead } from "./use-api-read";
+
+describe(useApiRead, () => {
+  it("returns its result", async () => {
+    serveGraphqlApi(
+      enumeruntApi.query(CatalogDocument, () =>
+        HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } }),
+      ),
+    );
+
+    const { result } = renderHook(() => useApiRead(CatalogDocument, {}));
+
+    expect(result.current).toStrictEqual({
+      data: undefined,
+      error: undefined,
+      isLoading: true,
+    });
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+  });
+
+  it("reads once, then holds the data", async () => {
+    serveGraphqlApi(
+      enumeruntApi.query(CatalogDocument, () =>
+        HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } }),
+      ),
+    );
+
+    const { result } = renderHook(() => useApiRead(CatalogDocument, {}));
+
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => {
+      expect(result.current.data).toStrictEqual({ catalog: FIXTURE_CATALOG });
+    });
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("holds the error a read fails with", async () => {
+    serveGraphqlApi(
+      enumeruntApi.query(CatalogDocument, () =>
+        HttpResponse.json({ errors: [{ message: "Down." }] }),
+      ),
+    );
+
+    const { result } = renderHook(() => useApiRead(CatalogDocument, {}));
+
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe("Down.");
+    });
+    expect(result.current.data).toBeUndefined();
+  });
+
+  it("holds an error that is not one as one", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue("offline");
+
+    const { result } = renderHook(() => useApiRead(CatalogDocument, {}));
+
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe("offline");
+    });
+    vi.restoreAllMocks();
+  });
+
+  it("drops an answer that arrives after it unmounts", async () => {
+    serveGraphqlApi(
+      enumeruntApi.query(CatalogDocument, () =>
+        HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } }),
+      ),
+    );
+
+    const { result, unmount } = renderHook(() =>
+      useApiRead(CatalogDocument, {}),
+    );
+
+    unmount();
+    await settleGraphqlMockServer();
+
+    expect(result.current.isLoading).toBe(true);
+  });
+});

@@ -1,0 +1,116 @@
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type FilterNodeInput = {
+  /** Every child must hold. */
+  and?: Array<FilterNodeInput> | null | undefined;
+  /** A filter's slug, as group/filter. */
+  filter?: string | null | undefined;
+  /** The child must not hold. */
+  not?: FilterNodeInput | null | undefined;
+  /** At least one child must hold. */
+  or?: Array<FilterNodeInput> | null | undefined;
+  /** A range of a field. */
+  range?: RangeInput | null | undefined;
+};
+
+export type FilteringInput = {
+  /** The root of the tree, at most 8 deep and 64 nodes. */
+  root: FilterNodeInput;
+};
+
+export type GroupingInput = {
+  /** Group slugs, outermost first; at most 8. */
+  levels: Array<string>;
+};
+
+export type PaginationInput = {
+  /** The page's place, from 1. */
+  page: number;
+  /** Rows per page, from 1 to 100. */
+  size: number;
+};
+
+export type QueryInput = {
+  filtering?: FilteringInput | null | undefined;
+  grouping?: GroupingInput | null | undefined;
+  pagination: PaginationInput;
+  /** Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels. */
+  path?: Array<string> | null | undefined;
+  selecting?: SelectingInput | null | undefined;
+  sorting?: SortingInput | null | undefined;
+  viewing?: ViewingInput | null | undefined;
+};
+
+export type RangeInput = {
+  /** The end, exclusive; open when absent. */
+  end?: number | null | undefined;
+  /** The field's slug. */
+  field: string;
+  /** The start, inclusive; open when absent. */
+  start?: number | null | undefined;
+};
+
+export type SelectingInput = {
+  /** Field slugs to return; at most 64. */
+  fields: Array<string>;
+  /** Tag slugs to return; at most 64. */
+  tags: Array<string>;
+};
+
+/** Which way a sort level orders. */
+export type SortDirection =
+  | 'ASCENDING'
+  | 'DESCENDING';
+
+export type SortLevelInput = {
+  /** Which way to order. */
+  direction: SortDirection;
+  /** The slug to order by. */
+  slug: string;
+};
+
+export type SortingInput = {
+  /** Sort levels, most significant first; at most 8. */
+  levels: Array<SortLevelInput>;
+};
+
+export type ViewingInput = {
+  /** The view's slug. */
+  view: string;
+};
+
+export type CatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CatalogQuery = { catalog: { fields: Array<{ name: string, note: string, oeis: Array<string>, slug: string }>, groups: Array<{ name: string, note: string, oeis: Array<string>, slug: string }>, metrics: Array<{ name: string, note: string, slug: string }>, tags: Array<{ name: string, note: string, oeis: Array<string>, slug: string }>, views: Array<{ name: string, note: string, slug: string }> } };
+
+export type LevelQueryVariables = Exact<{
+  metrics?: Array<string> | string | null | undefined;
+  query: QueryInput;
+}>;
+
+
+export type LevelQuery = { level: { headings: Array<{ count: number, filter: string, name: string, note: string | null, metrics: Array<{ slug: string, value: number | null }> }>, pageInfo: { page: number, size: number, total: number } } };
+
+export type NumberQueryVariables = Exact<{
+  value: number;
+}>;
+
+
+export type NumberQuery = { number: { divisors: Array<number>, partners: Array<number>, tags: Array<string>, value: number, fields: Array<{ slug: string, value: number | null }>, sequences: Array<{ ending: string, kind: string, terms: Array<number> }> } };
+
+export type NumbersQueryVariables = Exact<{
+  query: QueryInput;
+}>;
+
+
+export type NumbersQuery = { numbers: { numbers: Array<{ tags: Array<string>, value: number, fields: Array<{ slug: string, value: number | null }> }>, pageInfo: { page: number, size: number, total: number } } };
+
+
+export const CatalogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Catalog"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"catalog"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fields"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"oeis"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"groups"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"oeis"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"metrics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"oeis"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"views"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}}]}}]}}]} as unknown as DocumentNode<CatalogQuery, CatalogQueryVariables>;
+export const LevelDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Level"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"metrics"}},"type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"query"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QueryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"level"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"metrics"},"value":{"kind":"Variable","name":{"kind":"Name","value":"metrics"}}},{"kind":"Argument","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"query"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"headings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"filter"}},{"kind":"Field","name":{"kind":"Name","value":"metrics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]} as unknown as DocumentNode<LevelQuery, LevelQueryVariables>;
+export const NumberDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Number"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"value"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"number"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"value"},"value":{"kind":"Variable","name":{"kind":"Name","value":"value"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"divisors"}},{"kind":"Field","name":{"kind":"Name","value":"fields"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"Field","name":{"kind":"Name","value":"partners"}},{"kind":"Field","name":{"kind":"Name","value":"sequences"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ending"}},{"kind":"Field","name":{"kind":"Name","value":"kind"}},{"kind":"Field","name":{"kind":"Name","value":"terms"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}}]} as unknown as DocumentNode<NumberQuery, NumberQueryVariables>;
+export const NumbersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Numbers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"query"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QueryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"numbers"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"query"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"numbers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fields"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"size"}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]} as unknown as DocumentNode<NumbersQuery, NumbersQueryVariables>;

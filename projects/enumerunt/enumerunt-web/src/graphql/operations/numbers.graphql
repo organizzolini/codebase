@@ -1,0 +1,17 @@
+query Numbers($query: QueryInput!) {
+  numbers(query: $query) {
+    numbers {
+      fields {
+        slug
+        value
+      }
+      tags
+      value
+    }
+    pageInfo {
+      page
+      size
+      total
+    }
+  }
+}
