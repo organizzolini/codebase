@@ -508,7 +508,7 @@ Issue titles follow the same `<type>(<scope>): <gitmoji> <subject>` convention a
 
 The Continuous Compliance workflow checks issue metadata on `opened`, `edited`, `labeled`, and `unlabeled`, and on `opened` first reconciles the labels a submitted form implies. It has its own README badge, and the same issue job also checks that every pull request closes or references an issue (see [Pull Request Process](#pull-request-process)), so a red badge there means an issue or a pull request missing its issue link.
 
-Planned work is filed in three layers — a spec, one parent issue per pull request beneath it (usually exactly one), and one sub-issue per planned commit beneath that:
+Planned work is filed in three layers — a spec, one parent issue per pull request beneath it, and one sub-issue per planned commit beneath that:
 
 ```text
 spec issue          the specification the work came from   (Issue Type: Feature or Bug)

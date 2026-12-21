@@ -1,6 +1,6 @@
 ---
 name: write-handoff
-description: "Use when asked to write or post a handoff, when planning work that another session will implement, or when a spec and its tickets are ready for implementation."
+description: "Use when asked to write or post a handoff, the brief another session reads to implement a spec and its tickets."
 ---
 
 # Write a Handoff
@@ -31,20 +31,20 @@ It holds these parts, in order:
    give the order: which run in parallel off `main`, which stack with
    [gh-stack](../gh-stack/SKILL.md), and which must wait for a lower one to merge
    and deploy.
-3. **How to run this**: a numbered list naming each skill in call order. Name
-   them; a list an agent "may find useful" is a list it skips. The usual run:
-   1. [using-git-worktrees](../using-git-worktrees/SKILL.md) for the worktree
-      and branch.
-   2. Export the parent issue's plan to a local scratch file, since
-      [subagent-driven-development](../subagent-driven-development/SKILL.md)
-      keys its workspace and ledger off a plan file path.
-   3. `subagent-driven-development` at task granularity: a fresh subagent per
-      commit sub-issue, one after another on the branch, each running
-      [test-driven-development](../test-driven-development/SKILL.md).
-   4. [validate-code](../validate-code/SKILL.md), then
-      [submit-changes](../submit-changes/SKILL.md).
-   5. [review-change](../review-change/SKILL.md), the step sessions most often
-      skip, and its fixes.
+3. **How to run this**: a numbered list naming each skill in call order, from
+   AGENTS.md's
+   [Implementation Is Continuous](../../../AGENTS.md#implementation-is-continuous),
+   [Review Every Pull Request](../../../AGENTS.md#review-every-pull-request), and
+   [Finishing](../../../AGENTS.md#finishing). Name them; a list an agent "may
+   find useful" is a list it skips. Add what those sections leave open:
+   - Export each parent issue's plan to a local scratch file first, since
+     [subagent-driven-development](../subagent-driven-development/SKILL.md)
+     keys its workspace and ledger off a plan file path.
+   - With several pull requests: an open pull request counts as finished, so
+     start the next without waiting on review; dispatch a stacked one once the
+     one beneath it is open, and typecheck the upper layers after rebasing a
+     lower one; a blocked one does not end the run; close by reporting one row
+     per pull request with its branch, link, and status.
 4. **Testing seams**: point `test-driven-development` at the spec's testing
    decisions as the seams to test through. Without them, a session told to run
    uninterrupted stops to ask before its first test.

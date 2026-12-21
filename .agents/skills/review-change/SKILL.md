@@ -47,7 +47,8 @@ to skip a view; a view with nothing to say reports "none".
    fixed. Never raise a limit, exclude a word, ignore an instance, or relax a
    rule to clear a finding; raise one that cannot be fixed to the user.
 4. **Record it** in the pull request's 📝 Details: one bullet naming the views
-   run and what the review changed.
+   run and what the review changed. When the review follows opening, update the
+   description once its fixes are pushed.
 
 ## The Report
 

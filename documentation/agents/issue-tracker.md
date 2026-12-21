@@ -128,7 +128,7 @@ sub-issues are unavailable, fall back to a task list in the parent body with
 **Sequencing is a separate relationship, and it composes.** An issue has one
 parent but any number of blockers, so use native dependencies — described under
 [Wayfinder operations](#wayfinder-operations) — along a parent's sub-issues so
-they chain in landing order, and between parent issues in the rare spec that has
+they chain in landing order, and between parent issues in a spec that has
 more than one. Publish blockers first, so each edge can reference an identifier
 that already exists.
 

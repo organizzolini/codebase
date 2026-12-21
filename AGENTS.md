@@ -274,10 +274,10 @@ Instruction-file conventions for Copilot live in [`.github/instructions/`](.gith
 The vendored skills read their per-repository configuration from
 `documentation/agents/`. Edit these files directly.
 
-| Concern       | Setting                                                                                                                                       | Reference                                                                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Issue tracker | GitHub Issues in `Organizzolini/codebase`, via the `gh` CLI — a spec, then one issue per pull request (usually just one), then one per commit | [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md) |
-| OpenWiki      | The generated evidence index agents read to discover the codebase                                                                             | [`documentation/agents/openwiki.md`](documentation/agents/openwiki.md)           |
+| Concern       | Setting                                                                                                                    | Reference                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Issue tracker | GitHub Issues in `Organizzolini/codebase`, via the `gh` CLI — a spec, then one issue per pull request, then one per commit | [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md) |
+| OpenWiki      | The generated evidence index agents read to discover the codebase                                                          | [`documentation/agents/openwiki.md`](documentation/agents/openwiki.md)           |
 
 There are no architecture decision records. A decision worth keeping goes in the
 README or `AGENTS.md` of the project it shapes, and OpenWiki indexes it from there.
