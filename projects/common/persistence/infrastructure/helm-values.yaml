@@ -1,0 +1,6 @@
+# Values for the analytical Postgres extension image, pushed by the release's push-images step.
+# The helm-releases command reads `chart`, which names the postgres chart this project's values sit over; Argo CD does not deploy this release.
+chart: postgres
+image:
+  repository: ghcr.io/organizzolini/persistence-postgres-extension
+  tag: ""

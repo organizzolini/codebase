@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "projects/common/persistence",
   "tags": [
+    "container:image",
     "framework:nest-commander",
     "framework:nestjs",
     "generator:nestjs-service-project",
@@ -41,6 +42,7 @@
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "format-code": {},
     "guard-code": {},

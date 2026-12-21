@@ -18,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
 - **describable**:
 - **district**:
+- **dockerconfig**:
 - **duckdb**:
 - **ducklake**:
 - **emotable**:
@@ -43,6 +44,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
   `postgresqlErdColumnSchema` flag is rendered by `renderColumn` in
   `postgresql-erd.utilities.ts`.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
+- **provenance**:
 - **psql**:
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quoter**:
