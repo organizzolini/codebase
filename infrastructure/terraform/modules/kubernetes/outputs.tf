@@ -7,3 +7,8 @@ output "backups_secret_name" {
   description = "Name of the Postgres backups Secret in the platform namespace."
   value       = module.postgres_backups_secret.name
 }
+
+output "pull_secret_name" {
+  description = "Name of the image-pull Secret in the organizzolini namespace, which the Postgres cluster names in its imagePullSecrets."
+  value       = module.postgres_pull_secret.name
+}

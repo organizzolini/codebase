@@ -6,6 +6,8 @@ variables {
   postgres_backups_access_key = "mock-access-key"
   postgres_backups_secret_key = "mock-secret-key"
   tunnel_token                = "mock-tunnel-token"
+  registry_username           = "mock-user"
+  registry_token              = "mock-token"
 }
 
 run "the_platform_namespace_and_secrets_sit_where_the_charts_read_them" {
@@ -19,6 +21,11 @@ run "the_platform_namespace_and_secrets_sit_where_the_charts_read_them" {
   assert {
     condition     = kubernetes_secret_v1.cloudflared_token.metadata[0].name == "cloudflared-token" && kubernetes_secret_v1.cloudflared_token.metadata[0].namespace == "organizzolini"
     error_message = "cloudflared-token must live in the organizzolini namespace, where the chart reads it."
+  }
+
+  assert {
+    condition     = output.pull_secret_name == "ghcr-pull"
+    error_message = "The Postgres cluster's extension image pull Secret must be ghcr-pull in organizzolini."
   }
 }
 
