@@ -30,6 +30,7 @@ export {
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_LEVELS,
+  metricsSchema,
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
   queryInputSchema,
@@ -54,6 +55,4 @@ export {
   SortLevelInput,
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";
-export { QueryInputsModule } from "./modules/query-inputs/query-inputs.module";
-export { QueryInputsService } from "./modules/query-inputs/query-inputs.service";
 export type { QueryInputValue } from "./modules/query-inputs/query-inputs.types";

@@ -4,6 +4,8 @@ import {
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_LEVELS,
+  METRICS_MAXIMUM_LENGTH,
+  metricsSchema,
   PATH_MAXIMUM_LENGTH,
   queryInputSchema,
   SELECTING_MAXIMUM_FIELDS,
@@ -357,6 +359,25 @@ describe("queryInputSchema", () => {
           selecting: { fields: [], tags: slugs(SELECTING_MAXIMUM_TAGS + 1) },
         }),
       ).toBe(false);
+    });
+  });
+
+  describe("metrics", () => {
+    it("accepts the most metric slugs", () => {
+      expect.hasAssertions();
+
+      expect(
+        metricsSchema.safeParse(slugs(METRICS_MAXIMUM_LENGTH)).success,
+      ).toBe(true);
+    });
+
+    it("rejects one metric past the most, or a slug that is not kebab case", () => {
+      expect.hasAssertions();
+
+      expect(
+        metricsSchema.safeParse(slugs(METRICS_MAXIMUM_LENGTH + 1)).success,
+      ).toBe(false);
+      expect(metricsSchema.safeParse(["Not A Slug"]).success).toBe(false);
     });
   });
 

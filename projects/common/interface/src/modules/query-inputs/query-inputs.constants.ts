@@ -37,6 +37,9 @@ export const SELECTING_MAXIMUM_FIELDS = 64;
 /** The most tags a selection holds. */
 export const SELECTING_MAXIMUM_TAGS = 64;
 
+/** The most metrics one level query asks for. */
+export const METRICS_MAXIMUM_LENGTH = 8;
+
 /** The most filter slugs an opened path holds. */
 export const PATH_MAXIMUM_LENGTH = 8;
 
@@ -121,6 +124,11 @@ const selectingSchema = z.object({
   fields: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_FIELDS),
   tags: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_TAGS),
 });
+
+/** The metric slugs a level query asks for. */
+export const metricsSchema = z
+  .array(kebabSlugSchema)
+  .max(METRICS_MAXIMUM_LENGTH);
 
 const viewingSchema = z.object({ view: kebabSlugSchema });
 
