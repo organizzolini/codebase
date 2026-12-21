@@ -40,13 +40,13 @@ const filterNodeSchema: z.ZodType<QueryFilterNode> = z.lazy(() =>
 export const DEFAULT_ENUMERUNT_API_URL = "http://localhost:9434/graphql";
 
 /** The layout a link names none for. */
+export const DEFAULT_LAYOUT = "list";
+
 /** Filters read in one request: the API's largest page. */
 export const FILTER_PAGE_SIZE = 100;
 
 /** Most pages read for a group: 10,000 filters, or it fails. */
 export const MAX_FILTER_PAGES = 100;
-
-export const DEFAULT_LAYOUT = "list";
 
 /** The layouts the results can be drawn in. */
 export const LAYOUTS: readonly QueryCatalogOption[] = [

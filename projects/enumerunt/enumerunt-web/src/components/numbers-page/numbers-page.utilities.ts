@@ -140,8 +140,6 @@ export function toGroupName(catalog: QueryCatalog, slug: string): string {
   return catalog.groups.find((group) => group.slug === slug)?.name ?? slug;
 }
 
-// 🔏 Private Functions
-
 /** The query bar's catalog: metrics as displays, fields as ranges. */
 export function toQueryCatalog(catalog: ApiCatalog): QueryCatalog {
   return {
@@ -165,6 +163,8 @@ export function validateNumbersSearch(
 ): QueryState {
   return searchSchema.parse(search);
 }
+
+// 🔏 Private Functions
 
 /** An option, linking each OEIS sequence it cites. */
 function toOption(
