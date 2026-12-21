@@ -7,21 +7,29 @@ import { setSlice, toSingle } from "../../query-bar.utilities";
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
+// 🔖 Type
+
+/** The strip's properties, and how many rows it pages. */
+export interface PageStripProperties extends QueryBarStripProperties {
+  total?: number | undefined;
+}
+
 // 🧩 Component
 
 /**
  * Renders the page strip: the rows per page and a step to the page before or after.
  */
 export function PageStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<PageStripProperties>,
 ): ReactNode {
-  const { onChange, value } = properties;
+  const { onChange, total, value } = properties;
 
   // 🏗 Setup
   const { page, size } = value.pagination ?? {
     page: 1,
     size: DEFAULT_PAGE_SIZE,
   };
+  const last = total === undefined ? undefined : Math.max(1, Math.ceil(total / size));
   const goTo = (next: number): void => {
     onChange(setSlice(value, "pagination", { page: next, size }));
   };
@@ -41,8 +49,15 @@ export function PageStrip(
             },
             title: "Previous page",
           },
-          { key: "page", label: `Page ${page}` },
           {
+            key: "page",
+            label:
+              last === undefined
+                ? `Page ${page}`
+                : `Page ${page} of ${last} (${total} total)`,
+          },
+          {
+            disabled: last !== undefined && page >= last,
             key: "next",
             label: "›",
             onPress: () => {

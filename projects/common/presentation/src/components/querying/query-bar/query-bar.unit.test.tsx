@@ -178,6 +178,41 @@ describe(QueryBar, () => {
     expect(screen.getByText("Page 1")).toBeDefined();
   });
 
+  it("shows the last page and the total, and has no page after the last", () => {
+    render(
+      <QueryBar
+        catalog={CATALOG}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        total={60}
+        value={FULL_QUERY}
+      />,
+    );
+
+    // FULL_QUERY is on page 3 of 25 rows: 60 rows end on page 3.
+    expect(screen.getByText("Page 3 of 3 (60 total)")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
+  it("keeps the next page open while rows remain after this one", () => {
+    render(
+      <QueryBar
+        catalog={CATALOG}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        total={76}
+        value={FULL_QUERY}
+      />,
+    );
+
+    expect(screen.getByText("Page 3 of 4 (76 total)")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
+      "disabled",
+      false,
+    );
+  });
+
   it("sets the page size and returns to the first page", async () => {
     const onChange = renderBar(FULL_QUERY);
 

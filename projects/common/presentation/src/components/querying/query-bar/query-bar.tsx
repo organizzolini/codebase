@@ -20,6 +20,8 @@ export interface QueryBarProperties extends QueryBarStripProperties {
    * filters are absent; the caller fetches them and draws the catalog again.
    */
   onLoadFilters?: ((group: string) => void) | undefined;
+  /** How many rows the page strip pages; without it the strip cannot tell the last page. */
+  total?: number | undefined;
 }
 
 // 🧩 Component
@@ -33,6 +35,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     className = "flex flex-wrap items-center gap-2",
     onChange,
     onLoadFilters,
+    total,
     value,
   } = properties;
 
@@ -55,7 +58,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     >
       <LayoutStrip {...strip} />
       <ViewStrip {...strip} />
-      <PageStrip {...strip} />
+      <PageStrip
+        {...strip}
+        total={total}
+      />
       <SelectStrip {...strip} />
       <GroupStrip {...strip} />
       <SortStrip {...strip} />
