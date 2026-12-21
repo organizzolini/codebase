@@ -106,7 +106,7 @@ analytical image with fixture tables only:
 
 - Two DuckLake tables written in one transaction are invisible to a reader until
   the commit, then both visible. A repeatable-read reader keeps one snapshot
-  across a commit, and one statement reads both tables from one snapshot.
+  across a commit that lands between its reads.
 - A read-committed reader can see a split across two statements. Plain tables
   split the same way, so this is Postgres's per-statement snapshot, not DuckLake.
 - A `pg_cron` job scheduled with `cron.schedule_in_database` for the project's

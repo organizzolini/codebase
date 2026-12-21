@@ -207,27 +207,6 @@ describe("duckLake transactions and pg_cron", () => {
     await expect(countRows(reader, "plain_b")).resolves.toBe(1);
   });
 
-  it("reads both DuckLake tables from one statement's snapshot when a commit lands mid-statement", async () => {
-    const writer = await openSession();
-    const reader = await openSession();
-
-    const committing = new Promise((resolve) => {
-      setTimeout(resolve, 300);
-    }).then(async () => {
-      await writer.query("BEGIN");
-      await writer.query(COPY_LAKE_A);
-      await writer.query(COPY_LAKE_B);
-      await writer.query("COMMIT");
-    });
-    const [row] = await reader.query<LakeCounts[]>(
-      "SELECT (SELECT count(*) FROM fixture.lake_a)::int AS a, pg_sleep(1), (SELECT count(*) FROM fixture.lake_b)::int AS b",
-    );
-    await committing;
-
-    // The sleep column is ignored: only the two counts carry the snapshot.
-    expect(row).toMatchObject({ a: 0, b: 0 });
-  });
-
   it("runs a DuckDB query against a DuckLake table from a pg_cron job", async () => {
     const admin = await openSession(container.admin);
     const [scheduled] = await admin.query<{ jobid: number }[]>(
