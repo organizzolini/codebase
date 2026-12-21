@@ -41,10 +41,7 @@ export function compileLevel(
     combined === undefined
       ? `f.${filters.count}`
       : `rb_and_cardinality(c.bitmap, f.${filters.bitmap})`;
-  const column =
-    query.sort.column === undefined
-      ? undefined
-      : `f.${quote(query.sort.column)}`;
+  const column = headingColumn(query);
   const key = column === undefined ? "heading_count" : "sort_value";
   const measured = measuresOf(names, query.measures ?? []);
   const clauses = [
@@ -296,6 +293,19 @@ function filterBitmap(
   { group, slug }: FilterReference,
 ): string {
   return `(select f.${filters.bitmap} from ${filters.table} f join ${groups.table} g on g.${groups.id} = f.${filters.group} where g.${groups.slug} = ${bind(group)} and f.${filters.slug} = ${bind(slug)})`;
+}
+
+/** The filters column expression that orders headings, or `undefined` to order them by count. */
+function headingColumn({ order = [], sort }: BitmapQuery): string | undefined {
+  if (sort.column !== undefined) {
+    return `f.${quote(sort.column)}`;
+  }
+
+  if (sort.descending !== undefined || order.length === 0) {
+    return undefined;
+  }
+
+  return `coalesce(${order.map((name) => `f.${quote(name)}`).join(", ")})`;
 }
 
 /** The lateral aggregates over a heading's final set and the JSON object of their results, or `undefined` for none. */

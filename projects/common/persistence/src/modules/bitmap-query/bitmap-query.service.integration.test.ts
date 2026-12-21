@@ -345,6 +345,27 @@ describe(BitmapQueryService, () => {
       });
     });
 
+    it("orders headings by the query's order columns, not their tied counts, then slug", async () => {
+      const ordered = await service.level(
+        TABLES,
+        query({ levels: ["span"], order: ["id"] }),
+        { page: { limit: 10, offset: 0 }, path: [] },
+      );
+      const tied = await service.level(TABLES, query({ levels: ["span"] }), {
+        page: { limit: 10, offset: 0 },
+        path: [],
+      });
+
+      expect(ordered.headings.map(({ filter }) => filter.slug)).toStrictEqual([
+        "small",
+        "big",
+      ]);
+      expect(tied.headings.map(({ filter }) => filter.slug)).toStrictEqual([
+        "big",
+        "small",
+      ]);
+    });
+
     it("answers an empty result with no headings and a zero total", async () => {
       const level = await service.level(
         TABLES,

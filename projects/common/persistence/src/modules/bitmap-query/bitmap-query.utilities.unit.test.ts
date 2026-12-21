@@ -63,6 +63,28 @@ describe("the bitmap query compiler", () => {
       expect(parameters).toContain(PAGE.offset);
     });
 
+    it("orders by the first non-null of the query's order columns when the sort names no column or direction", () => {
+      const { text } = compileLevel(
+        TABLES,
+        { ...QUERY, order: ["value", "start"] },
+        { page: PAGE, path: [] },
+      );
+
+      expect(text).toContain('coalesce(f."value", f."start") as sort_value');
+      expect(text).toContain("order by sort_value asc nulls last, slug");
+    });
+
+    it("orders by count, not by the order columns, when the sort names a direction", () => {
+      const { text } = compileLevel(
+        TABLES,
+        { ...QUERY, order: ["value"], sort: { descending: true } },
+        { page: PAGE, path: [] },
+      );
+
+      expect(text).toContain("null as sort_value");
+      expect(text).toContain("order by heading_count desc nulls last, slug");
+    });
+
     it("orders by a filters column when the sort names one", () => {
       const { text } = compileLevel(
         TABLES,

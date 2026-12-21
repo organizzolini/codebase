@@ -157,18 +157,30 @@ bound, and page number reaches Postgres as a bind parameter.
 
 ```ts
 const tables: BitmapTables = {
-  filters: { bitmap: "numbers", count: "count", group: "group_id", slug: "slug", table: "filters" },
+  filters: {
+    bitmap: "numbers",
+    count: "count",
+    group: "group_id",
+    slug: "slug",
+    table: "filters",
+  },
   groups: { id: "id", slug: "slug", table: "groups" },
   members: { key: "value", table: "numbers" },
 };
-await service.level(tables, { levels: ["parity"], sort: {} }, { page, path: [] });
+await service.level(
+  tables,
+  { levels: ["parity"], sort: {} },
+  { page, path: [] },
+);
 await service.members(tables, query, { page, path, sort: { column: "size" } });
 ```
 
 - **The member key is `integer` or `bigint`, with values below 2^31.** Roaring bitmaps hold
   32-bit integers, so the compiler casts the key `::integer` wherever it reaches a
   `rb_*` function; a larger value is a Postgres error. Keys come back as `bigint`.
-- `query.sort` orders headings (a filters column, or the count when omitted); `position.sort`
+- `query.sort` orders headings (a filters column, or the count when omitted), unless
+  it names no column or direction and `query.order` lists filters columns: then the first
+  non-null of them orders headings, nulls last, then by slug. `position.sort`
   orders members (a members column, or the key when omitted). Each method ignores the other.
 - `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
   "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
@@ -541,14 +553,14 @@ pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode rep
 pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                | Does                                                                                                            |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                                |
-| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
-| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
-| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
-| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata`          |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
+| Option                | Does                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                       |
+| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                      |
+| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
+| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
+| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
+| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is
