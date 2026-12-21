@@ -247,10 +247,42 @@ describe(useSkyfieldExplorer, () => {
     }
 
     vi.useRealTimers();
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
 
     expect(defaults.getSearch()["skyfield.altBottom"]).toBeUndefined();
     expect(defaults.getSearch()["skyfield.lon"]).toBeUndefined();
     expect(defaults.getSearch()["skyfield.vFov"]).toBeUndefined();
+  });
+
+  it("cancels a pending debounced commit on unmount", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper({
+      layout: "skyfield",
+    });
+
+    vi.useFakeTimers();
+
+    const view = render(createElement(ExplorerHost), { wrapper });
+    const surface = screen.getByTestId("explorer-host");
+
+    Object.defineProperty(surface, "clientHeight", { value: 900 });
+
+    act(() => {
+      fireEvent.wheel(surface, { deltaX: 60, deltaY: 40 });
+    });
+
+    view.unmount();
+
+    await act(async () => {
+      vi.advanceTimersByTime(200);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()["skyfield.lon"]).toBeUndefined();
+    expect(getSearch()["skyfield.altBottom"]).toBeUndefined();
   });
 
   it("reverses horizontal rotation direction above versus below Polaris for both wheel and drag", async () => {

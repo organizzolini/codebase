@@ -116,6 +116,14 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   // 💪 Handlers
 
   // ♻️ Lifecycle
+  useEffect(
+    () => () => {
+      clearTimeout(stateReference.current.commitTimer);
+      stateReference.current.commitTimer = undefined;
+    },
+    [],
+  );
+
   useEffect(() => {
     if (
       stateReference.current.dragOrigin === null &&
