@@ -124,11 +124,8 @@ jobs:
             emoji: 🧑‍🔬
             exclude: "*,!projects/caelundas/**"
             shard: caelundas
-            # A cold run (no cached test output) takes up to about 15 minutes,
-            # set by the web suite (815s) since the CLI's end-to-end tests
-            # run in 5 to 8 minutes, so the default 12 cancels it on any
-            # change that invalidates the cache. Its leg also builds the analytical
-            # Postgres image first, which can take tens of minutes cold, so 60 leaves room.
+            # A cold test run takes about 15 minutes (web suite 815s), and building
+            # the analytical Postgres image first takes tens more, so 60 leaves room.
             timeout-minutes: 60
           - target: test-code
             name: Test IC Suite
