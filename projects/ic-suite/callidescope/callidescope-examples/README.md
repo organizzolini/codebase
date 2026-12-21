@@ -49,7 +49,7 @@ which maps "callidescope reported X" to the example that explains X.
 ## The examples
 
 Each directory under a group folder of [`examples/`](examples) (`resolution`,
-`roots`, `stacks`, `limits`) is one example, carries its own `README.md`, and is
+`opaque`, `roots`, `stacks`, `limits`) is one example, carries its own `README.md`, and is
 readable on its own.
 
 **The package is traced as one unit, together with its dependency closure.**
@@ -72,8 +72,8 @@ worked through. Read them in the order below for a walkthrough:
 [constructed-class](examples/resolution/constructed-class/README.md) →
 [callback-argument](examples/resolution/callback-argument/README.md) →
 [dependency-closure](examples/resolution/dependency-closure/README.md) →
-[computed-member](examples/resolution/computed-member/README.md) →
-[implementation-fan-out](examples/resolution/implementation-fan-out/README.md) →
+[computed-member](examples/opaque/computed-member/README.md) →
+[implementation-fan-out](examples/opaque/implementation-fan-out/README.md) →
 [entry-points](examples/roots/entry-points/README.md) →
 [declared-entry-points](examples/roots/declared-entry-points/README.md) →
 [mutual-recursion](examples/stacks/mutual-recursion/README.md) →
@@ -97,7 +97,7 @@ One fixture per row of the "How it follows a call" table in
 | [`base-class`](examples/resolution/base-class) | `super.run()` | `BaseTaskService.run`, the base declaration |
 | [`constructed-class`](examples/resolution/constructed-class) | `new ParserService(source)` | `ParserService.constructor`, which has a body |
 | [`callback-argument`](examples/resolution/callback-argument) | `entries.map(entry => …)` | The arrow, as its own frame. `map` itself is external |
-| [`computed-member`](examples/resolution/computed-member) | `REPORT_HANDLERS[format]()` | Nothing. Recorded as unfollowable rather than guessed |
+| [`computed-member`](examples/opaque/computed-member) | `REPORT_HANDLERS[format]()` | Nothing. Recorded as unfollowable rather than guessed |
 
 The last row is why this package's deepest stack prints as `depth ≥ 8` rather
 than `depth 8`. Eight frames of ordinary forwarding end at a member name that is
@@ -114,7 +114,7 @@ call that leaves the package it was written in — which is the next section.
 [`dependency-closure`](examples/resolution/dependency-closure) makes the same injected hop
 as `injected-dependency` and lands in a different package —
 `ConfigurationService.resolveConfiguration`, declared in
-`@callidescope/configuration`. It resolves because a run scoped to one directory
+`@callidescope/input`. It resolves because a run scoped to one directory
 traces the projects that directory's imports transitively reach, rather than the
 directory alone.
 
@@ -125,13 +125,13 @@ was named at, and three its imports reached:
 | ------- | --------------- |
 | `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
 | `.../examples/limits/gated-leaf` | Named — a nested project, for the reason [gated-leaf](examples/limits/gated-leaf/README.md) gives |
-| `projects/ic-suite/callidescope/callidescope-configuration` | Imported by the fixture, and by [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) |
-| `projects/ic-suite/codometer/codometer-configuration` | Reached through the shared configuration [`codometer.config.ts`](codometer.config.ts) spreads |
+| `projects/ic-suite/callidescope/callidescope-input` | Imported by the fixture, and by [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) |
+| `projects/ic-suite/codometer/codometer-input` | Reached through the shared configuration [`codometer.config.ts`](codometer.config.ts) spreads |
 | `projects/common/observability` | Reached through the shared `configuration/eslint.config.ts` |
 
 That is what the closure buys, and it is measurable: the fixture's stack is
 depth 4 as traced, and depth 2 when the same fixtures are traced again with
-`projects/ic-suite/callidescope/callidescope-configuration` excluded. Two rules keep the reached set
+`projects/ic-suite/callidescope/callidescope-input` excluded. Two rules keep the reached set
 from growing past those three — a project root holding no `package.json` is not
 a destination, and neither is the workspace root — and the example's guide works
 through both, including the shared
@@ -140,7 +140,7 @@ reads and the closure deliberately refuses.
 
 ### The cap on structural matching
 
-[`implementation-fan-out`](examples/resolution/implementation-fan-out) declares nine
+[`implementation-fan-out`](examples/opaque/implementation-fan-out) declares nine
 classes satisfying one interface, against an implementation-candidate cap of
 eight. The whole expansion is dropped and
 recorded as unfollowable — not narrowed to a favorite, which would invent a
@@ -327,7 +327,7 @@ not redundant with `shared-globals` — which holds `configuration/tsconfig.json
 and nothing else. Two of the three dependency packages are in the closure only
 because this package's own `eslint.config.ts` and `codometer.config.ts` spread
 the root ones, and the root ones import `@codebase/observability/eslint` and
-`@codometer/configuration`. Delete an import there and these reports lose a
+`@codometer/input`. Delete an import there and these reports lose a
 whole project, with nothing else in `inputs` changed — a cached green replayed
 over exactly the drift this gate exists to catch.
 
@@ -393,7 +393,7 @@ because a machine reading it has no line width to respect.
 Start from
 [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) here,
 which is short on purpose, and read
-[the configuration reference](../callidescope-configuration/README.md) for every
+[the configuration reference](../callidescope-input/README.md) for every
 field. Yours will be called `callidescope.config.ts` — this one carries the
 longer name because it is a workspace configuration sitting at a project root,
 and only that name keeps it from also being read as this package's own project
@@ -461,7 +461,7 @@ callidescope-examples/
 ├── callidescope.config.ts             what this package declares about itself
 ├── callidescope.workspace.config.ts   what traces this package, and the limits it defaults to
 ├── examples/
-│   ├── <group>/                       resolution, roots, stacks, or limits
+│   ├── <group>/                       resolution, opaque, roots, stacks, or limits
 │   │   ├── <name>/
 │   │   │   ├── README.md              the guide for this example
 │   │   │   └── *.ts                   the fixture callables
@@ -514,7 +514,7 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-examples
 | --- | --- |
 | Callables | 80 |
 | Files | 41 |
-| Calls traced | 53 |
+| Calls traced | 54 |
 | Call stacks | 19 |
 | Deepest stack | 8 |
 | Stacks through recursion | 1 |
@@ -534,21 +534,21 @@ What this project is judged against, as declared in its own `callidescope.config
 **1. `ComputedMemberService.dispatch`** — depth ≥ 8 · orphan-root
 
 ```text
-🚀 ComputedMemberService.dispatch(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:58]
+🚀 ComputedMemberService.dispatch(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:58]
    ↳ Dispatches a report request to a handler named at runtime.
-  └─> ComputedMemberService.read(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:41]
+  └─> ComputedMemberService.read(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:41]
      ↳ Reads the request's format and passes it on.
-    └─> ComputedMemberService.normalize(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:31]
+    └─> ComputedMemberService.normalize(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:31]
        ↳ Normalizes the requested format before anything routes on it.
-      └─> ComputedMemberService.route(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:46]
+      └─> ComputedMemberService.route(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:46]
          ↳ Routes the request one layer further down.
-        └─> ComputedMemberService.select(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:51]
+        └─> ComputedMemberService.select(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:51]
            ↳ Selects the branch that prepares the format.
-          └─> ComputedMemberService.prepare(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:36]
+          └─> ComputedMemberService.prepare(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:36]
              ↳ Prepares the format string the handler table is keyed by.
-            └─> ComputedMemberService.choose(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:26]
+            └─> ComputedMemberService.choose(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:26]
                ↳ Chooses a handler by name.
-              └─> ComputedMemberService.apply(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:21]
+              └─> ComputedMemberService.apply(format: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:21]
                  ↳ Applies the selected handler, whichever one that turns out to be.
 ```
 
@@ -633,7 +633,22 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Reads the file the number the verdict used was written in.
 ```
 
-**6. `FrameAnnotationsService.legacyRender`** — depth 4 · orphan-root
+**6. `DependencyClosureService.allowsDepth`** — depth 5 · orphan-root
+
+```text
+🚀 DependencyClosureService.allowsDepth(args: { configuration: CallidescopeConfiguration; depth: number; }): boolean [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:28]
+   ↳ Whether a configuration allows a stack as deep as the one asked about.
+  └─> DependencyClosureService.readDepthLimit(configuration: CallidescopeConfiguration): number [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:20]
+     ↳ Reads the depth limit the dependency's own defaulting settles on.
+    └─> ConfigurationService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:152]
+       ↳ Fills in every field a configuration file may leave out.
+      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:238]
+         ↳ Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.
+        └─> ConfigurationFileService.resolveEntryPoints(…): ResolvedCallidescopeEntryPoints [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:112]
+           ↳ Applies defaults to the entry-point rules. Defaulting the authored object once keeps one branch per option.
+```
+
+**7. `FrameAnnotationsService.legacyRender`** — depth 4 · orphan-root
 
 ```text
 🚀 FrameAnnotationsService.legacyRender(value: string): string ⚠ deprecated [projects/ic-suite/callidescope/callidescope-examples/examples/stacks/frame-annotations/frame-annotations.ts:64]
@@ -646,7 +661,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Finishes the chain and returns what the layers above it built, in one long sentence the printed frame shortens and the…
 ```
 
-**7. `MutualRecursionService.traverse`** — depth 4 · orphan-root
+**8. `MutualRecursionService.traverse`** — depth 4 · orphan-root
 
 ```text
 🚀 MutualRecursionService.traverse(remaining: number): number [projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts:32]
@@ -659,7 +674,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ First of the three, and the way into the cycle.
 ```
 
-**8. `bootstrap`** — depth 3 · module-bootstrap
+**9. `bootstrap`** — depth 3 · module-bootstrap
 
 ```text
 🚀 bootstrap(): number [projects/ic-suite/callidescope/callidescope-examples/src/callidescope-examples.main.ts:5]
@@ -670,7 +685,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reserves one unit and reports the count left behind.
 ```
 
-**9. `CallbackArgumentService.shoutAll`** — depth 3 · orphan-root
+**10. `CallbackArgumentService.shoutAll`** — depth 3 · orphan-root
 
 ```text
 🚀 CallbackArgumentService.shoutAll(entries: readonly string[]): string[] [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/callback-argument/callback-argument.ts:20]
@@ -680,7 +695,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Upper-cases one entry.
 ```
 
-**10. `DeclaredEntryPointsService.publish`** — depth 3 · orphan-root
+**11. `DeclaredEntryPointsService.publish`** — depth 3 · orphan-root
 
 ```text
 🚀 DeclaredEntryPointsService.publish(entries: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/declared-entry-points/declared-entry-points.ts:27]
@@ -691,7 +706,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Renders whatever was collected, and ends both stacks.
 ```
 
-**11. `EntryPointsService.onModuleInit`** — depth 2 · lifecycle
+**12. `EntryPointsService.onModuleInit`** — depth 2 · lifecycle
 
 ```text
 🚀 EntryPointsService.onModuleInit(): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/entry-points/entry-points.ts:26]
@@ -700,7 +715,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Does the work a lifecycle hook is called to do.
 ```
 
-**12. `EntryPointsService.readReport`** — depth 2 · decorated-method
+**13. `EntryPointsService.readReport`** — depth 2 · decorated-method
 
 ```text
 🚀 EntryPointsService.readReport(): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/entry-points/entry-points.ts:31]
@@ -709,7 +724,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds the body a decorated request handler answers with.
 ```
 
-**13. `normalizeExampleLabel`** — depth 2 · exported-function
+**14. `normalizeExampleLabel`** — depth 2 · exported-function
 
 ```text
 🚀 normalizeExampleLabel(label: string): string [projects/ic-suite/callidescope/callidescope-examples/src/index.ts:6]
@@ -718,7 +733,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Trims a label and collapses the whitespace inside it.
 ```
 
-**14. `DeclaredEntryPointsService.collect`** — depth 2 · declared
+**15. `DeclaredEntryPointsService.collect`** — depth 2 · declared
 
 ```text
 🚀 DeclaredEntryPointsService.collect(entries: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/roots/declared-entry-points/declared-entry-points.ts:22]
@@ -727,7 +742,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Renders whatever was collected, and ends both stacks.
 ```
 
-**15. `BaseClassService.run`** — depth 2 · orphan-root
+**16. `BaseClassService.run`** — depth 2 · orphan-root
 
 ```text
 🚀 BaseClassService.run(): string [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/base-class/base-class.ts:16]
@@ -736,21 +751,12 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reports the work the base class claims to have done.
 ```
 
-**16. `ConstructedClassService.count`** — depth 2 · orphan-root
+**17. `ConstructedClassService.count`** — depth 2 · orphan-root
 
 ```text
 🚀 ConstructedClassService.count(source: string): number [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/constructed-class/constructed-class.ts:17]
    ↳ Counts the tokens the constructed parser produced.
   └─> ParserService.constructor(source: string): ParserService [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/constructed-class/parser.ts:9]
-```
-
-**17. `DependencyClosureService.allowsDepth`** — depth 2 · orphan-root
-
-```text
-🚀 DependencyClosureService.allowsDepth(args: { configuration: CallidescopeConfiguration; depth: number; }): boolean [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:28]
-   ↳ Whether a configuration allows a stack as deep as the one asked about.
-  └─> DependencyClosureService.readDepthLimit(configuration: CallidescopeConfiguration): number [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:20]
-     ↳ Reads the depth limit the dependency's own defaulting settles on.
 ```
 
 **18. `PlainCallService.render`** — depth 2 · orphan-root
@@ -782,24 +788,25 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ProjectDepthLimitService.readLimit` | 1 | `ProjectDepthLimitService.applyLimit` | `projects/ic-suite/callidescope/callidescope-examples/examples/limits/project-depth-limit/project-depth-limit.ts:24` |
 
 <details>
-<summary>48 more callables</summary>
+<summary>49 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `ProjectDepthLimitService.reportVerdict` | 1 | `ProjectDepthLimitService.readDeclaringFile` | `projects/ic-suite/callidescope/callidescope-examples/examples/limits/project-depth-limit/project-depth-limit.ts:29` |
 | `ProjectDepthLimitService.resolveConfiguration` | 1 | `ProjectDepthLimitService.readLimit` | `projects/ic-suite/callidescope/callidescope-examples/examples/limits/project-depth-limit/project-depth-limit.ts:34` |
 | `ProjectDepthLimitService.judge` | 1 | `ProjectDepthLimitService.resolveConfiguration` | `projects/ic-suite/callidescope/callidescope-examples/examples/limits/project-depth-limit/project-depth-limit.ts:41` |
+| `ComputedMemberService.choose` | 1 | `ComputedMemberService.apply` | `projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:26` |
+| `ComputedMemberService.normalize` | 1 | `ComputedMemberService.route` | `projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:31` |
+| `ComputedMemberService.prepare` | 1 | `ComputedMemberService.choose` | `projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:36` |
+| `ComputedMemberService.read` | 1 | `ComputedMemberService.normalize` | `projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:41` |
+| `ComputedMemberService.route` | 1 | `ComputedMemberService.select` | `projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:46` |
+| `ComputedMemberService.select` | 1 | `ComputedMemberService.prepare` | `projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:51` |
+| `ComputedMemberService.dispatch` | 1 | `ComputedMemberService.read` | `projects/ic-suite/callidescope/callidescope-examples/examples/opaque/computed-member/computed-member.ts:58` |
 | `BaseClassService.run` | 1 | `BaseTaskService.run` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/base-class/base-class.ts:16` |
 | `CallbackArgumentService.shoutAll` | 1 | `CallbackArgumentService.map(…)` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/callback-argument/callback-argument.ts:20` |
 | `CallbackArgumentService.map(…)` | 1 | `CallbackArgumentService.shout` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/callback-argument/callback-argument.ts:21` |
-| `ComputedMemberService.choose` | 1 | `ComputedMemberService.apply` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:26` |
-| `ComputedMemberService.normalize` | 1 | `ComputedMemberService.route` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:31` |
-| `ComputedMemberService.prepare` | 1 | `ComputedMemberService.choose` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:36` |
-| `ComputedMemberService.read` | 1 | `ComputedMemberService.normalize` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:41` |
-| `ComputedMemberService.route` | 1 | `ComputedMemberService.select` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:46` |
-| `ComputedMemberService.select` | 1 | `ComputedMemberService.prepare` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:51` |
-| `ComputedMemberService.dispatch` | 1 | `ComputedMemberService.read` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/computed-member/computed-member.ts:58` |
 | `ConstructedClassService.count` | 1 | `ParserService.constructor` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/constructed-class/constructed-class.ts:17` |
+| `DependencyClosureService.readDepthLimit` | 1 | `ConfigurationService.resolveConfiguration` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:20` |
 | `DependencyClosureService.allowsDepth` | 1 | `DependencyClosureService.readDepthLimit` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:28` |
 | `OrdersService.place` | 1 | `InventoryService.reserve` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/injected-dependency/orders.ts:21` |
 | `PlainCallService.render` | 1 | `normalizeLabel` | `projects/ic-suite/callidescope/callidescope-examples/examples/resolution/plain-call/plain-call.ts:17` |
@@ -848,7 +855,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   callidescope_cli["callidescope-cli"]
-  callidescope_configuration["callidescope-configuration"]
+  callidescope_configuration["callidescope-input"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
   configuration["configuration"]

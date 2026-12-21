@@ -1,15 +1,16 @@
-import { DEFAULT_JSON_INDENTATION } from "@codometer/configuration";
+import { DEFAULT_JSON_INDENTATION } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
-import { JsonService } from "../json/json.service";
-import { MarkdownService } from "../markdown/markdown.service";
-
 import { DEFAULT_MARKDOWN_DESTINATION } from "./delivery.constants";
+import { JsonService } from "./modules/json/json.service";
+import { MarkdownService } from "./modules/markdown/markdown.service";
 
-import type { TargetSize } from "../markdown/markdown.types";
-import type { DeliverArguments } from "./delivery.types";
-import type { RunMode } from "@codometer/configuration";
-import type { MeasurementResult } from "@codometer/measurement";
+import type {
+  DeliverArguments,
+  DeliveredMeasurement,
+  DeliveryMode,
+} from "./delivery.types";
+import type { TargetSize } from "./modules/markdown/markdown.types";
 
 /**
  * Produces every resolved output, and says which written ones are stale.
@@ -106,7 +107,7 @@ export class DeliveryService {
   /**
    * The size of every input this run measured, in declaration order. Inputs with no size or files are omitted, not shown as zero.
    */
-  private readTargetSizes(measurement: MeasurementResult): TargetSize[] {
+  private readTargetSizes(measurement: DeliveredMeasurement): TargetSize[] {
     return measurement.inputs.flatMap((input) =>
       input.size === undefined || input.size.files === 0
         ? []
@@ -123,7 +124,7 @@ export class DeliveryService {
   /**
    * Whether the run writes or checks any file. A run that neither writes nor compares leaves every file alone.
    */
-  private touchesFiles(mode: RunMode): boolean {
+  private touchesFiles(mode: DeliveryMode): boolean {
     return mode.writesJson || mode.writesMarkdown || mode.checksReports;
   }
 

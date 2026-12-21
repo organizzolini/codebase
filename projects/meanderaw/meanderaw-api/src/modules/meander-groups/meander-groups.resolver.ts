@@ -1,10 +1,12 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { MeanderGroupsArguments } from "./meander-groups-arguments.entities";
-import { MEANDER_GROUPS_QUERY_DESCRIPTION } from "./meander-groups.constants";
-import { MeanderGroupEntity } from "./meander-groups.entities";
 import { MeanderGroupsService } from "./meander-groups.service";
+import { MEANDER_GROUPS_QUERY_DESCRIPTION } from "./modules/meander-group-tree/meander-group-tree.constants";
+import {
+  MeanderGroupEntity,
+  MeanderGroupsArguments,
+} from "./modules/meander-group-tree/meander-group-tree.entities";
 
 import type { GraphQLData } from "@codebase/interface";
 

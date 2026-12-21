@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [limits guide](./README.md).
 /** A `fail` at 20 lines and a `warn` at 10. */

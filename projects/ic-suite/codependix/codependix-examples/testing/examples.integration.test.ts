@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { codependixConfigurationSchema } from "@codependix/configuration";
+import { codependixConfigurationSchema } from "@codependix/input";
 import { describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
@@ -10,15 +10,20 @@ import {
   closeConfigurationService,
   getConfigurationService,
 } from "./render/builders";
-import { collectDocuments, orderDocuments } from "./render/catalog";
 import { deliverDocuments, renderDocument } from "./render/document";
 import * as anchorPlacement from "./render/exports/anchor-placement";
 import * as configuration from "./render/exports/configuration";
 import * as exportDelivery from "./render/exports/export-delivery";
-import * as pathQueries from "./render/path-queries";
+import * as pathQueries from "./render/graphs/path-queries";
 import { EXAMPLES_DIRECTORY } from "./render/paths";
 import { EXAMPLE_ORDER, exampleDirectory } from "./render/reading-order";
-import { run, selectMode, USAGE_MESSAGE } from "./render/run";
+import {
+  collectDocuments,
+  orderDocuments,
+  run,
+  selectMode,
+  USAGE_MESSAGE,
+} from "./run";
 
 describe("codependix examples", () => {
   describe("configuration resolution", () => {

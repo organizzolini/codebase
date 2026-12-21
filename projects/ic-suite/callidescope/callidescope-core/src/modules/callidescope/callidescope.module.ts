@@ -1,0 +1,34 @@
+import { ConfigurationModule } from "@callidescope/input";
+import { ProjectReportsModule } from "@callidescope/output";
+import { Module } from "@nestjs/common";
+
+import { CallablesModule } from "../callables/callables.module";
+import { ClassesModule } from "../classes/classes.module";
+import { GraphModule } from "../graph/graph.module";
+import { ProgramModule } from "../program/program.module";
+import { WorkspaceModule } from "../workspace/workspace.module";
+
+import { CallidescopeService } from "./callidescope.service";
+import { EntriesModule } from "./modules/entries/entries.module";
+import { ReportBuilderModule } from "./modules/report-builder/report-builder.module";
+
+/**
+ * NestJS module that wires the run: from each project's tsconfig to findings.
+ */
+@Module({
+  controllers: [],
+  exports: [CallidescopeService],
+  imports: [
+    CallablesModule,
+    ClassesModule,
+    ConfigurationModule,
+    EntriesModule,
+    GraphModule,
+    ProgramModule,
+    ProjectReportsModule,
+    ReportBuilderModule,
+    WorkspaceModule,
+  ],
+  providers: [CallidescopeService],
+})
+export class CallidescopeModule {}

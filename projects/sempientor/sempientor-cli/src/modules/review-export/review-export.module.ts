@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorExportCandidatesModule } from "@codebase/sempientor-core";
+import { SempientorExportCoinagesModule } from "@codebase/sempientor-core";
 
 import { ReviewExportCommand } from "./review-export.command";
 
@@ -11,7 +11,7 @@ import { ReviewExportCommand } from "./review-export.command";
 @Module({
   controllers: [],
   exports: [ReviewExportCommand],
-  imports: [SempientorExportCandidatesModule],
+  imports: [SempientorExportCoinagesModule],
   providers: [ReviewExportCommand],
 })
 export class ReviewExportModule {}

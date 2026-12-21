@@ -10,10 +10,7 @@ import {
 } from "../../../../../../../testing/applications/library-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../../../testing/database";
 
-import {
-  LibrarySortDirection,
-  LibrarySortField,
-} from "./library-sort.entities";
+import { LibrarySortDirection, LibrarySortField } from "./sort.entities";
 
 /** A page of cards as this suite's `LIBRARY` query selects them. */
 interface SortedPage {

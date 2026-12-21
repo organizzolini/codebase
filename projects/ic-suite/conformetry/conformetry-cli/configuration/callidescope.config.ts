@@ -6,7 +6,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * Fifteen frames from a generator invocation to the files it writes.
  *
  * Fourteen of those fifteen are the same run as before. The fifteenth is
- * `ConfigurationService`: `@conformetry/configuration` now publishes one
+ * `ConfigurationService`: `@conformetry/input` now publishes one
  * facade, so each command injects it rather than `InstanceDiscoveryService`,
  * `TemplateDiscoveryService`, `InputService` and `InputPromptingService`, and
  * every stack through it gains exactly one delegating frame. The measured
@@ -23,7 +23,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 9,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 15,
   },
 };

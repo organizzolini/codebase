@@ -15,9 +15,11 @@ import {
   GraphTarget,
 } from "@codebase/persistence";
 
-import { createBigintTransformer } from "../../database.utilities";
+import { BIGINT_NUMBER_TRANSFORMER } from "./skyfield.constants";
 
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * One row of the `constellations` table: one of the 88 IAU constellations,
@@ -76,7 +78,7 @@ export class ConstellationEdge {
 
   /** The Hipparcos number of the star the segment starts at. */
   @GraphSource()
-  @PrimaryColumn({ transformer: createBigintTransformer(), type: "bigint" })
+  @PrimaryColumn({ transformer: BIGINT_NUMBER_TRANSFORMER, type: "bigint" })
   sourceNode!: number;
 
   /** The star the segment ends at. */
@@ -86,7 +88,7 @@ export class ConstellationEdge {
 
   /** The Hipparcos number of the star the segment ends at. */
   @GraphTarget()
-  @PrimaryColumn({ transformer: createBigintTransformer(), type: "bigint" })
+  @PrimaryColumn({ transformer: BIGINT_NUMBER_TRANSFORMER, type: "bigint" })
   targetNode!: number;
 }
 
@@ -108,7 +110,7 @@ export class Star {
 
   /** The Hipparcos catalog number, which constellation edges refer to. */
   @GraphLabel()
-  @PrimaryColumn({ transformer: createBigintTransformer(), type: "bigint" })
+  @PrimaryColumn({ transformer: BIGINT_NUMBER_TRANSFORMER, type: "bigint" })
   hipparcosNumber!: number;
 
   /** The edges of constellation figures that end at the star. */

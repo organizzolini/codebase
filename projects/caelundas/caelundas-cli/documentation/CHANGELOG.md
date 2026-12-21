@@ -1,0 +1,249 @@
+## 0.0.52 (2026-12-21)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add interactive skyfield layout ([#3362](https://github.com/organizzolini/codebase/pull/3362), [#3361](https://github.com/organizzolini/codebase/issues/3361))
+
+## 0.0.51 (2026-12-20)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 reconcile absent tags against facets and prune unused view keys ([#3393](https://github.com/organizzolini/codebase/pull/3393), [#3392](https://github.com/organizzolini/codebase/issues/3392))
+
+## 0.0.50 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/pull/3371), [#3326](https://github.com/organizzolini/codebase/issues/3326))
+
+## 0.0.48 (2026-12-20)
+
+### 🚀 Features
+
+- **caelundas:** ✨ name tags by key in the link and make views plain links ([#3360](https://github.com/organizzolini/codebase/pull/3360), [#3293](https://github.com/organizzolini/codebase/issues/3293))
+
+## 0.0.47 (2026-12-17)
+
+### 🚀 Features
+
+- **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/pull/3195), [#3004](https://github.com/organizzolini/codebase/issues/3004))
+
+## 0.0.46 (2026-12-16)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.45 (2026-12-16)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.44 (2026-12-16)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 nest synodic phases under their stage and give each stage an icon ([#3270](https://github.com/organizzolini/codebase/pull/3270), [#3269](https://github.com/organizzolini/codebase/issues/3269))
+
+## 0.0.43 (2026-12-16)
+
+### 🩹 Fixes
+
+- **deployment,caelundas:** 🐛 stop stale images shipping under a new release's version ([#3267](https://github.com/organizzolini/codebase/pull/3267), [#3265](https://github.com/organizzolini/codebase/issues/3265))
+
+## 0.0.42 (2026-12-16)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.41 (2026-12-16)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.40 (2026-12-16)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 delete gone facts with an anti-join ([#3230](https://github.com/organizzolini/codebase/pull/3230), [#3228](https://github.com/organizzolini/codebase/issues/3228))
+
+## 0.0.39 (2026-12-15)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.38 (2026-12-15)
+
+### 🚀 Features
+
+- **caelundas:** ✨ hide span-edge moments and stations from the built-in views ([#3198](https://github.com/organizzolini/codebase/pull/3198), [#3197](https://github.com/organizzolini/codebase/issues/3197), [#3199](https://github.com/organizzolini/codebase/issues/3199), [#3200](https://github.com/organizzolini/codebase/issues/3200))
+
+## 0.0.37 (2026-12-13)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.36 (2026-12-13)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.35 (2026-12-13)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.34 (2026-12-12)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.33 (2026-12-12)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.32 (2026-12-12)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.31 (2026-12-12)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.30 (2026-12-12)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.29 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+## 0.0.28 (2026-12-08)
+
+### 🚀 Features
+
+- **persistence,caelundas,lexico-db:** ✨ merge rows across databases by their natural key ([#2923](https://github.com/organizzolini/codebase/pull/2923), [#2816](https://github.com/organizzolini/codebase/issues/2816))
+
+## 0.0.27 (2026-12-07)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.26 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+## 0.0.25 (2026-12-07)
+
+### 🚀 Features
+
+- **caelundas,persistence,configuration:** ✨ unify query menus and local startup ([#2888](https://github.com/organizzolini/codebase/pull/2888), [#2885](https://github.com/organizzolini/codebase/issues/2885))
+
+## 0.0.24 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+## 0.0.23 (2026-12-06)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.22 (2026-12-06)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.21 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the compatibility-only queries, names and day counts ([#2848](https://github.com/organizzolini/codebase/pull/2848), [#2847](https://github.com/organizzolini/codebase/issues/2847))
+
+## 0.0.20 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ align on one query strip vocabulary and serve sort, select and paging from the server ([#2840](https://github.com/organizzolini/codebase/pull/2840), [#2758](https://github.com/organizzolini/codebase/issues/2758))
+
+## 0.0.19 (2026-12-05)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.18 (2026-12-04)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.17 (2026-12-04)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.16 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.15 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.14 (2026-12-03)
+
+### 🚀 Features
+
+- **caelundas:** ✨ write events as the run goes and store every instant ([#2834](https://github.com/organizzolini/codebase/pull/2834), [#2829](https://github.com/organizzolini/codebase/issues/2829))
+
+## 0.0.13 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.12 (2026-12-02)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ cut the moment overhead from aspect detection ([#2746](https://github.com/organizzolini/codebase/pull/2746), [#2745](https://github.com/organizzolini/codebase/issues/2745))
+
+## 0.0.11 (2026-12-02)
+
+### 🚀 Features
+
+- **caelundas:** ✨ refine tag names, menu flags, Start and End groups and facet chip menus ([#2709](https://github.com/organizzolini/codebase/pull/2709), [#2708](https://github.com/organizzolini/codebase/issues/2708))
+
+## 0.0.10 (2026-12-02)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ compute only the ephemerides a sweep's families read ([#2742](https://github.com/organizzolini/codebase/pull/2742), [#2741](https://github.com/organizzolini/codebase/issues/2741))
+
+## 0.0.9 (2026-12-01)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.8 (2026-12-01)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ skip progressive work for families a sweep leaves out ([#2732](https://github.com/organizzolini/codebase/pull/2732), [#2731](https://github.com/organizzolini/codebase/issues/2731))
+
+## 0.0.7 (2026-12-01)
+
+### 🚀 Features
+
+- **interface,lexico,meanderaw:** ✨ generate every API's GraphQL schema with one shared command ([#2702](https://github.com/organizzolini/codebase/pull/2702), [#2701](https://github.com/organizzolini/codebase/issues/2701))
+
+## 0.0.6 (2026-12-01)
+
+### 🚀 Features
+
+- **deployment,deployments,configuration:** ✨ attest each pushed image with GitHub build provenance ([#2720](https://github.com/organizzolini/codebase/pull/2720), [#2719](https://github.com/organizzolini/codebase/issues/2719))
+
+## 0.0.5 (2026-12-01)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.4 (2026-12-01)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.3 (2026-12-01)
+
+### 🩹 Fixes
+
+- **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/pull/2716), [#2713](https://github.com/organizzolini/codebase/issues/2713))
+
+## 0.0.2 (2026-12-01)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 write the cli args as a block list ([#2712](https://github.com/organizzolini/codebase/pull/2712), [#2711](https://github.com/organizzolini/codebase/issues/2711))

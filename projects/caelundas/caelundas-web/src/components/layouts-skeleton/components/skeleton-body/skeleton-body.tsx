@@ -1,0 +1,70 @@
+import { COLUMN_COUNTS } from "../../layouts-skeleton.constants";
+import { LayoutCalendarSkeleton } from "../layout-calendar-skeleton/layout-calendar-skeleton";
+import { LayoutDatabaseTableSkeleton } from "../layout-database-table-skeleton/layout-database-table-skeleton";
+import { LayoutSkeleton } from "../layout-skeleton/layout-skeleton";
+import { LayoutTimelineSkeleton } from "../layout-timeline-skeleton/layout-timeline-skeleton";
+import { SkeletonColumns } from "../skeleton-columns/skeleton-columns";
+
+import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * The layout whose body the skeleton stands in for.
+ */
+export interface SkeletonBodyProperties {
+  className?: string;
+  layout: LayoutName;
+}
+
+// 🧩 Component
+
+/**
+ * Draws the body of the skeleton for one layout.
+ */
+export function SkeletonBody(
+  properties: Readonly<SkeletonBodyProperties>,
+): ReactNode {
+  const { className, layout } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+  let content: ReactNode;
+
+  if (layout === "day" || layout === "week") {
+    content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
+  } else if (layout === "charts" || layout === "totals") {
+    content = (
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <LayoutSkeleton layout={layout} />
+      </div>
+    );
+  } else {
+    const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
+      month: () => <LayoutCalendarSkeleton />,
+      table: () => <LayoutDatabaseTableSkeleton />,
+      timeline: () => <LayoutTimelineSkeleton />,
+    };
+
+    content = simpleBodies[layout]?.() ?? null;
+  }
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="skeleton-body"
+      style={{ display: "contents" }}
+    >
+      {content}
+    </div>
+  );
+}

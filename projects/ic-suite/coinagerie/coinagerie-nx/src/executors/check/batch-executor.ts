@@ -1,20 +1,49 @@
 // 🛠️ Utilities
 
-import { runBatch } from "./executor.utilities";
+import { RunService } from "@coinagerie/core";
+
+import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
+
+import { groupTasks, settle } from "./executor.utilities";
 
 import type {
   CheckBatchExecutorArguments,
   CheckBatchTaskResult,
 } from "./executor.types";
 
-/**
- * Judges every Nx-batched task in one command-line process. Each task still
- * passes or fails, and is cached, alone.
- */
+/** Judges every Nx-batched task in one in-process run. Each task still passes or fails alone. */
 export default async function checkBatchExecutor(
   ...args: CheckBatchExecutorArguments
 ): Promise<Record<string, CheckBatchTaskResult>> {
-  const results = await runBatch(...args);
+  // The run is called from here, not through a helper: every frame between
+  // this and the analysis deepens the call stack the gate measures.
+  const { failures, groups } = groupTasks(...args);
+  const results = { ...failures };
+
+  if (groups.length > 0) {
+    const context = await openRunContext();
+
+    try {
+      const runService = context.get(RunService);
+
+      for (const group of groups) {
+        const outcome = await runService
+          .batch({
+            directories: group.tasks.map(({ directory }) => directory),
+            mode: group.mode,
+            projectConfigurationPath: group.projectConfigurationPath,
+            workspaceRoot: args[3].root,
+          })
+          .catch((error: unknown) =>
+            error instanceof Error ? error : new Error(String(error)),
+          );
+
+        Object.assign(results, settle({ outcome, tasks: group.tasks }));
+      }
+    } finally {
+      await context.close();
+    }
+  }
 
   printFailures(results);
 

@@ -3,10 +3,14 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What coinagerie-nx is held to, measured rather than assumed.
  *
- * Six frames from the `createNodes` callback down through `inferTargets`, the
- * option reader, and the input reader's per-entry callback to its object
- * guard, and four callees in `inferTargets`, which resolves the options and
- * tests each file's folder before building its target.
+ * Thirteen frames from an executor, which runs coinagerie in-process, into
+ * the run in `coinagerie-core`: the executor, then the twelve frames of the
+ * run's deepest stack. Seven callees in the batch executor, which opens a
+ * context, runs each group, settles its verdicts, closes the context, and
+ * prints the failures.
+ *
+ * The executors call the run themselves, since a helper between them and
+ * the run would make the stack fourteen deep.
  *
  * Set **at** what the gate measured rather than above it: a stack at the
  * limit passes, so the number is a starting point to ratchet down from rather
@@ -17,8 +21,11 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  */
 export default {
   ...projectDefaults,
+  // Before running in-process: breadth 4, depth 6. After: breadth 7, depth 13,
+  // never above the highest `coinagerie-core` holds (breadth 9, depth 13),
+  // which owns the code these stacks now reach.
   limits: {
-    maximumCallableBreadth: 4,
-    maximumCallableDepth: 6,
+    maximumCallableBreadth: 7,
+    maximumCallableDepth: 13,
   },
 };

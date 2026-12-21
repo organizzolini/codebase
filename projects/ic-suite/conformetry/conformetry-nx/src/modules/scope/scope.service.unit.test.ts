@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@conformetry/configuration";
+import { InstanceGroupModule } from "@conformetry/core";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -24,7 +24,7 @@ describe(ScopeService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(ScopeService, {
-      imports: [ConfigurationModule],
+      imports: [InstanceGroupModule],
     });
 
     service = built.instance;
@@ -32,7 +32,7 @@ describe(ScopeService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ScopeService, {
-      imports: [ConfigurationModule],
+      imports: [InstanceGroupModule],
     });
 
     expect(instance).toBeInstanceOf(ScopeService);
@@ -150,6 +150,8 @@ describe(ScopeService, () => {
       ["src/modules/*", "src/modules"],
       ["src/modules/*/*.service.ts", "src/modules"],
       ["src/components", "src/components"],
+      ["src/hooks/use-+([a-z0-9-])", "src/hooks"],
+      ["src/components/!(ui)/index.ts", "src/components"],
     ])("trims %s to %s", (pattern, expected) => {
       expect(
         service.resolveScopedDirectory([

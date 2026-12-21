@@ -90,6 +90,6 @@ export class ModelService implements Model {
     schema: z.ZodType<Output>,
     prompt: string,
   ): Promise<ModelResult<Output>> {
-    return this.inference.generateStructured(tier, schema, prompt);
+    return this.inference.generateStructured(tier, schema, { input: prompt });
   }
 }

@@ -42,6 +42,21 @@ gh stack push --remote origin
 
 GitHub rebases the remaining layers itself. Run `gh stack sync --prune`, then re-read `gh stack view --json`: every merged layer shows `isMerged`, and the rest show `needsRebase: false`. If `gh stack sync` leaves a layer pointed back at `main` but still carrying the squashed layer's commits, replay only its own with `git rebase -S --onto origin/main <old lower tip> <branch>` and push with `--force-with-lease`; it is conflict-free because the squash's tree equals the lower tip's. A queued layer never needs pushing again; leave it alone, and never `unstack` while a layer is queued.
 
+A pull request stacked only by its base branch, outside `gh stack`, keeps its merge history: GitHub points it at `main` and reports it `dirty`, because its merge base is still the old `main`. When the squash commit's tree equals the lower branch's last tip (`git rev-parse <squash>^{tree} <lower tip>^{tree}`), record it with `git merge -s ours <squash>`, then `git merge origin/main` for anything that landed after. The first merge leaves the tree byte for byte as it was, so the checks it passed still hold and nothing is force-pushed.
+
+Either way the lower layer's original commits stay on the branch. When one is more significant than the upper title, such as a `feat` under a `fix`, `Comply` fails with "title is not release-significant enough". Do not raise the title, which would release the wrong version. Cut a new branch from `main`, `git cherry-pick -S` the upper layer's own commits, confirm the diff matches, open it as a new pull request, and close the old one with a link.
+
+When the lower branch gained commits the upper one never took, or `main` moved before the squash, the squash commit's tree differs from the lower branch's last tip and `-s ours` would lose changes. Compute the merge from the last lower commit the upper branch contains, so only the upper branch's own changes are replayed:
+
+```bash
+tree=$(git merge-tree --write-tree --merge-base=<that commit> origin/main HEAD)   # non-zero exit: resolve by hand
+git diff --stat origin/main "$tree"                                              # must list only the upper branch's changes
+git merge --no-commit --no-ff origin/main                                        # its conflicts are replaced by the next line
+git read-tree -u --reset "$tree"
+```
+
+Then validate and commit the merge. Nothing is force-pushed.
+
 ## Order across independent stacks and pull requests
 
 Stacks and standalone pull requests with no shared branch enter the queue in parallel. Same-scope changes collide on `README.md` generated blocks, so expect step 2 for whichever lands second.

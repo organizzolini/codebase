@@ -124,8 +124,8 @@ describe(PackageManifestsCommand, () => {
           {
             differences: ['license: expected "MIT", received "undefined"'],
             isSynchronized: false,
-            packageName: "@conformetry/core",
-            projectPath: "projects/ic-suite/conformetry/conformetry-core",
+            packageName: "@conformetry/interface",
+            projectPath: "projects/ic-suite/conformetry/conformetry-interface",
           },
         ],
         isSynchronized: false,

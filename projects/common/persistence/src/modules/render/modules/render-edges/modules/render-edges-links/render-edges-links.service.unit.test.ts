@@ -51,8 +51,12 @@ describe(RenderEdgesLinksService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(linksService).toBeInstanceOf(RenderEdgesLinksService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderEdgesLinksService, {
+      providers: [RenderEdgesCyclesService],
+    });
+
+    expect(instance).toBeInstanceOf(RenderEdgesLinksService);
   });
 
   describe("buildEdgeGraph", () => {

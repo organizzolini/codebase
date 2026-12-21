@@ -1,6 +1,5 @@
+import type { CallidescopeOutputFormat } from "@callidescope/interface";
 // 🏷️ Types
-
-import type { CallidescopeOutputFormat } from "@callidescope/configuration";
 
 /** Options the `depth` and `breadth` executors accept. */
 export interface AddressExecutorOptions {
@@ -24,6 +23,8 @@ export interface LookupArguments {
   /** Workspace-relative directories the lookup resolves the address against. */
   readonly directories: readonly string[];
   readonly format?: CallidescopeOutputFormat | undefined;
+  /** Where the run was started, which the configuration path and every directory are read from. */
+  readonly workspaceRoot: string;
 }
 
 /** What one lookup produced. */

@@ -1,6 +1,6 @@
 import { Router } from "@tanstack/react-router";
 
-import { PageNotFound } from "./components/layout-states/page-not-found/page-not-found";
+import { PageNotFound } from "./components/page-not-found/page-not-found";
 import { routeTree } from "./routeTree.gen";
 
 /**

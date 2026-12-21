@@ -10,18 +10,21 @@ import {
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+import { Tag } from "../facets/facets.entities";
+
 import {
   COORDINATE_PRECISION,
   COORDINATE_SCALE,
-} from "../../database.constants";
+} from "./calendar-events.constants";
 import {
   createCoordinateTransformer,
   createMomentTransformer,
-} from "../../database.utilities";
-import { Tag } from "../facets/facets.entities";
+} from "./calendar-events.utilities";
 
 import type { Moment } from "moment-timezone";
 import type { Relation } from "typeorm";
+
+// 🧬 Entities
 
 /**
  * One row of the `calendar_events` table: a single astronomical event as detected for one observer location, upserted on its natural key.

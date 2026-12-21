@@ -10,24 +10,27 @@ import { Author, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
-import { LiteratureService } from "../../literature.service";
-import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
-import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { SearchAuthorsArguments } from "../search/search-authors-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
+import { PaginationService } from "../../../pagination/pagination.service";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
+import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 import { TextsResolver } from "../texts/texts.resolver";
+import { TextsService } from "../texts/texts.service";
 
-import { AuthorArguments } from "./author-argument.entities";
-import { AuthorLookupInput } from "./author-lookup-input.entities";
 import { AuthorsResolver } from "./authors.resolver";
+import { AuthorsService } from "./authors.service";
+import {
+  AuthorArguments,
+  AuthorLookupInput,
+  SearchAuthorsArguments,
+} from "./modules/author-queries/author-queries.entities";
 
 import type { Connection } from "@codebase/interface";
 
 const mapper = createLiteratureMapper();
 const toAuthorType = mapper.toAuthorType.bind(mapper);
 const toTextType = mapper.toTextType.bind(mapper);
-const pagination = new LiteraturePaginationService(new GraphqlServerService());
+const pagination = new PaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -36,7 +39,7 @@ describe(AuthorsResolver, () => {
     const { instance } = await buildTestingModule(AuthorsResolver, {
       mocks: [
         LiteratureMappingService,
-        LiteratureService,
+        AuthorsService,
         LiteratureRelationsLoader,
       ],
       providers: [GraphqlServerService],
@@ -56,9 +59,9 @@ describe(AuthorsResolver, () => {
     text.id = "text-1";
     text.title = "Aeneid";
 
-    const mockService = createMock<LiteratureService>({
+    const mockService = createMock<AuthorsService>({
       findAuthorByLookup: vi
-        .fn<LiteratureService["findAuthorByLookup"]>()
+        .fn<AuthorsService["findAuthorByLookup"]>()
         .mockResolvedValue(author),
     });
     const load = vi
@@ -125,9 +128,9 @@ describe(AuthorsResolver, () => {
     const author = new Author();
     author.id = "author-1";
 
-    const mockService = createMock<LiteratureService>({
+    const mockService = createMock<AuthorsService>({
       listAuthorsConnection: vi
-        .fn<LiteratureService["listAuthorsConnection"]>()
+        .fn<AuthorsService["listAuthorsConnection"]>()
         .mockResolvedValue({
           edges: [{ cursor: "a", node: author }],
           pageInfo: Object.assign(new PageInfo(), {
@@ -168,9 +171,9 @@ describe(AuthorsResolver, () => {
     const author = new Author();
     author.id = "author-1";
 
-    const mockService = createMock<LiteratureService>({
+    const mockService = createMock<AuthorsService>({
       searchAuthors: vi
-        .fn<LiteratureService["searchAuthors"]>()
+        .fn<AuthorsService["searchAuthors"]>()
         .mockResolvedValue({
           edges: [{ cursor: "a", node: author }],
           pageInfo: Object.assign(new PageInfo(), {
@@ -210,7 +213,7 @@ describe(AuthorsResolver, () => {
     expect.hasAssertions();
 
     const authorsResolver = new AuthorsResolver(
-      createMock<LiteratureService>(),
+      createMock<AuthorsService>(),
       createMock<LiteratureRelationsLoader>(),
       createLiteratureMapper(),
       new GraphqlServerService(),
@@ -238,8 +241,9 @@ describe(AuthorsResolver, () => {
       imports: [GraphQLSchemaBuilderModule],
       mocks: [
         LiteratureMappingService,
-        LiteratureService,
+        AuthorsService,
         LiteratureRelationsLoader,
+        TextsService,
       ],
       providers: [GraphqlServerService, TextsResolver],
     });

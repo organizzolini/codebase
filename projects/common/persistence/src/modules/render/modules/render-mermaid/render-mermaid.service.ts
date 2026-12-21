@@ -280,11 +280,7 @@ export class RenderMermaidService {
 
   /** Wraps a rendering in a fence of its language, its warnings after. */
   renderGraphMarkdown(rendering: GraphMermaidRendering): string {
-    const lines = [
-      this.sections.fencedBlock(rendering.diagram, rendering.language),
-      ...this.sections.warningLines([rendering]),
-    ];
-    return `${lines.join("\n")}\n`;
+    return this.sections.renderGraphMarkdown(rendering);
   }
 
   /**
@@ -334,16 +330,7 @@ export class RenderMermaidService {
     if (this.sections.sectionCount(renderings) > 1) {
       return this.sections.renderSectionsMarkdown(renderings, headings);
     }
-    const [only] = renderings;
-    if (renderings.length === 1 && only !== undefined) {
-      return this.renderGraphMarkdown(only);
-    }
-    const pages: string[] = [];
-    for (const [index, rendering] of renderings.entries()) {
-      const heading = headings[index] ?? `Page ${index + 1}`;
-      pages.push(`## ${heading}\n\n${this.renderGraphMarkdown(rendering)}`);
-    }
-    return pages.join("\n");
+    return this.sections.renderPagesMarkdown(renderings, headings);
   }
 
   /**

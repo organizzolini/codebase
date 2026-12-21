@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import type { PostgresqlForwardOutcome } from "./postgresql-port-forward.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -63,19 +61,3 @@ export const secretUnreadableMessage = (
   secret: string,
   detail: string,
 ): string => `Could not read the ${secret} Secret with kubectl: ${detail}`;
-
-/** Message: why the forward never became ready. */
-export const forwardFailureMessage = (
-  outcome: Exclude<PostgresqlForwardOutcome, { kind: "ready" }>,
-  stderr: string,
-): string => {
-  if (outcome.kind === "timeout") {
-    return forwardTimeoutMessage(
-      POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS / 1000,
-    );
-  }
-  if (outcome.kind === "error") return forwardExitedMessage(outcome.detail);
-  return forwardExitedMessage(
-    stderr.trim() === "" ? `exit code ${String(outcome.code)}` : stderr.trim(),
-  );
-};

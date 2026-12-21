@@ -21,7 +21,7 @@ export const pushArguments = (name: string): string[] => [
   `${name}:docker:push`,
 ];
 
-/** Reports an image the registry already holds. */
+/** Reports a released image the registry already holds. */
 export const skippedMessage = (reference: string): string =>
   `⏭️ ${reference} is already pushed`;
 

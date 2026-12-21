@@ -61,9 +61,10 @@ Run the same targets in `check` mode to confirm nothing remains:
 
 ```bash
 pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=check --base=main
+pnpm exec nx affected --target=codometer-limit,erd --configuration=check --base=main
 ```
 
-The five targets leave out two CI legs that fail on a new or changed project: `codometer-limit` (comment and directory budgets) and `erd` (the entity diagram of a project with entities). Run `nx run <project>:codometer-limit` and `nx run <project>:erd:check` (repair with `erd:write`) too.
+The second command covers two CI legs the five targets leave out, so a pass of the first alone does not mean CI passes: `codometer-limit` (comment and directory budgets, which count the comments in tests and `testing/` too) and `erd` (the entity diagram of a project with entities; repair with `erd:write`).
 
 **All checks must pass before proceeding.** If any fail, triage each failure:
 
@@ -128,6 +129,10 @@ pnpm exec nx run integration:conventional-config:check
 ```
 
 Everything outside those markers is hand-written and needs no synchronization run.
+
+### Code moved across many projects
+
+A large move that should change no behavior can also change the gates and tests that judge it, so a green run is not proof. Compare the branch with `main` side by side, as [comparing-with-main.md](references/comparing-with-main.md) describes.
 
 ## Resources
 

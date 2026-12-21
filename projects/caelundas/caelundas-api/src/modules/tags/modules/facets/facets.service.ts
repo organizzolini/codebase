@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import type { FacetRow, FacetTag } from "../../tags.types";
-import type { EventFacetValueEntity } from "./event-facet-value.entities";
-import type { EventFacetEntity } from "./event-facet.entities";
+import type { FacetRow } from "../../tags.types";
+import type {
+  EventFacetEntity,
+  EventFacetValueEntity,
+} from "./event-facet.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -13,6 +15,12 @@ export class FacetsService {
   // 🏗 Dependency Injection
 
   constructor() {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
 
   // 🌎 Public Methods
 
@@ -34,7 +42,7 @@ export class FacetsService {
   public toFacetRoot(row: FacetRow): GraphQLData<EventFacetEntity> {
     return {
       icon: row.icon,
-      id: row.id,
+      id: row.key,
       isDefaultGroup: row.isDefaultGroup,
       isFilterable: row.isFilterable,
       isGroupable: row.isGroupable,
@@ -45,13 +53,6 @@ export class FacetsService {
       slug: row.slug,
       values: [],
     };
-  }
-
-  /**
-   * The part of a tag a facet carries.
-   */
-  public toFacetTag(row: FacetRow): FacetTag {
-    return { icon: row.icon, id: row.id, name: row.name, slug: row.slug };
   }
 
   /**
@@ -70,13 +71,13 @@ export class FacetsService {
       count: row.count,
       depth: row.depth,
       icon: row.icon,
-      id: row.id,
+      id: row.key,
       isDefaultGroup: row.isDefaultGroup,
       isFilterable: row.isFilterable,
       isGroupable: row.isGroupable,
       isSelectable: row.isSelectable,
       isSortable: row.isSortable,
-      name: row.name,
+      name: row.label,
       note: row.note,
       path: row.pathBelowRoot,
       slug: row.slug,

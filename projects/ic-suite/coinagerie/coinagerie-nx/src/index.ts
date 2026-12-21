@@ -15,7 +15,6 @@ export { MainModule } from "./coinagerie-nx.module";
 export {
   COINAGERIE_NX_PLUGIN_NAME,
   DEFAULT_CHECK_TARGET_NAME,
-  DEFAULT_COMMAND,
 } from "./modules/options/options.constants";
 export { OptionsModule } from "./modules/options/options.module";
 export { OptionsService } from "./modules/options/options.service";

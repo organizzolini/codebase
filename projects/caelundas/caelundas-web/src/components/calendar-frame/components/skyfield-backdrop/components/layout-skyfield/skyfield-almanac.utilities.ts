@@ -1,0 +1,510 @@
+import { flattenFilterRules } from "@codebase/presentation";
+
+import {
+  SKYFIELD_ASPECT_STYLES,
+  SKYFIELD_BODY_CLASS_SLUGS,
+  SKYFIELD_BODY_EVENT_PREFIXES,
+  SKYFIELD_BODY_SLUGS,
+  SKYFIELD_DOMAIN_BODY_SLUGS,
+  SKYFIELD_ECLIPSE_BODY_SLUGS,
+  SKYFIELD_WHEEL_TAG_TOKENS,
+  SKYFIELD_YEARLY_HINT_PATTERNS,
+  ZODIAC_SIGN_SLUGS,
+} from "./layout-skyfield.constants";
+
+import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { CalendarEventRecord } from "../../../../events-api.types";
+import type {
+  SkyfieldAlmanacScanState,
+  SkyfieldAlmanacSnapshot,
+  SkyfieldBodyEventDetail,
+} from "../../hooks/use-skyfield/skyfield.types";
+
+// 🌎 Public Functions
+
+/** Extracts active celestial bodies, overlays, aspects, eclipses, signs, and wheel divisions from `calendarEvents`. */
+export function scanSkyfieldCalendarEvents(
+  events: readonly CalendarEventRecord[],
+  timeMs: number,
+  filter?: Readonly<EventFilterQuery>,
+): SkyfieldAlmanacSnapshot {
+  const activeMs = timeMs > 0 ? timeMs : Date.now();
+  const state = initializeScanState(filter);
+
+  // Keep every non-daily body in the loaded window plotted continuously (including through solar conjunctions).
+  for (const event of events) {
+    if (hasDailyTag(event)) {
+      continue;
+    }
+
+    const bodySlugs = extractBodySlugs(event);
+
+    if (!state.hasExplicitBodyFilter) {
+      for (const slug of bodySlugs) {
+        if (!state.excludedBodySlugs.has(slug)) {
+          state.bodySlugs.add(slug);
+        }
+      }
+    }
+
+    if (isEventActiveAt(event, activeMs)) {
+      recordBodyEvents(state, event, bodySlugs);
+      recordLuminaryEvents(state, event);
+      recordSignAndWheelTags(state, event);
+      recordAspectChords(state, event, bodySlugs);
+    }
+  }
+
+  return {
+    aspects: [...state.aspects.values()],
+    bodies: [...state.bodySlugs],
+    bodyEvents: state.bodyEvents,
+    eclipses: state.eclipses,
+    signs: [...state.signSlugs],
+    wheel: [...state.wheelTokens],
+  };
+}
+
+// 🔏 Private Functions
+
+/** Adds each slug to `state.bodySlugs` when allowed by active Body filters. */
+function addAllowedBodySlugs(
+  state: SkyfieldAlmanacScanState,
+  slugs: readonly string[],
+): void {
+  if (!state.hasExplicitBodyFilter) {
+    for (const slug of slugs) {
+      if (!state.excludedBodySlugs.has(slug)) {
+        state.bodySlugs.add(slug);
+      }
+    }
+  }
+}
+
+/** Adds one body event summary without duplicating `(kind, slug)`. */
+function attachBodyEvent(
+  state: SkyfieldAlmanacScanState,
+  bodySlug: string,
+  detail: SkyfieldBodyEventDetail,
+): void {
+  if (
+    state.excludedBodySlugs.has(bodySlug) ||
+    (state.hasExplicitBodyFilter && !state.bodySlugs.has(bodySlug))
+  ) {
+    return;
+  }
+
+  const existing = state.bodyEvents.get(bodySlug) ?? [];
+
+  for (const entry of existing) {
+    if (entry.kind === detail.kind && entry.slug === detail.slug) {
+      return;
+    }
+  }
+
+  state.bodyEvents.set(bodySlug, [...existing, detail]);
+  state.bodySlugs.add(bodySlug);
+}
+
+/** Separates positive and excluded (`is_none_of`) string tag keys from a filter. */
+function collectFilterHints(filter?: Readonly<EventFilterQuery>): {
+  excluded: string[];
+  included: string[];
+} {
+  const excluded: string[] = [];
+  const included: string[] = [];
+
+  for (const rule of filter ? flattenFilterRules(filter) : []) {
+    const target = rule.operator === "is_none_of" ? excluded : included;
+
+    if (Array.isArray(rule.value)) {
+      for (const value of rule.value) {
+        if (typeof value === "string") {
+          target.push(value);
+        }
+      }
+    }
+  }
+
+  return { excluded, included };
+}
+
+/** Expands a `body_*` leaf or class tag key into concrete skyfield body slugs. */
+function expandBodyHint(target: Set<string>, key: string): void {
+  if (!key.startsWith("body_")) {
+    return;
+  }
+
+  const slug = key.split("_").at(-1)?.replaceAll("-", "_") ?? "";
+  const slugs =
+    SKYFIELD_BODY_CLASS_SLUGS[key] ??
+    (SKYFIELD_BODY_SLUGS.has(slug) ? [slug] : []);
+
+  for (const item of slugs) {
+    target.add(item);
+  }
+}
+
+/** Extracts known skyfield body slugs from an event's `body_*` tags. */
+function extractBodySlugs(event: Readonly<CalendarEventRecord>): string[] {
+  const slugs = new Set<string>();
+
+  for (const { id } of event.tags) {
+    expandBodyHint(slugs, id);
+  }
+
+  return [...slugs];
+}
+
+/** Finds the first recognized simple aspect tag and style on an event. */
+function findSimpleAspectStyle(
+  tags: readonly { id: string }[],
+):
+  | undefined
+  | { slug: string; style: (typeof SKYFIELD_ASPECT_STYLES)[string] } {
+  for (const { id } of tags) {
+    const slug = id.startsWith("aspect_")
+      ? (id.split("_").at(-1)?.replaceAll("-", "_") ?? "")
+      : "";
+    const style = SKYFIELD_ASPECT_STYLES[slug];
+
+    if (style !== undefined) {
+      return { slug, style };
+    }
+  }
+
+  return undefined;
+}
+
+/** Returns the first two body slugs when every body in the aspect is allowed. */
+function getAllowedAspectPair(
+  state: Readonly<SkyfieldAlmanacScanState>,
+  bodySlugs: readonly string[],
+): readonly [string, string] | undefined {
+  const [bodyA, bodyB] = bodySlugs;
+
+  if (bodyA === undefined || bodyB === undefined) {
+    return undefined;
+  }
+
+  for (const slug of bodySlugs) {
+    if (
+      state.excludedBodySlugs.has(slug) ||
+      (state.hasExplicitBodyFilter && !state.bodySlugs.has(slug))
+    ) {
+      return undefined;
+    }
+  }
+
+  return [bodyA, bodyB];
+}
+
+/** Whether an event carries any `daily_*` horizon/cycle tag. */
+function hasDailyTag(event: Readonly<CalendarEventRecord>): boolean {
+  return event.tags.some((tag) => tag.id.startsWith("daily_"));
+}
+
+/** Collects filter hints, creates the mutable scan state, and seeds reference layers. */
+function initializeScanState(
+  filter?: Readonly<EventFilterQuery>,
+): SkyfieldAlmanacScanState {
+  const { excluded, included } = collectFilterHints(filter);
+  const excludedBodySlugs = new Set<string>();
+  const joinedIncluded = included.join(" ");
+  const isAlmanac = filter === undefined || included.length === 0;
+  const state: SkyfieldAlmanacScanState = {
+    aspects: new Map(),
+    bodyEvents: new Map(),
+    bodySlugs: new Set(isAlmanac ? SKYFIELD_BODY_SLUGS : undefined),
+    eclipses: [],
+    excludedBodySlugs,
+    hasExplicitBodyFilter: /(?:^| )body_/u.test(joinedIncluded),
+    hasExplicitSignFilter:
+      /(?:^| )sign_(?:zodiac|element|modality|polarity)_/u.test(joinedIncluded),
+    signSlugs: new Set(isAlmanac ? ZODIAC_SIGN_SLUGS : undefined),
+    wheelTokens: new Set(isAlmanac ? ["quarters", "eighths", "helios"] : []),
+  };
+
+  for (const hint of excluded) {
+    expandBodyHint(excludedBodySlugs, hint);
+  }
+
+  for (const hint of included) {
+    seedDomainHint(state, hint);
+    expandBodyHint(state.bodySlugs, hint);
+    seedSignHint(state, hint);
+  }
+
+  for (const slug of excludedBodySlugs) {
+    state.bodySlugs.delete(slug);
+  }
+
+  return state;
+}
+
+/** Whether a calendar event spans `activeMs` or peaks within 12 hours of it. */
+function isEventActiveAt(
+  { end, start }: Readonly<CalendarEventRecord>,
+  activeMs: number,
+): boolean {
+  return end.getTime() <= start.getTime()
+    ? Math.abs(start.getTime() - activeMs) <= 12 * 3_600_000
+    : start.getTime() - 60_000 <= activeMs &&
+        end.getTime() + 60_000 >= activeMs;
+}
+
+/** Records simple and compound aspect chords from one matched event. */
+function recordAspectChords(
+  state: SkyfieldAlmanacScanState,
+  event: Readonly<CalendarEventRecord>,
+  bodySlugs: readonly string[],
+): void {
+  const pair = getAllowedAspectPair(state, bodySlugs);
+
+  if (pair === undefined) {
+    return;
+  }
+
+  const compoundTag = event.tags.find((tag) =>
+    tag.id.startsWith("aspect_compound_"),
+  );
+
+  if (compoundTag !== undefined) {
+    recordCompoundAspectChords(state, event, { bodySlugs, compoundTag });
+
+    return;
+  }
+
+  const [bodyA, bodyB] = pair;
+  const found = findSimpleAspectStyle(event.tags);
+
+  if (found !== undefined) {
+    const key = bodyA < bodyB ? `${bodyA}|${bodyB}` : `${bodyB}|${bodyA}`;
+
+    if (!state.aspects.has(key)) {
+      state.aspects.set(key, {
+        ...found.style,
+        bodyASlug: bodyA,
+        bodyBSlug: bodyB,
+        eventId: event.id,
+        slug: found.slug,
+      });
+    }
+  }
+}
+
+/** Records planetary motion, synodic, and dignity overlays for one event. */
+function recordBodyEvents(
+  state: SkyfieldAlmanacScanState,
+  event: Readonly<CalendarEventRecord>,
+  bodySlugs: readonly string[],
+): void {
+  for (const { id } of event.tags) {
+    for (const [prefix, kind] of SKYFIELD_BODY_EVENT_PREFIXES) {
+      if (id.startsWith(prefix)) {
+        if (kind === "synodic") {
+          addAllowedBodySlugs(state, ["sun"]);
+        }
+
+        for (const body of bodySlugs) {
+          attachBodyEvent(state, body, {
+            eventId: event.id,
+            kind,
+            name: event.name,
+            slug: id.slice(prefix.length),
+          });
+        }
+      }
+    }
+  }
+}
+
+/** Records a closed polygon of aspect chords for a compound configuration event. */
+function recordCompoundAspectChords(
+  state: SkyfieldAlmanacScanState,
+  event: Readonly<CalendarEventRecord>,
+  {
+    bodySlugs,
+    compoundTag,
+  }: Readonly<{ bodySlugs: readonly string[]; compoundTag: { id: string } }>,
+): void {
+  const compoundSlug =
+    compoundTag.id.split("_").at(-1)?.replaceAll("-", "_") ?? "compound";
+  const edgeCount = bodySlugs.length === 2 ? 1 : bodySlugs.length;
+
+  for (let index = 0; index < edgeCount; index += 1) {
+    const bodyA = bodySlugs[index];
+    const bodyB = bodySlugs[(index + 1) % bodySlugs.length];
+
+    if (bodyA !== undefined && bodyB !== undefined) {
+      state.aspects.set(
+        bodyA < bodyB ? `${bodyA}|${bodyB}` : `${bodyB}|${bodyA}`,
+        {
+          bodyASlug: bodyA,
+          bodyBSlug: bodyB,
+          color: "#c084fc",
+          compoundSlug,
+          eventId: event.id,
+          glyph: "✦",
+          group: "compound",
+          name: event.name,
+          slug: compoundSlug,
+        },
+      );
+    }
+  }
+}
+
+/** Records a solar or lunar eclipse chord and adds the luminary-node bodies. */
+function recordEclipseTag(
+  state: SkyfieldAlmanacScanState,
+  event: Readonly<CalendarEventRecord>,
+  kind: "lunar" | "solar",
+): void {
+  if (!state.hasExplicitBodyFilter) {
+    for (const slug of SKYFIELD_ECLIPSE_BODY_SLUGS) {
+      if (!state.excludedBodySlugs.has(slug)) {
+        state.bodySlugs.add(slug);
+      }
+    }
+  }
+
+  for (const existing of state.eclipses) {
+    if (existing.eventId === event.id) {
+      return;
+    }
+  }
+
+  state.eclipses.push({
+    color: kind === "solar" ? "#fbbf24" : "#f87171",
+    eventId: event.id,
+    glyph: kind === "solar" ? "☀︎" : "☾",
+    kind,
+    name: event.name,
+  });
+}
+
+/** Records lunar phase/apsis, solar helios, and solar/lunar eclipse tags for one event. */
+function recordLuminaryEvents(
+  state: SkyfieldAlmanacScanState,
+  event: Readonly<CalendarEventRecord>,
+): void {
+  for (const { id: tagId } of event.tags) {
+    if (tagId.startsWith("lunar_phase_")) {
+      addAllowedBodySlugs(state, ["sun"]);
+      attachBodyEvent(state, "moon", {
+        eventId: event.id,
+        kind: "lunar_phase",
+        name: event.name,
+        slug: tagId.slice("lunar_phase_".length),
+      });
+    } else if (tagId.startsWith("lunar_apsides_")) {
+      addAllowedBodySlugs(state, ["lunar_perigee", "lunar_apogee"]);
+      attachBodyEvent(state, "moon", {
+        eventId: event.id,
+        kind: "lunar_apsis",
+        name: event.name,
+        slug: tagId.slice("lunar_apsides_".length),
+      });
+    } else if (tagId.startsWith("yearly_helios_")) {
+      state.wheelTokens.add("helios");
+      attachBodyEvent(state, "sun", {
+        eventId: event.id,
+        kind: "helios",
+        name: event.name,
+        slug: tagId.slice("yearly_helios_".length),
+      });
+    } else if (tagId.startsWith("eclipse_solar")) {
+      recordEclipseTag(state, event, "solar");
+    } else if (tagId.startsWith("eclipse_lunar")) {
+      recordEclipseTag(state, event, "lunar");
+    }
+  }
+}
+
+/** Records zodiac signs, decans/halves, and Wheel of the Year tokens from one event. */
+function recordSignAndWheelTags(
+  state: SkyfieldAlmanacScanState,
+  event: Readonly<CalendarEventRecord>,
+): void {
+  for (const { id } of event.tags) {
+    if (id.startsWith("sign_zodiac_")) {
+      const slug = id.slice("sign_zodiac_".length);
+
+      if (ZODIAC_SIGN_SLUGS.has(slug)) {
+        state.signSlugs.add(slug);
+      }
+    } else if (id.startsWith("sign_transit_decan")) {
+      state.signSlugs.add("decans");
+    } else if (id.startsWith("sign_transit_half")) {
+      state.signSlugs.add("halves");
+    } else if (id.startsWith("yearly_")) {
+      recordYearlyToken(state, id);
+    }
+  }
+}
+
+/** Applies one `yearly_*` tag key onto `state.wheelTokens`. */
+function recordYearlyToken(
+  state: SkyfieldAlmanacScanState,
+  tagId: string,
+): void {
+  if (!state.hasExplicitBodyFilter && !state.excludedBodySlugs.has("sun")) {
+    state.bodySlugs.add("sun");
+  }
+  state.wheelTokens.add("quarters");
+
+  if (tagId.startsWith("yearly_season_")) {
+    state.wheelTokens.add(tagId.slice("yearly_season_".length));
+    state.wheelTokens.add("intervals");
+
+    return;
+  }
+
+  for (const [prefix, tokens] of SKYFIELD_WHEEL_TAG_TOKENS) {
+    if (tagId.startsWith(prefix)) {
+      for (const token of tokens) {
+        state.wheelTokens.add(token);
+      }
+    }
+  }
+}
+
+/** Seeds eclipse, lunar, synodic, or Wheel of the Year reference layers from a filter key. */
+function seedDomainHint(state: SkyfieldAlmanacScanState, key: string): void {
+  for (const [prefix, slugs] of SKYFIELD_DOMAIN_BODY_SLUGS) {
+    if (key.startsWith(prefix)) {
+      for (const slug of slugs) {
+        state.bodySlugs.add(slug);
+      }
+
+      return;
+    }
+  }
+
+  if (key.startsWith("yearly")) {
+    state.bodySlugs.add("sun");
+    state.wheelTokens.add("quarters");
+
+    for (const [pattern, token] of SKYFIELD_YEARLY_HINT_PATTERNS) {
+      if (pattern.test(key)) {
+        state.wheelTokens.add(token);
+      }
+    }
+  }
+}
+
+/** Seeds zodiac sign boundaries from a `sign_*` filter key. */
+function seedSignHint(state: SkyfieldAlmanacScanState, key: string): void {
+  const slug = key.startsWith("sign_zodiac_")
+    ? key.slice("sign_zodiac_".length)
+    : "";
+
+  if (ZODIAC_SIGN_SLUGS.has(slug)) {
+    state.signSlugs.add(slug);
+  } else if (key.startsWith("sign_transit") && !state.hasExplicitSignFilter) {
+    for (const signSlug of ZODIAC_SIGN_SLUGS) {
+      state.signSlugs.add(signSlug);
+    }
+  }
+}

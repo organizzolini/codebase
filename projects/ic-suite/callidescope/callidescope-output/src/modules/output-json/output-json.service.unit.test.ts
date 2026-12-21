@@ -1,16 +1,14 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { buildReactResult } from "@callidescope/interface/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  buildEmptyCallGraphResult,
-  buildReactResult,
-} from "../../../testing/mocks";
+import { buildEmptyCallGraphResult } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { OutputJsonService } from "./output-json.service";

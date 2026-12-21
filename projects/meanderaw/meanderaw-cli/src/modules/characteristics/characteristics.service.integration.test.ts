@@ -14,14 +14,17 @@ import {
   LEGACY_TILE_CROSSING_COMPONENT_DELTAS,
 } from "../../../testing/legacy-characteristics";
 import { tiled } from "../../../testing/meanders";
-import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
+import { HistoricalCorpusService } from "../corpus/modules/historical-corpus/historical-corpus.service";
 
-import { CharacteristicContextService } from "./characteristic-context.service";
 import { CHARACTERISTIC_KEYS } from "./characteristics.constants";
 import { CharacteristicsModule } from "./characteristics.module";
 import { CharacteristicsService } from "./characteristics.service";
+import { CharacteristicContextService } from "./modules/characteristic-context/characteristic-context.service";
 
 import type { Characteristics } from "./characteristics.types";
+
+/** The real, committed corpus, read as the draw command reads it. */
+const HISTORICAL_CORPUS = new HistoricalCorpusService().entries();
 
 /** The Codes the retired computation's values were captured for. */
 const FIXTURE_CODES = Object.keys(LEGACY_FIELDS);

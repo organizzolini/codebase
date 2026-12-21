@@ -8,8 +8,8 @@ import { startPostgresContainer } from "@codebase/persistence/testing";
 import { Network } from "../../../testing/fixtures/graphs/generated/network.entities";
 import { ShelfTag } from "../../../testing/fixtures/trees/graphed/shelf-tag.entities";
 import { Widget } from "../../../testing/fixtures/widget.entities";
-import { postgresDataSourceOptions } from "../postgresql/postgresql.utilities";
-import { withGeneratedEdges } from "../render/modules/render-entities/render-entities-generated.utilities";
+import { postgresDataSourceOptions } from "../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { withGeneratedEdges } from "../render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 
 import { GraphRepositoryError } from "./graph-repository.constants";
 import { GraphRepositoryModule } from "./graph-repository.module";

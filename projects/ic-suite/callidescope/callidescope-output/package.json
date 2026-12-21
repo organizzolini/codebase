@@ -4,9 +4,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@callidescope/configuration": "workspace:*",
-    "@callidescope/core": "workspace:*",
-    "@callidescope/trace": "workspace:*",
+    "@callidescope/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
@@ -29,8 +27,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
@@ -69,5 +67,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.125"
+  "version": "0.0.135"
 }

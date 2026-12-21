@@ -10,9 +10,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createWordsMapper } from "../../../testing/mappers";
 
-import { WordArguments } from "./modules/word-queries/word-arguments.entities";
-import { WordType } from "./modules/word-queries/word.entities";
-import { WordsArguments } from "./modules/word-queries/words-arguments.entities";
+import {
+  WordArguments,
+  WordsArguments,
+  WordType,
+} from "./modules/word-queries/word-queries.entities";
 import { WordsResolver } from "./words.resolver";
 import { WordsService } from "./words.service";
 

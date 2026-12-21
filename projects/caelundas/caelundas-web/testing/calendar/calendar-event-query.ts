@@ -1,12 +1,12 @@
 import { vi } from "vitest";
 
-import { EMPTY_EVENT_FILTER } from "../../src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { EMPTY_EVENT_FILTER } from "../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { createEventGroupFields } from "../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 
-import type { EventQueryValue } from "../../src/components/events/event-menu/event-menu.types";
-import type { CalendarEventRecord } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../src/components/calendar-frame/events-api.types";
+import type { EventQueryValue } from "../../src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.types";
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
@@ -27,20 +27,25 @@ function createValue(
 /** Two tag roots: Body with two planets, Aspect down to Conjunct. */
 export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
   facet({
-    id: "root-body",
+    id: "body",
     name: "Body",
     values: [
-      createValue("tag-sun", "Sun", 1, "Sun"),
-      createValue("tag-mars", "Mars", 1, "Mars"),
+      createValue("body_luminary_sun", "Sun", 1, "Sun"),
+      createValue("body_planet_mars", "Mars", 1, "Mars"),
     ],
   }),
   facet({
-    id: "root-aspect",
+    id: "aspect",
     name: "Aspect",
     values: [
-      createValue("tag-simple", "Simple", 1, "Simple"),
-      createValue("tag-major", "Major", 2, "Simple / Major"),
-      createValue("tag-conjunct", "Conjunct", 3, "Simple / Major / Conjunct"),
+      createValue("aspect_simple", "Simple", 1, "Simple"),
+      createValue("aspect_simple_major", "Major", 2, "Simple / Major"),
+      createValue(
+        "aspect_harmonic_harmonic-1_conjunct",
+        "Conjunct",
+        3,
+        "Simple / Major / Conjunct",
+      ),
     ],
   }),
 ];
@@ -50,7 +55,6 @@ export const QUERY_EVENT: CalendarEventRecord = {
   color: null,
   durationMinutes: 2880,
   end: new Date("2026-03-06T20:20:00.000Z"),
-  groups: [],
   id: "event-mars-conjunct",
   name: "Mars Conjunct Venus",
   note: "",
@@ -58,11 +62,11 @@ export const QUERY_EVENT: CalendarEventRecord = {
   tags: [
     {
       depth: 3,
-      id: "tag-conjunct",
+      id: "aspect_harmonic_harmonic-1_conjunct",
       name: "Conjunct",
       path: "Aspect / Simple / Major / Conjunct",
     },
-    { depth: 1, id: "tag-mars", name: "Mars", path: "Body / Mars" },
+    { depth: 1, id: "body_planet_mars", name: "Mars", path: "Body / Mars" },
   ],
   timezone: "America/New_York",
 };
@@ -78,6 +82,7 @@ export function createQueryValue(
     filter: EMPTY_EVENT_FILTER,
     grouping: [],
     isDefaultGrouping: true,
+    layout: "table",
     onFilterChange: vi.fn<EventQueryValue["onFilterChange"]>(),
     onGroupingChange: vi.fn<EventQueryValue["onGroupingChange"]>(),
     onSortChange: vi.fn<EventQueryValue["onSortChange"]>(),

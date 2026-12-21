@@ -212,6 +212,32 @@ export class RenderMermaidSectionsService {
     }));
   }
 
+  /** Wraps a rendering in a fence of its language, its warnings after. */
+  renderGraphMarkdown(rendering: GraphMermaidRendering): string {
+    const lines = [
+      this.fencedBlock(rendering.diagram, rendering.language),
+      ...this.warningLines([rendering]),
+    ];
+    return `${lines.join("\n")}\n`;
+  }
+
+  /** Joins whole page renderings into one Markdown document, under headings when several. */
+  renderPagesMarkdown(
+    renderings: readonly GraphMermaidRendering[],
+    headings: readonly string[],
+  ): string {
+    const [only] = renderings;
+    if (renderings.length === 1 && only !== undefined) {
+      return this.renderGraphMarkdown(only);
+    }
+    const pages: string[] = [];
+    for (const [index, rendering] of renderings.entries()) {
+      const heading = headings[index] ?? `Page ${index + 1}`;
+      pages.push(`## ${heading}\n\n${this.renderGraphMarkdown(rendering)}`);
+    }
+    return pages.join("\n");
+  }
+
   /** Writes an index of links, then each section under a heading. */
   renderSectionsMarkdown(
     renderings: readonly GraphMermaidRendering[],

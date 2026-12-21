@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SharedNxCacheServerService } from "./shared-nx-cache-server.service";
+import { SharedNxCacheServerService } from "./modules/shared-nx-cache-server/shared-nx-cache-server.service";
 import { SharedNxCacheCommand } from "./shared-nx-cache.command";
 import { DEFAULT_DIRECTORY, DEFAULT_PORT } from "./shared-nx-cache.constants";
 

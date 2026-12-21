@@ -15,7 +15,7 @@ import {
   resolveGeneratorService,
   resolveOptionsService,
   resolveProjectsService,
-} from "../../modules/plugin/plugin-context.utilities";
+} from "../../plugin-context.utilities";
 
 import type {
   SyncGeneratorOptions,

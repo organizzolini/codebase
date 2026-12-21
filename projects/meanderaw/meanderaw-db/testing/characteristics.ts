@@ -1,4 +1,4 @@
-import type { CharacteristicRecord } from "../src/modules/database/database.types";
+import type { CharacteristicRecord } from "../src/modules/database/modules/characteristic/characteristic.types";
 
 /** Builds a catalog row with defaults; a key starting with `is` is a boolean. */
 export function characteristicRecord(

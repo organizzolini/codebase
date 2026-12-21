@@ -47,7 +47,9 @@ src/
   interface.main.ts                 # Command line entry the APIs' schema targets run by path
 testing/
   index.ts                          # The @codebase/interface/testing entry
-  setup.ts, mocks.ts                # Vitest setup and mocks
+  interface.main.unit.test.ts       # Command bootstrap unit tests
+  interface.repl.unit.test.ts       # REPL bootstrap unit tests
+  mocks.ts                          # Vitest mocks
 ```
 
 ## Development
@@ -55,6 +57,7 @@ testing/
 ### Adding Shared GraphQL Logic
 
 Add a symbol here only when two APIs, or one API and a test harness, need it.
+A factory that builds a decorated GraphQL type, such as `Numbered` or `createEdgeType`, returns a class expression and applies the decorators by hand (`Field(...)(prototype, key)`, `ObjectType(name)(Class)`), since `max-classes-per-file` ignores class expressions.
 Put it in the module for the side it serves. Anything naming a specific API's entities, such as `DeletableType`, stays in
 that API.
 
@@ -85,5 +88,6 @@ nx run interface:vitest:unit
 nx run interface:type-coverage
 ```
 
-Unit tests co-locate with the source as `*.unit.test.ts`; see the
+Unit tests co-locate with the source as `*.unit.test.ts` (entry bootstrap unit
+tests live in `testing/`); see the
 [write-tests skill](../../../.agents/skills/write-tests/SKILL.md).

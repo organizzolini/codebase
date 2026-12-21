@@ -5,13 +5,14 @@ import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
 
+import { PerseusLibraryTextExtractionService } from "./modules/perseus-library-text-extraction/perseus-library-text-extraction.service";
 import { PerseusLibraryService } from "./perseus-library.service";
 
-import type { PerseusMarkdownFile } from "../../providers.types";
-import type { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
+import type { PerseusMarkdownFile } from "./perseus.types";
 import type { LoggerService } from "@codebase/observability";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { AnyNode } from "domhandler";
@@ -55,6 +56,14 @@ describe(PerseusLibraryService, () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PerseusLibraryService, {
+      mocks: [LibraryService, PerseusLibraryTextExtractionService],
+    });
+
+    expect(instance).toBeInstanceOf(PerseusLibraryService);
   });
 
   it("should initialize the provider instance", () => {
@@ -118,12 +127,12 @@ describe(PerseusLibraryService, () => {
       {
         isFile: () => true,
         name: "aeneid.xml",
-        parentPath: "/tmp/perseus",
+        parentPath: "/virtual/perseus",
       },
       {
         isFile: () => false,
         name: "folder",
-        parentPath: "/tmp/perseus",
+        parentPath: "/virtual/perseus",
       },
     ] as unknown[]);
 
@@ -135,12 +144,12 @@ describe(PerseusLibraryService, () => {
       }
     ).collectSourceXmlPaths.bind(perseusLibraryProvider);
 
-    const paths = await collectSourceXmlPaths("/tmp/perseus");
+    const paths = await collectSourceXmlPaths("/virtual/perseus");
 
     readdirMock.mockRejectedValueOnce(new Error("missing"));
-    const missing = await collectSourceXmlPaths("/tmp/missing");
+    const missing = await collectSourceXmlPaths("/virtual/missing");
 
-    expect(paths).toStrictEqual(["/tmp/perseus/aeneid.xml"]);
+    expect(paths).toStrictEqual(["/virtual/perseus/aeneid.xml"]);
     expect(missing).toStrictEqual([]);
   });
 
@@ -160,7 +169,7 @@ describe(PerseusLibraryService, () => {
     ).loadSourceXmlFile.bind(perseusLibraryProvider);
 
     const loaded = await loadSourceXmlFile({
-      xmlPath: "/tmp/perseus/aeneid.xml",
+      xmlPath: "/virtual/perseus/aeneid.xml",
     });
 
     expect(loaded.rawAuthor).toBe("Vergil");
@@ -241,9 +250,9 @@ describe(PerseusLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map<string, Author>(),
-      dataPath: "/tmp/library",
-      sourceDataDirectory: "/tmp/perseus",
-      xmlPath: "/tmp/perseus/aeneid.xml",
+      dataPath: "/virtual/library",
+      sourceDataDirectory: "/virtual/perseus",
+      xmlPath: "/virtual/perseus/aeneid.xml",
     });
 
     expect(writeSourceTextForAuthorSpy).not.toHaveBeenCalled();
@@ -293,10 +302,10 @@ describe(PerseusLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map<string, Author>(),
-      dataPath: "/tmp/library",
+      dataPath: "/virtual/library",
       options: { author: "other" },
-      sourceDataDirectory: "/tmp/perseus",
-      xmlPath: "/tmp/perseus/aeneid.xml",
+      sourceDataDirectory: "/virtual/perseus",
+      xmlPath: "/virtual/perseus/aeneid.xml",
     });
 
     expect(writeSourceTextForAuthorSpy).not.toHaveBeenCalled();
@@ -354,15 +363,15 @@ describe(PerseusLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap,
-      dataPath: "/tmp/library",
-      sourceDataDirectory: "/tmp/perseus-source",
-      xmlPath: "/tmp/perseus-source/phi0959/phi006/perseus-lat2/source.xml",
+      dataPath: "/virtual/library",
+      sourceDataDirectory: "/virtual/perseus-source",
+      xmlPath: "/virtual/perseus-source/phi0959/phi006/perseus-lat2/source.xml",
     });
 
     expect(writeSourceTextForAuthorSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         authorSlug: "vergil",
-        dataPath: "/tmp/library",
+        dataPath: "/virtual/library",
         rawTitle: "Aeneid",
         relativeSourcePath: "phi0959/phi006/perseus-lat2/source.xml",
         titleSlug: "aeneid",
@@ -395,7 +404,7 @@ describe(PerseusLibraryService, () => {
           title: "Book 1",
         },
       ],
-      "/tmp/library/vergil",
+      "/virtual/library/vergil",
       { author: "vergil", type: "text" },
     );
 
@@ -431,11 +440,11 @@ describe(PerseusLibraryService, () => {
       }
     ).processPerseusFile({
       authorsMap: new Map<string, Author>(),
-      dataPath: "/tmp/library",
+      dataPath: "/virtual/library",
       index: 0,
-      sourceDataDirectory: "/tmp/perseus",
+      sourceDataDirectory: "/virtual/perseus",
       total: 2,
-      xmlPath: "/tmp/perseus/aeneid.xml",
+      xmlPath: "/virtual/perseus/aeneid.xml",
     });
 
     expect((logger.info as ReturnType<typeof vi.fn>).mock.calls).toStrictEqual(
@@ -443,7 +452,7 @@ describe(PerseusLibraryService, () => {
         [
           "📜 Starting processing",
           undefined,
-          { xmlPath: "/tmp/perseus/aeneid.xml" },
+          { xmlPath: "/virtual/perseus/aeneid.xml" },
         ],
         [
           "📜 Completed processing",
@@ -452,7 +461,7 @@ describe(PerseusLibraryService, () => {
             current: 1,
             percent: 50,
             total: 2,
-            xmlPath: "/tmp/perseus/aeneid.xml",
+            xmlPath: "/virtual/perseus/aeneid.xml",
           },
         ],
       ]),
@@ -487,11 +496,11 @@ describe(PerseusLibraryService, () => {
       }
     ).processPerseusFile({
       authorsMap: new Map<string, Author>(),
-      dataPath: "/tmp/library",
+      dataPath: "/virtual/library",
       index: 1,
-      sourceDataDirectory: "/tmp/perseus",
+      sourceDataDirectory: "/virtual/perseus",
       total: 2,
-      xmlPath: "/tmp/perseus/bad.xml",
+      xmlPath: "/virtual/perseus/bad.xml",
     });
 
     expect((logger.warn as ReturnType<typeof vi.fn>).mock.calls).toStrictEqual(
@@ -499,7 +508,7 @@ describe(PerseusLibraryService, () => {
         [
           "📜 Failed processing",
           undefined,
-          expect.objectContaining({ xmlPath: "/tmp/perseus/bad.xml" }),
+          expect.objectContaining({ xmlPath: "/virtual/perseus/bad.xml" }),
         ],
       ]),
     );
@@ -565,7 +574,7 @@ describe(PerseusLibraryService, () => {
     ).writeSourceMarkdownFiles({
       $: page,
       authorSlug: "vergil",
-      dataPath: "/tmp/library/perseus",
+      dataPath: "/virtual/library/perseus",
       metadata: { editors: ["Editor One"] },
       rawTitle: "Aeneid",
       relativeSourcePath: "phi0959/source.xml",
@@ -579,7 +588,7 @@ describe(PerseusLibraryService, () => {
 
     expect(extractTextNodesSpy).toHaveBeenCalledTimes(1);
     expect(firstCallArguments).toBeDefined();
-    expect(firstCallArguments?.[1]).toBe("/tmp/library/perseus/vergil");
+    expect(firstCallArguments?.[1]).toBe("/virtual/library/perseus/vergil");
     expect(firstCallArguments?.[0]).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -636,7 +645,7 @@ describe(PerseusLibraryService, () => {
     ).writeSourceMarkdownFiles({
       $: page,
       authorSlug: "vergil",
-      dataPath: "/tmp/library/perseus",
+      dataPath: "/virtual/library/perseus",
       metadata: {
         cts_urn: "urn:cts:latinLit:phi0959.phi006.perseus-lat2",
         editors: ["Editor One"],
@@ -706,7 +715,7 @@ describe(PerseusLibraryService, () => {
       $: cheerio.load("<TEI><body /></TEI>", { xml: true }),
       author,
       authorSlug: "vergil",
-      dataPath: "/tmp/library",
+      dataPath: "/virtual/library",
       metadata: { publisher: "Publisher" },
       rawTitle: "Aeneid",
       relativeSourcePath: "perseus/aeneid.xml",
@@ -734,7 +743,7 @@ describe(PerseusLibraryService, () => {
         ) => Promise<string[]>;
       },
       "collectSourceXmlPaths",
-    ).mockResolvedValue(["/tmp/perseus/aeneid.xml"]);
+    ).mockResolvedValue(["/virtual/perseus/aeneid.xml"]);
 
     vi.spyOn(
       perseusLibraryProvider as unknown as {
@@ -774,7 +783,7 @@ describe(PerseusLibraryService, () => {
       },
       "collectSourceXmlPaths",
     ).mockResolvedValue([
-      "/tmp/perseus/aeneid.xml",
+      "/virtual/perseus/aeneid.xml",
       undefined as unknown as string,
     ]);
 
@@ -801,7 +810,7 @@ describe(PerseusLibraryService, () => {
     expect(processPerseusFileSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         options: { author: "vergil" },
-        xmlPath: "/tmp/perseus/aeneid.xml",
+        xmlPath: "/virtual/perseus/aeneid.xml",
       }),
     );
   });

@@ -7,19 +7,19 @@ import {
   getMetadataArgsStorage as getMetadataArgumentsStorage,
 } from "typeorm";
 
-import { postgresDataSourceOptions } from "../../../postgresql/postgresql.utilities";
+import { postgresDataSourceOptions } from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
 import {
   generatedEdgeOf,
   generatedNamesOf,
   generateEdgeEntity,
   withGeneratedEdges,
-} from "./render-entities-generated.utilities";
+} from "./modules/render-entities-generated/render-entities-generated.utilities";
 import {
   edgeDeclarationsOf,
   edgeRecordOf,
   singleEdgeProperty,
-} from "./render-entities-records.utilities";
+} from "./modules/render-entities-generated/render-entities-records.utilities";
 import {
   RenderEntitiesEdgeError,
   renderEntitiesEdgeKindsMessage,
@@ -185,8 +185,10 @@ export async function importEntityClasses(
   for (const file of files) {
     const exported: unknown = await import(pathToFileURL(file).href);
     const values = isRecord(exported) ? Object.values(exported) : [];
-    for (const entity of values.filter((value) => isEntityClass(value))) {
-      entities.add(entity);
+    for (const value of values) {
+      if (isEntityClass(value)) {
+        entities.add(value);
+      }
     }
   }
 
@@ -271,10 +273,13 @@ export function treeCandidates(
     const entity = entities.find((candidate) => candidate === tree.target);
     return entity === undefined ? [] : [entity];
   });
-  const graphs = entities.filter((entity) => {
+  const graphs: GraphEntity[] = [];
+  for (const entity of entities) {
     const generated = generatedEdgeOf(entity);
-    return generated?.graph === entity && generated.nodes === entity;
-  });
+    if (generated?.graph === entity && generated.nodes === entity) {
+      graphs.push(entity);
+    }
+  }
 
   return [...new Set([...trees, ...graphs])].map((entity) => ({
     entity,

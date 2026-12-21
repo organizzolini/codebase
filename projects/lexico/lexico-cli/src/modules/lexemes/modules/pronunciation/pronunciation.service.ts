@@ -6,7 +6,7 @@ import { Repository } from "typeorm";
 import { Lexeme, Pronunciation } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { PronunciationClassifierService } from "./modules/pronunciation-rules/pronunciation-classifier.service";
+import { PronunciationClassifierService } from "./modules/pronunciation-classifier/pronunciation-classifier.service";
 import { classicalSubstitutions } from "./pronunciation.constants";
 
 import type {

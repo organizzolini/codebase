@@ -1,51 +1,28 @@
-import { ConfigurationModule } from "@callidescope/configuration";
 import {
-  OutputJsonModule,
-  OutputMarkdownModule,
-  ProjectReportsModule,
-  ReportFindingsModule,
-  ReportModule,
-  WriteDestinationsModule,
-} from "@callidescope/output";
-import {
-  CallablesModule,
-  ClassesModule,
-  EdgesModule,
-  EntriesModule,
-  GraphModule,
-  ProgramModule,
-  WorkspaceModule,
-} from "@callidescope/trace";
+  RunModule,
+  CallidescopeModule as TraceModule,
+} from "@callidescope/core";
+import { ConfigurationModule } from "@callidescope/input";
+import { ReportFindingsModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
 import { CallidescopeCommand } from "./callidescope.command";
-import { CallidescopeService } from "./callidescope.service";
 
 /**
- * NestJS module that wires the callidescope command and its analysis services.
+ * NestJS module that wires the callidescope command over the run.
  */
 @Module({
   controllers: [],
-  exports: [CallidescopeCommand, CallidescopeService],
+  exports: [CallidescopeCommand],
   imports: [
-    CallablesModule,
     ConfigurationModule,
-    EdgesModule,
-    EntriesModule,
-    GraphModule,
-    ClassesModule,
     LoggerModule,
-    OutputJsonModule,
-    OutputMarkdownModule,
-    ProgramModule,
-    ProjectReportsModule,
     ReportFindingsModule,
-    ReportModule,
-    WorkspaceModule,
-    WriteDestinationsModule,
+    RunModule,
+    TraceModule,
   ],
-  providers: [CallidescopeCommand, CallidescopeService],
+  providers: [CallidescopeCommand],
 })
 export class CallidescopeModule {}

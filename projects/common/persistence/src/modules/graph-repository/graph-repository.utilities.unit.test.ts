@@ -8,7 +8,7 @@ import { PluralSnakeNamingStrategy } from "../postgresql/postgresql.constants";
 import {
   generatedEdgeOf,
   withGeneratedEdges,
-} from "../render/modules/render-entities/render-entities-generated.utilities";
+} from "../render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 
 import { GraphRepositoryError } from "./graph-repository.constants";
 import { createGraphRepository } from "./graph-repository.utilities";

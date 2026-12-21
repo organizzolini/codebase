@@ -323,7 +323,7 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 6 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 6 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
 ### Simplicity
 
@@ -344,7 +344,7 @@ Tests must accompany code. Run tests via `nx run <project>:vitest:<unit|integrat
 
 ### Language Conventions & Size Limits
 
-For naming conventions, abbreviations, formatting, and language-specific rules, invoke the `write-typescript` or `write-python` skills. Strict size limits apply (e.g., max 512 lines per file, 48 words per plain comment block and 24 per JSDoc: 12 for a type, interface, enum, property or constant, and 48 for a class or file header). Split files and refactor rather than ignoring limits.
+For naming conventions, abbreviations, formatting, and language-specific rules, invoke the `write-typescript` or `write-python` skills. Strict size limits apply (e.g., max 512 lines per file, 48 words per plain comment block and 24 per JSDoc: 12 for a type, interface, enum, property or constant, and 48 for a class or file header). Split files and refactor rather than ignoring limits. A folder holds at most 8 entries: nest a module, component, or hook under the unit that uses it, never in a topic folder.
 
 ## Git Workflow
 

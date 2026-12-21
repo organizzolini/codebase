@@ -2,29 +2,17 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { SharedNxCacheRemoteService } from "./shared-nx-cache-remote.service";
-import { SharedNxCacheServerService } from "./shared-nx-cache-server.service";
-import { SharedNxCacheStorageService } from "./shared-nx-cache-storage.service";
+import { SharedNxCacheServerModule } from "./modules/shared-nx-cache-server/shared-nx-cache-server.module";
 import { SharedNxCacheCommand } from "./shared-nx-cache.command";
 
 /**
  * Provides the command that serves a local Nx remote cache, shared by every
- * worktree on this machine, and the server and storage behind it.
+ * worktree on this machine.
  */
 @Module({
   controllers: [],
-  exports: [
-    SharedNxCacheCommand,
-    SharedNxCacheRemoteService,
-    SharedNxCacheServerService,
-    SharedNxCacheStorageService,
-  ],
-  imports: [LoggerModule],
-  providers: [
-    SharedNxCacheCommand,
-    SharedNxCacheRemoteService,
-    SharedNxCacheServerService,
-    SharedNxCacheStorageService,
-  ],
+  exports: [SharedNxCacheCommand],
+  imports: [LoggerModule, SharedNxCacheServerModule],
+  providers: [SharedNxCacheCommand],
 })
 export class SharedNxCacheModule {}

@@ -3,12 +3,14 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { GraphqlServerService } from "@codebase/interface";
 
-import { LiteratureService } from "../../literature.service";
-import { TokenConnectionType } from "../connections/literature-connection.entities";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 
-import { TokenType } from "./token.entities";
-import { TokensArguments } from "./tokens-arguments.entities";
+import {
+  TokenConnectionType,
+  TokensArguments,
+  TokenType,
+} from "./modules/token-queries/token-queries.entities";
+import { TokensService } from "./tokens.service";
 
 import type { Connection } from "@codebase/interface";
 
@@ -20,8 +22,8 @@ export class TokensResolver {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(LiteratureService)
-    private readonly literatureService: LiteratureService,
+    @Inject(TokensService)
+    private readonly tokensService: TokensService,
     @Inject(LiteratureMappingService)
     private readonly mappingService: LiteratureMappingService,
     @Inject(GraphqlServerService)
@@ -35,7 +37,7 @@ export class TokensResolver {
   public async tokens(
     @Arguments() arguments_: TokensArguments,
   ): Promise<Connection<TokenType>> {
-    const tokens = await this.literatureService.listTokensForLineConnection(
+    const tokens = await this.tokensService.listTokensForLineConnection(
       arguments_.lineId,
       arguments_,
     );

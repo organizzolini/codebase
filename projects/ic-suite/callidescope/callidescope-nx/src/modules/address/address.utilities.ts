@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   resolveAddressService,
   resolveOptionsService,
-} from "../plugin/plugin-context.utilities";
-import { resolveExecutorScope } from "../plugin/plugin.utilities";
+} from "../../plugin-context.utilities";
+import { resolveExecutorScope } from "../../plugin.utilities";
 
 import type { AddressExecutorOptions } from "./address.types";
 import type { ExecutorContext } from "@nx/devkit";
@@ -43,6 +43,7 @@ export async function runAddressExecutor(args: {
     addresses,
     directories: scope.directories,
     ...lookupOptions,
+    workspaceRoot: args.context.root,
     // Resolved here, against the workspace root, so the loader never has to
     // guess which directory a relative path meant.
     configurationPath: path.resolve(

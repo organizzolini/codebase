@@ -9,7 +9,7 @@ import {
 } from "@codebase/persistence/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { postgresDataSourceOptions } from "../postgresql/postgresql.utilities";
+import { postgresDataSourceOptions } from "../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
 import {
   BitmapIdentifierError,

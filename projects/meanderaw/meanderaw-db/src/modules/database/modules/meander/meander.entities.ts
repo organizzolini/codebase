@@ -4,6 +4,8 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
 
+// 🧬 Entities
+
 /**
  * One row of the `meanders` table: a single meander addressed by its Code.
  * `lattice`, `rows`, and `columns` sit beside it for filtering, and

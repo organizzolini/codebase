@@ -46,7 +46,7 @@
     // conformetry-examples: every example is read and run rather than imported,
     // so nothing in the module graph reaches one. knip names the same paths in
     // its own entry list for the same reason.
-    "projects/ic-suite/conformetry/conformetry-examples/examples/*/*.ts",
+    "projects/ic-suite/conformetry/conformetry-examples/examples/*/*/*.ts",
     // Each project's tool configurations sit in its `configuration` folder, and
     // every tool reads its own by the path it is given, never by import, so
     // nothing in the module graph reaches one. The root file writes the root glossary.
@@ -313,8 +313,8 @@
     "**/projects/ic-suite/codometer/codometer-examples/examples/compiled/**",
     "**/projects/ic-suite/codometer/codometer-examples/examples/corpus/**",
     "**/projects/ic-suite/coinagerie/coinagerie-examples/examples/**",
-    "**/projects/ic-suite/conformetry/conformetry-examples/examples/*/instances/**",
-    "**/projects/ic-suite/conformetry/conformetry-examples/examples/*/templates/**",
+    "**/projects/ic-suite/conformetry/conformetry-examples/examples/*/*/instances/**",
+    "**/projects/ic-suite/conformetry/conformetry-examples/examples/*/*/templates/**",
     "**/pnpm-lock.yaml",
     "**/src/lib/postgresql.types.ts",
     "**/routeTree.gen.ts",

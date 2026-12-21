@@ -6,6 +6,7 @@ import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type Author, textCollection } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EpigraphikDatenbankClaussSlabyLibraryService } from "./epigraphik-datenbank-clauss-slaby-library.service";
 
@@ -105,6 +106,19 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     vi.clearAllMocks();
     mkdirMock.mockResolvedValue(undefined);
     writeFileMock.mockResolvedValue(undefined);
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      EpigraphikDatenbankClaussSlabyLibraryService,
+      {
+        mocks: [],
+      },
+    );
+
+    expect(instance).toBeInstanceOf(
+      EpigraphikDatenbankClaussSlabyLibraryService,
+    );
   });
 
   it("should initialize the provider instance", () => {

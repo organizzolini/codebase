@@ -62,7 +62,9 @@ Check `mergeable` after every push and whenever `main` moves. On `CONFLICTING`:
    When `main` landed a refactor of the same projects the branch is also changing, take `main`'s tree for those projects wholesale (`git checkout FETCH_HEAD -- <project>`), then redo the branch's intent on top with the repository's own scripts; resolving hundreds of files one by one leaves a hybrid that fails every gate.
 3. `pnpm-lock.yaml`: never initialize the `projects/identity` submodule; revert its lockfile entry, then `pnpm install --frozen-lockfile`.
 4. Merges that apply cleanly can still contradict: search `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and the skills for statements about the rule the pull request changes, and align them in the same pull request.
-5. Run [validate-code](../validate-code/SKILL.md), commit, push, return to step 1.
+5. Run [validate-code](../validate-code/SKILL.md), then `git add` every file you edited while resolving, including edits made after the conflicts. The pre-commit hook checks the staged index and stashes unstaged changes, so a working-tree typecheck that passes does not prove the merge commit will; `git status --short` must show no `M` in its second column. Commit, push, return to step 1.
+
+Preview a merge without touching the worktree with `git merge-tree --write-tree --name-only HEAD origin/main`: it prints the result tree, then any conflicted paths, and exits non-zero on a conflict. GitHub can keep reporting `mergeable_state` `dirty` after that preview comes back clean, typically when `main` moved or deleted files the branch edits; treat it as a conflict, merge `origin/main`, and push.
 
 ## 3. Merge queue
 
@@ -79,7 +81,7 @@ gh stack merge <top-pr> --yes --squash   # stack: gh pr merge cannot merge one
 
 A missing required review or an unresolved thread is a **wait**, not a stop: say once on the pull request's thread what it is waiting on, arm the [Watching](#watching) wait, and enqueue on the wake that finds it cleared. An unresolved thread blocks the queue even when every check is green (`mergeable_state: blocked`); resolve threads your commits answered with the GraphQL `resolveReviewThread` mutation, since REST has no call. Never route around it, and never pass `--admin`. Stop and report only when the wait hits its bound.
 
-The queue re-runs the check workflows on a merge commit built from `main` plus the queued pull requests (`merge_group` events; minimum wait 6 minutes, response timeout 32). Watch with `gh run list --event merge_group` and `gh api repos/{owner}/{repo}/pulls/<n> --jq '[.state, .merged]'`. A queued pull request reports no `auto_merge`, so judge it by that state and the queue run, not by `auto_merge`. A pull request ejected from the queue returns to step 1 with the failing run's logs; usually `main` moved, so step 2 applies. If the failing project is one the pull request never touched, see "Red that is not yours" in step 1. Re-enqueue after the fix.
+The queue re-runs the check workflows on a merge commit built from `main` plus the queued pull requests (`merge_group` events; minimum wait 6 minutes, response timeout 32). Watch with `gh run list --event merge_group` and `gh api repos/{owner}/{repo}/pulls/<n> --jq '[.state, .merged]'`. A queued pull request reports no `auto_merge`, so judge it by that state and the queue run, not by `auto_merge`. A pull request ejected from the queue returns to step 1 with the failing run's logs; usually `main` moved, so step 2 applies. If the failing project is one the pull request never touched, see "Red that is not yours" in step 1. Re-enqueue after the fix. For a flaky cause, re-enqueue once instead of re-running the failed jobs: the pull request has already left the queue, so a re-run cannot merge it.
 
 ## 4. Deploy and release
 
@@ -105,7 +107,7 @@ Check out the merge commit (or install the published version) and run every chec
 
 - **Repro**: the scenario from the pull request's 🧪 Testing section or linked issue, which failed before and must pass now.
 - **Published artifacts**: install each new version from a scratch directory _outside_ the workspace and import or run it. A workspace install proves nothing about the tarball.
-- **Deployed environment**: when the change's scope deploys (`infrastructure/`, an application with a chart), read [infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) and confirm the rollout and the service's behavior.
+- **Deployed environment**: when the change's scope deploys (`infrastructure/`, an application with a chart), read [infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) and confirm the rollout and the service's behavior through the cluster. The public host answers a script with a Cloudflare challenge (403), which says nothing about the rollout and must not be worked around. Before blaming this release for an error the live page shows, serve the previous release against the same API and look for it there.
 - **Docs, skills, and other non-code changes**: every added or changed file exists on the merge commit with its merged content (`git fetch origin main`, then `git show origin/main:<path>`), and a skill is listed under `.agents/skills/`. With the check below, this is their evidence.
 - **Post-release `main`**: the CI run on the tip, including the release commit, is green.
 

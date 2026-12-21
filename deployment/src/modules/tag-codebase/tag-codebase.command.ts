@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-import { describeError } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import { TagCodebaseService } from "./tag-codebase.service";
 
@@ -25,6 +25,7 @@ export class TagCodebaseCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly execution: ExecutionService,
     private readonly tagCodebaseService: TagCodebaseService,
     private readonly logger: LoggerService,
   ) {
@@ -58,7 +59,7 @@ export class TagCodebaseCommand extends CommandRunner {
     try {
       process.exitCode = await this.tagCodebaseService.run(options);
     } catch (error: unknown) {
-      console.error(describeError(error));
+      console.error(this.execution.describeError(error));
       process.exitCode = 1;
     }
   }

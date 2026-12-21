@@ -1,10 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
-import { GenerationService } from "@conformetry/generation";
-import { ReportingService } from "@conformetry/output";
-import { ValidationService } from "@conformetry/validation";
+import { RunService, TemplateDiscoveryService } from "@conformetry/core";
+import { ConfigurationService } from "@conformetry/input";
+import { MissingTemplateError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -24,8 +23,8 @@ import {
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { PathsService } from "../paths/paths.service";
-import { ProjectsService } from "../projects/projects.service";
 
+import { ProjectsService } from "./modules/projects/projects.service";
 import {
   PROJECT_CONFIGURATION_FILENAME,
   TEMPLATE_HASH_SOURCE,
@@ -40,8 +39,8 @@ import type {
   RunValidationArguments,
   RunValidationResult,
 } from "./plugin.types";
-import type { Instance, TemplateDefinition } from "@conformetry/configuration";
-import type { GeneratorDefinition } from "@conformetry/generation";
+import type { Instance } from "@conformetry/core";
+import type { ConformetryGeneratorDefinition } from "@conformetry/interface";
 
 /**
  * The plugin's whole surface: infer targets, generate, validate.
@@ -59,12 +58,11 @@ export class PluginService {
     private readonly instancesService: InstancesService,
     private readonly configurationService: ConfigurationService,
     private readonly generatorService: GeneratorService,
-    private readonly generationService: GenerationService,
     private readonly optionsService: OptionsService,
     private readonly pathsService: PathsService,
     private readonly projectsService: ProjectsService,
-    private readonly reportingService: ReportingService,
-    private readonly validationService: ValidationService,
+    private readonly runService: RunService,
+    private readonly templateDiscoveryService: TemplateDiscoveryService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(PluginService.name);
@@ -137,22 +135,21 @@ export class PluginService {
         args.configurationPath,
       );
 
-    for (const generator of configuration) {
-      const templateDirectoryPath = path.resolve(
-        args.workspaceRoot,
-        generator.templatePath,
-      );
-
-      if (!existsSync(templateDirectoryPath)) {
+    try {
+      this.templateDiscoveryService.assertTemplatesExist({
+        configuration,
+        workingDirectory: args.workspaceRoot,
+      });
+    } catch (error) {
+      if (error instanceof MissingTemplateError) {
         this.logger.warn(
           "🚫 Rejected a generator with a missing template",
           undefined,
-          { generator: generator.name, templatePath: generator.templatePath },
-        );
-        throw new Error(
-          `Generator ${generator.name} names a template at ${generator.templatePath}, which does not exist.`,
+          { generator: error.generatorName, templatePath: error.templatePath },
         );
       }
+
+      throw error;
     }
   }
 
@@ -174,19 +171,11 @@ export class PluginService {
     return parsed;
   }
 
-  /**
-   * Finds a configured generator, shaped for the runtime.
-   *
-   * Hooks anchor to the same file the command line reads.
-   */
+  /** Finds a configured generator by name, or refuses naming the real ones. */
   private async resolveGeneratorDefinition(args: {
     configurationPath: string;
     generatorName: string;
-    workspaceRoot: string;
-  }): Promise<{
-    configurationDirectoryPath: string;
-    definition: GeneratorDefinition;
-  }> {
+  }): Promise<ConformetryGeneratorDefinition> {
     const configuration =
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
@@ -204,19 +193,7 @@ export class PluginService {
       );
     }
 
-    return {
-      configurationDirectoryPath: path.dirname(args.configurationPath),
-      definition: {
-        // Forwarded only when declared, as the command line does, so a
-        // generator with none reaches the runtime unchanged.
-        ...(definition.hooks === undefined ? {} : { hooks: definition.hooks }),
-        name: definition.name,
-        templateDirectoryPath: path.resolve(
-          args.workspaceRoot,
-          definition.templatePath,
-        ),
-      },
-    };
+    return definition;
   }
 
   /**
@@ -272,25 +249,6 @@ export class PluginService {
       ),
       { runtime: this.buildTemplateHashCommand(templatePaths) },
     ];
-  }
-
-  /** Reads every configured generator's template folder. */
-  private async resolveTemplates(args: {
-    configurationPath: string;
-    workspaceRoot: string;
-  }): Promise<TemplateDefinition[]> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
-      );
-
-    return configuration.map((generator) => {
-      return this.configurationService.collectTemplate({
-        name: generator.name,
-        templatePath: path.resolve(args.workspaceRoot, generator.templatePath),
-        threshold: generator.threshold,
-      });
-    });
   }
 
   // 🌎 Public Methods
@@ -406,19 +364,17 @@ export class PluginService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const { configurationDirectoryPath, definition } =
-      await this.resolveGeneratorDefinition({
-        configurationPath,
-        generatorName: args.generatorName,
-        workspaceRoot: args.workspaceRoot,
-      });
+    const definition = await this.resolveGeneratorDefinition({
+      configurationPath,
+      generatorName: args.generatorName,
+    });
     const adapters = this.adapterService.createAdapters({
       tree: args.tree,
       workspaceRoot: args.workspaceRoot,
     });
     const inputs = this.optionsService.resolveGeneratorInputs(args.options);
-    const { generatedFilePaths } = await this.generationService.runGenerator({
-      configurationDirectoryPath,
+    const { generatedFilePaths } = await this.runService.generateInstance({
+      configurationPath,
       definition,
       filesystem: adapters.filesystem,
       formatter: adapters.formatter,
@@ -430,6 +386,10 @@ export class PluginService {
         tree: args.tree,
         workspaceRoot: args.workspaceRoot,
       }),
+      optionalInputNames: this.configurationService.describeInputs(
+        definition.inputs,
+      ).optionalNames,
+      workingDirectory: args.workspaceRoot,
     });
 
     this.logger.info("✨ Generated instance files", undefined, {
@@ -461,33 +421,25 @@ export class PluginService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const result = this.validationService.validate({
+    const result = this.runService.validateInstances({
+      configuration:
+        await this.configurationService.loadConformetryConfiguration(
+          configurationPath,
+        ),
       instances: await this.instancesService.findProjectInstances({
         configurationPath,
         project: args.project,
         workspaceRoot: args.workspaceRoot,
       }),
-      ...(args.languageNames === undefined
-        ? {}
-        : { languageNames: args.languageNames }),
-      templates: await this.resolveTemplates({
-        configurationPath,
-        workspaceRoot: args.workspaceRoot,
-      }),
-      ...(args.threshold === undefined ? {} : { threshold: args.threshold }),
+      languageNames: args.languageNames,
+      threshold: args.threshold,
+      workingDirectory: args.workspaceRoot,
     });
 
-    this.logger.info("👔 Validated conformetry instances", undefined, {
-      ok: result.ok,
-    });
+    const ok = !result.failed;
 
-    return {
-      ok: result.ok,
-      report: this.reportingService.formatReport({
-        fileResults: result.fileResults,
-        scores: result.scores,
-        workingDirectory: args.workspaceRoot,
-      }),
-    };
+    this.logger.info("👔 Validated conformetry instances", undefined, { ok });
+
+    return { ok, report: result.report };
   }
 }

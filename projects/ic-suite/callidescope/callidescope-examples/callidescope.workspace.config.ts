@@ -1,4 +1,4 @@
-import type { CallidescopeConfiguration } from "@callidescope/configuration";
+import type { CallidescopeConfiguration } from "@callidescope/interface";
 
 /** Fixture trace settings. Not named `callidescope.config.ts`, or discovery reads it. */
 const callidescopeConfiguration: CallidescopeConfiguration = {

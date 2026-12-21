@@ -3,18 +3,16 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What conformetry-core is held to, measured rather than assumed.
  *
- * Zero frames and zero direct callees. A contracts leaf has no callable to
- * trace: every file here declares types, and a scoped run reports "None."
- * under both call stacks and breadth. The numbers below say one rather than
- * zero only because the schema requires a positive value, so one is the floor
- * this measurement can be written at, not a frame anybody found.
+ * Eleven callees at the widest, the highest of the three folded packages'
+ * own limits. Fourteen frames deep, in the run moved here from conformetry-cli,
+ * which allowed fifteen for the same stacks:
+ *   before: generation breadth 4, depth 8; languages 11, 13; validation 10, 13
+ *   after:  breadth 11, depth 14
  *
- * Dropping the file instead is not available: every traced project must
- * declare its own, and removing it fails the workspace run outright with
- * `ProjectConfigurationMissingError`. Which is the better outcome anyway —
- * the gate is also this package's tripwire. The first service or NestJS
- * module added here breaches it almost immediately, and a breach that names
- * the layering as the defect is worth more than silence.
+ * Measured by a run scoped to this project and its dependency closure, and set
+ * **at** what it measured rather than above it: a stack or a callable at either
+ * limit passes, so this gate is green the day it arrives and each number is a
+ * starting point to ratchet down from rather than a target to grow into.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override
@@ -22,7 +20,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 1,
-    maximumCallableDepth: 1,
+    maximumCallableBreadth: 8,
+    maximumCallableDepth: 14,
   },
 };

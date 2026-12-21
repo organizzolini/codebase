@@ -15,7 +15,9 @@ import {
   DATABASE_ENTITIES,
   GenerationService,
   Grammar,
+  GrammarModule,
   GrammarService,
+  SubjectModule,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import {
@@ -27,7 +29,10 @@ import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
+  distinctnessVerdictSchema,
+  facetAssignmentSchema,
   generatedAffirmationsSchema,
+  rewrittenAffirmationSchema,
   validationResultSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
@@ -36,11 +41,16 @@ import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
 import { ThreadsService } from "../threads/threads.service";
 
-import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
+import { AFFIRMATIONS_PER_GRAMMAR } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
+import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
+import { DistinctnessService } from "./modules/distinctness/distinctness.service";
+import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
+import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
+import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
+import { RetryDelayService } from "./modules/retry-delay/retry-delay.service";
 
 import type { ResearchSource } from "../research/research.types";
-import type { RetryDelay } from "./affirmation-graph.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -64,6 +74,17 @@ const VALIDATION_USAGE = {
   outputTokens: 20,
   totalTokens: 220,
 };
+const PLANNING_USAGE = {
+  inputTokens: 500,
+  outputTokens: 90,
+  totalTokens: 590,
+};
+/** The facet writer's answer: enough that two grammars share none. */
+const PLANNED_FACETS = Array.from({ length: 6 }, (_, index) => ({
+  imagery: `imagery ${index}`,
+  lesson: `lesson ${index}`,
+  name: `facet ${index}`,
+}));
 
 const SOURCES: ResearchSource[] = [
   {
@@ -85,7 +106,7 @@ let history: ThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: AffirmationGraphService;
-const retryDelay = vi.fn<RetryDelay>();
+const retryDelay = vi.fn<RetryDelayService["wait"]>();
 let headSubject: SubjectReference;
 let grammarIds: string[];
 
@@ -96,6 +117,84 @@ function answer(
   for (const result of results) {
     inference.generateStructured.mockResolvedValueOnce(result);
   }
+}
+
+/** Answers every call by the schema it asks for: the model's texts for generation, a pass for each validator. */
+function answerEveryGrammar(
+  textsFor: (messages: unknown) => string[] = () => [
+    "I begin anew",
+    "I am steady",
+    "I am whole",
+  ],
+): void {
+  inference.generateStructured.mockImplementation(
+    async (_tier, schema, messages) => {
+      await Promise.resolve();
+
+      if (schema === rewrittenAffirmationSchema) {
+        return rewritten();
+      }
+
+      if (schema === distinctnessVerdictSchema) {
+        return judgesNothing();
+      }
+
+      return schema === generatedAffirmationsSchema
+        ? written(...textsFor(messages))
+        : verdict(true);
+    },
+  );
+}
+
+/** Queues the first two structured calls of a thread: the facet writer, then the facet matcher, which leaves every pick to the repair. */
+function answerFacets(): void {
+  inference.generateStructured
+    .mockResolvedValueOnce({
+      output: { facets: PLANNED_FACETS },
+      usage: PLANNING_USAGE,
+    })
+    .mockResolvedValueOnce({
+      output: { assignments: [] },
+      usage: PLANNING_USAGE,
+    });
+}
+
+/**
+ * Makes the grammar with the given note write `FAIL` texts, which both
+ * validators reject; every other grammar passes.
+ */
+function answerWithFailingGrammar(
+  failingNote: string,
+  failingTexts: (attempt: number) => string[],
+): void {
+  let failingAttempts = 0;
+
+  inference.generateStructured.mockImplementation(
+    async (_tier, schema, messages) => {
+      await Promise.resolve();
+      const text = JSON.stringify(messages);
+
+      if (schema === rewrittenAffirmationSchema) {
+        return rewritten();
+      }
+
+      if (schema === distinctnessVerdictSchema) {
+        return judgesNothing();
+      }
+
+      if (schema !== generatedAffirmationsSchema) {
+        return verdict(!text.includes("FAIL"), "Not about the head");
+      }
+
+      if (text.includes(failingNote)) {
+        failingAttempts += 1;
+
+        return written(...failingTexts(failingAttempts));
+      }
+
+      return written("I begin anew", "I am steady", "I am whole");
+    },
+  );
 }
 
 /** The reasons the model calls are told apart by, counted. */
@@ -110,6 +209,17 @@ async function callCounts(threadId: string): Promise<Record<string, number>> {
   }
 
   return counts;
+}
+
+/** The distinctness judge's answer when no affirmations clash; it costs nothing, so token totals stay the generation's. */
+function judgesNothing(): {
+  output: { groups: never[] };
+  usage: { inputTokens: number; outputTokens: number; totalTokens: number };
+} {
+  return {
+    output: { groups: [] },
+    usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+  };
 }
 
 /** `count` passing verdicts, the answer to `count` validator calls. */
@@ -132,20 +242,99 @@ async function storedAffirmations(
   );
 }
 
+/** Each stored affirmation's grammar, rank and text in one thread. */
+async function storedByGrammar(
+  threadId: string,
+): Promise<readonly { grammarId: string; rank: number; text: string }[]> {
+  return database.dataSource.query(
+    `SELECT grammar_id AS "grammarId", rank::int, text FROM affirmancy.affirmations WHERE thread_id = $1 ORDER BY grammar_id, rank`,
+    [threadId],
+  );
+}
+
 /** What a validator answers. */
 function verdict(
   valid: boolean,
-  reason?: string,
+  reason = "It fits",
 ): {
-  output: { reason?: string | undefined; valid: boolean };
+  output: { reason: string; valid: boolean };
   usage: typeof VALIDATION_USAGE;
 } {
   return { output: { reason, valid }, usage: VALIDATION_USAGE };
 }
 
-/** The waits between attempts, in the order they were asked for. */
-function waitedMilliseconds(): number[] {
-  return retryDelay.mock.calls.map(([milliseconds]) => milliseconds);
+/** The number of failed attempts at each wait between attempts, in the order they were asked for. */
+function waitedAfterAttempts(): number[] {
+  return retryDelay.mock.calls.map(([failedAttempts]) => failedAttempts);
+}
+
+let rewriteNumber = 0;
+const REWRITTEN_PREFIX = "I rest in calm";
+
+interface SlotAnswers {
+  /** Whether both validators reject the rewritten texts, which carry the `rewrittenPrefix`. */
+  readonly rejectRewrites?: boolean;
+  /** What the rewrite model answers, once per rewrite attempt. */
+  readonly rewrite?: () =>
+    | Promise<ReturnType<typeof rewritten>>
+    | ReturnType<typeof rewritten>;
+}
+
+/**
+ * Answers generation by affirmation slot; validators reject only rewrites.
+ */
+function answerWithSlots(
+  textOfSlot: (slot: number) => string,
+  { rejectRewrites = false, rewrite = () => rewritten() }: SlotAnswers = {},
+): void {
+  let nextSlot = 0;
+
+  inference.generateStructured.mockImplementation(
+    async (_tier, schema, messages) => {
+      await Promise.resolve();
+
+      if (schema === rewrittenAffirmationSchema) {
+        return rewrite();
+      }
+
+      if (schema === distinctnessVerdictSchema) {
+        return judgesNothing();
+      }
+
+      if (schema === generatedAffirmationsSchema) {
+        const first = nextSlot;
+
+        nextSlot += AFFIRMATIONS_PER_GRAMMAR;
+
+        return written(
+          textOfSlot(first),
+          textOfSlot(first + 1),
+          textOfSlot(first + 2),
+        );
+      }
+
+      const rejected =
+        rejectRewrites && JSON.stringify(messages).includes(REWRITTEN_PREFIX);
+
+      return verdict(!rejected, rejected ? "Not about the head" : undefined);
+    },
+  );
+}
+
+/** What the rewrite answers: a text no other affirmation has, so a rewritten affirmation clashes with nothing. */
+function rewritten(): {
+  output: { affirmation: string; facetName: string };
+  usage: typeof GENERATION_USAGE;
+} {
+  rewriteNumber += 1;
+
+  return {
+    output: {
+      affirmation: `${REWRITTEN_PREFIX} ${rewriteNumber}`,
+      facetName: "unlisted facet",
+    },
+    usage: GENERATION_USAGE,
+  };
 }
 
 /** What the creative model answers: the affirmations it wrote. */
@@ -165,24 +354,26 @@ describe(AffirmationGraphService, () => {
       imports: [
         LoggerModule,
         CheckpointerModule.forRoot({ project: "affirmancy" }),
+        GrammarModule,
+        SubjectModule,
         ThreadModule.forRoot({ project: "affirmancy" }),
       ],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
       providers: [
         AffirmationGraphService,
+        CandidateReviewService,
+        DistinctnessService,
+        FacetAssignmentService,
+        FacetTurnService,
         GenerationService,
-        GrammarService,
+        GrammarBranchService,
         PromptService,
         ResearchGraphService,
         ThreadsService,
-        SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
-        {
-          provide: AFFIRMATION_RETRY_DELAY,
-          useValue: retryDelay,
-        },
+        { provide: RetryDelayService, useValue: { wait: retryDelay } },
       ],
     });
     service = database.module.get(AffirmationGraphService);
@@ -211,6 +402,16 @@ describe(AffirmationGraphService, () => {
     retryDelay.mockResolvedValue(undefined);
     inference.generate.mockReset();
     inference.generateStructured.mockReset();
+    // The judge runs last, after every queued answer is used, so it gets this default.
+    inference.generateStructured.mockImplementation(async (_tier, schema) => {
+      await Promise.resolve();
+
+      if (schema !== distinctnessVerdictSchema) {
+        throw new Error("no answer was queued for this call");
+      }
+
+      return judgesNothing();
+    });
     research.gatherSources.mockReset();
     research.renderSources.mockReset();
     research.requireSearxng.mockReset();
@@ -227,6 +428,7 @@ describe(AffirmationGraphService, () => {
         output: "the document analysis",
         usage: ANALYSIS_USAGE,
       });
+    answerFacets();
   });
 
   afterAll(async (): Promise<void> => {
@@ -257,11 +459,11 @@ describe(AffirmationGraphService, () => {
       ]);
       expect(result.validationFailures).toStrictEqual([]);
       expect(result.tokenUsage).toStrictEqual({
-        inputTokens: 3 * 1200 + 800 + 6 * 200,
-        outputTokens: 3 * 340 + 120 + 6 * 20,
-        totalTokens: 3 * 1540 + 920 + 6 * 220,
+        inputTokens: 3 * 1200 + 800 + 6 * 200 + 2 * 500,
+        outputTokens: 3 * 340 + 120 + 6 * 20 + 2 * 90,
+        totalTokens: 3 * 1540 + 920 + 6 * 220 + 2 * 590,
       });
-      expect(waitedMilliseconds()).toStrictEqual([]);
+      expect(waitedAfterAttempts()).toStrictEqual([]);
 
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
         { rank: 1, text: "I begin anew" },
@@ -297,10 +499,13 @@ describe(AffirmationGraphService, () => {
       await expect(callCounts(result.threadId)).resolves.toStrictEqual({
         analyze_document: 1,
         analyze_sources: 1,
+        assign_facets: 1,
+        check_distinctness: 1,
         generate_affirmations: 1,
         generate_document: 1,
         validate_grammar: 3,
         validate_subject: 3,
+        write_facets: 1,
       });
     });
 
@@ -319,7 +524,12 @@ describe(AffirmationGraphService, () => {
       const prompts = database.module.get(PromptService);
       const subject = { name: "Head", typeName: "Color" };
 
-      expect(inference.generate.mock.calls).toStrictEqual([
+      expect(
+        inference.generate.mock.calls.map(([tier, messages]) => [
+          tier,
+          messages,
+        ]),
+      ).toStrictEqual([
         [
           "analytical",
           prompts.affirmationsAnalyzeSources({
@@ -348,21 +558,25 @@ describe(AffirmationGraphService, () => {
           schema,
         ]),
       ).toStrictEqual([
+        // The facet schema is built per run, with the minimum for its grammars.
+        ["analytical", expect.any(Object)],
+        ["analytical", facetAssignmentSchema],
         ["creative", generatedAffirmationsSchema],
         ...Array.from({ length: 6 }, () => [
           "validator",
           validationResultSchema,
         ]),
+        ["analytical", distinctnessVerdictSchema],
       ]);
 
       const generationInput = (
-        inference.generateStructured.mock.calls[0] ?? []
+        inference.generateStructured.mock.calls[2] ?? []
       )[2];
       const grammarInput = (
-        inference.generateStructured.mock.calls[1] ?? []
+        inference.generateStructured.mock.calls[3] ?? []
       )[2];
       const subjectInput = (
-        inference.generateStructured.mock.calls[2] ?? []
+        inference.generateStructured.mock.calls[4] ?? []
       )[2];
 
       expect(JSON.stringify(generationInput)).toContain(
@@ -384,8 +598,8 @@ describe(AffirmationGraphService, () => {
         verdict(true),
         verdict(true),
         verdict(true),
-        // The second attempt is asked for one more, and writes three: only
-        // the first is used, so the other two are never stored or checked.
+        // The second attempt is asked for the one failed facet, and writes
+        // three: only the first is used, so the other two are never stored or checked.
         written("I am steady", "I am whole", "I am free"),
         verdict(true),
         verdict(true),
@@ -408,12 +622,12 @@ describe(AffirmationGraphService, () => {
       expect(result.validationFailures[0]).toMatch(
         /^\[.+\] 'I was strong': The verb is in the past tense$/,
       );
-      expect(waitedMilliseconds()).toStrictEqual([1000]);
+      expect(waitedAfterAttempts()).toStrictEqual([1]);
 
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
         { rank: 1, text: "I am strong" },
-        { rank: 2, text: "I am calm" },
-        { rank: 3, text: "I am steady" },
+        { rank: 2, text: "I am steady" },
+        { rank: 3, text: "I am calm" },
       ]);
 
       const view = await history.viewThread(result.threadId);
@@ -423,7 +637,7 @@ describe(AffirmationGraphService, () => {
       expect(reviews[1]).toMatchObject({
         grammar: { reason: "The verb is in the past tense", valid: false },
         passed: false,
-        subject: { reason: null, valid: true },
+        subject: { reason: "It fits", valid: true },
         text: "I was strong",
       });
       await expect(callCounts(result.threadId)).resolves.toMatchObject({
@@ -451,14 +665,14 @@ describe(AffirmationGraphService, () => {
       const view = await history.viewThread(result.threadId);
 
       expect(view.grammars[0]?.reviews[0]).toMatchObject({
-        grammar: { reason: null, valid: true },
+        grammar: { reason: "It fits", valid: true },
         passed: false,
         subject: { reason: "It names the heart", valid: false },
       });
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
-        { rank: 1, text: "I am the face" },
-        { rank: 2, text: "I am the brow" },
-        { rank: 3, text: "I am the crown" },
+        { rank: 1, text: "I am the crown" },
+        { rank: 2, text: "I am the face" },
+        { rank: 3, text: "I am the brow" },
       ]);
     });
 
@@ -484,7 +698,7 @@ describe(AffirmationGraphService, () => {
       expect(result.validationFailures[0]).toMatch(
         /^\[.+\] no affirmations were written$/,
       );
-      expect(waitedMilliseconds()).toStrictEqual([1000]);
+      expect(waitedAfterAttempts()).toStrictEqual([1]);
     });
 
     it("retries for the shortfall when the model writes fewer than are wanted", async () => {
@@ -570,10 +784,9 @@ describe(AffirmationGraphService, () => {
         },
       ]);
       expect(result.validationFailures).toHaveLength(18);
-      expect(waitedMilliseconds()).toStrictEqual([
-        1000, 2000, 4000, 8000, 10_000,
-      ]);
-      expect(inference.generateStructured).toHaveBeenCalledTimes(42);
+      expect(waitedAfterAttempts()).toStrictEqual([1, 2, 3, 4, 5]);
+      // No affirmation was stored, so the distinctness judge is skipped.
+      expect(inference.generateStructured).toHaveBeenCalledTimes(44);
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual(
         [],
       );
@@ -613,29 +826,143 @@ describe(AffirmationGraphService, () => {
       ]);
     });
 
-    it("runs every grammar, one after the other, when none is chosen", async () => {
+    it("writes every grammar and stores three affirmations each", async () => {
       expect.hasAssertions();
 
-      for (const grammarId of grammarIds) {
-        answer(
-          written(`I am ${grammarId}`, "I am steady", "I am whole"),
-          ...passes(6),
-        );
-      }
+      answerEveryGrammar();
+      const chosen = grammarIds.slice(0, 10);
 
-      const result = await service.run(headSubject);
+      const result = await service.run(headSubject, { grammarIds: chosen });
 
       expect(result.outcomes.map(({ grammarId }) => grammarId)).toStrictEqual(
-        grammarIds,
+        chosen,
       );
       expect(
         result.outcomes.every(
-          ({ attempts, exhausted }) => attempts === 1 && !exhausted,
+          ({ attempts, exhausted, keptCount }) =>
+            attempts === 1 && !exhausted && keptCount === 3,
         ),
       ).toBe(true);
-      await expect(storedAffirmations(result.threadId)).resolves.toHaveLength(
-        grammarIds.length * 3,
+
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(stored).toHaveLength(chosen.length * 3);
+
+      for (const grammarId of chosen) {
+        expect(
+          stored
+            .filter((affirmation) => affirmation.grammarId === grammarId)
+            .map(({ rank }) => rank),
+        ).toStrictEqual([1, 2, 3]);
+      }
+    });
+
+    it("never has more than the maximum concurrency in flight, and runs more than one at a time", async () => {
+      expect.hasAssertions();
+
+      let concurrent = 0;
+      let peakConcurrent = 0;
+
+      inference.generateStructured.mockImplementation(async (_tier, schema) => {
+        concurrent += 1;
+        peakConcurrent = Math.max(peakConcurrent, concurrent);
+        // Yield so the other branches can start before this call returns.
+        await new Promise((resolve) => {
+          setImmediate(resolve);
+        });
+        concurrent -= 1;
+
+        if (schema === rewrittenAffirmationSchema) {
+          return rewritten();
+        }
+
+        if (schema === distinctnessVerdictSchema) {
+          return judgesNothing();
+        }
+
+        return schema === generatedAffirmationsSchema
+          ? written("I begin anew", "I am steady", "I am whole")
+          : verdict(true);
+      });
+
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 10),
+      });
+
+      expect(result.outcomes).toHaveLength(10);
+      expect(peakConcurrent).toBeLessThanOrEqual(4);
+      expect(peakConcurrent).toBeGreaterThan(1);
+    });
+
+    it("outcomes follow grammar order even when later grammars finish first", async () => {
+      expect.hasAssertions();
+
+      const first = await database
+        .repository(Grammar)
+        .findOneByOrFail({ id: grammarIds[0] ?? "" });
+
+      // The first grammar always fails, so it spends six attempts and finishes
+      // after the grammars that pass on their first attempt.
+      answerWithFailingGrammar(first.note, (attempt) =>
+        attempt === 1
+          ? ["I am first", "FAIL one", "FAIL two"]
+          : [`FAIL ${attempt} a`, `FAIL ${attempt} b`],
       );
+
+      const chosen = grammarIds.slice(0, 4);
+      const result = await service.run(headSubject, { grammarIds: chosen });
+
+      expect(result.outcomes.map(({ grammarId }) => grammarId)).toStrictEqual(
+        chosen,
+      );
+      expect(result.outcomes[0]).toMatchObject({
+        attempts: 6,
+        exhausted: true,
+      });
+      expect(result.outcomes.slice(1)).toStrictEqual(
+        chosen.slice(1).map((grammarId) => ({
+          attempts: 1,
+          exhausted: false,
+          grammarId,
+          keptCount: 3,
+          rejectedCount: 0,
+        })),
+      );
+    });
+
+    it("a grammar that exhausts its attempts stores fewer affirmations and does not stop the others", async () => {
+      expect.hasAssertions();
+
+      const first = await database
+        .repository(Grammar)
+        .findOneByOrFail({ id: grammarIds[0] ?? "" });
+
+      answerWithFailingGrammar(first.note, (attempt) =>
+        attempt === 1
+          ? ["I am first", "FAIL one", "FAIL two"]
+          : [`FAIL ${attempt} a`, `FAIL ${attempt} b`],
+      );
+
+      const chosen = grammarIds.slice(0, 3);
+      const result = await service.run(headSubject, { grammarIds: chosen });
+
+      expect(result.outcomes[0]).toMatchObject({
+        attempts: 6,
+        exhausted: true,
+        keptCount: 1,
+      });
+
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(
+        stored.filter(({ grammarId }) => grammarId === chosen[0]),
+      ).toStrictEqual([{ grammarId: chosen[0], rank: 1, text: "I am first" }]);
+      expect(
+        stored.filter(({ grammarId }) => grammarId === chosen[1]),
+      ).toHaveLength(3);
+      expect(
+        stored.filter(({ grammarId }) => grammarId === chosen[2]),
+      ).toHaveLength(3);
     });
 
     it("saves no thread when no grammar is chosen", async () => {
@@ -666,25 +993,68 @@ describe(AffirmationGraphService, () => {
     it("keeps the affirmations of finished grammars when a later one fails", async () => {
       expect.hasAssertions();
 
-      answer(
-        written("I begin anew", "I am steady", "I am whole"),
-        ...passes(6),
-      );
-      inference.generateStructured.mockRejectedValueOnce(
-        new Error("model unavailable"),
+      const second = await database
+        .repository(Grammar)
+        .findOneByOrFail({ id: grammarIds[1] ?? "" });
+      const generation = database.module.get(GenerationService);
+      const originalAdd = generation.addAffirmations.bind(generation);
+      let resolveStored: () => void = () => undefined;
+      const firstStored = new Promise<void>((resolve) => {
+        resolveStored = resolve;
+      });
+      const spy = vi
+        .spyOn(generation, "addAffirmations")
+        .mockImplementation(async (subject, threadId, input) => {
+          const ids = await originalAdd(subject, threadId, input);
+
+          if (input.grammarId === grammarIds[0]) {
+            resolveStored();
+          }
+
+          return ids;
+        });
+
+      answerEveryGrammar();
+      // The second grammar fails only after the first has stored its affirmations.
+      inference.generateStructured.mockImplementation(
+        async (_tier, schema, messages) => {
+          if (
+            schema === generatedAffirmationsSchema &&
+            JSON.stringify(messages).includes(second.note)
+          ) {
+            await firstStored;
+            throw new Error("model unavailable");
+          }
+
+          if (schema === rewrittenAffirmationSchema) {
+            return rewritten();
+          }
+
+          if (schema === distinctnessVerdictSchema) {
+            return judgesNothing();
+          }
+
+          return schema === generatedAffirmationsSchema
+            ? written("I begin anew", "I am steady", "I am whole")
+            : verdict(true);
+        },
       );
 
-      await expect(
-        service.run(headSubject, {
-          grammarIds: grammarIds.slice(0, 2),
-        }),
-      ).rejects.toThrow("model unavailable");
+      try {
+        await expect(
+          service.run(headSubject, {
+            grammarIds: grammarIds.slice(0, 2),
+          }),
+        ).rejects.toThrow("model unavailable");
+      } finally {
+        spy.mockRestore();
+      }
 
       const [failed] = await history.listThreads({ limit: 1 });
 
       expect(failed).toMatchObject({ kind: "affirmations", status: "failed" });
       await expect(
-        storedAffirmations(failed?.threadId ?? ""),
+        storedByGrammar(failed?.threadId ?? ""),
       ).resolves.toHaveLength(3);
     });
 
@@ -775,6 +1145,7 @@ describe(AffirmationGraphService, () => {
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE })
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE })
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE });
+      answerFacets();
       answer(
         written("I begin again", "I am steady", "I am whole"),
         ...passes(6),
@@ -791,6 +1162,201 @@ describe(AffirmationGraphService, () => {
         { rank: 2 },
         { rank: 3 },
       ]);
+    });
+  });
+
+  describe("rewriting clashes", () => {
+    /** Slot 3 repeats slot 0's text. */
+    const duplicateAtSlotThree = (slot: number): string =>
+      `I welcome code${slot === 3 ? 0 : slot}`;
+
+    it("rewriteClashes updates every non-keeper and leaves the keeper alone", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+      const updateText = vi.spyOn(
+        database.module.get(GenerationService),
+        "updateText",
+      );
+
+      const result = await service.run(headSubject);
+      const stored = await storedAffirmations(result.threadId);
+      const rewrittenCalls = updateText.mock.calls;
+
+      updateText.mockRestore();
+
+      expect(rewrittenCalls).toHaveLength(1);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(1);
+      expect(stored.map(({ text }) => text)).toContain(rewrittenCalls[0]?.[1]);
+    });
+
+    it("a thread with two identical affirmations ends with 48 rows, the duplicate replaced, ranks unchanged", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+      const updateText = vi.spyOn(
+        database.module.get(GenerationService),
+        "updateText",
+      );
+
+      const result = await service.run(headSubject);
+      const stored = await storedByGrammar(result.threadId);
+      const updatedIds = updateText.mock.calls.map(([id]) => id);
+
+      updateText.mockRestore();
+
+      expect(stored).toHaveLength(48);
+      expect(new Set(stored.map(({ text }) => text)).size).toBe(48);
+
+      for (const grammarId of grammarIds) {
+        expect(
+          stored
+            .filter((affirmation) => affirmation.grammarId === grammarId)
+            .map(({ rank }) => rank),
+        ).toStrictEqual([1, 2, 3]);
+      }
+
+      expect(updatedIds).toHaveLength(1);
+
+      const rows: { id: string }[] = await database.dataSource.query(
+        `SELECT id FROM affirmancy.affirmations WHERE thread_id = $1`,
+        [result.threadId],
+      );
+
+      expect(rows).toHaveLength(48);
+      expect(rows.map(({ id }) => id)).toContain(updatedIds[0]);
+    });
+
+    it("stops early when a round finds no clash after the rewrites", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+
+      const result = await service.run(headSubject);
+      const counts = await callCounts(result.threadId);
+
+      expect(counts["check_distinctness"]).toBe(2);
+      expect(counts["rewrite_affirmation"]).toBe(1);
+    });
+
+    it("stops after three rounds with groups left and keeps all affirmations", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree, {
+        rewrite: () => ({
+          output: { affirmation: "I welcome code0", facetName: "Unlisted" },
+          usage: GENERATION_USAGE,
+        }),
+      });
+
+      const result = await service.run(headSubject);
+      const counts = await callCounts(result.threadId);
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(counts["check_distinctness"]).toBe(4);
+      expect(counts["rewrite_affirmation"]).toBe(3);
+      expect(stored).toHaveLength(48);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(2);
+      expect(result.distinctness.knownRepeats).toContainEqual({
+        texts: ["I welcome code0", "I welcome code0"],
+      });
+    });
+
+    it("hands the run's abort signal to every model call, rewrites included", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+
+      await service.run(headSubject);
+
+      const signals = [
+        ...inference.generate.mock.calls.map((call) => call[2]),
+        ...inference.generateStructured.mock.calls.map(
+          (call) => call[2].signal,
+        ),
+      ];
+
+      expect(signals.length).toBeGreaterThan(100);
+      expect(signals.every((signal) => signal instanceof AbortSignal)).toBe(
+        true,
+      );
+    });
+
+    it("keeps the original text when every attempt fails validation", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree, { rejectRewrites: true });
+      const updateText = vi.spyOn(
+        database.module.get(GenerationService),
+        "updateText",
+      );
+
+      const result = await service.run(headSubject);
+      const stored = await storedByGrammar(result.threadId);
+      const updateCount = updateText.mock.calls.length;
+
+      updateText.mockRestore();
+
+      expect(updateCount).toBe(0);
+      expect(stored).toHaveLength(48);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(2);
+    });
+
+    it("keeps the affirmation and finishes the run when its rewrite call fails", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree, {
+        rewrite: () => {
+          throw new Error("the model timed out");
+        },
+      });
+
+      const result = await service.run(headSubject);
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(stored).toHaveLength(48);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(2);
+      expect(result.validationFailures).toStrictEqual(
+        expect.arrayContaining([
+          expect.stringContaining("the model timed out"),
+        ]),
+      );
+      expect(result.distinctness.knownRepeats).toHaveLength(1);
+    });
+
+    it("never has more than the maximum concurrency in flight across rewrites", async () => {
+      expect.hasAssertions();
+
+      let inFlight = 0;
+      let peakInFlight = 0;
+
+      answerWithSlots((slot) => `I welcome code${Math.floor(slot / 2)}`, {
+        rewrite: async () => {
+          inFlight += 1;
+          peakInFlight = Math.max(peakInFlight, inFlight);
+          await new Promise((resolve) => {
+            setImmediate(resolve);
+          });
+          inFlight -= 1;
+
+          return rewritten();
+        },
+      });
+
+      const result = await service.run(headSubject);
+      const counts = await callCounts(result.threadId);
+
+      expect(counts["rewrite_affirmation"]).toBe(24);
+      expect(peakInFlight).toBeLessThanOrEqual(4);
+      expect(peakInFlight).toBeGreaterThan(1);
     });
   });
 });

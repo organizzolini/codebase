@@ -4,6 +4,6 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **modifier**: Composable transform in meanderaw's motif library that adjusts how a Greek meander motif is drawn.
+- **modifier**: A keyword such as `static` that a codometer statistic lists under `symbols.modifiers` to count only declarations carrying it.
 
 <!-- coinagerie:end -->

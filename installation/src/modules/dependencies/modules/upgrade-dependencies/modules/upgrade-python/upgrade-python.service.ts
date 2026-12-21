@@ -2,11 +2,7 @@ import fs from "node:fs";
 
 import { Injectable } from "@nestjs/common";
 
-import {
-  ExecutionService,
-  stderrOf,
-  SupervisorService,
-} from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 
 import {
   INSTALL_COMMAND,
@@ -64,7 +60,7 @@ export class UpgradePythonService {
 
     if (install.status !== 0 || !VERSION_PATTERN.test(version)) {
       throw new Error(
-        `uv did not report a Python version: ${stderrOf(install)}${stderrOf(probe)}${version}`.trim(),
+        `uv did not report a Python version: ${this.execution.stderrOf(install)}${this.execution.stderrOf(probe)}${version}`.trim(),
       );
     }
 
@@ -99,7 +95,7 @@ export class UpgradePythonService {
 
     if (locked.status !== 0) {
       throw new Error(
-        `Python ${latest} does not lock and sync: ${stderrOf(locked)}`,
+        `Python ${latest} does not lock and sync: ${this.execution.stderrOf(locked)}`,
       );
     }
 

@@ -9,22 +9,23 @@ actions set them, print what they decide, and set the exit code. Anything that
 runs a child process goes through `ExecutionService` from
 `@codebase/processes`, so a test replaces one class with its fake.
 
-| Command            | Module                                        | Called from                                                               |
-| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------- |
-| `version-packages` | `src/modules/version-packages`                | 🏷️ Version Packages in Continuous Deployment                              |
-| `push-images`      | `src/modules/push-images`                     | 🐳 Push Images in Continuous Deployment, before 🔏 Attest Images          |
-| `tag-codebase`     | `src/modules/tag-codebase`                    | 🔖 Tag Codebase in Continuous Deployment                                  |
-| `tag-packages`     | `src/modules/tag-packages`                    | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first    |
-| `publish-packages` | `src/modules/publish-packages`                | 📦 Publish Packages in Continuous Deployment                              |
-| `link-packages`    | `src/modules/link-packages`                   | 🔗 Link Packages in Continuous Deployment                                 |
-| `helm-lint`        | `src/modules/helm-lint`                       | The `helm-lint` target of this project                                    |
-| `helm-render`      | `src/modules/helm-render`                     | The `helm-render` target of this project, with `--directory`              |
+| Command            | Module                                               | Called from                                                            |
+| ------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| `version-packages` | `src/modules/version-packages`                       | 🏷️ Version Packages in Continuous Deployment                           |
+| `push-images`      | `src/modules/push-images`                            | 🐳 Push Images in Continuous Deployment, before 🔏 Attest Images       |
+| `tag-codebase`     | `src/modules/tag-codebase`                           | 🔖 Tag Codebase in Continuous Deployment                               |
+| `tag-packages`     | `src/modules/tag-packages`                           | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first |
+| `publish-packages` | `src/modules/release-group/modules/publish-packages` | 📦 Publish Packages in Continuous Deployment                           |
+| `link-packages`    | `src/modules/release-group/modules/link-packages`    | 🔗 Link Packages in Continuous Deployment                              |
+| `helm-lint`        | `src/modules/helm-releases/modules/helm-lint`        | The `helm-lint` target of this project                                 |
+| `helm-render`      | `src/modules/helm-releases/modules/helm-render`      | The `helm-render` target of this project, with `--directory`           |
 
 `src/modules/helm-releases` holds the discovery of every Helm release that both helm commands share, and
 Child processes run through `@codebase/processes`: `execute` captures the output,
 `executeAsync` does so without blocking, `output: "inherit"` streams it, and
-`output: { file }` writes it to a file byte for byte. `src/deployment.utilities.ts`
-`stderrOf` keeps the reason a command never ran in the message a caller prints.
+`output: { file }` writes it to a file byte for byte. `ExecutionService.stderrOf`
+keeps the reason a command never ran in the message a caller prints, and its
+`describeError` and `requireVariable` word what a step threw and what it needs set.
 `src/modules/version-packages/modules/image-build-files` patch-bumps the images whose shared build files changed, which Nx cannot see, at the end of `version-packages`. `src/modules/release-group` reads the Nx release
 group and runs registry calls six at a time; `src/modules/main-tip` notices when
 `main` moved during a release run and sets `RELEASE_SUPERSEDED`, which every

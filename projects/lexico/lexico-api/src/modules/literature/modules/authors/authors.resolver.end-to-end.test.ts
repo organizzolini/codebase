@@ -11,7 +11,7 @@ import {
   nodesOf,
   walkBackward,
   walkForward,
-} from "../../../../../testing/relay-connection-walk";
+} from "../../../../../testing/literature/relay-connection-walk";
 
 /** An author as the queries below select one. */
 interface AuthorNode {

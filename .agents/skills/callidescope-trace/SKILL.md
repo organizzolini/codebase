@@ -26,19 +26,19 @@ is refused before tracing.
 
 ## Which file to open
 
-| Situation                                                                         | Open                                                                                   |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Reading a stack, a project's verdict, a React result, or a committed block        | [references/reading-results.md](references/reading-results.md)                         |
-| Why a scoped run shows other packages' frames, or what calls the graph follows    | [references/scope-and-graph.md](references/scope-and-graph.md)                         |
-| A run exited non-zero: which failure is it?                                       | [references/failures.md](references/failures.md)                                       |
-| A depth, breadth, or React limit exceeded, or a gate that read nothing            | [references/gate-failures.md](references/gate-failures.md)                             |
-| A report reads stale                                                              | [references/stale-reports.md](references/stale-reports.md)                             |
-| A rejected command line or configuration, an unreadable project, nothing traced   | [references/rejected-runs.md](references/rejected-runs.md)                             |
-| Flags, `--check`, `--write`, `--directories`, or a slow run                       | [references/flags-and-checks.md](references/flags-and-checks.md)                       |
-| Setting a limit, or the workspace file's keys                                     | [references/workspace-file-and-limits.md](references/workspace-file-and-limits.md)     |
-| Entry points, exclusions, or a run that measures nothing or judges the wrong code | [references/entry-points-and-exclusions.md](references/entry-points-and-exclusions.md) |
-| Where reports are written                                                         | [references/outputs.md](references/outputs.md)                                         |
-| A project's own configuration file                                                | [references/per-project.md](references/per-project.md)                                 |
+| Situation                                                                         | Open                                                                                                               |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Reading a stack, a project's verdict, a React result, or a committed block        | [references/results/reading-results.md](references/results/reading-results.md)                                     |
+| Why a scoped run shows other packages' frames, or what calls the graph follows    | [references/results/scope-and-graph.md](references/results/scope-and-graph.md)                                     |
+| A run exited non-zero: which failure is it?                                       | [references/failures.md](references/failures.md)                                                                   |
+| A depth, breadth, or React limit exceeded, or a gate that read nothing            | [references/failure-modes/gate-failures.md](references/failure-modes/gate-failures.md)                             |
+| A report reads stale                                                              | [references/failure-modes/stale-reports.md](references/failure-modes/stale-reports.md)                             |
+| A rejected command line or configuration, an unreadable project, nothing traced   | [references/failure-modes/rejected-runs.md](references/failure-modes/rejected-runs.md)                             |
+| Flags, `--check`, `--write`, `--directories`, or a slow run                       | [references/configuration/flags-and-checks.md](references/configuration/flags-and-checks.md)                       |
+| Setting a limit, or the workspace file's keys                                     | [references/configuration/workspace-file-and-limits.md](references/configuration/workspace-file-and-limits.md)     |
+| Entry points, exclusions, or a run that measures nothing or judges the wrong code | [references/configuration/entry-points-and-exclusions.md](references/configuration/entry-points-and-exclusions.md) |
+| Where reports are written                                                         | [references/results/outputs.md](references/results/outputs.md)                                                     |
+| A project's own configuration file                                                | [references/configuration/per-project.md](references/configuration/per-project.md)                                 |
 
 Judging whether a changed stack reads sensibly is the `callidescope-review`
 skill.
@@ -65,7 +65,8 @@ results for addressed component roots when React limits are configured.
   exceeds `limits.maximumCallableDepth`.
 - **Breadth.** How many callables one callable calls directly. Always reported;
   gated only when a project declares `limits.maximumCallableBreadth`, the one
-  limit with no default.
+  limit with no default. A project's breadth only descends; its depth may
+  rise in the commit that lowers breadth.
 - **Each finding carries the limit it was weighed against.** That limit belongs
   to the project owning the stack's root, so one report can hold several
   numbers, and identical stacks in two projects can differ in verdict.

@@ -31,10 +31,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **beltane**: The Beltane cross-quarter event, built by the annual solar cycle service on the day between the spring equinox and solstice.
 - **benefic**:
 - **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
-- **boomerang**: Quadruple compound pattern mapped to a returning-arrow glyph in the symbol constants, one of the compound shapes detected.
 - **brightness**: Apparent magnitude of a planet, used in phase calculations, and the weight of a symbol that grows with the planets involved.
 - **brilliancy**: Greatest brilliancy, the magnitude minimum of a planet, which the phase calculation service detects for Venus and Mars.
-- **butterfly**: Quadruple compound pattern mapped to a butterfly glyph in the symbol constants, one of the compound shapes detected.
 - **cancer**: Zodiac sign Cancer, used as a sign name in ingress seed rows such as event-sun-ingress-cancer.
 - **capricorn**: Zodiac sign Capricorn, the sign name the ingresses service returns for longitude 270 degrees in the end-to-end test.
 - **cardinal**:
@@ -45,7 +43,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunction**: The zero-degree alignment of two bodies, the aspect that every pair in a stellium must satisfy within the orb.
 - **constellation**: A star-chart region stored in the constellation table with its designation and zodiac, loaded by the skyfield command.
 - **coordinate**: A longitude, latitude, or azimuth pair for a body or observer, validated as the LATITUDE and LONGITUDE inputs.
-- **cradle**: Quadruple compound pattern mapped to a bed glyph in the symbol constants, one of the compound shapes the composer detects.
 - **crescent**: Moon phase span of 45 degrees of elongation from new Moon toward first quarter, one of the eight phases the caelundas times.
 - **culmination**: The moment a body reaches its highest altitude in the sky, used for lunar zenith events and the rise and set detection.
 - **danjon**: Limit named for Danjon in eclipse geometry comments, the angular threshold where the Moon's limb touches the shadow boundary.
@@ -75,7 +72,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **elevation**: Altitude of a body above the observer's horizon in degrees, the value that sets sunrise, twilight, and daily cycle thresholds.
 - **elongation**: Angle between a planet and the Sun as seen from Earth, measured signed or unsigned, timing Mercury and Venus greatest elongations.
 - **ephemeris**: Table of computed body positions over time, produced locally by Swiss Ephemeris from JPL DE431 data files.
-- **epimethian**: Name for a superior-side planetary conjunction in the Mercury and Venus stage list, paired with the promethian conjunction.
 - **epoch**:
 - **equatorial**: Coordinate system measured from the celestial equator, and Earth's equatorial radius in eclipse geometry.
 - **equinox**: Moment the Sun crosses the celestial equator in spring or autumn, one of the annual solar cycle's marked events.
@@ -97,7 +93,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **grand**: Prefix naming large compound patterns like trine, cross, or sextile, built from several aspects in balanced figures.
 - **greenwich**:
 - **groupable**:
-- **hammer**: Compound aspect pattern built on sesquiquadrate aspects, one of the triple patterns counted in calendar tags.
 - **hard**:
 - **harmonic**: Aspect defined by a multiple of the 360-degree circle, such as the 5th or 12th harmonic, beyond the classic major aspects.
 - **helio**: Stem of the Helios tag under Yearly, the Earth's nearest and farthest points from the Sun.
@@ -108,10 +103,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hor**: Constellation abbreviation for Horologium in the skyfield seed data, one of its non-zodiac constellations.
 - **horizon**: The observer's visible boundary of sky, where altitude zero sits, used to define rise, set, and twilight thresholds.
 - **horizontal**: Coordinate frame of azimuth and elevation measured from the observer's horizon, the frame Sun and Moon altitudes are reported in.
-- **hourglass**: Quadruple compound pattern formed from squares and oppositions, its symbol an hourglass shape in tag tables.
 - **illumination**: Fraction of a body's disc that is lit, computed as an ephemeris series but deliberately not used to time Moon phases.
 - **imbolc**: Celtic cross-quarter day in the annual solar cycle, placed between the winter solstice and the spring equinox.
-- **inferior**: Conjunction of an inner planet between Earth and the Sun, used for Mercury and Venus phase and conjunction events.
 - **infix**:
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
@@ -144,7 +137,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **moonrise**: Daily-cycle event for the instant the Moon's upper limb appears above the horizon, detected for each day.
 - **moonset**: Daily-cycle event for the instant the Moon's upper limb dips below the horizon, detected for each day.
 - **mutable**:
-- **mystic**: Compound aspect of two oppositions joined by four sextiles, called a mystic rectangle in the aspect types.
 - **nadir**: Lowest altitude a body reaches each day, timed as the lunar or solar nadir daily-cycle event.
 - **nautical**: Twilight stage between civil and astronomical, detected as dawn and dusk boundary events for each day.
 - **neptune**: Outer planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
@@ -177,7 +169,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **prograde**: Direction of a body moving eastward against the stars, tagged with a prograde symbol in the caelundas constants.
 - **progressive**: Second detection pass that turns exact moments into the spans around them, such as days in orb or weeks retrograde.
-- **promethian**: Mercury's morning conjunction in the Hellenistic tradition, mapped to a new-moon symbol and a conjunction symbol.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **quadruple**: Compound aspect of four bodies, forming shapes such as boomerang, cradle, butterfly, or grand cross.
 - **quarter**: Moon phase at 90 or 270 degrees of elongation from the Sun, the first and last quarter phases.
@@ -187,7 +178,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ra**: Right ascension column in the skyfield star catalog, the equatorial coordinate that positions each star.
 - **radial**: Describes motion along the line from Earth to a body, whose sign change marks each lunar or solar apsis.
 - **radius**: Apparent angular size of the Sun or Moon's disc, which the daily-cycle timing accounts for at rise and set.
-- **rectangle**: Compound configuration formed by two oppositions joined by four sextiles, named in the aspect constants.
 - **reentry**: A retrograde body crossing back into the sign it left, which starts a new stay in that sign.
 - **refraction**: Atmospheric bending of light near the horizon, a 34 arcminute correction applied to rise and set times.
 - **retrograde**: Apparent backward motion of a planet across the sky, detected as stations and the periods between them.
@@ -225,7 +215,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sun**: The Sun body, the subject of solar events, and the reference body for twilight, sunrise, sunset, and eclipse geometry.
 - **sunrise**: Daily-cycle event where the Sun's upper limb crosses the horizon at minus 0.8333 degrees, computed by the daily-cycles module.
 - **sunset**: Daily-cycle event where the Sun's upper limb dips below the horizon, the counterpart of sunrise in the daily-cycles module.
-- **superior**: Qualifier for a conjunction where a planet passes behind the Sun, as in the superior conjunction that Venusian phase detection tracks.
 - **swiss**: Short for Swiss Ephemeris, the sweph library and its data files that compute every body position locally without network calls.
 - **synodic**: Adjective for the cycle of a planet's conjunctions with the Sun, which the phase model uses for Mercury, Venus, and Mars stages.
 - **taurus**: The second zodiac sign, spanning 30 to 60 degrees of longitude, mapped to the Earth element and its symbol.

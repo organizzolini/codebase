@@ -1,0 +1,309 @@
+## 0.0.70 (2026-12-21)
+
+This was a version bump only for coinagerie-interface to align it with other projects, there were no code changes.
+
+## 0.0.69 (2026-12-20)
+
+This was a version bump only for coinagerie-interface to align it with other projects, there were no code changes.
+
+## 0.0.68 (2026-12-17)
+
+### 🚀 Features
+
+- **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/pull/3195), [#3004](https://github.com/organizzolini/codebase/issues/3004))
+
+## 0.0.67 (2026-12-13)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.66 (2026-12-13)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.65 (2026-12-13)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.64 (2026-12-12)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.63 (2026-12-12)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.62 (2026-12-08)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.61 (2026-12-07)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.60 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+## 0.0.59 (2026-12-07)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.58 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+## 0.0.57 (2026-12-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.56 (2026-12-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.55 (2026-12-05)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.54 (2026-12-05)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.53 (2026-12-05)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.52 (2026-12-04)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.51 (2026-12-04)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.50 (2026-12-03)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.49 (2026-12-03)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.48 (2026-12-03)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.47 (2026-12-01)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.46 (2026-12-01)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.45 (2026-12-01)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.44 (2026-12-01)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.43 (2026-12-01)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.42 (2026-11-29)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.41 (2026-11-29)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.40 (2026-11-29)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.39 (2026-11-29)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.38 (2026-11-28)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.37 (2026-11-26)
+
+### 💅 Refactors
+
+- **callidescope,caelundas:** ♻️ move callidescope to the microscope emoji and caelundas to the telescope ([#2618](https://github.com/organizzolini/codebase/pull/2618), [#2617](https://github.com/organizzolini/codebase/issues/2617))
+
+## 0.0.36 (2026-11-26)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.35 (2026-11-25)
+
+### 🚀 Features
+
+- **integration,documentation,callidescope:** ✨ reorganize agent skills and cap description length ([#2595](https://github.com/organizzolini/codebase/pull/2595), [#2562](https://github.com/organizzolini/codebase/issues/2562))
+
+## 0.0.34 (2026-11-25)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.33 (2026-11-23)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.32 (2026-11-23)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.31 (2026-11-23)
+
+### 🚀 Features
+
+- **codometer,configuration,integration:** ✨ add a Codometer Limit job that needs no build ([#2473](https://github.com/organizzolini/codebase/pull/2473), [#2472](https://github.com/organizzolini/codebase/issues/2472))
+
+## 0.0.30 (2026-11-23)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.29 (2026-11-23)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.28 (2026-11-22)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.27 (2026-11-21)
+
+### 💅 Refactors
+
+- **configuration,documentation,synchronization:** ♻️ run the agent workflow on superpowers skills ([#2457](https://github.com/organizzolini/codebase/pull/2457), [#2453](https://github.com/organizzolini/codebase/issues/2453))
+
+## 0.0.26 (2026-11-20)
+
+### 🚀 Features
+
+- **codometer,configuration:** ✨ cap directory breadth and depth, and keep tool configs in configuration folders ([#2452](https://github.com/organizzolini/codebase/pull/2452), [#2450](https://github.com/organizzolini/codebase/issues/2450))
+
+## 0.0.25 (2026-11-20)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.24 (2026-11-17)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.23 (2026-11-15)
+
+### 🚀 Features
+
+- **coinagerie,configuration,lexico,caelundas,meanderaw,conformetry,codometer,codependix:** ✨ clarify word meanings ([#2373](https://github.com/organizzolini/codebase/pull/2373), [#2372](https://github.com/organizzolini/codebase/issues/2372))
+
+## 0.0.22 (2026-11-13)
+
+### 💅 Refactors
+
+- **configuration:** ♻️ default vitest coverage and setup in the base config ([#2376](https://github.com/organizzolini/codebase/pull/2376), [#2374](https://github.com/organizzolini/codebase/issues/2374))
+
+## 0.0.21 (2026-11-12)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.20 (2026-11-12)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.19 (2026-11-12)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.18 (2026-11-11)
+
+### 🚀 Features
+
+- **codometer:** ✨ tighten the comment budgets and shorten every comment over them ([#2262](https://github.com/organizzolini/codebase/pull/2262), [#2261](https://github.com/organizzolini/codebase/issues/2261))
+
+## 0.0.17 (2026-11-10)
+
+### 🚀 Features
+
+- **codometer:** ✨ gate JSDoc on every declaration kind and shorten long comments ([#2227](https://github.com/organizzolini/codebase/pull/2227), [#2226](https://github.com/organizzolini/codebase/issues/2226))
+
+## 0.0.16 (2026-11-10)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.15 (2026-11-10)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.14 (2026-11-10)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.13 (2026-11-10)
+
+### 🚀 Features
+
+- **callidescope,codependix,codometer,coinagerie,configuration:** ✨ write tool markdown to adjacent files ([#2225](https://github.com/organizzolini/codebase/pull/2225), [#2224](https://github.com/organizzolini/codebase/issues/2224))
+
+## 0.0.12 (2026-11-09)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.11 (2026-11-08)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.10 (2026-11-08)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.9 (2026-11-07)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.8 (2026-11-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.7 (2026-11-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.6 (2026-11-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.5 (2026-11-06)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.4 (2026-11-04)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.3 (2026-11-04)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.2 (2026-11-04)
+
+This was a version bump only for coinagerie-core to align it with other projects, there were no code changes.
+
+## 0.0.1 (2026-11-04)
+
+### 🚀 Features
+
+- **coinagerie:** 📦️ publish coinagerie to npm ([#2088](https://github.com/organizzolini/codebase/pull/2088), [#1793](https://github.com/organizzolini/codebase/issues/1793))
+- **configuration,coinagerie:** ✨ adopt coinagerie with a root glossary ([#1888](https://github.com/organizzolini/codebase/pull/1888), [#1785](https://github.com/organizzolini/codebase/issues/1785))
+- **coinagerie:** ✨ build a markdown glossary from typescript ([#1875](https://github.com/organizzolini/codebase/pull/1875), [#1755](https://github.com/organizzolini/codebase/issues/1755))

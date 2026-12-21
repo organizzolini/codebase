@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { singleEdgeProperty } from "../render-entities/render-entities-records.utilities";
+import { singleEdgeProperty } from "../render-entities/modules/render-entities-generated/render-entities-records.utilities";
 import { RenderEntitiesEdgeError } from "../render-entities/render-entities.constants";
 import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 import { RENDER_BATCH_SIZE } from "../render-options/render-options.constants";

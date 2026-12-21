@@ -50,8 +50,10 @@ describe(RenderOptionsSqlService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(sqlService).toBeInstanceOf(RenderOptionsSqlService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderOptionsSqlService);
+
+    expect(instance).toBeInstanceOf(RenderOptionsSqlService);
   });
 
   describe("filterClause", () => {

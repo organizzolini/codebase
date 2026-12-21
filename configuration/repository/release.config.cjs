@@ -90,7 +90,7 @@ module.exports = {
           // adds assets with `git add --force`, and `projects/*/*/README.md`
           // also matches a gitignored `projects/<project>/dist/README.md`.
           "projects/caelundas/*/AGENTS.md",
-          "projects/caelundas/*/CHANGELOG.md",
+          "projects/caelundas/*/documentation/CHANGELOG.md",
           "projects/caelundas/*/README.md",
           "projects/caelundas/*/package.json",
           "projects/caelundas/*/documentation/entity-relationship-diagram.md",
@@ -100,7 +100,7 @@ module.exports = {
           "projects/meanderaw/*/AGENTS.md",
           "projects/meanderaw/*/README.md",
           "projects/meanderaw/*/documentation/entity-relationship-diagram.md",
-          "projects/ic-suite/*/*/CHANGELOG.md",
+          "projects/ic-suite/*/*/documentation/CHANGELOG.md",
           "projects/ic-suite/*/*/package.json",
           // Image tags 🐳 Push Images wrote, so Argo CD syncs to images that exist. The same glob picks the files in push-images.
           "projects/*/*/infrastructure/helm-values.yaml",

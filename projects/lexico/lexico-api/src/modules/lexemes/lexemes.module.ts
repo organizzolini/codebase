@@ -1,25 +1,27 @@
 import { Module } from "@nestjs/common";
 
 import { GraphqlServerModule } from "@codebase/interface";
-import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
 import { LexemesResolver } from "./lexemes.resolver";
 import { LexemesService } from "./lexemes.service";
-import { FormsService } from "./modules/forms/forms.service";
-import { InflectionsService } from "./modules/inflections/inflections.service";
+import { FormsModule } from "./modules/forms/forms.module";
+import { InflectionsModule } from "./modules/inflections/inflections.module";
+import { LexemeDetailsModule } from "./modules/lexeme-details/lexeme-details.module";
+import { LexemeQueriesModule } from "./modules/lexeme-queries/lexeme-queries.module";
 
 /**
  * Module providing dictionary lexeme lookup services and resolvers.
  */
 @Module({
   controllers: [],
-  exports: [FormsService, InflectionsService, LexemesService],
-  imports: [GraphqlServerModule, TypeOrmModule.forFeature([Lexeme])],
-  providers: [
-    FormsService,
-    InflectionsService,
-    LexemesResolver,
-    LexemesService,
+  exports: [FormsModule, LexemesService],
+  imports: [
+    FormsModule,
+    GraphqlServerModule,
+    InflectionsModule,
+    LexemeDetailsModule,
+    LexemeQueriesModule,
   ],
+  providers: [LexemesResolver, LexemesService],
 })
 export class LexemesModule {}

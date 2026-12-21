@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
 import { PROJECT_INPUT_NAME } from "../paths/paths.constants";
@@ -14,7 +14,7 @@ import {
 
 import type { ProjectScope } from "../instances/instances.types";
 import type { EmitPluginArguments, EmittedFile } from "./generator.types";
-import type { ConformetryGeneratorDefinition } from "@conformetry/configuration";
+import type { ConformetryGeneratorDefinition } from "@conformetry/interface";
 
 /**
  * Derives an Nx generator plugin from the conformetry configuration.
@@ -77,16 +77,17 @@ export class GeneratorService {
     definitions: ConformetryGeneratorDefinition[];
     outputPath: string;
   }): string {
-    const generators: Record<string, unknown> = {};
+    // A Map keyed by name never touches the object prototype, whatever a generator is called.
+    const generators = new Map<string, unknown>();
 
     for (const definition of args.definitions) {
-      generators[definition.name] = {
+      generators.set(definition.name, {
         ...(definition.description === undefined
           ? {}
           : { description: definition.description }),
         factory: `./src/generators/${definition.name}#generate`,
         schema: `./src/schemas/${definition.name}.json`,
-      };
+      });
     }
 
     return this.stringify({
@@ -98,14 +99,14 @@ export class GeneratorService {
         .relative(args.outputPath, GENERATORS_SCHEMA_PATH)
         .split(path.sep)
         .join("/"),
-      generators,
+      generators: Object.fromEntries(generators),
     });
   }
 
   /**
    * Builds one generator's JSON schema from its configured inputs.
    *
-   * Every input is required, since mustache would otherwise render a missing one as empty.
+   * An input is required unless its definition marks it optional.
    */
   private buildSchema(args: {
     definition: ConformetryGeneratorDefinition;
@@ -117,7 +118,8 @@ export class GeneratorService {
         ? {}
         : { description: args.definition.description }),
       properties: this.buildSchemaProperties(args),
-      required: Object.keys(args.definition.inputs),
+      required: this.configurationService.describeInputs(args.definition.inputs)
+        .requiredNames,
       title: args.definition.name,
       type: "object",
     });
@@ -132,18 +134,21 @@ export class GeneratorService {
     definition: ConformetryGeneratorDefinition;
     scopedProjectNames: string[] | undefined;
   }): Record<string, unknown> {
-    const projectInput = args.definition.inputs[PROJECT_INPUT_NAME];
+    const { properties } = this.configurationService.describeInputs(
+      args.definition.inputs,
+    );
+    const projectInput = properties[PROJECT_INPUT_NAME];
 
     if (
       projectInput === undefined ||
       args.scopedProjectNames === undefined ||
       args.scopedProjectNames.length === 0
     ) {
-      return args.definition.inputs;
+      return properties;
     }
 
     return {
-      ...args.definition.inputs,
+      ...properties,
       [PROJECT_INPUT_NAME]: {
         ...projectInput,
         enum: args.scopedProjectNames,

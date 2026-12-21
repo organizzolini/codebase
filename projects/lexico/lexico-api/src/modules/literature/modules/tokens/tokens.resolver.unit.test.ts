@@ -6,16 +6,16 @@ import { Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { LiteratureService } from "../../literature.service";
-import { LiteratureMappingService } from "../mapping/literature-mapping.service";
+import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 
-import { TokensArguments } from "./tokens-arguments.entities";
+import { TokensArguments } from "./modules/token-queries/token-queries.entities";
 import { TokensResolver } from "./tokens.resolver";
+import { TokensService } from "./tokens.service";
 
 describe(TokensResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TokensResolver, {
-      mocks: [LiteratureMappingService, LiteratureService],
+      mocks: [LiteratureMappingService, TokensService],
       providers: [GraphqlServerService],
     });
 
@@ -28,9 +28,9 @@ describe(TokensResolver, () => {
     const token = new Token();
     token.id = "token-1";
 
-    const mockService = createMock<LiteratureService>({
+    const mockService = createMock<TokensService>({
       listTokensForLineConnection: vi
-        .fn<LiteratureService["listTokensForLineConnection"]>()
+        .fn<TokensService["listTokensForLineConnection"]>()
         .mockResolvedValue({
           edges: [{ cursor: "to", node: token }],
           pageInfo: Object.assign(new PageInfo(), {

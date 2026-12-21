@@ -17,10 +17,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { IssueReportService } from "./issue-report.service";
 import { IssueCommand } from "./issue.command";
 import { ISSUE_AUDIT_RETRY_DELAY_MS } from "./issue.constants";
-import { IssueAssigningService } from "./modules/assignees/issue-assigning.service";
-import { IssueAuditService } from "./modules/audit/issue-audit.service";
-import { IssuePlanService } from "./modules/audit/issue-plan.service";
-import { IssueLabelingService } from "./modules/labels/issue-labeling.service";
+import { IssueAssigningService } from "./modules/issue-assigning/issue-assigning.service";
+import { IssueAuditService } from "./modules/issue-audit/issue-audit.service";
+import { IssuePlanService } from "./modules/issue-audit/issue-plan.service";
+import { IssueLabelingService } from "./modules/issue-labels/issue-labeling.service";
 
 import type { IssuePlan } from "./issue.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";

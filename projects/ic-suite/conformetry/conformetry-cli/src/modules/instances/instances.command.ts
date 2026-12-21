@@ -1,5 +1,5 @@
-import { ConfigurationService } from "@conformetry/configuration";
-import { InventoryService } from "@conformetry/output";
+import { RunService } from "@conformetry/core";
+import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -7,13 +7,8 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   CONFIGURATION_FLAG_SURFACE,
-  JSON_INDENT,
+  reportRejection,
 } from "../../conformetry-cli.constants.js";
-
-import {
-  NO_INSTANCES_MESSAGE,
-  NO_MATCHES_MESSAGE,
-} from "./instances.constants.js";
 
 import type { InstancesCommandOptions } from "./instances.types.js";
 
@@ -34,7 +29,7 @@ export class InstancesCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly inventoryService: InventoryService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -90,36 +85,17 @@ export class InstancesCommand extends CommandRunner {
       templateFilter: options.templates,
     });
 
-    const workingDirectory = process.cwd();
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        options.config,
-      );
-    const instances = this.inventoryService.shortenInstancePaths({
-      instances: this.configurationService.resolveInventoriedInstances({
-        configuration,
-        ...(options.templates === undefined
-          ? {}
-          : { templateNames: options.templates }),
-        workingDirectory,
-      }),
-      workingDirectory,
+    const listing = await this.runService.listInstances({
+      configurationPath: options.config,
+      json: options.json,
+      templateNames: options.templates,
+      workingDirectory: process.cwd(),
     });
 
-    if (options.json === true) {
-      console.info(JSON.stringify(instances, undefined, JSON_INDENT));
-      return;
+    if (typeof listing === "string") {
+      console.info(listing);
+    } else {
+      reportRejection(this.logger, listing.rejection);
     }
-
-    if (instances.length === 0) {
-      console.info(
-        options.templates === undefined
-          ? NO_INSTANCES_MESSAGE
-          : NO_MATCHES_MESSAGE,
-      );
-      return;
-    }
-
-    console.info(this.inventoryService.describeInstances(instances).join("\n"));
   }
 }

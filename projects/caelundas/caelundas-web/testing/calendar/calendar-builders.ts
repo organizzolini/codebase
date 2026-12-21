@@ -1,6 +1,5 @@
-import type { EventGroupNode } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
-  EventGroupKeyFieldsFragment,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../src/graphql/generated/operations";
@@ -90,6 +89,34 @@ export const DERIVED_FACETS: readonly FacetFieldsFragment[] = [
     "The hour of the day an event ends in",
     false,
   ],
+  [
+    "during-year",
+    "calendar",
+    "During / Year",
+    "The years an event covers",
+    false,
+  ],
+  [
+    "during-month",
+    "calendar-days",
+    "During / Month",
+    "The months an event covers",
+    false,
+  ],
+  [
+    "during-week",
+    "calendar-clock",
+    "During / Week",
+    "The weeks, Sunday to Saturday, an event covers",
+    false,
+  ],
+  [
+    "during-day",
+    "calendar-1",
+    "During / Day",
+    "The days an event covers",
+    false,
+  ],
   ["duration", "timer", "Duration", "How long an event lasts", true],
 ].map(([id, icon, name, note, isFilterable]) =>
   facet({
@@ -123,16 +150,6 @@ export function facetValue(
     note: null,
     ...fields,
   };
-}
-
-/**
- * A group key as the API answers it, from the fields a test cares about.
- */
-export function groupKey(
-  fields: Partial<EventGroupKeyFieldsFragment> &
-    Pick<EventGroupKeyFieldsFragment, "key">,
-): EventGroupKeyFieldsFragment {
-  return { label: null, path: null, rank: null, ...fields };
 }
 
 /**

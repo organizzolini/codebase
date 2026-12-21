@@ -83,7 +83,7 @@ node --import @swc-node/register/esm-register projects/ic-suite/callidescope/cal
 Scope the same run to a set of projects none of which declares a numeric
 `maximumCallableBreadth` — no fixture in this package can show that, because every real
 package's `callidescope.config.ts` spreads `projectDefaults`, a value import of
-`@callidescope/configuration`, whose own file declares `maximumCallableBreadth: 8` and
+`@callidescope/input`, whose own file declares `maximumCallableBreadth: 8` and
 so joins the closure of nearly everything else in this repository — and the run
 refuses outright:
 
@@ -93,7 +93,7 @@ in scope to declare limits.maximumCallableBreadth. Add `limits: { maximumCallabl
 that project's callidescope.config.ts before running --check breadth."]}
 ```
 
-See [`callidescope-configuration`](../../../../callidescope-configuration/README.md)
+See [`callidescope-input`](../../../../callidescope-input/README.md)
 for the rule in full.
 
 ## And it excludes one file, which is the whole of what `exclude` does

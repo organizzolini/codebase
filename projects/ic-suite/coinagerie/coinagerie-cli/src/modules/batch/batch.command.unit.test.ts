@@ -1,28 +1,27 @@
+import { RunService } from "@coinagerie/core";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { captureExitCode, captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CheckService } from "../check/check.service";
-
 import { BatchCommand } from "./batch.command";
 
-import type { CheckVerdict, RunCheckArguments } from "../check/check.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,
   TestingModuleOptions,
 } from "@codebase/testing/nestjs";
+import type { BatchArguments, BatchVerdict } from "@coinagerie/core";
 
 /** The flag every run names, which the command never fills in. */
 const PROJECT = { projectConfigurationPath: "coinagerie.config.ts" };
 
-const run = vi.fn<(args: RunCheckArguments) => Promise<CheckVerdict>>();
+const run = vi.fn<(args: BatchArguments) => Promise<BatchVerdict[]>>();
 
 /** What the BatchCommand is built with. */
 const DEPENDENCIES = {
-  providers: [{ provide: CheckService, useValue: { run } }],
+  providers: [{ provide: RunService, useValue: { batch: run } }],
 } satisfies TestingModuleOptions;
 
 describe(BatchCommand, () => {
@@ -57,14 +56,16 @@ describe(BatchCommand, () => {
   it("prints one verdict per directory, in the order given", async () => {
     expect.hasAssertions();
 
-    run
-      .mockResolvedValueOnce({ ok: true, report: "" })
-      .mockResolvedValueOnce({ ok: false, report: "missing: argv" });
+    run.mockResolvedValue([
+      { directory: "packages/a", ok: true, report: "" },
+      { directory: "packages/b", ok: false, report: "missing: argv" },
+    ]);
 
     await command.run(["packages/a", "packages/b"], PROJECT);
 
-    expect(run).toHaveBeenCalledTimes(2);
+    expect(run).toHaveBeenCalledTimes(1);
     expect(run.mock.calls.at(0)?.at(0)).toMatchObject({
+      directories: ["packages/a", "packages/b"],
       mode: "check",
       projectConfigurationPath: "coinagerie.config.ts",
     });
@@ -77,12 +78,14 @@ describe(BatchCommand, () => {
   it("fails the run when any project failed, and passes it otherwise", async () => {
     expect.hasAssertions();
 
-    run.mockResolvedValue({ ok: false, report: "x" });
+    run.mockResolvedValue([
+      { directory: "packages/a", ok: false, report: "x" },
+    ]);
     await command.run(["packages/a"], PROJECT);
 
     expect(readExitCode()).toBe(1);
 
-    run.mockResolvedValue({ ok: true, report: "" });
+    run.mockResolvedValue([{ directory: "packages/a", ok: true, report: "" }]);
     await command.run(["packages/a"], PROJECT);
 
     expect(readExitCode()).toBe(0);
@@ -91,7 +94,7 @@ describe(BatchCommand, () => {
   it("writes when told to", async () => {
     expect.hasAssertions();
 
-    run.mockResolvedValue({ ok: true, report: "" });
+    run.mockResolvedValue([{ directory: "packages/a", ok: true, report: "" }]);
 
     await command.run(["packages/a"], {
       ...PROJECT,

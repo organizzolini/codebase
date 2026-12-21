@@ -9,8 +9,7 @@ export const KIND_OPTIONS = {
   morphological: [
     "form",
     "language",
-    "maximumCandidatesPerSense",
-    "maximumDepth",
+    "maximumCoinagesPerSense",
     "minimumProductivity",
   ],
   phonotactic: [

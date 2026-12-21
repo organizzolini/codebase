@@ -16,7 +16,7 @@ import type {
   InventoriedInstance,
   InventoriedPairing,
   InventoriedTemplate,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /**
  * Renders the template and instance inventory as readable lines.

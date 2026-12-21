@@ -16,8 +16,12 @@ describe(RenderOptionsParserService, () => {
     ));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(parserService).toBeInstanceOf(RenderOptionsParserService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RenderOptionsParserService, {
+      providers: [PostgresqlCredentialsService],
+    });
+
+    expect(instance).toBeInstanceOf(RenderOptionsParserService);
   });
 
   describe("parseGraphDiagram", () => {

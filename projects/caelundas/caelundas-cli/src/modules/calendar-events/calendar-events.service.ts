@@ -9,10 +9,6 @@ import {
 } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
-import { FactsService } from "../facts/facts.service";
-import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
-import { TagsService } from "../tags/tags.service";
-
 import {
   CALENDAR_EVENT_BATCH_SIZE,
   CALENDAR_EVENT_CONFLICT_COLUMNS,
@@ -20,8 +16,10 @@ import {
   CALENDAR_EVENT_UPDATE_COLUMNS,
   COORDINATE_DECIMAL_PLACES,
 } from "./calendar-events.constants";
+import { FactsService } from "./modules/facts/facts.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
+import { TagsService } from "./modules/tags/tags.service";
 
-import type { ClassifiedCalendarEvent } from "../tags/tags.types";
 import type {
   CalendarEventRow,
   CalendarEventTagLink,
@@ -30,6 +28,7 @@ import type {
   UpsertOptions,
   WrittenCalendarEvent,
 } from "./calendar-events.types";
+import type { ClassifiedCalendarEvent } from "./modules/tags/tags.types";
 import type { Moment } from "moment-timezone";
 import type { EntityManager } from "typeorm";
 
@@ -186,6 +185,13 @@ export class CalendarEventsService {
       this.calendarEventRepository.manager,
     );
     await this.factsService.refresh();
+  }
+
+  /** Seeds every node of the known taxonomy into `tags` so rare tags exist before events carry them. */
+  async seedKnownTags(): Promise<void> {
+    await this.calendarEventRepository.manager.transaction(async (manager) => {
+      await this.tagsService.resolve(manager, this.tagPaths.knownTagPaths());
+    });
   }
 
   /**

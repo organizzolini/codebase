@@ -3,13 +3,13 @@ import { PassThrough } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import eslintBatchExecutor from "./batch-executor";
-import { runEslintPool } from "./eslint.runner";
 import {
   buildEslintArguments,
   chooseWorkerCount,
   orderTasksHeaviestFirst,
   parseWorkerResponse,
   resolveEslintOptions,
+  runEslintPool,
 } from "./eslint.utilities";
 import {
   lintProject,
@@ -66,14 +66,15 @@ vi.mock("node:child_process", () => ({
 vi.mock("@codebase/processes", () => ({
   ExecutionService: class {
     public executeAsync = executeAsync;
+
+    public stderrOf = ({
+      failure,
+      stderr,
+    }: {
+      failure?: { message: string };
+      stderr: string;
+    }): string => `${stderr}${failure?.message ?? ""}`;
   },
-  stderrOf: ({
-    failure,
-    stderr,
-  }: {
-    failure?: { message: string };
-    stderr: string;
-  }): string => `${stderr}${failure?.message ?? ""}`,
 }));
 
 /** Builds batch executor arguments for the named projects. */
@@ -204,7 +205,7 @@ describe("eslint executor and utilities", () => {
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "z",
-        root: "projects/ic-suite/codometer/codometer-core",
+        root: "projects/ic-suite/codometer/codometer-interface",
       },
       {
         cache: true,
@@ -218,7 +219,7 @@ describe("eslint executor and utilities", () => {
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "b",
-        root: "projects/ic-suite/callidescope/callidescope-core",
+        root: "projects/ic-suite/callidescope/callidescope-interface",
       },
     ];
 

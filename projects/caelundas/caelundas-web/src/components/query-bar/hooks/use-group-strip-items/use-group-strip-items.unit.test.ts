@@ -1,0 +1,107 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { facetValue } from "../../../../../testing/calendar/calendar-builders";
+
+import { useGroupStripItems } from "./use-group-strip-items";
+
+import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
+import type { CascaderNode } from "@codebase/presentation";
+
+const { isOfferedRow, isPickedRow, toRowValues, toTaggedIds } = renderHook(() =>
+  useGroupStripItems(),
+).result.current;
+
+const BODY: FacetValueFieldsFragment[] = [
+  facetValue({
+    count: 3,
+    depth: 1,
+    id: "planet",
+    name: "Planet",
+    path: "Planet",
+  }),
+  facetValue({
+    alsoUnder: ["Body / Benefic"],
+    count: 1,
+    depth: 2,
+    id: "venus",
+    name: "Venus",
+    path: "Planet / Venus",
+  }),
+  facetValue({
+    count: 1,
+    depth: 1,
+    id: "benefic",
+    name: "Benefic",
+    path: "Benefic",
+  }),
+  facetValue({
+    alsoUnder: ["Body / Planet"],
+    count: 1,
+    depth: 2,
+    id: "venus",
+    name: "Venus",
+    path: "Benefic / Venus",
+  }),
+];
+const NO_NODE: CascaderNode = { label: "", value: "" };
+
+describe(useGroupStripItems, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useGroupStripItems());
+
+    expect(result.current).toStrictEqual({
+      isOfferedRow: expect.any(Function),
+      isPickedRow: expect.any(Function),
+      toRowValues: expect.any(Function),
+      toTaggedIds: expect.any(Function),
+      toTagId: expect.any(Function),
+    });
+  });
+
+  describe(isOfferedRow, () => {
+    it("takes a row for a pick unless it is a folder", () => {
+      expect(isOfferedRow({ label: "A", value: "a" })).toBe(true);
+      expect(
+        isOfferedRow({ data: { folder: true }, label: "A", value: "a" }),
+      ).toBe(false);
+      expect(isPickedRow({ label: "Tag", value: "tag:*" })).toBe(false);
+      expect(isPickedRow(NO_NODE)).toBe(true);
+    });
+  });
+
+  describe(toTaggedIds, () => {
+    const both = ["venus@@Planet / Venus", "venus@@Benefic / Venus"];
+
+    it("ticks a shared tag everywhere when one of its rows is ticked", () => {
+      expect(toTaggedIds([both[0] ?? ""], [])).toStrictEqual(["venus"]);
+    });
+
+    it("clears it everywhere when one of its rows is cleared", () => {
+      expect(toTaggedIds([both[1] ?? ""], both)).toStrictEqual([]);
+    });
+
+    it("keeps the other ticked tags", () => {
+      expect(toTaggedIds(["sun", ...both], [...both])).toStrictEqual([
+        "sun",
+        "venus",
+      ]);
+      expect(toTaggedIds([], ["sun"])).toStrictEqual([]);
+    });
+  });
+
+  describe(toRowValues, () => {
+    it("gives a shared tag a row value for each parent", () => {
+      expect(toRowValues(["venus"], [{ values: BODY }])).toStrictEqual([
+        "venus@@Planet / Venus",
+        "venus@@Benefic / Venus",
+      ]);
+    });
+
+    it("passes the ids of unshared tags through", () => {
+      expect(toRowValues(["benefic"], [{ values: BODY }])).toStrictEqual([
+        "benefic",
+      ]);
+    });
+  });
+});

@@ -1,4 +1,4 @@
-import type { SearchMatchSource } from "./modules/search-results/search.entities";
+import type { SearchMatchSource } from "./modules/search-results/search-results.entities";
 import type { Connection } from "@codebase/interface";
 import type { Lexeme } from "@codebase/lexico-db";
 

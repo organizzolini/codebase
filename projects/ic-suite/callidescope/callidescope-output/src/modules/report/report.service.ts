@@ -12,7 +12,7 @@ import {
   TRUNCATION_SUFFIX,
 } from "./report.constants";
 
-import type { ReactFrame, StackFrame } from "@callidescope/core";
+import type { ReactFrame, StackFrame } from "@callidescope/interface";
 
 /**
  * Renders one call stack as an indented tree.

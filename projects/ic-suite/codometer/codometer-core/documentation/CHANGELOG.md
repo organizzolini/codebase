@@ -1,0 +1,47 @@
+## 0.0.135 (2026-12-21)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.131
+- Updated codometer-output to 0.0.136
+- Updated codometer-input to 0.0.134
+
+## 0.0.134 (2026-12-20)
+
+### 💅 Refactors
+
+- **caelundas,lexico,meanderaw:** ♻️ bring every folder down to eight entries ([#3371](https://github.com/organizzolini/codebase/pull/3371), [#3326](https://github.com/organizzolini/codebase/issues/3326))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.130
+- Updated codometer-output to 0.0.135
+- Updated codometer-input to 0.0.133
+
+## 0.0.133 (2026-12-17)
+
+### 🚀 Features
+
+- **conformetry,configuration,caelundas:** ✨ nest modules, components and hooks by what uses them ([#3195](https://github.com/organizzolini/codebase/pull/3195), [#3004](https://github.com/organizzolini/codebase/issues/3004))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.129
+- Updated codometer-output to 0.0.134
+- Updated codometer-input to 0.0.132
+
+## 0.0.132 (2026-12-16)
+
+### 💅 Refactors
+
+- ⚠️  **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains ([#3282](https://github.com/organizzolini/codebase/pull/3282), [#3234](https://github.com/organizzolini/codebase/issues/3234))
+- ⚠️  **ic-suite:** 💥 give every toolchain the same six packages ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+### ⚠️  Breaking Changes
+
+- **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains  ([#3282](https://github.com/organizzolini/codebase/pull/3282), [#3234](https://github.com/organizzolini/codebase/issues/3234))
+- **ic-suite:** 💥 give every toolchain the same six packages  ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-output to 0.0.133

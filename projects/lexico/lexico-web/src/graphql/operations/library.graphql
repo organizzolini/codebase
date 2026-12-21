@@ -1,3 +1,64 @@
+query LibraryChildren(
+  $parentTextId: ID!
+  $search: String
+  $page: Int
+  $pageSize: Int
+) {
+  libraryChildren(
+    parentTextId: $parentTextId
+    search: $search
+    page: $page
+    pageSize: $pageSize
+  ) {
+    totalCount
+    pageCount
+    texts {
+      ...LibraryTextRow
+    }
+  }
+}
+
+query LibraryFacets {
+  libraryFacets {
+    provinces {
+      value
+      count
+    }
+    inscriptionTypes {
+      value
+      count
+    }
+    materials {
+      value
+      count
+    }
+  }
+}
+
+query LibraryWorks(
+  $authorId: ID!
+  $search: String
+  $filters: LibraryFilters
+  $sort: [LibrarySort!]
+  $page: Int
+  $pageSize: Int
+) {
+  libraryWorks(
+    authorId: $authorId
+    search: $search
+    filters: $filters
+    sort: $sort
+    page: $page
+    pageSize: $pageSize
+  ) {
+    totalCount
+    pageCount
+    texts {
+      ...LibraryTextRow
+    }
+  }
+}
+
 fragment LibraryTextRow on LibraryText {
   childCount
   matches {

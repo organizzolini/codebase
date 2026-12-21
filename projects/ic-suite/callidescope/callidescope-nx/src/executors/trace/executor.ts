@@ -3,8 +3,8 @@
 import {
   resolveOptionsService,
   resolvePluginService,
-} from "../../modules/plugin/plugin-context.utilities";
-import { resolveExecutorScope } from "../../modules/plugin/plugin.utilities";
+} from "../../plugin-context.utilities";
+import { resolveExecutorScope } from "../../plugin.utilities";
 
 import type { TraceExecutorOptions } from "./executor.types";
 import type { ExecutorContext } from "@nx/devkit";

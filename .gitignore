@@ -40,7 +40,7 @@ crash.log
 
 # Conformetry 👔
 .conformetry
-projects/ic-suite/conformetry/conformetry-examples/examples/hooks/receipts
+projects/ic-suite/conformetry/conformetry-examples/examples/contracts/hooks/receipts
 
 # Output 🛢️
 *.db

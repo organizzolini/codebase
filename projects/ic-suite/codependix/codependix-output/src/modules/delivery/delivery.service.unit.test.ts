@@ -1,7 +1,8 @@
+import fs from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -11,7 +12,18 @@ import { AnchorsService } from "../anchors/anchors.service";
 
 import { DeliveryService } from "./delivery.service";
 
-import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
+import type { DeliveryDestinations } from "./delivery.types";
+import type * as FileSystemHelpers from "@codebase/testing/file-system";
+import type * as NodeFileSystem from "node:fs";
+
+// `node:fs` is a spying mock: each function runs for real unless a test stages a result.
+vi.mock("node:fs", async (importOriginal) => {
+  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
+    "@codebase/testing/file-system",
+  );
+
+  return mockFileSystem(await importOriginal<typeof NodeFileSystem>());
+});
 
 describe(DeliveryService, () => {
   let service: DeliveryService;
@@ -45,7 +57,7 @@ describe(DeliveryService, () => {
 
   describe("deliverGraphOutput", () => {
     it("writes a project's JSON export", async () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: { path: "logger.json" },
         markdown: undefined,
         target: "json",
@@ -72,7 +84,7 @@ describe(DeliveryService, () => {
     });
 
     it("reports a missing JSON export as stale in check mode", () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: { path: "logger.json" },
         markdown: undefined,
         target: "json",
@@ -98,7 +110,7 @@ describe(DeliveryService, () => {
     });
 
     it("writes a standalone markdown export", async () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: undefined, path: "docs/graph.md" },
         target: "markdown",
@@ -132,7 +144,7 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "nx", path: "README.md" },
         target: "markdown",
@@ -155,6 +167,41 @@ describe(DeliveryService, () => {
       expect(written).not.toContain("stale");
     });
 
+    it("rewrites an anchor block through the descriptor it read, never by path", async () => {
+      const readmePath = path.join(projectRoot, "README.md");
+
+      await writeFile(
+        readmePath,
+        [
+          '<!-- codependix:start name="nx" -->',
+          "stale",
+          '<!-- codependix:end name="nx" -->',
+        ].join("\n"),
+        "utf8",
+      );
+      vi.mocked(fs.writeFileSync).mockClear();
+
+      service.deliverGraphOutput({
+        jsonContent: undefined,
+        markdownContent: "fresh",
+        markdownSection: undefined,
+        mode: "write",
+        project: { absoluteRoot: projectRoot, name: "logger" },
+        resolvedOutput: {
+          json: undefined,
+          markdown: { anchor: "nx", path: "README.md" },
+          target: "markdown",
+        },
+      });
+
+      expect(fs.writeFileSync).not.toHaveBeenCalledWith(
+        readmePath,
+        expect.anything(),
+        expect.anything(),
+      );
+      await expect(readFile(readmePath, "utf8")).resolves.toContain("fresh");
+    });
+
     it("checks an anchor destination without writing anything", async () => {
       const readmePath = path.join(projectRoot, "README.md");
 
@@ -168,7 +215,7 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "nx", path: "README.md" },
         target: "markdown",
@@ -205,7 +252,7 @@ describe(DeliveryService, () => {
 
       await writeFile(readmePath, fileContent, "utf8");
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "nx", path: "README.md" },
         target: "markdown",
@@ -225,7 +272,7 @@ describe(DeliveryService, () => {
     });
 
     it("skips a markdown destination when no content was rendered for it", () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: undefined, path: "graph.md" },
         target: "markdown",
@@ -249,7 +296,7 @@ describe(DeliveryService, () => {
     });
 
     it("creates the file when an anchor destination names one that does not exist and a markdownSection was given", async () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "nx", path: "codependix.md" },
         target: "markdown",
@@ -276,7 +323,7 @@ describe(DeliveryService, () => {
     });
 
     it("throws when an anchor destination names a file that does not exist", () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "nx", path: "README.md" },
         target: "markdown",
@@ -294,10 +341,33 @@ describe(DeliveryService, () => {
       ).toThrow(AnchorNotFoundError);
     });
 
+    it("rethrows an open failure other than a missing file", () => {
+      fs.mkdirSync(path.join(projectRoot, "codependix.md"));
+      const resolvedOutput: DeliveryDestinations = {
+        json: undefined,
+        markdown: { anchor: "nx", path: "codependix.md" },
+        target: "markdown",
+      };
+
+      expect(() =>
+        service.deliverGraphOutput({
+          jsonContent: undefined,
+          markdownContent: "```mermaid\ngraph LR\n```",
+          markdownSection: {
+            introLine: "Dependency graphs exported by codependix.",
+            subheading: "Nx Neighborhood",
+          },
+          mode: "write",
+          project: { absoluteRoot: projectRoot, name: "logger" },
+          resolvedOutput,
+        }),
+      ).toThrow(expect.objectContaining({ code: "EISDIR" }));
+    });
+
     it("throws when an anchor destination names a file with no such anchor and no markdownSection was given", async () => {
       await writeFile(path.join(projectRoot, "README.md"), "# empty", "utf8");
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "nx", path: "README.md" },
         target: "markdown",
@@ -324,7 +394,7 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "codependix-nx-projects", path: "README.md" },
         target: "markdown",
@@ -374,7 +444,7 @@ describe(DeliveryService, () => {
         "utf8",
       );
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "codependix-file-imports", path: "README.md" },
         target: "markdown",
@@ -402,7 +472,7 @@ describe(DeliveryService, () => {
     it("reports a missing anchor as stale in check mode instead of throwing", async () => {
       await writeFile(path.join(projectRoot, "README.md"), "# empty", "utf8");
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "codependix-nx-projects", path: "README.md" },
         target: "markdown",
@@ -438,7 +508,7 @@ describe(DeliveryService, () => {
     });
 
     it("writes both a JSON and a markdown export for a both target", async () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: { path: "logger.json" },
         markdown: { anchor: undefined, path: "graph.md" },
         target: "both",
@@ -462,7 +532,7 @@ describe(DeliveryService, () => {
     });
 
     it("delivers nothing when the resolved target is none", () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: undefined,
         target: "none",
@@ -486,7 +556,7 @@ describe(DeliveryService, () => {
     });
 
     it("skips a json destination when no content was rendered for it", () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: { path: "logger.json" },
         markdown: undefined,
         target: "json",
@@ -514,7 +584,7 @@ describe(DeliveryService, () => {
 
       await writeFile(jsonPath, '{\n  "name": "logger"\n}\n', "utf8");
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: { path: "logger.json" },
         markdown: undefined,
         target: "json",
@@ -544,7 +614,7 @@ describe(DeliveryService, () => {
 
       await writeFile(mdPath, "```mermaid\n  graph   LR\n```\n", "utf8");
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: undefined, path: "graph.md" },
         target: "markdown",
@@ -574,7 +644,7 @@ describe(DeliveryService, () => {
 
       await writeFile(jsonPath, "not-valid-json", "utf8");
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: { path: "logger.json" },
         markdown: undefined,
         target: "json",
@@ -600,7 +670,7 @@ describe(DeliveryService, () => {
     });
 
     it("throws when checking an anchor in a file that does not exist", () => {
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "codependix-nx-projects", path: "non-existent.md" },
         target: "markdown",
@@ -629,7 +699,7 @@ describe(DeliveryService, () => {
 
       await writeFile(readmePath, fileContent, "utf8");
 
-      const resolvedOutput: ResolvedCodependixGraphOutput = {
+      const resolvedOutput: DeliveryDestinations = {
         json: undefined,
         markdown: { anchor: "nx", path: "README.md" },
         target: "markdown",

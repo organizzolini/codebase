@@ -9,12 +9,12 @@ import { MarkdownService } from "../markdown/markdown.service";
 
 import type {
   DeliverArguments,
+  DeliveryDestination,
   DeliveryResult,
   GlossaryFormatHandler,
   ReadDestination,
 } from "./delivery.types";
-import type { ResolvedCoinagerieOutput } from "@coinagerie/configuration";
-import type { GlossaryDifference } from "@coinagerie/core";
+import type { GlossaryDifference } from "@coinagerie/interface";
 
 /**
  * Checks and writes every configured glossary destination.
@@ -39,7 +39,7 @@ export class DeliveryService {
 
   /** Format per destination type, so new types must register one. */
   private readonly handlers: Readonly<
-    Record<ResolvedCoinagerieOutput["type"], GlossaryFormatHandler>
+    Record<DeliveryDestination["type"], GlossaryFormatHandler>
   >;
 
   // 🔑 Public Fields
@@ -68,14 +68,12 @@ export class DeliveryService {
   }
 
   /** The format a destination is written in. */
-  private handlerFor(
-    destination: ResolvedCoinagerieOutput,
-  ): GlossaryFormatHandler {
+  private handlerFor(destination: DeliveryDestination): GlossaryFormatHandler {
     return this.handlers[destination.type];
   }
 
   /** Reads and parses every destination, throwing before anything is written. */
-  private readAll(destinations: ResolvedCoinagerieOutput[]): ReadDestination[] {
+  private readAll(destinations: DeliveryDestination[]): ReadDestination[] {
     return destinations.map((destination) => {
       const content = existsSync(destination.path)
         ? readFileSync(destination.path, "utf8")

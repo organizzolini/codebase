@@ -1,7 +1,7 @@
 import type {
   CodometerConfiguration,
   CodometerCustomStatistic,
-} from "@codometer/configuration";
+} from "@codometer/interface";
 
 /**
  * What this package is measured by, and the first example it ships.

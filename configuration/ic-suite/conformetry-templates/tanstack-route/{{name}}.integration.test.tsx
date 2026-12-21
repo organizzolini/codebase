@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
-import { getRouter } from "../router";
+import { getRouter } from "{{routerRelativePrefix}}router";
 
 import { Route } from "./{{name}}";
 

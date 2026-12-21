@@ -1,69 +1,28 @@
-query Metrics($input: MetricsInput!) {
-  metrics(input: $input) {
-    timezone
-    total {
-      ...MetricValueFields
+query Metrics {
+  metrics {
+    measures {
+      ...MeasureFields
     }
-    groups {
-      ...MetricGroupLevel0
+    metrics {
+      ...MetricFields
     }
   }
 }
 
-fragment MetricValueFields on MetricValue {
-  metric
-  previous
-  value
+fragment MeasureFields on Measure {
+  icon
+  name
+  note
+  slug
+  unit
 }
 
-fragment MetricGroupFields on MetricGroup {
-  id
-  isPreview
-  key
-  label
-  level
-  rank
-  path
-  values {
-    ...MetricValueFields
-  }
-}
-
-fragment MetricGroupLevel0 on MetricGroup {
-  ...MetricGroupFields
-  children {
-    ...MetricGroupLevel1
-  }
-}
-
-fragment MetricGroupLevel1 on MetricGroup {
-  ...MetricGroupFields
-  children {
-    ...MetricGroupLevel2
-  }
-}
-
-fragment MetricGroupLevel2 on MetricGroup {
-  ...MetricGroupFields
-  children {
-    ...MetricGroupLevel3
-  }
-}
-
-fragment MetricGroupLevel3 on MetricGroup {
-  ...MetricGroupFields
-  children {
-    ...MetricGroupLevel4
-  }
-}
-
-fragment MetricGroupLevel4 on MetricGroup {
-  ...MetricGroupFields
-  children {
-    ...MetricGroupLevel5
-  }
-}
-
-fragment MetricGroupLevel5 on MetricGroup {
-  ...MetricGroupFields
+fragment MetricFields on Metric {
+  additive
+  icon
+  measures
+  name
+  note
+  slug
+  unit
 }

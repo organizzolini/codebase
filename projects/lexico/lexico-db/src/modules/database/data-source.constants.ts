@@ -7,33 +7,32 @@ import { Migration1792000000000 } from "../../../migrations/1792000000000-migrat
 import { Migration1794720814951 } from "../../../migrations/1794720814951-migration";
 import { Migration1796500000000 } from "../../../migrations/1796500000000-migration";
 import { Migration1796600000000 } from "../../../migrations/1796600000000-migration";
-import { AdjectivalForm } from "../dictionary/modules/forms/adjectival-form.entities";
-import { AdverbForm } from "../dictionary/modules/forms/adverb-form.entities";
-import { FiniteVerbForm } from "../dictionary/modules/forms/finite-verb-form.entities";
-import { Form } from "../dictionary/modules/forms/form.entities";
-import { GerundForm } from "../dictionary/modules/forms/gerund-form.entities";
-import { InfinitiveForm } from "../dictionary/modules/forms/infinitive-form.entities";
-import { NominalForm } from "../dictionary/modules/forms/nominal-form.entities";
-import { ParticipleForm } from "../dictionary/modules/forms/participle-form.entities";
-import { SupineForm } from "../dictionary/modules/forms/supine-form.entities";
-import { AdjectiveInflection } from "../dictionary/modules/inflections/adjective-inflection.entities";
-import { AdverbInflection } from "../dictionary/modules/inflections/adverb-inflection.entities";
-import { Inflection } from "../dictionary/modules/inflections/inflection.entities";
-import { NounInflection } from "../dictionary/modules/inflections/noun-inflection.entities";
-import { PrepositionInflection } from "../dictionary/modules/inflections/preposition-inflection.entities";
-import { UninflectedInflection } from "../dictionary/modules/inflections/uninflected.entities";
-import { VerbInflection } from "../dictionary/modules/inflections/verb-inflection.entities";
-import { Lexeme } from "../dictionary/modules/lexemes/lexeme.entities";
-import { PrincipalPart } from "../dictionary/modules/lexemes/principal-part.entities";
-import { Pronunciation } from "../dictionary/modules/lexemes/pronunciation.entities";
-import { Translation } from "../dictionary/modules/lexemes/translation.entities";
-import { WordForm } from "../dictionary/modules/words/word-form.entities";
-import { WordLexeme } from "../dictionary/modules/words/word-lexeme.entities";
-import { Word } from "../dictionary/modules/words/word.entities";
-import { Author } from "../literature/author.entities";
-import { Line } from "../literature/line.entities";
-import { Text } from "../literature/text.entities";
-import { Token } from "../literature/token.entities";
+import {
+  AdjectivalForm,
+  AdverbForm,
+  FiniteVerbForm,
+  Form,
+  GerundForm,
+  InfinitiveForm,
+  NominalForm,
+  ParticipleForm,
+  SupineForm,
+} from "../dictionary/modules/form/form.entities";
+import { AdjectiveInflection } from "../dictionary/modules/inflection/adjective-inflection.entities";
+import { AdverbInflection } from "../dictionary/modules/inflection/adverb-inflection.entities";
+import { Inflection } from "../dictionary/modules/inflection/inflection.entities";
+import { NounInflection } from "../dictionary/modules/inflection/noun-inflection.entities";
+import { PrepositionInflection } from "../dictionary/modules/inflection/preposition-inflection.entities";
+import { UninflectedInflection } from "../dictionary/modules/inflection/uninflected.entities";
+import { VerbInflection } from "../dictionary/modules/inflection/verb-inflection.entities";
+import { Lexeme } from "../dictionary/modules/lexeme/lexeme.entities";
+import { PrincipalPart } from "../dictionary/modules/lexeme/principal-part.entities";
+import { Pronunciation } from "../dictionary/modules/lexeme/pronunciation.entities";
+import { Translation } from "../dictionary/modules/lexeme/translation.entities";
+import { WordForm } from "../dictionary/modules/word/word-form.entities";
+import { WordLexeme } from "../dictionary/modules/word/word-lexeme.entities";
+import { Word } from "../dictionary/modules/word/word.entities";
+import { Author, Line, Text, Token } from "../literature/literature.entities";
 
 import { DATABASE_PROJECT } from "./database.constants";
 

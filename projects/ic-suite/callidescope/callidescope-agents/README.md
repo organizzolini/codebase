@@ -37,9 +37,9 @@ using the tool without three skills competing for the listing budget:
 
 - [`references/failures.md`](skills/callidescope-trace/references/failures.md):
   routes a non-zero exit to gate failures, stale reports, or rejected runs.
-- [`references/flags-and-checks.md`](skills/callidescope-trace/references/flags-and-checks.md):
+- [`references/configuration/flags-and-checks.md`](skills/callidescope-trace/references/configuration/flags-and-checks.md):
   the flags, and the `callidescope.config.ts` files they read alongside.
-- [`references/reading-results.md`](skills/callidescope-trace/references/reading-results.md):
+- [`references/results/reading-results.md`](skills/callidescope-trace/references/results/reading-results.md):
   how to read a stack, a verdict, and a React result.
 
 `callidescope-review` is the judgment-based counterpart to the gate: it reads

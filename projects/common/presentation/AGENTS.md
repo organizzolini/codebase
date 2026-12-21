@@ -47,6 +47,18 @@ for f in $(find src/components src/hooks src/lib -name '*.ts' -o -name '*.tsx');
 done
 ```
 
+## One Copy of a Context Library
+
+An application and this package must resolve the same install of any library that
+shares a React context, such as `recharts`. pnpm makes a second install when a peer
+dependency resolves to different versions, so a container from this package and a
+chart from the application never meet: production draws nothing and logs no
+error, while Vite's development server merges the copies and works. Compare
+`readlink -f node_modules/<library>` in both projects, and pin the peer under
+`overrides` in `pnpm-workspace.yaml` (`recharts>react-is`). Declaring the peer in
+`package.json` does not last, since the dependency lint removes a package no source
+file imports.
+
 ## Choosing Components with ReUI
 
 Two MCP servers are declared in the root [.mcp.json](../../.mcp.json): `shadcn`

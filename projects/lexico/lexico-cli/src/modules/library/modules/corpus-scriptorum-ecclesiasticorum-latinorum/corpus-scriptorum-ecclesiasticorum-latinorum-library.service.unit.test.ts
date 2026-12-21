@@ -5,6 +5,7 @@ import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, type Text } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
 
@@ -37,6 +38,19 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
+      {
+        mocks: [LibraryService],
+      },
+    );
+
+    expect(instance).toBeInstanceOf(
+      CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
+    );
   });
 
   it("should initialize the provider instance", () => {
