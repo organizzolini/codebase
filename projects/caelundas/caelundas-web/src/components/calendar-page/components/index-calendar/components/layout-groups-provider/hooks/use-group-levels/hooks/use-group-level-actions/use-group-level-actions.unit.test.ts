@@ -36,6 +36,8 @@ describe(useGroupLevelActions, () => {
       error: null,
       expandAll: expect.any(Function),
       fail: expect.any(Function),
+      failed: new Set<string>(),
+      forgetFailed: expect.any(Function),
       loadMore: expect.any(Function),
       loadMoreEvents: expect.any(Function),
       retry: expect.any(Function),
@@ -292,10 +294,13 @@ describe(useGroupLevelActions, () => {
       ]);
 
       act(() => {
-        result.current.fail(new Error("batch failed"), ["a", "b"], {
-          depth: 1,
-          kind: "levels",
-          page: 1,
+        result.current.fail("k", new Error("batch failed"), {
+          parents: ["a", "b"],
+          read: {
+            depth: 1,
+            kind: "levels",
+            page: 1,
+          },
         });
       });
 
@@ -320,10 +325,13 @@ describe(useGroupLevelActions, () => {
       const { result } = setup({ readEvents: vi.fn(), readLevels });
 
       act(() => {
-        result.current.fail(new Error("top failed"), [""], {
-          depth: 1,
-          kind: "levels",
-          page: 3,
+        result.current.fail("k", new Error("top failed"), {
+          parents: [""],
+          read: {
+            depth: 1,
+            kind: "levels",
+            page: 3,
+          },
         });
       });
       await act(async () => {
@@ -349,15 +357,14 @@ describe(useGroupLevelActions, () => {
       );
 
       act(() => {
-        result.current.fail(
-          new Error("open batch failed"),
-          ["/0:a", "/0:b/1:x", "/0:b/1:y"],
-          {
+        result.current.fail("k", new Error("open batch failed"), {
+          parents: ["/0:a", "/0:b/1:x", "/0:b/1:y"],
+          read: {
             events: ["/0:b/1:x", "/0:b/1:y"],
             kind: "open",
             parents: ["/0:a"],
           },
-        );
+        });
       });
 
       let retried: string[] = [];
@@ -386,6 +393,86 @@ describe(useGroupLevelActions, () => {
       const { result } = setup({ readEvents: vi.fn(), readLevels: vi.fn() });
 
       expect(result.current.retry()).toStrictEqual([]);
+    });
+  });
+
+  describe("forgetting a failure when its group is asked again", () => {
+    const held = {
+      key: "k",
+      latest: {
+        current: {
+          key: "k",
+          open: ["P"],
+          store: {
+            events: new Map([["P", { page: { count: 3, page: 1 } }]]),
+            levels: new Map([["P", { page: { count: 3, page: 1 } }]]),
+          },
+        },
+      },
+    } as unknown as Parameters<typeof useGroupLevelActions>[0];
+
+    const setupPending = (
+      readers: Partial<GroupLevelReaders>,
+    ): RenderHookResult<UseGroupLevelActionsResult, unknown> =>
+      renderHook(() =>
+        useGroupLevelActions(held, {
+          readEvents: vi.fn(async () => new Promise<void>(() => {})),
+          readLevels: vi.fn(async () => new Promise<never[]>(() => {})),
+          readOpen: vi.fn(),
+          ...readers,
+        }),
+      );
+
+    it("expand all leaves the failed set while its read is in flight", () => {
+      const { result } = setupPending({});
+
+      act(() => {
+        result.current.fail("k", "boom", {
+          parents: ["P"],
+          read: { kind: "page" },
+        });
+      });
+      expect(result.current.failed).toStrictEqual(new Set(["P"]));
+
+      act(() => {
+        void result.current.expandAll("P", 1);
+      });
+
+      expect(result.current.failed.size).toBe(0);
+    });
+
+    it("load more leaves the failed set while its read is in flight", () => {
+      const { result } = setupPending({});
+
+      act(() => {
+        result.current.fail("k", "boom", {
+          parents: ["P"],
+          read: { kind: "page" },
+        });
+      });
+
+      act(() => {
+        void result.current.loadMore("P");
+      });
+
+      expect(result.current.failed.size).toBe(0);
+    });
+
+    it("load more events leaves the failed set while its read is in flight", () => {
+      const { result } = setupPending({});
+
+      act(() => {
+        result.current.fail("k", "boom", {
+          parents: ["P"],
+          read: { kind: "events" },
+        });
+      });
+
+      act(() => {
+        void result.current.loadMoreEvents("P");
+      });
+
+      expect(result.current.failed.size).toBe(0);
     });
   });
 });

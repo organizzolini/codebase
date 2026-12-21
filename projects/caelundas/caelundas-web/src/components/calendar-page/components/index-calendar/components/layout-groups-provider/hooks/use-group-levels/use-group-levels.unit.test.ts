@@ -2,23 +2,31 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  applyPages,
-  emptyStore,
-} from "./hooks/use-group-level-store/calendar-group-store.utilities";
+  A,
+  A_X,
+  B,
+  defer,
+  EVENT_ONE,
+  EVENT_TWO,
+  EVENTS,
+  GROUPED,
+  level,
+  node,
+  OTHER,
+  PAGE_ONE_OF_TWO,
+  PAGE_TWO_OF_TWO,
+  QUERY,
+  tree,
+} from "../../../../../../../../../testing/calendar/calendar-api/calendar-group-levels";
+
 import { useGroupLevels } from "./use-group-levels";
 
 import type {
-  CalendarEventRecord,
-  EventPageRead,
   GroupBatchRead,
-  GroupNodeRead,
   GroupPageRead,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type * as GroupPagesApi from "../../group-pages-api.utilities";
-import type {
-  GroupLevelsQuery,
-  GroupTree,
-} from "./hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupLevelsQuery } from "./hooks/use-group-level-store/calendar-group-tree.types";
 
 const { findGroupPages, readGroupBatch } = vi.hoisted(() => ({
   findGroupPages: vi.fn<typeof GroupPagesApi.findGroupPages>(),
@@ -30,99 +38,6 @@ vi.mock(import("../../group-pages-api.utilities"), async (importOriginal) => ({
   findGroupPages,
   readGroupBatch,
 }));
-
-const QUERY: GroupLevelsQuery = { days: ["2026-03-01", "2026-03-31"] };
-const A = "/0:a";
-const A_X = "/0:a/1:x";
-const B = "/0:b";
-
-const EVENTS: EventPageRead = {
-  events: [],
-  page: { count: 1, limit: 100, page: 1, total: 0 },
-};
-
-/**
- * A read the test settles by hand.
- */
-function defer<TValue>(): {
-  promise: Promise<TValue>;
-  reject: (reason: Error) => void;
-  resolve: (value: TValue) => void;
-} {
-  const settle = {
-    reject: (_reason: Error): void => {},
-    resolve: (_value: TValue): void => {},
-  };
-  const promise = new Promise<TValue>((resolve, reject) => {
-    settle.reject = reject;
-    settle.resolve = resolve;
-  });
-
-  return { promise, ...settle };
-}
-
-/**
- * One page of a level, the empty parent for the top.
- */
-function level(
-  parent: string,
-  nodes: GroupNodeRead[],
-  page?: GroupPageRead["page"],
-): GroupPageRead {
-  return {
-    nodes,
-    page: page ?? { count: 1, limit: 100, page: 1, total: nodes.length },
-    parent,
-  };
-}
-
-/**
- * One group as the API answers it.
- */
-function node(
-  id: string,
-  hasChildren: boolean,
-  events?: EventPageRead,
-): GroupNodeRead {
-  return {
-    count: 1,
-    events: events ?? null,
-    hasChildren,
-    id,
-    key: id,
-    label: id,
-    level: id.split("/").length - 2,
-  };
-}
-
-/**
- * An event as the API reads it, told apart by its number.
- */
-function toRecord(index: number): CalendarEventRecord {
-  const at = new Date(Date.UTC(2026, 2, index));
-
-  return {
-    color: null,
-    durationMinutes: 0,
-    end: at,
-    id: `event-${String(index)}`,
-    name: `Event ${String(index)}`,
-    note: "",
-    start: at,
-    tags: [],
-    timezone: "UTC",
-  };
-}
-
-const EVENT_ONE = toRecord(1);
-const EVENT_TWO = toRecord(2);
-const PAGE_ONE_OF_TWO = { count: 2, limit: 1, page: 1, total: 2 };
-const PAGE_TWO_OF_TWO = { count: 2, limit: 1, page: 2, total: 2 };
-const OTHER: GroupLevelsQuery = { days: ["2026-04-01", "2026-04-30"] };
-const GROUPED: GroupLevelsQuery = {
-  ...QUERY,
-  grouping: { levels: [{ field: "month" }] },
-};
 
 /**
  * Queues the answers to `readGroupBatch` requests in order.
@@ -142,15 +57,6 @@ function servePages(...answers: GroupPageRead[][]): void {
   }
 }
 
-/**
- * What a load read: the query, and the levels given, as the loader keeps them.
- */
-function tree(query: GroupLevelsQuery, ...levels: GroupPageRead[]): GroupTree {
-  const key = JSON.stringify(query);
-
-  return { query, store: applyPages(emptyStore(key), key, levels) };
-}
-
 describe(useGroupLevels, () => {
   beforeEach(() => {
     findGroupPages.mockReset();
@@ -164,6 +70,7 @@ describe(useGroupLevels, () => {
     expect(result.current).toStrictEqual({
       error: null,
       expandAll: expect.any(Function),
+      failed: new Set<string>(),
       groups: null,
       loadMore: expect.any(Function),
       loadMoreEvents: expect.any(Function),

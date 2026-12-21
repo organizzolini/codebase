@@ -8,7 +8,11 @@ import {
   mergeEvents,
   mergePages,
 } from "./hooks/use-group-level-store/calendar-group-store.utilities";
-import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
+import {
+  PENDING_EVENT_LIMIT,
+  PENDING_GROUP_COUNT,
+  TOP_LEVEL,
+} from "./hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
   CalendarGroupFieldsFragment,
@@ -28,7 +32,11 @@ import type {
   LoadedEvents,
   LoadedLevel,
 } from "./hooks/use-group-level-store/calendar-group-tree.types";
-import type { KeptStore, RegisteredGroup } from "./use-group-levels.types";
+import type {
+  KeptStore,
+  PendingContents,
+  RegisteredGroup,
+} from "./use-group-levels.types";
 
 // 🌎 Public Functions
 
@@ -48,6 +56,32 @@ export function createEmptyMetricMap(
 /** Depth opening every level beneath a parent down to the last level's first events. */
 export function expandDepth(levelCount: number, parentId: string): number {
   return levelCount - (parentId.match(/\/\d+:/gu)?.length ?? 0) + 1;
+}
+
+/**
+ * What an open group still waits for, or null when it is closed, failed, or has what it needs read.
+ */
+export function getPendingContents(
+  group: Pick<LoadedGroup, "children" | "events" | "hasChildren" | "id">,
+  view: Readonly<{
+    count: number;
+    failed: ReadonlySet<string>;
+    isOpen: boolean;
+  }>,
+): null | PendingContents {
+  if (!view.isOpen || view.failed.has(group.id)) {
+    return null;
+  }
+
+  if (group.hasChildren) {
+    return group.children === null
+      ? { count: PENDING_GROUP_COUNT, kind: "groups" }
+      : null;
+  }
+
+  const count = Math.min(view.count, PENDING_EVENT_LIMIT);
+
+  return group.events === null && count > 0 ? { count, kind: "events" } : null;
 }
 
 /** What is kept with both pages and leaf event pages added from a batch. */

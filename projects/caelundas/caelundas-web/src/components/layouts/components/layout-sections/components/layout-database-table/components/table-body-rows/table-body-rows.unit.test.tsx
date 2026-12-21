@@ -186,4 +186,28 @@ describe(TableBodyRows, () => {
 
     expect(more).toHaveBeenCalledWith("group-id", 25);
   });
+
+  it("draws a placeholder row spanning every column, announced as loading", () => {
+    render(
+      <TableBodyRows
+        columns={COLUMNS}
+        rows={[
+          {
+            count: 3,
+            depth: 1,
+            id: "group-id|placeholder",
+            kind: "placeholder",
+          },
+        ]}
+        timeZone="UTC"
+      />,
+    );
+
+    const status = screen.getByRole("status", { name: "Loading" });
+
+    expect(status.closest("td")?.getAttribute("colspan")).toBe(
+      String(COLUMNS.length),
+    );
+    expect(status.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
+  });
 });

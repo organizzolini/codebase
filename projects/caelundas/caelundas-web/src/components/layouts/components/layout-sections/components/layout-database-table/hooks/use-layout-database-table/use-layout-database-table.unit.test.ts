@@ -26,6 +26,7 @@ const { LEVELS } = vi.hoisted(() => ({
   LEVELS: {
     error: null,
     expandAll: vi.fn(),
+    failed: new Set<string>(),
     groups: [],
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),

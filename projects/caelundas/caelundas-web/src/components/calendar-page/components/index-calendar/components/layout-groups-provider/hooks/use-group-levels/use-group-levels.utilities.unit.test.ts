@@ -6,6 +6,7 @@ import {
 } from "./hooks/use-group-level-store/calendar-group-store.utilities";
 import {
   expandDepth,
+  getPendingContents,
   keepBatch,
   listLoadedGroups,
   readOpened,
@@ -392,6 +393,58 @@ describe("use-group-levels utilities", () => {
         { metric: "average-duration", previous: 40, value: null },
         { metric: "first-start", previous: 2000, value: null },
       ]);
+    });
+  });
+
+  describe(getPendingContents, () => {
+    const NONE = new Set<string>();
+    const OPEN = { count: 2, failed: NONE, isOpen: true };
+    const LEAF = { children: null, events: null, hasChildren: false, id: "g" };
+
+    it("draws nothing for a closed group", () => {
+      expect(getPendingContents(LEAF, { ...OPEN, isOpen: false })).toBeNull();
+    });
+
+    it("draws the events of an open leaf that has none read yet", () => {
+      expect(getPendingContents(LEAF, OPEN)).toStrictEqual({
+        count: 2,
+        kind: "events",
+      });
+    });
+
+    it("caps the events it draws at five", () => {
+      expect(getPendingContents(LEAF, { ...OPEN, count: 40 })).toStrictEqual({
+        count: 5,
+        kind: "events",
+      });
+    });
+
+    it("draws nothing for a leaf with no events to read", () => {
+      expect(getPendingContents(LEAF, { ...OPEN, count: 0 })).toBeNull();
+    });
+
+    it("draws three groups for a group whose subgroups are not read yet", () => {
+      expect(
+        getPendingContents(
+          { children: null, events: null, hasChildren: true, id: "g" },
+          OPEN,
+        ),
+      ).toStrictEqual({ count: 3, kind: "groups" });
+    });
+
+    it("draws nothing for a group whose subgroups are read and none", () => {
+      expect(
+        getPendingContents(
+          { children: [], events: null, hasChildren: true, id: "g" },
+          OPEN,
+        ),
+      ).toBeNull();
+    });
+
+    it("draws nothing for a group whose id failed and is not being retried", () => {
+      expect(
+        getPendingContents(LEAF, { ...OPEN, failed: new Set(["g"]) }),
+      ).toBeNull();
     });
   });
 });

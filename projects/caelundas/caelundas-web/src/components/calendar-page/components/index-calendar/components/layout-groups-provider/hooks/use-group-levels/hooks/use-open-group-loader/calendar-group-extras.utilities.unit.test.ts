@@ -337,8 +337,9 @@ describe("calendar group extras utilities", () => {
       await Promise.resolve();
 
       expect(done.release).toHaveBeenCalledExactlyOnceWith();
-      expect(done.fail).toHaveBeenCalledExactlyOnceWith(error, ["a"], {
-        kind: "events",
+      expect(done.fail).toHaveBeenCalledExactlyOnceWith("k", error, {
+        parents: ["a"],
+        read: { kind: "events" },
       });
     });
   });

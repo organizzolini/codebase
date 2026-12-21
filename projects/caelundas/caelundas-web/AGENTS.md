@@ -451,7 +451,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
   live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
-  what is drawn. The top level's page is the Page strip's (`findPagePlace`).
+  what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears, and
+  an open group whose contents are still unread shows placeholder rows (`getPendingContents`, then
+  `LayoutGroupPlaceholder`): three for subgroups, up to five for events, none for a failed read.
+  The top level's page is the Page strip's (`findPagePlace`).
 - **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
   read (caching constants and facets through `src/components/calendar-page/calendar-cache.utilities.ts`), reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
   the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` and `toSpanningQuery` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the month and timeline their group tree; the

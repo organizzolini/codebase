@@ -9,12 +9,9 @@ import {
 
 import { useTableGroupRow } from "../../hooks/use-table-group-row/use-table-group-row";
 import { useTable } from "../../hooks/use-table/use-table";
-import {
-  MemoEventRow,
-  MemoGroupRow,
-  MemoMoreRow,
-} from "../../table-rows.constants";
+import { MemoEventRow, MemoGroupRow } from "../../table-rows.constants";
 
+import { TableSpanRow } from "./components/table-span-row/table-span-row";
 import { useEventIndent } from "./hooks/use-event-indent/use-event-indent";
 
 import type {
@@ -127,7 +124,7 @@ export function TableBodyRows(
               );
             }
 
-            if (row.kind === "more") {
+            if (row.kind === "more" || row.kind === "placeholder") {
               return (
                 <TableRow
                   key={row.id}
@@ -137,8 +134,8 @@ export function TableBodyRows(
                     className="p-0"
                     colSpan={columns.length}
                   >
-                    <MemoMoreRow
-                      onMore={more}
+                    <TableSpanRow
+                      more={more}
                       row={row}
                     />
                   </TableCell>

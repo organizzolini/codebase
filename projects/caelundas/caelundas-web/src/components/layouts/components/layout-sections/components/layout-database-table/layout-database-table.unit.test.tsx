@@ -141,6 +141,7 @@ function levels(
   return {
     error: null,
     expandAll: vi.fn(),
+    failed: new Set<string>(),
     groups,
     loadMore: vi.fn(),
     loadMoreEvents,

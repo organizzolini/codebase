@@ -55,6 +55,7 @@ function readLevels(
   return {
     error: null,
     expandAll: vi.fn<UseGroupLevelsResult["expandAll"]>(),
+    failed: new Set<string>(),
     groups: loaded === null ? null : [...loaded],
     loadMore: vi.fn<UseGroupLevelsResult["loadMore"]>(),
     loadMoreEvents: vi.fn<UseGroupLevelsResult["loadMoreEvents"]>(),

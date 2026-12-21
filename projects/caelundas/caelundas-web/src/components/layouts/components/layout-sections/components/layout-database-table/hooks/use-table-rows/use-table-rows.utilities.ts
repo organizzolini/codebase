@@ -1,3 +1,5 @@
+import { getPendingContents } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
+
 import type {
   CalendarEventRecord,
   LoadedGroup,
@@ -41,6 +43,7 @@ export function toLevelRows(
       events: readonly CalendarEventRecord[],
     ) => CalendarEventRecord[];
     expanded: ReadonlySet<string>;
+    failed: ReadonlySet<string>;
     pages: ReadonlyMap<string, PageData>;
   }>,
 ): TableRowModel[] {
@@ -67,6 +70,22 @@ export function toLevelRows(
       kind: "group",
       node: toGroupNode(group),
     });
+
+    // Pending contents stand in for what is loading, until it is read or fails.
+    const waiting = getPendingContents(group, {
+      count: group.count,
+      failed: view.failed,
+      isOpen: expanded,
+    });
+
+    if (waiting !== null) {
+      rows.push({
+        count: waiting.count,
+        depth: depth + 1,
+        id: `${group.id}|placeholder`,
+        kind: "placeholder",
+      });
+    }
 
     if (expanded) {
       const beneath = group.hasChildren

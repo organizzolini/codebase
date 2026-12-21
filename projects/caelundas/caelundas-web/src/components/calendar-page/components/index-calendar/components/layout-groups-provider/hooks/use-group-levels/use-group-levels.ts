@@ -50,10 +50,9 @@ export function useGroupLevels(
   // 💪 Handlers
   const readLevels = useCallback(
     async (
-      options: Readonly<{ depth: number; page: number; parents: string[] }>,
+      options: Parameters<GroupLevelReaders["readLevels"]>[0],
     ): Promise<GroupPageRead[]> => {
       const { key, tree: asked } = latest.current;
-
       if (asked === null) {
         return [];
       }
@@ -63,7 +62,6 @@ export function useGroupLevels(
           asked.query,
           toGroupPagesOptions(asked.query, options),
         );
-
         if (latest.current.key === key) {
           setKept((previous) => keepPages(previous, asked, answered));
           pruneOpenGroups(answered);
@@ -85,7 +83,6 @@ export function useGroupLevels(
   const readEvents = useCallback(
     async (parent: string, page = 1): Promise<void> => {
       const { key, tree: asked } = latest.current;
-
       if (asked === null) {
         return;
       }
@@ -95,10 +92,8 @@ export function useGroupLevels(
           events: [{ page, parent }],
           levels: [],
         });
-
-        if (latest.current.key === key && events[0] !== undefined) {
-          const [entry] = events;
-
+        const [entry] = events;
+        if (latest.current.key === key && entry !== undefined) {
           setKept((previous) => keepEvents(previous, asked, entry));
         }
       } catch (error) {
@@ -112,13 +107,9 @@ export function useGroupLevels(
 
   const readOpen = useCallback(
     async (
-      options: Readonly<{
-        events: readonly string[];
-        parents: readonly string[];
-      }>,
+      options: Parameters<GroupLevelReaders["readOpen"]>[0],
     ): Promise<void> => {
       const { key, tree: asked } = latest.current;
-
       if (asked === null) {
         return;
       }
@@ -128,7 +119,6 @@ export function useGroupLevels(
           events: options.events.map((parent) => ({ page: 1, parent })),
           levels: options.parents.map((parent) => ({ page: 1, parent })),
         });
-
         if (latest.current.key === key) {
           setKept((previous) => keepBatch(previous, asked, batch));
           if (batch.levels.length > 0) {
@@ -145,12 +135,27 @@ export function useGroupLevels(
   );
 
   const readers: GroupLevelReaders = { readEvents, readLevels, readOpen };
-  const { clear, error, expandAll, fail, loadMore, loadMoreEvents, retry } =
-    useGroupLevelActions(held, readers);
+  const actions = useGroupLevelActions(held, readers);
 
   // ♻️ Lifecycle
-  useOpenGroupLoader({ clear, fail, held, pruneOpenGroups, readers });
+  useOpenGroupLoader({
+    clear: actions.clear,
+    fail: actions.fail,
+    forgetFailed: actions.forgetFailed,
+    held,
+    pruneOpenGroups,
+    readers,
+  });
 
   // 🎁 Result
-  return { error, expandAll, groups, loadMore, loadMoreEvents, pages, retry };
+  return {
+    error: actions.error,
+    expandAll: actions.expandAll,
+    failed: actions.failed,
+    groups,
+    loadMore: actions.loadMore,
+    loadMoreEvents: actions.loadMoreEvents,
+    pages,
+    retry: actions.retry,
+  };
 }

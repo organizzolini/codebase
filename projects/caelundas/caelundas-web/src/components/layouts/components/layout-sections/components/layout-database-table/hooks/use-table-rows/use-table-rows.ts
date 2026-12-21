@@ -23,7 +23,7 @@ export function useTableRows(
   const { colorOf, events, firstPosition, grouping } = options;
   const { levels, open } = data;
   const { dispatch, state } = open;
-  const { groups, loadMore, loadMoreEvents, pages } = levels;
+  const { failed, groups, loadMore, loadMoreEvents, pages } = levels;
 
   // 🪝 Hooks
   const { colorEvents } = useEventColors();
@@ -43,12 +43,14 @@ export function useTableRows(
             colorEvents: (list) =>
               colorEvents(list, colorOf !== undefined, colorOf),
             expanded: state.expanded,
+            failed,
             pages,
           }),
     [
       colorEvents,
       colorOf,
       events,
+      failed,
       firstPosition,
       groups,
       grouping.length,
