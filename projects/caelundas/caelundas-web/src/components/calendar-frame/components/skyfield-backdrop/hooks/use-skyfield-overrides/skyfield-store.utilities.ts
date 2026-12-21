@@ -1,0 +1,231 @@
+import { SKYFIELD_STAR_NAMES } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
+import { SKYFIELD_BODY_EMOJIS } from "../use-skyfield-camera/use-skyfield-camera.constants";
+import {
+  EMPTY_SKYFIELD_DETAILS,
+  EMPTY_SKYFIELD_EVENTS,
+  SKYFIELD_DETAILS_STORE,
+} from "../use-skyfield/skyfield.constants";
+
+import { clampCardPosition } from "./skyfield-geometry.utilities";
+
+import type { CalendarEventRecord } from "../../../../events-api.types";
+import type {
+  SkyfieldAlmanacSnapshot,
+  SkyfieldBodyDetail,
+  SkyfieldCameraPose,
+  SkyfieldConstellationDetail,
+  SkyfieldDetailsSnapshot,
+  SkyfieldHoverCardTarget,
+  SkyfieldHoverCardView,
+} from "../use-skyfield/skyfield.types";
+
+// 🌎 Public Functions
+
+/** Builds structured display lines for a hovered body, star, or constellation. */
+export function formatSkyfieldHoverCard(
+  target: Readonly<SkyfieldHoverCardTarget>,
+): SkyfieldHoverCardView | undefined {
+  const position = clampCardPosition(target.x ?? 0, target.y ?? 0);
+
+  if (target.body !== undefined) {
+    return formatBodyCard(target.body, position);
+  }
+
+  if (target.star !== undefined) {
+    return formatStarCard(target.star, position);
+  }
+
+  return target.constellation === undefined
+    ? undefined
+    : formatConstellationCard(target.constellation, position);
+}
+
+/** Returns the static empty snapshot for server rendering. */
+export function getEmptySkyfieldDetails(): SkyfieldDetailsSnapshot {
+  return EMPTY_SKYFIELD_DETAILS;
+}
+
+/** Returns the static empty events array for server rendering. */
+export function getEmptySkyfieldEvents(): readonly CalendarEventRecord[] {
+  return EMPTY_SKYFIELD_EVENTS;
+}
+
+/** Returns the latest active almanac snapshot derived from `calendarEvents`. */
+export function getSkyfieldAlmanac(): SkyfieldAlmanacSnapshot {
+  return SKYFIELD_DETAILS_STORE.almanac;
+}
+
+/** Returns the latest loaded skyfield bodies and constellations. */
+export function getSkyfieldDetails(): SkyfieldDetailsSnapshot {
+  return SKYFIELD_DETAILS_STORE.snapshot;
+}
+
+/** Returns the latest `calendarEvents` loaded for the Skyfield layout. */
+export function getSkyfieldEvents(): readonly CalendarEventRecord[] {
+  return SKYFIELD_DETAILS_STORE.events;
+}
+
+/** Notifies live camera subscribers immediately during continuous drag/wheel gestures. */
+export function publishLiveSkyfieldCamera(
+  pose: Readonly<SkyfieldCameraPose>,
+): void {
+  const copy = { ...pose };
+
+  for (const listener of SKYFIELD_DETAILS_STORE.cameraListeners) {
+    listener(copy);
+  }
+}
+
+/** Stores the latest scanned almanac snapshot and notifies overlay subscribers. */
+export function publishSkyfieldAlmanac(almanac: SkyfieldAlmanacSnapshot): void {
+  if (SKYFIELD_DETAILS_STORE.almanac === almanac) {
+    return;
+  }
+
+  SKYFIELD_DETAILS_STORE.almanac = almanac;
+
+  for (const listener of SKYFIELD_DETAILS_STORE.almanacListeners) {
+    listener();
+  }
+}
+
+/** Stores fresh skyfield bodies and constellations and notifies subscribers. */
+export function publishSkyfieldDetails(
+  snapshot: SkyfieldDetailsSnapshot,
+): void {
+  SKYFIELD_DETAILS_STORE.snapshot = snapshot;
+
+  for (const listener of SKYFIELD_DETAILS_STORE.listeners) {
+    listener();
+  }
+}
+
+/** Stores fresh `calendarEvents` for Skyfield almanac overlays and notifies subscribers. */
+export function publishSkyfieldEvents(
+  events: readonly CalendarEventRecord[],
+): void {
+  if (SKYFIELD_DETAILS_STORE.events === events) {
+    return;
+  }
+
+  SKYFIELD_DETAILS_STORE.events = events;
+
+  for (const listener of SKYFIELD_DETAILS_STORE.eventListeners) {
+    listener();
+  }
+}
+
+/** Subscribes to live skyfield camera preview updates. */
+export function subscribeLiveSkyfieldCamera(
+  listener: (pose: SkyfieldCameraPose) => void,
+): () => void {
+  return subscribeSet(SKYFIELD_DETAILS_STORE.cameraListeners, listener);
+}
+
+/** Subscribes to scanned almanac snapshot updates. */
+export function subscribeSkyfieldAlmanac(listener: () => void): () => void {
+  return subscribeSet(SKYFIELD_DETAILS_STORE.almanacListeners, listener);
+}
+
+/** Subscribes to skyfield detail updates for `useSyncExternalStore`. */
+export function subscribeSkyfieldDetails(listener: () => void): () => void {
+  return subscribeSet(SKYFIELD_DETAILS_STORE.listeners, listener);
+}
+
+/** Subscribes to `calendarEvents` updates for `useSyncExternalStore`. */
+export function subscribeSkyfieldEvents(listener: () => void): () => void {
+  return subscribeSet(SKYFIELD_DETAILS_STORE.eventListeners, listener);
+}
+
+// 🔏 Private Functions
+
+/** Formats a body hover card view, including active `calendarEvents` badges for that body. */
+function formatBodyCard(
+  body: Readonly<SkyfieldBodyDetail>,
+  position: Readonly<{ left: number; top: number }>,
+): SkyfieldHoverCardView {
+  const activeEvents =
+    body.events ?? SKYFIELD_DETAILS_STORE.almanac.bodyEvents.get(body.slug);
+  const tags = (activeEvents ?? []).map((entry) => entry.name);
+
+  return {
+    footer: "Click to focus",
+    glyph: SKYFIELD_BODY_EMOJIS[body.slug] ?? body.glyph,
+    glyphColor: body.color,
+    left: position.left,
+    lineOne: `${body.signDegrees.toFixed(1)}° ${body.signName} · ${body.eclipticLongitudeDegrees.toFixed(1)}° ecl`,
+    lineTwo: `RA ${body.rightAscensionHours.toFixed(2)}h · Dec ${formatSigned(body.declinationDegrees, 1)}°`,
+    stars: [],
+    tags,
+    title: body.name,
+    top: position.top,
+  };
+}
+
+/** Formats a constellation hover card view. */
+function formatConstellationCard(
+  constellation: Readonly<SkyfieldConstellationDetail>,
+  position: Readonly<{ left: number; top: number }>,
+): SkyfieldHoverCardView {
+  const { brightestMagnitude: bright, faintestMagnitude: faint } =
+    constellation;
+  const magnitudeSuffix =
+    typeof bright === "number" && typeof faint === "number"
+      ? ` · mag ${bright.toFixed(1)}–${faint.toFixed(1)}`
+      : "";
+  const stars = constellation.stars.map((entry) => ({
+    ...entry,
+    name: SKYFIELD_STAR_NAMES[entry.hipparcosNumber],
+  }));
+
+  return {
+    left: position.left,
+    lineOne: `${String(constellation.starCount)} stars · ${String(constellation.edgeCount)} edges${magnitudeSuffix}`,
+    stars,
+    tags: constellation.isZodiac
+      ? [constellation.designation, "Zodiac"]
+      : [constellation.designation],
+    title: constellation.name,
+    top: position.top,
+  };
+}
+
+/** Formats a signed numeric string with fixed decimals. */
+function formatSigned(value: number, digits: number): string {
+  return `${value >= 0 ? "+" : ""}${value.toFixed(digits)}`;
+}
+
+/** Formats a catalog star hover card view with its IAU proper name when known. */
+function formatStarCard(
+  star: NonNullable<SkyfieldHoverCardTarget["star"]>,
+  position: Readonly<{ left: number; top: number }>,
+): SkyfieldHoverCardView {
+  const properName = SKYFIELD_STAR_NAMES[star.hipparcosNumber];
+  const hipparcosLabel =
+    star.hipparcosNumber > 0 ? `HIP ${String(star.hipparcosNumber)}` : "";
+  const tags = [
+    ...(properName !== undefined && hipparcosLabel !== ""
+      ? [hipparcosLabel]
+      : []),
+    ...(star.constellationName === undefined ? [] : [star.constellationName]),
+  ];
+
+  return {
+    left: position.left,
+    lineOne: `Magnitude ${star.magnitude.toFixed(2)} · B−V ${formatSigned(star.colorIndex, 2)}`,
+    lineTwo: `RA ${star.rightAscensionHours.toFixed(2)}h · Dec ${formatSigned(star.declinationDegrees, 1)}°`,
+    stars: [],
+    tags,
+    title: properName ?? (hipparcosLabel || "Catalog star"),
+    top: position.top,
+  };
+}
+
+/** Adds a listener to a subscription set and returns an unsubscribe callback. */
+function subscribeSet<T>(set: Set<T>, listener: T): () => void {
+  set.add(listener);
+
+  return () => {
+    set.delete(listener);
+  };
+}

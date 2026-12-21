@@ -21,7 +21,7 @@ export interface CalendarDatePickerBinding {
 /**
  * How a click picks: a day, or a whole week to year.
  */
-export type DatePickerMode = "day" | "half-year" | "month" | "week" | "year";
+export type DatePickerMode = "day" | "month" | "week" | "year";
 
 /**
  * A span of calendar days, both ends included, as `YYYY-MM-DD`.
@@ -46,7 +46,7 @@ export interface DateSearch {
 export type GridMode = Exclude<DatePickerMode, "day" | "week">;
 
 /**
- * One cell of the month, half-year or year grid.
+ * One cell of the month or year grid.
  */
 export interface PeriodCell {
   label: string;

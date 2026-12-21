@@ -29,6 +29,10 @@ export async function describeLoad(
   }>,
   context: EmptinessContext,
 ): Promise<CalendarEmptiness | null> {
+  if (search.layout === "skyfield") {
+    return null;
+  }
+
   const [{ events }, groups] = await Promise.all([reads.events, reads.groups]);
 
   if (groups !== null) {

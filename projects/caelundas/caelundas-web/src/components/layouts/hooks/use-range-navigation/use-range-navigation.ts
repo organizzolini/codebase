@@ -19,8 +19,14 @@ import type {
 export function useRangeNavigation(
   options: Readonly<UseRangeNavigationOptions>,
 ): UseRangeNavigationResult {
-  const { anchor, lastDay, onNavigationChange, onRangeChange, timeZone } =
-    options;
+  const {
+    anchor,
+    lastDay,
+    maximumDays,
+    onNavigationChange,
+    onRangeChange,
+    timeZone,
+  } = options;
 
   // 🪝 Hooks
   const { formatCalendarDate, isWholeMonth } = useCalendarDays();
@@ -86,7 +92,7 @@ export function useRangeNavigation(
   );
 
   const navigation = useMemo(() => {
-    const { first, last } = getRangeDates(anchor, lastDay);
+    const { first, last } = getRangeDates(anchor, lastDay, maximumDays);
     const apply = (range: { first: string; last: string }): void => {
       onRangeChange?.({ from: range.first, to: range.last });
     };
@@ -113,6 +119,7 @@ export function useRangeNavigation(
     formatCalendarDate,
     getRangeDates,
     lastDay,
+    maximumDays,
     onRangeChange,
     shiftDayRange,
     timeZone,

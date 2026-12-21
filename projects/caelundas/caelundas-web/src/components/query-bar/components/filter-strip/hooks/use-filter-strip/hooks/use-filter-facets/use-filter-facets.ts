@@ -50,7 +50,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
     setOperator,
     setValue,
   } = filterRules;
-  const { createDateFacet, createWeekdayMenu } = useFilterDateRange();
+  const { createDateFacet } = useFilterDateRange();
 
   // 🏗 Setup
 
@@ -130,10 +130,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
         icon: field.icon,
         key: rule.id,
         label: field.label,
-        // Weekday is picked in the date range facet's menu, so it never moves.
-        ...(isOwnedField(field.id)
-          ? {}
-          : { menu: createFieldMenu(rule, query, picks) }),
+        menu: createFieldMenu(rule, query, picks),
         segments: value === undefined ? [operation] : [operation, value],
       });
     }
@@ -144,18 +141,10 @@ export function useFilterFacets(): UseFilterFacetsResult {
     query,
     context,
   ) => {
-    const { createValueMenu, date, fields, onChange } = context;
+    const { date } = context;
     const rules = createRuleFacets(query, context);
 
-    return date === undefined
-      ? rules
-      : [
-          createDateFacet(
-            date,
-            createWeekdayMenu({ createValueMenu, fields, onChange, query }),
-          ),
-          ...rules,
-        ];
+    return date === undefined ? rules : [createDateFacet(date), ...rules];
   };
 
   // ♻️ Lifecycle
@@ -220,10 +209,10 @@ function createOperatorItems(
 }
 
 /**
- * Whether the date range facet owns a field: the date itself and the Weekday in its menu.
+ * Whether the date range facet owns a field: only the date itself.
  */
 function isOwnedField(id: string): boolean {
-  return id === DERIVED_FIELD_IDS.date || id === DERIVED_FIELD_IDS.weekday;
+  return id === DERIVED_FIELD_IDS.date;
 }
 
 /**

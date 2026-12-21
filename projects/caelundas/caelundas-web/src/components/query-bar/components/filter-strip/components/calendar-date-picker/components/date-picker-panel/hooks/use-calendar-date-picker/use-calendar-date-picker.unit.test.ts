@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useCalendarDatePicker } from "./use-calendar-date-picker";
 
-// A Tuesday, so weeks, months and half-years all start before it.
+// A Tuesday, so weeks, months and years all start before it.
 const TODAY = "2026-11-24";
 const ANCHOR = new Date(Date.UTC(2026, 10, 24, 12));
 
@@ -70,10 +70,6 @@ describe(useCalendarDatePicker, () => {
         from: "2026-02-01",
         to: "2026-02-28",
       });
-      expect(getPeriod("half-year", "2026-05-05")).toStrictEqual({
-        from: "2026-01-01",
-        to: "2026-06-30",
-      });
       expect(getPeriod("year", "2026-05-05")).toStrictEqual({
         from: "2026-01-01",
         to: "2026-12-31",
@@ -85,26 +81,19 @@ describe(useCalendarDatePicker, () => {
         from: "2027-01-01",
         to: "2027-01-31",
       });
-      expect(getPeriod("half-year", "2026-02-15", -1)).toStrictEqual({
-        from: "2025-07-01",
+      expect(getPeriod("year", "2026-02-15", -1)).toStrictEqual({
+        from: "2025-01-01",
         to: "2025-12-31",
       });
     });
 
-    it("lists twelve months, two half-years or twelve years", () => {
+    it("lists twelve months or twelve years", () => {
       const months = listPeriodCells("month", 2026);
 
       expect(months).toHaveLength(12);
       expect(months[1]).toStrictEqual({
         label: "Feb",
         range: { from: "2026-02-01", to: "2026-02-28" },
-      });
-      expect(
-        listPeriodCells("half-year", 2026).map((cell) => cell.label),
-      ).toStrictEqual(["H1", "H2"]);
-      expect(listPeriodCells("half-year", 2026)[1]?.range).toStrictEqual({
-        from: "2026-07-01",
-        to: "2026-12-31",
       });
 
       const years = listPeriodCells("year", 2016);
@@ -199,7 +188,7 @@ describe(useCalendarDatePicker, () => {
       });
     });
 
-    it("gives the Charts and Totals the table's window", () => {
+    it("gives the Charts, Totals, and Skyfield layouts the table's arbitrary range window", () => {
       expect(toDateSearch("charts", november)).toStrictEqual({
         "layout.date": "2026-11-01",
         "layout.end": undefined,
@@ -207,6 +196,12 @@ describe(useCalendarDatePicker, () => {
       expect(toDateSearch("totals", november)).toStrictEqual({
         "layout.date": "2026-11-01",
         "layout.end": undefined,
+      });
+      expect(
+        toDateSearch("skyfield", { from: "2026-01-01", to: "2026-12-31" }),
+      ).toStrictEqual({
+        "layout.date": "2026-01-01",
+        "layout.end": "2026-12-31",
       });
     });
 
@@ -247,7 +242,7 @@ describe(useCalendarDatePicker, () => {
 
   describe("layout rule", () => {
     it("offers every mode to the day, table and timeline layouts", () => {
-      const all = ["day", "week", "month", "half-year", "year"];
+      const all = ["day", "week", "month", "year"];
 
       expect(listOfferedModes("day")).toStrictEqual(all);
       expect(listOfferedModes("table")).toStrictEqual(all);
@@ -257,28 +252,19 @@ describe(useCalendarDatePicker, () => {
     });
 
     it("drops the modes finer than the week and month layouts", () => {
-      expect(listOfferedModes("week")).toStrictEqual([
-        "week",
-        "month",
-        "half-year",
-        "year",
-      ]);
-      expect(listOfferedModes("month")).toStrictEqual([
-        "month",
-        "half-year",
-        "year",
-      ]);
+      expect(listOfferedModes("week")).toStrictEqual(["week", "month", "year"]);
+      expect(listOfferedModes("month")).toStrictEqual(["month", "year"]);
     });
 
     it("falls back to the smallest offered mode", () => {
       expect(resolveMode("day", "month")).toBe("month");
       expect(resolveMode("day", "week")).toBe("week");
-      expect(resolveMode("half-year", "month")).toBe("half-year");
+      expect(resolveMode("year", "month")).toBe("year");
       expect(resolveMode("day", "table")).toBe("day");
     });
 
     it("says a layout shows the unit of the start of a longer span", () => {
-      expect(getLayoutHint("month", "half-year")).toBe(
+      expect(getLayoutHint("month", "year")).toBe(
         "The month view shows the month of the start.",
       );
       expect(getLayoutHint("week", "month")).toBe(
@@ -322,8 +308,8 @@ describe(useCalendarDatePicker, () => {
       expect(getRangeMode({ from: "2026-12-04", to: "2026-12-04" })).toBe(
         "day",
       );
-      expect(getRangeMode({ from: "2026-07-01", to: "2026-12-31" })).toBe(
-        "half-year",
+      expect(getRangeMode({ from: "2026-01-01", to: "2026-12-31" })).toBe(
+        "year",
       );
       expect(getRangeMode({ from: "2026-12-02", to: "2026-12-20" })).toBe(
         "day",

@@ -2,10 +2,8 @@ import { useMemo } from "react";
 
 import { useQueryMenuItems } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
-import { DERIVED_FIELD_IDS } from "../../../use-filter-query/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../use-filter-cascader/use-filter-cascader.constants";
 
-import type { EventFilterField } from "../../../use-filter-query/event-filters.types";
 import type {
   UseFilterOpenerOptions,
   UseFilterOpenerResult,
@@ -19,7 +17,7 @@ import type {
 export function useFilterOpener(
   options: Readonly<UseFilterOpenerOptions>,
 ): UseFilterOpenerResult {
-  const { cascader, fields: allFields, onChange, query } = options;
+  const { cascader, fields, onChange, query } = options;
 
   // 🪝 Hooks
   const { createFilterItems, isValue, toFilterQuery, toFilterValue } = cascader;
@@ -27,8 +25,6 @@ export function useFilterOpener(
   const { toTaggedIds } = useGroupStripItems();
 
   // 🏗 Setup
-  // Weekday is picked in the date range facet's menu, not in this tree.
-  const fields = useMemo(() => withoutWeekday(allFields), [allFields]);
   const items = useMemo(
     () => createFilterItems(fields),
     [createFilterItems, fields],
@@ -62,23 +58,4 @@ export function useFilterOpener(
     value: current,
     verb: "Filter",
   };
-}
-
-// 🔏 Private Functions
-
-/**
- * The fields without the weekday, which the date range facet holds.
- */
-function withoutWeekday(
-  fields: readonly EventFilterField[],
-): EventFilterField[] {
-  const kept: EventFilterField[] = [];
-
-  for (const field of fields) {
-    if (field.id !== DERIVED_FIELD_IDS.weekday) {
-      kept.push(field);
-    }
-  }
-
-  return kept;
 }

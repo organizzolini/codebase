@@ -103,6 +103,22 @@ describe(QueryBar, () => {
     expect(screen.getByTestId("select-strip")).toBeDefined();
   });
 
+  it("draws Layout, Display, View, Filter, and Skyfield strips in the skyfield layout", async () => {
+    await renderBar({ layout: "skyfield" });
+
+    expect(listGroups()).toStrictEqual([
+      "Layout",
+      "Display",
+      "View",
+      "Filter",
+      "Altitude",
+      "Longitude",
+      "Zoom",
+      "Focus",
+      "Play",
+    ]);
+  });
+
   it.each(["charts", "totals"] as const)(
     "draws Select, Group, Sort and Filter, but no Page, in the %s",
     async (layout) => {

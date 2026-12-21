@@ -4,10 +4,14 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SkyfieldCompoundAspectsService } from "./modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
+import { SkyfieldAspectsService } from "./modules/skyfield-aspects/skyfield-aspects.service";
+import { SkyfieldBodiesService } from "./modules/skyfield-bodies/skyfield-bodies.service";
 import { SkyfieldCatalogService } from "./modules/skyfield-catalog/skyfield-catalog.service";
 import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
+import { SkyfieldAlmanacService } from "./modules/skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-svg/modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-svg/modules/skyfield-options/skyfield-options.service";
@@ -24,6 +28,10 @@ const EMPTY_DATABASE = [Star, Constellation].map((entity) => ({
 }));
 
 const PROVIDERS = [
+  SkyfieldAlmanacService,
+  SkyfieldAspectsService,
+  SkyfieldBodiesService,
+  SkyfieldCompoundAspectsService,
   SkyfieldColorsService,
   SkyfieldEclipticService,
   SkyfieldInputService,
@@ -61,8 +69,8 @@ describe(SkyfieldResolver, () => {
   it("answers the query with the service's sky", () => {
     expect.hasAssertions();
 
-    expect(resolver.skyfield({ height: 600, width: 800 }).svg).toContain(
-      "<svg",
-    );
+    const result = resolver.skyfield({ height: 600, width: 800 });
+
+    expect(result.svg).toContain("<svg");
   });
 });

@@ -1657,6 +1657,9 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      sweph:
+        specifier: 'catalog:'
+        version: 2.10.4
       tslib:
         specifier: 'catalog:'
         version: 2.9.1

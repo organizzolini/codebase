@@ -9,6 +9,7 @@ import type { ToolbarNavigation } from "../use-layout-toolbar/hooks/use-toolbar-
 export interface UseRangeNavigationOptions {
   anchor: Date;
   lastDay?: string | undefined;
+  maximumDays?: number | undefined;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   timeZone: string;

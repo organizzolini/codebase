@@ -104,6 +104,7 @@ describe(DatabaseModule, () => {
     };
 
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     await addPath(
       [
         ["Planetary", "planetary"],
@@ -404,6 +405,7 @@ describe(DatabaseModule, () => {
     ]);
 
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
 
     const revertedKeys = await database.dataSource.query<{ key: string }[]>(
       `select "key" from tags order by "key"`,
@@ -448,6 +450,7 @@ describe(DatabaseModule, () => {
   it("moves sign dimensions beneath sign_zodiac and ranks them after the twelve signs", async () => {
     expect.hasAssertions();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
 
     const insertTag = async (
@@ -535,5 +538,40 @@ describe(DatabaseModule, () => {
 
     await database.dataSource.query(`delete from tags`);
     await database.dataSource.query(`refresh materialized view tag_trees`);
+  });
+
+  it("enables is_filterable on Minor, Specialty, and Compound child aspect parents", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.undoLastMigration();
+
+    for (const [key, name, slug] of [
+      ["aspect_simple_minor", "Minor", "minor"],
+      ["aspect_simple_specialty", "Specialty", "specialty"],
+      ["aspect_compound_triple", "Triple", "triple"],
+      ["aspect_compound_focal-body", "Focal Body", "focal-body"],
+      ["aspect_harmonic", "Harmonic", "harmonic"],
+    ] as const) {
+      await database.dataSource.query(
+        `insert into tags ("key", name, slug, is_filterable) values ($1, $2, $3, false)`,
+        [key, name, slug],
+      );
+    }
+
+    await database.dataSource.runMigrations();
+
+    const rows = await database.dataSource.query<
+      { is_filterable: boolean; key: string }[]
+    >(`select "key", is_filterable from tags order by "key"`);
+
+    expect(rows).toStrictEqual([
+      { is_filterable: true, key: "aspect_compound_focal-body" },
+      { is_filterable: true, key: "aspect_compound_triple" },
+      { is_filterable: false, key: "aspect_harmonic" },
+      { is_filterable: true, key: "aspect_simple_minor" },
+      { is_filterable: true, key: "aspect_simple_specialty" },
+    ]);
+
+    await database.dataSource.query(`delete from tags`);
   });
 });

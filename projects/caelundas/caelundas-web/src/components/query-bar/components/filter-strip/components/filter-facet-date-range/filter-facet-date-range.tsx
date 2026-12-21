@@ -1,34 +1,28 @@
-import { QueryMenuTree } from "../../../../../query-menu-tree/query-menu-tree";
 import { CalendarDatePicker } from "../calendar-date-picker/calendar-date-picker";
 
-import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { FilterDateRange } from "../../filter-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The picker's days, how to close it, and the Weekday menu.
+ * The picker's days and how to close it.
  */
 export interface FilterFacetDateRangeProperties {
   className?: string;
   onClose: () => void;
   picker: NonNullable<FilterDateRange["picker"]>;
-  /**
-   * The weekdays to pick under the picker; none are offered when absent.
-   */
-  weekday?: QueryMenuModel | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders what the date range button opens: the date picker, then the Weekday menu.
+ * Renders what the date range button opens: the date picker.
  */
 export function FilterFacetDateRange(
   properties: Readonly<FilterFacetDateRangeProperties>,
 ): ReactNode {
-  const { className, onClose, picker, weekday } = properties;
+  const { className, onClose, picker } = properties;
 
   // 🪝 Hooks
 
@@ -49,13 +43,7 @@ export function FilterFacetDateRange(
       <CalendarDatePicker
         {...picker}
         onClose={onClose}
-      >
-        {weekday === undefined ? null : (
-          <div className="border-t">
-            <QueryMenuTree {...weekday} />
-          </div>
-        )}
-      </CalendarDatePicker>
+      />
     </div>
   );
 }

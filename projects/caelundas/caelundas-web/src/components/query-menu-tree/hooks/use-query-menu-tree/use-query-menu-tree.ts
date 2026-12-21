@@ -4,7 +4,11 @@ import { useNodeMenu } from "../use-node-menu/use-node-menu";
 import { useQueryMenuKeys } from "./hooks/use-query-menu-keys/use-query-menu-keys";
 import { useQueryMenuPress } from "./hooks/use-query-menu-press/use-query-menu-press";
 import { useQueryMenuRows } from "./hooks/use-query-menu-rows/use-query-menu-rows";
-import { PLAIN_BRANCH } from "./use-query-menu-tree.constants";
+import {
+  PLAIN_ACTION,
+  PLAIN_BRANCH,
+  PLAIN_FOLDER,
+} from "./use-query-menu-tree.constants";
 
 import type { PickModel } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryMenuRow } from "./hooks/use-query-menu-rows/use-query-menu-rows.types";
@@ -139,6 +143,11 @@ function canPick(
   return selectable === "any" || (node.children ?? []).length === 0;
 }
 
+/** Whether a node is marked as a plain folder whose own checkbox is independent of child leaves. */
+function isPlainFolder(node: CascaderNode): boolean {
+  return PLAIN_FOLDER.safeParse(node.data).data?.folder === true;
+}
+
 /**
  * The leaves beneath a node, or the node itself when it holds none.
  */
@@ -236,28 +245,16 @@ function toControl(
   facts: TreeFacts,
   row: QueryMenuRow,
 ): QueryMenuRowModel["control"] {
-  const { context, parentContext } = facts;
+  if (PLAIN_ACTION.safeParse(row.node.data).data?.action === true) {
+    return undefined;
+  }
+
+  const { context } = facts;
   const isRadio =
     context.radio === true || !context.multiple || row.node.radio === true;
 
   if (row.isBranch && context.parentBoxes === true) {
-    return parentContext.canPick(row.node)
-      ? {
-          isRadio,
-          onToggle: () => {
-            context.onValueChange(
-              tools.press.toggleParentBox(
-                { ...row.node, radio: isRadio },
-                parentContext,
-              ),
-            );
-          },
-          state:
-            tools.press.toBoxState(row.node, parentContext) === "checked"
-              ? "checked"
-              : "unchecked",
-        }
-      : undefined;
+    return toParentBoxControl(row.node, { facts, isRadio, tools });
   }
 
   return facts.isPick(row.node)
@@ -276,6 +273,38 @@ function toggleValue(value: readonly string[], one: string): string[] {
   return value.includes(one)
     ? value.filter((entry) => entry !== one)
     : [...value, one];
+}
+
+/** Builds a branch's own parent checkbox/radio control when `parentBoxes` is enabled. */
+function toParentBoxControl(
+  node: CascaderNode,
+  context: Readonly<{
+    facts: TreeFacts;
+    isRadio: boolean;
+    tools: ModelTools;
+  }>,
+): QueryMenuRowModel["control"] {
+  const { facts, isRadio, tools } = context;
+
+  if (!facts.parentContext.canPick(node)) {
+    return undefined;
+  }
+
+  return {
+    isRadio,
+    onToggle: () => {
+      facts.context.onValueChange(
+        tools.press.toggleParentBox(
+          { ...node, radio: isRadio },
+          facts.parentContext,
+        ),
+      );
+    },
+    state:
+      tools.press.toBoxState(node, facts.parentContext) === "checked"
+        ? "checked"
+        : "unchecked",
+  };
 }
 
 /**
@@ -298,7 +327,12 @@ function toPickedState(
     return "checked";
   }
 
-  if (!facts.context.multiple || (node.children ?? []).length === 0) {
+  if (
+    !facts.context.multiple ||
+    node.radio === true ||
+    (node.children ?? []).length === 0 ||
+    isPlainFolder(node)
+  ) {
     return "unchecked";
   }
 

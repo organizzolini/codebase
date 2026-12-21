@@ -1,3 +1,4 @@
+import { useSkyfieldCamera } from "./components/skyfield-backdrop/hooks/use-skyfield-camera/use-skyfield-camera";
 import { useSkyfieldOpacity } from "./components/skyfield-backdrop/hooks/use-skyfield-opacity/use-skyfield-opacity";
 import { useSkyfield } from "./components/skyfield-backdrop/hooks/use-skyfield/use-skyfield";
 import { SkyfieldBackdrop } from "./components/skyfield-backdrop/skyfield-backdrop";
@@ -28,6 +29,7 @@ export function CalendarFrame(
   // 🪝 Hooks
   const { sky } = useSkyfield();
   const { skyOpacity } = useSkyfieldOpacity();
+  const { contentRef: contentReference } = useSkyfieldCamera({ sky });
 
   // 🏗 Setup
 
@@ -45,6 +47,7 @@ export function CalendarFrame(
     >
       <SkyfieldBackdrop
         className={BACKDROP_CLASS_NAME}
+        contentRef={contentReference}
         opacity={skyOpacity}
         sky={sky}
       />

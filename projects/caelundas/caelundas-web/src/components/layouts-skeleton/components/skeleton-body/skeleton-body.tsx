@@ -33,44 +33,22 @@ export function SkeletonBody(
   // 🏗 Setup
   let content: ReactNode;
 
-  switch (layout) {
-    case "charts": {
-      content = (
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <LayoutSkeleton layout="charts" />
-        </div>
-      );
+  if (layout === "day" || layout === "week") {
+    content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
+  } else if (layout === "charts" || layout === "totals") {
+    content = (
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <LayoutSkeleton layout={layout} />
+      </div>
+    );
+  } else {
+    const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
+      month: () => <LayoutCalendarSkeleton />,
+      table: () => <LayoutDatabaseTableSkeleton />,
+      timeline: () => <LayoutTimelineSkeleton />,
+    };
 
-      break;
-    }
-    case "month": {
-      content = <LayoutCalendarSkeleton />;
-
-      break;
-    }
-    case "table": {
-      content = <LayoutDatabaseTableSkeleton />;
-
-      break;
-    }
-    case "timeline": {
-      content = <LayoutTimelineSkeleton />;
-
-      break;
-    }
-    case "totals": {
-      content = (
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <LayoutSkeleton layout="totals" />
-        </div>
-      );
-
-      break;
-    }
-    case "day":
-    case "week": {
-      content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
-    }
+    content = simpleBodies[layout]?.() ?? null;
   }
 
   // 💪 Handlers

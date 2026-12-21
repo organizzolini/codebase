@@ -17,6 +17,13 @@ vi.mock(
   }),
 );
 
+vi.mock(
+  import("./components/skyfield-backdrop/hooks/use-skyfield-camera/use-skyfield-camera"),
+  () => ({
+    useSkyfieldCamera: () => ({ contentRef: { current: null } }),
+  }),
+);
+
 describe(CalendarFrame, () => {
   it("applies its class name", () => {
     render(<CalendarFrame className="calendar-frame" />);

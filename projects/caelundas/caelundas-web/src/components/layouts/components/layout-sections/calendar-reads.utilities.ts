@@ -76,6 +76,18 @@ export async function readEvents(
   page: null | PageData;
   spanning: CalendarEventRecord[];
 }> {
+  if (search.layout === "skyfield") {
+    return {
+      events: await readEveryEvent(
+        selected,
+        CALENDAR_PAGE_SIZE,
+        context.signal,
+      ),
+      page: null,
+      spanning: [],
+    };
+  }
+
   // An ungrouped month has no groups to draw bars for, so it reads none.
   const spanning =
     search.layout === "month" && context.grouping.length > 0

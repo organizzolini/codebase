@@ -1,4 +1,15 @@
-import type { ConstellationListing } from "./skyfield.types";
+import type { CalendarEventRecord } from "../../../../events-api.types";
+import type {
+  ConstellationListing,
+  SkyfieldAlmanacSnapshot,
+  SkyfieldBodyListing,
+  SkyfieldCameraPose,
+  SkyfieldDetailsSnapshot,
+  SkyfieldPlaybackKeyframe,
+  SkyfieldPlaybackSpeed,
+  SkyfieldPlaybackState,
+  ZodiacSignListing,
+} from "./skyfield.types";
 
 // 🔐 Private Constants
 
@@ -27,13 +38,44 @@ export const DEFAULT_OPTIONS = {
   verticalFieldOfViewDegrees: 90,
 } as const;
 
-/**
- * The default observer: the north pole, New York longitude.
- */
+/** The default observer: the north pole, New York longitude. */
 export const DEFAULT_OBSERVER = {
   latitudeDegrees: 90,
   longitudeDegrees: -74,
 } as const;
+
+/** Center altitude offset added to `skyfield.altBottom`. */
+export const CENTER_ALTITUDE_OFFSET_DEGREES = 45;
+
+/** Minimum `skyfield.altBottom` value (-45° southern declination). */
+export const MINIMUM_ALTITUDE_OFFSET_DEGREES = -90;
+
+/** Maximum `skyfield.altBottom` value (135° past Polaris). */
+export const MAXIMUM_ALTITUDE_OFFSET_DEGREES = 90;
+
+/** Minimum vertical field of view (12× zoom). */
+export const MINIMUM_FIELD_OF_VIEW_DEGREES = 7.5;
+
+/** Maximum vertical field of view (0.2× zoom). */
+export const MAXIMUM_FIELD_OF_VIEW_DEGREES = 450;
+
+/** Multiplier applied per zoom button step. */
+export const ZOOM_STEP_FACTOR = 0.88;
+
+/** Altitude step fraction of current field of view. */
+export const ALTITUDE_STEP_FRACTION = 0.08;
+
+/** Longitude step fraction of current field of view. */
+export const LONGITUDE_STEP_FRACTION = 0.1;
+
+/** Preset `altBottom` placing Polaris at screen center. */
+export const WHOLE_ECLIPTIC_ALTITUDE_OFFSET = 45;
+
+/** Preset vertical field of view framing the full ecliptic. */
+export const WHOLE_ECLIPTIC_FIELD_OF_VIEW = 225;
+
+/** Earth's J2000 axial obliquity in degrees. */
+export const OBLIQUITY_DEGREES = 23.44;
 
 // ⏱ Page
 
@@ -84,95 +126,282 @@ export const LINE_OPACITY_RANGE = { maximum: 1, minimum: 0 } as const;
 export const LINE_WIDTH_RANGE = { maximum: 10, minimum: 0 } as const;
 
 /**
- * Constellations with figures, flagged when zodiac.
+ * Constellations with figures, grouped by astronomical sky region.
  */
 export const CONSTELLATIONS: readonly ConstellationListing[] = [
-  { name: "Andromeda", zodiac: false },
-  { name: "Antlia", zodiac: false },
-  { name: "Apus", zodiac: false },
-  { name: "Aquarius", zodiac: true },
-  { name: "Aquila", zodiac: false },
-  { name: "Ara", zodiac: false },
-  { name: "Aries", zodiac: true },
-  { name: "Auriga", zodiac: false },
-  { name: "Boötes", zodiac: false },
-  { name: "Caelum", zodiac: false },
-  { name: "Camelopardalis", zodiac: false },
-  { name: "Cancer", zodiac: true },
-  { name: "Canes Venatici", zodiac: false },
-  { name: "Canis Major", zodiac: false },
-  { name: "Canis Minor", zodiac: false },
-  { name: "Capricornus", zodiac: true },
-  { name: "Carina", zodiac: false },
-  { name: "Cassiopeia", zodiac: false },
-  { name: "Centaurus", zodiac: false },
-  { name: "Cepheus", zodiac: false },
-  { name: "Cetus", zodiac: false },
-  { name: "Chamaeleon", zodiac: false },
-  { name: "Circinus", zodiac: false },
-  { name: "Columba", zodiac: false },
-  { name: "Coma Berenices", zodiac: false },
-  { name: "Corona Austrina", zodiac: false },
-  { name: "Corona Borealis", zodiac: false },
-  { name: "Corvus", zodiac: false },
-  { name: "Crater", zodiac: false },
-  { name: "Crux", zodiac: false },
-  { name: "Cygnus", zodiac: false },
-  { name: "Delphinus", zodiac: false },
-  { name: "Dorado", zodiac: false },
-  { name: "Draco", zodiac: false },
-  { name: "Equuleus", zodiac: false },
-  { name: "Eridanus", zodiac: false },
-  { name: "Fornax", zodiac: false },
-  { name: "Gemini", zodiac: true },
-  { name: "Grus", zodiac: false },
-  { name: "Hercules", zodiac: false },
-  { name: "Horologium", zodiac: false },
-  { name: "Hydra", zodiac: false },
-  { name: "Hydrus", zodiac: false },
-  { name: "Indus", zodiac: false },
-  { name: "Lacerta", zodiac: false },
-  { name: "Leo", zodiac: true },
-  { name: "Leo Minor", zodiac: false },
-  { name: "Lepus", zodiac: false },
-  { name: "Libra", zodiac: true },
-  { name: "Lupus", zodiac: false },
-  { name: "Lynx", zodiac: false },
-  { name: "Lyra", zodiac: false },
-  { name: "Mensa", zodiac: false },
-  { name: "Microscopium", zodiac: false },
-  { name: "Monoceros", zodiac: false },
-  { name: "Musca", zodiac: false },
-  { name: "Norma", zodiac: false },
-  { name: "Octans", zodiac: false },
-  { name: "Ophiuchus", zodiac: false },
-  { name: "Orion", zodiac: false },
-  { name: "Pavo", zodiac: false },
-  { name: "Pegasus", zodiac: false },
-  { name: "Perseus", zodiac: false },
-  { name: "Phoenix", zodiac: false },
-  { name: "Pictor", zodiac: false },
-  { name: "Pisces", zodiac: true },
-  { name: "Piscis Austrinus", zodiac: false },
-  { name: "Puppis", zodiac: false },
-  { name: "Pyxis", zodiac: false },
-  { name: "Reticulum", zodiac: false },
-  { name: "Sagitta", zodiac: false },
-  { name: "Sagittarius", zodiac: true },
-  { name: "Scorpius", zodiac: true },
-  { name: "Sculptor", zodiac: false },
-  { name: "Scutum", zodiac: false },
-  { name: "Serpens", zodiac: false },
-  { name: "Sextans", zodiac: false },
-  { name: "Taurus", zodiac: true },
-  { name: "Telescopium", zodiac: false },
-  { name: "Triangulum", zodiac: false },
-  { name: "Triangulum Australe", zodiac: false },
-  { name: "Tucana", zodiac: false },
-  { name: "Ursa Major", zodiac: false },
-  { name: "Ursa Minor", zodiac: false },
-  { name: "Vela", zodiac: false },
-  { name: "Virgo", zodiac: true },
-  { name: "Volans", zodiac: false },
-  { name: "Vulpecula", zodiac: false },
+  { name: "Andromeda", region: "northern", zodiac: false },
+  { name: "Antlia", region: "southern", zodiac: false },
+  { name: "Apus", region: "south-polar", zodiac: false },
+  { name: "Aquarius", region: "zodiac", zodiac: true },
+  { name: "Aquila", region: "equatorial", zodiac: false },
+  { name: "Ara", region: "south-polar", zodiac: false },
+  { name: "Aries", region: "zodiac", zodiac: true },
+  { name: "Auriga", region: "northern", zodiac: false },
+  { name: "Boötes", region: "northern", zodiac: false },
+  { name: "Caelum", region: "southern", zodiac: false },
+  { name: "Camelopardalis", region: "northern", zodiac: false },
+  { name: "Cancer", region: "zodiac", zodiac: true },
+  { name: "Canes Venatici", region: "northern", zodiac: false },
+  { name: "Canis Major", region: "southern", zodiac: false },
+  { name: "Canis Minor", region: "equatorial", zodiac: false },
+  { name: "Capricornus", region: "zodiac", zodiac: true },
+  { name: "Carina", region: "south-polar", zodiac: false },
+  { name: "Cassiopeia", region: "northern", zodiac: false },
+  { name: "Centaurus", region: "southern", zodiac: false },
+  { name: "Cepheus", region: "northern", zodiac: false },
+  { name: "Cetus", region: "equatorial", zodiac: false },
+  { name: "Chamaeleon", region: "south-polar", zodiac: false },
+  { name: "Circinus", region: "south-polar", zodiac: false },
+  { name: "Columba", region: "southern", zodiac: false },
+  { name: "Coma Berenices", region: "northern", zodiac: false },
+  { name: "Corona Austrina", region: "southern", zodiac: false },
+  { name: "Corona Borealis", region: "northern", zodiac: false },
+  { name: "Corvus", region: "southern", zodiac: false },
+  { name: "Crater", region: "equatorial", zodiac: false },
+  { name: "Crux", region: "south-polar", zodiac: false },
+  { name: "Cygnus", region: "northern", zodiac: false },
+  { name: "Delphinus", region: "equatorial", zodiac: false },
+  { name: "Dorado", region: "south-polar", zodiac: false },
+  { name: "Draco", region: "northern", zodiac: false },
+  { name: "Equuleus", region: "equatorial", zodiac: false },
+  { name: "Eridanus", region: "southern", zodiac: false },
+  { name: "Fornax", region: "southern", zodiac: false },
+  { name: "Gemini", region: "zodiac", zodiac: true },
+  { name: "Grus", region: "southern", zodiac: false },
+  { name: "Hercules", region: "northern", zodiac: false },
+  { name: "Horologium", region: "south-polar", zodiac: false },
+  { name: "Hydra", region: "equatorial", zodiac: false },
+  { name: "Hydrus", region: "south-polar", zodiac: false },
+  { name: "Indus", region: "south-polar", zodiac: false },
+  { name: "Lacerta", region: "northern", zodiac: false },
+  { name: "Leo", region: "zodiac", zodiac: true },
+  { name: "Leo Minor", region: "northern", zodiac: false },
+  { name: "Lepus", region: "equatorial", zodiac: false },
+  { name: "Libra", region: "zodiac", zodiac: true },
+  { name: "Lupus", region: "southern", zodiac: false },
+  { name: "Lynx", region: "northern", zodiac: false },
+  { name: "Lyra", region: "northern", zodiac: false },
+  { name: "Mensa", region: "south-polar", zodiac: false },
+  { name: "Microscopium", region: "southern", zodiac: false },
+  { name: "Monoceros", region: "equatorial", zodiac: false },
+  { name: "Musca", region: "south-polar", zodiac: false },
+  { name: "Norma", region: "south-polar", zodiac: false },
+  { name: "Octans", region: "south-polar", zodiac: false },
+  { name: "Ophiuchus", region: "equatorial", zodiac: false },
+  { name: "Orion", region: "equatorial", zodiac: false },
+  { name: "Pavo", region: "south-polar", zodiac: false },
+  { name: "Pegasus", region: "northern", zodiac: false },
+  { name: "Perseus", region: "northern", zodiac: false },
+  { name: "Phoenix", region: "south-polar", zodiac: false },
+  { name: "Pictor", region: "south-polar", zodiac: false },
+  { name: "Pisces", region: "zodiac", zodiac: true },
+  { name: "Piscis Austrinus", region: "southern", zodiac: false },
+  { name: "Puppis", region: "southern", zodiac: false },
+  { name: "Pyxis", region: "southern", zodiac: false },
+  { name: "Reticulum", region: "south-polar", zodiac: false },
+  { name: "Sagitta", region: "equatorial", zodiac: false },
+  { name: "Sagittarius", region: "zodiac", zodiac: true },
+  { name: "Scorpius", region: "zodiac", zodiac: true },
+  { name: "Sculptor", region: "southern", zodiac: false },
+  { name: "Scutum", region: "equatorial", zodiac: false },
+  { name: "Serpens", region: "equatorial", zodiac: false },
+  { name: "Sextans", region: "equatorial", zodiac: false },
+  { name: "Taurus", region: "zodiac", zodiac: true },
+  { name: "Telescopium", region: "south-polar", zodiac: false },
+  { name: "Triangulum", region: "northern", zodiac: false },
+  { name: "Triangulum Australe", region: "south-polar", zodiac: false },
+  { name: "Tucana", region: "south-polar", zodiac: false },
+  { name: "Ursa Major", region: "northern", zodiac: false },
+  { name: "Ursa Minor", region: "northern", zodiac: false },
+  { name: "Vela", region: "southern", zodiac: false },
+  { name: "Virgo", region: "zodiac", zodiac: true },
+  { name: "Volans", region: "south-polar", zodiac: false },
+  { name: "Vulpecula", region: "northern", zodiac: false },
 ];
+
+/** Celestial bodies available on the interactive Skyfield map (monochrome text glyphs). */
+export const SKYFIELD_BODIES: readonly SkyfieldBodyListing[] = [
+  { glyph: "☉\uFE0E", name: "Sun", slug: "sun" },
+  { glyph: "☽\uFE0E", name: "Moon", slug: "moon" },
+  { glyph: "☿\uFE0E", name: "Mercury", slug: "mercury" },
+  { glyph: "♀\uFE0E", name: "Venus", slug: "venus" },
+  { glyph: "♂\uFE0E", name: "Mars", slug: "mars" },
+  { glyph: "♃\uFE0E", name: "Jupiter", slug: "jupiter" },
+  { glyph: "♄\uFE0E", name: "Saturn", slug: "saturn" },
+  { glyph: "♅\uFE0E", name: "Uranus", slug: "uranus" },
+  { glyph: "♆\uFE0E", name: "Neptune", slug: "neptune" },
+  { glyph: "♇\uFE0E", name: "Pluto", slug: "pluto" },
+  { glyph: "⚳\uFE0E", name: "Ceres", slug: "ceres" },
+  { glyph: "⚴\uFE0E", name: "Pallas", slug: "pallas" },
+  { glyph: "⚵\uFE0E", name: "Juno", slug: "juno" },
+  { glyph: "⚶\uFE0E", name: "Vesta", slug: "vesta" },
+  { glyph: "⚷\uFE0E", name: "Chiron", slug: "chiron" },
+  { glyph: "⚸\uFE0E", name: "Lilith", slug: "lilith" },
+  { glyph: "☊\uFE0E", name: "North Lunar Node", slug: "north_lunar_node" },
+  { glyph: "☋\uFE0E", name: "South Lunar Node", slug: "south_lunar_node" },
+  { glyph: "☾", name: "Lunar Apogee", slug: "lunar_apogee" },
+  { glyph: "☽", name: "Lunar Perigee", slug: "lunar_perigee" },
+];
+
+/** The twelve tropical zodiac signs along the ecliptic (monochrome text glyphs). */
+export const ZODIAC_SIGNS: readonly ZodiacSignListing[] = [
+  { glyph: "♈\uFE0E", midpointLongitude: 15, name: "Aries", slug: "aries" },
+  { glyph: "♉\uFE0E", midpointLongitude: 45, name: "Taurus", slug: "taurus" },
+  { glyph: "♊\uFE0E", midpointLongitude: 75, name: "Gemini", slug: "gemini" },
+  { glyph: "♋\uFE0E", midpointLongitude: 105, name: "Cancer", slug: "cancer" },
+  { glyph: "♌\uFE0E", midpointLongitude: 135, name: "Leo", slug: "leo" },
+  { glyph: "♍\uFE0E", midpointLongitude: 165, name: "Virgo", slug: "virgo" },
+  { glyph: "♎\uFE0E", midpointLongitude: 195, name: "Libra", slug: "libra" },
+  {
+    glyph: "♏\uFE0E",
+    midpointLongitude: 225,
+    name: "Scorpio",
+    slug: "scorpio",
+  },
+  {
+    glyph: "♐\uFE0E",
+    midpointLongitude: 255,
+    name: "Sagittarius",
+    slug: "sagittarius",
+  },
+  {
+    glyph: "♑\uFE0E",
+    midpointLongitude: 285,
+    name: "Capricorn",
+    slug: "capricorn",
+  },
+  {
+    glyph: "♒\uFE0E",
+    midpointLongitude: 315,
+    name: "Aquarius",
+    slug: "aquarius",
+  },
+  { glyph: "♓\uFE0E", midpointLongitude: 345, name: "Pisces", slug: "pisces" },
+];
+
+/** Playback speeds (simulated time per real second) for the Skyfield Play control. */
+export const SKYFIELD_PLAYBACK_SPEEDS: readonly {
+  description: string;
+  label: string;
+  minutesPerSecond: number;
+  value: SkyfieldPlaybackSpeed;
+}[] = [
+  {
+    description: "Advance 1 minute per second.",
+    label: "1m/s",
+    minutesPerSecond: 1,
+    value: "1m",
+  },
+  {
+    description: "Advance 15 minutes per second.",
+    label: "15m/s",
+    minutesPerSecond: 15,
+    value: "15m",
+  },
+  {
+    description: "Advance 1 hour per second.",
+    label: "1h/s",
+    minutesPerSecond: 60,
+    value: "1h",
+  },
+  {
+    description: "Advance 6 hours per second.",
+    label: "6h/s",
+    minutesPerSecond: 360,
+    value: "6h",
+  },
+  {
+    description: "Advance 1 day per second (watch the Moon and planets).",
+    label: "1d/s",
+    minutesPerSecond: 1440,
+    value: "1d",
+  },
+  {
+    description: "Advance 3 days per second.",
+    label: "3d/s",
+    minutesPerSecond: 4320,
+    value: "3d",
+  },
+  {
+    description: "Advance 1 week per second (fast seasonal motion).",
+    label: "7d/s",
+    minutesPerSecond: 10_080,
+    value: "7d",
+  },
+];
+
+/** Lookup of simulated minutes per real second for each playback speed. */
+export const SKYFIELD_SPEED_MINUTES_PER_SECOND: Readonly<
+  Record<SkyfieldPlaybackSpeed, number>
+> = {
+  "1d": 1440,
+  "1h": 60,
+  "1m": 1,
+  "3d": 4320,
+  "6h": 360,
+  "7d": 10_080,
+  "15m": 15,
+};
+
+/** Default Skyfield playback speed. */
+export const DEFAULT_SKYFIELD_PLAYBACK_SPEED: SkyfieldPlaybackSpeed = "1d";
+
+/** Empty playback state before a Skyfield date range is mounted. */
+export const EMPTY_SKYFIELD_PLAYBACK: SkyfieldPlaybackState = {
+  currentTimeMs: 0,
+  loop: true,
+  playing: false,
+  rangeEndMs: 0,
+  rangeStartMs: 0,
+  speed: DEFAULT_SKYFIELD_PLAYBACK_SPEED,
+};
+
+/** Empty snapshot used before skyfield metadata loads. */
+export const EMPTY_SKYFIELD_DETAILS: SkyfieldDetailsSnapshot = {
+  bodies: [],
+  constellations: [],
+};
+
+/** Empty calendar events list before `calendarEvents` loads for Skyfield. */
+export const EMPTY_SKYFIELD_EVENTS: readonly CalendarEventRecord[] = [];
+
+/** Empty almanac snapshot before `useSkyfield` scans loaded `calendarEvents`. */
+export const EMPTY_SKYFIELD_ALMANAC: SkyfieldAlmanacSnapshot = {
+  aspects: [],
+  bodies: [],
+  bodyEvents: new Map(),
+  eclipses: [],
+  signs: [],
+  wheel: [],
+};
+
+/** Shared reactive store for skyfield details, calendar events, playback, and camera listeners. */
+export const SKYFIELD_DETAILS_STORE: {
+  almanac: SkyfieldAlmanacSnapshot;
+  almanacListeners: Set<() => void>;
+  cameraListeners: Set<(pose: SkyfieldCameraPose) => void>;
+  eventListeners: Set<() => void>;
+  events: readonly CalendarEventRecord[];
+  listeners: Set<() => void>;
+  playback: SkyfieldPlaybackState;
+  playbackClockMs: number;
+  playbackFrameListeners: Set<() => void>;
+  playbackKeyframes: SkyfieldPlaybackKeyframe[];
+  playbackLastUiSyncMs: number;
+  playbackListeners: Set<() => void>;
+  snapshot: SkyfieldDetailsSnapshot;
+} = {
+  almanac: EMPTY_SKYFIELD_ALMANAC,
+  almanacListeners: new Set(),
+  cameraListeners: new Set(),
+  eventListeners: new Set(),
+  events: EMPTY_SKYFIELD_EVENTS,
+  listeners: new Set(),
+  playback: EMPTY_SKYFIELD_PLAYBACK,
+  playbackClockMs: 0,
+  playbackFrameListeners: new Set(),
+  playbackKeyframes: [],
+  playbackLastUiSyncMs: 0,
+  playbackListeners: new Set(),
+  snapshot: EMPTY_SKYFIELD_DETAILS,
+};

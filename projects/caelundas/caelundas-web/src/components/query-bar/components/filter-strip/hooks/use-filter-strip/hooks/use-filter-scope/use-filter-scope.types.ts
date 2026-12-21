@@ -1,6 +1,7 @@
 // 🏷️ Types
 
 import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type { LayoutName } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
   EventFilterField,
   EventFilterQuery,
@@ -15,6 +16,10 @@ export interface UseFilterScopeOptions {
    */
   effectiveFilter: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
+  /**
+   * Active layout; `skyfield` scopes filter fields to Sign, Body, and Aspect.
+   */
+  layout?: LayoutName | undefined;
 }
 
 /**

@@ -362,6 +362,37 @@ describe(useDisplayStrip, () => {
 
       expect(getSearch()).toMatchObject({ "skyfield.constellations": "orion" });
     });
+
+    it("surfaces presentation-only Skyfield display controls on the skyfield layout", async () => {
+      const { getSearch, result } = await render("skyfield");
+      const starBranch = find(result.current.menu.items, "sky:stars");
+
+      expect(result.current.facets).toStrictEqual([
+        expect.objectContaining({ key: "display", label: "Glyphs" }),
+      ]);
+      expect(starBranch?.children?.map((item) => item.value)).not.toContain(
+        "skyfield.pixelsPerSecond",
+      );
+
+      await pick(result, "signs:pie");
+
+      expect(getSearch()).toMatchObject({ "skyfield.signPie": true });
+
+      await pick(result, "sky:constellationCards");
+
+      expect(getSearch()).toMatchObject({
+        "skyfield.constellationCards": false,
+      });
+
+      await pick(result, "sky:starCards");
+
+      expect(getSearch()).toMatchObject({ "skyfield.starCards": true });
+
+      await act(async () => {
+        result.current.menu.onValueChange([...result.current.menu.value]);
+        await Promise.resolve();
+      });
+    });
   });
 
   describe("sliders", () => {

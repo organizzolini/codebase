@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -6,6 +6,12 @@ import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { SkyfieldDocument } from "../../../../../../graphql/generated/operations";
+import {
+  advanceSkyfieldPlayback,
+  resetSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  toggleSkyfieldPlayback,
+} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 
 import { useSkyfield } from "./use-skyfield";
 
@@ -62,6 +68,8 @@ async function renderSky(
 
 describe(useSkyfield, () => {
   afterEach(() => {
+    setSkyfieldPlaybackRange(0, 0);
+    resetSkyfieldPlayback();
     vi.restoreAllMocks();
   });
 
@@ -236,6 +244,117 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield[0]?.still).toBe(true);
   });
 
+  it("stands still in the Skyfield layout and forwards the shared filter, date, pie, and stars overlays", async () => {
+    const api = serveCalendarApi();
+
+    await renderSky({
+      filter: {
+        combinator: "and",
+        id: "calendar-signs-filter",
+        rules: [
+          {
+            id: "r1",
+            operator: "is_any_of",
+            path: ["tag:sign"],
+            type: "rule",
+            value: ["sign_transit_full"],
+          },
+        ],
+        type: "group",
+      },
+      layout: "skyfield",
+      "layout.date": "2026-12-18",
+      "skyfield.signPie": true,
+      "skyfield.stars": false,
+    });
+
+    expect(api.requests.skyfield[0]).toMatchObject({
+      aspects: ["none"],
+      fullDome: true,
+      showStars: false,
+      signPie: true,
+      signs: [
+        "aries",
+        "taurus",
+        "gemini",
+        "cancer",
+        "leo",
+        "virgo",
+        "libra",
+        "scorpio",
+        "sagittarius",
+        "capricorn",
+        "aquarius",
+        "pisces",
+      ],
+      still: true,
+      time: "2026-12-18T00:00:00.000Z",
+    });
+
+    // Without a filter, Skyfield draws the full almanac (all 20 bodies, all 12 signs, Wheel of the Year)
+    const defaultApi = serveCalendarApi();
+
+    await renderSky({
+      layout: "skyfield",
+    });
+
+    expect(defaultApi.requests.skyfield[0]).toMatchObject({
+      aspects: ["none"],
+      fullDome: true,
+      wheel: ["quarters", "eighths", "helios"],
+    });
+  });
+
+  it("publishes skyfield bodies and constellations metadata and ignores skyfield=off in Skyfield layout", async () => {
+    serveGraphqlApi(
+      caelundasApi.query(SkyfieldDocument, () =>
+        HttpResponse.json({
+          data: {
+            skyfield: {
+              bodies: [
+                {
+                  color: "#ffd166",
+                  declinationDegrees: -23,
+                  eclipticLongitudeDegrees: 270,
+                  glyph: "☉\uFE0E",
+                  name: "Sun",
+                  radius: 7,
+                  rightAscensionHours: 18,
+                  signDegrees: 0,
+                  signName: "Capricorn",
+                  slug: "sun",
+                },
+              ],
+              constellations: [],
+              measurements: {
+                bottomAltitudeDegrees: 0,
+                fieldOfViewClamped: false,
+                fieldOfViewLimitDegrees: 90,
+                periodSeconds: 600,
+                poleDistanceAboveScreen: 0,
+                realTimeMultiple: 1,
+                segmentsDrawn: 0,
+                starsDrawn: 0,
+                starsInCatalog: 0,
+                svgLength: 5,
+                topAltitudeDegrees: 90,
+                verticalFieldOfViewDegrees: 90,
+              },
+              svg: "<svg />",
+            },
+          },
+        }),
+      ),
+    );
+
+    const svg = await renderSky({
+      layout: "skyfield",
+      skyfield: "off",
+    });
+
+    expect(svg).toBe("<svg />");
+  });
+
   it("sets nothing when the page has gone before the API answers", async () => {
     const api = serveCalendarApi();
 
@@ -332,5 +451,91 @@ describe(useSkyfield, () => {
     await renderSky({ "skyfield.vFov": 90 });
 
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("pre-fetches lightweight lookahead playback keyframes without replacing the mounted SVG", async () => {
+    const requestedInputs: {
+      showStars?: boolean | null | undefined;
+      time?: null | string | undefined;
+    }[] = [];
+
+    serveGraphqlApi(
+      caelundasApi.query(SkyfieldDocument, ({ variables }) => {
+        requestedInputs.push({
+          showStars: variables.input.showStars,
+          time: variables.input.time,
+        });
+
+        return HttpResponse.json({
+          data: {
+            skyfield: {
+              bodies: [
+                {
+                  color: "#ffd166",
+                  declinationDegrees: -22,
+                  eclipticLongitudeDegrees: 248,
+                  glyph: "☉",
+                  name: "Sun",
+                  radius: 7,
+                  rightAscensionHours: 16.5,
+                  signDegrees: 8,
+                  signName: "Sagittarius",
+                  slug: "sun",
+                },
+              ],
+              constellations: [],
+              measurements: {
+                bottomAltitudeDegrees: 0,
+                fieldOfViewClamped: false,
+                fieldOfViewLimitDegrees: 90,
+                periodSeconds: 600,
+                poleDistanceAboveScreen: 0,
+                realTimeMultiple: 1,
+                segmentsDrawn: 0,
+                starsDrawn: 0,
+                starsInCatalog: 0,
+                svgLength: 5,
+                topAltitudeDegrees: 90,
+                verticalFieldOfViewDegrees: 90,
+              },
+              svg: `<svg data-time="${variables.input.time ?? ""}"><g data-layer="aspects"></g></svg>`,
+            },
+          },
+        });
+      }),
+    );
+
+    setSkyfieldPlaybackRange(
+      Date.parse("2026-12-01T00:00:00.000Z"),
+      Date.parse("2026-12-05T00:00:00.000Z"),
+    );
+    router.search = { layout: "skyfield" };
+    router.previous = undefined;
+
+    const { result } = renderHook(() => useSkyfield());
+
+    await waitFor(() => {
+      expect(result.current.sky).toContain("2026-12-01T00:00:00.000Z");
+    });
+
+    act(() => {
+      toggleSkyfieldPlayback();
+    });
+
+    await waitFor(() => {
+      expect(requestedInputs.length).toBeGreaterThanOrEqual(5);
+    });
+
+    expect(requestedInputs[1]?.showStars).toBe(false);
+    expect(result.current.sky).toContain("2026-12-01T00:00:00.000Z");
+
+    act(() => {
+      advanceSkyfieldPlayback(0.5);
+      toggleSkyfieldPlayback();
+    });
+
+    await waitFor(() => {
+      expect(result.current.sky).toContain("2026-12-01T12:00:00.000Z");
+    });
   });
 });

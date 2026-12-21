@@ -150,6 +150,7 @@ function toSegmentButton(
     title,
     ...(iconOnly === true
       ? {
+          ...(onPress === undefined ? { "aria-disabled": true } : {}),
           "aria-label": label,
           buttonClassName: "w-8 px-0",
           size: "icon-sm" as const,

@@ -10,5 +10,6 @@ export interface UseRangeDatesResult {
   getRangeDates: (
     anchor: Date,
     lastDay?: string,
+    maximumDays?: number,
   ) => { first: string; last: string };
 }

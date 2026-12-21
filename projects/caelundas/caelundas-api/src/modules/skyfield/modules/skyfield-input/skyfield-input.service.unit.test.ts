@@ -89,11 +89,11 @@ describe(SkyfieldInputService, () => {
 
       expect(
         service.parse({
-          constellations: ["Ursa Major", " corona-borealis ", ""],
+          constellations: ["Ursa Major", " corona-borealis ", "Boötes", ""],
           height: 600,
           width: 800,
         }).constellations,
-      ).toStrictEqual(["ursa_major", "corona_borealis"]);
+      ).toStrictEqual(["ursa_major", "corona_borealis", "bootes"]);
     });
 
     it("reads none as no figure at all", () => {
@@ -101,11 +101,19 @@ describe(SkyfieldInputService, () => {
 
       expect(
         service.parse({
+          aspects: ["major", "none"],
+          bodies: ["sun", "none"],
           constellations: ["zodiac", "none"],
           height: 600,
+          signs: ["aries", "none"],
           width: 800,
-        }).constellations,
-      ).toStrictEqual([]);
+        }),
+      ).toMatchObject({
+        aspects: [],
+        bodies: [],
+        constellations: [],
+        signs: [],
+      });
     });
 
     it.each([

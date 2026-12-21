@@ -16,10 +16,6 @@ import type { UseFilterValueResult } from "../use-filter-value/use-filter-value.
  */
 export interface FilterFacetsContext {
   /**
-   * Makes a field's tree of values, as the date range facet's Weekday menu is.
-   */
-  createValueMenu: UseFilterValueResult["createValueMenu"];
-  /**
    * Makes a rule's value button and what it opens.
    */
   createValueSegment: UseFilterValueResult["createValueSegment"];

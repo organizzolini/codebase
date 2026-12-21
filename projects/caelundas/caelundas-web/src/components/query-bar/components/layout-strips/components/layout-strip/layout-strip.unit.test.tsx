@@ -141,6 +141,22 @@ describe(LayoutStrip, () => {
     });
   });
 
+  it("lists Skyfield at the top level after Database and selects it", async () => {
+    const { getSearch } = await renderStrip("table");
+
+    fireEvent.click(screen.getByRole("button", { name: "Layout" }));
+
+    const item = await screen.findByRole("treeitem", { name: /^Skyfield/u });
+
+    expect(item.getAttribute("aria-level")).toBe("1");
+
+    fireEvent.click(item);
+
+    await waitFor(() => {
+      expect(getSearch().layout).toBe("skyfield");
+    });
+  });
+
   it("keeps the menu open after a layout is picked, as it always has", async () => {
     await renderStrip("table");
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));

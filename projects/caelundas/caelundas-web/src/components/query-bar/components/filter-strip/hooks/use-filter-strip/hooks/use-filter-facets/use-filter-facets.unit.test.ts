@@ -51,12 +51,11 @@ function createFacets(
   const { createFilterFacets } = renderHook(() => useFilterFacets()).result
     .current;
 
-  const { createValueMenu, createValueSegment } = renderHook(() =>
+  const { createValueSegment } = renderHook(() =>
     useFilterValue({ cascader: CASCADER }),
   ).result.current;
 
   return createFilterFacets(query, {
-    createValueMenu,
     createValueSegment,
     date,
     fields: FIELDS,
@@ -180,14 +179,46 @@ describe(useFilterFacets, () => {
     expect(facets).toStrictEqual([]);
   });
 
-  it("draws a weekday rule with no field menu, as the date range facet holds it", () => {
+  it("draws a weekday rule as a standalone facet with its own field menu", () => {
+    const onChange = vi.fn<(next: EventFilterQuery) => void>();
     const [item] = createFacets(
       filterGroup("and", fieldRule("weekday", "is_any_of", ["1"])),
+      onChange,
     );
 
     expect(item?.label).toBe("Weekday");
-    expect(item?.menu).toBeUndefined();
+    expect(item?.menu).toBeDefined();
     expect(item?.ellipsis?.onRemove).toBeDefined();
+
+    item?.menu?.onValueChange(["weekday", "hour"]);
+    item?.menu?.onValueChange(["weekday", "missing-field"]);
+    item?.segments?.[1]?.menu?.onValueChange(["1", "2"]);
+    item?.ellipsis?.onRemove?.();
+
+    expect(onChange).toHaveBeenCalledTimes(3);
+    expect(item?.menu?.selectable?.({ label: "Hour", value: "hour" })).toBe(
+      true,
+    );
+    expect(item?.menu?.selectable?.({ label: "Tag", value: "tags" })).toBe(
+      false,
+    );
+
+    // Operator with no value segment and fallback unknown operator label
+    const { createFilterFacets } = renderHook(() => useFilterFacets()).result
+      .current;
+    const [emptyValueFacet] = createFilterFacets(
+      filterGroup("and", fieldRule("tag:tag-sign", "custom_op", undefined)),
+      {
+        createValueSegment: () => undefined,
+        date: undefined,
+        fields: FIELDS,
+        fold: FOLD,
+        onChange,
+      },
+    );
+
+    expect(emptyValueFacet?.segments).toHaveLength(1);
+    expect(emptyValueFacet?.segments?.[0]?.label).toBe("custom_op");
   });
 
   it("switches an operation and keeps the rule", () => {

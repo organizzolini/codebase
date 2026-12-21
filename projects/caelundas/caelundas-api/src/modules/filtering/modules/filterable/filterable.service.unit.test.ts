@@ -47,15 +47,21 @@ describe(FilterableService, () => {
     expect(service.sanitize(undefined, index)).toBeUndefined();
   });
 
-  it("splits an any-of rule by branch after reading the tag graph", async () => {
+  it("splits an any-of rule by orthogonal structural branch after reading the tag graph", async () => {
     expect.hasAssertions();
 
     const { index, service } = await build([
       {
         children: [
-          { id: "transit", name: "Transit", rank: 1 },
+          {
+            flags: { isFilterable: false },
+            id: "transit",
+            name: "Transit",
+            rank: 1,
+          },
           {
             children: [{ id: "aries", name: "Aries" }],
+            flags: { isFilterable: false },
             id: "zodiac",
             name: "Zodiac",
             rank: 2,
@@ -91,8 +97,18 @@ describe(FilterableService, () => {
     const { index, service } = await build([
       {
         children: [
-          { id: "transit", name: "Transit", rank: 1 },
-          { id: "aries", name: "Aries", rank: 2 },
+          {
+            flags: { isFilterable: false },
+            id: "transit",
+            name: "Transit",
+            rank: 1,
+          },
+          {
+            flags: { isFilterable: false },
+            id: "aries",
+            name: "Aries",
+            rank: 2,
+          },
         ],
         id: "root",
         name: "Root",
@@ -316,12 +332,14 @@ describe(FilterableService, () => {
             children: [
               { id: "aries", key: "sign_zodiac_aries", name: "Aries" },
             ],
+            flags: { isFilterable: false },
             id: "zodiac",
             key: "sign_zodiac",
             name: "Zodiac",
           },
           {
             children: [{ id: "full", key: "sign_transit_full", name: "Full" }],
+            flags: { isFilterable: false },
             id: "transit",
             key: "sign_transit",
             name: "Transit",
@@ -432,6 +450,7 @@ describe(FilterableService, () => {
       {
         children: [
           {
+            flags: { isFilterable: false },
             id: "0199b1a0-0000-7000-8000-000000000011",
             key: "sign_transit",
             name: "Transit",
@@ -445,6 +464,7 @@ describe(FilterableService, () => {
                 name: "Aries",
               },
             ],
+            flags: { isFilterable: false },
             id: "0199b1a0-0000-7000-8000-000000000012",
             key: "sign_zodiac",
             name: "Zodiac",
@@ -490,15 +510,22 @@ describe(FilterableService, () => {
     const { index, service } = await build([
       {
         children: [
-          { id: "transit", name: "Transit", rank: 1 },
+          {
+            flags: { isFilterable: false },
+            id: "transit",
+            name: "Transit",
+            rank: 1,
+          },
           {
             children: [{ id: "aries", name: "Aries" }],
+            flags: { isFilterable: false },
             id: "zodiac",
             name: "Zodiac",
             rank: 2,
           },
           {
             children: [{ id: "aries", name: "Aries" }],
+            flags: { isFilterable: false },
             id: "other",
             name: "Other",
             rank: 3,
@@ -721,6 +748,103 @@ describe(FilterableService, () => {
         filterOperator: "is_any_of",
         path: ["tag:sign"],
         values: ["sign_zodiac_aries", "sign_zodiac_leo"],
+      },
+    ]);
+  });
+
+  it("keeps filterable kind branches as OR alternatives while splitting non-filterable orthogonal axes", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          {
+            children: [
+              { id: "major", key: "aspect_simple_major", name: "Major" },
+            ],
+            flags: { isFilterable: true },
+            id: "simple",
+            key: "aspect_simple",
+            name: "Simple",
+            rank: 1,
+          },
+          {
+            children: [
+              { id: "yod", key: "aspect_compound_triple_yod", name: "Yod" },
+            ],
+            flags: { isFilterable: true },
+            id: "compound",
+            key: "aspect_compound",
+            name: "Compound",
+            rank: 2,
+          },
+          {
+            children: [{ id: "hard", key: "aspect_nature_hard", name: "Hard" }],
+            flags: { isFilterable: false },
+            id: "nature",
+            key: "aspect_nature",
+            name: "Nature",
+            rank: 3,
+          },
+        ],
+        flags: { isFilterable: false },
+        id: "aspect",
+        key: "aspect",
+        name: "Aspect",
+      },
+    ]);
+
+    const kindsOnly = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            filterOperator: "is_any_of",
+            path: ["tag:aspect"],
+            values: ["aspect_simple", "aspect_compound"],
+          },
+        ],
+      },
+      index,
+    );
+
+    expect(kindsOnly?.groups ?? []).toStrictEqual([]);
+    expect(kindsOnly?.rules).toStrictEqual([
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:aspect"],
+        values: ["aspect_simple", "aspect_compound"],
+      },
+    ]);
+
+    const kindsWithAxis = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            filterOperator: "is_any_of",
+            path: ["tag:aspect"],
+            values: [
+              "aspect_simple_major",
+              "aspect_compound",
+              "aspect_nature_hard",
+            ],
+          },
+        ],
+      },
+      index,
+    );
+
+    expect(kindsWithAxis?.groups?.[0]?.rules).toStrictEqual([
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:aspect"],
+        values: ["aspect_simple_major", "aspect_compound"],
+      },
+      {
+        filterOperator: "is_any_of",
+        path: ["tag:aspect"],
+        values: ["aspect_nature_hard"],
       },
     ]);
   });

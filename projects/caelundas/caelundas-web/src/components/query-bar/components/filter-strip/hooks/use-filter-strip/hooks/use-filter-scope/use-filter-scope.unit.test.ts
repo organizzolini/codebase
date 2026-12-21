@@ -5,6 +5,10 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
+import {
+  fieldRule,
+  filterGroup,
+} from "../../../../../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 
 import { useFilterScope } from "./use-filter-scope";
@@ -60,5 +64,63 @@ describe(useFilterScope, () => {
     expect(result.current.fields.map((field) => field.id)).toContain(
       "tag:tag-sign",
     );
+  });
+
+  it("offers all non-daily celestial facets in the skyfield layout while preserving the shared filter", async () => {
+    const skyFacets = [
+      ...FACETS,
+      facet({
+        id: "planetary",
+        name: "Planetary",
+        values: [
+          facetValue({
+            count: 5,
+            depth: 2,
+            id: "planetary_direction_retrograde",
+            name: "Retrograde",
+            path: "Direction / Retrograde",
+          }),
+        ],
+      }),
+      facet({
+        id: "daily",
+        name: "Daily",
+        values: [
+          facetValue({
+            count: 2,
+            depth: 2,
+            id: "daily_solar_rise",
+            name: "Rise",
+            path: "Solar / Rise",
+          }),
+        ],
+      }),
+    ];
+    const sharedFilter = filterGroup(
+      "and",
+      fieldRule("tag:planetary", "is_any_of", [
+        "planetary_direction_retrograde",
+      ]),
+    );
+    const { wrapper } = await createSearchWrapper({
+      filter: sharedFilter,
+    });
+    const { result } = renderHook(
+      () =>
+        useFilterScope({
+          effectiveFilter: undefined,
+          facets: skyFacets,
+          layout: "skyfield",
+        }),
+      { wrapper },
+    );
+
+    expect(result.current.fields.map((field) => field.id)).toContain(
+      "tag:planetary",
+    );
+    expect(result.current.fields.map((field) => field.id)).not.toContain(
+      "tag:daily",
+    );
+    expect(result.current.query).toStrictEqual(sharedFilter);
   });
 });

@@ -85,6 +85,7 @@ export class SkyfieldOptionsService {
   ): Pick<
     ResolvedSkyfieldOptions,
     | "bottomAltitudeDegrees"
+    | "fullDome"
     | "pixelsPerSecond"
     | "still"
     | "verticalFieldOfViewDegrees"
@@ -92,6 +93,7 @@ export class SkyfieldOptionsService {
     return {
       bottomAltitudeDegrees:
         options.bottomAltitudeDegrees ?? DEFAULT_OPTIONS.bottomAltitudeDegrees,
+      fullDome: options.fullDome ?? DEFAULT_OPTIONS.fullDome,
       pixelsPerSecond:
         options.pixelsPerSecond ?? DEFAULT_OPTIONS.pixelsPerSecond,
       still: options.still ?? DEFAULT_OPTIONS.still,
@@ -112,11 +114,26 @@ export class SkyfieldOptionsService {
       ...this.fillView(options),
       ...this.fillLineStyle(options),
       ...this.fillEcliptic(options),
+      aspects: options.aspects ?? [],
+      bodies: options.bodies ?? [],
       constellationSegments: options.constellationSegments ?? [],
       height: options.height,
       latitudeDegrees: options.latitudeDegrees,
       localSiderealDegrees: options.localSiderealDegrees,
+      showStars: options.showStars ?? DEFAULT_OPTIONS.showStars,
+      signPie: options.signPie ?? DEFAULT_OPTIONS.signPie,
+      signs: options.signs ?? [],
+      signSubdivisions: options.signSubdivisions ?? {
+        decans: false,
+        halves: false,
+      },
       stars: options.stars,
+      wheel: options.wheel ?? {
+        eighths: false,
+        helios: false,
+        hexadecans: false,
+        quarters: false,
+      },
       width: options.width,
     };
   }

@@ -56,7 +56,10 @@ export function useLayoutStrip(
   const menu: QueryMenuModel = {
     cascade: false,
     defaultExpanded: LAYOUT_GROUPS.map((group) => group.value),
-    items: LAYOUT_GROUPS.map((group) => toGroupNode(group)),
+    items: [
+      ...LAYOUT_GROUPS.map((group) => toGroupNode(group)),
+      toLayoutNode("skyfield"),
+    ],
     multiple: false,
     onValueChange: ([picked]) => {
       const change =

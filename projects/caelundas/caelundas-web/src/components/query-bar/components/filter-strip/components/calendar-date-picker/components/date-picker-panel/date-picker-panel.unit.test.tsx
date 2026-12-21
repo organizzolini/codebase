@@ -174,7 +174,7 @@ describe(DatePickerPanel, () => {
         .getAttribute("aria-pressed"),
     ).toBe("true");
 
-    fireEvent.click(screen.getByRole("button", { name: "Half-year" }));
+    fireEvent.click(screen.getByRole("button", { name: "Year" }));
 
     expect(
       screen.getByText("The month view shows the month of the start."),
@@ -186,5 +186,12 @@ describe(DatePickerPanel, () => {
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.getByTestId("date-picker-weeks")).toBeDefined();
+  });
+
+  it("offers the full range picker in the skyfield layout", () => {
+    renderPanel("skyfield");
+
+    expect(screen.getByRole("button", { name: "Day" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Month" })).toBeDefined();
   });
 });

@@ -20,20 +20,20 @@ describe(DatePickerModes, () => {
     );
   });
 
-  it("lists the five modes and presses the one picked", () => {
+  it("lists the four modes and presses the one picked", () => {
     render(
       <DatePickerModes
-        mode="half-year"
+        mode="month"
         onModeChange={() => {}}
       />,
     );
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toStrictEqual(["Day", "Week", "Month", "Half-year", "Year"]);
+    ).toStrictEqual(["Day", "Week", "Month", "Year"]);
     expect(
       screen
-        .getByRole("button", { name: "Half-year" })
+        .getByRole("button", { name: "Month" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
   });
@@ -49,7 +49,7 @@ describe(DatePickerModes, () => {
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toStrictEqual(["Month", "Half-year", "Year"]);
+    ).toStrictEqual(["Month", "Year"]);
   });
 
   it("hands over the mode pressed", () => {
@@ -61,8 +61,8 @@ describe(DatePickerModes, () => {
         onModeChange={onModeChange}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Half-year" }));
+    fireEvent.click(screen.getByRole("button", { name: "Year" }));
 
-    expect(onModeChange).toHaveBeenCalledWith("half-year");
+    expect(onModeChange).toHaveBeenCalledWith("year");
   });
 });

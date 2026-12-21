@@ -4,6 +4,7 @@ import { EMPTY_EVENT_FILTER } from "../../../use-filter-query/event-filters.cons
 import { useFilterQuery } from "../../../use-filter-query/use-filter-query";
 import { useEventFilterFields } from "../use-event-filter-fields/use-event-filter-fields";
 
+import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type {
   UseFilterScopeOptions,
   UseFilterScopeResult,
@@ -17,7 +18,8 @@ import type {
 export function useFilterScope(
   options: Readonly<UseFilterScopeOptions>,
 ): UseFilterScopeResult {
-  const { effectiveFilter, facets } = options;
+  const { effectiveFilter, facets, layout } = options;
+  const isSkyfield = layout === "skyfield";
 
   // 🪝 Hooks
   const { createEventFilterFields } = useEventFilterFields();
@@ -26,9 +28,13 @@ export function useFilterScope(
   });
 
   // 🏗 Setup
+  const visibleFacets = useMemo(
+    () => (isSkyfield ? listCelestialFacets(facets) : facets),
+    [facets, isSkyfield],
+  );
   const fields = useMemo(
-    () => createEventFilterFields(facets),
-    [createEventFilterFields, facets],
+    () => createEventFilterFields(visibleFacets),
+    [createEventFilterFields, visibleFacets],
   );
 
   // 💪 Handlers
@@ -37,4 +43,13 @@ export function useFilterScope(
 
   // 🎁 Result
   return { fields, onChange, query };
+}
+
+// 🔏 Private Functions
+
+/** Keeps all non-daily celestial facets for the Skyfield layout. */
+function listCelestialFacets(
+  facets: readonly FacetFieldsFragment[],
+): FacetFieldsFragment[] {
+  return facets.filter((facet) => facet.name !== "Daily");
 }

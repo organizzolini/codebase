@@ -4,6 +4,7 @@ import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { LayoutStrips } from "./components/layout-strips/layout-strips";
 import { SelectStrip } from "./components/select-strip/select-strip";
+import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
 import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
@@ -45,6 +46,16 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   );
 
   // 🏗 Setup
+  const filterStrip = (
+    <FilterStrip
+      className="contents"
+      date={date}
+      effectiveFilter={effectiveFilter}
+      facets={facets}
+      fold={folds.filter}
+      layout={layout}
+    />
+  );
 
   // 💪 Handlers
 
@@ -63,33 +74,35 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         layout={layout}
         page={page}
       />
-      <SelectStrip
-        className="contents"
-        facets={facets}
-        fold={folds.select}
-        layout={layout}
-      />
-      <GroupStrip
-        className="contents"
-        effectiveFilter={effectiveFilter}
-        facets={facets}
-        fold={folds.group}
-        layout={layout}
-      />
-      <SortStrip
-        className="contents"
-        facets={facets}
-        fold={folds.sort}
-        layout={layout}
-      />
-      <FilterStrip
-        className="contents"
-        date={date}
-        effectiveFilter={effectiveFilter}
-        facets={facets}
-        fold={folds.filter}
-        layout={layout}
-      />
+      {layout === "skyfield" ? (
+        <>
+          {filterStrip}
+          <SkyfieldStrips className="contents" />
+        </>
+      ) : (
+        <>
+          <SelectStrip
+            className="contents"
+            facets={facets}
+            fold={folds.select}
+            layout={layout}
+          />
+          <GroupStrip
+            className="contents"
+            effectiveFilter={effectiveFilter}
+            facets={facets}
+            fold={folds.group}
+            layout={layout}
+          />
+          <SortStrip
+            className="contents"
+            facets={facets}
+            fold={folds.sort}
+            layout={layout}
+          />
+          {filterStrip}
+        </>
+      )}
     </div>
   );
 }

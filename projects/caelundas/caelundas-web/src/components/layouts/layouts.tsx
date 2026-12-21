@@ -1,3 +1,4 @@
+import { LayoutSkyfield } from "../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/layout-skyfield";
 import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
@@ -149,21 +150,15 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const {
     anchor,
     className,
-    colors = true,
-    columns,
-    compact = false,
     events: loadedEvents,
     facets,
     grouping,
     layout = "month",
-    onColumnsChange,
-    onDateChange,
-    onSortChange,
     scale = DEFAULT_TIMELINE_SCALE,
-    sort,
     timeZone,
     tree,
   } = properties;
+  const compact = Boolean(properties.compact);
 
   // 🪝 Hooks
   const { handleNavigationChange, layoutClassName, toolbarFilters } =
@@ -174,26 +169,25 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       scale,
     });
   const { colorOf, events, groupColors } = useGroupColorings({
-    colors,
+    colors: properties.colors !== false,
     events: loadedEvents,
     facets,
     grouping,
   });
+
   // 🏗 Setup
-  const groups = {
-    facets,
-    groupColors,
-    grouping,
-    sort,
-  };
+  const groups = { facets, groupColors, grouping, sort: properties.sort };
   const shared = {
     anchor,
     className: layoutClassName,
-    onDateChange,
+    onDateChange: properties.onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,
   };
-  // The layouts that list events also color them.
+  const range = {
+    lastDay: properties.lastDay,
+    onRangeChange: properties.onRangeChange,
+  };
   const listed = { ...shared, colorOf };
   // 💪 Handlers
   // ♻️ Lifecycle
@@ -211,11 +205,17 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           compact={compact}
           filters={toolbarFilters}
         />
-        {layout === "table" || layout === "timeline" ? (
+        {layout === "skyfield" ? (
+          <LayoutSkyfield
+            {...shared}
+            {...range}
+            events={loadedEvents}
+          />
+        ) : layout === "table" || layout === "timeline" ? (
           <LayoutSections
             {...listed}
             className={`flex flex-col ${layoutClassName}`}
-            columns={columns}
+            columns={properties.columns}
             compact={compact}
             events={events}
             firstPosition={properties.firstPosition}
@@ -223,22 +223,21 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             lastDay={properties.lastDay}
             layout={layout}
             layoutClassName={layoutClassName}
-            onColumnsChange={onColumnsChange}
+            onColumnsChange={properties.onColumnsChange}
             onRangeChange={properties.onRangeChange}
-            onSortChange={onSortChange}
+            onSortChange={properties.onSortChange}
             scale={scale}
             tree={tree}
           />
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
             {...shared}
-            compare={isComparing(properties.compare, grouping)}
             {...groups}
-            lastDay={properties.lastDay}
+            {...range}
+            compare={isComparing(properties.compare, grouping)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
-            onRangeChange={properties.onRangeChange}
-            onSortChange={onSortChange}
+            onSortChange={properties.onSortChange}
             tree={tree}
           />
         ) : (

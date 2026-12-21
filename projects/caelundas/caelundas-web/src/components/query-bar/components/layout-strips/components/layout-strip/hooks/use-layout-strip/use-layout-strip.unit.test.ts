@@ -60,7 +60,7 @@ describe(useLayoutStrip, () => {
     });
   });
 
-  it("nests the layouts under Calendar, Timeline and Database", async () => {
+  it("nests the layouts under Calendar, Timeline and Database with Skyfield as a sibling", async () => {
     const { result } = await render("table");
     const { items } = result.current.menu;
 
@@ -68,6 +68,7 @@ describe(useLayoutStrip, () => {
       "Calendar",
       "Timeline",
       "Database",
+      "Skyfield",
     ]);
     expect(
       items.map((item) => item.children?.map((child) => child.label)),
@@ -75,6 +76,7 @@ describe(useLayoutStrip, () => {
       ["Month", "Week", "Day"],
       ["Year", "Month", "Week", "Day"],
       ["Table", "Charts", "Totals"],
+      undefined,
     ]);
   });
 

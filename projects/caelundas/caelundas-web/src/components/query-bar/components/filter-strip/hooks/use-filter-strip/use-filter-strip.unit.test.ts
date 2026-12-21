@@ -14,16 +14,12 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 import { useFilterStrip } from "./use-filter-strip";
 
 import type { SearchWrapper } from "../../../../../../../testing/render-with-search";
-import type {
-  QueryMenuModel,
-  StripFold,
-} from "../../../query-strip/query-strip.types";
+import type { StripFold } from "../../../query-strip/query-strip.types";
 import type { FilterDateRange } from "../../filter-strip.types";
 import type {
   UseFilterStripOptions,
   UseFilterStripResult,
 } from "./use-filter-strip.types";
-import type { ReactElement } from "react";
 
 const FACETS = [
   facet({
@@ -274,26 +270,22 @@ describe(useFilterStrip, () => {
     ]);
   });
 
-  it("holds Weekday in the date facet's menu, out of the Filter menu and the field menus", async () => {
+  it("offers Weekday in the Filter menu rather than inside the date range picker", async () => {
     const { getSearch, result } = await setup(
       { filter: filterGroup("and", SIGN) },
       { date: RANGE },
     );
-    const panel = result.current.facets[0]?.segments?.[0]?.panel;
-    const element = (
-      panel as (close: () => void) => ReactElement<{
-        weekday?: QueryMenuModel;
-      }>
-    )(() => {});
-    const weekday = element.props.weekday;
-
-    expect(result.current.menu.items.map((item) => item.value)).not.toContain(
-      "field|weekday",
+    const weekdayItem = result.current.menu.items.find(
+      (item) => item.value === "field|weekday",
     );
-    expect(weekday?.items).toHaveLength(7);
+
+    expect(weekdayItem?.children).toHaveLength(7);
 
     await run(() => {
-      weekday?.onValueChange(["weekday|1"]);
+      result.current.menu.onValueChange([
+        ...result.current.menu.value,
+        "weekday|1",
+      ]);
     });
 
     expect(getSearch().filter?.rules.at(-1)).toMatchObject({
@@ -303,18 +295,23 @@ describe(useFilterStrip, () => {
     });
   });
 
-  it("keeps a weekday rule when the Filter menu writes a pick", async () => {
+  it("keeps a weekday rule when the Filter menu writes another pick alongside it", async () => {
     const { getSearch, result } = await setup({
       filter: filterGroup("and", fieldRule("weekday", "is_any_of", ["1"])),
     });
 
     await run(() => {
-      result.current.menu.onValueChange(["tag:tag-sign|tag-aries"]);
+      result.current.menu.onValueChange([
+        ...result.current.menu.value,
+        "tag:tag-sign|tag-aries",
+      ]);
     });
 
-    expect(getSearch().filter?.rules.map((rule) => rule.id)).toContain(
-      "weekday-is_any_of",
-    );
+    expect(
+      getSearch().filter?.rules.map((rule) =>
+        rule.type === "rule" ? rule.path[0] : undefined,
+      ),
+    ).toContain("weekday");
   });
 
   it("offers no fold without one", async () => {
@@ -346,5 +343,56 @@ describe(useFilterStrip, () => {
 
     expect(isDefault).toBe(true);
     expect(result.current.facets[0]?.label).toBe("Sign");
+  });
+
+  it("shows the pinned date facet and shared filter rules while hiding Daily facets on the skyfield layout", async () => {
+    const skyFacets = [
+      ...FACETS,
+      facet({
+        id: "planetary",
+        name: "Planetary",
+        values: [
+          facetValue({
+            count: 5,
+            depth: 2,
+            id: "planetary_direction_retrograde",
+            name: "Retrograde",
+            path: "Direction / Retrograde",
+          }),
+        ],
+      }),
+      facet({
+        id: "daily",
+        name: "Daily",
+        values: [
+          facetValue({
+            count: 2,
+            depth: 2,
+            id: "daily_solar_rise",
+            name: "Rise",
+            path: "Solar / Rise",
+          }),
+        ],
+      }),
+    ];
+    const { result } = await setup(
+      {
+        filter: filterGroup(
+          "and",
+          fieldRule("tag:planetary", "is_any_of", [
+            "planetary_direction_retrograde",
+          ]),
+        ),
+      },
+      { date: RANGE, facets: skyFacets, layout: "skyfield" },
+    );
+
+    expect(result.current.facets.map((item) => item.key)).toStrictEqual([
+      "date",
+      "tag:planetary-is_any_of",
+    ]);
+    expect(
+      result.current.menu.items[0]?.children?.map((item) => item.label),
+    ).toStrictEqual(["Sign", "Planetary"]);
   });
 });

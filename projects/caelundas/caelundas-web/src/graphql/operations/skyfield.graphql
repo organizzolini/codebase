@@ -1,6 +1,34 @@
-query Skyfield($input: SkyfieldInput!) {
+query Skyfield($input: SkyfieldInput!, $includeDetails: Boolean = false) {
   skyfield(input: $input) {
     svg
+    bodies @include(if: $includeDetails) {
+      color
+      declinationDegrees
+      eclipticLongitudeDegrees
+      glyph
+      name
+      radius
+      rightAscensionHours
+      signDegrees
+      signName
+      slug
+    }
+    constellations @include(if: $includeDetails) {
+      brightestMagnitude
+      designation
+      edgeCount
+      faintestMagnitude
+      isZodiac
+      name
+      starCount
+      stars {
+        colorIndex
+        declinationDegrees
+        hipparcosNumber
+        magnitude
+        rightAscensionHours
+      }
+    }
     measurements {
       ...SkyfieldMeasurementsFields
     }

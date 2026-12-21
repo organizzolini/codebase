@@ -21,21 +21,21 @@ import type {
 export function useFilterStrip(
   options: Readonly<UseFilterStripOptions>,
 ): UseFilterStripResult {
-  const { date, effectiveFilter, facets: data, fold } = options;
+  const { date, effectiveFilter, facets: data, fold, layout } = options;
 
   // 🪝 Hooks
   const { fields, onChange, query } = useFilterScope({
     effectiveFilter,
     facets: data,
+    layout,
   });
   const cascader = useFilterCascader();
   const menu = useFilterOpener({ cascader, fields, onChange, query });
-  const { createValueMenu, createValueSegment } = useFilterValue({ cascader });
+  const { createValueSegment } = useFilterValue({ cascader });
   const { createFilterFacets, listFacetNames } = useFilterFacets();
 
   // 🏗 Setup
   const facets = createFilterFacets(query, {
-    createValueMenu,
     createValueSegment,
     date,
     fields,

@@ -6,19 +6,27 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **aggregator**:
 - **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
+- **almanac**:
 - **also**:
 - **altitude**: Angle above the horizon in degrees; `bottomAltitudeDegrees` sets the lowest altitude the night sky draws.
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
+- **ap**:
+- **apex**:
+- **aphelion**:
 - **appearance**: The skyfield options that set how the sky looks, such as colors and line widths, filled with defaults together.
 - **applicable**:
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
 - **aspect**: An angular relationship between two bodies, the root tag most calendar events are filed under.
 - **average**:
 - **azimuth**: Compass bearing along the horizon, which a unit test reads to tell east from west.
+- **beltane**:
 - **beneath**:
+- **camera**: Outer SVG transform group (`data-skyfield-camera`) that translates and scales the full-dome skyfield view in `SkyfieldSvgService`.
 - **cancer**:
+- **chiron**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
+- **coordinate**:
 - **cut**: One page taken out of a list of rows, with the counts of the whole list.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
 - **decan**:
@@ -26,72 +34,116 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **divide**:
+- **division**:
+- **dome**: Whole-sky stereographic projection mode (`fullDome`) centered on the celestial pole in `SkyfieldViewService` and `SkyfieldSvgService`.
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
+- **eighth**:
 - **either**:
+- **ephemeris**:
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
+- **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.
 - **extreme**: The minimum or maximum value read across a set of events by `MeasureRegistryService`.
 - **filterable**:
+- **focal**:
 - **gamma**:
+- **grand**:
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.
 - **groupable**:
+- **halo**: Translucent circular glow drawn behind each plotted celestial body marker in `SkyfieldEclipticService.formatBodies`.
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
+- **helio**:
+- **hexadecan**:
+- **hexagram**:
 - **hipparco**:
 - **horizon**: The line where the sky meets the ground; also the `astronomy-engine` function a unit test checks positions with.
 - **instant**: An event whose start and end are equal, lasting zero minutes.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
+- **jd**:
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
-- **jupiter**: The fifth planet from the Sun, used as an astronomical body tag in event fixtures.
+- **juno**:
+- **jupiter**: The fifth planet from the Sun, plotted as a celestial body in `SKYFIELD_BODIES` and used in event fixtures.
+- **kite**:
 - **lack**:
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
 - **leo**:
+- **lilith**:
 - **longitude**: The observer's east-west position in degrees, which with sidereal time sets the sky's rotation.
 - **luminary**:
+- **lunar**:
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
 - **median**:
 - **mercury**:
+- **midpoint**: Center ecliptic longitude of each 30-degree zodiac sign where its glyph is placed in `ZODIAC_SIGNS`.
 - **moon**: The Moon, as a body named in sample events and tag paths.
+- **moshier**:
+- **neptune**: The planet Neptune, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
 - **nine**:
 - **north**: The direction of positive declination, as in the ecliptic's northernmost point.
+- **obl**:
 - **obliquity**: The tilt of Earth's axis, about 23.4 degrees, used to convert ecliptic longitude into right ascension and declination.
 - **observer**: The viewer on Earth, whose time zone and position decide which events and which sky are shown.
+- **orb**: Maximum angular deviation in degrees allowed around an aspect's exact angle in `SKYFIELD_ASPECTS` and `SkyfieldService.matchAspect`.
+- **pallas**:
+- **pentagram**:
 - **percentile**:
+- **perihelion**:
 - **phase**: The tag root holding `Forming` and `Dissolving`, the stages of an aspect that event queries leave out.
+- **pie**: Full-sky meridian division mode (`signPie`) extending zodiac boundaries from the ecliptic poles across the map in `SkyfieldEclipticService`.
 - **planet**: The tag root whose paths name a body, as in `Planet / Mars / Retrograde`.
 - **planetary**:
+- **plot**:
+- **pluto**: The dwarf planet Pluto, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
 - **polar**: Measured from the celestial pole, as in the polar distance of the top and bottom of the view.
 - **pole**: The north celestial pole, the point the night sky rotates around.
 - **predicate**:
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
+- **quadruple**:
+- **quarter**:
+- **ra**: Right ascension property returned by `astronomy-engine`'s `EquatorFromVector` in `SkyfieldService.computeBodies`.
 - **radius**: Distance in pixels from the pole, as in the inner and outer radius of the rings stars are drawn on.
 - **reddest**: Test name for the stars at the red end of the color ramp.
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
 - **rotation**: The turning of the night sky around the pole, at Earth's rotation rate.
 - **saturn**:
 - **scorpius**: A constellation used as a fixture in the skyfield input tests.
+- **season**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
 - **skyfield**: The real stars drawn as an animated SVG backdrop, served by the skyfield query.
+- **solar**:
 - **solstice**: Either of the two points in the year when the Sun reaches its highest or lowest declination, used as a fixture tag key.
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
+- **spring**:
+- **square**:
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
+- **stellium**:
+- **subdivision**:
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
 - **taurus**:
 - **temporality**: The tag root classing an event as `Perfective` or `Progressive`.
+- **tiny**:
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
+- **trine**:
 - **under**:
 - **unlabelled**:
 - **unnamed**:
 - **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
 - **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.
+- **uranus**: The planet Uranus, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
 - **ursa**: First word of Ursa Major, written `ursa_major` when naming a constellation to draw.
+- **ut**:
 - **vega**: A bright star of Lyra, used as a fixture when no database is present.
+- **vertex**:
+- **vesta**:
 - **visible**: The period of days a calendar view shows, as opposed to the wider period read around it.
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
+- **wing**:
+- **yod**:
 - **zodiac**: The twelve constellations the ecliptic crosses, the default set of figures the night sky draws.
 
 <!-- coinagerie:end -->

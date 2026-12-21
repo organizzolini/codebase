@@ -46,7 +46,7 @@ export function useCalendarDatePicker(): UseCalendarDatePickerResult {
    * The link's window for a range: the first day and last of a range layout, the timeline's fitting scale, or the first day.
    */
   function toDateSearch(layout: LayoutName, range: DateRangeValue): DateSearch {
-    if (layout === "table" || isMetricLayout(layout)) {
+    if (layout === "table" || layout === "skyfield" || isMetricLayout(layout)) {
       // A whole month is the range's default, so its link names no end.
       return {
         "layout.date": range.from,
@@ -98,17 +98,6 @@ function countRangeDays(range: DateRangeValue): number {
   return (
     Math.round((toUtc(range.to) - toUtc(range.from)) / DAY_MILLISECONDS) + 1
   );
-}
-
-/**
- * What a cell of the grid says: a month's name, a half-year's number, a year.
- */
-function describeCell(mode: GridMode, month: number): string {
-  if (mode === "month") {
-    return MONTH_LABELS[month] ?? "";
-  }
-
-  return `H${month / MODE_MONTHS[mode] + 1}`;
 }
 
 /**
@@ -306,7 +295,7 @@ function listOfferedModes(layout: LayoutName): DatePickerMode[] {
 }
 
 /**
- * The cells of the month, half-year or year grid at a cursor: the year, or the first year of twelve.
+ * The cells of the month or year grid at a cursor: the year, or the first year of twelve.
  */
 function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
   const cells: PeriodCell[] = [];
@@ -322,12 +311,12 @@ function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
     return cells;
   }
 
-  for (let month = 0; month < 12; month += MODE_MONTHS[mode]) {
+  for (let month = 0; month < 12; month += 1) {
     const first = `${cursor}-${String(month + 1).padStart(2, "0")}-01`;
 
     cells.push({
-      label: describeCell(mode, month),
-      range: getPeriod(mode, first),
+      label: MONTH_LABELS[month] ?? "",
+      range: getPeriod("month", first),
     });
   }
 

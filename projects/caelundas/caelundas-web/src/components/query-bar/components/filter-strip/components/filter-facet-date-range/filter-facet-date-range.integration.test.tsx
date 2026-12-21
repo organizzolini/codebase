@@ -53,18 +53,21 @@ describe("date range facet in the Filter strip", () => {
     cleanup();
   });
 
-  it("opens from the title and applies a half-year to the table's window", async () => {
+  it("opens from the title and applies a year to the table's window", async () => {
     await renderCalendarRoute(
       "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
     );
     await openFromTitle();
-    fireEvent.click(screen.getByRole("button", { name: "Half-year" }));
-    fireEvent.click(screen.getByRole("button", { name: "H2" }));
+
+    expect(screen.queryByRole("button", { name: "Half-year" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Year" }));
+    fireEvent.click(screen.getByRole("button", { name: "2026" }));
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
         layout: "table",
-        "layout.date": "2026-07-01",
+        "layout.date": "2026-01-01",
         "layout.end": "2026-12-31",
       });
     });
@@ -134,7 +137,7 @@ describe("date range facet in the Filter strip", () => {
     });
   });
 
-  it("offers no Day or Week mode in the month layout", async () => {
+  it("offers no Day, Week, or Half-year mode in the month layout", async () => {
     await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
     await findToolbar();
     fireEvent.click(
@@ -146,23 +149,28 @@ describe("date range facet in the Filter strip", () => {
 
     expect(picker.queryByRole("button", { name: "Day" })).toBeNull();
     expect(picker.queryByRole("button", { name: "Week" })).toBeNull();
-    expect(picker.getByRole("button", { name: "Half-year" })).toBeDefined();
+    expect(picker.queryByRole("button", { name: "Half-year" })).toBeNull();
+    expect(picker.getByRole("button", { name: "Year" })).toBeDefined();
     expect(screen.queryByTestId("date-picker-presets")).toBeNull();
     expect(screen.queryByTestId("date-picker-time-fields")).toBeNull();
   });
 
-  it("picks weekdays under the picker, written to the filter in the link", async () => {
+  it("offers weekdays in the main Filter menu rather than inside the date picker", async () => {
     await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
     await findToolbar();
-    fireEvent.click(
-      within(await screen.findByTestId("filter-strip")).getByRole("button", {
-        name: /^March 2026$/u,
-      }),
-    );
+    const filterStrip = within(await screen.findByTestId("filter-strip"));
+
+    fireEvent.click(filterStrip.getByRole("button", { name: /^March 2026$/u }));
 
     const panel = await screen.findByTestId("filter-facet-date-range");
 
-    fireEvent.click(await within(panel).findByText("Monday"));
+    expect(
+      within(panel).queryByPlaceholderText("Search weekdays..."),
+    ).toBeNull();
+
+    fireEvent.click(filterStrip.getByRole("button", { name: /^Filter$/u }));
+    fireEvent.click(await screen.findByText("Weekday"));
+    fireEvent.click(await screen.findByText("Monday"));
 
     await waitFor(() => {
       expect(readSearch()["filter"]).toMatchObject({
@@ -171,8 +179,6 @@ describe("date range facet in the Filter strip", () => {
         ]),
       });
     });
-
-    expect(screen.queryByTestId("date-picker-panel")).not.toBeNull();
   });
 
   it("moves the days from the arrows beside the range button", async () => {

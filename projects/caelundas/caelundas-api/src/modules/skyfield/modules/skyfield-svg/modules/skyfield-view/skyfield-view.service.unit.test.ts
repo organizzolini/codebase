@@ -11,11 +11,23 @@ import type { ResolvedSkyfieldOptions } from "../../../../skyfield.types";
 
 const OPTIONS: ResolvedSkyfieldOptions = {
   ...DEFAULT_OPTIONS,
+  aspects: [],
+  bodies: [],
   constellationSegments: [],
   height: 700,
   latitudeDegrees: 40,
   localSiderealDegrees: 0,
+  showStars: true,
+  signPie: false,
+  signs: [],
+  signSubdivisions: { decans: false, halves: false },
   stars: [],
+  wheel: {
+    eighths: false,
+    helios: false,
+    hexadecans: false,
+    quarters: false,
+  },
   width: 1100,
 };
 
@@ -49,6 +61,19 @@ describe(SkyfieldViewService, () => {
 
       expect(geometry.fieldOfView.clamped).toBe(true);
       expect(geometry.poleY).toBeLessThan(0);
+    });
+
+    it("spans from the pole to the southern sky when fullDome is enabled", () => {
+      expect.hasAssertions();
+
+      const geometry = service.computeGeometry({
+        ...OPTIONS,
+        fullDome: true,
+      });
+
+      expect(geometry.innerRadius).toBe(0);
+      expect(geometry.outerRadius).toBeGreaterThan(geometry.scale * 2);
+      expect(geometry.fieldOfView.clamped).toBe(false);
     });
   });
 

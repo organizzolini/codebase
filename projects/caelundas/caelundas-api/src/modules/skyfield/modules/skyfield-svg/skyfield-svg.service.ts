@@ -7,6 +7,7 @@ import { Injectable } from "@nestjs/common";
 
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
+import { SkyfieldAlmanacService } from "./modules/skyfield-almanac/skyfield-almanac.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-options/skyfield-options.service";
@@ -32,6 +33,7 @@ export class SkyfieldSvgService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly almanac: SkyfieldAlmanacService,
     private readonly colors: SkyfieldColorsService,
     private readonly ecliptic: SkyfieldEclipticService,
     private readonly lines: SkyfieldLinesService,
@@ -51,6 +53,7 @@ export class SkyfieldSvgService {
    * SVG.
    */
   private assemble(parts: {
+    bodies: string;
     geometry: SkyGeometry;
     /** The figures, drawn beneath the stars. */
     lines: string;
@@ -59,22 +62,85 @@ export class SkyfieldSvgService {
     rendered: readonly RenderedStar[];
     viewport: Viewport;
   }): string {
-    const { geometry, lines, motion, options, rendered, viewport } = parts;
+    const { bodies, geometry, lines, motion, options, rendered, viewport } =
+      parts;
     const spin = options.still
       ? ""
       : this.formatSpin(options.localSiderealDegrees, motion.periodSeconds);
     const start = `rotate(${(-options.localSiderealDegrees).toFixed(3)})`;
-    const sky = `${spin}${lines}${this.stars.formatGlowGroup(rendered)}${this.stars.formatStarGroups(rendered)}`;
+    const sky = `${spin}${lines}${this.stars.formatGlowGroup(rendered)}${this.stars.formatStarGroups(rendered)}${bodies}`;
+
+    const cameraAttributes = options.fullDome
+      ? ` data-skyfield-camera="" data-skyfield-scale="${geometry.scale.toFixed(3)}"`
+      : "";
+    const spinAttributes = options.fullDome
+      ? ` data-skyfield-spin="" data-skyfield-lst="${options.localSiderealDegrees.toFixed(3)}"`
+      : "";
+
+    const fullDomeStyle = options.fullDome
+      ? "<style>[data-layer] polyline,[data-layer] circle,[data-constellation] polyline{vector-effect:non-scaling-stroke}</style>"
+      : "";
 
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewport.viewBox}" ` +
       `preserveAspectRatio="${viewport.aspectRatio}" role="img" ` +
-      `aria-label="Slowly rotating star field">${this.colors.formatSkyDefinitions(options.backgroundTopColor, options.backgroundBottomColor)}${
+      `aria-label="Slowly rotating star field">${fullDomeStyle}${this.colors.formatSkyDefinitions(options.backgroundTopColor, options.backgroundBottomColor)}${
         viewport.ground
-      }<g transform="translate(${geometry.poleX} ${geometry.poleY.toFixed(1)})"><g${options.still ? ` transform="${start}"` : ""}>${sky}</g></g>${
+      }<g${cameraAttributes} transform="translate(${geometry.poleX} ${geometry.poleY.toFixed(1)})"><g${spinAttributes}${options.still ? ` transform="${start}"` : ""}>${sky}</g></g>${
         viewport.overlay
       }</svg>`
     );
+  }
+
+  /**
+   * Formats background sky overlays (map boundary, ecliptic, signs, wheel of the year, constellations).
+   */
+  private formatBackgroundLayers(
+    geometry: SkyGeometry,
+    resolved: ResolvedSkyfieldOptions,
+  ): { lines: string; segmentsDrawn: number } {
+    const lines = this.lines.formatConstellationLines(
+      geometry,
+      resolved.constellationSegments,
+      { ...resolved, interactive: resolved.fullDome },
+    );
+    const mapBoundary = resolved.fullDome
+      ? this.ecliptic.formatMapBoundary(geometry, resolved)
+      : "";
+    const eclipticMarkup = resolved.ecliptic
+      ? this.ecliptic.formatEcliptic(geometry, resolved)
+      : "";
+    const signBoundaries = this.ecliptic.formatSignBoundaries(
+      geometry,
+      resolved,
+    );
+    const signSubdivisions = this.almanac.formatSignSubdivisions(
+      geometry,
+      resolved.signSubdivisions,
+    );
+    const wheel = this.almanac.formatWheelOfTheYear(
+      geometry,
+      resolved.wheel,
+      resolved.signPie,
+    );
+
+    return {
+      lines: `${mapBoundary}${eclipticMarkup}${signBoundaries}${signSubdivisions}${wheel}${lines.markup}`,
+      segmentsDrawn: lines.segmentsDrawn,
+    };
+  }
+
+  /**
+   * Formats foreground celestial layers (aspects and body markers).
+   */
+  private formatForegroundLayers(
+    geometry: SkyGeometry,
+    resolved: ResolvedSkyfieldOptions,
+  ): string {
+    const aspects = this.ecliptic.formatAspects(geometry, resolved.aspects);
+    const bodies = this.ecliptic.formatBodies(geometry, resolved.bodies);
+
+    return `${aspects}${bodies}`;
   }
 
   /**
@@ -105,14 +171,12 @@ export class SkyfieldSvgService {
     const { inCatalog, rendered } = this.stars.select(geometry, resolved);
     const motion = this.view.computeMotion(geometry, resolved);
     const viewport = this.view.buildViewport(geometry, resolved);
-    const lines = this.lines.formatConstellationLines(
-      geometry,
-      resolved.constellationSegments,
-      resolved,
-    );
+    const background = this.formatBackgroundLayers(geometry, resolved);
+    const bodies = this.formatForegroundLayers(geometry, resolved);
     const svg = this.assemble({
+      bodies,
       geometry,
-      lines: `${resolved.ecliptic ? this.ecliptic.formatEcliptic(geometry, resolved) : ""}${lines.markup}`,
+      lines: background.lines,
       motion,
       options: resolved,
       rendered,
@@ -120,6 +184,8 @@ export class SkyfieldSvgService {
     });
 
     return {
+      bodies: [...resolved.bodies],
+      constellations: [],
       measurements: {
         bottomAltitudeDegrees: resolved.bottomAltitudeDegrees,
         fieldOfViewClamped: geometry.fieldOfView.clamped,
@@ -127,7 +193,7 @@ export class SkyfieldSvgService {
         periodSeconds: motion.periodSeconds,
         poleDistanceAboveScreen: -geometry.poleY,
         realTimeMultiple: motion.realTimeMultiple,
-        segmentsDrawn: lines.segmentsDrawn,
+        segmentsDrawn: background.segmentsDrawn,
         starsDrawn: rendered.length,
         starsInCatalog: inCatalog,
         svgLength: svg.length,

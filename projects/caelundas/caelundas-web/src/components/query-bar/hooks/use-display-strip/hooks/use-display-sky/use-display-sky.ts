@@ -113,11 +113,21 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
   const name = leaf.slice(leaf.indexOf(":") + 1);
   const choice = CONSTELLATION_CHOICES.find((entry) => entry.value === name);
   const actions: Readonly<Record<string, (() => void) | undefined>> = {
+    "sky:constellationCards": () => {
+      change({
+        "skyfield.constellationCards": settings.constellationCards
+          ? false
+          : undefined,
+      });
+    },
     "sky:ecliptic": () => {
       change(controls.toEclipticChange(!settings.ecliptic));
     },
     "sky:reset": () => {
       change(controls.toResetChange());
+    },
+    "sky:starCards": () => {
+      change({ "skyfield.starCards": settings.starCards ? undefined : true });
     },
     "sky:visible": () => {
       change(controls.toVisibilityChange(settings.off));

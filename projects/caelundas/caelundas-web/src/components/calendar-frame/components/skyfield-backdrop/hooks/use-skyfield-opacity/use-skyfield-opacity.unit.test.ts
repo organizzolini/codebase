@@ -32,4 +32,17 @@ describe(useSkyfieldOpacity, () => {
 
     expect(result.current).toStrictEqual({ skyOpacity: 0.2 });
   });
+
+  it("forces full opacity in the Skyfield layout while preserving a stored background opacity", () => {
+    router.search = { layout: "skyfield", "skyfield.opacity": 0.2 };
+
+    const { rerender, result } = renderHook(() => useSkyfieldOpacity());
+
+    expect(result.current).toStrictEqual({ skyOpacity: 1 });
+
+    router.search = { layout: "month", "skyfield.opacity": 0.2 };
+    rerender();
+
+    expect(result.current).toStrictEqual({ skyOpacity: 0.2 });
+  });
 });

@@ -15,6 +15,7 @@ export const LAYOUT_NAMES = [
   "table",
   "charts",
   "totals",
+  "skyfield",
 ] as const;
 
 /**
@@ -26,6 +27,7 @@ export const LAYOUT_LABELS: Readonly<
   charts: "Charts",
   day: "Day",
   month: "Month",
+  skyfield: "Skyfield",
   table: "Table",
   timeline: "Timeline",
   totals: "Totals",
@@ -41,6 +43,7 @@ export const LAYOUT_PERIODS: Readonly<
   charts: "in these days",
   day: "this day",
   month: "this month",
+  skyfield: "in these days",
   table: "in these days",
   timeline: "in this period",
   totals: "in these days",
