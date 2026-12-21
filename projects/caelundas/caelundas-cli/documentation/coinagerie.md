@@ -110,6 +110,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hourglass**: Quadruple pattern in QUADRUPLE_SHAPES: two oppositions joined by semisquare and sesquiquadrate aspects.
 - **illumination**: Fraction of a body's disc that is lit, computed as an ephemeris series but deliberately not used to time Moon phases.
 - **imbolc**: Celtic cross-quarter day in the annual solar cycle, placed between the winter solstice and the spring equinox.
+- **inferior**: Conjunction of Mercury or Venus passing between the Earth and the Sun, as the planet crosses from east of the Sun to west.
 - **infix**:
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
@@ -222,6 +223,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sun**: The Sun body, the subject of solar events, and the reference body for twilight, sunrise, sunset, and eclipse geometry.
 - **sunrise**: Daily-cycle event where the Sun's upper limb crosses the horizon at minus 0.8333 degrees, computed by the daily-cycles module.
 - **sunset**: Daily-cycle event where the Sun's upper limb dips below the horizon, the counterpart of sunrise in the daily-cycles module.
+- **superior**: Conjunction of Mercury or Venus passing behind the Sun, west to east; also a planet orbiting outside the Earth, as Mars is.
 - **swiss**: Short for Swiss Ephemeris, the sweph library and its data files that compute every body position locally without network calls.
 - **synodic**: Adjective for the cycle of a planet's conjunctions with the Sun, which the phase model uses for Mercury, Venus, and Mars stages.
 - **taurus**: The second zodiac sign, spanning 30 to 60 degrees of longitude, mapped to the Earth element and its symbol.
@@ -255,6 +257,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **visible**: Adjective for a solar eclipse seen from the observer's location, which keeps its local type while the Sun is above horizon.
 - **water**: Element that the tag dimensions assign to the cancer, scorpio, and pisces signs, tagging their events as water-sign events.
 - **weekday**:
+- **westward**: Direction a planet crosses the Sun when its signed elongation falls through zero, marking an inferior or a Mars solar conjunction.
 - **window**: A place and a short range of dates (a period) that a reference or end-to-end test sweeps through the whole detection pipeline.
 - **winter**: Season label for the winter solstice and the autumn-to-winter half of the annual solar cycle events.
 - **xmin**: The Postgres system column holding the id of the transaction that last wrote a row, which a test reads to show a refresh left it untouched.

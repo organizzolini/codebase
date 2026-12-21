@@ -394,7 +394,7 @@ export const VIEWS: readonly ViewLink[] = [
   },
   {
     description:
-      "Mercury's, Venus's and Mars's synodic cycles, by stage: rise and set, visibility, elongation, brightest.",
+      "Mercury's, Venus's and Mars's synodic cycles, by stage: conjunction, rise and set, visibility, elongation, brightest, opposition.",
     icon: "refresh-cw",
     id: "synodic",
     name: "Synodic",
@@ -418,6 +418,7 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "tag:planetary",
           tags: [
+            "planetary_synodic_conjunction",
             "planetary_synodic_rise-and-set",
             "planetary_synodic_visibility",
             "planetary_synodic_widening",

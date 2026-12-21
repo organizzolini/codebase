@@ -87,6 +87,20 @@ export class PhaseCalculationService {
     return difference === -180 ? 180 : difference;
   }
 
+  /** The signed elongations a minute before and at the minute. */
+  private getSignedElongations(args: RiseSetLongitudeArguments): {
+    current: number;
+    previous: number;
+  } {
+    return {
+      current: this.getSignedElongation(args),
+      previous: this.getSignedElongation({
+        currentLongitudePlanet: args.previousLongitudePlanet,
+        currentLongitudeSun: args.previousLongitudeSun,
+      }),
+    };
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -277,6 +291,16 @@ export class PhaseCalculationService {
   }
 
   /**
+   * Whether the planet passes the Sun from west to east: its signed elongation
+   * rising through 0°, the superior conjunction of an inner planet.
+   */
+  isEastwardConjunction(args: RiseSetLongitudeArguments): boolean {
+    const { current, previous } = this.getSignedElongations(args);
+
+    return previous < 0 && current >= 0 && current - previous < 180;
+  }
+
+  /**
    * Determines whether planet is at elongation maximum.
    */
   isElongation(args: ElongationLongitudeArguments): boolean {
@@ -425,5 +449,15 @@ export class PhaseCalculationService {
    */
   isWesternElongation(args: ElongationLongitudeArguments): boolean {
     return this.isElongation(args) && this.isWestern(args);
+  }
+
+  /**
+   * Whether the planet passes the Sun from east to west: its signed elongation
+   * falling through 0°, an inner planet's inferior conjunction or Mars's.
+   */
+  isWestwardConjunction(args: RiseSetLongitudeArguments): boolean {
+    const { current, previous } = this.getSignedElongations(args);
+
+    return previous > 0 && current <= 0 && previous - current < 180;
   }
 }

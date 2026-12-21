@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.7.2](https://github.com/organizzolini/codebase/compare/v7.7.1...v7.7.2) (2026-12-21)
+
+### 📝 Documentation
+
+* **documentation:** 📝 slim the agent workflow and require a review-changes pass ([#3418](https://github.com/organizzolini/codebase/issues/3418)) ([59cdfdd](https://github.com/organizzolini/codebase/commit/59cdfddde89d754a99903f4f96587b146dd94019)), closes [#3417](https://github.com/organizzolini/codebase/issues/3417) [AGENTS.md#agent-workflow](https://github.com/organizzolini/AGENTS.md/issues/agent-workflow)
+
+### 📦 Build System
+
+* **infrastructure:** 📦️ allow nemotron 3.5 super in the openrouter guardrail ([#3424](https://github.com/organizzolini/codebase/issues/3424)) ([7ea9d19](https://github.com/organizzolini/codebase/commit/7ea9d19289c90585345de69339553f991590e3d4)), closes [#3423](https://github.com/organizzolini/codebase/issues/3423) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
 ## [7.7.1](https://github.com/organizzolini/codebase/compare/v7.7.0...v7.7.1) (2026-12-21)
 
 ### ♻️ Code Refactoring
