@@ -61,6 +61,7 @@ indnkeyatts
 indnullsnotdistinct
 indpred
 isready
+jobid
 kubeconfig
 kubeconform
 kubectl
@@ -111,6 +112,7 @@ reltuples
 resolv
 retag
 rhysd
+runid
 ryuk
 schemaname
 SEARCHPATH

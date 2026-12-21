@@ -144,6 +144,13 @@ export async function startPostgresContainer({
   }
 
   return {
+    admin: {
+      database: "postgres",
+      host: connection.host,
+      password: container.getPassword(),
+      port: connection.port,
+      username: container.getUsername(),
+    },
     connection,
     environment: postgresEnvironment({ connection, project }),
     stop: async (): Promise<void> => {

@@ -98,6 +98,33 @@ threads, pg_cron's database, and the DuckLake data path on the data volume. Comp
 passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
 same, and the chart reads the same file. Change the settings there only.
 
+### DuckLake transactions and pg_cron
+
+`testing/postgres-container/postgres-container.ducklake.integration.test.ts` pins
+the behavior the analytical ingest relies on, against a container from the
+analytical image with fixture tables only:
+
+- Two DuckLake tables written in one transaction are invisible to a reader until
+  the commit, then both visible. A repeatable-read reader keeps one snapshot
+  across a commit, and one statement reads both tables from one snapshot.
+- A read-committed reader can see a split across two statements. Plain tables
+  split the same way, so this is Postgres's per-statement snapshot, not DuckLake.
+- A `pg_cron` job scheduled with `cron.schedule_in_database` for the project's
+  role runs a DuckDB query against a DuckLake table and succeeds.
+
+First use of DuckDB on a fresh connection costs more than the second query on
+the same connection. Measured on Apple Silicon, in Testcontainers (Compose's
+limits do not apply), five fresh connections per run over three runs: the first
+query took 18.7–63.7 ms (median 32.9 ms), the second 1.1–5.8 ms (median 3.0 ms).
+Repeat it with:
+
+```bash
+cd projects/common/persistence
+pnpm exec vitest run --config configuration/vitest.config.ts --silent=false testing/postgres-container/postgres-container.ducklake.integration.test.ts
+```
+
+The timings print as `first DuckDB query per fresh connection (ms)`.
+
 ## Usage
 
 Spread the fragment into the application's environment schema. Every
