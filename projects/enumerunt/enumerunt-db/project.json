@@ -67,6 +67,14 @@
     "sqlfluff-format": {},
     "sqlfluff-lint": {},
     "squawk": {},
+    "start": {},
+    "sync": {
+      "options": {
+        "env": {
+          "POSTGRESQL_SYNC_PROJECT": "enumerunt"
+        }
+      }
+    },
     "test-code": {},
     "type-coverage": {},
     "typecheck": {},
