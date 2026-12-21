@@ -24,6 +24,22 @@ that fully solves the task, and this repository's own skills for its mechanics:
 branches, commits, issues, pull requests, and Nx targets. Choose the skills a
 task needs; the shape below is the usual one, not a script.
 
+### The Best Solution, Never a Patch
+
+This codebase is not time-constrained. Always build the best solution to the
+real problem, even when it means a much larger change: a refactor, a rename
+across projects, or a redesign. Ponytail's smallest change is the smallest one
+that fully solves the right problem, never the quickest patch over a symptom.
+
+- **A patch is only for something broken in production.** Ship that hotfix,
+  then file the issue for the proper fix with
+  [link-issue](.agents/skills/link-issue/SKILL.md) and plan it.
+- **When the best solution outgrows the task**, say so and plan it: propose the
+  larger change, or file it as an issue (a spec when it needs design), rather
+  than landing a workaround.
+- **A `shortcut:` comment is a deferral, not a solution**: each one gets a
+  follow-up issue for the proper fix.
+
 ### Planning Is Human-Gated
 
 Each planning step runs only when the user asks for it, then **stops** and
@@ -67,9 +83,9 @@ stopping to ask, and keep going on a stacked branch
 
 **Required, and the step agents most often skip.** Before opening or updating
 a pull request, run [review-change](.agents/skills/review-change/SKILL.md): it
-runs [ponytail-review](.agents/skills/ponytail-review/SKILL.md) and the
-`*-review` skill of every IC-Suite toolchain the change touched
-([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
+runs [ponytail-review](.agents/skills/ponytail-review/SKILL.md) and all five
+IC-Suite `*-review` skills over a change in any project, not only the IC-Suite's
+own ([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
 [codometer-review](.agents/skills/codometer-review/SKILL.md),
 [coinagerie-review](.agents/skills/coinagerie-review/SKILL.md),
 [codependix-review](.agents/skills/codependix-review/SKILL.md), and
@@ -84,7 +100,7 @@ IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
   again after any review fix.
 - **Debt**: list each `shortcut:` comment the branch adds
   ([ponytail-debt](.agents/skills/ponytail-debt/SKILL.md)) in the pull
-  request's 📝 Details.
+  request's 📝 Details, with its follow-up issue.
 - **Submit** with [submit-changes](.agents/skills/submit-changes/SKILL.md), and
   apply maintainer feedback with
   [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md).
@@ -164,12 +180,13 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-change](.agents/skills/review-change/SKILL.md) runs each touched toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-change](.agents/skills/review-change/SKILL.md) runs every toolchain's `*-review` skill over a change in any project. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
 ### Simplicity
 
 [ponytail](.agents/skills/ponytail/SKILL.md) governs how much new code a change
-adds. It never outranks this file: tests, coverage, the folder structure,
+adds, within [The Best Solution, Never a Patch](#the-best-solution-never-a-patch).
+It never outranks this file: tests, coverage, the folder structure,
 `conformetry-generate` output, strict typing, and Zod validation at boundaries
 all stay, so a change still gets the tests [Testing & Coverage](#testing--coverage)
 requires.
