@@ -226,4 +226,13 @@ describe("index", () => {
       expect(api.levelRequests).toHaveLength(2);
     });
   });
+
+  it("shows not-found for a path no route serves", async () => {
+    await renderNumbersRoute("/nope");
+
+    await expect(
+      screen.findByRole("heading", { name: "Not found" }),
+    ).resolves.toBeDefined();
+    expect(screen.getByText("This page does not exist.")).toBeDefined();
+  });
 });

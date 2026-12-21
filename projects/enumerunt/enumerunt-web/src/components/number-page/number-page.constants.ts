@@ -2,7 +2,8 @@
 
 // 🔑 Public Constants
 
-/** The largest number with a page, since the API offers no maximum. */
+// The API exposes no stored maximum, so this mirrors ingest's default --max.
+/** The largest number with a page. */
 export const MAX_NUMBER = 10_000;
 
 /** A number's path segment: digits, with no leading zero. */

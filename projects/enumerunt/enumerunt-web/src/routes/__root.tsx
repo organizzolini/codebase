@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
+import { RootNotFound } from "../components/root-not-found/root-not-found";
 import applicationCss from "../styles/application.css?url";
 
 import type { ReactNode } from "react";
@@ -18,6 +19,7 @@ export const Route = createRootRoute({
       { title: "EnumeruntWeb" },
     ],
   }),
+  notFoundComponent: () => <RootNotFound />,
   shellComponent: RootDocument,
 });
 

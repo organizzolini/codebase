@@ -31,7 +31,11 @@ export function NumberSequence(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const lastIndex = terms.length - 1;
+  const entries = terms.map((term, index) => ({
+    isLast: index === terms.length - 1,
+    key: `${term}-${terms.slice(0, index).filter((earlier) => earlier === term).length}`,
+    term,
+  }));
 
   // 💪 Handlers
 
@@ -50,25 +54,27 @@ export function NumberSequence(
         aria-label={`${kind} terms`}
         className="flex flex-wrap gap-1"
       >
-        {terms.map((term, index) => (
-          <li key={index}>
-            {isStoredNumber(term) ? (
+        {entries.map((entry) => (
+          <li key={entry.key}>
+            {isStoredNumber(entry.term) ? (
               <Link
-                params={{ value: String(term) }}
+                params={{ value: String(entry.term) }}
                 to="/numbers/$value"
               >
-                {term}
+                {entry.term}
               </Link>
             ) : (
-              term
+              entry.term
             )}
-            {ending === "beyond-range" && index === lastIndex ? (
+            {ending === "beyond-range" && entry.isLast ? (
               <span className="text-destructive"> Beyond the stored range</span>
             ) : null}
           </li>
         ))}
       </ol>
-      <p className="text-muted-foreground text-sm">{ENDING_LABELS[ending]}</p>
+      <p className="text-muted-foreground text-sm">
+        {ENDING_LABELS[ending] ?? ending}
+      </p>
     </div>
   );
 }

@@ -54,12 +54,14 @@ export function NumberPage(
             <div key={field.slug}>
               <dt className="font-medium">{field.name}</dt>
               <dd>
-                {page.fields.find((option) => option.slug === field.slug)
-                  ?.value ?? "—"}
+                <span>
+                  {page.fields.find((option) => option.slug === field.slug)
+                    ?.value ?? "—"}
+                </span>
+                {field.note === "" ? null : (
+                  <p className="text-muted-foreground text-sm">{field.note}</p>
+                )}
               </dd>
-              {field.note === "" ? null : (
-                <p className="text-muted-foreground text-sm">{field.note}</p>
-              )}
             </div>
           ))}
         </dl>

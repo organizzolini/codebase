@@ -15,16 +15,21 @@ import { Route } from "./$value";
 
 describe("$value", () => {
   it("renders its page", async () => {
+    // The route's own pattern names no number, so its page is not found; the page of 12 is asserted below.
     await renderRoute(getRouter(), "/numbers/$value");
 
     await expect(
-      screen.findByRole("heading", { level: 1 }),
+      screen.findByRole("heading", { level: 1, name: "Not found" }),
     ).resolves.toBeDefined();
     expect(Route.fullPath).toBe("/numbers/$value");
   });
 
   it("shows the fields with their notes, the tags, the divisors and the aliquot sequence of 12", async () => {
     await renderNumbersRoute("/numbers/12");
+
+    await expect(
+      screen.findByRole("heading", { level: 1, name: "Number 12" }),
+    ).resolves.toBeDefined();
 
     const fields = await screen.findByRole("region", { name: "Fields" });
 
@@ -36,7 +41,7 @@ describe("$value", () => {
     expect(
       within(fields)
         .getAllByRole("definition")
-        .map((definition) => definition.textContent),
+        .map((definition) => definition.firstElementChild?.textContent),
     ).toStrictEqual(["3", "6", "—"]);
     expect(within(fields).getByText("The sum of its digits.")).toBeDefined();
     expect(within(fields).getByText("How many divisors it has.")).toBeDefined();
@@ -60,19 +65,24 @@ describe("$value", () => {
   });
 
   it("marks the last term of a sequence that leaves the stored range", async () => {
-    await renderNumbersRoute("/numbers/30");
+    await renderNumbersRoute("/numbers/138");
 
     const terms = await screen.findByRole("list", { name: "aliquot terms" });
     const items = within(terms).getAllByRole("listitem");
 
     expect(items.map((item) => item.textContent)).toStrictEqual([
-      "30",
-      "42",
-      "54",
-      "66",
-      "78",
-      "90",
-      "20000 Beyond the stored range",
+      "138",
+      "150",
+      "222",
+      "234",
+      "312",
+      "528",
+      "960",
+      "2088",
+      "3762",
+      "5598",
+      "6570",
+      "10746 Beyond the stored range",
     ]);
     expect(screen.getByText("Leaves the stored range")).toBeDefined();
   });
@@ -113,6 +123,19 @@ describe("$value", () => {
     await expect(
       screen.findByRole("heading", { name: "Not found" }),
     ).resolves.toBeDefined();
+  });
+
+  it("shows a catalog the API does not know as the error, not as a missing number", async () => {
+    await renderNumbersRoute("/numbers/12", (api) => {
+      api.failCatalog("No catalog is served.", "NOT_FOUND");
+    });
+
+    await expect(
+      screen.findByText("No catalog is served."),
+    ).resolves.toBeDefined();
+    expect(
+      screen.queryByText("Only the numbers from 1 to 10000 have pages."),
+    ).toBeNull();
   });
 
   it("shows the error when the number could not be reached", async () => {

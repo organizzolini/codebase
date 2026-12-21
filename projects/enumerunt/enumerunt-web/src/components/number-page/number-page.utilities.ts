@@ -1,3 +1,5 @@
+import { notFound } from "@tanstack/react-router";
+
 import {
   CatalogDocument,
   NumberDocument,
@@ -13,6 +15,14 @@ import type { ApiCatalog } from "../numbers-page/numbers-page.types";
 // 🌎 Public Functions
 
 /**
+ * Makes the router answer not found, so the route renders its not-found view.
+ */
+export function failNotFound(): never {
+  notFound({ throw: true });
+  throw new Error("notFound did not throw");
+}
+
+/**
  * Whether a term of a sequence has a page of its own.
  */
 export function isStoredNumber(term: number): boolean {
@@ -20,25 +30,28 @@ export function isStoredNumber(term: number): boolean {
 }
 
 /**
- * The number's page and the catalog that names its fields and tags, read together; undefined when the API does not know the number.
+ * The number's page and its catalog, read together. Unknown numbers are not found; an unknown catalog is an error.
  */
-export async function readNumberPage(
-  value: number,
-): Promise<undefined | { catalog: ApiCatalog; page: NumberQuery["number"] }> {
-  try {
-    const [{ number }, { catalog }] = await Promise.all([
-      queryApi(NumberDocument, { value }),
-      queryApi(CatalogDocument, {}),
-    ]);
+export async function readNumberPage(value: number): Promise<{
+  catalog: ApiCatalog;
+  page: NumberQuery["number"];
+}> {
+  const [page, catalog] = await Promise.all([
+    queryApi(NumberDocument, { value }).then(
+      ({ number }) => number,
+      failMissingNumber,
+    ),
+    queryApi(CatalogDocument, {}).then((response) => response.catalog),
+  ]);
 
-    return { catalog, page: number };
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "NOT_FOUND") {
-      return undefined;
-    }
+  return { catalog, page };
+}
 
-    throw toError(error);
-  }
+/**
+ * The number a route's parameter names; a parameter that names none the page serves is not found, with no request made.
+ */
+export function readValueParameter(parameter: string): number {
+  return toNumberValue(parameter) ?? failNotFound();
 }
 
 /**
@@ -53,3 +66,14 @@ export function toNumberValue(parameter: string): number | undefined {
 }
 
 // 🔏 Private Functions
+
+/**
+ * Turns a failed number read into not found when the API does not know the number, and rethrows anything else.
+ */
+function failMissingNumber(error: unknown): never {
+  if (error instanceof ApiError && error.code === "NOT_FOUND") {
+    return failNotFound();
+  }
+
+  throw toError(error);
+}

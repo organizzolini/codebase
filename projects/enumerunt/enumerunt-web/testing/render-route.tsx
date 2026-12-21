@@ -12,8 +12,12 @@ import type { NumbersApi } from "./api/numbers-api";
 // the `<div>` a test renders into, so routes are rendered under a bare root.
 vi.mock(import("../src/routes/__root"), async () => {
   const { createRootRoute } = await import("@tanstack/react-router");
+  const { RootNotFound } =
+    await import("../src/components/root-not-found/root-not-found");
 
-  return { Route: createRootRoute() };
+  return {
+    Route: createRootRoute({ notFoundComponent: () => <RootNotFound /> }),
+  };
 });
 
 /** The rendered route's router and the API it reads. */

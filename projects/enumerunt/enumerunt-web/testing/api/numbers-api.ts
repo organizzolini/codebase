@@ -66,8 +66,7 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
   views: [{ name: "By parity", note: "", slug: "by-parity" }],
 };
 
-// 12, 220 and 284 follow the API's own expectations and aliquot chains; 30 is a
-// rendering fixture, its last term set past the stored range rather than walked.
+// Each chain is walked with enumerunt-core's aliquotSum; 138's leaves the stored range at 10746.
 /** Pages the fixture serves, by number. */
 export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
   {
@@ -89,10 +88,10 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       tags: ["composite", "abundant"],
       value: 12,
     },
-    30: {
-      divisors: [1, 2, 3, 5, 6, 10, 15, 30],
+    138: {
+      divisors: [1, 2, 3, 6, 23, 46, 69, 138],
       fields: [
-        { slug: "digit-sum", value: 3 },
+        { slug: "digit-sum", value: 12 },
         { slug: "divisor-count", value: 8 },
         { slug: "repetend-length", value: null },
       ],
@@ -101,11 +100,13 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
         {
           ending: "beyond-range",
           kind: "aliquot",
-          terms: [30, 42, 54, 66, 78, 90, 20000],
+          terms: [
+            138, 150, 222, 234, 312, 528, 960, 2088, 3762, 5598, 6570, 10746,
+          ],
         },
       ],
-      tags: ["composite"],
-      value: 30,
+      tags: ["composite", "abundant"],
+      value: 138,
     },
     220: {
       divisors: [1, 2, 4, 5, 10, 11, 20, 22, 44, 55, 110, 220],

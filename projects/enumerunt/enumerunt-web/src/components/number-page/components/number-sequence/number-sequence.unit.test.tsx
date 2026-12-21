@@ -19,4 +19,15 @@ describe(NumberSequence, () => {
       "number-sequence",
     );
   });
+
+  it("names an ending it does not know by its raw name", () => {
+    render(
+      <NumberSequence
+        sequence={{ ending: "quasi-cycle", kind: "quasi-aliquot", terms: [1] }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    expect(screen.getByText("quasi-cycle")).toBeDefined();
+  });
 });
