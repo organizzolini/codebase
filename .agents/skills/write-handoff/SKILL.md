@@ -35,7 +35,7 @@ It holds these parts, in order:
    AGENTS.md's
    [Implementation Is Continuous](../../../AGENTS.md#implementation-is-continuous),
    [Review Every Pull Request](../../../AGENTS.md#review-every-pull-request), and
-   [Finishing](../../../AGENTS.md#finishing). Name them; a list an agent "may
+   [Submitting](../../../AGENTS.md#submitting). Name them; a list an agent "may
    find useful" is a list it skips. Add what those sections leave open:
    - Export each parent issue's plan to a local scratch file first, since
      [subagent-driven-development](../subagent-driven-development/SKILL.md)

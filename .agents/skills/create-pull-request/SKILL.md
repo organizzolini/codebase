@@ -198,7 +198,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
-- [ ] [review-change](../review-change/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run and each `shortcut:` comment added with its follow-up issue
+- [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run and each `shortcut:` comment added with its follow-up issue
 - [ ] [validate-code](../validate-code/SKILL.md) passes, and the compliance check reports nothing
 
 ## References

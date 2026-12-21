@@ -81,7 +81,7 @@ stopping to ask, and keep going on a stacked branch
 ### Review Every Pull Request
 
 **Required, and the step agents most often skip.** Run
-[review-change](.agents/skills/review-change/SKILL.md) before a pull request is
+[review-changes](.agents/skills/review-changes/SKILL.md) before a pull request is
 ready to merge: before opening it, or as the next step once it is open when
 opening first saves progress. It runs
 [ponytail-review](.agents/skills/ponytail-review/SKILL.md) and all five IC-Suite
@@ -93,24 +93,40 @@ opening first saves progress. It runs
 [conformetry-review](.agents/skills/conformetry-review/SKILL.md)). Passing the
 IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
 
-### Finishing
+These run with it every time, unprompted:
 
-- **Validate before opening or updating a pull request** with
-  [validate-code](.agents/skills/validate-code/SKILL.md), gated by
+- **Validate** with [validate-code](.agents/skills/validate-code/SKILL.md),
+  gated by
   [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md),
-  and again after any review fix.
+  and again after any review fix. CI runs the same checks, so a pull request
+  that skips it does not pass.
 - **Debt**: list each `shortcut:` comment the branch adds
   ([ponytail-debt](.agents/skills/ponytail-debt/SKILL.md)) in the pull
   request's 📝 Details, with its follow-up issue.
-- **Submit** with [submit-changes](.agents/skills/submit-changes/SKILL.md), and
-  apply maintainer feedback with
-  [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md).
-- **Ship** only when the user asks to merge or land it:
-  [ship-changes](.agents/skills/ship-changes/SKILL.md).
+
+### Submitting
+
+Validate before opening or updating a pull request, then submit with
+[submit-changes](.agents/skills/submit-changes/SKILL.md). Apply maintainer
+feedback with
+[receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), and
+validate again before pushing the fixes.
+
+### Shipping
+
+Ship only when the user asks to merge or land it, with
+[ship-changes](.agents/skills/ship-changes/SKILL.md).
+
+### Followups
+
 - **Learn** once the work has shipped:
   [learn-lessons](.agents/skills/learn-lessons/SKILL.md), opened as its own
   `docs` pull request. It closes the spec issue when nothing else remains under
   it, and otherwise its own `docs` issue.
+- **File what was flagged along the way** with
+  [link-issue](.agents/skills/link-issue/SKILL.md): each `shortcut:` comment, each
+  best solution that outgrew the task, and each review finding left out of
+  scope gets its own issue, linked from the pull request.
 
 ### Pull Request Size
 
@@ -178,7 +194,7 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-change](.agents/skills/review-change/SKILL.md) runs every toolchain's `*-review` skill on every change. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-changes](.agents/skills/review-changes/SKILL.md) runs every toolchain's `*-review` skill on every change. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
 ### Simplicity
 

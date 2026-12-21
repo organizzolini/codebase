@@ -1,5 +1,5 @@
 ---
-name: review-change
+name: review-changes
 description: "Use when a pull request is about to open or has just opened, after a branch's last commit, or when asked to review a change, a branch, or a PR. Runs ponytail-review and all five IC-Suite *-review skills on every change."
 ---
 
