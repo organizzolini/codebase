@@ -172,10 +172,16 @@ export class FilterableService {
 
       const branchOf = branches.get(best.rootKey) ?? new Map<string, string>();
       const step = best.ids[2];
+      // Filterable depth-1 kind branches (e.g. Simple/Compound, Luminary/Planet/Asteroid/Point)
+      // are mutually exclusive alternatives and share the root bucket rather than AND-splitting.
+      const primaryBucket =
+        index.nodes.get(best.branchId)?.isFilterable === true
+          ? best.rootId
+          : best.branchId;
 
       branchOf.set(
         best.tagKey,
-        step !== undefined && nested.has(step) ? step : best.branchId,
+        step !== undefined && nested.has(step) ? step : primaryBucket,
       );
       branches.set(best.rootKey, branchOf);
     }
