@@ -175,7 +175,11 @@ It installs:
 - The database's own `ducklake.default_table_path`, `<shared>/<database>`, so two
   databases never share files. It refuses when a DuckLake table already exists
   without one.
-- Statement triggers on each source table that mark the schema changed.
+- Statement triggers on each source table that mark the schema changed. A listed
+  view or materialized view takes none, since PostgreSQL refuses them, and is
+  still copied: its base tables, listed too, mark the change. A materialized view
+  refreshed after its base tables changed leaves no mark, so give it a `_source`
+  view that reads those tables live.
 - The procedure
   `<schema>_analytical.ingest_analytical_data(schema, tables, only_if_changed, rebuild)`,
   which replaces every listed table's rows in one transaction.
@@ -661,14 +665,14 @@ pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode rep
 pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                | Does                                                                                                            |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                                |
-| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
-| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
-| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
-| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata`          |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
+| Option                | Does                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                       |
+| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                      |
+| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
+| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
+| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
+| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is

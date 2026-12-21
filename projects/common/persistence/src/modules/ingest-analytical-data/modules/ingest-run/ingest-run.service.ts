@@ -106,13 +106,13 @@ export class IngestRunService {
     }
   }
 
-  /** The tables in `schema`, in name order. */
+  /** The tables, views and materialized views in `schema`, in name order. */
   private async tablesIn(
     dataSource: DataSource,
     schema: string,
   ): Promise<string[]> {
     const rows = await dataSource.query<{ table_name: string }[]>(
-      "SELECT table_name FROM information_schema.tables WHERE table_schema = $1 AND table_type = 'BASE TABLE' ORDER BY table_name",
+      "SELECT relname AS table_name FROM pg_class WHERE relnamespace = to_regnamespace($1) AND relkind IN ('r', 'p', 'v', 'm') ORDER BY relname",
       [schema],
     );
     return rows.map(({ table_name: name }) => name);

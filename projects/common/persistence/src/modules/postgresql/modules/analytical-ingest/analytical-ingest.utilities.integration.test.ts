@@ -17,8 +17,8 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 
 // 🔐 Private Constants
 
-/** `event_tag`'s analytical twin adds its event's start. */
-const TABLES = ["event", "event_tag"];
+/** `event_tag`'s twin adds its event's start; `event_head` is a materialized view. */
+const TABLES = ["event", "event_tag", "event_head"];
 
 /** Enough rows that DuckLake writes files instead of inlining them. */
 const EVENTS = 3000;
@@ -42,12 +42,14 @@ class FixtureAnalyticalMigration1700000000000 implements MigrationInterface {
       `CREATE TABLE fixture.event (id integer PRIMARY KEY, name text NOT NULL, "start" timestamptz NOT NULL);
        CREATE TABLE fixture.event_tag (event_id integer NOT NULL, tag text NOT NULL);
        INSERT INTO fixture.event SELECT n, 'event ' || n, timestamptz '2020-01-01' + n * interval '1 day' FROM generate_series(1, ${EVENTS}) n;
-       INSERT INTO fixture.event_tag SELECT n, 'tag ' || (n % 3) FROM generate_series(1, ${EVENTS}) n`,
+       INSERT INTO fixture.event_tag SELECT n, 'tag ' || (n % 3) FROM generate_series(1, ${EVENTS}) n;
+       CREATE MATERIALIZED VIEW fixture.event_head AS SELECT id FROM fixture.event WHERE id <= 10`,
     );
     await installAnalyticalIngest(queryRunner, "fixture", TABLES);
     await queryRunner.query(
       `CREATE TABLE fixture_analytical.event (id integer, name text NOT NULL, "start" timestamptz) USING ducklake;
        CREATE TABLE fixture_analytical.event_tag (event_id integer, tag text, "start" timestamptz) USING ducklake;
+       CREATE TABLE fixture_analytical.event_head (id integer) USING ducklake;
        CALL ducklake.set_partition('fixture_analytical.event'::regclass, 'year("start")');
        CALL ducklake.set_sort('fixture_analytical.event'::regclass, 'start');
        CREATE VIEW fixture_analytical.event_tag_source AS
@@ -161,9 +163,10 @@ describe("analytical ingest", () => {
     await expect(
       rows(
         `SELECT (SELECT count(*) FROM fixture_analytical.event)::int AS events,
-                (SELECT count(*) FROM fixture_analytical.event_tag WHERE "start" IS NOT NULL)::int AS tags`,
+                (SELECT count(*) FROM fixture_analytical.event_tag WHERE "start" IS NOT NULL)::int AS tags,
+                (SELECT count(*) FROM fixture_analytical.event_head)::int AS heads`,
       ),
-    ).resolves.toStrictEqual([{ events: EVENTS, tags: EVENTS }]);
+    ).resolves.toStrictEqual([{ events: EVENTS, heads: 10, tags: EVENTS }]);
   });
 
   it("keeps the database's files under its own path, from the migration's first table on", async () => {

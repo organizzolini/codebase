@@ -39,6 +39,13 @@ export async function installAnalyticalIngest(
      $function$`,
   );
   for (const table of tables) {
+    // PostgreSQL refuses these triggers on a view or materialized view, and the
+    // triggers on its base tables already mark the change.
+    const [relation] = (await queryRunner.query(
+      "SELECT relkind IN ('r', 'p') AS plain FROM pg_class WHERE oid = $1::regclass",
+      [`${schema}.${table}`],
+    )) as [{ plain: boolean }];
+    if (!relation.plain) continue;
     await queryRunner.query(
       `CREATE OR REPLACE TRIGGER mark_analytical_change
        AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE ON ${schema}.${table}
