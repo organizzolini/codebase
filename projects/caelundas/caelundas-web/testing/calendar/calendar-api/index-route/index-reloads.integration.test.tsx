@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
 import { resetFollowing } from "../../../../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import { createLevelsLink } from "../../../metrics/calendar-links";
-import { getRenderedRouter, renderCalendarRoute } from "../../../render-route";
+import { renderCalendarRoute } from "../../../render-route";
 import { setViewportWidth } from "../../../viewport";
 import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
 import {
@@ -24,7 +24,12 @@ import {
   readServedApi,
 } from "../calendar-api";
 
-import { ALL_EVENTS, createGate, settle } from "./calendar-route-helpers";
+import {
+  ALL_EVENTS,
+  createGate,
+  getRenderedRouter,
+  settle,
+} from "./calendar-route-helpers";
 
 import type * as CalendarLoader from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
 

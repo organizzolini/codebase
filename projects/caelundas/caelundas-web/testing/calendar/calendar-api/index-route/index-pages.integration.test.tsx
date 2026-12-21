@@ -13,11 +13,7 @@ import { resetFollowing } from "../../../../src/components/calendar-page/compone
 import { getRouter } from "../../../../src/router";
 import { fieldRule, filterGroup } from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
-import {
-  getRenderedRouter,
-  readOpenLink,
-  renderCalendarRoute,
-} from "../../../render-route";
+import { readOpenLink, renderCalendarRoute } from "../../../render-route";
 import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
 import {
   BUILDER_TEST,
@@ -37,7 +33,12 @@ import {
   serveCalendarApi,
 } from "../calendar-api";
 
-import { ALL_EVENTS, createGate, settle } from "./calendar-route-helpers";
+import {
+  ALL_EVENTS,
+  createGate,
+  getRenderedRouter,
+  settle,
+} from "./calendar-route-helpers";
 
 import type * as CalendarLoader from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
 

@@ -8,7 +8,7 @@ import {
   filterLink,
   tagRule,
 } from "../../../event-filters";
-import { getRenderedRouter, renderCalendarRoute } from "../../../render-route";
+import { renderCalendarRoute } from "../../../render-route";
 import { setViewportWidth } from "../../../viewport";
 import { DAG_FIXTURE_TAGS, FIXTURE_TAGS } from "../../calendar-fixture";
 import {
@@ -24,7 +24,7 @@ import {
 } from "../../calendar-page";
 import { isCalendarEventsEventPageCall, readServedApi } from "../calendar-api";
 
-import { ALL_EVENTS } from "./calendar-route-helpers";
+import { ALL_EVENTS, getRenderedRouter } from "./calendar-route-helpers";
 
 // The loader's reads are counted through the spy, which still reads.
 vi.mock(

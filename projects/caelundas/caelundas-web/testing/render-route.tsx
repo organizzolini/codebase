@@ -45,19 +45,6 @@ export interface RenderRouteOptions {
 let rendered: ReturnType<typeof getRouter> | undefined;
 
 /**
- * The router the last render of a route was given.
- */
-export function getRenderedRouter(): ReturnType<typeof getRouter> {
-  const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
-
-  if (router === undefined) {
-    throw new Error("No route has been rendered");
-  }
-
-  return router;
-}
-
-/**
  * Moves the last rendered route to another link on the same router, as a strip change does, without rendering it again.
  */
 export async function navigateCalendarRoute(path: string): Promise<void> {
