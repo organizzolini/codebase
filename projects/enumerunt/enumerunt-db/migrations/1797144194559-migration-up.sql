@@ -104,6 +104,7 @@ create table filters (
     count bigint not null,
     "end" double precision,
     group_id uuid not null,
+    is_heading boolean not null default true,
     numbers roaringbitmap not null,
     slug text not null,
     "start" double precision,

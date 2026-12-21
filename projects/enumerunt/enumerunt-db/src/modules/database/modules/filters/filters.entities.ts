@@ -40,6 +40,10 @@ export class Filter extends PostgresqlUpdatableEntity {
   @Column("uuid")
   groupId!: string;
 
+  /** Whether it heads its group's level; a nested tag's filter only selects. */
+  @Column("boolean", { default: true })
+  isHeading!: boolean;
+
   /** pg's text form; combine it only through rb_* SQL, never parse. */
   @Column("roaringbitmap")
   numbers!: string;
