@@ -343,6 +343,8 @@ export async function seedFilterTags(
  */
 export async function startEventsApplication(): Promise<EventsApplication> {
   const database = await startDatabaseTestingModule({
+    // The migrations create DuckLake tables.
+    analytical: true,
     database: CaelundasDatabaseModule,
     entities: [...CAELUNDAS_DATABASE_ENTITIES],
     imports: [

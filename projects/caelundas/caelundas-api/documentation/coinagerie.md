@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **almanac**:
 - **also**:
 - **altitude**: Angle above the horizon in degrees; `bottomAltitudeDegrees` sets the lowest altitude the night sky draws.
+- **analytical**:
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
 - **ap**:
 - **apex**:

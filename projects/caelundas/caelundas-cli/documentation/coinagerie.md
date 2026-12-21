@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **air**: Element name in the tag dimensions, under which signs such as Aquarius, Gemini, and Libra are grouped for classification.
 - **airless**: Horizon elevation mode with no atmospheric refraction, used once in integration tests to check moonrise against USNO times.
 - **altitude**: The refracted apparent elevation of a body above the horizon, as Swiss Ephemeris reports it, for rise, set and zenith events.
+- **analytical**:
 - **angle**: A degree value in ephemeris and aspect calculations, normalized to the range zero to 360 before bodies are compared.
 - **angular**: Adjective for the separation between two bodies in ecliptic longitude, checked against an aspect's orb in degrees.
 - **annual**: Yearly solar-cycle group in the annual-solar-cycle module, covering solstices, equinoxes, cross-quarter days, and perihelion and aphelion.

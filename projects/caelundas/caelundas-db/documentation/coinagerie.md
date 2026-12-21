@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decade**:
 - **declination**: A star's north-south sky coordinate in degrees, stored on the `Star` entity.
 - **deferrable**:
+- **definer**:
 - **degree**: The angle unit of declination, as in `declinationDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`, and its primary key.
 - **dignity**: Essential dignity tag branch (`sign_dignity`) beneath `Sign`, ranked after `Transit` and `Zodiac` (`1797400000000-migration.ts`).
@@ -36,6 +37,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
+- **migrator**:
 - **modality**: Zodiac sign modality tag branch (`sign_zodiac_modality`) migrated beneath `Sign / Zodiac` (`1797400000000-migration.ts`).
 - **ne**:
 - **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
@@ -45,11 +47,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **progressive**:
 - **psql**:
 - **quarter**:
+- **regclass**:
 - **rf**:
 - **sb**:
 - **skyfield**: The tables of the real stars and constellations the backdrop draws.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.
+- **subscriber**:
+- **taurus**:
 - **tee**:
 - **transit**: Sign transit tag branch (`sign_transit`) seeded beneath `Sign` in migration integration tests (`database.module.integration.test.ts`).
 - **updatable**: The `PostgresqlUpdatableEntity` base from `@codebase/persistence`, which gives `calendar_events` its audit columns.
