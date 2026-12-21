@@ -79,6 +79,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **designation**: Three-letter IAU constellation code shown on constellation hover cards in `SkyfieldHoverCard`.
 - **dignity**:
 - **disc**:
+- **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
 - **dome**: Whole-sky stereographic mode (`fullDome`) requested in the Skyfield layout by `useSkyfield`.
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:

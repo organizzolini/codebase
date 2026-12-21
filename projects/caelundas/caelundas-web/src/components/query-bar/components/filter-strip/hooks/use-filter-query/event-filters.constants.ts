@@ -11,11 +11,33 @@ import type { EventFilterQuery } from "./event-filters.types";
 export const TAG_FIELD_PREFIX = "tag:";
 
 /**
- * Tag operators; a tag also matches every node beneath it.
+ * Operators over a set of values: any of, or none of.
  */
-export const TAG_OPERATORS = {
+export const DISCRETE_OPERATORS = {
   isAnyOf: "is_any_of",
   isNoneOf: "is_none_of",
+} as const;
+
+/**
+ * Operators that compare a number: equality, orderings, and ranges.
+ */
+export const NUMBER_OPERATORS = {
+  between: "between",
+  eq: "eq",
+  gt: "gt",
+  gte: "gte",
+  lt: "lt",
+  lte: "lte",
+  neq: "neq",
+  notBetween: "not_between",
+} as const;
+
+/**
+ * Operators that match part of a text.
+ */
+export const TEXT_OPERATORS = {
+  contains: "contains",
+  notContains: "not_contains",
 } as const;
 
 /**
@@ -40,18 +62,6 @@ export const TAG_OPTIONS_EDITOR = "tag-options";
 export const DATE_RANGE_EDITOR = "date-range";
 
 /**
- * The operators the derived fields offer, by what they do.
- */
-export const DERIVED_OPERATORS = {
-  between: "between",
-  contains: "contains",
-  isAnyOf: "is_any_of",
-  isNoneOf: "is_none_of",
-  notBetween: "not_between",
-  notContains: "not_contains",
-} as const;
-
-/**
  * The weekdays from Sunday, each with the planet it is named for.
  */
 export const WEEKDAYS: readonly (readonly [string, string])[] = [
@@ -72,20 +82,6 @@ export const WEEKDAY_LABELS: readonly string[] = WEEKDAYS.map(
 );
 
 /**
- * Numeric field operators: equality, orderings, and a range.
- */
-export const NUMBER_OPERATORS = {
-  between: "between",
-  eq: "eq",
-  gt: "gt",
-  gte: "gte",
-  lt: "lt",
-  lte: "lte",
-  neq: "neq",
-  notBetween: "not_between",
-} as const;
-
-/**
  * The id prefix of a filter rule mirroring a Group level's tags.
  */
 export const GROUP_RULE_PREFIX = "group:";
@@ -94,33 +90,33 @@ export const GROUP_RULE_PREFIX = "group:";
  * The operators a Group-owned rule may carry.
  */
 export const OWNED_OPERATORS: ReadonlySet<string> = new Set([
-  TAG_OPERATORS.isAnyOf,
+  DISCRETE_OPERATORS.isAnyOf,
 ]);
 
 /**
  * The API's operator for each operator name.
  */
 export const FILTER_OPERATORS: Readonly<Record<string, FilterOperator>> = {
-  between: "BETWEEN",
-  contains: "CONTAINS",
-  eq: "EQ",
-  gt: "GT",
-  gte: "GTE",
-  is_any_of: "IS_ANY_OF",
-  is_none_of: "IS_NONE_OF",
-  lt: "LT",
-  lte: "LTE",
-  neq: "NEQ",
-  not_between: "NOT_BETWEEN",
-  not_contains: "NOT_CONTAINS",
+  [DISCRETE_OPERATORS.isAnyOf]: "IS_ANY_OF",
+  [DISCRETE_OPERATORS.isNoneOf]: "IS_NONE_OF",
+  [NUMBER_OPERATORS.between]: "BETWEEN",
+  [NUMBER_OPERATORS.eq]: "EQ",
+  [NUMBER_OPERATORS.gt]: "GT",
+  [NUMBER_OPERATORS.gte]: "GTE",
+  [NUMBER_OPERATORS.lt]: "LT",
+  [NUMBER_OPERATORS.lte]: "LTE",
+  [NUMBER_OPERATORS.neq]: "NEQ",
+  [NUMBER_OPERATORS.notBetween]: "NOT_BETWEEN",
+  [TEXT_OPERATORS.contains]: "CONTAINS",
+  [TEXT_OPERATORS.notContains]: "NOT_CONTAINS",
 };
 
 /**
  * Range operators; a rule holding fewer ends is unfinished.
  */
 export const RANGE_OPERATORS: ReadonlySet<string> = new Set([
-  DERIVED_OPERATORS.between,
-  DERIVED_OPERATORS.notBetween,
+  NUMBER_OPERATORS.between,
+  NUMBER_OPERATORS.notBetween,
 ]);
 
 /**

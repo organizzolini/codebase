@@ -4,6 +4,10 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
+import {
+  DISCRETE_OPERATORS,
+  FILTER_OPERATORS,
+} from "../../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type {
@@ -111,7 +115,9 @@ const TIME_PERIOD_IDS = new Set([
   "year",
 ]);
 
-const TAG_OPERATORS = new Set(["IS_ANY_OF", "IS_NONE_OF"]);
+const DISCRETE_FILTER_OPERATORS = new Set(
+  Object.values(DISCRETE_OPERATORS).map((name) => FILTER_OPERATORS[name]),
+);
 
 const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
@@ -724,7 +730,7 @@ function matchesFilterItem(
   const field = item.field ?? "";
   const operator = item.operator ?? "IS_ANY_OF";
   const values = item.values ?? [];
-  const isTagOperator = TAG_OPERATORS.has(operator);
+  const isTagOperator = DISCRETE_FILTER_OPERATORS.has(operator);
 
   let held = true;
 
@@ -1652,7 +1658,7 @@ function validateFilterItem(
   const values = item.values ?? [];
   const isCalendarField = CALENDAR_FIELD_IDS.has(field);
   const isPeriodField = TIME_PERIOD_IDS.has(normalizeField(field));
-  const isTagOperator = TAG_OPERATORS.has(operator);
+  const isTagOperator = DISCRETE_FILTER_OPERATORS.has(operator);
 
   if (!isCalendarField && isTagOperator) {
     for (const value of values) {
