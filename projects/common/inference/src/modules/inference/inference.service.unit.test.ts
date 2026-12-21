@@ -62,7 +62,7 @@ vi.mock("@langchain/openrouter", () => ({
 
 // 🧪 Fixtures
 
-const environment: Record<string, string> = {
+const environment: Record<string, number | string | undefined> = {
   OPENROUTER_API_KEY: "test-key",
   OPENROUTER_MODEL: "test/model",
 };
@@ -84,6 +84,7 @@ const moduleOptions = {
     {
       provide: ConfigService,
       useValue: {
+        get: (key: string) => environment[key],
         getOrThrow: (key: string) => environment[key],
       },
     },
@@ -121,6 +122,75 @@ describe(InferenceService, () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.clearAllMocks();
+    delete environment["OPENROUTER_REASONING_TOKENS"];
+  });
+
+  describe("reasoning limit from the environment", () => {
+    it("caps a plain-text call's reasoning", async () => {
+      environment["OPENROUTER_REASONING_TOKENS"] = 1024;
+      model.invoke.mockResolvedValue(messageWithUsage("hello"));
+
+      await service.generate("generative", "prompt");
+
+      expect(stub.constructed).toStrictEqual([
+        expect.objectContaining({
+          modelKwargs: { reasoning: { max_tokens: 1024 } },
+        }),
+      ]);
+    });
+
+    it("caps a structured call that names no limit of its own", async () => {
+      environment["OPENROUTER_REASONING_TOKENS"] = 1024;
+      structured.invoke.mockResolvedValue({
+        parsed: { valid: true },
+        raw: messageWithUsage(""),
+      });
+
+      await service.generateStructured("analytical", z.object({}), {
+        input: "hi",
+      });
+
+      expect(stub.constructed).toStrictEqual([
+        expect.objectContaining({
+          modelKwargs: { reasoning: { max_tokens: 1024 } },
+        }),
+      ]);
+    });
+
+    it("lets a structured request's own limit win", async () => {
+      environment["OPENROUTER_REASONING_TOKENS"] = 1024;
+      structured.invoke.mockResolvedValue({
+        parsed: { valid: true },
+        raw: messageWithUsage(""),
+      });
+
+      await service.generateStructured("analytical", z.object({}), {
+        input: "hi",
+        reasoningTokens: 0,
+      });
+
+      expect(stub.constructed).toStrictEqual([
+        expect.objectContaining({
+          modelKwargs: { reasoning: { effort: "none" } },
+        }),
+      ]);
+    });
+
+    it.each(["1024", "0"])("accepts %s as a limit", (value) => {
+      expect(
+        inferenceEnvironmentSchema.shape.OPENROUTER_REASONING_TOKENS.parse(
+          value,
+        ),
+      ).toBe(Number(value));
+    });
+
+    it.each(["-1", "1.5", "many"])("refuses %s as a limit", (value) => {
+      expect(
+        inferenceEnvironmentSchema.shape.OPENROUTER_REASONING_TOKENS.safeParse(
+          value,
+        ).success,
+      ).toBe(false);
+    });
   });
 
   describe("tiers", () => {
