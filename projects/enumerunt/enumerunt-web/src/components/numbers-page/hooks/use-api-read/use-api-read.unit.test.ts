@@ -7,7 +7,10 @@ import { settleGraphqlMockServer } from "@codebase/interface/testing";
 import { enumeruntApi } from "../../../../../testing/api/enumerunt-api";
 import { serveGraphqlApi } from "../../../../../testing/api/graphql-api";
 import { FIXTURE_CATALOG } from "../../../../../testing/api/numbers-api";
-import { CatalogDocument } from "../../../../graphql/generated/operations";
+import {
+  CatalogDocument,
+  LevelDocument,
+} from "../../../../graphql/generated/operations";
 
 import { useApiRead } from "./use-api-read";
 
@@ -45,6 +48,45 @@ describe(useApiRead, () => {
       expect(result.current.data).toStrictEqual({ catalog: FIXTURE_CATALOG });
     });
     expect(result.current.isLoading).toBe(false);
+  });
+
+  it("reads again only when the variables change by value", async () => {
+    let reads = 0;
+
+    serveGraphqlApi(
+      enumeruntApi.query(LevelDocument, () => {
+        reads += 1;
+
+        return HttpResponse.json({
+          data: {
+            level: {
+              headings: [],
+              pageInfo: { page: 1, size: 100, total: 0 },
+            },
+          },
+        });
+      }),
+    );
+
+    const { rerender, result } = renderHook(
+      ({ size }) =>
+        useApiRead(LevelDocument, {
+          query: { pagination: { page: 1, size } },
+        }),
+      { initialProps: { size: 10 } },
+    );
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    rerender({ size: 10 });
+    await settleGraphqlMockServer();
+    expect(reads).toBe(1);
+
+    rerender({ size: 20 });
+    await waitFor(() => {
+      expect(reads).toBe(2);
+    });
   });
 
   it("holds the error a read fails with", async () => {
@@ -88,5 +130,22 @@ describe(useApiRead, () => {
     await settleGraphqlMockServer();
 
     expect(result.current.isLoading).toBe(true);
+  });
+
+  it("drops an error that arrives after it unmounts", async () => {
+    serveGraphqlApi(
+      enumeruntApi.query(CatalogDocument, () =>
+        HttpResponse.json({ errors: [{ message: "Down." }] }),
+      ),
+    );
+
+    const { result, unmount } = renderHook(() =>
+      useApiRead(CatalogDocument, {}),
+    );
+
+    unmount();
+    await settleGraphqlMockServer();
+
+    expect(result.current.error).toBeUndefined();
   });
 });

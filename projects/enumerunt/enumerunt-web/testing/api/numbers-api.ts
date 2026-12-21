@@ -19,6 +19,8 @@ import type {
 export interface NumbersApi {
   /** Answers the reads of levels and numbers with the error, not the catalog's. */
   fail: (message: string, code: string) => void;
+  /** Answers the catalog's read with the error. */
+  failCatalog: (message: string, code: string) => void;
   levelRequests: LevelQueryVariables[];
   numbersRequests: NumbersQueryVariables[];
 }
@@ -50,28 +52,34 @@ const HEADINGS: Readonly<Record<string, readonly string[]>> = {
  */
 export function serveNumbersApi(): NumbersApi {
   let failure: undefined | { code: string; message: string };
+  let catalogFailure: undefined | { code: string; message: string };
   const api: NumbersApi = {
     fail: (message, code) => {
       failure = { code, message };
+    },
+    failCatalog: (message, code) => {
+      catalogFailure = { code, message };
     },
     levelRequests: [],
     numbersRequests: [],
   };
 
   /** The error response a failing API answers with. */
-  const refuse = (): Response =>
+  const refuse = (cause = failure): Response =>
     HttpResponse.json({
       errors: [
         {
-          extensions: { code: failure?.code },
-          message: failure?.message,
+          extensions: { code: cause?.code },
+          message: cause?.message,
         },
       ],
     });
 
   serveGraphqlApi(
     enumeruntApi.query(CatalogDocument, () =>
-      HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } }),
+      catalogFailure === undefined
+        ? HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } })
+        : refuse(catalogFailure),
     ),
     enumeruntApi.query(LevelDocument, ({ variables }) => {
       api.levelRequests.push(variables);

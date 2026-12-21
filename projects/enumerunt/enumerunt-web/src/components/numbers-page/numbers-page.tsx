@@ -2,7 +2,9 @@ import { QueryBar } from "@codebase/presentation";
 
 import { HeadingLevel } from "./components/heading-level/heading-level";
 import { NumbersView } from "./components/numbers-view/numbers-view";
+import { QueryFailure } from "./components/query-failure/query-failure";
 import { useGroupFilters } from "./hooks/use-group-filters/use-group-filters";
+import { toGroupName } from "./numbers-page.utilities";
 
 import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -30,7 +32,7 @@ export function NumbersPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
-  const { catalog: filled, loadFilters } = useGroupFilters(catalog);
+  const { catalog: filled, failures, loadFilters } = useGroupFilters(catalog);
 
   // 🏗 Setup
   const isGrouped = (value.grouping?.levels.length ?? 0) > 0;
@@ -53,6 +55,17 @@ export function NumbersPage(
         onLoadFilters={loadFilters}
         value={value}
       />
+      {Object.entries(failures).map(([group, error]) => (
+        <QueryFailure
+          key={group}
+          className="mt-4"
+          error={error}
+          onRetry={() => {
+            loadFilters(group);
+          }}
+          title={`The filters of ${toGroupName(filled, group)} could not be read`}
+        />
+      ))}
       {isGrouped ? (
         <HeadingLevel
           catalog={filled}

@@ -1,10 +1,15 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
+import { enumeruntApi } from "../../testing/api/enumerunt-api";
+import { serveGraphqlApi } from "../../testing/api/graphql-api";
 import { serveNumbersApi } from "../../testing/api/numbers-api";
 import { renderNumbersRoute } from "../../testing/render-route";
+import { CatalogDocument } from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
@@ -62,6 +67,7 @@ describe("index", () => {
     );
 
     await screen.findByRole("button", { name: /even/u });
+    await settleGraphqlMockServer();
     expect(api.levelRequests).toHaveLength(1);
     expect(api.levelRequests[0]?.query.path ?? []).toStrictEqual([]);
     expect(api.numbersRequests).toHaveLength(0);
@@ -144,6 +150,58 @@ describe("index", () => {
         display: [],
         layout: "list",
       });
+    });
+  });
+
+  it("names a catalog the API does not know, and offers the defaults", async () => {
+    await renderNumbersRoute("/", (api) => {
+      api.failCatalog("No catalog is served.", "NOT_FOUND");
+    });
+
+    await expect(
+      screen.findByText("No catalog is served."),
+    ).resolves.toBeDefined();
+    expect(
+      screen.getByRole("link", { name: "Back to the defaults" }),
+    ).toBeDefined();
+  });
+
+  it("shows a catalog that could not be reached at all", async () => {
+    await renderNumbersRoute("/", () => {
+      serveGraphqlApi(
+        enumeruntApi.query(CatalogDocument, () => HttpResponse.error()),
+      );
+    });
+
+    await expect(
+      screen.findByText("The numbers could not be read"),
+    ).resolves.toBeDefined();
+    expect(screen.queryByText("Something went wrong!")).toBeNull();
+  });
+
+  it("shows a filter read that failed, and reads again on retry", async () => {
+    const { api } = await renderNumbersRoute("/", (served) => {
+      served.fail("Down.", "INTERNAL");
+    });
+
+    const strip = await screen.findByRole("group", { name: "Filter" });
+
+    fireEvent.click(within(strip).getByRole("button", { name: "Filter" }));
+
+    const tree = await screen.findByRole("tree");
+
+    fireEvent.click(within(tree).getByRole("treeitem", { name: /^Filter/u }));
+    fireEvent.click(within(tree).getByRole("treeitem", { name: /^Parity/u }));
+
+    await expect(
+      screen.findByText("The filters of Parity could not be read"),
+    ).resolves.toBeDefined();
+    expect(api.levelRequests).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => {
+      expect(api.levelRequests).toHaveLength(2);
     });
   });
 });

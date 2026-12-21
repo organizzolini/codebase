@@ -1,16 +1,28 @@
+import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CatalogDocument } from "../../graphql/generated/operations";
+import { enumeruntApi } from "../../../testing/api/enumerunt-api";
+import { serveGraphqlApi } from "../../../testing/api/graphql-api";
+import {
+  CatalogDocument,
+  LevelDocument,
+} from "../../graphql/generated/operations";
 
 import { ApiError } from "./numbers-page.constants";
 import {
   queryApi,
+  readGroupFilters,
   toApiQuery,
+  toError,
+  toFilterSlug,
+  toGroupName,
   toQueryCatalog,
   validateNumbersSearch,
 } from "./numbers-page.utilities";
 
 import type { QueryState } from "@codebase/presentation";
+
+const EMPTY = { displays: [], fields: [], layouts: [], tags: [], views: [] };
 
 /** Answers the next fetch with a body. */
 function answerWith(body: unknown): void {
@@ -31,6 +43,14 @@ describe("numbers-page utilities", () => {
       });
     });
 
+    it("throws a clear error when the answer holds no data", async () => {
+      answerWith({ data: null });
+
+      await expect(queryApi(CatalogDocument, {})).rejects.toThrow(
+        "The API answered without data.",
+      );
+    });
+
     it("throws the first error with its code", async () => {
       answerWith({
         errors: [{ extensions: { code: "NOT_FOUND" }, message: "No slug." }],
@@ -39,6 +59,64 @@ describe("numbers-page utilities", () => {
       await expect(queryApi(CatalogDocument, {})).rejects.toStrictEqual(
         new ApiError("No slug.", "NOT_FOUND"),
       );
+    });
+  });
+
+  describe(readGroupFilters, () => {
+    it("throws rather than truncate a group it cannot read whole", async () => {
+      serveGraphqlApi(
+        enumeruntApi.query(LevelDocument, () =>
+          HttpResponse.json({
+            data: {
+              level: {
+                headings: [],
+                pageInfo: { page: 1, size: 100, total: 5 },
+              },
+            },
+          }),
+        ),
+      );
+
+      await expect(readGroupFilters("parity")).rejects.toThrow(
+        "The group parity holds more filters than can be read.",
+      );
+    });
+  });
+
+  describe(toFilterSlug, () => {
+    it("takes what follows the first slash of the group's reference", () => {
+      expect(toFilterSlug("size", "size/very-large")).toBe("very-large");
+      expect(toFilterSlug("size", "size/a/b")).toBe("a/b");
+    });
+
+    it("throws for a reference of another group", () => {
+      expect(() => toFilterSlug("size", "parity/even")).toThrow(
+        "The filter parity/even is not one of size.",
+      );
+    });
+
+    it("throws for a reference that names no slug", () => {
+      expect(() => toFilterSlug("size", "size")).toThrow(
+        "The filter size is not one of size.",
+      );
+    });
+  });
+
+  describe(toError, () => {
+    it("keeps an error and wraps what is not one", () => {
+      const error = new Error("Down.");
+
+      expect(toError(error)).toBe(error);
+      expect(toError("offline").message).toBe("offline");
+    });
+  });
+
+  describe(toGroupName, () => {
+    const catalog = { groups: [{ name: "Parity", slug: "parity" }] };
+
+    it("names a group of the catalog, or falls back to its slug", () => {
+      expect(toGroupName({ ...EMPTY, ...catalog }, "parity")).toBe("Parity");
+      expect(toGroupName({ ...EMPTY, ...catalog }, "size")).toBe("size");
     });
   });
 

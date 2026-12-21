@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { serveNumbersApi } from "../../../../../testing/api/numbers-api";
@@ -63,5 +63,22 @@ describe(HeadingLevel, () => {
     );
 
     await expect(screen.findByText("Down.")).resolves.toBeDefined();
+  });
+
+  it("takes a query with no grouping for its last level", async () => {
+    serveNumbersApi();
+
+    render(
+      <HeadingLevel
+        catalog={CATALOG}
+        path={[]}
+        value={{ display: [], layout: "list" }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText("Loading")).toBeNull();
+    });
+    expect(screen.queryAllByTestId("heading-item")).toHaveLength(0);
   });
 });

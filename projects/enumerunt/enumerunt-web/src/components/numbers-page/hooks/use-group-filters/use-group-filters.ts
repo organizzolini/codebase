@@ -1,7 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef as useReference, useState } from "react";
 
-import { LevelDocument } from "../../../../graphql/generated/operations";
-import { queryApi } from "../../numbers-page.utilities";
+import { readGroupFilters, toError } from "../../numbers-page.utilities";
 
 import type { UseGroupFiltersResult } from "./use-group-filters.types";
 import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
@@ -9,13 +8,16 @@ import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Adds to a catalog the filters of each group the filter menu asks for.
+ * Fills a catalog with the filters asked for, keeping read failures.
  */
 export function useGroupFilters(catalog: QueryCatalog): UseGroupFiltersResult {
   // 🪝 Hooks
   const [filters, setFilters] = useState<
     Record<string, readonly QueryCatalogOption[]>
   >({});
+  const [failures, setFailures] = useState<Record<string, Error>>({});
+  // Groups read or being read; a failed group leaves it, so asking again retries.
+  const asked = useReference(new Set<string>());
 
   // 🏗 Setup
   const filled = useMemo(
@@ -32,28 +34,20 @@ export function useGroupFilters(catalog: QueryCatalog): UseGroupFiltersResult {
 
   // 💪 Handlers
   const loadFilters = useCallback((group: string): void => {
-    const remember = (loaded: readonly QueryCatalogOption[]): void => {
-      setFilters((current) => ({ ...current, [group]: loaded }));
-    };
+    if (asked.current.has(group)) return;
 
-    // shortcut: a group whose read fails offers no filters, and is not asked again; retry when the menu can show an error.
-    queryApi(LevelDocument, {
-      query: {
-        grouping: { levels: [group] },
-        pagination: { page: 1, size: 100 },
+    asked.current.add(group);
+    setFailures(({ [group]: _cleared, ...rest }) => rest);
+    readGroupFilters(group).then(
+      (loaded) => {
+        setFilters((current) => ({ ...current, [group]: loaded }));
       },
-    }).then(
-      ({ level }) => {
-        remember(
-          level.headings.map((heading) => ({
-            name: heading.name,
-            note: heading.note ?? undefined,
-            slug: heading.filter.slice(group.length + 1),
-          })),
-        );
-      },
-      () => {
-        remember([]);
+      (error: unknown) => {
+        asked.current.delete(group);
+        setFailures((current) => ({
+          ...current,
+          [group]: toError(error),
+        }));
       },
     );
   }, []);
@@ -61,5 +55,5 @@ export function useGroupFilters(catalog: QueryCatalog): UseGroupFiltersResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { catalog: filled, loadFilters };
+  return { catalog: filled, failures, loadFilters };
 }

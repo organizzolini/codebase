@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
-import { z } from "zod";
+import { useEffect, useRef as useReference, useState } from "react";
 
-import { queryApi } from "../../numbers-page.utilities";
+import { queryApi, toError } from "../../numbers-page.utilities";
 
 import type { UseApiReadResult } from "./use-api-read.types";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
@@ -23,6 +22,9 @@ export function useApiRead<TResult, TVariables extends Record<string, unknown>>(
     key: string;
   }>();
 
+  // The latest variables, which the read takes once their key has changed.
+  const latest = useReference(variables);
+
   // 🏗 Setup
   const key = JSON.stringify(variables);
   const isCurrent = answer?.key === key;
@@ -31,18 +33,18 @@ export function useApiRead<TResult, TVariables extends Record<string, unknown>>(
 
   // ♻️ Lifecycle
   useEffect(() => {
+    latest.current = variables;
+  });
+  useEffect(() => {
     let isWanted = true;
 
-    queryApi(document, z.custom<TVariables>().parse(JSON.parse(key))).then(
+    queryApi(document, latest.current).then(
       (data) => {
         if (isWanted) setAnswer({ data, key });
       },
       (error: unknown) => {
         if (isWanted) {
-          setAnswer({
-            error: error instanceof Error ? error : new Error(String(error)),
-            key,
-          });
+          setAnswer({ error: toError(error), key });
         }
       },
     );
