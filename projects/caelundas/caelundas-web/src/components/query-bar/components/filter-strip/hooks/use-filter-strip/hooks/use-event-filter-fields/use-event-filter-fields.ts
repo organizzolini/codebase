@@ -111,6 +111,13 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
     listOfferedValues(facet.values, "isFilterable"),
   );
 
+  // A rule can pick a tag the menu leaves out, which still needs its name.
+  const valueNames = new Map([[facet.id, facet.name]]);
+
+  for (const { id, name } of facet.values) {
+    valueNames.set(id, name);
+  }
+
   return {
     defaultOperator: DISCRETE_OPERATORS.isAnyOf,
     description: describeRoot(facet),
@@ -122,5 +129,6 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
     options,
     selectable: facet.isFilterable,
     type: "multiselect",
+    valueNames,
   };
 }

@@ -270,45 +270,6 @@ export function filterCalendarFixtureEvents(
   return events.filter((event) => matchesAll(event, tree, filtering));
 }
 
-/**
- * Validates that a tag rule field is allowed by flags or permitted descendants.
- */
-function assertTagAllowed(
-  field: string,
-  tree: CalendarApiTree,
-  isTagOperator: boolean,
-  values: readonly string[],
-): void {
-  const tag = tree.byId.get(field);
-
-  if (tag === undefined) {
-    throw new Error(`Unknown tag "${field}".`);
-  }
-
-  if (isFilterOrGroupAllowed(tag)) {
-    return;
-  }
-
-  const allowedByDescendants =
-    isTagOperator &&
-    values.length > 0 &&
-    values.every((value) => {
-      const descendant = tree.byId.get(value);
-
-      return (
-        descendant !== undefined &&
-        isFilterOrGroupAllowed(descendant) &&
-        tree.ancestors(value).includes(field)
-      );
-    });
-
-  if (!allowedByDescendants) {
-    throw new Error(
-      `The tag ${field} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
-    );
-  }
-}
-
 // 🔏 Private Functions
 
 /**
@@ -637,15 +598,6 @@ function firstMatchingPath(
   paths.sort((a, b) => NATURAL_COLLATOR.compare(a, b));
 
   return paths[0] ?? null;
-}
-
-/**
- * Whether a fixture tag allows filtering or grouping.
- */
-function isFilterOrGroupAllowed(tag: FixtureTag): boolean {
-  const hidden = tag.hiddenFrom ?? [];
-
-  return !hidden.includes("filter") || !hidden.includes("group");
 }
 
 /**
@@ -1668,20 +1620,13 @@ function validateFilterItem(
     }
   }
 
-  if (field.length > 0 && !isCalendarField && !isPeriodField) {
-    assertTagAllowed(field, tree, isTagOperator, values);
-  }
-
-  if (!isCalendarField && !isPeriodField && isTagOperator) {
-    for (const value of values) {
-      const tag = tree.byId.get(value);
-
-      if (tag !== undefined && !isFilterOrGroupAllowed(tag)) {
-        throw new Error(
-          `The tag ${value} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
-        );
-      }
-    }
+  if (
+    field.length > 0 &&
+    !isCalendarField &&
+    !isPeriodField &&
+    !tree.byId.has(field)
+  ) {
+    throw new Error(`Unknown tag "${field}".`);
   }
 }
 
