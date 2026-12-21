@@ -210,6 +210,9 @@ tests:
           path: spec.postgresql.parameters["duckdb.threads"]
           value: "2"
       - equal:
+          path: spec.postgresql.parameters["ducklake.threads"]
+          value: "2"
+      - equal:
           path: spec.postgresql.parameters["cron.database_name"]
           value: cron
       - equal:

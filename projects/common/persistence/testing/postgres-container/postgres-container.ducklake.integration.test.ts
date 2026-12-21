@@ -232,6 +232,14 @@ describe("duckLake transactions and pg_cron", () => {
     }
   });
 
+  it("runs DuckLake queries on the settings file's thread budget, not every core", async () => {
+    await expect(
+      owner.query<{ threads: string }[]>(
+        "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::varchar AS threads')",
+      ),
+    ).resolves.toStrictEqual([{ threads: "2" }]);
+  });
+
   it("times the first DuckDB query on a fresh connection against the second on the same one", async () => {
     await owner.query(COPY_LAKE_A);
     const timings: { first: number; second: number }[] = [];

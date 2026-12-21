@@ -103,7 +103,9 @@ DuckDB cold. The `ghcr-pull` Secret in the `organizzolini` namespace, which
 
 `infrastructure/helm/postgres/files/analytical.conf` holds the settings the
 image needs, in `postgresql.conf` syntax: the preload list, DuckDB's memory and
-threads, pg_cron's database, and the DuckLake data path on the data volume. Compose
+threads, pg_cron's database, and the DuckLake data path on the data volume.
+The memory setting, `duckdb.max_memory`, bounds pg_duckdb only. pg_ducklake has no
+memory setting, so a DuckLake query's DuckDB may use 80% of the container's memory. Compose
 passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
 same, and the chart reads the same file. Change the settings there only.
 
