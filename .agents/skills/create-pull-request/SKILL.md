@@ -198,7 +198,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
-- [ ] The change was reviewed with [ponytail-review](../ponytail-review/SKILL.md) and each touched IC-Suite toolchain's `*-review` skill, and Details names the views run and any `shortcut:` comments added
+- [ ] [review-change](../review-change/SKILL.md) ran on the final branch, and Details names the views run and any `shortcut:` comments added
 - [ ] [validate-code](../validate-code/SKILL.md) passes, and the compliance check reports nothing
 
 ## References

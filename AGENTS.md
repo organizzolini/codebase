@@ -16,7 +16,8 @@ pnpm add -w <package>  # Workspace root
 
 ## Agent Workflow
 
-Use the [obra/superpowers](https://github.com/obra/superpowers) skills for
+Use the [obra/superpowers](https://github.com/obra/superpowers) skills, found
+through [using-superpowers](.agents/skills/using-superpowers/SKILL.md), for
 non-trivial features, refactors, and bugfixes,
 [ponytail](.agents/skills/ponytail/SKILL.md) to keep every change the smallest
 that fully solves the task, and this repository's own skills for its mechanics:
@@ -64,29 +65,16 @@ stopping to ask, and keep going on a stacked branch
 
 ### Review Before Every Pull Request
 
-**Required, and the step agents most often skip.** Passing the IC-Suite checks
-is not a review: before opening or updating a pull request, read the change
-from above and judge whether its structure and names make sense and whether
-every addition is needed:
-
-- [ponytail-review](.agents/skills/ponytail-review/SKILL.md) for the change as
-  a whole.
-- The `*-review` skill of each IC-Suite toolchain whose output the change
-  touched:
-  [callidescope-review](.agents/skills/callidescope-review/SKILL.md) (call
-  stacks read as sentences),
-  [codometer-review](.agents/skills/codometer-review/SKILL.md) (what was added,
-  by kind), [coinagerie-review](.agents/skills/coinagerie-review/SKILL.md) (new
-  words), [codependix-review](.agents/skills/codependix-review/SKILL.md) (new
-  dependency edges), and
-  [conformetry-review](.agents/skills/conformetry-review/SKILL.md) (generated
-  code and templates).
-
-One read-only reviewer subagent, given every view to run, works well. A finding
-in two views outranks one in a single view. Fix what they find; never raise a
-limit, exclude a word, ignore an instance, or relax a rule to pass, and raise
-what cannot be fixed to the user. Name the views run in the pull request's
-📝 Details.
+**Required, and the step agents most often skip.** Before opening or updating
+a pull request, run [review-change](.agents/skills/review-change/SKILL.md): it
+runs [ponytail-review](.agents/skills/ponytail-review/SKILL.md) and the
+`*-review` skill of every IC-Suite toolchain the change touched
+([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
+[codometer-review](.agents/skills/codometer-review/SKILL.md),
+[coinagerie-review](.agents/skills/coinagerie-review/SKILL.md),
+[codependix-review](.agents/skills/codependix-review/SKILL.md), and
+[conformetry-review](.agents/skills/conformetry-review/SKILL.md)). Passing the
+IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
 
 ### Finishing
 
@@ -176,7 +164,7 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, each toolchain's `*-review` skill reviews what the change did to its output (see [Review Before Every Pull Request](#review-before-every-pull-request)). Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-change](.agents/skills/review-change/SKILL.md) runs each touched toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
 ### Simplicity
 

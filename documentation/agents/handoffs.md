@@ -23,8 +23,8 @@ implementation run legitimate. No skill writes it; follow these five rules:
   [test-driven-development](../../.agents/skills/test-driven-development/SKILL.md)
   — then [Review Before Every Pull Request](../../AGENTS.md#review-before-every-pull-request)
   and [Finishing](../../AGENTS.md#finishing) once, for the whole pull request.
-  Name the review views the change will touch, since that review is the step
-  sessions most often skip. Only when the spec has several parent issues, add a
+  Name [review-change](../../.agents/skills/review-change/SKILL.md) among the
+  steps, since that review is the step sessions most often skip. Only when the spec has several parent issues, add a
   subagent per parent, dispatched with
   [dispatching-parallel-agents](../../.agents/skills/dispatching-parallel-agents/SKILL.md)
   for the independent ones or down a
