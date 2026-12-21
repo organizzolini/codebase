@@ -1,7 +1,12 @@
 import { Layers } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { nameOf, setSlice, toNodes, toPickFacets } from "../../query-bar.utilities";
+import {
+  nameOf,
+  setSlice,
+  toNodes,
+  toPickFacets,
+} from "../../query-bar.utilities";
 
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";

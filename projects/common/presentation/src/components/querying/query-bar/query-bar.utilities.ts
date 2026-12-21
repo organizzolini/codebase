@@ -99,12 +99,21 @@ export function toQueryInput(state: QueryState): QueryInputShape {
 
   return {
     ...(filtering === undefined ? {} : { filtering }),
-    ...(grouping === undefined ? {} : { grouping: { levels: [...grouping.levels] } }),
+    ...(grouping === undefined
+      ? {}
+      : { grouping: { levels: [...grouping.levels] } }),
     pagination: state.pagination ?? { page: 1, size: DEFAULT_PAGE_SIZE },
     ...(selecting === undefined
       ? {}
-      : { selecting: { fields: [...selecting.fields], tags: [...selecting.tags] } }),
-    ...(sorting === undefined ? {} : { sorting: { levels: [...sorting.levels] } }),
+      : {
+          selecting: {
+            fields: [...selecting.fields],
+            tags: [...selecting.tags],
+          },
+        }),
+    ...(sorting === undefined
+      ? {}
+      : { sorting: { levels: [...sorting.levels] } }),
     ...(viewing === undefined ? {} : { viewing }),
   };
 }

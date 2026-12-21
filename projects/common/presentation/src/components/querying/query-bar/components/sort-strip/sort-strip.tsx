@@ -3,7 +3,10 @@ import { ArrowUpDown } from "lucide-react";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { nameOf, setSlice, toNodes } from "../../query-bar.utilities";
 
-import type { QueryBarStripProperties, QuerySortLevel } from "../../query-bar.types";
+import type {
+  QueryBarStripProperties,
+  QuerySortLevel,
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component

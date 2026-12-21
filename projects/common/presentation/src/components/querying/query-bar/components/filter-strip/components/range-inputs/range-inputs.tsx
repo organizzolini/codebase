@@ -13,7 +13,7 @@ export interface RangeInputsProperties {
   onChange: (bounds: QueryRangeBounds) => void;
 }
 
-// 🔏 Private Functions
+// 🧩 Component
 
 /**
  * Renders a range's start and end as two number boxes; an emptied box opens that bound.
@@ -56,7 +56,7 @@ export function RangeInputs(
   );
 }
 
-// 🧩 Component
+// 🔏 Private Functions
 
 /** A bound from what is typed; an empty box is an open bound. */
 function toBound(text: string): number | undefined {

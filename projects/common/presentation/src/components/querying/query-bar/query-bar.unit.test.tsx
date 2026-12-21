@@ -1,10 +1,17 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "./query-bar";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 
 import type { QueryState } from "./query-bar.types";
+import type { ReactNode } from "react";
 
 // 🔐 Private Functions
 
@@ -76,9 +83,9 @@ describe(QueryBar, () => {
     renderBar(EMPTY_QUERY);
 
     expect(
-      screen.getAllByTestId("query-strip").map((strip) =>
-        strip.getAttribute("aria-label"),
-      ),
+      screen
+        .getAllByTestId("query-strip")
+        .map((strip) => strip.getAttribute("aria-label")),
     ).toStrictEqual([
       "Layout",
       "View",
@@ -338,6 +345,37 @@ describe(QueryBar, () => {
     expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
   });
 
+  it("asks again for a group's filters when an earlier answer never came", async () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
+    const toBar = (catalog: typeof CATALOG): ReactNode => (
+      <QueryBar
+        catalog={catalog}
+        onChange={() => {}}
+        onLoadFilters={onLoadFilters}
+        value={EMPTY_QUERY}
+      />
+    );
+    const loaded = {
+      ...CATALOG,
+      groups: CATALOG.groups.map((group) =>
+        group.slug === "primes"
+          ? { ...group, filters: [{ name: "Two", slug: "two" }] }
+          : group,
+      ),
+    };
+    const { rerender } = render(toBar(CATALOG));
+    const tree = await openMenu("Filter");
+
+    press(tree, /^Filter/);
+    press(tree, /^Primes/);
+    rerender(toBar(loaded));
+    rerender(toBar(CATALOG));
+    press(tree, /^Primes/);
+    press(tree, /^Primes/);
+
+    expect(onLoadFilters).toHaveBeenCalledTimes(2);
+  });
+
   it("does not offer a group whose filters are not loaded as a pick when searching", async () => {
     renderBar(EMPTY_QUERY);
     const tree = await openMenu("Filter");
@@ -357,7 +395,9 @@ describe(QueryBar, () => {
     press(tree, /^Filter/);
     press(tree, /^Primes/);
 
-    expect(within(tree).getByRole("treeitem", { name: /^Primes/ })).toBeDefined();
+    expect(
+      within(tree).getByRole("treeitem", { name: /^Primes/ }),
+    ).toBeDefined();
   });
 
   it("keeps one row of the tree in the tab order and walks it with the arrow keys", async () => {
@@ -389,7 +429,9 @@ describe(QueryBar, () => {
       key: "ArrowDown",
     });
 
-    expect(document.activeElement).toBe(nth(within(tree).getAllByRole("treeitem"), 0));
+    expect(document.activeElement).toBe(
+      nth(within(tree).getAllByRole("treeitem"), 0),
+    );
   });
 
   it("opens a branch with Right, enters it with Right, and leaves it with Left", async () => {

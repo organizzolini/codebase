@@ -14,7 +14,11 @@ import type { QueryMenuNode } from "./query-menu-tree.types";
 const PARITY: QueryMenuNode = {
   children: [
     { label: "Even", value: "even" },
-    { children: [{ label: "Deep", value: "deep" }], label: "Odd", value: "odd" },
+    {
+      children: [{ label: "Deep", value: "deep" }],
+      label: "Odd",
+      value: "odd",
+    },
   ],
   label: "Parity",
   value: "parity",
@@ -26,120 +30,153 @@ const ITEMS: readonly QueryMenuNode[] = [
 ];
 
 describe("query-menu-tree utilities", () => {
-describe(listLeaves, () => {
-  it("lists the leaves at or beneath a node", () => {
-    expect(listLeaves(PARITY).map((leaf) => leaf.value)).toStrictEqual(
-      ["even", "deep"],
-    );
-    expect(listLeaves({ label: "A", value: "a" })).toHaveLength(1);
+  describe(listLeaves, () => {
+    it("lists the leaves at or beneath a node", () => {
+      expect(listLeaves(PARITY).map((leaf) => leaf.value)).toStrictEqual([
+        "even",
+        "deep",
+      ]);
+      expect(listLeaves({ label: "A", value: "a" })).toHaveLength(1);
+    });
+
+    it("lists no option for a branch still to load or one that holds none", () => {
+      expect(
+        listLeaves({ label: "Later", lazy: true, value: "later" }),
+      ).toStrictEqual([]);
+      expect(
+        listLeaves({ children: [], label: "Empty", value: "empty" }),
+      ).toStrictEqual([]);
+    });
   });
 
-  it("lists no option for a branch still to load or one that holds none", () => {
-    expect(listLeaves({ label: "Later", lazy: true, value: "later" })).toStrictEqual([]);
-    expect(listLeaves({ children: [], label: "Empty", value: "empty" })).toStrictEqual([]);
-  });
-});
+  describe(nestRows, () => {
+    it("puts the rows beneath a branch in its group", () => {
+      const rows = listRows(ITEMS, { open: ["parity", "odd"], query: "" });
+      const nested = nestRows(rows);
 
-describe(nestRows, () => {
-  it("puts the rows beneath a branch in its group", () => {
-    const rows = listRows(ITEMS, { open: ["parity", "odd"], query: "" });
-    const nested = nestRows(rows);
-
-    expect(nested.map((entry) => entry.row.node.value)).toStrictEqual([
-      "parity",
-      "prime",
-      "later",
-    ]);
-    expect(nested[0]?.children.map((entry) => entry.row.node.value)).toStrictEqual([
-      "even",
-      "odd",
-    ]);
-    expect(nested[0]?.children[1]?.children).toHaveLength(1);
-  });
-});
-
-describe(readKey, () => {
-  const rows = listRows(ITEMS, { open: ["parity"], query: "" });
-  const at = (value: string): number =>
-    rows.findIndex((row) => row.node.value === value);
-
-  it("moves down and up, and not past either end", () => {
-    expect(readKey("ArrowDown", rows, 0)).toStrictEqual({ kind: "move", value: "even" });
-    expect(readKey("ArrowUp", rows, 1)).toStrictEqual({ kind: "move", value: "parity" });
-    expect(readKey("ArrowUp", rows, 0)).toBeUndefined();
-    expect(readKey("ArrowDown", rows, rows.length - 1)).toBeUndefined();
+      expect(nested.map((entry) => entry.row.node.value)).toStrictEqual([
+        "parity",
+        "prime",
+        "later",
+      ]);
+      expect(
+        nested[0]?.children.map((entry) => entry.row.node.value),
+      ).toStrictEqual(["even", "odd"]);
+      expect(nested[0]?.children[1]?.children).toHaveLength(1);
+    });
   });
 
-  it("opens a closed branch with Right and enters an open one", () => {
-    expect(readKey("ArrowRight", rows, at("later"))).toStrictEqual({ kind: "press" });
-    expect(readKey("ArrowRight", rows, at("parity"))).toStrictEqual({ kind: "move", value: "even" });
-    expect(readKey("ArrowRight", rows, at("prime"))).toBeUndefined();
+  describe(readKey, () => {
+    const rows = listRows(ITEMS, { open: ["parity"], query: "" });
+    const at = (value: string): number =>
+      rows.findIndex((row) => row.node.value === value);
+
+    it("moves down and up, and not past either end", () => {
+      expect(readKey("ArrowDown", rows, 0)).toStrictEqual({
+        kind: "move",
+        value: "even",
+      });
+      expect(readKey("ArrowUp", rows, 1)).toStrictEqual({
+        kind: "move",
+        value: "parity",
+      });
+      expect(readKey("ArrowUp", rows, 0)).toBeUndefined();
+      expect(readKey("ArrowDown", rows, rows.length - 1)).toBeUndefined();
+    });
+
+    it("opens a closed branch with Right and enters an open one", () => {
+      expect(readKey("ArrowRight", rows, at("later"))).toStrictEqual({
+        kind: "press",
+      });
+      expect(readKey("ArrowRight", rows, at("parity"))).toStrictEqual({
+        kind: "move",
+        value: "even",
+      });
+      expect(readKey("ArrowRight", rows, at("prime"))).toBeUndefined();
+    });
+
+    it("does not enter an open branch that holds nothing", () => {
+      const empty = listRows(
+        [
+          { children: [], label: "E", value: "e" },
+          { label: "F", value: "f" },
+        ],
+        { open: ["e"], query: "" },
+      );
+
+      expect(readKey("ArrowRight", empty, 0)).toBeUndefined();
+    });
+
+    it("closes an open branch with Left, else goes to the parent", () => {
+      expect(readKey("ArrowLeft", rows, at("parity"))).toStrictEqual({
+        kind: "press",
+      });
+      expect(readKey("ArrowLeft", rows, at("even"))).toStrictEqual({
+        kind: "move",
+        value: "parity",
+      });
+      expect(readKey("ArrowLeft", rows, at("prime"))).toBeUndefined();
+    });
+
+    it("presses with Enter and Space, and ignores other keys and missing rows", () => {
+      expect(readKey("Enter", rows, 0)).toStrictEqual({ kind: "press" });
+      expect(readKey(" ", rows, 0)).toStrictEqual({ kind: "press" });
+      expect(readKey("a", rows, 0)).toBeUndefined();
+      expect(readKey("Enter", rows, -1)).toBeUndefined();
+    });
   });
 
-  it("does not enter an open branch that holds nothing", () => {
-    const empty = listRows([{ children: [], label: "E", value: "e" }, { label: "F", value: "f" }], { open: ["e"], query: "" });
-
-    expect(readKey("ArrowRight", empty, 0)).toBeUndefined();
+  describe(toCounts, () => {
+    it("counts the picked leaves beneath a node, and says nothing when none are", () => {
+      expect(toCounts(PARITY, ["deep", "prime"])).toBe("1/2");
+      expect(toCounts(PARITY, ["prime"])).toBeUndefined();
+    });
   });
 
-  it("closes an open branch with Left, else goes to the parent", () => {
-    expect(readKey("ArrowLeft", rows, at("parity"))).toStrictEqual({ kind: "press" });
-    expect(readKey("ArrowLeft", rows, at("even"))).toStrictEqual({ kind: "move", value: "parity" });
-    expect(readKey("ArrowLeft", rows, at("prime"))).toBeUndefined();
+  describe(listRows, () => {
+    it("draws only the top rows while nothing is open", () => {
+      expect(
+        listRows(ITEMS, { open: [], query: "" }).map((row) => row.node.value),
+      ).toStrictEqual(["parity", "prime", "later"]);
+    });
+
+    it("draws an open branch's rows deeper, and marks branches", () => {
+      const rows = listRows(ITEMS, { open: ["parity", "odd"], query: " " });
+
+      expect(
+        rows.map((row) => [
+          row.node.value,
+          row.depth,
+          row.isBranch,
+          row.isExpanded,
+        ]),
+      ).toStrictEqual([
+        ["parity", 0, true, true],
+        ["even", 1, false, false],
+        ["odd", 1, true, true],
+        ["deep", 2, false, false],
+        ["prime", 0, false, false],
+        ["later", 0, true, false],
+      ]);
+    });
+
+    it("does not list a branch still to load when searching its name", () => {
+      expect(listRows(ITEMS, { open: [], query: "later" })).toStrictEqual([]);
+    });
+
+    it("lists only the leaves matching the search, flat, whatever is open", () => {
+      expect(
+        listRows(ITEMS, { open: [], query: "ITSELF" }).map(
+          (row) => row.node.value,
+        ),
+      ).toStrictEqual(["prime"]);
+    });
   });
 
-  it("presses with Enter and Space, and ignores other keys and missing rows", () => {
-    expect(readKey("Enter", rows, 0)).toStrictEqual({ kind: "press" });
-    expect(readKey(" ", rows, 0)).toStrictEqual({ kind: "press" });
-    expect(readKey("a", rows, 0)).toBeUndefined();
-    expect(readKey("Enter", rows, -1)).toBeUndefined();
+  describe(toggleValue, () => {
+    it("adds a value, or removes it when present", () => {
+      expect(toggleValue(["a"], "b")).toStrictEqual(["a", "b"]);
+      expect(toggleValue(["a", "b"], "a")).toStrictEqual(["b"]);
+    });
   });
-});
-
-describe(toCounts, () => {
-  it("counts the picked leaves beneath a node, and says nothing when none are", () => {
-    expect(toCounts(PARITY, ["deep", "prime"])).toBe("1/2");
-    expect(toCounts(PARITY, ["prime"])).toBeUndefined();
-  });
-});
-
-describe(listRows, () => {
-  it("draws only the top rows while nothing is open", () => {
-    expect(
-      listRows(ITEMS, { open: [], query: "" }).map((row) => row.node.value),
-    ).toStrictEqual(["parity", "prime", "later"]);
-  });
-
-  it("draws an open branch's rows deeper, and marks branches", () => {
-    const rows = listRows(ITEMS, { open: ["parity", "odd"], query: " " });
-
-    expect(
-      rows.map((row) => [row.node.value, row.depth, row.isBranch, row.isExpanded]),
-    ).toStrictEqual([
-      ["parity", 0, true, true],
-      ["even", 1, false, false],
-      ["odd", 1, true, true],
-      ["deep", 2, false, false],
-      ["prime", 0, false, false],
-      ["later", 0, true, false],
-    ]);
-  });
-
-  it("does not list a branch still to load when searching its name", () => {
-    expect(listRows(ITEMS, { open: [], query: "later" })).toStrictEqual([]);
-  });
-
-  it("lists only the leaves matching the search, flat, whatever is open", () => {
-    expect(
-      listRows(ITEMS, { open: [], query: "ITSELF" }).map((row) => row.node.value),
-    ).toStrictEqual(["prime"]);
-  });
-});
-
-describe(toggleValue, () => {
-  it("adds a value, or removes it when present", () => {
-    expect(toggleValue(["a"], "b")).toStrictEqual(["a", "b"]);
-    expect(toggleValue(["a", "b"], "a")).toStrictEqual(["b"]);
-  });
-});
 });

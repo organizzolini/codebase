@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-import { Popover, PopoverContent, PopoverTrigger } from "../../../../ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../../../../ui/popover";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 
 import type { QueryMenuModel } from "../../query-strip.types";

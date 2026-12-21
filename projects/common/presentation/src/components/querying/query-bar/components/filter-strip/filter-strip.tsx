@@ -57,6 +57,13 @@ export function FilterStrip(
   const requested = useReference(new Set<string>());
 
   // 🏗 Setup
+  // A group whose filters arrived is answered; one still without may be asked again.
+  for (const group of catalog.groups) {
+    if (group.filters !== undefined) {
+      requested.current.delete(`${GROUP_PREFIX}${group.slug}`);
+    }
+  }
+
   if (root !== seen) {
     setSeen(root);
 
@@ -159,7 +166,11 @@ function toAddItems(catalog: QueryCatalog): QueryMenuNode[] {
 
   return [
     { children: groups, label: "Filter", value: "filters" },
-    { children: toNodes(fields, RANGE_PREFIX), label: "Range", value: "ranges" },
+    {
+      children: toNodes(fields, RANGE_PREFIX),
+      label: "Range",
+      value: "ranges",
+    },
     { label: "AND group", value: "and" },
     { label: "OR group", value: "or" },
     { label: "NOT group", value: "not" },

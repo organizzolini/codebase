@@ -45,7 +45,11 @@ export function listRows(
   for (const item of items) {
     if (query === "") {
       rows.push(
-        ...listOpenRows(item, { depth: 0, open: state.open, parent: undefined }),
+        ...listOpenRows(item, {
+          depth: 0,
+          open: state.open,
+          parent: undefined,
+        }),
       );
     } else {
       for (const node of listLeaves(item)) {

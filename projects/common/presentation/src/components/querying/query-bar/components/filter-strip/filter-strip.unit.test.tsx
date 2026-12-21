@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -79,7 +85,8 @@ function isValid(node: QueryFilterNode): boolean {
     );
   }
 
-  const children = "not" in node ? [node.not] : "and" in node ? node.and : node.or;
+  const children =
+    "not" in node ? [node.not] : "and" in node ? node.and : node.or;
 
   return children.length > 0 && children.every((child) => isValid(child));
 }
@@ -255,9 +262,9 @@ describe("filterStrip", () => {
 
       await add("Filter", 0, [/^AND group/]);
 
-      expect(screen.getAllByRole("button", { name: "Add to group" })).toHaveLength(
-        2,
-      );
+      expect(
+        screen.getAllByRole("button", { name: "Add to group" }),
+      ).toHaveLength(2);
       expect(emitted).toHaveLength(0);
 
       await add("Add to group", 1, [/^Filter/, /^Parity/, /^Even/]);
@@ -277,7 +284,9 @@ describe("filterStrip", () => {
       await add("Add to group", 0, [/^NOT group/]);
 
       expect(emitted).toHaveLength(1);
-      expect(screen.getAllByRole("button", { name: "Unwrap NOT" })).toHaveLength(1);
+      expect(
+        screen.getAllByRole("button", { name: "Unwrap NOT" }),
+      ).toHaveLength(1);
 
       expectValid();
     });
@@ -294,7 +303,10 @@ describe("filterStrip", () => {
 
       expect(readFiltering()).toStrictEqual({
         root: {
-          and: [{ filter: "parity/even" }, { range: { field: "digits", start: 10 } }],
+          and: [
+            { filter: "parity/even" },
+            { range: { field: "digits", start: 10 } },
+          ],
         },
       });
 
@@ -334,7 +346,10 @@ describe("filterStrip", () => {
 
       expect(readFiltering()).toStrictEqual({
         root: {
-          and: [{ filter: "parity/even" }, { range: { end: 5, field: "digits", start: 2 } }],
+          and: [
+            { filter: "parity/even" },
+            { range: { end: 5, field: "digits", start: 2 } },
+          ],
         },
       });
 

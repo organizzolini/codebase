@@ -1,9 +1,6 @@
 import { FILTER_PREFIX, RANGE_PREFIX } from "./filter-strip.constants";
 
-import type {
-  QueryFilterNode,
-  QueryRangeBounds,
-} from "../../query-bar.types";
+import type { QueryFilterNode, QueryRangeBounds } from "../../query-bar.types";
 
 // 🌎 Public Functions
 
@@ -32,7 +29,9 @@ export function isSameTree(
 }
 
 /** The children of a node: a group's list, a NOT's one, a leaf's none. */
-export function listChildren(node: QueryFilterNode): readonly QueryFilterNode[] {
+export function listChildren(
+  node: QueryFilterNode,
+): readonly QueryFilterNode[] {
   if ("and" in node) {
     return node.and;
   }

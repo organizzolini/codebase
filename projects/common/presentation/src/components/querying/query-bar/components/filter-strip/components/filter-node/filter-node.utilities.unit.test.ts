@@ -34,7 +34,12 @@ function siteAt(
       context: {
         catalog: CATALOG,
         edit,
-        menu: { items: [], multiple: false, onValueChange: () => {}, value: [] },
+        menu: {
+          items: [],
+          multiple: false,
+          onValueChange: () => {},
+          value: [],
+        },
       },
       parentIsNot,
       path,
@@ -56,14 +61,21 @@ describe("filter-node utilities", () => {
       const labels = (facet: ReturnType<typeof toFilterFacet>): string[] =>
         (facet.segments ?? []).map((segment) => segment.label);
 
-      expect(labels(toFilterFacet("parity/even", siteAt([0]).site))).toStrictEqual(["NOT", "×"]);
-      expect(labels(toFilterFacet("parity/even", siteAt([]).site))).toStrictEqual(["×"]);
-      expect(labels(toFilterFacet("parity/even", siteAt([0, 0], true).site))).toStrictEqual(["×"]);
+      expect(
+        labels(toFilterFacet("parity/even", siteAt([0]).site)),
+      ).toStrictEqual(["NOT", "×"]);
+      expect(
+        labels(toFilterFacet("parity/even", siteAt([]).site)),
+      ).toStrictEqual(["×"]);
+      expect(
+        labels(toFilterFacet("parity/even", siteAt([0, 0], true).site)),
+      ).toStrictEqual(["×"]);
     });
 
     it("negates and removes the node at its path", () => {
       const { edit, site } = siteAt([1]);
-      const [negate, remove] = toFilterFacet("parity/even", site).segments ?? [];
+      const [negate, remove] =
+        toFilterFacet("parity/even", site).segments ?? [];
 
       negate?.onPress?.();
 
@@ -88,7 +100,9 @@ describe("filter-node utilities", () => {
       expect(facet.title).toBe("Switch to OR");
       expect(applyEdit(edit, { and: [] })).toStrictEqual({ or: [] });
       expect(applyEdit(edit, { or: [] })).toStrictEqual({ and: [] });
-      expect(applyEdit(edit, { filter: "a/b" })).toStrictEqual({ filter: "a/b" });
+      expect(applyEdit(edit, { filter: "a/b" })).toStrictEqual({
+        filter: "a/b",
+      });
       expect(toGroupFacet({ or: [] }, site).title).toBe("Switch to AND");
     });
 
@@ -118,7 +132,9 @@ describe("filter-node utilities", () => {
       expect(applyEdit(edit, { not: { filter: "a/b" } })).toStrictEqual({
         filter: "a/b",
       });
-      expect(applyEdit(edit, { filter: "a/b" })).toStrictEqual({ filter: "a/b" });
+      expect(applyEdit(edit, { filter: "a/b" })).toStrictEqual({
+        filter: "a/b",
+      });
     });
   });
 

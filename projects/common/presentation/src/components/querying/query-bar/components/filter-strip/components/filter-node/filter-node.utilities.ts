@@ -2,7 +2,10 @@ import { nameOf } from "../../../../query-bar.utilities";
 import { addNode, toNode } from "../../filter-tree.utilities";
 
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
-import type { QueryFilterNode, QueryRangeBounds } from "../../../../query-bar.types";
+import type {
+  QueryFilterNode,
+  QueryRangeBounds,
+} from "../../../../query-bar.types";
 import type { FilterSite } from "../../filter-strip.types";
 
 // 🌎 Public Functions
@@ -98,7 +101,11 @@ export function toRangeFacet(
 // 🔏 Private Functions
 
 /** The segment that wraps the node in a NOT; a root and a NOT's child have none. */
-function toNegate({ context, parentIsNot, path }: FilterSite): QueryFacetModel[] {
+function toNegate({
+  context,
+  parentIsNot,
+  path,
+}: FilterSite): QueryFacetModel[] {
   return parentIsNot || path.length === 0
     ? []
     : [

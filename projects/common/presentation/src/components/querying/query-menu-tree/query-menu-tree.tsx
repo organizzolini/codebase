@@ -39,11 +39,6 @@ export interface QueryMenuTreeProperties {
 /**
  * Renders a searchable tree of options: a press picks a leaf, or opens a branch.
  */
-// 🧩 Component
-
-/**
- * Renders a searchable tree of options: a press picks a leaf, or opens a branch.
- */
 export function QueryMenuTree(
   properties: Readonly<QueryMenuTreeProperties>,
 ): ReactNode {
@@ -112,9 +107,8 @@ export function QueryMenuTree(
 
   // ♻️ Lifecycle
   useEffect(() => {
-    const found = treeReference.current?.querySelectorAll<HTMLElement>(
-      '[role="treeitem"]',
-    );
+    const found =
+      treeReference.current?.querySelectorAll<HTMLElement>('[role="treeitem"]');
 
     [...(found ?? [])]
       .find((entry) => entry.dataset["value"] === focusRequest?.value)

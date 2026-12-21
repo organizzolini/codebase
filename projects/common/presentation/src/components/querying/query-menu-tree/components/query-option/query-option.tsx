@@ -53,7 +53,8 @@ export function QueryOption(
 
   // 🏗 Setup
   const isPicked = tree.picked.includes(node.value);
-  const counts = row.isBranch && tree.multiple ? toCounts(node, tree.picked) : undefined;
+  const counts =
+    row.isBranch && tree.multiple ? toCounts(node, tree.picked) : undefined;
 
   // 💪 Handlers
 
@@ -67,7 +68,7 @@ export function QueryOption(
       {...toAria(row, isPicked, tree.multiple)}
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
-      aria-selected={row.isBranch ? undefined : isPicked}
+      aria-selected={row.isBranch || tree.multiple ? undefined : isPicked}
       className="group/option outline-none"
       data-testid="query-option"
       data-value={node.value}
@@ -179,7 +180,11 @@ function toLinks(links: QueryMenuRow["node"]["links"]): ReactNode {
 }
 
 /** A branch's caret, or a leaf's radio or box. */
-function toMark(row: QueryMenuRow, isPicked: boolean, multiple: boolean): ReactNode {
+function toMark(
+  row: QueryMenuRow,
+  isPicked: boolean,
+  multiple: boolean,
+): ReactNode {
   if (row.isBranch) {
     const Caret = row.isExpanded ? ChevronDown : ChevronRight;
 

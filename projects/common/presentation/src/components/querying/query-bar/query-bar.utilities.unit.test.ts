@@ -34,92 +34,97 @@ interface InterfaceQueryInput {
 }
 
 describe("query-bar utilities", () => {
-describe(nameOf, () => {
-  it("names the option, else falls back to the slug", () => {
-    const options = [{ name: "Table", slug: "table" }];
+  describe(nameOf, () => {
+    it("names the option, else falls back to the slug", () => {
+      const options = [{ name: "Table", slug: "table" }];
 
-    expect(nameOf(options, "table")).toBe("Table");
-    expect(nameOf(options, "cards")).toBe("cards");
-  });
-});
-
-describe(setSlice, () => {
-  it("sets a slice and removes it, leaving the rest", () => {
-    expect(
-      setSlice(EMPTY_QUERY, "viewing", { view: "overview" }),
-    ).toStrictEqual({ ...EMPTY_QUERY, viewing: { view: "overview" } });
-    expect(setSlice(FULL_QUERY, "viewing", undefined)).not.toHaveProperty(
-      "viewing",
-    );
-  });
-});
-
-describe(toNodes, () => {
-  it("makes a leaf per option, valued with the prefix", () => {
-    expect(
-      toNodes([{ name: "Prime", note: "Only itself", slug: "prime" }], "tag:"),
-    ).toStrictEqual([
-      {
-        label: "Prime",
-        links: undefined,
-        note: "Only itself",
-        value: "tag:prime",
-      },
-    ]);
-  });
-});
-
-describe(toPickFacets, () => {
-  it("makes a button per pick that removes it", () => {
-    const onChange = vi.fn<(values: string[]) => void>();
-    const [facet] = toPickFacets(
-      [
-        { name: "Digits", value: "digits" },
-        { name: "Parity", value: "parity" },
-      ],
-      onChange,
-    );
-
-    facet?.onPress?.();
-
-    expect(facet?.title).toBe("Remove Digits");
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(["parity"]);
-  });
-});
-
-describe(toSingle, () => {
-  it("hands over the one value, and nothing when there is none", () => {
-    const onPick = vi.fn<(value: string) => void>();
-
-    toSingle(onPick)(["a", "b"]);
-    toSingle(onPick)([]);
-
-    expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
-  });
-});
-
-describe(toQueryInput, () => {
-  it("drops the layout and display and keeps every other slice", () => {
-    expect(toQueryInput(FULL_QUERY)).toStrictEqual({
-      filtering: FULL_QUERY.filtering,
-      grouping: { levels: ["parity"] },
-      pagination: { page: 3, size: 25 },
-      selecting: { fields: ["digits"], tags: ["prime"] },
-      sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
-      viewing: { view: "overview" },
+      expect(nameOf(options, "table")).toBe("Table");
+      expect(nameOf(options, "cards")).toBe("cards");
     });
   });
 
-  it("names the first page of fifty when the query names none, and leaves absent slices out", () => {
-    expect(toQueryInput(EMPTY_QUERY)).toStrictEqual({
-      pagination: { page: 1, size: 50 },
+  describe(setSlice, () => {
+    it("sets a slice and removes it, leaving the rest", () => {
+      expect(
+        setSlice(EMPTY_QUERY, "viewing", { view: "overview" }),
+      ).toStrictEqual({ ...EMPTY_QUERY, viewing: { view: "overview" } });
+      expect(setSlice(FULL_QUERY, "viewing", undefined)).not.toHaveProperty(
+        "viewing",
+      );
     });
   });
 
-  it("is assignable to the interface's input, and holds no key it lacks", () => {
-    expectTypeOf<QueryInputShape>().toExtend<InterfaceQueryInput>();
-    expectTypeOf<keyof QueryInputShape>().toExtend<keyof InterfaceQueryInput>();
-    expectTypeOf(toQueryInput(FULL_QUERY)).toExtend<InterfaceQueryInput>();
+  describe(toNodes, () => {
+    it("makes a leaf per option, valued with the prefix", () => {
+      expect(
+        toNodes(
+          [{ name: "Prime", note: "Only itself", slug: "prime" }],
+          "tag:",
+        ),
+      ).toStrictEqual([
+        {
+          label: "Prime",
+          links: undefined,
+          note: "Only itself",
+          value: "tag:prime",
+        },
+      ]);
+    });
   });
-});
+
+  describe(toPickFacets, () => {
+    it("makes a button per pick that removes it", () => {
+      const onChange = vi.fn<(values: string[]) => void>();
+      const [facet] = toPickFacets(
+        [
+          { name: "Digits", value: "digits" },
+          { name: "Parity", value: "parity" },
+        ],
+        onChange,
+      );
+
+      facet?.onPress?.();
+
+      expect(facet?.title).toBe("Remove Digits");
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(["parity"]);
+    });
+  });
+
+  describe(toSingle, () => {
+    it("hands over the one value, and nothing when there is none", () => {
+      const onPick = vi.fn<(value: string) => void>();
+
+      toSingle(onPick)(["a", "b"]);
+      toSingle(onPick)([]);
+
+      expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
+    });
+  });
+
+  describe(toQueryInput, () => {
+    it("drops the layout and display and keeps every other slice", () => {
+      expect(toQueryInput(FULL_QUERY)).toStrictEqual({
+        filtering: FULL_QUERY.filtering,
+        grouping: { levels: ["parity"] },
+        pagination: { page: 3, size: 25 },
+        selecting: { fields: ["digits"], tags: ["prime"] },
+        sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+        viewing: { view: "overview" },
+      });
+    });
+
+    it("names the first page of fifty when the query names none, and leaves absent slices out", () => {
+      expect(toQueryInput(EMPTY_QUERY)).toStrictEqual({
+        pagination: { page: 1, size: 50 },
+      });
+    });
+
+    it("is assignable to the interface's input, and holds no key it lacks", () => {
+      expectTypeOf<QueryInputShape>().toExtend<InterfaceQueryInput>();
+      expectTypeOf<keyof QueryInputShape>().toExtend<
+        keyof InterfaceQueryInput
+      >();
+      expectTypeOf(toQueryInput(FULL_QUERY)).toExtend<InterfaceQueryInput>();
+    });
+  });
 });
