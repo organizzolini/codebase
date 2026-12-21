@@ -30,7 +30,7 @@ async function loadDataSourceOptions(): Promise<PostgresDataSourceOptions> {
   return options;
 }
 
-describe("enumerunt data source", () => {
+describe("enumerrans data source", () => {
   beforeEach(() => {
     overrideEnvironment({
       POSTGRES_DB: "postgres",
@@ -39,43 +39,43 @@ describe("enumerunt data source", () => {
       POSTGRES_PORT: "6000",
       POSTGRES_USER: "postgres",
       ...Object.fromEntries(
-        postgresEnvironmentKeys("enumerunt").map((key) => [key, undefined]),
+        postgresEnvironmentKeys("enumerrans").map((key) => [key, undefined]),
       ),
     });
   });
 
-  it("defaults to enumerunt_development.enumerunt as enumerunt_username", async () => {
+  it("defaults to enumerrans_development.enumerrans as enumerrans_username", async () => {
     const options = await loadDataSourceOptions();
 
     expect(options).toMatchObject({
-      database: "enumerunt_development",
+      database: "enumerrans_development",
       host: "localhost",
-      password: "enumerunt_password",
+      password: "enumerrans_password",
       port: 5432,
-      schema: "enumerunt",
+      schema: "enumerrans",
       type: "postgres",
-      username: "enumerunt_username",
+      username: "enumerrans_username",
     });
   });
 
-  it("reads the ENUMERUNT_POSTGRES_* variables", async () => {
+  it("reads the ENUMERRANS_POSTGRES_* variables", async () => {
     overrideEnvironment({
-      ENUMERUNT_POSTGRES_DATABASE: "enumerunt_testing",
-      ENUMERUNT_POSTGRES_HOST: "database.internal",
-      ENUMERUNT_POSTGRES_PASSWORD: "custom_password",
-      ENUMERUNT_POSTGRES_PORT: "6001",
-      ENUMERUNT_POSTGRES_SCHEMA: "enumerunt_custom",
-      ENUMERUNT_POSTGRES_USERNAME: "custom_user",
+      ENUMERRANS_POSTGRES_DATABASE: "enumerrans_testing",
+      ENUMERRANS_POSTGRES_HOST: "database.internal",
+      ENUMERRANS_POSTGRES_PASSWORD: "custom_password",
+      ENUMERRANS_POSTGRES_PORT: "6001",
+      ENUMERRANS_POSTGRES_SCHEMA: "enumerrans_custom",
+      ENUMERRANS_POSTGRES_USERNAME: "custom_user",
     });
 
     const options = await loadDataSourceOptions();
 
     expect(options).toMatchObject({
-      database: "enumerunt_testing",
+      database: "enumerrans_testing",
       host: "database.internal",
       password: "custom_password",
       port: 6001,
-      schema: "enumerunt_custom",
+      schema: "enumerrans_custom",
       username: "custom_user",
     });
   });

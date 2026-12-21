@@ -1,10 +1,10 @@
-# EnumeruntDb: NestJS Database Project
+# EnumerransDb: NestJS Database Project
 
 ## Quick Start
 
 **Type**: Node.js database package (NestJS + TypeORM + PostgreSQL)
 
-**Purpose**: A Node.js package containing the EnumeruntDb database schema and migrations.
+**Purpose**: A Node.js package containing the EnumerransDb database schema and migrations.
 
 ## Development
 
@@ -23,8 +23,8 @@ The entity relationship diagram is generated from every TypeORM entity file
 under `src/`. Do not edit the diagram between its markers by hand.
 
 ```bash
-nx run enumerunt-db:erd:write
-nx run enumerunt-db:erd:check
+nx run enumerrans-db:erd:write
+nx run enumerrans-db:erd:check
 ```
 
 See [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md) for the generated diagram.

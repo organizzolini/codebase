@@ -817,11 +817,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: { tags: ["domain:caelundas"] },
       },
       {
-        from: { tags: ["domain:enumerunt"] },
+        from: { tags: ["domain:enumerrans"] },
         kind: "forbid",
         message:
           "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
-        name: "enumerunt-does-not-reach-other-domains",
+        name: "enumerrans-does-not-reach-other-domains",
         to: { tags: ["domain:caelundas", "domain:lexico"] },
       },
       {
@@ -829,8 +829,8 @@ const codependixConfiguration: CodependixConfiguration = {
         kind: "forbid",
         message:
           "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
-        name: "other-domains-do-not-reach-enumerunt",
-        to: { tags: ["domain:enumerunt"] },
+        name: "other-domains-do-not-reach-enumerrans",
+        to: { tags: ["domain:enumerrans"] },
       },
       {
         from: { tags: ["name:testing"] },

@@ -1,4 +1,4 @@
-# EnumeruntDb: NestJS Database Project
+# EnumerransDb: NestJS Database Project
 
 ## Database source
 
@@ -12,7 +12,7 @@
 
 ## Entity relationship diagram
 
-Run `nx run enumerunt-db:erd:write` to update
+Run `nx run enumerrans-db:erd:write` to update
 `documentation/entity-relationship-diagram.md`. Run
-`nx run enumerunt-db:erd:check` to verify it. Do not edit the generated
+`nx run enumerrans-db:erd:check` to verify it. Do not edit the generated
 content between the PostgreSQL entity relationship diagram markers.

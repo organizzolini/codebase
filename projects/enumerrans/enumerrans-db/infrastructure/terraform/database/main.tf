@@ -14,15 +14,15 @@ terraform {
 }
 
 locals {
-  role = "enumerunt_username"
+  role = "enumerrans_username"
 }
 
-# The namespace every Enumerunt workload will run in: the api, web, and cli, and the
+# The namespace every Enumerrans workload will run in: the api, web, and cli, and the
 # database Secret they will read. The Argo CD applications do not set CreateNamespace,
 # so Terraform creates it.
-resource "kubernetes_namespace_v1" "enumerunt" {
+resource "kubernetes_namespace_v1" "enumerrans" {
   metadata {
-    name = "enumerunt"
+    name = "enumerrans"
   }
 }
 
@@ -32,7 +32,7 @@ resource "kubernetes_namespace_v1" "enumerunt" {
 resource "kubernetes_secret_v1" "image_pull" {
   metadata {
     name      = "ghcr-pull"
-    namespace = kubernetes_namespace_v1.enumerunt.metadata[0].name
+    namespace = kubernetes_namespace_v1.enumerrans.metadata[0].name
   }
 
   type = "kubernetes.io/dockerconfigjson"
@@ -52,7 +52,7 @@ resource "kubernetes_secret_v1" "image_pull" {
 
 resource "kubernetes_default_service_account_v1" "default" {
   metadata {
-    namespace = kubernetes_namespace_v1.enumerunt.metadata[0].name
+    namespace = kubernetes_namespace_v1.enumerrans.metadata[0].name
   }
 
   image_pull_secret {
@@ -60,15 +60,15 @@ resource "kubernetes_default_service_account_v1" "default" {
   }
 }
 
-resource "random_password" "enumerunt_postgres" {
+resource "random_password" "enumerrans_postgres" {
   length  = 32
   special = false
 }
 
-# The cluster reads the role's password from the platform namespace; the apps will read the same one from enumerunt.
+# The cluster reads the role's password from the platform namespace; the apps will read the same one from enumerrans.
 resource "kubernetes_secret_v1" "platform" {
   metadata {
-    name      = "enumerunt-postgres"
+    name      = "enumerrans-postgres"
     namespace = var.platform_namespace
   }
 
@@ -76,20 +76,20 @@ resource "kubernetes_secret_v1" "platform" {
 
   data = {
     username = local.role
-    password = random_password.enumerunt_postgres.result
+    password = random_password.enumerrans_postgres.result
   }
 }
 
-resource "kubernetes_secret_v1" "enumerunt" {
+resource "kubernetes_secret_v1" "enumerrans" {
   metadata {
-    name      = "enumerunt-postgres"
-    namespace = kubernetes_namespace_v1.enumerunt.metadata[0].name
+    name      = "enumerrans-postgres"
+    namespace = kubernetes_namespace_v1.enumerrans.metadata[0].name
   }
 
   type = "kubernetes.io/basic-auth"
 
   data = {
     username = local.role
-    password = random_password.enumerunt_postgres.result
+    password = random_password.enumerrans_postgres.result
   }
 }

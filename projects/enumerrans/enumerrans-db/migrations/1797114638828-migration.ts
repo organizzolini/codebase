@@ -1,6 +1,6 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
-/** Creates the roaringbitmap extension in the enumerunt schema, where its functions resolve. */
+/** Creates the roaringbitmap extension in the enumerrans schema, where its functions resolve. */
 export class Migration1797114638828 implements MigrationInterface {
   name = "Migration1797114638828";
 
@@ -9,12 +9,12 @@ export class Migration1797114638828 implements MigrationInterface {
     // The extension stays: the superuser created it before any migration ran.
   }
 
-  /** Creates the extension in the enumerunt schema when the superuser has not already. */
+  /** Creates the extension in the enumerrans schema when the superuser has not already. */
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(
-      `CREATE EXTENSION IF NOT EXISTS roaringbitmap SCHEMA enumerunt`,
+      `CREATE EXTENSION IF NOT EXISTS roaringbitmap SCHEMA enumerrans`,
     );
   }
 }

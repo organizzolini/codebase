@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * Holds enumerunt's database-level operations, such as the number queries
+ * Holds enumerrans's database-level operations, such as the number queries
  * later work adds.
  */
 @Injectable()

@@ -223,8 +223,8 @@ module "caelundas_database" {
   registry_token     = var.ghcr_pull_token
 }
 
-module "enumerunt_database" {
-  source = "../../projects/enumerunt/enumerunt-db/infrastructure/terraform/database"
+module "enumerrans_database" {
+  source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
 
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username

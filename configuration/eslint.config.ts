@@ -621,16 +621,16 @@ const MODULE_BOUNDARIES = {
       sourceTag: "framework:react",
     },
     {
-      notDependOnLibsWithTags: ["domain:enumerunt", "domain:lexico"],
+      notDependOnLibsWithTags: ["domain:enumerrans", "domain:lexico"],
       sourceTag: "domain:caelundas",
     },
     {
-      notDependOnLibsWithTags: ["domain:caelundas", "domain:enumerunt"],
+      notDependOnLibsWithTags: ["domain:caelundas", "domain:enumerrans"],
       sourceTag: "domain:lexico",
     },
     {
       notDependOnLibsWithTags: ["domain:caelundas", "domain:lexico"],
-      sourceTag: "domain:enumerunt",
+      sourceTag: "domain:enumerrans",
     },
   ],
   enforceBuildableLibDependency: true,

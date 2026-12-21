@@ -1,4 +1,4 @@
-# EnumeruntDb Entity Relationship Diagram
+# EnumerransDb Entity Relationship Diagram
 
 <!-- postgresql-erd:start -->
 

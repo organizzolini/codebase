@@ -1,15 +1,15 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "name": "enumerunt-db",
+  "name": "enumerrans-db",
   "projectType": "library",
-  "sourceRoot": "projects/enumerunt/enumerunt-db",
+  "sourceRoot": "projects/enumerrans/enumerrans-db",
   "tags": [
-    "domain:enumerunt",
+    "domain:enumerrans",
     "framework:nestjs",
     "framework:typeorm",
     "generator:nestjs-database-project",
     "language:typescript",
-    "name:enumerunt-db",
+    "name:enumerrans-db",
     "type:package"
   ],
   "targets": {
@@ -19,14 +19,14 @@
         "assets": [
           {
             "glob": "README.md",
-            "input": "projects/enumerunt/enumerunt-db",
+            "input": "projects/enumerrans/enumerrans-db",
             "output": "."
           }
         ],
         "generatePackageJson": false,
-        "main": "projects/enumerunt/enumerunt-db/src/index.ts",
-        "outputPath": "projects/enumerunt/enumerunt-db/dist",
-        "tsConfig": "projects/enumerunt/enumerunt-db/configuration/tsconfig.build.json"
+        "main": "projects/enumerrans/enumerrans-db/src/index.ts",
+        "outputPath": "projects/enumerrans/enumerrans-db/dist",
+        "tsConfig": "projects/enumerrans/enumerrans-db/configuration/tsconfig.build.json"
       },
       "outputs": ["{options.outputPath}"]
     },

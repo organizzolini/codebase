@@ -212,8 +212,8 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
-    // enumerunt-db: Shared TypeORM entities, migrations, and data source
-    "projects/enumerunt/enumerunt-db": {
+    // enumerrans-db: Shared TypeORM entities, migrations, and data source
+    "projects/enumerrans/enumerrans-db": {
       // The data source is read by the TypeORM command line the `migration`
       // target runs, by path rather than by import.
       entry: [

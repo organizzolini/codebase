@@ -7,11 +7,11 @@ import { DATABASE_PROJECT } from "./database.constants";
 import { DatabaseService } from "./database.service";
 
 /**
- * Connects enumerunt to `enumerunt_development`.`enumerunt` as
- * `enumerunt_username` through the shared `PersistenceDatabaseModule.forRoot`.
+ * Connects enumerrans to `enumerrans_development`.`enumerrans` as
+ * `enumerrans_username` through the shared `PersistenceDatabaseModule.forRoot`.
  * Never synchronizes and never runs migrations on start.
  *
- * Reads `ENUMERUNT_POSTGRES_*` through `ConfigService`, so the importing
+ * Reads `ENUMERRANS_POSTGRES_*` through `ConfigService`, so the importing
  * application's `ConfigModule` must be global.
  */
 @Module({

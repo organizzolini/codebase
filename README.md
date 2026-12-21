@@ -32,8 +32,8 @@
 `│├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
 `│├` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
 `│└` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
-`├` 🧮 **enumerunt** — Explores the positive integers and their attributes\
-`│└` **[enumerunt-db](projects/enumerunt/enumerunt-db)** - Stores the numbers and their attributes\
+`├` 🧮 **enumerrans** — Explores the positive integers and their attributes\
+`│└` **[enumerrans-db](projects/enumerrans/enumerrans-db)** - Stores the numbers and their attributes\
 `├` 🔮 **[affirmancy](projects/affirmancy)** - NestJS CLI that generates affirmations with OpenRouter and stores them in Postgres\
 `│├` **[affirmancy-cli](projects/affirmancy/affirmancy-cli)** - Command-line app that seeds the database and generates affirmations\
 `│├` **[affirmancy-core](projects/affirmancy/affirmancy-core)** - LangGraph.js pipeline: prompts, answer schemas, research, and the graphs\

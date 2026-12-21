@@ -15,7 +15,7 @@ export const DATABASE_ENTITIES = [] as const;
 
 // TypeScript in the source tree, JavaScript where a build writes them.
 /** The migrations folder's files. */
-export const ENUMERUNT_DATABASE_MIGRATIONS = [
+export const ENUMERRANS_DATABASE_MIGRATIONS = [
   path.join(import.meta.dirname, "../../../migrations/*-migration.{js,ts}"),
 ] as const;
 

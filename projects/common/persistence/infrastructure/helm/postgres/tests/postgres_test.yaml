@@ -59,46 +59,46 @@ tests:
           value: caelundas
         documentIndex: 1
 
-  - it: renders enumerunt databases that own the roaringbitmap extension
+  - it: renders enumerrans databases that own the roaringbitmap extension
     template: templates/databases.yaml
     asserts:
       - equal:
           path: metadata.name
-          value: enumerunt-production
+          value: enumerrans-production
         documentIndex: 2
       - equal:
           path: spec.name
-          value: enumerunt_production
+          value: enumerrans_production
         documentIndex: 2
       - equal:
           path: spec.owner
-          value: enumerunt_username
+          value: enumerrans_username
         documentIndex: 2
       - contains:
           path: spec.extensions
           content:
             name: roaringbitmap
             ensure: present
-            schema: enumerunt
+            schema: enumerrans
         documentIndex: 2
       - equal:
           path: metadata.name
-          value: enumerunt-staging
+          value: enumerrans-staging
         documentIndex: 3
       - equal:
           path: spec.name
-          value: enumerunt_staging
+          value: enumerrans_staging
         documentIndex: 3
       - equal:
           path: spec.owner
-          value: enumerunt_username
+          value: enumerrans_username
         documentIndex: 3
       - contains:
           path: spec.extensions
           content:
             name: roaringbitmap
             ensure: present
-            schema: enumerunt
+            schema: enumerrans
         documentIndex: 3
 
   - it: caelundas databases do not own the roaringbitmap extension

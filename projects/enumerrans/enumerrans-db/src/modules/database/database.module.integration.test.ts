@@ -7,7 +7,7 @@ import {
 
 import {
   DATABASE_ENTITIES,
-  ENUMERUNT_DATABASE_MIGRATIONS,
+  ENUMERRANS_DATABASE_MIGRATIONS,
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
 
@@ -16,7 +16,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-describe("enumerunt database", () => {
+describe("enumerrans database", () => {
   let database: DatabaseTestingModule;
 
   beforeAll(async () => {
@@ -25,8 +25,8 @@ describe("enumerunt database", () => {
       dockerfile: ROARINGBITMAP_DOCKERFILE,
       entities: [...DATABASE_ENTITIES],
       extensions: ["roaringbitmap"],
-      migrations: [...ENUMERUNT_DATABASE_MIGRATIONS],
-      project: "enumerunt",
+      migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
+      project: "enumerrans",
     });
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -44,7 +44,7 @@ describe("enumerunt database", () => {
     ).resolves.toStrictEqual([{ count: 1 }]);
     await expect(
       database.dataSource.query<{ search_path: string }[]>("show search_path"),
-    ).resolves.toStrictEqual([{ search_path: "enumerunt" }]);
+    ).resolves.toStrictEqual([{ search_path: "enumerrans" }]);
     await expect(
       database.dataSource.query<{ cardinality: number }[]>(
         "select rb_cardinality(rb_build('{1}'))::int as cardinality",
