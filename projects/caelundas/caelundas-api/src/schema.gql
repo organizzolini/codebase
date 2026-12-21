@@ -87,7 +87,7 @@ type CalendarGroup {
   label: String!
 
   """
-  Selected metric values over the group's events, followed by selected column and tag distinct counts.
+  Selected metric values over the group's events, followed by selected column and tag distinct counts and span counts.
   """
   values: [MetricValue!]!
 }
@@ -189,6 +189,15 @@ type EventPage {
 
   """How many rows the whole list holds, across every page."""
   totalCount: Int!
+}
+
+"""An inclusive run of local days, first and last, as YYYY-MM-DD."""
+input EventSpanInput {
+  """The first local day of the span, as YYYY-MM-DD."""
+  first: String!
+
+  """The last local day of the span, as YYYY-MM-DD."""
+  last: String!
 }
 
 type EventTagRoot {
@@ -439,13 +448,20 @@ type Query {
   ): [EventTagRoot!]!
 }
 
-"""Selects exactly one event column, tag key, or catalog metric slug."""
+"""
+Selects exactly one event column, tag key, catalog metric slug, or day span.
+"""
 input SelectionItemInput {
   """Event column to select: name, start, end, or duration."""
   column: String
 
   """Catalog metric slug to measure."""
   metric: String
+
+  """
+  Counts each group's events that run through the span, one value per span asked.
+  """
+  span: EventSpanInput
 
   """Selectable tag key without prefix."""
   tag: String

@@ -623,6 +623,114 @@ describe(CalendarEventsInputService, () => {
         "events",
       ]);
     });
+    it("parses span items in the order asked and leaves event selection unconstrained", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+      const parsed = service.toSelection(
+        [
+          { span: { first: "2026-12-06", last: "2026-12-12" } },
+          { span: { first: "2026-12-08", last: "2026-12-08" } },
+        ],
+        index,
+        catalog,
+      );
+
+      expect(parsed.spans).toStrictEqual([
+        { first: "2026-12-06", last: "2026-12-12" },
+        { first: "2026-12-08", last: "2026-12-08" },
+      ]);
+      expect(parsed.metrics).toStrictEqual([]);
+      expect(parsed.columns).toStrictEqual([]);
+      expect(parsed.tags).toStrictEqual([]);
+      expect(parsed.eventSelection).toStrictEqual({
+        columns: null,
+        tagPaths: null,
+      });
+    });
+
+    it("rejects a span item that also names a column, tag or metric", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+      const span = { first: "2026-12-06", last: "2026-12-12" };
+
+      expect(() =>
+        service.toSelection([{ column: "name", span }], index, catalog),
+      ).toThrow(/exactly one/u);
+      expect(() =>
+        service.toSelection([{ metric: "events", span }], index, catalog),
+      ).toThrow(/exactly one/u);
+    });
+
+    it("rejects more than 64 spans in one read", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+      const span = { first: "2026-12-06", last: "2026-12-06" };
+
+      expect(() =>
+        service.toSelection(
+          Array.from({ length: 64 }, () => ({ span })),
+          index,
+          catalog,
+        ),
+      ).not.toThrow();
+      expect(() =>
+        service.toSelection(
+          Array.from({ length: 65 }, () => ({ span })),
+          index,
+          catalog,
+        ),
+      ).toThrow(/at most 64 spans/u);
+    });
+
+    it("rejects a span whose first day is after its last day", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+
+      expect(() =>
+        service.toSelection(
+          [{ span: { first: "2026-12-12", last: "2026-12-06" } }],
+          index,
+          catalog,
+        ),
+      ).toThrow(/must not be after/u);
+    });
+
+    it("rejects a span day that is not a real YYYY-MM-DD date", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+
+      for (const bad of ["2026-02-30", "2026-12-6", "2026_12_06", "soon"]) {
+        expect(() =>
+          service.toSelection(
+            [{ span: { first: bad, last: "2026-12-12" } }],
+            index,
+            catalog,
+          ),
+        ).toThrow(/real YYYY-MM-DD date/u);
+        expect(() =>
+          service.toSelection(
+            [{ span: { first: "2026-12-06", last: bad } }],
+            index,
+            catalog,
+          ),
+        ).toThrow(/real YYYY-MM-DD date/u);
+      }
+    });
   });
 
   describe("toSort", () => {

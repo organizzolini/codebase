@@ -144,6 +144,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
 - **wing**:
 - **yod**:
+- **york**:
 - **zodiac**: The twelve constellations the ecliptic crosses, the default set of figures the night sky draws.
 
 <!-- coinagerie:end -->

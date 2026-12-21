@@ -8,6 +8,14 @@ export type EventFilterCombinator =
   | 'AND'
   | 'OR';
 
+/** An inclusive run of local days, first and last, as YYYY-MM-DD. */
+export type EventSpanInput = {
+  /** The first local day of the span, as YYYY-MM-DD. */
+  first: string;
+  /** The last local day of the span, as YYYY-MM-DD. */
+  last: string;
+};
+
 /** Either a filter rule (operator, optional field, values, negated) or a group (combinator, items, negated). */
 export type FilterItemInput = {
   /** Group combinator joining items with AND or OR. */
@@ -56,12 +64,14 @@ export type PaginationInput = {
   page?: number | null | undefined;
 };
 
-/** Selects exactly one event column, tag key, or catalog metric slug. */
+/** Selects exactly one event column, tag key, catalog metric slug, or day span. */
 export type SelectionItemInput = {
   /** Event column to select: name, start, end, or duration. */
   column?: string | null | undefined;
   /** Catalog metric slug to measure. */
   metric?: string | null | undefined;
+  /** Counts each group's events that run through the span, one value per span asked. */
+  span?: EventSpanInput | null | undefined;
   /** Selectable tag key without prefix. */
   tag?: string | null | undefined;
 };

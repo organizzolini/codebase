@@ -6,6 +6,7 @@ import {
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { DATE_PATTERN } from "../../../../../filtering/modules/event-filter-values/event-filter-values.constants";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { SortKey } from "../../../../events.entities";
@@ -20,6 +21,7 @@ import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { RESERVED_METRIC_SLUGS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
+import { MAXIMUM_SPANS } from "../../calendar-events.constants";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
@@ -35,6 +37,7 @@ import type {
 } from "../../../grouping/grouping.types";
 import type { SortLevel } from "../../../sorting/sorting.types";
 import type {
+  EventSpanInputEntity,
   FilterItemInputEntity,
   SelectionItemInputEntity,
   SortLevelInputEntity,
@@ -42,6 +45,7 @@ import type {
 import type {
   CalendarEventsInput,
   CalendarSortLevel,
+  DaySpan,
   ParsedCalendarEventsInput,
   ParsedCalendarSort,
   ParsedSelection,
@@ -90,23 +94,47 @@ export class CalendarEventsInputService {
   }
 
   /**
-   * Validates one SelectionItemInput and appends it to its matching bucket.
+   * Rejects a selection tag that is prefixed, or that the tag index does not know.
    */
-  private collectSelectionItem(
-    item: GraphQLData<SelectionItemInputEntity>,
-    buckets: { columns: string[]; metrics: string[]; tags: string[] },
-    index: TagIndex,
-  ): void {
-    const { column, metric, tag } = item;
-    const chosen = [column, tag, metric].filter(
-      (value): value is string => typeof value === "string",
+  private assertKnownTag(raw: string, index: TagIndex): void {
+    this.assertBareTagKey(raw);
+
+    if (!index.idByKey.has(raw)) {
+      throw new BadRequestException(`Unknown tag "${raw}".`);
+    }
+  }
+
+  /**
+   * Rejects a selection item that sets other than exactly one of its fields.
+   */
+  private assertOneField(fields: readonly unknown[]): void {
+    const chosen = fields.filter(
+      (value) => value !== null && value !== undefined,
     );
 
     if (chosen.length !== 1) {
       throw new BadRequestException(
-        "A selection item must set exactly one of column, tag, or metric.",
+        "A selection item must set exactly one of column, tag, metric, or span.",
       );
     }
+  }
+
+  /**
+   * Validates one SelectionItemInput and appends it to its matching bucket.
+   */
+  private collectSelectionItem(
+    item: GraphQLData<SelectionItemInputEntity>,
+    buckets: {
+      columns: string[];
+      metrics: string[];
+      spans: DaySpan[];
+      tags: string[];
+    },
+    index: TagIndex,
+  ): void {
+    const { column, metric, span, tag } = item;
+
+    this.assertOneField([column, metric, span, tag]);
 
     if (column !== null && column !== undefined) {
       buckets.columns.push(column);
@@ -120,14 +148,15 @@ export class CalendarEventsInputService {
       return;
     }
 
-    const rawTag = String(tag);
+    if (span !== null && span !== undefined) {
+      buckets.spans.push(this.toDaySpan(span));
 
-    this.assertBareTagKey(rawTag);
-
-    if (!index.idByKey.has(rawTag)) {
-      throw new BadRequestException(`Unknown tag "${rawTag}".`);
+      return;
     }
 
+    const rawTag = String(tag);
+
+    this.assertKnownTag(rawTag, index);
     buckets.tags.push(rawTag);
   }
 
@@ -198,6 +227,41 @@ export class CalendarEventsInputService {
       kind: "standard",
       level: standard ?? { direction: "asc", key: "order" },
     };
+  }
+
+  /**
+   * Reads one YYYY-MM-DD day that is a real calendar day, or rejects it.
+   */
+  private readDay(raw: string): string {
+    const instant = Date.parse(`${raw}T00:00:00Z`);
+
+    if (
+      !DATE_PATTERN.test(raw) ||
+      !Number.isFinite(instant) ||
+      new Date(instant).toISOString().slice(0, 10) !== raw
+    ) {
+      throw new BadRequestException(
+        `A span day must be a real YYYY-MM-DD date: "${raw}".`,
+      );
+    }
+
+    return raw;
+  }
+
+  /**
+   * Validates one span's first and last days, which must be real and in order.
+   */
+  private toDaySpan(span: GraphQLData<EventSpanInputEntity>): DaySpan {
+    const first = this.readDay(span.first);
+    const last = this.readDay(span.last);
+
+    if (first > last) {
+      throw new BadRequestException(
+        `A span's first day must not be after its last day: "${first}" > "${last}".`,
+      );
+    }
+
+    return { first, last };
   }
 
   /**
@@ -375,11 +439,18 @@ export class CalendarEventsInputService {
     const buckets = {
       columns: [] as string[],
       metrics: [] as string[],
+      spans: [] as DaySpan[],
       tags: [] as string[],
     };
 
     for (const item of selection ?? []) {
       this.collectSelectionItem(item, buckets, index);
+    }
+
+    if (buckets.spans.length > MAXIMUM_SPANS) {
+      throw new BadRequestException(
+        `A read may ask for at most ${String(MAXIMUM_SPANS)} spans.`,
+      );
     }
 
     const columns = [...new Set(buckets.columns)];
@@ -396,7 +467,13 @@ export class CalendarEventsInputService {
         ? this.measuresService.resolveMetrics(catalog, buckets.metrics)
         : [];
 
-    return { columns, eventSelection, metrics, tags };
+    return {
+      columns,
+      eventSelection,
+      metrics,
+      spans: buckets.spans,
+      tags,
+    };
   }
 
   /**

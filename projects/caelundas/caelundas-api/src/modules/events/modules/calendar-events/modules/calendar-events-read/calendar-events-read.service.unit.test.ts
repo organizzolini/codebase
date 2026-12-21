@@ -659,4 +659,52 @@ describe(CalendarEventsReadService, () => {
     );
     expect(findEvents).not.toHaveBeenCalled();
   });
+
+  it("does not answer a query that asks for spans from the dataset summary", async () => {
+    expect.hasAssertions();
+
+    const summarizeDataset = vi
+      .fn<() => Promise<null>>()
+      .mockResolvedValue(null);
+    const findEvents = vi
+      .fn<() => Promise<EventRecord[]>>()
+      .mockResolvedValue([]);
+    const baseProviders = await createProviders();
+    const providers = baseProviders.map((provider) =>
+      typeof provider === "object" &&
+      "provide" in provider &&
+      provider.provide === EventsService
+        ? {
+            provide: EventsService,
+            useValue: {
+              describeDataset: vi
+                .fn<() => Promise<null>>()
+                .mockResolvedValue(null),
+              findEvents,
+              orderEvents: vi.fn<() => EventRecord[]>().mockReturnValue([]),
+              rankFacets: vi.fn<() => never[]>().mockReturnValue([]),
+              summarizeDataset,
+            },
+          }
+        : provider,
+    );
+    const { instance: service } = await buildTestingModule(
+      CalendarEventsReadService,
+      { providers },
+    );
+
+    const answer = await service.read({
+      pagination: { limit: 1, page: 1 },
+      selection: [
+        { metric: "events" },
+        { span: { first: "2026-12-06", last: "2026-12-12" } },
+      ],
+    });
+
+    expect(summarizeDataset).not.toHaveBeenCalled();
+    expect(findEvents).toHaveBeenCalledTimes(1);
+    expect(answer.values).toStrictEqual([
+      { metric: "events", previous: null, value: 0 },
+    ]);
+  });
 });

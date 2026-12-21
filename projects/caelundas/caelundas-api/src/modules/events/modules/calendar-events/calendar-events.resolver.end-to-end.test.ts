@@ -896,5 +896,141 @@ describe(
         }
       }
     });
+
+    it("returns span counts on a top-level group and on its open subgroup call, with no events", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+      const dateRule = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-12-06", "2026-12-12"],
+      };
+      const spans = [
+        { span: { first: "2026-12-06", last: "2026-12-12" } },
+        { span: { first: "2026-12-08", last: "2026-12-10" } },
+      ];
+      const weekValue = "span:2026-12-06:2026-12-12";
+      const nightsValue = "span:2026-12-08:2026-12-10";
+
+      try {
+        for (const seed of [
+          {
+            end: "2026-12-12T14:00:00.000Z",
+            name: "Span Ferry",
+            start: "2026-12-06T14:00:00.000Z",
+          },
+          {
+            end: "2026-12-10T11:00:00.000Z",
+            name: "Night Shift",
+            start: "2026-12-08T23:00:00.000Z",
+          },
+          {
+            end: "2026-12-10T05:00:00.000Z",
+            name: "Midnight Close",
+            start: "2026-12-08T23:00:00.000Z",
+          },
+        ]) {
+          inserted.push(
+            await insertCalendarEvent(application.database, {
+              ...seed,
+              tags: [bodyPlanetMars],
+              timezone: "America/New_York",
+            }),
+          );
+        }
+        await refreshTagViews(application.database);
+
+        const top = await read({
+          filtering: [dateRule],
+          grouping: [["body_planet"]],
+          selection: [{ metric: "events" }, ...spans],
+        });
+
+        expect(top.eventPage).toBeNull();
+        expect(
+          top.groupPage?.nodes.find((node) => node.key === "body_planet_mars")
+            ?.values,
+        ).toStrictEqual([
+          { metric: "events", previous: null, value: 3 },
+          { metric: weekValue, previous: null, value: 1 },
+          { metric: nightsValue, previous: null, value: 2 },
+        ]);
+
+        const open = await read({
+          filtering: [
+            dateRule,
+            { operator: "HAS_ANY_OF", values: ["body_planet_mars"] },
+          ],
+          grouping: [["during_day"]],
+          selection: spans,
+        });
+
+        expect(open.eventPage).toBeNull();
+        expect(
+          open.groupPage?.nodes.find(
+            (node) => node.key === "during_day_2026_12_08",
+          )?.values,
+        ).toStrictEqual([
+          { metric: weekValue, previous: null, value: 1 },
+          { metric: nightsValue, previous: null, value: 2 },
+        ]);
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
+
+    it("leaves the event columns of an ungrouped read unchanged when only spans are selected", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+
+      try {
+        inserted.push(
+          await insertCalendarEvent(application.database, {
+            end: "2026-12-12T14:00:00.000Z",
+            name: "Span Ferry",
+            start: "2026-12-06T14:00:00.000Z",
+            tags: [bodyPlanetMars],
+            timezone: "America/New_York",
+          }),
+        );
+        await refreshTagViews(application.database);
+
+        const answer = await read({
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-12-06", "2026-12-12"],
+            },
+          ],
+          pagination: { limit: 1, page: 1 },
+          selection: [{ span: { first: "2026-12-06", last: "2026-12-12" } }],
+        });
+
+        expect(answer.groupPage).toBeNull();
+        expect(answer.values).toStrictEqual([]);
+        expect(answer.eventPage?.totalCount).toBe(1);
+        expect(
+          answer.eventPage?.nodes.map((event) => event.name),
+        ).toStrictEqual(["Span Ferry"]);
+        expect(
+          answer.eventPage?.nodes[0]?.tags.map((tag) => tag.name),
+        ).toStrictEqual(["Mars"]);
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
   },
 );

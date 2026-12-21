@@ -18,6 +18,12 @@ export const COLUMN_METRIC_PREFIX = "column:";
 /** Prefix for tag distinct-value metrics on groups. */
 export const TAG_METRIC_PREFIX = "tag:";
 
+/** Prefix for event-run-through counts on groups, followed by first:last days. */
+export const SPAN_METRIC_PREFIX = "span:";
+
+/** Most day spans one calendarEvents read may ask for. */
+export const MAXIMUM_SPANS = 64;
+
 /** GraphQL description for the filtering argument. */
 export const CALENDAR_EVENTS_FILTERING_DESCRIPTION =
   "Top-level filter rules and nested groups, joined with AND.";

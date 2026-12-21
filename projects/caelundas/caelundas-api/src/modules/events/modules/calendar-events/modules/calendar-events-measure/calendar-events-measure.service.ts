@@ -14,6 +14,7 @@ import { SortingService } from "../../../sorting/sorting.service";
 import {
   COLUMN_METRIC_PREFIX,
   DEFAULT_TIMEZONE,
+  SPAN_METRIC_PREFIX,
   TAG_METRIC_PREFIX,
 } from "../../calendar-events.constants";
 
@@ -28,6 +29,7 @@ import type { GroupNode } from "../../../grouping/grouping.types";
 import type { TagRanks } from "../../../sorting/sorting.types";
 import type {
   CalendarSortLevel,
+  DaySpan,
   MeasureEventsContext,
   MeasureGroupContext,
   OrderGroupsContext,
@@ -211,6 +213,26 @@ export class CalendarEventsMeasureService {
   }
 
   /**
+   * Labels each span's event count as a group value keyed by its first and last day.
+   */
+  private countSpanValues(
+    node: GroupNode,
+    spans: readonly DaySpan[],
+  ): GraphQLData<MetricValueEntity>[] {
+    if (spans.length === 0) {
+      return [];
+    }
+
+    const counts = this.countSpans(node, spans);
+
+    return spans.map((span, index) => ({
+      metric: `${SPAN_METRIC_PREFIX}${span.first}:${span.last}`,
+      previous: null,
+      value: counts[index] ?? 0,
+    }));
+  }
+
+  /**
    * Counts distinct sub-paths beneath any path of a tag among a group's events.
    */
   private countTag(node: GroupNode, tag: string, index: TagIndex): number {
@@ -235,6 +257,16 @@ export class CalendarEventsMeasureService {
     }
 
     return distinct.size;
+  }
+
+  /**
+   * How many of the given event day ranges run through a span.
+   */
+  private countThrough(days: readonly DaySpan[], span: DaySpan): number {
+    return days.filter(
+      (eventDays) =>
+        eventDays.first <= span.first && eventDays.last >= span.last,
+    ).length;
   }
 
   /**
@@ -338,6 +370,27 @@ export class CalendarEventsMeasureService {
   }
 
   /**
+   * The local days an event starts on and ends its last moment on, in its own zone.
+   */
+  private readEventDays(event: EventRecord): DaySpan {
+    const start = event.start.getTime();
+    const end = event.end.getTime();
+    const last = end > start ? end - 1 : end;
+
+    return {
+      first: this.zonedDaysService.readLocalDay(start, event.timezone),
+      last: this.zonedDaysService.readLocalDay(last, event.timezone),
+    };
+  }
+
+  /**
+   * The local days of every event in a group, read once for all spans.
+   */
+  private readNodeDays(node: GroupNode): DaySpan[] {
+    return node.events.map((event) => this.readEventDays(event));
+  }
+
+  /**
    * Converts a local date range to an epoch-millisecond span.
    */
   private toSpan(dates: DateRange, timezone: string): MeasuredSpan {
@@ -351,6 +404,19 @@ export class CalendarEventsMeasureService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Counts a group's events running through each span, one value per span in the order asked.
+   */
+  public countSpans(node: GroupNode, spans: readonly DaySpan[]): number[] {
+    if (spans.length === 0) {
+      return [];
+    }
+
+    const days = this.readNodeDays(node);
+
+    return spans.map((span) => this.countThrough(days, span));
+  }
 
   /**
    * Evaluates selected catalog metrics over the whole filtered event set.
@@ -380,6 +446,7 @@ export class CalendarEventsMeasureService {
         { columns: context.columns, tags: context.tags },
         { index: context.index, timezone: context.timezone },
       ),
+      ...this.countSpanValues(node, context.spans),
     ];
   }
 
