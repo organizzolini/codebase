@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.6.1](https://github.com/organizzolini/codebase/compare/v7.6.0...v7.6.1) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 avoid loading all events in memory when counting tag facets ([#3411](https://github.com/organizzolini/codebase/issues/3411)) ([f820262](https://github.com/organizzolini/codebase/commit/f820262d028d1873cd0d436fb10054e0ba87ef57)), closes [#3410](https://github.com/organizzolini/codebase/issues/3410) [#3362](https://github.com/organizzolini/codebase/issues/3362)
+
 ## [7.6.0](https://github.com/organizzolini/codebase/compare/v7.5.1...v7.6.0) (2026-12-21)
 
 ### ✨ Features

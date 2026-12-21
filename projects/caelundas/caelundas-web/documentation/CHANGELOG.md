@@ -1,3 +1,9 @@
+## 0.0.58 (2026-12-21)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 avoid loading all events in memory when counting tag facets ([#3411](https://github.com/organizzolini/codebase/pull/3411), [#3410](https://github.com/organizzolini/codebase/issues/3410))
+
 ## 0.0.57 (2026-12-21)
 
 ### 🚀 Features
