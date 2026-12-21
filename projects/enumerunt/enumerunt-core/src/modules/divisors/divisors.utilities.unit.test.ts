@@ -89,6 +89,22 @@ describe("divisors utilities", () => {
       );
     });
 
+    it("maps the single prime 2 to 60 for 2^60, past the safe range", () => {
+      expect(factorize(1_152_921_504_606_846_976n)).toStrictEqual(
+        new Map([[2n, 60]]),
+      );
+    });
+
+    it("maps 2^6 * 5^6 * 10000000019 past the safe range, keeping the prime left over after trial division", () => {
+      expect(factorize(10_000_000_019_000_000n)).toStrictEqual(
+        new Map([
+          [2n, 6],
+          [5n, 6],
+          [10_000_000_019n, 1],
+        ]),
+      );
+    });
+
     it("rejects values below 1", () => {
       expect(() => factorize(0n)).toThrow(RangeError);
       expect(() => factorize(-4n)).toThrow(RangeError);
@@ -126,6 +142,11 @@ describe("divisors utilities", () => {
       expect(divisorSum(12n, "unitary")).toBe(20n);
     });
 
+    it("sums the ordinary divisors of 2^6 * 5^6 * 10000000019 past the safe range", () => {
+      // sigma = sigma(2^6) * sigma(5^6) * (p + 1) = 127 * 19531 * 10000000020.
+      expect(divisorSum(10_000_000_019_000_000n)).toBe(24_804_370_049_608_740n);
+    });
+
     it("rejects values below 1", () => {
       expect(() => divisorSum(0n)).toThrow(RangeError);
     });
@@ -134,6 +155,10 @@ describe("divisors utilities", () => {
   describe(divisorCount, () => {
     it("counts the ordinary divisors of 12", () => {
       expect(divisorCount(12n)).toBe(6n);
+    });
+
+    it("counts the divisors of 2^6 * 5^6 * 10000000019 as 7 * 7 * 2 past the safe range", () => {
+      expect(divisorCount(10_000_000_019_000_000n)).toBe(98n);
     });
 
     it("rejects values below 1", () => {

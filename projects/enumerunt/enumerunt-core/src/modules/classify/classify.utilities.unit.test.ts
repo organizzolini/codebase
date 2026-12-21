@@ -126,7 +126,23 @@ describe(classify, () => {
     });
   });
 
+  describe(createRangeContext, () => {
+    it("rejects a maximum below 1", () => {
+      expect(() => createRangeContext(0)).toThrow(RangeError);
+    });
+
+    it("rejects a maximum that is not an integer", () => {
+      expect(() => createRangeContext(1.5)).toThrow(RangeError);
+    });
+  });
+
   describe("input range", () => {
+    it("throws a RangeError rather than read past a sigma table shorter than max", () => {
+      const truncated = { ...context, sigma: new Float64Array(3) };
+
+      expect(() => classify(5n, truncated)).toThrow(RangeError);
+    });
+
     it("throws a RangeError for n above the context's max", () => {
       expect(() => classify(BigInt(MAX + 1), context)).toThrow(RangeError);
     });

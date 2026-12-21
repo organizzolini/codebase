@@ -64,6 +64,19 @@ describe(friendliness, () => {
   );
 
   it(
+    "throws a RangeError rather than read past a sigma table shorter than max",
+    () => {
+      const truncated = {
+        ...createRangeContext(10),
+        sigma: new Float64Array(3),
+      };
+
+      expect(() => computeFriendliness(5n, truncated)).toThrow(RangeError);
+    },
+    TIMEOUT,
+  );
+
+  it(
     "answers repeated calls on one context alike",
     () => {
       const first = [6n, 10n, 28n].map((n) => friendliness(n, range));
