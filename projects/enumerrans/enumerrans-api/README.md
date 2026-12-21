@@ -9,7 +9,7 @@ client. It never writes the numbers.
 
 Fill the database first with `nx run enumerrans-cli:start --args="ingest --max 1000"`. Then
 start the API, which starts the local Postgres, creates `configuration/.env` from the
-defaults, migrates the schema, and serves on port 9434:
+defaults, migrates the schema, and serves on port 1607:
 
 ```bash
 nx run enumerrans-api:start
@@ -35,9 +35,9 @@ and an unknown slug with `NOT_FOUND`.
 
 | Variable                        | Default                                                                               |
 | ------------------------------- | ------------------------------------------------------------------------------------- |
-| `ENUMERRANS_API_PORT`           | `3000`; the local `.env.default` sets 9434                                            |
+| `ENUMERRANS_API_PORT`           | `3000`; the local `.env.default` sets 1607                                            |
 | `ENUMERRANS_API_LIGHTSHIP_PORT` | `9000`; the local file sets 9001                                                      |
-| `ENUMERRANS_API_CORS_ORIGINS`   | Empty, which allows no browser origin; the local file allows the web app on port 3228 |
+| `ENUMERRANS_API_CORS_ORIGINS`   | Empty, which allows no browser origin; the local file allows the web app on port 4401 |
 | `ENUMERRANS_POSTGRES_*`         | The local Docker Postgres, as `.env.default` lists                                    |
 
 The file lists each port twice, a generator default and then the local override, and the

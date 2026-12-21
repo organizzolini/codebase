@@ -2,7 +2,7 @@
 
 ## Commands
 
-- `nx run enumerrans-web:start` serves the app on port 3228 against `VITE_ENUMERRANS_API_URL`.
+- `nx run enumerrans-web:start` serves the app on port 4401 against `VITE_ENUMERRANS_API_URL`.
 - `nx run enumerrans-web:codegen` regenerates `src/graphql/generated/` from `enumerrans-api/src/schema.gql`.
 - `nx run enumerrans-web:vitest` runs the tests.
 

@@ -16,7 +16,7 @@
   "targets": {
     "await-health": {
       "options": {
-        "url": "http://localhost:${ENUMERRANS_API_PORT:-9434}/graphql"
+        "url": "http://localhost:${ENUMERRANS_API_PORT:-1607}/graphql"
       }
     },
     "bundle": {
@@ -89,7 +89,7 @@
     },
     "stop": {
       "options": {
-        "port": "${ENUMERRANS_API_PORT:-9434}"
+        "port": "${ENUMERRANS_API_PORT:-1607}"
       }
     },
     "test-code": {},

@@ -40,7 +40,7 @@ const filterNodeSchema: z.ZodType<QueryFilterNode> = z.lazy(() =>
 export const COUNT_SORT = "count";
 
 /** The API's default GraphQL URL, when the build variable is unset. */
-export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:9434/graphql";
+export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 
 /** The layout a link names none for. */
 export const DEFAULT_LAYOUT = "list";

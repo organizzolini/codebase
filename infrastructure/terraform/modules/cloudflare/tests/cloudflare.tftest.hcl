@@ -11,9 +11,9 @@ override_resource {
 }
 
 variables {
-  account_id         = "0123456789abcdef0123456789abcdef"
-  zone_id            = "fedcba9876543210fedcba9876543210"
-  hostname           = "caelundas.organizzolini.net"
+  account_id          = "0123456789abcdef0123456789abcdef"
+  zone_id             = "fedcba9876543210fedcba9876543210"
+  hostname            = "caelundas.organizzolini.net"
   enumerrans_hostname = "enumerrans.organizzolini.net"
 }
 

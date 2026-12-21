@@ -2,7 +2,7 @@
 
 ## Commands
 
-- `nx run enumerrans-api:start` serves the API on port 9434, after `enumerrans-db:start`.
+- `nx run enumerrans-api:start` serves the API on port 1607, after `enumerrans-db:start`.
 - `nx run enumerrans-api:graphql-schema:write` regenerates `src/schema.gql`.
 - `nx run enumerrans-api:vitest` runs the unit and end-to-end tests.
 

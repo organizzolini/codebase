@@ -39,10 +39,10 @@ export default defineConfig({
   // it binds and the one it reports identical in a container, where `localhost` can differ.
   preview: {
     host: "127.0.0.1",
-    port: 3228,
+    port: 4401,
   },
   root: path.dirname(import.meta.dirname),
   server: {
-    port: 3228,
+    port: 4401,
   },
 });
