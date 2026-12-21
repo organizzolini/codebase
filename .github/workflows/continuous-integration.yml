@@ -103,7 +103,7 @@ jobs:
           - target: test-code
             name: Test Codebase
             emoji: 🧑‍🔬
-            exclude: projects/affirmancy/**,projects/caelundas/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
+            exclude: projects/affirmancy/**,projects/caelundas/**,projects/enumerunt/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
             shard: codebase
           - target: test-code
             name: Test Common
@@ -127,6 +127,11 @@ jobs:
             # run in 5 to 8 minutes, so the default 12 cancels it on any
             # change that invalidates the cache. 24 leaves room.
             timeout-minutes: 24
+          - target: test-code
+            name: Test Enumerunt
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/enumerunt/**"
+            shard: enumerunt
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬

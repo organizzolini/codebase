@@ -1,0 +1,25 @@
+# Builds the enumerunt-api image: `docker compose build` builds it, `build --push` pushes it (the project's `docker` target runs both).
+# IMAGE_TAG (default local) tags it. IMAGE_CA_BUNDLE is an optional PEM file for a TLS-inspecting proxy; unset, the secret is empty.
+name: enumerunt-api
+
+secrets:
+  ca-bundle:
+    file: ${IMAGE_CA_BUNDLE:-../../../../infrastructure/docker/application/no-ca-bundle.pem}
+
+services:
+  enumerunt-api:
+    image: ghcr.io/organizzolini/enumerunt-api:${IMAGE_TAG:-local}
+    build:
+      context: ../../../..
+      dockerfile: infrastructure/docker/application/api.Dockerfile
+      platforms: [linux/amd64]
+      # No BuildKit provenance: it adds two untagged versions to each tag in GHCR. The release attests the image through GitHub.
+      provenance: false
+      labels:
+        org.opencontainers.image.revision: ${GITHUB_SHA:-local}
+        org.opencontainers.image.source: https://github.com/organizzolini/codebase
+      secrets: [ca-bundle]
+      args:
+        PROJECT: enumerunt-api
+        DIRECTORY: projects/enumerunt/enumerunt-api
+        ENTRY: enumerunt-api.js

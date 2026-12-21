@@ -24,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **numerator**:
 - **oei**:
 - **prime**:
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **roaringbitmap**:
 - **transactional**:
 - **unitary**:

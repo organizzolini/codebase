@@ -9,5 +9,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **oei**:
 - **parity**:
 - **partner**:
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 
 <!-- coinagerie:end -->

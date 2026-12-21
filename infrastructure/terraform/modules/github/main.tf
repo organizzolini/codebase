@@ -169,6 +169,7 @@ locals {
     "🧑‍🔬 Test Caelundas",
     "🧑‍🔬 Test Codebase",
     "🧑‍🔬 Test Common",
+    "🧑‍🔬 Test Enumerunt",
     "🧑‍🔬 Test IC Suite",
     "🧑‍🔬 Test Lexico",
     "🧑‍🔬 Test Meanderaw",

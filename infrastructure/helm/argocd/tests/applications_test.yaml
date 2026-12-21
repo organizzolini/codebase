@@ -9,7 +9,7 @@ tests:
     template: templates/applications.yaml
     asserts:
       - hasDocuments:
-          count: 7
+          count: 9
       - equal:
           path: metadata.annotations["argocd.argoproj.io/sync-wave"]
           value: "0"
@@ -38,6 +38,14 @@ tests:
           path: metadata.annotations["argocd.argoproj.io/sync-wave"]
           value: "5"
         documentIndex: 6
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 7
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 8
 
   - it: pins every upstream chart to an exact version
     template: templates/applications.yaml
@@ -114,6 +122,22 @@ tests:
           path: spec.syncPolicy.automated.selfHeal
           value: true
         documentIndex: 6
+      - equal:
+          path: spec.syncPolicy.automated.prune
+          value: true
+        documentIndex: 7
+      - equal:
+          path: spec.syncPolicy.automated.selfHeal
+          value: true
+        documentIndex: 7
+      - equal:
+          path: spec.syncPolicy.automated.prune
+          value: true
+        documentIndex: 8
+      - equal:
+          path: spec.syncPolicy.automated.selfHeal
+          value: true
+        documentIndex: 8
 
   - it: skips dry run for resources whose CRDs are still installing
     template: templates/applications.yaml
@@ -146,6 +170,14 @@ tests:
           path: spec.syncPolicy.syncOptions
           content: SkipDryRunOnMissingResource=true
         documentIndex: 6
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 7
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 8
 
   - it: caelundas apps use kubernetes-deployment with the values their project owns
     template: templates/applications.yaml
@@ -162,6 +194,26 @@ tests:
           path: spec.sources[1].ref
           value: values
         documentIndex: 5
+
+  - it: enumerunt apps use kubernetes-deployment with the values their project owns
+    template: templates/applications.yaml
+    asserts:
+      - equal:
+          path: spec.sources[0].path
+          value: infrastructure/helm/kubernetes-deployment
+        documentIndex: 7
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/enumerunt/enumerunt-api/infrastructure/helm-values.yaml
+        documentIndex: 7
+      - equal:
+          path: spec.sources[0].path
+          value: infrastructure/helm/kubernetes-deployment
+        documentIndex: 8
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/enumerunt/enumerunt-web/infrastructure/helm-values.yaml
+        documentIndex: 8
 
   - it: defines the low batch priority
     template: templates/priority-class.yaml

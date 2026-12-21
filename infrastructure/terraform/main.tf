@@ -122,9 +122,10 @@ import {
 module "cloudflare" {
   source = "./modules/cloudflare"
 
-  account_id = var.cloudflare_account_id
-  zone_id    = var.cloudflare_zone_id
-  hostname   = var.hostname
+  account_id         = var.cloudflare_account_id
+  zone_id            = var.cloudflare_zone_id
+  hostname           = var.hostname
+  enumerunt_hostname = var.enumerunt_hostname
 }
 
 # 🤖 OpenRouter

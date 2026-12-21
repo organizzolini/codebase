@@ -3,6 +3,7 @@
   "projectType": "application",
   "sourceRoot": "projects/enumerunt/enumerunt-web/src",
   "tags": [
+    "container:image",
     "domain:enumerunt",
     "framework:react",
     "framework:tanstack-start",
@@ -50,6 +51,7 @@
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "format-code": {},
     "guard-code": {},

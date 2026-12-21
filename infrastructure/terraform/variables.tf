@@ -68,6 +68,12 @@ variable "hostname" {
   default     = "caelundas.organizzolini.net"
 }
 
+variable "enumerunt_hostname" {
+  description = "Public host the tunnel serves Enumerunt on."
+  type        = string
+  default     = "enumerunt.organizzolini.net"
+}
+
 variable "owner" {
   description = "Account or organization that owns the repository."
   type        = string

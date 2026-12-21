@@ -15,6 +15,12 @@ export default defineConfig({
         generatedRouteTree: "routeTree.gen.ts",
         routeFileIgnorePattern: String.raw`\.test\.`,
       },
+      spa: {
+        enabled: true,
+        prerender: {
+          outputPath: "/index.html",
+        },
+      },
     }),
     // The React plugin must come after the TanStack Start plugin.
     react(),
@@ -28,6 +34,12 @@ export default defineConfig({
       ),
     },
     tsconfigPaths: true,
+  },
+  // The build's prerender fetches the page from this server. An IPv4 literal keeps the address
+  // it binds and the one it reports identical in a container, where `localhost` can differ.
+  preview: {
+    host: "127.0.0.1",
+    port: 3228,
   },
   root: path.dirname(import.meta.dirname),
   server: {

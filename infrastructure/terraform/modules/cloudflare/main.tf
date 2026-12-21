@@ -52,6 +52,15 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "organizzolini" {
         service  = "http://caelundas-web.caelundas.svc.cluster.local:80"
       },
       {
+        hostname = var.enumerunt_hostname
+        path     = "^/graphql"
+        service  = "http://enumerunt-api.enumerunt.svc.cluster.local:80"
+      },
+      {
+        hostname = var.enumerunt_hostname
+        service  = "http://enumerunt-web.enumerunt.svc.cluster.local:80"
+      },
+      {
         service = "http_status:404"
       },
     ]
@@ -61,6 +70,15 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "organizzolini" {
 resource "cloudflare_dns_record" "organizzolini_caelundas" {
   zone_id = var.zone_id
   name    = "caelundas"
+  type    = "CNAME"
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.organizzolini.id}.cfargotunnel.com"
+  proxied = true
+  ttl     = 1
+}
+
+resource "cloudflare_dns_record" "organizzolini_enumerunt" {
+  zone_id = var.zone_id
+  name    = "enumerunt"
   type    = "CNAME"
   content = "${cloudflare_zero_trust_tunnel_cloudflared.organizzolini.id}.cfargotunnel.com"
   proxied = true
