@@ -5,7 +5,7 @@ import { DEFAULT_SEQUENCE_CAPS, GROUPS, TAGS } from "@codebase/enumerunt-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { NumbersIngestService } from "../numbers/numbers-ingest.service";
+import { NumbersIngestService } from "../numbers-ingest/numbers-ingest.service";
 
 import { FiltersIngestService } from "./filters-ingest.service";
 

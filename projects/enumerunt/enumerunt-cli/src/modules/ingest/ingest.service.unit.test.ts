@@ -7,9 +7,9 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { IngestService } from "./ingest.service";
-import { CatalogIngestService } from "./modules/catalog/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters/filters-ingest.service";
-import { NumbersIngestService } from "./modules/numbers/numbers-ingest.service";
+import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
+import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
+import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";

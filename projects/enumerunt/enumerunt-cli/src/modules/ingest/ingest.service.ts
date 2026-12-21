@@ -5,9 +5,9 @@ import { DataSource } from "typeorm";
 import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerunt-core";
 import { LoggerService } from "@codebase/observability";
 
-import { CatalogIngestService } from "./modules/catalog/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters/filters-ingest.service";
-import { NumbersIngestService } from "./modules/numbers/numbers-ingest.service";
+import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
+import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
+import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 
 import type { SequenceCaps } from "@codebase/enumerunt-core";
 

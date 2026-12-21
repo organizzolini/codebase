@@ -5,21 +5,21 @@ import { LoggerModule } from "@codebase/observability";
 
 import { IngestCommand } from "./ingest.command";
 import { IngestService } from "./ingest.service";
-import { CatalogIngestService } from "./modules/catalog/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters/filters-ingest.service";
-import { NumbersIngestService } from "./modules/numbers/numbers-ingest.service";
+import { CatalogIngestModule } from "./modules/catalog-ingest/catalog-ingest.module";
+import { FiltersIngestModule } from "./modules/filters-ingest/filters-ingest.module";
+import { NumbersIngestModule } from "./modules/numbers-ingest/numbers-ingest.module";
 
 /** Registers the `ingest` command and the services that fill enumerunt-db. */
 @Module({
   controllers: [],
   exports: [IngestCommand, IngestService],
-  imports: [EnumeruntDatabaseModule, LoggerModule],
-  providers: [
-    CatalogIngestService,
-    FiltersIngestService,
-    IngestCommand,
-    IngestService,
-    NumbersIngestService,
+  imports: [
+    CatalogIngestModule,
+    EnumeruntDatabaseModule,
+    FiltersIngestModule,
+    LoggerModule,
+    NumbersIngestModule,
   ],
+  providers: [IngestCommand, IngestService],
 })
 export class IngestModule {}

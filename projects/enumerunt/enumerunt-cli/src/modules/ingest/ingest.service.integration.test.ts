@@ -22,9 +22,9 @@ import {
 
 import { IngestService } from "./ingest.service";
 import { membersBeneath, membersByTagOf, numberRows } from "./ingest.utilities";
-import { CatalogIngestService } from "./modules/catalog/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters/filters-ingest.service";
-import { NumbersIngestService } from "./modules/numbers/numbers-ingest.service";
+import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
+import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
+import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
