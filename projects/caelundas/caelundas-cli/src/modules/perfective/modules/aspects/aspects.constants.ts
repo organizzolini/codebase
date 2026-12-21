@@ -1,5 +1,6 @@
 // 🔐 Private Constants
 
+import { minorPlanets } from "../../../ephemeris/ephemeris.constants";
 import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 
 import {
@@ -99,11 +100,22 @@ export const CLIPPED_NEIGHBOR_OFFSETS_DEGREES = [
 /** Bodies slow enough to probe a day at a time. */
 export const SLOW_ASPECT_BODIES: readonly Body[] = [
   "chiron",
+  "eris",
+  "gonggong",
+  "haumea",
+  "ixion",
   "jupiter",
+  "makemake",
   "neptune",
+  "nessus",
   "north lunar node",
+  "orcus",
+  "pholus",
   "pluto",
+  "quaoar",
   "saturn",
+  "sedna",
+  "typhon",
   "uranus",
 ];
 
@@ -148,6 +160,7 @@ export const aspectBodies = [
   "pallas",
   "juno",
   "vesta",
+  ...minorPlanets,
   "north lunar node",
   "lunar apogee",
 ] as const;

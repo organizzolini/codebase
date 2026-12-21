@@ -490,7 +490,9 @@ describe(MajorAspectsService, () => {
         minute,
       });
 
-      expect(active).toHaveLength(153);
+      const pairs =
+        (majorAspectBodies.length * (majorAspectBodies.length - 1)) / 2;
+      expect(active).toHaveLength(pairs);
       expect(active).toContainEqual({
         aspect: "square",
         bodies: ["sun", "mercury"],

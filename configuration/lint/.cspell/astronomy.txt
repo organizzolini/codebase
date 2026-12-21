@@ -11,6 +11,7 @@ arcminutes
 arcsec
 arcsecond
 arcseconds
+Astraea
 astrology
 Astrom
 astrometric
@@ -54,10 +55,13 @@ Espenak
 Frohn
 geopos
 Gomeisa
+Gonggong
+Haumea
 hexadecan
 hexadecans
 Hipparcos
 hygdata
+Hygiea
 illum
 imbolc
 imum
@@ -69,6 +73,7 @@ litha
 Lons
 lughnasadh
 mabon
+Makemake
 Matar
 meeus
 mercurian
@@ -89,7 +94,9 @@ perifocus
 Phact
 pheno
 Pherkad
+Pholus
 Piscis
+plutino
 prograde
 quincunx
 Sadalmelik
@@ -112,6 +119,7 @@ stellium
 stelliums
 sweph
 SWIEPH
+Tongva
 topo
 topocentric
 TOPOCTR

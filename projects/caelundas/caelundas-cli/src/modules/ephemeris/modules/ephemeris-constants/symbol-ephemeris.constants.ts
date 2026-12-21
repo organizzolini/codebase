@@ -43,11 +43,25 @@ export const symbolByPlanet = {
 
 /** Maps each asteroid to its Unicode symbol. */
 export const symbolByAsteroid = {
+  astraea: "⯙",
   ceres: "⚳",
   chiron: "⚷",
+  eris: "⯰",
+  gonggong: "🝽",
+  haumea: "🝻",
+  hebe: "⬡",
+  hygiea: "⯚",
+  ixion: "⬢",
   juno: "⚵",
   lilith: "⚸",
+  makemake: "🝼",
+  nessus: "⯜",
+  orcus: "🝿",
   pallas: "⚴",
+  pholus: "⯛",
+  quaoar: "🝾",
+  sedna: "⯲",
+  typhon: "⬟",
   vesta: "⚶",
 } as const;
 

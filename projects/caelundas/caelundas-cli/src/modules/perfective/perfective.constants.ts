@@ -1,5 +1,7 @@
 // 🔐 Private Constants
 
+import { minorPlanets } from "../ephemeris/ephemeris.constants";
+
 import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
 
 // 🔑 Public Constants
@@ -58,6 +60,7 @@ export const retrogradeBodies = [
   "pallas",
   "juno",
   "vesta",
+  ...minorPlanets,
 ] as const;
 
 /** Bodies tracked for sign and decan ingress events. */
@@ -78,6 +81,7 @@ export const ingressBodies = [
   "pallas",
   "juno",
   "vesta",
+  ...minorPlanets,
   "north lunar node",
   "lunar apogee",
 ] as const;

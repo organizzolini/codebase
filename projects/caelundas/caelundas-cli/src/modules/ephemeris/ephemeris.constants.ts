@@ -109,13 +109,45 @@ export const swissEphemerisConstantByPlanet: Record<Planet, number> = {
   venus: constants.SE_VENUS,
 };
 
+/** The fourteen minor planets beyond the original six asteroids: Main Belt, Centaur and Trans-Neptunian. */
+export const minorPlanets: readonly Asteroid[] = [
+  "astraea",
+  "eris",
+  "gonggong",
+  "haumea",
+  "hebe",
+  "hygiea",
+  "ixion",
+  "makemake",
+  "nessus",
+  "orcus",
+  "pholus",
+  "quaoar",
+  "sedna",
+  "typhon",
+];
+
 /** Maps each asteroid name to its Swiss Ephemeris integer body identifier. */
 export const swissEphemerisConstantByAsteroid: Record<Asteroid, number> = {
+  astraea: constants.SE_AST_OFFSET + 5,
   ceres: constants.SE_CERES,
   chiron: constants.SE_CHIRON,
+  eris: constants.SE_AST_OFFSET + 136_199,
+  gonggong: constants.SE_AST_OFFSET + 225_088,
+  haumea: constants.SE_AST_OFFSET + 136_108,
+  hebe: constants.SE_AST_OFFSET + 6,
+  hygiea: constants.SE_AST_OFFSET + 10,
+  ixion: constants.SE_AST_OFFSET + 28_978,
   juno: constants.SE_JUNO,
   lilith: constants.SE_MEAN_APOG,
+  makemake: constants.SE_AST_OFFSET + 136_472,
+  nessus: constants.SE_AST_OFFSET + 7066,
+  orcus: constants.SE_AST_OFFSET + 90_482,
   pallas: constants.SE_PALLAS,
+  pholus: constants.SE_PHOLUS,
+  quaoar: constants.SE_AST_OFFSET + 50_000,
+  sedna: constants.SE_AST_OFFSET + 90_377,
+  typhon: constants.SE_AST_OFFSET + 42_355,
   vesta: constants.SE_VESTA,
 };
 

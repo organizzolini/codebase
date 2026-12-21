@@ -25,6 +25,9 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "Aspect / Simple / Specialty",
   "Body",
   "Body / Asteroid",
+  "Body / Asteroid / Centaur",
+  "Body / Asteroid / Main Belt",
+  "Body / Asteroid / Trans-Neptunian",
   "Body / Luminary",
   "Body / Planet",
   "Body / Planet / Polarity",
@@ -87,6 +90,9 @@ const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "Aspect / Simple / Minor",
   "Aspect / Simple / Specialty",
   "Body / Asteroid",
+  "Body / Asteroid / Centaur",
+  "Body / Asteroid / Main Belt",
+  "Body / Asteroid / Trans-Neptunian",
   "Body / Luminary",
   "Body / Planet",
   "Body / Point",
@@ -166,7 +172,22 @@ export const TAG_METADATA: Readonly<
   "Aspect / Simple / Minor": ["sparkle", "Aspects of the second rank."],
   "Aspect / Simple / Specialty": ["gem", "Rare aspects of higher harmonics."],
   Body: ["globe", "The bodies an event involves, grouped by class."],
-  "Body / Asteroid": ["mountain", "Asteroids and Chiron."],
+  "Body / Asteroid": [
+    "mountain",
+    "Asteroids, centaurs and trans-Neptunian objects, by orbit.",
+  ],
+  "Body / Asteroid / Centaur": [
+    "split",
+    "Bodies whose orbits cross those of the giant planets.",
+  ],
+  "Body / Asteroid / Main Belt": [
+    "circle-dashed",
+    "Asteroids between Mars and Jupiter.",
+  ],
+  "Body / Asteroid / Trans-Neptunian": [
+    "rocket",
+    "Bodies orbiting beyond Neptune.",
+  ],
   "Body / Luminary": ["sun-moon", "The Sun and the Moon."],
   "Body / Planet": [
     "earth",

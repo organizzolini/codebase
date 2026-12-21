@@ -78,21 +78,38 @@ const HARMONIC_NOTES: readonly (readonly [string, string])[] = [
 
 /** What each body is. */
 const BODY_NOTES: Readonly<Record<string, string>> = {
+  Astraea: "The asteroid of justice and innocence.",
   Ceres: "The asteroid of nurture and harvest.",
   Chiron: "The wounded healer, between Saturn and Uranus.",
+  Eris: "The dwarf planet whose discovery prompted the definition of a planet.",
+  Gonggong:
+    "The dwarf planet of the outer solar system, named for a water god.",
+  Haumea: "The fast-spinning dwarf planet, ringed and with two moons.",
+  Hebe: "The asteroid of youth and renewal.",
+  Hygiea: "The asteroid of health and well-being.",
+  Ixion: "The plutino, a counterpart to Pluto in its resonance with Neptune.",
   Juno: "The asteroid of partnership and commitment.",
   Jupiter: "The planet of growth and good fortune.",
   Lilith: "The Moon's far point, the black moon.",
   "Lunar Apogee": "The point where the Moon is farthest from the Earth.",
+  Makemake: "The dwarf planet of the cold outer belt, named for a creator god.",
   Mars: "The planet of drive and conflict.",
   Mercury: "The planet of mind and messages.",
   Moon: "The Earth's satellite, ruling mood and rhythm.",
   Neptune: "The planet of dreams and dissolution.",
+  Nessus: "The centaur of Greek myth, slain by Heracles.",
   "North Lunar Node": "Where the Moon crosses the ecliptic heading north.",
+  Orcus: "The plutino, a dark counterpart to Pluto.",
   Pallas: "The asteroid of strategy and wisdom.",
+  Pholus: "The reddish centaur between Saturn and Uranus.",
   Pluto: "The dwarf planet of transformation.",
+  Quaoar:
+    "The trans-Neptunian dwarf planet, named for a Tongva creation deity.",
   Saturn: "The planet of structure and limits.",
+  Sedna:
+    "The distant object that never nears the Sun, the far reach of the solar system.",
   Sun: "The star at the center, ruling identity and vitality.",
+  Typhon: "The centaur, named for the monster of Greek myth.",
   Uranus: "The planet of change and surprise.",
   Venus: "The planet of love and value.",
   Vesta: "The asteroid of devotion and focus.",

@@ -758,4 +758,27 @@ describe(TagPathsService, () => {
       expect(() => subject.tagSlug(" / ")).toThrow("no letters or digits");
     });
   });
+
+  describe("asteroid tag groups", () => {
+    it("keeps the primary path of each asteroid, so existing keys hold", () => {
+      expect(subject.tagKey(["Body", "Asteroid", "Ceres"])).toBe(
+        "body_asteroid_ceres",
+      );
+      expect(subject.tagKey(["Body", "Asteroid", "Eris"])).toBe(
+        "body_asteroid_eris",
+      );
+    });
+
+    it("gives each asteroid its orbital group as an extra parent", () => {
+      expect(
+        subject.tagExtraParents(["Body", "Asteroid", "Ceres"]),
+      ).toContainEqual(["Body", "Asteroid", "Main Belt"]);
+      expect(
+        subject.tagExtraParents(["Body", "Asteroid", "Eris"]),
+      ).toContainEqual(["Body", "Asteroid", "Trans-Neptunian"]);
+      expect(
+        subject.tagExtraParents(["Body", "Asteroid", "Pholus"]),
+      ).toContainEqual(["Body", "Asteroid", "Centaur"]);
+    });
+  });
 });

@@ -13,6 +13,7 @@ import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-gr
 import { ProgressiveCompoundEventService } from "../../../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import {
+  LARGEST_NAMED_STELLIUM,
   MINIMUM_STELLIUM_BODIES,
   stelliumNameBySize,
 } from "./stellium.constants";
@@ -111,7 +112,8 @@ export class StelliumService {
     const bodiesCapitalized = bodies.map((b) => bodyDisplayName(b));
     const bodySymbols = bodies.map((b) => symbolByBody[b]);
     const stelliumType = `${bodies.length}-body`;
-    const stelliumName = stelliumNameBySize[bodies.length];
+    const stelliumName =
+      stelliumNameBySize[Math.min(bodies.length, LARGEST_NAMED_STELLIUM)];
     if (stelliumName === undefined) {
       throw new Error(`No stellium symbol for ${bodies.length} bodies`);
     }

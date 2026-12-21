@@ -12,7 +12,7 @@ import type { Moment } from "moment-timezone";
 // 🏷️ Types
 
 /**
- * Asteroids (minor planets) tracked: Ceres, Pallas, Juno, Vesta, Chiron.
+ * Asteroids, centaurs and trans-Neptunian objects tracked, plus Lilith, the mean apogee.
  */
 export type Asteroid = keyof typeof symbolByAsteroid;
 

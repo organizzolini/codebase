@@ -159,4 +159,57 @@ describe(EphemerisConstantsService, () => {
       }).toThrow("pheno_ut for moon did not use the Swiss Ephemeris files");
     });
   });
+
+  describe("minor planet constants", () => {
+    it.each([
+      ["astraea", 10_005],
+      ["haumea", constants.SE_AST_OFFSET + 136_108],
+      ["hebe", 10_006],
+      ["hygiea", 10_010],
+      ["ixion", constants.SE_AST_OFFSET + 28_978],
+      ["nessus", constants.SE_AST_OFFSET + 7066],
+      ["typhon", constants.SE_AST_OFFSET + 42_355],
+      ["quaoar", constants.SE_AST_OFFSET + 50_000],
+      ["sedna", constants.SE_AST_OFFSET + 90_377],
+      ["orcus", constants.SE_AST_OFFSET + 90_482],
+      ["eris", constants.SE_AST_OFFSET + 136_199],
+      ["makemake", constants.SE_AST_OFFSET + 136_472],
+      ["gonggong", constants.SE_AST_OFFSET + 225_088],
+    ])("gives %s its numbered minor planet's identifier", (body, expected) => {
+      expect(
+        service.getSwissEphemerisConstantForBody(
+          body as Parameters<
+            typeof service.getSwissEphemerisConstantForBody
+          >[0],
+        ),
+      ).toBe(expected);
+    });
+
+    it("gives Pholus the Swiss Ephemeris centaur constant", () => {
+      expect(service.getSwissEphemerisConstantForBody("pholus")).toBe(
+        constants.SE_PHOLUS,
+      );
+    });
+
+    it("accepts all fourteen minor planets as bodies", () => {
+      for (const body of [
+        "astraea",
+        "eris",
+        "gonggong",
+        "haumea",
+        "hebe",
+        "hygiea",
+        "ixion",
+        "makemake",
+        "nessus",
+        "orcus",
+        "pholus",
+        "quaoar",
+        "sedna",
+        "typhon",
+      ]) {
+        expect(service.isBody(body)).toBe(true);
+      }
+    });
+  });
 });

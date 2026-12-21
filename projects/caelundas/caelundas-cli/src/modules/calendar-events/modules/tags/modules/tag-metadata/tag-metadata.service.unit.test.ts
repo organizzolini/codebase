@@ -5,8 +5,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { TagPathsService } from "../../../tag-paths/tag-paths.service";
+import { TAG_CHILD_RANKS } from "../../../tag-paths/tag-rank.constants";
 
-import { TAG_MENU_EXCLUSIONS } from "./tag-metadata.constants";
+import {
+  GROUPABLE_TAGS,
+  GROUPED_ONLY_TAGS,
+  TAG_MENU_EXCLUSIONS,
+  TAG_METADATA,
+} from "./tag-metadata.constants";
 import { TagMetadataService } from "./tag-metadata.service";
 
 const tagPaths = new TagPathsService(new EphemerisConstantsService());
@@ -256,6 +262,33 @@ describe(TagMetadataService, () => {
         icon: "star",
         note: "Bodies 90° apart: friction that pushes toward action.",
       });
+    });
+  });
+
+  describe("asteroid tag groups", () => {
+    const groups = [
+      "Body / Asteroid / Centaur",
+      "Body / Asteroid / Main Belt",
+      "Body / Asteroid / Trans-Neptunian",
+    ];
+
+    it("gives each group a note and an icon", () => {
+      for (const group of groups) {
+        expect(TAG_METADATA[group]).toBeDefined();
+      }
+    });
+
+    it("makes each group groupable, and leaves it out of Filter as Body / Asteroid is", () => {
+      for (const group of groups) {
+        expect(GROUPABLE_TAGS.has(group)).toBe(true);
+        expect(GROUPED_ONLY_TAGS.has(group)).toBe(false);
+      }
+    });
+
+    it("ranks the groups beneath Body / Asteroid", () => {
+      expect(TAG_CHILD_RANKS["Body / Asteroid"]).toStrictEqual(
+        expect.arrayContaining(["Main Belt", "Centaur", "Trans-Neptunian"]),
+      );
     });
   });
 });

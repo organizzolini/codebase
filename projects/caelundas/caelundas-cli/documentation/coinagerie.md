@@ -22,12 +22,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ascension**: Right ascension of a star, stored on the star entity in hours and used to place stars when the night sky is drawn.
 - **aspect**: A fixed angular relationship between two bodies, such as conjunct or trine, detected by the aspects module and stored as calendar events.
 - **asteroid**: One of the four tracked asteroids, such as Ceres or Juno, included as bodies in aspect and ephemeris calculations.
+- **astraea**: The main-belt minor planet Astraea, tracked as a body in the ephemeris and the tag tree.
 - **astronomical**: The celestial-event domain of the project, and the twilight kind for dawn and dusk, alongside civil and nautical.
 - **autumn**: Fall window of the annual solar cycle, collecting its autumn-season events for each year the detector finds.
 - **autumnal**: The autumnal equinox event, built by the annual solar cycle events service with the title Autumnal Equinox.
 - **azalt**: Swiss Ephemeris azalt function that converts ecliptic positions to azimuth and altitude in the horizon ephemeris service.
 - **azimuth**: Compass bearing of a body along the horizon, one of the horizon ephemeris fields the calendar can carry.
 - **band**: Latitude band index used by the skyfield projection code to bin star vertices and find their neighbors.
+- **belt**: The asteroid belt between Mars and Jupiter, whose minor planets are grouped as Main Belt beneath Body / Asteroid.
 - **beltane**: The Beltane cross-quarter event, built by the annual solar cycle service on the day between the spring equinox and solstice.
 - **benefic**:
 - **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
@@ -36,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cancer**: Zodiac sign Cancer, used as a sign name in ingress seed rows such as event-sun-ingress-cancer.
 - **capricorn**: Zodiac sign Capricorn, the sign name the ingresses service returns for longitude 270 degrees in the end-to-end test.
 - **cardinal**:
+- **centaur**: A minor planet whose orbit lies between Jupiter and Neptune, grouped as Centaur beneath Body / Asteroid.
 - **century**:
 - **chiron**: The body Chiron, tracked alongside the planets in aspects and listed in the caelundas body constants.
 - **civil**: First of three twilight kinds, with nautical and astronomical, that the twilight module emits to mark dawn and dusk.
@@ -75,6 +78,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **epoch**:
 - **equatorial**: Coordinate system measured from the celestial equator, and Earth's equatorial radius in eclipse geometry.
 - **equinox**: Moment the Sun crosses the celestial equator in spring or autumn, one of the annual solar cycle's marked events.
+- **eris**: The trans-Neptunian dwarf planet Eris, tracked as a body in the ephemeris and the tag tree.
 - **estimate**: Provisional eclipse type assigned to an eclipse when it first appears, replaced by a settled type later.
 - **exaltation**:
 - **fall**:
@@ -90,11 +94,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **geocentric**: Viewed from Earth's center rather than the observer's surface, the frame used for Moon phase and lunar eclipse timing.
 - **geocentrically**: Adverb form of geocentric, describing a lunar eclipse type judged from Earth's center rather than the observer.
 - **gibbous**: Moon phase between half and full, spanning 135 and 225 degrees of elongation, with waxing and waning forms.
+- **gonggong**: The trans-Neptunian dwarf planet Gonggong, tracked as a body in the ephemeris and the tag tree.
 - **grand**: Prefix naming large compound patterns like trine, cross, or sextile, built from several aspects in balanced figures.
 - **greenwich**:
 - **groupable**:
 - **hard**:
 - **harmonic**: Aspect defined by a multiple of the 360-degree circle, such as the 5th or 12th harmonic, beyond the classic major aspects.
+- **haumea**: The trans-Neptunian dwarf planet Haumea, tracked as a body in the ephemeris and the tag tree.
+- **hebe**: The main-belt minor planet Hebe, tracked as a body with its own symbol.
 - **helio**: Stem of the Helios tag under Yearly, the Earth's nearest and farthest points from the Sun.
 - **hexadecan**: One of sixteen equal solar longitude thresholds in the annual solar cycle, each producing its own named calendar event.
 - **hexagon**: Six-body compound pattern of six trines and six sextiles, detected as a valid arrangement of sextuple aspects.
@@ -103,12 +110,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hor**: Constellation abbreviation for Horologium in the skyfield seed data, one of its non-zodiac constellations.
 - **horizon**: The observer's visible boundary of sky, where altitude zero sits, used to define rise, set, and twilight thresholds.
 - **horizontal**: Coordinate frame of azimuth and elevation measured from the observer's horizon, the frame Sun and Moon altitudes are reported in.
+- **hygiea**: The main-belt minor planet Hygiea, tracked as a body in the ephemeris and the tag tree.
 - **illumination**: Fraction of a body's disc that is lit, computed as an ephemeris series but deliberately not used to time Moon phases.
 - **imbolc**: Celtic cross-quarter day in the annual solar cycle, placed between the winter solstice and the spring equinox.
 - **infix**:
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
 - **instant**: Moment with equal start and end, such as a single-minute event, stored as the same timestamp in both columns.
+- **ixion**: The plutino Ixion, a trans-Neptunian body tracked with its own symbol.
 - **jd**: Julian Day number, the continuous day count from the utc_to_jd function that Swiss Ephemeris uses for time.
 - **jpl**: NASA Jet Propulsion Laboratory, whose DE431 planetary ephemeris data files and Horizons service supply reference positions.
 - **julian**: Continuous day count that Swiss Ephemeris time conversions turn UTC moments into, as a Julian Day number.
@@ -117,6 +126,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **kite**: Quadruple aspect pattern: a grand trine with a fourth body opposite one trine body, named in calendar event summaries.
 - **knot**: A fixed (day, longitude) point a test body's motion is drawn between in a straight line, to stand in for an ephemeris.
 - **lammas**: The August cross-quarter day in the annual solar cycle, built by the Lammas event builder.
+- **largest**: Names a stellium of more than twelve bodies with the duodecuple symbol, the largest one caelundas has.
 - **latitude**: Angle north or south of the reference plane in degrees, also the observer's LATITUDE setting from -90 to 90.
 - **leo**: Zodiac sign and constellation named Leo, one of the twelve signs an event can be tagged with.
 - **libra**: Zodiac sign mapped to its own symbol in the caelundas symbol table and listed as a constellation in the skyfield seed.
@@ -127,6 +137,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lunar**: Relating to the Moon, covering its phases, nodes, apogee and perigee, daily rise and set, and eclipse events.
 - **mag**: Column of the skyfield star catalog holding a star's brightness on the astronomical magnitude scale.
 - **magnitude**: Brightness of a body on the astronomical scale, estimated by the phenomena service and listed in the skyfield star catalog.
+- **makemake**: The trans-Neptunian dwarf planet Makemake, tracked as a body in the ephemeris and the tag tree.
 - **malefic**:
 - **martian**: Group label in the caelundas constants for the Mars phase events, such as its conjunctions and opposition.
 - **merak**: Star in the Big Dipper, used as a sample catalog row in the skyfield service unit tests.
@@ -140,6 +151,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nadir**: Lowest altitude a body reaches each day, timed as the lunar or solar nadir daily-cycle event.
 - **nautical**: Twilight stage between civil and astronomical, detected as dawn and dusk boundary events for each day.
 - **neptune**: Outer planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
+- **neptunian**: The second part of Trans-Neptunian, the group of bodies that orbit beyond Neptune.
+- **nessus**: The centaur Nessus, tracked as a body in the ephemeris and the tag tree.
 - **nonuple**: Stellium of nine mutually conjunct bodies, named in the stellium constants and mapped to a symbol.
 - **north**: Osculating lunar node where the Moon's orbit crosses the ecliptic northward, tracked as a body in aspects.
 - **novile**: Harmonic aspect at 40 degrees, a ninth-harmonic angle with a tight 1 degree orb in the specialty aspect table.
@@ -148,6 +161,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **opposition**: Event when a planet sits 180 degrees from the Sun, such as Mars's opposition in the planetary phase events.
 - **orb**: Tolerance in degrees around an exact aspect angle within which a body pair counts as in aspect.
 - **orbital**: Describes Earth's position and speed around the Sun, which drive annual solar cycle events such as apsis timing.
+- **orcus**: The plutino Orcus, a trans-Neptunian body tracked as a body in the ephemeris and the tag tree.
 - **osculate**: Verb describing an orbit's instantaneous values, which the lunar apogee follows rather than the mean apogee.
 - **pallas**: One of the four asteroids in the body list, tracked for aspects and ingresses.
 - **parallax**: Shift in a body's apparent position from the observer's surface, used in daily-cycle and eclipse topocentric timing.
@@ -161,6 +175,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **personal**:
 - **phase**: Stage of a body's cycle relative to the Sun, covering Moon phases and planetary phase events in this calendar.
 - **phenomenon**: Singular form of phenomena, the ephemeris service group that computes illumination, magnitude, and horizon events.
+- **pholus**: The centaur Pholus, tracked beside Chiron as a body in the ephemeris and the tag tree.
 - **pisces**: Zodiac sign spanning 330 to 360 degrees of longitude, named in the skyfield seed as Psc.
 - **planet**: Tag category grouping the bodies events are about. Unlike the astronomical term, it includes the Sun and Moon. Named Planet in the events seed data.
 - **planetary**: Describes phase and direction events of the non-luminary planets, such as Mercury's conjunctions or Mars's opposition.
@@ -171,6 +186,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **progressive**: Second detection pass that turns exact moments into the spans around them, such as days in orb or weeks retrograde.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **quadruple**: Compound aspect of four bodies, forming shapes such as boomerang, cradle, butterfly, or grand cross.
+- **quaoar**: The trans-Neptunian dwarf planet Quaoar, named for a Tongva creation deity.
 - **quarter**: Moon phase at 90 or 270 degrees of elongation from the Sun, the first and last quarter phases.
 - **quincunx**: Aspect of 150 degrees between two bodies, listed with the semi-sextile and semi-square in the caelundas constants.
 - **quintile**: Aspect of 72 degrees, a fifth-harmonic angle listed in the caelundas aspect angle table.
@@ -187,6 +203,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **saturn**: A body in the caelundas list, a slow outer planet whose positions, stations, and aspects come from the ephemeris.
 - **scorpio**: The eighth zodiac sign, spanning 210 to 240 degrees of longitude, mapped to the Water element and its symbol.
 - **season**: Tag dimension naming the solar-cycle season an event falls in, such as spring, summer, autumn, or winter, in the tag tree.
+- **sedna**: The distant trans-Neptunian object Sedna, which never comes near the Sun.
 - **semidiameter**: Angular radius of the Sun or Moon disc, added to the horizon altitude when daily cycles compute rise, set, and upper-limb times.
 - **semisextile**: Minor aspect at exactly 30 degrees of separation between two bodies, detected by the minor-aspects module.
 - **semisquare**: Minor aspect at exactly 45 degrees of separation between two bodies, one of the minor aspect types the minor-aspects module detects.
@@ -210,6 +227,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **station**: Stationary point where a planet's longitude speed passes zero, recorded as morning or evening station events by the retrogrades module.
 - **stellium**: Group of three or more bodies that are all in conjunction within the 8 degree orb, detected as maximal cliques by the stellium module.
 - **subgraph**:
+- **subgroup**: An asteroid's orbital group beneath Body / Asteroid: Main Belt, Centaur, or Trans-Neptunian.
 - **subtend**: Function that returns the angle a body of given radius subtends at a distance, used for parallax and semidiameter in eclipse test utilities.
 - **summer**: Season of the annual solar cycle from the summer solstice to the autumnal equinox, tagged on solstice and related events.
 - **sun**: The Sun body, the subject of solar events, and the reference body for twilight, sunrise, sunset, and eclipse geometry.
@@ -222,12 +240,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tilt**: Inclination of the Moon's shadow track relative to the ecliptic, a parameter of the eclipse geometry tests.
 - **topocentric**: Describes positions and rise times seen from the observer's location rather than Earth's centre, used for horizon and local eclipse events.
 - **totality**: Phase of a total eclipse when the Sun or Moon is fully covered, classified by the eclipse calculation and classification services.
+- **tran**: The first part of Trans-Neptunian, the hyphenated group name that the vocabulary splits in two.
 - **transit**: A body's stay in one sign, decan, or side of a sign's peak, from its ingress to the next change, stored as a span tagged Stay: Sign, Decan, or Half.
 - **tredecile**: Specialty aspect at exactly 108 degrees, detected by the specialty-aspects module from the harmonic division of the circle.
 - **trine**: Major aspect at exactly 120 degrees of separation, one of the five major aspects and the base of grand trine patterns.
 - **tropical**: Describes the zodiac measured from the March equinox, in twelve 30 degree signs starting at Aries.
 - **twilight**: The time when the Sun is below the horizon but still lights the sky, at dawn and at dusk, with civil, nautical, and astronomical boundaries computed by the twilights module.
 - **twin**:
+- **typhon**: The centaur Typhon, named for the monster of Greek myth.
 - **umbral**: Adjective for the darkest eclipse shadow, the umbra, used in magnitude and contact timing for eclipse classification.
 - **undecile**: Specialty aspect at about 32.73 degrees, one eleventh of a circle, detected by the specialty-aspects module.
 - **undecuple**: Compound pattern of eleven bodies in conjunction, labelled an undecuple stellium in the stellium constants.

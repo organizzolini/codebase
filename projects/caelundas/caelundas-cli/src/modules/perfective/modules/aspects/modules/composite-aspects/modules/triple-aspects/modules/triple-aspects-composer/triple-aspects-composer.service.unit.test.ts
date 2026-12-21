@@ -262,7 +262,7 @@ describe(TripleAspectsComposerService, () => {
           dissolving,
           forming: {
             ...forming,
-            tags: forming.tags.map((tag) => (tag === "Mars" ? "Eris" : tag)),
+            tags: forming.tags.map((tag) => (tag === "Mars" ? "Vulcan" : tag)),
           },
         }),
       ).toBeNull();
@@ -369,7 +369,7 @@ describe(TripleAspectsComposerService, () => {
       expect(service.pairProgressiveGroup([forming])).toHaveLength(0);
       expect(internals.resolveAspectType("Mystery Aspect")).toBeNull();
       expect(
-        internals.resolveProgressiveMeta(["Sun", "Moon", "Eris"], "yod"),
+        internals.resolveProgressiveMeta(["Sun", "Moon", "Vulcan"], "yod"),
       ).toBeNull();
     });
 

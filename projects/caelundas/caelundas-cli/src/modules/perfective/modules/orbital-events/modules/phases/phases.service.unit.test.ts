@@ -3,6 +3,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+
 import { ElongationSpansService } from "./modules/elongation-spans/elongation-spans.service";
 import { MartianPhaseService } from "./modules/martian-phase/martian-phase.service";
 import { MercurianPhaseService } from "./modules/mercurian-phase/mercurian-phase.service";
@@ -10,6 +12,7 @@ import { VenusianPhaseService } from "./modules/venusian-phase/venusian-phase.se
 import { PhasesService } from "./phases.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
+import type { CoordinateEphemeris } from "../../../../../ephemeris/ephemeris.types";
 import type { DetectPlanetaryEventsArguments } from "./phases.types";
 
 const createEvent = (
@@ -27,7 +30,7 @@ const createEvent = (
 };
 
 const createMockPhaseInputs = (): DetectPlanetaryEventsArguments => {
-  const ephemeris = {
+  const ephemeris: CoordinateEphemeris = {
     "2024-01-01T00:00:00.000Z": {
       latitude: 0,
       longitude: 100,
@@ -42,28 +45,9 @@ const createMockPhaseInputs = (): DetectPlanetaryEventsArguments => {
   };
 
   return {
-    coordinateEphemerisByBody: {
-      ceres: ephemeris,
-      chiron: ephemeris,
-      juno: ephemeris,
-      jupiter: ephemeris,
-      lilith: ephemeris,
-      "lunar apogee": ephemeris,
-      "lunar perigee": ephemeris,
-      mars: ephemeris,
-      mercury: ephemeris,
-      moon: ephemeris,
-      neptune: ephemeris,
-      "north lunar node": ephemeris,
-      pallas: ephemeris,
-      pluto: ephemeris,
-      saturn: ephemeris,
-      "south lunar node": ephemeris,
-      sun: ephemeris,
-      uranus: ephemeris,
-      venus: ephemeris,
-      vesta: ephemeris,
-    },
+    coordinateEphemerisByBody: Object.fromEntries(
+      bodies.map((body) => [body, ephemeris]),
+    ) as DetectPlanetaryEventsArguments["coordinateEphemerisByBody"],
     illuminationEphemerisByBody: {
       mars: illuminationEphemeris,
       mercury: illuminationEphemeris,

@@ -1,8 +1,8 @@
 // 🔐 Private Constants
 
-import type { Body, Sign } from "../../../ephemeris/ephemeris.types";
+import type { Asteroid, Body, Sign } from "../../../ephemeris/ephemeris.types";
 import type { Aspect } from "../../../perfective/modules/aspects/aspects.types";
-import type { TagElement } from "../tags/tags.types";
+import type { AsteroidSubgroup, TagElement } from "../tags/tags.types";
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
@@ -153,25 +153,65 @@ export const SYNODIC_STAGE_BY_PHASE: Readonly<Record<string, string>> = {
   "western elongation": "Elongation",
 };
 
+/** Where each minor planet sits beneath Body / Asteroid: its orbital group. */
+export const ASTEROID_SUBGROUP_BY_ASTEROID: Record<
+  Exclude<Asteroid, "lilith">,
+  AsteroidSubgroup
+> = {
+  astraea: "Main Belt",
+  ceres: "Main Belt",
+  chiron: "Centaur",
+  eris: "Trans-Neptunian",
+  gonggong: "Trans-Neptunian",
+  haumea: "Trans-Neptunian",
+  hebe: "Main Belt",
+  hygiea: "Main Belt",
+  ixion: "Trans-Neptunian",
+  juno: "Main Belt",
+  makemake: "Trans-Neptunian",
+  nessus: "Centaur",
+  orcus: "Trans-Neptunian",
+  pallas: "Main Belt",
+  pholus: "Centaur",
+  quaoar: "Trans-Neptunian",
+  sedna: "Trans-Neptunian",
+  typhon: "Centaur",
+  vesta: "Main Belt",
+};
+
 /** Where each body sits beneath Body: its class, and a planet's kind. */
 export const BODY_CLASS_BY_BODY: Record<Body, readonly string[]> = {
+  astraea: ["Asteroid"],
   ceres: ["Asteroid"],
   chiron: ["Asteroid"],
+  eris: ["Asteroid"],
+  gonggong: ["Asteroid"],
+  haumea: ["Asteroid"],
+  hebe: ["Asteroid"],
+  hygiea: ["Asteroid"],
+  ixion: ["Asteroid"],
   juno: ["Asteroid"],
   jupiter: ["Planet", "Inner", "Social"],
   lilith: ["Point"],
   "lunar apogee": ["Point"],
   "lunar perigee": ["Point"],
+  makemake: ["Asteroid"],
   mars: ["Planet", "Inner", "Personal"],
   mercury: ["Planet", "Inner", "Personal"],
   moon: ["Luminary"],
   neptune: ["Planet", "Outer"],
+  nessus: ["Asteroid"],
   "north lunar node": ["Point"],
+  orcus: ["Asteroid"],
   pallas: ["Asteroid"],
+  pholus: ["Asteroid"],
   pluto: ["Planet", "Outer"],
+  quaoar: ["Asteroid"],
   saturn: ["Planet", "Inner", "Social"],
+  sedna: ["Asteroid"],
   "south lunar node": ["Point"],
   sun: ["Luminary"],
+  typhon: ["Asteroid"],
   uranus: ["Planet", "Outer"],
   venus: ["Planet", "Inner", "Personal"],
   vesta: ["Asteroid"],

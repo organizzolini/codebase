@@ -1,6 +1,9 @@
 // 🏷️ Types
 import type { DetectedCalendarEvent } from "../../calendar-events.types";
 
+/** The orbital group an asteroid sits in beneath Body / Asteroid. */
+export type AsteroidSubgroup = "Centaur" | "Main Belt" | "Trans-Neptunian";
+
 /** What classifying an event reads: raw tags, start and end. */
 export type ClassifiableEvent = Pick<
   DetectedCalendarEvent,

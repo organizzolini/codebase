@@ -3,6 +3,7 @@
 import _ from "lodash";
 
 import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { typedObjectKeys } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import {
   aspectBodies,
   majorAspects,
@@ -10,6 +11,7 @@ import {
   specialtyAspects,
 } from "../../../../../perfective/modules/aspects/aspects.constants";
 import {
+  ASTEROID_SUBGROUP_BY_ASTEROID,
   BODY_CLASS_BY_BODY,
   FORTUNE_BY_PLANET,
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
@@ -91,6 +93,18 @@ export const TAG_EXTRA_PARENTS: Readonly<
           parents,
         ]);
   }),
+  ...typedObjectKeys(ASTEROID_SUBGROUP_BY_ASTEROID).flatMap((asteroid) =>
+    bodyPaths(asteroid).map((path): [string, readonly TagPath[]] => [
+      path.join(" / "),
+      [
+        [
+          TAG_ROOT.body,
+          "Asteroid",
+          ASTEROID_SUBGROUP_BY_ASTEROID[asteroid],
+        ] as const,
+      ],
+    ]),
+  ),
   ...Object.entries(KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT).map(
     ([name, [kind, season]]): [string, readonly TagPath[]] => [
       [TAG_ROOT.yearly, ...kind, name].join(" / "),

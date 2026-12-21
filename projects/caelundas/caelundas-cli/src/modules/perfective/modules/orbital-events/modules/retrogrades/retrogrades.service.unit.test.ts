@@ -17,7 +17,10 @@ import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
-import { MARGIN_MINUTES } from "../../../../perfective.constants";
+import {
+  MARGIN_MINUTES,
+  retrogradeBodies,
+} from "../../../../perfective.constants";
 
 import { RetrogradesService } from "./retrogrades.service";
 
@@ -100,24 +103,12 @@ describe(RetrogradesService, () => {
         emptyEphemeris[minute.toISOString()] = { latitude: 0, longitude: 0 };
       }
 
-      const coordinateEphemerisByBody: Record<
-        RetrogradeBody,
-        CoordinateEphemeris
-      > = {
-        ceres: emptyEphemeris,
-        chiron: emptyEphemeris,
-        juno: emptyEphemeris,
-        jupiter: emptyEphemeris,
-        mars: emptyEphemeris,
-        mercury: mercuryEphemeris,
-        neptune: emptyEphemeris,
-        pallas: emptyEphemeris,
-        pluto: emptyEphemeris,
-        saturn: emptyEphemeris,
-        uranus: emptyEphemeris,
-        venus: emptyEphemeris,
-        vesta: emptyEphemeris,
-      };
+      const coordinateEphemerisByBody = Object.fromEntries(
+        retrogradeBodies.map((body) => [
+          body,
+          body === "mercury" ? mercuryEphemeris : emptyEphemeris,
+        ]),
+      ) as Record<RetrogradeBody, CoordinateEphemeris>;
 
       const events = service.detect({
         coordinateEphemerisByBody,
@@ -147,24 +138,9 @@ describe(RetrogradesService, () => {
         directLongitudes,
       );
 
-      const coordinateEphemerisByBody: Record<
-        RetrogradeBody,
-        CoordinateEphemeris
-      > = {
-        ceres: directEphemeris,
-        chiron: directEphemeris,
-        juno: directEphemeris,
-        jupiter: directEphemeris,
-        mars: directEphemeris,
-        mercury: directEphemeris,
-        neptune: directEphemeris,
-        pallas: directEphemeris,
-        pluto: directEphemeris,
-        saturn: directEphemeris,
-        uranus: directEphemeris,
-        venus: directEphemeris,
-        vesta: directEphemeris,
-      };
+      const coordinateEphemerisByBody = Object.fromEntries(
+        retrogradeBodies.map((body) => [body, directEphemeris]),
+      ) as Record<RetrogradeBody, CoordinateEphemeris>;
 
       const events = service.detect({
         coordinateEphemerisByBody,

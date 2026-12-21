@@ -269,24 +269,6 @@ describe(StelliumService, () => {
         ]);
       });
 
-      it("refuses a stellium size that has no symbol", () => {
-        const cluster = aspectBodies.slice(0, 13);
-        const conjunctions = cluster.flatMap((first, index) =>
-          cluster.slice(index + 1).map((second): AspectBodies => ({
-            aspect: "conjunct",
-            bodies: [first, second],
-          })),
-        );
-
-        expect(() =>
-          service.detect({
-            currentAspectBodies: conjunctions,
-            minute: moment.utc("2026-01-17T12:00:00.000Z"),
-            previousAspectBodies: [],
-          }),
-        ).toThrow("No stellium symbol for 13 bodies");
-      });
-
       it("detects 5-body stellium", () => {
         const currentMinute = moment.utc("2024-03-21T12:00:00.000Z");
 
@@ -786,5 +768,25 @@ describe(StelliumService, () => {
       expect(progressiveEvents[0]?.tags).toContain("4 Body");
       expect(progressiveEvents[1]?.tags).toContain("5 Body");
     });
+  });
+
+  it("names a clique of thirteen bodies with the largest stellium symbol", () => {
+    const bodies = aspectBodies.slice(0, 13);
+    const edges: AspectBodies[] = [];
+    for (const [index, first] of bodies.entries()) {
+      for (const second of bodies.slice(index + 1)) {
+        edges.push({ aspect: "conjunct", bodies: [first, second] });
+      }
+    }
+
+    const events = service.detect({
+      currentAspectBodies: edges,
+      minute: moment.utc("2024-03-21T12:00:00.000Z"),
+      previousAspectBodies: [],
+    });
+
+    const stellium = events.find((event) => event.tags.includes("Stellium"));
+    expect(stellium?.tags).toContain("13 Body");
+    expect(stellium?.summary.startsWith("🎆")).toBe(true);
   });
 });
