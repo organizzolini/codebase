@@ -119,6 +119,8 @@ The default `--mode merge` inserts the rows the target lacks and updates the one
 
 **Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
+The enumerunt ingest Job writes `enumerunt_staging`, and the API reads `enumerunt_production`, so promote each run the same way: `nx run enumerunt-db:sync -- --source staging --target production`, with `--dry-run` first. Until then the site shows the previous data.
+
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget`, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
 ### argocd Chart
@@ -201,6 +203,10 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 **Duration**: one year takes about 45 minutes on 1 CPU at about 800 MiB peak (limit 1.5 GiB), and a failed pod retries up to three more times (`backoffLimit: 3`); the CLI upserts, so a retry repeats no row. The Job requests 1 GiB, so running a second ingestion beside the first does not fit beside the platform on the one 4 GB node: the autoscaler adds the second node (about $24 a month while it lasts, at most 2 nodes).
 
 **Night sky, one-off**: the `stars`, `constellations` and `constellation_edges` tables come from `nx run caelundas-cli:start:night-sky` run locally against three hand-downloaded files (see the caelundas-cli README). Restore just those tables into `caelundas_staging` (or production) with the `pg_dump`/`pg_restore` pair from the postgres runbook, adding `--table stars --table constellations --table constellation_edges` to both. A Job route is not provided: the image carries no night-sky input files.
+
+## Enumerunt Ingestion
+
+**Start a run**: Actions, then **enumerunt-cli**, then **Run workflow**. The one input is `max`, the largest number to ingest, up to 50000 (10000 by default; a larger bound sieves for minutes). The workflow writes it to a file and runs `helm install enumerunt-cli-<run_id>` into the `enumerunt` namespace with `--set-file args[3]=<file>`, replacing the Job's `--max` argument, and the CLI's own parser validates it. A green run means the Job was created, not that the ingest finished: follow it with the commands in the run summary. The Job writes `enumerunt_staging` through `postgres-rw`; promote it afterwards as the Postgres runbook describes. The API and the CLI migrate their database when they start, so no migration step runs first. One ingest takes about two minutes at the 50000 cap and seconds at the default, and a failed pod retries up to three more times; the ingest truncates and refills its tables in one transaction, so a retry repeats no row.
 
 ## Troubleshooting
 
