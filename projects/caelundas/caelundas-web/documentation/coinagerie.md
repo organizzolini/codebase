@@ -235,6 +235,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own PNG icon in the glyph set.
 - **saturn**: Ringed planet whose glyph and aspect events, such as Mars squares, appear across the calendar.
 - **scorpio**: Zodiac sign of the scorpion, whose glyph maps to its own SVG icon in the glyph set.
+- **screenshot**: Image of the running app kept under documentation/screenshots, one folder per compared view holding its before and after images.
 - **sedna**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
 - **semisextile**: The 30-degree minor aspect, mapped to its own PNG icon in the glyph set.
 - **semisquare**:
