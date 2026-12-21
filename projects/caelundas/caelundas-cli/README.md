@@ -22,10 +22,11 @@ nx run caelundas-db:migration:run   # optional: the same, by hand
 # 4. Detect the events and store them
 nx run caelundas-cli:start
 
-# 5. Ingest the stars and constellation figures the web calendar's skyfield
-#    draws (see "Skyfield" below for the three files it reads)
+# 5. Ingest the stars, constellation figures and borders the web calendar's
+#    skyfield draws (see "Skyfield" below for the four files it reads)
 nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
-  --constellations constellations.json --lines constellations.lines.json
+  --constellations constellations.json --lines constellations.lines.json \
+  --borders constellations.borders.json
 ```
 
 The result lands in the `calendar_events` table. The CLI writes nothing to disk
@@ -434,18 +435,20 @@ writes
 ## Skyfield
 
 The `skyfield` command fills the tables the skyfield behind `caelundas-web`
-is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
+is drawn from, `stars`, `constellations`, `constellation_edges` and `constellation_boundaries`, in the same
 database, which the API reads. `caelundas-api` reads them once at startup, so run the command before
 starting the API, or restart the API after it. Without it the sky has no stars,
-replacing what an earlier run wrote, in one transaction. It reads three files downloaded beforehand, never
+replacing what an earlier run wrote, in one transaction. It reads four files downloaded beforehand, never
 committed:
 
 ```bash
 curl -LO https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
 curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json
 curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json
+curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.borders.json
 nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
-  --constellations constellations.json --lines constellations.lines.json
+  --constellations constellations.json --lines constellations.lines.json \
+  --borders constellations.borders.json
 ```
 
 It stores the stars to magnitude 6.5 at declination -45 degrees or north,
@@ -453,13 +456,17 @@ keyed by Hipparcos number, plus any fainter star a figure joins; the 88 IAU
 constellations, the twelve of the zodiac flagged (`is_zodiac`); and each figure's segments
 between two stored stars. d3-celestial draws its figures by position, so each
 vertex is matched to the catalog star within 0.05 degrees of it, and a segment
-south of the stored sky is left out.
+south of the stored sky is left out. Each border between two constellations
+is stored as a polyline in `constellation_boundaries`, its pair sorted
+alphabetically and its borders numbered by `sequence`, with every declination
+kept, so the borders reach the whole sphere.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
 v4.1, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), David
 Nash and the HYG contributors; the stored catalog is a derived work under the same license. The constellations and figures are
 [d3-celestial](https://github.com/ofrohn/d3-celestial)'s, BSD-3-Clause, Olaf
-Frohn, after the IAU's constellation charts.
+Frohn, after the IAU's constellation charts. The borders are the same
+d3-celestial's, from `constellations.borders.json`.
 
 ## Image
 

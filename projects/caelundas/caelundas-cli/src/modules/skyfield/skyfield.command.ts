@@ -10,13 +10,13 @@ import type { SkyfieldCommandOptions, SkyfieldFiles } from "./skyfield.types";
 
 /**
  * Ingests the skyfield caelundas-web draws into the database it reads: the
- * HYG star catalog, and d3-celestial's constellations and their figures,
- * each from a file downloaded beforehand. Safe to run again: each run
+ * HYG star catalog, and d3-celestial's constellations, their figures and
+ * their borders, each from a file downloaded beforehand. Safe to run again: each run
  * replaces the rows the last one wrote.
  */
 @Command({
   description:
-    "Ingest the star catalog and the constellation figures the web calendar's skyfield draws",
+    "Ingest the star catalog, the constellation figures and borders the web calendar's skyfield draws",
   name: "skyfield",
 })
 @Injectable()
@@ -43,22 +43,32 @@ export class SkyfieldCommand extends CommandRunner {
    * @throws SkyfieldSourceError when an option is missing.
    */
   private requireFiles(options: SkyfieldCommandOptions): SkyfieldFiles {
-    const { constellations, lines, stars } = options;
+    const { borders, constellations, lines, stars } = options;
 
     if (
       stars === undefined ||
       constellations === undefined ||
-      lines === undefined
+      lines === undefined ||
+      borders === undefined
     ) {
       throw new SkyfieldSourceError(
-        "Pass --stars, --constellations and --lines, the paths of the downloaded HYG CSV and d3-celestial's constellations.json and constellations.lines.json",
+        "Pass --stars, --constellations, --lines and --borders, the paths of the downloaded HYG CSV and d3-celestial's constellations.json, constellations.lines.json and constellations.borders.json",
       );
     }
 
-    return { constellations, lines, stars };
+    return { borders, constellations, lines, stars };
   }
 
   // 🌎 Public Methods
+
+  /** Parses `--borders`, the path of d3-celestial's constellations.borders.json. */
+  @Option({
+    description: "Path of d3-celestial's data/constellations.borders.json",
+    flags: "--borders <path>",
+  })
+  parseBorders(value: string): string {
+    return value;
+  }
 
   /** Parses `--constellations`, the path of d3-celestial's constellations.json. */
   @Option({

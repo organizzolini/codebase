@@ -10,12 +10,17 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import {
+  Constellation,
+  ConstellationBoundary,
+  Star,
+} from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
 import { POSTGRES_MAXIMUM_PARAMETERS } from "../../caelundas-cli.constants";
 
 import {
+  bordersFileSchema,
   CATALOG_COLUMNS,
   CONSTELLATION_SAVE_CHUNK_SIZE,
   constellationsFileSchema,
@@ -32,6 +37,7 @@ import {
 
 import type {
   CatalogStar,
+  ConstellationBoundaryRow,
   ConstellationEdgeRow,
   ConstellationFigureRow,
   ConstellationRow,
@@ -43,11 +49,11 @@ import type {
 import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
 
 /**
- * Rewrites the skyfield's tables, `stars`, `constellations` and the edges of
- * their figures, from the downloaded HYG catalog and d3-celestial's
- * constellations and figures, in one transaction, so a reader never sees a
- * half-written sky. A constellation is saved with its `edges`, which
- * `ConstellationEdge` stores under its designation.
+ * Rewrites the skyfield's tables, `stars`, `constellations`, the edges of
+ * their figures and the borders between them, from the downloaded HYG catalog
+ * and d3-celestial's constellations, figures and borders, in one transaction,
+ * so a reader never sees a half-written sky. A constellation is saved with its
+ * `edges`, which `ConstellationEdge` stores under its designation.
  */
 @Injectable()
 export class SkyfieldService {
@@ -125,6 +131,34 @@ export class SkyfieldService {
   }
 
   /**
+   * The pair of designations a border names, sorted alphabetically, each one
+   * a known constellation. Throws unless the border names exactly two.
+   */
+  private readBorderPair(
+    ids: string,
+    knownDesignations: ReadonlySet<string>,
+  ): [string, string] {
+    const designations = ids.split(",");
+
+    if (designations.length !== 2) {
+      throw new SkyfieldSourceError(
+        `A border must name two constellations, not ${ids}`,
+      );
+    }
+    const [first = "", second = ""] = designations.toSorted();
+
+    for (const designation of [first, second]) {
+      if (!knownDesignations.has(designation)) {
+        throw new SkyfieldSourceError(
+          `A border names ${designation}, which the constellations file does not hold`,
+        );
+      }
+    }
+
+    return [first, second];
+  }
+
+  /**
    * Reads one catalog row; undefined for the Sun, an unnumbered or southern star,
    * or an unreadable row.
    */
@@ -152,19 +186,21 @@ export class SkyfieldService {
   }
 
   /**
-   * Replaces the stars, then each constellation with its edges.
+   * Replaces the stars, then each constellation with its edges, then the
+   * borders that join the constellations.
    */
   private async replace(
     manager: EntityManager,
     rows: SkyfieldRows,
   ): Promise<void> {
-    for (const target of [Constellation, Star]) {
+    for (const target of [ConstellationBoundary, Constellation, Star]) {
       await manager.createQueryBuilder().delete().from(target).execute();
     }
     await this.insertInBatches(manager, Star, rows.stars);
     await manager.save(Constellation, rows.constellations, {
       chunk: CONSTELLATION_SAVE_CHUNK_SIZE,
     });
+    await this.insertInBatches(manager, ConstellationBoundary, rows.boundaries);
   }
 
   /**
@@ -209,6 +245,20 @@ export class SkyfieldService {
     return Math.round(declinationDegrees * INDEX_BANDS_PER_DEGREE);
   }
 
+  /**
+   * Converts a `[rightAscensionDegrees, declinationDegrees]` vertex to
+   * `[rightAscensionHours, declinationDegrees]`, rounded as stars are, with
+   * right ascension wrapped into [0, 24).
+   */
+  private toHoursPoint([rightAscensionDegrees, declinationDegrees]: readonly [
+    number,
+    number,
+  ]): [number, number] {
+    const hours = (((rightAscensionDegrees % 360) + 360) % 360) / 15;
+
+    return [Number(hours.toFixed(4)), Number(declinationDegrees.toFixed(3))];
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -223,10 +273,9 @@ export class SkyfieldService {
     );
     const joined = new Set<number>();
     const constellations: ConstellationFigureRow[] = [];
+    const named = this.parseConstellations(sources.constellations);
 
-    for (const constellation of this.parseConstellations(
-      sources.constellations,
-    )) {
+    for (const constellation of named) {
       const figure = edges.get(constellation.designation) ?? [];
 
       for (const { sourceNode, targetNode } of figure) {
@@ -236,6 +285,10 @@ export class SkyfieldService {
     }
 
     return {
+      boundaries: this.parseConstellationBoundaries(
+        sources.borders,
+        new Set(named.map(({ designation }) => designation)),
+      ),
       constellations,
       stars: catalog.filter(
         (star) =>
@@ -294,17 +347,24 @@ export class SkyfieldService {
    * with them, returning what was written.
    */
   async ingest(files: SkyfieldFiles): Promise<SkyfieldRows> {
-    const [constellations, lines, stars] = await Promise.all([
+    const [borders, constellations, lines, stars] = await Promise.all([
+      readFile(files.borders, "utf8"),
       readFile(files.constellations, "utf8"),
       readFile(files.lines, "utf8"),
       readFile(files.stars, "utf8"),
     ]);
-    const rows = this.buildSkyfieldRows({ constellations, lines, stars });
+    const rows = this.buildSkyfieldRows({
+      borders,
+      constellations,
+      lines,
+      stars,
+    });
 
     await this.stars.manager.transaction(async (manager) =>
       this.replace(manager, rows),
     );
     this.logger.info("🌌 Ingested the skyfield", undefined, {
+      boundaries: rows.boundaries.length,
       constellations: rows.constellations.length,
       edges: rows.constellations.reduce(
         (total, { edges }) => total + edges.length,
@@ -312,6 +372,47 @@ export class SkyfieldService {
       ),
       stars: rows.stars.length,
     });
+
+    return rows;
+  }
+
+  /**
+   * Reads d3-celestial's borders as polylines between each pair of
+   * constellations, the pair sorted alphabetically and each border numbered
+   * from 0 within its pair. Throws when a border names a constellation the
+   * designations do not hold, or has fewer than two vertices.
+   */
+  public parseConstellationBoundaries(
+    text: string,
+    knownDesignations: ReadonlySet<string>,
+  ): ConstellationBoundaryRow[] {
+    const sequences = new Map<string, number>();
+    const rows: ConstellationBoundaryRow[] = [];
+
+    for (const feature of bordersFileSchema.parse(JSON.parse(text)).features) {
+      const [first, second] = this.readBorderPair(
+        feature.ids,
+        knownDesignations,
+      );
+      const pair = `${first},${second}`;
+
+      for (const polyline of feature.geometry.coordinates) {
+        if (polyline.length < 2) {
+          throw new SkyfieldSourceError(
+            `A border of ${feature.ids} has fewer than two vertices`,
+          );
+        }
+        const sequence = sequences.get(pair) ?? 0;
+
+        sequences.set(pair, sequence + 1);
+        rows.push({
+          firstConstellationId: first,
+          points: polyline.map((vertex) => this.toHoursPoint(vertex)),
+          secondConstellationId: second,
+          sequence,
+        });
+      }
+    }
 
     return rows;
   }
