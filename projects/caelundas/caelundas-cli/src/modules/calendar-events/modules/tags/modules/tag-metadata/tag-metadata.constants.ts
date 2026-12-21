@@ -73,11 +73,23 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "Yearly / Season",
 ];
 
-/** Structural tags a view filters by, so Filter keeps them. */
+/** Structural tags a view or user filters by, so Filter keeps them. */
 const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "Aspect / Compound",
+  "Aspect / Compound / Focal Body",
+  "Aspect / Compound / Quadruple",
+  "Aspect / Compound / Quintuple",
+  "Aspect / Compound / Sextuple",
+  "Aspect / Compound / Stellium",
+  "Aspect / Compound / Triple",
   "Aspect / Simple",
   "Aspect / Simple / Major",
+  "Aspect / Simple / Minor",
+  "Aspect / Simple / Specialty",
+  "Body / Asteroid",
+  "Body / Luminary",
+  "Body / Planet",
+  "Body / Point",
   "Daily / Lunar",
   "Daily / Solar",
   "Daily / Twilight",

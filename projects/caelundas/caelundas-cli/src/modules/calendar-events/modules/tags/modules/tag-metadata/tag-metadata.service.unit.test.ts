@@ -62,13 +62,27 @@ describe(TagMetadataService, () => {
       );
     });
 
-    it("keeps a header out of Filter, and its values in, unless a view names it", () => {
+    it("keeps a header out of Filter, and its values in, unless a view or user filters by it", () => {
       for (const path of [
         ["Sign", "Transit", "Half"],
         ["Yearly", "Season"],
-        ["Aspect", "Simple", "Minor"],
+        ["Aspect", "Harmonic"],
       ]) {
         expect(subject.tagMenuFlags(path).isFilterable).toBe(false);
+      }
+
+      for (const path of [
+        ["Aspect", "Simple", "Major"],
+        ["Aspect", "Simple", "Minor"],
+        ["Aspect", "Simple", "Specialty"],
+        ["Aspect", "Compound", "Triple"],
+        ["Aspect", "Compound", "Quadruple"],
+        ["Aspect", "Compound", "Quintuple"],
+        ["Aspect", "Compound", "Sextuple"],
+        ["Aspect", "Compound", "Stellium"],
+        ["Aspect", "Compound", "Focal Body"],
+      ]) {
+        expect(subject.tagMenuFlags(path).isFilterable).toBe(true);
       }
 
       expect(
