@@ -7,6 +7,8 @@ import {
   BOUNDARY_PROBE_OFFSETS_MINUTES,
   LIMIT_EXTENSION_DAYS,
   MILLISECONDS_PER_MINUTE,
+  MINUTES_PER_DAY,
+  SPEED_SAFETY_FACTOR,
 } from "./boundary-search.constants";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
@@ -117,12 +119,16 @@ export class BoundarySearchService {
    * minutes the change falls between; undefined at the limit.
    */
   find(args: BoundarySearchArguments): BoundaryBracket | undefined {
-    const { direction, from, isInside, limit, stepMinutes } = args;
-    const step = direction * stepMinutes * MILLISECONDS_PER_MINUTE;
+    const { direction, from, isInside, leapMinutes, limit, stepMinutes } = args;
     const end = limit.valueOf();
     let inside = from.valueOf();
 
     while (direction * (end - inside) > 0) {
+      const leap = leapMinutes?.(moment.utc(inside)) ?? 0;
+      const step =
+        direction *
+        Math.max(stepMinutes, Math.floor(leap)) *
+        MILLISECONDS_PER_MINUTE;
       const probe =
         direction === 1
           ? Math.min(inside + step, end)
@@ -177,6 +183,20 @@ export class BoundarySearchService {
 
       return event === undefined ? [] : [this.clip(event, window)];
     });
+  }
+
+  /**
+   * Minutes a body moving at most `speedDegreesPerDay` surely stays inside a
+   * boundary `distanceDegrees` away, with a safety margin.
+   */
+  getLeapMinutes(distanceDegrees: number, speedDegreesPerDay: number): number {
+    return Math.max(
+      0,
+      Math.floor(
+        (distanceDegrees / (speedDegreesPerDay * SPEED_SAFETY_FACTOR)) *
+          MINUTES_PER_DAY,
+      ),
+    );
   }
 
   /**

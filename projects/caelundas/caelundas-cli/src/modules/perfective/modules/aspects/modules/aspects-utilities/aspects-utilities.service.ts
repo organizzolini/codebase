@@ -332,6 +332,20 @@ export class AspectsUtilitiesService {
   }
 
   /**
+   * Degrees of separation a pair can still change by before leaving the aspect's
+   * orb; negative once outside it.
+   */
+  getOrbMargin(args: {
+    aspect: Aspect;
+    longitudeBody1: number;
+    longitudeBody2: number;
+  }): number {
+    const { aspect, longitudeBody1, longitudeBody2 } = args;
+    const angle = this.mathService.getAngle(longitudeBody1, longitudeBody2);
+    return orbByAspect[aspect] - Math.abs(angle - angleByAspect[aspect]);
+  }
+
+  /**
    * Returns `true` when the angular separation between two bodies falls within
    * the configured orb for the given aspect.
    */

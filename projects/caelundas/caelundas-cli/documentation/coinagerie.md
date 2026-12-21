@@ -140,6 +140,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lammas**: The August cross-quarter day in the annual solar cycle, built by the Lammas event builder.
 - **largest**: Names a stellium of more than twelve bodies with the duodecuple symbol, the largest one caelundas has.
 - **latitude**: Angle north or south of the reference plane in degrees, also the observer's LATITUDE setting from -90 to 90.
+- **leap**: A search probe that jumps ahead by the time a body provably cannot cross a boundary in, bounded by its top speed.
 - **leo**: Zodiac sign and constellation named Leo, one of the twelve signs an event can be tagged with.
 - **libra**: Zodiac sign mapped to its own symbol in the caelundas symbol table and listed as a constellation in the skyfield seed.
 - **lilith**: Lunar body tracked as the mean lunar apogee, a smooth average that sits alongside the osculating lunar apogee.
@@ -219,6 +220,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **repeller**: The Dipole Repeller, the void that large-scale flows move away from, a deep-sky point.
 - **retrograde**: Apparent backward motion of a planet across the sky, detected as stations and the periods between them.
 - **rise**: Daily-cycle event when a body's upper limb crosses above the horizon, the counterpart to set.
+- **safety**: The factor a top-speed bound is multiplied by so a leap never overshoots a boundary.
 - **sagittarius**: Zodiac sign and constellation spanning 240 to 270 degrees of longitude, listed as Sgr in the skyfield seed.
 - **samhain**: Celtic cross-quarter day falling near November 1, built by the annual solar cycle events service.
 - **saturn**: A body in the caelundas list, a slow outer planet whose positions, stations, and aspects come from the ephemeris.

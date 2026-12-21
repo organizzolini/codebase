@@ -107,6 +107,100 @@ describe(BoundarySearchService, () => {
     expect(bracket?.outside.toISOString()).toBe(at(2880).toISOString());
   });
 
+  describe("leaping by body speed", () => {
+    const DAY = 1440;
+    const SPEED = 1.76;
+    // 0.5° a day with a 4° swing every 20 days: top speed 0.5 + 4 * 2π / 20.
+    const longitude = (minute: Moment): number => {
+      const days = (minute.valueOf() - origin.valueOf()) / MINUTE / DAY;
+      return 0.5 * days + 4 * Math.sin((2 * Math.PI * days) / 20);
+    };
+    const search = async (
+      boundary: number,
+      withLeap: boolean,
+    ): Promise<{
+      bracket: ReturnType<BoundarySearchService["find"]>;
+      probes: number;
+    }> => {
+      const { instance } = await buildTestingModule(BoundarySearchService);
+      let probes = 0;
+      const bracket = instance.find({
+        direction: 1,
+        from: at(0),
+        isInside: (minute) => {
+          probes += 1;
+          return longitude(minute) < boundary;
+        },
+        ...(withLeap
+          ? {
+              leapMinutes: (minute: Moment) =>
+                instance.getLeapMinutes(boundary - longitude(minute), SPEED),
+            }
+          : {}),
+        limit: at(400 * DAY),
+        stepMinutes: 360,
+      });
+      return { bracket, probes };
+    };
+
+    it.each([30, 80, 150])(
+      "finds the same edge minute as the fixed step for a boundary at %s°",
+      async (boundary) => {
+        const fixed = await search(boundary, false);
+        const leaping = await search(boundary, true);
+
+        expect(leaping.bracket?.inside.toISOString()).toBe(
+          fixed.bracket?.inside.toISOString(),
+        );
+        expect(leaping.bracket?.outside.toISOString()).toBe(
+          fixed.bracket?.outside.toISOString(),
+        );
+        expect(leaping.probes).toBeLessThan(fixed.probes);
+      },
+    );
+
+    it("never skips an exit that lasts longer than a step, as in a station", async () => {
+      // Out of the zone for two days around day 50, back in, out for good at 120.
+      const inside = (minute: Moment): boolean => {
+        const days = (minute.valueOf() - origin.valueOf()) / MINUTE / DAY;
+        return !(days >= 50 && days < 52) && days < 120;
+      };
+      const { instance } = await buildTestingModule(BoundarySearchService);
+      const bracket = instance.find({
+        direction: 1,
+        from: at(0),
+        isInside: inside,
+        // Speed 1°/day with the boundary always one degree away at worst.
+        leapMinutes: () => instance.getLeapMinutes(0.01, 1),
+        limit: at(400 * DAY),
+        stepMinutes: 360,
+      });
+
+      expect(bracket?.inside.toISOString()).toBe(
+        at(50 * DAY - 1).toISOString(),
+      );
+    });
+
+    it("clips a fixed point's stay at the range limit in a handful of probes", async () => {
+      const { instance } = await buildTestingModule(BoundarySearchService);
+      let probes = 0;
+      const bracket = instance.find({
+        direction: 1,
+        from: at(0),
+        isInside: () => {
+          probes += 1;
+          return true;
+        },
+        leapMinutes: () => instance.getLeapMinutes(15, 0.001),
+        limit: at(73_000 * DAY),
+        stepMinutes: 1440,
+      });
+
+      expect(bracket).toBeUndefined();
+      expect(probes).toBeLessThan(15);
+    });
+  });
+
   describe("findEdgeEvents", () => {
     const window = {
       end: moment.utc("2026-01-02T00:00:00Z"),

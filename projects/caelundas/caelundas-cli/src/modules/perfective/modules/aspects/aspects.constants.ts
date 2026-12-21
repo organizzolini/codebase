@@ -45,6 +45,7 @@ const isTrackedTier = (body1: Body, body2: Body): boolean => {
     ? [body1, body2]
     : [body2, body1];
 
+  // Neither body physical means point with point, which never aspects.
   return (
     PHYSICAL_BODIES.has(physical) &&
     (PLANET_NAMES.has(physical) || CORE_LUNAR_POINTS.has(point))
@@ -142,8 +143,10 @@ export const CLIPPED_NEIGHBOR_OFFSETS_DEGREES = [
  * mean and true north nodes, the points of Jupiter to Pluto, the Earth's
  * apsides and the deep-sky points. Inner planets' points swing with the Earth.
  */
-export const SLOW_ASPECT_BODIES: readonly Body[] = [
+export const SLOW_ASPECT_BODIES: ReadonlySet<Body> = new Set<Body>([
   "chiron",
+  "earth aphelion",
+  "earth perihelion",
   "eris",
   "gonggong",
   "haumea",
@@ -162,13 +165,11 @@ export const SLOW_ASPECT_BODIES: readonly Body[] = [
   "sedna",
   "typhon",
   "uranus",
-  "earth aphelion",
-  "earth perihelion",
   ...orbitalPoints
     .filter(({ planet }) => SLOW_ORBITAL_POINT_PLANETS.has(planet))
     .map(({ name }) => name),
   ...typedObjectKeys(symbolByDeepSkyPoint),
-];
+]);
 
 export const SIMPLE_ASPECT_DETECTORS_TOKEN = "SIMPLE_ASPECT_DETECTORS_TOKEN";
 export const COMPOSITE_ASPECT_DETECTORS_TOKEN =
@@ -253,14 +254,13 @@ export const TRACKED_ASPECT_PAIRS: readonly (readonly [Body, Body])[] =
 export const TRACKED_PARTNERS_BY_BODY: ReadonlyMap<
   Body,
   ReadonlySet<Body>
-> = new Map(
-  aspectBodies.map((body) => [
-    body,
-    new Set(
-      TRACKED_ASPECT_PAIRS.flatMap(([body1, body2]) => {
-        if (body1 === body) return [body2];
-        return body2 === body ? [body1] : [];
-      }),
-    ),
-  ]),
+> = TRACKED_ASPECT_PAIRS.reduce(
+  (partners, [body1, body2]) => {
+    partners.get(body1)?.add(body2);
+    partners.get(body2)?.add(body1);
+    return partners;
+  },
+  new Map<Body, Set<Body>>(
+    aspectBodies.map((body): [Body, Set<Body>] => [body, new Set()]),
+  ),
 );

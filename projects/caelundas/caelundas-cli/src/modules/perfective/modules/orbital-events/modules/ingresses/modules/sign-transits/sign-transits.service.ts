@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../../../boundary-search/boundary-search.service";
+import { maximumSpeedByBody } from "../../../../../../../ephemeris/ephemeris.constants";
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import {
   DEGREES_PER_SIGN,
@@ -55,11 +56,31 @@ export class SignTransitsService {
     zone: number;
   }): BoundaryBracket | undefined {
     const { body, direction, edge, from, size, zone } = args;
+    // Each probe asks for the longitude twice, to test it and to leap from it.
+    let last: undefined | { longitude: number; minute: number };
+    const longitudeAt = (minute: Moment): number => {
+      if (last?.minute !== minute.valueOf()) {
+        last = {
+          longitude: this.getLongitudeAt(body, minute),
+          minute: minute.valueOf(),
+        };
+      }
+
+      return last.longitude;
+    };
 
     return this.boundarySearchService.find({
       direction,
       from,
-      isInside: (minute) => this.getZoneAt(body, minute, size) === zone,
+      isInside: (minute) => Math.floor(longitudeAt(minute) / size) === zone,
+      leapMinutes: (minute) => {
+        const into = longitudeAt(minute) % size;
+
+        return this.boundarySearchService.getLeapMinutes(
+          Math.min(into, size - into),
+          maximumSpeedByBody[body],
+        );
+      },
       limit: this.boundarySearchService.getLimit(direction, edge),
       stepMinutes: SIGN_SEARCH_STEP_MINUTES,
     });

@@ -7,6 +7,7 @@ import {
 } from "../../aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
+import type { Body } from "../../../../../ephemeris/ephemeris.types";
 import type {
   AspectBodies,
   CompositeAspectDetector,
@@ -31,6 +32,10 @@ export class CompositeAspectsService {
 
   // 🔐 Private Fields
 
+  private readonly compoundBodies: ReadonlySet<Body> = new Set(
+    COMPOUND_ASPECT_BODIES,
+  );
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -46,7 +51,7 @@ export class CompositeAspectsService {
   /** The aspects between compound bodies only. */
   private keepCompoundAspects(aspectBodies: AspectBodies[]): AspectBodies[] {
     return aspectBodies.filter(({ bodies }) =>
-      bodies.every((body) => COMPOUND_ASPECT_BODIES.includes(body)),
+      bodies.every((body) => this.compoundBodies.has(body)),
     );
   }
 

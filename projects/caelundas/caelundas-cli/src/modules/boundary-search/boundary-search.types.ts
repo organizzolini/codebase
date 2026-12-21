@@ -20,6 +20,11 @@ export interface BoundarySearchArguments {
   from: Moment;
   /** Whether the state holds at a minute. */
   isInside: (minute: Moment) => boolean;
+  /**
+   * Minutes the state surely still holds from a minute it holds at; a probe
+   * leaps at least that far, never less than the step.
+   */
+  leapMinutes?: (minute: Moment) => number;
   /** The last minute the walk may probe. */
   limit: Moment;
   /** Width the bracket narrows to, in minutes; one when omitted. */

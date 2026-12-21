@@ -11,7 +11,9 @@ import {
 import {
   bodies,
   orbitalPoints,
+  symbolByDeepSkyPoint,
 } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
+import { typedRecord } from "./modules/ephemeris-constants/symbol-keys.utilities";
 
 import type {
   Asteroid,
@@ -168,6 +170,81 @@ export const activePoints: readonly Body[] = bodies.filter(
     !physicalBodies.includes(body) &&
     body !== "south lunar node" &&
     body !== "lunar perigee",
+);
+
+/** Top geocentric speeds, in degrees a day, retrograde included, of the bodies that have their own. */
+const speedByNamedBody: Partial<Record<Body, number>> = {
+  astraea: 2,
+  ceres: 2,
+  chiron: 0.5,
+  "earth aphelion": 0.1,
+  "earth perihelion": 0.1,
+  hebe: 2,
+  hygiea: 2,
+  juno: 2,
+  jupiter: 0.3,
+  lilith: 0.2,
+  mars: 1,
+  "mean lunar node": 0.2,
+  mercury: 2.5,
+  moon: 15.5,
+  neptune: 0.06,
+  "north lunar node": 1,
+  pallas: 2,
+  pluto: 0.06,
+  saturn: 0.2,
+  "south lunar node": 1,
+  sun: 1.1,
+  uranus: 0.1,
+  venus: 1.5,
+  vesta: 2,
+};
+
+/**
+ * An outer planet's orbital points lie as far from the Earth as the planet
+ * does, so they swing no faster than it: each takes its planet's top speed.
+ */
+const speedByOuterOrbitalPoint: ReadonlyMap<Body, number> = new Map(
+  orbitalPoints.flatMap(({ name, planet }): [Body, number][] => {
+    const speed = speedByNamedBody[planet];
+
+    return ["jupiter", "neptune", "pluto", "saturn", "uranus"].includes(
+      planet,
+    ) && speed !== undefined
+      ? [[name, speed]]
+      : [];
+  }),
+);
+
+/**
+ * Top speeds, in degrees a day, of the inner planets' second foci against the
+ * Sun. Each lies 2ae from the Sun (0.16, 0.01 and 0.28 AU), so it keeps near
+ * the Sun and only the Earth's motion shifts it by that offset's angle.
+ */
+export const maximumSpeedFromSunByBody: Partial<Record<Body, number>> = {
+  "mars second focus": 0.5,
+  "mercury second focus": 0.3,
+  "venus second focus": 0.05,
+};
+
+/** The centaurs and the minor planets beyond Neptune. */
+const otherMinorPlanets: ReadonlySet<Body> = new Set(minorPlanets);
+
+/**
+ * A speed no body of this kind passes, in degrees a day: the named ones, the
+ * deep-sky points that only precess, the outer orbital points and the other
+ * minor planets are slow; every remaining point is given a bound it never nears.
+ */
+export const maximumSpeedByBody: Record<Body, number> = typedRecord(
+  bodies.map((body): [Body, number] => {
+    const named = speedByNamedBody[body];
+    if (named !== undefined) return [body, named];
+    if (body in symbolByDeepSkyPoint) return [body, 0.001];
+    const outer = speedByOuterOrbitalPoint.get(body);
+    if (outer !== undefined) return [body, outer];
+
+    return [body, otherMinorPlanets.has(body) ? 0.5 : 40];
+  }),
 );
 
 /** Maps each asteroid name to its Swiss Ephemeris integer body identifier. */
