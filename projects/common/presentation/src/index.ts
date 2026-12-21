@@ -1,3 +1,11 @@
+// Querying
+export * from "./components/querying/query-bar/query-bar";
+export type {
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryFilterNode,
+  QueryState,
+} from "./components/querying/query-bar/query-bar.types";
 // ReUI Components
 export {
   Badge as PillBadge,
@@ -48,21 +56,21 @@ export {
 } from "./components/reui/gantt/gantt";
 export type * from "./components/reui/gantt/gantt-types";
 export * from "./components/reui/gantt/gantt-view";
+
 export * from "./components/reui/marker";
 export * from "./components/reui/sortable";
-
 // UI Components
 export * from "./components/ui/accordion";
 export * from "./components/ui/alert";
 export * from "./components/ui/alert-dialog";
+
 export * from "./components/ui/aspect-ratio";
 export * from "./components/ui/avatar";
-
 export * from "./components/ui/badge";
 export * from "./components/ui/breadcrumb";
+
 export * from "./components/ui/button";
 export * from "./components/ui/button-group";
-
 export * from "./components/ui/calendar";
 export * from "./components/ui/card";
 export * from "./components/ui/carousel";
@@ -108,6 +116,7 @@ export * from "./components/ui/toggle-group";
 export * from "./components/ui/tooltip";
 // Hooks
 export * from "./hooks/use-media-query";
+
 export * from "./hooks/use-mobile";
 // Utilities
 export * from "./lib/utils";
