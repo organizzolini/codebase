@@ -1,10 +1,10 @@
 # Handoffs
 
-Repository rules for the `# Handoff` comment that [AGENTS.md](../../AGENTS.md) step 4 posts on a spec issue.
+Repository rules for the `# Handoff` comment that [AGENTS.md's planning steps](../../AGENTS.md#planning-is-human-gated) end with, posted on a spec issue.
 
 A planning session ends where an implementation session begins, and whatever the
 handoff document does not say, the next agent invents. It is also the only record
-that step 1's approval gate was passed, which is what makes an uninterrupted
+that the plan's approval gate was passed, which is what makes an uninterrupted
 implementation run legitimate. No skill writes it; follow these five rules:
 
 - **Post it as a comment on the spec issue**, never in a temporary directory —
