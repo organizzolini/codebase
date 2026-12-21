@@ -39,10 +39,15 @@ async function build(
   rows: readonly CalendarEventRowFields[],
   linked: readonly (readonly [string, string])[] = [],
   raw: readonly unknown[] = [],
+  options: Readonly<{
+    facetRows?: readonly { count: string; tagId: string }[];
+    schema?: string;
+  }> = {},
 ): Promise<{
   eventFind: ReturnType<typeof vi.fn<Repository<CalendarEvent>["find"]>>;
   index: Awaited<ReturnType<typeof createTags>>["index"];
   linkFind: ReturnType<typeof vi.fn<Repository<CalendarEventTag>["find"]>>;
+  linkQuery: ReturnType<typeof vi.fn<Repository<CalendarEventTag>["query"]>>;
   service: EventsService;
 }> {
   const { index, service: tags } = await createTags([
@@ -62,6 +67,11 @@ async function build(
     .fn<Repository<CalendarEventTag>["find"]>()
     .mockResolvedValue(
       linked.map(([event, tag]) => createCalendarEventTagRow(event, tag)),
+    );
+  const linkQuery = vi
+    .fn<Repository<CalendarEventTag>["query"]>()
+    .mockResolvedValue(
+      options.facetRows ?? linked.map(([, tagId]) => ({ count: "1", tagId })),
     );
   const { instance } = await buildTestingModule(EventsService, {
     providers: [
@@ -83,12 +93,16 @@ async function build(
       },
       {
         provide: getRepositoryToken(CalendarEventTag),
-        useValue: { find: linkFind },
+        useValue: {
+          find: linkFind,
+          metadata: { schema: options.schema },
+          query: linkQuery,
+        },
       },
     ],
   });
 
-  return { eventFind, index, linkFind, service: instance };
+  return { eventFind, index, linkFind, linkQuery, service: instance };
 }
 
 /** The ids of a list of events, in order. */
@@ -449,10 +463,10 @@ describe(EventsService, () => {
   });
 
   describe("findFacets", () => {
-    it("counts the events in the range beneath every tag root", async () => {
+    it("counts unfiltered facets in SQL without hydrating events", async () => {
       expect.hasAssertions();
 
-      const { index, service } = await build(
+      const { eventFind, index, linkQuery, service } = await build(
         [row("a", "2026-03-02T00:00:00Z")],
         [["a", MARS]],
       );
@@ -462,6 +476,121 @@ describe(EventsService, () => {
       expect(
         facets[0]?.values.find((value) => value.id === MARS_KEY)?.count,
       ).toBe(1);
+      expect(eventFind).not.toHaveBeenCalled();
+      expect(linkQuery).toHaveBeenCalledTimes(1);
+    });
+
+    it("counts date-only facets in schema-qualified SQL for empty and matching date-between filters", async () => {
+      expect.hasAssertions();
+
+      const { eventFind, index, linkQuery, service } = await build([], [], [], {
+        facetRows: [
+          { count: "4", tagId: PLANET },
+          { count: "2", tagId: MARS },
+        ],
+        schema: "caelundas",
+      });
+      const dates = ["2026-03-01", "2026-03-31"] as const;
+      const facets = await service.findFacets(
+        { dates },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "between",
+              path: ["date"],
+              values: [...dates],
+            },
+          ],
+        },
+        index,
+      );
+
+      expect(
+        facets[0]?.values.find((value) => value.id === MARS_KEY)?.count,
+      ).toBe(2);
+      expect(eventFind).not.toHaveBeenCalled();
+      expect(linkQuery).toHaveBeenCalledWith(
+        expect.stringContaining('"caelundas"."calendar_events"'),
+        ["2026-03-01", "2026-03-31"],
+      );
+
+      await service.findFacets(
+        { dates },
+        { combinator: "and", groups: [], rules: [] },
+        index,
+      );
+
+      expect(linkQuery).toHaveBeenCalledTimes(2);
+    });
+
+    it("falls back to findEvents when the filter carries non-date or compound constraints", async () => {
+      expect.hasAssertions();
+
+      const { eventFind, index, linkQuery, service } = await build(
+        [
+          row("Mars", "2026-03-02T00:00:00Z"),
+          row("Venus", "2026-03-03T00:00:00Z"),
+        ],
+        [
+          ["Mars", MARS],
+          ["Venus", MARS],
+        ],
+      );
+      const textFacets = await service.findFacets(
+        { dates: ["2026-03-01", "2026-03-31"] },
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "contains",
+              path: ["text"],
+              values: ["mars"],
+            },
+          ],
+        },
+        index,
+      );
+
+      expect(
+        textFacets[0]?.values.find((value) => value.id === MARS_KEY)?.count,
+      ).toBe(1);
+      expect(eventFind).toHaveBeenCalledTimes(1);
+      expect(linkQuery).not.toHaveBeenCalled();
+
+      // OR combinator and rules without range.dates also fall back to findEvents
+      await service.findFacets(
+        {},
+        {
+          combinator: "or",
+          groups: [],
+          rules: [],
+        },
+        index,
+      );
+      await service.findFacets(
+        {},
+        {
+          combinator: "and",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "between",
+              path: ["date"],
+              values: ["2026-03-01", "2026-03-31"],
+            },
+          ],
+        },
+        index,
+      );
+
+      expect(eventFind).toHaveBeenCalledTimes(3);
+      expect(linkQuery).not.toHaveBeenCalled();
     });
   });
 
