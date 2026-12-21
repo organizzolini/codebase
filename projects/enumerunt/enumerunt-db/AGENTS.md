@@ -5,8 +5,8 @@
 - Keep TypeORM entities in `<module>.entities.ts` files under `src/`, several per file.
 - Register entities in `DATABASE_ENTITIES` in
   `src/modules/database/data-source.constants.ts`.
-- Keep project migrations under `migrations/`; the runtime never runs or
-  synchronizes them.
+- Keep project migrations under `migrations/`; an application applies pending
+  ones at start under an advisory lock and never synchronizes.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 

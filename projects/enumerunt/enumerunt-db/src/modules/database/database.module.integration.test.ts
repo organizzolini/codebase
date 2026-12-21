@@ -117,6 +117,8 @@ describe("enumerunt database", () => {
     const applied = await countMigrationFiles();
 
     expect(applied).toBeGreaterThan(0);
+    // The module itself carries the migrations, so an application applies them at start.
+    expect(database.dataSource.migrations).toHaveLength(applied);
     await expect(
       database.dataSource.query<{ count: number }[]>(
         "select count(*)::int as count from migrations",
