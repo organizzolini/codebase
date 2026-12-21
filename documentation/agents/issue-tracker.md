@@ -56,10 +56,9 @@ Reading or writing the board needs the `project` scope on the `gh` token (`gh au
 
 When planning work — publishing a spec, turning a `writing-plans` plan into
 tickets, or any breakdown that lands in this tracker — file **one parent issue per pull request**, and **one sub-issue
-per commit** that pull request is expected to contain. A spec normally has
-**exactly one** parent issue: see
-[One Pull Request by Default](../../AGENTS.md#one-pull-request-by-default) for the
-few mechanical reasons, such as deployment order, that justify a second. Where
+per commit** that pull request is expected to contain. A spec has as many
+parent issues as the pull requests it splits into: see
+[Pull Request Size](../../AGENTS.md#pull-request-size). Where
 the breakdown came from a spec, that spec is the third layer above both:
 
 ```text
@@ -70,9 +69,8 @@ spec issue                  the approved design         (Issue Type: Feature or 
 
 - **The parent issue is the pull request.** Its title is the title that pull
   request will carry, in the commit convention above, naming at most three
-  scopes, the ones that carry most of its commits. A large change is one parent with more sub-issues,
-  not more parents: size, a second project, or mixed `feat` and `fix` work never
-  splits it. A second parent issue states the mechanical reason it exists.
+  scopes, the ones that carry most of its commits. Split into a
+  second parent only where a part stands on its own, never into atomic bits.
 - **Each sub-issue is one commit.** Title it the way that commit message will
   read, so the branch's history can be written straight off the sub-issue list,
   and scope it to one project or module — the bound
@@ -98,9 +96,9 @@ spec issue                  the approved design         (Issue Type: Feature or 
   work and each pull request shows what it implements. The spec is never the
   parent of a commit sub-issue — those hang off the pull request they belong to,
   and an issue has exactly one parent.
-- **The handoff document is a comment on the spec issue**, headed `# Handoff`,
-  not a file. A fresh session should need only the spec URL to pick the work up.
-  Keep it free of local filesystem paths — this repository is public.
+- **The handoff is a comment on the spec issue**, headed `# Handoff`, written
+  with [write-handoff](../../.agents/skills/write-handoff/SKILL.md). A fresh
+  session should need only the spec URL to pick the work up.
 
 **Approximate, deliberately.** The sub-issues are a plan for the commits, not a
 contract. Implementation turns up work nobody could see from the outside — a
@@ -110,36 +108,6 @@ then let the branch correct it: add, close, or retitle sub-issues as the work
 resolves, so the issue list still describes the pull request by the time it
 opens. Do not stall planning trying to predict commits exactly, and do not
 force the implementation to match a plan the code has already disagreed with.
-
-### When a spec does split
-
-**A split spec is done when every parent issue under it is merged or open as a
-pull request — never when the first one is.** One parent issue is one pull
-request, and the whole set is the assignment. Write the dependency order down
-before the first test; that order, rather than the issue numbering, decides the
-shape of the run:
-
-- **Independent parents run in parallel**, each in its own worktree cut from
-  `main` ([using-git-worktrees](../../.agents/skills/using-git-worktrees/SKILL.md)),
-  dispatched with
-  [dispatching-parallel-agents](../../.agents/skills/dispatching-parallel-agents/SKILL.md).
-- **Dependent parents stack**, each branched off the one it needs and submitted
-  with [gh-stack](../../.agents/skills/gh-stack/SKILL.md), so every pull request
-  still reviews as its own diff. Typecheck the upper layers after rebasing a
-  lower one: a replay can be conflict-free and still leave them broken.
-  Dispatch the next link once the one beneath it has an open pull request, not
-  once it merges. A deployment-order split usually cannot stack: the lower pull
-  request must merge and deploy first, so say so and leave the upper one for
-  later.
-
-Each dispatched parent subagent is self-contained: its own worktree, branch,
-implementation, tests, review, validation, and pull request. The orchestrating
-session reads only the report each returns, which keeps it able to re-plan,
-answer a subagent's question, or reorder the stack. **An open pull request is a
-finished parent**, so do not idle on a review before starting the next, and **a
-blocked parent does not end the run**: build every one that is not blocked,
-then say plainly which were left and why. Close by reporting the set — one row
-per parent issue with its branch, its pull request, and its status.
 
 ```bash
 # Parent issue — one per pull request

@@ -494,7 +494,7 @@ The release-significance check of `compliance pull-request` reads the branch's c
 - A `feat` commit on a branch titled `chore` or `ci` fails the check — either retitle the pull request as `feat`, or move that commit to its own branch.
 - Mixing `feat` and `fix` work is fine; title it `feat`, since `feat` outranks `fix`. Mixing only breaks when a later commit is _more_ significant than the type already chosen.
 
-A branch that spans several projects is fine: title it at its most significant commit and list the scopes its commits need. Fewer, larger pull requests are preferred — they are one review and one manual test for a single maintainer — and work is split only when it mechanically must be, such as a change that has to deploy before the code that depends on it. See [One Pull Request by Default](../AGENTS.md#one-pull-request-by-default).
+A branch that spans several projects is fine: title it at its most significant commit and list the scopes its commits need. Split a change where a part stands on its own, reviews more clearly apart, or must deploy before the code that depends on it, but never into its most atomic bits. See [Pull Request Size](../AGENTS.md#pull-request-size).
 
 ## Issues and Planning
 

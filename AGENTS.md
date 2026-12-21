@@ -51,7 +51,7 @@ waits for the next request:
    design is approved, summarize it instead of writing brainstorming's spec
    file.
 2. **Spec**: Publish the approved design as the spec issue (a Feature or Bug),
-   scoped to [one pull request](#one-pull-request-by-default), with a Priority
+   sized per [Pull Request Size](#pull-request-size), with a Priority
    from [manage-project](.agents/skills/manage-project/SKILL.md).
 3. **Tickets**: Run [writing-plans](.agents/skills/writing-plans/SKILL.md)
    against the spec and publish its plan as
@@ -59,8 +59,7 @@ waits for the next request:
    describes: one parent issue per pull request, one `--type Task` sub-issue
    per commit. Confirm before publishing.
 4. **Handoff**: For multi-session work, post the `# Handoff` comment on the
-   spec issue, following
-   [`documentation/agents/handoffs.md`](documentation/agents/handoffs.md).
+   spec issue with [write-handoff](.agents/skills/write-handoff/SKILL.md).
 
 ### Implementation Is Continuous
 
@@ -79,12 +78,15 @@ stopping to ask, and keep going on a stacked branch
 - Test with [test-driven-development](.agents/skills/test-driven-development/SKILL.md)
   and debug with [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md).
 
-### Review Before Every Pull Request
+### Review Every Pull Request
 
-**Required, and the step agents most often skip.** Before opening or updating
-a pull request, run [review-change](.agents/skills/review-change/SKILL.md): it
-runs [ponytail-review](.agents/skills/ponytail-review/SKILL.md) and all five
-IC-Suite `*-review` skills on every change, code or not ([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
+**Required, and the step agents most often skip.** Run
+[review-change](.agents/skills/review-change/SKILL.md) before a pull request is
+ready to merge: before opening it, or as the next step once it is open when
+opening first saves progress. It runs
+[ponytail-review](.agents/skills/ponytail-review/SKILL.md) and all five IC-Suite
+`*-review` skills on every change, code or not
+([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
 [codometer-review](.agents/skills/codometer-review/SKILL.md),
 [coinagerie-review](.agents/skills/coinagerie-review/SKILL.md),
 [codependix-review](.agents/skills/codependix-review/SKILL.md), and
@@ -93,10 +95,10 @@ IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
 
 ### Finishing
 
-- **Validate** with [validate-code](.agents/skills/validate-code/SKILL.md),
-  gated by
+- **Validate before opening or updating a pull request** with
+  [validate-code](.agents/skills/validate-code/SKILL.md), gated by
   [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md),
-  again after any review fix.
+  and again after any review fix.
 - **Debt**: list each `shortcut:` comment the branch adds
   ([ponytail-debt](.agents/skills/ponytail-debt/SKILL.md)) in the pull
   request's 📝 Details, with its follow-up issue.
@@ -110,26 +112,23 @@ IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
   `docs` pull request. It closes the spec issue when nothing else remains under
   it, and otherwise its own `docs` issue.
 
-### One Pull Request by Default
+### Pull Request Size
 
-**A spec lands as one pull request unless something mechanical forces a
-split**: one review, one manual test of the change as a whole, one place to
-iterate. Never split for:
+Split a change where it makes sense, never into its most atomic bits. A pull
+request should review, test, and ship as a coherent whole, and a long branch is
+fine when its commits read clearly: one per sub-issue, each scoped to one
+project or module. Split off a part when it stands on its own, when it reviews
+more clearly apart, or when it must be live on `main` before the rest (a
+Terraform change, an expand-before-contract migration, or a registry package).
 
-- **Size** — keep a long branch readable through commits, one per sub-issue,
-  each scoped to one project or module.
-- **Several projects or scopes** — name up to three in the title
-  (`feat(lexico,lexico-db): …`), the ones carrying most of the work; Comply
-  rejects a fourth.
-- **Mixed significance** — title it at the most significant commit; see
+- **Dependent pull requests stack** with [gh-stack](.agents/skills/gh-stack/SKILL.md);
+  independent ones run in parallel worktrees
+  ([dispatching-parallel-agents](.agents/skills/dispatching-parallel-agents/SKILL.md)).
+- **Work spanning several pull requests is done when every one is open or
+  merged**, not when the first is.
+- **A title names at most three scopes** (`feat(lexico,lexico-db): …`), the ones
+  carrying most of the work, at the type of its most significant commit; see
   [Release Significance](.github/CONTRIBUTING.md#release-significance).
-
-Split only for **deployment order** (a Terraform change, an expand-before-contract
-migration, or a registry package that must be live on `main` first) or because
-**the user asked**. Name the reason in the spec and each parent issue, and run
-the set as
-[When a Spec Does Split](documentation/agents/issue-tracker.md#when-a-spec-does-split)
-describes.
 
 ## Projects
 
@@ -278,7 +277,6 @@ The vendored skills read their per-repository configuration from
 | Concern       | Setting                                                                                                                                       | Reference                                                                        |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Issue tracker | GitHub Issues in `Organizzolini/codebase`, via the `gh` CLI — a spec, then one issue per pull request (usually just one), then one per commit | [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md) |
-| Handoffs      | The `# Handoff` comment posted on a spec issue for multi-session work                                                                         | [`documentation/agents/handoffs.md`](documentation/agents/handoffs.md)           |
 | OpenWiki      | The generated evidence index agents read to discover the codebase                                                                             | [`documentation/agents/openwiki.md`](documentation/agents/openwiki.md)           |
 
 There are no architecture decision records. A decision worth keeping goes in the

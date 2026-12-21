@@ -1,6 +1,6 @@
 ---
 name: review-change
-description: "Use before opening or updating a pull request, after a branch's last commit, or when asked to review a change, a branch, or a PR. Runs ponytail-review and all five IC-Suite *-review skills on every change."
+description: "Use when a pull request is about to open or has just opened, after a branch's last commit, or when asked to review a change, a branch, or a PR. Runs ponytail-review and all five IC-Suite *-review skills on every change."
 ---
 
 # Review a Change
@@ -12,9 +12,10 @@ added interface is needed, whether a new word means anything, or whether a new
 dependency belongs. This skill runs the reviews that can, in one pass, so none
 is left out.
 
-Run it once per pull request, after the last commit and before
-[create-pull-request](../create-pull-request/SKILL.md), and again after a fix
-wave.
+Run it once per pull request before it is ready to merge: after the last commit
+and before [create-pull-request](../create-pull-request/SKILL.md), or as the next
+step once the pull request is open when opening first saves progress. Run it
+again after a fix wave.
 
 ## The Views
 

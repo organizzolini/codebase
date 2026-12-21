@@ -28,7 +28,7 @@ The issue holds the why, the acceptance criteria, and the discussion; the pull r
 The title follows the commit format in [commit-code](../commit-code/SKILL.md), with a type and scopes from the [tables below](#allowed-types-and-scopes). On top of that:
 
 - **Length**: under 128 characters, and about 115 or less, so a merge-queue suffix does not push the queued commit subject over the limit.
-- **At most 3 scopes**, `type(scope-a,scope-b): …`, the ones that carry most of the commits. Comply rejects a fourth even when the header fits. A branch that spans projects takes a multi-scope title; that alone is never a reason to split. See [One Pull Request by Default](../../../AGENTS.md#one-pull-request-by-default).
+- **At most 3 scopes**, `type(scope-a,scope-b): …`, the ones that carry most of the commits. Comply rejects a fourth even when the header fits. A branch that spans projects takes a multi-scope title. See [Pull Request Size](../../../AGENTS.md#pull-request-size).
 - **Release significance**: the repository squash-merges with the title as the commit message, so the title is the only thing semantic-release reads. Its type must be at least as significant as the most significant commit on the branch, and it must name at least one scope those commits use ([Release Significance](../commit-code/SKILL.md#release-significance)).
 
 ### Allowed Types and Scopes
@@ -198,7 +198,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
-- [ ] [review-change](../review-change/SKILL.md) ran on the final branch, and Details names the views run and each `shortcut:` comment added with its follow-up issue
+- [ ] [review-change](../review-change/SKILL.md) has run, or runs next once the pull request is open, and Details names the views run and each `shortcut:` comment added with its follow-up issue
 - [ ] [validate-code](../validate-code/SKILL.md) passes, and the compliance check reports nothing
 
 ## References
