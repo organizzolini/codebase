@@ -28,8 +28,8 @@ import type { Server } from "node:http";
 /** Starting Postgres and ingesting the numbers takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 240_000;
 
-/** The largest number the fixture ingests. */
-export const INGESTED_MAXIMUM = 100;
+/** The largest number the fixture ingests: 300 holds the amicable pair 220 and 284. */
+export const INGESTED_MAXIMUM = 300;
 
 /** The command line project, run as a separate process, never imported. */
 const CLI_ROOT = fileURLToPath(

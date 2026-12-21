@@ -126,10 +126,10 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
           headings.map(({ count, filter }) => [filter, count]),
         ),
       ).toStrictEqual({
-        "primality/composite": 74,
-        // 3, 7 and 31: the primes 2^p - 1, a nested tag filtered beside its parents.
-        "primality/mersenne-prime": 3,
-        "primality/prime": 25,
+        "primality/composite": INGESTED_MAXIMUM - PRIMES.length - 1,
+        // 3, 7, 31 and 127: the primes 2^p - 1, a nested tag filtered beside its parents.
+        "primality/mersenne-prime": 4,
+        "primality/prime": PRIMES.length,
         "primality/unit": 1,
       });
       expect(headings.map(({ name }) => name).toSorted()).toStrictEqual([
@@ -457,7 +457,11 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
         sorting: { levels: [{ direction: "DESCENDING", slug: "value" }] },
       });
 
-      expect(ordered.map(({ value }) => value)).toStrictEqual([100, 99, 98]);
+      expect(ordered.map(({ value }) => value)).toStrictEqual([
+        INGESTED_MAXIMUM,
+        INGESTED_MAXIMUM - 1,
+        INGESTED_MAXIMUM - 2,
+      ]);
     });
 
     it("names an unknown selected field with NOT_FOUND", async () => {
@@ -556,7 +560,8 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
     });
 
     it("ends a sequence that leaves the range, and one that repeats", async () => {
-      const { sequences } = await numberOf(30);
+      // 102, 114, 126, 186, 198, 270, then 450.
+      const { sequences } = await numberOf(102);
       const perfect = await numberOf(6);
 
       expect(sequences[0]?.ending).toBe("beyond-range");
@@ -567,6 +572,20 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
         terms: [6, 6],
       });
       expect(perfect.partners).toStrictEqual([]);
+    });
+
+    it("pairs the amicable numbers 220 and 284 as each other's partners", async () => {
+      // The proper divisors of 220 sum to 284, and those of 284 sum to 220.
+      const first = await numberOf(220);
+      const second = await numberOf(284);
+
+      expect(first.partners).toStrictEqual([284]);
+      expect(second.partners).toStrictEqual([220]);
+      expect(first.sequences[0]).toStrictEqual({
+        ending: "repeat",
+        kind: "aliquot",
+        terms: [220, 284, 220],
+      });
     });
 
     it("names an unknown number with NOT_FOUND", async () => {
