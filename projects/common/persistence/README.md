@@ -92,7 +92,7 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 
 Compiling the bundled query engine takes a long time on a cold layer cache.
 
-The `extension` target is published as `ghcr.io/organizzolini/persistence-postgres-extension`,
+The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
 `infrastructure/docker-compose.yml`. The release's `push-images` step tags it with this
 package's version (`package.json`) and pushes it only when the registry lacks that

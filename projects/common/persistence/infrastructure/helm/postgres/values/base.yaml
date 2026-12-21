@@ -12,7 +12,7 @@ projects:
 # The analytical extension image. push-images writes the release tag into the
 # persistence project's helm-values.yaml, which layers over this file.
 image:
-  repository: ghcr.io/organizzolini/persistence-postgres-extension
+  repository: ghcr.io/organizzolini/persistence
   tag: ""
 
 cluster:

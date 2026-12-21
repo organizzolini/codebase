@@ -172,7 +172,7 @@ tests:
           value: analytical
       - equal:
           path: spec.postgresql.extensions[0].image.reference
-          value: ghcr.io/organizzolini/persistence-postgres-extension:0.1.0
+          value: ghcr.io/organizzolini/persistence:0.1.0
 
   - it: fails the render until the extension image has a release
     values:
@@ -180,7 +180,7 @@ tests:
     template: templates/cluster.yaml
     asserts:
       - failedTemplate:
-          errorMessage: image.tag is required (no release of ghcr.io/organizzolini/persistence-postgres-extension yet)
+          errorMessage: image.tag is required (no release of ghcr.io/organizzolini/persistence yet)
 
   - it: pulls images with the ghcr pull secret
     template: templates/cluster.yaml

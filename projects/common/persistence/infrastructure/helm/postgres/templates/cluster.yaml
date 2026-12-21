@@ -23,7 +23,7 @@ spec:
     extensions:
       - name: analytical
         image:
-          reference: {{ printf "%s:%s" .Values.image.repository (required "image.tag is required (no release of ghcr.io/organizzolini/persistence-postgres-extension yet)" .Values.image.tag) }}
+          reference: {{ printf "%s:%s" .Values.image.repository (required "image.tag is required (no release of ghcr.io/organizzolini/persistence yet)" .Values.image.tag) }}
   managed:
     roles:
       {{- range .Values.projects }}

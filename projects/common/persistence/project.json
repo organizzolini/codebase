@@ -83,7 +83,7 @@
       "cache": false,
       "configurations": {
         "build": {
-          "command": "docker build --target extension -t persistence-postgres-extension:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker build --target local -t persistence-postgres:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+          "command": "docker build --target extension -t persistence:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker build --target local -t persistence-postgres:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
         "ci": {
           "command": "docker buildx build --target local --load -t persistence-postgres:local --cache-from type=gha,scope=persistence-postgres --cache-to type=gha,mode=max,scope=persistence-postgres -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
