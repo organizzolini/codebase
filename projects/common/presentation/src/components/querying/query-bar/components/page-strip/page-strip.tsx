@@ -29,7 +29,8 @@ export function PageStrip(
     page: 1,
     size: DEFAULT_PAGE_SIZE,
   };
-  const last = total === undefined ? undefined : Math.max(1, Math.ceil(total / size));
+  const last =
+    total === undefined ? undefined : Math.max(1, Math.ceil(total / size));
   const goTo = (next: number): void => {
     onChange(setSlice(value, "pagination", { page: next, size }));
   };
