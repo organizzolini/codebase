@@ -570,7 +570,7 @@ input SkyfieldInput {
   """Hexadecimal color of the borders."""
   boundaryColor: String
 
-  """Opacity of the borders, from 0 to 1. Defaults to 0.12."""
+  """Opacity of the borders, from 0 to 1. Defaults to 0.24."""
   boundaryOpacity: Float
 
   """Width of the borders in pixels, from 0 to 10. Defaults to 0.8."""

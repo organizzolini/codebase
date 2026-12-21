@@ -51,7 +51,7 @@ export const DEFAULT_OPTIONS = {
   bottomAltitudeDegrees: 0,
   boundaries: false,
   boundaryColor: "#ffffff",
-  boundaryOpacity: 0.12,
+  boundaryOpacity: 0.24,
   boundaryWidth: 0.8,
   debug: false,
   ecliptic: true,

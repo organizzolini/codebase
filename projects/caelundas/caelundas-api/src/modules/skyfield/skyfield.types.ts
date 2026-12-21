@@ -6,7 +6,7 @@
 export interface BoundaryStyle {
   /** Hexadecimal color. Defaults to #ffffff. */
   boundaryColor: string;
-  /** From 0 to 1. Defaults to 0.12. */
+  /** From 0 to 1. Defaults to 0.24. */
   boundaryOpacity: number;
   /** In on-screen pixels. Defaults to 0.8. */
   boundaryWidth: number;
@@ -266,7 +266,7 @@ export interface SkyfieldOptions {
   boundaries?: boolean;
   /** Hexadecimal color of the borders. Defaults to #ffffff. */
   boundaryColor?: string;
-  /** Opacity of the borders, from 0 to 1. Defaults to 0.12. */
+  /** Opacity of the borders, from 0 to 1. Defaults to 0.24. */
   boundaryOpacity?: number;
   /** Width of the borders in on-screen pixels. Defaults to 0.8. */
   boundaryWidth?: number;

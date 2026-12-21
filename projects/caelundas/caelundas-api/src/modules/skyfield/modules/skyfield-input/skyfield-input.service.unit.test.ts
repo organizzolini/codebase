@@ -84,7 +84,7 @@ describe(SkyfieldInputService, () => {
       expect(service.parse({ height: 600, width: 800 })).toMatchObject({
         boundaries: false,
         boundaryColor: "#ffffff",
-        boundaryOpacity: 0.12,
+        boundaryOpacity: 0.24,
         boundaryWidth: 0.8,
         lines: true,
       });

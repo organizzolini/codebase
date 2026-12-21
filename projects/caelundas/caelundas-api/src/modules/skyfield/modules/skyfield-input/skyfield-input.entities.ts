@@ -54,7 +54,7 @@ export class SkyfieldInput {
   boundaryColor?: string;
 
   @Field(() => Float, {
-    description: "Opacity of the borders, from 0 to 1. Defaults to 0.12.",
+    description: "Opacity of the borders, from 0 to 1. Defaults to 0.24.",
     nullable: true,
   })
   boundaryOpacity?: number;
