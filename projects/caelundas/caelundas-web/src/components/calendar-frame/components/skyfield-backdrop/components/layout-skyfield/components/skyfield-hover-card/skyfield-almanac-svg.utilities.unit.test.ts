@@ -353,6 +353,49 @@ describe(applySkyfieldAlmanacSvg, () => {
       ),
     ).not.toBeNull();
 
+    // Updating continuing emoji aspects with and without body details keeps nodes in place and drops disappeared bodies
+    const emojiOppLabel = spinGroup.querySelector<SVGElement>(
+      '[data-layer="aspects"] [data-aspect-label][data-aspect="opposition"]',
+    );
+
+    applySkyfieldAlmanacSvg(spinGroup, {
+      almanac,
+      bodies: new Map([...BODIES, ["moon", { x: 215, y: 115 }]]),
+      bodyDetails: BODY_DETAILS,
+      symbols: "emojis",
+      transformSuffix: "rotate(0) scale(1)",
+    });
+    expect(emojiOppLabel?.querySelector("text")?.textContent).toContain(
+      "180.0°",
+    );
+
+    applySkyfieldAlmanacSvg(spinGroup, {
+      almanac,
+      bodies: new Map([...BODIES, ["moon", { x: 220, y: 120 }]]),
+      bodyDetails: [],
+      symbols: "emojis",
+      transformSuffix: "rotate(0) scale(1)",
+    });
+    expect(emojiOppLabel?.querySelector("text")?.textContent).not.toContain(
+      "°",
+    );
+
+    if (emojiOppLabel !== null) {
+      delete emojiOppLabel.dataset["symbolSource"];
+    }
+
+    applySkyfieldAlmanacSvg(spinGroup, {
+      almanac,
+      bodies: new Map([...BODIES].filter(([slug]) => slug !== "venus")),
+      bodyDetails: BODY_DETAILS,
+      symbols: "emojis",
+      transformSuffix: "rotate(0) scale(1)",
+    });
+    expect(emojiOppLabel?.querySelector("text")?.textContent).toBe("180.0°");
+    expect(
+      spinGroup.querySelector('[data-layer="aspects"] [data-compound="yod"]'),
+    ).toBeNull();
+
     applySkyfieldAlmanacSvg(spinGroup, {
       almanac: {
         aspects: [],
@@ -370,6 +413,30 @@ describe(applySkyfieldAlmanacSvg, () => {
     expect(spinGroup.querySelector('[data-layer="aspects"]')).toBeNull();
     expect(spinGroup.querySelector('[data-layer="eclipses"]')).toBeNull();
     expect(spinGroup.querySelector('[data-layer="body-overlays"]')).toBeNull();
+
+    // Spin group without a bodies layer appends aspects and overlays directly
+    const bareContainer = document.createElement("div");
+
+    bareContainer.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg"><g data-skyfield-spin=""></g></svg>';
+
+    const bareSpin = bareContainer.querySelector<SVGElement>(
+      "[data-skyfield-spin]",
+    );
+
+    if (bareSpin === null) {
+      throw new Error("Missing bare spin group");
+    }
+
+    applySkyfieldAlmanacSvg(bareSpin, {
+      almanac,
+      bodies: BODIES,
+      bodyDetails: BODY_DETAILS,
+      transformSuffix: "rotate(0) scale(1)",
+    });
+
+    expect(bareSpin.querySelector('[data-layer="aspects"]')).not.toBeNull();
+    expect(bareSpin.querySelector('[data-layer="eclipses"]')).not.toBeNull();
   });
 
   it("handles minor/specialty aspects, missing bodies, waning/quarter phases, apogee, aphelion, detriment, and evening synodic arcs", () => {

@@ -150,6 +150,28 @@ describe(useSkyfieldDisplay, () => {
 
     expect(getSearch()["skyfield.stars"]).toBeUndefined();
 
+    // Toggle Ecliptic off, then back on
+    await act(async () => {
+      result.current.display.menu.onValueChange(
+        result.current.display.menu.value.filter(
+          (entry) => entry !== "sky:ecliptic",
+        ),
+      );
+      await Promise.resolve();
+    });
+
+    expect(getSearch()["skyfield.ecliptic"]).toBe(false);
+
+    await act(async () => {
+      result.current.display.menu.onValueChange([
+        ...result.current.display.menu.value,
+        "sky:ecliptic",
+      ]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()["skyfield.ecliptic"]).toBeUndefined();
+
     // Toggle Pie divisions under Ecliptic on and off
     await act(async () => {
       result.current.display.menu.onValueChange([

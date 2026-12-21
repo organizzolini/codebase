@@ -130,9 +130,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
         icon: field.icon,
         key: rule.id,
         label: field.label,
-        ...(isOwnedField(field.id)
-          ? {}
-          : { menu: createFieldMenu(rule, query, picks) }),
+        menu: createFieldMenu(rule, query, picks),
         segments: value === undefined ? [operation] : [operation, value],
       });
     }

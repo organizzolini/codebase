@@ -394,12 +394,31 @@ describe(scanSkyfieldCalendarEvents, () => {
           "body_planet_saturn",
           "aspect_simple_major_square",
         ]),
+        makeEvent("moon-full", "Full Moon", ["lunar_phase_full"]),
+        makeEvent("saturn-retro-1", "Saturn Retrograde", [
+          "body_planet_saturn",
+          "planetary_direction_retrograde",
+        ]),
+        makeEvent("saturn-retro-2", "Saturn Retrograde Duplicate", [
+          "body_planet_saturn",
+          "planetary_direction_retrograde",
+        ]),
+        makeEvent("solar-eclipse", "Solar Eclipse", [
+          "eclipse_solar_total",
+          "eclipse_solar_annular",
+        ]),
+        makeEvent("winter-solstice", "Winter Solstice", [
+          "yearly_quarters_solstice",
+        ]),
       ],
       NOON,
       excludeFilter,
     );
 
     expect(excluded.bodies).toStrictEqual(["sun", "saturn"]);
+    expect(excluded.bodyEvents.get("moon")).toBeUndefined();
+    expect(excluded.bodyEvents.get("saturn")).toHaveLength(1);
+    expect(excluded.eclipses).toHaveLength(1);
     expect(excluded.aspects.map((a) => a.eventId)).toStrictEqual([
       "sun-saturn",
     ]);
