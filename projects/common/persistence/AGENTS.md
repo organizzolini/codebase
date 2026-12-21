@@ -137,8 +137,10 @@ the modules, so the roots carry no `moved` blocks.
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`
   (drop `DEFERRABLE` when the check need not wait for commit).
 - **Never name a schema in code.** It comes from `<PROJECT>_POSTGRES_SCHEMA`.
-- **Never run migrations from `PostgresqlModule.forRoot`.** It takes none;
-  `createDataSource` and `startPostgresContainer` do.
+- **Run migrations from `PostgresqlModule.forRoot` only when given.** Its
+  optional `migrations` apply at start under an advisory lock, as in
+  caelundas-db and enumerunt-db; `createDataSource` and
+  `startPostgresContainer` take them required. It never synchronizes.
 - **Keep Postgres testing helpers with this package.** Export them through
   `@codebase/persistence/testing`; they may use this package's own database
   APIs but must not depend on `@codebase/testing`.

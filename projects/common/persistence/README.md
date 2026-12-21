@@ -111,7 +111,8 @@ alias. It connects through `PostgresqlModule.forRoot`, beside a global
 export class MeanderawDatabaseModule {}
 ```
 
-`forRoot` takes no migrations: the runtime never runs them. Beside the
+`forRoot` takes `migrations` optionally: given, it applies the pending ones at
+start under an advisory lock; omitted, the runtime runs none. Beside the
 module, at `src/modules/<project>-database/data-source.constants.ts`, export
 the command-line data source from the same options, with the migrations. A
 constants file allows no default export, so name it after the project; the
@@ -125,8 +126,9 @@ export const meanderawDataSource = createDataSource({
 });
 ```
 
-Neither ever synchronizes or runs migrations on start: the schema changes
-only through migrations, run on their own. Every table is named in
+Neither ever synchronizes: the schema changes only through migrations, which
+the command line runs on their own and `forRoot` applies at start only when
+given. Every table is named in
 plural snake case (`CalendarEvent` is `calendar_events`), and a many-to-many join
 table from both plural names sorted alphabetically (`lexemes_words`).
 
