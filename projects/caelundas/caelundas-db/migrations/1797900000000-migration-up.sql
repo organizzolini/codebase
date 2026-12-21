@@ -12,18 +12,16 @@ create table constellation_boundaries (
     )
 );
 
-create index constellation_boundaries_first_constellation_id
-on constellation_boundaries (first_constellation_id);
+create index constellation_boundaries_first_constellation_id on constellation_boundaries (first_constellation_id);
 
-create index constellation_boundaries_second_constellation_id
-on constellation_boundaries (second_constellation_id);
+create index constellation_boundaries_second_constellation_id on constellation_boundaries (
+    second_constellation_id
+);
 
-alter table constellation_boundaries
-add constraint "FK_985b209e6f84dbafd42c4197f43"
-foreign key (first_constellation_id)
-references constellations (designation) on delete cascade;
+alter table constellation_boundaries add constraint "FK_985b209e6f84dbafd42c4197f43" foreign key (
+    first_constellation_id
+) references constellations (designation) on delete cascade on update no action;
 
-alter table constellation_boundaries
-add constraint "FK_aff18bdba2b8303abe1d83fa189"
-foreign key (second_constellation_id)
-references constellations (designation) on delete cascade;
+alter table constellation_boundaries add constraint "FK_aff18bdba2b8303abe1d83fa189" foreign key (
+    second_constellation_id
+) references constellations (designation) on delete cascade on update no action;
