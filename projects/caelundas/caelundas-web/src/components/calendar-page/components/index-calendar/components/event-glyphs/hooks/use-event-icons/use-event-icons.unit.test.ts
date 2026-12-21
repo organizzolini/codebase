@@ -297,7 +297,7 @@ describe(useEventIcons, () => {
           id: "0",
           kind: "icon",
           symbol,
-          url: expect.stringMatching(/.+/),
+          url: URL_BY_FILE[file],
         },
       ]);
     });
