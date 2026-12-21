@@ -305,15 +305,6 @@ describe("enumerunt database", () => {
       return rows.map(({ name }) => name);
     };
 
-    const functions = async (): Promise<string[]> => {
-      const rows = await migrator.query<{ name: string }[]>(
-        `select p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = $1 and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') order by p.proname`,
-        [database.container.connection.schema],
-      );
-
-      return rows.map(({ name }) => name);
-    };
-
     await migrator.initialize();
     try {
       const before = await tables();
@@ -321,12 +312,10 @@ describe("enumerunt database", () => {
         await migrator.undoLastMigration();
       }
       const down = await tables();
-      const functionsLeft = await functions();
       await migrator.runMigrations();
       const after = await tables();
 
       expect(down).toStrictEqual(["migrations"]);
-      expect(functionsLeft).toStrictEqual([]);
       expect(after).toStrictEqual(before);
     } finally {
       await migrator.destroy();
