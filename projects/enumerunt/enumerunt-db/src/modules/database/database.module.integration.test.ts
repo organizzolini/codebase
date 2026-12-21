@@ -16,7 +16,7 @@ import { Filter } from "./modules/filters/filters.entities";
 import { AliquotEdge, NumberEntity } from "./modules/numbers/numbers.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { Repository } from "typeorm";
+import type { DataSource, Repository } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -70,6 +70,28 @@ describe("enumerunt database", () => {
       [source, target],
     );
 
+  /** A data source on the container's database that reads the migration files, without running them. */
+  const createMigrator = (): DataSource =>
+    createDataSource(
+      {
+        entities: [...DATABASE_ENTITIES],
+        migrations: [...ENUMERUNT_DATABASE_MIGRATIONS],
+        project: "enumerunt",
+      },
+      database.container.environment,
+    );
+
+  /** How many migration files the project holds, as TypeORM loads them. */
+  const countMigrationFiles = async (): Promise<number> => {
+    const migrator = createMigrator();
+    await migrator.initialize();
+    try {
+      return migrator.migrations.length;
+    } finally {
+      await migrator.destroy();
+    }
+  };
+
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: DatabaseModule,
@@ -92,11 +114,14 @@ describe("enumerunt database", () => {
   it("runs its migrations as the project role on a database whose superuser created roaringbitmap", async () => {
     expect.hasAssertions();
 
+    const applied = await countMigrationFiles();
+
+    expect(applied).toBeGreaterThan(0);
     await expect(
       database.dataSource.query<{ count: number }[]>(
         "select count(*)::int as count from migrations",
       ),
-    ).resolves.toStrictEqual([{ count: 2 }]);
+    ).resolves.toStrictEqual([{ count: applied }]);
     await expect(
       database.dataSource.query<{ search_path: string }[]>("show search_path"),
     ).resolves.toStrictEqual([{ search_path: "enumerunt" }]);
@@ -268,14 +293,7 @@ describe("enumerunt database", () => {
   it("migrates down to the extension alone and up again", async () => {
     expect.hasAssertions();
 
-    const migrator = createDataSource(
-      {
-        entities: [...DATABASE_ENTITIES],
-        migrations: [...ENUMERUNT_DATABASE_MIGRATIONS],
-        project: "enumerunt",
-      },
-      database.container.environment,
-    );
+    const migrator = createMigrator();
     const tables = async (): Promise<string[]> => {
       const rows = await migrator.query<{ name: string }[]>(
         `select table_name as name from information_schema.tables where table_schema = $1 order by table_name`,
@@ -288,7 +306,9 @@ describe("enumerunt database", () => {
     await migrator.initialize();
     try {
       const before = await tables();
-      await migrator.undoLastMigration();
+      for (const _migration of migrator.migrations) {
+        await migrator.undoLastMigration();
+      }
       const down = await tables();
       await migrator.runMigrations();
       const after = await tables();
