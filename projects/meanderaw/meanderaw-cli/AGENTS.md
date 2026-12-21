@@ -163,9 +163,9 @@ migrations live in `projects/meanderaw/meanderaw-db/migrations/`. After changing
 data source from `@codebase/meanderaw-db`, whose `migration` target finds it through the `module` option.
 
 A draw run commits nothing: the HTML pages it writes stay in the gitignored `output/`. Integration suites start
-their own throwaway `pgvector/pgvector:0.8.7-pg18` container, migrated by the real migrations, through
+their own throwaway `persistence-postgres:local` container, migrated by the real migrations, through
 `startDatabaseTestingModule` from `@codebase/persistence/testing` against `meanderaw_testing`, so Docker
-must be running to test them. `DatabaseModule` is the project's own database module and
+must be running to test them; build the image first with `nx run persistence:postgres-image:build`. `DatabaseModule` is the project's own database module and
 is passed to that helper as `database`.
 
 There is deliberately no second command, and no other flag — see "One Command" and
