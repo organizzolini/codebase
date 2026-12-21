@@ -79,6 +79,22 @@ describe(loadCalendar, () => {
     expect(data.events.length).toBeGreaterThan(1);
   });
 
+  it("scopes skyfield facet counts to the visible date range instead of querying all events", async () => {
+    FACETS_CACHE.clear();
+    const api = serveCalendarApi();
+
+    await loadCalendar({ layout: "skyfield", "layout.date": "2026-03-15" });
+
+    expect(api.requests.tags).toHaveLength(1);
+    expect(api.requests.tags[0]?.filtering).toStrictEqual([
+      {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-03-01", "2026-03-31"],
+      },
+    ]);
+  });
+
   it("shows every event when the link holds an empty filter", async () => {
     const api = serveCalendarApi();
     const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
