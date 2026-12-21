@@ -13,12 +13,14 @@ export class Migration1797144194559 implements MigrationInterface {
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
-    // The three guard functions stay: up creates them with CREATE OR REPLACE, so a rollback keeps them.
     await queryRunner.query(
       `DROP TRIGGER "group_edges_guard" ON "group_edges"`,
     );
     await queryRunner.query(`DROP TRIGGER "tags_root_guard" ON "tags"`);
     await queryRunner.query(`DROP TRIGGER "tag_edges_guard" ON "tag_edges"`);
+    await queryRunner.query(`DROP FUNCTION "group_edges_guard"()`);
+    await queryRunner.query(`DROP FUNCTION "tags_root_guard"()`);
+    await queryRunner.query(`DROP FUNCTION "tag_edges_guard"()`);
     await queryRunner.query(
       `ALTER TABLE "metric_expressions_closure" DROP CONSTRAINT "FK_4c8cc112ad12a06cebe2d12f45e"`,
     );

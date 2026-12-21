@@ -8,6 +8,12 @@ drop trigger tags_root_guard on tags;
 
 drop trigger tag_edges_guard on tag_edges;
 
+drop function group_edges_guard();
+
+drop function tags_root_guard();
+
+drop function tag_edges_guard();
+
 alter table metric_expressions_closure drop constraint "FK_4c8cc112ad12a06cebe2d12f45e";
 
 alter table metric_expressions_closure drop constraint "FK_4dd9ee9dd9e246b4cbe04f14e7c";
