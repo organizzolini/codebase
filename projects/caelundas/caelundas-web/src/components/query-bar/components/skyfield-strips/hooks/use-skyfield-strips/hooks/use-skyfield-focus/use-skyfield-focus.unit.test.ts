@@ -8,7 +8,6 @@ describe(useSkyfieldFocus, () => {
     const { result } = renderHook(() =>
       useSkyfieldFocus({
         change: vi.fn(),
-        controls: { toSkyParameterChange: () => ({}) },
         details: { bodies: [], constellations: [] },
       }),
     );
@@ -22,14 +21,11 @@ describe(useSkyfieldFocus, () => {
     });
   });
 
-  it("focuses the whole ecliptic, bodies, signs, constellations, and notable stars using action buttons", () => {
+  it("focuses bodies, signs, constellations, and notable stars using action buttons", () => {
     const change = vi.fn<(next: Record<string, unknown>) => void>();
     const { result } = renderHook(() =>
       useSkyfieldFocus({
         change,
-        controls: {
-          toSkyParameterChange: (key, value) => ({ [key]: value }),
-        },
         details: {
           bodies: [
             {
@@ -100,7 +96,6 @@ describe(useSkyfieldFocus, () => {
     const { menu } = result.current.focus;
 
     expect(menu.items.map((item) => item.label)).toStrictEqual([
-      "Whole ecliptic",
       "Bodies",
       "Signs",
       "Constellations",
@@ -117,13 +112,6 @@ describe(useSkyfieldFocus, () => {
     expect(
       southPolarGroup?.children?.some((item) => item.label === "Crux"),
     ).toBe(true);
-
-    menu.onValueChange(["focus:ecliptic"]);
-
-    expect(change).toHaveBeenLastCalledWith({
-      "skyfield.altBottom": 45,
-      "skyfield.vFov": 225,
-    });
 
     menu.onValueChange(["focus-body:sun"]);
 

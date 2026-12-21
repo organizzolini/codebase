@@ -12,6 +12,37 @@ export const SKYFIELD_BODY_SLUGS: ReadonlySet<string> = new Set(
   SKYFIELD_BODIES.map((body) => body.slug),
 );
 
+/** Body slugs belonging to each `body_*` class or subgroup tag. */
+export const SKYFIELD_BODY_CLASS_SLUGS: Readonly<
+  Record<string, readonly string[]>
+> = {
+  body_asteroid: ["ceres", "pallas", "juno", "vesta", "chiron"],
+  body_luminary: ["sun", "moon"],
+  body_planet: [
+    "mercury",
+    "venus",
+    "mars",
+    "jupiter",
+    "saturn",
+    "uranus",
+    "neptune",
+    "pluto",
+  ],
+  body_planet_inner: ["mercury", "venus", "mars", "jupiter", "saturn"],
+  body_planet_inner_personal: ["mercury", "venus", "mars"],
+  body_planet_inner_social: ["jupiter", "saturn"],
+  body_planet_outer: ["uranus", "neptune", "pluto"],
+  body_planet_polarity_benefic: ["venus", "jupiter"],
+  body_planet_polarity_malefic: ["mars", "saturn"],
+  body_point: [
+    "lilith",
+    "north_lunar_node",
+    "south_lunar_node",
+    "lunar_apogee",
+    "lunar_perigee",
+  ],
+};
+
 /** Known tropical zodiac sign slugs for constant-time lookup. */
 export const ZODIAC_SIGN_SLUGS: ReadonlySet<string> = new Set(
   ZODIAC_SIGNS.map((sign) => sign.slug),
@@ -173,3 +204,40 @@ export const SKYFIELD_MOTION_STYLES = {
     width: "1.6",
   },
 } as const;
+
+/** Tag prefixes that attach motion, synodic, and dignity details to bodies. */
+export const SKYFIELD_BODY_EVENT_PREFIXES = [
+  ["planetary_direction_", "motion"],
+  ["planetary_synodic_", "synodic"],
+  ["sign_dignity_", "dignity"],
+] as const;
+
+/** Luminary and lunar-node slugs plotted whenever an eclipse event is active. */
+export const SKYFIELD_ECLIPSE_BODY_SLUGS = [
+  "sun",
+  "moon",
+  "north_lunar_node",
+  "south_lunar_node",
+] as const;
+
+/** Default reference body slugs seeded by eclipse, lunar, and synodic filter hints. */
+export const SKYFIELD_DOMAIN_BODY_SLUGS = [
+  ["eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
+  ["lunar", ["sun", "moon"]],
+  ["planetary_synodic", ["sun", "mercury", "venus", "mars"]],
+] as const;
+
+/** Wheel of the Year tokens unlocked by each `yearly_*` tag prefix. */
+export const SKYFIELD_WHEEL_TAG_TOKENS = [
+  ["yearly_eighths", ["eighths"]],
+  ["yearly_hexadecan", ["eighths", "hexadecans"]],
+  ["yearly_interval", ["eighths", "hexadecans", "intervals"]],
+] as const;
+
+/** Wheel of the Year tokens seeded from `yearly_*` filter hints. */
+export const SKYFIELD_YEARLY_HINT_PATTERNS = [
+  [/(?:eighths|interval)/u, "eighths"],
+  [/(?:hexadecan|interval)/u, "hexadecans"],
+  [/interval/u, "intervals"],
+  [/helios/u, "helios"],
+] as const;

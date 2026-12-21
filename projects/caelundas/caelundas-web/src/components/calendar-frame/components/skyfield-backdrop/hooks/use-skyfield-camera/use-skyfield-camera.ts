@@ -103,34 +103,44 @@ export function useSkyfieldCamera(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // Re-apply current pose before paint and smoothly glide planets/sidereal angle when a fresh SVG arrives.
+  // Re-apply pose on new SVGs, sync glyph/emoji mode on mode changes, and reconcile almanac layers in place.
   const useSyncEffect =
     typeof document === "undefined" ? useEffect : useLayoutEffect;
 
   useSyncEffect(() => {
-    const container = contentReference.current;
-    const motion = motionReference.current;
-
-    if (syncIncomingSky(container, motion, target)) {
-      startMotionLoop(contentReference, motion);
+    if (
+      syncIncomingSky(contentReference.current, motionReference.current, target)
+    ) {
+      startMotionLoop(contentReference, motionReference.current);
     }
+  }, [sky, target.active]);
 
-    const groups = target.active ? findSkyfieldGroups(container) : undefined;
+  useSyncEffect(() => {
+    const groups = target.active
+      ? findSkyfieldGroups(contentReference.current)
+      : undefined;
 
     if (groups !== undefined) {
       applySkyfieldSymbolMode(groups.svg, groups.spinGroup, symbols);
+    }
+  }, [sky, symbols, target.active]);
 
-      if (almanac !== EMPTY_SKYFIELD_ALMANAC) {
-        const transformSuffix = computeUprightSuffix(groups.spinGroup, motion);
+  useSyncEffect(() => {
+    const groups = target.active
+      ? findSkyfieldGroups(contentReference.current)
+      : undefined;
 
-        applySkyfieldAlmanacSvg(groups.spinGroup, {
-          almanac,
-          bodies: motion.currentBodies,
-          bodyDetails: details.bodies,
-          symbols,
-          transformSuffix,
-        });
-      }
+    if (groups !== undefined && almanac !== EMPTY_SKYFIELD_ALMANAC) {
+      applySkyfieldAlmanacSvg(groups.spinGroup, {
+        almanac,
+        bodies: motionReference.current.currentBodies,
+        bodyDetails: details.bodies,
+        symbols,
+        transformSuffix: computeUprightSuffix(
+          groups.spinGroup,
+          motionReference.current,
+        ),
+      });
     }
   }, [almanac, details.bodies, sky, symbols, target.active]);
 

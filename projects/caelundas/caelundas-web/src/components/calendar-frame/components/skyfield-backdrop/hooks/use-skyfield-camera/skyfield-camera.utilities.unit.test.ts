@@ -6,6 +6,8 @@ import {
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { publishSkyfieldAlmanac } from "../use-skyfield-overrides/skyfield-store.utilities";
+import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import {
   computeUprightSuffix,
@@ -158,6 +160,31 @@ describe("skyfield-camera.utilities", () => {
 
     expect(sampleAndApplyPlaybackFrame(container, motion)).toBe(true);
     expect(container.querySelector('[data-layer="aspects"]')).toBeNull();
+
+    // When client-side almanac overlays own the aspects layer, empty API keyframe markup leaves it intact
+    const spin = container.querySelector("[data-skyfield-spin]");
+
+    if (spin !== null) {
+      spin.innerHTML =
+        '<g data-layer="aspects"><polyline data-aspect="trine" points="0,0 10,10"></polyline></g>';
+    }
+
+    publishSkyfieldAlmanac({
+      aspects: [],
+      bodies: ["sun"],
+      bodyEvents: new Map(),
+      eclipses: [],
+      signs: [],
+      wheel: [],
+    });
+    motion.appliedAspectTimeMs = undefined;
+
+    expect(sampleAndApplyPlaybackFrame(container, motion)).toBe(true);
+    expect(
+      container.querySelector('[data-layer="aspects"] polyline'),
+    ).not.toBeNull();
+
+    publishSkyfieldAlmanac(EMPTY_SKYFIELD_ALMANAC);
   });
 
   it("updates aspect polylines and midpoint glyphs while skipping missing endpoints", () => {

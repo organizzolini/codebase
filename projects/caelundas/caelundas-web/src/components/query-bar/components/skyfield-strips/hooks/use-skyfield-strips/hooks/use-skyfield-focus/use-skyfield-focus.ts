@@ -1,11 +1,4 @@
-import {
-  Compass,
-  Crosshair,
-  Orbit,
-  Sparkles,
-  Sun,
-  Waypoints,
-} from "lucide-react";
+import { Compass, Crosshair, Sparkles, Sun, Waypoints } from "lucide-react";
 import { createElement } from "react";
 
 import {
@@ -15,8 +8,6 @@ import {
 import {
   CONSTELLATIONS,
   SKYFIELD_BODIES,
-  WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
-  WHOLE_ECLIPTIC_FIELD_OF_VIEW,
   ZODIAC_SIGNS,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
@@ -45,24 +36,17 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Builds the standalone Focus strip for centering the whole ecliptic, bodies, signs, constellations, or stars.
+ * Builds the standalone Focus strip for centering bodies, signs, constellations, or stars.
  */
 export function useSkyfieldFocus(
   parameters: Readonly<UseSkyfieldFocusParameters>,
 ): UseSkyfieldFocusResult {
-  const { change, controls, details } = parameters;
+  const { change, details } = parameters;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   const items: CascaderNode[] = [
-    {
-      data: { action: true },
-      description: "Zoom out and center Polaris to frame the entire ecliptic.",
-      icon: createElement(Orbit, { "aria-hidden": "true" }),
-      label: "Whole ecliptic",
-      value: "focus:ecliptic",
-    },
     buildBodiesBranch(details),
     buildSignsBranch(),
     buildConstellationsBranch(details),
@@ -78,7 +62,7 @@ export function useSkyfieldFocus(
       const picked = next.at(-1);
 
       if (picked !== undefined) {
-        applyFocusPick(picked, { change, controls, details });
+        applyFocusPick(picked, { change, details });
       }
     },
     placeholder: "Search focus targets...",
@@ -107,20 +91,9 @@ function applyFocusPick(
   picked: string,
   context: Readonly<UseSkyfieldFocusParameters>,
 ): void {
-  const { change, controls, details } = context;
+  const { change, details } = context;
 
-  if (picked === "focus:ecliptic") {
-    change({
-      ...controls.toSkyParameterChange(
-        "skyfield.altBottom",
-        WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
-      ),
-      ...controls.toSkyParameterChange(
-        "skyfield.vFov",
-        WHOLE_ECLIPTIC_FIELD_OF_VIEW,
-      ),
-    });
-  } else if (picked.startsWith("focus-body:")) {
+  if (picked.startsWith("focus-body:")) {
     focusBody(picked.slice("focus-body:".length), { change, details });
   } else if (picked.startsWith("focus-sign:")) {
     focusSign(picked.slice("focus-sign:".length), change);

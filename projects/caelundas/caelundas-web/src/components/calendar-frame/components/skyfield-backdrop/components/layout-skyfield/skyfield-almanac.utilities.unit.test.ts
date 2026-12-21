@@ -272,5 +272,136 @@ describe(scanSkyfieldCalendarEvents, () => {
 
     expect(activeInterval.wheel).toContain("hexadecans");
     expect(activeInterval.wheel).toContain("intervals");
+
+    // Synodic filter seeds Sun, Mercury, Venus, Mars; range-window bodies stay plotted when inactive at timeMs
+    const synodicFilter: EventFilterQuery = {
+      combinator: "and",
+      id: "view-synodic",
+      rules: [
+        {
+          id: "syn-0",
+          operator: "is_any_of",
+          path: ["tag:planetary"],
+          type: "rule",
+          value: ["planetary_synodic"],
+        },
+      ],
+      type: "group",
+    };
+    const synodicGap = scanSkyfieldCalendarEvents(
+      [
+        makeEvent(
+          "saturn-later",
+          "Saturn Opposition",
+          ["body_planet_saturn", "planetary_synodic_opposition"],
+          {
+            end: new Date("2026-07-05T00:00:00.000Z"),
+            start: new Date("2026-07-01T00:00:00.000Z"),
+          },
+        ),
+      ],
+      NOON,
+      synodicFilter,
+    );
+
+    for (const slug of ["sun", "mercury", "venus", "mars", "saturn"]) {
+      expect(synodicGap.bodies).toContain(slug);
+    }
+    expect(synodicGap.bodyEvents.size).toBe(0);
+
+    // Explicit Body filter keeps excluded bodies (such as Moon) out even when events involve them
+    const bodyFilter: EventFilterQuery = {
+      combinator: "and",
+      id: "view-aspects-no-moon",
+      rules: [
+        {
+          id: "body-picked",
+          operator: "is_any_of",
+          path: ["tag:body"],
+          type: "rule",
+          value: ["body_luminary_sun", "body_planet"],
+        },
+        {
+          id: "aspect-picked",
+          operator: "is_any_of",
+          path: ["tag:aspect"],
+          type: "rule",
+          value: ["aspect_simple", "aspect_compound"],
+        },
+      ],
+      type: "group",
+    };
+    const filtered = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("moon-jup", "Moon trine Jupiter", [
+          "body_luminary_moon",
+          "body_planet_jupiter",
+          "aspect_simple_major_trine",
+        ]),
+        makeEvent("sun-jup", "Sun trine Jupiter", [
+          "body_luminary_sun",
+          "body_planet_jupiter",
+          "aspect_simple_major_trine",
+        ]),
+        makeEvent("chiron-tsq", "Chiron, Jupiter, Pluto t-square", [
+          "body_asteroid_chiron",
+          "body_planet_jupiter",
+          "body_planet_pluto",
+          "aspect_compound_triple_t-square",
+        ]),
+      ],
+      NOON,
+      bodyFilter,
+    );
+
+    expect(filtered.bodies).toContain("sun");
+    expect(filtered.bodies).toContain("jupiter");
+    expect(filtered.bodies).not.toContain("moon");
+    expect(filtered.bodies).not.toContain("chiron");
+    expect(filtered.aspects.map((a) => a.eventId)).toStrictEqual(["sun-jup"]);
+
+    // Body `is_none_of` excludes the named bodies and classes instead of plotting them
+    const excludeFilter: EventFilterQuery = {
+      combinator: "and",
+      id: "view-aspects-exclude",
+      rules: [
+        {
+          id: "body-excluded",
+          operator: "is_none_of",
+          path: ["tag:body"],
+          type: "rule",
+          value: ["body_luminary_moon", "body_asteroid", "body_point"],
+        },
+        {
+          id: "aspect-picked",
+          operator: "is_any_of",
+          path: ["tag:aspect"],
+          type: "rule",
+          value: ["aspect_simple", "aspect_compound"],
+        },
+      ],
+      type: "group",
+    };
+    const excluded = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("sun-saturn", "Sun square Saturn", [
+          "body_luminary_sun",
+          "body_planet_saturn",
+          "aspect_simple_major_square",
+        ]),
+        makeEvent("moon-saturn", "Moon square Saturn", [
+          "body_luminary_moon",
+          "body_planet_saturn",
+          "aspect_simple_major_square",
+        ]),
+      ],
+      NOON,
+      excludeFilter,
+    );
+
+    expect(excluded.bodies).toStrictEqual(["sun", "saturn"]);
+    expect(excluded.aspects.map((a) => a.eventId)).toStrictEqual([
+      "sun-saturn",
+    ]);
   });
 });

@@ -365,10 +365,7 @@ describe(useDisplayStrip, () => {
 
     it("surfaces presentation-only Skyfield display controls on the skyfield layout", async () => {
       const { getSearch, result } = await render("skyfield");
-      const starBranch = find(
-        result.current.menu.items,
-        "branch:display-stars",
-      );
+      const starBranch = find(result.current.menu.items, "sky:stars");
 
       expect(result.current.facets).toStrictEqual([
         expect.objectContaining({ key: "display", label: "Glyphs" }),

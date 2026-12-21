@@ -38,7 +38,7 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
     getSkyfieldPlayback,
     getEmptySkyfieldPlayback,
   );
-  const { focus } = useSkyfieldFocus({ change, controls, details });
+  const { focus } = useSkyfieldFocus({ change, details });
   const { playbackStrip, strips: navigation } = useSkyfieldNavigation({
     centerAltitude:
       settings.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,

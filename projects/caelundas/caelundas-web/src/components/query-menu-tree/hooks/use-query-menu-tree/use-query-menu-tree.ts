@@ -4,7 +4,11 @@ import { useNodeMenu } from "../use-node-menu/use-node-menu";
 import { useQueryMenuKeys } from "./hooks/use-query-menu-keys/use-query-menu-keys";
 import { useQueryMenuPress } from "./hooks/use-query-menu-press/use-query-menu-press";
 import { useQueryMenuRows } from "./hooks/use-query-menu-rows/use-query-menu-rows";
-import { PLAIN_ACTION, PLAIN_BRANCH } from "./use-query-menu-tree.constants";
+import {
+  PLAIN_ACTION,
+  PLAIN_BRANCH,
+  PLAIN_FOLDER,
+} from "./use-query-menu-tree.constants";
 
 import type { PickModel } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryMenuRow } from "./hooks/use-query-menu-rows/use-query-menu-rows.types";
@@ -137,6 +141,11 @@ function canPick(
   }
 
   return selectable === "any" || (node.children ?? []).length === 0;
+}
+
+/** Whether a node is marked as a plain folder whose own checkbox is independent of child leaves. */
+function isPlainFolder(node: CascaderNode): boolean {
+  return PLAIN_FOLDER.safeParse(node.data).data?.folder === true;
 }
 
 /**
@@ -321,7 +330,8 @@ function toPickedState(
   if (
     !facts.context.multiple ||
     node.radio === true ||
-    (node.children ?? []).length === 0
+    (node.children ?? []).length === 0 ||
+    isPlainFolder(node)
   ) {
     return "unchecked";
   }

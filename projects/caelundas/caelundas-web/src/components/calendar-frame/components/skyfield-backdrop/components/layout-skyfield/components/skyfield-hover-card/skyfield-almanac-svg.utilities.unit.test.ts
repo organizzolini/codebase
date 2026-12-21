@@ -273,6 +273,67 @@ describe(applySkyfieldAlmanacSvg, () => {
       ),
     ).not.toBeNull();
 
+    // Re-applying with moving bodies updates continuing aspects in place without replacing DOM nodes
+    const originalOppLine = spinGroup.querySelector(
+      '[data-layer="aspects"] polyline[data-aspect="opposition"]',
+    );
+    const originalEclipsesLayer = spinGroup.querySelector(
+      '[data-layer="eclipses"]',
+    );
+    const originalOverlaysLayer = spinGroup.querySelector(
+      '[data-layer="body-overlays"]',
+    );
+
+    const [oppositionAspect] = almanac.aspects;
+
+    if (oppositionAspect === undefined) {
+      throw new Error("Expected opposition aspect");
+    }
+
+    applySkyfieldAlmanacSvg(spinGroup, {
+      almanac: {
+        ...almanac,
+        aspects: [
+          oppositionAspect,
+          {
+            bodyASlug: "mercury",
+            bodyBSlug: "venus",
+            color: "#38bdf8",
+            eventId: "aspect-new",
+            glyph: "⚹",
+            group: "major",
+            name: "Sextile",
+            slug: "sextile",
+          },
+        ],
+      },
+      bodies: new Map([...BODIES, ["moon", { x: 210, y: 110 }]]),
+      bodyDetails: BODY_DETAILS,
+      transformSuffix: "rotate(0) scale(1)",
+    });
+
+    expect(
+      spinGroup.querySelector(
+        '[data-layer="aspects"] polyline[data-aspect="opposition"]',
+      ),
+    ).toBe(originalOppLine);
+    expect(
+      spinGroup.querySelector(
+        '[data-layer="aspects"] polyline[data-compound="yod"]',
+      ),
+    ).toBeNull();
+    expect(
+      spinGroup.querySelector(
+        '[data-layer="aspects"] polyline[data-aspect="sextile"]',
+      ),
+    ).not.toBeNull();
+    expect(spinGroup.querySelector('[data-layer="eclipses"]')).toBe(
+      originalEclipsesLayer,
+    );
+    expect(spinGroup.querySelector('[data-layer="body-overlays"]')).toBe(
+      originalOverlaysLayer,
+    );
+
     applySkyfieldAlmanacSvg(spinGroup, {
       almanac,
       bodies: BODIES,

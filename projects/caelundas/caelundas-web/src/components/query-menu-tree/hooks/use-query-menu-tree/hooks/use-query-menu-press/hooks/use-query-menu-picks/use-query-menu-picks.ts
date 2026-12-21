@@ -128,7 +128,13 @@ function findFullBranches(
     const own = ticked.has(node.value);
     const offered = isOffered(node);
 
-    if (offered && !own && covered === "covered" && node.radio !== true) {
+    if (
+      offered &&
+      !own &&
+      covered === "covered" &&
+      node.radio !== true &&
+      !isBranchBoxExcluded(node).structural
+    ) {
       full.add(node.value);
     }
 

@@ -46,6 +46,8 @@ export interface SkyfieldAlmanacScanState {
   bodyEvents: Map<string, SkyfieldBodyEventDetail[]>;
   bodySlugs: Set<string>;
   eclipses: SkyfieldAlmanacEclipse[];
+  excludedBodySlugs: Set<string>;
+  hasExplicitBodyFilter: boolean;
   hasExplicitSignFilter: boolean;
   signSlugs: Set<string>;
   wheelTokens: Set<string>;

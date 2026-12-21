@@ -56,9 +56,46 @@ describe(useSkyfieldDisplay, () => {
       "Constellations",
       "Ecliptic",
       "Info cards",
-      "Constellation lines",
       "Sky colors",
     ]);
+
+    const starsItem = result.current.display.menu.items[1];
+    const constellationsItem = result.current.display.menu.items[2];
+    const eclipticItem = result.current.display.menu.items[3];
+
+    expect(starsItem?.value).toBe("sky:stars");
+    expect(starsItem?.children?.map((child) => child.value)).not.toContain(
+      "sky:stars",
+    );
+    expect(eclipticItem?.value).toBe("sky:ecliptic");
+    expect(eclipticItem?.children?.map((child) => child.value)).not.toContain(
+      "sky:ecliptic",
+    );
+    expect(
+      constellationsItem?.children?.map((child) => child.value),
+    ).toStrictEqual([
+      "branch:constellations-zodiac",
+      "branch:constellations-other",
+      "skyfield.lineColor",
+      "skyfield.lineOpacity",
+      "skyfield.lineWidth",
+    ]);
+
+    const { selectable } = result.current.display.menu;
+
+    if (
+      typeof selectable !== "function" ||
+      starsItem === undefined ||
+      eclipticItem === undefined
+    ) {
+      throw new Error("Expected selectable predicate and Stars/Ecliptic items");
+    }
+
+    expect(selectable(starsItem)).toBe(true);
+    expect(selectable(eclipticItem)).toBe(true);
+    expect(
+      selectable({ label: "Line color", value: "skyfield.lineColor" }),
+    ).toBe(false);
 
     const readSymbolsInput = (): QueryMenuButtonsInput => {
       const input = result.current.display.menu.inputs?.["symbols"];

@@ -54,7 +54,7 @@ export async function drainSkyfieldQueue(
   state.inFlight = false;
 }
 
-/** Enqueues up to five lightweight ephemeris keyframes (current bracket + lookahead) during playback. */
+/** Enqueues up to twelve lightweight ephemeris keyframes (current bracket + lookahead) during playback. */
 export function enqueueLookaheadKeyframes(
   state: SkyfieldRequestState,
   baseInput: SkyfieldInput,
@@ -73,7 +73,7 @@ export function enqueueLookaheadKeyframes(
     signs: ["none"],
   };
 
-  for (let offset = 0; offset < 5; offset += 1) {
+  for (let offset = 0; offset < 12; offset += 1) {
     const targetMs = Math.min(
       playback.rangeEndMs,
       playback.rangeStartMs + (index + offset) * stepMs,

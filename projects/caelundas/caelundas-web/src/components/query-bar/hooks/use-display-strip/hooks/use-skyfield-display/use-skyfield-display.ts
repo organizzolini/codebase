@@ -107,6 +107,10 @@ export function useSkyfieldDisplay(
       });
     },
     placeholder: DISPLAY_PLACEHOLDER,
+    selectable: (node) =>
+      node.value === "sky:stars" ||
+      node.value === "sky:ecliptic" ||
+      ((node.children ?? []).length === 0 && inputs[node.value] === undefined),
     value,
   };
 
@@ -163,8 +167,10 @@ function applyDisplayPick(
   }
 }
 
-/** Builds the cascading checkbox tree for all 88 constellations grouped by sky region. */
-function buildConstellationsBranch(): CascaderNode {
+/** Builds the cascading checkbox tree for all 88 constellations plus line styling controls. */
+function buildConstellationsBranch(
+  lineControls: readonly CascaderNode[],
+): CascaderNode {
   const buckets: Record<ConstellationRegion, CascaderNode[]> = {
     equatorial: [],
     northern: [],
@@ -219,8 +225,10 @@ function buildConstellationsBranch(): CascaderNode {
         label: "Other",
         value: "branch:constellations-other",
       },
+      ...lineControls,
     ],
-    description: "Check or uncheck constellations by region or individually.",
+    description:
+      "Check or uncheck constellations and adjust constellation line style.",
     icon: createElement(Waypoints, { "aria-hidden": "true" }),
     label: "Constellations",
     value: "branch:lines-constellations",
@@ -240,6 +248,9 @@ function buildDisplayItems(
   const starSliders = readBranchChildren(byValue, "branch:stars").filter(
     (item) => item.value !== "skyfield.pixelsPerSecond",
   );
+  const eclipticStyle = readBranchChildren(byValue, "branch:ecliptic").filter(
+    (item) => item.value !== "sky:ecliptic",
+  );
 
   return [
     {
@@ -249,24 +260,17 @@ function buildDisplayItems(
       value: "symbols",
     },
     {
-      children: [
-        {
-          description: "Show catalog stars on the skyfield.",
-          label: "Show stars",
-          value: "sky:stars",
-        },
-        ...starSliders,
-      ],
+      children: starSliders,
       data: { folder: true },
       description: "Toggle catalog stars and adjust magnitude and dot size.",
       icon: createElement(Sparkles, { "aria-hidden": "true" }),
       label: "Stars",
-      value: "branch:display-stars",
+      value: "sky:stars",
     },
-    buildConstellationsBranch(),
+    buildConstellationsBranch(readBranchChildren(byValue, "branch:lines")),
     {
       children: [
-        ...readBranchChildren(byValue, "branch:ecliptic"),
+        ...eclipticStyle,
         {
           description:
             "Extend zodiac sign divisions all the way across the skyfield like a pie.",
@@ -279,7 +283,7 @@ function buildDisplayItems(
       description: "Toggle the ecliptic path, pie divisions, and line style.",
       icon: createElement(Orbit, { "aria-hidden": "true" }),
       label: "Ecliptic",
-      value: "branch:display-ecliptic",
+      value: "sky:ecliptic",
     },
     {
       children: [
@@ -301,14 +305,6 @@ function buildDisplayItems(
       icon: createElement(Info, { "aria-hidden": "true" }),
       label: "Info cards",
       value: "branch:display-cards",
-    },
-    {
-      children: readBranchChildren(byValue, "branch:lines"),
-      data: { folder: true },
-      description: "Color, opacity, and width of constellation lines.",
-      icon: createElement(Waypoints, { "aria-hidden": "true" }),
-      label: "Constellation lines",
-      value: "branch:lines",
     },
     {
       children: readBranchChildren(byValue, "branch:background"),

@@ -2,7 +2,11 @@ import {
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { DEFAULT_OBSERVER } from "../use-skyfield/skyfield.constants";
+import { getSkyfieldAlmanac } from "../use-skyfield-overrides/skyfield-store.utilities";
+import {
+  DEFAULT_OBSERVER,
+  EMPTY_SKYFIELD_ALMANAC,
+} from "../use-skyfield/skyfield.constants";
 
 import { RADIANS_PER_DEGREE } from "./use-skyfield-camera.constants";
 
@@ -130,7 +134,11 @@ export function sampleAndApplyPlaybackFrame(
   motion.currentBodies = interpolated;
   motion.targetBodies = interpolated;
 
-  if (motion.appliedAspectTimeMs !== bracket.before.timeMs) {
+  // Only swap server-rendered aspect markup when client-side almanac overlays are not active.
+  if (
+    getSkyfieldAlmanac() === EMPTY_SKYFIELD_ALMANAC &&
+    motion.appliedAspectTimeMs !== bracket.before.timeMs
+  ) {
     replaceAspectsLayer(groups.spinGroup, bracket.before.aspectsMarkup);
     motion.appliedAspectTimeMs = bracket.before.timeMs;
   }
