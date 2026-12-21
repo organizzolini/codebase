@@ -278,7 +278,8 @@ conventional paths from:
 | `nx run <project>:migration:extract-sql-latest` | Extracts the latest migration's SQL for sqlfluff and squawk     |
 | `nx run <project>:migration:extract-sql-all`    | Extracts every migration's SQL                                  |
 
-Migrations never run on application start; running them is its own step.
+The command line runs migrations as their own step; the module applies them at
+start only when `forRoot` is given some.
 The extraction runs through this project's `typeorm-migration-sql` command, which
 the two `extract-sql-*` targets run in `write` mode. Run it alone with
 `nx run persistence:typeorm-migration-sql`: `check` by default reports drift, comparing
