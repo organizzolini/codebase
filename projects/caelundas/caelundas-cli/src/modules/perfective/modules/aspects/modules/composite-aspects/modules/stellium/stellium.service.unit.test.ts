@@ -786,7 +786,8 @@ describe(StelliumService, () => {
     });
 
     const stellium = events.find((event) => event.tags.includes("Stellium"));
-    expect(stellium?.tags).toContain("13 Body");
+    expect(stellium?.tags).toContain("12 Body");
+    expect(stellium?.tags).not.toContain("13 Body");
     expect(stellium?.summary.startsWith("🎆")).toBe(true);
   });
 });

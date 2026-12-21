@@ -111,9 +111,9 @@ export class StelliumService {
     const { bodies, phase, timestamp } = parameters;
     const bodiesCapitalized = bodies.map((b) => bodyDisplayName(b));
     const bodySymbols = bodies.map((b) => symbolByBody[b]);
-    const stelliumType = `${bodies.length}-body`;
-    const stelliumName =
-      stelliumNameBySize[Math.min(bodies.length, LARGEST_NAMED_STELLIUM)];
+    const namedSize = Math.min(bodies.length, LARGEST_NAMED_STELLIUM);
+    const stelliumType = `${namedSize}-body`;
+    const stelliumName = stelliumNameBySize[namedSize];
     if (stelliumName === undefined) {
       throw new Error(`No stellium symbol for ${bodies.length} bodies`);
     }
