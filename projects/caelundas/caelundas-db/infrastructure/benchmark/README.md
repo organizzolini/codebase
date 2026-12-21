@@ -35,7 +35,8 @@ raw rows go to `output/caelundas-benchmark/results.csv` and are not committed.
   7.7 GiB in total, and 8 GB does not fit beside the other containers, so 6 GB is
   the largest limit used. The sweep varies `duckdb.max_memory` (24, 256, 1024,
   2048 MB) and `duckdb.threads` (2, 4) at the candidate size, set per session as
-  the admin superuser (the project role cannot set them).
+  the admin superuser (the project role cannot set them). **Those settings had
+  no effect**: see below.
 - **Ingest.** Run once at the candidate size with `duckdb.max_memory` 1024 MB and
   4 threads for the copy only. The timed queries use the same DuckLake files.
   The DuckLake files total 891,952,296 bytes; the heap tables 2,369,576,960 bytes.
@@ -43,6 +44,12 @@ raw rows go to `output/caelundas-benchmark/results.csv` and are not committed.
 ## Timings
 
 Warm median and p95 over 10 runs, and the cold first run, in milliseconds.
+
+The `duckdb.max_memory` and `threads` columns are what was set, not what ran.
+The queries and the ingest run in pg_ducklake's DuckDB instance, which reads
+neither setting. It had DuckDB's defaults, taken from the container limits: 80%
+of its memory, and one thread per CPU. So every pod row ran 2 threads, every
+candidate row 4, and differences between settings at one size are noise.
 
 | Phase | CPUs | Memory | duckdb.max_memory | threads | Window | Cold, events | Median / p95, events | Cold, start | Median / p95, start |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -91,25 +98,21 @@ timings), but the full table was not measured again on them.
   54 ms p95. The events-join variant is the one that cannot reach the target.
 - **Partition grain: year**, as the spec proposes. A decade grain was not measured;
   the year windows already prune to one or two partitions.
-- **`duckdb.max_memory`: keep 24 MB.** At 4 CPUs, raising it to 256 MB to 2 GB moves
-  the decade and century medians within noise (the century with `start`, for example,
-  is 145 to 207 ms across settings at 2 threads). At 24 MB with 2 threads the 1 GB pod
-  stays comfortable, and the 20 pooled backends still fit the budget in
-  `analytical.conf`.
-- **`duckdb.threads`: keep 2 at the pod size** (2 CPUs). At 4 CPUs, 4 threads gives
-  a small gain on the century with `start` (162 against 186 ms median) and none
-  elsewhere.
+- **`duckdb.max_memory`: 24 MB, for pg_duckdb only.** This benchmark does not
+  support a value. pg_ducklake has no memory setting, so nothing here bounds a
+  DuckLake query's memory, and its 80% default applies per pooled backend.
+- **Threads: 2**, as `duckdb.threads` and `ducklake.threads`, matching the pod
+  size measured here (2 CPUs). The pod has no CPU limit and its node has 4 CPUs.
+  The sweep did not compare 2 threads with 4.
 - **Pod memory: keep 1Gi.** The decade target is met at the pod-equal limits, so the
-  pod does not need more memory for it. Century latency is the only place the larger
-  node helps: 186 ms median against 276 ms with `start` at the pod size.
-- **Node type: the data does not settle it.** The decade target does not need 4 CPUs.
-  A 4-CPU node cuts century latency by about a third, which is what the spec asks to
-  bring as close to 100 ms as possible. This benchmark did not separate a dedicated
-  node (about $72 a month) from a shared `g6-standard-4` (about $48), since CPU
-  contention on a shared node is not measured here. Choosing between them is the
-  controller's call.
+  pod does not need more memory for it.
+- **Node type: shared `g6-standard-4`** (about $48 a month, against about $72 for
+  a dedicated node), chosen for cost. The decade target does not need 4 CPUs, but
+  4 CPUs cut the century view by about a third (186 ms median against 276 ms with
+  `start`). Shared-CPU contention was not measured.
 
-The chart and `analytical.conf` are unchanged; the settings are applied by later tasks.
+The chart sets `duckdb.max_memory` and both thread counts through
+`analytical.conf`, and the node type is in `infrastructure/terraform/variables.tf`.
 
 ## Running it
 
