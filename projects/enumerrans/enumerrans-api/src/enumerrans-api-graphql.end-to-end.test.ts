@@ -1,0 +1,615 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+
+import { GROUPS } from "@codebase/enumerrans-core";
+
+import {
+  DATABASE_TIMEOUT_MILLISECONDS,
+  INGESTED_MAXIMUM,
+  startEnumerransApplication,
+} from "../testing/enumerrans-application";
+
+import type { EnumerransApplication } from "../testing/enumerrans-application";
+
+/** The divisors of `value`, found by trial, independently of enumerrans-core. */
+const divisorsOf = (value: number): number[] =>
+  Array.from({ length: value }, (_, index) => index + 1).filter(
+    (candidate) => value % candidate === 0,
+  );
+
+const sigma = (value: number): number =>
+  divisorsOf(value).reduce((sum, divisor) => sum + divisor, 0);
+
+const VALUES = Array.from(
+  { length: INGESTED_MAXIMUM },
+  (_, index) => index + 1,
+);
+const PRIMES = VALUES.filter((value) => divisorsOf(value).length === 2);
+const ABUNDANT = VALUES.filter((value) => sigma(value) > 2 * value);
+
+const headingsSchema = z.object({
+  level: z.object({
+    headings: z.array(
+      z.object({
+        count: z.number(),
+        filter: z.string(),
+        metrics: z.array(
+          z.object({ slug: z.string(), value: z.number().nullable() }),
+        ),
+        name: z.string(),
+      }),
+    ),
+    pageInfo: z.object({
+      page: z.number(),
+      size: z.number(),
+      total: z.number(),
+    }),
+  }),
+});
+
+const LEVEL = `query Level($query: QueryInput!, $metrics: [String!]) {
+  level(query: $query, metrics: $metrics) {
+    headings { count filter name metrics { slug value } }
+    pageInfo { page size total }
+  }
+}`;
+
+const PAGE = { page: 1, size: 100 };
+
+describe("enumerrans-api GraphQL end-to-end suite", () => {
+  let application: EnumerransApplication;
+
+  beforeAll(async () => {
+    application = await startEnumerransApplication();
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await application.stop();
+  });
+
+  const level = async (
+    query: Record<string, unknown>,
+    metrics?: string[],
+  ): Promise<z.infer<typeof headingsSchema>["level"]> => {
+    const { level: found } = await application.query(headingsSchema, LEVEL, {
+      metrics,
+      query: { pagination: PAGE, ...query },
+    });
+
+    return found;
+  };
+
+  it("ingested the whole range through the real command", async () => {
+    const [row] = await application.database.dataSource.query<
+      { count: string }[]
+    >("select count(*) from numbers");
+
+    expect(Number(row?.count)).toBe(INGESTED_MAXIMUM);
+  });
+
+  describe("catalog", () => {
+    it("lists every group with its note, without its filters", async () => {
+      const { catalog } = await application.query(
+        z.object({
+          catalog: z.object({
+            fields: z.array(z.object({ slug: z.string() })),
+            groups: z.array(z.object({ note: z.string(), slug: z.string() })),
+            metrics: z.array(z.object({ slug: z.string() })),
+            views: z.array(z.object({ slug: z.string() })),
+          }),
+        }),
+        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug } } }`,
+      );
+
+      expect(catalog.groups.map(({ slug }) => slug).toSorted()).toStrictEqual(
+        GROUPS.map(({ slug }) => slug).toSorted(),
+      );
+      expect(catalog.views.map(({ slug }) => slug)).toStrictEqual([
+        "perfect-family",
+        "aliquot-fates",
+      ]);
+      expect(catalog.fields.length).toBeGreaterThan(0);
+      expect(catalog.metrics.map(({ slug }) => slug)).toContain(
+        "mean-divisor-sum",
+      );
+    });
+  });
+
+  describe("level", () => {
+    it("counts the top level of primality", async () => {
+      const { headings, pageInfo } = await level({
+        grouping: { levels: ["primality"] },
+      });
+
+      expect(
+        Object.fromEntries(
+          headings.map(({ count, filter }) => [filter, count]),
+        ),
+      ).toStrictEqual({
+        "primality/composite": INGESTED_MAXIMUM - PRIMES.length - 1,
+        "primality/prime": PRIMES.length,
+        "primality/unit": 1,
+      });
+      expect(headings.map(({ name }) => name).toSorted()).toStrictEqual([
+        "Composite",
+        "Prime",
+        "Unit",
+      ]);
+      expect(pageInfo).toStrictEqual({ page: 1, size: 100, total: 3 });
+    });
+
+    it("keeps a nested tag out of its group's headings, yet filters by it", async () => {
+      const { headings } = await level({
+        filtering: {
+          root: { filter: "primality/mersenne-prime" },
+        },
+        grouping: { levels: ["number-hundreds"] },
+      });
+      const { headings: primality } = await level({
+        grouping: { levels: ["primality"] },
+      });
+
+      // 3, 7, 31 and 127: the primes 2^p - 1.
+      expect(headings.reduce((sum, { count }) => sum + count, 0)).toBe(4);
+      expect(primality.map(({ filter }) => filter)).not.toContain(
+        "primality/mersenne-prime",
+      );
+    });
+
+    it("orders a range group's headings by where they start, not as text", async () => {
+      const { headings } = await level({
+        grouping: { levels: ["number-tens"] },
+      });
+      const starts = headings.map(({ filter }) =>
+        Number(filter.replace("number-tens/", "").split("-")[0]),
+      );
+
+      expect(starts).toStrictEqual(starts.toSorted((a, b) => a - b));
+      expect(headings.map(({ filter }) => filter).slice(0, 3)).toStrictEqual([
+        "number-tens/1-9",
+        "number-tens/10-19",
+        "number-tens/20-29",
+      ]);
+    });
+
+    it("orders a value group's headings by value, not by count", async () => {
+      const { headings } = await level({
+        grouping: { levels: ["divisor-count-value"] },
+      });
+      const values = headings.map(({ filter }) =>
+        Number(filter.replace("divisor-count-value/", "")),
+      );
+
+      expect(values.slice(0, 4)).toStrictEqual([1, 2, 3, 4]);
+      expect(values).toStrictEqual(values.toSorted((a, b) => a - b));
+    });
+
+    it("opens abundance/abundant grouped by divisor count", async () => {
+      const { headings } = await level({
+        grouping: { levels: ["abundance", "divisor-count-value"] },
+        path: ["abundance/abundant"],
+      });
+      const expected = new Map<string, number>();
+
+      for (const value of ABUNDANT) {
+        const slug = `divisor-count-value/${String(divisorsOf(value).length)}`;
+        expected.set(slug, (expected.get(slug) ?? 0) + 1);
+      }
+
+      expect(headings.length).toBeGreaterThan(1);
+      expect(
+        Object.fromEntries(
+          headings.map(({ count, filter }) => [filter, count]),
+        ),
+      ).toStrictEqual(Object.fromEntries(expected));
+      expect(headings.every(({ name }) => /^\d+$/.test(name))).toBe(true);
+    });
+
+    it("returns the mean-divisor-sum metric computed from the heading's rows", async () => {
+      const { headings } = await level(
+        { grouping: { levels: ["primality"] } },
+        ["mean-divisor-sum"],
+      );
+      const prime = headings.find(({ filter }) => filter === "primality/prime");
+      const mean =
+        PRIMES.reduce((sum, value) => sum + sigma(value), 0) / PRIMES.length;
+
+      expect(prime?.metrics).toStrictEqual([
+        { slug: "mean-divisor-sum", value: mean },
+      ]);
+    });
+
+    it("computes a metric within the restriction, not over the whole heading", async () => {
+      const { headings } = await level(
+        {
+          filtering: {
+            root: { range: { end: 50, field: "divisor-sum", start: 0 } },
+          },
+          grouping: { levels: ["primality"] },
+        },
+        ["mean-divisor-sum"],
+      );
+      const prime = headings.find(({ filter }) => filter === "primality/prime");
+      const inside = PRIMES.filter((value) => sigma(value) < 50);
+
+      expect(prime?.count).toBe(inside.length);
+      expect(prime?.metrics[0]?.value).toBe(
+        inside.reduce((sum, value) => sum + sigma(value), 0) / inside.length,
+      );
+    });
+
+    it("answers no headings for an empty filter", async () => {
+      const { headings, pageInfo } = await level({
+        filtering: {
+          root: {
+            and: [
+              { filter: "primality/prime" },
+              { filter: "primality/composite" },
+            ],
+          },
+        },
+        grouping: { levels: ["abundance"] },
+      });
+
+      expect(headings).toStrictEqual([]);
+      expect(pageInfo.total).toBe(0);
+    });
+
+    it("resolves a view and lets an explicit grouping override it", async () => {
+      const viewed = await level({ viewing: { view: "perfect-family" } });
+      const overridden = await level({
+        grouping: { levels: ["primality"] },
+        viewing: { view: "perfect-family" },
+      });
+
+      expect(
+        viewed.headings.every(({ filter }) =>
+          filter.startsWith("perfection-family/"),
+        ),
+      ).toBe(true);
+      expect(
+        overridden.headings.every(({ filter }) =>
+          filter.startsWith("primality/"),
+        ),
+      ).toBe(true);
+    });
+
+    it("resolves the aliquot-fates view level by level, opening one heading by its path", async () => {
+      const viewing = { view: "aliquot-fates" };
+      const first = await level({ viewing });
+      const [heading] = first.headings;
+
+      expect(first.headings.length).toBeGreaterThan(1);
+      expect(
+        first.headings.every(({ filter }) =>
+          filter.startsWith("aliquot-fate/"),
+        ),
+      ).toBe(true);
+
+      const second = await level({
+        path: [heading?.filter ?? ""],
+        viewing,
+      });
+
+      expect(second.headings.length).toBeGreaterThan(0);
+      expect(
+        second.headings.every(({ filter }) =>
+          filter.startsWith("aliquot-length-value/"),
+        ),
+      ).toBe(true);
+      expect(
+        second.headings.reduce((total, { count }) => total + count, 0),
+      ).toBe(heading?.count);
+    });
+
+    it.each([
+      ["a group", { grouping: { levels: ["no-such-group"] } }, "no-such-group"],
+      [
+        "a filter in a path",
+        {
+          grouping: { levels: ["primality"] },
+          path: ["primality/no-such-filter"],
+        },
+        "no-such-filter",
+      ],
+      [
+        "a filtering field",
+        {
+          filtering: { root: { range: { field: "no-such-field", start: 1 } } },
+        },
+        "no-such-field",
+      ],
+      ["a view", { viewing: { view: "no-such-view" } }, "no-such-view"],
+      [
+        "a sort slug",
+        {
+          sorting: {
+            levels: [{ direction: "ASCENDING", slug: "no-such-sort" }],
+          },
+        },
+        "no-such-sort",
+      ],
+    ])(
+      "names an unknown slug of %s with NOT_FOUND",
+      async (_what, query, slug) => {
+        const error = await application.fail(LEVEL, {
+          query: { pagination: PAGE, ...query },
+        });
+
+        expect(error.extensions?.code).toBe("NOT_FOUND");
+        expect(error.message).toContain(slug);
+      },
+    );
+
+    it("names an unknown metric with NOT_FOUND", async () => {
+      const error = await application.fail(LEVEL, {
+        metrics: ["no-such-metric"],
+        query: { grouping: { levels: ["primality"] }, pagination: PAGE },
+      });
+
+      expect(error.extensions?.code).toBe("NOT_FOUND");
+      expect(error.message).toContain("no-such-metric");
+    });
+
+    it("rejects more than eight metrics with BAD_USER_INPUT", async () => {
+      const error = await application.fail(LEVEL, {
+        metrics: Array.from({ length: 9 }, () => "mean-divisor-sum"),
+        query: { grouping: { levels: ["primality"] }, pagination: PAGE },
+      });
+
+      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+    });
+
+    it("rejects a malformed query with BAD_USER_INPUT", async () => {
+      const error = await application.fail(LEVEL, {
+        query: { pagination: { page: 0, size: 10 } },
+      });
+
+      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+    });
+
+    it("rejects a sorting with two count levels with BAD_USER_INPUT", async () => {
+      const error = await application.fail(LEVEL, {
+        query: {
+          grouping: { levels: ["primality"] },
+          pagination: PAGE,
+          sorting: {
+            levels: [
+              { direction: "ASCENDING", slug: "count" },
+              { direction: "DESCENDING", slug: "count" },
+            ],
+          },
+        },
+      });
+
+      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+      expect(error.message).toContain("at most one");
+    });
+  });
+
+  describe("numbers", () => {
+    const NUMBERS = `query Numbers($query: QueryInput!) {
+      numbers(query: $query) {
+        numbers { value tags fields { slug value } }
+        pageInfo { page size total }
+      }
+    }`;
+    const numbersSchema = z.object({
+      numbers: z.object({
+        numbers: z.array(
+          z.object({
+            fields: z.array(
+              z.object({ slug: z.string(), value: z.number().nullable() }),
+            ),
+            tags: z.array(z.string()),
+            value: z.number(),
+          }),
+        ),
+        pageInfo: z.object({
+          page: z.number(),
+          size: z.number(),
+          total: z.number(),
+        }),
+      }),
+    });
+    const numbers = async (
+      query: Record<string, unknown>,
+    ): Promise<z.infer<typeof numbersSchema>["numbers"]> => {
+      const { numbers: found } = await application.query(
+        numbersSchema,
+        NUMBERS,
+        { query },
+      );
+
+      return found;
+    };
+
+    it("pages in value order", async () => {
+      const second = await numbers({ pagination: { page: 2, size: 10 } });
+
+      expect(second.numbers.map(({ value }) => value)).toStrictEqual(
+        VALUES.slice(10, 20),
+      );
+      expect(second.pageInfo).toStrictEqual({
+        page: 2,
+        size: 10,
+        total: INGESTED_MAXIMUM,
+      });
+    });
+
+    it("lists the members of an opened heading with the selected fields and tags", async () => {
+      const { numbers: opened, pageInfo } = await numbers({
+        grouping: { levels: ["primality"] },
+        pagination: PAGE,
+        path: ["primality/prime"],
+        selecting: { fields: ["divisor-sum"], tags: ["prime", "composite"] },
+      });
+
+      expect(opened.map(({ value }) => value)).toStrictEqual(PRIMES);
+      expect(pageInfo.total).toBe(PRIMES.length);
+      expect(opened[0]).toStrictEqual({
+        fields: [{ slug: "divisor-sum", value: 3 }],
+        tags: ["prime"],
+        value: 2,
+      });
+    });
+
+    it("orders by a field and its direction", async () => {
+      const { numbers: ordered } = await numbers({
+        pagination: { page: 1, size: 3 },
+        sorting: { levels: [{ direction: "DESCENDING", slug: "divisor-sum" }] },
+      });
+      const expected = VALUES.toSorted(
+        (left, right) => sigma(right) - sigma(left) || left - right,
+      ).slice(0, 3);
+
+      expect(ordered.map(({ value }) => value)).toStrictEqual(expected);
+    });
+
+    it("orders by the number itself for the slug value", async () => {
+      const { numbers: ordered } = await numbers({
+        pagination: { page: 1, size: 3 },
+        sorting: { levels: [{ direction: "DESCENDING", slug: "value" }] },
+      });
+
+      expect(ordered.map(({ value }) => value)).toStrictEqual([
+        INGESTED_MAXIMUM,
+        INGESTED_MAXIMUM - 1,
+        INGESTED_MAXIMUM - 2,
+      ]);
+    });
+
+    it("names an unknown selected field with NOT_FOUND", async () => {
+      const error = await application.fail(NUMBERS, {
+        query: {
+          pagination: PAGE,
+          selecting: { fields: ["no-such-field"], tags: [] },
+        },
+      });
+
+      expect(error.extensions?.code).toBe("NOT_FOUND");
+      expect(error.message).toContain("no-such-field");
+    });
+  });
+
+  describe("number", () => {
+    const NUMBER = `query Number($value: Int!) {
+      number(value: $value) {
+        value
+        fields { slug value }
+        tags
+        divisors
+        sequences { kind terms ending }
+        partners
+      }
+    }`;
+    const numberSchema = z.object({
+      number: z.object({
+        divisors: z.array(z.number()),
+        fields: z.array(
+          z.object({ slug: z.string(), value: z.number().nullable() }),
+        ),
+        partners: z.array(z.number()),
+        sequences: z.array(
+          z.object({
+            ending: z.string(),
+            kind: z.string(),
+            terms: z.array(z.number()),
+          }),
+        ),
+        tags: z.array(z.string()),
+        value: z.number(),
+      }),
+    });
+    const numberOf = async (
+      value: number,
+    ): Promise<z.infer<typeof numberSchema>["number"]> => {
+      const { number: found } = await application.query(numberSchema, NUMBER, {
+        value,
+      });
+
+      return found;
+    };
+
+    it("returns sigma 28 and the tags composite and abundant for 12", async () => {
+      const twelve = await numberOf(12);
+
+      expect(twelve.value).toBe(12);
+      expect(
+        twelve.fields.find(({ slug }) => slug === "divisor-sum")?.value,
+      ).toBe(28);
+      expect(twelve.tags).toStrictEqual(
+        expect.arrayContaining(["composite", "abundant"]),
+      );
+      expect(twelve.tags).not.toContain("prime");
+      expect(twelve.divisors).toStrictEqual([1, 2, 3, 4, 6, 12]);
+    });
+
+    it.each([
+      // 5 is untouchable: no number's proper divisors sum to 5.
+      [5, "untouchable"],
+      // 70 is the first weird number: abundant, yet no sum of its divisors is 70.
+      [70, "weird"],
+      // 3 = 2^2 - 1 is the first Mersenne prime.
+      [3, "mersenne-prime"],
+      // 6 = 1 + 2 + 3 is perfect, and sits under two parent tags.
+      [6, "perfect"],
+    ])("tags %i with %s exactly once", async (value, tag) => {
+      const { tags } = await numberOf(value);
+
+      expect(tags.filter((found) => found === tag)).toStrictEqual([tag]);
+    });
+
+    it("walks the aliquot sequence to a missing target", async () => {
+      const { sequences } = await numberOf(12);
+
+      expect(sequences.find(({ kind }) => kind === "aliquot")).toStrictEqual({
+        ending: "missing",
+        kind: "aliquot",
+        terms: [12, 16, 15, 9, 4, 3, 1],
+      });
+      expect(sequences.map(({ kind }) => kind)).toStrictEqual([
+        "aliquot",
+        "quasi-aliquot",
+      ]);
+    });
+
+    it("ends a sequence that leaves the range, and one that repeats", async () => {
+      // 102, 114, 126, 186, 198, 270, then 450.
+      const { sequences } = await numberOf(102);
+      const perfect = await numberOf(6);
+
+      expect(sequences[0]?.ending).toBe("beyond-range");
+      expect(sequences[0]?.terms.at(-1)).toBeGreaterThan(INGESTED_MAXIMUM);
+      expect(perfect.sequences[0]).toStrictEqual({
+        ending: "repeat",
+        kind: "aliquot",
+        terms: [6, 6],
+      });
+      expect(perfect.partners).toStrictEqual([]);
+    });
+
+    it("pairs the amicable numbers 220 and 284 as each other's partners", async () => {
+      // The proper divisors of 220 sum to 284, and those of 284 sum to 220.
+      const first = await numberOf(220);
+      const second = await numberOf(284);
+
+      expect(first.partners).toStrictEqual([284]);
+      expect(second.partners).toStrictEqual([220]);
+      expect(first.sequences[0]).toStrictEqual({
+        ending: "repeat",
+        kind: "aliquot",
+        terms: [220, 284, 220],
+      });
+    });
+
+    it("names an unknown number with NOT_FOUND", async () => {
+      const error = await application.fail(NUMBER, {
+        value: INGESTED_MAXIMUM + 1,
+      });
+
+      expect(error.extensions?.code).toBe("NOT_FOUND");
+      expect(error.message).toContain(String(INGESTED_MAXIMUM + 1));
+    });
+  });
+});

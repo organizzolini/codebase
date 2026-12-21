@@ -1,0 +1,110 @@
+import { Injectable } from "@nestjs/common";
+
+import {
+  FIELDS,
+  GROUPS,
+  MEASURES,
+  METRICS,
+  OEIS_SEQUENCES,
+  TAGS,
+} from "@codebase/enumerrans-core";
+
+import { ViewsService } from "../views/views.service";
+
+import type { CatalogEntity } from "./catalog.entities";
+import type { GraphQLData } from "@codebase/interface";
+
+/**
+ * Serves the catalog from the constants `enumerrans-core` defines, the source
+ * `enumerrans-cli` writes the database from.
+ */
+@Injectable()
+export class CatalogService {
+  // 🏗 Dependency Injection
+
+  constructor(private readonly viewsService: ViewsService) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  // 🌎 Public Methods
+
+  /** Every group, tag, field, measure, metric, OEIS sequence and view. */
+  public catalog(): GraphQLData<CatalogEntity> {
+    return {
+      fields: FIELDS.map(({ name, note, oeis, slug }) => ({
+        name,
+        note,
+        oeis: [...oeis],
+        slug,
+      })),
+      groups: GROUPS.map(
+        ({
+          field,
+          isFilterable,
+          isGroupable,
+          isSelectable,
+          isSortable,
+          kind,
+          name,
+          note,
+          rank,
+          slug,
+          tag,
+          width,
+        }) => ({
+          field: field ?? null,
+          isFilterable,
+          isGroupable,
+          isSelectable,
+          isSortable,
+          kind,
+          name,
+          note,
+          oeis: [
+            ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
+              TAGS.find((candidate) => candidate.slug === tag)?.oeis ??
+              []),
+          ],
+          rank,
+          slug,
+          width: width ?? null,
+        }),
+      ),
+      measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
+        icon,
+        name,
+        note,
+        rank,
+        slug,
+        unit,
+      })),
+      metrics: METRICS.map(({ icon, name, note, rank, slug, unit }) => ({
+        icon,
+        name,
+        note,
+        rank,
+        slug,
+        unit,
+      })),
+      oeis: OEIS_SEQUENCES.map(({ id, name, note, rank }) => ({
+        id,
+        name,
+        note,
+        rank,
+      })),
+      tags: TAGS.map(({ name, note, oeis, parents, rank, slug }) => ({
+        name,
+        note,
+        oeis: [...oeis],
+        parents: [...parents],
+        rank,
+        slug,
+      })),
+      views: this.viewsService.list(),
+    };
+  }
+}

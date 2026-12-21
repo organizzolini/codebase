@@ -103,7 +103,7 @@ jobs:
           - target: test-code
             name: Test Codebase
             emoji: 🧑‍🔬
-            exclude: projects/affirmancy/**,projects/caelundas/**,projects/enumerunt/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
+            exclude: projects/affirmancy/**,projects/caelundas/**,projects/enumerrans/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
             shard: codebase
           - target: test-code
             name: Test Common
@@ -128,10 +128,10 @@ jobs:
             # change that invalidates the cache. 24 leaves room.
             timeout-minutes: 24
           - target: test-code
-            name: Test Enumerunt
+            name: Test Enumerrans
             emoji: 🧑‍🔬
-            exclude: "*,!projects/enumerunt/**"
-            shard: enumerunt
+            exclude: "*,!projects/enumerrans/**"
+            shard: enumerrans
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬

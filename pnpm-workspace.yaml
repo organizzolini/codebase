@@ -11,8 +11,8 @@ packages:
   - projects/affirmancy/*
   - projects/caelundas/*
   - "!projects/caelundas"
-  - projects/enumerunt/*
-  - "!projects/enumerunt"
+  - projects/enumerrans/*
+  - "!projects/enumerrans"
   - projects/ic-suite/callidescope/*
   - projects/ic-suite/codependix/*
   - projects/ic-suite/codometer/*

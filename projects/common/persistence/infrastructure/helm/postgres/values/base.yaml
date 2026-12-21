@@ -8,7 +8,7 @@ projects:
     databases:
       - production
       - staging
-  - name: enumerunt
+  - name: enumerrans
     databases:
       - production
       - staging

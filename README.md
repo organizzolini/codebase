@@ -32,12 +32,12 @@
 `│├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
 `│├` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
 `│└` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
-`├` 🧮 **enumerunt** — Explores the positive integers and their attributes\
-`│├` **[enumerunt-api](projects/enumerunt/enumerunt-api)** - Serves the numbers, their groups and their pages\
-`│├` **[enumerunt-cli](projects/enumerunt/enumerunt-cli)** - Ingests the numbers and their attributes into the database\
-`│├` **[enumerunt-core](projects/enumerunt/enumerunt-core)** - Computes the divisor arithmetic of the numbers\
-`│├` **[enumerunt-db](projects/enumerunt/enumerunt-db)** - Stores the numbers and their attributes\
-`│└` **[enumerunt-web](projects/enumerunt/enumerunt-web)** - Browses the numbers in lists and tables\
+`├` 🧮 **enumerrans** — Explores the positive integers and their attributes\
+`│├` **[enumerrans-api](projects/enumerrans/enumerrans-api)** - Serves the numbers, their groups and their pages\
+`│├` **[enumerrans-cli](projects/enumerrans/enumerrans-cli)** - Ingests the numbers and their attributes into the database\
+`│├` **[enumerrans-core](projects/enumerrans/enumerrans-core)** - Computes the divisor arithmetic of the numbers\
+`│├` **[enumerrans-db](projects/enumerrans/enumerrans-db)** - Stores the numbers and their attributes\
+`│└` **[enumerrans-web](projects/enumerrans/enumerrans-web)** - Browses the numbers in lists and tables\
 `├` 🔮 **[affirmancy](projects/affirmancy)** - NestJS CLI that generates affirmations with OpenRouter and stores them in Postgres\
 `│├` **[affirmancy-cli](projects/affirmancy/affirmancy-cli)** - Command-line app that seeds the database and generates affirmations\
 `│├` **[affirmancy-core](projects/affirmancy/affirmancy-core)** - LangGraph.js pipeline: prompts, answer schemas, research, and the graphs\

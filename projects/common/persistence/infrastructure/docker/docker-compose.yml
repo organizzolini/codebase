@@ -12,10 +12,10 @@ services:
       # Byte-order collation, as the alpine image had, so ORDER BY matches code.
       POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
       # Every database-backed project: adding one is adding its name here.
-      POSTGRES_PROJECTS: affirmancy caelundas enumerunt lexico meanderaw sempientor
+      POSTGRES_PROJECTS: affirmancy caelundas enumerrans lexico meanderaw sempientor
       # Project:extension pairs created in that project's schema as admin,
       # since an untrusted extension such as vector needs a superuser.
-      POSTGRES_EXTENSIONS: enumerunt:roaringbitmap sempientor:vector
+      POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
     ports:
       - 5432:5432
     volumes:

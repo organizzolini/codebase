@@ -142,8 +142,8 @@ dictionaryDefinitions:
     path: .cspell/editor.txt
   - name: meanders
     path: .cspell/meanders.txt
-  - name: enumerunt
-    path: .cspell/enumerunt.txt
+  - name: enumerrans
+    path: .cspell/enumerrans.txt
 # Abbreviations banned everywhere, in prose, comments, and identifiers alike.
 # The text-level counterpart to ESLint's `unicorn/prevent-abbreviations`, which sees only JS and TS.
 # `src` and `auth` are absent: `src` is a universal directory name, `auth` is external vocabulary.
@@ -206,7 +206,7 @@ dictionaries:
   - tooling
   - editor
   - meanders
-  - enumerunt
+  - enumerrans
   - linguistics
 patterns:
   - name: notebook-outputs

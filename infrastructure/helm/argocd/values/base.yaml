@@ -109,18 +109,18 @@ applications:
       - values/base.yaml
       - $values/projects/caelundas/caelundas-web/infrastructure/helm-values.yaml
 
-  - name: enumerunt-api
+  - name: enumerrans-api
     syncWave: 5
-    namespace: enumerunt
+    namespace: enumerrans
     path: infrastructure/helm/kubernetes-deployment
     valueFiles:
       - values/base.yaml
-      - $values/projects/enumerunt/enumerunt-api/infrastructure/helm-values.yaml
+      - $values/projects/enumerrans/enumerrans-api/infrastructure/helm-values.yaml
 
-  - name: enumerunt-web
+  - name: enumerrans-web
     syncWave: 5
-    namespace: enumerunt
+    namespace: enumerrans
     path: infrastructure/helm/kubernetes-deployment
     valueFiles:
       - values/base.yaml
-      - $values/projects/enumerunt/enumerunt-web/infrastructure/helm-values.yaml
+      - $values/projects/enumerrans/enumerrans-web/infrastructure/helm-values.yaml

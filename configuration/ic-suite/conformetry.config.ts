@@ -144,7 +144,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         patterns: ["projects/caelundas/caelundas-api"],
       },
       {
-        patterns: ["projects/enumerunt/enumerunt-api"],
+        patterns: ["projects/enumerrans/enumerrans-api"],
       },
       {
         patterns: ["projects/lexico/lexico-api"],

@@ -212,8 +212,8 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
-    // enumerunt-db: Shared TypeORM entities, migrations, and data source
-    "projects/enumerunt/enumerunt-db": {
+    // enumerrans-db: Shared TypeORM entities, migrations, and data source
+    "projects/enumerrans/enumerrans-db": {
       // The data source is read by the TypeORM command line the `migration`
       // target runs, by path rather than by import.
       entry: [
@@ -412,8 +412,8 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
-    // enumerunt-api: NestJS GraphQL API
-    "projects/enumerunt/enumerunt-api": {
+    // enumerrans-api: NestJS GraphQL API
+    "projects/enumerrans/enumerrans-api": {
       ignoreDependencies: [
         // Apollo 5's Express integration, which @nestjs/apollo resolves by
         // name at startup; without it GraphQLModule refuses to boot.
@@ -422,16 +422,16 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
-    // enumerunt-cli: Command line that fills enumerunt-db. The main and the REPL are
+    // enumerrans-cli: Command line that fills enumerrans-db. The main and the REPL are
     // entries its own targets run, so nothing imports them.
-    "projects/enumerunt/enumerunt-cli": {
-      entry: ["src/enumerunt-cli.main.ts", "src/enumerunt-cli.repl.ts"],
+    "projects/enumerrans/enumerrans-cli": {
+      entry: ["src/enumerrans-cli.main.ts", "src/enumerrans-cli.repl.ts"],
       project: "src/**/*.ts",
     },
 
-    // enumerunt-core: Pure divisor arithmetic. Its testing/ folder holds the Vitest
+    // enumerrans-core: Pure divisor arithmetic. Its testing/ folder holds the Vitest
     // setup, which Vitest reaches by path rather than by import, so only src/ is judged.
-    "projects/enumerunt/enumerunt-core": {
+    "projects/enumerrans/enumerrans-core": {
       project: "src/**/*.ts",
     },
 

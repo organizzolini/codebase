@@ -59,7 +59,7 @@ effectful
 elipssis
 embla
 emotable
-enumerunt
+enumerrans
 epubs
 esconfig
 eslint

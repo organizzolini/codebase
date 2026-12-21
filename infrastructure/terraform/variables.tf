@@ -68,10 +68,10 @@ variable "hostname" {
   default     = "caelundas.organizzolini.net"
 }
 
-variable "enumerunt_hostname" {
-  description = "Public host the tunnel serves Enumerunt on."
+variable "enumerrans_hostname" {
+  description = "Public host the tunnel serves Enumerrans on."
   type        = string
-  default     = "enumerunt.organizzolini.net"
+  default     = "enumerrans.organizzolini.net"
 }
 
 variable "owner" {

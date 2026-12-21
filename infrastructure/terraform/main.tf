@@ -125,7 +125,7 @@ module "cloudflare" {
   account_id         = var.cloudflare_account_id
   zone_id            = var.cloudflare_zone_id
   hostname           = var.hostname
-  enumerunt_hostname = var.enumerunt_hostname
+  enumerrans_hostname = var.enumerrans_hostname
 }
 
 # 🤖 OpenRouter
@@ -224,8 +224,8 @@ module "caelundas_database" {
   registry_token     = var.ghcr_pull_token
 }
 
-module "enumerunt_database" {
-  source = "../../projects/enumerunt/enumerunt-db/infrastructure/terraform/database"
+module "enumerrans_database" {
+  source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
 
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username

@@ -195,7 +195,7 @@ tests:
           value: values
         documentIndex: 5
 
-  - it: enumerunt apps use kubernetes-deployment with the values their project owns
+  - it: enumerrans apps use kubernetes-deployment with the values their project owns
     template: templates/applications.yaml
     asserts:
       - equal:
@@ -204,7 +204,7 @@ tests:
         documentIndex: 7
       - contains:
           path: spec.sources[0].helm.valueFiles
-          content: $values/projects/enumerunt/enumerunt-api/infrastructure/helm-values.yaml
+          content: $values/projects/enumerrans/enumerrans-api/infrastructure/helm-values.yaml
         documentIndex: 7
       - equal:
           path: spec.sources[0].path
@@ -212,7 +212,7 @@ tests:
         documentIndex: 8
       - contains:
           path: spec.sources[0].helm.valueFiles
-          content: $values/projects/enumerunt/enumerunt-web/infrastructure/helm-values.yaml
+          content: $values/projects/enumerrans/enumerrans-web/infrastructure/helm-values.yaml
         documentIndex: 8
 
   - it: defines the low batch priority
