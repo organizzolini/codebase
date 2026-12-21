@@ -10,6 +10,7 @@ export const BITMAP_TABLES: BitmapTables = {
     bitmap: "numbers",
     count: "count",
     group: "group_id",
+    heading: "is_heading",
     slug: "slug",
     table: "filters",
   },

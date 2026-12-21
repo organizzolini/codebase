@@ -127,18 +127,27 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
         ),
       ).toStrictEqual({
         "primality/composite": INGESTED_MAXIMUM - PRIMES.length - 1,
-        // 3, 7, 31 and 127: the primes 2^p - 1, a nested tag filtered beside its parents.
-        "primality/mersenne-prime": 4,
         "primality/prime": PRIMES.length,
         "primality/unit": 1,
       });
       expect(headings.map(({ name }) => name).toSorted()).toStrictEqual([
         "Composite",
-        "Mersenne prime",
         "Prime",
         "Unit",
       ]);
-      expect(pageInfo).toStrictEqual({ page: 1, size: 100, total: 4 });
+      expect(pageInfo).toStrictEqual({ page: 1, size: 100, total: 3 });
+    });
+
+    it("keeps a nested tag out of its group's headings, yet filters by it", async () => {
+      const { headings } = await level({
+        filtering: {
+          root: { filter: "primality/mersenne-prime" },
+        },
+        grouping: { levels: ["number-hundreds"] },
+      });
+
+      // 3, 7, 31 and 127: the primes 2^p - 1.
+      expect(headings.reduce((sum, { count }) => sum + count, 0)).toBe(4);
     });
 
     it("orders a range group's headings by where they start, not as text", async () => {
