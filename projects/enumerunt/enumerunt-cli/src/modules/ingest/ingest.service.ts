@@ -13,7 +13,8 @@ import type { SequenceCaps } from "@codebase/enumerunt-core";
 
 /**
  * Fills enumerunt-db from enumerunt-core in one transaction: the catalog,
- * then the numbers and their edges, then every filter's bitmap.
+ * then the numbers and their edges, then every filter's bitmap, and analyzes
+ * the refilled tables.
  */
 @Injectable()
 export class IngestService {
@@ -53,6 +54,10 @@ export class IngestService {
       const ids = await this.catalogIngestService.write(manager);
       await this.numbersIngestService.write(manager, rows);
       await this.filtersIngestService.write(manager, rows.numbers, ids);
+      // The truncated tables carry no statistics until Postgres next analyzes them itself.
+      await manager.query(
+        "analyze numbers, divisor_edges, aliquot_edges, filters",
+      );
     });
 
     this.logger.info("🔢 Ingested the numbers", undefined, {

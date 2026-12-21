@@ -24,8 +24,9 @@ const moduleOptions = (
 });
 
 /** A data source whose transaction hands its work the mocked manager. */
-const transactionalDataSource = (): DeepMocked<DataSource> => {
-  const manager = createMock<EntityManager>();
+const transactionalDataSource = (
+  manager = createMock<EntityManager>(),
+): DeepMocked<DataSource> => {
   const transaction = vi.fn<
     (work: (entities: EntityManager) => Promise<unknown>) => Promise<unknown>
   >(async (work) => work(manager));
@@ -73,6 +74,21 @@ describe(IngestService, () => {
     expect(built.mock(NumbersIngestService).compute).toHaveBeenCalledWith(
       12,
       DEFAULT_SEQUENCE_CAPS,
+    );
+  });
+
+  it("analyzes the tables it refilled inside that transaction", async () => {
+    const manager = createMock<EntityManager>();
+    const dataSource = transactionalDataSource(manager);
+    const built = await buildTestingModule(
+      IngestService,
+      moduleOptions(dataSource),
+    );
+
+    await built.instance.ingest(12);
+
+    expect(manager.query).toHaveBeenCalledWith(
+      "analyze numbers, divisor_edges, aliquot_edges, filters",
     );
   });
 
