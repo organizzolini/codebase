@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -434,6 +434,31 @@ describe(GroupingService, () => {
         "during_day_2026_03_31",
         "during_day_2026_04_01",
       ]);
+    });
+
+    it("counts a long event's days only within the dates, never walking the days outside them", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2043-01-01",
+        startLocalDay: "2026-11-20",
+      });
+      const listKeys = vi.spyOn(periods, "listKeys");
+
+      service.annotate([subject], [level("during_day")], {
+        dates: ["2026-12-01", "2026-12-31"],
+        index: await INDEX,
+      });
+
+      const keys = subject.groups[0]?.map(({ key }) => key) ?? [];
+
+      expect(keys).toHaveLength(31);
+      expect(keys[0]).toBe("during_day_2026_12_01");
+      expect(keys.at(-1)).toBe("during_day_2026_12_31");
+      expect(listKeys.mock.calls.map(([, days]) => days)).toStrictEqual([
+        ["2026-12-01", "2026-12-31"],
+      ]);
+      listKeys.mockRestore();
     });
 
     it("answers no During keys for an event wholly outside the dates", async () => {

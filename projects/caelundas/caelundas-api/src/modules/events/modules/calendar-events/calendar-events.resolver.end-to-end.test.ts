@@ -788,5 +788,113 @@ describe(
         await refreshTagViews(application.database);
       }
     });
+
+    it("counts a long event's days only within the dates asked for, one day group each", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+
+      try {
+        inserted.push(
+          await insertCalendarEvent(application.database, {
+            end: "2043-01-01T15:00:00.000Z",
+            name: "Long Orbit",
+            start: "2026-11-20T15:00:00.000Z",
+            tags: [bodyPlanetVenus],
+            timezone: "America/New_York",
+          }),
+        );
+        await refreshTagViews(application.database);
+
+        const answer = await read({
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-12-01", "2026-12-31"],
+            },
+          ],
+          grouping: [["during_day"]],
+          selection: [{ metric: "events" }],
+        });
+
+        expect(answer.groupPage?.totalCount).toBe(31);
+        expect(
+          answer.groupPage?.nodes.map((node) => ({
+            key: node.key,
+            values: node.values,
+          })),
+        ).toStrictEqual(
+          Array.from({ length: 31 }, (_, index) => ({
+            key: `during_day_2026_12_${String(index + 1).padStart(2, "0")}`,
+            values: [{ metric: "events", previous: null, value: 1 }],
+          })),
+        );
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
+
+    it("counts two events on one day as two in that day's group", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+
+      try {
+        for (const seed of [
+          {
+            end: "2026-12-15T16:00:00.000Z",
+            name: "Morning Pair",
+            start: "2026-12-15T15:00:00.000Z",
+          },
+          {
+            end: "2026-12-15T18:00:00.000Z",
+            name: "Evening Pair",
+            start: "2026-12-15T17:00:00.000Z",
+          },
+        ]) {
+          inserted.push(
+            await insertCalendarEvent(application.database, {
+              ...seed,
+              tags: [bodyPlanetVenus],
+              timezone: "America/New_York",
+            }),
+          );
+        }
+        await refreshTagViews(application.database);
+
+        const answer = await read({
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-12-15", "2026-12-15"],
+            },
+          ],
+          grouping: [["during_day"]],
+          selection: [{ metric: "events" }],
+        });
+
+        expect(answer.groupPage?.nodes).toStrictEqual([
+          {
+            key: "during_day_2026_12_15",
+            label: "Tuesday, December 15, 2026",
+            values: [{ metric: "events", previous: null, value: 2 }],
+          },
+        ]);
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
   },
 );
