@@ -1,3 +1,4 @@
+{{- $settings := include "postgres.analyticalSettings" . | fromYaml -}}
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -5,19 +6,32 @@ metadata:
 spec:
   instances: {{ .Values.cluster.instances }}
   imageName: {{ .Values.cluster.imageName }}
+  imagePullSecrets:
+    {{- range .Values.cluster.imagePullSecrets }}
+    - name: {{ . }}
+    {{- end }}
   storage:
     size: {{ .Values.cluster.storage.size }}
     storageClass: {{ .Values.cluster.storage.storageClass }}
   resources:
     {{- toYaml .Values.cluster.resources | nindent 4 }}
   postgresql:
-    {{- toYaml .Values.cluster.postgresql | nindent 4 }}
+    shared_preload_libraries:
+      {{- toYaml (concat .Values.cluster.postgresql.shared_preload_libraries (regexSplit "\\s*,\\s*" (get $settings "shared_preload_libraries") -1)) | nindent 6 }}
+    parameters:
+      {{- toYaml (mergeOverwrite (deepCopy .Values.cluster.postgresql.parameters) (omit $settings "shared_preload_libraries")) | nindent 6 }}
+    extensions:
+      - name: analytical
+        image:
+          reference: {{ printf "%s:%s" .Values.image.repository (required "image.tag is required (no release of ghcr.io/organizzolini/persistence-postgres-extension yet)" .Values.image.tag) }}
   managed:
     roles:
       {{- range .Values.projects }}
       - name: {{ .name }}_username
         ensure: present
         login: true
+        inRoles:
+          - ducklake_superuser
         passwordSecret:
           name: {{ .name }}-postgres
       {{- end }}

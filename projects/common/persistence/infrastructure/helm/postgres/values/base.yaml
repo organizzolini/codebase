@@ -9,16 +9,26 @@ projects:
       - production
       - staging
 
+# The analytical extension image. push-images writes the release tag into the
+# persistence project's helm-values.yaml, which layers over this file.
+image:
+  repository: ghcr.io/organizzolini/persistence-postgres-extension
+  tag: ""
+
 cluster:
   name: postgres
   instances: 1
   # Exact PostgreSQL 18 minor, pinned
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-standard-trixie
+  # Pulls the extension image as well as the operand, from GHCR
+  imagePullSecrets:
+    - ghcr-pull
   storage:
-    size: 20Gi
+    size: 40Gi
     storageClass: linode-block-storage-retain
   resources:
-    # Equal, so Postgres is the last pod the kernel kills under memory pressure
+    # Equal, so Postgres is the last pod the kernel kills under memory pressure.
+    # 1Gi stays: the #3201 benchmark chose it, with duckdb.max_memory in analytical.conf.
     requests:
       memory: 1Gi
     limits:

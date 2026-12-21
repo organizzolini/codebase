@@ -7,6 +7,7 @@ templates:
   - templates/scheduled-backup.yaml
 values:
   - ../values/base.yaml
+  - fixtures/release.yaml
 tests:
   - it: declares one managed role per project
     template: templates/cluster.yaml
@@ -104,6 +105,7 @@ tests:
   - it: a second project adds its own role and databases
     values:
       - ../values/base.yaml
+      - fixtures/release.yaml
       - fixtures/two-projects.yaml
     asserts:
       - template: templates/cluster.yaml
@@ -160,3 +162,102 @@ tests:
       - equal:
           path: spec.resources.limits.memory
           value: 1Gi
+
+  - it: mounts the analytical extension image as one image volume
+    template: templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.postgresql.extensions[0].name
+          value: analytical
+      - equal:
+          path: spec.postgresql.extensions[0].image.reference
+          value: ghcr.io/organizzolini/persistence-postgres-extension:0.1.0
+
+  - it: fails the render until the extension image has a release
+    values:
+      - ../values/base.yaml
+    template: templates/cluster.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: image.tag is required (no release of ghcr.io/organizzolini/persistence-postgres-extension yet)
+
+  - it: pulls images with the ghcr pull secret
+    template: templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.imagePullSecrets[0].name
+          value: ghcr-pull
+
+  - it: preloads pg_stat_statements and the analytical libraries
+    template: templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.postgresql.shared_preload_libraries
+          value:
+            - pg_stat_statements
+            - pg_duckdb
+            - pg_ducklake
+            - pg_cron
+
+  - it: passes the analytical settings as string parameters
+    template: templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.postgresql.parameters["duckdb.max_memory"]
+          value: "24"
+      - equal:
+          path: spec.postgresql.parameters["duckdb.threads"]
+          value: "2"
+      - equal:
+          path: spec.postgresql.parameters["cron.database_name"]
+          value: postgres
+      - equal:
+          path: spec.postgresql.parameters["ducklake.default_table_path"]
+          value: /var/lib/postgresql/data/ducklake
+      - equal:
+          path: spec.postgresql.parameters.shared_buffers
+          value: 256MB
+      - notExists:
+          path: spec.postgresql.parameters.shared_preload_libraries
+
+  - it: gives each project role ducklake_superuser
+    template: templates/cluster.yaml
+    asserts:
+      - contains:
+          path: spec.managed.roles[0].inRoles
+          content: ducklake_superuser
+
+  - it: adds the DuckLake extensions to each project database
+    template: templates/databases.yaml
+    asserts:
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_duckdb
+            ensure: present
+        documentIndex: 0
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 0
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_duckdb
+            ensure: present
+        documentIndex: 1
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 1
+
+  - it: grows storage to 40Gi
+    template: templates/cluster.yaml
+    asserts:
+      - equal:
+          path: spec.storage.size
+          value: 40Gi
