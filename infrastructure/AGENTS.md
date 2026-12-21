@@ -95,7 +95,9 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 - `projects` lists each project with its `databases`. Each project gets role `<name>_username` (password from the `<name>-postgres` Secret) and each database a `Database` resource whose PostgreSQL name is `<name>_<database>`, owned by that role, with schema `<name>`. Adding a project is adding a list entry, as with `POSTGRES_PROJECTS` in the local Compose file.
 - The direct service is `postgres-rw`; the app and jobs address the pooler, `postgres-pooler-rw`.
 - The volume uses the `linode-block-storage-retain` storage class, so deleting the `Cluster` keeps its data.
-- The chart needs the CloudNativePG operator and the Barman Cloud plugin CRDs, and the `postgres-backups` and `<name>-postgres` Secrets from the `organizzolini` Terraform root.
+- pg_duckdb, pg_ducklake, and pg_cron are mounted as an image volume extension named `analytical`, from the persistence project's extension image at `image.tag`. Their settings come from the chart's `files/analytical.conf`.
+- A `Database` resource creates the `cron` database (`cron.database_name`), where pg_cron keeps its jobs.
+- The chart needs the CloudNativePG operator and the Barman Cloud plugin CRDs, and the `postgres-backups`, `<name>-postgres`, and `ghcr-pull` Secrets from the `organizzolini` Terraform root. The cluster pulls the extension image with `ghcr-pull`.
 
 `tests/postgres_test.yaml` asserts on rendered YAML only, since the CRDs are not installed locally.
 
@@ -119,7 +121,7 @@ The default `--mode merge` inserts the rows the target lacks and updates the one
 
 **Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
-**Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget`, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
+**Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget` and the live cluster's preload list, extension image, parameters, and `ghcr-pull` pull secret, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
 ### argocd Chart
 

@@ -57,8 +57,9 @@ variable "region" {
 }
 
 variable "node_type" {
-  # Shared g6-standard-4 (4 CPUs, 8 GB): the decade target needs no dedicated CPU, and 4 CPUs
-  # cut century latency by a third. See projects/caelundas/caelundas-db/infrastructure/benchmark/README.md.
+  # Shared g6-standard-4 (4 CPUs, 8 GB), not dedicated, for cost: contention is unmeasured.
+  # The decade target does not need 4 CPUs; they cut century latency by about a third.
+  # See projects/caelundas/caelundas-db/infrastructure/benchmark/README.md.
   description = "Linode plan of each node in the cluster pool."
   type        = string
   default     = "g6-standard-4"
