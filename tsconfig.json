@@ -74,6 +74,9 @@
       "path": "./projects/enumerunt/enumerunt-cli/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/enumerunt/enumerunt-web/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/ic-suite/callidescope/callidescope-agents/configuration/tsconfig.json"
     },
     {

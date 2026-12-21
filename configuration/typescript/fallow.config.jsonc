@@ -289,6 +289,8 @@
     "**/projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts",
     // Generated GraphQL artifacts are consumed via code generation and tests.
     // They are intentionally excluded from static dead-code analysis.
+    "**/projects/enumerunt/enumerunt-web/src/graphql/generated/**",
+    "**/projects/enumerunt/enumerunt-web/src/graphql/operations/**",
     "**/projects/lexico/lexico-web/src/graphql/generated/**",
     "**/projects/lexico/lexico-web/src/graphql/operations/**",
     "**/projects/caelundas/caelundas-web/src/graphql/generated/**",

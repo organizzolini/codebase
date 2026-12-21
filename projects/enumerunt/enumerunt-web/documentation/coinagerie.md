@@ -1,0 +1,13 @@
+<!-- coinagerie:start -->
+
+## 🪙 Coinagerie
+
+The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+
+- **divisor**:
+- **fire**:
+- **oei**:
+- **parity**:
+- **partner**:
+
+<!-- coinagerie:end -->

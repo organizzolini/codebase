@@ -250,6 +250,11 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
       "A standalone TanStack Start web application template — server rendering, file-based routes, Tailwind CSS, and Vitest — for a new frontend in projects/",
     inputs: defineInputs({
       name: z.string().describe("Application name in kebab-case"),
+      workspaceRelativePrefix: z
+        .string()
+        .describe(
+          "Relative climb from the project's folder back to the workspace root, e.g. ../../ two directories down",
+        ),
     }),
     // Where existing applications live is also where a new one may be
     // generated. The template reaches the shared configuration by package name,
@@ -260,6 +265,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         // packages they point at.
         exclude: ["projects/**/node_modules/**"],
         patterns: ["projects/**/*-web"],
+        substitutions: { workspaceRelativePrefix: "../../../" },
       },
     ],
     name: "tanstack-application",
