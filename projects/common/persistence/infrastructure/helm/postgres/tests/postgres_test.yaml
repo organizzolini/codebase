@@ -215,6 +215,9 @@ tests:
       - equal:
           path: spec.postgresql.parameters["cron.database_name"]
           value: cron
+      - matchRegex:
+          path: spec.postgresql.parameters["cron.use_background_workers"]
+          pattern: ^on$
       - equal:
           path: spec.postgresql.parameters["ducklake.default_table_path"]
           value: /var/lib/postgresql/data/ducklake

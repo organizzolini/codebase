@@ -81,6 +81,10 @@ Key exports and responsibilities:
   Postgres 18 container laid out like local Docker
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
+- `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
+  [analytical tables](#analytical-ingest) in step with its transactional ones
+- `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
+  `duckdb.max_memory`
 
 ### Analytical Postgres extension image
 
@@ -114,7 +118,9 @@ writes, lets the cluster pull that image.
 image needs, in `postgresql.conf` syntax: the preload list, DuckDB's memory and
 threads, pg_cron's database, and the DuckLake data path on the data volume.
 The memory setting, `duckdb.max_memory`, bounds pg_duckdb only. pg_ducklake has no
-memory setting, so a DuckLake query's DuckDB may use 80% of the container's memory. Compose
+memory setting, so a DuckLake query's DuckDB may use 80% of the container's memory
+until the session runs `SET_DUCKLAKE_MEMORY_LIMIT_SQL`. pg_cron runs its jobs in
+background workers, which need no password. Compose
 passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
 same, and the chart reads the same file. Change the settings there only.
 
@@ -144,6 +150,71 @@ pnpm exec vitest run --config configuration/vitest.config.ts --silent=false test
 ```
 
 The timings print as `first DuckDB query per fresh connection (ms)`.
+
+### Analytical ingest
+
+A migration keeps DuckLake copies of its tables in `<schema>_analytical`. Call
+the helper before the first `USING ducklake` table, then create each table under
+the same name as its source:
+
+```ts
+public async up(queryRunner: QueryRunner): Promise<void> {
+  // … the transactional tables
+  await installAnalyticalIngest(queryRunner, schema, ["event", "event_tag"]);
+  // … CREATE TABLE <schema>_analytical.event (…) USING ducklake, and the rest
+}
+
+public async down(queryRunner: QueryRunner): Promise<void> {
+  // … drop the analytical tables
+  await uninstallAnalyticalIngest(queryRunner, schema);
+}
+```
+
+It installs:
+
+- The database's own `ducklake.default_table_path`, `<shared>/<database>`, so two
+  databases never share files. It refuses when a DuckLake table already exists
+  without one.
+- Statement triggers on each source table that mark the schema changed.
+- The procedure
+  `<schema>_analytical.ingest_analytical_data(schema, tables, only_if_changed, rebuild)`,
+  which replaces every listed table's rows in one transaction.
+- A pg_cron job, `ingest_analytical_data/<database>/<schema>`, which calls it each
+  minute with `only_if_changed => true`, at repeatable read, so every table comes
+  from one snapshot.
+
+A table with columns its source lacks reads from a
+`<schema>_analytical.<table>_source` view, when there is one. Do not build other
+views on the analytical tables: a rebuild replaces the table.
+
+The procedure:
+
+- Rebuilds a table whose files are missing, as after a restore, or every table
+  with `rebuild => true`: an empty table like it, with the same partition and sort
+  keys, then every table reloaded.
+- Deletes the files of rewrites whose snapshots are over 10 minutes old, on the
+  next rewrite. Otherwise each rewrite would keep a full copy.
+- Caps its DuckDB at 256MB, spilling to `<database path>/.spill`, then returns the
+  session to `duckdb.max_memory`.
+
+Measured in a 1 GiB, 2 CPU container with `shared_buffers = 256MB`: 5 million
+events and 30 million tag links, partitioned by year, ingested in 23–25 s. The
+backend peaked at about 350 MiB of anonymous memory, and each rewrite wrote
+360 MB of files.
+
+The job runs as the project's role. Its migration needs, once, in the `cron`
+database, the right to schedule its own jobs. A role can never schedule one for
+another. Compose and the Testcontainers harness grant it; on the cluster, or a
+local volume created earlier, run it as `postgres` before the migration:
+
+```bash
+kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron \
+  --command 'GRANT USAGE ON SCHEMA cron TO caelundas_username' \
+  --command 'GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO caelundas_username'
+```
+
+The job is committed in the `cron` database at once: if its migration then rolls
+back, the job fails each minute until the migration succeeds.
 
 ## Usage
 

@@ -1,0 +1,430 @@
+import { DataSource } from "typeorm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.utilities";
+import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
+
+import { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./analytical-ingest.constants";
+import {
+  installAnalyticalIngest,
+  uninstallAnalyticalIngest,
+} from "./analytical-ingest.utilities";
+
+import type { StartedPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.types";
+import type { PostgresConnection } from "../../postgresql.types";
+import type { MigrationInterface, QueryRunner } from "typeorm";
+
+// 🔐 Private Constants
+
+/** `event_tag`'s analytical twin adds its event's start. */
+const TABLES = ["event", "event_tag"];
+
+/** Enough rows that DuckLake writes files instead of inlining them. */
+const EVENTS = 3000;
+
+/** How long pg_cron has to finish one run of the job. */
+const CRON_RUN_TIMEOUT_MS = 30_000;
+
+/** The job's name: its database, then its schema. */
+const JOB = "ingest_analytical_data/fixture_testing/fixture";
+
+// 🧩 Helpers
+
+/** A project migration as caelundas-db's will be: source tables, the ingest, then the lake. */
+class FixtureAnalyticalMigration1700000000000 implements MigrationInterface {
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await uninstallAnalyticalIngest(queryRunner, "fixture");
+  }
+
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(
+      `CREATE TABLE fixture.event (id integer PRIMARY KEY, name text NOT NULL, "start" timestamptz NOT NULL);
+       CREATE TABLE fixture.event_tag (event_id integer NOT NULL, tag text NOT NULL);
+       INSERT INTO fixture.event SELECT n, 'event ' || n, timestamptz '2020-01-01' + n * interval '1 day' FROM generate_series(1, ${EVENTS}) n;
+       INSERT INTO fixture.event_tag SELECT n, 'tag ' || (n % 3) FROM generate_series(1, ${EVENTS}) n`,
+    );
+    await installAnalyticalIngest(queryRunner, "fixture", TABLES);
+    await queryRunner.query(
+      `CREATE TABLE fixture_analytical.event (id integer, name text NOT NULL, "start" timestamptz) USING ducklake;
+       CREATE TABLE fixture_analytical.event_tag (event_id integer, tag text, "start" timestamptz) USING ducklake;
+       CALL ducklake.set_partition('fixture_analytical.event'::regclass, 'year("start")');
+       CALL ducklake.set_sort('fixture_analytical.event'::regclass, 'start');
+       CREATE VIEW fixture_analytical.event_tag_source AS
+         SELECT t.event_id, t.tag, e."start" FROM fixture.event_tag t JOIN fixture.event e ON e.id = t.event_id`,
+    );
+  }
+}
+
+// 🧪 Tests
+
+describe("analytical ingest", () => {
+  let container: StartedPostgresContainer;
+  let owner: DataSource;
+  let admin: DataSource;
+
+  /** Opens a data source on one connection. */
+  async function open(
+    connection: Omit<PostgresConnection, "schema"> & { schema?: string },
+  ): Promise<DataSource> {
+    const dataSource = new DataSource(
+      postgresDataSourceOptions(
+        { schema: "public", ...connection },
+        { entities: [], migrations: [] },
+      ),
+    );
+    return dataSource.initialize();
+  }
+
+  /** Runs what pg_cron would run, without waiting for its minute. */
+  async function runJob(): Promise<void> {
+    const [job] = await admin.query<{ command: string }[]>(
+      "SELECT command FROM cron.job WHERE jobname = $1",
+      [JOB],
+    );
+    await owner.query(job?.command ?? "missing job");
+  }
+
+  async function rows(sql: string): Promise<Record<string, unknown>[]> {
+    return owner.query<Record<string, unknown>[]>(sql);
+  }
+
+  async function latestSnapshot(): Promise<unknown> {
+    const [row] = await rows(
+      "SELECT max(snapshot_id)::int AS id FROM ducklake.ducklake_snapshot",
+    );
+    return row?.["id"];
+  }
+
+  async function eventFiles(dataSource: DataSource): Promise<string[]> {
+    const files = await dataSource.query<{ file: string }[]>(
+      "SELECT r['data_file']::text AS file FROM ducklake.list_files('fixture_analytical', 'event') r",
+    );
+    return files.map(({ file }) => file);
+  }
+
+  beforeAll(async () => {
+    container = await startPostgresContainer({
+      analytical: true,
+      migrations: [FixtureAnalyticalMigration1700000000000],
+      project: "fixture",
+    });
+    owner = await open(container.connection);
+    admin = await open(container.admin);
+    // The tests run the job's command themselves, so the schedule must not.
+    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
+      JOB,
+    ]);
+  });
+
+  afterAll(async () => {
+    await owner.destroy();
+    await admin.destroy();
+    await container.stop();
+  });
+
+  it("schedules one job a minute in the project's database, as the project's role", async () => {
+    await expect(
+      admin.query<unknown[]>(
+        "SELECT schedule, database, username FROM cron.job WHERE jobname = $1",
+        [JOB],
+      ),
+    ).resolves.toStrictEqual([
+      {
+        database: "fixture_testing",
+        schedule: "* * * * *",
+        username: "fixture_username",
+      },
+    ]);
+  });
+
+  it("ingests existing rows on the first run, joined through the source view", async () => {
+    await runJob();
+
+    await expect(
+      rows(
+        `SELECT (SELECT count(*) FROM fixture_analytical.event)::int AS events,
+                (SELECT count(*) FROM fixture_analytical.event_tag WHERE "start" IS NOT NULL)::int AS tags`,
+      ),
+    ).resolves.toStrictEqual([{ events: EVENTS, tags: EVENTS }]);
+  });
+
+  it("keeps the database's files under its own path, from the migration's first table on", async () => {
+    const files = await eventFiles(owner);
+
+    expect(files.length).toBeGreaterThan(0);
+    expect(
+      files.every((file) =>
+        file.startsWith(
+          "/var/lib/postgresql/data/ducklake/fixture_testing/fixture_analytical/event/",
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it("skips a schema nobody has written to", async () => {
+    const before = await latestSnapshot();
+
+    await runJob();
+
+    await expect(latestSnapshot()).resolves.toBe(before);
+  });
+
+  it.each([
+    [
+      "insert",
+      "INSERT INTO fixture.event VALUES (90001, 'new', '2021-01-01')",
+      EVENTS + 1,
+    ],
+    [
+      "update",
+      "UPDATE fixture.event SET name = 'renamed' WHERE id = 90001",
+      EVENTS + 1,
+    ],
+    ["delete", "DELETE FROM fixture.event WHERE id = 90001", EVENTS],
+  ])("ingests an %s on the next run", async (_kind, write, count) => {
+    await owner.query(write);
+
+    await runJob();
+
+    await expect(
+      rows(
+        "SELECT count(*)::int AS n, count(*) FILTER (WHERE name = 'renamed')::int AS renamed FROM fixture_analytical.event",
+      ),
+    ).resolves.toStrictEqual([
+      { n: count, renamed: write.startsWith("UPDATE") ? 1 : 0 },
+    ]);
+  });
+
+  it("ingests a truncate on the next run", async () => {
+    await owner.query("TRUNCATE fixture.event_tag");
+
+    await runJob();
+
+    await expect(
+      rows("SELECT count(*)::int AS n FROM fixture_analytical.event_tag"),
+    ).resolves.toStrictEqual([{ n: 0 }]);
+  });
+
+  it("rebuilds everything when the files are gone, keeping partition and sort", async () => {
+    await admin.query<unknown[]>(
+      "COPY (SELECT 1) TO PROGRAM 'rm -rf /var/lib/postgresql/data/ducklake/fixture_testing'",
+    );
+
+    await runJob();
+
+    await expect(
+      rows(
+        `SELECT count(*)::int AS n, count(name)::int AS named, max("start") IS NOT NULL AS started FROM fixture_analytical.event`,
+      ),
+    ).resolves.toStrictEqual([{ n: EVENTS, named: EVENTS, started: true }]);
+    await expect(eventFiles(owner)).resolves.toStrictEqual(
+      expect.arrayContaining([expect.stringContaining("/event/year=2021/")]),
+    );
+    await expect(
+      rows(
+        "SELECT e.expression FROM ducklake.ducklake_sort_expression e JOIN ducklake.ducklake_sort_info i USING (sort_id, table_id) JOIN ducklake.ducklake_table t USING (table_id) WHERE i.end_snapshot IS NULL AND t.end_snapshot IS NULL",
+      ),
+    ).resolves.toStrictEqual([{ expression: '"start"' }]);
+  });
+
+  it("rewrites on a direct call with nothing changed, and rebuilds on request", async () => {
+    const before = Number(await latestSnapshot());
+
+    await owner.query(
+      "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'])",
+    );
+    const rewritten = Number(await latestSnapshot());
+    await owner.query(
+      "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'], rebuild => true)",
+    );
+
+    expect(rewritten).toBeGreaterThan(before);
+    await expect(
+      rows("SELECT count(*)::int AS n FROM fixture_analytical.event"),
+    ).resolves.toStrictEqual([{ n: EVENTS }]);
+  });
+
+  it("leaves a session at the query memory limit, not the ingest's", async () => {
+    const session = await open(container.connection);
+    const limit =
+      "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')";
+
+    await session.query<unknown[]>(
+      "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'])",
+    );
+    const afterIngest = await session.query<unknown[]>(limit);
+    await session.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
+
+    // duckdb.max_memory = 24MB, which DuckDB reports in binary units.
+    expect(afterIngest).toStrictEqual([{ memory: "22.8 MiB" }]);
+    await expect(session.query<unknown[]>(limit)).resolves.toStrictEqual(
+      afterIngest,
+    );
+    await session.destroy();
+  });
+
+  it("gives the ingest somewhere to spill, once a session", async () => {
+    const session = await open(container.connection);
+    const call =
+      "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'])";
+
+    await session.query(call);
+    await session.query(call);
+
+    await expect(
+      session.query<unknown[]>(
+        "SELECT * FROM ducklake.query('SELECT current_setting(''temp_directory'') AS spill')",
+      ),
+    ).resolves.toStrictEqual([
+      { spill: "/var/lib/postgresql/data/ducklake/fixture_testing/.spill" },
+    ]);
+    await session.destroy();
+  });
+
+  it("deletes the files of rewrites too old for any reader", async () => {
+    const call =
+      "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'])";
+    const replaced = await eventFiles(owner);
+    await owner.query(call);
+    // Ages the snapshots past the procedure's retention.
+    const superuser = await open({
+      ...container.admin,
+      database: container.connection.database,
+    });
+    await superuser.query(
+      "UPDATE ducklake.ducklake_snapshot SET snapshot_time = snapshot_time - interval '1 day'",
+    );
+    await superuser.destroy();
+
+    // One run expires the old snapshots, and the next deletes their files.
+    await owner.query(call);
+    await owner.query(call);
+
+    const [left] = await rows(
+      `SELECT count(*)::int AS n FROM ducklake.query('SELECT file FROM glob(''${replaced[0] ?? "missing"}'')')`,
+    );
+    expect(left).toStrictEqual({ n: 0 });
+  });
+
+  it("is run by pg_cron itself", async () => {
+    await owner.query(
+      "INSERT INTO fixture.event VALUES (90002, 'cron', '2021-01-01')",
+    );
+    await admin.query<unknown[]>(
+      "UPDATE cron.job SET active = true, schedule = '1 seconds' WHERE jobname = $1",
+      [JOB],
+    );
+
+    await expect
+      .poll(
+        async () =>
+          rows(
+            "SELECT count(*)::int AS n FROM fixture_analytical.event WHERE id = 90002",
+          ),
+        { interval: 500, timeout: CRON_RUN_TIMEOUT_MS },
+      )
+      .toStrictEqual([{ n: 1 }]);
+    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
+      JOB,
+    ]);
+  });
+
+  describe("in a second database", () => {
+    let other: DataSource;
+    let queryRunner: QueryRunner;
+
+    beforeAll(async () => {
+      await admin.query("CREATE DATABASE fixture_other OWNER fixture_username");
+      const superuser = await open({
+        ...container.admin,
+        database: "fixture_other",
+      });
+      await superuser.query(
+        "CREATE EXTENSION pg_duckdb; CREATE EXTENSION pg_ducklake",
+      );
+      await superuser.destroy();
+      other = await open({
+        ...container.connection,
+        database: "fixture_other",
+      });
+      queryRunner = other.createQueryRunner();
+      await queryRunner.query(
+        `CREATE SCHEMA fixture; CREATE SCHEMA fixture_analytical;
+         CREATE TABLE fixture.event (id integer)`,
+      );
+    });
+
+    afterAll(async () => {
+      await queryRunner.release();
+      await other.destroy();
+    });
+
+    it("refuses to install once a DuckLake table sits on the shared path", async () => {
+      await queryRunner.query(
+        "CREATE TABLE fixture_analytical.early (id integer) USING ducklake",
+      );
+
+      await expect(
+        installAnalyticalIngest(queryRunner, "fixture", ["event"]),
+      ).rejects.toThrow("before the first DuckLake table");
+
+      await queryRunner.query("DROP TABLE fixture_analytical.early");
+    });
+
+    it("writes under its own path, sharing no file with the first database", async () => {
+      await installAnalyticalIngest(queryRunner, "fixture", ["event"]);
+      await queryRunner.query(
+        `CREATE TABLE fixture_analytical.event (id integer) USING ducklake;
+         INSERT INTO fixture.event SELECT generate_series(1, ${EVENTS});
+         CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event'])`,
+      );
+      const session = await open({
+        ...container.connection,
+        database: "fixture_other",
+      });
+
+      const files = await eventFiles(session);
+      await session.destroy();
+      // Installing again keeps the path, though DuckLake tables now exist.
+      await installAnalyticalIngest(queryRunner, "fixture", ["event"]);
+      await uninstallAnalyticalIngest(queryRunner, "fixture");
+
+      expect(files.length).toBeGreaterThan(0);
+      expect(
+        files.every((file) =>
+          file.startsWith("/var/lib/postgresql/data/ducklake/fixture_other/"),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it("removes the triggers, the procedure, and the job on down, and keeps the data", async () => {
+    const migrator = new DataSource(
+      postgresDataSourceOptions(container.connection, {
+        entities: [],
+        migrations: [FixtureAnalyticalMigration1700000000000],
+      }),
+    );
+    await migrator.initialize();
+
+    await migrator.undoLastMigration();
+    await migrator.destroy();
+
+    await expect(
+      admin.query<unknown[]>("SELECT 1 FROM cron.job WHERE jobname = $1", [
+        JOB,
+      ]),
+    ).resolves.toStrictEqual([]);
+    // Catalog and DuckLake reads stay apart: a query over a lake table runs in DuckDB.
+    await expect(
+      rows(
+        `SELECT (SELECT count(*) FROM pg_trigger WHERE tgname = 'mark_analytical_change')::int AS triggers,
+                (SELECT count(*) FROM pg_proc WHERE pronamespace = 'fixture_analytical'::regnamespace)::int AS routines,
+                to_regclass('fixture_analytical.ingest_changes') IS NULL AS unmarked`,
+      ),
+    ).resolves.toStrictEqual([{ routines: 0, triggers: 0, unmarked: true }]);
+    await expect(
+      rows("SELECT count(*)::int AS n FROM fixture_analytical.event"),
+    ).resolves.not.toStrictEqual([{ n: 0 }]);
+  });
+});

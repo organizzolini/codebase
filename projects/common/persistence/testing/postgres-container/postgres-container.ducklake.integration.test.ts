@@ -224,7 +224,7 @@ describe("duckLake transactions and pg_cron", () => {
       const run = await awaitCronRun(admin, jobId);
 
       expect(run).toStrictEqual({
-        return_message: "1 row",
+        return_message: "SELECT 1",
         status: "succeeded",
       });
     } finally {

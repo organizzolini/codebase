@@ -18,6 +18,13 @@ export type {
   PostgresqlErdEntityDetails,
   PostgresqlErdModel,
 } from "./modules/postgresql-erd/postgresql-erd.types";
+export { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.constants";
+export { AnalyticalIngestModule } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.module";
+export { AnalyticalIngestService } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
+export {
+  installAnalyticalIngest,
+  uninstallAnalyticalIngest,
+} from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.utilities";
 export {
   PostgresqlCreatableEntity,
   PostgresqlDeletableEntity,

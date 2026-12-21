@@ -1,0 +1,175 @@
+import { DataSource } from "typeorm";
+
+import {
+  CRON_DATABASE,
+  IDENTIFIER_PATTERN,
+  INGEST_PROCEDURE_SQL,
+} from "./analytical-ingest.constants";
+
+import type { QueryRunner } from "typeorm";
+
+// 🌎 Public Functions
+
+/**
+ * Call from a migration's `up`, before the first `USING ducklake` table.
+ * Installs the ingest of `tables` into `<schema>_analytical`, and its job.
+ */
+export async function installAnalyticalIngest(
+  queryRunner: QueryRunner,
+  schema: string,
+  tables: readonly string[],
+): Promise<void> {
+  requireIdentifiers([schema, ...tables]);
+  const analytical = `${schema}_analytical`;
+
+  await setDatabaseDuckLakePath(queryRunner);
+  await queryRunner.query(`CREATE SCHEMA IF NOT EXISTS ${analytical}`);
+  await queryRunner.query(
+    `CREATE TABLE IF NOT EXISTS ${analytical}.ingest_changes (changed_at timestamptz NOT NULL DEFAULT now())`,
+  );
+  // SECURITY DEFINER, so any role that may write a source table can mark it.
+  await queryRunner.query(
+    `CREATE OR REPLACE FUNCTION ${analytical}.mark_analytical_change() RETURNS trigger
+     LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $function$
+     BEGIN INSERT INTO ${analytical}.ingest_changes DEFAULT VALUES; RETURN NULL; END
+     $function$`,
+  );
+  for (const table of tables) {
+    await queryRunner.query(
+      `CREATE OR REPLACE TRIGGER mark_analytical_change
+       AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE ON ${schema}.${table}
+       FOR EACH STATEMENT EXECUTE FUNCTION ${analytical}.mark_analytical_change()`,
+    );
+  }
+  await queryRunner.query(
+    INGEST_PROCEDURE_SQL.replaceAll("__ANALYTICAL__", analytical),
+  );
+  // So the first run ingests the rows already there.
+  await queryRunner.query(
+    `INSERT INTO ${analytical}.ingest_changes DEFAULT VALUES`,
+  );
+
+  // 🕰️ Last, since the cron database commits it at once, whatever happens here.
+  const names = tables.map((table) => `'${table}'`).join(", ");
+  await queryCronDatabase(
+    queryRunner,
+    "SELECT cron.schedule_in_database($1, '* * * * *', $2, $3)",
+    (database) => [
+      `ingest_analytical_data/${database}/${schema}`,
+      `SET TRANSACTION ISOLATION LEVEL REPEATABLE READ; CALL ${analytical}.ingest_analytical_data('${schema}', ARRAY[${names}], only_if_changed => true)`,
+      database,
+    ],
+  );
+}
+
+/**
+ * Call from the migration's `down`. Removes the job, triggers, procedure, and
+ * change marks, leaving the analytical schema and its tables.
+ */
+export async function uninstallAnalyticalIngest(
+  queryRunner: QueryRunner,
+  schema: string,
+): Promise<void> {
+  requireIdentifiers([schema]);
+  const analytical = `${schema}_analytical`;
+
+  await queryCronDatabase(
+    queryRunner,
+    "SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = $1",
+    (database) => [`ingest_analytical_data/${database}/${schema}`],
+  );
+  // CASCADE drops the triggers that call it.
+  await queryRunner.query(
+    `DROP FUNCTION IF EXISTS ${analytical}.mark_analytical_change() CASCADE`,
+  );
+  await queryRunner.query(
+    `DROP PROCEDURE IF EXISTS ${analytical}.ingest_analytical_data(text, text[], boolean, boolean)`,
+  );
+  await queryRunner.query(`DROP TABLE IF EXISTS ${analytical}.ingest_changes`);
+}
+
+// 🔏 Private Functions
+
+/** Runs one statement in the cron database, as the migration's own role. */
+async function queryCronDatabase(
+  queryRunner: QueryRunner,
+  sql: string,
+  parameters: (database: string) => string[],
+): Promise<void> {
+  const { options } = queryRunner.dataSource;
+  if (options.type !== "postgres") {
+    throw new Error("The analytical ingest needs a Postgres data source");
+  }
+  const [{ database }] = (await queryRunner.query(
+    "SELECT current_database() AS database",
+  )) as [{ database: string }];
+  const cron = new DataSource({
+    ...options,
+    database: CRON_DATABASE,
+    entities: [],
+    migrations: [],
+    schema: "public",
+    subscribers: [],
+  });
+  await cron.initialize();
+  try {
+    await cron.query(sql, parameters(database));
+  } finally {
+    await cron.destroy();
+  }
+}
+
+/** Throws unless every name can go into SQL unquoted. */
+function requireIdentifiers(names: readonly string[]): void {
+  const invalid = names.find((name) => !IDENTIFIER_PATTERN.test(name));
+  if (invalid !== undefined) {
+    throw new Error(`Invalid identifier: ${invalid}`);
+  }
+}
+
+/**
+ * Gives this database its own DuckLake directory under the shared one, for
+ * later sessions and this one, so two databases never share files.
+ */
+async function setDatabaseDuckLakePath(
+  queryRunner: QueryRunner,
+): Promise<void> {
+  const [row] = (await queryRunner.query(
+    `SELECT current_database() AS database,
+       current_setting('ducklake.default_table_path') AS shared,
+       (SELECT split_part(setting, '=', 2)
+          FROM pg_db_role_setting AS configured
+          JOIN pg_database AS catalog ON catalog.oid = configured.setdatabase,
+            unnest(configured.setconfig) AS setting
+          WHERE catalog.datname = current_database() AND configured.setrole = 0
+            AND setting LIKE 'ducklake.default_table_path=%') AS own,
+       EXISTS (SELECT FROM pg_class JOIN pg_am ON pg_am.oid = pg_class.relam
+          WHERE pg_am.amname = 'ducklake') AS populated`,
+  )) as [
+    {
+      database: string;
+      own: null | string;
+      populated: boolean;
+      shared: string;
+    },
+  ];
+
+  let path = row.own;
+  if (path === null) {
+    if (row.populated) {
+      throw new Error(
+        "Install the analytical ingest before the first DuckLake table, or its files share the other databases' directory",
+      );
+    }
+    path = `${row.shared}/${row.database}`;
+    const [{ statement }] = (await queryRunner.query(
+      "SELECT format('ALTER DATABASE %I SET ducklake.default_table_path = %L', $1::text, $2::text) AS statement",
+      [row.database, path],
+    )) as [{ statement: string }];
+    await queryRunner.query(statement);
+  }
+  await queryRunner.query(
+    "SELECT set_config('ducklake.default_table_path', $1, false)",
+    [path],
+  );
+}

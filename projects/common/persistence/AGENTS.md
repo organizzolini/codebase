@@ -42,6 +42,7 @@ src/
       postgresql.service.ts           # The TypeORM options factory forRoot hands TypeORM
       postgresql.types.ts
       modules/base-entities/        # identifiable → creatable → updatable → deletable
+      modules/analytical-ingest/    # installAnalyticalIngest: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
