@@ -56,10 +56,9 @@ Reading or writing the board needs the `project` scope on the `gh` token (`gh au
 
 When planning work — publishing a spec, turning a `writing-plans` plan into
 tickets, or any breakdown that lands in this tracker — file **one parent issue per pull request**, and **one sub-issue
-per commit** that pull request is expected to contain. A spec normally has
-**exactly one** parent issue: see
-[One Pull Request by Default](../../AGENTS.md#one-pull-request-by-default) for the
-few mechanical reasons, such as deployment order, that justify a second. Where
+per commit** that pull request is expected to contain. A spec has as many
+parent issues as the pull requests it splits into: see
+[Pull Request Size](../../AGENTS.md#pull-request-size). Where
 the breakdown came from a spec, that spec is the third layer above both:
 
 ```text
@@ -70,9 +69,8 @@ spec issue                  the approved design         (Issue Type: Feature or 
 
 - **The parent issue is the pull request.** Its title is the title that pull
   request will carry, in the commit convention above, naming at most three
-  scopes, the ones that carry most of its commits. A large change is one parent with more sub-issues,
-  not more parents: size, a second project, or mixed `feat` and `fix` work never
-  splits it. A second parent issue states the mechanical reason it exists.
+  scopes, the ones that carry most of its commits. Split into a
+  second parent only where a part stands on its own, never into atomic bits.
 - **Each sub-issue is one commit.** Title it the way that commit message will
   read, so the branch's history can be written straight off the sub-issue list,
   and scope it to one project or module — the bound
@@ -91,16 +89,16 @@ spec issue                  the approved design         (Issue Type: Feature or 
   its title, or a scope the title does not name. Planning the commits as
   sub-issues is where that is cheapest to get right: a `feat` sub-issue under a
   `chore` parent is a retitle now, or a failed check later. See
-  [Release Significance](../../AGENTS.md#release-significance).
+  [Release Significance](../../.github/CONTRIBUTING.md#release-significance).
 - **The spec issue is the parent of every parent issue.** When a brainstorming
   session produced a spec, link each pull request issue to it with the same
   native sub-issue relationship, so the spec carries a progress bar over the
   work and each pull request shows what it implements. The spec is never the
   parent of a commit sub-issue — those hang off the pull request they belong to,
   and an issue has exactly one parent.
-- **The handoff document is a comment on the spec issue**, headed `# Handoff`,
-  not a file. A fresh session should need only the spec URL to pick the work up.
-  Keep it free of local filesystem paths — this repository is public.
+- **The handoff is a comment on the spec issue**, headed `# Handoff`, written
+  with [write-handoff](../../.agents/skills/write-handoff/SKILL.md). A fresh
+  session should need only the spec URL to pick the work up.
 
 **Approximate, deliberately.** The sub-issues are a plan for the commits, not a
 contract. Implementation turns up work nobody could see from the outside — a
@@ -130,7 +128,7 @@ sub-issues are unavailable, fall back to a task list in the parent body with
 **Sequencing is a separate relationship, and it composes.** An issue has one
 parent but any number of blockers, so use native dependencies — described under
 [Wayfinder operations](#wayfinder-operations) — along a parent's sub-issues so
-they chain in landing order, and between parent issues in the rare spec that has
+they chain in landing order, and between parent issues in a spec that has
 more than one. Publish blockers first, so each edge can reference an identifier
 that already exists.
 
