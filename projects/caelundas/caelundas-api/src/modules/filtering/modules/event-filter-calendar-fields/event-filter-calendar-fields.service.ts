@@ -1,10 +1,14 @@
 import { Injectable } from "@nestjs/common";
 
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
+import {
+  DISCRETE_OPERATORS,
+  NUMBER_OPERATORS,
+  TEXT_OPERATORS,
+} from "../filterable/event-filter-rule.entities";
 
 import {
   CALENDAR_FIELD_IDS,
-  CALENDAR_OPERATORS,
   DURATION_BUCKETS,
   HOURS,
   WEEKDAYS,
@@ -62,8 +66,8 @@ export class EventFilterCalendarFieldsService {
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.notBetween,
-            positive: CALENDAR_OPERATORS.between,
+            negative: NUMBER_OPERATORS.NOT_BETWEEN,
+            positive: NUMBER_OPERATORS.BETWEEN,
           },
           (event) =>
             event.endLocalDay >= range[0] && event.startLocalDay <= range[1],
@@ -85,8 +89,8 @@ export class EventFilterCalendarFieldsService {
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.isNoneOf,
-            positive: CALENDAR_OPERATORS.isAnyOf,
+            negative: DISCRETE_OPERATORS.IS_NONE_OF,
+            positive: DISCRETE_OPERATORS.IS_ANY_OF,
           },
           (event) =>
             picked.some(
@@ -109,8 +113,8 @@ export class EventFilterCalendarFieldsService {
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.notBetween,
-            positive: CALENDAR_OPERATORS.between,
+            negative: NUMBER_OPERATORS.NOT_BETWEEN,
+            positive: NUMBER_OPERATORS.BETWEEN,
           },
           (event) =>
             event.startLocalHour >= range[0] &&
@@ -134,8 +138,8 @@ export class EventFilterCalendarFieldsService {
     return this.choose(
       operator,
       {
-        negative: CALENDAR_OPERATORS.notContains,
-        positive: CALENDAR_OPERATORS.contains,
+        negative: TEXT_OPERATORS.NOT_CONTAINS,
+        positive: TEXT_OPERATORS.CONTAINS,
       },
       (event) =>
         event.name.toLowerCase().includes(needle) ||
@@ -155,8 +159,8 @@ export class EventFilterCalendarFieldsService {
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.isNoneOf,
-            positive: CALENDAR_OPERATORS.isAnyOf,
+            negative: DISCRETE_OPERATORS.IS_NONE_OF,
+            positive: DISCRETE_OPERATORS.IS_ANY_OF,
           },
           (event) =>
             weekdays.includes(

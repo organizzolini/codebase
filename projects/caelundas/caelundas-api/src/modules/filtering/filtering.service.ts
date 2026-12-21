@@ -3,14 +3,15 @@ import { Injectable } from "@nestjs/common";
 import { eventFilterGroupSchema } from "./filtering.constants";
 import {
   CALENDAR_FIELD_IDS,
-  CALENDAR_OPERATORS,
   TAG_FIELD_PREFIX,
-  TAG_OPERATOR_NAMES,
-  TAG_OPERATORS,
 } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
+import {
+  DISCRETE_OPERATORS,
+  NUMBER_OPERATORS,
+} from "./modules/filterable/event-filter-rule.entities";
 import { FilterableService } from "./modules/filterable/filterable.service";
 
 import type { TagIndex } from "../tags/tags.types";
@@ -38,6 +39,10 @@ export class FilteringService {
   ) {}
 
   // 🔐 Private Fields
+
+  private readonly discreteOperators = new Set<string>(
+    Object.values(DISCRETE_OPERATORS),
+  );
 
   // 🔑 Public Fields
 
@@ -132,7 +137,7 @@ export class FilteringService {
     tagKeys: readonly string[],
     index: TagIndex,
   ): EventPredicate | null {
-    if (tagKeys.length === 0 || !TAG_OPERATOR_NAMES.includes(operator)) {
+    if (tagKeys.length === 0 || !this.discreteOperators.has(operator)) {
       return null;
     }
 
@@ -153,7 +158,7 @@ export class FilteringService {
       );
     }
 
-    return operator === TAG_OPERATORS.isAnyOf
+    return operator === DISCRETE_OPERATORS.IS_ANY_OF
       ? (event) => tests.some((test) => test(event))
       : (event) => !tests.some((test) => test(event));
   }
@@ -240,7 +245,7 @@ export class FilteringService {
     for (const rule of filter.rules) {
       if (
         !rule.negated &&
-        rule.operator === CALENDAR_OPERATORS.between &&
+        rule.operator === NUMBER_OPERATORS.BETWEEN &&
         rule.path.join(".") === CALENDAR_FIELD_IDS.date
       ) {
         const range = this.valuesService.readDateRange(rule.values);

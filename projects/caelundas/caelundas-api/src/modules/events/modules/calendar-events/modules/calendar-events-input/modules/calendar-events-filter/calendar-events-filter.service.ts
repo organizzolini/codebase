@@ -3,10 +3,10 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import {
   CALENDAR_FIELD_IDS,
   TAG_FIELD_PREFIX,
-  TAG_OPERATOR_NAMES,
   TIME_PERIOD_IDS,
 } from "../../../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCombinator } from "../../../../../../../filtering/modules/filterable/event-filter-combinator.entities";
+import { DISCRETE_OPERATORS } from "../../../../../../../filtering/modules/filterable/event-filter-rule.entities";
 import { GroupingPeriodsService } from "../../../../../grouping/modules/grouping-periods/grouping-periods.service";
 
 import type {
@@ -33,7 +33,9 @@ export class CalendarEventsFilterService {
     Object.values(CALENDAR_FIELD_IDS),
   );
 
-  private readonly tagOperators = new Set<string>(TAG_OPERATOR_NAMES);
+  private readonly tagOperators = new Set<string>(
+    Object.values(DISCRETE_OPERATORS),
+  );
 
   private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
 

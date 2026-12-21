@@ -3,9 +3,10 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { TagsService } from "../../../tags/tags.service";
 import {
   CALENDAR_FIELD_IDS,
-  NUMBER_OPERATORS,
   TAG_FIELD_PREFIX,
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
+
+import { NUMBER_OPERATORS } from "./event-filter-rule.entities";
 
 import type { TagIndex } from "../../../tags/tags.types";
 import type {
