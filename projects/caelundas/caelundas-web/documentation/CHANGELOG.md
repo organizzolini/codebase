@@ -1,3 +1,9 @@
+## 0.0.59 (2026-12-21)
+
+### 🚀 Features
+
+- **caelundas:** ✨ exclude the Moon, asteroids and points from the Aspects view ([#3413](https://github.com/organizzolini/codebase/pull/3413), [#3358](https://github.com/organizzolini/codebase/issues/3358))
+
 ## 0.0.58 (2026-12-21)
 
 ### 🩹 Fixes

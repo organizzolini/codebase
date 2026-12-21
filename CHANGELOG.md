@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.7.0](https://github.com/organizzolini/codebase/compare/v7.6.1...v7.7.0) (2026-12-21)
+
+### ✨ Features
+
+* **caelundas:** ✨ exclude the Moon, asteroids and points from the Aspects view ([#3413](https://github.com/organizzolini/codebase/issues/3413)) ([e816cb7](https://github.com/organizzolini/codebase/commit/e816cb7e23fd9c036a3f3fe27768db117aae499c)), closes [#3358](https://github.com/organizzolini/codebase/issues/3358) [#3357](https://github.com/organizzolini/codebase/issues/3357) [#3359](https://github.com/organizzolini/codebase/issues/3359)
+
 ## [7.6.1](https://github.com/organizzolini/codebase/compare/v7.6.0...v7.6.1) (2026-12-21)
 
 ### 🐛 Bug Fixes
