@@ -13,6 +13,7 @@ import { CorsModule } from "./modules/cors/cors.module";
 import { LevelsModule } from "./modules/levels/levels.module";
 import { NumberModule } from "./modules/number/number.module";
 import { NumbersModule } from "./modules/numbers/numbers.module";
+import { RequestsModule } from "./modules/requests/requests.module";
 
 /**
  * Root NestJS application module for the EnumeruntApi GraphQL API.
@@ -39,6 +40,7 @@ import { NumbersModule } from "./modules/numbers/numbers.module";
     LoggerModule,
     NumberModule,
     NumbersModule,
+    RequestsModule,
   ],
 })
 export class EnumeruntApiModule {}

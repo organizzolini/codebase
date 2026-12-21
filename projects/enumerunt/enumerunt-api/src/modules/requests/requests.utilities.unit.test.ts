@@ -9,7 +9,7 @@ import {
   guarded,
   notFound,
   toBitmapRequest,
-} from "./levels.utilities";
+} from "./requests.utilities";
 
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 

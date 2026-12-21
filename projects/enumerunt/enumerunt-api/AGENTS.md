@@ -10,7 +10,7 @@
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run enumerunt-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
 - **Queries**: `catalog`, `level`, `numbers` and `number`. Counting, paging and sorting go through `BitmapQueryService` in persistence, which this project configures with `BITMAP_TABLES`; headings order by `HEADING_ORDER` unless a count sort is asked.
-- **Errors**: `guarded` in `levels.utilities.ts` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
+- **Errors**: `guarded` in `requests.utilities.ts` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
 
 ## Modules
 

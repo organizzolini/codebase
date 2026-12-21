@@ -1,8 +1,8 @@
 import { FIELDS, TAGS } from "@codebase/enumerunt-core";
 
-import { notFound } from "../levels/levels.utilities";
+import { notFound } from "../requests/requests.utilities";
 
-import type { FieldDefinition } from "../levels/levels.types";
+import type { FieldDefinition } from "../requests/requests.types";
 import type { NumberFieldEntity } from "./numbers.entities";
 import type { GraphQLData } from "@codebase/interface";
 

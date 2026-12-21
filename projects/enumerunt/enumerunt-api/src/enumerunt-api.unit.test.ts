@@ -6,6 +6,8 @@ import { overrideEnvironment } from "@codebase/testing";
 
 import { CorsService } from "./modules/cors/cors.service";
 
+import type * as ApiModule from "./enumerunt-api.module";
+import type * as ObservabilityModule from "@codebase/observability";
 import type { INestApplication } from "@nestjs/common";
 
 const setContextMock = vi.fn<(context: string) => void>();
@@ -38,7 +40,8 @@ vi.mock("./enumerunt-api.module", () => ({
   },
 }));
 
-vi.mock("@codebase/observability", () => ({
+vi.mock("@codebase/observability", async (importOriginal) => ({
+  ...(await importOriginal<typeof ObservabilityModule>()),
   LoggerService: class MockLoggerService {
     public constructor() {
       loggerConstructorMock();
@@ -136,5 +139,28 @@ describe("enumerunt api bootstrap suite", () => {
     expect(enableCorsMock).toHaveBeenCalledWith({
       origin: ["http://localhost:8967", "http://127.0.0.1:8967"],
     });
+  });
+
+  it("serves the catalog, levels, numbers and number over its database", async () => {
+    // The bootstrap tests mock the module; read the real one, and compare by class name.
+    const { EnumeruntApiModule: RealModule } = await vi.importActual<
+      typeof ApiModule
+    >("./enumerunt-api.module");
+    const imports = Reflect.getMetadata("imports", RealModule) as unknown[];
+    const names = imports.map((found) =>
+      typeof found === "function" ? found.name : "",
+    );
+
+    expect(names).toStrictEqual(
+      expect.arrayContaining([
+        "DatabaseModule",
+        "CatalogModule",
+        "CorsModule",
+        "LevelsModule",
+        "NumberModule",
+        "NumbersModule",
+        "RequestsModule",
+      ]),
+    );
   });
 });

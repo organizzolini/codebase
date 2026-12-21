@@ -4,8 +4,8 @@ import { DataSource } from "typeorm";
 
 import { BitmapQueryService } from "@codebase/persistence";
 
-import { BITMAP_TABLES } from "../levels/levels.constants";
-import { guarded, toBitmapRequest } from "../levels/levels.utilities";
+import { BITMAP_TABLES } from "../requests/requests.constants";
+import { guarded, toBitmapRequest } from "../requests/requests.utilities";
 
 import { fieldsOf, fieldValuesOf, tagsOf } from "./numbers.utilities";
 

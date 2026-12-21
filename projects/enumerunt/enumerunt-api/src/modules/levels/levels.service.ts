@@ -5,9 +5,10 @@ import { DataSource } from "typeorm";
 import { metricsSchema } from "@codebase/interface";
 import { BitmapQueryService } from "@codebase/persistence";
 
+import { BITMAP_TABLES } from "../requests/requests.constants";
+import { guarded, toBitmapRequest } from "../requests/requests.utilities";
+
 import { headingsOf, measuresOf, metricsOf } from "./levels-headings.utilities";
-import { BITMAP_TABLES } from "./levels.constants";
-import { guarded, toBitmapRequest } from "./levels.utilities";
 
 import type { HeadingLabel } from "./levels.types";
 import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";

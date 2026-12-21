@@ -7,14 +7,14 @@ import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
 
 import { VIEWS } from "../views/views.constants";
 
-import { COUNT_SORT, HEADING_ORDER, VALUE_SORT } from "./levels.constants";
+import { COUNT_SORT, HEADING_ORDER, VALUE_SORT } from "./requests.constants";
 
 import type { View } from "../views/views.types";
 import type {
   BitmapRequest,
   FieldDefinition,
   FilterTreeNode,
-} from "./levels.types";
+} from "./requests.types";
 import type {
   GraphQLData,
   QueryInput,

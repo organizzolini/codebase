@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { guarded, notFound } from "../levels/levels.utilities";
 import { NumbersService } from "../numbers/numbers.service";
+import { guarded, notFound } from "../requests/requests.utilities";
 
 import { partnersOf, sequenceOf } from "./number.utilities";
 

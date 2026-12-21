@@ -1,6 +1,6 @@
 import { MEASURES, METRICS } from "@codebase/enumerunt-core";
 
-import { notFound } from "./levels.utilities";
+import { notFound } from "../requests/requests.utilities";
 
 import type {
   HeadingLabel,
