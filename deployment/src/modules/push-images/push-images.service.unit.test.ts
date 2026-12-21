@@ -58,7 +58,7 @@ const VALUES = {
   [CLI_VALUES]:
     'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: ""\n\njob: {}\n',
   [EXTENSION_VALUES]:
-    'chart: postgres\nimage:\n  repository: ghcr.io/organizzolini/persistence-postgres-extension\n  tag: ""\n',
+    'chart: postgres\nimage:\n  repository: ghcr.io/organizzolini/persistence\n  tag: ""\n',
   [NO_IMAGE_VALUES]:
     "image:\n  repository: ghcr.io/organizzolini/no-image\n  tag: 1.0.0\n",
   "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
@@ -80,7 +80,7 @@ describe(PushImagesService, () => {
   const REFERENCES = {
     api: "ghcr.io/organizzolini/caelundas-api:0.0.4",
     cli: "ghcr.io/organizzolini/caelundas-cli:1.2.3",
-    extension: "ghcr.io/organizzolini/persistence-postgres-extension:0.0.1",
+    extension: "ghcr.io/organizzolini/persistence:0.0.1",
     other: "ghcr.io/organizzolini/other:3.0.0",
     web: "ghcr.io/organizzolini/caelundas-web:0.1.0",
   };
@@ -290,9 +290,7 @@ describe(PushImagesService, () => {
     });
 
     expect(service.run()).toBe(0);
-    expect(streamedLines(runs)).toStrictEqual([
-      push("persistence-postgres-extension"),
-    ]);
+    expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
     expect(read(EXTENSION_VALUES)).toContain('tag: "0.0.1"');
   });
 
