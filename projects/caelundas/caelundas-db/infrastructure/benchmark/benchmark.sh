@@ -1,18 +1,7 @@
 #!/usr/bin/env bash
-# Times the century-scale Caelundas metrics queries on DuckLake, against a throwaway
-# copy of the analytical Postgres image. It never touches the developer's own
-# containers or volumes: it runs its own compose project on BENCHMARK_PORT.
-#
-# Phases: load the synthetic calendar at the candidate node size, time the queries
-# under the pod-equal limits (2 CPUs, 1 GB), then time them at the candidate size
-# (4 CPUs, 6 GB) with a sweep of duckdb.max_memory and duckdb.threads.
-#
-# Environment (all optional):
-#   BENCHMARK_EVENTS     events to generate (default 5000000)
-#   BENCHMARK_WARM_RUNS  warm runs per query after the cold first one (default 10)
-#   BENCHMARK_PORT       host port for the throwaway Postgres (default 5440)
-#   BENCHMARK_OUT        directory for the raw results (default output/caelundas-benchmark)
-#   BENCHMARK_KEEP       set to 1 to keep the throwaway project and its volume
+# Times the century-scale Caelundas metrics queries on DuckLake against a throwaway
+# analytical Postgres in its own compose project, never the developer's containers.
+# The README beside this script lists the phases and the environment variables.
 
 set -euo pipefail
 

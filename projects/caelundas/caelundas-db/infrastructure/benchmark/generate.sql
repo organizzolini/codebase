@@ -1,9 +1,6 @@
--- Generates the synthetic calendar in the heap tables, from the seeded tag graph
--- (seed-tags.sql, seed-edges.sql). Needs the psql variable `events`: how many
--- events to generate. Each event starts somewhere in 1950 to 2050, lasts up to a
--- day, and carries as many tags as the development database's distribution draws,
--- each tag picked in proportion to its events there. Two picks of one tag collapse,
--- so an event can end with one tag fewer than it drew.
+-- Fills the heap tables with the synthetic calendar from the seeded tag graph. Needs
+-- the psql variable `events`. Tags are drawn by the development distribution and
+-- weights; two picks of one tag collapse, so an event may keep one tag fewer.
 
 insert into benchmark.tags (id, "key", "name", slug)
 select

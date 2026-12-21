@@ -4,15 +4,15 @@
 (spec #3201, task #3207). It runs against a throwaway copy of the analytical
 Postgres image in its own compose project on port 5440, so the developer's
 `postgres` container and volumes are never touched. The script is
-[infrastructure/benchmark/benchmark.sh](../infrastructure/benchmark/benchmark.sh);
+[infrastructure/benchmark/benchmark.sh](benchmark.sh);
 raw rows go to `output/caelundas-benchmark/results.csv` and are not committed.
 
 ## Method
 
 - **Data.** 5,000,000 synthetic events, starts spread over 1950 to 2050, each
   lasting up to a day. Tags come from the development database's tag catalog
-  (299 tags, 402 edges, [seed-tags.sql](../infrastructure/benchmark/seed-tags.sql),
-  [seed-edges.sql](../infrastructure/benchmark/seed-edges.sql)), and each event
+  (299 tags, 402 edges, [seed-tags.sql](seed-tags.sql),
+  [seed-edges.sql](seed-edges.sql)), and each event
   draws its tag count from that database's distribution (2, 3, 4, 6 to 12 tags;
   most events carry 6 or 7). Each tag is picked in proportion to its events there.
   The result has 28,314,447 tag links, 5.66 tags per event on average (median 6, p95 8).
@@ -23,9 +23,9 @@ raw rows go to `output/caelundas-benchmark/results.csv` and are not committed.
 - **Queries.** Events per child of the Sign root, counting distinct events, for a
   year (2030), a decade (2030 to 2040) and the century (1950 to 2050).
   Variant `events` joins `calendar_events` for the start filter
-  ([children-by-events.sql](../infrastructure/benchmark/queries/children-by-events.sql));
+  ([children-by-events.sql](queries/children-by-events.sql));
   variant `start` filters `calendar_event_tags_start` directly
-  ([children-by-start.sql](../infrastructure/benchmark/queries/children-by-start.sql)).
+  ([children-by-start.sql](queries/children-by-start.sql)).
 - **Timing.** One fresh session per query: the first run is cold (new DuckDB
   connection), then 10 warm runs. Median and p95 are over the 10 warm runs; with
   10 samples the p95 is close to the slowest run. Times are psql's client-side
@@ -73,6 +73,15 @@ Warm median and p95 over 10 runs, and the cold first run, in milliseconds.
 | candidate | 4 | 6g | 2048 MB | 4 | year | 523 ms | 177 / 269 ms | 75 ms | 24 / 29 ms |
 | candidate | 4 | 6g | 2048 MB | 4 | decade | 276 ms | 199 / 266 ms | 85 ms | 38 / 55 ms |
 | candidate | 4 | 6g | 2048 MB | 4 | century | 663 ms | 413 / 609 ms | 323 ms | 162 / 283 ms |
+
+## Timed SQL and the final files
+
+The table above was measured with the SQL as it stood before sqlfluff's identifier
+renames and quoting (aliases `event`, `timing` and `generated` renamed, the keywords
+`key`, `name` and `start` quoted, column references qualified, and the plan table
+created as a plain table). The renames were reviewed as preserving the queries'
+meaning. A 20,000-event smoke run passed on the final files (exit 0, plausible
+timings), but the full table was not measured again on them.
 
 ## Decisions
 

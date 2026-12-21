@@ -1,8 +1,6 @@
--- The tag catalog the benchmark draws events from, read from caelundas_development:
--- 299 tags, keyed by their row number in (name, slug) order, each weighted by the
--- events that carry it there. `seed_tags_per_event` is that database's distribution
--- of tags per event (the events with zero tags were none). Regenerate it with the
--- queries in documentation/benchmark.md when the catalog changes.
+-- The tag catalog the benchmark draws from, read from caelundas_development: 299 tags
+-- keyed by row number in (name, slug) order, weighted by their events there, plus that
+-- database's tags-per-event distribution. Regenerate it as the README describes.
 
 create table benchmark.seed_tags (
     "key" integer primary key,
