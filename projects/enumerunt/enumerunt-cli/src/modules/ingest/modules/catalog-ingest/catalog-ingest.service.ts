@@ -26,6 +26,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Upserts the catalog by slug, and metric expressions by path, so a rerun keeps
  * every id. The edges and joins hold no ids anything else keeps, so they are rewritten.
+ * A slug retired from the catalog stays until someone deletes its row by hand.
  */
 @Injectable()
 export class CatalogIngestService {
