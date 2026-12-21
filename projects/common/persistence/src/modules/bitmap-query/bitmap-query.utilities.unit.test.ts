@@ -164,6 +164,23 @@ describe("the bitmap query compiler", () => {
   });
 
   describe(compileMembers, () => {
+    it.each([
+      { filter: { or: [] }, text: "rb_build" },
+      { filter: { range: { column: "size", start: 3 } }, text: ">=" },
+      { filter: { range: { column: "size" } }, text: "rb_build_agg" },
+    ])(
+      "compiles the unbounded or one-sided filter $filter",
+      ({ filter, text }) => {
+        expect(
+          compileMembers(
+            TABLES,
+            { filter, levels: [], sort: {} },
+            { page: PAGE, path: [] },
+          ).text,
+        ).toContain(text);
+      },
+    );
+
     it("compiles every node of the tree into one bitmap expression", () => {
       const { parameters, text } = compileMembers(
         TABLES,

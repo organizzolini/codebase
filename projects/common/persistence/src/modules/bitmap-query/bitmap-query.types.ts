@@ -82,9 +82,8 @@ export interface BitmapQuery {
   readonly measures?: readonly BitmapMeasure[];
 
   /**
-   * Filter columns whose first non-null value orders the headings, then the
-   * slug, when `sort` names no column and no direction. Omitted, they order
-   * by count.
+   * Columns whose first non-null value orders headings when `sort` names
+   * none; omitted, count does.
    */
   readonly order?: readonly string[];
 
