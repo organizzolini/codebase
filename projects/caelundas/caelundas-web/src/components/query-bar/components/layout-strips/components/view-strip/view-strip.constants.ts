@@ -15,8 +15,10 @@ const WITHOUT_BOUNDARIES: EventFilterRule = {
   value: ["temporality_perfective_boundary"],
 };
 
-/** The Moon, asteroids and points the Aspects view omits. */
-const WITHOUT_ASPECT_BODIES: EventFilterRule = {
+// Negative on purpose: an aspect carries a tag for each of its bodies, so an
+// any-of rule naming Mars would keep Moon Conjunct Mars.
+/** Aspects between the Sun and planets only: Moon, asteroids and points dropped. */
+const ONLY_SUN_AND_PLANETS: EventFilterRule = {
   id: "view-aspects-omit-bodies",
   operator: "is_none_of",
   path: ["tag:body"],
@@ -153,7 +155,7 @@ export const VIEWS: readonly ViewLink[] = [
             ],
             type: "group",
           },
-          WITHOUT_ASPECT_BODIES,
+          ONLY_SUN_AND_PLANETS,
           WITHOUT_BOUNDARIES,
         ],
         type: "group",
