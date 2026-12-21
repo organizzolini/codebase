@@ -33,8 +33,11 @@ function buildService(longitude: (milliseconds: number) => number): {
       longitude: longitude(minute.valueOf()),
     },
   }));
-  ephemeris.getCoordinateEphemerisByBody.mockImplementation(({ start }) =>
-    createMock<Record<Body, CoordinateEphemeris>>({ sun: sample(start) }),
+  ephemeris.getCoordinateEphemerisByBody.mockImplementation(
+    ({ bodies, start }) =>
+      createMock<Record<Body, CoordinateEphemeris>>(
+        Object.fromEntries(bodies.map((body) => [body, sample(start)])),
+      ),
   );
   ephemeris.getCoordinateFromEphemeris.mockImplementation(
     (data, timestamp) => data[timestamp]?.longitude ?? Number.NaN,
@@ -215,6 +218,30 @@ describe(SignTransitsService, () => {
       );
     });
   });
+
+  describe.each(["galactic center", "earth aphelion"] as const)(
+    "a fixed point, %s",
+    (point) => {
+      it("clips its stay at the range's limits without throwing", () => {
+        const { service } = buildService(() => 10);
+        const early = {
+          end: moment.utc("1900-01-11T00:00:00Z"),
+          start: moment.utc("1900-01-06T00:00:00Z"),
+        };
+        const late = {
+          end: moment.utc("2100-12-26T00:00:00Z"),
+          start: moment.utc("2100-12-21T00:00:00Z"),
+        };
+
+        expect(service.getEntry(point, early).start.toISOString()).toBe(
+          "1900-01-01T00:00:00.000Z",
+        );
+        expect(service.getExit(point, late).toISOString()).toBe(
+          "2100-12-31T23:59:00.000Z",
+        );
+      });
+    },
+  );
 
   describe("a window touching the range's limits", () => {
     const first = moment.utc("1900-01-01T00:00:00Z");

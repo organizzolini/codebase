@@ -468,6 +468,26 @@ describe(AspectsService, () => {
 
       expect(afterForming).toHaveLength(1);
     });
+
+    it.each([
+      ["Mars", "Mars North Node", ["mars", "mars north node"]],
+      ["Sun", "Earth Perihelion", ["sun", "earth perihelion"]],
+      ["Galactic Center", "Sun", ["galactic center", "sun"]],
+    ])("parses the multi-word point tag %s with %s", (body1, body2, bodies) => {
+      const result = service.computeAspectBodies(
+        [],
+        [
+          createAspectEvent({
+            aspectType: "Conjunct",
+            body1,
+            body2,
+            phase: "Forming",
+          }),
+        ],
+      );
+
+      expect(result).toStrictEqual([{ aspect: "conjunct", bodies }]);
+    });
   });
 
   it("resolves with its dependencies", async () => {

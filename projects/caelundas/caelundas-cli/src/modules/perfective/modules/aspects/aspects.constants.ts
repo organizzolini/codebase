@@ -1,6 +1,15 @@
 // 🔐 Private Constants
 
-import { minorPlanets } from "../../../ephemeris/ephemeris.constants";
+import {
+  activePoints,
+  coreLunarPoints,
+  physicalBodies,
+} from "../../../ephemeris/ephemeris.constants";
+import {
+  orbitalPoints,
+  symbolByDeepSkyPoint,
+  symbolByPlanet,
+} from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 
 import {
@@ -10,6 +19,37 @@ import {
 } from "./symbol-aspects.constants";
 
 import type { Body } from "../../../ephemeris/ephemeris.types";
+
+const PHYSICAL_BODIES: ReadonlySet<Body> = new Set(physicalBodies);
+
+const CORE_LUNAR_POINTS: ReadonlySet<Body> = new Set(coreLunarPoints);
+
+const PLANET_NAMES: ReadonlySet<Body> = new Set(
+  typedObjectKeys(symbolByPlanet),
+);
+
+const SLOW_ORBITAL_POINT_PLANETS: ReadonlySet<string> = new Set([
+  "jupiter",
+  "neptune",
+  "pluto",
+  "saturn",
+  "uranus",
+]);
+
+/** Whether the tiers pair two bodies, in either order. */
+const isTrackedTier = (body1: Body, body2: Body): boolean => {
+  if (PHYSICAL_BODIES.has(body1) && PHYSICAL_BODIES.has(body2)) {
+    return true;
+  }
+  const [physical, point] = PHYSICAL_BODIES.has(body1)
+    ? [body1, body2]
+    : [body2, body1];
+
+  return (
+    PHYSICAL_BODIES.has(physical) &&
+    (PLANET_NAMES.has(physical) || CORE_LUNAR_POINTS.has(point))
+  );
+};
 
 /** Union of all supported aspect keys from the combined aspect symbol map. */
 const aspectSymbols = {
@@ -97,7 +137,11 @@ export const CLIPPED_NEIGHBOR_OFFSETS_DEGREES = [
   20, 35, 50, 65, 80, 95, 110, 125, 140, 155, 170,
 ] as const;
 
-/** Bodies slow enough to probe a day at a time. */
+/**
+ * Bodies slow enough to probe a day at a time: the outer minor planets, the
+ * mean and true north nodes, the points of Jupiter to Pluto, the Earth's
+ * apsides and the deep-sky points. Inner planets' points swing with the Earth.
+ */
 export const SLOW_ASPECT_BODIES: readonly Body[] = [
   "chiron",
   "eris",
@@ -106,6 +150,7 @@ export const SLOW_ASPECT_BODIES: readonly Body[] = [
   "ixion",
   "jupiter",
   "makemake",
+  "mean lunar node",
   "neptune",
   "nessus",
   "north lunar node",
@@ -117,6 +162,12 @@ export const SLOW_ASPECT_BODIES: readonly Body[] = [
   "sedna",
   "typhon",
   "uranus",
+  "earth aphelion",
+  "earth perihelion",
+  ...orbitalPoints
+    .filter(({ planet }) => SLOW_ORBITAL_POINT_PLANETS.has(planet))
+    .map(({ name }) => name),
+  ...typedObjectKeys(symbolByDeepSkyPoint),
 ];
 
 export const SIMPLE_ASPECT_DETECTORS_TOKEN = "SIMPLE_ASPECT_DETECTORS_TOKEN";
@@ -143,27 +194,13 @@ export const PHASE_WORD_PATTERN = / (?:forming|perfective|dissolving)(?= |$)/u;
 export const aspectPhases = ["forming", "perfective", "dissolving"] as const;
 
 /** Bodies used in aspect calculations; matches ingressBodies. */
-export const aspectBodies = [
-  "sun",
-  "moon",
-  "mercury",
-  "venus",
-  "mars",
-  "jupiter",
-  "saturn",
-  "uranus",
-  "neptune",
-  "pluto",
-  "chiron",
-  "lilith",
-  "ceres",
-  "pallas",
-  "juno",
-  "vesta",
-  ...minorPlanets,
-  "north lunar node",
-  "lunar apogee",
-] as const;
+export const aspectBodies = [...physicalBodies, ...activePoints] as const;
+
+/** Bodies whose aspects make compound aspects: the physical and core lunar. */
+export const COMPOUND_ASPECT_BODIES: readonly Body[] = [
+  ...physicalBodies,
+  ...coreLunarPoints,
+];
 
 /** Major aspect names: the five Ptolemaic aspects. */
 export const majorAspects = typedObjectKeys(symbolByMajorAspect);
@@ -198,3 +235,32 @@ export const orbByAspect: Record<keyof typeof aspectSymbols, number> = {
   ...orbByMinorAspect,
   ...orbBySpecialtyAspect,
 };
+
+/**
+ * The 1,063 unordered pairs that aspect: physical with physical (406),
+ * luminaries and planets with each active point (600), and minor planets
+ * with the core lunar points (57).
+ */
+export const TRACKED_ASPECT_PAIRS: readonly (readonly [Body, Body])[] =
+  aspectBodies.flatMap((body1, index) =>
+    aspectBodies
+      .slice(index + 1)
+      .filter((body2) => isTrackedTier(body1, body2))
+      .map((body2): readonly [Body, Body] => [body1, body2]),
+  );
+
+/** Each body's tracked partners, for a constant-time pair lookup. */
+export const TRACKED_PARTNERS_BY_BODY: ReadonlyMap<
+  Body,
+  ReadonlySet<Body>
+> = new Map(
+  aspectBodies.map((body) => [
+    body,
+    new Set(
+      TRACKED_ASPECT_PAIRS.flatMap(([body1, body2]) => {
+        if (body1 === body) return [body2];
+        return body2 === body ? [body1] : [];
+      }),
+    ),
+  ]),
+);

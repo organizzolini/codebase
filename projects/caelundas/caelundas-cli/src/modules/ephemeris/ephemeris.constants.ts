@@ -16,6 +16,7 @@ import {
 import type {
   Asteroid,
   AzimuthElevationEphemerisBody,
+  Body,
   DeepSkyPoint,
   DeepSkyPosition,
   DistanceEphemerisBody,
@@ -133,6 +134,41 @@ export const minorPlanets: readonly Asteroid[] = [
   "sedna",
   "typhon",
 ];
+
+/** The 29 physical bodies: ten luminaries and planets, nineteen minor planets. */
+export const physicalBodies: readonly Body[] = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+  ...minorPlanets,
+];
+
+/** Lilith and the lunar points that carry the compound and minor-planet tiers. */
+export const coreLunarPoints: readonly Body[] = [
+  "lilith",
+  "north lunar node",
+  "lunar apogee",
+];
+
+/** The 60 points that act: all but the mirrors of the north node and apogee. */
+export const activePoints: readonly Body[] = bodies.filter(
+  (body) =>
+    !physicalBodies.includes(body) &&
+    body !== "south lunar node" &&
+    body !== "lunar perigee",
+);
 
 /** Maps each asteroid name to its Swiss Ephemeris integer body identifier. */
 export const swissEphemerisConstantByAsteroid: Record<Asteroid, number> = {

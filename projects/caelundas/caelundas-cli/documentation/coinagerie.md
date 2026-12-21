@@ -192,6 +192,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **phase**: Stage of a body's cycle relative to the Sun, covering Moon phases and planetary phase events in this calendar.
 - **phenomenon**: Singular form of phenomena, the ephemeris service group that computes illumination, magnitude, and horizon events.
 - **pholus**: The centaur Pholus, tracked beside Chiron as a body in the ephemeris and the tag tree.
+- **physical**: Describes the 29 bodies that exist in the sky, luminaries, planets and minor planets, as against the calculated points.
 - **pisces**: Zodiac sign spanning 330 to 360 degrees of longitude, named in the skyfield seed as Psc.
 - **planet**: Tag category grouping the bodies events are about. Unlike the astronomical term, it includes the Sun and Moon. Named Planet in the events seed data.
 - **planetary**: Describes phase and direction events of the non-luminary planets, such as Mercury's conjunctions or Mars's opposition.

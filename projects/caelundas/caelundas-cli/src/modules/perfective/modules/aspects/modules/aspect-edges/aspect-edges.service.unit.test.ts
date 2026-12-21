@@ -318,12 +318,30 @@ describe(AspectEdgesService, () => {
     expect(edges[0]?.start.toISOString()).toBe("2100-12-31T23:59:00.000Z");
   });
 
+  it("clips a slow point's pair at the range's first minute without throwing", () => {
+    const { detector, search, service } = buildService();
+    vi.spyOn(search, "find").mockReturnValue(undefined);
+    const pair: [string, string] = ["Galactic Center", "Jupiter"];
+    vi.mocked(detector.detect).mockImplementation(({ minute }) => [
+      boundary("Forming", minute, pair),
+    ]);
+
+    const edges = service.complete(
+      [boundary("Dissolving", atDay(10.6), pair)],
+      { end: atDay(11), start: window.start },
+    );
+
+    expect(edges[0]?.start.toISOString()).toBe("1900-01-01T00:00:00.000Z");
+  });
+
   it("probes a pair of slow bodies a day at a time and any other pair a quarter day", () => {
     const steps: number[] = [];
 
     for (const bodies of [
       ["jupiter", "saturn"],
       ["moon", "sun"],
+      ["galactic center", "jupiter"],
+      ["earth aphelion", "sun"],
     ] as const) {
       const { search, service } = buildService({
         active: [{ aspect: "conjunct", bodies: [...bodies] }],
@@ -336,6 +354,6 @@ describe(AspectEdgesService, () => {
       service.complete([], window);
     }
 
-    expect(steps).toStrictEqual([1440, 1440, 360, 360]);
+    expect(steps).toStrictEqual([1440, 1440, 360, 360, 1440, 1440, 360, 360]);
   });
 });

@@ -12,6 +12,7 @@ import { CompositeAspectsService } from "./composite-aspects.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type {
+  AspectBodies,
   CompositeAspectDetector,
   ProgressiveAspectDetector,
 } from "../../aspects.types";
@@ -82,5 +83,38 @@ describe(CompositeAspectsService, () => {
     const service = new CompositeAspectsService([], [progressiveDetector]);
 
     expect(service.detectProgressive([])).toStrictEqual([span]);
+  });
+
+  it("hands the detectors only the compound bodies' aspects", () => {
+    const minute = moment.utc("2026-10-20T12:00:00Z");
+    const detect = vi
+      .fn<CompositeAspectDetector["detect"]>()
+      .mockReturnValue([]);
+    const service = new CompositeAspectsService([{ detect }], []);
+    const kept: AspectBodies = { aspect: "conjunct", bodies: ["sun", "moon"] };
+    const kept2: AspectBodies = {
+      aspect: "trine",
+      bodies: ["ceres", "lilith"],
+    };
+    const point: AspectBodies = {
+      aspect: "conjunct",
+      bodies: ["sun", "galactic center"],
+    };
+    const orbital: AspectBodies = {
+      aspect: "square",
+      bodies: ["mars", "mars north node"],
+    };
+
+    service.detect({
+      currentAspectBodies: [kept, point, orbital, kept2],
+      minute,
+      previousAspectBodies: [orbital, kept],
+    });
+
+    expect(detect).toHaveBeenCalledWith({
+      currentAspectBodies: [kept, kept2],
+      minute,
+      previousAspectBodies: [kept],
+    });
   });
 });

@@ -10,6 +10,7 @@ import {
 import {
   aspectBodies,
   aspects,
+  COMPOUND_ASPECT_BODIES,
   majorAspects,
   minorAspects,
   specialtyAspects,
@@ -52,8 +53,10 @@ import {
 
 import type { TagMap, TagPath } from "../tags/tags.types";
 
-/** Every emitted body's display name, as detectors tag it. */
-const BODY_NAMES = aspectBodies.map((body) => bodyDisplayName(body));
+/** Every compound body's display name, the only focal bodies detectors tag. */
+const FOCAL_BODY_NAMES = COMPOUND_ASPECT_BODIES.map((body) =>
+  bodyDisplayName(body),
+);
 
 /** The largest stellium the detector names: one past the smallest per size. */
 const MAXIMUM_STELLIUM_BODIES =
@@ -253,7 +256,7 @@ export const SHARED_TAG_MAP: TagMap = {
     ),
   ),
   ...mapEach(
-    BODY_NAMES.map((name) => `${name} Focal`),
+    FOCAL_BODY_NAMES.map((name) => `${name} Focal`),
     (name) => [...COMPOUND_ASPECT, "Focal Body", name],
   ),
   // Which sphere an event is in is its root's job now, not a tag's.

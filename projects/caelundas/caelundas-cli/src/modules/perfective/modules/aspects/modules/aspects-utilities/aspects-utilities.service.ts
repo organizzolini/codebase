@@ -9,6 +9,7 @@ import {
   minorAspects,
   orbByAspect,
   specialtyAspects,
+  TRACKED_PARTNERS_BY_BODY,
 } from "../../aspects.constants";
 
 import type { Body } from "../../../../../ephemeris/ephemeris.types";
@@ -71,8 +72,13 @@ export class AspectsUtilitiesService {
     });
   }
 
+  /** Whether the tiers let two bodies aspect each other; symmetric. */
+  static isTrackedAspectPair(body1: Body, body2: Body): boolean {
+    return TRACKED_PARTNERS_BY_BODY.get(body1)?.has(body2) ?? false;
+  }
+
   /**
-   * Iterates each unique unordered body pair exactly once and collects callback results.
+   * Iterates each tracked unordered body pair exactly once and collects callback results.
    */
   static scanUniqueBodyPairs<Result>(args: {
     bodies: readonly Body[];
@@ -84,7 +90,7 @@ export class AspectsUtilitiesService {
     for (const body1 of bodies) {
       const index = bodies.indexOf(body1);
       for (const body2 of bodies.slice(index + 1)) {
-        if (body1 === body2) {
+        if (!AspectsUtilitiesService.isTrackedAspectPair(body1, body2)) {
           continue;
         }
 
