@@ -93,6 +93,7 @@ export function bucketRow(options: {
     return {
       end: null,
       groupId,
+      isHeading: true,
       members,
       slug: String(key),
       start: null,
@@ -109,6 +110,7 @@ export function bucketRow(options: {
   return {
     end,
     groupId,
+    isHeading: true,
     members,
     slug: rangeSlug(low, end, width),
     start,
@@ -206,7 +208,7 @@ export function fateOf(
     : follow(n, kind, caps);
 }
 
-/** One filter per tag beneath a group's root, or per non-empty bucket. */
+/** One filter per tag beneath a group's root, its children the headings, or per non-empty bucket. */
 export function filterRowsOf(options: {
   readonly group: GroupSpec;
   readonly groupId: string;
@@ -219,10 +221,12 @@ export function filterRowsOf(options: {
     if (group.tag === undefined) return [];
 
     const beneath = descendantsOf(group.tag);
+    const children = childrenOf(group.tag);
 
     return (beneath.length === 0 ? [group.tag] : beneath).map((tag) => ({
       end: null,
       groupId,
+      isHeading: beneath.length === 0 || children.includes(tag),
       members: membersBeneath(tag, membersByTag),
       slug: tag,
       start: null,

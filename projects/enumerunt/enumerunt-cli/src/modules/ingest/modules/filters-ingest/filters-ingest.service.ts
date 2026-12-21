@@ -9,7 +9,7 @@ import type { CatalogIds, FilterRow, IngestedNumber } from "../../ingest.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Builds every group's filters: one per tag child, one per distinct value,
+ * Builds every group's filters: one per tag beneath the root (its children the headings), one per distinct value,
  * and one per non-empty range. Each bitmap is built in the database from
  * its member numbers, so a filter's count is its bitmap's cardinality.
  */
@@ -33,8 +33,8 @@ export class FiltersIngestService {
     row: FilterRow,
   ): Promise<void> {
     await manager.query(
-      `insert into filters (group_id, slug, tag_id, value, start, "end", count, numbers)
-       values ($1, $2, $3, $4, $5, $6, $7, rb_build($8::int[]))`,
+      `insert into filters (group_id, slug, tag_id, value, start, "end", count, numbers, is_heading)
+       values ($1, $2, $3, $4, $5, $6, $7, rb_build($8::int[]), $9)`,
       [
         row.groupId,
         row.slug,
@@ -44,6 +44,7 @@ export class FiltersIngestService {
         row.end,
         row.members.length,
         [...row.members],
+        row.isHeading,
       ],
     );
   }

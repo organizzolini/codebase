@@ -246,6 +246,28 @@ describe("ingest utilities", () => {
         expect(filtersOf("primality").get("mersenne-prime")).toContain(3);
       });
 
+      it("makes only a root's direct children, or a childless root, headings", () => {
+        const headings = (slug: string): string[] =>
+          filterRowsOf({
+            group:
+              GROUPS.find((candidate) => candidate.slug === slug) ??
+              groupOf("tag"),
+            groupId: "g",
+            ids: catalogIds(),
+            membersByTag: rangeMembers,
+            numbers: range.numbers,
+          })
+            .filter(({ isHeading }) => isHeading)
+            .map(({ slug: tag }) => tag);
+
+        expect(headings("primality").toSorted()).toStrictEqual(
+          [...childrenOf("primality")].toSorted(),
+        );
+        expect(headings("primality")).not.toContain("mersenne-prime");
+        expect(headings("abundance")).not.toContain("weird");
+        expect(headings("untouchable")).toStrictEqual(["untouchable"]);
+      });
+
       it("makes one filter for a tag several parents share", () => {
         const slugs = filterRowsOf({
           group: groupOf("tag"),

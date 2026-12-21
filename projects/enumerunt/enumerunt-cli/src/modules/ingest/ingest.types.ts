@@ -33,6 +33,8 @@ export interface ExpressionNode {
 export interface FilterRow {
   readonly end: null | number;
   readonly groupId: string;
+  /** Whether it heads its group's level, rather than only selecting. */
+  readonly isHeading: boolean;
   readonly members: readonly number[];
   readonly slug: string;
   readonly start: null | number;
