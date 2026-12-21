@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * Holds no state; the catalog tables are exported from the `catalog-*.constants` files.
+ * Holds no state; the catalog tables are exported from the `.constants` files.
  */
 @Injectable()
 export class CatalogService {

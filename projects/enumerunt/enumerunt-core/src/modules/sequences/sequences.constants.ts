@@ -1,5 +1,9 @@
 import type { TagSlug } from "../classify/classify.types";
-import type { SequenceCaps, SequenceKind } from "./sequences.types";
+import type {
+  FateException,
+  SequenceCaps,
+  SequenceKind,
+} from "./sequences.types";
 
 // 🔐 Private Constants
 
@@ -37,3 +41,13 @@ export const CYCLE_TAGS: Record<
     },
   },
 };
+
+/** Known fates the default caps cannot reach by computation. */
+export const ALIQUOT_FATE_EXCEPTIONS: readonly FateException[] = [
+  {
+    computed: "unresolved",
+    known: "terminates",
+    source: "https://oeis.org/A098007",
+    value: 840n,
+  },
+];

@@ -1,7 +1,10 @@
 import { aliquotSum } from "../divisors/divisors.utilities";
 
-import { ALIQUOT_FATE_EXCEPTIONS } from "./aliquot-fate-exceptions.constants";
-import { CYCLE_TAGS, DEFAULT_SEQUENCE_CAPS } from "./sequences.constants";
+import {
+  ALIQUOT_FATE_EXCEPTIONS,
+  CYCLE_TAGS,
+  DEFAULT_SEQUENCE_CAPS,
+} from "./sequences.constants";
 
 import type { TagSlug } from "../classify/classify.types";
 import type {

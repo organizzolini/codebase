@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import type { FieldDefinition, FieldSlug } from "./catalog.types";
+import type { FieldDefinition, FieldSlug } from "../../catalog.types";
 
 /** One record per field; a missing field fails to compile. */
 

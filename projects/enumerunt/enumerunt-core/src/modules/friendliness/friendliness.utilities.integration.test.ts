@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { createRangeContext } from "../classify/classify.utilities";
 
-import { FRIENDLINESS_KNOWN_RESULTS } from "./friendliness-known-results.constants";
+import { FRIENDLINESS_KNOWN_RESULTS } from "./friendliness.constants";
 import { computeFriendliness, friendliness } from "./friendliness.utilities";
 
 import type { RangeContext } from "../classify/classify.types";
@@ -18,7 +18,13 @@ let context: RangeContext;
 
 /** The OEIS terms of a fixture, read from its checked-in file. */
 function readTerms(fixture: string): { value: bigint }[] {
-  return readFileSync(new URL(`fixtures/${fixture}`, import.meta.url), "utf8")
+  return readFileSync(
+    new URL(
+      `../../../testing/fixtures/friendliness/${fixture}`,
+      import.meta.url,
+    ),
+    "utf8",
+  )
     .split("\n")
     .filter((line) => line !== "" && !line.startsWith("#"))
     .flatMap((line) =>

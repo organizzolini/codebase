@@ -9,31 +9,31 @@ the groups, tags, fields, measures, metrics and OEIS sequences.
 
 ## Modules
 
-| Module        | Holds                                                           |
-| ------------- | --------------------------------------------------------------- |
-| `catalog`     | The groups, tags, fields, measures, metrics and OEIS sequences  |
-| `classify`    | The tags a number carries, and the range tables behind them     |
-| `divisors`    | Divisor sums and counts, plain, unitary, bi-unitary, infinitary |
-| `friendliness`| Friendly and solitary numbers                                   |
-| `sequences`   | Aliquot and quasi-aliquot sequences and their fates             |
+| Module         | Holds                                                           |
+| -------------- | --------------------------------------------------------------- |
+| `catalog`      | The groups, tags, fields, measures, metrics and OEIS sequences  |
+| `classify`     | The tags a number carries, and the range tables behind them     |
+| `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary |
+| `friendliness` | Friendly and solitary numbers                                   |
+| `sequences`    | Aliquot and quasi-aliquot sequences and their fates             |
 
 ## Exceptions and known results
 
 Some answers cannot be computed within a range or a step cap, and the code states them
 instead of guessing:
 
-- `ALIQUOT_FATE_EXCEPTIONS` in `sequences/aliquot-fate-exceptions.constants.ts` lists
+- `ALIQUOT_FATE_EXCEPTIONS` in `sequences/sequences.constants.ts` lists
   the sequences whose fate is known from the OEIS but out of reach under the default
   caps. Each entry names its source. They apply only under the default caps.
-- `FRIENDLINESS_KNOWN_RESULTS` in `friendliness/friendliness-known-results.constants.ts`
+- `FRIENDLINESS_KNOWN_RESULTS` in `friendliness/friendliness.constants.ts`
   lists the friendliness the range cannot compute, from OEIS A074902 and A095739.
 
 ## OEIS fixtures
 
 The tests check the code against the On-Line Encyclopedia of Integer Sequences. Each
-`fixtures/` folder beside a module holds plain text copied from the OEIS b-files, one
+folder under `testing/fixtures/`, named for its module, holds plain text copied from the OEIS b-files, one
 file per sequence (`a000005.txt` is A000005, the divisor count, for n = 1 to 10,000),
-with a header naming its source. `catalog/fixtures/discussion-oeis-ids.txt` lists the
+with a header naming its source. `testing/fixtures/catalog/discussion-oeis-ids.txt` lists the
 OEIS IDs the design discussion cited, which the catalog's unit test reads. To add one, copy the b-file with its
 source line on top.
 

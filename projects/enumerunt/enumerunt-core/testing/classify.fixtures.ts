@@ -29,7 +29,7 @@ export const FIXTURE_TAGS: [TagSlug, string][] = [
 /** Reads the OEIS values of a fixture, skipping its header. */
 export function readValues(fixture: string): number[] {
   return readFileSync(
-    new URL(`../src/modules/classify/fixtures/${fixture}`, import.meta.url),
+    new URL(`fixtures/classify/${fixture}`, import.meta.url),
     "utf8",
   )
     .split("\n")

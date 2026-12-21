@@ -1,19 +1,19 @@
-// 📤 Exports
-export { FIELDS } from "./modules/catalog/catalog-fields.constants";
-export { GROUPS } from "./modules/catalog/catalog-groups.constants";
 export {
   MEASURES,
   METRICS,
 } from "./modules/catalog/catalog-measures.constants";
-export { OEIS_SEQUENCES } from "./modules/catalog/catalog-oeis.constants";
+export { CatalogModule } from "./modules/catalog/catalog.module";
+export { CatalogService } from "./modules/catalog/catalog.service";
+// 📤 Exports
+export { FIELDS } from "./modules/catalog/modules/groups/fields.constants";
+export { GROUPS } from "./modules/catalog/modules/groups/groups.constants";
+export { OEIS_SEQUENCES } from "./modules/catalog/modules/tags/oeis.constants";
 export {
   FRIENDLINESS_TAG,
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
   TAGS,
-} from "./modules/catalog/catalog-tags.constants";
-export { CatalogModule } from "./modules/catalog/catalog.module";
-export { CatalogService } from "./modules/catalog/catalog.service";
+} from "./modules/catalog/modules/tags/tags.constants";
 export { ClassifyModule } from "./modules/classify/classify.module";
 export { ClassifyService } from "./modules/classify/classify.service";
 export type { RangeContext, TagSlug } from "./modules/classify/classify.types";

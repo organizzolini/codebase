@@ -9,7 +9,7 @@ import {
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
   TAGS,
-} from "./catalog-tags.constants";
+} from "./modules/tags/tags.constants";
 
 // The CI runner is 5 to 7 times slower than a laptop, so the build gets room.
 const TIMEOUT = 120_000;

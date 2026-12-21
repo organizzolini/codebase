@@ -2,16 +2,16 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { FIELD_DEFINITIONS, FIELDS } from "./catalog-fields.constants";
-import { GROUPS } from "./catalog-groups.constants";
 import { MEASURES, METRICS } from "./catalog-measures.constants";
-import { OEIS_SEQUENCES } from "./catalog-oeis.constants";
+import { FIELD_DEFINITIONS, FIELDS } from "./modules/groups/fields.constants";
+import { GROUPS } from "./modules/groups/groups.constants";
+import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
 import {
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
   TAG_DEFINITIONS,
   TAGS,
-} from "./catalog-tags.constants";
+} from "./modules/tags/tags.constants";
 
 import type {
   CatalogTagSlug,
@@ -56,7 +56,10 @@ function rangeChainProblems(
 /** The OEIS IDs the discussion cites, read from the checked-in fixture. */
 function readDiscussionIds(): string[] {
   return readFileSync(
-    new URL("fixtures/discussion-oeis-ids.txt", import.meta.url),
+    new URL(
+      "../../../testing/fixtures/catalog/discussion-oeis-ids.txt",
+      import.meta.url,
+    ),
     "utf8",
   )
     .split("\n")

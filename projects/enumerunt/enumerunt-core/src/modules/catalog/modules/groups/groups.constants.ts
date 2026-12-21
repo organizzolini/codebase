@@ -1,4 +1,4 @@
-import type { GroupDefinition } from "./catalog.types";
+import type { GroupDefinition } from "../../catalog.types";
 
 // 🔐 Private Constants
 

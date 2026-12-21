@@ -1,9 +1,9 @@
-import type { TagSlug } from "../classify/classify.types";
+import type { TagSlug } from "../../../classify/classify.types";
 import type {
   CatalogTagSlug,
   FateTagSlug,
   TagDefinition,
-} from "./catalog.types";
+} from "../../catalog.types";
 
 // 🔐 Private Constants
 

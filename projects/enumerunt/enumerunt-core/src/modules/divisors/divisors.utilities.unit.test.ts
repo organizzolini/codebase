@@ -13,7 +13,10 @@ import {
 
 /** Reads the OEIS terms for n = 1 onward from a fixture, skipping its header. */
 function readTerms(fixture: string): bigint[] {
-  return readFileSync(new URL(`fixtures/${fixture}`, import.meta.url), "utf8")
+  return readFileSync(
+    new URL(`../../../testing/fixtures/divisors/${fixture}`, import.meta.url),
+    "utf8",
+  )
     .split("\n")
     .filter((line) => line !== "" && !line.startsWith("#"))
     .flatMap((line) => line.split(" ").map(BigInt));

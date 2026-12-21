@@ -1,4 +1,4 @@
-import type { OeisSequence } from "./catalog.types";
+import type { OeisSequence } from "../../catalog.types";
 
 // 🔐 Private Constants
 

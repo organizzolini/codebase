@@ -1,5 +1,7 @@
-import { FRIENDLINESS_KNOWN_RESULTS } from "./friendliness-known-results.constants";
-import { ABUNDANCY_COUNTS } from "./friendliness.constants";
+import {
+  ABUNDANCY_COUNTS,
+  FRIENDLINESS_KNOWN_RESULTS,
+} from "./friendliness.constants";
 
 import type { RangeContext } from "../classify/classify.types";
 import type { Friendliness } from "./friendliness.types";
