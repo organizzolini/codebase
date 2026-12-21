@@ -1,23 +1,19 @@
 import { Input } from "../../../../../../ui/input";
+import { toBounds } from "../../filter-tree.utilities";
 
+import type { QueryRangeBounds } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A range's bounds, either open when absent. */
-export interface RangeBounds {
-  end?: number | undefined;
-  start?: number | undefined;
-}
-
 /** The field's name, its bounds and how they change. */
 export interface RangeInputsProperties {
-  bounds: RangeBounds;
+  bounds: QueryRangeBounds;
   name: string;
-  onChange: (bounds: RangeBounds) => void;
+  onChange: (bounds: QueryRangeBounds) => void;
 }
 
-// 🧩 Component
+// 🔏 Private Functions
 
 /**
  * Renders a range's start and end as two number boxes; an emptied box opens that bound.
@@ -28,10 +24,6 @@ export function RangeInputs(
   const { bounds, name, onChange } = properties;
 
   // 🪝 Hooks
-
-  // 🏗 Setup
-  const toBound = (text: string): number | undefined =>
-    text === "" ? undefined : Number(text);
 
   // 💪 Handlers
 
@@ -46,7 +38,7 @@ export function RangeInputs(
         aria-label={`${name} start`}
         className="h-7 w-20"
         onChange={(event) => {
-          onChange({ ...bounds, start: toBound(event.target.value) });
+          onChange(toBounds(toBound(event.target.value), bounds.end));
         }}
         type="number"
         value={bounds.start ?? ""}
@@ -55,11 +47,18 @@ export function RangeInputs(
         aria-label={`${name} end`}
         className="h-7 w-20"
         onChange={(event) => {
-          onChange({ ...bounds, end: toBound(event.target.value) });
+          onChange(toBounds(bounds.start, toBound(event.target.value)));
         }}
         type="number"
         value={bounds.end ?? ""}
       />
     </>
   );
+}
+
+// 🧩 Component
+
+/** A bound from what is typed; an empty box is an open bound. */
+function toBound(text: string): number | undefined {
+  return text === "" ? undefined : Number(text);
 }

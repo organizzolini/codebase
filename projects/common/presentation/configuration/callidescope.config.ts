@@ -18,7 +18,13 @@ export default {
   ...projectDefaults,
   // Vendored shadcn and ReUI source, refreshed by `shadcn add` rather than
   // authored here, so its call stacks are not this project's to gate.
-  exclude: ["src/components/**", "src/hooks/**", "src/lib/**"],
+  exclude: [
+    "src/components/examples/**",
+    "src/components/reui/**",
+    "src/components/ui/**",
+    "src/hooks/**",
+    "src/lib/**",
+  ],
   limits: {
     maximumCallableBreadth: 7,
     maximumCallableDepth: 3,

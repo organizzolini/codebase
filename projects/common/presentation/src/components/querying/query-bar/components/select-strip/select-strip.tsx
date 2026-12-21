@@ -35,12 +35,16 @@ export function SelectStrip(
 
   // 💪 Handlers
   const handleChange = (next: readonly string[]): void => {
-    const slugs = (prefix: string): string[] =>
-      next
-        .filter((entry) => entry.startsWith(prefix))
-        .map((entry) => entry.slice(prefix.length));
-    const fields = slugs(FIELD);
-    const tags = slugs(TAG);
+    const fields: string[] = [];
+    const tags: string[] = [];
+
+    for (const entry of next) {
+      if (entry.startsWith(FIELD)) {
+        fields.push(entry.slice(FIELD.length));
+      } else if (entry.startsWith(TAG)) {
+        tags.push(entry.slice(TAG.length));
+      }
+    }
 
     onChange(
       setSlice(
@@ -55,11 +59,7 @@ export function SelectStrip(
   return (
     <QueryStrip
       model={{
-        facets: toPickFacets(picked, (removed) => {
-          handleChange(
-            picked.map((pick) => pick.value).filter((entry) => entry !== removed),
-          );
-        }),
+        facets: toPickFacets(picked, handleChange),
         icon: ListChecks,
         menu: {
           items: [

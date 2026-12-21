@@ -68,7 +68,9 @@
     "atLeast": 100,
     "ignoreCatch": true,
     "ignoreFiles": [
-      "src/components/**",
+      "src/components/examples/**",
+      "src/components/reui/**",
+      "src/components/ui/**",
       "src/hooks/**",
       "src/lib/**"
     ],

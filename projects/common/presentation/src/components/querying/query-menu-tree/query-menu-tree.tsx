@@ -1,22 +1,16 @@
-import { Search } from "lucide-react";
-import { useState } from "react";
-
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "../../ui/input-group";
+import { useEffect, useRef as useReference, useState } from "react";
 
 import { QueryOption } from "./components/query-option/query-option";
+import { QuerySearch } from "./components/query-search/query-search";
 import {
-  countPicked,
-  listLeaves,
   listRows,
+  nestRows,
+  readKey,
   toggleValue,
 } from "./query-menu-tree.utilities";
 
 import type { QueryMenuNode, QueryMenuRow } from "./query-menu-tree.types";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
 
@@ -45,6 +39,11 @@ export interface QueryMenuTreeProperties {
 /**
  * Renders a searchable tree of options: a press picks a leaf, or opens a branch.
  */
+// 🧩 Component
+
+/**
+ * Renders a searchable tree of options: a press picks a leaf, or opens a branch.
+ */
 export function QueryMenuTree(
   properties: Readonly<QueryMenuTreeProperties>,
 ): ReactNode {
@@ -61,33 +60,66 @@ export function QueryMenuTree(
   // 🪝 Hooks
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<readonly string[]>([]);
+  // The row holding the tree's one tab stop, and the row to move focus to.
+  const [active, setActive] = useState<string | undefined>();
+  const [focusRequest, setFocusRequest] = useState<{ value: string }>();
+  const treeReference = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
   const rows = listRows(items, { open, query });
+  const activeValue = rows.some((row) => row.node.value === active)
+    ? active
+    : rows[0]?.node.value;
 
   // 💪 Handlers
   const handlePress = (row: QueryMenuRow): void => {
-    if (row.isBranch) {
-      if (!row.isExpanded && row.node.lazy === true) {
-        onExpand?.(row.node.value);
-      }
-
-      setOpen((previous) => toggleValue(previous, row.node.value));
-    } else {
+    if (!row.isBranch) {
       onValueChange(
         multiple ? toggleValue(value, row.node.value) : [row.node.value],
       );
-    }
-  };
-  const toCounts = (node: QueryMenuNode): string | undefined => {
-    const picked = countPicked(node, value);
 
-    return picked === 0 || !multiple
-      ? undefined
-      : `${picked}/${listLeaves(node).length}`;
+      return;
+    }
+
+    if (!row.isExpanded && row.node.lazy === true) {
+      onExpand?.(row.node.value);
+    }
+
+    setOpen(toggleValue(open, row.node.value));
+  };
+  const moveTo = (next: string): void => {
+    setActive(next);
+    setFocusRequest({ value: next });
+  };
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLElement>,
+    row: QueryMenuRow,
+  ): void => {
+    const action = readKey(event.key, rows, rows.indexOf(row));
+
+    if (action === undefined) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (action.kind === "move") {
+      moveTo(action.value);
+    } else {
+      handlePress(row);
+    }
   };
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    const found = treeReference.current?.querySelectorAll<HTMLElement>(
+      '[role="treeitem"]',
+    );
+
+    [...(found ?? [])]
+      .find((entry) => entry.dataset["value"] === focusRequest?.value)
+      ?.focus();
+  }, [focusRequest, treeReference]);
 
   // 🏁 Early Returns
 
@@ -97,42 +129,40 @@ export function QueryMenuTree(
       className={className}
       data-testid="query-menu-tree"
     >
-      <div className="p-1">
-        <InputGroup>
-          <InputGroupAddon>
-            <Search aria-hidden="true" />
-          </InputGroupAddon>
-          <InputGroupInput
-            aria-label={label}
-            autoComplete="off"
-            onChange={(event) => {
-              setQuery(event.target.value);
-            }}
-            placeholder="Search…"
-            value={query}
-          />
-        </InputGroup>
-      </div>
+      <QuerySearch
+        label={label}
+        onArrowDown={() => {
+          if (activeValue !== undefined) {
+            moveTo(activeValue);
+          }
+        }}
+        onChange={setQuery}
+        query={query}
+      />
       <div
-        aria-multiselectable={multiple}
+        ref={treeReference}
+        aria-multiselectable={multiple || undefined}
         className="max-h-[min(40rem,75vh)] overflow-y-auto p-1"
         role="tree"
+        tabIndex={-1}
       >
         {rows.length === 0 ? (
           <p className="text-muted-foreground px-2 py-1.5 text-sm">
             No results
           </p>
         ) : null}
-        {rows.map((row) => (
+        {nestRows(rows).map((nested) => (
           <QueryOption
-            key={row.node.value}
-            counts={row.isBranch ? toCounts(row.node) : undefined}
-            isPicked={value.includes(row.node.value)}
-            isRadio={!multiple}
-            onPress={() => {
-              handlePress(row);
+            key={nested.row.node.value}
+            nested={nested}
+            tree={{
+              active: activeValue,
+              multiple,
+              onFocus: setActive,
+              onKeyDown: handleKeyDown,
+              onPress: handlePress,
+              picked: value,
             }}
-            row={row}
           />
         ))}
       </div>

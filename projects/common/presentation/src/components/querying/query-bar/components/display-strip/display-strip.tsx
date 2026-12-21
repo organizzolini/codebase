@@ -25,11 +25,8 @@ export function DisplayStrip(
             name: nameOf(catalog.displays, slug),
             value: slug,
           })),
-          (removed) => {
-            onChange({
-              ...value,
-              display: value.display.filter((slug) => slug !== removed),
-            });
+          (display) => {
+            onChange({ ...value, display });
           },
         ),
         icon: SlidersHorizontal,

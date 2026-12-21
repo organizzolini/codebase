@@ -1,59 +1,61 @@
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
+import { useId } from "react";
 
-import type { QueryMenuRow } from "../../query-menu-tree.types";
+import { toCounts } from "../../query-menu-tree.utilities";
+
+import type {
+  QueryMenuNestedRow,
+  QueryMenuRow,
+} from "../../query-menu-tree.types";
 import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The row, whether it is picked, and what a press does. */
+/** A row with the rows beneath it, and what the whole tree shares. */
 export interface QueryOptionProperties {
-  className?: string;
+  nested: QueryMenuNestedRow;
+  tree: QueryOptionTree;
+}
+
+/** What every row shares: the tab stop, the picks, and what a key or a press does. */
+export interface QueryOptionTree {
   /**
-   * What a branch shows at its right, such as 2/5 picked beneath it.
+   * The value of the row holding the tree's one tab stop.
    */
-  counts?: string | undefined;
-  isPicked: boolean;
+  active: string | undefined;
   /**
-   * Draws a radio instead of a box, for a list picking one row.
+   * Whether several leaves can be picked, so a box and a check, else a radio.
    */
-  isRadio: boolean;
+  multiple: boolean;
+  onFocus: (value: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>, row: QueryMenuRow) => void;
   /**
    * Picks a leaf, or opens and closes a branch.
    */
-  onPress: () => void;
-  row: QueryMenuRow;
+  onPress: (row: QueryMenuRow) => void;
+  picked: readonly string[];
 }
 
 // 🧩 Component
 
 /**
- * Renders one row of a menu's tree: caret, box, name with its note and links, and counts.
+ * Renders one row of a menu's tree, then the rows beneath it when it is open, as its group.
  */
 export function QueryOption(
   properties: Readonly<QueryOptionProperties>,
 ): ReactNode {
-  const {
-    className = "hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none",
-    counts,
-    isPicked,
-    isRadio,
-    onPress,
-    row,
-  } = properties;
+  const { nested, tree } = properties;
+  const { children, row } = nested;
+  const { node } = row;
 
   // 🪝 Hooks
+  const labelId = useId();
 
   // 🏗 Setup
-  const { node } = row;
-  const Caret = row.isExpanded ? ChevronDown : ChevronRight;
+  const isPicked = tree.picked.includes(node.value);
+  const counts = row.isBranch && tree.multiple ? toCounts(node, tree.picked) : undefined;
 
   // 💪 Handlers
-  const handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.target === event.currentTarget && ["Enter", " "].includes(event.key)) {
-      event.preventDefault();
-      onPress();
-    }
-  };
 
   // ♻️ Lifecycle
 
@@ -62,68 +64,140 @@ export function QueryOption(
   // 🎨 Markup
   return (
     <div
-      aria-expanded={row.isBranch ? row.isExpanded : undefined}
+      {...toAria(row, isPicked, tree.multiple)}
+      aria-labelledby={labelId}
       aria-level={row.depth + 1}
       aria-selected={row.isBranch ? undefined : isPicked}
-      className={className}
+      className="group/option outline-none"
       data-testid="query-option"
-      onClick={onPress}
-      onKeyDown={handleKeyDown}
+      data-value={node.value}
+      onClick={(event) => {
+        // A click inside a nested row reaches here too, but is that row's.
+        if (
+          event.target instanceof Element &&
+          event.target.closest('[role="treeitem"]') === event.currentTarget
+        ) {
+          tree.onPress(row);
+        }
+      }}
+      onFocus={(event) => {
+        // A nested row's focus bubbles here; only the row itself is the tab stop.
+        if (event.target === event.currentTarget) {
+          tree.onFocus(node.value);
+        }
+      }}
+      onKeyDown={(event) => {
+        // A key on a link, or in a nested row, is not this row's.
+        if (event.target === event.currentTarget) {
+          tree.onKeyDown(event, row);
+        }
+      }}
       role="treeitem"
-      style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
-      tabIndex={0}
+      tabIndex={tree.active === node.value ? 0 : -1}
     >
-      {row.isBranch ? (
-        <Caret
-          aria-hidden="true"
-          className="text-muted-foreground size-4 shrink-0"
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className={`border-input flex size-4 shrink-0 items-center justify-center border ${isRadio ? "rounded-full" : "rounded-sm"} ${isPicked ? "bg-primary text-primary-foreground" : ""}`}
-          data-state={isPicked ? "checked" : "unchecked"}
-        >
-          {isPicked ? <Check className="size-3" /> : null}
-        </span>
-      )}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="min-w-0 truncate">{node.label}</span>
-        {node.note === undefined ? null : (
+      <div
+        className="hover:bg-accent group-focus-visible/option:ring-ring flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none group-focus-visible/option:ring-2"
+        style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
+      >
+        {toMark(row, isPicked, tree.multiple)}
+        <span className="flex min-w-0 flex-1 flex-col">
           <span
-            className="text-muted-foreground truncate text-xs"
-            data-testid="query-option-note"
+            className="min-w-0 truncate"
+            id={labelId}
           >
-            {node.note}
+            {node.label}
           </span>
-        )}
-        {node.links === undefined ? null : (
-          <span className="flex gap-2 text-xs">
-            {node.links.map((link) => (
-              <a
-                key={link.href}
-                className="text-primary underline-offset-4 hover:underline"
-                href={link.href}
-                onClick={(event) => {
-                  event.stopPropagation();
-                }}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {link.label}
-              </a>
-            ))}
-          </span>
-        )}
-      </span>
-      {counts === undefined ? null : (
-        <span
-          className="bg-muted text-muted-foreground rounded px-1 text-xs tabular-nums"
-          data-testid="query-option-counts"
-        >
-          {counts}
+          {node.note === undefined ? null : (
+            <span
+              className="text-muted-foreground truncate text-xs"
+              data-testid="query-option-note"
+            >
+              {node.note}
+            </span>
+          )}
+          {toLinks(node.links)}
         </span>
+        {counts === undefined ? null : (
+          <span
+            className="bg-muted text-muted-foreground rounded px-1 text-xs tabular-nums"
+            data-testid="query-option-counts"
+          >
+            {counts}
+          </span>
+        )}
+      </div>
+      {children.length === 0 ? null : (
+        <div role="group">
+          {children.map((child) => (
+            <QueryOption
+              key={child.row.node.value}
+              nested={child}
+              tree={tree}
+            />
+          ))}
+        </div>
       )}
     </div>
+  );
+}
+
+// 🔏 Private Functions
+
+/** The ARIA state of a row besides `aria-selected`: a branch opens, a leaf in a multi-pick tree is checked. */
+function toAria(
+  row: QueryMenuRow,
+  isPicked: boolean,
+  multiple: boolean,
+): Record<string, boolean> {
+  if (row.isBranch) {
+    return { "aria-expanded": row.isExpanded };
+  }
+
+  return multiple ? { "aria-checked": isPicked } : {};
+}
+
+/** A row's links, which open apart from picking the row. */
+function toLinks(links: QueryMenuRow["node"]["links"]): ReactNode {
+  return links === undefined ? null : (
+    <span className="flex gap-2 text-xs">
+      {links.map((link) => (
+        <a
+          key={link.href}
+          className="text-primary underline-offset-4 hover:underline"
+          href={link.href}
+          onClick={(event) => {
+            event.stopPropagation();
+          }}
+          rel="noreferrer"
+          target="_blank"
+        >
+          {link.label}
+        </a>
+      ))}
+    </span>
+  );
+}
+
+/** A branch's caret, or a leaf's radio or box. */
+function toMark(row: QueryMenuRow, isPicked: boolean, multiple: boolean): ReactNode {
+  if (row.isBranch) {
+    const Caret = row.isExpanded ? ChevronDown : ChevronRight;
+
+    return (
+      <Caret
+        aria-hidden="true"
+        className="text-muted-foreground size-4 shrink-0"
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`border-input flex size-4 shrink-0 items-center justify-center border ${multiple ? "rounded-sm" : "rounded-full"} ${isPicked ? "bg-primary text-primary-foreground" : ""}`}
+      data-state={isPicked ? "checked" : "unchecked"}
+    >
+      {isPicked ? <Check className="size-3" /> : null}
+    </span>
   );
 }

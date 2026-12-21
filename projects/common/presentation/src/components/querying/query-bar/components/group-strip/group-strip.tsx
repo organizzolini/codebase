@@ -39,9 +39,7 @@ export function GroupStrip(
             name: nameOf(catalog.groups, slug),
             value: slug,
           })),
-          (removed) => {
-            handleChange(levels.filter((slug) => slug !== removed));
-          },
+          handleChange,
         ),
         icon: Layers,
         menu: {

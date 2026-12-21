@@ -22,10 +22,11 @@ export default mergeConfig(
           "src/index.ts",
           "src/lib/**",
           "src/**/*.fixtures.ts",
+          "src/**/*.test.ts",
           "src/**/*.test.tsx",
           "src/**/*.types.ts",
         ],
-        include: ["src/**/*.tsx"],
+        include: ["src/components/querying/**/*.{ts,tsx}"],
       },
       environment: "jsdom",
       // Runs after the shared setup the base config lists.

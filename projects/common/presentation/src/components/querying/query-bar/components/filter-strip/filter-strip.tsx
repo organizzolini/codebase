@@ -1,35 +1,34 @@
 import { Filter } from "lucide-react";
+import { useRef as useReference, useState } from "react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { nameOf, setSlice, toSingle } from "../../query-bar.utilities";
+import { setSlice, toNodes } from "../../query-bar.utilities";
 
-import { RangeInputs } from "./components/range-inputs/range-inputs";
-import { addNode, mapAt } from "./filter-tree.utilities";
+import { FilterNode } from "./components/filter-node/filter-node";
+import {
+  EMPTY_ROOT,
+  FILTER_PREFIX,
+  GROUP_PREFIX,
+  RANGE_PREFIX,
+} from "./filter-strip.constants";
+import {
+  addNode,
+  isSameTree,
+  mapAt,
+  prune,
+  toNode,
+} from "./filter-tree.utilities";
 
-import type {
-  QueryFilterNode,
-  QueryBarStripProperties,
-  QueryCatalog,
-} from "../../query-bar.types";
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type {
-  QueryFacetModel,
-  QueryMenuModel,
-} from "../../../query-strip/query-strip.types";
+  QueryBarStripProperties,
+  QueryCatalog,
+  QueryCatalogOption,
+} from "../../query-bar.types";
+import type { FilterContext } from "./filter-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
-
-/** What `toFacet` reads of the strip, so a node's facet can edit the tree. */
-interface FacetContext {
-  add: (path: readonly number[], value: string) => void;
-  catalog: QueryCatalog;
-  edit: (
-    path: readonly number[],
-    replace: (found: QueryFilterNode) => QueryFilterNode | undefined,
-  ) => void;
-  menu: QueryMenuModel;
-}
 
 /** The strip's properties, and what loads a group's filters. */
 export interface FilterStripProperties extends QueryBarStripProperties {
@@ -38,12 +37,6 @@ export interface FilterStripProperties extends QueryBarStripProperties {
    */
   onLoadFilters?: ((group: string) => void) | undefined;
 }
-
-// 🔐 Private Constants
-
-const FILTER = "filter:";
-const GROUP = "group:";
-const RANGE = "range:";
 
 // 🧩 Component
 
@@ -55,39 +48,52 @@ export function FilterStrip(
 ): ReactNode {
   const { catalog, onChange, onLoadFilters, value } = properties;
 
-  // 🏗 Setup
+  // 🪝 Hooks
+  // The tree as edited, which may hold an empty group or an unbounded range
+  // the API would refuse; only its valid part is handed on.
   const root = value.filtering?.root;
-  const items = toAddItems(catalog);
+  const [draft, setDraft] = useState(root);
+  const [seen, setSeen] = useState(root);
+  const requested = useReference(new Set<string>());
+
+  // 🏗 Setup
+  if (root !== seen) {
+    setSeen(root);
+
+    if (!isSameTree(draft === undefined ? undefined : prune(draft), root)) {
+      setDraft(root);
+    }
+  }
 
   // 💪 Handlers
-  const setRoot = (next: QueryFilterNode | undefined): void => {
-    onChange(
-      setSlice(
-        value,
-        "filtering",
-        next === undefined ? undefined : { root: next },
-      ),
-    );
-  };
-  const context: FacetContext = {
-    add: (path, added) => {
-      const node = toNode(added);
+  const edit: FilterContext["edit"] = (path, replace) => {
+    const next = mapAt(draft ?? EMPTY_ROOT, path, replace);
+    const valid = next === undefined ? undefined : prune(next);
 
-      setRoot(
-        root === undefined
-          ? addNode(undefined, node)
-          : mapAt(root, path, (found) => addNode(found, node)),
+    setDraft(next);
+
+    if (!isSameTree(valid, root)) {
+      onChange(
+        setSlice(
+          value,
+          "filtering",
+          valid === undefined ? undefined : { root: valid },
+        ),
       );
-    },
+    }
+  };
+  const context: FilterContext = {
     catalog,
-    edit: (path, replace) => {
-      setRoot(root === undefined ? undefined : mapAt(root, path, replace));
-    },
+    edit,
     menu: {
-      items,
+      items: toAddItems(catalog),
       multiple: false,
+      // Once per group: asking again while the first answer is awaited helps no one.
       onExpand: (group) => {
-        onLoadFilters?.(group.slice(GROUP.length));
+        if (!requested.current.has(group)) {
+          requested.current.add(group);
+          onLoadFilters?.(group.slice(GROUP_PREFIX.length));
+        }
       },
       onValueChange: () => {},
       value: [],
@@ -99,13 +105,24 @@ export function FilterStrip(
     <QueryStrip
       model={{
         closeOnPick: true,
-        facets: root === undefined ? [] : [toFacet(root, [], context)],
+        extra:
+          draft === undefined ? null : (
+            <FilterNode
+              node={draft}
+              site={{ context, parentIsNot: false, path: [] }}
+            />
+          ),
+        facets: [],
         icon: Filter,
         menu: {
           ...context.menu,
-          onValueChange: toSingle((added) => {
-            context.add([], added);
-          }),
+          onValueChange: (values) => {
+            const added = toNode(values[0] ?? "");
+
+            if (added !== undefined) {
+              context.edit([], (found) => addNode(found, added));
+            }
+          },
         },
         title: "Filter",
       }}
@@ -117,158 +134,34 @@ export function FilterStrip(
 
 /** What the add menu offers: filters by group, ranges, and empty groups. */
 function toAddItems(catalog: QueryCatalog): QueryMenuNode[] {
+  const groups: QueryMenuNode[] = [];
+  const fields: QueryCatalogOption[] = [];
+
+  for (const group of catalog.groups) {
+    groups.push({
+      children:
+        group.filters === undefined
+          ? undefined
+          : toNodes(group.filters, `${FILTER_PREFIX}${group.slug}/`),
+      label: group.name,
+      lazy: group.filters === undefined,
+      links: group.links,
+      note: group.note,
+      value: `${GROUP_PREFIX}${group.slug}`,
+    });
+  }
+
+  for (const field of catalog.fields) {
+    if (field.numeric) {
+      fields.push(field);
+    }
+  }
+
   return [
-    {
-      children: catalog.groups.map((group) => ({
-        children: group.filters?.map((filter) => ({
-          label: filter.name,
-          links: filter.links,
-          note: filter.note,
-          value: `${FILTER}${group.slug}/${filter.slug}`,
-        })),
-        label: group.name,
-        lazy: group.filters === undefined,
-        links: group.links,
-        note: group.note,
-        value: `${GROUP}${group.slug}`,
-      })),
-      label: "Filter",
-      value: "filters",
-    },
-    {
-      children: catalog.fields
-        .filter((field) => field.numeric)
-        .map((field) => ({
-          label: field.name,
-          links: field.links,
-          note: field.note,
-          value: `${RANGE}${field.slug}`,
-        })),
-      label: "Range",
-      value: "ranges",
-    },
+    { children: groups, label: "Filter", value: "filters" },
+    { children: toNodes(fields, RANGE_PREFIX), label: "Range", value: "ranges" },
     { label: "AND group", value: "and" },
     { label: "OR group", value: "or" },
+    { label: "NOT group", value: "not" },
   ];
-}
-
-/** The node an add-menu value stands for. */
-function toNode(added: string): QueryFilterNode {
-  if (added.startsWith(FILTER)) {
-    return { filter: added.slice(FILTER.length) };
-  }
-
-  if (added.startsWith(RANGE)) {
-    return { range: { field: added.slice(RANGE.length) } };
-  }
-
-  return added === "and" ? { and: [] } : { or: [] };
-}
-
-/** A node's facet, with its children's nested beneath. */
-function toFacet(
-  node: QueryFilterNode,
-  path: readonly number[],
-  context: FacetContext,
-  parentIsNot = false,
-): QueryFacetModel {
-  const key = path.join("/") || "root";
-  const remove = {
-    key: "remove",
-    label: "×",
-    onPress: () => {
-      context.edit(path, () => undefined);
-    },
-    title: "Remove",
-  };
-  const negate = parentIsNot || path.length === 0
-    ? []
-    : [
-        {
-          key: "not",
-          label: "NOT",
-          onPress: () => {
-            context.edit(path, (found) => ({ not: found }));
-          },
-          title: "Negate",
-        },
-      ];
-
-  if ("not" in node) {
-    return {
-      children: [toFacet(node.not, [...path, 0], context, true)],
-      key,
-      label: "NOT",
-      onPress: () => {
-        context.edit(path, (found) => ("not" in found ? found.not : found));
-      },
-      segments: [remove],
-      title: "Unwrap NOT",
-    };
-  }
-
-  if ("filter" in node) {
-    const [group = "", slug = ""] = node.filter.split("/");
-    const name =
-      context.catalog.groups
-        .find((entry) => entry.slug === group)
-        ?.filters?.find((entry) => entry.slug === slug)?.name ?? node.filter;
-
-    return { key, label: name, segments: [...negate, remove] };
-  }
-
-  if ("range" in node) {
-    const { field } = node.range;
-    const name = nameOf(context.catalog.fields, field);
-
-    return {
-      content: (
-        <RangeInputs
-          bounds={node.range}
-          name={name}
-          onChange={(bounds) => {
-            context.edit(path, () => ({ range: { field, ...bounds } }));
-          }}
-        />
-      ),
-      key,
-      label: name,
-      segments: [...negate, remove],
-    };
-  }
-
-  const isAnd = "and" in node;
-
-  return {
-    children: (isAnd ? node.and : node.or).map((child, index) =>
-      toFacet(child, [...path, index], context),
-    ),
-    key,
-    label: isAnd ? "AND" : "OR",
-    onPress: () => {
-      context.edit(path, (found) => {
-        if ("and" in found) {
-          return { or: found.and };
-        }
-
-        return "or" in found ? { and: found.or } : found;
-      });
-    },
-    segments: [
-      {
-        key: "add",
-        label: "+",
-        menu: {
-          ...context.menu,
-          onValueChange: toSingle((added) => {
-            context.add(path, added);
-          }),
-        },
-        title: "Add to group",
-      },
-      ...negate,
-      remove,
-    ],
-    title: `Switch to ${isAnd ? "OR" : "AND"}`,
-  };
 }

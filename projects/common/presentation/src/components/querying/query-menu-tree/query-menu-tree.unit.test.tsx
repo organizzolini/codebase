@@ -24,9 +24,9 @@ describe(QueryMenuTree, () => {
       <QueryMenuTree
         className="tree"
         items={ITEMS}
-        multiple
         onValueChange={vi.fn<(value: string[]) => void>()}
         value={[]}
+        multiple
       />,
     );
 
@@ -37,9 +37,9 @@ describe(QueryMenuTree, () => {
     render(
       <QueryMenuTree
         items={ITEMS}
-        multiple
         onValueChange={vi.fn<(value: string[]) => void>()}
         value={[]}
+        multiple
       />,
     );
 
@@ -61,9 +61,9 @@ describe(QueryMenuTree, () => {
     render(
       <QueryMenuTree
         items={ITEMS}
-        multiple
         onValueChange={onValueChange}
         value={["prime"]}
+        multiple
       />,
     );
     fireEvent.click(screen.getByRole("treeitem", { name: "Prime" }));
@@ -92,9 +92,9 @@ describe(QueryMenuTree, () => {
     render(
       <QueryMenuTree
         items={ITEMS}
-        multiple
         onValueChange={vi.fn<(value: string[]) => void>()}
         value={["odd"]}
+        multiple
       />,
     );
 
@@ -107,10 +107,10 @@ describe(QueryMenuTree, () => {
     render(
       <QueryMenuTree
         items={ITEMS}
-        multiple
         onExpand={onExpand}
         onValueChange={vi.fn<(value: string[]) => void>()}
         value={[]}
+        multiple
       />,
     );
     fireEvent.click(screen.getByRole("treeitem", { name: "Later" }));
@@ -123,9 +123,9 @@ describe(QueryMenuTree, () => {
     render(
       <QueryMenuTree
         items={ITEMS}
-        multiple
         onValueChange={vi.fn<(value: string[]) => void>()}
         value={[]}
+        multiple
       />,
     );
     const search = screen.getByRole("textbox", { name: "Search" });
@@ -149,9 +149,9 @@ describe(QueryMenuTree, () => {
     render(
       <QueryMenuTree
         items={ITEMS}
-        multiple
         onValueChange={onValueChange}
         value={[]}
+        multiple
       />,
     );
     const row = screen.getByRole("treeitem", { name: "Prime" });
@@ -175,12 +175,15 @@ describe(QueryMenuTree, () => {
             value: "prime",
           },
         ]}
-        multiple
         onValueChange={onValueChange}
         value={[]}
+        multiple
       />,
     );
     fireEvent.click(screen.getByRole("link", { name: "A000040" }));
+    fireEvent.keyDown(screen.getByRole("link", { name: "A000040" }), {
+      key: "Enter",
+    });
 
     expect(onValueChange).not.toHaveBeenCalled();
   });

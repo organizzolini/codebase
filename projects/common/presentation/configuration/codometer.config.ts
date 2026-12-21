@@ -13,7 +13,13 @@ export default {
   // The vendored shadcn components, hooks, and utilities, which nobody here
   // authored. The root ignore file is anchored to the repository, so it matches
   // nothing when run from this package; restate the exclusion relative to it.
-  exclude: ["src/components/**", "src/hooks/**", "src/lib/**"],
+  exclude: [
+    "src/components/examples/**",
+    "src/components/reui/**",
+    "src/components/ui/**",
+    "src/hooks/**",
+    "src/lib/**",
+  ],
   inputs: [
     {
       analyses: ["size"],

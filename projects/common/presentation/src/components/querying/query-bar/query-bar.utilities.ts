@@ -1,17 +1,13 @@
-import type { QueryFacetModel } from "../query-strip/query-strip.types";
+import { DEFAULT_PAGE_SIZE } from "./query-bar.constants";
+
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
-import type { QueryCatalogOption, QueryState } from "./query-bar.types";
-
-// 🏷️ Types
-
-/** A slice of the query that is optional, which the bar may remove. */
-type SliceKey =
-  | "filtering"
-  | "grouping"
-  | "pagination"
-  | "selecting"
-  | "sorting"
-  | "viewing";
+import type { QueryFacetModel } from "../query-strip/query-strip.types";
+import type {
+  QueryCatalogOption,
+  QueryInputShape,
+  QuerySliceKey,
+  QueryState,
+} from "./query-bar.types";
 
 // 🌎 Public Functions
 
@@ -20,11 +16,17 @@ export function nameOf(
   options: readonly QueryCatalogOption[],
   slug: string,
 ): string {
-  return options.find((option) => option.slug === slug)?.name ?? slug;
+  for (const option of options) {
+    if (option.slug === slug) {
+      return option.name;
+    }
+  }
+
+  return slug;
 }
 
 /** The query with one optional slice set, or removed when undefined. */
-export function setSlice<K extends SliceKey>(
+export function setSlice<K extends QuerySliceKey>(
   value: QueryState,
   key: K,
   slice: QueryState[K],
@@ -32,7 +34,7 @@ export function setSlice<K extends SliceKey>(
   const next: QueryState = { ...value };
 
   if (slice === undefined) {
-    delete next[key];
+    Reflect.deleteProperty(next, key);
   } else {
     next[key] = slice;
   }
@@ -45,27 +47,66 @@ export function toNodes(
   options: readonly QueryCatalogOption[],
   prefix = "",
 ): QueryMenuNode[] {
-  return options.map((option) => ({
-    label: option.name,
-    links: option.links,
-    note: option.note,
-    value: `${prefix}${option.slug}`,
-  }));
+  const nodes: QueryMenuNode[] = [];
+
+  for (const option of options) {
+    nodes.push({
+      label: option.name,
+      links: option.links,
+      note: option.note,
+      value: `${prefix}${option.slug}`,
+    });
+  }
+
+  return nodes;
 }
 
-/** A button per pick that removes it when pressed. */
+/** A button per pick that removes it, handing the others to a handler. */
 export function toPickFacets(
   picks: readonly { name: string; value: string }[],
-  onRemove: (value: string) => void,
+  onChange: (values: string[]) => void,
 ): QueryFacetModel[] {
-  return picks.map((pick) => ({
-    key: pick.value,
-    label: pick.name,
-    onPress: () => {
-      onRemove(pick.value);
-    },
-    title: `Remove ${pick.name}`,
-  }));
+  const facets: QueryFacetModel[] = [];
+
+  for (const pick of picks) {
+    const others: string[] = [];
+
+    for (const other of picks) {
+      if (other.value !== pick.value) {
+        others.push(other.value);
+      }
+    }
+
+    facets.push({
+      key: pick.value,
+      label: pick.name,
+      onPress: () => {
+        onChange(others);
+      },
+      title: `Remove ${pick.name}`,
+    });
+  }
+
+  return facets;
+}
+
+/**
+ * The query as the API takes it: no layout or display, the page named, and
+ * the slices copied as plain mutable lists.
+ */
+export function toQueryInput(state: QueryState): QueryInputShape {
+  const { filtering, grouping, selecting, sorting, viewing } = state;
+
+  return {
+    ...(filtering === undefined ? {} : { filtering }),
+    ...(grouping === undefined ? {} : { grouping: { levels: [...grouping.levels] } }),
+    pagination: state.pagination ?? { page: 1, size: DEFAULT_PAGE_SIZE },
+    ...(selecting === undefined
+      ? {}
+      : { selecting: { fields: [...selecting.fields], tags: [...selecting.tags] } }),
+    ...(sorting === undefined ? {} : { sorting: { levels: [...sorting.levels] } }),
+    ...(viewing === undefined ? {} : { viewing }),
+  };
 }
 
 /** Hands a single-pick menu's one value to a handler. */

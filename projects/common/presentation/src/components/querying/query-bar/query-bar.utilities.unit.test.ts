@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
@@ -6,9 +6,34 @@ import {
   setSlice,
   toNodes,
   toPickFacets,
+  toQueryInput,
   toSingle,
 } from "./query-bar.utilities";
 
+import type { QueryInputShape } from "./query-bar.types";
+
+/** The interface's `QueryInput`, copied by shape: its optional slices, a required pagination. */
+interface InterfaceFilterNodeInput {
+  and?: InterfaceFilterNodeInput[] | null;
+  filter?: null | string;
+  not?: InterfaceFilterNodeInput | null;
+  or?: InterfaceFilterNodeInput[] | null;
+  range?: null | { end?: null | number; field: string; start?: null | number };
+}
+
+interface InterfaceQueryInput {
+  filtering?: null | { root: InterfaceFilterNodeInput };
+  grouping?: null | { levels: string[] };
+  pagination: { page: number; size: number };
+  path?: null | string[];
+  selecting?: null | { fields: string[]; tags: string[] };
+  sorting?: null | {
+    levels: { direction: "ASCENDING" | "DESCENDING"; slug: string }[];
+  };
+  viewing?: null | { view: string };
+}
+
+describe("query-bar utilities", () => {
 describe(nameOf, () => {
   it("names the option, else falls back to the slug", () => {
     const options = [{ name: "Table", slug: "table" }];
@@ -46,13 +71,19 @@ describe(toNodes, () => {
 
 describe(toPickFacets, () => {
   it("makes a button per pick that removes it", () => {
-    const onRemove = vi.fn<(value: string) => void>();
-    const [facet] = toPickFacets([{ name: "Digits", value: "digits" }], onRemove);
+    const onChange = vi.fn<(values: string[]) => void>();
+    const [facet] = toPickFacets(
+      [
+        { name: "Digits", value: "digits" },
+        { name: "Parity", value: "parity" },
+      ],
+      onChange,
+    );
 
     facet?.onPress?.();
 
     expect(facet?.title).toBe("Remove Digits");
-    expect(onRemove).toHaveBeenCalledExactlyOnceWith("digits");
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(["parity"]);
   });
 });
 
@@ -65,4 +96,30 @@ describe(toSingle, () => {
 
     expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
   });
+});
+
+describe(toQueryInput, () => {
+  it("drops the layout and display and keeps every other slice", () => {
+    expect(toQueryInput(FULL_QUERY)).toStrictEqual({
+      filtering: FULL_QUERY.filtering,
+      grouping: { levels: ["parity"] },
+      pagination: { page: 3, size: 25 },
+      selecting: { fields: ["digits"], tags: ["prime"] },
+      sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+      viewing: { view: "overview" },
+    });
+  });
+
+  it("names the first page of fifty when the query names none, and leaves absent slices out", () => {
+    expect(toQueryInput(EMPTY_QUERY)).toStrictEqual({
+      pagination: { page: 1, size: 50 },
+    });
+  });
+
+  it("is assignable to the interface's input, and holds no key it lacks", () => {
+    expectTypeOf<QueryInputShape>().toExtend<InterfaceQueryInput>();
+    expectTypeOf<keyof QueryInputShape>().toExtend<keyof InterfaceQueryInput>();
+    expectTypeOf(toQueryInput(FULL_QUERY)).toExtend<InterfaceQueryInput>();
+  });
+});
 });

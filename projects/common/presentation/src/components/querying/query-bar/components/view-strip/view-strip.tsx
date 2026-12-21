@@ -3,8 +3,8 @@ import { Eye } from "lucide-react";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { nameOf, setSlice, toNodes, toSingle } from "../../query-bar.utilities";
 
-import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
+import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component

@@ -24,7 +24,7 @@ export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
   const { className = "flex flex-wrap items-center gap-2", model } = properties;
-  const { closeOnPick = false, facets, icon: Icon, menu, title } = model;
+  const { closeOnPick = false, extra, facets, icon: Icon, menu, title } = model;
 
   // 🪝 Hooks
 
@@ -66,6 +66,7 @@ export function QueryStrip(
           facet={facet}
         />
       ))}
+      {extra}
     </div>
   );
 }

@@ -8,12 +8,16 @@ import type {
   QueryFacetModel,
   QueryFacetSegmentModel,
 } from "../../query-strip.types";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
 /** The facet to draw. */
 export interface QueryFacetProperties {
+  /**
+   * Facets drawn beneath this one, as a filter's children.
+   */
+  children?: ReactNode;
   facet: QueryFacetModel;
 }
 
@@ -25,7 +29,7 @@ export interface QueryFacetProperties {
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
 ): ReactNode {
-  const { facet } = properties;
+  const { children, facet } = properties;
 
   // 🪝 Hooks
 
@@ -34,7 +38,7 @@ export function QueryFacet(
   const name = facet.direction === "ASCENDING" ? "ascending" : "descending";
 
   // 💪 Handlers
-  const toButton = (segment: QueryFacetSegmentModel): ReactNode => {
+  const toButton = (segment: QueryFacetSegmentModel): ReactElement => {
     const trigger = (
       <Button
         aria-label={segment.title ?? segment.label}
@@ -54,10 +58,10 @@ export function QueryFacet(
     ) : (
       <QueryMenuPopover
         key={segment.key}
-        closeOnPick
         menu={segment.menu}
         title={segment.title ?? segment.label}
         trigger={trigger}
+        closeOnPick
       />
     );
   };
@@ -86,14 +90,9 @@ export function QueryFacet(
         {facet.segments?.map((segment) => toButton(segment))}
         {facet.content}
       </ButtonGroup>
-      {facet.children === undefined ? null : (
+      {children === undefined ? null : (
         <div className="border-border flex flex-wrap items-center gap-2 border-l pl-2">
-          {facet.children.map((child) => (
-            <QueryFacet
-              key={child.key}
-              facet={child}
-            />
-          ))}
+          {children}
         </div>
       )}
     </>
