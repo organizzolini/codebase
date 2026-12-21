@@ -141,6 +141,34 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
       expect(pageInfo).toStrictEqual({ page: 1, size: 100, total: 4 });
     });
 
+    it("orders a range group's headings by where they start, not as text", async () => {
+      const { headings } = await level({
+        grouping: { levels: ["number-tens"] },
+      });
+      const starts = headings.map(({ filter }) =>
+        Number(filter.replace("number-tens/", "").split("-")[0]),
+      );
+
+      expect(starts).toStrictEqual(starts.toSorted((a, b) => a - b));
+      expect(headings.map(({ filter }) => filter).slice(0, 3)).toStrictEqual([
+        "number-tens/1-9",
+        "number-tens/10-19",
+        "number-tens/20-29",
+      ]);
+    });
+
+    it("orders a value group's headings by value, not by count", async () => {
+      const { headings } = await level({
+        grouping: { levels: ["divisor-count-value"] },
+      });
+      const values = headings.map(({ filter }) =>
+        Number(filter.replace("divisor-count-value/", "")),
+      );
+
+      expect(values.slice(0, 4)).toStrictEqual([1, 2, 3, 4]);
+      expect(values).toStrictEqual(values.toSorted((a, b) => a - b));
+    });
+
     it("opens abundance/abundant grouped by divisor count", async () => {
       const { headings } = await level({
         grouping: { levels: ["abundance", "divisor-count-value"] },

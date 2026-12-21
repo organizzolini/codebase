@@ -20,5 +20,8 @@ export const BITMAP_TABLES: BitmapTables = {
 /** The sort slug that orders headings by their count. */
 export const COUNT_SORT = "count";
 
+/** The filter columns that order headings by value, or by start, when no count sort is asked. */
+export const HEADING_ORDER = ["value", "start"] as const;
+
 /** The sort slug that orders members by their own value. */
 export const VALUE_SORT = "value";

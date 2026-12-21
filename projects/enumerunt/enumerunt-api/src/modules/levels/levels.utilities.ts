@@ -7,7 +7,7 @@ import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
 
 import { VIEWS } from "../views/views.constants";
 
-import { COUNT_SORT, VALUE_SORT } from "./levels.constants";
+import { COUNT_SORT, HEADING_ORDER, VALUE_SORT } from "./levels.constants";
 
 import type { View } from "../views/views.types";
 import type {
@@ -129,6 +129,7 @@ export function toBitmapRequest(input: GraphQLData<QueryInput>): BitmapRequest {
         ? { filter: filterNodeOf(query.filtering.root) }
         : {}),
       levels: query.grouping?.levels ?? [],
+      order: HEADING_ORDER,
       sort: headings,
     },
     ...(present(query.selecting) ? { selecting: query.selecting } : {}),

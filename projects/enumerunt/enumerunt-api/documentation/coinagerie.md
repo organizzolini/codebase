@@ -14,7 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **filterable**:
 - **groupable**:
 - **ingest**:
-- **mersenne**:
+- **mersenne**: Of a prime of the form 2^p - 1, such as 3, 7 and 31, which the `mersenne-prime` tag marks.
 - **numerator**:
 - **oei**:
 - **partner**:

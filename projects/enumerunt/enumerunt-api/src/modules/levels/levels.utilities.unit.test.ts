@@ -126,6 +126,13 @@ describe("enumerunt-api query mapping", () => {
       expect(position.sort).toStrictEqual({});
     });
 
+    it("names the value and start columns that order headings, which a count sort overrides", () => {
+      const { query } = requestOf({});
+
+      expect(query.order).toStrictEqual(["value", "start"]);
+      expect(query.sort).toStrictEqual({});
+    });
+
     it("orders members by the first field named", () => {
       const { position, query } = requestOf({
         sorting: {
