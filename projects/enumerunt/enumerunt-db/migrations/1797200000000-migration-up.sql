@@ -4,7 +4,7 @@ set local statement_timeout = '5min';
 
 delete from metric_expressions;
 
-alter table metric_expressions add column "path" text not null;
+alter table metric_expressions add "path" text not null;
 
 drop index enumerunt.metric_expressions_natural_key;
 
