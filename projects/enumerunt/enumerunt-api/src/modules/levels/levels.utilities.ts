@@ -165,13 +165,22 @@ function referenceOf(text: string): FilterReference {
   return { group, slug };
 }
 
-/** The heading sort and the member sort a query's sorting asks for. */
+/** The heading sort and the member sort a query's sorting asks for. @throws RangeError for more than one count level or field level. */
 function sortsOf(levels: readonly { direction: string; slug: string }[]): {
   headings: BitmapSort;
   members: BitmapSort;
 } {
-  const count = levels.find(({ slug }) => slug === COUNT_SORT);
-  const field = levels.find(({ slug }) => slug !== COUNT_SORT);
+  const counts = levels.filter(({ slug }) => slug === COUNT_SORT);
+  const fields = levels.filter(({ slug }) => slug !== COUNT_SORT);
+
+  if (counts.length > 1 || fields.length > 1) {
+    throw new RangeError(
+      "A sorting takes at most one count level and one field level.",
+    );
+  }
+
+  const [count] = counts;
+  const [field] = fields;
 
   return {
     headings:

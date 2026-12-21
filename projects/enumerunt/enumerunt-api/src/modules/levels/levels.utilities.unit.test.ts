@@ -133,13 +133,40 @@ describe("enumerunt-api query mapping", () => {
       expect(query.sort).toStrictEqual({});
     });
 
-    it("orders members by the first field named", () => {
+    it.each([
+      [
+        "two count levels",
+        [
+          { direction: "ascending", slug: "count" },
+          { direction: "descending", slug: "count" },
+        ],
+      ],
+      [
+        "two field levels",
+        [
+          { direction: "descending", slug: "aliquot-sum" },
+          { direction: "ascending", slug: "divisor-sum" },
+        ],
+      ],
+    ] as const)(
+      "rejects a sorting with %s as BAD_USER_INPUT",
+      async (_what, levels) => {
+        await expect(
+          codeOf(async () =>
+            guarded(async () =>
+              settled(requestOf({ sorting: { levels: [...levels] } })),
+            ),
+          ),
+        ).resolves.toBe("BAD_USER_INPUT");
+      },
+    );
+
+    it("orders headings by count and members by a field, one level each", () => {
       const { position, query } = requestOf({
         sorting: {
           levels: [
             { direction: "ascending", slug: "count" },
             { direction: "descending", slug: "aliquot-sum" },
-            { direction: "ascending", slug: "divisor-sum" },
           ],
         },
       });

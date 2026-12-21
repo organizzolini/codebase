@@ -343,6 +343,24 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
 
       expect(error.extensions?.code).toBe("BAD_USER_INPUT");
     });
+
+    it("rejects a sorting with two count levels with BAD_USER_INPUT", async () => {
+      const error = await application.fail(LEVEL, {
+        query: {
+          grouping: { levels: ["primality"] },
+          pagination: PAGE,
+          sorting: {
+            levels: [
+              { direction: "ASCENDING", slug: "count" },
+              { direction: "DESCENDING", slug: "count" },
+            ],
+          },
+        },
+      });
+
+      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+      expect(error.message).toContain("at most one");
+    });
   });
 
   describe("numbers", () => {
