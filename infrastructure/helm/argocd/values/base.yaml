@@ -85,6 +85,7 @@ applications:
     path: projects/common/persistence/infrastructure/helm/postgres
     valueFiles:
       - values/base.yaml
+      - $values/projects/common/persistence/infrastructure/helm-values.yaml
 
   - name: cloudflared
     syncWave: 4
