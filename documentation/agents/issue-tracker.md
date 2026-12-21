@@ -91,7 +91,7 @@ spec issue                  the approved design         (Issue Type: Feature or 
   its title, or a scope the title does not name. Planning the commits as
   sub-issues is where that is cheapest to get right: a `feat` sub-issue under a
   `chore` parent is a retitle now, or a failed check later. See
-  [Release Significance](../../AGENTS.md#release-significance).
+  [Release Significance](../../.github/CONTRIBUTING.md#release-significance).
 - **The spec issue is the parent of every parent issue.** When a brainstorming
   session produced a spec, link each pull request issue to it with the same
   native sub-issue relationship, so the spec carries a progress bar over the
@@ -110,6 +110,36 @@ then let the branch correct it: add, close, or retitle sub-issues as the work
 resolves, so the issue list still describes the pull request by the time it
 opens. Do not stall planning trying to predict commits exactly, and do not
 force the implementation to match a plan the code has already disagreed with.
+
+### When a spec does split
+
+**A split spec is done when every parent issue under it is merged or open as a
+pull request — never when the first one is.** One parent issue is one pull
+request, and the whole set is the assignment. Write the dependency order down
+before the first test; that order, rather than the issue numbering, decides the
+shape of the run:
+
+- **Independent parents run in parallel**, each in its own worktree cut from
+  `main` ([using-git-worktrees](../../.agents/skills/using-git-worktrees/SKILL.md)),
+  dispatched with
+  [dispatching-parallel-agents](../../.agents/skills/dispatching-parallel-agents/SKILL.md).
+- **Dependent parents stack**, each branched off the one it needs and submitted
+  with [gh-stack](../../.agents/skills/gh-stack/SKILL.md), so every pull request
+  still reviews as its own diff. Typecheck the upper layers after rebasing a
+  lower one: a replay can be conflict-free and still leave them broken.
+  Dispatch the next link once the one beneath it has an open pull request, not
+  once it merges. A deployment-order split usually cannot stack: the lower pull
+  request must merge and deploy first, so say so and leave the upper one for
+  later.
+
+Each dispatched parent subagent is self-contained: its own worktree, branch,
+implementation, tests, review, validation, and pull request. The orchestrating
+session reads only the report each returns, which keeps it able to re-plan,
+answer a subagent's question, or reorder the stack. **An open pull request is a
+finished parent**, so do not idle on a review before starting the next, and **a
+blocked parent does not end the run**: build every one that is not blocked,
+then say plainly which were left and why. Close by reporting the set — one row
+per parent issue with its branch, its pull request, and its status.
 
 ```bash
 # Parent issue — one per pull request
