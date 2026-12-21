@@ -21,12 +21,8 @@ export function classify(
 
   return new Set<TagSlug>([
     ...primeTags(value, context),
-    ...abundanceTags(n, context, semiPerfect),
-    ...perfectionTags(n, context, semiPerfect),
-    ...identityTags(n, context),
-    ...quasiTags(n, context),
-    ...recordTags(value, context),
-    ...untouchabilityTags(value, context),
+    ...divisorSumTags(n, context, semiPerfect),
+    ...sequenceTags(value, context),
   ]);
 }
 
@@ -151,6 +147,20 @@ function criticalEpsilons(
   }
 
   return epsilons;
+}
+
+/** Tags read from the divisor sum sigma(n): abundance, perfection, identities and quasi-perfection. */
+function divisorSumTags(
+  n: bigint,
+  context: RangeContext,
+  semiPerfect: boolean,
+): TagSlug[] {
+  return [
+    ...abundanceTags(n, context, semiPerfect),
+    ...perfectionTags(n, context, semiPerfect),
+    ...identityTags(n, context),
+    ...quasiTags(n, context),
+  ];
 }
 
 /** Highly composite: d(n) strictly above every smaller d(m). */
@@ -338,6 +348,11 @@ function recordTags(value: number, context: RangeContext): TagSlug[] {
 /** The right side of Robin's inequality, e^gamma * n * ln ln n. */
 function robinBound(value: number): number {
   return Math.exp(EULER_GAMMA) * value * Math.log(Math.log(value));
+}
+
+/** Tags that test membership in a table the context built once: records and untouchability. */
+function sequenceTags(value: number, context: RangeContext): TagSlug[] {
+  return [...recordTags(value, context), ...untouchabilityTags(value, context)];
 }
 
 /** Fills the segment's rest and sigma: each m divided by its prime powers, sigma multiplied. */
