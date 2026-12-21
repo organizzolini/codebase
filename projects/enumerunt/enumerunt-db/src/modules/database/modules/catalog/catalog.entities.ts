@@ -19,6 +19,8 @@ import {
 import type { GraphEdgeRow } from "@codebase/persistence";
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * The shape every catalog table shares, so the interface lists, sorts and describes them alike: tags, groups, measures and metrics.
  *

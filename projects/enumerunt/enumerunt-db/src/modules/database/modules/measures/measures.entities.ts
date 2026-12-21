@@ -2,6 +2,8 @@ import { Check, Column, Entity, Index } from "typeorm";
 
 import { CatalogEntity } from "../catalog/catalog.entities";
 
+// 🧬 Entities
+
 /**
  * One row of the `measures` table: a total over a set of numbers.
  *

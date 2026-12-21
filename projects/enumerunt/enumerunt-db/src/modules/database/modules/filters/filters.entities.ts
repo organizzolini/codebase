@@ -6,6 +6,8 @@ import { Group, Tag } from "../catalog/catalog.entities";
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * One row of `filters`: one value of a group, and the numbers it selects.
  *

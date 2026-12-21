@@ -18,6 +18,8 @@ import {
 
 import type { Relation } from "typeorm";
 
+// 🧬 Entities
+
 /**
  * One row of `numbers`: a whole number and one column per field, all computed by `enumerunt-core`.
  *
