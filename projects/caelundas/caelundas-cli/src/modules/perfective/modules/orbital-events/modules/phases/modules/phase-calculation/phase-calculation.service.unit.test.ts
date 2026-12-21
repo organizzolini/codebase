@@ -113,6 +113,7 @@ describe(PhaseCalculationService, () => {
     expect(crossing(359.99, 0.01)).toStrictEqual(["eastward"]);
     expect(crossing(359.99, 0)).toStrictEqual(["eastward"]);
     expect(crossing(0, 0.01)).toStrictEqual([]);
+    expect(crossing(0, 359.99)).toStrictEqual([]);
     expect(crossing(180.01, 179.99)).toStrictEqual([]);
     expect(crossing(179.99, 180.01)).toStrictEqual([]);
     expect(crossing(5, 4)).toStrictEqual([]);

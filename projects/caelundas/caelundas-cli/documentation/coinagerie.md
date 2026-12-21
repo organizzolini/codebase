@@ -216,7 +216,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sun**: The Sun body, the subject of solar events, and the reference body for twilight, sunrise, sunset, and eclipse geometry.
 - **sunrise**: Daily-cycle event where the Sun's upper limb crosses the horizon at minus 0.8333 degrees, computed by the daily-cycles module.
 - **sunset**: Daily-cycle event where the Sun's upper limb dips below the horizon, the counterpart of sunrise in the daily-cycles module.
-- **superior**: Conjunction of Mercury or Venus passing behind the Sun, as the planet crosses from west of the Sun to east.
+- **superior**: Conjunction of Mercury or Venus passing behind the Sun, west to east; also a planet orbiting outside the Earth, as Mars is.
 - **swiss**: Short for Swiss Ephemeris, the sweph library and its data files that compute every body position locally without network calls.
 - **synodic**: Adjective for the cycle of a planet's conjunctions with the Sun, which the phase model uses for Mercury, Venus, and Mars stages.
 - **taurus**: The second zodiac sign, spanning 30 to 60 degrees of longitude, mapped to the Earth element and its symbol.

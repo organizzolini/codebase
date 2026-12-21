@@ -378,8 +378,9 @@ east of the Sun to west, between it and the Earth) and `Superior Conjunction`
 (west to east, behind it), and Mars's `Solar Conjunction` (east to west, behind
 it). These are synodic events of their own, as Mars's `Opposition` is, beside
 the Sun's conjunction aspects. Mars is brightest near opposition, so it has no
-`Brightest` phase. A focal body is typed as `Sun Focal`, so no event carries one
-name twice.
+`Brightest` phase.
+
+A focal body is typed as `Sun Focal`, so no event carries one name twice.
 
 Each node also has an optional `note`, a sentence saying what it means, and
 an `icon`, the slug of a lucide icon, both from `calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts`,
