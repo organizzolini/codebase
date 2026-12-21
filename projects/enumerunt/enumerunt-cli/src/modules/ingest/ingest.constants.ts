@@ -11,12 +11,7 @@ export const DEFAULT_MAX = 10_000;
 /** The largest value a roaringbitmap holds: it stores 32-bit integers. */
 export const BITMAP_LIMIT = 2_147_483_647;
 
-/**
- * The largest `--max`. The untouchable sieve is quadratic or worse, so
- * `createRangeContext` took 2.1 s at 10,000, 21.5 s at 30,000 and 103 s at
- * 50,000 (100,000 ran much longer), the most that fits the Job in about two
- * minutes. Far below `BITMAP_LIMIT`.
- */
+/** The largest `--max`; its README gives the timings. */
 export const MAX_NUMBER = 50_000;
 
 /** Rows per insert statement, which bounds its parameters. */

@@ -206,10 +206,7 @@ export function fateOf(
     : follow(n, kind, caps);
 }
 
-/**
- * The filters of one group: one per tag beneath a tag group's root (the root
- * itself when it has none), or one per non-empty bucket of a value or range group.
- */
+/** One filter per tag beneath a group's root, or per non-empty bucket. */
 export function filterRowsOf(options: {
   readonly group: GroupSpec;
   readonly groupId: string;
