@@ -1,3 +1,9 @@
+## 0.0.53 (2026-12-21)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add synodic conjunctions and align planetary synodic phase names ([#3434](https://github.com/organizzolini/codebase/pull/3434), [#3395](https://github.com/organizzolini/codebase/issues/3395))
+
 ## 0.0.52 (2026-12-21)
 
 ### 🚀 Features

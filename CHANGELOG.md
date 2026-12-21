@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.8.0](https://github.com/organizzolini/codebase/compare/v7.7.2...v7.8.0) (2026-12-21)
+
+### ✨ Features
+
+* **caelundas:** ✨ add synodic conjunctions and align planetary synodic phase names ([#3434](https://github.com/organizzolini/codebase/issues/3434)) ([e86f6b5](https://github.com/organizzolini/codebase/commit/e86f6b50ca4e36c41a5cb6d1594c9ccfb862f269)), closes [#3395](https://github.com/organizzolini/codebase/issues/3395) [#3393](https://github.com/organizzolini/codebase/issues/3393)
+* **inference,sempientor:** ✨ limit reasoning tokens so definition requests stop timing out ([#3435](https://github.com/organizzolini/codebase/issues/3435)) ([745dcd0](https://github.com/organizzolini/codebase/commit/745dcd027b0ddd70bcffea81c1e1eec9f956ba60)), closes [#3325](https://github.com/organizzolini/codebase/issues/3325) [#3424](https://github.com/organizzolini/codebase/issues/3424) [#3278](https://github.com/organizzolini/codebase/issues/3278)
+
 ## [7.7.2](https://github.com/organizzolini/codebase/compare/v7.7.1...v7.7.2) (2026-12-21)
 
 ### 📝 Documentation
