@@ -22,7 +22,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **beltane**:
 - **beneath**:
 - **camera**: Outer SVG transform group (`data-skyfield-camera`) that translates and scales the full-dome skyfield view in `SkyfieldSvgService`.
-- **cancer**:
 - **chiron**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
@@ -67,7 +66,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **kite**:
 - **lack**:
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
-- **leo**:
 - **lilith**:
 - **longitude**: The observer's east-west position in degrees, which with sidereal time sets the sky's rotation.
 - **luminary**:

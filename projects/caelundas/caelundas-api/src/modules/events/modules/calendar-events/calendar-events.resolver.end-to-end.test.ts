@@ -310,30 +310,30 @@ describe(
           read({
             filtering: [
               MARCH_RULE,
-              { operator: "HAS_ANY_OF", values: ["body_planet_mars"] },
+              { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
             ],
             selection: [{ metric: "events" }],
           }),
           read({
             filtering: [
               MARCH_RULE,
-              { operator: "HAS_ANY_OF", values: ["orbit_inner"] },
+              { operator: "IS_ANY_OF", values: ["orbit_inner"] },
             ],
             selection: [{ metric: "events" }],
           }),
           read({
-            filtering: [{ operator: "HAS_ANY_OF", values: ["month_2026_03"] }],
+            filtering: [{ operator: "IS_ANY_OF", values: ["month_2026_03"] }],
             selection: [{ metric: "events" }],
           }),
           read({
             filtering: [
-              { operator: "HAS_ANY_OF", values: ["end_day_2026_04_02"] },
+              { operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] },
             ],
             selection: [{ metric: "events" }],
           }),
           read({
             filtering: [
-              { operator: "HAS_ANY_OF", values: ["during_month_2026_04"] },
+              { operator: "IS_ANY_OF", values: ["during_month_2026_04"] },
             ],
             selection: [{ metric: "events" }],
           }),
@@ -342,7 +342,7 @@ describe(
               MARCH_RULE,
               {
                 negated: true,
-                operator: "HAS_ANY_OF",
+                operator: "IS_ANY_OF",
                 values: ["body_planet"],
               },
             ],
@@ -381,6 +381,49 @@ describe(
       ]);
     });
 
+    it("reads one is_any_of rule as a flat union and two rules as an intersection", async () => {
+      expect.hasAssertions();
+
+      const [union, intersection] = await Promise.all([
+        read({
+          filtering: [
+            {
+              operator: "IS_ANY_OF",
+              values: ["sign_transit", "sign_zodiac_aries"],
+            },
+          ],
+          selection: [{ metric: "events" }],
+        }),
+        read({
+          filtering: [
+            { operator: "IS_ANY_OF", values: ["sign_transit"] },
+            { operator: "IS_ANY_OF", values: ["sign_zodiac_aries"] },
+          ],
+          selection: [{ metric: "events" }],
+        }),
+      ]);
+
+      expect(union.eventPage?.nodes.map((event) => event.name)).toStrictEqual([
+        "Mars Retrograde",
+        "Sun Enters Aries",
+        "Equinox Watch",
+      ]);
+      expect(
+        intersection.eventPage?.nodes.map((event) => event.name),
+      ).toStrictEqual(["Sun Enters Aries"]);
+    });
+
+    it("rejects the removed HAS_ANY_OF operator as an invalid enum value", async () => {
+      expect.hasAssertions();
+
+      const body = await application.query(CALENDAR_EVENTS_QUERY, {
+        filtering: [{ operator: "HAS_ANY_OF", values: ["body_planet_mars"] }],
+        selection: [{ metric: "events" }],
+      });
+
+      expect(body.errors?.[0]?.message).toContain("HAS_ANY_OF");
+    });
+
     it("answers three aliased calendarEvents fields in one HTTP request identically to separate requests", async () => {
       expect.hasAssertions();
 
@@ -397,7 +440,7 @@ describe(
           selection: [{ metric: "events" }]
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c2: calendarEvents(
-          filtering: [{ operator: HAS_ANY_OF, values: ["body_planet_venus"] }]
+          filtering: [{ operator: IS_ANY_OF, values: ["body_planet_venus"] }]
           selection: [{ metric: "events" }]
         ) { ${CALENDAR_EVENTS_FIELDS} }
       }`,
@@ -417,9 +460,7 @@ describe(
           selection: [{ metric: "events" }],
         }),
         read({
-          filtering: [
-            { operator: "HAS_ANY_OF", values: ["body_planet_venus"] },
-          ],
+          filtering: [{ operator: "IS_ANY_OF", values: ["body_planet_venus"] }],
           selection: [{ metric: "events" }],
         }),
       ]);
@@ -470,7 +511,7 @@ describe(
       const [badFilter, badGroupSecond, badSort, badSelect, withCounts] =
         await Promise.all([
           application.query(CALENDAR_EVENTS_QUERY, {
-            filtering: [{ operator: "HAS_ANY_OF", values: [blockedTag.slug] }],
+            filtering: [{ operator: "IS_ANY_OF", values: [blockedTag.slug] }],
           }),
           application.query(CALENDAR_EVENTS_QUERY, {
             grouping: [["body_planet"], [blockedTag.slug]],
@@ -514,7 +555,7 @@ describe(
       expect.hasAssertions();
 
       const answer = await read({
-        filtering: [{ operator: "HAS_ANY_OF", values: ["end_day_2026_04_02"] }],
+        filtering: [{ operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] }],
         grouping: [["during_day"]],
         selection: [{ metric: "duration" }, { metric: "total-time-percent" }],
         sorting: [
@@ -597,14 +638,14 @@ describe(
             read({
               filtering: [
                 dateRule,
-                { operator: "HAS_ANY_OF", values: ["body_planet_mars"] },
+                { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
               ],
               selection: [{ metric: "events" }],
             }),
             read({
               filtering: [
                 dateRule,
-                { operator: "HAS_ANY_OF", values: ["body_planet_venus"] },
+                { operator: "IS_ANY_OF", values: ["body_planet_venus"] },
               ],
               selection: [{ metric: "events" }],
             }),
@@ -621,7 +662,7 @@ describe(
                 dateRule,
                 {
                   negated: true,
-                  operator: "HAS_ANY_OF",
+                  operator: "IS_ANY_OF",
                   values: ["body_planet_mars", "body_planet_venus"],
                 },
               ],

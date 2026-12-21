@@ -435,7 +435,7 @@ describe(CalendarEventsReadService, () => {
     const duringAnswer = await service.read({
       filtering: [
         {
-          operator: FilterOperator.HAS_ANY_OF,
+          operator: FilterOperator.IS_ANY_OF,
           values: ["end_day_2026_04_02"],
         },
       ],

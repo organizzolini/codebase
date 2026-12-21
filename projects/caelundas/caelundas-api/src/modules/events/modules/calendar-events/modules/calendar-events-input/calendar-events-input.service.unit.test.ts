@@ -150,7 +150,7 @@ describe(CalendarEventsInputService, () => {
           [
             {
               combinator: EventFilterCombinator.AND,
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
             },
           ],
           index,
@@ -179,12 +179,12 @@ describe(CalendarEventsInputService, () => {
             combinator: EventFilterCombinator.OR,
             items: [
               {
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
               {
                 negated: true,
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_venus"],
               },
             ],
@@ -194,7 +194,7 @@ describe(CalendarEventsInputService, () => {
             combinator: EventFilterCombinator.AND,
             items: [
               {
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
             ],
@@ -202,7 +202,7 @@ describe(CalendarEventsInputService, () => {
           },
           {
             combinator: EventFilterCombinator.OR,
-            items: [{ operator: FilterOperator.HAS_ANY_OF }],
+            items: [{ operator: FilterOperator.IS_ANY_OF }],
           },
           {
             combinator: EventFilterCombinator.AND,
@@ -219,13 +219,13 @@ describe(CalendarEventsInputService, () => {
             groups: [],
             rules: [
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
                 values: ["body_planet_mars"],
               },
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 path: [],
                 values: ["body_planet_venus"],
               },
@@ -236,7 +236,7 @@ describe(CalendarEventsInputService, () => {
             groups: [],
             rules: [
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
                 values: ["body_planet_mars"],
@@ -248,7 +248,7 @@ describe(CalendarEventsInputService, () => {
             groups: [],
             rules: [
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 path: [],
                 values: [],
               },
@@ -278,7 +278,7 @@ describe(CalendarEventsInputService, () => {
           },
           {
             field: "during_month",
-            operator: FilterOperator.HAS_ANY_OF,
+            operator: FilterOperator.IS_ANY_OF,
             values: ["during_month_2026_03"],
           },
           {
@@ -310,7 +310,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "tag:body",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
             ],
@@ -325,7 +325,7 @@ describe(CalendarEventsInputService, () => {
           {
             filtering: [
               {
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["tag:body_planet_mars"],
               },
             ],
@@ -357,7 +357,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "unknown_field",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
             ],
@@ -373,7 +373,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "blocked",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
             ],
@@ -389,7 +389,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "blocked",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: [],
               },
             ],
@@ -405,7 +405,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "structural",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["structural_allowed", "body_planet_mars"],
               },
             ],
@@ -421,7 +421,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "structural",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["structural_blocked"],
               },
             ],
@@ -436,7 +436,7 @@ describe(CalendarEventsInputService, () => {
           filtering: [
             {
               field: "structural",
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
               values: ["structural_allowed"],
             },
           ],
@@ -477,7 +477,7 @@ describe(CalendarEventsInputService, () => {
         {
           filtering: [
             {
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
               values: ["end_day_2026_04_02"],
             },
           ],
@@ -493,7 +493,7 @@ describe(CalendarEventsInputService, () => {
         {
           filtering: [
             {
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
               values: ["during_month_2026_03"],
             },
           ],

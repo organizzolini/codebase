@@ -173,7 +173,6 @@ export class TagsService {
   ): void {
     const rank = String(node.rank).padStart(RANK_WIDTH, "0");
     const path: TagPath = {
-      branchId: parent === null ? null : (parent.branchId ?? node.id),
       depth: parent === null ? 0 : parent.depth + 1,
       ids: parent === null ? [node.id] : [...parent.ids, node.id],
       name: node.name,

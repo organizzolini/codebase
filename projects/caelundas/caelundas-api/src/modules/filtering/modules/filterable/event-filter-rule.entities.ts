@@ -14,8 +14,6 @@ export const FilterOperator = {
   EQ: "eq",
   GT: "gt",
   GTE: "gte",
-  HAS_ALL_OF: "has_all_of",
-  HAS_ANY_OF: "has_any_of",
   IS_ANY_OF: "is_any_of",
   IS_NONE_OF: "is_none_of",
   LT: "lt",

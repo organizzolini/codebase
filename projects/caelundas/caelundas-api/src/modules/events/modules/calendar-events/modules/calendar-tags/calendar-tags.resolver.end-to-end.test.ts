@@ -244,10 +244,10 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
 
     const [marsTags, marchTags] = await Promise.all([
       readTags({
-        filtering: [{ operator: "HAS_ANY_OF", values: ["body_planet_mars"] }],
+        filtering: [{ operator: "IS_ANY_OF", values: ["body_planet_mars"] }],
       }),
       readTags({
-        filtering: [{ operator: "HAS_ANY_OF", values: ["month_2026_03"] }],
+        filtering: [{ operator: "IS_ANY_OF", values: ["month_2026_03"] }],
       }),
     ]);
 
@@ -294,27 +294,27 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
       invalidPage,
     ] = await Promise.all([
       application.query(TAGS_QUERY, {
-        filtering: [{ operator: "HAS_ANY_OF", values: [blockedTag.slug] }],
+        filtering: [{ operator: "IS_ANY_OF", values: [blockedTag.slug] }],
       }),
       application.query(TAGS_QUERY, {
         filtering: [
           {
             field: "tag:body",
-            operator: "HAS_ANY_OF",
+            operator: "IS_ANY_OF",
             values: ["body_planet_mars"],
           },
         ],
       }),
       application.query(TAGS_QUERY, {
         filtering: [
-          { operator: "HAS_ANY_OF", values: ["tag:body_planet_mars"] },
+          { operator: "IS_ANY_OF", values: ["tag:body_planet_mars"] },
         ],
       }),
       application.query(TAGS_QUERY, {
         filtering: [
           {
             field: "unknown_field",
-            operator: "HAS_ANY_OF",
+            operator: "IS_ANY_OF",
             values: ["body_planet_mars"],
           },
         ],

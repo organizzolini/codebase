@@ -61,7 +61,6 @@ describe(TagsService, () => {
       "Zodiac / Aries",
     ]);
     expect(index.primary.get("deep")).toMatchObject({
-      branchId: "mid",
       depth: 2,
       path: "Root / Mid / Deep",
       rankPath: "00004:Root / 00000:Mid / 00000:Deep",

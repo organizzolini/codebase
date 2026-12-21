@@ -402,7 +402,7 @@ describe(EventsService, () => {
           rules: [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03"],
             },
@@ -418,7 +418,7 @@ describe(EventsService, () => {
           rules: [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["end_month_2026_03"],
             },
@@ -434,7 +434,7 @@ describe(EventsService, () => {
           rules: [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["during_month_2026_03"],
             },

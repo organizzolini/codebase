@@ -180,22 +180,13 @@ describe(FilteringService, () => {
     });
 
     describe("tags", () => {
-      it("matches any, all or none of the picked tags", async () => {
+      it("matches any or none of the picked tags", async () => {
         expect.hasAssertions();
 
         const marsEvent = event({}, MARS);
 
         await expect(
           passes(rule(TAG_PATH, "is_any_of", [MARS_KEY, ROOT_KEY]), marsEvent),
-        ).resolves.toBe(true);
-        await expect(
-          passes(rule(TAG_PATH, "has_all_of", [MARS_KEY, ROOT_KEY]), marsEvent),
-        ).resolves.toBe(false);
-        await expect(
-          passes(
-            rule(TAG_PATH, "has_all_of", [MARS_KEY, ROOT_KEY]),
-            event({}, MARS, ROOT),
-          ),
         ).resolves.toBe(true);
         await expect(
           passes(rule(TAG_PATH, "is_none_of", [MARS_KEY]), marsEvent),
@@ -205,29 +196,23 @@ describe(FilteringService, () => {
         ).resolves.toBe(true);
       });
 
-      it("matches an event carrying only one of the picks with has_any_of", async () => {
+      it("matches an event carrying only one of the picks with is_any_of", async () => {
         expect.hasAssertions();
 
         await expect(
           passes(
-            rule(TAG_PATH, "has_any_of", [MARS_KEY, ROOT_KEY]),
+            rule(TAG_PATH, "is_any_of", [MARS_KEY, ROOT_KEY]),
             event({}, MARS),
           ),
         ).resolves.toBe(true);
         await expect(
-          passes(rule(TAG_PATH, "has_any_of", [MARS_KEY]), event()),
+          passes(rule(TAG_PATH, "is_any_of", [MARS_KEY]), event()),
         ).resolves.toBe(false);
       });
 
       it("keeps an unknown key or raw uuid out of the match", async () => {
         expect.hasAssertions();
 
-        await expect(
-          passes(
-            rule(TAG_PATH, "has_all_of", [MARS_KEY, "sign_zodiac_nowhere"]),
-            event({}, MARS),
-          ),
-        ).resolves.toBe(false);
         await expect(
           passes(
             rule(TAG_PATH, "is_any_of", ["sign_zodiac_nowhere"]),
@@ -237,17 +222,6 @@ describe(FilteringService, () => {
         await expect(
           passes(rule(TAG_PATH, "is_any_of", [MARS]), event({}, MARS)),
         ).resolves.toBe(false);
-      });
-
-      it("deduplicates repeated tag keys in a has_all_of rule", async () => {
-        expect.hasAssertions();
-
-        await expect(
-          passes(
-            rule(TAG_PATH, "has_all_of", [MARS_KEY, MARS_KEY]),
-            event({}, MARS),
-          ),
-        ).resolves.toBe(true);
       });
 
       it("flips a negated rule", async () => {
@@ -410,19 +384,19 @@ describe(FilteringService, () => {
         });
         const startRule: EventFilterRule = {
           negated: false,
-          operator: "has_any_of",
+          operator: "is_any_of",
           path: [],
           values: ["month_2026_03"],
         };
         const endRule: EventFilterRule = {
           negated: false,
-          operator: "has_any_of",
+          operator: "is_any_of",
           path: [],
           values: ["end_month_2026_03"],
         };
         const duringRule: EventFilterRule = {
           negated: false,
-          operator: "has_any_of",
+          operator: "is_any_of",
           path: [],
           values: ["during_month_2026_03"],
         };
@@ -451,7 +425,7 @@ describe(FilteringService, () => {
           passes(
             {
               negated: true,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03", "month_2026_04"],
             },
@@ -462,7 +436,7 @@ describe(FilteringService, () => {
           passes(
             {
               negated: true,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03", "month_2026_04"],
             },
@@ -473,24 +447,13 @@ describe(FilteringService, () => {
           passes(
             {
               negated: true,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month"],
             },
             marchMars,
           ),
         ).resolves.toBe(false);
-        await expect(
-          passes(
-            {
-              negated: false,
-              operator: "has_all_of",
-              path: [],
-              values: ["month_2026_03", MARS_KEY],
-            },
-            marchMars,
-          ),
-        ).resolves.toBe(true);
         await expect(
           passes(
             {
@@ -583,7 +546,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03"],
             },
@@ -595,7 +558,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["during_month_2026_03"],
             },
@@ -615,7 +578,7 @@ describe(FilteringService, () => {
             rule("date", "between", ["2026-03-02", "2026-03-09"]),
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_04"],
             },
@@ -627,7 +590,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03"],
             },
@@ -639,7 +602,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["end_month_2026_03", "during_month_2026_04"],
             },
@@ -650,20 +613,8 @@ describe(FilteringService, () => {
         service.readBoundingDateRange(
           group("and", [
             {
-              negated: false,
-              operator: "has_all_of",
-              path: [],
-              values: ["month_2026_03", MARS_KEY],
-            },
-          ]),
-        ),
-      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(
-        service.readBoundingDateRange(
-          group("and", [
-            {
               negated: true,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03"],
             },
@@ -675,7 +626,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03", MARS_KEY],
             },
@@ -700,7 +651,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["during_month_2026_03"],
             },
@@ -712,19 +663,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_all_of",
-              path: [],
-              values: ["during_month_2026_03", MARS_KEY],
-            },
-          ]),
-        ),
-      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(
-        service.readOverlapDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["month_2026_03"],
             },
@@ -736,7 +675,7 @@ describe(FilteringService, () => {
           group("and", [
             {
               negated: false,
-              operator: "has_any_of",
+              operator: "is_any_of",
               path: [],
               values: ["end_month_2026_03", "during_month_2026_04"],
             },
@@ -860,7 +799,7 @@ describe(FilteringService, () => {
           combinator: EventFilterCombinator.AND,
           rules: [
             {
-              filterOperator: FilterOperator.HAS_ANY_OF,
+              filterOperator: FilterOperator.IS_ANY_OF,
               path: [],
               values: ["month_2026_03"],
             },

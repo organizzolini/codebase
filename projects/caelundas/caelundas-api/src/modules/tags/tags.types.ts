@@ -64,8 +64,6 @@ export interface TagNode {
 
 /** One path from a root down to a tag. */
 export interface TagPath {
-  /** The root's child the path runs through; none for the root. */
-  branchId: null | string;
   depth: number;
   /** Each tag id from the root down to this tag. */
   ids: readonly string[];

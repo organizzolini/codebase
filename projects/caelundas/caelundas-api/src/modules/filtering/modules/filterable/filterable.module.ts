@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { NaturalOrderModule } from "../../../tags/modules/natural-order/natural-order.module";
 import { TagsModule } from "../../../tags/tags.module";
 
 import { FilterableService } from "./filterable.service";
@@ -11,7 +10,7 @@ import { FilterableService } from "./filterable.service";
 @Module({
   controllers: [],
   exports: [FilterableService],
-  imports: [NaturalOrderModule, TagsModule],
+  imports: [TagsModule],
   providers: [FilterableService],
 })
 export class FilterableModule {}

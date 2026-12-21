@@ -56,8 +56,6 @@ export const TIME_PERIOD_IDS = [
 
 /** Operators a tag field offers; a tag also matches its descendants. */
 export const TAG_OPERATORS = {
-  hasAllOf: "has_all_of",
-  hasAnyOf: "has_any_of",
   isAnyOf: "is_any_of",
   isNoneOf: "is_none_of",
 } as const;

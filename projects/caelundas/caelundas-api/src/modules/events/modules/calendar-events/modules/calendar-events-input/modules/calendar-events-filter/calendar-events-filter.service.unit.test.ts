@@ -66,7 +66,7 @@ describe(CalendarEventsFilterService, () => {
         [
           {
             field: "struct",
-            operator: FilterOperator.HAS_ANY_OF,
+            operator: FilterOperator.IS_ANY_OF,
             values: ["unknown_child"],
           },
         ],
@@ -99,7 +99,7 @@ describe(CalendarEventsFilterService, () => {
           items: [
             {
               field: "struct",
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
               values: ["struct_allowed"],
             },
           ],

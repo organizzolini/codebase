@@ -288,12 +288,7 @@ export class EventFilterTimeKeysService {
       return null;
     }
 
-    if (operator === TAG_OPERATORS.hasAllOf) {
-      return (event) => tests.every((test) => test(event));
-    }
-
-    return operator === TAG_OPERATORS.isAnyOf ||
-      operator === TAG_OPERATORS.hasAnyOf
+    return operator === TAG_OPERATORS.isAnyOf
       ? (event) => tests.some((test) => test(event))
       : (event) => !tests.some((test) => test(event));
   }
@@ -346,24 +341,7 @@ export class EventFilterTimeKeysService {
       return null;
     }
 
-    if (rule.operator === TAG_OPERATORS.hasAllOf) {
-      for (const value of texts) {
-        const parsed = this.parseTimeKey(value);
-
-        if (
-          parsed !== null &&
-          "range" in parsed &&
-          (!duringOnly || parsed.edge === "during")
-        ) {
-          return parsed.range;
-        }
-      }
-
-      return null;
-    }
-
-    return rule.operator === TAG_OPERATORS.hasAnyOf ||
-      rule.operator === TAG_OPERATORS.isAnyOf
+    return rule.operator === TAG_OPERATORS.isAnyOf
       ? this.readAnyOfDateRange(texts, duringOnly)
       : null;
   }

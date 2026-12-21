@@ -209,7 +209,7 @@ describe(GroupingService, () => {
           new EventFilterTimeKeysService(values),
           values,
         ),
-        new FilterableService(naturalOrder, tags),
+        new FilterableService(tags),
         new EventFilterNumbersService(values),
         values,
       );
@@ -247,7 +247,7 @@ describe(GroupingService, () => {
             rules: [
               {
                 negated: false,
-                operator: "has_any_of",
+                operator: "is_any_of",
                 path: [],
                 values: [node.key ?? ""],
               },
@@ -568,7 +568,7 @@ describe(GroupingService, () => {
       ]);
     });
 
-    it("puts unmatched events for single-entry, multi-entry, and time-key levels into Other and matches them with negated has_any_of", async () => {
+    it("puts unmatched events for single-entry, multi-entry, and time-key levels into Other and matches them with negated is_any_of", async () => {
       expect.hasAssertions();
 
       const bodyId = "0199b1a0-0000-7000-8000-000000000010";
@@ -612,7 +612,7 @@ describe(GroupingService, () => {
           new EventFilterTimeKeysService(values),
           values,
         ),
-        new FilterableService(naturalOrder, tags),
+        new FilterableService(tags),
         new EventFilterNumbersService(values),
         values,
       );
@@ -652,7 +652,7 @@ describe(GroupingService, () => {
             rules: [
               {
                 negated: true,
-                operator: "has_any_of",
+                operator: "is_any_of",
                 path,
                 values: ruleValues,
               },

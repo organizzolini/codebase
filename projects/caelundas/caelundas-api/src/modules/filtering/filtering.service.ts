@@ -153,12 +153,7 @@ export class FilteringService {
       );
     }
 
-    if (operator === TAG_OPERATORS.hasAllOf) {
-      return (event) => tests.every((test) => test(event));
-    }
-
-    return operator === TAG_OPERATORS.isAnyOf ||
-      operator === TAG_OPERATORS.hasAnyOf
+    return operator === TAG_OPERATORS.isAnyOf
       ? (event) => tests.some((test) => test(event))
       : (event) => !tests.some((test) => test(event));
   }
