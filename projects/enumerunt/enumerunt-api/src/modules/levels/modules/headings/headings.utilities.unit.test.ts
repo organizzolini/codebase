@@ -6,9 +6,9 @@ import {
   measuresOf,
   metricsOf,
   metricValue,
-} from "./levels-headings.utilities";
+} from "./headings.utilities";
 
-import type { HeadingLabel } from "./levels.types";
+import type { HeadingLabel } from "../../levels.types";
 import type { BitmapHeading } from "@codebase/persistence";
 
 const MEAN = metricsOf(["mean-divisor-sum"]);

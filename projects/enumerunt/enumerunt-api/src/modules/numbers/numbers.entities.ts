@@ -1,6 +1,6 @@
 import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
 
-import { LevelPageInfo } from "@codebase/interface";
+import { LevelPageInfoEntity } from "../levels/modules/headings/headings.entities";
 
 import type { GraphQLData } from "@codebase/interface";
 
@@ -38,6 +38,6 @@ export class NumbersPageEntity {
   @Field(() => [NumberRowEntity])
   numbers!: NumberRowEntity[];
 
-  @Field(() => LevelPageInfo)
-  pageInfo!: GraphQLData<LevelPageInfo>;
+  @Field(() => LevelPageInfoEntity)
+  pageInfo!: GraphQLData<LevelPageInfoEntity>;
 }

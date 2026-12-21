@@ -8,10 +8,15 @@ import { BitmapQueryService } from "@codebase/persistence";
 import { BITMAP_TABLES } from "../requests/requests.constants";
 import { guarded, toBitmapRequest } from "../requests/requests.utilities";
 
-import { headingsOf, measuresOf, metricsOf } from "./levels-headings.utilities";
+import {
+  headingsOf,
+  measuresOf,
+  metricsOf,
+} from "./modules/headings/headings.utilities";
 
 import type { HeadingLabel } from "./levels.types";
-import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";
+import type { LevelPageEntity } from "./modules/headings/headings.entities";
+import type { GraphQLData, QueryInput } from "@codebase/interface";
 import type { BitmapHeading } from "@codebase/persistence";
 
 /**
@@ -59,7 +64,7 @@ export class LevelsService {
   public async level(
     input: GraphQLData<QueryInput>,
     metricSlugs: readonly string[] = [],
-  ): Promise<GraphQLData<LevelPage>> {
+  ): Promise<GraphQLData<LevelPageEntity>> {
     return guarded(async () => {
       const request = toBitmapRequest(input);
       const metrics = metricsOf(metricsSchema.parse(metricSlugs));

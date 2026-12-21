@@ -1,14 +1,15 @@
 import { MEASURES, METRICS } from "@codebase/enumerunt-core";
 
-import { notFound } from "../requests/requests.utilities";
+import { notFound } from "../../../requests/requests.utilities";
 
 import type {
   HeadingLabel,
   MeasureDefinition,
   MetricDefinition,
   MetricNode,
-} from "./levels.types";
-import type { GraphQLData, Heading } from "@codebase/interface";
+} from "../../levels.types";
+import type { HeadingEntity } from "./headings.entities";
+import type { GraphQLData } from "@codebase/interface";
 import type { BitmapHeading, BitmapMeasure } from "@codebase/persistence";
 
 // 🌎 Public Functions
@@ -18,7 +19,7 @@ export function headingsOf(
   headings: readonly BitmapHeading[],
   labels: readonly HeadingLabel[],
   metrics: readonly MetricDefinition[],
-): GraphQLData<Heading>[] {
+): GraphQLData<HeadingEntity>[] {
   const labelsByReference = new Map(
     labels.map((label) => [`${label.group}/${label.slug}`, label]),
   );

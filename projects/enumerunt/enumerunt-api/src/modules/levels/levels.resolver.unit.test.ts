@@ -5,7 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { LevelsResolver } from "./levels.resolver";
 import { LevelsService } from "./levels.service";
 
-import type { GraphQLData, LevelPage } from "@codebase/interface";
+import type { LevelPageEntity } from "./modules/headings/headings.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 describe(LevelsResolver, () => {
   it("resolves with its dependencies", async () => {
@@ -17,7 +18,7 @@ describe(LevelsResolver, () => {
   });
 
   it("passes the query and the metrics to the service", async () => {
-    const page: GraphQLData<LevelPage> = {
+    const page: GraphQLData<LevelPageEntity> = {
       headings: [],
       pageInfo: { page: 1, size: 5, total: 0 },
     };

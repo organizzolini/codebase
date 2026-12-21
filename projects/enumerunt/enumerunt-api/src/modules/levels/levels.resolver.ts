@@ -1,8 +1,9 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { LevelPage, QueryInput } from "@codebase/interface";
+import { QueryInput } from "@codebase/interface";
 
 import { LevelsService } from "./levels.service";
+import { LevelPageEntity } from "./modules/headings/headings.entities";
 
 import type { GraphQLData } from "@codebase/interface";
 
@@ -18,7 +19,7 @@ export class LevelsResolver {
   // 🔎 Queries
 
   /** One page of the headings a query opens. */
-  @Query(() => LevelPage, {
+  @Query(() => LevelPageEntity, {
     description:
       "One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for.",
     name: "level",
@@ -28,7 +29,7 @@ export class LevelsResolver {
     query: GraphQLData<QueryInput>,
     @Arguments("metrics", { nullable: true, type: () => [String] })
     metrics?: null | string[],
-  ): Promise<GraphQLData<LevelPage>> {
+  ): Promise<GraphQLData<LevelPageEntity>> {
     return this.levelsService.level(query, metrics ?? []);
   }
 
