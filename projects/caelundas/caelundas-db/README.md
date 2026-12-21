@@ -53,6 +53,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
 - [documentation/metrics-facts.md](documentation/metrics-facts.md): The metrics facts, filters and groups, and the SQL for each metric
+- [documentation/benchmark.md](documentation/benchmark.md): The century-scale metrics benchmark on DuckLake, its timings and decisions
 
 ## 🔭 Caelundas Database
 
