@@ -199,6 +199,8 @@ describe("eslint executor and utilities", () => {
     expect(chooseWorkerCount(1, 8, 32 * 1024 ** 3)).toBe(1);
     expect(chooseWorkerCount(20, 4, 16 * 1024 ** 3)).toBe(4);
     expect(chooseWorkerCount(20, 16, 64 * 1024 ** 3)).toBe(6);
+    expect(chooseWorkerCount(20, 16, 64 * 1024 ** 3, "2")).toBe(2);
+    expect(chooseWorkerCount(20, 16, 64 * 1024 ** 3, "none")).toBe(6);
 
     const tasks: BatchedEslintTask[] = [
       {
