@@ -86,8 +86,6 @@ export const environmentSchema = z.object({
     .transform((value) => value || DEFAULT_DATA_DIRECTORY),
   /** The pull request a report is written onto. */
   PULL_REQUEST: z.string().optional(),
-  /** The pull request author login checked by `verify-codeql`. */
-  PULL_REQUEST_AUTHOR: z.string().optional(),
   RUNNER_TEMP: z.string().optional(),
   TARGET: z.string().optional(),
 });

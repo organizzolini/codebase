@@ -429,8 +429,7 @@ jobs:
             integration/src/integration.main.ts run-affected
 
       # Enforces CodeQL on pull requests without breaking the merge queue, where
-      # GitHub never emits the CodeQL check run. Dependabot commits skip default
-      # setup and report neutral, which is allowed when no workflow ran.
+      # GitHub never emits the CodeQL check run.
       - name: 🔎 Verify CodeQL
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
@@ -441,7 +440,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PULL_REQUEST_AUTHOR: ${{ github.event.pull_request.user.login }}
         shell: bash
         run: |
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \

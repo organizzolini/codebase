@@ -7,11 +7,8 @@ import { z } from "zod";
 /** Check-run name reported by GitHub Advanced Security for CodeQL. */
 export const CODEQL_CHECK_NAME = "CodeQL";
 
-/** Workflow path for GitHub CodeQL default setup runs. */
-export const CODEQL_WORKFLOW_PATH = "dynamic/github-code-scanning/codeql";
-
-/** Pull-request author login for Dependabot. */
-export const DEPENDABOT_LOGIN = "dependabot[bot]";
+/** Path of the workflow that runs CodeQL. */
+export const CODEQL_WORKFLOW_PATH = ".github/workflows/codeql.yml";
 
 /** GitHub App identifier for GitHub Advanced Security. */
 export const GITHUB_ADVANCED_SECURITY_APP_ID = 57_789;

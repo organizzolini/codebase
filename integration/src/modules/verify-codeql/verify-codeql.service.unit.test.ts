@@ -9,8 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   CODEQL_CHECK_NAME,
-  CODEQL_WORKFLOW_PATH,
-  DEPENDABOT_LOGIN,
   GITHUB_ADVANCED_SECURITY_APP_ID,
 } from "./verify-codeql.constants";
 import { VerifyCodeqlService } from "./verify-codeql.service";
@@ -33,7 +31,7 @@ const codeqlRun = (
 ): Record<string, unknown> => ({
   conclusion: "success",
   id: 100,
-  path: CODEQL_WORKFLOW_PATH,
+  path: ".github/workflows/codeql.yml",
   status: "completed",
   ...overrides,
 });
@@ -60,11 +58,7 @@ describe(VerifyCodeqlService, () => {
     sleep: ReturnType<typeof vi.fn<(milliseconds: number) => Promise<void>>>;
   }> => {
     vi.unstubAllEnvs();
-    for (const name of [
-      "GITHUB_REPOSITORY",
-      "HEAD_SHA",
-      "PULL_REQUEST_AUTHOR",
-    ]) {
+    for (const name of ["GITHUB_REPOSITORY", "HEAD_SHA"]) {
       vi.stubEnv(name, undefined);
     }
     for (const [name, value] of Object.entries(environment)) {
@@ -151,11 +145,7 @@ describe(VerifyCodeqlService, () => {
     expect.hasAssertions();
 
     const { service, sleep } = await buildService(
-      {
-        GITHUB_REPOSITORY: REPOSITORY,
-        HEAD_SHA,
-        PULL_REQUEST_AUTHOR: "JimmyPaolini",
-      },
+      { GITHUB_REPOSITORY: REPOSITORY, HEAD_SHA },
       (command) => {
         if (command === RUNS_COMMAND) {
           return runsPage([
@@ -200,11 +190,7 @@ describe(VerifyCodeqlService, () => {
     expect.hasAssertions();
 
     const { service, sleep } = await buildService(
-      {
-        GITHUB_REPOSITORY: REPOSITORY,
-        HEAD_SHA,
-        PULL_REQUEST_AUTHOR: "JimmyPaolini",
-      },
+      { GITHUB_REPOSITORY: REPOSITORY, HEAD_SHA },
       (command, callIndex) => {
         if (command === RUNS_COMMAND) {
           return runsPage([
@@ -263,66 +249,23 @@ describe(VerifyCodeqlService, () => {
     });
   });
 
-  it("allows neutral on Dependabot pull requests when no CodeQL workflow ran", async () => {
+  it.each([
+    ["no CodeQL workflow ran", []],
+    ["the CodeQL workflow ran", [codeqlRun()]],
+  ])("fails on a neutral check when %s", async (_case, workflowRuns) => {
     expect.hasAssertions();
 
     const { service, sleep } = await buildService(
-      {
-        GITHUB_REPOSITORY: REPOSITORY,
-        HEAD_SHA,
-        PULL_REQUEST_AUTHOR: DEPENDABOT_LOGIN,
-      },
+      { GITHUB_REPOSITORY: REPOSITORY, HEAD_SHA },
       (command) =>
         command === RUNS_COMMAND
-          ? runsPage([])
+          ? runsPage(workflowRuns)
           : checksPage([codeqlCheck({ conclusion: "neutral" })]),
     );
 
     const verdict = await service.verify({ sleep });
 
     expect(verdict).toStrictEqual({
-      kind: "pass",
-      message: "⏭️ CodeQL concluded 'neutral' on Dependabot pull request.",
-    });
-  });
-
-  it("fails on neutral for non-Dependabot pull requests or when CodeQL ran", async () => {
-    expect.hasAssertions();
-
-    const { service: humanService, sleep: humanSleep } = await buildService(
-      {
-        GITHUB_REPOSITORY: REPOSITORY,
-        HEAD_SHA,
-        PULL_REQUEST_AUTHOR: "JimmyPaolini",
-      },
-      (command) =>
-        command === RUNS_COMMAND
-          ? runsPage([])
-          : checksPage([codeqlCheck({ conclusion: "neutral" })]),
-    );
-
-    const humanVerdict = await humanService.verify({ sleep: humanSleep });
-
-    expect(humanVerdict).toStrictEqual({
-      kind: "fail",
-      message: "CodeQL check run concluded with 'neutral'.",
-    });
-
-    const { service: botWithRunService, sleep: botSleep } = await buildService(
-      {
-        GITHUB_REPOSITORY: REPOSITORY,
-        HEAD_SHA,
-        PULL_REQUEST_AUTHOR: DEPENDABOT_LOGIN,
-      },
-      (command) =>
-        command === RUNS_COMMAND
-          ? runsPage([codeqlRun()])
-          : checksPage([codeqlCheck({ conclusion: "neutral" })]),
-    );
-
-    const botVerdict = await botWithRunService.verify({ sleep: botSleep });
-
-    expect(botVerdict).toStrictEqual({
       kind: "fail",
       message: "CodeQL check run concluded with 'neutral'.",
     });
@@ -345,7 +288,7 @@ describe(VerifyCodeqlService, () => {
 
     expect(verdict).toStrictEqual({
       kind: "fail",
-      message: `No CodeQL check run found for commit ${HEAD_SHA}.`,
+      message: `No CodeQL check run found for commit ${HEAD_SHA}. Check that .github/workflows/codeql.yml ran for it, then re-run this job.`,
     });
     expect(sleep).toHaveBeenCalledTimes(2);
   });

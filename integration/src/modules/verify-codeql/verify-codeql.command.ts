@@ -7,8 +7,8 @@ import { VerifyCodeqlService } from "./verify-codeql.service";
 
 /**
  * CLI command that verifies GitHub CodeQL completed and succeeded for a pull
- * request commit. Reads `GITHUB_REPOSITORY`, `HEAD_SHA`, and
- * `PULL_REQUEST_AUTHOR` from the environment.
+ * request commit. Reads `GITHUB_REPOSITORY` and `HEAD_SHA` from the
+ * environment.
  */
 @Command({
   description:

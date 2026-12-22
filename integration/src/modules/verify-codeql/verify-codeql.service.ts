@@ -9,7 +9,6 @@ import {
   checkRunsPageSchema,
   CODEQL_CHECK_NAME,
   CODEQL_WORKFLOW_PATH,
-  DEPENDABOT_LOGIN,
   GITHUB_ADVANCED_SECURITY_APP_ID,
   MAXIMUM_WAIT_MILLISECONDS,
   POLL_INTERVAL_MILLISECONDS,
@@ -30,8 +29,8 @@ import type {
 } from "./verify-codeql.types";
 
 /**
- * Polls GitHub for the CodeQL default-setup workflow run and check run on a
- * pull request commit, verifying both completed cleanly before merge.
+ * Polls GitHub for the CodeQL workflow run and check run on a pull request
+ * commit, verifying both completed cleanly before merge.
  */
 @Injectable()
 export class VerifyCodeqlService {
@@ -70,7 +69,7 @@ export class VerifyCodeqlService {
       ) {
         return {
           kind: "fail",
-          message: `No CodeQL check run found for commit ${context.headSha}.`,
+          message: `No CodeQL check run found for commit ${context.headSha}. Check that ${CODEQL_WORKFLOW_PATH} ran for it, then re-run this job.`,
         };
       }
 
@@ -84,7 +83,7 @@ export class VerifyCodeqlService {
       };
     }
 
-    return this.evaluateCompletedCheck(checkRun, context);
+    return this.evaluateCompletedCheck(checkRun);
   }
 
   /** Evaluates the latest CodeQL workflow run when one exists. */
@@ -113,25 +112,11 @@ export class VerifyCodeqlService {
   }
 
   /** Evaluates the conclusion of a completed CodeQL check run. */
-  private evaluateCompletedCheck(
-    checkRun: CheckRun,
-    context: CheckRunContext,
-  ): VerifyCodeqlVerdict {
+  private evaluateCompletedCheck(checkRun: CheckRun): VerifyCodeqlVerdict {
     const conclusion = checkRun.conclusion ?? "";
 
     if (conclusion === "success") {
       return { kind: "pass", message: "✅ CodeQL passed." };
-    }
-
-    if (
-      conclusion === "neutral" &&
-      !context.codeqlRunPresent &&
-      context.pullRequestAuthor === DEPENDABOT_LOGIN
-    ) {
-      return {
-        kind: "pass",
-        message: "⏭️ CodeQL concluded 'neutral' on Dependabot pull request.",
-      };
     }
 
     return {
@@ -178,7 +163,7 @@ export class VerifyCodeqlService {
     );
   }
 
-  /** Returns the newest CodeQL default-setup workflow run for the commit. */
+  /** Returns the newest CodeQL workflow run for the commit. */
   private findLatestCodeqlRun(
     repository: string,
     headSha: string,
@@ -220,7 +205,6 @@ export class VerifyCodeqlService {
       codeqlRunPresent: codeqlRun !== undefined,
       elapsedMilliseconds,
       headSha: inputs.headSha,
-      pullRequestAuthor: inputs.pullRequestAuthor,
       startupGraceMilliseconds,
     });
   }
@@ -266,8 +250,6 @@ export class VerifyCodeqlService {
     const repository =
       this.configService.get("GITHUB_REPOSITORY", { infer: true }) ?? "";
     const headSha = this.configService.get("HEAD_SHA", { infer: true }) ?? "";
-    const pullRequestAuthor =
-      this.configService.get("PULL_REQUEST_AUTHOR", { infer: true }) ?? "";
 
     if (repository === "") {
       return { kind: "fail", message: "GITHUB_REPOSITORY is unset." };
@@ -277,7 +259,7 @@ export class VerifyCodeqlService {
       return { kind: "fail", message: "HEAD_SHA is unset." };
     }
 
-    return { headSha, pullRequestAuthor, repository };
+    return { headSha, repository };
   }
 
   /** Resolves polling options with default values. */

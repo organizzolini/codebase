@@ -14,14 +14,12 @@ export interface CheckRunContext {
   readonly codeqlRunPresent: boolean;
   readonly elapsedMilliseconds: number;
   readonly headSha: string;
-  readonly pullRequestAuthor: string;
   readonly startupGraceMilliseconds: number;
 }
 
 /** Validated environment inputs for verifying CodeQL on a commit. */
 export interface VerifyCodeqlInputs {
   readonly headSha: string;
-  readonly pullRequestAuthor: string;
   readonly repository: string;
 }
 
