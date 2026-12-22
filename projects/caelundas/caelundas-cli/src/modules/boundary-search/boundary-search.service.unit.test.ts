@@ -127,10 +127,7 @@ describe(BoundarySearchService, () => {
 
     expect(bracket?.inside.valueOf()).toBe(at(4321).valueOf());
     const minutes = measure.mock.calls.map(([minute]) => minute.valueOf());
-    expect(new Set(minutes).size).toBeGreaterThan(0);
-    expect(minutes.filter((minute) => minute === at(0).valueOf())).toHaveLength(
-      1,
-    );
+    expect(minutes).toHaveLength(new Set(minutes).size);
   });
 
   describe("leaping by body speed", () => {

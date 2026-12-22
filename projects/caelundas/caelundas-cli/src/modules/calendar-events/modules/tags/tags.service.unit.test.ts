@@ -62,13 +62,21 @@ describe(TagsService, () => {
       ],
     });
     const paths = new TagPathsService(new EphemerisConstantsService());
+    const { icon, note } = new TagMetadataService().tagMetadata([
+      "Body",
+      "Asteroid",
+    ]);
     const manager = { getRepository: () => ({ update }) };
 
     await instance.resolve(manager as never, [["Body", "Asteroid"]]);
 
     expect(update).toHaveBeenCalledWith(
       "asteroid-id",
-      expect.objectContaining({ rank: paths.tagRank(["Body", "Asteroid"]) }),
+      expect.objectContaining({
+        icon,
+        note,
+        rank: paths.tagRank(["Body", "Asteroid"]),
+      }),
     );
   });
 });
