@@ -15,8 +15,8 @@ export const PILL_BUTTON_CLASS_NAME = "cursor-pointer hover:brightness-125";
 
 /** The caret's outline, the count's in size and radius. */
 export const PILL_CARET_CLASS_NAME =
-  "border-foreground/22 inline-flex size-4.5 shrink-0 items-center justify-center rounded-md border";
+  "border-foreground/22 inline-flex size-4.5 shrink-0 items-center justify-center rounded-[calc(var(--radius-md)-3px)] border";
 
-/** The count's outline, on its card's color; hidden in a sliver. */
+/** The count's outline, 3px inside the pill, so 3px less round. */
 export const PILL_COUNT_CLASS_NAME =
-  "border-foreground/22 ms-auto shrink-0 rounded-md border px-1 tabular-nums @max-[2.5rem]:hidden";
+  "border-foreground/22 ms-auto shrink-0 rounded-[calc(var(--radius-md)-3px)] border px-1 tabular-nums @max-[2.5rem]:hidden";
