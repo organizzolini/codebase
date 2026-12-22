@@ -83,10 +83,14 @@ export function isSkyfieldTargetHidden(
     return committed && !details.drawnStars.has(target.hipparcosNumber);
   }
 
+  const drawnBodies = new Set(details.bodies.map((body) => body.slug));
+
   // The kinds made of no bodies are always there.
-  return (
-    almanac !== EMPTY_SKYFIELD_ALMANAC &&
-    listTargetBodySlugs(target).some((slug) => !almanac.bodies.includes(slug))
+  return listTargetBodySlugs(target).some(
+    (slug) =>
+      (almanac !== EMPTY_SKYFIELD_ALMANAC && !almanac.bodies.includes(slug)) ||
+      // Listed but not drawn: the API cannot place every body.
+      (committed && !drawnBodies.has(slug)),
   );
 }
 

@@ -353,7 +353,20 @@ describe(SkyfieldStrips, () => {
       ],
     });
     publishSkyfieldDetails({
-      bodies: [],
+      bodies: [
+        {
+          color: "#fff",
+          declinationDegrees: 0,
+          eclipticLongitudeDegrees: 0,
+          glyph: "♂",
+          name: "Mars",
+          radius: 5,
+          rightAscensionHours: 0,
+          signDegrees: 4,
+          signName: "Aries",
+          slug: "mars",
+        },
+      ],
       constellations: [
         {
           designation: "Lyr",

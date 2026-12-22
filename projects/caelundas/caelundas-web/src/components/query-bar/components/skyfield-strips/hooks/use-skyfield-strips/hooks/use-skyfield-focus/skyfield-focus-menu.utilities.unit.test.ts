@@ -18,6 +18,22 @@ import type {
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { CascaderNode } from "@codebase/presentation";
 
+/** A plotted body of the loaded details. */
+function body(slug: string): SkyfieldDetailsSnapshot["bodies"][number] {
+  return {
+    color: "#fff",
+    declinationDegrees: 0,
+    eclipticLongitudeDegrees: 0,
+    glyph: "☉",
+    name: slug,
+    radius: 7,
+    rightAscensionHours: 0,
+    signDegrees: 4,
+    signName: "Aries",
+    slug,
+  };
+}
+
 /** One chord of the almanac. */
 function chord(
   bodySlugs: readonly string[],
@@ -90,7 +106,9 @@ function rows(items: readonly CascaderNode[], label: string): CascaderNode[] {
 
 /** A loaded sky: all listed, only Lyra's figure drawn. */
 const LYRA: SkyfieldDetailsSnapshot = {
-  bodies: [],
+  bodies: ["sun", "venus", "north_lunar_node", "lunar_apogee"].map((slug) =>
+    body(slug),
+  ),
   constellations: [
     constellation("Lyra", "Lyr"),
     constellation("Orion", "Ori"),
@@ -102,7 +120,11 @@ const LYRA: SkyfieldDetailsSnapshot = {
 
 describe("skyfield-focus-menu.utilities", () => {
   describe(isSkyfieldTargetHidden, () => {
-    const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun", "venus"] };
+    // The almanac lists Ceres too, which the sky cannot draw.
+    const almanac = {
+      ...EMPTY_SKYFIELD_ALMANAC,
+      bodies: ["sun", "venus", "ceres", "north_lunar_node", "lunar_apogee"],
+    };
     const loaded = { almanac, details: LYRA };
     const unloaded = {
       almanac: EMPTY_SKYFIELD_ALMANAC,
@@ -112,6 +134,11 @@ describe("skyfield-focus-menu.utilities", () => {
     it.each([
       ["body:sun", false],
       ["body:mars", true],
+      ["body:ceres", true],
+      ["body:north_lunar_node", false],
+      ["body:lunar_apogee", false],
+      ["aspect:trine:ceres:sun", true],
+      ["aspect:trine:lunar_apogee:north_lunar_node", false],
       ["aspect:trine:sun:venus", false],
       ["aspect:trine:mars:venus", true],
       ["eclipse:solar", true],
@@ -135,7 +162,12 @@ describe("skyfield-focus-menu.utilities", () => {
     it("marks nothing while playback has only filled in the bodies", () => {
       const details = { ...EMPTY_SKYFIELD_DETAILS, bodies: [] };
 
-      for (const written of ["constellation:lyra", "star:677"]) {
+      for (const written of [
+        "body:sun",
+        "body:ceres",
+        "constellation:lyra",
+        "star:677",
+      ]) {
         expect(
           isSkyfieldTargetHidden(parseSkyfieldTarget(written), {
             almanac,
@@ -260,23 +292,7 @@ describe("skyfield-focus-menu.utilities", () => {
     });
 
     it("keeps the focused row open to a pick when the filter or the figures leave it out", () => {
-      const details: SkyfieldDetailsSnapshot = {
-        ...LYRA,
-        bodies: [
-          {
-            color: "#fff",
-            declinationDegrees: 0,
-            eclipticLongitudeDegrees: 0,
-            glyph: "☉",
-            name: "Sun",
-            radius: 7,
-            rightAscensionHours: 0,
-            signDegrees: 4,
-            signName: "Aries",
-            slug: "sun",
-          },
-        ],
-      };
+      const details = { ...LYRA, bodies: [body("sun")] };
       const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun"] };
       const find = (focus: string, value: string): CascaderNode | undefined => {
         const items = menu(focus, { almanac, details });
@@ -299,7 +315,7 @@ describe("skyfield-focus-menu.utilities", () => {
     });
 
     it("lists a hidden body, constellation or star disabled, saying why", () => {
-      const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun"] };
+      const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun", "ceres"] };
       const items = menu(undefined, { almanac, details: LYRA });
       const row = (value: string): CascaderNode | undefined =>
         items
@@ -311,7 +327,13 @@ describe("skyfield-focus-menu.utilities", () => {
         description: filtered,
         disabled: true,
       });
-      expect(row("body:sun")).toMatchObject({ description: "Center in view" });
+      expect(row("body:ceres")).toMatchObject({
+        description: filtered,
+        disabled: true,
+      });
+      expect(row("body:sun")).toMatchObject({
+        description: "4° Aries · center in view",
+      });
       expect(row("body:sun")).not.toHaveProperty("disabled", true);
       expect(row("constellation:orion")).toMatchObject({
         description: "Not drawn — check Constellations in Display.",

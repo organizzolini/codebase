@@ -80,6 +80,23 @@ describe(useSkyfieldFocus, () => {
     });
   });
 
+  it("marks a body the loaded sky does not draw", () => {
+    const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["ceres"] };
+    const details: UseSkyfieldFocusParameters["details"] = {
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+    };
+    const { result } = renderHook(() =>
+      useSkyfieldFocus(toParameters("body:ceres", { almanac, details })),
+    );
+
+    expect(result.current.focus.facets[0]).toMatchObject({
+      title: "Ceres, hidden by the filter",
+    });
+  });
+
   it.each([
     ["constellation:lyra", "Lyra, not drawn"],
     ["star:32349", "Sirius, not drawn"],
