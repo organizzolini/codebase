@@ -21,12 +21,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **azimuth**: Compass bearing along the horizon, which a unit test reads to tell east from west.
 - **beltane**: The May festival of the Wheel of the Year, drawn at 45 degrees of ecliptic longitude, midway between the spring equinox and the summer solstice. Listed in `WHEEL_OF_THE_YEAR_DIVISIONS` in `skyfield-almanac.constants.ts`.
 - **beneath**:
+- **border**: The line between two IAU constellations, drawn by `SkyfieldBoundariesService` along right ascension and declination.
 - **camera**: Outer SVG transform group (`data-skyfield-camera`) that translates and scales the full-dome skyfield view in `SkyfieldSvgService`.
 - **chiron**: A small body orbiting between Saturn and Uranus, plotted with its own glyph. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**: The numbers placing a body in the sky: right ascension, declination, and ecliptic longitude. Computed by `computeCoordinates` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **cut**: One page taken out of a list of rows, with the counts of the whole list.
+- **cygnus**:
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
 - **decan**: A 10-degree third of a zodiac sign, drawn as ticks along the ecliptic when `decans` is requested. See `formatSignSubdivisions` in `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
 - **declination**: A sky point's north-south coordinate in degrees.
@@ -36,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divide**:
 - **division**:
 - **dome**: Whole-sky stereographic projection mode (`fullDome`) centered on the celestial pole in `SkyfieldViewService` and `SkyfieldSvgService`.
+- **draco**:
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.

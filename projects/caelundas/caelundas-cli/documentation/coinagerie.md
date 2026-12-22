@@ -32,6 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **benefic**:
 - **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
 - **boomerang**: Quadruple pattern in QUADRUPLE_SHAPES: a yod with a fourth body opposite its apex, which is focal.
+- **border**: A polyline on the line between two constellations, as d3-celestial's borders file draws it, stored as one `ConstellationBoundary` row per polyline and numbered by `sequence` within its pair; `ConstellationBoundary` is in `skyfield.entities.ts` in `caelundas-db`. `SkyfieldService.parseConstellationBoundaries` in `skyfield.service.ts` reads them.
 - **brightness**: Apparent magnitude of a planet, used in phase calculations, and the weight of a symbol that grows with the planets involved.
 - **brilliancy**: Greatest brilliancy, the magnitude minimum of a planet, which the phase calculation service detects for Venus and Mars.
 - **butterfly**: This codebase's own quadruple pattern in QUADRUPLE_SHAPES: two squares bridged by a trine and a sextile.

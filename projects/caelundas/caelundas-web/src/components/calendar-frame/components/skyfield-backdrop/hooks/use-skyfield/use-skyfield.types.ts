@@ -22,6 +22,11 @@ export interface SkyfieldOverrides {
   backgroundBottomColor: string;
   backgroundTopColor: string;
   bottomAltitudeDegrees: number;
+  /** `skyfield.boundaries=true` draws the constellation boundaries. */
+  boundaries: boolean;
+  boundaryColor: string;
+  boundaryOpacity: number;
+  boundaryWidth: number;
   /** Whether constellation hover info cards are enabled in the Skyfield layout. */
   constellationCards: boolean;
   /**
@@ -39,13 +44,15 @@ export interface SkyfieldOverrides {
   latitudeDegrees: number;
   lineColor: string;
   lineOpacity: number;
+  /** `skyfield.lines=false` hides the constellation lines. */
+  lines: boolean;
   lineWidth: number;
   longitudeDegrees: number;
   /** `skyfield=off` removes the backdrop. */
   off: boolean;
   pixelsPerSecond: number;
   /**
-   * The `skyfield.line*` keys whose values could not be read, so they fell back
+   * The `skyfield.line*`, `ecliptic*` and `boundary*` keys whose values could not be read, so they fell back
    * to their defaults.
    */
   rejectedKeys: readonly string[];

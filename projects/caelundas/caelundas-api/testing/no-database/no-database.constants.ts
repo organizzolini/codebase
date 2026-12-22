@@ -1,6 +1,10 @@
 import { type Mock, vi } from "vitest";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import {
+  Constellation,
+  ConstellationBoundary,
+  Star,
+} from "@codebase/caelundas-db";
 
 import type { GraphQLData } from "@codebase/interface";
 
@@ -60,10 +64,31 @@ const LYRA: GraphQLData<Constellation> = {
   name: "Lyra",
 };
 
+/** Cygnus, which borders Lyra. */
+const CYGNUS: GraphQLData<Constellation> = {
+  designation: "Cyg",
+  edges: [],
+  isZodiac: false,
+  name: "Cygnus",
+};
+
+/** The border between Lyra and Cygnus. */
+const LYRA_CYGNUS: GraphQLData<ConstellationBoundary> = {
+  firstConstellationId: "Cyg",
+  points: [
+    [18.5, 30],
+    [19.5, 30],
+    [19.5, 40],
+  ],
+  secondConstellationId: "Lyr",
+  sequence: 0,
+};
+
 // 🗄️ Data source
 
 const READS = new Map<unknown, unknown[]>([
-  [Constellation, [LYRA]],
+  [Constellation, [LYRA, CYGNUS]],
+  [ConstellationBoundary, [LYRA_CYGNUS]],
   [Star, STARS],
 ]);
 

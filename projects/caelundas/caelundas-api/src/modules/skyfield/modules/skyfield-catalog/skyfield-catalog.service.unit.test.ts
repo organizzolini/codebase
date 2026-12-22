@@ -1,7 +1,11 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import {
+  Constellation,
+  ConstellationBoundary,
+  Star,
+} from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
@@ -12,6 +16,7 @@ import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.servic
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
 import { SkyfieldAlmanacService } from "../skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service";
+import { SkyfieldBoundariesService } from "../skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.service";
 import { SkyfieldEclipticService } from "../skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "../skyfield-svg/modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "../skyfield-svg/modules/skyfield-options/skyfield-options.service";
@@ -23,6 +28,13 @@ import { SkyfieldSvgService } from "../skyfield-svg/skyfield-svg.service";
 import { SkyfieldCatalogService } from "./skyfield-catalog.service";
 
 import type { GraphQLData } from "@codebase/interface";
+import type { Provider } from "@nestjs/common";
+
+/** A border row without its relations, as the fixtures write it. */
+type BoundaryRow = Omit<
+  ConstellationBoundary,
+  "firstConstellation" | "secondConstellation"
+>;
 
 // 🌟 Fixtures
 
@@ -80,21 +92,80 @@ const URSA_MAJOR: GraphQLData<Constellation> = {
 /** One instant for the cache tests, since a cached sky is keyed by its minute. */
 const NOON = new Date("2026-03-20T12:00:00Z");
 
-/** Answers star and constellation reads with the fixtures above. */
-const repositories = [
+const DRACO: GraphQLData<Constellation> = {
+  designation: "Dra",
+  edges: [],
+  isZodiac: false,
+  name: "Draco",
+};
+
+const SCORPIUS: GraphQLData<Constellation> = {
+  designation: "Sco",
+  edges: [],
+  isZodiac: true,
+  name: "Scorpius",
+};
+
+/** A border between Ursa Major and Draco, and one between Draco and Scorpius. */
+const BOUNDARIES: BoundaryRow[] = [
   {
-    provide: getRepositoryToken(Star),
-    useValue: { find: vi.fn<() => Promise<Star[]>>().mockResolvedValue(STARS) },
+    firstConstellationId: "Dra",
+    points: [
+      [11, 60],
+      [12, 60],
+    ],
+    secondConstellationId: "UMa",
+    sequence: 0,
   },
   {
-    provide: getRepositoryToken(Constellation),
-    useValue: {
-      find: vi
-        .fn<() => Promise<Constellation[]>>()
-        .mockResolvedValue([URSA_MAJOR]),
-    },
+    firstConstellationId: "Dra",
+    points: [
+      [16, 30],
+      [17, 30],
+    ],
+    secondConstellationId: "Sco",
+    sequence: 0,
+  },
+  {
+    firstConstellationId: "Dra",
+    points: [
+      [1, 1],
+      [2, 2],
+    ],
+    secondConstellationId: "Missing",
+    sequence: 0,
   },
 ];
+
+/** Answers star, constellation and border reads with the fixtures above. */
+function repositoriesOf(boundaries: ConstellationBoundary[]): Provider[] {
+  return [
+    {
+      provide: getRepositoryToken(Star),
+      useValue: {
+        find: vi.fn<() => Promise<Star[]>>().mockResolvedValue(STARS),
+      },
+    },
+    {
+      provide: getRepositoryToken(Constellation),
+      useValue: {
+        find: vi
+          .fn<() => Promise<Constellation[]>>()
+          .mockResolvedValue([URSA_MAJOR, DRACO, SCORPIUS]),
+      },
+    },
+    {
+      provide: getRepositoryToken(ConstellationBoundary),
+      useValue: {
+        find: vi
+          .fn<() => Promise<BoundaryRow[]>>()
+          .mockResolvedValue(boundaries),
+      },
+    },
+  ];
+}
+
+const repositories = repositoriesOf(BOUNDARIES);
 
 const PROVIDERS = [
   SkyfieldAlmanacService,
@@ -102,6 +173,7 @@ const PROVIDERS = [
   SkyfieldBodiesService,
   SkyfieldCompoundAspectsService,
   SkyfieldColorsService,
+  SkyfieldBoundariesService,
   SkyfieldEclipticService,
   SkyfieldInputService,
   SkyfieldLinesService,
@@ -157,6 +229,29 @@ describe(SkyfieldCatalogService, () => {
     ]);
   });
 
+  it("loads the borders with both designations resolved, skipping unknown ones", () => {
+    expect.hasAssertions();
+
+    expect(service.catalog.boundaries).toStrictEqual([
+      {
+        first: { name: "Draco", zodiac: false },
+        points: [
+          [11, 60],
+          [12, 60],
+        ],
+        second: { name: "Ursa Major", zodiac: false },
+      },
+      {
+        first: { name: "Draco", zodiac: false },
+        points: [
+          [16, 30],
+          [17, 30],
+        ],
+        second: { name: "Scorpius", zodiac: true },
+      },
+    ]);
+  });
+
   it("refuses to hand out a catalog before it is loaded", async () => {
     expect.hasAssertions();
 
@@ -168,6 +263,72 @@ describe(SkyfieldCatalogService, () => {
     );
 
     expect(() => fresh.catalog).toThrow("not loaded");
+  });
+
+  it("loads an empty border table and draws no border layer", async () => {
+    expect.hasAssertions();
+
+    const { instance: empty } = await buildTestingModule(
+      SkyfieldCatalogService,
+      { providers: [...PROVIDERS.slice(0, -3), ...repositoriesOf([])] },
+    );
+
+    await empty.onModuleInit();
+
+    expect(empty.catalog.boundaries).toStrictEqual([]);
+    expect(
+      empty.build({ boundaries: true, height: 600, width: 800 }).svg,
+    ).not.toContain('data-layer="boundaries"');
+  });
+
+  it("draws borders without figures when lines are off", () => {
+    expect.hasAssertions();
+
+    const built = service.build({
+      boundaries: true,
+      constellations: ["zodiac"],
+      height: 600,
+      lines: false,
+      width: 800,
+    });
+
+    expect(built.svg).toContain('data-layer="boundaries"');
+    expect(built.measurements.segmentsDrawn).toBe(0);
+  });
+
+  it("draws neither figures nor borders for none", () => {
+    expect.hasAssertions();
+
+    const built = service.build({
+      boundaries: true,
+      constellations: ["none"],
+      height: 600,
+      width: 800,
+    });
+
+    expect(built.svg).not.toContain('data-layer="boundaries"');
+    expect(built.measurements.segmentsDrawn).toBe(0);
+  });
+
+  it("draws no borders unless asked", () => {
+    expect.hasAssertions();
+
+    expect(
+      service.build({ constellations: ["all"], height: 600, width: 800 }).svg,
+    ).not.toContain('data-layer="boundaries"');
+  });
+
+  it("keeps skies apart whose lines or borders differ", () => {
+    expect.hasAssertions();
+
+    const base = { height: 600, time: NOON, width: 800 };
+
+    expect(service.build({ ...base, lines: false })).not.toBe(
+      service.build({ ...base, lines: true }),
+    );
+    expect(service.build({ ...base, boundaries: true })).not.toBe(
+      service.build({ ...base, boundaries: false }),
+    );
   });
 
   it("builds a sky from the loaded catalog", () => {
