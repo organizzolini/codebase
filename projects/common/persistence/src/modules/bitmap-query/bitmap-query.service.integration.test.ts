@@ -228,6 +228,47 @@ describe(BitmapQueryService, () => {
     });
   });
 
+  describe("fractional range bounds", () => {
+    beforeAll(async () => {
+      await dataSource.query(
+        `create table mixed_items (key integer primary key, size bigint not null, small smallint not null, ratio double precision not null)`,
+      );
+      await dataSource.query(
+        `insert into mixed_items select k, (k * 7) % 23, (k * 7) % 23, ((k * 7) % 23) / 2.0 from unnest($1::int[]) as k`,
+        [KEYS],
+      );
+    });
+
+    it.each([
+      { column: "size", valueOf: sizeOf },
+      { column: "small", valueOf: sizeOf },
+      { column: "ratio", valueOf: (key: number) => sizeOf(key) / 2 },
+    ])(
+      "keeps [start, end) against the $column column",
+      async ({ column, valueOf }) => {
+        for (const [start, end] of [
+          [1.5, 6.5],
+          [2, 6.5],
+          [1.5, 7],
+          [-0.5, 0.5],
+        ] as const) {
+          const { members } = await service.members(
+            { ...TABLES, members: { key: "key", table: "mixed_items" } },
+            query({
+              filter: { range: { column, end, start } },
+              levels: [],
+            }),
+            { page: PAGE, path: [] },
+          );
+
+          expect(members.map(Number)).toStrictEqual(
+            KEYS.filter((key) => valueOf(key) >= start && valueOf(key) < end),
+          );
+        }
+      },
+    );
+  });
+
   describe("level", () => {
     it("lists the stored counts when nothing restricts it, biggest first", async () => {
       const level = await service.level(

@@ -403,9 +403,21 @@ function rangeBitmap(
     }
   }
 
+  // Postgres types a parameter as its column, so an integer column rejects 1.5.
+  // A rounded bound keeps the index; the exact one then filters as numeric.
+  const bound = (
+    operator: "<" | ">=",
+    value: number,
+    round: (value: number) => number,
+  ): string[] => [
+    `${column} ${operator} ${bind(round(value))}`,
+    ...(Number.isInteger(value)
+      ? []
+      : [`${column} ${operator} ${bind(value)}::numeric`]),
+  ];
   const bounds = [
-    ...(range.start === undefined ? [] : [`${column} >= ${bind(range.start)}`]),
-    ...(range.end === undefined ? [] : [`${column} < ${bind(range.end)}`]),
+    ...(range.start === undefined ? [] : bound(">=", range.start, Math.floor)),
+    ...(range.end === undefined ? [] : bound("<", range.end, Math.ceil)),
   ];
 
   return `(select coalesce(rb_build_agg(m.${members.key}::integer), ${BITMAP_EMPTY}) from ${members.table} m${bounds.length === 0 ? "" : ` where ${bounds.join(" and ")}`})`;

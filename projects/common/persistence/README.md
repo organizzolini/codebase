@@ -194,6 +194,8 @@ await service.members(tables, query, { page, path, sort: { column: "size" } });
   Names and columns must be lowercase identifiers; the names reach SQL as bind parameters.
 - `limit` and `offset` must be non-negative integers and a range bound finite, or a
   `RangeError` is thrown before any SQL runs; an unknown slug throws `UnknownSlugError`.
+- A range is `[start, end)` on integer and floating columns, fractional bounds included: a
+  rounded bound reaches the column's index, and the exact one filters as `numeric`.
 
 ### Walking a graph
 
