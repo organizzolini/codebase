@@ -43,4 +43,24 @@ describe(PillContent, () => {
 
     expect(container.querySelector("svg")).not.toBeNull();
   });
+
+  it("outlines the caret as it outlines the count, with the pill's own radius", () => {
+    render(
+      <PillContent
+        count={3}
+        dense={false}
+        label="Type"
+        labelClassName="truncate"
+        isButton
+      />,
+    );
+    const caret = screen.getByTestId("pill-caret");
+    const count = screen.getByTestId("pill-count");
+
+    for (const box of [caret, count]) {
+      expect(box.classList).toContain("rounded-md");
+      expect(box.classList).toContain("border");
+      expect(box.classList).toContain("border-foreground/22");
+    }
+  });
 });

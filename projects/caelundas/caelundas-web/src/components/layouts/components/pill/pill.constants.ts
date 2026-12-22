@@ -13,6 +13,10 @@ export const BARE_PILL_CLASS_NAME =
 /** What a button pill adds to its class name. */
 export const PILL_BUTTON_CLASS_NAME = "cursor-pointer hover:brightness-125";
 
+/** The caret's outline, the count's in size and radius. */
+export const PILL_CARET_CLASS_NAME =
+  "border-foreground/22 inline-flex size-4.5 shrink-0 items-center justify-center rounded-md border";
+
 /** The count's outline, on its card's color; hidden in a sliver. */
 export const PILL_COUNT_CLASS_NAME =
-  "border-foreground/22 ms-auto shrink-0 rounded border px-1 tabular-nums @max-[2.5rem]:hidden";
+  "border-foreground/22 ms-auto shrink-0 rounded-md border px-1 tabular-nums @max-[2.5rem]:hidden";
