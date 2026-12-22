@@ -310,6 +310,17 @@ describe(findClickedTarget, () => {
     ).toStrictEqual(along.map(() => "lunar"));
   });
 
+  it("keeps the nearer of two bodies when the one on top is clearly farther", () => {
+    mountSky(
+      '<g data-body="mars" data-x="101" data-y="100"></g><g data-body="venus" data-x="103" data-y="100"></g>',
+    );
+
+    expect(findClickedTarget(100, 100)).toStrictEqual({
+      kind: "body",
+      slug: "mars",
+    });
+  });
+
   it("finds an eclipse line", () => {
     mountSky(
       '<g data-layer="eclipses"><polyline data-eclipse="solar" data-body-a="sun" data-body-b="moon" points="80,100 120,100"></polyline></g>',

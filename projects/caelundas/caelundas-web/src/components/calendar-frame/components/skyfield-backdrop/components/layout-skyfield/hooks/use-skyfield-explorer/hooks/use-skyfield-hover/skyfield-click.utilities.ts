@@ -10,6 +10,7 @@ import {
   distanceToPolyline,
   findConstellation,
   measureMarker,
+  pickNearest,
   readSpinHitContext,
 } from "./skyfield-hit.utilities";
 import {
@@ -27,6 +28,7 @@ import {
 
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type {
+  SkyfieldCandidate,
   SkyfieldClickRule,
   SkyfieldSpinHit,
 } from "./use-skyfield-hover.types";
@@ -45,28 +47,25 @@ export function findClickedTarget(
   }
 
   for (const rule of listClickRules()) {
-    let best: SkyfieldTarget | undefined;
-    let bestDistance = Number.POSITIVE_INFINITY;
+    const candidates: SkyfieldCandidate<SkyfieldTarget>[] = [];
 
     for (const node of hit.spinGroup.querySelectorAll<SVGElement>(
       rule.selector,
     )) {
       const distance = rule.measure(node, hit);
 
-      // A later node is drawn on top, so it takes a tie.
-      if (
-        distance <= rule.reach(node) &&
-        distance < bestDistance + DRAWN_OVER_PIXELS
-      ) {
+      if (distance <= rule.reach(node)) {
         // An unreadable target is passed over for the next one.
         const target = parseSkyfieldTarget(rule.focus(node));
 
         if (target !== undefined) {
-          best = target;
-          bestDistance = Math.min(distance, bestDistance);
+          candidates.push({ distance, found: target });
         }
       }
     }
+
+    // Every rule measures in screen pixels.
+    const best = pickNearest(candidates, DRAWN_OVER_PIXELS);
 
     if (best !== undefined) {
       return best;

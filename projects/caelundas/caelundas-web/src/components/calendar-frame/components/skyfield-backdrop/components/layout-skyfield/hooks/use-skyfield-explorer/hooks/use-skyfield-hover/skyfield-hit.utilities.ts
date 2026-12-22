@@ -17,7 +17,10 @@ import type {
   SkyfieldHoveredAspect,
   SkyfieldHoveredStar,
 } from "../../use-skyfield-explorer.types";
-import type { SkyfieldSpinHit } from "./use-skyfield-hover.types";
+import type {
+  SkyfieldCandidate,
+  SkyfieldSpinHit,
+} from "./use-skyfield-hover.types";
 
 // 🌎 Public Functions
 
@@ -88,9 +91,7 @@ export function findNearestAspect(
   hit: Readonly<SkyfieldSpinHit>,
 ): SkyfieldHoveredAspect | undefined {
   const reach = ASPECT_PIXELS / hit.screenScale;
-  const tie = DRAWN_OVER_PIXELS / hit.screenScale;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  let bestNode: SVGElement | undefined;
+  const candidates: SkyfieldCandidate<SVGElement>[] = [];
 
   for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
     ASPECT_SELECTOR,
@@ -101,11 +102,12 @@ export function findNearestAspect(
       polyline.getAttribute("points") ?? "",
     );
 
-    if (distance < reach && distance < bestDistance + tie) {
-      bestDistance = Math.min(distance, bestDistance);
-      bestNode = polyline;
+    if (distance < reach) {
+      candidates.push({ distance, found: polyline });
     }
   }
+
+  const bestNode = pickNearest(candidates, DRAWN_OVER_PIXELS / hit.screenScale);
 
   return bestNode === undefined ? undefined : readAspectDataset(bestNode);
 }
@@ -115,19 +117,20 @@ export function findNearestBody(
   hit: Readonly<SkyfieldSpinHit>,
   details: Readonly<SkyfieldDetailsSnapshot>,
 ): SkyfieldBodyDetail | undefined {
-  let bestDistance = BODY_PIXELS;
-  let bestSlug: string | undefined;
+  const candidates: SkyfieldCandidate<string | undefined>[] = [];
 
   for (const marker of hit.spinGroup.querySelectorAll<SVGElement>(
     "[data-body]",
   )) {
     const distance = measureMarker(marker, hit);
 
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestSlug = marker.dataset["body"];
+    if (distance < BODY_PIXELS) {
+      candidates.push({ distance, found: marker.dataset["body"] });
     }
   }
+
+  // Measured in screen pixels already.
+  const bestSlug = pickNearest(candidates, DRAWN_OVER_PIXELS);
 
   if (bestSlug === undefined) {
     return undefined;
@@ -152,8 +155,8 @@ export function findNearestConstellation(
     return undefined;
   }
 
-  let bestDistance = CONSTELLATION_PIXELS / hit.screenScale;
-  let bestKey: string | undefined;
+  const reach = CONSTELLATION_PIXELS / hit.screenScale;
+  const candidates: SkyfieldCandidate<string | undefined>[] = [];
 
   for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
     CONSTELLATION_SELECTOR,
@@ -164,11 +167,14 @@ export function findNearestConstellation(
       polyline.getAttribute("points") ?? "",
     );
 
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestKey = polyline.parentElement?.dataset["constellation"];
+    if (distance < reach) {
+      const found = polyline.parentElement?.dataset["constellation"];
+
+      candidates.push({ distance, found });
     }
   }
+
+  const bestKey = pickNearest(candidates, DRAWN_OVER_PIXELS / hit.screenScale);
 
   return bestKey === undefined
     ? undefined
@@ -181,7 +187,9 @@ export function findNearestStar(
   details: Readonly<SkyfieldDetailsSnapshot>,
   enabled: boolean,
 ): SkyfieldHoveredStar | undefined {
-  const bestNode = enabled ? findClosestStarNode(hit) : undefined;
+  const bestNode = enabled
+    ? pickNearest(listStarsInReach(hit), DRAWN_OVER_PIXELS / hit.screenScale)
+    : undefined;
 
   if (bestNode === undefined) {
     return undefined;
@@ -227,6 +235,26 @@ export function measureMarker(
   );
 }
 
+/**
+ * The nearest candidate; a later one, drawn on top, wins within a tie.
+ */
+export function pickNearest<Found>(
+  candidates: readonly Readonly<SkyfieldCandidate<Found>>[],
+  tie: number,
+): Found | undefined {
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let best: Found | undefined;
+
+  for (const { distance, found } of candidates) {
+    if (distance < bestDistance + tie) {
+      bestDistance = Math.min(distance, bestDistance);
+      best = found;
+    }
+  }
+
+  return best;
+}
+
 /** Computes inverse screen-matrix coordinates and scale for `[data-skyfield-spin]`. */
 export function readSpinHitContext(
   x: number,
@@ -259,30 +287,6 @@ export function readSpinHitContext(
 
 // 🔏 Private Functions
 
-/** Finds the closest catalog star SVG node within 10 screen pixels of the cursor. */
-function findClosestStarNode(
-  hit: Readonly<SkyfieldSpinHit>,
-): SVGElement | undefined {
-  let bestDistance = STAR_PIXELS / hit.screenScale;
-  let bestNode: SVGElement | undefined;
-
-  for (const circle of hit.spinGroup.querySelectorAll<SVGElement>(
-    "[data-star]",
-  )) {
-    const distance = Math.hypot(
-      hit.localX - Number(circle.getAttribute("cx")),
-      hit.localY - Number(circle.getAttribute("cy")),
-    );
-
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestNode = circle;
-    }
-  }
-
-  return bestNode;
-}
-
 /** Finds the constellation name that owns a Hipparcos star number, if any. */
 function findStarOwnerName(
   constellations: readonly SkyfieldConstellationDetail[],
@@ -297,6 +301,29 @@ function findStarOwnerName(
   }
 
   return undefined;
+}
+
+/** Lists the catalog star nodes within 10 screen pixels of the cursor. */
+function listStarsInReach(
+  hit: Readonly<SkyfieldSpinHit>,
+): SkyfieldCandidate<SVGElement>[] {
+  const reach = STAR_PIXELS / hit.screenScale;
+  const candidates: SkyfieldCandidate<SVGElement>[] = [];
+
+  for (const circle of hit.spinGroup.querySelectorAll<SVGElement>(
+    "[data-star]",
+  )) {
+    const distance = Math.hypot(
+      hit.localX - Number(circle.getAttribute("cx")),
+      hit.localY - Number(circle.getAttribute("cy")),
+    );
+
+    if (distance < reach) {
+      candidates.push({ distance, found: circle });
+    }
+  }
+
+  return candidates;
 }
 
 /** Parses aspect or eclipse metadata attributes from a hovered polyline element. */

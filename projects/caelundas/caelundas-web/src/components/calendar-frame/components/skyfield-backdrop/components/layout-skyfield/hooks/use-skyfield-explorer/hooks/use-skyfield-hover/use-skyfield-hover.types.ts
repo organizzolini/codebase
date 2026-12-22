@@ -2,6 +2,12 @@ import type { SkyfieldHoverTarget } from "../../use-skyfield-explorer.types";
 
 // 🏷️ Types
 
+/** Something in reach of the pointer. */
+export interface SkyfieldCandidate<Found> {
+  distance: number;
+  found: Found;
+}
+
 /** One kind of thing a click can land on. */
 export interface SkyfieldClickRule {
   /** Its `skyfield.focus` value, unchecked. */
