@@ -26,11 +26,10 @@ import type {
   SwissEphemerisSubject,
 } from "./ephemeris.types";
 
-/** Swiss Ephemeris id of the interpolated lunar apogee. */
-const INTERPOLATED_LUNAR_APOGEE_ID = 21;
-
-/** Swiss Ephemeris id of the interpolated lunar perigee. */
-const INTERPOLATED_LUNAR_PERIGEE_ID = 22;
+const {
+  SE_INTP_APOG: INTERPOLATED_LUNAR_APOGEE_ID,
+  SE_INTP_PERG: INTERPOLATED_LUNAR_PERIGEE_ID,
+} = constants;
 
 // 🔑 Public Constants
 
