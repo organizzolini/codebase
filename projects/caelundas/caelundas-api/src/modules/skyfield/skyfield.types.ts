@@ -141,6 +141,7 @@ export interface Skyfield {
   bodies: SkyfieldBodyPlacement[];
   constellations: SkyfieldConstellationSummary[];
   measurements: SkyfieldMeasurements;
+  namedStars: SkyfieldConstellationStar[];
   svg: string;
 }
 
@@ -201,11 +202,12 @@ export interface SkyfieldBodyPlacement {
 export interface SkyfieldCatalog {
   boundaries: readonly ConstellationBoundaryLine[];
   constellations: SkyfieldConstellationSummary[];
+  namedStars: SkyfieldConstellationStar[];
   segments: readonly ConstellationSegment[];
   stars: readonly StarRow[];
 }
 
-/** One catalog star belonging to a constellation figure. */
+/** One catalog star, as the explorer reads it. */
 export interface SkyfieldConstellationStar {
   colorIndex: number;
   declinationDegrees: number;

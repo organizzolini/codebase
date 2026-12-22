@@ -183,6 +183,12 @@ export class SkyfieldEntity {
   })
   measurements!: SkyfieldMeasurementsEntity;
 
+  @Field(() => [SkyfieldConstellationStarEntity], {
+    description:
+      "Every star with a proper name, drawn or not, brightest first.",
+  })
+  namedStars!: SkyfieldConstellationStarEntity[];
+
   @Field(() => String, {
     description: "The star field as a standalone, animated SVG document.",
   })

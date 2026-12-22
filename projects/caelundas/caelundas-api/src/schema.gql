@@ -461,6 +461,9 @@ type Skyfield {
   """
   measurements: SkyfieldMeasurements!
 
+  """Every star with a proper name, drawn or not, brightest first."""
+  namedStars: [SkyfieldConstellationStar!]!
+
   """The star field as a standalone, animated SVG document."""
   svg: String!
 }

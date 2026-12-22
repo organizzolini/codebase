@@ -116,6 +116,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
     return {
       ...built,
       constellations: this.catalog.constellations,
+      namedStars: this.catalog.namedStars,
     };
   }
 
@@ -257,6 +258,9 @@ export class SkyfieldCatalogService implements OnModuleInit {
         },
       ),
       constellations: summaries,
+      namedStars: stars
+        .filter(({ name }) => name !== null)
+        .toSorted((a, b) => a.magnitude - b.magnitude),
       segments: constellations.flatMap(
         ({ designation, edges = [], isZodiac, name }) =>
           edges.flatMap(({ source, target }) =>

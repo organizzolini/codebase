@@ -229,6 +229,20 @@ describe(SkyfieldCatalogService, () => {
     ).toStrictEqual(["Alioth", "Dubhe"]);
   });
 
+  it("lists every named star, in a figure or not, brightest first", () => {
+    expect.hasAssertions();
+
+    expect(
+      service
+        .build({ constellations: ["none"], height: 600, width: 800 })
+        .namedStars.map(({ hipparcosNumber, name }) => [hipparcosNumber, name]),
+    ).toStrictEqual([
+      [69_673, "Arcturus"],
+      [62_956, "Alioth"],
+      [54_061, "Dubhe"],
+    ]);
+  });
+
   it("loads the constellation figures from the database as segments", () => {
     expect.hasAssertions();
 
