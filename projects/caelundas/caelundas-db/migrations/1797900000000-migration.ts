@@ -298,10 +298,6 @@ $procedure$`);
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
-    await this.queryCronDatabase(
-      queryRunner,
-      `SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'ingest_analytical_data/' || $1::text || '/caelundas'`,
-    );
     // The schema, function and procedure stay: up replaces them.
     await queryRunner.query(
       `DROP TRIGGER IF EXISTS mark_analytical_change ON caelundas.calendar_events`,
@@ -334,5 +330,10 @@ $procedure$`);
       `DROP TABLE IF EXISTS caelundas_analytical.tag_trees`,
     );
     await queryRunner.query(`DROP TABLE IF EXISTS caelundas_analytical.tags`);
+    // Last, since the cron database commits it at once, whatever happens here.
+    await this.queryCronDatabase(
+      queryRunner,
+      `SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'ingest_analytical_data/' || $1::text || '/caelundas'`,
+    );
   }
 }

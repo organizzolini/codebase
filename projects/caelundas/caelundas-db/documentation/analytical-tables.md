@@ -99,33 +99,71 @@ Shapes: `events` is the window alone with one 40-event page; `tag-filter` adds t
 `heavy-grouped` groups by `sign` and selects `covered-duration`, `median-duration` and
 the `start` and `end` columns.
 
-**Does a decade view meet 100 ms?** No, in neither configuration. The lightest decade
-request, `events`, is 104 ms (A) and 101 ms (B) at the median, and 116 and 119 ms at
-p95. Every other decade shape is over: `group-2` 187 to 211 ms, `group-1` 272 to 323 ms,
-`heavy` 425 to 466 ms, `tag-filter` 550 to 678 ms, and `heavy-grouped` 1.3 to 1.6 s.
+**Does a decade view meet 100 ms?** No, in neither configuration, before or after the
+change below. The lightest decade request, `events`, is 104 ms (A) and 101 ms (B) at the
+median, and 116 and 119 ms at p95. Every other decade shape is over: `group-2` 187 to
+211 ms, `group-1` 272 to 323 ms, `heavy` 425 to 466 ms, `tag-filter` 550 to 678 ms, and
+`heavy-grouped` 1.3 to 1.6 s.
 
-**Out of memory.** At A, the century `heavy` and `heavy-grouped` shapes fail every
-run. At B, the century `heavy-grouped` shape fails every run, with DuckDB at 366 MB of
-its 384 MB. Task 6's memory table put distinct start and end minutes per group at
-384 MB, and this shape selects both. The century `heavy` shape ran at B, but needed
-more than A's 96 MB. At the current `analytical.conf` setting of 24 MB, a single decade
-`group-1` request also failed out of memory (22.8 MiB used), in a check made before the
-timed runs.
+**Out of memory.** In these first timings, at A, the century `heavy` and `heavy-grouped`
+shapes fail every run. At B, the century `heavy-grouped` shape fails every run, with
+DuckDB at 366 MB of its 384 MB. Task 6's memory table put distinct start and end minutes
+per group at 384 MB, and this shape selects both. The century `heavy` shape ran at B,
+but needed more than A's 96 MB. At the current `analytical.conf` setting of 24 MB, a
+single decade `group-1` request also failed out of memory (22.8 MiB used), in a check
+made before the timed runs.
 
-**Where the time goes.** The slowest shapes are the grouped and filtered ones at
-decade and century. The captured decade `group-1` statement shows the cause: its
-grouping common table expression reads every `calendar_event_tags` row through
-`tag_trees` and `tags`, and only then is the window's events left-joined to the result.
-That CTE never filters the links on their `start`, although the analytical copy
-carries it. `EXPLAIN` through
-pg_duckdb shows that scan with no filter (about 28.3 million rows), but its timings
-cover only the Postgres side (execution time 2 ms), and `ducklake.query` accepts only a
-`SELECT`, so DuckDB's own profiler was not reached. In one warm psql session on the A
-cap, the captured decade `group-1` statement took 131 to 191 ms. Its stages took:
-the window alone, 4 to 18 ms; the window's events joined to all links, 103 to 184 ms;
-the links joined to the six sign ancestors, 37 to 50 ms. Those stage timings are from
-single runs, not the same runs as the table above. The `tag-filter` statement was not
-captured, so its cause is not measured.
+**Where the time went.** The captured decade `group-1` statement read every
+`calendar_event_tags` row through `tag_trees` and `tags`, and only then left-joined the
+window's events. It never filtered the links on their `start`, although the analytical
+copy carries it.
 
-Not optimized here; the next step would be to filter the links by `start` in the
-grouping CTE and to measure that again.
+### After restricting the links by start
+
+The grouping and `progressive` relations now keep only the links whose `start` lies
+between the first and last matched `start`, as a scalar subquery. In one warm `psql`
+session on the B cap, the decade `group-1` statement fell from about 152 to 86 ms, and
+the same statement over one year from 91 to 19 ms. Literal bounds were no more than
+10 ms faster, so the subquery stays.
+
+The whole benchmark was run again the same day on a fresh load, on the same machine.
+Median / p95 of the warm runs:
+
+| Candidate | Window | Shape | Before (ms) | After (ms) |
+| --- | --- | --- | --- | --- |
+| A | decade | events | 104 / 116 | 104 / 118 |
+| A | decade | tag-filter | 678 / 745 | 675 / 695 |
+| A | decade | group-1 | 323 / 347 | 233 / 282 |
+| A | decade | group-2 | 211 / 230 | 215 / 230 |
+| A | decade | heavy | 466 / 479 | 492 / 508 |
+| A | decade | heavy-grouped | 1649 / 1729 | 1084 / 1140 |
+| A | century | events | 457 / 472 | 435 / 458 |
+| A | century | tag-filter | 3834 / 4141 | 2405 / 4163 |
+| A | century | group-1 | 2139 / 3782 | 1892 / 3695 |
+| A | century | group-2 | 1915 / 3831 | 1802 / 3823 |
+| A | century | heavy | failed | failed |
+| A | century | heavy-grouped | failed | failed |
+| B | decade | events | 101 / 119 | 106 / 123 |
+| B | decade | tag-filter | 550 / 578 | 536 / 564 |
+| B | decade | group-1 | 272 / 285 | 194 / 225 |
+| B | decade | group-2 | 187 / 203 | 185 / 195 |
+| B | decade | heavy | 425 / 431 | 415 / 458 |
+| B | decade | heavy-grouped | 1316 / 1468 | 887 / 906 |
+| B | century | events | 433 / 472 | 436 / 448 |
+| B | century | tag-filter | 1699 / 1930 | 1802 / 2096 |
+| B | century | group-1 | 1352 / 1373 | 1413 / 1473 |
+| B | century | group-2 | 1552 / 1573 | 1584 / 1666 |
+| B | century | heavy | 2670 / 2805 | 2686 / 2766 |
+| B | century | heavy-grouped | failed | 8658 / 9138 |
+
+**The decade view is still not under 100 ms.** The lightest request, `events`, which
+reads no tag link for its count, is 104 ms (A) and 106 ms (B) at the median. `group-1`
+fell to 233 ms (A) and 194 ms (B), and `heavy-grouped` to 1084 and 887 ms. A request
+runs several statements, so it takes longer than the one statement above. The
+year `group-1` request is now 88 ms (A) and 90 ms (B), and year `heavy-grouped` 284 and
+295 ms. The century window covers every link, so it gains nothing there, but century
+`heavy-grouped` at B now succeeds (8.7 s), where it ran out of memory on every run
+before. Century `heavy` and `heavy-grouped` still fail at A.
+
+Not restricted: the tag filter's link subquery, the tag facets, the tag sort and the
+distinct tag counts still read links without a `start` range.

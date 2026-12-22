@@ -160,4 +160,4 @@ recreate the tables and `--dry-run` to preview. Run the dry run first, as
 nothing asks for confirmation. See the
 [persistence README](../../common/persistence/README.md#syncing-with-the-cluster).
 
-A sync does not refresh the materialized view `tag_trees`, which reads `tags` and `tag_edges`, and `--mode replace` cannot drop the tables it reads (`tags`, `tag_edges`, `calendar_events`, `calendar_event_tags`), so merge those. After a sync, run `refresh materialized view concurrently tag_trees` in the target, which `refreshViews` does.
+A sync does not refresh the materialized view `tag_trees`, which reads `tags` and `tag_edges`. `--mode replace` cannot drop a table a view reads, so merge these: `tags` and `tag_edges` (read by `tag_trees` and `caelundas_analytical.tag_trees_source`), and `calendar_events` and `calendar_event_tags` (read by `caelundas_analytical.calendar_event_tags_source`). After a sync, run `refresh materialized view concurrently tag_trees` in the target, which `refreshViews` does.

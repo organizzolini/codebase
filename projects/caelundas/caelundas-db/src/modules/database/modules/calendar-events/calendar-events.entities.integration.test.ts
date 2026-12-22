@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import moment from "moment-timezone";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -353,6 +355,61 @@ describe(CalendarEvent, () => {
           table_name: table,
         })),
       );
+    });
+
+    it("marks a change on a write to each source table", async () => {
+      expect.hasAssertions();
+
+      const count = async (): Promise<number> => {
+        const [row] = await query<{ count: string }>(
+          "select count(*) as count from caelundas_analytical.ingest_changes",
+        );
+        return Number(row?.count);
+      };
+      /** How many marks one write adds. */
+      const marks = async (write: () => Promise<unknown>): Promise<number> => {
+        const before = await count();
+        await write();
+        return (await count()) - before;
+      };
+      const event = await save(
+        "2032-01-01T10:00:00Z",
+        "2032-01-01T11:00:00Z",
+        "Europe/London",
+      );
+      const [parent, tag] = [randomUUID(), randomUUID()];
+
+      await expect(
+        marks(async () =>
+          query("update calendar_events set note = 'again' where id = $1", [
+            event.id,
+          ]),
+        ),
+      ).resolves.toBe(1);
+      await expect(
+        marks(async () =>
+          query(
+            `insert into tags (id, "key", name, slug) values ($1, 'marked', 'Marked', 'marked'), ($2, 'marking', 'Marking', 'marking')`,
+            [tag, parent],
+          ),
+        ),
+      ).resolves.toBe(1);
+      await expect(
+        marks(async () =>
+          query(
+            "insert into tag_edges (source_node, target_node) values ($1, $2)",
+            [parent, tag],
+          ),
+        ),
+      ).resolves.toBe(1);
+      await expect(
+        marks(async () =>
+          query(
+            "insert into calendar_event_tags (calendar_event_id, tag_id) values ($1, $2)",
+            [event.id, tag],
+          ),
+        ),
+      ).resolves.toBe(1);
     });
 
     it("removes the job and the tables on revert, and installs them again", async () => {

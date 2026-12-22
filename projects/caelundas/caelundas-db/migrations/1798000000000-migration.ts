@@ -129,22 +129,30 @@ export class Migration1798000000000 implements MigrationInterface {
 ('01a215c3-1002-7000-8000-000000000004', '01a215c3-1000-7000-8000-000000000004'),
 ('01a215c3-1002-7000-8000-000000000006', '01a215c3-1000-7000-8000-000000000006'),
 ('01a215c3-1002-7000-8000-000000000007', '01a215c3-1000-7000-8000-000000000007')`);
-    await queryRunner.query(`create materialized view calendar_event_tag_sets as select
+    await queryRunner.query(`create materialized view calendar_event_tag_sets as with g as (
+    select
+        calendar_event_id,
+        array_agg(tag_id order by tag_id) as tag_ids
+    from calendar_event_tags
+    group by calendar_event_id
+),
+
+a as (
+    select
+        et.calendar_event_id,
+        array_agg(distinct c.ancestor_id order by c.ancestor_id) as ancestor_tag_ids
+    from calendar_event_tags as et
+    inner join tag_trees as c on et.tag_id = c.descendant_id and c.ancestor_id <> c.descendant_id
+    group by et.calendar_event_id
+)
+
+select
     e.id as calendar_event_id,
     coalesce(g.tag_ids, '{}'::uuid[]) as tag_ids,
     coalesce(a.ancestor_tag_ids, '{}'::uuid[]) as ancestor_tag_ids
 from calendar_events as e
-left join (
-    select calendar_event_id, array_agg(tag_id order by tag_id) as tag_ids
-    from calendar_event_tags
-    group by calendar_event_id
-) as g on e.id = g.calendar_event_id
-left join (
-    select et.calendar_event_id, array_agg(distinct c.ancestor_id order by c.ancestor_id) as ancestor_tag_ids
-    from calendar_event_tags as et
-    inner join tag_trees as c on et.tag_id = c.descendant_id and c.ancestor_id <> c.descendant_id
-    group by et.calendar_event_id
-) as a on e.id = a.calendar_event_id`);
+left join g on e.id = g.calendar_event_id
+left join a on e.id = a.calendar_event_id`);
     await queryRunner.query(
       `create unique index calendar_event_tag_sets_calendar_event_id on calendar_event_tag_sets
       (calendar_event_id); create index calendar_event_tag_sets_tag_ids on calendar_event_tag_sets using gin
