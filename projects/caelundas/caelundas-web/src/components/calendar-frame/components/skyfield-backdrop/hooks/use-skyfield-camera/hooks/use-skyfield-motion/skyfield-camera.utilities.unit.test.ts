@@ -5,9 +5,9 @@ import {
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
-} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { publishSkyfieldAlmanac } from "../use-skyfield-overrides/skyfield-store.utilities";
-import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
+} from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { publishSkyfieldAlmanac } from "../../../use-skyfield-overrides/skyfield-store.utilities";
+import { EMPTY_SKYFIELD_ALMANAC } from "../../../use-skyfield/skyfield.constants";
 
 import {
   computeUprightSuffix,
@@ -21,7 +21,7 @@ import {
   updateUprightMarkers,
 } from "./skyfield-camera.utilities";
 
-import type { SkyfieldMotionState } from "./use-skyfield-camera.types";
+import type { SkyfieldMotionState } from "../../use-skyfield-camera.types";
 
 function createMotionState(): SkyfieldMotionState {
   return {
