@@ -1,13 +1,15 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { createProcessesFake } from "@codebase/processes/testing";
-import { failed, succeeded } from "@codebase/testing";
+import { failed, mockProcessExit, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptLines } from "../../../testing/mocks";
 
+import { ShareCacheHitsService } from "./modules/share-cache-hits/share-cache-hits.service";
 import { RunAffectedCommand } from "./run-affected.command";
 import { RunAffectedService } from "./run-affected.service";
 
@@ -39,6 +41,7 @@ const changing = (
 describe(RunAffectedCommand, () => {
   const moduleOptions = { mocks: [RunAffectedService] };
   const originalExitCode = process.exitCode;
+  const share = vi.fn<ShareCacheHitsService["share"]>();
   let reportLines: string[];
 
   /** Runs the command over the real service and the scripted processes fake. */
@@ -49,9 +52,11 @@ describe(RunAffectedCommand, () => {
     vi.unstubAllEnvs();
     for (const name of [
       "ARGUMENTS",
+      "GITHUB_EVENT_NAME",
       "INCLUDE_TEMPLATES",
       "NX_BASE",
       "NX_HEAD",
+      "NX_SELF_HOSTED_REMOTE_CACHE_SERVER",
       "TARGET",
     ]) {
       vi.stubEnv(name, undefined);
@@ -64,6 +69,10 @@ describe(RunAffectedCommand, () => {
       providers: [
         RunAffectedService,
         { provide: ConfigService, useValue: new ConfigService() },
+        {
+          provide: ShareCacheHitsService,
+          useValue: createMock<ShareCacheHitsService>({ share }),
+        },
         ...fake.providers,
       ],
     });
@@ -77,6 +86,7 @@ describe(RunAffectedCommand, () => {
 
   beforeEach(() => {
     process.exitCode = undefined;
+    share.mockReset().mockResolvedValue({ lines: ["shared"], pending: false });
     reportLines = [];
     vi.spyOn(console, "info").mockImplementation((line: unknown): void => {
       reportLines.push(String(line));
@@ -87,6 +97,7 @@ describe(RunAffectedCommand, () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
     process.exitCode = originalExitCode;
   });
@@ -287,6 +298,100 @@ describe(RunAffectedCommand, () => {
       expect(process.exitCode).toBe(128);
       expect(reportLines.join("\n")).toContain("fatal: bad revision");
       expect(streamedLines(fake)).toStrictEqual([]);
+    });
+  });
+
+  describe("sharing cache hits", () => {
+    const mergeGroup = {
+      ...base,
+      GITHUB_EVENT_NAME: "merge_group",
+      NX_SELF_HOSTED_REMOTE_CACHE_SERVER: "http://127.0.0.1:1",
+    };
+
+    it("shares once, after every run, what was read since the first began", async () => {
+      expect.hasAssertions();
+
+      vi.useFakeTimers({ now: 1000, toFake: ["Date"] });
+      const fake = createProcessesFake();
+
+      scriptLines(fake, changing(TEMPLATE));
+      const execute = fake.execution.execute.bind(fake.execution);
+      vi.spyOn(fake.execution, "execute").mockImplementation(
+        (command, options) => {
+          const result = execute(command, options);
+
+          vi.setSystemTime(Date.now() + 1000);
+
+          return result;
+        },
+      );
+      share.mockImplementation(async () => {
+        await Promise.resolve();
+        reportLines.push(`after ${streamedLines(fake).length} runs`);
+
+        return { lines: ["shared"], pending: false };
+      });
+
+      await runCommand(fake, { ...mergeGroup, INCLUDE_TEMPLATES: "true" });
+
+      // The two git commands that plan the runs come first.
+      expect(share).toHaveBeenCalledExactlyOnceWith(3000);
+      expect(reportLines.slice(-2)).toStrictEqual(["after 2 runs", "shared"]);
+    });
+
+    it("shares after a failed run, and exits with its code", async () => {
+      expect.hasAssertions();
+
+      const fake = createProcessesFake();
+
+      scriptLines(fake, { [RUN]: { status: 3 } });
+      await runCommand(fake, mergeGroup);
+
+      expect(share).toHaveBeenCalledExactlyOnceWith(expect.any(Number));
+      expect(process.exitCode).toBe(3);
+    });
+
+    it.each([0, 3])(
+      "ends the process with Nx's code %i while an upload is pending",
+      async (status) => {
+        expect.hasAssertions();
+
+        const exit = mockProcessExit();
+        const fake = createProcessesFake();
+
+        scriptLines(fake, { [RUN]: { status } });
+        share.mockResolvedValue({ lines: ["out of time"], pending: true });
+
+        await expect(runCommand(fake, mergeGroup)).rejects.toThrow(
+          `process.exit:${status}`,
+        );
+        expect(exit).toHaveBeenCalledExactlyOnceWith(status);
+        expect(reportLines).toStrictEqual(["out of time"]);
+      },
+    );
+
+    it("leaves the process to end by itself when every upload answered", async () => {
+      expect.hasAssertions();
+
+      const exit = mockProcessExit();
+
+      await runCommand(createProcessesFake(), mergeGroup);
+
+      expect(exit).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [{ ...mergeGroup, GITHUB_EVENT_NAME: "pull_request" }],
+      [{ ...mergeGroup, GITHUB_EVENT_NAME: "push" }],
+      [{ ...mergeGroup, NX_SELF_HOSTED_REMOTE_CACHE_SERVER: "" }],
+      [{ ...base, GITHUB_EVENT_NAME: "merge_group" }],
+    ])("does not share for %j", async (environment) => {
+      expect.hasAssertions();
+
+      await runCommand(createProcessesFake(), environment);
+
+      expect(share).not.toHaveBeenCalled();
+      expect(reportLines).toStrictEqual([]);
     });
   });
 });

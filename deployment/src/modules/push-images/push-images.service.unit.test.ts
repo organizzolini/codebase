@@ -37,6 +37,9 @@ const CLI_VALUES =
 const WEB_VALUES =
   "projects/caelundas/caelundas-web/infrastructure/helm-values.yaml";
 
+const EXTENSION_VALUES =
+  "projects/common/persistence/infrastructure/helm-values.yaml";
+
 const THIRD_PARTY_VALUES =
   "projects/example/third-party/infrastructure/helm-values.yaml";
 
@@ -54,6 +57,8 @@ const VALUES = {
   [BASE_VALUES]: "image:\n  tag: ignored\n",
   [CLI_VALUES]:
     'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: ""\n\njob: {}\n',
+  [EXTENSION_VALUES]:
+    'chart: postgres\nimage:\n  repository: ghcr.io/organizzolini/persistence\n  tag: ""\n',
   [NO_IMAGE_VALUES]:
     "image:\n  repository: ghcr.io/organizzolini/no-image\n  tag: 1.0.0\n",
   "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
@@ -62,6 +67,8 @@ const VALUES = {
   "projects/caelundas/caelundas-cli/project.json": IMAGE_PROJECT,
   "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
   "projects/caelundas/caelundas-web/project.json": IMAGE_PROJECT,
+  "projects/common/persistence/package.json": '{"version":"0.0.1"}',
+  "projects/common/persistence/project.json": IMAGE_PROJECT,
   "projects/example/no-image/package.json": '{"version":"2.0.0"}',
   "projects/example/no-image/project.json": '{"tags": ["type:application"]}',
   "projects/example/untagged/package.json": '{"version":"9.9.9"}',
@@ -73,6 +80,7 @@ describe(PushImagesService, () => {
   const REFERENCES = {
     api: "ghcr.io/organizzolini/caelundas-api:0.0.4",
     cli: "ghcr.io/organizzolini/caelundas-cli:1.2.3",
+    extension: "ghcr.io/organizzolini/persistence:0.0.1",
     other: "ghcr.io/organizzolini/other:3.0.0",
     web: "ghcr.io/organizzolini/caelundas-web:0.1.0",
   };
@@ -200,10 +208,10 @@ describe(PushImagesService, () => {
     service.run();
 
     expect(read(API_VALUES)).toBe(
-      '# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: "0.0.4"\n',
+      "# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: 0.0.4\n",
     );
     expect(read(CLI_VALUES)).toBe(
-      'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: "1.2.3"\n\njob: {}\n',
+      "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: 1.2.3\n\njob: {}\n",
     );
     expect(read(WEB_VALUES)).toBe(
       "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n  tag: 0.1.0\n",
@@ -240,6 +248,25 @@ describe(PushImagesService, () => {
     );
   });
 
+  it.each(['""', "''", '"0.0.3"', "'0.0.3'"])(
+    "writes a plain tag over %s, keeping its comment",
+    async (placeholder) => {
+      expect.hasAssertions();
+
+      writeFileTree(workspace, {
+        [API_VALUES]: `image:\n  repository: ghcr.io/organizzolini/caelundas-api\n  tag: ${placeholder} # released\n`,
+      });
+
+      const service = await buildService();
+
+      service.run();
+
+      expect(read(API_VALUES)).toBe(
+        "image:\n  repository: ghcr.io/organizzolini/caelundas-api\n  tag: 0.0.4 # released\n",
+      );
+    },
+  );
+
   it("writes a flow sequence the way the formatter does, without padding", async () => {
     expect.hasAssertions();
 
@@ -274,31 +301,43 @@ describe(PushImagesService, () => {
     expect(read(fourth)).toContain("tag: 3.0.0");
   });
 
+  it("pushes the persistence extension image at its project's version, then tags its values file", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.cli, REFERENCES.web],
+    });
+
+    expect(service.run()).toBe(0);
+    expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
+    expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
+  });
+
   it("pushes only the images the registry lacks, then tags every image", async () => {
     expect.hasAssertions();
 
     const service = await buildService({
-      held: [REFERENCES.api, REFERENCES.web],
+      held: [REFERENCES.api, REFERENCES.web, REFERENCES.extension],
     });
 
     expect(service.run()).toBe(0);
     expect(streamedLines(runs)).toStrictEqual([
       "pnpm exec nx run caelundas-cli:docker:push",
     ]);
-    expect(read(CLI_VALUES)).toContain('tag: "1.2.3"');
-    expect(read(API_VALUES)).toContain('tag: "0.0.4"');
+    expect(read(CLI_VALUES)).toContain("tag: 1.2.3\n");
+    expect(read(API_VALUES)).toContain("tag: 0.0.4\n");
   });
 
   it("pushes again an image the registry holds but no release tagged", async () => {
     expect.hasAssertions();
 
     const service = await buildService({
-      released: [REFERENCES.cli, REFERENCES.web],
+      released: [REFERENCES.cli, REFERENCES.web, REFERENCES.extension],
     });
 
     expect(service.run()).toBe(0);
     expect(streamedLines(runs)).toStrictEqual([push("caelundas-api")]);
-    expect(read(API_VALUES)).toContain('tag: "0.0.4"');
+    expect(read(API_VALUES)).toContain("tag: 0.0.4\n");
   });
 
   it("steps aside before pushing anything when main has moved", async () => {
@@ -334,7 +373,7 @@ describe(PushImagesService, () => {
     expect.hasAssertions();
 
     const service = await buildService({
-      held: [REFERENCES.api],
+      held: [REFERENCES.api, REFERENCES.extension],
       inWorkflow: true,
     });
 
@@ -362,7 +401,9 @@ describe(PushImagesService, () => {
   it("records nothing outside a workflow, and still pushes", async () => {
     expect.hasAssertions();
 
-    const service = await buildService({ held: [REFERENCES.api] });
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.extension],
+    });
 
     expect(service.run()).toBe(0);
     expect(streamedLines(runs)).toHaveLength(2);
@@ -424,9 +465,7 @@ describe(PushImagesService, () => {
   it("fails when no values file names an image", async () => {
     expect.hasAssertions();
 
-    fs.rmSync(path.join(workspace, "projects/caelundas"), {
-      recursive: true,
-    });
+    fs.rmSync(path.join(workspace, "projects"), { recursive: true });
 
     const service = await buildService();
 

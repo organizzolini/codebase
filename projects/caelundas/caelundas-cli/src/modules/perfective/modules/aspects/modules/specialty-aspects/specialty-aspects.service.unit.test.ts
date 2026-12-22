@@ -743,7 +743,7 @@ describe(SpecialtyAspectsService, () => {
         minute,
       });
 
-      expect(active).toHaveLength(17);
+      expect(active).toHaveLength(specialtyAspectBodies.length - 1);
       expect(active).toContainEqual({
         aspect: "quintile",
         bodies: ["sun", "mercury"],

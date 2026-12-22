@@ -33,7 +33,10 @@ describe(SpecialtyAspectsProgressiveService, () => {
   };
 
   const mockService = new SpecialtyAspectsProgressiveService(
-    new ProgressiveAspectService(createMock<LoggerService>()),
+    new ProgressiveAspectService(
+      createMock<LoggerService>(),
+      new EphemerisConstantsService(),
+    ),
     progressiveUtilitiesService as never,
     new EphemerisConstantsService(),
     new AspectsUtilitiesService(new MathService()),

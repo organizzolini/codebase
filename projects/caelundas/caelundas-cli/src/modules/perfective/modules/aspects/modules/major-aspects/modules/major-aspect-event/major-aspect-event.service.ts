@@ -3,7 +3,7 @@ import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   majorAspects,
@@ -27,6 +27,7 @@ export class MajorAspectEventService {
   constructor(
     private readonly logger: LoggerService,
     private readonly aspectsUtilitiesService: AspectsUtilitiesService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {
     this.logger.setContext(MajorAspectEventService.name);
   }
@@ -84,8 +85,10 @@ export class MajorAspectEventService {
   }): { description: string; summary: string; tags: string[] } {
     const { body1, body2, majorAspect, phase } = args;
 
-    const body1Capitalized = bodyDisplayName(body1);
-    const body2Capitalized = bodyDisplayName(body2);
+    const body1Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body1);
+    const body2Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body2);
     const body1Symbol = symbolByBody[body1];
     const body2Symbol = symbolByBody[body2];
     const majorAspectSymbol = symbolByMajorAspect[majorAspect];

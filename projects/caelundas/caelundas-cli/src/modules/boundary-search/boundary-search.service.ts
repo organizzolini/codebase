@@ -1,12 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import moment from "moment-timezone";
 
+import {
+  MILLISECONDS_PER_MINUTE,
+  MINUTES_PER_DAY,
+} from "../../caelundas-cli.constants";
 import { maximumDate, minimumDate } from "../input/input.constants";
 
 import {
   BOUNDARY_PROBE_OFFSETS_MINUTES,
   LIMIT_EXTENSION_DAYS,
-  MILLISECONDS_PER_MINUTE,
+  SPEED_SAFETY_FACTOR,
 } from "./boundary-search.constants";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
@@ -71,14 +75,15 @@ export class BoundarySearchService {
     args: BoundarySearchArguments,
     bracket: { inside: number; outside: number },
   ): BoundaryBracket {
-    const { isInside, resolutionMinutes = 1 } = args;
+    const { isInside, measure, resolutionMinutes = 1 } = args;
     const resolution = resolutionMinutes * MILLISECONDS_PER_MINUTE;
     let { inside, outside } = bracket;
 
     while (Math.abs(outside - inside) > resolution) {
       const half = Math.trunc((outside - inside) / 2 / MILLISECONDS_PER_MINUTE);
       const middle = inside + half * MILLISECONDS_PER_MINUTE;
-      if (isInside(moment.utc(middle))) {
+      const minute = moment.utc(middle);
+      if (isInside(minute, measure?.(minute) ?? Number.NaN)) {
         inside = middle;
       } else {
         outside = middle;
@@ -117,17 +122,33 @@ export class BoundarySearchService {
    * minutes the change falls between; undefined at the limit.
    */
   find(args: BoundarySearchArguments): BoundaryBracket | undefined {
-    const { direction, from, isInside, limit, stepMinutes } = args;
-    const step = direction * stepMinutes * MILLISECONDS_PER_MINUTE;
+    const {
+      direction,
+      from,
+      isInside,
+      leapMinutes,
+      limit,
+      measure,
+      stepMinutes,
+    } = args;
     const end = limit.valueOf();
+    const read = (minute: Moment): number => measure?.(minute) ?? Number.NaN;
     let inside = from.valueOf();
+    let measured = read(from);
 
     while (direction * (end - inside) > 0) {
+      const leap = leapMinutes?.(moment.utc(inside), measured) ?? 0;
+      const step =
+        direction *
+        Math.max(stepMinutes, Math.floor(leap)) *
+        MILLISECONDS_PER_MINUTE;
       const probe =
         direction === 1
           ? Math.min(inside + step, end)
           : Math.max(inside + step, end);
-      if (!isInside(moment.utc(probe))) {
+      const probed = moment.utc(probe);
+      measured = read(probed);
+      if (!isInside(probed, measured)) {
         return this.narrow(args, { inside, outside: probe });
       }
       inside = probe;
@@ -177,6 +198,20 @@ export class BoundarySearchService {
 
       return event === undefined ? [] : [this.clip(event, window)];
     });
+  }
+
+  /**
+   * Minutes a body moving at most `speedDegreesPerDay` surely stays inside a
+   * boundary `distanceDegrees` away, with a safety margin.
+   */
+  getLeapMinutes(distanceDegrees: number, speedDegreesPerDay: number): number {
+    return Math.max(
+      0,
+      Math.floor(
+        (distanceDegrees / (speedDegreesPerDay * SPEED_SAFETY_FACTOR)) *
+          MINUTES_PER_DAY,
+      ),
+    );
   }
 
   /**

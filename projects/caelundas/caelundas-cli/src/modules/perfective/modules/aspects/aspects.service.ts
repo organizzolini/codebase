@@ -116,7 +116,7 @@ export class AspectsService {
 
   /** Runs all simple-aspect detectors for a minute and flattens their detected events. */
   private detectSimpleAspects(
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>,
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>,
     minute: Moment,
   ): DetectedCalendarEvent[] {
     const detectedEvents: DetectedCalendarEvent[] = [];
@@ -198,7 +198,7 @@ export class AspectsService {
    * (triple through stellium) from the updated registry.
    */
   detect(args: {
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     previousAspectBodies: AspectBodies[];
   }): { aspectBodies: AspectBodies[]; events: DetectedCalendarEvent[] } {

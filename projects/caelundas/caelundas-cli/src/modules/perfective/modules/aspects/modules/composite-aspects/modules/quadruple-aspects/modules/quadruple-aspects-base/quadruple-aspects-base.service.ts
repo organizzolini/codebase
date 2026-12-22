@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   PHASE_WORD_PATTERN,
@@ -10,6 +10,7 @@ import {
 import { symbolByQuadrupleAspect } from "../../../../../../symbol-aspects.constants";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { AspectPhaseEmojiService } from "../../../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
+import { QUADRUPLE_ASPECT_NAMES } from "../../quadruple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../../../../ephemeris/ephemeris.types";
@@ -19,6 +20,7 @@ import type {
   AspectPhase,
   QuadrupleAspect,
 } from "../../../../../../aspects.types";
+import type { ShapeBoundary } from "../../../compound-shapes/compound-shapes.types";
 import type { GetQuadrupleAspectEventArguments } from "../../quadruple-aspects.types";
 
 /** Primitive helper methods for quadruple-aspect pattern detection and event shaping. */
@@ -29,6 +31,7 @@ export class QuadrupleAspectsBaseService {
   constructor(
     private readonly aspectGraphService: AspectGraphService,
     private readonly aspectPhaseEmojiService: AspectPhaseEmojiService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
   // 🔐 Private Fields
@@ -88,8 +91,32 @@ export class QuadrupleAspectsBaseService {
     const { bodiesSorted, focalOrApexBody, phase, quadrupleAspect } = args;
     const base = `${bodiesSorted.join(", ")} ${quadrupleAspect} ${phase}`;
     return focalOrApexBody
-      ? `${base} (${bodyDisplayName(focalOrApexBody)} focal)`
+      ? `${base} (${this.ephemerisConstantsService.bodyDisplayName(focalOrApexBody)} focal)`
       : base;
+  }
+
+  /** Builds a declared shape's boundary event. */
+  buildShapeEvents(
+    boundary: ShapeBoundary<QuadrupleAspect>,
+  ): DetectedCalendarEvent[] {
+    const { bodies, focalBody, name, phase, timestamp } = boundary;
+    const [body1, body2, body3, body4] = bodies;
+    if (!body1 || !body2 || !body3 || !body4) {
+      return [];
+    }
+
+    return [
+      this.getQuadrupleAspectEvent({
+        body1,
+        body2,
+        body3,
+        body4,
+        ...(focalBody ? { focalOrApexBody: focalBody } : {}),
+        phase,
+        quadrupleAspect: name,
+        timestamp,
+      }),
+    ];
   }
 
   /**
@@ -289,10 +316,14 @@ export class QuadrupleAspectsBaseService {
       quadrupleAspect,
       timestamp,
     } = eventArguments;
-    const body1DisplayName = bodyDisplayName(body1);
-    const body2DisplayName = bodyDisplayName(body2);
-    const body3DisplayName = bodyDisplayName(body3);
-    const body4DisplayName = bodyDisplayName(body4);
+    const body1DisplayName =
+      this.ephemerisConstantsService.bodyDisplayName(body1);
+    const body2DisplayName =
+      this.ephemerisConstantsService.bodyDisplayName(body2);
+    const body3DisplayName =
+      this.ephemerisConstantsService.bodyDisplayName(body3);
+    const body4DisplayName =
+      this.ephemerisConstantsService.bodyDisplayName(body4);
     const description = this.buildQuadrupleAspectDescription({
       bodiesSorted: _.sortBy([
         body1DisplayName,
@@ -350,12 +381,14 @@ export class QuadrupleAspectsBaseService {
     const planets = _.sortBy(
       event.tags.filter((tag) =>
         quadrupleAspectBodies
-          .map((quadrupleAspectBody) => bodyDisplayName(quadrupleAspectBody))
+          .map((quadrupleAspectBody) =>
+            this.ephemerisConstantsService.bodyDisplayName(quadrupleAspectBody),
+          )
           .includes(tag),
       ),
     );
     const aspect = event.tags.find((tag) =>
-      ["Grand Cross", "Kite"].includes(tag),
+      QUADRUPLE_ASPECT_NAMES.includes(tag),
     );
     return `${planets.join("-")}_${aspect}`;
   }
@@ -394,7 +427,9 @@ export class QuadrupleAspectsBaseService {
       body4Capitalized,
     ];
     if (focalOrApexBody) {
-      tags.push(`${bodyDisplayName(focalOrApexBody)} Focal`);
+      tags.push(
+        `${this.ephemerisConstantsService.bodyDisplayName(focalOrApexBody)} Focal`,
+      );
     }
     return tags;
   }

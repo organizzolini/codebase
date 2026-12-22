@@ -25,9 +25,11 @@ describe(useSkyfieldControls, () => {
     expect(result.current).toStrictEqual({
       listShownFigures: expect.any(Function),
       roundToStep: expect.any(Function),
+      toBoundariesChange: expect.any(Function),
       toConstellationsChange: expect.any(Function),
       toEclipticChange: expect.any(Function),
       toggleFigure: expect.any(Function),
+      toLinesChange: expect.any(Function),
       toResetChange: expect.any(Function),
       toSkyParameterChange: expect.any(Function),
       toVisibilityChange: expect.any(Function),
@@ -134,6 +136,28 @@ describe(useSkyfieldControls, () => {
     });
   });
 
+  describe("toLinesChange", () => {
+    it("removes the key to draw the lines and writes false to hide them", () => {
+      expect(controls().toLinesChange(true)).toStrictEqual({
+        "skyfield.lines": undefined,
+      });
+      expect(controls().toLinesChange(false)).toStrictEqual({
+        "skyfield.lines": false,
+      });
+    });
+  });
+
+  describe("toBoundariesChange", () => {
+    it("writes true to draw the boundaries and removes the key to hide them", () => {
+      expect(controls().toBoundariesChange(true)).toStrictEqual({
+        "skyfield.boundaries": true,
+      });
+      expect(controls().toBoundariesChange(false)).toStrictEqual({
+        "skyfield.boundaries": undefined,
+      });
+    });
+  });
+
   describe("toVisibilityChange", () => {
     it("removes sky to show the sky and writes off to hide it", () => {
       expect(controls().toVisibilityChange(true)).toStrictEqual({
@@ -170,6 +194,20 @@ describe(useSkyfieldControls, () => {
     });
   });
 
+  describe("boundary settings", () => {
+    it("removes a boundary setting set back to its default", () => {
+      expect(
+        controls().toSkyParameterChange("skyfield.boundaryOpacity", 0.24),
+      ).toStrictEqual({ "skyfield.boundaryOpacity": undefined });
+      expect(
+        controls().toSkyParameterChange("skyfield.boundaryWidth", 2),
+      ).toStrictEqual({ "skyfield.boundaryWidth": 2 });
+      expect(
+        controls().toSkyParameterChange("skyfield.boundaryColor", "#FFFFFF"),
+      ).toStrictEqual({ "skyfield.boundaryColor": undefined });
+    });
+  });
+
   describe("toResetChange", () => {
     it("removes every key the controls set", () => {
       const change = controls().toResetChange();
@@ -179,6 +217,15 @@ describe(useSkyfieldControls, () => {
       );
       expect(Object.keys(change)).toContain("skyfield.constellations");
       expect(Object.keys(change)).toContain("skyfield.lat");
+      expect(Object.keys(change)).toStrictEqual(
+        expect.arrayContaining([
+          "skyfield.boundaries",
+          "skyfield.boundaryColor",
+          "skyfield.boundaryOpacity",
+          "skyfield.boundaryWidth",
+          "skyfield.lines",
+        ]),
+      );
     });
   });
 });

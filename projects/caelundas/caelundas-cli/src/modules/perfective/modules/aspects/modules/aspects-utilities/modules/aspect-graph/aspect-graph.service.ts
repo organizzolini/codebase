@@ -95,6 +95,39 @@ export class AspectGraphService {
   }
 
   /**
+   * The combinations that hold both bodies of an aspect only one registry
+   * has: no other pattern can have formed or dissolved.
+   */
+  keepChangedCombinations(args: {
+    combinations: Body[][];
+    currentAspectBodies: AspectBodies[];
+    previousAspectBodies: AspectBodies[];
+  }): Body[][] {
+    const { combinations, currentAspectBodies, previousAspectBodies } = args;
+    const current = new Set(
+      currentAspectBodies.map((edge) => this.edgeKey(edge)),
+    );
+    const previous = new Set(
+      previousAspectBodies.map((edge) => this.edgeKey(edge)),
+    );
+    const changed = [
+      ...currentAspectBodies.filter(
+        (edge) => !previous.has(this.edgeKey(edge)),
+      ),
+      ...previousAspectBodies.filter(
+        (edge) => !current.has(this.edgeKey(edge)),
+      ),
+    ];
+
+    return combinations.filter((combination) =>
+      changed.some(
+        ({ bodies: [first, second] }) =>
+          combination.includes(first) && combination.includes(second),
+      ),
+    );
+  }
+
+  /**
    * Merges both registries, holding each edge once regardless of body order; an
    * edge in both would compose patterns twice.
    */

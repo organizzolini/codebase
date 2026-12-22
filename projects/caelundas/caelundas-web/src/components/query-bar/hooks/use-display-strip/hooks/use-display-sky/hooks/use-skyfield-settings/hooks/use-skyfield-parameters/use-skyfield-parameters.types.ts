@@ -7,6 +7,10 @@ export interface SkyfieldParameters {
   skyfield?: SkySearchValue | undefined;
   "skyfield.altBottom"?: SkySearchValue | undefined;
   "skyfield.bottom"?: SkySearchValue | undefined;
+  "skyfield.boundaries"?: SkySearchValue | undefined;
+  "skyfield.boundaryColor"?: SkySearchValue | undefined;
+  "skyfield.boundaryOpacity"?: SkySearchValue | undefined;
+  "skyfield.boundaryWidth"?: SkySearchValue | undefined;
   "skyfield.constellationCards"?: SkySearchValue | undefined;
   "skyfield.constellations"?: SkySearchValue | undefined;
   "skyfield.debug"?: SkySearchValue | undefined;
@@ -14,9 +18,11 @@ export interface SkyfieldParameters {
   "skyfield.eclipticColor"?: SkySearchValue | undefined;
   "skyfield.eclipticOpacity"?: SkySearchValue | undefined;
   "skyfield.eclipticWidth"?: SkySearchValue | undefined;
+  "skyfield.focus"?: SkySearchValue | undefined;
   "skyfield.lat"?: SkySearchValue | undefined;
   "skyfield.lineColor"?: SkySearchValue | undefined;
   "skyfield.lineOpacity"?: SkySearchValue | undefined;
+  "skyfield.lines"?: SkySearchValue | undefined;
   "skyfield.lineWidth"?: SkySearchValue | undefined;
   "skyfield.lon"?: SkySearchValue | undefined;
   "skyfield.maxMag"?: SkySearchValue | undefined;

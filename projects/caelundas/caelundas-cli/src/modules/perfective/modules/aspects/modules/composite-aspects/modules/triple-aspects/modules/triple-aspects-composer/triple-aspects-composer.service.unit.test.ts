@@ -262,7 +262,7 @@ describe(TripleAspectsComposerService, () => {
           dissolving,
           forming: {
             ...forming,
-            tags: forming.tags.map((tag) => (tag === "Mars" ? "Eris" : tag)),
+            tags: forming.tags.map((tag) => (tag === "Mars" ? "Vulcan" : tag)),
           },
         }),
       ).toBeNull();
@@ -369,7 +369,7 @@ describe(TripleAspectsComposerService, () => {
       expect(service.pairProgressiveGroup([forming])).toHaveLength(0);
       expect(internals.resolveAspectType("Mystery Aspect")).toBeNull();
       expect(
-        internals.resolveProgressiveMeta(["Sun", "Moon", "Eris"], "yod"),
+        internals.resolveProgressiveMeta(["Sun", "Moon", "Vulcan"], "yod"),
       ).toBeNull();
     });
 
@@ -617,5 +617,27 @@ describe(TripleAspectsComposerService, () => {
         [formingLater.start.toISOString(), dissolvingLater.start.toISOString()],
       ]);
     });
+  });
+
+  it("builds no shape event from a boundary short of three bodies", () => {
+    expect(
+      service.buildShapeEvents({
+        bodies: ["sun", "moon"],
+        name: "hammer",
+        phase: "forming",
+        timestamp: moment.utc("2026-03-03T03:45:00Z"),
+      }),
+    ).toStrictEqual([]);
+  });
+
+  it("builds a shape event with no focal body when the boundary names none", () => {
+    const [event] = service.buildShapeEvents({
+      bodies: ["mars", "moon", "sun"],
+      name: "grand trine",
+      phase: "forming",
+      timestamp: moment.utc("2026-03-03T03:45:00Z"),
+    });
+
+    expect(event?.description).toBe("Mars, Moon, Sun grand trine forming");
   });
 });

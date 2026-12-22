@@ -13,6 +13,7 @@ const OPTIONS: ResolvedSkyfieldOptions = {
   ...DEFAULT_OPTIONS,
   aspects: [],
   bodies: [],
+  constellationBoundaries: [],
   constellationSegments: [],
   height: 700,
   latitudeDegrees: 40,

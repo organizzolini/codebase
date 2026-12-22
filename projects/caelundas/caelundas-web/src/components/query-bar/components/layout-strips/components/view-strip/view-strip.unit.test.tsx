@@ -1,6 +1,6 @@
 import { defaultParseSearch } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   createSearchWrapper,
@@ -18,27 +18,50 @@ const ASPECTS = VIEWS.find((view) => view.id === "aspects");
 const LUNAR = VIEWS.find((view) => view.id === "lunar");
 const SIGNS = VIEWS.find((view) => view.id === OPENING_VIEW_ID);
 const SYNODIC = VIEWS.find((view) => view.id === "synodic");
+const SOLAR = VIEWS.find((view) => view.id === "solar");
+const TERRESTRIAL = VIEWS.find((view) => view.id === "terrestrial");
+const ECLIPSES = VIEWS.find((view) => view.id === "eclipses");
 
-const EXPECTED_BODIES = [
-  "body_luminary_sun",
-  "body_luminary_moon",
-  "body_planet_mercury",
-  "body_planet_venus",
-  "body_planet_mars",
-  "body_planet_jupiter",
-  "body_planet_saturn",
-  "body_planet_uranus",
-  "body_planet_neptune",
-  "body_planet_pluto",
-  "body_asteroid_ceres",
-  "body_asteroid_pallas",
-  "body_asteroid_juno",
-  "body_asteroid_vesta",
-  "body_asteroid_chiron",
-  "body_point_lilith",
-  "body_point_north-lunar-node",
-  "body_point_lunar-apogee",
-];
+// Every body and point in rank order: luminaries, planets, asteroids, then points.
+const EXPECTED_BODIES = `
+  body_luminary_sun body_luminary_moon
+  body_planet_mercury body_planet_venus body_planet_mars body_planet_jupiter
+  body_planet_saturn body_planet_uranus body_planet_neptune body_planet_pluto
+  body_asteroid_ceres body_asteroid_pallas body_asteroid_juno body_asteroid_vesta
+  body_asteroid_chiron body_asteroid_astraea body_asteroid_hebe body_asteroid_hygiea
+  body_asteroid_pholus body_asteroid_nessus body_asteroid_typhon body_asteroid_ixion
+  body_asteroid_quaoar body_asteroid_sedna body_asteroid_orcus body_asteroid_haumea
+  body_asteroid_eris body_asteroid_makemake body_asteroid_gonggong
+  body_point_earth-aphelion body_point_earth-perihelion
+  body_point_interpolated-lunar-apogee body_point_interpolated-lunar-perigee
+  body_point_lilith body_point_lunar-apogee
+  body_point_mean-lunar-node body_point_north-lunar-node
+  body_point_mercury-aphelion body_point_mercury-north-node body_point_mercury-perihelion body_point_mercury-empty-focus body_point_mercury-south-node
+  body_point_venus-aphelion body_point_venus-north-node body_point_venus-perihelion body_point_venus-empty-focus body_point_venus-south-node
+  body_point_mars-aphelion body_point_mars-north-node body_point_mars-perihelion body_point_mars-empty-focus body_point_mars-south-node
+  body_point_jupiter-aphelion body_point_jupiter-north-node body_point_jupiter-perihelion body_point_jupiter-empty-focus body_point_jupiter-south-node
+  body_point_saturn-aphelion body_point_saturn-north-node body_point_saturn-perihelion body_point_saturn-empty-focus body_point_saturn-south-node
+  body_point_uranus-aphelion body_point_uranus-north-node body_point_uranus-perihelion body_point_uranus-empty-focus body_point_uranus-south-node
+  body_point_neptune-aphelion body_point_neptune-north-node body_point_neptune-perihelion body_point_neptune-empty-focus body_point_neptune-south-node
+  body_point_pluto-aphelion body_point_pluto-north-node body_point_pluto-perihelion body_point_pluto-empty-focus body_point_pluto-south-node
+  body_point_andromeda-galaxy body_point_cmb-dipole-apex body_point_crab-nebula
+  body_point_dipole-repeller body_point_galactic-center body_point_galactic-north-pole
+  body_point_great-attractor body_point_orion-nebula body_point_pleiades
+  body_point_shapley-attractor body_point_solar-apex body_point_supergalactic-center
+`
+  .trim()
+  .split(/\s+/u);
+
+// Every body but the Sun and the planets, which the Aspects view drops.
+const OMITTED_BODIES = EXPECTED_BODIES.filter(
+  (key) => key !== "body_luminary_sun" && !key.startsWith("body_planet_"),
+);
+
+function bodyGroup(
+  search: undefined | ViewSearch,
+): NonNullable<ViewSearch["group"]>[number] | undefined {
+  return search?.group?.find((group) => group.field === "tag:body");
+}
 
 function parseHrefSearch(
   element: HTMLElement,
@@ -63,6 +86,10 @@ describe(ViewStrip, () => {
   // The list scrolls its active item into view, which jsdom cannot do.
   beforeAll(() => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+  });
+
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
   });
 
   it("applies its class name", async () => {
@@ -120,42 +147,18 @@ describe(ViewStrip, () => {
         id: "view-aspects",
         rules: [
           {
-            combinator: "or",
             id: "view-aspects-kept",
-            rules: [
-              {
-                id: "view-aspects-0",
-                operator: "is_any_of",
-                path: ["tag:aspect"],
-                type: "rule",
-                value: ["aspect_simple"],
-              },
-              {
-                id: "view-aspects-1",
-                operator: "is_any_of",
-                path: ["tag:aspect"],
-                type: "rule",
-                value: ["aspect_compound"],
-              },
-            ],
-            type: "group",
+            operator: "is_any_of",
+            path: ["tag:aspect"],
+            type: "rule",
+            value: ["aspect_simple", "aspect_compound"],
           },
           {
             id: "view-aspects-omit-bodies",
             operator: "is_none_of",
             path: ["tag:body"],
             type: "rule",
-            value: [
-              "body_luminary_moon",
-              "body_asteroid_ceres",
-              "body_asteroid_pallas",
-              "body_asteroid_juno",
-              "body_asteroid_vesta",
-              "body_asteroid_chiron",
-              "body_point_lilith",
-              "body_point_north-lunar-node",
-              "body_point_lunar-apogee",
-            ],
+            value: OMITTED_BODIES,
           },
           {
             id: "view-omit-boundary",
@@ -188,10 +191,16 @@ describe(ViewStrip, () => {
             "aspect_harmonic_harmonic-10_tredecile",
             "aspect_harmonic_harmonic-5_biquintile",
             "aspect_compound_triple_grand-trine",
+            "aspect_compound_triple_hammer",
             "aspect_compound_triple_t-square",
             "aspect_compound_triple_yod",
+            "aspect_compound_quadruple_boomerang",
+            "aspect_compound_quadruple_butterfly",
+            "aspect_compound_quadruple_cradle",
             "aspect_compound_quadruple_grand-cross",
+            "aspect_compound_quadruple_hourglass",
             "aspect_compound_quadruple_kite",
+            "aspect_compound_quadruple_mystic-rectangle",
             "aspect_compound_quintuple_pentagram",
             "aspect_compound_sextuple_hexagram",
             "aspect_compound_stellium_3-body",
@@ -212,9 +221,144 @@ describe(ViewStrip, () => {
         { direction: "asc", key: "tag", tag: "tag:body" },
       ],
     });
-    expect(JSON.stringify(ASPECTS?.search)).not.toMatch(
-      /south-lunar-node|lunar-perigee/u,
-    );
+  });
+
+  it("lists every body and point once, in rank order, in the Signs and Synodic views", () => {
+    expect(EXPECTED_BODIES).toHaveLength(89);
+    expect(new Set(EXPECTED_BODIES).size).toBe(89);
+    expect(bodyGroup(SIGNS?.search)).toStrictEqual({
+      field: "tag:body",
+      tags: EXPECTED_BODIES,
+    });
+    expect(bodyGroup(SYNODIC?.search)).toStrictEqual({
+      field: "tag:body",
+      tags: EXPECTED_BODIES,
+    });
+  });
+
+  it("omits the south lunar node and the lunar perigee from every view, as the CLI never emits them", () => {
+    const serialized = JSON.stringify(VIEWS);
+
+    expect(serialized).not.toContain('"body_point_south-lunar-node"');
+    expect(serialized).not.toContain('"body_point_lunar-perigee"');
+  });
+
+  it("groups Solar by its yearly tags, without the boundaries", () => {
+    expect(SOLAR?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-solar",
+        rules: [
+          {
+            id: "view-solar-kept",
+            operator: "is_any_of",
+            path: ["tag:yearly"],
+            type: "rule",
+            value: [
+              "yearly_quarters",
+              "yearly_eighths",
+              "yearly_hexadecan",
+              "yearly_interval",
+              "yearly_helios",
+            ],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:yearly" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:yearly" }],
+    });
+  });
+
+  it("groups Terrestrial by its daily tags, without the boundaries", () => {
+    expect(TERRESTRIAL?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-terrestrial",
+        rules: [
+          {
+            id: "view-terrestrial-kept",
+            operator: "is_any_of",
+            path: ["tag:daily"],
+            type: "rule",
+            value: ["daily_solar", "daily_lunar", "daily_twilight"],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:daily" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:daily" }],
+    });
+  });
+
+  it("groups Lunar by its phases and apsides, without the boundaries", () => {
+    expect(LUNAR?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-lunar",
+        rules: [
+          {
+            id: "view-lunar-kept",
+            operator: "is_any_of",
+            path: ["tag:lunar"],
+            type: "rule",
+            value: ["lunar_phase", "lunar_apsides"],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:lunar" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:lunar" }],
+    });
+  });
+
+  it("groups Eclipses by kind, without the boundaries", () => {
+    expect(ECLIPSES?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-eclipses",
+        rules: [
+          {
+            id: "view-eclipses-kept",
+            operator: "is_any_of",
+            path: ["tag:eclipse"],
+            type: "rule",
+            value: ["eclipse_solar", "eclipse_lunar"],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:eclipse" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:eclipse" }],
+    });
   });
 
   it("groups Synodic by stage in cycle order, then by body", () => {

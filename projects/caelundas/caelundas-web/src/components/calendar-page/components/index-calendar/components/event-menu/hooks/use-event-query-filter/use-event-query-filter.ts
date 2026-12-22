@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
 import { NUMERIC_TAG_NAME } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
-import { TAG_OPERATORS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { DISCRETE_OPERATORS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useEventQueryFilterRules } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
@@ -122,7 +122,7 @@ function toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick {
   return {
     fieldId: tag.field.id,
     multi: true,
-    operator: TAG_OPERATORS.isAnyOf,
+    operator: DISCRETE_OPERATORS.isAnyOf,
     value: tag.id,
   };
 }

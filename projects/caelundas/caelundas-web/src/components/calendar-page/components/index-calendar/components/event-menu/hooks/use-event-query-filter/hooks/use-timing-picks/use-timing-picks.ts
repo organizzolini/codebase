@@ -1,6 +1,6 @@
 import {
   DERIVED_FIELD_IDS,
-  DERIVED_OPERATORS,
+  DISCRETE_OPERATORS,
   NUMBER_OPERATORS,
   WEEKDAYS,
 } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
@@ -44,7 +44,7 @@ export function useTimingPicks(): UseTimingPicksResult {
     const range = (day: string): EventQueryPick => ({
       fieldId: DERIVED_FIELD_IDS.date,
       multi: false,
-      operator: DERIVED_OPERATORS.between,
+      operator: NUMBER_OPERATORS.between,
       value: [day, day],
     });
     const picks = [
@@ -76,7 +76,7 @@ export function useTimingPicks(): UseTimingPicksResult {
         pick: {
           fieldId: DERIVED_FIELD_IDS.weekday,
           multi: true,
-          operator: DERIVED_OPERATORS.isAnyOf,
+          operator: DISCRETE_OPERATORS.isAnyOf,
           value: String(weekday),
         },
       },

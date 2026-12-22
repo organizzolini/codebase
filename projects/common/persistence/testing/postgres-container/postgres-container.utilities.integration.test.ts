@@ -4,10 +4,6 @@ import { describe, expect, it } from "vitest";
 import { postgresDataSourceOptions } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import { CreateWidgets1767225600000 } from "../fixtures/migrations/1767225600000-create-widgets";
 
-import {
-  POSTGRES_CONTAINER_IMAGES,
-  ROARINGBITMAP_DOCKERFILE,
-} from "./postgres-container.constants";
 import { startPostgresContainer } from "./postgres-container.utilities";
 
 import type { MigrationInterface } from "typeorm";
@@ -27,13 +23,9 @@ class FailingMigration1767225600001 implements MigrationInterface {
   }
 }
 
-/** An image no registry serves, standing in for a rate-limited Docker Hub. */
-const UNAVAILABLE_IMAGE = "codebase.invalid/postgres:unavailable";
-
 describe(startPostgresContainer, () => {
-  it("falls back to the next image when one cannot be pulled", async () => {
+  it("starts the local image with the analytical settings and the role's connection", async () => {
     const container = await startPostgresContainer({
-      images: [UNAVAILABLE_IMAGE, ...POSTGRES_CONTAINER_IMAGES],
       migrations: [CreateWidgets1767225600000],
       project: "fixture",
     });
@@ -52,16 +44,6 @@ describe(startPostgresContainer, () => {
     }
   });
 
-  it("names every image it tried when none can be pulled", async () => {
-    await expect(
-      startPostgresContainer({
-        images: [UNAVAILABLE_IMAGE],
-        migrations: [],
-        project: "fixture",
-      }),
-    ).rejects.toThrow(/codebase\.invalid\/postgres:unavailable/);
-  });
-
   it("rejects with the migration's own error when one fails", async () => {
     await expect(
       startPostgresContainer({
@@ -69,6 +51,47 @@ describe(startPostgresContainer, () => {
         project: "fixture",
       }),
     ).rejects.toThrow("The migration failed.");
+  });
+
+  it("fills a DuckLake table from a Postgres table with insert … select", async () => {
+    const container = await startPostgresContainer({
+      analytical: true,
+      migrations: [],
+      project: "fixture",
+    });
+    const dataSource = new DataSource(
+      postgresDataSourceOptions(container.connection, {
+        entities: [],
+        migrations: [],
+      }),
+    );
+
+    try {
+      await dataSource.initialize();
+      await dataSource.query(
+        "CREATE TABLE fixture.heap_source (id integer PRIMARY KEY, name text)",
+      );
+      await dataSource.query(
+        "INSERT INTO fixture.heap_source (id, name) VALUES (1, 'a'), (2, 'b')",
+      );
+      await dataSource.query(
+        "CREATE TABLE fixture.lake_target (id integer, name text) USING ducklake",
+      );
+      await dataSource.query(
+        "INSERT INTO fixture.lake_target (id, name) SELECT id, name FROM fixture.heap_source",
+      );
+      const rows: { id: number; name: string }[] = await dataSource.query(
+        "SELECT id, name FROM fixture.lake_target ORDER BY id",
+      );
+
+      expect(rows).toStrictEqual([
+        { id: 1, name: "a" },
+        { id: 2, name: "b" },
+      ]);
+    } finally {
+      if (dataSource.isInitialized) await dataSource.destroy();
+      await container.stop();
+    }
   });
 
   it("creates the vector extension for halfvec columns and an HNSW index", async () => {
@@ -109,11 +132,8 @@ describe(startPostgresContainer, () => {
     }
   });
 
-  it("starts a roaring image whose extension the project role can use", async () => {
-    expect.hasAssertions();
-
+  it("creates the roaringbitmap extension for the project role to use", async () => {
     const container = await startPostgresContainer({
-      dockerfile: ROARINGBITMAP_DOCKERFILE,
       extensions: ["roaringbitmap"],
       migrations: [],
       project: "fixture",
@@ -127,15 +147,10 @@ describe(startPostgresContainer, () => {
 
     try {
       await dataSource.initialize();
+      // A project's own migration may repeat this, though its role could not create it.
       await dataSource.query(
         "CREATE EXTENSION IF NOT EXISTS roaringbitmap SCHEMA fixture",
       );
-      const owners: { rolsuper: boolean }[] = await dataSource.query(
-        "SELECT r.rolsuper FROM pg_extension e JOIN pg_roles r ON r.oid = e.extowner WHERE e.extname = 'roaringbitmap'",
-      );
-
-      expect(owners).toStrictEqual([{ rolsuper: true }]);
-
       const rows: {
         selected: string;
         shared: number;

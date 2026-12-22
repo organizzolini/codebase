@@ -3,9 +3,20 @@ name: 🔭 caelundas-cli
 on:
   workflow_dispatch:
     inputs:
+      ingestion:
+        description: |
+          The caelundas-cli command to run, and the database it writes to. Calendar events go to staging and are
+          synced to production; the sky data is the same everywhere, so it can go straight there.
+        required: true
+        default: caelundas into caelundas_staging
+        type: choice
+        options:
+          - caelundas into caelundas_staging
+          - skyfield into caelundas_staging
+          - skyfield into caelundas_production
       environment:
         description: |
-          The caelundas-cli dotenv text, one NAME="value" per line. For example:
+          The caelundas-cli dotenv text, one NAME="value" per line, which skyfield ignores. For example:
           LATITUDE="39.949309"
           LONGITUDE="-75.17169"
           START_DATE="2026-07-01"
@@ -25,7 +36,9 @@ jobs:
   ingest:
     name: 🔭 caelundas-cli
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      RELEASE: caelundas-cli-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
       - name: 📥 Checkout Repository
@@ -48,14 +61,29 @@ jobs:
           method: kubeconfig
           kubeconfig: ${{ secrets.KUBECONFIG }}
 
-      # A green run means the Job was created, not that the ingestion finished: the step summary lists the commands
-      # that follow it. With no release yet the chart fails on its empty image tag, saying so.
+      # For calendar events, a green run means the Job was created, not that the ingestion finished: the step summary
+      # lists the commands that follow it. With no release yet the chart fails on its empty image tag, saying so.
       - name: 🚀 Install caelundas-cli Release
         env:
-          RELEASE: caelundas-cli-${{ github.run_id }}
+          INGESTION: ${{ inputs.ingestion }}
         run: |
+          read -r COMMAND _ DATABASE <<< "$INGESTION"
           helm install "$RELEASE" infrastructure/helm/kubernetes-job -n caelundas \
             -f infrastructure/helm/kubernetes-job/values/base.yaml \
             -f projects/caelundas/caelundas-cli/infrastructure/helm-values.yaml \
+            --set "args={main.js,$COMMAND}" \
+            --set database="$DATABASE" \
             --set-file envFile="$RUNNER_TEMP/caelundas-cli.env"
           helm get notes "$RELEASE" -n caelundas >> "$GITHUB_STEP_SUMMARY"
+
+      # The sky loads in seconds, so its run waits for the Job, and a green one means the sky was stored.
+      - name: ⏳ Wait for the Sky
+        if: startsWith(inputs.ingestion, 'skyfield')
+        run: kubectl wait job -n caelundas -l app.kubernetes.io/instance="$RELEASE" --for=condition=complete --timeout=8m
+
+      # The API reads the sky once, as it starts, so it draws the new rows only after a restart.
+      - name: 🔄 Restart caelundas-api on the New Sky
+        if: inputs.ingestion == 'skyfield into caelundas_production'
+        run: |
+          kubectl rollout restart deployment/caelundas-api -n caelundas
+          kubectl rollout status deployment/caelundas-api -n caelundas --timeout=4m

@@ -1,23 +1,9 @@
-import path from "node:path";
-
 // 🔐 Private Constants
-
-/** Each Dockerfile-and-base build's image name, built once per process. */
-export const builtDockerfileImages = new Map<string, Promise<string>>();
 
 // 🔑 Public Constants
 
-/** Docker Hub, then Google's mirror on rate limits; Postgres 18 with pgvector. */
-export const POSTGRES_CONTAINER_IMAGES = [
-  "pgvector/pgvector:0.8.7-pg18",
-  "mirror.gcr.io/pgvector/pgvector:0.8.7-pg18",
-] as const;
-
-/** The Postgres 18 image with pg_roaringbitmap, built from its Dockerfile. */
-export const ROARINGBITMAP_DOCKERFILE = path.resolve(
-  import.meta.dirname,
-  "../../infrastructure/docker/postgres-roaringbitmap.Dockerfile",
-);
+/** The analytical image `nx run persistence:postgres-image:build` builds; it is never pulled. */
+export const POSTGRES_CONTAINER_IMAGE = "persistence-postgres:local";
 
 /** Testcontainers' reaper, from Google's mirror; the version testcontainers pins. */
 export const REAPER_CONTAINER_IMAGE =
@@ -26,3 +12,9 @@ export const REAPER_CONTAINER_IMAGE =
 /** Where the official image runs scripts from on its first start. */
 export const POSTGRES_CONTAINER_INITIALIZATION_PATH =
   "/docker-entrypoint-initdb.d/project.sql";
+
+/** The analytical settings, read by Compose and by this harness alike. */
+export const ANALYTICAL_SETTINGS_URL = new URL(
+  "../../infrastructure/helm/postgres/files/analytical.conf",
+  import.meta.url,
+);

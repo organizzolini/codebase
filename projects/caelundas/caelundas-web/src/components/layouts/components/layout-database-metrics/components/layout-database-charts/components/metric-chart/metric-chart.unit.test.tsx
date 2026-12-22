@@ -9,6 +9,10 @@ import { MetricChart } from "./metric-chart";
 
 import type { MetricChartProperties } from "./metric-chart";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("@codebase/presentation", async () => {
   const sizing =
     await import("../../../../../../../../../testing/metrics/chart-size");

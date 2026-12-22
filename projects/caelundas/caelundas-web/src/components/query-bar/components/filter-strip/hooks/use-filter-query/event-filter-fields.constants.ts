@@ -5,9 +5,9 @@ import { TagIcon } from "../../../../../calendar-page/components/index-calendar/
 import {
   DATE_RANGE_EDITOR,
   DERIVED_FIELD_IDS,
-  DERIVED_OPERATORS,
+  DISCRETE_OPERATORS,
   NUMBER_OPERATORS,
-  TAG_OPERATORS,
+  TEXT_OPERATORS,
   WEEKDAYS,
 } from "./event-filters.constants";
 
@@ -21,30 +21,30 @@ import type {
 const SET_OPERATORS: EventFilterOperator[] = [
   {
     arity: "many",
-    inverse: DERIVED_OPERATORS.isNoneOf,
+    inverse: DISCRETE_OPERATORS.isNoneOf,
     label: "is any of",
-    value: DERIVED_OPERATORS.isAnyOf,
+    value: DISCRETE_OPERATORS.isAnyOf,
   },
   {
     arity: "many",
-    inverse: DERIVED_OPERATORS.isAnyOf,
+    inverse: DISCRETE_OPERATORS.isAnyOf,
     label: "is none of",
-    value: DERIVED_OPERATORS.isNoneOf,
+    value: DISCRETE_OPERATORS.isNoneOf,
   },
 ];
 
 const RANGE_OPERATORS: EventFilterOperator[] = [
   {
     arity: "range",
-    inverse: DERIVED_OPERATORS.notBetween,
+    inverse: NUMBER_OPERATORS.notBetween,
     label: "is between",
-    value: DERIVED_OPERATORS.between,
+    value: NUMBER_OPERATORS.between,
   },
   {
     arity: "range",
-    inverse: DERIVED_OPERATORS.between,
+    inverse: NUMBER_OPERATORS.between,
     label: "is not between",
-    value: DERIVED_OPERATORS.notBetween,
+    value: NUMBER_OPERATORS.notBetween,
   },
 ];
 
@@ -71,17 +71,15 @@ export const EVENT_COUNT_NOUNS: Readonly<Record<Intl.LDMLPluralRule, string>> =
 export const TAG_FIELD_OPERATORS: EventFilterOperator[] = [
   {
     arity: "many",
-    inverse: TAG_OPERATORS.isNoneOf,
+    inverse: DISCRETE_OPERATORS.isNoneOf,
     label: "is any of",
-    value: TAG_OPERATORS.isAnyOf,
+    value: DISCRETE_OPERATORS.isAnyOf,
   },
-  { arity: "many", label: "has all of", value: TAG_OPERATORS.hasAllOf },
-  { arity: "many", label: "has any of", value: TAG_OPERATORS.hasAnyOf },
   {
     arity: "many",
-    inverse: TAG_OPERATORS.isAnyOf,
+    inverse: DISCRETE_OPERATORS.isAnyOf,
     label: "is none of",
-    value: TAG_OPERATORS.isNoneOf,
+    value: DISCRETE_OPERATORS.isNoneOf,
   },
 ];
 
@@ -138,7 +136,7 @@ export const NUMBER_FIELD_OPERATORS: EventFilterOperator[] = [
  */
 export const DERIVED_FIELDS: readonly EventFilterField[] = [
   {
-    defaultOperator: DERIVED_OPERATORS.between,
+    defaultOperator: NUMBER_OPERATORS.between,
     description: "The days an event overlaps",
     editor: DATE_RANGE_EDITOR,
     icon: createElement(TagIcon, { name: "calendar" }),
@@ -147,7 +145,7 @@ export const DERIVED_FIELDS: readonly EventFilterField[] = [
     operators: RANGE_OPERATORS,
   },
   {
-    defaultOperator: DERIVED_OPERATORS.isAnyOf,
+    defaultOperator: DISCRETE_OPERATORS.isAnyOf,
     description: "The day of the week an event starts, in its own time zone",
     icon: createElement(TagIcon, { name: "calendar-check" }),
     id: DERIVED_FIELD_IDS.weekday,
@@ -182,21 +180,21 @@ export const DERIVED_FIELDS: readonly EventFilterField[] = [
     type: "number",
   },
   {
-    defaultOperator: DERIVED_OPERATORS.contains,
+    defaultOperator: TEXT_OPERATORS.contains,
     description: "The summary and description",
     icon: createElement(TagIcon, { name: "text-search" }),
     id: DERIVED_FIELD_IDS.text,
     label: "Text",
     operators: [
       {
-        inverse: DERIVED_OPERATORS.notContains,
+        inverse: TEXT_OPERATORS.notContains,
         label: "contains",
-        value: DERIVED_OPERATORS.contains,
+        value: TEXT_OPERATORS.contains,
       },
       {
-        inverse: DERIVED_OPERATORS.contains,
+        inverse: TEXT_OPERATORS.contains,
         label: "does not contain",
-        value: DERIVED_OPERATORS.notContains,
+        value: TEXT_OPERATORS.notContains,
       },
     ],
     placeholder: "Search events...",

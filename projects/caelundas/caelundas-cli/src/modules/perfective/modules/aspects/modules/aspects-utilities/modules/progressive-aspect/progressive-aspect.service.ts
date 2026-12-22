@@ -3,7 +3,7 @@ import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
@@ -16,7 +16,10 @@ import type { TypedAspectParts } from "../../../../aspects.types";
 export class ProgressiveAspectService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly logger: LoggerService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
+  ) {
     this.logger.setContext(ProgressiveAspectService.name);
   }
 
@@ -40,7 +43,11 @@ export class ProgressiveAspectService {
     bodies: readonly string[];
     tags: string[];
   }): string {
-    const bodyLabels = new Set(bodies.map((body) => bodyDisplayName(body)));
+    const bodyLabels = new Set(
+      bodies.map((body) =>
+        this.ephemerisConstantsService.bodyDisplayName(body),
+      ),
+    );
     const aspectLabels = new Set(aspects.map((aspect) => _.startCase(aspect)));
 
     const bodiesCapitalized = _.sortBy(
@@ -233,7 +240,11 @@ export class ProgressiveAspectService {
     isBody: (value: string) => value is TBody;
     tags: string[];
   }): TypedAspectParts<TAspect, TBody> {
-    const bodyLabels = new Set(bodies.map((body) => bodyDisplayName(body)));
+    const bodyLabels = new Set(
+      bodies.map((body) =>
+        this.ephemerisConstantsService.bodyDisplayName(body),
+      ),
+    );
     const aspectLabels = new Set(aspects.map((aspect) => _.startCase(aspect)));
 
     const bodiesCapitalized = _.sortBy(

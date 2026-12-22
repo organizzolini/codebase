@@ -42,6 +42,10 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().min(-90).max(90),
       DEFAULT_OPTIONS.bottomAltitudeDegrees,
     ),
+    boundaries: z
+      .boolean()
+      .catch(DEFAULT_OPTIONS.boundaries)
+      .parse(search["skyfield.boundaries"]),
     constellationCards: z
       .boolean()
       .catch(true)
@@ -69,6 +73,10 @@ export function useSkyfieldOverrides(): UseSkyfieldOverridesResult {
       z.number().min(-90).max(90),
       DEFAULT_OBSERVER.latitudeDegrees,
     ),
+    lines: z
+      .boolean()
+      .catch(DEFAULT_OPTIONS.lines)
+      .parse(search["skyfield.lines"]),
     longitudeDegrees: readNumber(
       search["skyfield.lon"],
       z.number().min(-360).max(360),
@@ -188,7 +196,7 @@ function readNumber(
  */
 function readStroke(
   search: Readonly<Record<string, unknown>>,
-  prefix: "skyfield.ecliptic" | "skyfield.line",
+  prefix: "skyfield.boundary" | "skyfield.ecliptic" | "skyfield.line",
   fallback: { color: string; opacity: number; width: number },
 ): { color: string; opacity: number; rejected: string[]; width: number } {
   const [colorKey, opacityKey, widthKey] = [
@@ -217,13 +225,16 @@ function readStroke(
 }
 
 /**
- * Reads how the figures and the ecliptic are stroked, naming every key the
+ * Reads how the figures, the ecliptic and the boundaries are stroked, naming every key the
  * link gives a value it cannot read.
  */
 function readStrokes(
   search: Readonly<Record<string, unknown>>,
 ): Pick<
   SkyfieldOverrides,
+  | "boundaryColor"
+  | "boundaryOpacity"
+  | "boundaryWidth"
   | "eclipticColor"
   | "eclipticOpacity"
   | "eclipticWidth"
@@ -237,6 +248,11 @@ function readStrokes(
     opacity: DEFAULT_OPTIONS.lineOpacity,
     width: DEFAULT_OPTIONS.lineWidth,
   });
+  const boundary = readStroke(search, "skyfield.boundary", {
+    color: DEFAULT_OPTIONS.boundaryColor,
+    opacity: DEFAULT_OPTIONS.boundaryOpacity,
+    width: DEFAULT_OPTIONS.boundaryWidth,
+  });
   const ecliptic = readStroke(search, "skyfield.ecliptic", {
     color: DEFAULT_OPTIONS.eclipticColor,
     opacity: DEFAULT_OPTIONS.eclipticOpacity,
@@ -244,12 +260,19 @@ function readStrokes(
   });
 
   return {
+    boundaryColor: boundary.color,
+    boundaryOpacity: boundary.opacity,
+    boundaryWidth: boundary.width,
     eclipticColor: ecliptic.color,
     eclipticOpacity: ecliptic.opacity,
     eclipticWidth: ecliptic.width,
     lineColor: line.color,
     lineOpacity: line.opacity,
     lineWidth: line.width,
-    rejectedKeys: [...line.rejected, ...ecliptic.rejected],
+    rejectedKeys: [
+      ...line.rejected,
+      ...ecliptic.rejected,
+      ...boundary.rejected,
+    ],
   };
 }

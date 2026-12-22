@@ -12,9 +12,9 @@ import {
   TAG_FIELD_OPERATORS,
 } from "../../../use-filter-query/event-filter-fields.constants";
 import {
+  DISCRETE_OPERATORS,
   NUMBER_OPERATORS,
   TAG_FIELD_PREFIX,
-  TAG_OPERATORS,
   TAG_OPTIONS_EDITOR,
 } from "../../../use-filter-query/event-filters.constants";
 import {
@@ -111,8 +111,15 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
     listOfferedValues(facet.values, "isFilterable"),
   );
 
+  // A rule can pick a tag the menu leaves out, which still needs its name.
+  const valueNames = new Map([[facet.id, facet.name]]);
+
+  for (const { id, name } of facet.values) {
+    valueNames.set(id, name);
+  }
+
   return {
-    defaultOperator: TAG_OPERATORS.isAnyOf,
+    defaultOperator: DISCRETE_OPERATORS.isAnyOf,
     description: describeRoot(facet),
     editor: TAG_OPTIONS_EDITOR,
     icon: createRootIcon(facet),
@@ -122,5 +129,6 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
     options,
     selectable: facet.isFilterable,
     type: "multiselect",
+    valueNames,
   };
 }

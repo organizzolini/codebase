@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bodyDisplayName } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import {
   ingressBodies,
   retrogradeBodies,
@@ -102,7 +102,9 @@ describe(
             .filter(
               (event) =>
                 event.tags.includes("Ingress") &&
-                event.tags.includes(bodyDisplayName(body)) &&
+                event.tags.includes(
+                  new EphemerisConstantsService().bodyDisplayName(body),
+                ) &&
                 !event.start.isSame(event.end) &&
                 isKind(event),
             )
@@ -130,7 +132,9 @@ describe(
             (event) =>
               (event.tags.includes("Retrogrades") ||
                 event.tags.includes("Directs")) &&
-              event.tags.includes(bodyDisplayName(body)),
+              event.tags.includes(
+                new EphemerisConstantsService().bodyDisplayName(body),
+              ),
           )
           .toSorted((first, second) => first.start.diff(second.start));
 

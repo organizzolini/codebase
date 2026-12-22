@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
 import { AspectsUtilitiesService } from "../../../aspects-utilities/aspects-utilities.service";
 
@@ -13,7 +14,11 @@ describe(MajorAspectEventService, () => {
   let aspectsUtilitiesService: AspectsUtilitiesService;
 
   const testingModuleOptions = {
-    providers: [AspectsUtilitiesService, MathService],
+    providers: [
+      EphemerisConstantsService,
+      AspectsUtilitiesService,
+      MathService,
+    ],
   };
 
   beforeAll(async () => {

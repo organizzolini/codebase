@@ -33,7 +33,7 @@ describe(AspectCalculationSupportService, () => {
     expect(() =>
       service.getLongitudesWindowForBody({
         body: "sun",
-        coordinateEphemerisByBody: {} as never,
+        coordinateEphemerisByBody: {},
         minute,
         nextMinute: minute.clone().add(1, "minute"),
         previousMinute: minute.clone().subtract(1, "minute"),
@@ -117,9 +117,9 @@ describe(AspectCalculationSupportService, () => {
       support.getLongitudesWindowForBody({
         body: "sun",
         coordinateEphemerisByBody: {
-          moon: {} as CoordinateEphemeris,
-          sun: {} as CoordinateEphemeris,
-        } as never,
+          moon: {},
+          sun: {},
+        },
         ...request,
       });
 

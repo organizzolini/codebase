@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
 import { ProgressiveUtilitiesModule } from "../../../../../../../progressive-utilities/progressive-utilities.module";
 import { AspectsUtilitiesModule } from "../../../aspects-utilities/aspects-utilities.module";
 
@@ -13,7 +14,11 @@ import { StelliumService } from "./stellium.service";
 @Module({
   controllers: [],
   exports: [StelliumService],
-  imports: [AspectsUtilitiesModule, ProgressiveUtilitiesModule],
+  imports: [
+    EphemerisConstantsModule,
+    AspectsUtilitiesModule,
+    ProgressiveUtilitiesModule,
+  ],
   providers: [StelliumService],
 })
 export class StelliumModule {}
