@@ -10,8 +10,8 @@ import {
 
 import { ApiError } from "./numbers-page.constants";
 import {
+  findUnknownSlug,
   formatValue,
-  isPagedLevel,
   orderFields,
   queryApi,
   readGroupFilters,
@@ -21,6 +21,7 @@ import {
   toError,
   toFilterSlug,
   toGroupName,
+  toLevelEnd,
   toQueryCatalog,
   toQueryDefaults,
   validateNumbersSearch,
@@ -37,13 +38,37 @@ function answerWith(body: unknown): void {
 
 describe("numbers-page utilities", () => {
   it("pages a heading with more than a page, or past its first", () => {
-    const level = { page: 1, path: ["a/b"], size: 50, total: 60 };
+    const level = {
+      error: undefined,
+      page: 1,
+      path: ["a/b"],
+      size: 50,
+      total: 60,
+    };
+    const isPaged = (
+      changes: Partial<Parameters<typeof toLevelEnd>[0]>,
+    ): boolean => toLevelEnd({ ...level, ...changes }).isPaged;
 
-    expect(isPagedLevel(level)).toBe(true);
-    expect(isPagedLevel({ ...level, total: 50 })).toBe(false);
-    expect(isPagedLevel({ ...level, page: 2, total: 50 })).toBe(true);
-    expect(isPagedLevel({ ...level, path: [] })).toBe(false);
-    expect(isPagedLevel({ ...level, total: undefined })).toBe(false);
+    expect(isPaged({})).toBe(true);
+    expect(isPaged({ total: 50 })).toBe(false);
+    expect(isPaged({ page: 2, total: 50 })).toBe(true);
+    expect(isPaged({ path: [] })).toBe(false);
+    expect(isPaged({ total: undefined })).toBe(false);
+  });
+
+  it("gives a level a status until it holds rows", () => {
+    const level = { error: undefined, page: 2, path: [], size: 50, total: 60 };
+
+    expect(toLevelEnd(level)).toStrictEqual({
+      hasStatus: false,
+      isPaged: false,
+      skipped: 50,
+    });
+    expect(toLevelEnd({ ...level, total: 50 }).hasStatus).toBe(true);
+    expect(toLevelEnd({ ...level, total: undefined }).hasStatus).toBe(true);
+    expect(toLevelEnd({ ...level, error: new Error("no") }).hasStatus).toBe(
+      true,
+    );
   });
 
   it("orders fields by the selection, and leaves them without one", () => {
@@ -157,6 +182,23 @@ describe("numbers-page utilities", () => {
     });
   });
 
+  it("names a metric the catalog lacks, and none it holds", () => {
+    const catalog = {
+      ...EMPTY,
+      groups: [],
+      metrics: [{ name: "Mean", slug: "mean" }],
+    };
+    const find = (metric: string): string | undefined =>
+      findUnknownSlug(catalog, {
+        display: [],
+        layout: "list",
+        selecting: { fields: [], metrics: [metric], tags: [] },
+      })?.message;
+
+    expect(find("gone")).toBe("No metric is named gone.");
+    expect(find("mean")).toBeUndefined();
+  });
+
   describe(toGroupName, () => {
     const catalog = { groups: [{ name: "Parity", slug: "parity" }] };
 
@@ -168,7 +210,7 @@ describe("numbers-page utilities", () => {
 
   describe(toApiQuery, () => {
     const state: QueryState = {
-      display: ["mean"],
+      display: ["compact"],
       grouping: { levels: ["parity"] },
       layout: "table",
     };
@@ -177,6 +219,15 @@ describe("numbers-page utilities", () => {
       expect(toApiQuery(state, [])).toStrictEqual({
         grouping: { levels: ["parity"] },
         pagination: { page: 1, size: 50 },
+      });
+    });
+
+    it("leaves the metrics out of the selection, which headings ask for apart", () => {
+      const selecting = { fields: ["ds"], metrics: ["mean"], tags: [] };
+
+      expect(toApiQuery({ ...state, selecting }, []).selecting).toStrictEqual({
+        fields: ["ds"],
+        tags: [],
       });
     });
 
@@ -296,7 +347,10 @@ describe("numbers-page utilities", () => {
         "value",
       ]);
       expect(catalog.groups[0]?.note).toBe("Even or odd");
-      expect(catalog.displays[0]?.links).toStrictEqual([]);
+      expect(catalog.displays).toStrictEqual([]);
+      expect(catalog.metrics?.map((metric) => metric.name)).toStrictEqual([
+        "Mean",
+      ]);
       expect(catalog.layouts.map((layout) => layout.slug)).toStrictEqual([
         "list",
         "table",
@@ -330,7 +384,11 @@ describe("numbers-page utilities", () => {
         grouping: { filters: ["parity/even"], levels: ["parity"] },
         layout: "table",
         pagination: { page: 2, size: 25 },
-        selecting: { fields: ["digit-sum"], tags: ["prime"] },
+        selecting: {
+          fields: ["digit-sum"],
+          metrics: ["mean"],
+          tags: ["prime"],
+        },
         sorting: { levels: [{ direction: "DESCENDING", slug: "digit-sum" }] },
         viewing: { view: "by-parity" },
       };

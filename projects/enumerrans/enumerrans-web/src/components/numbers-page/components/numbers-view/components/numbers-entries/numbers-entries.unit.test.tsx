@@ -80,7 +80,7 @@ describe(NumbersEntries, () => {
     );
   });
 
-  it("draws a row for each number in a table, a cell per selected field", () => {
+  it("draws a row for each number in a grouped table, after the carets' column", () => {
     render(
       <table>
         <tbody>
@@ -100,6 +100,6 @@ describe(NumbersEntries, () => {
     expect(screen.getByRole("rowheader").style.paddingInlineStart).toBe("2rem");
     expect(
       screen.getAllByRole("cell").map((cell) => cell.textContent),
-    ).toStrictEqual(["—", "Prime"]);
+    ).toStrictEqual(["", "—", "Prime"]);
   });
 });

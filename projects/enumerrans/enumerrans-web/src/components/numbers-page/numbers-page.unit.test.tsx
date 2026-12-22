@@ -61,7 +61,7 @@ function renderPage(state: Partial<QueryState> = {}): void {
 
 /** The text of each row's cells, in order. */
 function rowTexts(): string[] {
-  return screen.getAllByRole("row").map((row) => row.textContent);
+  return screen.getAllByRole("row").map((row) => row.textContent.trim());
 }
 
 const NESTED = { grouping: { levels: ["parity", "size"] } };
@@ -301,7 +301,7 @@ describe(NumbersPage, () => {
 
     expect(screen.getAllByRole("table")).toHaveLength(1);
     expect(rowTexts()).toStrictEqual([
-      "Number",
+      "OpenNumber",
       "even 5",
       "odd 4",
       "large 5",
@@ -315,10 +315,16 @@ describe(NumbersPage, () => {
     const nested = await findHeading("large");
 
     expect(odd.getAttribute("aria-expanded")).toBe("true");
-    expect(odd.closest("th")?.getAttribute("colspan")).toBe("1");
-    expect(nested.closest("th")?.style.paddingInlineStart).not.toBe(
-      odd.closest("th")?.style.paddingInlineStart,
-    );
+    expect(
+      [odd, nested].map((caret) => {
+        const name = caret.closest("tr")?.querySelector("th");
+
+        return [name?.colSpan, name?.style.paddingInlineStart];
+      }),
+    ).toStrictEqual([
+      [1, "0.5rem"],
+      [1, "2rem"],
+    ]);
   });
 
   it("shows loading and failing as rows", async () => {

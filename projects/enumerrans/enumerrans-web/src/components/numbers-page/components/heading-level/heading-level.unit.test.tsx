@@ -10,9 +10,10 @@ import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 const GROUPED: QueryState = {
-  display: ["mean-digit-sum"],
+  display: [],
   grouping: { levels: ["parity"] },
   layout: "list",
+  selecting: { fields: [], metrics: ["mean-digit-sum"], tags: [] },
 };
 
 describe(HeadingLevel, () => {

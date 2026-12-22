@@ -3,9 +3,9 @@ import { QueryPager, TableCell, TableRow } from "@codebase/presentation";
 import { useHeadingPaging } from "../../hooks/use-heading-paging/use-heading-paging";
 import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
 import {
-  isPagedLevel,
   toColumnCount,
   toIndent,
+  toLevelEnd,
 } from "../../numbers-page.utilities";
 
 import { LevelStatus } from "./components/level-status/level-status";
@@ -23,6 +23,8 @@ export interface LevelFooterProperties {
   className?: string;
   /** Why the level could not be read. */
   error?: Error | undefined;
+  /** Whether the table starts with the carets' column. */
+  isGrouped?: boolean;
   layout: "list" | "table";
   onChange: (next: QueryState, options?: NavigationOptions) => void;
   /** Asks a failed level again. */
@@ -47,6 +49,7 @@ export function LevelFooter(
   const {
     className,
     error,
+    isGrouped = false,
     layout,
     onChange,
     onRetry,
@@ -61,13 +64,13 @@ export function LevelFooter(
   const { paginate } = useHeadingPaging(value, path);
 
   // 🏗 Setup
-  // The top level is paged by the query bar.
-  // Past the first page, the pager is the way back, however few rows there are.
-  const isPaged = isPagedLevel({ page, path, size, total });
-  // Rows on the pages before; a page past the last holds none of its own.
-  const skipped = (page - 1) * size;
-  // Nothing to say once the level holds rows.
-  const hasStatus = error !== undefined || (total ?? 0) <= skipped;
+  const { hasStatus, isPaged, skipped } = toLevelEnd({
+    error,
+    page,
+    path,
+    size,
+    total,
+  });
 
   // The pager stays mounted through loading and failing, keeping its focus.
   const content =
@@ -107,6 +110,7 @@ export function LevelFooter(
   if (layout === "table") {
     return (
       <TableRow>
+        {isGrouped ? <TableCell /> : null}
         <TableCell
           className="whitespace-normal"
           colSpan={toColumnCount(value.selecting)}

@@ -84,11 +84,11 @@ export function HeadingLevel(
       node: (
         <HeadingItem
           depth={path.length}
-          displays={catalog.displays}
           heading={entry.heading}
           isBusy={isBusy}
           isOpen={entry.isOpen}
           layout={layout}
+          metrics={catalog.metrics ?? []}
           onOpenChange={entry.onOpenChange}
           pathKey={toPathKey(entry.path)}
           renderOpen={() =>
@@ -116,6 +116,7 @@ export function HeadingLevel(
       title={title}
       total={total}
       value={value}
+      isGrouped
     />
   );
 

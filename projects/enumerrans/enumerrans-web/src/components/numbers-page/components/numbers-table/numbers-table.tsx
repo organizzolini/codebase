@@ -21,6 +21,8 @@ export interface NumbersTableProperties {
   className?: string;
   /** The fields a slug is named by. */
   fields: readonly QueryCatalogOption[];
+  /** Whether headings are drawn, whose carets take the first column. */
+  isGrouped?: boolean;
   /** What is selected: a column per field, and tags. */
   selecting: NonNullable<QueryState["selecting"]>;
 }
@@ -33,7 +35,13 @@ export interface NumbersTableProperties {
 export function NumbersTable(
   properties: Readonly<NumbersTableProperties>,
 ): ReactNode {
-  const { children, className, fields, selecting } = properties;
+  const {
+    children,
+    className,
+    fields,
+    isGrouped = false,
+    selecting,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -57,6 +65,11 @@ export function NumbersTable(
           {/* The cells draw the line: a row's border does not stick with them. */}
           <TableHeader className="bg-background sticky top-0 z-10 [&_th]:shadow-[inset_0_-1px_0_hsl(var(--border))] [&_tr]:border-b-0">
             <TableRow>
+              {isGrouped ? (
+                <TableHead className="w-0">
+                  <span className="sr-only">Open</span>
+                </TableHead>
+              ) : null}
               <TableHead>Number</TableHead>
               {selecting.fields.map((slug) => (
                 <TableHead key={slug}>{nameOf(fields, slug)}</TableHead>

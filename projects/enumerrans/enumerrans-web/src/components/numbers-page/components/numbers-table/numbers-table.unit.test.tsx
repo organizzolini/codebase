@@ -49,4 +49,18 @@ describe(NumbersTable, () => {
     ).toStrictEqual(["Number", "missing", "Digit sum", "Tags"]);
     expect(screen.getByRole("cell").textContent).toBe("row");
   });
+
+  it("starts with a column for the carets of a grouped table", () => {
+    render(
+      <NumbersTable
+        fields={[]}
+        selecting={{ fields: [], tags: [] }}
+        isGrouped
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("columnheader").map((header) => header.textContent),
+    ).toStrictEqual(["Open", "Number"]);
+  });
 });

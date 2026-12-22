@@ -44,4 +44,14 @@ describe(toHeadingEntries, () => {
       { replace: true, resetScroll: false },
     );
   });
+
+  it("holds nothing before a level is read", () => {
+    expect(
+      toHeadingEntries(undefined, {
+        onChange: vi.fn<() => void>(),
+        path: [],
+        value,
+      }),
+    ).toStrictEqual([]);
+  });
 });

@@ -80,12 +80,18 @@ describe(LevelFooter, () => {
             title="even"
             total={undefined}
             value={VALUE}
+            isGrouped
           />
         </tbody>
       </table>,
     );
 
-    expect(screen.getByText("Down.").closest("td")).not.toBeNull();
+    const cells = screen.getAllByRole("cell");
+
+    // The first is the carets' column.
+    expect(
+      cells.map((cell) => cell.contains(screen.getByText("Down."))),
+    ).toStrictEqual([false, true]);
   });
 
   it.each([

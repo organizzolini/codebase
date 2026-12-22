@@ -29,7 +29,10 @@ export function useHeadings(
   const results = use(ResultsContext);
   const { data, error, isLoading, retry } = useApiRead(
     LevelDocument,
-    { metrics: [...value.display], query: toApiQuery(query, path) },
+    {
+      metrics: [...(value.selecting?.metrics ?? [])],
+      query: toApiQuery(query, path),
+    },
     results?.levels,
   );
   const drawn = results?.drawn;
@@ -38,7 +41,7 @@ export function useHeadings(
   // 🏗 Setup
   // A failed page draws no headings of the last one.
   const read = error === undefined ? data?.level.headings : undefined;
-  const headings = toHeadingEntries(read ?? [], {
+  const headings = toHeadingEntries(read, {
     onChange,
     path,
     value,

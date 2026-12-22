@@ -39,7 +39,8 @@ app's origin.
 The results are one table, or nested cards, by the layout. A grouped query draws headings;
 opening one draws the next level, or its numbers, inside it. A heading with more than one
 page ends with its own pager. Every number is drawn in a box that links to its page;
-attribute values are plain text. A card lists its attributes in the selection's order, as
+attribute values are plain text. A heading's caret shows whether it is open: in a table
+it takes the first column, and on a card it sits in a box opposite the count's. A card lists its attributes in the selection's order, as
 the table's columns do.
 
 Turning a page keeps the last page's rows, dimmed, and the pager until the answer arrives.
@@ -57,6 +58,13 @@ the page says, and a longer link keeps its first. An empty level says "No result
 The most filters a query holds is the API's to say (`catalog.limits`); picks past it are
 disabled.
 Defaults are left out of it.
+
+## Select menu
+
+The select menu offers the catalog's fields and tags, which each number shows, and its
+metrics, which each heading shows for the numbers under it. Metrics show nothing in a
+query without groups, and are sent as the `level` query's own argument. The query bar
+draws no display strip while the catalog of displays is empty, as it is today.
 
 ## Filter menu
 

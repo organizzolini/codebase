@@ -72,6 +72,7 @@ export function NumbersView(
   const footer = (
     <LevelFooter
       error={error}
+      isGrouped={path.length > 0}
       layout={layout}
       onChange={onChange}
       onRetry={retry}

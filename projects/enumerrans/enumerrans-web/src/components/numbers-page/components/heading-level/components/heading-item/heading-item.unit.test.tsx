@@ -22,10 +22,10 @@ describe(HeadingItem, () => {
       <HeadingItem
         className="heading-item"
         depth={0}
-        displays={[]}
         heading={heading}
         isOpen={false}
         layout="list"
+        metrics={[]}
         onOpenChange={vi.fn<(isOpen: boolean) => void>()}
         renderOpen={() => null}
       />,
@@ -40,10 +40,10 @@ describe(HeadingItem, () => {
     const toItem = (isOpen: boolean): ReactNode => (
       <HeadingItem
         depth={0}
-        displays={[{ name: "Mean", slug: "mean" }]}
         heading={heading}
         isOpen={isOpen}
         layout="list"
+        metrics={[{ name: "Mean", slug: "mean" }]}
         onOpenChange={onOpenChange}
         renderOpen={renderOpen}
       />
@@ -67,10 +67,10 @@ describe(HeadingItem, () => {
         <tbody>
           <HeadingItem
             depth={2}
-            displays={[]}
             heading={heading}
             isOpen={false}
             layout="table"
+            metrics={[]}
             onOpenChange={vi.fn<(isOpen: boolean) => void>()}
             renderOpen={() => null}
             selecting={{ fields: ["digit-sum"], tags: ["prime"] }}
@@ -79,12 +79,130 @@ describe(HeadingItem, () => {
       </table>,
     );
 
-    const cell = screen.getByRole("button", { name: /^Even /u }).closest("th");
+    const cell = screen.getByRole<HTMLTableCellElement>("columnheader");
 
-    expect(cell?.colSpan).toBe(3);
-    expect(cell?.style.paddingInlineStart).toBe("3.5rem");
+    expect(screen.getByRole("button", { name: /^Even /u })).toBeDefined();
+    expect(cell.colSpan).toBe(3);
+    expect(cell.style.paddingInlineStart).toBe("3.5rem");
     // A scope would name every row under it, in one table body.
-    expect(cell?.getAttribute("scope")).toBeNull();
+    expect(cell.getAttribute("scope")).toBeNull();
+  });
+
+  it.each(["list", "table"] as const)(
+    "turns its caret as it opens in a %s",
+    (layout) => {
+      const toItem = (isOpen: boolean): ReactNode => (
+        <HeadingItem
+          depth={0}
+          heading={heading}
+          isOpen={isOpen}
+          layout={layout}
+          metrics={[]}
+          onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+          renderOpen={() => null}
+        />
+      );
+      const { rerender } = render(toItem(false));
+      const caret = screen.getByRole("button").querySelector("svg");
+
+      expect(caret?.classList).not.toContain("rotate-90");
+
+      rerender(toItem(true));
+
+      expect(caret?.classList).toContain("rotate-90");
+    },
+  );
+
+  it("draws a card's caret and count in like boxes on either side of its name", () => {
+    render(
+      <HeadingItem
+        depth={0}
+        heading={{ ...heading, metrics: [] }}
+        isOpen={false}
+        layout="list"
+        metrics={[]}
+        onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+        renderOpen={() => null}
+      />,
+    );
+
+    const [caret, name, count] = screen.getByRole("button").children;
+
+    expect(caret?.querySelector("svg")).not.toBeNull();
+    expect(name?.textContent.trim()).toBe("Even");
+    expect(count?.textContent).toBe("7");
+    expect(caret?.className).toBe(count?.className);
+    expect(caret?.className).toContain("rounded-xl");
+  });
+
+  it("opens a table's heading once by a press on its caret or its row", () => {
+    const onOpenChange = vi.fn<(isOpen: boolean) => void>();
+
+    render(
+      <table>
+        <tbody>
+          <HeadingItem
+            depth={0}
+            heading={heading}
+            isOpen={false}
+            layout="table"
+            metrics={[]}
+            onOpenChange={onOpenChange}
+            renderOpen={() => null}
+          />
+        </tbody>
+      </table>,
+    );
+
+    fireEvent.click(screen.getByRole("button"));
+    expect(onOpenChange.mock.calls).toStrictEqual([[true]]);
+
+    fireEvent.click(screen.getByText("Even"));
+    expect(onOpenChange.mock.calls).toStrictEqual([[true], [true]]);
+  });
+
+  it.each(["list", "table"] as const)(
+    "keeps its metrics apart in its button's name in a %s",
+    (layout) => {
+      render(
+        <HeadingItem
+          depth={0}
+          heading={heading}
+          isOpen={false}
+          layout={layout}
+          metrics={[]}
+          onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+          renderOpen={() => null}
+        />,
+      );
+
+      expect(
+        screen.getByRole("button", { name: /mean: 2\.3333 gone: —/u }),
+      ).toBeDefined();
+    },
+  );
+
+  it("puts a table's caret in the first column, before its name", () => {
+    render(
+      <table>
+        <tbody>
+          <HeadingItem
+            depth={1}
+            heading={heading}
+            isOpen={false}
+            layout="table"
+            metrics={[]}
+            onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+            renderOpen={() => null}
+          />
+        </tbody>
+      </table>,
+    );
+
+    const [first, second] = screen.getByRole("row").children;
+
+    expect(first?.querySelector("button svg")).not.toBeNull();
+    expect(second?.textContent).toContain("Even");
   });
 
   it.each(["list", "table"] as const)(
@@ -93,16 +211,16 @@ describe(HeadingItem, () => {
       render(
         <HeadingItem
           depth={0}
-          displays={[]}
           heading={{ ...heading, count: 2488 }}
           isOpen={false}
           layout={layout}
+          metrics={[]}
           onOpenChange={vi.fn<(isOpen: boolean) => void>()}
           renderOpen={() => null}
         />,
       );
 
-      expect(screen.getByRole("button").textContent).toContain("2,488");
+      expect(screen.getByRole("button", { name: /2,488/u })).toBeDefined();
     },
   );
 });

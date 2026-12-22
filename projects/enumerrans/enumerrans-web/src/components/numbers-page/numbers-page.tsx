@@ -135,6 +135,7 @@ export function NumbersPage(
             layout === "table" ? (
               <NumbersTable
                 fields={filled.fields}
+                isGrouped={defaults.depth > 0}
                 selecting={shown.selecting}
               >
                 {content}

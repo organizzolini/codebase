@@ -77,6 +77,8 @@ export function NumbersEntries(
         aria-busy={isBusy || undefined}
         className={toBusyClassName(isBusy)}
       >
+        {/* Under a heading, the first column is the carets'. */}
+        {path.length > 0 ? <TableCell /> : null}
         <th
           className="p-2 text-left"
           scope="row"

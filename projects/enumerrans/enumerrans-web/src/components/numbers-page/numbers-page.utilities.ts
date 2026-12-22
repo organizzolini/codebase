@@ -68,18 +68,6 @@ export function formatValue(value: null | number | undefined): string {
     : String(Number(value.toFixed(DECIMAL_PLACES)));
 }
 
-/** Whether a level draws its own pager; the query bar pages the top. */
-export function isPagedLevel(level: {
-  page: number;
-  path: readonly string[];
-  size: number;
-  total: number | undefined;
-}): boolean {
-  const { page, path, size, total } = level;
-
-  return path.length > 0 && total !== undefined && (total > size || page > 1);
-}
-
 /** A card's fields, in the selection's order when there is one. */
 export function orderFields<TField extends { slug: string }>(
   fields: readonly TField[],
@@ -181,8 +169,8 @@ export async function readLimits(): Promise<QueryCatalog["limits"]> {
 }
 
 /**
- * The query the API is asked for one heading's page: the state without its
- * layout and display, and the path of the heading opened.
+ * The API's query for one heading's page: the state without its layout, display
+ * and metrics, and the heading's path.
  */
 export function toApiQuery(
   state: QueryState,
@@ -214,7 +202,7 @@ export function toChosen(
   };
 }
 
-/** How many columns a table of this selection has. */
+/** How many columns a table of this selection has, beside its carets'. */
 export function toColumnCount(selecting: QueryState["selecting"]): number {
   const { fields = [], tags = [] } = selecting ?? {};
 
@@ -262,7 +250,32 @@ export function toIndent(depth: number): { paddingInlineStart: string } {
   return { paddingInlineStart: `${0.5 + depth * 1.5}rem` };
 }
 
-/** The query bar's catalog: metrics as displays, fields as ranges. */
+/** What ends a level: its own pager, a status in place of rows, or neither. */
+export function toLevelEnd(level: {
+  error: Error | undefined;
+  page: number;
+  path: readonly string[];
+  size: number;
+  total: number | undefined;
+}): { hasStatus: boolean; isPaged: boolean; skipped: number } {
+  const { error, page, path, size, total = 0 } = level;
+  // Rows on the pages before; a page past the last holds none of its own.
+  const skipped = (page - 1) * size;
+
+  return {
+    // Nothing to say once the level holds rows.
+    hasStatus: error !== undefined || total <= skipped,
+    // The query bar pages the top level. Past the first page, the pager is the
+    // way back, however few rows there are.
+    isPaged:
+      path.length > 0 &&
+      level.total !== undefined &&
+      (total > size || page > 1),
+    skipped,
+  };
+}
+
+/** The query bar's catalog: every field a range, and no way to display yet. */
 export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
   const orders = [VALUE_SORT];
 
@@ -270,7 +283,7 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
 
   return {
     defaultSort: DEFAULT_SORT,
-    displays: catalog.metrics.map((metric) => toOption(metric)),
+    displays: [],
     // The API orders numbers by one column, so these replace each other.
     exclusiveSorts: [orders],
     fields: catalog.fields.map((field) => ({
@@ -279,6 +292,7 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
     })),
     groups: catalog.groups.map((group) => toOption(group)),
     layouts: LAYOUTS,
+    metrics: catalog.metrics.map((metric) => toOption(metric)),
     sorts: SORTS,
     tags: catalog.tags.map((tag) => toOption(tag)),
     views: catalog.views.map((view) => ({
@@ -373,7 +387,10 @@ function listNamedSlugs(
   slugs: readonly string[];
 }[] {
   const { grouped, ranged } = listFilterSlugs(value);
-  const selected = value.selecting ?? { fields: [], tags: [] };
+  const selected: NonNullable<QueryState["selecting"]> = value.selecting ?? {
+    fields: [],
+    tags: [],
+  };
   const sorted = (value.sorting?.levels ?? []).map(({ slug }) => slug);
 
   return [
@@ -391,6 +408,11 @@ function listNamedSlugs(
       kind: "group",
       known: catalog.groups,
       slugs: [...listGroupingSlugs(value.grouping ?? {}), ...grouped],
+    },
+    {
+      kind: "metric",
+      known: catalog.metrics ?? [],
+      slugs: selected.metrics ?? [],
     },
     { kind: "tag", known: catalog.tags, slugs: selected.tags },
   ];

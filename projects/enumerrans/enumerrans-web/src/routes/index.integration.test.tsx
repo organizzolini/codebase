@@ -175,10 +175,13 @@ describe("index", () => {
 
   it("round-trips the query state through the URL", async () => {
     const state = {
-      display: ["mean-digit-sum"],
       grouping: { levels: ["parity"] },
       layout: "table",
-      selecting: { fields: ["digit-sum"], tags: [] },
+      selecting: {
+        fields: ["digit-sum"],
+        metrics: ["mean-digit-sum"],
+        tags: [],
+      },
     };
     const { router } = await renderNumbersRoute(link(state));
 
@@ -327,7 +330,7 @@ describe("index", () => {
   it("never sends the layout or the display to the API", async () => {
     const { api } = await renderNumbersRoute(
       link({
-        display: ["mean-digit-sum"],
+        display: ["compact"],
         grouping: { levels: ["parity"] },
         layout: "table",
       }),

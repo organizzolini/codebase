@@ -121,7 +121,11 @@ export const searchSchema = z.object({
     }),
   ),
   selecting: lenient(
-    z.object({ fields: z.array(z.string()), tags: z.array(z.string()) }),
+    z.object({
+      fields: z.array(z.string()),
+      metrics: z.array(z.string()).exactOptional(),
+      tags: z.array(z.string()),
+    }),
   ),
   sorting: lenient(
     z.object({
