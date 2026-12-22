@@ -26,6 +26,9 @@ nx run enumerrans-api:start
 | `numbers(query)`        | One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.                                                                                                    |
 | `number(value)`         | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners.                                                                                                                            |
 
+An integer range heading is named by its inclusive bounds (`1–9`); a fractional one, such as
+abundancy, by its `[start, end)` bounds (`1–2`).
+
 `QueryInput` comes from `@codebase/interface`, whose schema caps every list: levels,
 fields, tags, path and filter tree at their documented maximums, metrics at eight, and a
 sorting at one count level and one field level. A bad query fails with `BAD_USER_INPUT`

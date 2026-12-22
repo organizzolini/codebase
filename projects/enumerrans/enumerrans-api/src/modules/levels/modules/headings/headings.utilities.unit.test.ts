@@ -15,6 +15,7 @@ const MEAN = metricsOf(["mean-divisor-sum"]);
 
 const label = (overrides: Partial<HeadingLabel>): HeadingLabel => ({
   end: null,
+  field: null,
   group: "g",
   name: null,
   note: null,
@@ -96,7 +97,7 @@ describe("enumerrans-api headings", () => {
         [
           label({ name: "Abundant", note: "More.", slug: "a" }),
           label({ slug: "b", value: 6 }),
-          label({ end: 2, slug: "c", start: 1.5 }),
+          label({ end: 2, field: "abundancy", slug: "c", start: 1.5 }),
         ],
         [],
       );
@@ -114,6 +115,30 @@ describe("enumerrans-api headings", () => {
         null,
       ]);
       expect(headings[0]?.filter).toBe("g/a");
+    });
+
+    it("names an integer range by its inclusive bounds, a fractional one by [start, end)", () => {
+      const headings = headingsOf(
+        [heading("1-9"), heading("100-199"), heading("1-1")],
+        [
+          // The first number bucket starts at 0, though numbers start at 1.
+          label({ end: 10, slug: "1-9", start: 0 }),
+          label({
+            end: 200,
+            field: "aliquot_sum",
+            slug: "100-199",
+            start: 100,
+          }),
+          label({ end: 2, field: "abundancy", slug: "1-1", start: 1 }),
+        ],
+        [],
+      );
+
+      expect(headings.map(({ name }) => name)).toStrictEqual([
+        "1–9",
+        "100–199",
+        "1–2",
+      ]);
     });
 
     it("computes each metric from the heading's measures", () => {

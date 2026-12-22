@@ -30,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag or group.
 - **finer**: A group with narrower ranges that rolls up into a coarser one, such as tens under hundreds.
+- **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
 - **gamma**: The Euler-Mascheroni constant, about 0.5772, raised as e^gamma in Robin's inequality.

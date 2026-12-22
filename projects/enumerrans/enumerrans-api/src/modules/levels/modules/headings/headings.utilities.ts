@@ -1,4 +1,4 @@
-import { MEASURES, METRICS } from "@codebase/enumerrans-core";
+import { FIELDS, MEASURES, METRICS } from "@codebase/enumerrans-core";
 
 import { notFound } from "../../../requests/requests.utilities";
 
@@ -112,16 +112,23 @@ function measureSlugsOf(node: MetricNode): string[] {
     : node.operands.flatMap((operand) => measureSlugsOf(operand));
 }
 
-/** A heading's name: its tag's, else its value, else its range. */
+/**
+ * A heading's name: its tag's, else its value, else its range. An integer range
+ * reads as its slug's inclusive bounds, a fractional one as `[start, end)`.
+ */
 function nameOf(label: HeadingLabel | undefined, slug: string): string {
   if (label === undefined) {
     return slug;
   }
+  if (label.name !== null || label.value !== null) {
+    return label.name ?? String(label.value);
+  }
 
-  return (
-    label.name ??
-    (label.value === null
-      ? `${String(label.start)}–${String(label.end)}`
-      : String(label.value))
+  const isFractional = FIELDS.some(
+    (field) => field.column === label.field && field.isFractional,
   );
+
+  return isFractional
+    ? `${String(label.start)}–${String(label.end)}`
+    : label.slug.replace("-", "–");
 }

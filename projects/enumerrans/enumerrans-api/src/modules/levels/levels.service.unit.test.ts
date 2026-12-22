@@ -53,6 +53,7 @@ describe(LevelsService, () => {
     query.mockResolvedValue([
       {
         end: null,
+        field: null,
         group: "primality",
         name: "Prime",
         note: "Two divisors.",

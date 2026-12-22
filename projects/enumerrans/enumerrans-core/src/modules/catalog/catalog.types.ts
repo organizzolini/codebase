@@ -26,6 +26,8 @@ export type FateTagSlug =
 /** A field: one value per number, stored in a column of `numbers`. */
 export interface FieldDefinition {
   readonly column: string;
+  /** Whether its values may fall between whole numbers. */
+  readonly isFractional?: boolean;
   readonly name: string;
   readonly note: string;
   readonly oeis: readonly string[];

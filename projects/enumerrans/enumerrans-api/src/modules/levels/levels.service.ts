@@ -43,7 +43,7 @@ export class LevelsService {
     headings: readonly BitmapHeading[],
   ): Promise<HeadingLabel[]> {
     return this.dataSource.query<HeadingLabel[]>(
-      `select g.slug as "group", f.slug, f.value, f.start, f."end", t.name, t.note
+      `select g.slug as "group", f.slug, f.value, f.start, f."end", g.field, t.name, t.note
        from filters f
        join groups g on g.id = f.group_id
        left join tags t on t.id = f.tag_id

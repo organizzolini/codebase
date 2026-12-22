@@ -12,6 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
 - **divisor**: A number that divides another with no remainder.
 - **filterable**: Whether the Filter menu offers the tag or group.
+- **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.
 - **groupable**: Whether the Group menu offers the tag or group.
 - **ingest**: The `enumerrans-cli` run that computes every number and fills the database the API reads.
 - **numerator**: The top of the abundancy fraction in lowest terms.

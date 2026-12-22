@@ -9,6 +9,7 @@ import type { FieldDefinition, FieldSlug } from "../../catalog.types";
 export const FIELD_DEFINITIONS: Record<FieldSlug, FieldDefinition> = {
   abundancy: {
     column: "abundancy",
+    isFractional: true,
     name: "Relative abundance",
     note: "sigma(n) / n as a double for sorting and ranges; the Relative Abundance Club is the set sharing one value.",
     oeis: ["A017665", "A017666", "A259917"],

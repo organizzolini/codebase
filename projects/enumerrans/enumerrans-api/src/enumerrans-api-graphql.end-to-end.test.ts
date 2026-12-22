@@ -170,6 +170,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "number-tens/10-19",
         "number-tens/20-29",
       ]);
+      expect(headings.map(({ name }) => name).slice(0, 2)).toStrictEqual([
+        "1–9",
+        "10–19",
+      ]);
+    });
+
+    it("names a fractional range by its half-open bounds", async () => {
+      const { headings } = await level({
+        grouping: { levels: ["abundancy-by-1"] },
+      });
+
+      expect(headings.map(({ name }) => name).slice(0, 2)).toStrictEqual([
+        "1–2",
+        "2–3",
+      ]);
     });
 
     it("orders a value group's headings by value, not by count", async () => {
