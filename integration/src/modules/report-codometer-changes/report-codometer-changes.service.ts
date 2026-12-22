@@ -113,8 +113,11 @@ export class ReportCodometerChangesService {
     baseline: CodometerBaseline,
     lines: string[],
   ): ReportCodometerChangesOutcome {
+    const temporary =
+      this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir();
+    // A new private directory, so nobody else can have placed the file.
     const bodyFile = path.join(
-      this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir(),
+      fs.mkdtempSync(path.join(temporary, "codometer-")),
       BODY_FILE_NAME,
     );
     fs.writeFileSync(bodyFile, "");

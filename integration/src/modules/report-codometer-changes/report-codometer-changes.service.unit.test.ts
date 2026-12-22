@@ -39,6 +39,7 @@ describe(ReportCodometerChangesService, () => {
   };
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
@@ -66,6 +67,9 @@ describe(ReportCodometerChangesService, () => {
   }> => {
     const temporary = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
     const bodyFile = path.join(temporary, ".pull-request-body.md");
+
+    vi.spyOn(fs, "mkdtempSync").mockReturnValueOnce(temporary);
+
     const environmentWithDefaults: Record<string, string | undefined> = {
       GITHUB_REPOSITORY: "owner/repository",
       GITHUB_SERVER_URL: "https://github.test",
