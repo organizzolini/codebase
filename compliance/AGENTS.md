@@ -23,10 +23,11 @@ This project owns six commands, each backed by one service per concern:
   the whole tree in one run, since a write with the workflow's token triggers
   no other run. A `closed` or `status_changed` event repairs without auditing.
 - `pull-request-status` (`src/modules/pull-request-status/`): moves the issues a
-  pull request closes to In progress, or to In review once GitHub would merge it
-  and every check passed, or back to Todo if it closed unmerged, through
+  pull request closes to In progress, or to In review once every check
+  passed and nothing conflicts, or back to Todo if it closed unmerged, through
   `issue-hierarchy`. Continuous Compliance and
   Continuous Integration both end with it, because `workflow_run` fails zizmor.
+  It ignores `mergeable_state`, which the workflow's token reads as `blocked`.
   It leaves the status alone while mergeability is unknown, as it is in the
   merge queue.
 - `audit-files`: repository governance checks.

@@ -12,13 +12,13 @@ import { PullRequestReadinessService } from "./modules/pull-request-readiness/pu
 
 /**
  * CLI command that moves the issues one pull request closes: In progress while
- * it is open, In review once it could merge, Todo if it closes unmerged.
+ * it is open, In review once its checks pass, Todo if it closes unmerged.
  * Without `write` it only says what it would set.
  */
 @Command({
   arguments: "[number] [write]",
   description:
-    "Set the issues a pull request closes to In progress, to In review once it is ready to merge, or to Todo if it closes unmerged",
+    "Set the issues a pull request closes to In progress, to In review once every check passes, or to Todo if it closes unmerged",
   name: "pull-request-status",
 })
 @Injectable()

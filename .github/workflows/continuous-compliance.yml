@@ -275,7 +275,7 @@ jobs:
             npx commitlint --config configuration/repository/commitlint.config.ts
 
   # Moves the issues a pull request closes to In progress, or to In
-  # review once it is ready to merge. Continuous Integration ends with the same
+  # review once every check passes. Continuous Integration ends with the same
   # job, so whichever workflow finishes last sees every check complete.
   # When one closes without merging, its issues go back to Todo.
   status:

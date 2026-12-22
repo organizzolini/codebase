@@ -38,7 +38,7 @@ describe(PullRequestReadinessService, () => {
     respond({
       body: "body",
       draft: false,
-      mergeableState: "unstable",
+      mergeable: true,
       merged: false,
       sha: "abc",
       state: "open",
@@ -105,7 +105,7 @@ describe(PullRequestReadinessService, () => {
     },
   );
 
-  it("is in review when every other check passed and it can merge", async () => {
+  it("is in review when every other check passed and nothing conflicts", async () => {
     vi.mocked(github.run)
       .mockReturnValueOnce(pullRequest())
       .mockReturnValueOnce(
@@ -116,7 +116,7 @@ describe(PullRequestReadinessService, () => {
       ok: true,
       value: {
         body: "body",
-        reason: "every check passed and it can merge",
+        reason: "every check passed and nothing conflicts",
         status: "In review",
       },
     });
@@ -134,38 +134,12 @@ describe(PullRequestReadinessService, () => {
 
   it.each([
     ["a draft", { draft: true }],
-    ["in conflict", { mergeableState: "dirty" }],
+    ["in conflict", { mergeable: false }],
   ])("is in progress while %s, without reading checks", async (_, fields) => {
     vi.mocked(github.run).mockReturnValue(pullRequest(fields));
 
     await expect(evaluate()).resolves.toBe("In progress");
     expect(github.run).toHaveBeenCalledTimes(1);
-  });
-
-  it("looks again when blocked with every check passed, since GitHub lags", async () => {
-    vi.mocked(github.run)
-      .mockReturnValueOnce(pullRequest({ mergeableState: "blocked" }))
-      .mockReturnValueOnce(checks(["Lint", "success"]))
-      .mockReturnValueOnce(pullRequest({ mergeableState: "clean" }))
-      .mockReturnValueOnce(checks(["Lint", "success"]));
-
-    await expect(evaluate()).resolves.toBe("In review");
-    expect(setTimeout).toHaveBeenCalledTimes(1);
-  });
-
-  it.each([
-    ["at once while a check runs", null, 0],
-    ["at once when a check failed", "failure", 0],
-    ["after waiting, for a review thread", "success", READINESS_ATTEMPTS - 1],
-  ])("is in progress when blocked, %s", async (_, conclusion, waits) => {
-    vi.mocked(github.run).mockImplementation(([, argument]) =>
-      argument === "--paginate"
-        ? checks(["Lint", conclusion])
-        : pullRequest({ mergeableState: "blocked" }),
-    );
-
-    await expect(evaluate()).resolves.toBe("In progress");
-    expect(setTimeout).toHaveBeenCalledTimes(waits);
   });
 
   it("is in progress at once when an optional check failed", async () => {
@@ -200,9 +174,7 @@ describe(PullRequestReadinessService, () => {
   });
 
   it("earns no status when mergeability stays unknown, as in the merge queue", async () => {
-    vi.mocked(github.run).mockReturnValue(
-      pullRequest({ mergeableState: "unknown" }),
-    );
+    vi.mocked(github.run).mockReturnValue(pullRequest({ mergeable: null }));
 
     await expect(evaluate()).resolves.toBeUndefined();
     expect(github.run).toHaveBeenCalledTimes(READINESS_ATTEMPTS);

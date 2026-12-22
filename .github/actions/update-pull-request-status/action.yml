@@ -1,7 +1,7 @@
 name: 🚥 Update Pull Request Status
 description: |
-  Move the issues a pull request closes to In progress, or to In review once it
-  is ready to merge (requires checkout first)
+  Move the issues a pull request closes to In progress, or to In review once
+  every check passes (requires checkout first)
 
 inputs:
   github-token:

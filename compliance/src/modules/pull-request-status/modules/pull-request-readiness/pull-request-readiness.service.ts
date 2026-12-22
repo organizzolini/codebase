@@ -12,16 +12,13 @@ import {
 } from "../../pull-request-status.constants";
 
 import {
-  BLOCKED_MERGEABLE_STATE,
   checkRunPagesSchema,
-  MERGEABLE_STATES,
   PASSING_CONCLUSIONS,
   PULL_REQUEST_READINESS_QUERY,
   pullRequestReadinessSchema,
   READINESS_ATTEMPTS,
   READINESS_INTERVAL_MILLISECONDS,
   STATUS_CHECK_NAME,
-  UNKNOWN_MERGEABLE_STATE,
 } from "./pull-request-readiness.constants";
 
 import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
@@ -73,30 +70,23 @@ export class PullRequestReadinessService {
     }
 
     // It stays unknown in the merge queue, where work must not move back.
-    if (snapshot.mergeableState === UNKNOWN_MERGEABLE_STATE) {
+    if (snapshot.mergeable === null) {
       return {
-        reason: "GitHub has not worked out whether it can merge",
+        reason: "GitHub has not worked out whether it conflicts",
         settled: false,
         status: undefined,
       };
     }
 
-    if (!MERGEABLE_STATES.has(snapshot.mergeableState)) {
-      return {
-        ...waiting,
-        reason: `GitHub reports it as ${snapshot.mergeableState}`,
-        // GitHub can stay blocked for a minute after the last check passes.
-        settled:
-          snapshot.mergeableState !== BLOCKED_MERGEABLE_STATE ||
-          this.judgeChecks(snapshot.sha) !== "passed",
-      };
+    if (!snapshot.mergeable) {
+      return { ...waiting, reason: "it has a conflict" };
     }
 
     const checks = this.judgeChecks(snapshot.sha);
 
     return checks === "passed"
       ? {
-          reason: "every check passed and it can merge",
+          reason: "every check passed and nothing conflicts",
           settled: true,
           status: IN_REVIEW_STATUS,
         }

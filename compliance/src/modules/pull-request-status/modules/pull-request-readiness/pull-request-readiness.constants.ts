@@ -4,14 +4,16 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
+// Not `mergeable_state`: the workflow's token reads `blocked` there on a pull
+// request that a person's token can merge.
 /** Reads what decides one pull request's status. */
 export const PULL_REQUEST_READINESS_QUERY =
-  '{body: (.body // ""), draft, mergeableState: .mergeable_state, merged, sha: .head.sha, state}';
+  '{body: (.body // ""), draft, mergeable, merged, sha: .head.sha, state}';
 
 export const pullRequestReadinessSchema = z.object({
   body: z.string(),
   draft: z.boolean(),
-  mergeableState: z.string(),
+  mergeable: z.boolean().nullable(),
   merged: z.boolean(),
   sha: z.string(),
   state: z.string(),
@@ -28,21 +30,6 @@ export const checkRunPagesSchema = z.array(
     ),
   }),
 );
-
-/** The state while a rule, such as a required check, is unmet. */
-export const BLOCKED_MERGEABLE_STATE = "blocked";
-
-/** The state while GitHub is still working out the answer. */
-export const UNKNOWN_MERGEABLE_STATE = "unknown";
-
-// `unstable` means an optional check failed or is running, as this job always
-// is, so the checks are read too.
-/** The states GitHub would merge from. */
-export const MERGEABLE_STATES: ReadonlySet<string> = new Set([
-  "clean",
-  "has_hooks",
-  "unstable",
-]);
 
 /** The conclusions that do not count against a pull request. */
 export const PASSING_CONCLUSIONS: ReadonlySet<string> = new Set([
