@@ -8,7 +8,7 @@ import {
   typedObjectKeys,
   typedRecord,
 } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
-import { MINUTES_PER_DAY } from "../../../ephemeris/modules/math/math.constants";
+import { MINUTES_PER_DAY } from "../../../boundary-search/boundary-search.constants";
 
 import type {
   Asteroid,

@@ -5,9 +5,6 @@
 /** Days in a Julian century. */
 export const DAYS_PER_CENTURY = 36_525;
 
-/** Minutes in one day. */
-export const MINUTES_PER_DAY = 1440;
-
 /** Radians in one degree. */
 export const RADIANS_PER_DEGREE = Math.PI / 180;
 
