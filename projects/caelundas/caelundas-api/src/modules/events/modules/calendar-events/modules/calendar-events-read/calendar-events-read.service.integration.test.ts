@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 
-import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -49,25 +48,6 @@ const TAGS = `
   }
 `;
 
-/**
- * This test compares answers, not memory: a century by sign sits at the edge
- * of the 24MB cap, and runs out under a loaded machine. New sessions get more.
- */
-async function raiseMemoryCap({
-  database: { container, dataSource },
-}: EventsApplication): Promise<void> {
-  // Only the superuser may set it.
-  const admin = new DataSource({ type: "postgres", ...container.admin });
-  await admin.initialize();
-  await admin.query(
-    `alter database "${container.connection.database}" set duckdb.max_memory = '64MB'`,
-  );
-  await admin.destroy();
-  // The pool's open sessions keep the old cap.
-  await dataSource.destroy();
-  await dataSource.initialize();
-}
-
 /** Rounds every number, so floating sums compare equal. */
 function round(_key: string, value: unknown): unknown {
   // Nudged off the halves, which float sums fall on either side of.
@@ -87,7 +67,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   beforeAll(async () => {
     application = await startEventsApplication();
     await seedComparison(application.database);
-    await raiseMemoryCap(application);
     const catalog = await application.query("{ metrics { metrics { slug } } }");
     const { metrics } = (
       catalog.data as { metrics: { metrics: { slug: string }[] } }
@@ -101,16 +80,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   afterAll(async () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
-
-  it("runs its queries under the raised cap", async () => {
-    expect.hasAssertions();
-
-    await expect(
-      application.database.dataSource.query(
-        "select current_setting('duckdb.max_memory') as cap",
-      ),
-    ).resolves.toStrictEqual([{ cap: "64MB" }]);
-  });
 
   it("covers the time of nested events once", async () => {
     expect.hasAssertions();
