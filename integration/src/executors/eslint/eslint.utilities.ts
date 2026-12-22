@@ -58,7 +58,6 @@ export function chooseWorkerCount(
   taskCount: number,
   cpus = os.availableParallelism(),
   totalMemoryBytes = os.totalmem(),
-  workerLimit = process.env["ESLINT_MAX_WORKERS"],
 ): number {
   if (taskCount <= 1) {
     return 1;
@@ -69,9 +68,10 @@ export function chooseWorkerCount(
   );
   const target = Math.min(cpus, Math.max(MINIMUM_WORKERS, byMemory));
 
-  const maximumWorkers = Number(workerLimit) || MAXIMUM_WORKERS;
+  const workerLimit =
+    Number(process.env["ESLINT_MAX_WORKERS"]) || MAXIMUM_WORKERS;
 
-  return Math.max(1, Math.min(taskCount, target, maximumWorkers));
+  return Math.max(1, Math.min(taskCount, target, workerLimit, MAXIMUM_WORKERS));
 }
 
 /** Orders batched tasks heaviest-first so large projects never straggle at the tail. */
