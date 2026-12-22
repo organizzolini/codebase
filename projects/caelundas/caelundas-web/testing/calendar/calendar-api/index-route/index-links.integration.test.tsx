@@ -26,16 +26,6 @@ import { isCalendarEventsEventPageCall, readServedApi } from "../calendar-api";
 
 import { ALL_EVENTS, getRenderedRouter } from "./calendar-route-helpers";
 
-// The loader's reads are counted through the spy, which still reads.
-vi.mock(
-  import("../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities"),
-  async (importOriginal) => {
-    const original = await importOriginal();
-
-    return { ...original, loadCalendar: vi.fn(original.loadCalendar) };
-  },
-);
-
 // The route helper builds its own router, so the one it built is kept for
 // a test that navigates it.
 vi.mock(import("../../../../src/router"), async (importOriginal) => {
@@ -44,10 +34,9 @@ vi.mock(import("../../../../src/router"), async (importOriginal) => {
   return { ...original, getRouter: vi.fn(original.getRouter) };
 });
 
-// Each click of the View menu re-renders the whole route, which a slow
-// continuous integration runner needs well past the default time for: a
-// loaded runner passed 15 seconds on the menus' test, so the limit is three
-// times that.
+// The right-click filter and sort test takes over 5 seconds in a full coverage
+// run, and a cold CI runner can be over three times slower: past the
+// project's 15 seconds.
 vi.setConfig({ testTimeout: 45_000 });
 
 /**

@@ -17,8 +17,6 @@ import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCamera } from "./use-skyfield-camera";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });

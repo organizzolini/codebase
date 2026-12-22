@@ -51,10 +51,9 @@ vi.mock(import("../../../../src/router"), async (importOriginal) => {
   return { ...original, getRouter: vi.fn(original.getRouter) };
 });
 
-// Each click of the View menu re-renders the whole route, which a slow
-// continuous integration runner needs well past the default time for: a
-// loaded runner passed 15 seconds on the menus' test, so the limit is three
-// times that.
+// Tests that make several loads in a row take over 3 seconds in a full coverage
+// run, and a cold CI runner can be over three times slower: too close to the
+// project's 15 seconds.
 vi.setConfig({ testTimeout: 45_000 });
 
 /**

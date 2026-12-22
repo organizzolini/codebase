@@ -13,8 +13,6 @@ import { ChartPlot } from "./chart-plot";
 import type { ChartBar } from "../layout-database-charts/layout-database-charts.types";
 import type { TooltipContentProps } from "recharts";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });

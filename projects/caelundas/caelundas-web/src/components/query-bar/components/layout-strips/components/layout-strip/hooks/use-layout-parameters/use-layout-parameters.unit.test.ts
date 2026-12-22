@@ -3,8 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useLayoutParameters } from "./use-layout-parameters";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });

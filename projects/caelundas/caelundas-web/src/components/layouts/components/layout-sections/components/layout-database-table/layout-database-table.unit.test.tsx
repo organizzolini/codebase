@@ -23,8 +23,6 @@ import type { UseGroupLevelsResult } from "../../../../../calendar-page/componen
 import type { LayoutGroupsValue } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { ReactNode } from "react";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });

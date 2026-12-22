@@ -5,8 +5,6 @@ import { useSkyfieldParameters } from "./use-skyfield-parameters";
 
 import type { SkyfieldParameters } from "./use-skyfield-parameters.types";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });

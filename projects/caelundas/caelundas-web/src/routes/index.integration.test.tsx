@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
@@ -20,30 +20,6 @@ import { resetFollowing } from "../components/calendar-page/components/index-cal
 import { getRouter } from "../router";
 
 import { Route } from "./index";
-
-// The loader's reads are counted through the spy, which still reads.
-vi.mock(
-  import("../components/calendar-page/components/index-calendar/calendar-loader.utilities"),
-  async (importOriginal) => {
-    const original = await importOriginal();
-
-    return { ...original, loadCalendar: vi.fn(original.loadCalendar) };
-  },
-);
-
-// The route helper builds its own router, so the one it built is kept for
-// a test that navigates it.
-vi.mock(import("../router"), async (importOriginal) => {
-  const original = await importOriginal();
-
-  return { ...original, getRouter: vi.fn(original.getRouter) };
-});
-
-// Each click of the View menu re-renders the whole route, which a slow
-// continuous integration runner needs well past the default time for: a
-// loaded runner passed 15 seconds on the menus' test, so the limit is three
-// times that.
-vi.setConfig({ testTimeout: 45_000 });
 
 describe("index", () => {
   beforeEach(() => {

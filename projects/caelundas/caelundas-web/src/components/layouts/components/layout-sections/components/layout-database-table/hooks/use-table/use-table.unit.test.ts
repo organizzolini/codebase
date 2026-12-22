@@ -7,8 +7,6 @@ import type { CalendarEventRecord } from "../../../../../../../calendar-frame/ev
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../layout-database-table.types";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });

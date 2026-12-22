@@ -8,8 +8,6 @@ import { useUngroupedRows } from "./use-ungrouped-rows";
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventLabel } from "../../../use-event-label/use-event-label.types";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });

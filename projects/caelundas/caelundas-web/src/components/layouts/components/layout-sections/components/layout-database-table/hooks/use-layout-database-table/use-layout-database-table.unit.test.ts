@@ -22,8 +22,6 @@ import type {
   UseLayoutDatabaseTableOptions,
 } from "./use-layout-database-table.types";
 
-// Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });
