@@ -106,6 +106,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **family**:
 - **few**:
 - **filterable**:
+- **finger**: One touch of a gesture on the sky, reported as its own pointer.
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
 - **flight**:
 - **flood**:

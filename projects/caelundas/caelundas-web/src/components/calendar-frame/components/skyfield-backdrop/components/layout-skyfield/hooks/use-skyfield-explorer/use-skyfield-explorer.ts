@@ -234,8 +234,10 @@ function createPointerHandlers(
       finishPointerDrag(event, context);
     },
     endDrag: (event) => {
-      // A press that never moved is a click.
-      if (finishPointerDrag(event, context)?.moved === false) {
+      // A press that never moved is a click, unless a second finger made it.
+      const secondFinger = event.pointerType === "touch" && !event.isPrimary;
+
+      if (finishPointerDrag(event, context)?.moved === false && !secondFinger) {
         clickTarget(event, { hover, state, targeting });
       }
     },

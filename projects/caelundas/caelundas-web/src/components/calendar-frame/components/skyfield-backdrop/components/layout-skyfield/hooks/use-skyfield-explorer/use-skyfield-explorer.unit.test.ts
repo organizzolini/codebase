@@ -572,6 +572,44 @@ describe(useSkyfieldExplorer, () => {
     unsubscribe();
   });
 
+  it("changes nothing on a two-finger tap, whichever finger lifts first", async () => {
+    const { getSearch, surface, unsubscribe } = await renderExplorer(FOCUSED);
+    const finger = {
+      button: 0,
+      clientX: 400,
+      clientY: 400,
+      pointerType: "touch",
+    };
+    const first = { ...finger, isPrimary: true, pointerId: 1 };
+    // The second finger lands on Mars, which a tap of its own would clear.
+    const second = { ...finger, clientX: 50, clientY: 50, pointerId: 2 };
+
+    for (const lifts of [
+      [second, first],
+      [first, second],
+    ]) {
+      fireEvent.pointerDown(surface, first);
+      fireEvent.pointerDown(surface, second);
+
+      for (const lifted of lifts) {
+        fireEvent.pointerUp(surface, lifted);
+      }
+
+      await settle();
+
+      expect(getSearch()).toStrictEqual(FOCUSED);
+    }
+
+    // One finger alone still taps.
+    fireEvent.pointerDown(surface, { ...second, isPrimary: true });
+    fireEvent.pointerUp(surface, { ...second, isPrimary: true });
+    await settle();
+
+    expect(getSearch()).not.toStrictEqual(FOCUSED);
+
+    unsubscribe();
+  });
+
   it("ends on the target clicked while a scroll waits to be written", async () => {
     const { getSearch, surface, unsubscribe } = await renderExplorer({
       layout: "skyfield",
