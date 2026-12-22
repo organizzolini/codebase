@@ -23,6 +23,22 @@ describe(LayoutTimeline, () => {
     );
   });
 
+  it("lets a swipe that starts on a bar scroll", () => {
+    const { container } = render(
+      <LayoutTimeline
+        anchor={new Date("2026-03-15T12:00:00.000Z")}
+        events={[]}
+        grouping={[]}
+        onDateChange={() => {}}
+        onNavigationChange={() => {}}
+        timeZone="America/New_York"
+        tree={null}
+      />,
+    );
+
+    expect(container.innerHTML).toContain("[data-slot=gantt-bar]]:touch-auto");
+  });
+
   it("names the tree column Groups", () => {
     render(
       <LayoutTimeline

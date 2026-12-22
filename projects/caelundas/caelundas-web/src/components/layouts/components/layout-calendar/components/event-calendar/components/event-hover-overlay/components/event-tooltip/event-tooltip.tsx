@@ -4,6 +4,7 @@ import {
   TooltipTrigger,
 } from "@codebase/presentation";
 
+import { useTapTooltip } from "../../../../../../../../../query-bar/components/query-strip/components/query-strip-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip";
 import { EventCard } from "../../../../../../../event-card/event-card";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -28,7 +29,7 @@ export interface EventTooltipProperties {
 // 🧩 Component
 
 /**
- * Wraps an event's glyphs in a tooltip that follows the pointer, showing its name in English and its tags as pills.
+ * Wraps an event's glyphs in a tooltip a hover or a tap opens, showing its name in English and its tags as pills.
  */
 export function EventTooltip(
   properties: Readonly<EventTooltipProperties>,
@@ -36,6 +37,7 @@ export function EventTooltip(
   const { children, className, event, label } = properties;
 
   // 🪝 Hooks
+  const { onOpenChange, open, triggerHandlers } = useTapTooltip();
 
   // 🏗 Setup
 
@@ -51,8 +53,13 @@ export function EventTooltip(
       className={className}
       data-testid="event-tooltip"
     >
-      <Tooltip trackCursorAxis="both">
+      <Tooltip
+        onOpenChange={onOpenChange}
+        open={open}
+        trackCursorAxis="both"
+      >
         <TooltipTrigger
+          {...triggerHandlers}
           closeDelay={0}
           delay={100}
           render={

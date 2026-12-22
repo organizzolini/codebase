@@ -69,13 +69,14 @@ describe(usePill, () => {
     expect(bare?.getAttribute("style")).toBeNull();
   });
 
-  it("hides its icon in a container too narrow for icon and count", () => {
+  it("keeps its icon however narrow it is, as the name is hidden there", () => {
     render(createElement(Pill, getGroupPillProperties(GROUP, { count: 3 })));
 
     expect(
-      screen.getByTestId("calendar-group-pill").querySelector(".contents")
-        ?.className,
-    ).toContain("@max-[3.5rem]:hidden");
+      screen
+        .getByTestId("tag-lead")
+        .closest(String.raw`.\@max-\[3\.5rem\]\:hidden`),
+    ).toBeNull();
   });
 
   it("draws only the icon and count when dense, and no icon for events with no group", () => {

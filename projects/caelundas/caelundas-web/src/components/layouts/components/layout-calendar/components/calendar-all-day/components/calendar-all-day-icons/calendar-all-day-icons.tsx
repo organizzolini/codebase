@@ -116,7 +116,7 @@ export function CalendarAllDayIcons(
               </PopoverTrigger>
               <PopoverContent
                 align="start"
-                className="flex w-auto max-w-64 flex-col gap-1"
+                className="flex max-h-(--available-height) w-auto max-w-64 flex-col gap-1 overflow-y-auto"
               >
                 {hidden.map((group) => (
                   <Pill
