@@ -605,6 +605,49 @@ describe(useSkyfieldCamera, () => {
     expect(cameraOf(container)).toBe(held);
   });
 
+  it.each([false, true])(
+    "takes the link's zoom while the target is off the sky, reduced motion %s",
+    (reduced) => {
+      const run = controlFrames();
+
+      if (reduced) {
+        reduceMotion();
+      }
+
+      router.search = focused("body:mars");
+
+      const { container, draw } = mountCamera(
+        buildFocusSvg({ mars: [300, 200] }),
+      );
+
+      run();
+      draw(buildFocusSvg({ venus: [-100, 50] }));
+      run();
+
+      const spin = (): null | string | undefined =>
+        container
+          .querySelector("[data-skyfield-spin]")
+          ?.getAttribute("transform");
+      const held = spin();
+
+      // Two presses of a zoom control, one after the other.
+      for (const [verticalFieldOfView, scale] of [
+        [45, "scale(2.0000)"],
+        [30, "scale(3.0000)"],
+      ] as const) {
+        router.search = {
+          ...focused("body:mars"),
+          "skyfield.vFov": verticalFieldOfView,
+        };
+        draw();
+
+        expect(run()).toBe(0);
+        expect(cameraOf(container)).toContain(scale);
+        expect(spin()).toBe(held);
+      }
+    },
+  );
+
   it("centers the same star on two different dates", () => {
     const run = controlFrames();
     const brightStar = {

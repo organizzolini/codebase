@@ -263,6 +263,18 @@ describe("skyfield focus", () => {
     });
     await expect(settleCamera()).resolves.toStrictEqual(followed);
 
+    // The zoom control still works on a view that has nothing to follow.
+    let zoom = followed.zoom;
+
+    for (let press = 0; press < 2; press += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+
+      const next = await settleCamera();
+
+      expect(next.zoom).toBeGreaterThan(zoom);
+      zoom = next.zoom;
+    }
+
     await act(async () => {
       await navigateCalendarRoute(
         `${SKY_LINK.replace("03-10", "03-20").replace("03-04", "03-14")}&skyfield.focus=body:mars`,

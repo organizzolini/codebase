@@ -255,14 +255,22 @@ function advanceSky(motion: SkyfieldMotionState, alpha: number): boolean {
   return siderealDone && bodiesDone;
 }
 
-/** Makes the framed pose the camera's goal, moving with it during playback; unframed holds the pose. */
+/** Makes the framed pose the camera's goal, moving with it during playback; unframed holds position. */
 function applyFramedPose(
   motion: SkyfieldMotionState,
   framed: SkyfieldCameraPose | undefined,
 ): void {
   if (framed === undefined) {
-    motion.targetCamera = motion.camera;
+    // The position holds, and the zoom stays the user's to change.
+    motion.targetCamera = {
+      ...motion.camera,
+      zoom: motion.focusZoom ?? motion.camera.zoom,
+    };
     motion.followPose = undefined;
+
+    if (prefersReducedMotion()) {
+      motion.camera = motion.targetCamera;
+    }
 
     return;
   }
