@@ -7,6 +7,7 @@ import type { SkyfieldCameraPose } from "../../../../../../hooks/use-skyfield/sk
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
+  WriteSkyfieldViewPosition,
 } from "../../use-skyfield-explorer.types";
 
 // 🌎 Public Functions
@@ -29,6 +30,17 @@ export function toCameraPose(
       DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
       position.verticalFieldOfViewDegrees,
   };
+}
+
+/** Writes what a gesture previewed now, rather than when its wait ends. */
+export function writePending(
+  state: SkyfieldExplorerState,
+  writeViewPosition: WriteSkyfieldViewPosition,
+): void {
+  if (state.commitTimer !== undefined) {
+    cancelPendingWrite(state);
+    writeViewPosition(state.pending, state.panned);
+  }
 }
 
 // 🔏 Private Functions
