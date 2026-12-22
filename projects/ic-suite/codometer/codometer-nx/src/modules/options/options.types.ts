@@ -4,6 +4,8 @@ import type { TargetConfiguration } from "@nx/devkit";
 
 /** Options accepted from this plugin's `nx.json` registration. */
 export interface CodometerPluginOptions {
+  /** Workspace-relative configuration for projects holding none of their own. */
+  readonly defaultConfigurationPath: string | undefined;
   /** Extra cache inputs for every inferred target, in Nx's syntax. */
   readonly inputs: readonly PluginInput[];
   /** Name of the inferred per-project source-only limit target. */

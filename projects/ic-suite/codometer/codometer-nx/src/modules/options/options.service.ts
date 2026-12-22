@@ -98,6 +98,10 @@ export class OptionsService {
     }
 
     return {
+      defaultConfigurationPath: this.readString({
+        key: "defaultConfigurationPath",
+        options: record,
+      }),
       inputs: this.readInputs(record),
       limitTargetName:
         this.readString({ key: "limitTargetName", options: record }) ??

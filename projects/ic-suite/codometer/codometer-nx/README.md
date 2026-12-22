@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@codometer/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/nx)
 
-An Nx plugin that infers a source-only limit target and a packaged-size target for every project that holds a codometer configuration at a configured path.
+An Nx plugin that infers a source-only limit target and a packaged-size target for every project with a codometer configuration, its own or a shared default.
 
 ```bash
 npm install --save-dev @codometer/nx
@@ -10,7 +10,7 @@ npm install --save-dev @codometer/nx
 
 ## Usage
 
-An Nx plugin that gives every project holding a codometer configuration two
+An Nx plugin that gives every project with a codometer configuration two
 targets, so `nx affected` measures only where something it reads has changed.
 The `codometer` command works without it, and the plugin does not
 need it: the measurement runs in-process.
@@ -23,7 +23,7 @@ Register it in `nx.json`:
     {
       "plugin": "@codometer/nx",
       "options": {
-        "inputs": ["{workspaceRoot}/codometer.config.ts"],
+        "defaultConfigurationPath": "configuration/codometer.project.config.ts",
         "projectConfigurationPath": "codometer.config.ts"
       }
     }
@@ -31,10 +31,21 @@ Register it in `nx.json`:
 }
 ```
 
-A project gets the targets when it has a `project.json` or named `package.json`
-and a file at `projectConfigurationPath`, relative to its root. Nothing else is
-searched for, and a registration without the option fails the graph with
+A project has a `project.json` or a named `package.json`. It is measured with the
+file at `projectConfigurationPath`, relative to its root, when it holds one, and
+otherwise with the one shared file at `defaultConfigurationPath`, relative to the
+workspace root. The two are never merged: a project that needs its own limits
+spreads the shared object in its own file. Without `defaultConfigurationPath`, a
+project holding no configuration gets no targets.
+
+Nothing else is searched for, and a registration without
+`projectConfigurationPath` fails the graph with
 `projectConfigurationPath is required`.
+
+With a default, every manifest Nx matches gets the targets, including a named
+`package.json` outside your package manager's workspaces, such as a fixture,
+which then becomes a project. Name those, and any project to leave unmeasured, in
+the registration's `exclude`, Nx's own list of globs.
 
 | Target            | Runs             | Needs   | Writes                                                  |
 | ----------------- | ---------------- | ------- | ------------------------------------------------------- |
@@ -51,15 +62,17 @@ request reads. Both read the project's one configuration.
 | Option                     | Default           | Meaning                                                   |
 | -------------------------- | ----------------- | --------------------------------------------------------- |
 | `projectConfigurationPath` | required          | Each project's configuration, relative to its root        |
+| `defaultConfigurationPath` | none              | Workspace-relative file for a project without its own     |
 | `limitTargetName`          | `codometer-limit` | Name of the source-only target                            |
 | `weighTargetName`          | `codometer-weigh` | Name of the packaged-size target                          |
 | `inputs`                   | none              | Extra cache inputs added to every inferred target (below) |
 
 Every project file is a cache input of `codometer-limit`, and `production` plus
 its dependencies' of `codometer-weigh`. A file the project does not hold but its
-configuration reads, such as a shared configuration or an ignore file, goes in
-`inputs`: editing it re-runs the measurement, and a path under `{workspaceRoot}`
-also makes `nx affected` select every project that declares it.
+configuration reads, such as a shared object or an ignore file, goes in
+`inputs`. The file at `defaultConfigurationPath` is added for you, but not what
+it imports. Editing an input re-runs the measurement, and a path under
+`{workspaceRoot}` also makes `nx affected` select every project that declares it.
 
 The targets run codometer in this process, as `codometer measure` does. The
 measurement also depends on the analysis itself: to re-run every measurement

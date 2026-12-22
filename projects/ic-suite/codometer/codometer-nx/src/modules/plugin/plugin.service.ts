@@ -19,6 +19,7 @@ import type {
   InferredTarget,
   InferredTargets,
   InferTargetsArguments,
+  ProjectConfiguration,
 } from "./plugin.types";
 
 /**
@@ -44,17 +45,30 @@ export class PluginService {
    * The source gate: `--check limits` measures the source tree alone, so it needs no build, and writes nothing.
    */
   private buildLimitTarget(
-    pluginOptions: CodometerPluginOptions,
+    configuration: ProjectConfiguration,
   ): InferredTarget {
     return {
       cache: true,
       executor: "@codometer/nx:measure",
-      inputs: [LIMIT_INPUT, ...pluginOptions.inputs],
+      inputs: [LIMIT_INPUT, ...configuration.inputs],
       options: {
         check: "limits",
-        config: pluginOptions.projectConfigurationPath,
+        config: configuration.path,
       },
       outputs: [],
+    };
+  }
+
+  /** Both targets of one project, under their registered names. */
+  private buildTargets(args: {
+    configuration: ProjectConfiguration;
+    pluginOptions: CodometerPluginOptions;
+  }): InferredTargets {
+    const { limitTargetName, weighTargetName } = args.pluginOptions;
+
+    return {
+      [limitTargetName]: this.buildLimitTarget(args.configuration),
+      [weighTargetName]: this.buildWeighTarget(args.configuration),
     };
   }
 
@@ -62,7 +76,7 @@ export class PluginService {
    * The build gate: `--check weigh` waits for the build, since sizes are read from its output.
    */
   private buildWeighTarget(
-    pluginOptions: CodometerPluginOptions,
+    configuration: ProjectConfiguration,
   ): InferredTarget {
     return {
       cache: true,
@@ -77,10 +91,10 @@ export class PluginService {
         "production",
         "^production",
         `!{projectRoot}/${WEIGH_REPORT_PATH}`,
-        ...pluginOptions.inputs,
+        ...configuration.inputs,
       ],
       options: {
-        config: pluginOptions.projectConfigurationPath,
+        config: configuration.path,
         outputJson: true,
       },
       outputs: [
@@ -122,11 +136,43 @@ export class PluginService {
     );
   }
 
+  /**
+   * The configuration a project is measured with: its own file, else the
+   * default one, if set, which joins the cache inputs.
+   */
+  private resolveConfiguration(args: {
+    pluginOptions: CodometerPluginOptions;
+    projectRoot: string;
+    workspaceRoot: string;
+  }): ProjectConfiguration | undefined {
+    const { defaultConfigurationPath, inputs, projectConfigurationPath } =
+      args.pluginOptions;
+
+    if (
+      existsSync(
+        path.join(
+          args.workspaceRoot,
+          args.projectRoot,
+          projectConfigurationPath,
+        ),
+      )
+    ) {
+      return { inputs, path: projectConfigurationPath };
+    }
+
+    return defaultConfigurationPath === undefined
+      ? undefined
+      : {
+          inputs: [...inputs, `{workspaceRoot}/${defaultConfigurationPath}`],
+          path: path.posix.relative(args.projectRoot, defaultConfigurationPath),
+        };
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Infers a limit and a weigh target onto each project holding a configuration at the
-   * configured path, reading options once per workspace.
+   * Infers a limit and a weigh target onto each project with a configuration,
+   * its own or the default, reading options once per workspace.
    */
   public inferTargets(
     args: InferTargetsArguments,
@@ -140,20 +186,23 @@ export class PluginService {
       const projectRoot = path.posix.dirname(projectFile);
 
       if (
-        !targetsByProjectRoot.has(projectRoot) &&
-        this.isProject({ projectRoot, workspaceRoot: args.workspaceRoot }) &&
-        existsSync(
-          path.join(
-            args.workspaceRoot,
-            projectRoot,
-            pluginOptions.projectConfigurationPath,
-          ),
-        )
+        targetsByProjectRoot.has(projectRoot) ||
+        !this.isProject({ projectRoot, workspaceRoot: args.workspaceRoot })
       ) {
-        targetsByProjectRoot.set(projectRoot, {
-          [pluginOptions.limitTargetName]: this.buildLimitTarget(pluginOptions),
-          [pluginOptions.weighTargetName]: this.buildWeighTarget(pluginOptions),
-        });
+        continue;
+      }
+
+      const configuration = this.resolveConfiguration({
+        pluginOptions,
+        projectRoot,
+        workspaceRoot: args.workspaceRoot,
+      });
+
+      if (configuration !== undefined) {
+        targetsByProjectRoot.set(
+          projectRoot,
+          this.buildTargets({ configuration, pluginOptions }),
+        );
       }
     }
 

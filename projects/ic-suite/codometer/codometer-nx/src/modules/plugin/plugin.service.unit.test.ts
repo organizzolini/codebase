@@ -207,6 +207,79 @@ describe(PluginService, () => {
       ).toThrow("projectConfigurationPath is required");
     });
 
+    describe("with a default configuration path", () => {
+      const SHARED_OPTIONS = {
+        ...OPTIONS,
+        defaultConfigurationPath: "configuration/shared.config.ts",
+      };
+
+      /** Infers a workspace of one project with its own file and one without. */
+      function inferMixed(): Map<string, InferredTargets> {
+        const { root } = build({
+          "configuration/shared.config.ts": "",
+          "package.json": '{"name":"root"}',
+          "packages/alpha/codometer.config.ts": "",
+          "packages/alpha/project.json": "{}",
+          "packages/beta/project.json": "{}",
+          "packages/fixture/package.json": "{}",
+        });
+
+        return service.inferTargets({
+          options: SHARED_OPTIONS,
+          projectFiles: [
+            "package.json",
+            "packages/alpha/project.json",
+            "packages/beta/project.json",
+            "packages/fixture/package.json",
+          ],
+          workspaceRoot: root,
+        });
+      }
+
+      it("gives every project targets, and still none to a folder that is no project", () => {
+        expect.hasAssertions();
+        expect([...inferMixed().keys()]).toStrictEqual([
+          ".",
+          "packages/alpha",
+          "packages/beta",
+        ]);
+      });
+
+      it.each(["codometer-limit", "codometer-weigh"])(
+        "points %s of a project without its own configuration at the shared one, and caches on it",
+        (name) => {
+          expect.hasAssertions();
+
+          const targets = inferMixed();
+          const target = targets.get("packages/beta")?.[name];
+
+          expect(target?.options["config"]).toBe(
+            "../../configuration/shared.config.ts",
+          );
+          expect(target?.inputs).toContain(
+            "{workspaceRoot}/configuration/shared.config.ts",
+          );
+          expect(targets.get(".")?.[name]?.options["config"]).toBe(
+            "configuration/shared.config.ts",
+          );
+        },
+      );
+
+      it.each(["codometer-limit", "codometer-weigh"])(
+        "keeps %s of a project on the configuration it holds",
+        (name) => {
+          expect.hasAssertions();
+
+          const target = inferMixed().get("packages/alpha")?.[name];
+
+          expect(target?.options["config"]).toBe("codometer.config.ts");
+          expect(target?.inputs).not.toContain(
+            "{workspaceRoot}/configuration/shared.config.ts",
+          );
+        },
+      );
+    });
+
     /** Infers the targets of one project holding the configuration. */
     function inferAlpha(
       options: Record<string, unknown> = OPTIONS,

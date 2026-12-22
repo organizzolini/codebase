@@ -36,3 +36,11 @@ export interface InferTargetsArguments {
 export type PluginContextGlobal = typeof globalThis & {
   [PLUGIN_CONTEXT_GLOBAL_KEY]?: Promise<INestApplicationContext>;
 };
+
+/** The configuration a project is measured with. */
+export interface ProjectConfiguration {
+  /** Cache inputs its targets declare beyond their own. */
+  readonly inputs: readonly PluginInput[];
+  /** The configuration file, relative to the project root. */
+  readonly path: string;
+}

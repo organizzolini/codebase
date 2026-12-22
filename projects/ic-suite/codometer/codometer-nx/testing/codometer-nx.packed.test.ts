@@ -29,8 +29,13 @@ describe("the codometer plugin installed from a registry", () => {
   });
   let workspace: ConsumerWorkspace;
 
-  /** Writes a project of one source file, held to a limit of `lines` lines of code. */
-  function writeProject(name: string, lines: number): void {
+  /** A configuration file holding a project to `lines` lines of code. */
+  function describeConfiguration(lines: number): string {
+    return `export default { defaultInput: "codebase", format: "json", limits: [{ metric: "codebase.linesOfCode", value: ${String(lines)} }] };\n`;
+  }
+
+  /** Writes a project of one source file, with its own limit when `lines` is given. */
+  function writeProject(name: string, lines?: number): void {
     const project = path.join(workspace.directory, "packages", name);
 
     fs.mkdirSync(path.join(project, "src"), { recursive: true });
@@ -38,10 +43,12 @@ describe("the codometer plugin installed from a registry", () => {
       path.join(project, "project.json"),
       JSON.stringify({ name, projectType: "library" }),
     );
-    fs.writeFileSync(
-      path.join(project, "codometer.config.mjs"),
-      `export default { defaultInput: "codebase", format: "json", limits: [{ metric: "codebase.linesOfCode", value: ${String(lines)} }] };\n`,
-    );
+    if (lines !== undefined) {
+      fs.writeFileSync(
+        path.join(project, "codometer.config.mjs"),
+        describeConfiguration(lines),
+      );
+    }
     fs.writeFileSync(
       path.join(project, "src/index.ts"),
       "export const one = 1;\nexport const two = 2;\nexport const three = 3;\n",
@@ -66,10 +73,16 @@ describe("the codometer plugin installed from a registry", () => {
       packages: ["@codometer/nx"],
     });
     workspace.registerPlugin("@codometer/nx", {
+      defaultConfigurationPath: "codometer.shared.config.mjs",
       projectConfigurationPath: "codometer.config.mjs",
     });
+    fs.writeFileSync(
+      path.join(workspace.directory, "codometer.shared.config.mjs"),
+      describeConfiguration(1),
+    );
     writeProject("roomy", 100);
     writeProject("cramped", 1);
+    writeProject("shared");
   });
 
   it("passes the limit of a project within its limits", async () => {
@@ -84,6 +97,15 @@ describe("the codometer plugin installed from a registry", () => {
     expect.hasAssertions();
 
     const result = await runTarget("cramped:codometer-limit");
+
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stdout + result.stderr).toContain("linesOfCode");
+  });
+
+  it("holds a project without a configuration to the default one", async () => {
+    expect.hasAssertions();
+
+    const result = await runTarget("shared:codometer-limit");
 
     expect(result.exitCode).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("linesOfCode");

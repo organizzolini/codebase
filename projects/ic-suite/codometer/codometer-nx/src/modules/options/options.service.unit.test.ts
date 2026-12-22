@@ -27,12 +27,14 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
+          defaultConfigurationPath: " configuration/shared.config.ts ",
           inputs: ["{workspaceRoot}/a.json"],
           limitTargetName: "fast",
           projectConfigurationPath: "configuration/codometer.config.ts",
           weighTargetName: "heavy",
         }),
       ).toStrictEqual({
+        defaultConfigurationPath: "configuration/shared.config.ts",
         inputs: ["{workspaceRoot}/a.json"],
         limitTargetName: "fast",
         projectConfigurationPath: "configuration/codometer.config.ts",
@@ -72,12 +74,30 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        defaultConfigurationPath: undefined,
         inputs: [],
         limitTargetName: "codometer-limit",
         projectConfigurationPath: PATH,
         weighTargetName: "codometer-weigh",
       });
     });
+
+    it.each([
+      ["nothing", undefined],
+      ["a blank path", "  "],
+      ["a non-string path", 7],
+    ])(
+      "names no default configuration given %s",
+      (_description, defaultConfigurationPath) => {
+        expect.hasAssertions();
+        expect(
+          service.resolvePluginOptions({
+            defaultConfigurationPath,
+            projectConfigurationPath: PATH,
+          }).defaultConfigurationPath,
+        ).toBeUndefined();
+      },
+    );
 
     it("overrides one option without disturbing the others", () => {
       expect.hasAssertions();
@@ -88,6 +108,7 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
+        defaultConfigurationPath: undefined,
         inputs: [],
         limitTargetName: "fast",
         projectConfigurationPath: PATH,

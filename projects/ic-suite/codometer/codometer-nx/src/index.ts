@@ -28,7 +28,7 @@ export type {
   InferredTargets,
 } from "./modules/plugin/plugin.types";
 
-/** Infers a limit and a weigh target where the configured configuration exists. */
+/** Infers a limit and a weigh target onto every configured project. */
 const createNodes: CreateNodes = [
   PROJECT_MANIFEST_GLOB,
   async (
