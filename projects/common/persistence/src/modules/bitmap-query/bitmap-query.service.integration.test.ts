@@ -376,6 +376,22 @@ describe(BitmapQueryService, () => {
       expect(level.total).toBe(2);
     });
 
+    it("holds and totals only the chosen headings", async () => {
+      const level = await service.level(
+        TABLES,
+        query({ headings: [w3, w9], levels: ["weight"] }),
+        { page: PAGE, path: [] },
+      );
+
+      expect(level).toStrictEqual({
+        headings: [
+          { count: 3, filter: w3, measures: {} },
+          { count: 9, filter: w9, measures: {} },
+        ],
+        total: 2,
+      });
+    });
+
     it("sorts by a filters column and pages", async () => {
       const level = await service.level(
         TABLES,
@@ -757,6 +773,16 @@ describe(BitmapQueryService, () => {
           path: [{ group: "span", slug: "huge" }],
         }),
       ).rejects.toThrow(UnknownSlugError);
+    });
+
+    it("throws for a chosen heading", async () => {
+      await expect(
+        service.level(
+          TABLES,
+          query({ headings: [{ group: "parity", slug: "prime" }] }),
+          { page: PAGE, path: [] },
+        ),
+      ).rejects.toThrow(new UnknownSlugError("parity/prime"));
     });
 
     it("throws for a level whose group is unknown", async () => {

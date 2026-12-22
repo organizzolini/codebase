@@ -76,6 +76,9 @@ export interface BitmapPosition {
 export interface BitmapQuery {
   readonly filter?: FilterNode;
 
+  /** Filters kept as headings; a level naming none keeps all. */
+  readonly headings?: readonly FilterReference[];
+
   /** Group slugs, top level first; `path` opens them one at a time. */
   readonly levels: readonly GroupReference[];
 

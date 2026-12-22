@@ -187,6 +187,8 @@ await service.members(tables, query, { page, path, sort: { column: "size" } });
   non-null of them orders headings, nulls last, then by slug. `tables.ranks`, when named,
   supplies a last value for them: the rank of the row a filter references. `position.sort`
   orders members (a members column, or the key when omitted). Each method ignores the other.
+- `query.headings` keeps only the filters it names as headings, and `total` counts those. A
+  level whose group it names none of keeps all, and `members` ignores it.
 - `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
   "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
   `count`. Each heading returns `measures`, `{ [name]: number | null }` (`{}` when none were

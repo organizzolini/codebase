@@ -35,24 +35,17 @@ export function compileLevel(
   assertPage(page);
 
   const { names, parameters } = nameTables(tables);
-  const { bind, filters, groups } = names;
+  const { bind } = names;
   const combined = combinedBitmap(names, query, path);
-  const count =
-    combined === undefined
-      ? `f.${filters.count}`
-      : `rb_and_cardinality(c.bitmap, f.${filters.bitmap})`;
-  const column = headingColumn(names, query);
-  const key = column === undefined ? "heading_count" : "sort_value";
   const measured = measuresOf(names, query.measures ?? []);
+  const { key, table } = headingsTable(names, query, {
+    combined,
+    measured: measured !== undefined,
+    path,
+  });
   const clauses = [
     ...commonTables(names, combined),
-    `headings as (
-  select g.${groups.slug} as group_slug, f.${filters.slug} as slug, ${count} as heading_count, ${column ?? "null"} as sort_value${measured === undefined ? "" : `, f.${filters.bitmap} as heading_bitmap`}
-  from ${filters.table} f
-  join ${groups.table} g on g.${groups.id} = f.${filters.group}
-  ${combined === undefined ? "" : "cross join c"}
-  where g.${groups.slug} = ${bind(query.levels[path.length])}${filters.heading === undefined ? "" : ` and f.${filters.heading}`}
-)`,
+    table,
     "kept as (select * from headings where heading_count > 0)",
     `paged as (select * from kept order by ${key} ${direction(query.sort)} nulls last, slug limit ${bind(page.limit)} offset ${bind(page.offset)})`,
   ];
@@ -157,7 +150,7 @@ export function referencesOf(
   };
 
   return {
-    filters: [...leaves(query.filter), ...path],
+    filters: [...leaves(query.filter), ...path, ...(query.headings ?? [])],
     groups: query.levels,
   };
 }
@@ -309,6 +302,43 @@ function headingColumn(
   }
 
   return `coalesce(${columns.join(", ")})`;
+}
+
+/** The `headings` table of the level the path opens, and the column ordering it. */
+function headingsTable(
+  names: BitmapNames,
+  query: BitmapQuery,
+  {
+    combined,
+    measured,
+    path,
+  }: {
+    combined: string | undefined;
+    measured: boolean;
+    path: readonly FilterReference[];
+  },
+): { key: "heading_count" | "sort_value"; table: string } {
+  const { bind, filters, groups } = names;
+  const level = query.levels[path.length];
+  const chosen = (query.headings ?? [])
+    .filter(({ group }) => group === level)
+    .map(({ slug }) => slug);
+  const count =
+    combined === undefined
+      ? `f.${filters.count}`
+      : `rb_and_cardinality(c.bitmap, f.${filters.bitmap})`;
+  const column = headingColumn(names, query);
+
+  return {
+    key: column === undefined ? "heading_count" : "sort_value",
+    table: `headings as (
+  select g.${groups.slug} as group_slug, f.${filters.slug} as slug, ${count} as heading_count, ${column ?? "null"} as sort_value${measured ? `, f.${filters.bitmap} as heading_bitmap` : ""}
+  from ${filters.table} f
+  join ${groups.table} g on g.${groups.id} = f.${filters.group}
+  ${combined === undefined ? "" : "cross join c"}
+  where g.${groups.slug} = ${bind(level)}${filters.heading === undefined ? "" : ` and f.${filters.heading}`}${chosen.length === 0 ? "" : ` and f.${filters.slug} = any(${bind(chosen)}::text[])`}
+)`,
+  };
 }
 
 /** The lateral aggregates over a heading's final set and the JSON object of their results, or `undefined` for none. */
