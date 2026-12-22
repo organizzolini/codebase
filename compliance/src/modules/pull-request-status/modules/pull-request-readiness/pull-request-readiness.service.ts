@@ -153,7 +153,7 @@ export class PullRequestReadinessService {
    * settling, and takes the last one if it never does.
    */
   public async evaluate(
-    number: string,
+    number: number,
   ): Promise<PullRequestResult<PullRequestReadiness>> {
     try {
       for (let attempt = 1; ; attempt += 1) {
@@ -162,7 +162,7 @@ export class PullRequestReadinessService {
             this.unwrap(
               this.pullRequestGithubService.run([
                 "api",
-                `repos/{owner}/{repo}/pulls/${number}`,
+                `repos/{owner}/{repo}/pulls/${String(number)}`,
                 "--jq",
                 PULL_REQUEST_READINESS_QUERY,
               ]),
@@ -182,7 +182,7 @@ export class PullRequestReadinessService {
       }
     } catch (error) {
       return {
-        failure: `❌ Unable to evaluate pull request ${number}: ${this.executionService.describeError(error)}`,
+        failure: `❌ Unable to evaluate pull request ${String(number)}: ${this.executionService.describeError(error)}`,
         ok: false,
       };
     }

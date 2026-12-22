@@ -64,7 +64,10 @@ export class PullRequestStatusCommand extends CommandRunner {
     }
 
     const { number, writable } = invocation.value;
-    const readiness = await this.pullRequestReadinessService.evaluate(number);
+    // As a number, so no text from outside reaches a command line.
+    const readiness = await this.pullRequestReadinessService.evaluate(
+      Number(number),
+    );
 
     if (!readiness.ok) {
       this.abort(readiness.failure);

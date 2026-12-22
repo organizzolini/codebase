@@ -61,7 +61,7 @@ describe(PullRequestReadinessService, () => {
 
   /** The status earned, or the failure. */
   const evaluate = async (): Promise<string | undefined> => {
-    const result = await service.evaluate("12");
+    const result = await service.evaluate(12);
 
     return result.ok ? result.value.status : result.failure;
   };
@@ -112,7 +112,7 @@ describe(PullRequestReadinessService, () => {
         checks(["Lint", "success"], ["Issue", "skipped"], ["🚥 Status", null]),
       );
 
-    await expect(service.evaluate("12")).resolves.toStrictEqual({
+    await expect(service.evaluate(12)).resolves.toStrictEqual({
       ok: true,
       value: {
         body: "body",

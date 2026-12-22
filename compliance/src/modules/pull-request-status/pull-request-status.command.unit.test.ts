@@ -105,7 +105,7 @@ describe(PullRequestStatusCommand, () => {
   it("moves every issue the event's pull request closes", async () => {
     await command.run([]);
 
-    expect(readinessService.evaluate).toHaveBeenCalledWith("12");
+    expect(readinessService.evaluate).toHaveBeenCalledWith(12);
     expect(vi.mocked(issues.move).mock.calls).toStrictEqual([
       ["7", "In review"],
       ["8", "In review"],
