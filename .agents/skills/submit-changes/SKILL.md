@@ -126,7 +126,7 @@ git push --set-upstream origin <branch>
 
 **Skip if:** a pull request already exists for the branch (`gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open" --jq '.[].number'`); update it instead with [create-pull-request's Update section](../create-pull-request/SKILL.md#update-an-existing-pull-request) when the branch has moved past its description.
 
-Otherwise open one with [create-pull-request](../create-pull-request/SKILL.md#create-a-pull-request), which owns every rule this phase must meet: the title (the commit's format, at most three scopes, at least as release-significant as every commit), the four-section body with `Closes #N` for the Phase 0 issue first under Related, `source:agent` with the matching `type:*` and `scope:*` labels, the assignee, and the compliance check. **The compliance check is a hard gate**: fix what it reports before finishing, and never apply `do-not-merge`.
+Otherwise open one with [create-pull-request](../create-pull-request/SKILL.md#create-a-pull-request), which owns every rule this phase must meet: the title (the commit's format, at most three scopes, at least as release-significant as every commit), the four-section body with `Closes #N` for the Phase 0 issue first under Related, a committed [screenshot](../create-pull-request/references/screenshots.md) of any change a person could see, taken while trying it in the running app, `source:agent` with the matching `type:*` and `scope:*` labels, the assignee, and the compliance check. **The compliance check is a hard gate**: fix what it reports before finishing, and never apply `do-not-merge`.
 
 ## Output
 

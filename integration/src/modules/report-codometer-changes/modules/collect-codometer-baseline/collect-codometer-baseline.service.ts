@@ -21,7 +21,7 @@ import {
   SKIPPED_DIRECTORIES,
 } from "./collect-codometer-baseline.constants";
 
-import type { Environment } from "../../integration.types";
+import type { Environment } from "../../../../integration.types";
 import type { CollectCodometerBaselineReport } from "./collect-codometer-baseline.types";
 
 /**

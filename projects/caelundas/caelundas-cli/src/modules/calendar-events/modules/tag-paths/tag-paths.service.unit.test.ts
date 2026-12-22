@@ -278,27 +278,35 @@ describe(TagPathsService, () => {
       ["Mercury", "Virgo", "Domicile"],
       ["Mercury", "Pisces", "Detriment"],
       ["Saturn", "Aries", "Fall"],
+      ["Uranus", "Aquarius", "Domicile"],
+      ["Uranus", "Leo", "Detriment"],
+      ["Neptune", "Pisces", "Domicile"],
+      ["Neptune", "Virgo", "Detriment"],
+      ["Pluto", "Scorpio", "Domicile"],
+      ["Pluto", "Taurus", "Detriment"],
+      ["Pluto", "Aquarius", "Peregrine"],
     ])("gives %s's ingress into %s the %s dignity", (planet, sign, dignity) => {
       expect(under(classify(["Ingress", planet, sign]), "Sign")).toContainEqual(
         ["Sign", "Dignity", dignity],
       );
     });
 
-    it("gives each ingress of a traditional planet one dignity", () => {
-      const counts = ["Moon", "Venus", "Mars", "Jupiter"].flatMap((planet) =>
-        ["Aries", "Cancer", "Libra", "Capricorn"].map(
-          (sign) =>
-            under(classify(["Ingress", planet, sign]), "Sign").filter(
-              ([, branch]) => branch === "Dignity",
-            ).length,
-        ),
+    it("gives each ingress of a planet one dignity", () => {
+      const counts = ["Moon", "Venus", "Mars", "Jupiter", "Neptune"].flatMap(
+        (planet) =>
+          ["Aries", "Cancer", "Libra", "Capricorn"].map(
+            (sign) =>
+              under(classify(["Ingress", planet, sign]), "Sign").filter(
+                ([, branch]) => branch === "Dignity",
+              ).length,
+          ),
       );
 
       expect(new Set(counts)).toStrictEqual(new Set([1]));
     });
 
     it.each([
-      [["Ingress", "Uranus", "Leo"]],
+      [["Ingress", "Chiron", "Leo"]],
       [["Simple Aspect", "Sun", "Leo"]],
     ])("gives %j no dignity", (tags) => {
       expect(

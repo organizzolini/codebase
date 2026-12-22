@@ -175,14 +175,29 @@ jobs:
       - name: 📚 Install Root Dependencies
         run: |
           CI=true pnpm install --frozen-lockfile --reporter=append-only \
-            --filter . --filter compliance... \
+            --filter . --filter compliance... --filter integration... \
             --ignore-scripts
+
+      # Posts first, so the checks below read the description it leaves. The
+      # default token's own edits start no new run. A fork's token cannot write.
+      - name: 📸 Post Screenshots
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            integration/src/integration.main.ts pull-request-screenshots write
 
       # One run covers a pull request and a merge group. A merge group has no pull
       # request payload, so the command resolves the number and reads live metadata.
       - name: 🧑‍⚖️ Comply Pull Request
         id: pull-request
-        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        if: >-
+          !cancelled() &&
+          (github.event_name == 'pull_request' || github.event_name == 'merge_group')
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_REF: ${{ github.event.merge_group.head_ref }}
@@ -190,6 +205,17 @@ jobs:
         run: |
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             compliance/src/compliance.main.ts pull-request
+
+      # Fails a misplaced screenshot, or one not posted. Runs after a failure above too, so
+      # one run reports everything.
+      - name: 📸 Comply Screenshots
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            integration/src/integration.main.ts pull-request-screenshots check
 
       # Validates that the pull request branch name conforms to Conventional
       # Commits. A merge group's branch is the queue's own, so it is not checked.

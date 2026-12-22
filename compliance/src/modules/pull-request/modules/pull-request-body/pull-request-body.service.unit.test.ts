@@ -469,6 +469,23 @@ describe(PullRequestBodyService, () => {
       ]);
     });
 
+    it("ignores the screenshots posted at the top of Testing", () => {
+      expect.hasAssertions();
+
+      const block =
+        "<!-- screenshots:start -->\n\n**Menu**\n\n| Before | After |\n| --- | --- |\n| ![Menu before](a) | ![Menu after](b) |\n\n<!-- screenshots:end -->";
+      const heading = "## 🧪 Testing";
+
+      expect(
+        service.findMalformedSections(
+          withSection({ content: `${block}\n\n1. Run the suite`, heading }),
+        ),
+      ).toStrictEqual([]);
+      expect(
+        service.findEmptySections(withSection({ content: block, heading })),
+      ).toStrictEqual([heading]);
+    });
+
     it("accepts Testing steps holding code blocks", () => {
       expect.hasAssertions();
       expect(

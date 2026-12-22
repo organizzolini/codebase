@@ -28,6 +28,7 @@ const COMMAND_NAMES = [
   "merge-task-cache",
   "package-manifests",
   "project-ports",
+  "pull-request-screenshots",
   "readme-projects",
   "report-codometer-changes",
   "run-affected",

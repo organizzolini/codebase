@@ -186,6 +186,15 @@ describe(SkyfieldEclipticService, () => {
       expect(markup).toContain('data-body="moon"');
     });
 
+    it("draws each body as a single disc with no ring around it", () => {
+      const markup = service.formatBodies(WIDE, [sun, moon]);
+
+      expect(markup.match(/<circle r="[^"]+"/gu)).toStrictEqual([
+        '<circle r="7.0"',
+        '<circle r="6.0"',
+      ]);
+    });
+
     it("draws major and minor aspects with body references and skips off-ring pairs", () => {
       const major = {
         actualAngleDegrees: 120.2,
