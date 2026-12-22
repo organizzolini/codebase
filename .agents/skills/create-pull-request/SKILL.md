@@ -1,6 +1,6 @@
 ---
 name: create-pull-request
-description: "Create or update a pull request to this codebase's conventions: the title and its allowed types and scopes, the four-section body, labels, assignee, and the issue it closes. Use when opening a pull request, when its description no longer matches the branch, or when asked about pull request rules."
+description: "Create or update a pull request to this codebase's conventions: the title and its allowed types and scopes, the four-section body, screenshots, labels, assignee, and the issue it closes. Use when opening a pull request, when its description no longer matches the branch, or when asked about pull request rules."
 license: MIT
 ---
 
@@ -132,6 +132,14 @@ The [PR template](../../../.github/PULL_REQUEST_TEMPLATE.md) is the structure, m
 
 Write each section from **facts in the diff** only — no speculation or plans. Summary synthesizes the purpose; Details names each meaningful change, present tense, with file or component names, including any departure from the issue; Testing lists the `nx run <project>:<target>` commands and manual steps that verify it. [examples.md](references/examples.md) has a feature, a fix, a docs change, and a dependency upgrade.
 
+### Screenshots
+
+**A pull request that changes what a person sees shows it**, in a `## 📸 Screenshots` section after 🔗 Related. That covers a `*-web` project, a `presentation` component, and an API change that alters a page. Leave the section out when nothing visible changed. Read [screenshots.md](references/screenshots.md) before capturing or attaching one:
+
+- Commit a JPEG, or a GIF for motion, to `documentation/screenshots/` in the web project that shows the change.
+- Attach it as `![<what it shows>](https://github.com/{owner}/{repo}/blob/<full commit SHA>/<path>.jpg?raw=true)`. A path, a relative address, or a line without the `!` does not show an image.
+- Confirm that GitHub rendered it, with the check in that file.
+
 ## Labels and Assignee
 
 Comply checks that labels agree with the title: exactly one `type:*` label matching its type, one `scope:*` label per scope it names (no extras), exactly one `source:*` label (`source:agent` when an agent opens it, `source:human` for a person), and no `do-not-merge`. The pull request also needs an assignee. Set all of it at creation rather than leaving the reconciliation step to backfill it; [triage-integration](../triage-integration/SKILL.md) covers the full label vocabulary and each metadata failure.
@@ -182,7 +190,7 @@ Use when the title or description no longer matches the branch — after signifi
 1. **Find it**: `gh api "repos/{owner}/{repo}/pulls?head={owner}:$(git branch --show-current)&state=open" --jq '.[0] | {number, title, body}'`. No pull request means [Create a Pull Request](#create-a-pull-request) instead.
 2. **Read the whole branch**: `git log origin/main..HEAD --oneline` and `git diff origin/main..HEAD --stat`, then the diff itself.
 3. **Keep the issue link.** Note the `Closes #N` the body already carries and keep it as the first Related bullet; with none, settle one with [link-issue](../link-issue/SKILL.md).
-4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. Recheck the title's release significance against every commit and its scopes against the labels.
+4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. When the look changed since the last capture, [capture it again](references/screenshots.md). Recheck the title's release significance against every commit and its scopes against the labels.
 5. **Apply** with `gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f title="…" -F body=@/tmp/pr_body.md` (or `update_pull_request` over MCP), and update the `type:*` and `scope:*` labels if the title changed.
 6. **Verify** as in step 5 of creating one. A body that no longer prints `Closes #N` lost its link in the rewrite; restore it.
 
@@ -196,6 +204,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The title follows `<type>(<scope>): <gitmoji> <subject>`: ≤ 128 characters (target ≤ 115), at most 3 scopes, imperative and lowercase after the gitmoji
 - [ ] The title's type is at least as significant as every commit, and names at least one scope they use
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
+- [ ] A visible UI change has a 📸 Screenshots section, and GitHub renders each image in it
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
 - [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run
@@ -204,6 +213,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 ## References
 
 - [examples.md](references/examples.md) — Example titles and bodies by kind of change
+- [screenshots.md](references/screenshots.md) — When a pull request needs screenshots, and how to capture, store, and attach them
 - [ci-checks.md](references/ci-checks.md) — The checks every pull request must pass, and troubleshooting
 - [link-issue](../link-issue/SKILL.md) — Choosing, filing, or backfilling the issue
 - [commit-code](../commit-code/SKILL.md) — Title format, types, scopes, and release significance

@@ -108,6 +108,12 @@ feedback with
 [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), and
 validate again before pushing the fixes.
 
+**Show every visible UI change in the pull request description**, whichever
+project caused it: a JPEG, or a GIF for motion, committed to the web project's
+`documentation/screenshots/` and attached so that GitHub renders the image, as
+[screenshots.md](.agents/skills/create-pull-request/references/screenshots.md)
+describes.
+
 ### Shipping
 
 Ship only when the user asks to merge or land it, with

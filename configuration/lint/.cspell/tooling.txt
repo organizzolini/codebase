@@ -165,6 +165,8 @@ oxlint
 oxlintignore
 oxlintrc
 pagehead
+palettegen
+paletteuse
 paolini
 paramtypes
 pbakaus
