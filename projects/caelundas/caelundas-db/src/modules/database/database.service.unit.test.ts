@@ -13,7 +13,7 @@ import type { EntityManager } from "typeorm";
 
 vi.mock("@codebase/persistence", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  refreshMaterializedViews: vi.fn(),
+  refreshMaterializedViews: vi.fn<(...args: unknown[]) => unknown>(),
 }));
 
 describe(DatabaseService, () => {

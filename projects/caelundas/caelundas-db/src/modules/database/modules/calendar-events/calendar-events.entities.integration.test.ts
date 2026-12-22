@@ -20,7 +20,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 interface LocalTimeRow {
   end_local_day: string;
   start_local_day: string;
-  start_local_hour: number;
+  start_local_hour: null | number;
 }
 
 /**
@@ -192,5 +192,60 @@ describe(CalendarEvent, () => {
          values ('x', now(), now(), 1, 1, 'x', 'UTC', 3)`,
       ),
     ).rejects.toThrow(/(can only be|cannot insert a non-DEFAULT)/u);
+  });
+
+  it("saves an open span through the entity and reads its infinite edges back", async () => {
+    expect.hasAssertions();
+
+    const repository = database.repository(CalendarEvent);
+    const saved = await repository.save(
+      repository.create({
+        end: Infinity,
+        latitude: "0.000000",
+        longitude: "0.000000",
+        name: "Galactic Center Open",
+        note: "Open at both edges",
+        start: -Infinity,
+        timezone: "UTC",
+      }),
+    );
+    const [read] = await repository.find({ where: { id: saved.id } });
+
+    expect(read?.start).toBe(-Infinity);
+    expect(read?.end).toBe(Infinity);
+  });
+
+  it("stores an open start and end, with a null local hour and a null duration", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `insert into calendar_events ("name", note, start, "end", latitude, longitude, timezone) values ('Great Attractor', '', '-infinity', 'infinity', 0, 0, 'UTC')`,
+    );
+    await database.dataSource.query(
+      `refresh materialized view calendar_event_tag_sets`,
+    );
+    const rows = await database.dataSource.query<
+      {
+        duration_minutes: null | number;
+        end: string;
+        end_local_day: string;
+        hour: number;
+        start: string;
+        start_local_day: string;
+      }[]
+    >(
+      `select "start"::text, "end"::text, "day"::text as start_local_day, end_local_day::text, "hour", duration_minutes from window_events('2000-01-01Z', '2030-01-01Z') where "name" = 'Great Attractor'`,
+    );
+
+    expect(rows).toStrictEqual([
+      {
+        duration_minutes: null,
+        end: "infinity",
+        end_local_day: "infinity",
+        hour: null,
+        start: "-infinity",
+        start_local_day: "-infinity",
+      },
+    ]);
   });
 });

@@ -2,7 +2,7 @@ import moment from "moment-timezone";
 
 import { COORDINATE_SCALE } from "./calendar-events.constants";
 
-import type { Moment } from "moment-timezone";
+import type { CalendarInstant } from "./calendar-events.types";
 import type { ValueTransformer } from "typeorm";
 
 // 🌎 Public Functions
@@ -19,18 +19,26 @@ export function createCoordinateTransformer(): ValueTransformer {
 }
 
 /**
- * Carries a `timestamptz` column as the `Moment` detectors and writers use, read back in UTC.
+ * Carries a `timestamptz` column as the `Moment` detectors and writers use, read back in UTC. An open edge is `-Infinity` for a start that begins before the ephemeris data and `Infinity` for an end that runs past it, carried as the number itself.
  */
 export function createMomentTransformer(): ValueTransformer {
   return {
-    from: (value?: Date | null): Moment | null | undefined =>
-      value === null || value === undefined ? value : moment.utc(value),
-    to: (value?: Date | Moment | null): Date | null | undefined =>
+    from: (value?: Date | null | number): CalendarInstant | null | undefined =>
       value === null || value === undefined
         ? value
-        : moment.isMoment(value)
-          ? value.toDate()
-          : value,
+        : typeof value === "number"
+          ? value
+          : moment.utc(value),
+    to: (
+      value?: CalendarInstant | Date | null,
+    ): Date | null | number | undefined =>
+      value === null || value === undefined
+        ? value
+        : typeof value === "number"
+          ? value
+          : moment.isMoment(value)
+            ? value.toDate()
+            : value,
   };
 }
 

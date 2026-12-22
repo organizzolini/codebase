@@ -56,6 +56,13 @@ describe("caelundas calendar events utilities", () => {
       );
     });
 
+    it("carries an open edge as the infinity it is, both ways", () => {
+      expect(transformer.from(-Infinity)).toBe(-Infinity);
+      expect(transformer.from(Infinity)).toBe(Infinity);
+      expect(transformer.to(-Infinity)).toBe(-Infinity);
+      expect(transformer.to(Infinity)).toBe(Infinity);
+    });
+
     it("passes a null and an undefined through both ways", () => {
       expect(transformer.from(null)).toBeNull();
       expect(transformer.from(undefined)).toBeUndefined();

@@ -21,7 +21,7 @@ import {
   createMomentTransformer,
 } from "./calendar-events.utilities";
 
-import type { Moment } from "moment-timezone";
+import type { CalendarInstant } from "./calendar-events.types";
 import type { Relation } from "typeorm";
 
 // 🧬 Entities
@@ -42,8 +42,9 @@ import type { Relation } from "typeorm";
   "longitude",
 ])
 export class CalendarEvent extends PostgresqlUpdatableEntity {
+  /** When it ends: `Infinity` when the span runs past the ephemeris data. */
   @Column("timestamptz", { transformer: createMomentTransformer() })
-  end!: Moment;
+  end!: CalendarInstant;
 
   /** The local day it ends, computed by the database. */
   @Column({
@@ -77,8 +78,9 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
   @Column("text")
   note!: string;
 
+  /** When it starts: `-Infinity` when the span begins before the ephemeris data. */
   @Column("timestamptz", { transformer: createMomentTransformer() })
-  start!: Moment;
+  start!: CalendarInstant;
 
   /** The local day it starts, computed by the database. */
   @Column({
@@ -90,15 +92,16 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
   })
   startLocalDay!: string;
 
-  /** The local hour it starts, 0 to 23; computed. */
+  /** The local hour it starts, 0 to 23, or null for an open start; computed. */
   @Column({
     asExpression: `EXTRACT(HOUR FROM "start" AT TIME ZONE timezone)::smallint`,
     generatedType: "STORED",
     insert: false,
+    nullable: true,
     type: "smallint",
     update: false,
   })
-  startLocalHour!: number;
+  startLocalHour!: null | number;
 
   @Column("text")
   timezone!: string;

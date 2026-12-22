@@ -31,6 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hipparco**: Stem of Hipparcos, the star catalog whose numbers are `Star.hipparcosNumber`, the key constellation edges refer to.
 - **immutable**:
 - **ingest**:
+- **instant**: A `timestamptz` moment of a calendar event's `start` or `end`, carried as a `Moment` in UTC, or as `-Infinity` for a start, or `Infinity` for an end, when the span runs past the ephemeris data. Typed `CalendarInstant` in `calendar-events.types.ts`, read and written by `createMomentTransformer` in `calendar-events.utilities.ts`.
 - **initially**:
 - **lateral**:
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
