@@ -65,11 +65,13 @@ describe(CalendarBlockSpans, () => {
         value={{
           colorOf: undefined,
           expanded: new Set(["ba/0:aspect"]),
+          failed: new Set(),
           fields: [],
           groupColors: undefined,
           grouping: [],
           groups: null,
           setPlaces: () => {},
+          spans: undefined,
           toggle,
         }}
       >

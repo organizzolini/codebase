@@ -210,28 +210,24 @@ describe("calendar views", () => {
 
   it.each([
     {
-      first: "2026-02-21",
-      last: "2026-04-15",
+      days: ["2026-02-21 to 2026-04-15"],
       link: "month&layout.date=2026-03-04",
     },
     {
-      first: "2026-02-28",
-      last: "2026-03-08",
+      // The hour grid's events starting or ending on the days shown, and the all-day row's groups on the same days.
+      days: ["2026-03-01 to 2026-03-07"],
       link: "week&layout.date=2026-03-04",
     },
     {
-      first: "2026-03-03",
-      last: "2026-03-05",
+      days: ["2026-03-04 to 2026-03-04"],
       link: "day&layout.date=2026-03-04",
     },
     {
-      first: "2026-03-01",
-      last: "2026-03-31",
+      days: ["2026-03-01 to 2026-03-31"],
       link: "table&layout.date=2026-03-04",
     },
     {
-      first: "2026-03-04",
-      last: "2026-06-01",
+      days: ["2026-03-04 to 2026-06-01"],
       link: "table&layout.date=2026-03-04&layout.end=2026-06-01",
     },
   ])("reads only the days the $link view shows", async (expected) => {
@@ -245,16 +241,14 @@ describe("calendar views", () => {
 
     // Every layout reads its days as calendarEvents calls, once it has drawn.
     await waitFor(() => {
-      expect(layoutCalls().length).toBeGreaterThan(0);
+      expect(
+        new Set(
+          layoutCalls().map(({ filtering }) =>
+            readCalendarEventsDays(filtering)?.join(" to "),
+          ),
+        ),
+      ).toStrictEqual(new Set(expected.days));
     });
-
-    const days = layoutCalls().map(({ filtering }) =>
-      readCalendarEventsDays(filtering)?.join(" to "),
-    );
-
-    expect(new Set(days)).toStrictEqual(
-      new Set([`${expected.first} to ${expected.last}`]),
-    );
   });
 
   it("never reads more than a year of the table at once", async () => {
@@ -326,14 +320,16 @@ describe("calendar views", () => {
     const toolbar = await findToolbar();
 
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
+    const first = layoutCalls().length;
+
     fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
     await waitFor(() => {
-      expect(layoutCalls()).toHaveLength(2);
+      expect(layoutCalls()).toHaveLength(first * 2);
     });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
 
-    expect(layoutCalls()).toHaveLength(2);
+    expect(layoutCalls()).toHaveLength(first * 2);
   });
 
   it("scrolls a phone's week sideways under a sticky hour column", async () => {

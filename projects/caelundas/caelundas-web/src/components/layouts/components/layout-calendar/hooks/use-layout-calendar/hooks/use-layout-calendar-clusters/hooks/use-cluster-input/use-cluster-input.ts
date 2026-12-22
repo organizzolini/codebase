@@ -19,7 +19,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the events with edge blocks, and each one's first-level groups, derived on the client.
+ * Gives the events to draw, edge blocks among them, and each one's first group.
  */
 export function useClusterInput(
   options: Readonly<UseClusterInputOptions>,
@@ -30,6 +30,7 @@ export function useClusterInput(
     events,
     firstDay,
     grouping,
+    groups,
     lastDay,
     tags = EMPTY_TAG_TREE,
     timeZone,
@@ -43,20 +44,33 @@ export function useClusterInput(
     () =>
       enabled
         ? addEdgeBlocks(events, { firstDay, lastDay, timeZone })
-        : { blocks: [], origins: new Map<string, CalendarEventRecord>() },
+        : {
+            blocks: [],
+            kept: events,
+            origins: new Map<string, CalendarEventRecord>(),
+          },
     [addEdgeBlocks, enabled, events, firstDay, lastDay, timeZone],
   );
   const all = useMemo(
-    () => [...events, ...edges.blocks],
-    [edges.blocks, events],
+    () => [...edges.kept, ...edges.blocks],
+    [edges.blocks, edges.kept],
   );
-  const groupsOf = useMemo(
+  const ranks = useMemo(() => {
+    const places = new Map<null | string, number>();
+
+    for (const [place, group] of (groups ?? []).entries()) {
+      places.set(group.key, place);
+    }
+
+    return places;
+  }, [groups]);
+  const groupOf = useMemo(
     () =>
-      (event: CalendarEventRecord): readonly CalendarGroupReference[] =>
-        enabled && level !== undefined
-          ? listGroups(event, { level, tags })
-          : [],
-    [enabled, level, tags],
+      (event: CalendarEventRecord): CalendarGroupReference =>
+        level === undefined
+          ? NO_GROUP
+          : readFirstGroup(event, { level, ranks, tags }),
+    [level, ranks, tags],
   );
 
   // 💪 Handlers
@@ -64,42 +78,61 @@ export function useClusterInput(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { all, edges, groupsOf };
+  return { all, edges, groupOf };
 }
 
 // 🔏 Private Functions
 
 /**
- * The groups of the first level an event falls in, derived on the client, or "Other" when it has none.
+ * The key earliest in the tree; those it lacks rank last, in the event's own order.
  */
-function listGroups(
+function pickFirstKey(
+  keys: readonly string[],
+  ranks: ReadonlyMap<null | string, number>,
+): string | undefined {
+  let first: string | undefined;
+  let best = Number.POSITIVE_INFINITY;
+
+  for (const key of keys) {
+    const rank = ranks.get(key) ?? ranks.size;
+
+    if (rank < best) {
+      first = key;
+      best = rank;
+    }
+  }
+
+  return first;
+}
+
+/**
+ * The event's group earliest in the tree, derived on the client, or "Other" when it has none.
+ */
+function readFirstGroup(
   event: CalendarEventRecord,
   context: Readonly<{
     level: EventGroupLevelInput;
+    ranks: ReadonlyMap<null | string, number>;
     tags: TagTree;
   }>,
-): CalendarGroupReference[] {
-  const { level, tags } = context;
+): CalendarGroupReference {
+  const { level, ranks, tags } = context;
   const tagNames = new Map<string, string>();
-  const groups: CalendarGroupReference[] = [];
 
   for (const tag of event.tags) {
     tagNames.set(tag.id, tag.name);
   }
 
-  // A loop rather than a mapping callback keeps the call stack shallow.
-  for (const key of readLevelGroupKeys(event, level, tags)) {
-    groups.push({
-      id: `/0:${key}`,
-      key,
-      label:
-        tags.nodes.get(key)?.label ?? tagNames.get(key) ?? formatTimeKey(key),
-    });
-  }
+  const first = pickFirstKey(readLevelGroupKeys(event, level, tags), ranks);
 
-  if (groups.length === 0) {
-    groups.push({ id: "/0:", key: null, label: NO_GROUP.label });
-  }
-
-  return groups;
+  return first === undefined
+    ? { id: "/0:", key: null, label: NO_GROUP.label }
+    : {
+        id: `/0:${first}`,
+        key: first,
+        label:
+          tags.nodes.get(first)?.label ??
+          tagNames.get(first) ??
+          formatTimeKey(first),
+      };
 }

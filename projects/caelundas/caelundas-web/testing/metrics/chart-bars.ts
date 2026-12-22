@@ -16,6 +16,7 @@ export function createChartBar(overrides: Partial<ChartBar> = {}): ChartBar {
     id: "/0:alpha",
     isExpandable: true,
     label: "Alpha",
+    pending: false,
     previous: null,
     previousText: "",
     segments: [

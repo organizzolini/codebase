@@ -22,12 +22,13 @@ import {
 
 import {
   findSkyfieldGroups,
+  highlightPleiadesStars,
   parseCameraMetrics,
   readBodyTargets,
   resetMotionState,
   sampleAndApplyPlaybackFrame,
-  shouldLockSidereal,
   updateAspectElements,
+  updateTargetSidereal,
   updateUprightMarkers,
 } from "./skyfield-camera.utilities";
 
@@ -194,7 +195,7 @@ export function startMotionLoop(
   motion.frameId = requestAnimationFrame(step);
 }
 
-/** Synchronizes newly arrived SVG targets and locks sky orientation during range playback. */
+/** Synchronizes newly arrived SVG targets, highlights the Pleiades, and locks sky orientation during range playback. */
 export function syncIncomingSky(
   container: HTMLDivElement | null,
   motion: SkyfieldMotionState,
@@ -212,19 +213,13 @@ export function syncIncomingSky(
     return false;
   }
 
+  highlightPleiadesStars(spinGroup);
+
   const playback = getSkyfieldPlayback();
 
   motion.appliedAspectTimeMs = undefined;
   motion.targetBodies = readBodyTargets(spinGroup);
-
-  if (!shouldLockSidereal(motion, playback)) {
-    const nextSidereal = Number(spinGroup.dataset["skyfieldLst"]);
-
-    motion.lockedRangeStartMs = playback.rangeStartMs;
-    motion.targetSidereal = Number.isFinite(nextSidereal)
-      ? nextSidereal
-      : undefined;
-  }
+  updateTargetSidereal(spinGroup, motion, playback);
 
   const shouldAnimate = applyIncomingTargets(motion, target);
 

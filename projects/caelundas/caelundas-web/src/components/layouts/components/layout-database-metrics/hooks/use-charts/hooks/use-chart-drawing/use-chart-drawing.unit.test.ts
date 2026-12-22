@@ -9,6 +9,7 @@ import {
 import { useChartDrawing } from "./use-chart-drawing";
 
 const {
+  findBarClassName,
   findChartSegment,
   findPreviousPaint,
   findSeriesPaint,
@@ -23,6 +24,7 @@ describe(useChartDrawing, () => {
     const { result } = renderHook(() => useChartDrawing());
 
     expect(result.current).toStrictEqual({
+      findBarClassName: expect.anything(),
       findChartSegment: expect.anything(),
       findPreviousPaint: expect.anything(),
       findSeriesPaint: expect.anything(),
@@ -31,6 +33,14 @@ describe(useChartDrawing, () => {
       listChartSeries: expect.anything(),
       truncateChartLabel: expect.anything(),
     });
+  });
+
+  it("pulses a bar's shape only while its group waits for its contents", () => {
+    expect(findBarClassName(createChartBar({ pending: true }))).toBe(
+      "animate-pulse",
+    );
+    expect(findBarClassName(createChartBar({ pending: false }))).toBe("");
+    expect(findBarClassName(undefined)).toBe("");
   });
 
   it("keeps its functions across a rerender", () => {

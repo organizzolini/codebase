@@ -7,7 +7,6 @@ import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
 import { useClusterInput } from "./hooks/use-cluster-input/use-cluster-input";
 import { useOpenBlocks } from "./hooks/use-open-blocks/use-open-blocks";
-import { NO_TUNING } from "./use-layout-calendar-clusters.constants";
 
 import type {
   UseLayoutCalendarClustersProperties,
@@ -17,13 +16,14 @@ import type {
 // 🧩 Hook
 
 /**
- * Marks long events' ends, merges a group's concurrent events into blocks, and holds open blocks.
+ * Marks long events' ends, merges a group's crowded events into blocks, and holds open blocks.
  */
 export function useLayoutCalendarClusters(
   properties: Readonly<UseLayoutCalendarClustersProperties>,
 ): UseLayoutCalendarClustersResult {
   const {
     anchor,
+    crowdingLimit,
     events,
     groupColors,
     grouping,
@@ -31,7 +31,6 @@ export function useLayoutCalendarClusters(
     opening,
     tags,
     timeZone,
-    tuning,
   } = properties;
 
   // 🪝 Hooks
@@ -47,13 +46,13 @@ export function useLayoutCalendarClusters(
   const lastDay = new Date(visible.end.getTime() - 1)
     .toISOString()
     .slice(0, 10);
-  const enabled = tuning !== undefined;
-  const { all, edges, groupsOf } = useClusterInput({
+  const { all, edges, groupOf } = useClusterInput({
     addEdgeBlocks,
-    enabled,
+    enabled: crowdingLimit !== undefined,
     events,
     firstDay,
     grouping,
+    groups: opening.groups,
     lastDay,
     tags,
     timeZone,
@@ -61,12 +60,11 @@ export function useLayoutCalendarClusters(
   const clustered = useMemo(
     () => ({
       ...clusterEvents(all, {
-        ...(tuning ?? NO_TUNING),
         colors: groupColors,
-        enabled,
         firstDay,
-        groupsOf,
+        groupOf,
         lastDay,
+        limit: crowdingLimit,
         timeZone,
       }),
       origins: edges.origins,
@@ -74,14 +72,13 @@ export function useLayoutCalendarClusters(
     [
       all,
       clusterEvents,
+      crowdingLimit,
       edges.origins,
-      enabled,
       firstDay,
       groupColors,
-      groupsOf,
+      groupOf,
       lastDay,
       timeZone,
-      tuning,
     ],
   );
 

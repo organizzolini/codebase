@@ -17,6 +17,10 @@ export interface TimelineLoaded {
    */
   expanded: ReadonlySet<string>;
   /**
+   * The parents whose last read failed, which show no placeholders.
+   */
+  failed: ReadonlySet<string>;
+  /**
    * The top level with the levels loaded beneath it; null until it loads.
    */
   groups: null | readonly LoadedGroup[];

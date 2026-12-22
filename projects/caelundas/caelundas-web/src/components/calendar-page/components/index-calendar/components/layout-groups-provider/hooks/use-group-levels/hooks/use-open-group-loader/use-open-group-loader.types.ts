@@ -19,6 +19,7 @@ export interface Asked {
 export interface OpenGroupLoaderInput {
   clear: UseGroupLevelActionsResult["clear"];
   fail: UseGroupLevelActionsResult["fail"];
+  forgetFailed: UseGroupLevelActionsResult["forgetFailed"];
   held: UseGroupLevelStoreResult;
   pruneOpenGroups: UsePruneOpenGroupsResult["pruneOpenGroups"];
   readers: GroupLevelReaders;

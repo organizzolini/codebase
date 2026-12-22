@@ -10,8 +10,8 @@ describe(useLayoutCalendarMonth, () => {
     const { result } = renderHook(() => useLayoutCalendarMonth());
 
     expect(result.current).toStrictEqual({
+      crowdingLimit: undefined,
       geometry: CONTAINED_GEOMETRY,
-      tuning: undefined,
     });
   });
 

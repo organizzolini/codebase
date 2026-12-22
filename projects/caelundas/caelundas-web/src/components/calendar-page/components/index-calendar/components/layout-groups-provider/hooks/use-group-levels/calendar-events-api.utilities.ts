@@ -15,6 +15,7 @@ import {
 import type {
   CalendarEventsResultFieldsFragment,
   FilterItemInput,
+  MetricValueFieldsFragment,
   PaginationInput,
   SelectionItemInput,
   SortLevelInput,
@@ -27,6 +28,8 @@ import type {
   CalendarFilterState,
   EventFilterGroupInput,
   EventFilterRuleInput,
+  GroupExtras,
+  GroupNodeRead,
 } from "../../../../../../../calendar-frame/events-api.types";
 
 // 🌎 Public Functions
@@ -46,6 +49,52 @@ export function mapCalendarEventsResult(
     timezone: raw.timezone,
     values: raw.values,
   };
+}
+
+/** Reads a group's `columnCounts` entry, in the order the table's columns ask, or none. */
+export function readColumnCountsEntry(
+  values: readonly MetricValueFieldsFragment[],
+  extras: GroupExtras | undefined,
+): Pick<GroupNodeRead, "columnCounts"> {
+  const columns = extras?.columns ?? [];
+
+  if (columns.length === 0) {
+    return {};
+  }
+
+  const byMetric = new Map(Array.from(values, toMetricEntry));
+  const columnCounts: number[] = [];
+
+  for (const column of columns) {
+    const metricKey = CALENDAR_EVENT_COLUMNS.has(column)
+      ? `column:${column}`
+      : `tag:${column.replace(TAG_FIELD_PREFIX, "")}`;
+
+    columnCounts.push(byMetric.get(metricKey) ?? 0);
+  }
+
+  return { columnCounts };
+}
+
+/** Reads a group's `events` count, and its `spanCounts` in the order the spans were asked. */
+export function readEventCounts(
+  values: readonly MetricValueFieldsFragment[],
+  extras: GroupExtras | undefined,
+): Pick<GroupNodeRead, "count" | "spanCounts"> {
+  const byMetric = new Map(Array.from(values, toMetricEntry));
+  const count = byMetric.get("events") ?? 0;
+
+  if (!extras?.spans) {
+    return { count };
+  }
+
+  const spanCounts: number[] = [];
+
+  for (const { first, last } of extras.spans) {
+    spanCounts.push(byMetric.get(`span:${first}:${last}`) ?? 0);
+  }
+
+  return { count, spanCounts };
 }
 
 /** Shifts a `[first, last]` local-day range to the equal-length period immediately before it. */
@@ -187,7 +236,7 @@ function pushSelectedTags(
   }
 }
 
-/** Reads deduplicated event columns and metric slugs into separate lists. */
+/** Reads deduplicated event columns, and the metric slugs and spans to measure, into separate lists. */
 function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
   columns: SelectionItemInput[];
   metrics: SelectionItemInput[];
@@ -212,6 +261,10 @@ function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
 
   for (const metric of metricSet) {
     metrics.push({ metric });
+  }
+
+  for (const span of new Set(extras.spans)) {
+    metrics.push({ span });
   }
 
   return { columns, metrics };
@@ -318,6 +371,11 @@ function toGroupingPart(
   }
 
   return result.length > 0 ? { grouping: result } : {};
+}
+
+/** A value's metric and number, as a map's entry. */
+function toMetricEntry(item: MetricValueFieldsFragment): [string, number] {
+  return [item.metric, Number(item.value)];
 }
 
 /** Converts page / limit fields into a partial `{ pagination }` object. */

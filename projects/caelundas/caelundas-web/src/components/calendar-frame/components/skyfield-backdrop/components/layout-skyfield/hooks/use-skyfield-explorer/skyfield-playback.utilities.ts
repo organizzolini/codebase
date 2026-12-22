@@ -380,7 +380,7 @@ function setPlayback(next: SkyfieldPlaybackState): void {
   }
 }
 
-/** Publishes interpolated body details for `timeMs` without clobbering constellation metadata. */
+/** Publishes interpolated body details for `timeMs` without clobbering constellation and star metadata. */
 function syncLiveBodyDetails(timeMs: number): void {
   const bracket = getSkyfieldPlaybackBracket(timeMs);
 
@@ -389,7 +389,7 @@ function syncLiveBodyDetails(timeMs: number): void {
   }
 
   publishSkyfieldDetails({
+    ...getSkyfieldDetails(),
     bodies: interpolateBodyDetails(bracket, timeMs),
-    constellations: getSkyfieldDetails().constellations,
   });
 }

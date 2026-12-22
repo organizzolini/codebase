@@ -5,8 +5,7 @@ import type {
 import type { TagTree } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
-import type { ClusterTuning } from "./calendar-clusters.types";
-import type { UseOpenBlocksProperties } from "./hooks/use-open-blocks/use-open-blocks.types";
+import type { CalendarGroupsValue } from "../../../../layout-calendar.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -16,6 +15,10 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
  */
 export interface UseLayoutCalendarClustersProperties {
   anchor: Date;
+  /**
+   * The most events side by side before they merge; none when the layout merges nothing, as the month does.
+   */
+  crowdingLimit: number | undefined;
   events: readonly CalendarEventRecord[];
   /**
    * The groups' colors by tag, which clusters are drawn in.
@@ -27,18 +30,14 @@ export interface UseLayoutCalendarClustersProperties {
   grouping: readonly EventGroupLevelInput[];
   layout: LayoutName;
   /**
-   * The open groups the calendar shares, and what toggles one in a place.
+   * The open groups the calendar shares, what toggles one, and the tree ordering groups.
    */
-  opening: UseOpenBlocksProperties["opening"];
+  opening: Pick<CalendarGroupsValue, "expanded" | "groups" | "toggle">;
   /**
    * Prebuilt tag hierarchy for client group key derivation.
    */
   tags?: TagTree | undefined;
   timeZone: string;
-  /**
-   * How close, and how many, events merge; none when the layout merges nothing, as the month does.
-   */
-  tuning: ClusterTuning | undefined;
 }
 
 /**

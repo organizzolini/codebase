@@ -78,6 +78,7 @@ describe("use-table-rows utilities", () => {
   describe(toLevelRows, () => {
     const view = {
       colorEvents: (events: readonly CalendarEventRecord[]) => [...events],
+      failed: new Set<string>(),
       pages: new Map<string, PageData>(),
     };
 
@@ -117,6 +118,7 @@ describe("use-table-rows utilities", () => {
         ["a-y", 1],
         ["b", 0],
         ["c", 0],
+        ["c|placeholder", 1],
       ]);
     });
 
@@ -144,6 +146,73 @@ describe("use-table-rows utilities", () => {
         shown: 1,
         total: 2,
       });
+    });
+
+    it("draws one group placeholder row beneath an expanded group whose subgroups are not read", () => {
+      const rows = toLevelRows([group("a", { hasChildren: true })], {
+        ...view,
+        expanded: new Set(["a"]),
+      });
+
+      expect(rows.map((row) => row.kind)).toStrictEqual([
+        "group",
+        "placeholder",
+      ]);
+      expect(rows[1]).toStrictEqual({
+        contents: "groups",
+        depth: 1,
+        id: "a|placeholder",
+        kind: "placeholder",
+      });
+    });
+
+    it("draws the subgroups and no placeholder once they are read", () => {
+      const rows = toLevelRows(
+        [
+          group("a", {
+            children: [group("a-x", { level: 1 })],
+            hasChildren: true,
+          }),
+        ],
+        { ...view, expanded: new Set(["a"]) },
+      );
+
+      expect(rows.map((row) => row.kind)).toStrictEqual(["group", "group"]);
+    });
+
+    it("draws one event placeholder row for an event group's pending events, however many", () => {
+      const rows = toLevelRows([group("leaf", { count: 40 })], {
+        ...view,
+        expanded: new Set(["leaf"]),
+      });
+
+      expect(rows.slice(1)).toStrictEqual([
+        {
+          contents: "events",
+          depth: 1,
+          id: "leaf|placeholder",
+          kind: "placeholder",
+        },
+      ]);
+    });
+
+    it("draws no placeholder for a group that is closed", () => {
+      const rows = toLevelRows([group("a", { count: 40, hasChildren: true })], {
+        ...view,
+        expanded: new Set(),
+      });
+
+      expect(rows.map((row) => row.kind)).toStrictEqual(["group"]);
+    });
+
+    it("draws no placeholder for a group whose id failed", () => {
+      const rows = toLevelRows([group("a", { hasChildren: true })], {
+        ...view,
+        expanded: new Set(["a"]),
+        failed: new Set(["a"]),
+      });
+
+      expect(rows.map((row) => row.kind)).toStrictEqual(["group"]);
     });
 
     it("adds a row to show more groups under an open group with pages left", () => {

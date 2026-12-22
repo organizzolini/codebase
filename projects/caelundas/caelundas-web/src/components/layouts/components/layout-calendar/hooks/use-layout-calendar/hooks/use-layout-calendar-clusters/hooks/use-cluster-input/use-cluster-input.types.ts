@@ -4,12 +4,13 @@ import type {
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
+import type { CalendarGroupsValue } from "../../../../../../layout-calendar.types";
 import type { UseWeekEdgesResult } from "../../../use-week-edges/use-week-edges.types";
 
 // 🏷️ Types
 
 /**
- * The events, their days, and the grouping naming the groups.
+ * The events, their days, and the grouping and tree of groups.
  */
 export interface UseClusterInputOptions {
   /**
@@ -23,17 +24,21 @@ export interface UseClusterInputOptions {
   events: readonly CalendarEventRecord[];
   firstDay: string;
   grouping: readonly EventGroupLevelInput[];
+  /**
+   * The group tree's first level, whose order picks an event's group; none before it is read.
+   */
+  groups: CalendarGroupsValue["groups"];
   lastDay: string;
   tags?: TagTree | undefined;
   timeZone: string;
 }
 
 /**
- * The events with edge blocks, and their groups.
+ * The events to draw, and their groups.
  */
 export interface UseClusterInputResult {
   /**
-   * The events and the edge blocks together.
+   * The events drawn whole, and the edge blocks.
    */
   all: readonly CalendarEventRecord[];
   /**
@@ -41,7 +46,7 @@ export interface UseClusterInputResult {
    */
   edges: ReturnType<UseWeekEdgesResult["addEdgeBlocks"]>;
   /**
-   * The groups of the first level an event falls in, from its own keys.
+   * The first group of the first level an event falls in, from its own keys.
    */
-  groupsOf: (event: CalendarEventRecord) => readonly CalendarGroupReference[];
+  groupOf: (event: CalendarEventRecord) => CalendarGroupReference;
 }

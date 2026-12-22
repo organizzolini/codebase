@@ -56,7 +56,7 @@ describe("skyfield-playback.utilities", () => {
     }
 
     clearSkyfieldPlaybackKeyframes();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars: [] });
   });
 
   it("advances smoothly across contiguous keyframes, interpolates live body details, and stalls cleanly at buffer gaps", () => {
@@ -121,8 +121,21 @@ describe("skyfield-playback.utilities", () => {
 
     expect(getSkyfieldPlaybackClockMs()).toBe(start + DAY_STEP);
 
-    // Pausing and resetting syncs live body details to rangeStart
+    const namedStars = [
+      {
+        declinationDegrees: -16.72,
+        hipparcosNumber: 32_349,
+        name: "Sirius",
+        rightAscensionHours: 6.752,
+      },
+    ];
+
+    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars });
+
+    // Pausing and resetting syncs live body details to rangeStart, keeping the stars
     resetSkyfieldPlayback();
+
+    expect(getSkyfieldDetails().namedStars).toStrictEqual(namedStars);
 
     expect(getSkyfieldPlayback().playing).toBe(false);
     expect(

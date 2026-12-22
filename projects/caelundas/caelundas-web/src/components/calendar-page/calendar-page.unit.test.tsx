@@ -20,7 +20,6 @@ const LOADED: CalendarData = {
   layout: "month",
   metrics: null,
   page: null,
-  spanning: [],
 };
 
 describe(CalendarPage, () => {

@@ -30,6 +30,10 @@ export interface ChartBar {
   isExpandable: boolean;
   label: string;
   /**
+   * Whether the group still waits for its contents, so the bar pulses.
+   */
+  pending: boolean;
+  /**
    * The previous period's value; none when not compared.
    */
   previous: null | number;

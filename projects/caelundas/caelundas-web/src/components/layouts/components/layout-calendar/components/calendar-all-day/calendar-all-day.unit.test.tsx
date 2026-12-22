@@ -1,56 +1,58 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CalendarGroupsHarness } from "../../../../../../../testing/calendar/calendar-groups";
+import {
+  CalendarGroupsHarness,
+  createLoadedGroup,
+} from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 
 import { CalendarAllDay } from "./calendar-all-day";
 
 import type {
-  CalendarEventRecord,
   EventGroupLevelInput,
+  LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "./calendar-all-day.types";
-import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 const DAY = new Date("2026-03-03T00:00:00Z");
-const SEGMENTS = [
-  createRecord("a", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
-  createRecord("b", "2026-03-02T06:00:00Z", "2026-03-05T00:00:00Z", ["Sign"]),
-].map(
-  (record): EventCalendarSegment<CalendarEventRecord> =>
-    ({ day: DAY, occurrence: { event: { data: record } } }) as never,
-);
-
-const NESTED = [
-  createRecord("n1", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z", [
-    "Aspect",
-  ]),
-  createRecord("n2", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z", [
-    "Aspect",
-  ]),
-].map((record, index): EventCalendarSegment<CalendarEventRecord> => {
-  const key = index === 0 ? "Fire" : "Earth";
-
-  return {
-    day: DAY,
-    occurrence: {
-      event: {
-        data: {
-          ...record,
-          tags: [
-            ...record.tags,
-            { depth: 1, id: `sub-${key}`, name: key, path: key },
-          ],
-        },
-      },
-    },
-  } as never;
-});
+const NEXT = new Date("2026-03-04T00:00:00Z");
+// The spans of 3 and 4 March, the days the groups below were counted for.
+const SPANS = [
+  { first: "2026-03-02", last: "2026-03-04" },
+  { first: "2026-03-03", last: "2026-03-05" },
+];
 
 const FLAT = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+
+/** A group of one event running through both days, read unless said otherwise. */
+function group(
+  label: string,
+  options: Readonly<{
+    children?: LoadedGroup[];
+    level?: number;
+    spanCounts?: number[];
+  }> = {},
+): LoadedGroup {
+  return createLoadedGroup(label, {
+    events:
+      options.children === undefined
+        ? [createRecord(label, "2026-03-01T00:00:00Z", "2026-03-06T00:00:00Z")]
+        : null,
+    spanCounts: [1, 1],
+    ...options,
+  });
+}
+
+const GROUPS = [group("Aspect"), group("Sign")];
+const NESTED = [
+  group("Aspect", {
+    children: [group("Fire", { level: 1 }), group("Earth", { level: 1 })],
+    spanCounts: [2, 2],
+  }),
+];
 
 /**
  * Gives the row the layout's shared groups.
@@ -74,31 +76,34 @@ function opened(name: string): (null | string)[] {
     .map((button) => button.getAttribute("aria-expanded"));
 }
 
+/** How many placeholders each column draws. */
+function readPlaceholders(): (number | undefined)[] {
+  return [
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-slot="event-calendar-all-day-cell"]',
+    ),
+  ].map(
+    (cell) =>
+      within(cell).queryByTestId("layout-group-placeholder")?.children.length,
+  );
+}
+
 function renderAllDay(
   mode: AllDayMode,
   onModeChange = vi.fn<(mode: AllDayMode) => void>(),
 ): void {
-  render(ui({ mode, onModeChange, segments: SEGMENTS }));
+  render(ui({ mode, onModeChange }));
 }
 
 function renderNested(mode: AllDayMode): void {
-  render(
-    ui({
-      grouping: [
-        { field: "tag:*", tags: ["id-Aspect", "id-Sign"] },
-        { field: "tag:sign", tags: ["sub-Fire", "sub-Earth"] },
-      ],
-      mode,
-      segments: NESTED,
-    }),
-  );
+  render(ui({ groups: NESTED, mode }));
 }
 
 /** The row keeping the state its button sets, as the link does. */
 function Stepped(): ReactNode {
   const [mode, setMode] = useState<AllDayMode>("grouped");
 
-  return ui({ mode, onModeChange: setMode, segments: SEGMENTS });
+  return ui({ mode, onModeChange: setMode });
 }
 
 /** The all-day row under the layout's shared groups, which it opens through. */
@@ -106,24 +111,24 @@ function ui(
   properties: Readonly<{
     days?: readonly Date[];
     grouping?: readonly EventGroupLevelInput[];
+    groups?: null | readonly LoadedGroup[];
     mode: AllDayMode;
     onModeChange?: (mode: AllDayMode) => void;
-    segments: readonly EventCalendarSegment<CalendarEventRecord>[];
   }>,
 ): ReactNode {
-  const { grouping = FLAT } = properties;
+  const { grouping = FLAT, groups = GROUPS } = properties;
 
   return (
     <CalendarGroupsHarness
       grouping={grouping}
-      groups={[]}
+      groups={groups}
+      spans={SPANS}
     >
       <CalendarAllDay
         days={properties.days ?? [DAY]}
         groupColors={undefined}
         mode={properties.mode}
         onModeChange={properties.onModeChange ?? (() => {})}
-        segments={properties.segments}
         timeZone="UTC"
       />
     </CalendarGroupsHarness>
@@ -139,7 +144,6 @@ describe(CalendarAllDay, () => {
         groupColors={undefined}
         mode="grouped"
         onModeChange={vi.fn<(mode: AllDayMode) => void>()}
-        segments={[]}
         timeZone="UTC"
       />,
       { wrapper: CalendarGroupsWrapper },
@@ -151,14 +155,7 @@ describe(CalendarAllDay, () => {
   });
 
   it("keeps every column's width equal, the last one's border transparent", () => {
-    render(
-      ui({
-        days: [DAY, new Date("2026-03-04T00:00:00Z")],
-        grouping: [],
-        mode: "grouped",
-        segments: [],
-      }),
-    );
+    render(ui({ days: [DAY, NEXT], groups: [], mode: "grouped" }));
 
     const cells = document.querySelectorAll(
       '[data-slot="event-calendar-all-day-cell"]',
@@ -175,20 +172,15 @@ describe(CalendarAllDay, () => {
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
 
-  it("draws an event that carries two roots in the group of each", () => {
-    const both = createRecord(
-      "both",
-      "2026-03-02T00:00:00Z",
-      "2026-03-05T00:00:00Z",
-      ["Aspect", "Sign"],
-    );
-
+  it("draws in each column the groups counted for its day alone", () => {
     render(
       ui({
+        days: [DAY, NEXT],
+        groups: [
+          createLoadedGroup("Aspect", { spanCounts: [2, 0] }),
+          createLoadedGroup("Sign", { spanCounts: [0, 3] }),
+        ],
         mode: "grouped",
-        segments: [
-          { day: DAY, occurrence: { event: { data: both } } },
-        ] as never,
       }),
     );
 
@@ -196,7 +188,62 @@ describe(CalendarAllDay, () => {
       screen
         .getAllByTestId("calendar-group-pill")
         .map((pill) => pill.ariaLabel),
-    ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
+    ).toStrictEqual(["Aspect, 2 events", "Sign, 3 events"]);
+  });
+
+  it("lists only the events running through the column's day", () => {
+    const events = [
+      createRecord("kept", "2026-03-02T18:00:00Z", "2026-03-04T06:00:00Z"),
+      // Its last day is the column's own, as it ends at the next midnight.
+      createRecord("left", "2026-03-02T18:00:00Z", "2026-03-04T00:00:00Z"),
+    ];
+
+    render(
+      ui({
+        groups: [createLoadedGroup("Aspect", { events, spanCounts: [1, 0] })],
+        mode: "expanded",
+      }),
+    );
+
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(1);
+    expect(screen.getByTestId("calendar-event-pill").textContent).toContain(
+      "kept",
+    );
+  });
+
+  it("draws an opened group's one child placeholder until its events are read", () => {
+    render(
+      ui({
+        groups: [createLoadedGroup("Aspect", { spanCounts: [2, 0] })],
+        mode: "grouped",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
+
+    expect(readPlaceholders()).toStrictEqual([1]);
+  });
+
+  it.each(["contracted", "grouped", "expanded"] as const)(
+    "draws three placeholders in each column while the groups first load, when %s",
+    (mode) => {
+      render(ui({ days: [DAY, NEXT], groups: null, mode }));
+
+      expect(readPlaceholders()).toStrictEqual([3, 3]);
+    },
+  );
+
+  it("draws placeholders for a day the groups read did not count", () => {
+    render(
+      ui({ days: [NEXT, new Date("2026-03-05T00:00:00Z")], mode: "grouped" }),
+    );
+
+    expect(readPlaceholders()).toStrictEqual([undefined, 3]);
+  });
+
+  it("draws nothing to wait for with no grouping", () => {
+    render(ui({ grouping: [], groups: null, mode: "grouped" }));
+
+    expect(readPlaceholders()).toStrictEqual([undefined]);
   });
 
   it("opens a group in place and closes it again", () => {
@@ -373,18 +420,7 @@ describe(CalendarAllDay, () => {
   });
 
   it("opens a group on one day alone, the same group closed on the next", () => {
-    const next = new Date("2026-03-04T00:00:00Z");
-
-    render(
-      ui({
-        days: [DAY, next],
-        mode: "grouped",
-        segments: [
-          ...SEGMENTS,
-          ...SEGMENTS.map((segment) => ({ ...segment, day: next })),
-        ],
-      }),
-    );
+    render(ui({ days: [DAY, NEXT], mode: "grouped" }));
     fireEvent.click(
       screen.getAllByRole("button", { name: "Aspect, 1 events" })[0] as Element,
     );

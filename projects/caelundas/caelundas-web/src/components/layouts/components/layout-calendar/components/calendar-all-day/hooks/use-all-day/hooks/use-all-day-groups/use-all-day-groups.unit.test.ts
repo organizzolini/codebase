@@ -8,7 +8,6 @@ describe(useAllDayGroups, () => {
     const { result } = renderHook(() => useAllDayGroups());
 
     expect(result.current).toStrictEqual({
-      getAllDayRecords: expect.any(Function),
       partitionGroups: expect.any(Function),
     });
   });
@@ -19,7 +18,6 @@ describe(useAllDayGroups, () => {
 
     rerender();
 
-    expect(result.current.getAllDayRecords).toBe(first.getAllDayRecords);
     expect(result.current.partitionGroups).toBe(first.partitionGroups);
   });
 });

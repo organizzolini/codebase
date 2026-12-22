@@ -11,6 +11,10 @@ import type {
  */
 export interface UseChartDrawingResult {
   /**
+   * The class a bar's shape takes: a pulse while its group waits.
+   */
+  findBarClassName: (bar: ChartBar | undefined) => string;
+  /**
    * The piece at a position of a bar, if any.
    */
   findChartSegment: (

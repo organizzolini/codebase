@@ -27,7 +27,7 @@ const IDENTITY_MATRIX = {
 } as unknown as DOMMatrix;
 
 const BODY = '<g data-body="mars" data-x="100" data-y="100"></g>';
-const SIRIUS = "32349|-1.46|6.752|-16.72|0.00";
+const SIRIUS = "32349|-1.46|6.752|-16.72|0.00|Sirius";
 const ASPECT =
   '<g data-layer="aspects"><polyline data-aspect="trine" data-body-a="venus" data-body-b="mars" points="80,100 120,100"></polyline></g>';
 const CONSTELLATION =
@@ -116,7 +116,7 @@ describe(findClickedTarget, () => {
   afterEach(() => {
     document.body.innerHTML = "";
     publishSkyfieldAlmanac(EMPTY_SKYFIELD_ALMANAC);
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars: [] });
   });
 
   it("finds nothing with no sky or on empty sky", () => {
@@ -216,6 +216,7 @@ describe(findClickedTarget, () => {
           stars: [],
         },
       ],
+      namedStars: [],
     });
 
     expect(findClickedTarget(100, 100)).toStrictEqual({
@@ -232,6 +233,23 @@ describe(findClickedTarget, () => {
       hipparcosNumber: 32_349,
       kind: "star",
     });
+  });
+
+  it("gives a faint star the wider reach only when it has a name", () => {
+    const sky = mountSky(
+      star("17489|5.45|3.747|24.29|-0.04|Celaeno", 100, 107),
+    );
+
+    expect(findClickedTarget(100, 100)).toStrictEqual({
+      hipparcosNumber: 17_489,
+      kind: "star",
+    });
+
+    Object.assign(sky.querySelector<SVGElement>("[data-star]")?.dataset ?? {}, {
+      star: "17489|5.45|3.747|24.29|-0.04",
+    });
+
+    expect(findClickedTarget(100, 100)).toBeUndefined();
   });
 
   it("falls through a star numbered 0 and an unknown slug", () => {
@@ -354,6 +372,7 @@ describe(findClickedTarget, () => {
           stars: [],
         },
       ],
+      namedStars: [],
     });
 
     expect(findClickedTarget(100, 100)?.kind).toBe(kind);

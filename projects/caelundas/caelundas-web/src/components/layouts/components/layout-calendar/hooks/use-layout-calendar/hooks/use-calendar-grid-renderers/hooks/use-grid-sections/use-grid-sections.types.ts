@@ -1,6 +1,5 @@
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../../components/calendar-all-day/calendar-all-day.types";
-import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -20,9 +19,6 @@ export interface UseGridSectionsProperties {
  * The functions drawing the all-day row and "+N more" lists.
  */
 export interface UseGridSectionsResult {
-  renderAllDaySection: (section: {
-    days: Date[];
-    segments: EventCalendarSegment<CalendarEventRecord>[];
-  }) => ReactNode;
+  renderAllDaySection: (section: { days: Date[] }) => ReactNode;
   renderMoreContent: (properties: { day: Date }) => ReactNode;
 }

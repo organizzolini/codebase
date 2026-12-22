@@ -16,8 +16,16 @@ import type {
 export function useLayoutCalendarGroups(
   properties: Readonly<UseLayoutCalendarGroupsProperties>,
 ): UseLayoutCalendarGroupsResult {
-  const { colorOf, dispatch, expanded, facets, groupColors, grouping } =
-    properties;
+  const {
+    colorOf,
+    dispatch,
+    expanded,
+    facets,
+    failed,
+    groupColors,
+    grouping,
+    spans,
+  } = properties;
 
   // 🪝 Hooks
   // The groups last read stay drawn while a changed query reads its top level again, so the cells stay in place.
@@ -39,21 +47,25 @@ export function useLayoutCalendarGroups(
     () => ({
       colorOf,
       expanded,
+      failed,
       fields,
       groupColors,
       grouping,
       groups,
       setPlaces,
+      spans,
       toggle,
     }),
     [
       colorOf,
       expanded,
+      failed,
       fields,
       groupColors,
       grouping,
       groups,
       setPlaces,
+      spans,
       toggle,
     ],
   );

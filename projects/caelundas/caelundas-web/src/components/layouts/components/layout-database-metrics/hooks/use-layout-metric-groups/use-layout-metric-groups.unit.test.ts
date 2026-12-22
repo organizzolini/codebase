@@ -55,6 +55,7 @@ function readLevels(
   return {
     error: null,
     expandAll: vi.fn<UseGroupLevelsResult["expandAll"]>(),
+    failed: new Set<string>(),
     groups: loaded === null ? null : [...loaded],
     loadMore: vi.fn<UseGroupLevelsResult["loadMore"]>(),
     loadMoreEvents: vi.fn<UseGroupLevelsResult["loadMoreEvents"]>(),
@@ -302,6 +303,84 @@ describe(useLayoutMetricGroups, () => {
       "/0:Alpha/1:Two",
       "/0:Beta",
     ]);
+  });
+
+  it("waits on an open group's unread subgroups, then drops the wait and any failure from the answer it replaces", () => {
+    const unread = (failed: readonly string[] = []): UseGroupLevelsResult => ({
+      ...readLevels([group("/0:Alpha", 6)]),
+      failed: new Set(failed),
+    });
+    const { rerender, result } = renderHook(
+      ({ levels }: { levels: UseGroupLevelsResult }) =>
+        useLayoutMetricGroups(levels, {
+          open: useLayoutOpen(),
+          sort: undefined,
+        }),
+      { initialProps: { levels: unread() }, wrapper },
+    );
+
+    act(() => {
+      result.current.toggle("/0:Alpha");
+    });
+
+    expect(result.current.groups[0]?.pending).toStrictEqual({
+      kind: "groups",
+    });
+
+    rerender({
+      levels: { ...readLevels(LOADED), failed: new Set<string>() },
+    });
+
+    expect(result.current.groups[0]?.pending).toBeUndefined();
+    expect(readIds(result)).toStrictEqual([
+      "/0:Alpha/1:One",
+      "/0:Alpha/1:Two",
+      "/0:Beta",
+    ]);
+
+    rerender({ levels: unread(["/0:Alpha"]) });
+
+    expect(result.current.groups[0]?.pending).toBeUndefined();
+
+    rerender({ levels: unread() });
+
+    expect(result.current.groups[0]?.pending).toStrictEqual({
+      kind: "groups",
+    });
+  });
+
+  it("shows no placeholders on kept groups while a new tree is read, not even a failed group's", () => {
+    const { rerender, result } = renderHook(
+      ({ levels }: { levels: UseGroupLevelsResult }) =>
+        useLayoutMetricGroups(levels, {
+          open: useLayoutOpen(),
+          sort: undefined,
+        }),
+      {
+        initialProps: {
+          levels: {
+            ...readLevels([group("/0:Alpha", 6)]),
+            failed: new Set(["/0:Alpha"]),
+          },
+        },
+        wrapper,
+      },
+    );
+
+    act(() => {
+      result.current.toggle("/0:Alpha");
+    });
+
+    expect(result.current.groups[0]?.pending).toBeUndefined();
+
+    rerender({ levels: { ...readLevels(null), failed: new Set<string>() } });
+
+    expect(result.current.groups[0]?.id).toBe("/0:Alpha");
+    expect(result.current.groups[0]?.pending).toBeUndefined();
+
+    rerender({ levels: { ...readLevels(null), failed: new Set<string>() } });
+
+    expect(result.current.groups[0]?.pending).toBeUndefined();
   });
 
   it("shows every group, empty ones too", () => {

@@ -36,6 +36,7 @@ endgroup
 enochange
 ensurepath
 esockettimedout
+extowner
 extversion
 fairwindsops
 fkey
@@ -116,6 +117,7 @@ resolv
 retag
 rhysd
 roaringbitmap
+rolsuper
 runid
 ryuk
 schemaname
