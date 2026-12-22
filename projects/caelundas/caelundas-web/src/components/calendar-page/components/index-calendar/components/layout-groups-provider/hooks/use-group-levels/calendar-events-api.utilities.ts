@@ -146,12 +146,12 @@ export function toCalendarEventsInput(
     }
   }
 
-  const { columns, metrics } = readColumnsAndMetrics(query);
+  const { columns, measures } = readColumnsAndMeasures(query);
   const tags: SelectionItemInput[] = [];
 
   pushSelectedTags(query, tags);
 
-  const selection = [...columns, ...tags, ...metrics];
+  const selection = [...columns, ...tags, ...measures];
 
   return {
     ...(filterState.items.length > 0 ? { filtering: filterState.items } : {}),
@@ -240,32 +240,44 @@ function pushSelectedTags(
   }
 }
 
-/** Reads deduplicated event columns, and the metric slugs, spans and any counted days to measure, into separate lists. */
-function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
+/** Reads deduplicated event columns, and what to measure (metric slugs, spans and any counted days), into separate lists. */
+function readColumnsAndMeasures(query: CalendarEventsInputQuery): {
   columns: SelectionItemInput[];
-  metrics: SelectionItemInput[];
+  measures: SelectionItemInput[];
 } {
   const extras = query.extras ?? {};
   const columns = readEventColumns(query);
 
-  const metrics: SelectionItemInput[] = [];
+  const measures: SelectionItemInput[] = [];
   const metricSet = new Set(query.metrics ?? extras.metrics);
 
   metricSet.delete("");
 
   for (const metric of metricSet) {
-    metrics.push({ metric });
+    measures.push({ metric });
   }
 
   for (const span of new Set(extras.spans)) {
-    metrics.push({ span });
+    measures.push({ span });
   }
 
   if (extras.days === true) {
-    metrics.push({ days: true });
+    measures.push({ days: true });
   }
 
-  return { columns, metrics };
+  return { columns, measures };
+}
+
+/** The events each counted day has, from a group's `day:` values. */
+function readDayCounts(
+  values: readonly MetricValueFieldsFragment[],
+): { count: number; day: string }[] {
+  return values
+    .filter(({ metric }) => metric.startsWith(DAY_METRIC_PREFIX))
+    .map(({ metric, value }) => ({
+      count: Number(value),
+      day: metric.slice(DAY_METRIC_PREFIX.length),
+    }));
 }
 
 /** The deduplicated columns to select that events have. */
@@ -285,18 +297,6 @@ function readEventColumns(
   }
 
   return columns;
-}
-
-/** The events each counted day has, from a group's `day:` values. */
-function readDayCounts(
-  values: readonly MetricValueFieldsFragment[],
-): { count: number; day: string }[] {
-  return values
-    .filter(({ metric }) => metric.startsWith(DAY_METRIC_PREFIX))
-    .map(({ metric, value }) => ({
-      count: Number(value),
-      day: metric.slice(DAY_METRIC_PREFIX.length),
-    }));
 }
 
 /** Initializes the iterative filter-flattening state from `query`. */
