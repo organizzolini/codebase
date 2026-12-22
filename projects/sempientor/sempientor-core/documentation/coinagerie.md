@@ -116,7 +116,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **oy**: ARPAbet symbol for the vowel of boy, written ɔɪ in IPA.
 - **partner**: The live cluster of a higher label a cluster is most similar to, kept so the closest pair is found without comparing every pair.
 - **peel**: To strip a known prefix or suffix off the edge of a word, restoring the base's spelling, to find the roots it may be built from.
-- **phase**: One of the three steps of an assay, which a resumed run continues in.
+- **phase**: One of the four steps of an assay, picking a wave and then embedding, placing and judging it, which a resumed run continues in.
 - **phonotactic**: Describes which sounds may sit where in a syllable, learned from the transcriptions rather than written as rules.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **piece**: One morpheme as a template states it, with the kind its template or hyphens give it.

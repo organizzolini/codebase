@@ -26,11 +26,10 @@ import type {
 import type { BatchResult } from "@codebase/inference";
 
 /**
- * Fills a survey's meaning columns a wave at a time: picks the next best
- * coinages of every affix sense, embeds their gloss, places them at the
- * nearest word, then has the model judge them, before picking the next wave.
- *
- * One budget spans the phases, so a rerun resumes where it stopped.
+ * Fills a survey's meaning columns a wave at a time: picks each affix sense's
+ * next best coinages, embeds their gloss, places them at the nearest word,
+ * then has the model judge them. One budget spans the phases, and a rerun
+ * resumes where it stopped.
  */
 @Injectable()
 export class AssaySurveyService {
@@ -95,9 +94,11 @@ export class AssaySurveyService {
 
   /** Does the next batch of the state's phase, or moves on when the phase has nothing left. */
   private async nextBatch(
-    state: AssayState,
+    saved: AssayState,
     context: AssayContext,
   ): Promise<"done" | BatchResult<AssayState>> {
+    const state = this.withWave(saved);
+
     if (state.phase === "wave") {
       return this.waveBatch(state, context);
     }
@@ -236,5 +237,10 @@ export class AssaySurveyService {
       EMBED_BATCH_SIZE,
       Math.ceil(this.remainingOf(state) / PHASES_PER_COINAGE),
     );
+  }
+
+  /** The state with an empty wave when it was saved before waves existed, so its phases find nothing until the first. */
+  withWave(saved: AssayState): AssayState {
+    return { ...saved, wave: (saved as Partial<AssayState>).wave ?? [] };
   }
 }

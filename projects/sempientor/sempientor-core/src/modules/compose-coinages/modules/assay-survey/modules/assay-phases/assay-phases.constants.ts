@@ -72,12 +72,21 @@ export const WAVE_UNJUDGED_SQL = waveCoinagesSql(
   "r.meaning_verdict is null and r.id <> all($2::uuid[])",
 );
 
-// $1 is the survey, $2 the coinage ids already tried, $3 the size. A sense's best come off the index, numbered after the limit so nothing else is read.
-/** The next unjudged coinages: each sense's best first, then each sense's second, and so on. */
+// $1 is the survey, $2 the coinage ids already tried, $3 the size. A sense's places follow those it already had judged or tried, so every sense is served once before any twice.
+/** Next unjudged coinages, taken in turn across affix senses. */
 export const NEXT_WAVE_SQL = `
-  with candidates as (
+  with served as (
+    select sense_id, count(*) as taken
+      from (select c.last_sense_id as sense_id from coinages c
+             where c.survey_id = $1 and c.meaning_verdict is not null
+            union all
+            select c.last_sense_id from coinages c
+             where c.id = any($2::uuid[]) and c.meaning_verdict is null) as earlier
+     group by sense_id),
+  candidates as (
     select best.id, best.score,
-           row_number() over (partition by best.sense_id order by best.score desc, best.id desc) as place
+           coalesce((select taken from served where served.sense_id = s.id), 0)
+             + row_number() over (partition by s.id order by best.score desc, best.id desc) as place
       from morpheme_senses s
       cross join lateral (
         select c.id, c.score, s.id as sense_id
@@ -87,7 +96,8 @@ export const NEXT_WAVE_SQL = `
          order by c.score desc, c.id desc limit $3) as best
     union all
     select senseless.id, senseless.score,
-           row_number() over (order by senseless.score desc, senseless.id desc)
+           coalesce((select taken from served where served.sense_id is null), 0)
+             + row_number() over (order by senseless.score desc, senseless.id desc)
       from (select c.id, c.score
               from coinages c
              where c.survey_id = $1 and c.last_sense_id is null

@@ -90,6 +90,19 @@ describe(AssaySurveyService, () => {
       });
     });
 
+    describe("withWave", () => {
+      it("gives a state saved before waves an empty one, and keeps a wave it holds", () => {
+        const { wave: _wave, ...beforeWaves } = stateIn("embed", null);
+
+        expect(service.withWave(beforeWaves as AssayState).wave).toStrictEqual(
+          [],
+        );
+        expect(
+          service.withWave({ ...stateIn("judge", null), wave: ["a"] }).wave,
+        ).toStrictEqual(["a"]);
+      });
+    });
+
     describe("remainingOf", () => {
       it("is the budget, or unlimited without one", () => {
         expect(service.remainingOf(stateIn("embed", 4))).toBe(4);

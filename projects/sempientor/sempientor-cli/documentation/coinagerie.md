@@ -37,7 +37,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nucleus**: The vowel segments at the heart of a syllable, which `--maximum-nucleus` bounds in the phonotactic survey.
 - **occupy**: To be an attested word whose pronunciation is a phonotactic gap's sound sequence; `survey phonotactic` links the lowest-id such word to the gap as its `word_id`.
 - **onset**: The consonants that open a syllable, which `--maximum-onset` bounds in the phonotactic survey.
-- **phase**: One of the three steps of an assay, which a resumed run continues in.
+- **phase**: One of the four steps of an assay, picking a wave and then embedding, placing and judging it, which a resumed run continues in.
 - **phonotactic**: Describes the survey of sound sequences English phonology permits, scored by how English they sound.
 - **pole**: One end of a named axis, given to the reduce command as a probe expression on either side of vs.
 - **productivity**: How many attested words realize an affix sense, which the survey command's minimum filters on.

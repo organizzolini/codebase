@@ -550,6 +550,33 @@ describe(AssaySurveyService, () => {
     expect(embedded[0]?.count).toBe(4);
   });
 
+  it("serves every sense once before any twice, across runs whose waves hold fewer coinages than there are senses", async () => {
+    expect.hasAssertions();
+
+    const first = new JudgingModel();
+    const second = new JudgingModel();
+
+    await serviceWith(first).assaySurvey({ limit: 3, surveyId });
+    await serviceWith(second).assaySurvey({ limit: 3, surveyId });
+
+    expect(first.judged).toStrictEqual(["unfair"]);
+    expect(second.judged).toStrictEqual(["kindish"]);
+  });
+
+  it("judges a coinage whose sense was deleted in its turn among the senses", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "update coinages set last_sense_id = null where form = 'kindish'",
+    );
+
+    const model = new JudgingModel();
+
+    await serviceWith(model).assaySurvey({ judgeBatchSize: 7, surveyId });
+
+    expect(model.judged).toStrictEqual(JUDGING_ORDER);
+  });
+
   it("leaves a reading whose rating the reply garbled unjudged, offers it once, and finishes the rest", async () => {
     expect.hasAssertions();
 
