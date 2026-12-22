@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
+import { PATH_SEPARATOR } from "../../../../../tags/tags.constants";
 import {
   DURATION_COLUMN_ID,
   END_COLUMN_ID,
   NAME_COLUMN_ID,
   START_COLUMN_ID,
-  TAG_PATH_SEPARATOR,
   TAG_PREFIX,
 } from "../../../grouping/grouping.constants";
 import { SORT_SIGNS } from "../../../sorting/sorting.constants";
@@ -221,7 +221,7 @@ export class CalendarEventsMeasureService {
       return 0;
     }
 
-    const prefixes = paths.map(({ path }) => `${path}${TAG_PATH_SEPARATOR}`);
+    const prefixes = paths.map(({ path }) => `${path}${PATH_SEPARATOR}`);
     const distinct = new Set<string>();
 
     for (const event of node.events) {

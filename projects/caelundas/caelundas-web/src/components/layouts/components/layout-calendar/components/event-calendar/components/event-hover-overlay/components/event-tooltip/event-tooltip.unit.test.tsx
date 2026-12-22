@@ -71,7 +71,13 @@ describe(EventTooltip, () => {
         event={{
           ...EVENT,
           tags: [
-            { depth: 1, id: "square", name: "Square", path: "Type / Square" },
+            {
+              depth: 1,
+              id: "square",
+              name: "Square",
+              names: ["Type", "Square"],
+              path: "type_square",
+            },
           ],
         }}
       >

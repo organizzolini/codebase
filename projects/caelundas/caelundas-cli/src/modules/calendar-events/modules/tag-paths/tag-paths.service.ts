@@ -3,31 +3,21 @@ import _ from "lodash";
 
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { asteroids } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import {
-  aspectBodies,
-  COMPOUND_ASPECT_BODIES,
-} from "../../../perfective/modules/aspects/aspects.constants";
-import { TAG_EXTRA_PARENTS } from "../tags/modules/tag-metadata/tag-metadata-parents.constants";
 import { TAG_ROOT } from "../tags/tags.constants";
+import { tagSlugPath } from "../tags/tags.utilities";
 
+import { ECLIPSE_TYPE_NAMES } from "./modules/tag-map/tag-map.constants";
+import { TagMapService } from "./modules/tag-map/tag-map.service";
+import { TagParentsService } from "./modules/tag-parents/tag-parents.service";
 import {
   ASTEROID_PLACEMENT,
   ASTEROID_SUBGROUPS,
-  BODY_CLASS_BY_BODY,
   DURATION_UNITS,
-  FORTUNE_BY_PLANET,
   POINT_NAMES,
   POINT_SUBGROUP_BY_POINT,
   POINT_SUBGROUPS,
   SIGNS_BY_DIGNITY_BY_PLANET,
 } from "./tag-dimensions.constants";
-import {
-  CONTEXT_TAG_MAPS,
-  ECLIPSE_TYPE_NAMES,
-  PLANETARY_PHASE_CYCLES,
-  SHARED_TAG_MAP,
-} from "./tag-map.constants";
-import { mapEach, mapPlanetaryPhases } from "./tag-map.functions";
 import { TAG_CHILD_RANKS } from "./tag-rank.constants";
 
 import type { Body } from "../../../ephemeris/ephemeris.types";
@@ -42,56 +32,17 @@ export class TagPathsService {
 
   constructor(
     private readonly ephemerisConstantsService: EphemerisConstantsService,
+    private readonly tagMapService: TagMapService,
+    private readonly tagParentsService: TagParentsService,
   ) {
-    this.sharedTagMap = {
-      ...Object.fromEntries(
-        aspectBodies.map((body): [string, readonly TagPath[]] => [
-          this.ephemerisConstantsService.bodyDisplayName(body),
-          this.bodyPaths(body),
-        ]),
-      ),
-      ...SHARED_TAG_MAP,
-      ...mapEach(
-        COMPOUND_ASPECT_BODIES.map(
-          (body) =>
-            `${this.ephemerisConstantsService.bodyDisplayName(body)} Focal`,
-        ),
-        (name) => [TAG_ROOT.aspect, "Compound", "Focal Body", name],
-      ),
-    };
-    this.contextTagMaps = {
-      ...Object.fromEntries(
-        PLANETARY_PHASE_CYCLES.map(
-          ({ marker, phases, planet }): [string, TagMap] => [
-            marker,
-            mapPlanetaryPhases({
-              marker,
-              phases,
-              planetPaths: this.bodyPaths(planet),
-            }),
-          ],
-        ),
-      ),
-      ...CONTEXT_TAG_MAPS,
-    };
-    this.extraParents = { ...TAG_EXTRA_PARENTS, ...this.bodyExtraParents() };
     this.childRanks = { ...TAG_CHILD_RANKS, ...this.bodyChildRanks() };
   }
 
   // 🔐 Private Fields
 
-  /** Raw tags whose meaning depends on event kind, planetary phases included. */
-  private readonly contextTagMaps: Readonly<Record<string, TagMap>>;
-
-  /** Other parents of a tag by its path, the bodies' among them. */
-  private readonly extraParents: Readonly<Record<string, readonly TagPath[]>>;
-
-  /** Raw tags with one meaning everywhere: the shared ones and each body's. */
-  private readonly sharedTagMap: TagMap;
-
   // 🔑 Public Fields
 
-  /** Each node's children in rank order, by parent path; roots under "". */
+  /** Each node's ranked children, by parent slug path; roots under "". */
   public readonly childRanks: Readonly<Record<string, readonly string[]>>;
 
   // 🔏 Private Methods
@@ -106,13 +57,13 @@ export class TagPathsService {
     );
 
     return {
-      "Body / Asteroid": [
+      body_asteroid: [
         ...ASTEROID_SUBGROUPS,
         ...rankedAsteroids.map((asteroid) => name(asteroid)),
       ],
       ...Object.fromEntries(
         ASTEROID_SUBGROUPS.map((subgroup): [string, string[]] => [
-          `Body / Asteroid / ${subgroup}`,
+          tagSlugPath([TAG_ROOT.body, "Asteroid", subgroup]),
           rankedAsteroids
             .filter(
               (asteroid) => ASTEROID_PLACEMENT[asteroid].subgroup === subgroup,
@@ -120,57 +71,19 @@ export class TagPathsService {
             .map((asteroid) => name(asteroid)),
         ]),
       ),
-      "Body / Point": [
+      body_point: [
         ...POINT_SUBGROUPS,
         ...POINT_NAMES.map((point) => name(point)),
       ],
       ...Object.fromEntries(
         POINT_SUBGROUPS.map((subgroup): [string, string[]] => [
-          `Body / Point / ${subgroup}`,
+          tagSlugPath([TAG_ROOT.body, "Point", subgroup]),
           POINT_NAMES.filter(
             (point) => POINT_SUBGROUP_BY_POINT[point] === subgroup,
           ).map((point) => name(point)),
         ]),
       ),
     };
-  }
-
-  /** Each body's other parents: its group, subgroup or fortune. */
-  private bodyExtraParents(): Record<string, readonly TagPath[]> {
-    const entry = (
-      body: Body,
-      parents: readonly TagPath[],
-    ): [string, readonly TagPath[]][] =>
-      parents.length === 0
-        ? []
-        : this.bodyPaths(body).map((path) => [path.join(" / "), parents]);
-
-    return Object.fromEntries([
-      ...aspectBodies.flatMap((body) => {
-        const fortune = FORTUNE_BY_PLANET[body];
-
-        return entry(body, [
-          ...(BODY_CLASS_BY_BODY[body][0] === "Planet"
-            ? [[TAG_ROOT.body, "Planet"] as const]
-            : []),
-          ...(fortune === undefined
-            ? []
-            : [[TAG_ROOT.body, "Planet", "Polarity", fortune] as const]),
-        ]);
-      }),
-      ...asteroids
-        .filter((asteroid) => asteroid !== "lilith")
-        .flatMap((asteroid) =>
-          entry(asteroid, [
-            [TAG_ROOT.body, "Asteroid", ASTEROID_PLACEMENT[asteroid].subgroup],
-          ]),
-        ),
-      ...POINT_NAMES.flatMap((point) =>
-        entry(point, [
-          [TAG_ROOT.body, "Point", POINT_SUBGROUP_BY_POINT[point]],
-        ]),
-      ),
-    ]);
   }
 
   /**
@@ -243,7 +156,7 @@ export class TagPathsService {
   }
 
   /**
-   * An ingress or stay sits under Sign / Transit: under Full when it is of the whole sign, or under its decan or half when its raw tags carry one. A traditional planet's also carries dignity.
+   * An ingress or stay sits under `sign_transit`: under Full when it is of the whole sign, or under its decan or half when its raw tags carry one. A traditional planet's also carries dignity.
    */
   private ingressPaths(rawTags: ReadonlySet<string>): TagPath[] {
     if (!rawTags.has("Ingress")) {
@@ -267,9 +180,9 @@ export class TagPathsService {
   /** The paths the shared and context maps give each raw tag, less the twilight a daylight or night tag only marks. */
   private mappedRawTagPaths(rawTags: ReadonlySet<string>): TagPath[] {
     const maps = [
-      this.sharedTagMap,
+      this.tagMapService.sharedTagMap,
       ...[...rawTags].flatMap((rawTag) => {
-        const map = this.contextTagMaps[rawTag];
+        const map = this.tagMapService.contextTagMaps[rawTag];
         return map === undefined ? [] : [map];
       }),
     ];
@@ -305,11 +218,11 @@ export class TagPathsService {
   private nodePaths(path: readonly string[]): string[][] {
     const name = path.at(-1) ?? "";
     const parents = path.length > 1 ? this.nodePaths(path.slice(0, -1)) : [[]];
-    const extras = (this.extraParents[path.join(" / ")] ?? []).flatMap(
-      (extra) => this.nodePaths(extra),
-    );
+    const others = this.tagParentsService
+      .otherParents(path)
+      .flatMap((other) => this.nodePaths(other));
 
-    return [...parents, ...extras].map((above) => [...above, name]);
+    return [...parents, ...others].map((above) => [...above, name]);
   }
 
   /**
@@ -329,17 +242,6 @@ export class TagPathsService {
   }
 
   // 🌎 Public Methods
-
-  /** The one node a body's raw tag stands for, under its class. */
-  public bodyPaths(body: Body): readonly TagPath[] {
-    return [
-      [
-        TAG_ROOT.body,
-        ...BODY_CLASS_BY_BODY[body],
-        this.ephemerisConstantsService.bodyDisplayName(body),
-      ],
-    ];
-  }
 
   /**
    * The tree nodes an event links to, as root-to-node paths; a raw tag no map knows becomes a root of its own.
@@ -374,8 +276,8 @@ export class TagPathsService {
     };
 
     for (const map of [
-      this.sharedTagMap,
-      ...Object.values(this.contextTagMaps),
+      this.tagMapService.sharedTagMap,
+      ...Object.values(this.tagMapService.contextTagMaps),
     ]) {
       for (const nodes of Object.values(map)) {
         for (const node of nodes) {
@@ -385,7 +287,7 @@ export class TagPathsService {
     }
 
     for (const extra of [
-      ...Object.values(this.extraParents).flat(),
+      ...this.tagParentsService.allOtherParents(),
       [TAG_ROOT.sign, "Transit", "Full"],
       [TAG_ROOT.sign, "Dignity", "Detriment"],
       [TAG_ROOT.sign, "Dignity", "Domicile"],
@@ -417,18 +319,11 @@ export class TagPathsService {
     return `${parentId}\u0000${childId}`;
   }
 
-  /** The other parents the node at `path` sits under, each as a path; none for most nodes. */
-  public tagExtraParents(path: TagPath): readonly TagPath[] {
-    return this.extraParents[path.join(" / ")] ?? [];
-  }
-
   /**
    * A tag's stable identity across databases: slugs joined by `_` along its shortest path, ties by text.
    */
   public tagKey(path: readonly string[]): string {
-    const keys = this.nodePaths(path).map((nodePath) =>
-      nodePath.map((name) => this.tagSlug(name)).join("_"),
-    );
+    const keys = this.nodePaths(path).map((nodePath) => tagSlugPath(nodePath));
 
     return (
       _.sortBy(keys, [(key) => key.split("_").length, (key) => key])[0] ?? ""
@@ -451,28 +346,9 @@ export class TagPathsService {
    * Where a node sits among its siblings: its place, from 1, in its parent's list in `childRanks`, or 0 when it is not listed.
    */
   public tagRank(path: readonly string[]): number {
-    const siblings = this.childRanks[path.slice(0, -1).join(" / ")];
+    const siblings = this.childRanks[tagSlugPath(path.slice(0, -1))];
     const index = siblings?.indexOf(path.at(-1) ?? "") ?? -1;
 
     return index + 1;
-  }
-
-  /**
-   * A tag name as its `tags.slug` column holds it: lowercase, runs of other
-   * characters as one `-`, trimmed. Throws when nothing is left.
-   */
-  public tagSlug(name: string): string {
-    const slug = name
-      .toLowerCase()
-      .replaceAll(/[^a-z\d]+/gu, "-")
-      .replaceAll(/^-|-$/gu, "");
-
-    if (slug === "") {
-      throw new Error(
-        `🚫 The tag name "${name}" has no letters or digits to slug.`,
-      );
-    }
-
-    return slug;
   }
 }

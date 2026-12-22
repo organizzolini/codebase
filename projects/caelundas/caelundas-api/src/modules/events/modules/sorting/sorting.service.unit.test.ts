@@ -53,9 +53,10 @@ const FACETS = [
   {
     id: "planet",
     name: "Planet",
+    slug: "planet",
     values: [
-      { id: "mars", path: "Mars" },
-      { id: "venus", path: "Venus" },
+      { id: "mars", path: "mars" },
+      { id: "venus", path: "venus" },
     ],
   },
 ] as unknown as EventFacetEntity[];
@@ -110,7 +111,7 @@ function node(fields: Partial<GroupNode> & Pick<GroupNode, "id">): GroupNode {
 
 /** A tag an event carries, by id and path. */
 function tag(id: string, path: string): EventRecord["tags"][number] {
-  return { depth: 1, id, name: id, path, slug: id };
+  return { depth: 1, id, name: id, names: [id], path, slug: id };
 }
 
 describe(SortingService, () => {
@@ -271,8 +272,8 @@ describe(SortingService, () => {
       expect(service.rank([]).ranks.size).toBe(0);
       expect(ranks.ranks.get("mars")).toBe(0);
       expect(ranks.ranks.get("venus")).toBe(1);
-      expect(ranks.prefixes.get("tag:planet")).toBe("Planet / ");
-      expect(ranks.prefixes.get("venus")).toBe("Planet / Venus / ");
+      expect(ranks.prefixes.get("tag:planet")).toBe("planet_");
+      expect(ranks.prefixes.get("venus")).toBe("planet_venus_");
     });
   });
 
@@ -283,7 +284,7 @@ describe(SortingService, () => {
       id: "a",
       name: "Event 10",
       start: "2026-03-01T00:00:00.000Z",
-      tags: [tag("venus", "Planet / Venus / Retrograde")],
+      tags: [tag("venus", "planet_venus_retrograde")],
     });
     const late = event({
       durationMinutes: 90,
@@ -291,7 +292,7 @@ describe(SortingService, () => {
       id: "b",
       name: "Event 2",
       start: "2026-03-03T00:00:00.000Z",
-      tags: [tag("mars", "Planet / Mars / Retrograde")],
+      tags: [tag("mars", "planet_mars_retrograde")],
     });
     const tied = event({ durationMinutes: 30, id: "c", name: "Event 3" });
     const names = (events: readonly EventRecord[]): string[] =>
@@ -396,7 +397,7 @@ describe(SortingService, () => {
       const ranks = service.rank(FACETS);
       const stray = event({
         id: "d",
-        tags: [tag("pluto", "Planet / Pluto / Retrograde")],
+        tags: [tag("pluto", "planet_pluto_retrograde")],
       });
 
       expect(
@@ -416,7 +417,7 @@ describe(SortingService, () => {
       const ranks = service.rank(FACETS);
       const tagged = event({
         id: "t",
-        tags: [tag("mars", "Planet / Mars / Retrograde")],
+        tags: [tag("mars", "planet_mars_retrograde")],
       });
       const plain = event({ id: "p" });
 
@@ -497,14 +498,14 @@ describe(SortingService, () => {
       end: "2026-03-05T00:00:00.000Z",
       id: "e1",
       start: "2026-03-04T00:00:00.000Z",
-      tags: [tag("venus", "Planet / Venus / Retrograde")],
+      tags: [tag("venus", "planet_venus_retrograde")],
     });
     const second = event({
       durationMinutes: 60,
       end: "2026-03-02T00:00:00.000Z",
       id: "e2",
       start: "2026-03-01T00:00:00.000Z",
-      tags: [tag("mars", "Planet / Mars / Retrograde")],
+      tags: [tag("mars", "planet_mars_retrograde")],
     });
     const third = event({ id: "e3", start: "2026-03-09T00:00:00.000Z" });
     const alpha = node({

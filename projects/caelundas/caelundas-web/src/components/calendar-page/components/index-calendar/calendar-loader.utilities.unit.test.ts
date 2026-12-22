@@ -406,7 +406,9 @@ describe(loadCalendar, () => {
 
         await expect(
           loadCalendar({ ...SORTED, layout }),
-        ).resolves.toMatchObject({ grouping: SORTED.group });
+        ).resolves.toMatchObject({
+          grouping: SORTED.group,
+        });
       },
     );
 
@@ -598,7 +600,7 @@ describe(loadCalendar, () => {
         events.every(
           (event) =>
             event.tags.length > 0 &&
-            event.tags.every((tag) => tag.path.startsWith("Body / ")),
+            event.tags.every((tag) => tag.path.startsWith("body_")),
         ),
       ).toBe(true);
     });
@@ -880,7 +882,10 @@ describe(loadCalendar, () => {
         serveCalendarApi({
           events: [
             ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000).map(
-              (one) => ({ ...one, tagIds: ["body_planet_venus"] }),
+              (one) => ({
+                ...one,
+                tagIds: ["body_planet_venus"],
+              }),
             ),
             ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
               ...one,

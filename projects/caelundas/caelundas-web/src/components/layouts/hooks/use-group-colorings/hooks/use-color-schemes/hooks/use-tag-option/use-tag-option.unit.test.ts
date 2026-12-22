@@ -5,14 +5,12 @@ import { useTagOption } from "./use-tag-option";
 
 import type { EventFilterOption } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 
-const { readAlsoUnder, readDepth, readFolder, readName } = renderHook(() =>
-  useTagOption(),
-).result.current;
+const { readDepth } = renderHook(() => useTagOption()).result.current;
 
 const PLAIN: EventFilterOption = { label: "Plain", value: "plain" };
 const TAG: EventFilterOption = {
-  data: { alsoUnder: ["Benefic"], depth: 2, name: "Venus" },
-  label: "Venus label",
+  data: { depth: 2 },
+  label: "Venus",
   value: "venus",
 };
 
@@ -21,30 +19,12 @@ describe(useTagOption, () => {
     const { result } = renderHook(() => useTagOption());
 
     expect(result.current).toStrictEqual({
-      readAlsoUnder: expect.any(Function),
       readDepth: expect.any(Function),
-      readFolder: expect.any(Function),
-      readName: expect.any(Function),
     });
   });
 
   it("reads a tag's depth, and 0 for an option with none", () => {
     expect(readDepth(TAG)).toBe(2);
     expect(readDepth(PLAIN)).toBe(0);
-  });
-
-  it("reads a tag's own name, else its label", () => {
-    expect(readName(TAG)).toBe("Venus");
-    expect(readName(PLAIN)).toBe("Plain");
-  });
-
-  it("reads the other parents of a tag listed under several", () => {
-    expect(readAlsoUnder(TAG)).toStrictEqual(["Benefic"]);
-    expect(readAlsoUnder(PLAIN)).toStrictEqual([]);
-  });
-
-  it("reads a folder mark", () => {
-    expect(readFolder({ ...PLAIN, data: { folder: true } })).toBe(true);
-    expect(readFolder(PLAIN)).toBe(false);
   });
 });

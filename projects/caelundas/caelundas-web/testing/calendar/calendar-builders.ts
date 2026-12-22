@@ -140,14 +140,15 @@ export function facetValue(
     Pick<FacetValueFieldsFragment, "count" | "depth" | "id" | "name" | "path">,
 ): FacetValueFieldsFragment {
   return {
-    alsoUnder: [],
     icon: null,
     isDefaultGroup: true,
     isFilterable: true,
     isGroupable: true,
     isSelectable: true,
     isSortable: true,
+    names: [fields.name],
     note: null,
+    parents: [],
     ...fields,
   };
 }
@@ -164,7 +165,6 @@ export function groupNode(
     events: [],
     key: fields.id,
     level: 0,
-    path: [fields.label],
     ...fields,
   };
 }

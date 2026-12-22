@@ -1,3 +1,4 @@
+import { PATH_SEPARATOR } from "../calendar-frame/events-api.constants";
 import { TAG_FIELD_PREFIX } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   TAG_KEY_COLLATOR,
@@ -184,7 +185,6 @@ function indexFieldTags(
   },
 ): void {
   const rootKey = field.id.slice(TAG_FIELD_PREFIX.length);
-  const rootPrefix = `${field.label} / `;
   const stack: string[] = [rootKey];
 
   recordTagPlace(
@@ -192,7 +192,7 @@ function indexFieldTags(
     { id: rootKey, name: field.label },
     {
       depth: 0,
-      path: field.label,
+      path: rootKey,
       rank: String(state.order).padStart(6, "0"),
       root: rootKey,
     },
@@ -202,15 +202,11 @@ function indexFieldTags(
 
   for (const value of field.values) {
     const parentKey = stack[value.depth - 1] ?? rootKey;
-    const fullPath =
-      value.path === field.label || value.path.startsWith(rootPrefix)
-        ? value.path
-        : `${rootPrefix}${value.path}`;
 
     linkTagChild(parentKey, value.id, state);
     recordTagPlace(state.meta, value, {
       depth: value.depth,
-      path: fullPath,
+      path: `${rootKey}${PATH_SEPARATOR}${value.path}`,
       rank: String(state.order).padStart(6, "0"),
       root: rootKey,
     });

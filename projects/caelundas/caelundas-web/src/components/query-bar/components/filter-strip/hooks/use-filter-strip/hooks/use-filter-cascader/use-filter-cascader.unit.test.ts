@@ -28,21 +28,24 @@ const FIELDS = createEventFilterFields([
         depth: 1,
         id: "aspect",
         name: "Aspect",
-        path: "Aspect",
+        names: ["Aspect"],
+        path: "aspect",
       }),
       facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major Aspect",
-        path: "Aspect / Major Aspect",
+        names: ["Aspect", "Major Aspect"],
+        path: "aspect_major-aspect",
       }),
       facetValue({
         count: 1,
         depth: 1,
         id: "ingress",
         name: "Ingress",
-        path: "Ingress",
+        names: ["Ingress"],
+        path: "ingress",
       }),
     ],
   }),
@@ -59,37 +62,42 @@ const SHARED_FIELDS = createEventFilterFields([
         id: "planet",
         isFilterable: false,
         name: "Planet",
-        path: "Planet",
+        names: ["Planet"],
+        path: "planet",
       }),
       facetValue({
         count: 2,
         depth: 2,
         id: "personal",
         name: "Personal",
-        path: "Planet / Personal",
+        names: ["Planet", "Personal"],
+        path: "planet_personal",
       }),
       facetValue({
-        alsoUnder: ["Planet / Benefic"],
         count: 1,
         depth: 3,
         id: "venus",
         name: "Venus",
-        path: "Planet / Personal / Venus",
+        names: ["Planet", "Personal", "Venus"],
+        parents: ["Benefic"],
+        path: "planet_personal_venus",
       }),
       facetValue({
         count: 1,
         depth: 2,
         id: "benefic",
         name: "Benefic",
-        path: "Planet / Benefic",
+        names: ["Planet", "Benefic"],
+        path: "planet_benefic",
       }),
       facetValue({
-        alsoUnder: ["Planet / Personal"],
         count: 1,
         depth: 3,
         id: "venus",
         name: "Venus",
-        path: "Planet / Benefic / Venus",
+        names: ["Planet", "Benefic", "Venus"],
+        parents: ["Personal"],
+        path: "planet_benefic_venus",
       }),
     ],
   }),
@@ -159,8 +167,8 @@ describe(useFilterCascader, () => {
       const benefic = body?.children?.[0]?.children?.[1];
 
       expect(rows().filter((value) => value.includes("venus"))).toStrictEqual([
-        "tag:body|venus@@Planet / Personal / Venus",
-        "tag:body|venus@@Planet / Benefic / Venus",
+        "tag:body|venus@@planet_personal_venus",
+        "tag:body|venus@@planet_benefic_venus",
       ]);
       expect(benefic?.label).toBe("Benefic");
       expect(benefic?.children?.[0]?.description).toContain("also Personal");
@@ -181,8 +189,8 @@ describe(useFilterCascader, () => {
       };
 
       expect(toFilterValue(SHARED_FIELDS, query)).toStrictEqual([
-        "tag:body|venus@@Planet / Personal / Venus",
-        "tag:body|venus@@Planet / Benefic / Venus",
+        "tag:body|venus@@planet_personal_venus",
+        "tag:body|venus@@planet_benefic_venus",
         "tag:body|gone",
       ]);
     });
@@ -291,28 +299,32 @@ describe(useFilterCascader, () => {
               depth: 1,
               id: "sign_transit",
               name: "Transit",
-              path: "Transit",
+              names: ["Transit"],
+              path: "transit",
             }),
             facetValue({
               count: 2,
               depth: 1,
               id: "sign_zodiac",
               name: "Zodiac",
-              path: "Zodiac",
+              names: ["Zodiac"],
+              path: "zodiac",
             }),
             facetValue({
               count: 1,
               depth: 2,
               id: "sign_zodiac_aries",
               name: "Aries",
-              path: "Zodiac / Aries",
+              names: ["Zodiac", "Aries"],
+              path: "zodiac_aries",
             }),
             facetValue({
               count: 2,
               depth: 2,
               id: "sign_zodiac_polarity",
               name: "Zodiac Polarity",
-              path: "Zodiac / Polarity",
+              names: ["Zodiac", "Polarity"],
+              path: "zodiac_polarity",
             }),
           ],
         }),
@@ -340,7 +352,10 @@ describe(useFilterCascader, () => {
       ]);
       expect(
         toFilterQuery(["tag:sign|aries"], DESCRIBED, EMPTY).rules[0],
-      ).toMatchObject({ operator: "", path: ["tag:sign"] });
+      ).toMatchObject({
+        operator: "",
+        path: ["tag:sign"],
+      });
     });
   });
 

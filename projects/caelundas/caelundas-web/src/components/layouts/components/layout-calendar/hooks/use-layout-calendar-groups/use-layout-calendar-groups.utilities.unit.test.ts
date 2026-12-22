@@ -66,7 +66,7 @@ describe("event group tree utilities", () => {
         ...base,
         tags: [
           ...base.tags,
-          { depth: 1, id: "fire", name: "Fire", path: "Fire" },
+          { depth: 1, id: "fire", name: "Fire", names: ["Fire"], path: "fire" },
         ],
       };
       const [aspect] = toKeyedGroups([fire], {
@@ -104,7 +104,7 @@ describe("event group tree utilities", () => {
         ...base,
         tags: [
           ...base.tags,
-          { depth: 1, id: "fire", name: "Fire", path: "Fire" },
+          { depth: 1, id: "fire", name: "Fire", names: ["Fire"], path: "fire" },
         ],
       };
       const [aspect] = toKeyedGroups([fire], {
@@ -133,19 +133,22 @@ describe("event group tree utilities", () => {
             depth: 3,
             id: "aspect_harmonic_harmonic-1_conjunct",
             name: "Conjunct",
-            path: "Aspect / Simple / Major / Conjunct",
+            names: ["Aspect", "Simple", "Major", "Conjunct"],
+            path: "aspect_simple_major_conjunct",
           },
           {
             depth: 1,
             id: "body_planet_mars",
             name: "Mars",
-            path: "Body / Mars",
+            names: ["Body", "Mars"],
+            path: "body_mars",
           },
           {
             depth: 1,
             id: "body_planet_venus",
             name: "Venus",
-            path: "Body / Venus",
+            names: ["Body", "Venus"],
+            path: "body_venus",
           },
         ],
       };
@@ -157,53 +160,44 @@ describe("event group tree utilities", () => {
         grouping,
       });
 
-      expect(
-        tree.map(({ key, label, path }) => ({ key, label, path })),
-      ).toStrictEqual([
-        { key: "aspect", label: "Aspect", path: [] },
-        { key: "body", label: "Body", path: [] },
+      expect(tree.map(({ key, label }) => ({ key, label }))).toStrictEqual([
+        { key: "aspect", label: "Aspect" },
+        { key: "body", label: "Body" },
       ]);
 
       const [aspect, body] = tree;
 
       expect(
-        aspect?.children.map(({ key, label, path }) => ({ key, label, path })),
-      ).toStrictEqual([
-        { key: "aspect_simple", label: "Simple", path: ["Simple"] },
-      ]);
+        aspect?.children.map(({ key, label }) => ({ key, label })),
+      ).toStrictEqual([{ key: "aspect_simple", label: "Simple" }]);
       expect(
-        aspect?.children[0]?.children.map(({ key, label, path }) => ({
-          key,
-          label,
-          path,
-        })),
+        aspect?.children[0]?.children.map(({ key, label }) => ({ key, label })),
       ).toStrictEqual([
         {
           key: "aspect_simple_major",
           label: "Major",
-          path: ["Simple", "Major"],
         },
       ]);
       expect(
-        aspect?.children[0]?.children[0]?.children.map(
-          ({ key, label, path }) => ({ key, label, path }),
-        ),
+        aspect?.children[0]?.children[0]?.children.map(({ key, label }) => ({
+          key,
+          label,
+        })),
       ).toStrictEqual([
         {
           key: "aspect_harmonic_harmonic-1_conjunct",
           label: "Conjunct",
-          path: ["Simple", "Major", "Conjunct"],
         },
       ]);
       expect(
-        body?.children.map(({ key, label, path }) => ({ key, label, path })),
+        body?.children.map(({ key, label }) => ({ key, label })),
       ).toStrictEqual([
-        { key: "body_planet_mars", label: "Mars", path: ["Mars"] },
-        { key: "body_planet_venus", label: "Venus", path: ["Venus"] },
+        { key: "body_planet_mars", label: "Mars" },
+        { key: "body_planet_venus", label: "Venus" },
       ]);
     });
 
-    it("keeps multi-parent alsoUnder tags under every matching parent with the scoped path", async () => {
+    it("keeps multi-parent tags under every matching parent", async () => {
       const fields = createEventGroupFields(
         await findFixtureFacets({ tags: DAG_FIXTURE_TAGS }),
       );
@@ -215,13 +209,15 @@ describe("event group tree utilities", () => {
             depth: 1,
             id: "body_planet_venus",
             name: "Venus",
-            path: "Body / Venus",
+            names: ["Body", "Venus"],
+            path: "body_venus",
           },
           {
             depth: 2,
             id: "body_planet_venus",
             name: "Venus",
-            path: "Body / Benefic / Venus",
+            names: ["Body", "Benefic", "Venus"],
+            path: "body_benefic_venus",
           },
         ],
       };
@@ -234,25 +230,23 @@ describe("event group tree utilities", () => {
       });
 
       expect(
-        body?.children.map(({ key, label, path }) => ({ key, label, path })),
+        body?.children.map(({ key, label }) => ({ key, label })),
       ).toStrictEqual([
         {
           key: "body_planet_polarity_benefic",
           label: "Benefic",
-          path: ["Benefic"],
         },
-        { key: "body_planet_venus", label: "Venus", path: ["Venus"] },
+        { key: "body_planet_venus", label: "Venus" },
       ]);
 
       const [benefic, directVenus] = body?.children ?? [];
 
       expect(
-        benefic?.children.map(({ key, label, path }) => ({ key, label, path })),
+        benefic?.children.map(({ key, label }) => ({ key, label })),
       ).toStrictEqual([
         {
           key: "body_planet_venus",
           label: "Venus",
-          path: ["Benefic", "Venus"],
         },
       ]);
       expect(directVenus?.children).toStrictEqual([]);
@@ -267,7 +261,8 @@ describe("event group tree utilities", () => {
             depth: 3,
             id: "aspect_harmonic_harmonic-1_conjunct",
             name: "Conjunct",
-            path: "Aspect / Simple / Major / Conjunct",
+            names: ["Aspect", "Simple", "Major", "Conjunct"],
+            path: "aspect_simple_major_conjunct",
           },
         ],
       };
@@ -278,7 +273,8 @@ describe("event group tree utilities", () => {
             depth: 1,
             id: "aspect_simple",
             name: "Simple",
-            path: "Aspect / Simple",
+            names: ["Aspect", "Simple"],
+            path: "aspect_simple",
           },
         ],
       };
@@ -301,14 +297,11 @@ describe("event group tree utilities", () => {
         grouping: [{ depth: 2, field: "tag:aspect" }],
       });
 
-      expect(
-        depthTwo.map(({ key, label, path }) => ({ key, label, path })),
-      ).toStrictEqual([
-        { key: "aspect_simple", label: "Simple", path: ["Simple"] },
+      expect(depthTwo.map(({ key, label }) => ({ key, label }))).toStrictEqual([
+        { key: "aspect_simple", label: "Simple" },
         {
           key: "aspect_simple_major",
           label: "Major",
-          path: ["Simple", "Major"],
         },
       ]);
     });
