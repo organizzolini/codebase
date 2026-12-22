@@ -11,7 +11,7 @@ Find which check failed and why, fix the root cause, and prove the fix with the 
 ## Rules
 
 - **Fix the cause.** Never a disable comment, a loosened compiler option, an ignore entry added only to pass, a raised limit, a weakened test, or `--no-verify`.
-- **On a pull request you opened, commit and push the fix**, then let CI judge it. Collect every failure of a run first, so one push answers them all. Anywhere else, leave the fix unstaged for the user to review.
+- **Commit and push the fix when you opened the pull request, or when the task that sent you here is committing or shipping**, then let CI judge it. Collect every failure of a run first, so one push answers them all. Otherwise leave the fix unstaged for the user to review.
 - **Fix only what the failure names.** A failure in a file outside the change, or one that also fails on `origin/main`, is not yours: report it instead of fixing it here.
 
 ## Step 1: Get the Logs

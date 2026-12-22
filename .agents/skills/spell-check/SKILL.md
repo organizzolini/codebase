@@ -138,4 +138,3 @@ Success criteria:
 - Reproduced the failure with Nx spell-check.
 - Added only necessary words to the correct `configuration/lint/.cspell/*.txt` file.
 - Re-validated project-level spell-check (if applicable).
-- Re-validated full workspace spell-check successfully.

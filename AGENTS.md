@@ -98,8 +98,9 @@ IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
 
 Several agents share one machine, and the full suite in each fills its memory.
 So **run only the tests and `typecheck` of what you changed, open the pull
-request ready for review, and let CI run everything else** (it skips drafts).
-Slower feedback is the accepted price of more agents working at once.
+request ready for review, and let CI run everything else**. CI skips drafts, so
+submit a stack with `gh stack submit --auto --open`. Slower feedback is the
+accepted price of more agents working at once.
 
 - **Watch the pull request until CI is green**, and fix each red check with
   [triage-integration](.agents/skills/triage-integration/SKILL.md). The work is

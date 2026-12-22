@@ -18,7 +18,7 @@ Each target is an aggregator that hangs its tools off `dependsOn`, so one `nx af
 
 ## Run It
 
-Fix what fixes itself, review what that changed, then check:
+Fix what fixes itself, review what that changed, then check. Drop the `sem` prefix where it is not installed:
 
 ```bash
 sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=write --base=main
@@ -29,7 +29,7 @@ sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=co
 The last command covers two CI legs the five targets leave out. Fix a failure with [tool-fixes.md](tool-fixes.md).
 
 - **New, untracked files** are invisible to `nx affected`: use `run-many --projects=<project>` instead, with `--parallel=1` for the write pass, since two tools can rewrite one file at once.
-- **"No tasks were run" is not a pass.** Markdown outside every project, such as a skill or the root `AGENTS.md`, selects none of the five targets. Name the ones that read it: `--target=markdown-lint,oxfmt,spell-check,skill-descriptions`.
+- **"No tasks were run" is not a pass.** A change to only a skill also needs `--target=skill-descriptions`, which CI names itself.
 - **A wide `callidescope` run** needs `NODE_OPTIONS=--max-old-space-size=8192`.
 
 ## Quality Gates
