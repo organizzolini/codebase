@@ -48,6 +48,18 @@ export class CompositeAspectsService {
     return [event.start.valueOf(), ...event.tags.toSorted()].join("\u001F");
   }
 
+  /** Whether two snapshots hold the very same aspects. */
+  private isUnchanged(
+    currentAspectBodies: AspectBodies[],
+    previousAspectBodies: AspectBodies[],
+  ): boolean {
+    const previous = new Set(previousAspectBodies);
+    return (
+      currentAspectBodies.length === previous.size &&
+      currentAspectBodies.every((aspect) => previous.has(aspect))
+    );
+  }
+
   /** The aspects between compound bodies only. */
   private keepCompoundAspects(aspectBodies: AspectBodies[]): AspectBodies[] {
     return aspectBodies.filter(({ bodies }) =>
@@ -59,13 +71,23 @@ export class CompositeAspectsService {
 
   /**
    * Runs composite-aspect detectors against current and previous aspect-body
-   * snapshots, kept to the compound bodies.
+   * snapshots, kept to the compound bodies. A compound only forms or dissolves
+   * with one of its aspects, so unchanged snapshots skip the detectors.
    */
   detect(args: CompositeAspectDetectorArguments): DetectedCalendarEvent[] {
+    const currentAspectBodies = this.keepCompoundAspects(
+      args.currentAspectBodies,
+    );
+    const previousAspectBodies = this.keepCompoundAspects(
+      args.previousAspectBodies,
+    );
+    if (this.isUnchanged(currentAspectBodies, previousAspectBodies)) {
+      return [];
+    }
     const detectorArguments = {
       ...args,
-      currentAspectBodies: this.keepCompoundAspects(args.currentAspectBodies),
-      previousAspectBodies: this.keepCompoundAspects(args.previousAspectBodies),
+      currentAspectBodies,
+      previousAspectBodies,
     };
     const eventsByKey = new Map<string, DetectedCalendarEvent>();
     for (const compositeAspectDetector of this.compositeAspectDetectors) {

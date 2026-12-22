@@ -29,6 +29,26 @@ describe(CompositeAspectsService, () => {
     expect(instance).toBeInstanceOf(CompositeAspectsService);
   });
 
+  it("runs no detector while the compound aspects stand unchanged", () => {
+    const detect = vi
+      .fn<CompositeAspectDetector["detect"]>()
+      .mockReturnValue([]);
+    const service = new CompositeAspectsService([{ detect }], []);
+    const trine: AspectBodies = { aspect: "trine", bodies: ["moon", "sun"] };
+    const apsis: AspectBodies = {
+      aspect: "trine",
+      bodies: ["moon", "earth aphelion"],
+    };
+
+    service.detect({
+      currentAspectBodies: [trine],
+      minute: moment.utc("2026-10-20T12:00:00Z"),
+      previousAspectBodies: [trine, apsis],
+    });
+
+    expect(detect).not.toHaveBeenCalled();
+  });
+
   it("deduplicates compound events emitted under different body orderings", () => {
     const minute = moment.utc("2026-10-20T12:00:00Z");
     const kite = (order: string[]): DetectedCalendarEvent => ({
@@ -59,7 +79,7 @@ describe(CompositeAspectsService, () => {
 
     expect(
       service.detect({
-        currentAspectBodies: [],
+        currentAspectBodies: [{ aspect: "trine", bodies: ["moon", "sun"] }],
         minute,
         previousAspectBodies: [],
       }),
