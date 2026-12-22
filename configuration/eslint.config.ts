@@ -35,6 +35,17 @@ import type { ConfigWithExtends } from "typescript-eslint";
 
 const folderStructureRule = projectStructurePlugin.rules["folder-structure"];
 
+/**
+ * Read once here: given a path instead, `folder-structure` parses the file
+ * again for every file it judges.
+ */
+const FOLDER_STRUCTURE = JSON.parse(
+  fs.readFileSync(
+    new URL("lint/codebase-structure.json", import.meta.url),
+    "utf8",
+  ),
+) as Record<string, unknown>;
+
 /** `folder-structure` rebound to markdown, binding mdast's `root` not `Program`. */
 const markdownStructurePlugin = {
   rules: {
@@ -754,11 +765,7 @@ export default [
       "project-structure": projectStructurePlugin,
     },
     rules: {
-      "project-structure/folder-structure": "error",
-    },
-    settings: {
-      "project-structure/folder-structure-config-path":
-        "configuration/lint/codebase-structure.json",
+      "project-structure/folder-structure": ["error", FOLDER_STRUCTURE],
     },
   },
 
@@ -2040,7 +2047,7 @@ export default [
       "markdown-structure": markdownStructurePlugin,
     },
     rules: {
-      "markdown-structure/folder-structure": "error",
+      "markdown-structure/folder-structure": ["error", FOLDER_STRUCTURE],
     },
   },
 
