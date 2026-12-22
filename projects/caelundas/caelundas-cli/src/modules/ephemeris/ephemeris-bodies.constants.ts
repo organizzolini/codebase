@@ -1,0 +1,154 @@
+// 🔐 Private Constants
+
+import {
+  bodies,
+  orbitalPoints,
+  symbolByDeepSkyPoint,
+} from "./modules/ephemeris-constants/symbol-ephemeris.constants";
+import { typedRecord } from "./modules/ephemeris-constants/symbol-keys.utilities";
+
+import type { Body } from "./ephemeris.types";
+
+/** Top geocentric speeds, in degrees a day, retrograde included, of the bodies that have their own. */
+const speedByNamedBody: Partial<Record<Body, number>> = {
+  astraea: 2,
+  ceres: 2,
+  chiron: 0.5,
+  "earth aphelion": 0.1,
+  "earth perihelion": 0.1,
+  hebe: 2,
+  hygiea: 2,
+  juno: 2,
+  jupiter: 0.3,
+  lilith: 0.2,
+  mars: 1,
+  "mean lunar node": 0.2,
+  mercury: 2.5,
+  moon: 15.5,
+  neptune: 0.06,
+  "north lunar node": 1,
+  pallas: 2,
+  pluto: 0.06,
+  saturn: 0.2,
+  "south lunar node": 1,
+  sun: 1.1,
+  uranus: 0.1,
+  venus: 1.5,
+  vesta: 2,
+};
+
+// 🔑 Public Constants
+
+/** The planets whose orbital points move too slowly to leap: Jupiter to Pluto. */
+export const SLOW_PLANETS: ReadonlySet<string> = new Set([
+  "jupiter",
+  "neptune",
+  "pluto",
+  "saturn",
+  "uranus",
+]);
+
+/** The fourteen minor planets beyond the original six asteroids: Main Belt, Centaur and Trans-Neptunian. */
+export const minorPlanets: readonly Body[] = [
+  "astraea",
+  "eris",
+  "gonggong",
+  "haumea",
+  "hebe",
+  "hygiea",
+  "ixion",
+  "makemake",
+  "nessus",
+  "orcus",
+  "pholus",
+  "quaoar",
+  "sedna",
+  "typhon",
+];
+
+/** The 29 physical bodies: ten luminaries and planets, nineteen minor planets. */
+export const physicalBodies: readonly Body[] = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  "chiron",
+  "ceres",
+  "pallas",
+  "juno",
+  "vesta",
+  ...minorPlanets,
+];
+
+/** Lilith and the lunar points that carry the compound and minor-planet tiers. */
+export const coreLunarPoints: readonly Body[] = [
+  "lilith",
+  "north lunar node",
+  "lunar apogee",
+];
+
+/** The 60 points that act: all but the mirrors of the north node and apogee. */
+export const activePoints: readonly Body[] = bodies.filter(
+  (body) =>
+    !physicalBodies.includes(body) &&
+    body !== "south lunar node" &&
+    body !== "lunar perigee",
+);
+
+/**
+ * An outer planet's nodes, perihelion and aphelion lie as far from the Earth as
+ * the planet does, so they swing no faster than it: each takes its planet's top
+ * speed. Its second focus sits 2ae from the Sun, nearer the Earth, and swings
+ * far faster, so it is left out and never leaps.
+ */
+const speedByOuterOrbitalPoint: ReadonlyMap<Body, number> = new Map(
+  orbitalPoints.flatMap(({ kind, name, planet }): [Body, number][] => {
+    const speed = speedByNamedBody[planet];
+
+    return SLOW_PLANETS.has(planet) &&
+      kind !== "second focus" &&
+      speed !== undefined
+      ? [[name, speed]]
+      : [];
+  }),
+);
+
+/**
+ * Top speeds, in degrees a day, of the inner planets' second foci against the
+ * Sun. Each lies 2ae from the Sun (0.16, 0.01 and 0.28 AU), so it keeps near
+ * the Sun and only the Earth's motion shifts it by that offset's angle.
+ */
+export const maximumSpeedFromSunByBody: Partial<Record<Body, number>> = {
+  "mars second focus": 0.5,
+  "mercury second focus": 0.3,
+  "venus second focus": 0.05,
+};
+
+/** The speed given to a body with no sound slow bound, so it never leaps. */
+export const UNBOUNDED_SPEED_DEGREES_PER_DAY = 40;
+
+/**
+ * A speed no body of this kind passes, in degrees a day: the named ones, the
+ * deep-sky points that only precess, the outer orbital points and the other
+ * minor planets are slow; every remaining point is given a bound it never nears.
+ */
+export const maximumSpeedByBody: Record<Body, number> = typedRecord(
+  bodies.map((body): [Body, number] => {
+    const named = speedByNamedBody[body];
+    if (named !== undefined) return [body, named];
+    if (body in symbolByDeepSkyPoint) return [body, 0.001];
+    const outer = speedByOuterOrbitalPoint.get(body);
+    if (outer !== undefined) return [body, outer];
+
+    return [
+      body,
+      minorPlanets.includes(body) ? 0.5 : UNBOUNDED_SPEED_DEGREES_PER_DAY,
+    ];
+  }),
+);

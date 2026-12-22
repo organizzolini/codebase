@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../../../boundary-search/boundary-search.service";
-import { maximumSpeedByBody } from "../../../../../../../ephemeris/ephemeris.constants";
+import { maximumSpeedByBody } from "../../../../../../../ephemeris/ephemeris-bodies.constants";
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import {
   DEGREES_PER_SIGN,

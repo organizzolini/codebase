@@ -4,7 +4,8 @@ import {
   activePoints,
   coreLunarPoints,
   physicalBodies,
-} from "../../../ephemeris/ephemeris.constants";
+  SLOW_PLANETS,
+} from "../../../ephemeris/ephemeris-bodies.constants";
 import {
   orbitalPoints,
   symbolByDeepSkyPoint,
@@ -27,14 +28,6 @@ const CORE_LUNAR_POINTS: ReadonlySet<Body> = new Set(coreLunarPoints);
 const PLANET_NAMES: ReadonlySet<Body> = new Set(
   typedObjectKeys(symbolByPlanet),
 );
-
-const SLOW_ORBITAL_POINT_PLANETS: ReadonlySet<string> = new Set([
-  "jupiter",
-  "neptune",
-  "pluto",
-  "saturn",
-  "uranus",
-]);
 
 /** Whether the tiers pair two bodies, in either order. */
 const isTrackedTier = (body1: Body, body2: Body): boolean => {
@@ -166,7 +159,7 @@ export const SLOW_ASPECT_BODIES: ReadonlySet<Body> = new Set<Body>([
   "typhon",
   "uranus",
   ...orbitalPoints
-    .filter(({ planet }) => SLOW_ORBITAL_POINT_PLANETS.has(planet))
+    .filter(({ planet }) => SLOW_PLANETS.has(planet))
     .map(({ name }) => name),
   ...typedObjectKeys(symbolByDeepSkyPoint),
 ]);

@@ -2,9 +2,6 @@ import { Injectable } from "@nestjs/common";
 import { calc, constants, nod_aps_ut, set_topo } from "sweph";
 
 import {
-  deepSkyPositionByPoint,
-  JULIAN_DAY_J2000,
-  OBLIQUITY_J2000_DEGREES,
   OBSERVER_ELEVATION_METERS,
   orbitalPointSourceByCalculatedPoint,
   OSCULATING_ORBITAL_ELEMENTS_FLAG,
@@ -20,6 +17,12 @@ import {
   RADIANS_PER_DEGREE,
 } from "../math/math.constants";
 import { MathService } from "../math/math.service";
+
+import {
+  deepSkyPositionByPoint,
+  JULIAN_DAY_J2000,
+  OBLIQUITY_J2000_DEGREES,
+} from "./ephemeris-coordinate.constants";
 
 import type {
   Body,

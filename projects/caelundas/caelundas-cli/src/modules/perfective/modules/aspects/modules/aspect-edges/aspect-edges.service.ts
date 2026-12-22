@@ -6,7 +6,7 @@ import { BoundarySearchService } from "../../../../../boundary-search/boundary-s
 import {
   maximumSpeedByBody,
   maximumSpeedFromSunByBody,
-} from "../../../../../ephemeris/ephemeris.constants";
+} from "../../../../../ephemeris/ephemeris-bodies.constants";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
