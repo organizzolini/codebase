@@ -6,7 +6,7 @@ import { EventFilterCalendarFieldsService } from "./event-filter-calendar-fields
 import { EventFilterTimeKeysModule } from "./modules/event-filter-time-keys/event-filter-time-keys.module";
 
 /**
- * Event filter calendar fields module: turns a rule on a field an event's own columns give, the date, weekday, hour, duration, time periods and text, into a test of an event.
+ * Event filter calendar fields module: reads time-period tag keys, what each stands for and the days it bounds.
  */
 @Module({
   controllers: [],

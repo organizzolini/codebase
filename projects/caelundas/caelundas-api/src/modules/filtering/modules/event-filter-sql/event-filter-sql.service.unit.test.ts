@@ -165,9 +165,22 @@ describe(EventFilterSqlService, () => {
     );
 
     expect(sql).toBe(
-      `(not (${tagged("$1::uuid")}) or (e.end_local_day >= $2::date and e.start_local_day <= $3::date))`,
+      `(not (${tagged("$1::uuid")}) or (e.end_local_day::text >= $2::text and e.start_local_day::text <= $3::text))`,
     );
     expect(parameters).toStrictEqual([ROOT, "2026-01-01", "2026-12-31"]);
+  });
+
+  it("compares days as text, so an impossible day compiles", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(
+        filterOf([ruleOf("date", "not_between", ["2026-02-30", "2026-13-01"])]),
+      ),
+    ).resolves.toStrictEqual({
+      parameters: ["2026-02-30", "2026-13-01"],
+      sql: "not ((e.end_local_day::text >= $1::text and e.start_local_day::text <= $2::text))",
+    });
   });
 
   it("compiles a number rule on a tag field to the tags that meet it", async () => {

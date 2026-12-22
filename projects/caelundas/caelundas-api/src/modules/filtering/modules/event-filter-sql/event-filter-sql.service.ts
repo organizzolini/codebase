@@ -111,11 +111,12 @@ export class EventFilterSqlService {
       return null;
     }
 
-    const first = this.bind(parameters, range[0], "date");
-    const last = this.bind(parameters, range[1], "date");
+    // As text: a rule may name an impossible day, which a date cast rejects.
+    const first = this.bind(parameters, range[0], "text");
+    const last = this.bind(parameters, range[1], "text");
 
     return this.negate(
-      `(e.end_local_day >= ${first} and e.start_local_day <= ${last})`,
+      `(e.end_local_day::text >= ${first} and e.start_local_day::text <= ${last})`,
       negated,
     );
   }

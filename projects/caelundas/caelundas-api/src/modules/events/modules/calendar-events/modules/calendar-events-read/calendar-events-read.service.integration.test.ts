@@ -100,6 +100,23 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     });
   });
 
+  it("orders an impossible day among real days, as text", async () => {
+    expect.hasAssertions();
+
+    const outside = async (values: string[]): Promise<unknown> => {
+      const body = await application.query(CALENDAR_EVENTS, {
+        filtering: [{ field: "date", operator: "NOT_BETWEEN", values }],
+        selection: [{ metric: "events" }],
+      });
+
+      return body.errors ?? body.data?.["calendarEvents"];
+    };
+
+    await expect(outside(["2026-02-30", "2026-13-01"])).resolves.toStrictEqual(
+      await outside(["2026-03-01", "2026-12-31"]),
+    );
+  });
+
   it("answers every request as the in-memory code did", async () => {
     expect.hasAssertions();
 
