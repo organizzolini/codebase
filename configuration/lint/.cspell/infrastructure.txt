@@ -1,6 +1,7 @@
 adduser
 AKIA
 alertmanager
+andnot
 apikey
 aquasecurity
 attgenerated

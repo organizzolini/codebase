@@ -2,6 +2,7 @@ import { Compass, Sparkles, Sun, Waypoints } from "lucide-react";
 import { createElement } from "react";
 
 import { normalizeSlug } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { listTargetBodySlugs } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-framing.utilities";
 import {
   formatSkyfieldTarget,
   nameSkyfieldTarget,
@@ -14,12 +15,17 @@ import {
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.constants";
 import {
   CONSTELLATIONS,
+  EMPTY_SKYFIELD_ALMANAC,
+  EMPTY_SKYFIELD_DETAILS,
   SKYFIELD_BODIES,
   ZODIAC_SIGNS,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 
-import { SKYFIELD_TARGET_ICONS } from "./use-skyfield-focus.constants";
+import {
+  HIDDEN_DESCRIPTIONS,
+  SKYFIELD_TARGET_ICONS,
+} from "./use-skyfield-focus.constants";
 
 import type { SkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.types";
 import type {
@@ -28,6 +34,7 @@ import type {
   SkyfieldDetailsSnapshot,
   SkyfieldNamedStar,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldHiddenReason } from "./use-skyfield-focus.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
@@ -45,7 +52,7 @@ export function buildSkyfieldFocusMenu(
 
   return [
     { label: SKYFIELD_TARGET_NAMES.sky.whole, radio: true, value: "sky:whole" },
-    buildBodiesBranch(details, focused),
+    buildBodiesBranch(details),
     buildSignsBranch(),
     buildConstellationsBranch(details, focused),
     ...buildStarsBranch(details.namedStars, target),
@@ -53,6 +60,58 @@ export function buildSkyfieldFocusMenu(
     ...buildEclipsesBranch(almanac, target),
     buildSeasonsBranch(),
   ];
+}
+
+/** Why a target is unseen once loaded: the filter, else the drawn sky. */
+export function findSkyfieldHiddenReason(
+  target: SkyfieldTarget | undefined,
+  {
+    almanac,
+    details,
+  }: Readonly<{
+    almanac: Readonly<SkyfieldAlmanacSnapshot>;
+    details: Readonly<SkyfieldDetailsSnapshot>;
+  }>,
+): SkyfieldHiddenReason | undefined {
+  // The kinds made of no bodies are always there.
+  const slugs = listTargetBodySlugs(target);
+
+  if (
+    almanac !== EMPTY_SKYFIELD_ALMANAC &&
+    slugs.some((slug) => !almanac.bodies.includes(slug))
+  ) {
+    return "filter";
+  }
+
+  return isMissingFromSky(target, slugs, details) ? "sky" : undefined;
+}
+
+/** Says why each hidden row cannot be picked; the focused one still can. */
+export function markHiddenSkyfieldRows(
+  items: CascaderNode[],
+  context: Parameters<typeof buildSkyfieldFocusMenu>[0],
+): CascaderNode[] {
+  const { target } = context;
+  const focused = target && formatSkyfieldTarget(target);
+  // A queue, not recursion, to keep the call stacks shallow.
+  const rows = [...items];
+
+  for (const row of rows) {
+    rows.push(...(row.children ?? []));
+
+    const listed = parseSkyfieldTarget(row.value);
+    const descriptions = listed && HIDDEN_DESCRIPTIONS[listed.kind];
+    // Only the kinds with something to say are asked why.
+    const reason = descriptions && findSkyfieldHiddenReason(listed, context);
+    const description = reason && descriptions[reason];
+
+    if (description !== undefined) {
+      row.description = description;
+      row.disabled = row.value !== focused;
+    }
+  }
+
+  return items;
 }
 
 // 🔏 Private Functions
@@ -105,29 +164,25 @@ function buildAspectsBranch(
       ];
 }
 
-/** Builds the Bodies folder; a filtered-out body cannot be picked unless it is focused. */
+/** Builds the Bodies folder. */
 function buildBodiesBranch(
   details: Readonly<SkyfieldDetailsSnapshot>,
-  focused: string | undefined,
 ): CascaderNode {
   const bySlug = new Map(details.bodies.map((body) => [body.slug, body]));
   const children: CascaderNode[] = [];
 
   for (const body of SKYFIELD_BODIES) {
     const detail = bySlug.get(body.slug);
-    const value = formatSkyfieldTarget({ kind: "body", slug: body.slug });
 
     children.push({
       description:
         detail === undefined
-          ? "Hidden by Filter — enable in Filter to focus."
+          ? "Center in view"
           : `${detail.signDegrees.toFixed(0)}° ${detail.signName} · center in view`,
-      disabled:
-        detail === undefined && details.bodies.length > 0 && focused !== value,
       icon: createElement(TagLead, { label: body.name }),
       label: body.name,
       radio: true,
-      value,
+      value: formatSkyfieldTarget({ kind: "body", slug: body.slug }),
     });
   }
 
@@ -400,6 +455,35 @@ function isFilteredOut(
     details.constellations.length > 0 &&
     (detail === undefined || detail.stars.length === 0)
   );
+}
+
+/** Whether the committed sky leaves out what the target draws. */
+function isMissingFromSky(
+  target: SkyfieldTarget | undefined,
+  bodySlugs: readonly string[],
+  details: Readonly<SkyfieldDetailsSnapshot>,
+): boolean {
+  // Playback's bodies alone carry the empty sets on, until a sky is committed.
+  if (details.drawnStars === EMPTY_SKYFIELD_DETAILS.drawnStars) {
+    return false;
+  }
+
+  if (target?.kind === "constellation") {
+    return !details.drawnConstellations.has(target.slug);
+  }
+
+  if (target?.kind === "star") {
+    return !details.drawnStars.has(target.hipparcosNumber);
+  }
+
+  // Listed but not drawn: the API cannot place every body.
+  const missing = new Set(bodySlugs);
+
+  for (const { slug } of details.bodies) {
+    missing.delete(slug);
+  }
+
+  return missing.size > 0;
 }
 
 /** The aspects and patterns the almanac holds now, as the link writes them. */

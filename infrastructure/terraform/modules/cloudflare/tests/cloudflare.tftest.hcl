@@ -11,9 +11,10 @@ override_resource {
 }
 
 variables {
-  account_id = "0123456789abcdef0123456789abcdef"
-  zone_id    = "fedcba9876543210fedcba9876543210"
-  hostname   = "caelundas.organizzolini.net"
+  account_id          = "0123456789abcdef0123456789abcdef"
+  zone_id             = "fedcba9876543210fedcba9876543210"
+  hostname            = "caelundas.organizzolini.net"
+  enumerrans_hostname = "enumerrans.organizzolini.net"
 }
 
 run "the_tunnel_sends_graphql_to_the_api_and_everything_else_to_the_web" {
@@ -30,7 +31,17 @@ run "the_tunnel_sends_graphql_to_the_api_and_everything_else_to_the_web" {
   }
 
   assert {
-    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].service == "http_status:404"
+    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].hostname == "enumerrans.organizzolini.net" && cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].path == "^/graphql" && cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].service == "http://enumerrans-api.enumerrans.svc.cluster.local:80"
+    error_message = "The third ingress rule must send /graphql on the enumerrans host to the enumerrans API on port 80."
+  }
+
+  assert {
+    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[3].hostname == "enumerrans.organizzolini.net" && cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[3].service == "http://enumerrans-web.enumerrans.svc.cluster.local:80"
+    error_message = "The fourth ingress rule must send the enumerrans host's other paths to the enumerrans web on port 80."
+  }
+
+  assert {
+    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[4].service == "http_status:404"
     error_message = "The last ingress rule must answer 404 for anything else."
   }
 }
@@ -44,11 +55,20 @@ run "the_caelundas_record_is_a_proxied_cname_to_the_tunnel" {
   }
 }
 
+run "the_enumerrans_record_is_a_proxied_cname_to_the_tunnel" {
+  command = plan
+
+  assert {
+    condition     = cloudflare_dns_record.organizzolini_enumerrans.type == "CNAME" && cloudflare_dns_record.organizzolini_enumerrans.proxied == true && endswith(cloudflare_dns_record.organizzolini_enumerrans.content, ".cfargotunnel.com")
+    error_message = "The enumerrans record must be a proxied CNAME to the tunnel's cfargotunnel.com name."
+  }
+}
+
 run "nothing_outside_organizzolini_net_is_named" {
   command = plan
 
   assert {
-    condition     = endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[1].hostname, ".organizzolini.net") && cloudflare_dns_record.organizzolini_caelundas.name == "caelundas.organizzolini.net" && output.zone_name == "organizzolini.net"
+    condition     = endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[1].hostname, ".organizzolini.net") && cloudflare_dns_record.organizzolini_caelundas.name == "caelundas.organizzolini.net" && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[3].hostname, ".organizzolini.net") && cloudflare_dns_record.organizzolini_enumerrans.name == "enumerrans.organizzolini.net" && output.zone_name == "organizzolini.net"
     error_message = "Every ingress hostname, DNS record, and zone must sit under organizzolini.net."
   }
 }

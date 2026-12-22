@@ -31,7 +31,10 @@ describe(IssuePlanService, () => {
   it("is writable when `write` is given", () => {
     const resolution = service.resolve(["12", "write"], undefined, {});
 
-    expect(resolution).toMatchObject({ ok: true, plan: { writable: true } });
+    expect(resolution).toMatchObject({
+      ok: true,
+      plan: { repairsHierarchy: true, writable: true },
+    });
   });
 
   it("sweeps every issue for the all option or flag", () => {
@@ -44,6 +47,28 @@ describe(IssuePlanService, () => {
       plan: { allIssues: true },
     });
   });
+
+  it.each(["closed", "status_changed"])(
+    "plans only a tree repair when an issue is %s",
+    (action) => {
+      const resolution = service.resolve([], undefined, {
+        GITHUB_EVENT_NAME: "issues",
+        ISSUE_ACTION: action,
+        ISSUE_ASSIGNEES: "[]",
+        ISSUE_NUMBER: "7",
+      });
+
+      expect(resolution).toMatchObject({
+        ok: true,
+        plan: {
+          hierarchyOnly: true,
+          needsAssignee: false,
+          repairsHierarchy: true,
+          writable: true,
+        },
+      });
+    },
+  );
 
   it("sweeps and writes on a schedule", () => {
     const resolution = service.resolve([], undefined, {
@@ -71,10 +96,12 @@ describe(IssuePlanService, () => {
       plan: {
         allIssues: false,
         body: "body",
+        hierarchyOnly: false,
         labelNames: ["bug", "docs"],
         needsAssignee: true,
         newlyOpened: true,
         number: "7",
+        repairsHierarchy: false,
         writable: true,
       },
     });

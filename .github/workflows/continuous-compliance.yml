@@ -1,7 +1,8 @@
 name: 🦹 Continuous Compliance
 
 # Compliance checks, run by `compliance` directly through Node.js:
-# 1. 🧑‍💼 Issue: issue metadata, types, hierarchy, and release significance.
+# 1. 🧑‍💼 Issue: issue metadata, types, hierarchy, and release significance, and
+#    keeping parent and child issues in step.
 # 2. 👮 Enforce: repository governance and workflow security.
 # 3. 🧑‍⚖️ Comply: pull request metadata and commit message conventions.
 # 4. 🚥 Status: the board status of a pull request and the issues it closes.
@@ -11,7 +12,15 @@ on:
     branches:
       - main
   issues:
-    types: [opened, reopened, unassigned, edited, labeled, unlabeled]
+    types:
+      - opened
+      - reopened
+      - closed
+      - status_changed
+      - unassigned
+      - edited
+      - labeled
+      - unlabeled
   pull_request:
     types:
       - opened
@@ -30,7 +39,8 @@ on:
   merge_group:
     types: [checks_requested]
   schedule:
-    - cron: 18 12 * * 5 # Weekly Friday 8:18am NYC (EDT: 12:18 UTC / EST: 13:18 UTC)
+    - cron: 18 8 * * *
+      timezone: America/New_York
   workflow_dispatch:
 
 # Each job below asks for the writes it needs; label creation and updates are
@@ -38,10 +48,12 @@ on:
 permissions:
   contents: read
 
+# An issue event carries the head of `main` as its ref, so grouping it by commit
+# would cancel all but the newest of the events that wait. It gets its own group.
 concurrency:
   group: >-
     ${{ github.workflow }}-${{ github.event_name == 'pull_request'
-    && github.head_ref || (github.ref == 'refs/heads/main' && github.sha || github.run_id) }}
+    && github.head_ref || (github.event_name != 'issues' && github.ref == 'refs/heads/main' && github.sha || github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -54,7 +66,9 @@ jobs:
     timeout-minutes: 10
     if: >-
       github.actor != 'dependabot[bot]' &&
-      (github.event_name == 'issues' ||
+      ((github.event_name == 'issues' &&
+      (github.event.action != 'status_changed' ||
+      github.event.status.name == 'In progress')) ||
       github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch')
 
@@ -84,8 +98,9 @@ jobs:
             --filter . --filter compliance... \
             --ignore-scripts
 
-      # One run per event: labels and assigns a new issue, audits the issue an
-      # event names, or sweeps every open issue on scheduled and manual runs.
+      # One run per event: labels and assigns a new issue, puts the issue an event
+      # names in step with its parents and audits it, or sweeps every open issue
+      # on scheduled and manual runs.
       - name: 🧑‍💼 Comply Issue
         env:
           GH_TOKEN: ${{ github.token }}

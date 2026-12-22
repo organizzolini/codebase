@@ -19,7 +19,9 @@ ignore: |
   **/pnpm-lock.yaml
   **/templates/
   CHANGELOG.md
-  projects/common/presentation/src/components/
+  projects/common/presentation/src/components/examples/
+  projects/common/presentation/src/components/reui/
+  projects/common/presentation/src/components/ui/
   projects/common/presentation/src/hooks/use-mobile.tsx
   projects/common/presentation/src/lib/utils.ts
 

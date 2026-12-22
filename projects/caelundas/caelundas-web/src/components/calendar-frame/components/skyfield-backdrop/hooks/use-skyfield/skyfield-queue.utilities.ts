@@ -5,6 +5,7 @@ import {
   getPlaybackKeyframeStepMs,
   storeSkyfieldPlaybackKeyframe,
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { normalizeSlug } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import { publishSkyfieldDetails } from "../use-skyfield-overrides/skyfield-store.utilities";
 
 import { SKYFIELD_DETAILS_STORE } from "./skyfield.constants";
@@ -47,7 +48,10 @@ export async function drainSkyfieldQueue(
 
     if (skyfield !== null && isCurrentRequest(request, state)) {
       bufferPlaybackFrame(request, skyfield);
-      commitSkyfieldFrame(request, skyfield, { setBuilt, state });
+
+      if (request.commitSvg) {
+        commitSkyfieldFrame(request, skyfield, { setBuilt, state });
+      }
     }
   }
 
@@ -169,17 +173,22 @@ function commitSkyfieldFrame(
     state: SkyfieldRequestState;
   }>,
 ): void {
-  if (!request.commitSvg) {
-    return;
-  }
-
   context.state.lastCommittedTime = request.input.time ?? undefined;
   context.setBuilt(skyfield);
 
   if ((skyfield.bodies ?? skyfield.constellations) !== undefined) {
+    const drawnConstellations = new Set<string>();
+
+    // Slugged here, to keep the call stack shallow.
+    for (const name of listDrawnNames(skyfield)) {
+      drawnConstellations.add(normalizeSlug(name));
+    }
+
     publishSkyfieldDetails({
       bodies: skyfield.bodies ?? [],
       constellations: skyfield.constellations ?? [],
+      drawnConstellations,
+      drawnStars: listDrawnStars(skyfield.svg),
       namedStars: skyfield.namedStars ?? [],
     });
   }
@@ -225,6 +234,40 @@ function isCurrentRequest(
 /** Reads the mutable mount flag without TypeScript narrowing across async boundaries. */
 function isStillMounted(state: Readonly<{ mounted: boolean }>): boolean {
   return state.mounted;
+}
+
+/** Names of the constellations a sky's markup draws figures for. */
+function listDrawnNames({
+  constellations = [],
+  svg,
+}: SkyfieldQuery["skyfield"]): string[] {
+  const keys = new Set<string | undefined>();
+  const names: string[] = [];
+
+  for (const match of svg.matchAll(/data-constellation="([^"]*)"/g)) {
+    keys.add(match[1]);
+  }
+
+  for (const { designation, name } of constellations) {
+    if (keys.has(designation) || keys.has(name)) {
+      names.push(name);
+    }
+  }
+
+  return names;
+}
+
+/** The Hipparcos numbers of the stars in a sky's markup; 0 marks none. */
+function listDrawnStars(svg: string): ReadonlySet<number> {
+  const numbers = new Set<number>();
+
+  for (const match of svg.matchAll(/data-star="(\d+)\|/g)) {
+    numbers.add(Number(match[1]));
+  }
+
+  numbers.delete(0);
+
+  return numbers;
 }
 
 /** Resolves the active epoch timestamp and ISO string for a primary skyfield query. */

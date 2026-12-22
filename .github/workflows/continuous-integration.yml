@@ -538,7 +538,7 @@ jobs:
           - target: test-code
             name: Test Codebase
             emoji: 🧑‍🔬
-            exclude: projects/affirmancy/**,projects/caelundas/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
+            exclude: projects/affirmancy/**,projects/caelundas/**,projects/enumerrans/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
             shard: codebase
             # Blank: declares, for actionlint, a key the shared steps read.
             targets: ""
@@ -559,6 +559,11 @@ jobs:
             emoji: 🧑‍🔬
             exclude: "*,!projects/caelundas/**"
             shard: caelundas
+          - target: test-code
+            name: Test Enumerrans
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/enumerrans/**"
+            shard: enumerrans
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬

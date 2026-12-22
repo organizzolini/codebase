@@ -1,5 +1,6 @@
 import {
   codometerConfiguration,
+  commentBudgetLimits,
   directoryLimits,
 } from "../../../../configuration/ic-suite/codometer.config.js";
 
@@ -13,7 +14,13 @@ export default {
   // The vendored shadcn components, hooks, and utilities, which nobody here
   // authored. The root ignore file is anchored to the repository, so it matches
   // nothing when run from this package; restate the exclusion relative to it.
-  exclude: ["src/components/**", "src/hooks/**", "src/lib/**"],
+  exclude: [
+    "src/components/examples/**",
+    "src/components/reui/**",
+    "src/components/ui/**",
+    "src/hooks/**",
+    "src/lib/**",
+  ],
   inputs: [
     {
       analyses: ["size"],
@@ -23,6 +30,7 @@ export default {
     },
   ],
   limits: [
+    ...commentBudgetLimits,
     ...directoryLimits,
     { metric: "Library bundle.size", severity: "warn", value: "384 KB" },
     { metric: "Library bundle.size", value: "512 KB" },
