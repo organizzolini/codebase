@@ -66,7 +66,7 @@ describe(RefreshMetricsCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔄 Refreshed the metrics facts",
       undefined,
-      { milliseconds: expect.any(Number) },
+      { milliseconds: expect.any(Number) as number },
     );
   });
 });

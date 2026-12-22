@@ -11,7 +11,7 @@ describe("stored events utilities", () => {
       expect.hasAssertions();
 
       const rows = [{ summary: "Full Moon", tags: ["moon"] }];
-      const query = vi.fn().mockResolvedValue(rows);
+      const query = vi.fn<DataSource["query"]>().mockResolvedValue(rows);
       const dataSource = { query } as unknown as DataSource;
 
       const found = await findStoredEvents(dataSource, {

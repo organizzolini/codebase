@@ -325,7 +325,7 @@ describe(
 
       expect(raw?.start.toISOString()).toBe("2026-01-12T06:30:15.250Z");
       expect(raw?.end.toISOString()).toBe("2026-01-12T06:30:15.250Z");
-      expect(row?.start.toISOString(true)).toBe(
+      expect(moment.isMoment(row?.start) && row.start.toISOString(true)).toBe(
         "2026-01-12T06:30:15.250+00:00",
       );
     });

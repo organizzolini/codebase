@@ -60,7 +60,8 @@ function recordBuilder(calls: Call[], measures: Measure[]): unknown {
     {},
     {
       get: (_target, method: string) => {
-        if (method === "getMany") return vi.fn().mockResolvedValue(measures);
+        if (method === "getMany")
+          return vi.fn<() => Promise<Measure[]>>().mockResolvedValue(measures);
         if (method === "getQuery") return () => "sql";
         if (method === "getParameters") return () => ({});
         if (method === "then") return undefined;

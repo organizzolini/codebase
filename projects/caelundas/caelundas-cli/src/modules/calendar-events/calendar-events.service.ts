@@ -29,7 +29,7 @@ import type {
   WrittenCalendarEvent,
 } from "./calendar-events.types";
 import type { ClassifiedCalendarEvent } from "./modules/tags/tags.types";
-import type { Moment } from "moment-timezone";
+import type { CalendarInstant } from "@codebase/caelundas-db";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -58,6 +58,13 @@ export class CalendarEventsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** An instant's key: its ISO text, or the infinity an open edge is. */
+  private instantKey(instant: CalendarInstant | Date): string {
+    return typeof instant === "number"
+      ? String(instant)
+      : instant.toISOString();
+  }
 
   /**
    * Replaces the written events' tag links: old links are deleted first, so a
@@ -103,6 +110,8 @@ export class CalendarEventsService {
     };
   }
 
+  // 🌎 Public Methods
+
   /**
    * Writes a batch of rows, updating those already stored, and returns each
    * written id by {@link calendarEventKey}.
@@ -136,18 +145,16 @@ export class CalendarEventsService {
     );
   }
 
-  // 🌎 Public Methods
-
   /**
    * Keys an event by summary and instants; the end tells apart a boundary and
    * span sharing a title and start.
    */
   calendarEventKey(
     summary: string,
-    start: Date | Moment,
-    end: Date | Moment,
+    start: CalendarInstant | Date,
+    end: CalendarInstant | Date,
   ): string {
-    return `${summary}\u0000${start.toISOString()}\u0000${end.toISOString()}`;
+    return `${summary}\u0000${this.instantKey(start)}\u0000${this.instantKey(end)}`;
   }
 
   /**

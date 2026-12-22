@@ -254,7 +254,7 @@ describe(ProgressiveService, () => {
       withFinders.detect([detected], input);
 
       expect(finder.findEdgeEvents).toHaveBeenCalledWith(
-        expect.objectContaining({ start: expect.anything() }),
+        expect.objectContaining({ start: expect.anything() as unknown }),
         input,
       );
       expect(monthlyLunarCycleMock.detectProgressive).toHaveBeenCalledWith([
