@@ -8,9 +8,9 @@
 nx run callidescope-examples:examples
 ```
 
-No finding — four frames is under the limit. Read the stack in
+No finding — five frames is at the limit of five, not over it. Read the stack in
 [the section at the bottom of the package guide](../../../README.md#-callidescope),
-where the last two frames carry a `projects/ic-suite/callidescope/callidescope-input` path;
+where the last three frames carry a `projects/ic-suite/callidescope/callidescope-input` path;
 what it proves is asserted in
 [the test suite](../../../testing/examples.integration.test.ts).
 
@@ -29,39 +29,45 @@ project its imports transitively reach — its **dependency closure** — and th
 call resolves into real code instead of stopping at the package boundary:
 
 ```text
-🚀 DependencyClosureService.allowsDepth(…): boolean [.../dependency-closure/dependency-closure.ts:32]
-  └─> DependencyClosureService.readDepthLimit(…): number [.../dependency-closure/dependency-closure.ts:24]
-    └─> ConfigurationService.resolveConfiguration(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration.service.ts:431]
-      └─> ConfigurationService.resolveEntryPoints(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration.service.ts:181]
+🚀 DependencyClosureService.allowsDepth(…): boolean [.../dependency-closure/dependency-closure.ts]
+  └─> DependencyClosureService.readDepthLimit(…): number [.../dependency-closure/dependency-closure.ts]
+    └─> ConfigurationService.resolveConfiguration(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration.service.ts]
+      └─> ConfigurationFileService.resolveConfiguration(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration-file.service.ts]
+        └─> ConfigurationFileService.resolveEntryPoints(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration-file.service.ts]
 ```
 
-The last two `file:line` pairs are the whole point: they are in a package this
-run was never pointed at.
+The last three paths are the whole point: they are in a package this run was
+never pointed at.
 
-**The same stack is depth 4 with the closure and depth 2 without it**, which is
+**The same stack is depth 5 with the closure and depth 2 without it**, which is
 what [the test suite](../../../testing/examples.integration.test.ts) asserts: it
 traces the fixtures a second time with `projects/ic-suite/callidescope/callidescope-input`
-excluded, and the two dependency frames are gone. Depth is measured over the
+excluded, and the three dependency frames are gone. Depth is measured over the
 code a run can see, so a run that cannot see a dependency reports a stack that
 ends where the package does — an answer that is not wrong so much as scoped, and
 scoped in a way nothing in the report said out loud.
 
-Five projects are traced when this run starts here. Two of them are named as
-starting roots and three arrive through the closure:
+Two projects are named as starting roots when this run starts here, and seven
+arrive through the closure:
 
 | Project | Reached because |
 | ------- | --------------- |
 | `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
-| `.../../examples/limits/gated-leaf` | Named — a nested project [`gated-leaf`](../../limits/gated-leaf/README.md) explains, and says why it is named rather than reached |
-| `projects/ic-suite/callidescope/callidescope-input` | The fixture above imports it, and [`callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts) imports a type from it |
-| `projects/ic-suite/codometer/codometer-interface` | Reached through the shared `configuration/ic-suite/codometer.config.ts` that a reached package's own `codometer.config.ts` spreads |
-| `projects/common/observability` | Reached through the shared `configuration/eslint.config.ts`, which imports `@codebase/observability/eslint` |
+| `.../examples/limits/gated-leaf` | Named — a nested project [`gated-leaf`](../../limits/gated-leaf/README.md) explains, and says why it is named rather than reached |
+| `projects/ic-suite/callidescope/callidescope-input` | The fixture above imports it |
+| `projects/ic-suite/callidescope/callidescope-interface` | The fixture above and [`callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts) import types from it |
+| `projects/ic-suite/codependix/codependix-interface` | The shared `configuration/ic-suite/codependix.config.ts` imports types from it, and this package's own `codependix.config.ts` spreads that file |
+| `projects/ic-suite/coinagerie/coinagerie-interface` | The shared `configuration/ic-suite/coinagerie.config.ts` imports it, and this package's own `coinagerie.config.ts` re-exports that file |
+| `projects/ic-suite/codometer/codometer-interface` | The shared `configuration/ic-suite/codometer.config.ts` imports it, and a reached package's own `codometer.config.ts` spreads that file |
+| `projects/common/observability` | The shared `configuration/eslint.config.ts` imports `@codebase/observability/eslint`, and this package's own `eslint.config.ts` spreads that file |
+| `projects/common/processes` | `@codebase/testing` imports it, and this package's test suite imports `@codebase/testing` |
 
-The last two arrive through the shared configuration directory the closure
-refuses to enter, which is not the contradiction it looks like. Refusing
-`configuration/` as a _destination_ keeps that directory from being traced; it
-does nothing to the files it imports, which resolve to their own packages and
-join the closure like anything else.
+The last five arrive through a directory that is not itself traced, which is not
+the contradiction it looks like. The closure refuses `configuration/` as a
+_destination_, and this run's own `exclude` leaves out
+`projects/common/testing`. Neither does anything to the files those directories
+import, which the compiler still reads, and which join the closure through their
+own packages like anything else.
 
 ## What widens a closure, and what does not
 
@@ -75,9 +81,9 @@ gets into this run, through a shared configuration file rather than through
 anything this package declares.
 
 A type-only import is enough. `callidescope.workspace.config.ts` imports a type from
-`@callidescope/input` and nothing else, and the compiler reads the
-package all the same — so the dependency would be in this closure even without
-the fixture above.
+`@callidescope/interface` and nothing else, and the compiler reads the package
+all the same — so that package would be in this closure even without the fixture
+above.
 
 Two kinds of destination are refused, because without them a single leaf package
 drags the whole workspace in:
@@ -104,13 +110,12 @@ frame, the way every call out of a package did before closures existed.
 ## What a closure never widens
 
 Publishing. A run writes a `## 🔬 Callidescope` section for the projects it was
-**scoped** to and for no others, so this run publishes into the three guides of
-its three starting projects and leaves the three dependency packages alone —
-measurement reaches into a dependency, publishing does not. A closure that
-widened both would have this target rewriting an anchor block in three packages
-that never asked for it, and `nx run configuration:callidescope:write` — which reads
-different limits — writing the opposite content back into the same three
-blocks on its next run.
+**scoped** to and for no others, so this run publishes into the guides of its
+two starting projects and leaves every reached package alone — measurement
+reaches into a dependency, publishing does not. A closure that widened both
+would have this target rewriting an anchor block in packages that never asked
+for it, and `nx run configuration:callidescope:write` — which reads different
+limits — writing the opposite content back into the same blocks on its next run.
 
 The whole-workspace run is unaffected, for the same reason the two rules above
 leave a starting project alone: a run naming no directory has every project as a

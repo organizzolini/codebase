@@ -28,11 +28,11 @@ directory is an exception and is a project of its own,
 project and that is what it demonstrates.
 
 The run is not confined to this package, though. A scoped run also traces every
-project its imports transitively reach, so this one covers five projects: the
-two it is named at — `projects/ic-suite/callidescope/callidescope-examples` and the nested
-`gated-leaf` — plus `projects/ic-suite/callidescope/callidescope-input`,
-`projects/ic-suite/codometer/codometer-input`, and `projects/common/observability`. See
-[`dependency-closure`](examples/resolution/dependency-closure/README.md).
+project its imports transitively reach, so this one covers more than the two it
+is named at, `projects/ic-suite/callidescope/callidescope-examples` and the
+nested `gated-leaf`.
+[`dependency-closure`](examples/resolution/dependency-closure/README.md) lists
+every project reached and the import that reaches it.
 
 ## Callidescope said X — open this example
 
@@ -163,20 +163,19 @@ the point:
   the refusal and the finding demonstrable side by side, and quieting it takes
   the example away with it.
 
-One finding is not a fixture at all. `LoggerService.log` is reported at five
-frames against the four `projects/common/observability` declares — a real stack in a real
-package the closure reaches, not a fixture. Four is right there: the
-whole-workspace run ignores calls to `LoggerService.*` and measures four, and
-this run deliberately does not ignore them and measures five, so one declared
-number is a pass in the gate and a finding in this report. Do not restructure
-the logger to quiet this run, and do not raise its four — that buys headroom on
-the gate that matters to tidy a fixture package.
-[`dependency-closure`](examples/resolution/dependency-closure/README.md) is the example
-that finding belongs to. The three dependency packages the closure reaches all
-declare their own limits now; a finding that used to appear here —
-`ConfigurationService.loadConfiguration` at eight frames against the run's
-default six — is gone because `projects/ic-suite/codometer/codometer-input` declares eight,
-and that guide reads it as the outcome rather than as drift.
+The `LoggerService` findings are not fixtures at all. `log` is reported at six
+frames, and `debug`, `error`, `verbose`, and `warn` at five, against the four
+`projects/common/observability` declares — real stacks in a real package the
+closure reaches. Four is right there: the whole-workspace run ignores calls to
+`LoggerService.*`, and this run deliberately does not, so one declared number is
+a pass in the gate and a finding in this report. Do not restructure the logger
+to quiet this run, and do not raise its four — that buys headroom on the gate
+that matters to tidy a fixture package.
+[`dependency-closure`](examples/resolution/dependency-closure/README.md) is the
+example those findings belong to. A reached package is judged by its own limit
+where it declares one: `projects/ic-suite/callidescope/callidescope-input` runs
+to seven frames, past the run's default six, and is no finding because it
+declares eight.
 
 **This package gates `reports`, not `depth`.** Adding `--check depth` to its
 `examples` target would fail by design.
@@ -198,20 +197,21 @@ If a number moved and you did not intend it, the resolver changed and that is
 the finding. Do not update the expectation until you know which change caused
 it.
 
-Numbers can also move with no edit here at all. The committed reports cover the
-three projects the closure reaches, so a change to
-`projects/ic-suite/callidescope/callidescope-input`, `projects/ic-suite/codometer/codometer-input`, or
-`projects/common/observability` makes them stale. The `examples` target names those packages'
+Numbers can also move with no edit here at all. The committed reports cover
+[every project the closure
+reaches](examples/resolution/dependency-closure/README.md), so a change to any
+of them can make the reports stale. The `examples` target names those packages'
 sources in its `inputs`, so the staleness is caught rather than cached over, and
 the three steps above are the fix. Their READMEs are not named there: this run
 measures those packages but publishes nothing into them.
 
-A root `configuration/**/*.config.ts` moves them too, which is less obvious. Two of
-those projects are in the closure only because this package's `eslint.config.ts`
-and a reached package's `codometer.config.ts` spread the root ones, which import
-`@codebase/observability/eslint` and `@codometer/interface` — so removing an import
-there drops a whole project from the committed reports. That glob is in `inputs`
-for exactly that reason, and belongs there rather than in `shared-globals`.
+A root `configuration/**/*.config.ts` moves them too, which is less obvious.
+Some of those projects are in the closure only because a project's own
+configuration file spreads a root one, which imports
+`@codebase/observability/eslint` or a toolchain's `-interface` package — so
+removing an import there can drop a whole project from the committed reports.
+That glob is in `inputs` for exactly that reason, and belongs there rather than
+in `shared-globals`.
 
 The assertions in the test
 suite are deliberately written against this package's **own** per-project report

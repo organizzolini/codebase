@@ -53,19 +53,19 @@ Each directory under a group folder of [`examples/`](examples) (`resolution`,
 readable on its own.
 
 **The package is traced as one unit, together with its dependency closure.**
-Almost every example directory carries no `configuration/tsconfig.json` of its own, so it
-cannot be traced alone — which is why every example's `## Run it` names the same
-command and then says where in the committed output to look. The one exception
-is deliberate: [gated-leaf](examples/limits/gated-leaf/README.md) _is_ a project of its
-own, because what it demonstrates is per-project configuration and a limit
-resolves per project. The run reaches beyond this package in the other
-direction, too: a project's own `tsconfig.json` never lists the packages it
-imports, so a scoped run also traces every project its imports transitively
-reach — otherwise a call leaving the package would land in code no traced
-project owned. Five projects are traced here, and
-[dependency-closure](examples/resolution/dependency-closure/README.md) is where that is
-worked through. Read them in the order below for a walkthrough:
-[plain-call](examples/resolution/plain-call/README.md) →
+Almost every example directory carries no `configuration/tsconfig.json` of its
+own, so it cannot be traced alone — which is why every example's `## Run it`
+names the same command and then says where in the committed output to look. The
+one exception is deliberate: [gated-leaf](examples/limits/gated-leaf/README.md)
+_is_ a project of its own, because what it demonstrates is per-project
+configuration and a limit resolves per project. The run reaches beyond this
+package in the other direction, too: a project's own `tsconfig.json` never lists
+the packages it imports, so a scoped run also traces every project its imports
+transitively reach — otherwise a call leaving the package would land in code no
+traced project owned.
+[dependency-closure](examples/resolution/dependency-closure/README.md) lists
+every project traced here and why. Read them in the order below for a
+walkthrough: [plain-call](examples/resolution/plain-call/README.md) →
 [injected-dependency](examples/resolution/injected-dependency/README.md) →
 [structural-interface](examples/resolution/structural-interface/README.md) →
 [base-class](examples/resolution/base-class/README.md) →
@@ -118,25 +118,19 @@ as `injected-dependency` and lands in a different package —
 traces the projects that directory's imports transitively reach, rather than the
 directory alone.
 
-Pointed at this package, the run builds a program for five projects — two it
-was named at, and three its imports reached:
-
-| Project | Reached because |
-| ------- | --------------- |
-| `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
-| `.../examples/limits/gated-leaf` | Named — a nested project, for the reason [gated-leaf](examples/limits/gated-leaf/README.md) gives |
-| `projects/ic-suite/callidescope/callidescope-input` | Imported by the fixture, and by [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) |
-| `projects/ic-suite/codometer/codometer-interface` | Reached through the shared `configuration/ic-suite/codometer.config.ts` that a reached package's own `codometer.config.ts` spreads |
-| `projects/common/observability` | Reached through the shared `configuration/eslint.config.ts` |
+Pointed at this package, the run builds a program for the two projects it was
+named at and for every project their imports reached. The
+[example's guide](examples/resolution/dependency-closure/README.md) lists each
+one and the import that reaches it.
 
 That is what the closure buys, and it is measurable: the fixture's stack is
-depth 4 as traced, and depth 2 when the same fixtures are traced again with
-`projects/ic-suite/callidescope/callidescope-input` excluded. Two rules keep the reached set
-from growing past those three — a project root holding no `package.json` is not
-a destination, and neither is the workspace root — and the example's guide works
-through both, including the shared
-[`configuration/`](../../../../configuration) directory this package's program really
-reads and the closure deliberately refuses.
+depth 5 as traced, and depth 2 when the same fixtures are traced again with
+`projects/ic-suite/callidescope/callidescope-input` excluded. Two rules keep the
+reached set from growing further — a project root holding no `package.json` is
+not a destination, and neither is the workspace root — and the example's guide
+works through both, including the shared
+[`configuration/`](../../../../configuration) directory this package's program
+really reads and the closure deliberately refuses.
 
 ### The cap on structural matching
 
@@ -261,17 +255,17 @@ of its own, which is what puts
 nested project's guide. No workspace declaration fans those out — a
 project's section is that project's own to declare, or not to.
 
-A run publishes a section only for a **scoped** project — the projects a run
-was pointed at, not the ones its closure reached. This run is scoped to this
-package and to the one nested project under `examples/`, so it writes two
-sections and no more, even though it measures five projects. That is the rule the
+A run publishes a section only for a **scoped** project — the projects a run was
+pointed at, not the ones its closure reached. This run is scoped to this package
+and to the one nested project under `examples/`, so it writes two sections and
+no more, even though it measures every project it reached. That is the rule the
 closure is read against: **measurement reaches into a package's dependencies,
 publishing does not.** A scoped run that also published would rewrite the
-section in three sibling packages that never asked for it, and fight
+section in sibling packages that never asked for it, and fight
 `nx run configuration:callidescope:write` — which sets different limits and ignores
-`LoggerService.*` — over the same three anchor blocks forever. The
-whole-workspace run still publishes every project's section, because a run that
-names no directory has every project as a scoped one.
+`LoggerService.*` — over the same anchor blocks forever. The whole-workspace run
+still publishes every project's section, because a run that names no directory
+has every project as a scoped one.
 
 `--format` is separate from all four: it decides what reaches the terminal
 rather than a file. All three of its values are committed here too, because each
@@ -313,23 +307,23 @@ the opposite mostly holds — the fixtures move only on a deliberate edit — so
 freshness is the right gate, and depth is not gated at all, because these
 fixtures are _meant_ to breach it.
 
-The closure qualifies that "mostly". Three dependency packages are traced
-alongside the fixtures now, and they are ordinary code that changes for ordinary
-reasons, so a change to one of them makes this report stale too. That is the
-gate working rather than misfiring — the report really did change — but it means
-the fix is `nx run callidescope-examples:examples:write` in whichever change
-moved the dependency, and the `examples` target names those packages' sources in
-its `inputs` so a cached run is never replayed over them. Their READMEs are not
+The closure qualifies that "mostly". The reached packages are traced alongside
+the fixtures, and they are ordinary code that changes for ordinary reasons, so a
+change to one of them makes this report stale too. That is the gate working
+rather than misfiring — the report really did change — but it means the fix is
+`nx run callidescope-examples:examples:write` in whichever change moved the
+dependency, and the `examples` target names those packages' sources in its
+`inputs` so a cached run is never replayed over them. Their READMEs are not
 named there, because this run does not write into them.
 
-`{workspaceRoot}/configuration/**/*.config.ts` is in those `inputs` too, and it is
-not redundant with `shared-globals` — which holds `configuration/tsconfig.json`
-and nothing else. Two of the three dependency packages are in the closure only
-because this package's `eslint.config.ts` and a reached package's
-`codometer.config.ts` spread the root ones, and the root ones import
-`@codebase/observability/eslint` and `@codometer/interface`. Delete an import there and these reports lose a
-whole project, with nothing else in `inputs` changed — a cached green replayed
-over exactly the drift this gate exists to catch.
+`{workspaceRoot}/configuration/**/*.config.ts` is in those `inputs` too, and it
+is not redundant with `shared-globals` — which holds
+`configuration/tsconfig.json` and nothing else. Some reached packages are in the
+closure only because a project's own configuration file spreads a root one, and
+the root one imports `@codebase/observability/eslint` or a toolchain's
+`-interface` package. Delete an import there and these reports can lose a whole
+project, with nothing else in `inputs` changed — a cached green replayed over
+exactly the drift this gate exists to catch.
 
 Two command lines are refused outright:
 
