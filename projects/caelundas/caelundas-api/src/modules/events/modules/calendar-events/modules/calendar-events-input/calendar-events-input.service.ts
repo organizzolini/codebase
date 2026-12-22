@@ -6,7 +6,7 @@ import {
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { DATE_PATTERN } from "../../../../../filtering/modules/event-filter-values/event-filter-values.constants";
+import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { SortKey } from "../../../../events.entities";
@@ -63,6 +63,7 @@ export class CalendarEventsInputService {
   constructor(
     private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
     private readonly calendarEventsFilterService: CalendarEventsFilterService,
+    private readonly eventFilterValuesService: EventFilterValuesService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -233,19 +234,15 @@ export class CalendarEventsInputService {
    * Reads one YYYY-MM-DD day that is a real calendar day, or rejects it.
    */
   private readDay(raw: string): string {
-    const instant = Date.parse(`${raw}T00:00:00Z`);
+    const day = this.eventFilterValuesService.readDay(raw);
 
-    if (
-      !DATE_PATTERN.test(raw) ||
-      !Number.isFinite(instant) ||
-      new Date(instant).toISOString().slice(0, 10) !== raw
-    ) {
+    if (day === null) {
       throw new BadRequestException(
         `A span day must be a real YYYY-MM-DD date: "${raw}".`,
       );
     }
 
-    return raw;
+    return day;
   }
 
   /**

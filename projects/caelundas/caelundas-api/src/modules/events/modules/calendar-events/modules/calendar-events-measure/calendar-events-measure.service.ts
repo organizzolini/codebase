@@ -384,13 +384,6 @@ export class CalendarEventsMeasureService {
   }
 
   /**
-   * The local days of every event in a group, read once for all spans.
-   */
-  private readNodeDays(node: GroupNode): DaySpan[] {
-    return node.events.map((event) => this.readEventDays(event));
-  }
-
-  /**
    * Converts a local date range to an epoch-millisecond span.
    */
   private toSpan(dates: DateRange, timezone: string): MeasuredSpan {
@@ -413,7 +406,8 @@ export class CalendarEventsMeasureService {
       return [];
     }
 
-    const days = this.readNodeDays(node);
+    // Read once for all spans.
+    const days = node.events.map((event) => this.readEventDays(event));
 
     return spans.map((span) => this.countThrough(days, span));
   }
