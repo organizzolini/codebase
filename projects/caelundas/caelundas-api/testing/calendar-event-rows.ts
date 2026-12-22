@@ -1,8 +1,9 @@
 import {
-  CalendarEvent,
-  CalendarEventTag,
+  type CalendarEvent,
   createMomentTransformer,
 } from "@codebase/caelundas-db";
+
+import type { EventRow } from "../src/modules/events/modules/event-records/event-records.types";
 
 const MOMENTS = createMomentTransformer();
 
@@ -10,12 +11,14 @@ const MOMENTS = createMomentTransformer();
 export interface CalendarEventRowFields {
   end: string;
   endLocalDay?: string;
+  endLocalHour?: number;
   id: string;
   name?: string;
   note?: string;
   start: string;
   startLocalDay?: string;
   startLocalHour?: number;
+  tagIds?: string[];
   timezone?: string;
 }
 
@@ -24,32 +27,24 @@ export interface QueryCalls {
   readonly calls: readonly [string, ...unknown[]][];
 }
 
-/** A calendar event row, the fields a test does not set left at one day in UTC. */
+/** A calendar event row as the database answers, the fields a test does not set left at one day in UTC. */
 export function createCalendarEventRow(
   fields: CalendarEventRowFields,
-): CalendarEvent {
-  const row = new CalendarEvent();
-
-  row.id = fields.id;
-  row.name = fields.name ?? fields.id;
-  row.note = fields.note ?? "";
-  row.timezone = fields.timezone ?? "UTC";
-  row.startLocalDay = fields.startLocalDay ?? fields.start.slice(0, 10);
-  row.endLocalDay = fields.endLocalDay ?? fields.end.slice(0, 10);
-  row.startLocalHour =
-    fields.startLocalHour ?? Number(fields.start.slice(11, 13));
-  row.start = toMoment(fields.start);
-  row.end = toMoment(fields.end);
-
-  return row;
-}
-
-/** A link of an event to a tag. */
-export function createCalendarEventTagRow(
-  calendarEventId: string,
-  tagId: string,
-): CalendarEventTag {
-  return Object.assign(new CalendarEventTag(), { calendarEventId, tagId });
+): EventRow {
+  return {
+    end: new Date(fields.end),
+    endLocalDay: fields.endLocalDay ?? fields.end.slice(0, 10),
+    endLocalHour: fields.endLocalHour ?? Number(fields.end.slice(11, 13)),
+    id: fields.id,
+    name: fields.name ?? fields.id,
+    note: fields.note ?? "",
+    start: new Date(fields.start),
+    startCursor: fields.start,
+    startLocalDay: fields.startLocalDay ?? fields.start.slice(0, 10),
+    startLocalHour: fields.startLocalHour ?? Number(fields.start.slice(11, 13)),
+    tagIds: fields.tagIds ?? null,
+    timezone: fields.timezone ?? "UTC",
+  };
 }
 
 /** A chainable query builder that answers with the rows it was given, and the raw rows in turn. */
@@ -61,7 +56,7 @@ export function createFakeQueryBuilder(
   const queue = [...raw];
   const builder: QueryCalls & Record<string, unknown> = {
     calls,
-    getMany: () => [...rows],
+    getRawMany: () => [...rows],
     getRawOne: () => queue.shift(),
   };
 

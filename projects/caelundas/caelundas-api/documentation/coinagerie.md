@@ -56,6 +56,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**:
 - **halo**: Translucent circular glow drawn behind each plotted celestial body marker in `SkyfieldEclipticService.formatBodies`.
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
+- **heap**: The memory Node keeps its objects in, which V8 sizes from the pod's memory limit. Running out ends the process, so `EventRecordsService` reads events in batches to stay within it.
 - **helio**: From the Greek for Sun. The `helios` wheel token draws the markers for Earth's perihelion and aphelion, its nearest and farthest points from the Sun. See `formatHeliosPoints` in `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
 - **hexadecan**: A sixteenth of the ecliptic, 22.5 degrees. The `hexadecans` token draws ticks halfway between the eight Wheel of the Year divisions, in `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
 - **hexagram**: A six-body aspect pattern made of two grand trines that share no body. Detected by `collectHexagrams` in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
@@ -77,6 +78,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
 - **median**:
+- **megabyte**: The unit of `--max-old-space-size`, which `event-records.service.end-to-end.test.ts` uses to give the server the pod's heap.
 - **mercury**: The planet nearest the Sun, plotted as a celestial body in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **midpoint**: Center ecliptic longitude of each 30-degree zodiac sign where its glyph is placed in `ZODIAC_SIGNS`.
 - **moon**: The Moon, as a body named in sample events and tag paths.

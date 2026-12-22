@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
+import { Repository } from "typeorm";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
@@ -8,7 +8,7 @@ import { FilteringService } from "../filtering/filtering.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
-import { MILLISECONDS_PER_MINUTE } from "./events.constants";
+import { EventRecordsService } from "./modules/event-records/event-records.service";
 import { GroupingService } from "./modules/grouping/grouping.service";
 import { SortingService } from "./modules/sorting/sorting.service";
 
@@ -24,7 +24,6 @@ import type {
 } from "./events.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
-import type { FindOptionsWhere } from "typeorm";
 
 /**
  * Reads the calendar's events, tag facets and dataset span through the
@@ -40,6 +39,7 @@ export class EventsService {
     private readonly calendarEventRepository: Repository<CalendarEvent>,
     @InjectRepository(CalendarEventTag)
     private readonly calendarEventTagRepository: Repository<CalendarEventTag>,
+    private readonly eventRecordsService: EventRecordsService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly naturalOrderService: NaturalOrderService,
@@ -48,9 +48,6 @@ export class EventsService {
   ) {}
 
   // 🔐 Private Fields
-
-  /** One formatter a zone, which is costly to build. */
-  private readonly hourFormats = new Map<string, Intl.DateTimeFormat>();
 
   // 🔑 Public Fields
 
@@ -112,27 +109,6 @@ export class EventsService {
   }
 
   /**
-   * Groups event-tag link rows by event id in linear time.
-   */
-  private groupTagLinks(
-    links: readonly CalendarEventTag[],
-  ): Map<string, string[]> {
-    const tagsOf = new Map<string, string[]>();
-
-    for (const { calendarEventId, tagId } of links) {
-      const list = tagsOf.get(calendarEventId);
-
-      if (list === undefined) {
-        tagsOf.set(calendarEventId, [tagId]);
-      } else {
-        list.push(tagId);
-      }
-    }
-
-    return tagsOf;
-  }
-
-  /**
    * Whether `filter` adds no constraints beyond `dates` (empty or a single matching `date between` rule).
    */
   private isDateOnlyFilter(
@@ -165,23 +141,6 @@ export class EventsService {
   }
 
   /**
-   * The hour an instant falls in, in a zone, from 0 to 23.
-   */
-  private readHour(instant: Date, timezone: string): number {
-    const format =
-      this.hourFormats.get(timezone) ??
-      new Intl.DateTimeFormat("en-US", {
-        hour: "numeric",
-        hourCycle: "h23",
-        timeZone: timezone,
-      });
-
-    this.hourFormats.set(timezone, format);
-
-    return Number(format.format(instant));
-  }
-
-  /**
    * The dates clipping During groups: the filter's overlap dates, else the range's dates when no filter date bounds it.
    */
   private resolveDates(
@@ -198,64 +157,6 @@ export class EventsService {
         ? (range.dates ?? null)
         : null)
     );
-  }
-
-  /**
-   * The events a range names: the local days they touch, or the instants they overlap.
-   */
-  private restrict(range: EventsRange): FindOptionsWhere<CalendarEvent> {
-    const { dates } = range;
-
-    return dates === undefined || dates === null
-      ? {}
-      : {
-          endLocalDay: MoreThanOrEqual(dates[0]),
-          startLocalDay: LessThanOrEqual(dates[1]),
-        };
-  }
-
-  /**
-   * An event row with its tags, as the queries read it.
-   */
-  private toRecord(
-    row: CalendarEvent,
-    direct: readonly string[],
-    index: TagIndex,
-  ): EventRecord {
-    const start = row.start.toDate();
-    const end = row.end.toDate();
-    const tags = direct
-      .flatMap((id) => index.paths.get(id) ?? [])
-      .toSorted((left, right) =>
-        this.naturalOrderService.compareText(left.path, right.path),
-      )
-      .map((path) => ({
-        depth: path.depth,
-        id: path.tagKey,
-        name: path.name,
-        path: path.path,
-        slug: index.nodes.get(path.tagId)?.slug ?? "",
-      }));
-
-    return {
-      allTagIds: this.tagsService.closeIds(index, direct),
-      directTagIds: direct,
-      durationMinutes: Math.floor(
-        (end.getTime() - start.getTime()) / MILLISECONDS_PER_MINUTE,
-      ),
-      end,
-      endLocalDay: row.endLocalDay,
-      endLocalHour: this.readHour(end, row.timezone),
-      groups: [],
-      id: row.id,
-      name: row.name,
-      note: row.note,
-      start,
-      startLocalDay: row.startLocalDay,
-      startLocalHour: row.startLocalHour,
-      tags,
-      timezone: row.timezone,
-    };
   }
 
   // 🌎 Public Methods
@@ -297,24 +198,15 @@ export class EventsService {
     options: EventsReadOptions,
   ): Promise<EventRecord[]> {
     const { grouping = [], index } = options;
-    const [rows, links] = await Promise.all([
-      this.calendarEventRepository.find({ where: this.restrict(range) }),
-      this.calendarEventTagRepository.find({
-        where: { calendarEvent: this.restrict(range) },
-      }),
-    ]);
-    const tagsOf = this.groupTagLinks(links);
-
     const test = this.filteringService.compile(filter, index);
-    const events = rows
-      .map((row) => this.toRecord(row, tagsOf.get(row.id) ?? [], index))
-      .filter((event) => test === null || test(event))
-      .toSorted(
-        (left, right) =>
-          left.start.getTime() - right.start.getTime() ||
-          this.naturalOrderService.compareText(left.name, right.name) ||
-          this.naturalOrderService.compareText(left.id, right.id),
-      );
+    const events = await this.eventRecordsService.read(range, test, index);
+
+    events.sort(
+      (left, right) =>
+        left.start.getTime() - right.start.getTime() ||
+        this.naturalOrderService.compareText(left.name, right.name) ||
+        this.naturalOrderService.compareText(left.id, right.id),
+    );
 
     this.groupingService.annotate(events, grouping, {
       dates: this.resolveDates(range, filter),
@@ -350,26 +242,7 @@ export class EventsService {
     limit: number,
     index: TagIndex,
   ): Promise<EventRecord[]> {
-    const rows = await this.calendarEventRepository
-      .createQueryBuilder("event")
-      .orderBy("event.start", "ASC")
-      .addOrderBy("event.name", "ASC")
-      .addOrderBy("event.id", "ASC")
-      .limit(limit)
-      .getMany();
-
-    if (rows.length === 0) {
-      return [];
-    }
-
-    const links = await this.calendarEventTagRepository.find({
-      where: { calendarEventId: In(rows.map((row) => row.id)) },
-    });
-    const tagsOf = this.groupTagLinks(links);
-
-    return rows.map((row) =>
-      this.toRecord(row, tagsOf.get(row.id) ?? [], index),
-    );
+    return this.eventRecordsService.readFirst(limit, index);
   }
 
   /**
