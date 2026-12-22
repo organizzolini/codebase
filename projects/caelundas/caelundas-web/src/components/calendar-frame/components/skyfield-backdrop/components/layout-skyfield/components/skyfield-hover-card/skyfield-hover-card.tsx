@@ -6,6 +6,7 @@ import { EventCard } from "../../../../../../../layouts/components/event-card/ev
 import { splitEventLabelSymbols } from "../../../../hooks/use-skyfield-camera/skyfield-symbols.utilities";
 import { formatSkyfieldHoverCard } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
+import { SkyfieldHoverAttributes } from "./components/skyfield-hover-attributes/skyfield-hover-attributes";
 import { useSkyfieldAspectEvent } from "./hooks/use-skyfield-aspect-event/use-skyfield-aspect-event";
 
 import type {
@@ -145,6 +146,7 @@ export function SkyfieldHoverCard(
             );
           })}
         </div>
+        <SkyfieldHoverAttributes attributes={card.attributes} />
         <span className="opacity-80">{card.lineOne}</span>
         <span className="opacity-70 empty:hidden">{card.lineTwo}</span>
         <span className="text-muted-foreground text-[11px] empty:hidden">

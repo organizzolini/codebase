@@ -13,6 +13,7 @@ import {
   getSkyfieldPlayback,
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
+  isEventActiveAt,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   setSkyfieldPlaybackSpeed,
@@ -63,6 +64,32 @@ describe("skyfield-playback.utilities", () => {
       drawnStars: new Set(),
       namedStars: [],
     });
+  });
+
+  it.each([
+    ["a span a minute past its end", 6, 12, 12 + 1 / 60, true],
+    ["a span an hour past its end", 6, 12, 13, false],
+    ["an instant twelve hours away", 0, 0, 12, true],
+    ["an instant thirteen hours away", 0, 0, 13, false],
+  ])("judges %s", (_case, startHour, endHour, activeHour, expected) => {
+    const toDate = (hour: number): Date => new Date(hour * 3_600_000);
+
+    expect(
+      isEventActiveAt(
+        {
+          color: null,
+          durationMinutes: 0,
+          end: toDate(endHour),
+          id: "event",
+          name: "Event",
+          note: "",
+          start: toDate(startHour),
+          tags: [],
+          timezone: "UTC",
+        },
+        toDate(activeHour).getTime(),
+      ),
+    ).toBe(expected);
   });
 
   it("advances smoothly across contiguous keyframes, interpolates live body details, and stalls cleanly at buffer gaps", () => {

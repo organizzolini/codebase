@@ -1,3 +1,7 @@
+import {
+  SKYFIELD_DIGNITY_STYLES,
+  SKYFIELD_SYNODIC_STYLES,
+} from "../../components/layout-skyfield/layout-skyfield.constants";
 import { SKYFIELD_BODY_EMOJIS } from "../use-skyfield-camera/use-skyfield-camera.constants";
 import {
   EMPTY_SKYFIELD_DETAILS,
@@ -14,6 +18,8 @@ import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
+  SkyfieldBodyEventDetail,
+  SkyfieldBodyOutline,
   SkyfieldCameraGesture,
   SkyfieldCameraPose,
   SkyfieldConstellationDetail,
@@ -188,6 +194,36 @@ export function publishSkyfieldEvents(
   }
 }
 
+/** Finds the dignity and the most momentary synodic stage among a body's active events. */
+export function resolveSkyfieldOutline(
+  events: readonly SkyfieldBodyEventDetail[],
+): SkyfieldBodyOutline {
+  const outline: SkyfieldBodyOutline = {};
+  const stages = new Set<string | undefined>();
+
+  for (const { kind, slug } of events) {
+    const style = SKYFIELD_DIGNITY_STYLES[slug];
+
+    if (kind === "synodic") {
+      // A synodic slug is its stage, then the distinct phase beneath it.
+      stages.add(slug.split("_")[0]);
+    } else if (kind === "motion") {
+      outline.hasMotion = true;
+    } else if (kind === "dignity" && style !== undefined) {
+      outline.dignity = { ...style, slug };
+    }
+  }
+
+  for (const style of SKYFIELD_SYNODIC_STYLES) {
+    if (stages.has(style.slug)) {
+      outline.stage = style;
+      break;
+    }
+  }
+
+  return outline;
+}
+
 /** Subscribes to live skyfield camera preview updates. */
 export function subscribeLiveSkyfieldCamera(
   listener: (pose: SkyfieldCameraPose, gesture?: SkyfieldCameraGesture) => void,
@@ -225,8 +261,22 @@ function formatBodyCard(
   const activeEvents =
     body.events ?? SKYFIELD_DETAILS_STORE.almanac.bodyEvents.get(body.slug);
   const tags = (activeEvents ?? []).map((entry) => entry.name);
+  const { dignity, stage } = resolveSkyfieldOutline(activeEvents ?? []);
 
   return {
+    attributes: [
+      ...(dignity === undefined
+        ? []
+        : [
+            {
+              color: dignity.color,
+              text: `${dignity.name}: ${dignity.reason} ${body.signName}`,
+            },
+          ]),
+      ...(stage === undefined
+        ? []
+        : [{ points: stage.points, text: `${stage.name}: ${stage.reason}` }]),
+    ],
     footer: "Click to focus",
     glyph: SKYFIELD_BODY_EMOJIS[body.slug] ?? body.glyph,
     glyphColor: body.color,
@@ -257,6 +307,7 @@ function formatConstellationCard(
   }));
 
   return {
+    attributes: [],
     footer: "Click to focus",
     left: position.left,
     lineOne: `${String(constellation.starCount)} stars · ${String(constellation.edgeCount)} edges${magnitudeSuffix}`,
@@ -289,6 +340,7 @@ function formatStarCard(
   ];
 
   return {
+    attributes: [],
     footer: "Click to focus",
     left: position.left,
     lineOne: `Magnitude ${star.magnitude.toFixed(2)} · B−V ${formatSigned(star.colorIndex, 2)}`,

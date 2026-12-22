@@ -175,7 +175,7 @@ drag or pick goes, a slider on each step its thumb reaches.
 `use-skyfield-target` parses, names, writes and clears it. A click on the sky or
 a pick in the Focus strip sets it, and the camera then follows it each frame
 without writing the link. The strip names the target alone (`Skyfield` when
-there is none), marks a hidden one (`isSkyfieldTargetHidden`, which the menu
+there is none), marks a hidden one (`findSkyfieldHiddenReason`, which the menu
 shares to disable its rows: a body the filter leaves out or the sky cannot
 draw, or a star or constellation figure the drawn sky lacks), lists the aspects
 and eclipses held now, and clears it with × or Escape (an open menu or dialog,
