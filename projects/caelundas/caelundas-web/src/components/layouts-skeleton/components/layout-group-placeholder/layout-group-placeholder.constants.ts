@@ -5,7 +5,7 @@ import type { LayoutGroupPlaceholderShape } from "./layout-group-placeholder.typ
 // 🔑 Public Constants
 
 /**
- * The classes that size each stand-in as the closed child it stands for.
+ * The classes sizing each stand-in as the closed child it replaces.
  */
 export const SHAPE_CLASS_NAMES: Record<LayoutGroupPlaceholderShape, string> = {
   card: "h-12 w-full rounded-md",
