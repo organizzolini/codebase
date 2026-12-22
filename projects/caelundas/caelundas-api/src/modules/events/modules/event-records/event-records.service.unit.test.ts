@@ -12,7 +12,11 @@ import { createTags } from "../../../../../testing/tags/tag-index";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 
-import { EVENT_BATCH_SIZE, MAXIMUM_EVENTS } from "./event-records.constants";
+import {
+  BATCH_TIMEOUT_MILLISECONDS,
+  EVENT_BATCH_SIZE,
+  MAXIMUM_EVENTS,
+} from "./event-records.constants";
 import { EventRecordsService } from "./event-records.service";
 
 import type { TagIndex } from "../../../tags/tags.types";
@@ -210,5 +214,37 @@ describe(EventRecordsService, () => {
 
     await expect(running).rejects.toThrow("connection lost");
     await expect(waiting).resolves.toHaveLength(1);
+  });
+
+  it("gives up on a batch the database never answers, so later reads run", async () => {
+    expect.hasAssertions();
+
+    const { builders, index, service } = await build([[], [row("waited")]]);
+
+    Object.assign(builders[0] ?? {}, {
+      getRawMany: async () => new Promise<EventRow[]>(() => {}),
+    });
+    vi.useFakeTimers();
+
+    try {
+      const outcomes = Promise.allSettled([
+        service.read({}, null, index),
+        service.read({}, null, index),
+      ]);
+
+      await vi.advanceTimersByTimeAsync(BATCH_TIMEOUT_MILLISECONDS);
+
+      await expect(outcomes).resolves.toMatchObject([
+        {
+          reason: {
+            message: "The database took too long to answer. Try again.",
+          },
+          status: "rejected",
+        },
+        { status: "fulfilled", value: [{ id: "waited" }] },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

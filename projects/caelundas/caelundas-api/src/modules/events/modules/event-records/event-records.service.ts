@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
@@ -8,7 +12,11 @@ import { NaturalOrderService } from "../../../tags/modules/natural-order/natural
 import { TagsService } from "../../../tags/tags.service";
 import { MILLISECONDS_PER_MINUTE } from "../../events.constants";
 
-import { EVENT_BATCH_SIZE, MAXIMUM_EVENTS } from "./event-records.constants";
+import {
+  BATCH_TIMEOUT_MILLISECONDS,
+  EVENT_BATCH_SIZE,
+  MAXIMUM_EVENTS,
+} from "./event-records.constants";
 
 import type { EventPredicate } from "../../../filtering/filtering.types";
 import type { TagIndex } from "../../../tags/tags.types";
@@ -96,6 +104,30 @@ export class EventRecordsService {
   }
 
   /**
+   * The rows, or a failure once the database takes too long to answer.
+   */
+  private async limitWait(rows: Promise<EventRow[]>): Promise<EventRow[]> {
+    let timer: NodeJS.Timeout | undefined;
+
+    try {
+      return await Promise.race([
+        rows,
+        new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => {
+            reject(
+              new ServiceUnavailableException(
+                "The database took too long to answer. Try again.",
+              ),
+            );
+          }, BATCH_TIMEOUT_MILLISECONDS);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
    * The next batch of rows touching the days, after the last row of the one before.
    */
   private async readBatch(
@@ -121,7 +153,7 @@ export class EventRecordsService {
       });
     }
 
-    return query.getRawMany<EventRow>();
+    return this.limitWait(query.getRawMany<EventRow>());
   }
 
   /**

@@ -108,6 +108,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quadruple**: A set of four bodies, the size tested for grand crosses and kites; `quadruple` is also a token requesting both. See `collectQuadruples` in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **quarter**: One of the four Wheel of the Year divisions at the equinoxes and solstices, 90 degrees apart, each opening a season. The `quarter` kind in `WHEEL_OF_THE_YEAR_DIVISIONS` in `skyfield-almanac.constants.ts`.
 - **ra**: Right ascension property returned by `astronomy-engine`'s `EquatorFromVector` in `SkyfieldService.computeBodies`.
+- **race**: `Promise.race`, which settles with whichever promise finishes first; `EventRecordsService` races each batch against a time limit.
 - **radius**: Distance in pixels from the pole, as in the inner and outer radius of the rings stars are drawn on.
 - **reddest**: Test name for the stars at the red end of the color ramp.
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.

@@ -52,7 +52,7 @@ async function findFreePort(): Promise<number> {
   return port;
 }
 
-/** Fills 2026 with events and their tags, in SQL because there are so many. */
+/** Fills 2026 with events, three at each start so batches split some, and their tags, in SQL because there are so many. */
 async function seedYear(application: EventsApplication): Promise<Tag[]> {
   const { database } = application;
   const tags = tagRepository(database.dataSource);
@@ -82,7 +82,7 @@ async function seedYear(application: EventsApplication): Promise<Tag[]> {
     `insert into calendar_events (name, note, start, "end", latitude, longitude, timezone)
     select 'Event ' || step, 'Event ' || step || ' description', instant, instant + interval '90 minutes', 40.7128, -74.006, 'America/New_York'
     from generate_series(0, $1::int - 1) step,
-    lateral (select timestamptz '2026-01-01T12:00:00Z' + step * (interval '364 days' / $1::int) as instant) at`,
+    lateral (select timestamptz '2026-01-01T12:00:00Z' + step / 3 * 3 * (interval '364 days' / $1::int) as instant) at`,
     [YEAR_OF_EVENTS],
   );
   await events.query(
@@ -97,7 +97,7 @@ async function seedYear(application: EventsApplication): Promise<Tag[]> {
 }
 
 describe("event-records memory", () => {
-  let application: EventsApplication;
+  let application: EventsApplication | undefined;
   let endpoint: string;
   let leaves: Tag[];
   let server: ChildProcess | undefined;
@@ -165,7 +165,7 @@ describe("event-records memory", () => {
 
   afterAll(async () => {
     server?.kill("SIGKILL");
-    await application.stop();
+    await application?.stop();
   });
 
   it("answers a year of events filtered by tag within the pod's heap", async () => {
@@ -199,6 +199,23 @@ describe("event-records memory", () => {
           eventPage: { totalCount: YEAR_OF_EVENTS },
           groupPage: null,
         },
+      },
+    });
+  }, 60_000);
+
+  it("reads the hour an event ends in its own timezone", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      query({
+        filtering: [
+          { ...YEAR_RULE, values: ["2026-01-01", "2026-01-01"] },
+          { operator: "IS_ANY_OF", values: ["end_hour_08"] },
+        ],
+      }),
+    ).resolves.toStrictEqual({
+      data: {
+        calendarEvents: { eventPage: { totalCount: 6 }, groupPage: null },
       },
     });
   }, 60_000);
