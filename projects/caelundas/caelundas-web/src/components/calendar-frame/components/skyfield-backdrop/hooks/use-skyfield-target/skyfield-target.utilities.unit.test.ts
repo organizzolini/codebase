@@ -67,6 +67,8 @@ describe("skyfield-target.utilities", () => {
 
   describe(nameSkyfieldTarget, () => {
     it.each([
+      ["aspect:3_body:jupiter:mars:venus", "3-Body Stellium"],
+      ["aspect:12_body:jupiter:mars:venus", "12-Body Stellium"],
       ["body:mars", "Mars"],
       ["sign:leo", "Leo"],
       ["constellation:ursa_major", "Ursa Major"],
