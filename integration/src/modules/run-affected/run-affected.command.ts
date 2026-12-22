@@ -7,10 +7,9 @@ import { templateFilesHeading } from "./run-affected.constants";
 import { RunAffectedService } from "./run-affected.service";
 
 /**
- * CLI command that runs `nx affected` for one target, and when
- * `INCLUDE_TEMPLATES` is "true" and a template changed, once more over the
- * conformetry config. Exits with the first failing run's code, or 1 when an
- * input is missing.
+ * CLI command that runs `nx affected` for one target, and once more over the
+ * conformetry config when asked and a template changed. Prints what sharing
+ * cache hits did. Exits with the first failing run's code, or 1.
  */
 @Command({
   description:
@@ -51,9 +50,6 @@ export class RunAffectedCommand extends CommandRunner {
 
   /** Plans the affected runs, reports what a template added, and makes them. */
   public async run(): Promise<void> {
-    // Nothing here is asynchronous; the base class signature is.
-    await Promise.resolve();
-
     const outcome = this.runAffectedService.plan();
 
     if (outcome.kind === "failure") {
@@ -65,6 +61,12 @@ export class RunAffectedCommand extends CommandRunner {
 
     this.report(templateFilesHeading(outcome.target), outcome.templateFiles);
 
-    process.exitCode = this.runAffectedService.execute(outcome);
+    const { exitCode, lines } = await this.runAffectedService.execute(outcome);
+
+    for (const line of lines) {
+      console.info(line);
+    }
+
+    process.exitCode = exitCode;
   }
 }

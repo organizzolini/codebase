@@ -29,3 +29,10 @@ export interface RunAffectedPlan {
   /** The changed templates that added a run over the conformetry config. */
   templateFiles: readonly string[];
 }
+
+/** How the runs ended, and what sharing their cache hits reported. */
+export interface RunAffectedResult {
+  /** The first failing run's exit code, or 0. */
+  exitCode: number;
+  lines: readonly string[];
+}

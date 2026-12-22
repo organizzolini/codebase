@@ -3,9 +3,12 @@ import { ConfigService } from "@nestjs/config";
 
 import { ExecutionService } from "@codebase/processes";
 
+import { ShareCacheHitsService } from "./modules/share-cache-hits/share-cache-hits.service";
 import {
   INCLUDE_TEMPLATES_VALUE,
   REVISIONS_UNSET_MESSAGE,
+  SHARING_EVENT_NAME,
+  SHARING_FAILED_MESSAGE,
   TARGET_UNSET_MESSAGE,
   TEMPLATE_PATTERN,
   TEMPLATE_SELECTOR,
@@ -17,15 +20,15 @@ import type {
   RunAffectedInputs,
   RunAffectedOutcome,
   RunAffectedPlan,
+  RunAffectedResult,
 } from "./run-affected.types";
 
 /**
  * Runs one Nx target on the projects a CI change affects.
  *
- * `.nxignore` hides some conformetry templates from Nx, so a template edit
- * alone selects none of the projects generated from it. With
- * `INCLUDE_TEMPLATES`, a changed template adds a second run over the
- * conformetry config.
+ * With `INCLUDE_TEMPLATES`, a changed template, which `.nxignore` hides from
+ * Nx, adds a run over the conformetry config. A merge group then shares the
+ * cache entries the runs read.
  */
 @Injectable()
 export class RunAffectedService {
@@ -34,6 +37,7 @@ export class RunAffectedService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
+    private readonly shareCacheHits: ShareCacheHitsService,
   ) {}
 
   // 🔐 Private Fields
@@ -96,6 +100,21 @@ export class RunAffectedService {
     return { base, extra, head, kind: "inputs", target };
   }
 
+  /** Runs each planned `nx affected` in turn, stopping at the first failure. */
+  private runAll(plan: RunAffectedPlan): number {
+    for (const run of plan.runs) {
+      const { status } = this.execution.execute(["pnpm", ...run], {
+        output: "inherit",
+      });
+
+      if (status !== 0) {
+        return status;
+      }
+    }
+
+    return 0;
+  }
+
   /** Builds the `nx affected` arguments for one way of selecting projects. */
   private runOf(
     selection: readonly string[],
@@ -109,6 +128,30 @@ export class RunAffectedService {
       `--target=${inputs.target}`,
       ...inputs.extra,
     ];
+  }
+
+  /** Shares the entries read since a time. A failure never ends the job. */
+  private async share(since: number): Promise<readonly string[]> {
+    try {
+      const report = await this.shareCacheHits.share(since);
+
+      return report.lines;
+    } catch {
+      return [SHARING_FAILED_MESSAGE];
+    }
+  }
+
+  /** Whether this is a merge group with a shared cache to upload to. */
+  private sharesCacheHits(): boolean {
+    const event = this.configService.get("GITHUB_EVENT_NAME", { infer: true });
+    const server = this.configService.get(
+      "NX_SELF_HOSTED_REMOTE_CACHE_SERVER",
+      {
+        infer: true,
+      },
+    );
+
+    return event === SHARING_EVENT_NAME && Boolean(server);
   }
 
   /** Picks out the changed templates, when the target asks for them. */
@@ -133,21 +176,15 @@ export class RunAffectedService {
   // 🌎 Public Methods
 
   /**
-   * Runs each planned `nx affected` in turn, stopping at the first failure.
-   * @returns The first failing run's exit code, or 0.
+   * Makes the planned runs, then shares their cache hits in a merge group.
+   * @returns The exit code, and the lines sharing reported.
    */
-  public execute(plan: RunAffectedPlan): number {
-    for (const run of plan.runs) {
-      const { status } = this.execution.execute(["pnpm", ...run], {
-        output: "inherit",
-      });
+  public async execute(plan: RunAffectedPlan): Promise<RunAffectedResult> {
+    const since = this.sharesCacheHits() ? Date.now() : undefined;
+    const exitCode = this.runAll(plan);
+    const lines = since === undefined ? [] : await this.share(since);
 
-      if (status !== 0) {
-        return status;
-      }
-    }
-
-    return 0;
+    return { exitCode, lines };
   }
 
   /**

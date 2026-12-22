@@ -81,6 +81,11 @@ inputs, so a dictionary edit reaches only `spell-check`. What it still adds is
 the conformetry config when a template changed, because `.nxignore` hides
 templates from Nx.
 
+In a merge group, `run-affected` then uploads each cache entry the runs read to
+the shared cache, because Nx never uploads a hit and a merge group saves no
+Actions cache. A failed upload only warns. A bucket error shows only in the
+shared cache server's log, since the server still accepts the entry.
+
 Child processes run through `@codebase/processes`: `execute` captures the output,
 `output: "inherit"` streams it, `output: { file }` writes it to a file, and
 `ExecutionService.stderrOf` keeps the reason a command never ran in the message
