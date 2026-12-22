@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.11.0](https://github.com/organizzolini/codebase/compare/v7.10.0...v7.11.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas:** ✨ add IAU constellation region boundaries to the skyfield ([#3425](https://github.com/organizzolini/codebase/issues/3425)) ([e6d7ace](https://github.com/organizzolini/codebase/commit/e6d7acea1b678eac1ddb54690e512abce74c5d8b)), closes [#3386](https://github.com/organizzolini/codebase/issues/3386) [#3385](https://github.com/organizzolini/codebase/issues/3385) [#3387](https://github.com/organizzolini/codebase/issues/3387) [#3391](https://github.com/organizzolini/codebase/issues/3391) [#3389](https://github.com/organizzolini/codebase/issues/3389) [#3388](https://github.com/organizzolini/codebase/issues/3388) [#3390](https://github.com/organizzolini/codebase/issues/3390)
+
 ## [7.10.0](https://github.com/organizzolini/codebase/compare/v7.9.0...v7.10.0) (2026-12-22)
 
 ### ✨ Features
