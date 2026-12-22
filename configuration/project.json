@@ -55,6 +55,7 @@
       "!{workspaceRoot}/.agents/skills/table-state/**",
       "!{workspaceRoot}/.agents/skills/test-driven-development/**",
       "!{workspaceRoot}/.agents/skills/using-git-worktrees/**",
+      "!{workspaceRoot}/.agents/skills/using-superpowers/**",
       "!{workspaceRoot}/.agents/skills/verification-before-completion/**",
       "!{workspaceRoot}/.agents/skills/wayfinder/**",
       "!{workspaceRoot}/.agents/skills/write-connector/**",

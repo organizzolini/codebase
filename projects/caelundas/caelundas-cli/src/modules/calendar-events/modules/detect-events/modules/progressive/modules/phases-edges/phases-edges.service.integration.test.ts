@@ -84,9 +84,9 @@ describe(PhasesEdgesService, { timeout: SEARCH_TIMEOUT_MILLISECONDS }, () => {
 
     expect(edges.map(([name]) => name).toSorted()).toStrictEqual([
       "Morning Rise",
-      "Opposition",
+      "Solar Opposition",
     ]);
-    expect(edges).toContainEqual(["Opposition", "2025-01-16"]);
+    expect(edges).toContainEqual(["Solar Opposition", "2025-01-16"]);
   });
 
   it("finds Mars's opposition before, and its set after, a window past opposition", () => {
@@ -98,9 +98,9 @@ describe(PhasesEdgesService, { timeout: SEARCH_TIMEOUT_MILLISECONDS }, () => {
 
     expect(edges.map(([name]) => name).toSorted()).toStrictEqual([
       "Evening Set",
-      "Opposition",
+      "Solar Opposition",
     ]);
-    expect(edges).toContainEqual(["Opposition", "2025-01-16"]);
+    expect(edges).toContainEqual(["Solar Opposition", "2025-01-16"]);
   });
 
   it("finds the set before and the rise after a window with the planet lost in the Sun's glare", () => {

@@ -25,6 +25,9 @@ export const OPENROUTER_EMBEDDING_VERSION = "openrouter-v1";
 /** Recorded for audit beside each generated text or structure. */
 export const OPENROUTER_GENERATION_VERSION = "openrouter-v1";
 
+/** Reasoning tokens per structured call; unlimited reasoning times out. */
+export const STRUCTURED_REASONING_TOKENS = 1024;
+
 /** What the model reads from the environment. */
 export const modelEnvironmentSchema = z.object({
   OPENROUTER_EMBEDDING_MODEL: z.string().min(1),

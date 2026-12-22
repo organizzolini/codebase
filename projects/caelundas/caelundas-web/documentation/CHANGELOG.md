@@ -1,3 +1,27 @@
+## 0.0.61 (2026-12-21)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add synodic conjunctions and align planetary synodic phase names ([#3434](https://github.com/organizzolini/codebase/pull/3434), [#3395](https://github.com/organizzolini/codebase/issues/3395))
+
+## 0.0.60 (2026-12-21)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ name the Aspects body rule for what it keeps and say why it is negative ([#3415](https://github.com/organizzolini/codebase/pull/3415), [#3414](https://github.com/organizzolini/codebase/issues/3414))
+
+## 0.0.59 (2026-12-21)
+
+### 🚀 Features
+
+- **caelundas:** ✨ exclude the Moon, asteroids and points from the Aspects view ([#3413](https://github.com/organizzolini/codebase/pull/3413), [#3358](https://github.com/organizzolini/codebase/issues/3358))
+
+## 0.0.58 (2026-12-21)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 avoid loading all events in memory when counting tag facets ([#3411](https://github.com/organizzolini/codebase/pull/3411), [#3410](https://github.com/organizzolini/codebase/issues/3410))
+
 ## 0.0.57 (2026-12-21)
 
 ### 🚀 Features

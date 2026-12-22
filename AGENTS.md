@@ -3,252 +3,143 @@
 ## Essential Commands
 
 ```bash
-# Run tasks via Nx (always prefer this)
+# Run tasks via Nx (always prefer this), queued behind the shared semaphore
+# (skip `sem` where it is missing, or in CI)
 nx run <project>:<target>:<configuration>
-nx run-many --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --all
-nx affected --target=vitest --base=main
-
-# Whole-workspace runs queue behind a shared semaphore (skip where `sem` is missing, or in CI)
 sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run-many --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --all
 sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=vitest --base=main
 
 # Install dependencies
 pnpm add --filter <project> <package>
 pnpm add -w <package>  # Workspace root
-
-# Tools that run directly (not via Nx)
-docker build --platform linux/amd64 -t myapp .
-kubectl get pods
-helm upgrade --install myrelease ./chart
 ```
 
 ## Agent Workflow
 
-Use the [obra/superpowers](https://github.com/obra/superpowers) skills to plan,
-implement, and review non-trivial features, refactors, and bugfixes with strict
-verification gates. Use [ponytail](.agents/skills/ponytail/SKILL.md) to keep
-changes simple, understandable, and maintainable, and this repository's own
-skills throughout to stay consistent and validate each implementation. Use
-[grill-me](.agents/skills/grill-me/SKILL.md) and
-[wayfinder](.agents/skills/wayfinder/SKILL.md) only on demand, for planning
-large projects.
+Use the [obra/superpowers](https://github.com/obra/superpowers) skills, found
+through [using-superpowers](.agents/skills/using-superpowers/SKILL.md), for
+non-trivial features, refactors, and bugfixes,
+[ponytail](.agents/skills/ponytail/SKILL.md) to keep every change the smallest
+that fully solves the task, and this repository's own skills for its mechanics:
+branches, commits, issues, pull requests, and Nx targets. Choose the skills a
+task needs; the shape below is the usual one, not a script.
 
-**Planning is human-gated; implementation is continuous.** During planning,
-never chain skills automatically — stop after each step and wait for explicit
-invocation. During implementation, subagents execute autonomously and may create
-sub-issues without asking.
+### The Best Solution, Never a Patch
 
-**Match the model tier to the role.** Run planning (steps 1–4) on an
-Opus/Sol/Carbon-level model, orchestrate implementation (steps 5–8) on a
-Sonnet/Terra/Neon-level model, and run tasks and subagents on a
-Haiku/Luna/Hydrogen-level model, escalating a subagent to Sonnet/Terra only when
-really necessary (complex multi-file integration, non-trivial architectural
-judgment, or fix-loop escalation). Tier names are shorthand, not exact
-equivalences: check your current model picker. Never spawn a subagent on the
-highest-reasoning tier or higher, and always pass the subagent model explicitly
-so it does not inherit a larger session model.
+This codebase is not time-constrained. Always build the best solution to the
+real problem, even when it means a much larger change: a refactor, a rename
+across projects, or a redesign. Ponytail's smallest change is the smallest one
+that fully solves the right problem, never the quickest patch over a symptom.
 
-1. **Plan**: Run [brainstorming](.agents/skills/brainstorming/SKILL.md), and
-   [grill-me](.agents/skills/grill-me/SKILL.md) when the plan needs a harder
-   interview. Explore the code through OpenWiki and the source itself (see
-   [OpenWiki](#openwiki)). When the design is approved, summarize it and
-   **stop** instead of writing the spec file brainstorming would write next.
-2. **Spec**: Only on manual request, publish the approved design as the spec
-   issue (a Feature or Bug, with `--type`) in place of brainstorming's
-   `docs/superpowers/specs/` file. Scope it to land as **one pull request**, and
-   name any [mechanical reason](#one-pull-request-by-default) for a split. Set
-   its Priority with [manage-project](.agents/skills/manage-project/SKILL.md)
-   (never change one already set), link it, and **stop**.
-3. **Ticket**: Only on manual request, run
-   [writing-plans](.agents/skills/writing-plans/SKILL.md) against the spec issue
-   and publish its plan as tickets, as
+- **A patch is only for something broken in production.** Ship that hotfix,
+  then file the issue for the proper fix with
+  [link-issue](.agents/skills/link-issue/SKILL.md) and plan it.
+- **When the best solution outgrows the task**, say so and plan it: propose the
+  larger change, or file it as an issue (a spec when it needs design), rather
+  than landing a workaround.
+- **A `shortcut:` comment is a deferral, not a solution**: each one gets a
+  follow-up issue for the proper fix.
+
+### Planning Is Human-Gated
+
+Each planning step runs only when the user asks for it, then **stops** and
+waits for the next request:
+
+1. **Plan**: Run [brainstorming](.agents/skills/brainstorming/SKILL.md), with
+   [grill-me](.agents/skills/grill-me/SKILL.md) or
+   [wayfinder](.agents/skills/wayfinder/SKILL.md) only on request. When the
+   design is approved, summarize it instead of writing brainstorming's spec
+   file.
+2. **Spec**: Publish the approved design as the spec issue (a Feature or Bug),
+   sized per [Pull Request Size](#pull-request-size), with a Priority
+   from [manage-project](.agents/skills/manage-project/SKILL.md).
+3. **Tickets**: Run [writing-plans](.agents/skills/writing-plans/SKILL.md)
+   against the spec and publish its plan as
    [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md)
-   describes: by default **one parent issue** (the pull request) with one
-   `--type Task` sub-issue per planned commit. Add a second parent only for a
-   reason in [One Pull Request by Default](#one-pull-request-by-default), and
-   say which. Confirm, publish, and **stop**; reach for
-   [wayfinder](.agents/skills/wayfinder/SKILL.md) if the work exceeds one
-   session.
-4. **Handoff**: Only on manual request for multi-session work, post the
-   `# Handoff` comment on the spec issue (see [Handoffs](#handoffs)) and **stop**.
-5. **Implement**: Every pull request closes an issue, so use
-   [link-issue](.agents/skills/link-issue/SKILL.md) first, then set the
-   ticket's board Status to In Progress and its Effort with
-   [manage-project](.agents/skills/manage-project/SKILL.md) before testing.
-   - **Never wait on a merge**: When more work remains, do not stop after
-     opening a pull request to wait for it to merge. Start the next work on a
-     new branch stacked on the previous one
-     ([gh-stack](.agents/skills/gh-stack/SKILL.md)), and keep going.
-   - **One branch, many tasks**: Build the whole pull request on one branch.
-     With more than a couple of commits, dispatch each commit sub-issue to a
-     fresh subagent
-     ([subagent-driven-development](.agents/skills/subagent-driven-development/SKILL.md))
-     one after another, and keep this session to orchestrating and reviewing.
-     Only a spec split into several parent issues gets a subagent, worktree,
-     and pull request per parent: see
-     [When a spec does split](#when-a-spec-does-split).
-   - **Smallest change**: Run [ponytail](.agents/skills/ponytail/SKILL.md) (full
-     level) before writing code. [Simplicity](#simplicity) says what outranks it.
-   - **TDD loop**: Use
-     [test-driven-development](.agents/skills/test-driven-development/SKILL.md)
-     (strict red-green, through public interfaces; refactoring belongs to
-     step 6). Test via `nx run <project>:vitest:<kind>` (see
-     [Testing & Coverage](#testing--coverage)).
-   - **Debugging**: Use
-     [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md)
-     (root-cause gate).
-6. **Review**: Review the change yourself, semantically; nobody else is asked
-   to review it. Judge whether the structure and names make sense, and whether
-   every addition is needed, with
-   [ponytail-review](.agents/skills/ponytail-review/SKILL.md) for the change as
-   a whole and each IC-Suite toolchain's `*-review` skill for what it did to
-   that toolchain's outputs. Skip a view the change did not touch:
-   - **Call stacks**
-     ([callidescope-review](.agents/skills/callidescope-review/SKILL.md)):
-     Read each changed stack in order. Names that stop making sense read
-     together call for a rename, or a refactor.
-   - **Measurements**
-     ([codometer-review](.agents/skills/codometer-review/SKILL.md)): Many
-     additions need a reason, especially by kind (interfaces, classes,
-     generics, tests). Question each one.
-   - **Terms**
-     ([coinagerie-review](.agents/skills/coinagerie-review/SKILL.md)): Many
-     new words mean a new vocabulary. Define each well, or use the existing
-     term instead.
-   - **Dependencies**
-     ([codependix-review](.agents/skills/codependix-review/SKILL.md)): Edges
-     between files, modules, or packages must make semantic and logical
-     sense. Rename or refactor those that do not.
-   - **Generated code**
-     ([conformetry-review](.agents/skills/conformetry-review/SKILL.md)):
-     Templates are rarely edited, and an edit refactors every instance.
+   describes: one parent issue per pull request, one `--type Task` sub-issue
+   per commit. Confirm before publishing.
+4. **Handoff**: For multi-session work, post the `# Handoff` comment on the
+   spec issue with [write-handoff](.agents/skills/write-handoff/SKILL.md).
 
-   A finding in two views outranks one in a single view. Never raise a
-   limit, exclude a word, ignore an instance, or relax a rule to pass: fix
-   the code, or raise what cannot be fixed to the user. Step 7 then
-   re-validates whatever the review changed.
+### Implementation Is Continuous
 
-7. **Validate**: Run [validate-code](.agents/skills/validate-code/SKILL.md)
-   gated by
-   [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md).
-   Every deterministic Nx target must pass, and a change made in step 6 means
-   running them again.
-   - **Debt**: Run [ponytail-debt](.agents/skills/ponytail-debt/SKILL.md) and
-     list each `shortcut:` comment the branch adds in the pull request's
-     📝 Details, so no deferral lands without review.
-8. **Integrate**: Use
-   [finishing-a-development-branch](.agents/skills/finishing-a-development-branch/SKILL.md)
-   for the merge/PR decision, executing via
-   [submit-changes](.agents/skills/submit-changes/SKILL.md),
-   [commit-code](.agents/skills/commit-code/SKILL.md), and
-   [create-pull-request](.agents/skills/create-pull-request/SKILL.md). Read its
-   test step as `nx affected --target=vitest --base=main`. The pull request
-   closes its own parent ticket and leaves the Spec issue open, because the
-   lessons pull request in step 10 closes it.
-   Feedback the maintainer leaves on the open pull request belongs to this outer
-   loop: apply it with
-   [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), then
-   run steps 7 and 8 again.
-9. **Ship**: When the user asks to ship, merge, or land a reviewed pull request,
-   or the task already said to, run
-   [ship-changes](.agents/skills/ship-changes/SKILL.md): it carries the pull
-   request through CI, conflicts, the merge queue, and release, and is done only
-   once the change is observed working on `main`. Without that request, an open
-   pull request ends its own work, and merging is the user's call: carry on
-   with any remaining work stacked on top of it rather than waiting.
-10. **Learn**: Only once the feature has shipped, run
-    [learn-lessons](.agents/skills/learn-lessons/SKILL.md) over the session and
-    the merged branch. Most lessons come from planning and implementation (user
-    corrections, review findings, patterns worth repeating); a shipping failure
-    (CI, conflicts, the queue, release) can add more. It writes each lesson into
-    the skill or `AGENTS.md` that owns it, checked for duplicates first. Open
-    the lessons as their own follow-up `docs` pull request, so they are
-    reviewed independently of the feature, and have it close the Spec issue.
-    Where no separate Spec issue exists, it references the feature's closed
-    issue instead.
+Once implementation starts, run through to an open pull request without
+stopping to ask, and keep going on a stacked branch
+([gh-stack](.agents/skills/gh-stack/SKILL.md)) rather than waiting on a merge.
 
-Steps 5 through 9 run once per pull request. For the usual one-pull-request
-spec this session runs them for the whole spec; for a split spec each dispatched
-parent subagent runs them for its own pull request, and a pull request opened
-sends you back to step 5 for the next one. Step 10 runs once, after the whole
-spec has shipped. See
-[One Pull Request by Default](#one-pull-request-by-default).
+- Every pull request closes an issue: start with
+  [link-issue](.agents/skills/link-issue/SKILL.md).
+- Build a pull request of more than a couple of commits with
+  [subagent-driven-development](.agents/skills/subagent-driven-development/SKILL.md):
+  a fresh subagent per commit sub-issue, one after another on one branch, while
+  this session orchestrates and reviews.
+- Pass a model explicitly to every subagent, and never the highest-reasoning
+  tier; subagent-driven-development says how to pick one.
+- Test with [test-driven-development](.agents/skills/test-driven-development/SKILL.md)
+  and debug with [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md).
 
-The codebase-native skills still own this repository's mechanics — branch
-names, commits, pull requests, Nx targets, and validation. Prefer them over any
-general-purpose equivalent, and see the [Skills](#skills) list for the full set.
+### Review Every Pull Request
 
-### One Pull Request by Default
+**Required, and the step agents most often skip.** Run
+[review-changes](.agents/skills/review-changes/SKILL.md) before a pull request is
+ready to merge: before opening it, or as the next step once it is open when
+opening first saves progress. It runs
+[ponytail-review](.agents/skills/ponytail-review/SKILL.md) and all five IC-Suite
+`*-review` skills on every change, code or not
+([callidescope-review](.agents/skills/callidescope-review/SKILL.md),
+[codometer-review](.agents/skills/codometer-review/SKILL.md),
+[coinagerie-review](.agents/skills/coinagerie-review/SKILL.md),
+[codependix-review](.agents/skills/codependix-review/SKILL.md), and
+[conformetry-review](.agents/skills/conformetry-review/SKILL.md)). Passing the
+IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
 
-**A spec lands as one pull request unless something mechanical forces a
-split.** The repository has a single maintainer, and one pull request is one
-review, one manual test of the change as a whole, and one place to iterate on
-it; several smaller ones multiply all three and hide how the parts fit
-together. Prefer fewer, larger pull requests, and do not split for any of these:
+Validate with it every time, unprompted:
+[validate-code](.agents/skills/validate-code/SKILL.md), gated by
+[verification-before-completion](.agents/skills/verification-before-completion/SKILL.md),
+and again after any review fix. CI runs the same checks, so a pull request that
+skips it does not pass.
 
-- **Size** — a long branch is fine. Keep it readable through commits, one per
-  sub-issue, each scoped to one project or module.
-- **Several projects or scopes** — list up to three in the title
-  (`feat(lexico,lexico-db): …`), the ones that carry most of the work. The
-  Comply check rejects a title naming more than three; the release-significance
-  check needs only one scope the commits use, never every scope.
-- **Mixed significance** — title it at the most significant commit (`feat`
-  outranks `fix`); see
-  [Release Significance](.github/CONTRIBUTING.md#release-significance). The
-  squash then bumps every package it touches by that type, which is accepted.
+### Submitting
 
-Split only when one of these holds, and name it in the spec and in each parent
-issue:
+Validate before opening or updating a pull request, then submit with
+[submit-changes](.agents/skills/submit-changes/SKILL.md). Apply maintainer
+feedback with
+[receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), and
+validate again before pushing the fixes.
 
-- **Deployment order** — one part must be live on `main` before the next can
-  merge: a Terraform change Continuous Deployment applies first, a database
-  migration the following code relies on (expand before contract), or a package
-  version that must be on a registry before something installs it from there.
-- **The user asked for separate pull requests.**
+### Shipping
 
-#### When a spec does split
+Ship only when the user asks to merge or land it, with
+[ship-changes](.agents/skills/ship-changes/SKILL.md).
 
-**A split spec is done when every parent issue under it is merged or open as a
-pull request — never when the first one is.** One parent issue is one pull
-request, and the whole set is the assignment. Write the dependency order down
-before the first test; that order, rather than the issue numbering, decides the
-shape of the run:
+### Followups
 
-- **Independent parents run in parallel** — each in its own worktree cut from
-  `main` via [using-git-worktrees](.agents/skills/using-git-worktrees/SKILL.md),
-  dispatched with
-  [dispatching-parallel-agents](.agents/skills/dispatching-parallel-agents/SKILL.md).
-- **Dependent parents stack** — each branched off the one it needs and submitted
-  with [gh-stack](.agents/skills/gh-stack/SKILL.md), so every pull request still
-  reviews as its own diff. Typecheck the upper layers after rebasing a lower
-  one: a replay can be conflict-free and still leave them broken. Dispatch the
-  next link once the one beneath it has an open pull request, not once it
-  merges. A deployment-order split usually cannot stack: the lower pull request
-  must merge and deploy first, so say so and leave the upper one for later.
+- **Learn** once the work has shipped:
+  [learn-lessons](.agents/skills/learn-lessons/SKILL.md), opened as its own
+  `docs` pull request. It closes the spec issue when nothing else remains under
+  it, and otherwise its own `docs` issue.
+- **File what was flagged along the way** with
+  [link-issue](.agents/skills/link-issue/SKILL.md): each `shortcut:` comment, each
+  best solution that outgrew the task, and each review finding left out of
+  scope gets its own issue, linked from the pull request.
 
-Each dispatched parent subagent is self-contained — its own worktree, branch,
-implementation, tests, validation, and pull request — on a Haiku/Luna-level
-model (or a Sonnet/Terra-level model only when really necessary). This
-orchestrating session reads only the report each returns, which keeps it able to
-re-plan, answer a subagent's question, or reorder the stack.
+### Pull Request Size
 
-**An open pull request is a finished parent**, so do not idle on a review before
-starting the next, and **a blocked parent does not end the run**: build every
-one that is not blocked, then say plainly which were left and why. Close by
-reporting the set — one row per parent issue with its branch, its pull request,
-and its status.
+Split a change where it makes sense, never into its most atomic bits. A pull
+request should review, test, and ship as a coherent whole, and a long branch is
+fine when its commits read clearly: one per sub-issue, each scoped to one
+project or module. Split off a part when it stands on its own, when it reviews
+more clearly apart, or when it must be live on `main` before the rest (a
+Terraform change, an expand-before-contract migration, or a registry package).
 
-### Handoffs
-
-A handoff is the only record that step 1's approval gate was passed, so the next
-agent reads it as its brief. Post it as a comment on the spec issue, never in a
-temporary directory, and follow the five repository rules in
-[`documentation/agents/handoffs.md`](documentation/agents/handoffs.md) when
-writing it: prescribe the workflow skills in call order, answer the plan-file and
-test-seam questions, state that the session owns every pull request, and assign a
-model and thinking level per role (Opus/Sol-level for planning,
-Sonnet/Terra-level to orchestrate implementation, and Haiku/Luna-level — or
-Sonnet/Terra-level only when really necessary — for implementation subagents).
+- **Dependent pull requests stack** with [gh-stack](.agents/skills/gh-stack/SKILL.md);
+  independent ones run in parallel worktrees
+  ([dispatching-parallel-agents](.agents/skills/dispatching-parallel-agents/SKILL.md)).
+- **Work spanning several pull requests is done when every one is open or
+  merged**, not when the first is.
+- **A title names at most three scopes** (`feat(lexico,lexico-db): …`), the ones
+  carrying most of the work, at the type of its most significant commit; see
+  [Release Significance](.github/CONTRIBUTING.md#release-significance).
 
 ## Projects
 
@@ -275,42 +166,17 @@ invented scope fails validation.
 
 ## Work Scope
 
-- When coding or refactoring, focus on one project at a time, or for sufficiently large requests only one module/folder at a time.
-- If a request spans multiple projects or scopes, complete the first project end-to-end before starting the next one — as commits on the same branch, not as separate pull requests (see [One Pull Request by Default](#one-pull-request-by-default)).
-- If the work is truly independent across projects, split it into separate subagents (using a Haiku/Luna-level model, or a Sonnet/Terra-level model only when really necessary) or separate passes so each agent stays project-scoped.
-- Avoid mixing unrelated project changes in one context unless the task is explicitly orchestrating them.
-- Keep each commit to one project or module even when its pull request spans several, so the title can name at most three scopes and carry the type of the most significant one — see [Release Significance](.github/CONTRIBUTING.md#release-significance).
+- Focus on one project at a time, or for a large request one module or folder at a time.
+- A request that spans projects finishes the first project end-to-end before starting the next — as commits on the same branch, not separate pull requests.
+- Keep each commit to one project or module, so the pull request title can name at most three scopes.
 
 ## Code Quality & Conventions
 
-**Every coding agent MUST run the [validate-code skill](.agents/skills/validate-code/SKILL.md) before declaring any implementation task complete.** This is non-negotiable.
+**Every coding agent MUST run the [validate-code skill](.agents/skills/validate-code/SKILL.md) before declaring any implementation task complete, and must not commit until it passes.** It names the write-then-check commands and the coverage, type-coverage, and size gates. If a check fails, use [triage-integration](.agents/skills/triage-integration/SKILL.md).
 
-```bash
-# Auto-fix all format, lint, and unused-code issues
-pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=write --base=main
-
-# Verify no issues remain — all checks must pass
-pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=check --base=main
-```
-
-For new/untracked files not yet picked up by `nx affected`:
-
-```bash
-pnpm exec nx run-many --targets=typecheck-code,lint-code,format-code,deprecate-code,guard-code --projects=<project> --configuration=write
-pnpm exec nx run-many --targets=typecheck-code,lint-code,format-code,deprecate-code,guard-code --projects=<project> --configuration=check
-```
-
-**Queue heavy Nx runs.** Agents share one machine, and Nx caps concurrency per run, not across runs, so several at once thrash the CPUs. Prefix every whole-workspace `nx affected` or `nx run-many` with `sem --will-cite --id codebase-nx --jobs 3 --fg`, as in `sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=...`. The pre-commit hook does it for you. Skip the prefix where `sem` is missing (`brew install parallel`) or in CI.
-
-**Keep the Nx cache on.** Never pass `--skip-nx-cache` (or `--skipNxCache`) to rerun a target that failed or to double-check a pass: the cache keys on every input, so a hit is the same result, and skipping it recomputes work the shared cache already holds. Reach for it only when a target is known to declare no outputs, as in `callidescope-examples:examples:write`. A stale result is cleared with `nx reset`, not by skipping the cache.
-
-**Do not commit until both commands pass cleanly.** If they fail, use the [triage-integration skill](.agents/skills/triage-integration/SKILL.md) to diagnose and fix the errors.
-
-**TypeScript type coverage rule:** For any touched TypeScript project that defines a `type-coverage` target, run both `typecheck` and `type-coverage` before declaring implementation complete. Passing `typecheck` alone is not sufficient when `type-coverage` is available.
-
-**Never silence errors with disable comments or configuration changes.** Do not use `// eslint-disable`, `// eslint-disable-next-line`, `// @ts-ignore`, `// @ts-expect-error`, `/* eslint-disable */`, `nocheck`, or similar suppression comments to work around lint or type errors. Do not loosen TypeScript `compilerOptions` (e.g. enabling `skipLibCheck`, disabling `strict` flags) or add ESLint `ignores`/`rules` overrides to suppress specific errors. Instead, triage the root cause and fix the code. Suppression is only permitted when the user explicitly requests it.
-
-See the [validate-code skill](.agents/skills/validate-code/SKILL.md) for the full validation workflow and per-tool fix guidance.
+- **Queue heavy Nx runs** with the `sem` prefix in [Essential Commands](#essential-commands): agents share one machine, and Nx caps concurrency per run, not across runs.
+- **Keep the Nx cache on.** Never pass `--skip-nx-cache` to rerun or double-check a target; clear a stale result with `nx reset`.
+- **Never silence errors.** No `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `nocheck`, or similar comments, and no loosening of `compilerOptions` or ESLint `ignores`/`rules` to suppress an error. Fix the root cause; suppression is only permitted when the user explicitly requests it.
 
 ### IC-Suite
 
@@ -323,12 +189,13 @@ Five toolchains measure this workspace and gate what they measure:
 - **conformetry**: Generated code against its template (`conformetry-generate`,
   `conformetry-validate`)
 
-Use the skill named for each toolchain to run it, read its output, and fix its failures. Step 6 of the [Agent Workflow](#agent-workflow) reviews their changes with each toolchain's `*-review` skill. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
+Use the skill named for each toolchain to run it, read its output, and fix its failures. Before every pull request, [review-changes](.agents/skills/review-changes/SKILL.md) runs every toolchain's `*-review` skill on every change. Scaffold with `conformetry-generate` instead of hand-crafting. Never manually edit limits, bypass rules, or hand-edit generated output to make a check pass. An orchestrating session cannot rule an exception either: raise a limit that cannot be met to the user.
 
 ### Simplicity
 
 [ponytail](.agents/skills/ponytail/SKILL.md) governs how much new code a change
-adds. It never outranks this file: tests, coverage, the folder structure,
+adds, within [The Best Solution, Never a Patch](#the-best-solution-never-a-patch).
+It never outranks this file: tests, coverage, the folder structure,
 `conformetry-generate` output, strict typing, and Zod validation at boundaries
 all stay, so a change still gets the tests [Testing & Coverage](#testing--coverage)
 requires.
@@ -348,31 +215,22 @@ For naming conventions, abbreviations, formatting, and language-specific rules, 
 
 ## Git Workflow
 
-[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) contains the full narrative for worktrees, hooks, branch naming, commits, releases, and the pull request process. **Do not execute raw Git commands for these workflows.** Instead, rely entirely on the provided skills which inherently enforce this repository's conventions:
+[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) contains the full narrative. **Do not execute raw Git commands for these workflows**; the skills enforce this repository's conventions:
 
-- **Worktrees & Branches**: Use [using-git-worktrees](.agents/skills/using-git-worktrees/SKILL.md) and [checkout-branch](.agents/skills/checkout-branch/SKILL.md).
-- **Commits**: Use [commit-code](.agents/skills/commit-code/SKILL.md) to generate Conventional Commits with Gitmoji.
-- **Pull Requests**: Use [create-pull-request](.agents/skills/create-pull-request/SKILL.md) to create or update one, [submit-changes](.agents/skills/submit-changes/SKILL.md) for the whole pipeline, and [ship-changes](.agents/skills/ship-changes/SKILL.md) to take a reviewed one to `main`.
-- **Safety**: Use [backup-code](.agents/skills/backup-code/SKILL.md) before anything hard to undo, and to restore from it.
-- **Stacking/Splitting Work**: Use [gh-stack](.agents/skills/gh-stack/SKILL.md).
+- **Worktrees & Branches**: [using-git-worktrees](.agents/skills/using-git-worktrees/SKILL.md) and [checkout-branch](.agents/skills/checkout-branch/SKILL.md).
+- **Commits**: [commit-code](.agents/skills/commit-code/SKILL.md).
+- **Pull Requests**: [create-pull-request](.agents/skills/create-pull-request/SKILL.md) for the title, four-section body, labels, assignee, and linked issue; [submit-changes](.agents/skills/submit-changes/SKILL.md) for the whole pipeline; [ship-changes](.agents/skills/ship-changes/SKILL.md) to take a reviewed one to `main`.
+- **Safety**: [backup-code](.agents/skills/backup-code/SKILL.md) before anything hard to undo.
+- **Stacking**: [gh-stack](.agents/skills/gh-stack/SKILL.md).
 
 **Agent-Specific Rules:**
 
 - **Follow the [Code of Conduct](.github/CODE_OF_CONDUCT.md)** in every commit, pull request, issue, and comment. It covers agents.
 - **Never bypass git hooks** with `--no-verify` — fix the underlying issue instead. The one exception is [sign-commits](.agents/skills/sign-commits/SKILL.md), whose re-signing rewrite changes only signatures and proves it with a final-tree check.
-- **Fix signing and branch-name failures yourself, without asking.** If a session hook or commit hook reports that commit signing is not set up (`gpg.ssh.allowedSignersFile`, `commit.gpgsign`, `user.signingkey`), run `bash scripts/installation.sh` (idempotent) before committing. If a hook or the `pre-push` check reports a branch name that is not `<type>/<scope>-<description>`, rename it to a compliant one with the [checkout-branch](.agents/skills/checkout-branch/SKILL.md#rename-a-branch) skill, then push the renamed branch. You have standing permission for both, even when the session or platform assigned the original branch name, because every branch, commit, and pull request title and description must be compliant. Report the new name afterwards.
-- **Use repo-scoped REST, not GraphQL-backed `gh` commands.** Read and write GitHub with `gh api repos/{owner}/{repo}/…`, not `gh pr view`, `gh issue view`, `gh pr create`, `gh label list` or `gh project`, which call GraphQL and fail in a Claude Code session. The REST equivalents are in [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md#repo-scoped-rest-instead-of-graphql).
-- **Do not run signing-check scripts manually**; Husky already runs these.
+- **Fix signing and branch-name failures yourself, without asking.** If a hook reports commit signing is not set up, run `bash scripts/installation.sh` (idempotent). If one reports a branch name that is not `<type>/<scope>-<description>`, rename it with [checkout-branch](.agents/skills/checkout-branch/SKILL.md#rename-a-branch), even when the platform assigned it, and report the new name.
+- **Use repo-scoped REST, not GraphQL-backed `gh` commands** (`gh pr view`, `gh issue view`, `gh pr create`, `gh project`), which fail in a Claude Code session. The equivalents are in [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md#repo-scoped-rest-instead-of-graphql).
 - **Never run `git submodule update --init` for `projects/identity`.** That submodule is deliberately uninitialized everywhere. If `pnpm install` rewrites its `pnpm-lock.yaml` entry, **revert the lockfile** rather than reconciling it.
-- **Release Significance:** The PR title determines the semantic-release bump. Ensure the PR title's type is at least as significant as the highest commit on the branch.
-- **Pull Request Compliance:**
-  - Every PR must close or reference a GitHub issue through GitHub's own link (`Closes #N` as the first `🔗 Related` bullet, or the Development sidebar). Work done without one gets an issue backfilled with [link-issue](.agents/skills/link-issue/SKILL.md) before the PR opens.
-  - That issue must itself pass compliance: `type:*`, `scope:*`, and `source:*` labels, the Issue Type for its hierarchy position, an Effort, and a Priority on its root (the issue itself, or its spec). **Choose the Priority yourself when you file a root issue**, since the issue audit fails without one: use the user's value if they gave one, otherwise pick from [manage-project](.agents/skills/manage-project/SKILL.md#choosing-priority), and never ask for it or change one that is already set.
-  - Every PR description must carry all 4 mandatory sections (`## 🌰 Summary`, `## 📝 Details`, `## 🧪 Testing`, `## 🔗 Related`) with real content and no unfilled placeholder comments. Never omit `🔗 Related`: its first bullet is the `Closes #N` issue link, followed by any specs, files, or documentation.
-  - Each section has one shape: Summary is only one plain paragraph of at most 48 words, Details is only a bulleted list with one marker and at most 512 words, Testing is only an ordered list (indent code blocks under a step), and Related opens with a `-` list, after which anything may follow.
-  - Validate the PR once it exists with `NODE_OPTIONS='' node --import @swc-node/register/esm-register compliance/src/compliance.main.ts pull-request <number>` (read-only) and fix what it reports before requesting review.
-  - Set all required metadata at creation: `--assignee @me`, `--label type:<type>`, `--label scope:<scope>`, and `--label source:agent`.
-- **Conventional Naming:** If you need to view the current valid Types and Scopes without using a skill, read `configuration/repository/conventional.config.cjs`.
+- **Every pull request closes a compliant GitHub issue**, and its title's type is at least as significant as the highest commit on the branch: see [create-pull-request](.agents/skills/create-pull-request/SKILL.md) and [link-issue](.agents/skills/link-issue/SKILL.md).
 
 ## Agent Context
 
@@ -427,11 +285,10 @@ Instruction-file conventions for Copilot live in [`.github/instructions/`](.gith
 The vendored skills read their per-repository configuration from
 `documentation/agents/`. Edit these files directly.
 
-| Concern       | Setting                                                                                                                                       | Reference                                                                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Issue tracker | GitHub Issues in `Organizzolini/codebase`, via the `gh` CLI — a spec, then one issue per pull request (usually just one), then one per commit | [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md) |
-| Handoffs      | The `# Handoff` comment posted on a spec issue for multi-session work                                                                         | [`documentation/agents/handoffs.md`](documentation/agents/handoffs.md)           |
-| OpenWiki      | The generated evidence index agents read to discover the codebase                                                                             | [`documentation/agents/openwiki.md`](documentation/agents/openwiki.md)           |
+| Concern       | Setting                                                                                                                    | Reference                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Issue tracker | GitHub Issues in `Organizzolini/codebase`, via the `gh` CLI — a spec, then one issue per pull request, then one per commit | [`documentation/agents/issue-tracker.md`](documentation/agents/issue-tracker.md) |
+| OpenWiki      | The generated evidence index agents read to discover the codebase                                                          | [`documentation/agents/openwiki.md`](documentation/agents/openwiki.md)           |
 
 There are no architecture decision records. A decision worth keeping goes in the
 README or `AGENTS.md` of the project it shapes, and OpenWiki indexes it from there.
