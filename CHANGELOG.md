@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.11.1](https://github.com/organizzolini/codebase/compare/v7.11.0...v7.11.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🔒️ override parse5 to its patched release ([#3467](https://github.com/organizzolini/codebase/issues/3467)) ([831d0e4](https://github.com/organizzolini/codebase/commit/831d0e4f49fea736bc8bcc14eb8899d64d2d303a)), closes [#3137](https://github.com/organizzolini/codebase/issues/3137) [#3466](https://github.com/organizzolini/codebase/issues/3466) [#3463](https://github.com/organizzolini/codebase/issues/3463)
+
 ## [7.11.0](https://github.com/organizzolini/codebase/compare/v7.10.0...v7.11.0) (2026-12-22)
 
 ### ✨ Features
