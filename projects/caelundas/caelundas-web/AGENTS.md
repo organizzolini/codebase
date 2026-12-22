@@ -239,10 +239,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   "metric"`).
 - **Group levels own Filter rules.** A level that picks tags of one tag root
   (`{ field: "tag:<root>", tags }`, what the Group menu and the event menu's
-  Group by write) is mirrored as a top-level Filter rule `has_any_of` (the
-  union: the picks are alternatives, an event falls in every group it matches, so
-  the API never splits it by branch the way it splits a Filter pick of
-  `is_any_of`) on that root, id `group:<field>`, valued with the tags, so events
+  Group by write) is mirrored as a top-level Filter rule `is_any_of` (the
+  union of the picks, an event falls in every group it matches) on that root, id `group:<field>`, valued with the tags, so events
   outside the picked tags are excluded for real and the rule shows as a facet the
   user may edit or remove. The default (no `group`, or every root with no picked tags), an empty
   grouping, and a `tag:*` level own no rule. Both directions are in
@@ -253,8 +251,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `useFilterQuery`'s `onChange` syncs the grouping, so a changed owned rule
   moves its level's tags and a removed or emptied one makes the level pick the
   whole root. A rule is owned while its id begins `group:` and it is a plain
-  not-negated "has any of" (or the "is any of" a link wrote before; the next
-  grouping change rewrites it to "has any of") on one tag root, at the top level
+  not-negated "is any of" on one tag root, at the top level
   of an AND (an OR is wrapped in an AND first); edit it into anything else and it is an ordinary rule.
   The View strip's views set filter and group together and bypass this.
 - **One strip, one facet.** Select, Group, Sort and Filter are all drawn by
@@ -442,7 +439,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   four are in `src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts`. The
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
   (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
-  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, using `{ operator: "HAS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
+  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, using `{ operator: "IS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
   events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The store
   the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
@@ -640,18 +637,19 @@ flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSorta
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
 tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
 opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
-`caelundas-api` rejects blocked tags in query inputs with a 400 error (except `filtering` accepts
-`isFilterable || isGroupable`), so a direct link naming a blocked tag in `filter` or `group` fails
-the route loader and shows `LayoutError`; once a page's facets have loaded, `dropUnofferedTags`
-(`useUnofferedTags`) rewrites the link in place without unoffered tags (filter picks, group levels,
-sorts, and columns).
+`caelundas-api` rejects a tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
+error, so a direct link naming one in `group` fails the route loader and shows `LayoutError`.
+`isFilterable` is menu-only: `filter` keeps every pick, a group level's too, and the menu only hides
+the tag, a pick of which is still named (`valueNames`). Once a page's facets have loaded,
+`dropUnofferedTags` (`useUnofferedTags`) rewrites the link in place without unoffered tags in group
+levels, sorts and columns.
 The table's Select button and its facet buttons use the same tree and branch
 actions: a facet pick replaces that facet, while its branch actions add or
 remove selections without replacing the facet or unrelated selections.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for those days and cached per range of days), not of
   the whole dataset.
-- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule per branch under an `or`.
+- Each facet is an OR within itself, and facets are ANDed: a tag rule is `is_any_of` (any listed tag) or `is_none_of` (none). An intersection is a second facet.
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and

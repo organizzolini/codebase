@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
+import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
 import {
   CALENDAR_FIELD_IDS,
   COMPARISONS,
-  NUMBER_OPERATORS,
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
@@ -72,8 +72,8 @@ export class EventFilterNumbersService {
       ? this.valuesService.readNumberRange(rule.values)
       : this.valuesService.readSingleNumber(rule.values);
     const negated =
-      operator === NUMBER_OPERATORS.neq ||
-      operator === NUMBER_OPERATORS.notBetween;
+      operator === NUMBER_OPERATORS.NEQ ||
+      operator === NUMBER_OPERATORS.NOT_BETWEEN;
 
     if (operands === null) {
       return null;
@@ -163,8 +163,8 @@ export class EventFilterNumbersService {
    */
   public isRangeOperator(operator: string): boolean {
     return (
-      operator === NUMBER_OPERATORS.between ||
-      operator === NUMBER_OPERATORS.notBetween
+      operator === NUMBER_OPERATORS.BETWEEN ||
+      operator === NUMBER_OPERATORS.NOT_BETWEEN
     );
   }
 }

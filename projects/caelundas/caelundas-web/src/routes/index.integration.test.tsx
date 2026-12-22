@@ -1007,13 +1007,13 @@ describe("index", () => {
     expect(groupError.textContent).toContain("isGroupable");
   });
 
-  it("renders LayoutError when a link names a flag-blocked tag in filter", async () => {
-    const blockedFilter = filterLink(
+  it("keeps a link filtering by a tag the Filter menu leaves out", async () => {
+    const hiddenFilter = filterLink(
       "2026-03-01",
       filterGroup("and", tagRule("body", "is_any_of", ["body_planet_venus"])),
     );
 
-    await renderCalendarRoute(`${blockedFilter}&layout=table`, {
+    await renderCalendarRoute(hiddenFilter, {
       api: {
         tags: FIXTURE_TAGS.map((tag) =>
           tag.id === "body_planet_venus"
@@ -1023,14 +1023,14 @@ describe("index", () => {
       },
     });
 
-    const filterError = await screen.findByTestId(
-      "layout-error",
-      {},
-      BUILDER_WAIT,
-    );
+    await expect(
+      findMonthEvent(/^Venus Ingress Aries/u),
+    ).resolves.toBeDefined();
 
-    expect(filterError.textContent).toContain("The events could not be loaded");
-    expect(filterError.textContent).toContain("isFilterable");
+    expect(screen.queryByTestId("layout-error")).toBeNull();
+    expect(
+      JSON.stringify(getRenderedRouter().state.location.search.filter),
+    ).toContain("body_planet_venus");
   });
 
   it("keeps the all-day state in the link, and never loads again for it", async () => {

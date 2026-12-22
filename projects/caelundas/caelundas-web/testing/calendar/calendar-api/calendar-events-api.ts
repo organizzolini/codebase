@@ -4,6 +4,10 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
+import {
+  DISCRETE_OPERATORS,
+  FILTER_OPERATORS,
+} from "../../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type {
@@ -111,12 +115,9 @@ const TIME_PERIOD_IDS = new Set([
   "year",
 ]);
 
-const TAG_OPERATORS = new Set([
-  "HAS_ALL_OF",
-  "HAS_ANY_OF",
-  "IS_ANY_OF",
-  "IS_NONE_OF",
-]);
+const DISCRETE_FILTER_OPERATORS = new Set(
+  Object.values(DISCRETE_OPERATORS).map((name) => FILTER_OPERATORS[name]),
+);
 
 const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
@@ -267,45 +268,6 @@ export function filterCalendarFixtureEvents(
   validateFiltering(filtering, tree);
 
   return events.filter((event) => matchesAll(event, tree, filtering));
-}
-
-/**
- * Validates that a tag rule field is allowed by flags or permitted descendants.
- */
-function assertTagAllowed(
-  field: string,
-  tree: CalendarApiTree,
-  isTagOperator: boolean,
-  values: readonly string[],
-): void {
-  const tag = tree.byId.get(field);
-
-  if (tag === undefined) {
-    throw new Error(`Unknown tag "${field}".`);
-  }
-
-  if (isFilterOrGroupAllowed(tag)) {
-    return;
-  }
-
-  const allowedByDescendants =
-    isTagOperator &&
-    values.length > 0 &&
-    values.every((value) => {
-      const descendant = tree.byId.get(value);
-
-      return (
-        descendant !== undefined &&
-        isFilterOrGroupAllowed(descendant) &&
-        tree.ancestors(value).includes(field)
-      );
-    });
-
-  if (!allowedByDescendants) {
-    throw new Error(
-      `The tag ${field} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
-    );
-  }
 }
 
 // 🔏 Private Functions
@@ -639,15 +601,6 @@ function firstMatchingPath(
 }
 
 /**
- * Whether a fixture tag allows filtering or grouping.
- */
-function isFilterOrGroupAllowed(tag: FixtureTag): boolean {
-  const hidden = tag.hiddenFrom ?? [];
-
-  return !hidden.includes("filter") || !hidden.includes("group");
-}
-
-/**
  * Whether a string looks like a time key (`month_2026_03`, `during_day_2026_03_04`, etc.).
  */
 function isTimeKey(value: string): boolean {
@@ -729,7 +682,7 @@ function matchesFilterItem(
   const field = item.field ?? "";
   const operator = item.operator ?? "IS_ANY_OF";
   const values = item.values ?? [];
-  const isTagOperator = TAG_OPERATORS.has(operator);
+  const isTagOperator = DISCRETE_FILTER_OPERATORS.has(operator);
 
   let held = true;
 
@@ -786,13 +739,10 @@ function matchesFilterItem(
     const matchValue = (value: string): boolean =>
       isTimeKey(value) ? matchesTimeKey(event, value) : eventTags.has(value);
 
-    if (operator === "HAS_ALL_OF") {
-      held = values.every((value) => matchValue(value));
-    } else if (operator === "IS_NONE_OF") {
-      held = !values.some((value) => matchValue(value));
-    } else {
-      held = values.some((value) => matchValue(value));
-    }
+    held =
+      operator === "IS_NONE_OF"
+        ? !values.some((value) => matchValue(value))
+        : values.some((value) => matchValue(value));
   }
 
   return item.negated === true ? !held : held;
@@ -1660,7 +1610,7 @@ function validateFilterItem(
   const values = item.values ?? [];
   const isCalendarField = CALENDAR_FIELD_IDS.has(field);
   const isPeriodField = TIME_PERIOD_IDS.has(normalizeField(field));
-  const isTagOperator = TAG_OPERATORS.has(operator);
+  const isTagOperator = DISCRETE_FILTER_OPERATORS.has(operator);
 
   if (!isCalendarField && isTagOperator) {
     for (const value of values) {
@@ -1670,20 +1620,13 @@ function validateFilterItem(
     }
   }
 
-  if (field.length > 0 && !isCalendarField && !isPeriodField) {
-    assertTagAllowed(field, tree, isTagOperator, values);
-  }
-
-  if (!isCalendarField && !isPeriodField && isTagOperator) {
-    for (const value of values) {
-      const tag = tree.byId.get(value);
-
-      if (tag !== undefined && !isFilterOrGroupAllowed(tag)) {
-        throw new Error(
-          `The tag ${value} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
-        );
-      }
-    }
+  if (
+    field.length > 0 &&
+    !isCalendarField &&
+    !isPeriodField &&
+    !tree.byId.has(field)
+  ) {
+    throw new Error(`Unknown tag "${field}".`);
   }
 }
 

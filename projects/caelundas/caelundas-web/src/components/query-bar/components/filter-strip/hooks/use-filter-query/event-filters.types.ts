@@ -40,6 +40,10 @@ export interface EventFilterField {
    */
   selectable?: boolean;
   type?: "boolean" | "multiselect" | "number" | "range" | "select" | "text";
+  /**
+   * Names each tag, those the options leave out too.
+   */
+  valueNames?: ReadonlyMap<string, string>;
 }
 
 /** Rules under one combinator, which may nest. */

@@ -47,7 +47,7 @@ function owned(value: string[]): EventFilterQuery {
     rules: [
       {
         id: "group:tag:body",
-        operator: "has_any_of",
+        operator: "is_any_of",
         path: ["tag:body"],
         type: "rule",
         value,
@@ -99,14 +99,14 @@ describe(useGroupRules, () => {
       expect(filter.rules).toStrictEqual([
         {
           id: "group:tag:body",
-          operator: "has_any_of",
+          operator: "is_any_of",
           path: ["tag:body"],
           type: "rule",
           value: ["sun", "moon"],
         },
         {
           id: "group:tag:sign",
-          operator: "has_any_of",
+          operator: "is_any_of",
           path: ["tag:sign"],
           type: "rule",
           value: ["aries"],
@@ -153,7 +153,7 @@ describe(useGroupRules, () => {
       ).toBe(OWNED);
     });
 
-    it("writes one has-any-of rule for tags of two branches of a root", () => {
+    it("writes one is-any-of rule for the tags of a root, across branches", () => {
       const filter = applyGroupRules(
         EMPTY,
         [{ field: "tag:body", tags: ["planet", "asteroid"] }],
@@ -163,7 +163,7 @@ describe(useGroupRules, () => {
       expect(filter.rules).toStrictEqual([
         {
           id: "group:tag:body",
-          operator: "has_any_of",
+          operator: "is_any_of",
           path: ["tag:body"],
           type: "rule",
           value: ["planet", "asteroid"],
@@ -171,7 +171,7 @@ describe(useGroupRules, () => {
       ]);
     });
 
-    it("reads a rule an older link wrote as is-any-of, and rewrites it to has-any-of", () => {
+    it("reads an is-any-of rule as owned, and rewrites its tags to the level's", () => {
       const older: EventFilterQuery = {
         ...EMPTY,
         rules: [
@@ -195,7 +195,7 @@ describe(useGroupRules, () => {
       expect(
         applyGroupRules(older, [{ field: "tag:body", tags: ["sun"] }], FIELDS)
           .rules[0],
-      ).toMatchObject({ operator: "has_any_of", value: ["sun"] });
+      ).toMatchObject({ operator: "is_any_of", value: ["sun"] });
     });
 
     it("scopes an OR filter in an AND before adding its rule", () => {
