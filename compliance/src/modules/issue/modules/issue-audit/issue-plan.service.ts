@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  HIERARCHY_ACTIONS,
   ISSUE_OPENED_ACTION,
   issueAssigneesSchema,
   issueLabelsSchema,
@@ -82,6 +83,9 @@ export class IssuePlanService {
       passedParameters.includes(WRITE_ARGUMENT) ||
       eventName === ISSUES_EVENT ||
       SWEEP_EVENTS.includes(eventName);
+    const hierarchyOnly =
+      eventName === ISSUES_EVENT &&
+      HIERARCHY_ACTIONS.includes(environment["ISSUE_ACTION"] ?? "");
     const number =
       named[0] ??
       (eventName === ISSUES_EVENT ? environment["ISSUE_NUMBER"] : undefined);
@@ -108,8 +112,10 @@ export class IssuePlanService {
       plan: {
         allIssues,
         body: environment["ISSUE_BODY"] ?? "",
+        hierarchyOnly,
         labelNames: this.readLabelNames(environment["ISSUE_LABELS"]),
-        needsAssignee: this.hasNoAssignee(environment["ISSUE_ASSIGNEES"]),
+        needsAssignee:
+          !hierarchyOnly && this.hasNoAssignee(environment["ISSUE_ASSIGNEES"]),
         newlyOpened:
           eventName === ISSUES_EVENT &&
           environment["ISSUE_ACTION"] === ISSUE_OPENED_ACTION,

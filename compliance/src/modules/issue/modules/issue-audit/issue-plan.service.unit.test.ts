@@ -45,6 +45,23 @@ describe(IssuePlanService, () => {
     });
   });
 
+  it.each(["closed", "status_changed"])(
+    "plans only a tree repair when an issue is %s",
+    (action) => {
+      const resolution = service.resolve([], undefined, {
+        GITHUB_EVENT_NAME: "issues",
+        ISSUE_ACTION: action,
+        ISSUE_ASSIGNEES: "[]",
+        ISSUE_NUMBER: "7",
+      });
+
+      expect(resolution).toMatchObject({
+        ok: true,
+        plan: { hierarchyOnly: true, needsAssignee: false, writable: true },
+      });
+    },
+  );
+
   it("sweeps and writes on a schedule", () => {
     const resolution = service.resolve([], undefined, {
       GITHUB_EVENT_NAME: "schedule",
@@ -71,6 +88,7 @@ describe(IssuePlanService, () => {
       plan: {
         allIssues: false,
         body: "body",
+        hierarchyOnly: false,
         labelNames: ["bug", "docs"],
         needsAssignee: true,
         newlyOpened: true,

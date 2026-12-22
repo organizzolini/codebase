@@ -7,6 +7,7 @@ import { IssueCommand } from "./issue.command";
 import { IssueAssigningModule } from "./modules/issue-assigning/issue-assigning.module";
 import { IssueAuditModule } from "./modules/issue-audit/issue-audit.module";
 import { IssueFieldsModule } from "./modules/issue-fields/issue-fields.module";
+import { IssueHierarchyModule } from "./modules/issue-hierarchy/issue-hierarchy.module";
 import { IssueLabelsModule } from "./modules/issue-labels/issue-labels.module";
 import { IssueMetadataModule } from "./modules/issue-metadata/issue-metadata.module";
 
@@ -18,6 +19,7 @@ import { IssueMetadataModule } from "./modules/issue-metadata/issue-metadata.mod
     IssueAssigningModule,
     IssueAuditModule,
     IssueFieldsModule,
+    IssueHierarchyModule,
     IssueLabelsModule,
     IssueMetadataModule,
     LoggerModule,
