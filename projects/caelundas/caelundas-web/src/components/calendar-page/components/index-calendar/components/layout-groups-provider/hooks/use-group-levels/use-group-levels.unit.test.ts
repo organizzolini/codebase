@@ -20,6 +20,10 @@ import type {
   GroupTree,
 } from "./hooks/use-group-level-store/calendar-group-tree.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const { findGroupPages, readGroupBatch } = vi.hoisted(() => ({
   findGroupPages: vi.fn<typeof GroupPagesApi.findGroupPages>(),
   readGroupBatch: vi.fn<typeof GroupPagesApi.readGroupBatch>(),

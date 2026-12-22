@@ -19,6 +19,10 @@ import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCamera } from "./use-skyfield-camera";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const router = vi.hoisted(() => ({
   navigate: vi.fn<() => void>(),
   search: {},

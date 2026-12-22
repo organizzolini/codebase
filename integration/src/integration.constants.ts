@@ -73,6 +73,10 @@ export const environmentSchema = z.object({
   /** Where a push's base comes from: `last-successful` or `push-before`. */
   NX_BASE_SOURCE: z.string().optional(),
   NX_HEAD: z.string().optional(),
+  /** The shared cache server's token, never printed. */
+  NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: z.string().optional(),
+  /** The shared cache server Nx reads and writes, when one started. */
+  NX_SELF_HOSTED_REMOTE_CACHE_SERVER: z.string().optional(),
   /** Whether the job resolved `NX_BASE` and `NX_HEAD`: "true". */
   NX_SHAS: z.string().optional(),
   /** Where Nx keeps its task-result database; the override Nx itself reads. */

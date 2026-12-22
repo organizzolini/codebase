@@ -15,6 +15,10 @@ import {
 
 import { useSkyfield } from "./use-skyfield";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 /**
  * The router's mocked link state, set by each test.
  */

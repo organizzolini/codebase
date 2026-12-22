@@ -5,14 +5,16 @@ chart: kubernetes-job
 image:
   repository: ghcr.io/organizzolini/caelundas-cli
   # The release commit fills the tag with this project's own version, from its package.json.
-  tag: 0.0.57
+  tag: 0.0.58
 
 priorityClassName: batch-low
 
-# The image runs `node`; the entry file and the CLI's ingestion subcommand follow.
+# The image runs `node`; the entry file and the CLI's subcommand follow. The ingestion workflow sets both `args` and
+# `database`, since `skyfield` fills either database and `caelundas` only staging.
 args:
   - main.js
   - caelundas
+database: caelundas_staging
 
 # The ingestion workflow passes the environment text with `--set-file envFile=...`. It appears where the CLI's
 # ConfigModule reads its dotenv file (configuration/.env under the working directory, /app), and the CLI's own
@@ -33,7 +35,7 @@ env:
   - name: CAELUNDAS_POSTGRES_PORT
     value: "5432"
   - name: CAELUNDAS_POSTGRES_DATABASE
-    value: caelundas_staging
+    value: "{{ .Values.database }}"
   - name: CAELUNDAS_POSTGRES_SCHEMA
     value: caelundas
   - name: CAELUNDAS_POSTGRES_USERNAME

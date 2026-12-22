@@ -26,7 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ascension**: Celestial east-west coordinate (`rightAscensionHours`) used for star, body, and focus calculations in `skyfield-details.utilities.ts`.
 - **aspect**: Angular relationship between two bodies, such as a conjunction or a harmonic, filtered and colored as a tag root.
 - **asteroid**:
-- **astraea**: Asteroid whose name the project does not use in code; it appears only in the glossary list here.
+- **astraea**: The event glyph for the minor planet Astraea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **astronomical**: Twilight stage, such as Astronomical Dawn or Dusk, that the calendar labels and draws with a glyph icon.
 - **atan**: The arctangent, used to read a declination back from a point on the stereographic sky plane.
 - **autumn**: The September equinox division on the Wheel of the Year, marked by its leaf glyph on the skyfield.
@@ -98,7 +98,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **epoch**:
 - **equatorial**: Right ascension and declination coordinates converted from ecliptic longitude by `eclipticToEquatorial`.
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle tags.
-- **eris**: Dwarf planet Eris, a body whose aspects the CLI's triple-aspect tests tag; the web app never names it.
+- **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **estimate**:
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
@@ -118,7 +118,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
-- **gonggong**: A trans-Neptunian dwarf planet whose name no source or test file uses; only the glossary mentions it.
+- **gonggong**: The event glyph for the trans-Neptunian dwarf planet Gonggong, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **grand**: Part of a three-or-more-body aspect pattern name, like grand trine or grand cross, in the collections and icon table.
 - **graphic**: DOM `SVGGraphicsElement` type guard used to read `getScreenCTM()` in `useSkyfieldHover`.
 - **groupable**:
@@ -126,7 +126,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **halo**:
 - **hammer**: The event glyph for the hammer emoji, mapped to its PNG icon file in the calendar icon table.
 - **harmonic**: A numbered aspect family, such as Harmonic 4, whose tags the calendar filters and groups under Type.
-- **hebe**: A main-belt asteroid whose name no source or test file uses, leaving only the glossary headword.
+- **haumea**: The event glyph for the trans-Neptunian dwarf planet Haumea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
+- **hebe**: The event glyph for the minor planet Hebe, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **helio**:
 - **hexadecan**: A sixteenth-harmonic point of the zodiac, named by ordinal such as Fifth Hexadecan, which the CLI emits as an event.
 - **hexagram**: The dotted six-pointed star emoji, mapped to its PNG icon in the calendar icon table.
@@ -135,14 +136,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **horizontal**:
 - **hourglass**: The ⏳ emoji event glyph, mapped to its PNG icon in the calendar icon table.
 - **hydra**: The long southern constellation the skyfield framing tests fit as their widest figure.
-- **hygiea**: A main-belt asteroid no source or test file names, so this headword lives only in the glossary.
+- **hygiea**: The event glyph for the minor planet Hygiea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **illumination**:
 - **imbolc**: The cross-quarter festival of early February, mapped to its PNG icon in the event glyph table.
 - **inert**:
 - **ingress**: A planet's entry into a new zodiac sign, tagged Type / Ingress so the calendar can color and filter it.
 - **inspect**:
 - **instant**: A zero-length event: a moment with no duration, which the duration filter and legend list as Instant.
-- **ixion**: A trans-Neptunian plutino dwarf planet, not named in any source or test file, so only the glossary records it.
+- **ixion**: The event glyph for the trans-Neptunian object Ixion, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **june**:
 - **juno**: The asteroid symbol ⚵ mapped to juno-icon.svg in the event glyph table, so that body's events get an icon.
 - **jupiter**: The planet symbol ♃ mapped to jupiter-icon.svg in the event glyph table, and named in glyph test event titles.
@@ -167,7 +168,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mabon**: The autumn equinox festival whose 🍂 emoji maps to mabon-icon.png in the calendar's event glyph table.
 - **mag**: The magnitude unit suffix, written as mag after a star's brightness value in the night-sky menu's labels.
 - **magnitude**: A star's brightness on the astronomical scale, lower being brighter, stored per star and capped by the faintest-star setting.
-- **makemake**: A dwarf planet of the Kuiper belt that no source or test file names, leaving only this glossary entry.
+- **makemake**: The event glyph for the trans-Neptunian dwarf planet Makemake, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **malefic**:
 - **mantissa**:
 - **martian**: Marker tag of Mars's synodic cycle, drawn with the Mars glyph.
@@ -183,7 +184,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nadir**: Event name for the lowest point of the Sun or a planet below the horizon, shown with a down-arrow icon.
 - **nautical**: Sun-altitude twilight events, the Dawn, Dusk and Evening variants, each mapped to its own SVG icon.
 - **neptune**: A planet whose glyph and icon label its events, as in Moon sextile Neptune.
-- **nessus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
+- **nessus**: The event glyph for the minor planet Nessus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **nonuple**: Stellium label for a cluster of nine bodies, mapped to a symbol in the stellium constants.
 - **north**: The lunar north node glyph, mapped to its own SVG icon, and the north pole facing the sky view.
 - **northern**:
@@ -198,18 +199,18 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **openable**: Names the levels a time label's menu can open, listed in the `OPENABLE_LEVELS` constant of use-time-label-levels.constants.ts.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.
-- **orcus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
+- **orcus**: The event glyph for the trans-Neptunian object Orcus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to a PNG icon in the glyph set.
 - **painter**:
-- **pallas**: One of the four asteroids, named in event labels such as Mars biquintile Pallas, with its own glyph.
+- **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Flag stopping automatic star drift while the user explores the interactive Skyfield layout in `useSkyfield`.
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
 - **perigee**:
 - **perihelion**: Earth's nearest point to the Sun, a skyfield focus target at ecliptic longitude 103 degrees.
 - **personal**:
 - **phase**:
-- **pholus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
+- **pholus**: The event glyph for the minor planet Pholus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **pie**: Full-sky zodiac division toggle (`skyfield.signPie`) extending sign boundaries across the dome in `useSkyfieldLines` and `useDisplayStrip`.
 - **piece**:
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
@@ -228,7 +229,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **quadruple**: Stellium label for four bodies clustered together, mapped to a PNG icon in the glyph set.
-- **quaoar**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
+- **quaoar**: The event glyph for the trans-Neptunian dwarf planet Quaoar, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **quarter**: Calendar quarter of the year, a group field keying events like 2026-Q1, and a Moon phase.
 - **quincunx**: The 150-degree minor aspect, mapped to its own PNG icon in the glyph set.
 - **quintile**: The 72-degree aspect, a fifth-harmonic, mapped to its own PNG icon in the glyph set.
@@ -247,7 +248,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **scorpio**: Zodiac sign of the scorpion, whose glyph maps to its own SVG icon in the glyph set.
 - **screenshot**: Image of the running app kept under documentation/screenshots, one folder per compared view holding its before and after images.
 - **season**: The quarter of the ecliptic from a solstice or equinox, a skyfield focus target such as `season:spring`.
-- **sedna**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
+- **sedna**: The event glyph for the trans-Neptunian object Sedna, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **semisextile**: The 30-degree minor aspect, mapped to its own PNG icon in the glyph set.
 - **semisquare**:
 - **separation**:
@@ -291,7 +292,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **triseptile**: A 154.29-degree aspect in the seventh-harmonic family, which no code in this project uses.
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
 - **twin**:
-- **typhon**: Centaur body name that no code in this project uses, so it survives only as a glossary entry.
+- **typhon**: The event glyph for the minor planet Typhon, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
 - **under**:

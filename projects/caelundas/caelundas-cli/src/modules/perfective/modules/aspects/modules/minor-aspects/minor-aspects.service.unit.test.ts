@@ -756,7 +756,7 @@ describe(MinorAspectsService, () => {
         minute,
       });
 
-      expect(active).toHaveLength(17);
+      expect(active).toHaveLength(minorAspectBodies.length - 1);
       expect(active).toContainEqual({
         aspect: "quincunx",
         bodies: ["sun", "mercury"],

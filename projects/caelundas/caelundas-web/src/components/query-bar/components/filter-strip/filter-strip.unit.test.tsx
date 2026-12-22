@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
@@ -16,6 +16,11 @@ import { FilterStrip } from "./filter-strip";
 import type { StripFold } from "../query-strip/query-strip.types";
 
 describe(FilterStrip, () => {
+  // One test stands in for the `scrollIntoView` jsdom lacks.
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+
   it("applies its class name", async () => {
     const { wrapper } = await createSearchWrapper();
     render(

@@ -5,6 +5,10 @@ import { useSkyfieldParameters } from "./use-skyfield-parameters";
 
 import type { SkyfieldParameters } from "./use-skyfield-parameters.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const navigate = vi.hoisted(() =>
   vi.fn<
     (options: {

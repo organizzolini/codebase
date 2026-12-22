@@ -14,7 +14,8 @@ priorityClassName: ""
 # Container arguments, after the image's entrypoint
 args: []
 
-# Environment variables, as Kubernetes `env` entries
+# Environment variables, as Kubernetes `env` entries. Rendered as a template, so an entry can read another value that a
+# release sets, such as "{{ .Values.database }}".
 env: []
 
 # The text of a dotenv file, such as `--set-file envFile=my.env`. It becomes a ConfigMap, mounted read-only at

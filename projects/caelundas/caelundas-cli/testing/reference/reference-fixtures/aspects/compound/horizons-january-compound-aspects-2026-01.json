@@ -7,9 +7,9 @@
     },
     {
       "end": "2026-01-17T17:32:00Z",
-      "note": "Query: COMMAND 10, 199, 299, 499, and every other stellium body to rule it out, over 2026-01-15 04:59-05:01. In effect when the window opens, so it began before it: this is its span, from Mercury joining Mars, the Sun and Venus to Vesta joining on 17 January. At 05:00 UT Horizons has Mercury 290.968, Mars 293.642, Sun 295.045, Venus 297.080, a 6.112 degree spread, and all six pairs stay within the 8 degree conjunction orb at 04:59, 05:00 and 05:01. The clique is maximal: Vesta 301.761 is 8.119 from Mars and 10.792 from Mercury, Pluto 303.160 is 9.518 from Mars and 12.192 from Mercury, and Juno 275.972 is 21.108 from Venus. Lilith, the North Lunar Node and the Lunar Apogee are not Horizons bodies; Swiss Ephemeris puts them over 40 degrees from Mercury. Ends when Vesta joins: Horizons puts Vesta minus Mercury at 8.0001 at 17:31 UT and 7.9993 at 17:32 UT on 17 January, while Mars-Vesta is already 7.487. Only maximal-clique detection (#1363, PR #1427) reports this one. The minute it formed at, before the window opened, is Swiss Ephemeris's; Horizons was not queried at it.",
-      "start": "2026-01-09T16:45:00Z",
-      "summary": "🌟♂️☿☀️♀️ Mars, Mercury, Sun, Venus stellium"
+      "note": "Query: COMMAND '5;', 10, 199, 299 and 499. In effect when the window opens, so it began before it: this is its span, from Mercury joining Astraea, Mars, the Sun and Venus to Vesta joining on 17 January. Horizons puts Astraea minus Mercury at 8.0004 at 19:47 UT and 7.9995 at 19:48 UT on 13 January; at 19:48 Mars, the Sun and Venus are all within 4.2 degrees of Astraea, so the four-body Mars, Mercury, Sun, Venus stellium gives way to this one. Ends when Vesta joins: Horizons puts Vesta minus Mercury at 8.0001 at 17:31 UT and 7.9993 at 17:32 UT on 17 January, while Mars-Vesta is already 7.487. Only maximal-clique detection (#1363, PR #1427) reports this one.",
+      "start": "2026-01-13T19:48:00Z",
+      "summary": "⭐♂️☿☀️♀️⯙ Astraea, Mars, Mercury, Sun, Venus stellium"
     },
     {
       "note": "Query: COMMAND 199 and 999 over 2026-01-17 19:45-19:55. Mercury-Pluto enters the 8 degree conjunction orb: Horizons puts Pluto minus Mercury at 8.0005 at 19:49 UT and 7.9994 at 19:50 UT on 2026-01-17.",
@@ -17,13 +17,14 @@
       "summary": "☿☌♇ Mercury conjunct Pluto"
     },
     {
-      "note": "Query: COMMAND 10, 199, 299, 499, '4;' and 999 over 2026-01-17 19:49-19:51. Closes when its last leg, Mercury-Pluto, enters orb. Horizons at 2026-01-17 19:50 UT: Mercury 295.244, Mars 295.674, Sun 297.712, Venus 300.373, Vesta 303.136, Pluto 303.244, a 7.999 degree spread, so all 15 pairs are within the 8 degree conjunction orb. Its other legs formed before the window. 💫 is the 6-body stellium symbol; the summary read 'undefined' there until the symbol fix for #1362 (PR #1423).",
+      "end": "2026-01-24T12:49:00Z",
+      "note": "Query: COMMAND '4;', '5;', 10, 199, 299, 499 and 999. Closes when its last leg, Mercury-Pluto, enters orb. Horizons at 2026-01-17 19:50 UT: Mercury 295.244, Mars 295.674, Sun 297.712, Astraea 298.256, Venus 300.373, Vesta 303.136, Pluto 303.244, a 7.999 degree spread, so all 21 pairs are within the 8 degree conjunction orb. Ends when Venus leaves Astraea: Horizons puts Venus minus Astraea at 7.9999 at 12:49 UT, its last minute in orb, and 8.0005 at 12:50 UT on 24 January.",
       "start": "2026-01-17T19:50:00Z",
-      "summary": "💫♂️☿♇☀️♀️⚶ Mars, Mercury, Pluto, Sun, Venus, Vesta stellium"
+      "summary": "🌠♂️☿♇☀️♀️⯙⚶ Astraea, Mars, Mercury, Pluto, Sun, Venus, Vesta stellium"
     }
   ],
   "name": "Compound aspects in effect at the start of 15-17 January 2026, and the stellium their legs close into",
-  "retrieved": "2026-10-08",
+  "retrieved": "2026-12-22",
   "source": {
     "name": "NASA JPL Horizons API: observer table, CENTER='500@399', QUANTITIES='31' (apparent ecliptic longitude), STEP_SIZE='1 m', UT",
     "url": "https://ssd.jpl.nasa.gov/api/horizons.api"

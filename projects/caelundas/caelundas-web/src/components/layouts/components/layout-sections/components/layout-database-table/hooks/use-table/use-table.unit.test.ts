@@ -7,6 +7,10 @@ import type { CalendarEventRecord } from "../../../../../../../calendar-frame/ev
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../layout-database-table.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const replaced = vi.hoisted(() => ({
   formatCalendarDate: undefined as
     | ((date: Date, zone: string) => string)

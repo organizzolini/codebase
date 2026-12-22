@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
 import { MathModule } from "../../../../../../../ephemeris/modules/math/math.module";
 import { ProgressiveUtilitiesModule } from "../../../../../../../progressive-utilities/progressive-utilities.module";
 import { AspectsUtilitiesModule } from "../../../aspects-utilities/aspects-utilities.module";
@@ -15,7 +16,12 @@ import { QuintupleAspectsService } from "./quintuple-aspects.service";
 @Module({
   controllers: [],
   exports: [QuintupleAspectsService],
-  imports: [MathModule, AspectsUtilitiesModule, ProgressiveUtilitiesModule],
+  imports: [
+    EphemerisConstantsModule,
+    MathModule,
+    AspectsUtilitiesModule,
+    ProgressiveUtilitiesModule,
+  ],
   providers: [QuintupleAspectsComposerService, QuintupleAspectsService],
 })
 export class QuintupleAspectsModule {}

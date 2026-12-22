@@ -44,13 +44,11 @@ export interface CurrentLongitudeArguments {
 
 /** Arguments used to detect per-planet events from per-minute ephemeris maps. */
 export interface DetectPlanetaryEventsArguments {
-  coordinateEphemerisByBody: Record<
-    CoordinateEphemerisBody,
-    CoordinateEphemeris
+  coordinateEphemerisByBody: Partial<
+    Record<CoordinateEphemerisBody, CoordinateEphemeris>
   >;
-  illuminationEphemerisByBody: Record<
-    IlluminationEphemerisBody,
-    IlluminationEphemeris
+  illuminationEphemerisByBody: Partial<
+    Record<IlluminationEphemerisBody, IlluminationEphemeris>
   >;
   minute: Moment;
 }

@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CalendarFrame } from "./calendar-frame";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock(
   import("./components/skyfield-backdrop/hooks/use-skyfield/use-skyfield"),
   () => ({

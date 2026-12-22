@@ -43,7 +43,7 @@ export interface ConstellationRow {
 }
 
 /**
- * The `skyfield` command's options, each the path of a downloaded file.
+ * The `skyfield` command's options, each the path or URL of a source.
  */
 export interface SkyfieldCommandOptions {
   /** d3-celestial's `constellations.borders.json`. */
@@ -57,7 +57,7 @@ export interface SkyfieldCommandOptions {
 }
 
 /**
- * The paths of the four files the skyfield is ingested from.
+ * The path or URL of each of the four files the skyfield is ingested from.
  */
 export type SkyfieldFiles = Required<SkyfieldCommandOptions>;
 

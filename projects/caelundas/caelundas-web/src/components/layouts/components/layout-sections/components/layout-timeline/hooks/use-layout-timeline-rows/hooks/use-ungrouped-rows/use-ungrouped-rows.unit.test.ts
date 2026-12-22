@@ -8,6 +8,10 @@ import { useUngroupedRows } from "./use-ungrouped-rows";
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventLabel } from "../../../use-event-label/use-event-label.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const replaced = vi.hoisted(() => ({
   getEventLabel: undefined as
     | ((event: CalendarEventRecord) => EventLabel)

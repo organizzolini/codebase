@@ -3,7 +3,7 @@ import _ from "lodash";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import {
   symbolByBody,
   symbolByDecan,
@@ -39,6 +39,7 @@ export class IngressStaysService {
   constructor(
     private readonly logger: LoggerService,
     private readonly signTransitsService: SignTransitsService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {
     this.logger.setContext(IngressStaysService.name);
   }
@@ -52,7 +53,8 @@ export class IngressStaysService {
   /** Builds the stay of a body in one decan of a sign. */
   private buildDecanStay(body: Body, stay: ZoneStay): DetectedCalendarEvent {
     const { decan, sign } = this.pickZone(DECAN_ZONES, stay.index);
-    const bodyCapitalized = bodyDisplayName(body);
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
     const signCapitalized = _.startCase(sign);
     const description = `${bodyCapitalized} in decan ${decan} ${signCapitalized}`;
 
@@ -76,7 +78,8 @@ export class IngressStaysService {
   /** Builds the stay of a body in one half of a sign. */
   private buildHalfStay(body: Body, stay: ZoneStay): DetectedCalendarEvent {
     const { half, sign } = this.pickZone(HALF_ZONES, stay.index);
-    const bodyCapitalized = bodyDisplayName(body);
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
     const signCapitalized = _.startCase(sign);
     const ordinal = half === "1" ? "first" : "second";
     const description = `${bodyCapitalized} in ${ordinal} half of ${signCapitalized}`;
@@ -108,7 +111,8 @@ export class IngressStaysService {
     events: DetectedCalendarEvent[];
   }): Moment[] {
     const { body, boundaryTag, events } = args;
-    const bodyCapitalized = bodyDisplayName(body);
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
     const changes = events.filter(
       (event) =>
         event.tags.includes("Ingress") &&

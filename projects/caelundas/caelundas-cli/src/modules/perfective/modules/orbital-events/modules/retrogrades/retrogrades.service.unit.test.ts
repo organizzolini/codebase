@@ -15,9 +15,13 @@ import { BoundarySearchModule } from "../../../../../boundary-search/boundary-se
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
-import { MARGIN_MINUTES } from "../../../../perfective.constants";
+import {
+  MARGIN_MINUTES,
+  retrogradeBodies,
+} from "../../../../perfective.constants";
 
 import { RetrogradesService } from "./retrogrades.service";
 
@@ -35,7 +39,11 @@ describe(RetrogradesService, () => {
 
   const testingModuleOptions = {
     imports: [BoundarySearchModule, EphemerisModule],
-    providers: [MathService, ProgressiveUtilitiesService],
+    providers: [
+      EphemerisConstantsService,
+      MathService,
+      ProgressiveUtilitiesService,
+    ],
   };
 
   beforeAll(async () => {
@@ -100,24 +108,12 @@ describe(RetrogradesService, () => {
         emptyEphemeris[minute.toISOString()] = { latitude: 0, longitude: 0 };
       }
 
-      const coordinateEphemerisByBody: Record<
-        RetrogradeBody,
-        CoordinateEphemeris
-      > = {
-        ceres: emptyEphemeris,
-        chiron: emptyEphemeris,
-        juno: emptyEphemeris,
-        jupiter: emptyEphemeris,
-        mars: emptyEphemeris,
-        mercury: mercuryEphemeris,
-        neptune: emptyEphemeris,
-        pallas: emptyEphemeris,
-        pluto: emptyEphemeris,
-        saturn: emptyEphemeris,
-        uranus: emptyEphemeris,
-        venus: emptyEphemeris,
-        vesta: emptyEphemeris,
-      };
+      const coordinateEphemerisByBody = Object.fromEntries(
+        retrogradeBodies.map((body) => [
+          body,
+          body === "mercury" ? mercuryEphemeris : emptyEphemeris,
+        ]),
+      ) as Record<RetrogradeBody, CoordinateEphemeris>;
 
       const events = service.detect({
         coordinateEphemerisByBody,
@@ -147,24 +143,9 @@ describe(RetrogradesService, () => {
         directLongitudes,
       );
 
-      const coordinateEphemerisByBody: Record<
-        RetrogradeBody,
-        CoordinateEphemeris
-      > = {
-        ceres: directEphemeris,
-        chiron: directEphemeris,
-        juno: directEphemeris,
-        jupiter: directEphemeris,
-        mars: directEphemeris,
-        mercury: directEphemeris,
-        neptune: directEphemeris,
-        pallas: directEphemeris,
-        pluto: directEphemeris,
-        saturn: directEphemeris,
-        uranus: directEphemeris,
-        venus: directEphemeris,
-        vesta: directEphemeris,
-      };
+      const coordinateEphemerisByBody = Object.fromEntries(
+        retrogradeBodies.map((body) => [body, directEphemeris]),
+      ) as Record<RetrogradeBody, CoordinateEphemeris>;
 
       const events = service.detect({
         coordinateEphemerisByBody,
@@ -173,6 +154,29 @@ describe(RetrogradesService, () => {
 
       expect(events).toHaveLength(0);
     });
+  });
+
+  it("reads three minutes of a planet that is not turning", () => {
+    const minute = moment.utc("2024-04-01T12:00:00.000Z");
+    const moving = createCoordinateEphemeris(
+      minute,
+      Array.from(
+        { length: MARGIN_MINUTES * 2 + 1 },
+        (_value, index) => 100 + index * 0.01,
+      ),
+    );
+    const read = vi.spyOn(ephemerisService, "getCoordinateFromEphemeris");
+
+    service.detect({
+      coordinateEphemerisByBody: Object.fromEntries(
+        retrogradeBodies.map((body) => [body, moving]),
+      ),
+      minute,
+    });
+
+    expect(read).toHaveBeenCalledTimes(3 * retrogradeBodies.length);
+
+    read.mockRestore();
   });
 
   it("resolves with its dependencies", async () => {
@@ -558,7 +562,7 @@ describe(RetrogradesService, () => {
             body,
             build(body === "mercury" ? longitude : () => 0),
           ]),
-        ) as ReturnType<EphemerisService["getCoordinateEphemerisByBody"]>;
+        );
       });
     };
 

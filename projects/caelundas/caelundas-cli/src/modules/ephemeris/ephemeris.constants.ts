@@ -8,15 +8,20 @@ import {
   EPHEMERIS_LAST_YEAR,
 } from "../ephemeris-download/ephemeris-download.constants";
 
-import { bodies } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
+import {
+  bodies,
+  orbitalPoints,
+} from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 
 import type {
   Asteroid,
   AzimuthElevationEphemerisBody,
+  CalculatedPoint,
   DistanceEphemerisBody,
   EphemerisNeeds,
   IlluminationEphemerisBody,
-  Node,
+  OrbitalPointKind,
+  OrbitalPointSource,
   Planet,
   SwissEphemerisSubject,
 } from "./ephemeris.types";
@@ -111,20 +116,95 @@ export const swissEphemerisConstantByPlanet: Record<Planet, number> = {
 
 /** Maps each asteroid name to its Swiss Ephemeris integer body identifier. */
 export const swissEphemerisConstantByAsteroid: Record<Asteroid, number> = {
+  astraea: constants.SE_AST_OFFSET + 5,
   ceres: constants.SE_CERES,
   chiron: constants.SE_CHIRON,
+  eris: constants.SE_AST_OFFSET + 136_199,
+  gonggong: constants.SE_AST_OFFSET + 225_088,
+  haumea: constants.SE_AST_OFFSET + 136_108,
+  hebe: constants.SE_AST_OFFSET + 6,
+  hygiea: constants.SE_AST_OFFSET + 10,
+  ixion: constants.SE_AST_OFFSET + 28_978,
   juno: constants.SE_JUNO,
   lilith: constants.SE_MEAN_APOG,
+  makemake: constants.SE_AST_OFFSET + 136_472,
+  nessus: constants.SE_AST_OFFSET + 7066,
+  orcus: constants.SE_AST_OFFSET + 90_482,
   pallas: constants.SE_PALLAS,
+  pholus: constants.SE_PHOLUS,
+  quaoar: constants.SE_AST_OFFSET + 50_000,
+  sedna: constants.SE_AST_OFFSET + 90_377,
+  typhon: constants.SE_AST_OFFSET + 42_355,
   vesta: constants.SE_VESTA,
 };
 
-/** Each node or apside's Swiss Ephemeris id; perigee's is `null`. */
-export const swissEphemerisConstantByNode: Record<Node, null | number> = {
+/** Each lunar point `calc` reports, by its Swiss Ephemeris id. */
+export const swissEphemerisConstantByCalculatedPoint: Partial<
+  Record<CalculatedPoint, number>
+> = {
+  "interpolated lunar apogee": constants.SE_INTP_APOG,
+  "interpolated lunar perigee": constants.SE_INTP_PERG,
   "lunar apogee": constants.SE_OSCU_APOG,
-  "lunar perigee": null,
+  "mean lunar node": constants.SE_MEAN_NODE,
   "north lunar node": constants.SE_TRUE_NODE,
   "south lunar node": constants.SE_TRUE_NODE,
+};
+
+/** Lunar points computed analytically, so the data files are not required. */
+export const analyticalLunarPoints: ReadonlySet<string> =
+  new Set<CalculatedPoint>([
+    "interpolated lunar apogee",
+    "interpolated lunar perigee",
+    "mean lunar node",
+  ]);
+
+/** Which element of `nod_aps_ut`'s answer each orbital point kind reads. */
+const elementByOrbitalPointKind: Record<
+  OrbitalPointKind,
+  OrbitalPointSource["element"]
+> = {
+  aphelion: "aphelion",
+  "empty focus": "aphelion",
+  "north node": "ascending",
+  perihelion: "perihelion",
+  "south node": "descending",
+};
+
+/** The Earth's apsides, read geocentrically from the Sun's osculating orbit. */
+const earthOrbitalPoints: Partial<Record<CalculatedPoint, OrbitalPointSource>> =
+  {
+    "earth aphelion": {
+      element: "aphelion",
+      method: OSCULATING_ORBITAL_ELEMENTS_FLAG,
+      planet: constants.SE_SUN,
+    },
+    "earth perihelion": {
+      element: "perihelion",
+      method: OSCULATING_ORBITAL_ELEMENTS_FLAG,
+      planet: constants.SE_SUN,
+    },
+  };
+
+/** How `nod_aps_ut` reports each orbital point. */
+export const orbitalPointSourceByCalculatedPoint: Partial<
+  Record<CalculatedPoint, OrbitalPointSource>
+> = {
+  ...earthOrbitalPoints,
+  ...Object.fromEntries(
+    orbitalPoints.map(
+      ({ kind, name, planet }): [string, OrbitalPointSource] => [
+        name,
+        {
+          element: elementByOrbitalPointKind[kind],
+          method:
+            kind === "empty focus"
+              ? constants.SE_NODBIT_OSCU_BAR | constants.SE_NODBIT_FOPOINT
+              : constants.SE_NODBIT_OSCU_BAR,
+          planet: swissEphemerisConstantByPlanet[planet],
+        },
+      ],
+    ),
+  ),
 };
 
 /**
