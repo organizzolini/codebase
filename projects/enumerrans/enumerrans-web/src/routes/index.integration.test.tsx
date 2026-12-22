@@ -2,11 +2,13 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
-import { settleGraphqlMockServer } from "@codebase/interface/testing";
+import {
+  serveGraphqlApi,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
 import { enumerransApi } from "../../testing/api/enumerrans-api";
-import { serveGraphqlApi } from "../../testing/api/graphql-api";
 import { serveNumbersApi } from "../../testing/api/numbers-api";
 import { renderNumbersRoute } from "../../testing/render-route";
 import { CatalogDocument } from "../graphql/generated/operations";

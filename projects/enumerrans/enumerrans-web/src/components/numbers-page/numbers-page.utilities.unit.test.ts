@@ -1,8 +1,9 @@
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { serveGraphqlApi } from "@codebase/interface/testing";
+
 import { enumerransApi } from "../../../testing/api/enumerrans-api";
-import { serveGraphqlApi } from "../../../testing/api/graphql-api";
 import {
   CatalogDocument,
   LevelDocument,

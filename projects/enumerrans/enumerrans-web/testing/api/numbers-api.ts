@@ -1,5 +1,7 @@
 import { HttpResponse } from "msw";
 
+import { serveGraphqlApi } from "@codebase/interface/testing";
+
 import {
   CatalogDocument,
   LevelDocument,
@@ -8,7 +10,6 @@ import {
 } from "../../src/graphql/generated/operations";
 
 import { enumerransApi } from "./enumerrans-api";
-import { serveGraphqlApi } from "./graphql-api";
 
 import type {
   CatalogQuery,
