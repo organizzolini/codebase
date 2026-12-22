@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
+  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   METRICS_MAXIMUM_LENGTH,
   metricsSchema,
@@ -276,6 +277,45 @@ describe("queryInputSchema", () => {
           pagination,
         }),
       ).toBe(false);
+    });
+  });
+
+  describe("grouping filters", () => {
+    const parseFilters = (filters: string[]): boolean =>
+      parses({ grouping: { filters, levels: ["abundance"] }, pagination });
+    const chosen = (count: number): string[] =>
+      slugs(count).map((slug) => `abundance/${slug}`);
+
+    it("accepts a filter of one of the levels", () => {
+      expect.hasAssertions();
+
+      expect(parseFilters(["abundance/perfect"])).toBe(true);
+    });
+
+    it("rejects a filter whose group is not one of the levels", () => {
+      expect.hasAssertions();
+
+      const { error } = queryInputSchema.safeParse({
+        grouping: { filters: ["parity/even"], levels: ["abundance"] },
+        pagination,
+      });
+
+      expect(error?.issues.map(({ message }) => message)).toStrictEqual([
+        "A grouping's filters must belong to its levels.",
+      ]);
+    });
+
+    it("accepts the most filters and rejects one past them", () => {
+      expect.hasAssertions();
+
+      expect(parseFilters(chosen(GROUPING_MAXIMUM_FILTERS))).toBe(true);
+      expect(parseFilters(chosen(GROUPING_MAXIMUM_FILTERS + 1))).toBe(false);
+    });
+
+    it("rejects a malformed filter slug", () => {
+      expect.hasAssertions();
+
+      expect(parseFilters(["abundance//perfect"])).toBe(false);
     });
   });
 

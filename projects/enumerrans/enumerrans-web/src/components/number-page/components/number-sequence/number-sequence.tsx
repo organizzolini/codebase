@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router";
-
+import { NumberLink } from "../../../number-link/number-link";
 import { isStoredNumber } from "../../number-page.utilities";
 
 import { ENDING_LABELS } from "./number-sequence.constants";
@@ -52,17 +51,12 @@ export function NumberSequence(
       <h3 className="font-medium">{kind}</h3>
       <ol
         aria-label={`${kind} terms`}
-        className="flex flex-wrap gap-1"
+        className="flex flex-wrap gap-1 tabular-nums"
       >
         {entries.map((entry) => (
           <li key={entry.key}>
             {isStoredNumber(entry.term) ? (
-              <Link
-                params={{ value: String(entry.term) }}
-                to="/numbers/$value"
-              >
-                {entry.term}
-              </Link>
+              <NumberLink value={entry.term} />
             ) : (
               entry.term
             )}

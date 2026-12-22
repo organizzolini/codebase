@@ -29,6 +29,7 @@ export {
 export {
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
+  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   metricsSchema,
   PAGE_MAXIMUM_SIZE,
@@ -46,8 +47,8 @@ export {
   QueryInput,
   RangeInput,
   SelectingInput,
-  SortDirection,
   SortingInput,
+  SortLevelDirection,
   SortLevelInput,
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";

@@ -47,4 +47,26 @@ describe(NumberPage, () => {
       screen.getByRole("link", { name: "All numbers" }).getAttribute("href"),
     ).toContain("/?");
   });
+
+  it("boxes its divisors and partners, leaving values plain", () => {
+    render(
+      <NumberPage
+        catalog={FIXTURE_CATALOG}
+        page={{
+          divisors: [1, 2],
+          fields: [{ slug: "digit-sum", value: 7 }],
+          partners: [284],
+          sequences: [],
+          tags: [],
+          value: 2,
+        }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    expect(
+      screen.getAllByTestId("number-link").map((box) => box.textContent),
+    ).toStrictEqual(["1", "2", "284"]);
+    expect(screen.getByText("7").closest("a")).toBeNull();
+  });
 });

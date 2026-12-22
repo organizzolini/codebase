@@ -1,5 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
 import { serveNumbersApi } from "../../../testing/api/numbers-api";
 import { CATALOG } from "../../../testing/numbers-catalog";
@@ -8,6 +17,54 @@ import { RouterWrapper } from "../../../testing/router-wrapper";
 import { NumbersPage } from "./numbers-page";
 
 import type { QueryState } from "@codebase/presentation";
+import type { ReactNode } from "react";
+
+/** Chooses an item of a group facet's menu. */
+async function choose(facet: string, item: string): Promise<void> {
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Group" })).getByRole("button", {
+      name: `${facet} options`,
+    }),
+  );
+  fireEvent.click(await screen.findByRole("menuitem", { name: item }));
+}
+
+/** The heading button that starts with a name, once drawn. */
+async function findHeading(name: string): Promise<HTMLElement> {
+  return screen.findByRole("button", { name: new RegExp(`^${name} `, "u") });
+}
+
+/** The page over a query it keeps, as the route keeps it in the link. */
+function Page(properties: Readonly<{ initial: QueryState }>): ReactNode {
+  const [value, setValue] = useState(properties.initial);
+
+  return (
+    <NumbersPage
+      catalog={CATALOG}
+      onChange={setValue}
+      value={value}
+    />
+  );
+}
+
+/** Presses the heading that starts with a name. */
+async function press(name: string): Promise<void> {
+  fireEvent.click(await findHeading(name));
+}
+
+/** Draws the page over a query, the layout a table unless named. */
+function renderPage(state: Partial<QueryState> = {}): void {
+  render(<Page initial={{ display: [], layout: "table", ...state }} />, {
+    wrapper: RouterWrapper,
+  });
+}
+
+/** The text of each row's cells, in order. */
+function rowTexts(): string[] {
+  return screen.getAllByRole("row").map((row) => row.textContent.trim());
+}
+
+const NESTED = { grouping: { levels: ["parity", "size"] } };
 
 describe(NumbersPage, () => {
   it("applies its class name", async () => {
@@ -24,7 +81,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("numbers-page").className).toBe("numbers-page");
-    await expect(screen.findByTestId("numbers-list")).resolves.toBeDefined();
+    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
   });
 
   it("draws the numbers under the query bar when nothing is grouped", async () => {
@@ -40,7 +97,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("query-bar")).toBeDefined();
-    await expect(screen.findByTestId("numbers-list")).resolves.toBeDefined();
+    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
   });
 
   it("draws headings when grouped", async () => {
@@ -67,23 +124,584 @@ describe(NumbersPage, () => {
   it("draws a picked view's headings, opening to its last level", async () => {
     const api = serveNumbersApi();
 
-    render(
-      <NumbersPage
-        catalog={CATALOG}
-        onChange={vi.fn<(next: QueryState) => void>()}
-        value={{ display: [], layout: "list", viewing: { view: "by-parity" } }}
-      />,
-      { wrapper: RouterWrapper },
-    );
+    renderPage({ layout: "list", viewing: { view: "by-parity" } });
 
     fireEvent.click(await screen.findByRole("button", { name: /even/ }));
     fireEvent.click(await screen.findByRole("button", { name: /large/ }));
 
-    await expect(screen.findByTestId("numbers-list")).resolves.toBeDefined();
+    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
       path: ["parity/even", "size/large"],
       viewing: { view: "by-parity" },
     });
     expect(api.numbersRequests.at(-1)?.query).not.toHaveProperty("grouping");
   });
+
+  it("draws one table with a column for each selected field", async () => {
+    serveNumbersApi();
+    renderPage({
+      selecting: { fields: ["divisor-count", "digit-sum"], tags: [] },
+    });
+
+    await screen.findByRole("rowheader", { name: "4" });
+
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(
+      screen.getAllByRole("columnheader").map((header) => header.textContent),
+    ).toStrictEqual(["Number", "Divisor count", "Digit sum"]);
+    expect(screen.getAllByRole("rowgroup")[0]?.className).toContain("sticky");
+  });
+
+  it("adds a Tags column only when a tag is selected", async () => {
+    serveNumbersApi();
+    renderPage({ selecting: { fields: [], tags: ["prime"] } });
+
+    await screen.findByRole("rowheader", { name: "4" });
+
+    expect(
+      screen.getAllByRole("columnheader").map((header) => header.textContent),
+    ).toStrictEqual(["Number", "Tags"]);
+    expect(screen.getAllByText("Prime")).not.toHaveLength(0);
+  });
+
+  it("selects the default fields when the query names none", async () => {
+    const api = serveNumbersApi();
+    renderPage();
+
+    await screen.findByRole("rowheader", { name: "4" });
+
+    expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
+      fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
+      tags: [],
+    });
+    expect(
+      within(screen.getByRole("group", { name: "Select" })).getByRole(
+        "button",
+        { name: "Divisor count" },
+      ),
+    ).toBeDefined();
+  });
+
+  const DEFAULTS = ["divisor-count", "divisor-sum", "aliquot-sum"];
+
+  it.each([
+    ["by-parity", undefined, DEFAULTS],
+    ["digit-sums", undefined, ["digit-sum"]],
+    ["digit-sums", { fields: ["repetend-length"], tags: [] }, undefined],
+  ])(
+    "selects as %s does under the choice %j, writing none of its own",
+    async (view, selecting, fallback) => {
+      const api = serveNumbersApi();
+      const onChange = vi.fn<(next: QueryState) => void>();
+      const value: QueryState = {
+        display: [],
+        layout: "table",
+        open: { "parity/even": 1, "parity/even>size/large": 1 },
+        viewing: { view },
+        ...(selecting && { selecting }),
+      };
+      render(
+        <NumbersPage
+          catalog={CATALOG}
+          onChange={onChange}
+          value={value}
+        />,
+        { wrapper: RouterWrapper },
+      );
+
+      await press("odd");
+      await screen.findByRole("rowheader", { name: "4" });
+
+      expect(api.numbersRequests[0]?.query.selecting?.fields).toStrictEqual(
+        selecting?.fields ?? fallback,
+      );
+      expect(onChange.mock.lastCall?.[0].selecting).toStrictEqual(selecting);
+    },
+  );
+
+  it("shows a view's own sort, and keeps it as the numbers' is reversed", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{
+          display: [],
+          layout: "table",
+          viewing: { view: "biggest-first" },
+        }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+    const sort = within(screen.getByRole("group", { name: "Sort" }));
+
+    expect(
+      sort
+        .getAllByRole("button", { name: /^Sorted by/u })
+        .map((button) => button.getAttribute("aria-label")),
+    ).toStrictEqual([
+      "Sorted by Count, descending",
+      "Sorted by Number, ascending",
+    ]);
+
+    fireEvent.click(sort.getByRole("button", { name: "Number options" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Descending" }),
+    );
+
+    expect(onChange.mock.lastCall?.[0].sorting).toStrictEqual({
+      levels: [
+        { direction: "DESCENDING", slug: "count" },
+        { direction: "DESCENDING", slug: "value" },
+      ],
+    });
+  });
+
+  it("draws no attribute for an empty selection", async () => {
+    const api = serveNumbersApi();
+    renderPage({ layout: "list", selecting: { fields: [], tags: [] } });
+
+    await screen.findByRole("link", { name: "4" });
+
+    expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
+      fields: [],
+      tags: [],
+    });
+    expect(
+      screen.getAllByRole("listitem").map((item) => item.textContent),
+    ).toStrictEqual(["2", "3", "4"]);
+  });
+
+  it("opens on a custom view by number ascending, its strips without icons", () => {
+    serveNumbersApi();
+    renderPage(NESTED);
+
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
+      "ViewCustom",
+    );
+    expect(
+      screen.getByRole("button", { name: "Sorted by Number, ascending" }),
+    ).toBeDefined();
+
+    for (const strip of screen.getAllByTestId("query-strip")) {
+      expect(
+        within(strip).getAllByRole("button")[0]?.querySelector("svg"),
+      ).toBeNull();
+    }
+  });
+
+  it("nests headings and numbers as rows of the one table", async () => {
+    serveNumbersApi();
+    renderPage({ ...NESTED, selecting: { fields: [], tags: [] } });
+
+    await press("odd");
+    await press("large");
+    await screen.findByRole("rowheader", { name: "4" });
+
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(rowTexts()).toStrictEqual([
+      "OpenNumber",
+      "even 5",
+      "odd 4",
+      "large 5",
+      "2",
+      "3",
+      "4",
+      "small 4",
+    ]);
+
+    const odd = await findHeading("odd");
+    const nested = await findHeading("large");
+
+    expect(odd.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      [odd, nested].map((caret) => {
+        const name = caret.closest("tr")?.querySelector("th");
+
+        return [name?.colSpan, name?.style.paddingInlineStart];
+      }),
+    ).toStrictEqual([
+      [1, "0.5rem"],
+      [1, "2rem"],
+    ]);
+  });
+
+  it("shows loading and failing as rows", async () => {
+    const api = serveNumbersApi();
+    api.fail("Down.", "INTERNAL");
+    renderPage(NESTED);
+
+    expect(screen.getByLabelText("Loading").closest("tr")).not.toBeNull();
+    await expect(
+      screen.findByText("Down.").then((text) => text.closest("tr")),
+    ).resolves.not.toBeNull();
+  });
+
+  it("pages a heading with a row named after it", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 60;
+    renderPage({ grouping: { levels: ["parity"] } });
+
+    await press("even");
+    const pager = await screen.findByRole("group", { name: "even pager" });
+
+    expect(pager.closest("td")?.getAttribute("colspan")).toBe("4");
+
+    fireEvent.click(within(pager).getByRole("button", { name: "Next page" }));
+
+    await screen.findByRole("button", { name: "even 51 to 60 of 60" });
+    expect(api.numbersRequests.at(-1)?.query).toMatchObject({
+      pagination: { page: 2, size: 50 },
+      path: ["parity/even"],
+    });
+  });
+
+  it("changes every level's page size from a heading's pager", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 120;
+    renderPage({
+      grouping: { levels: ["parity"] },
+      open: { "parity/even": 2 },
+    });
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "even 51 to 100 of 120" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "25" }));
+
+    await screen.findByRole("button", { name: "even 1 to 25 of 120" });
+    expect(api.numbersRequests.at(-1)?.query.pagination).toStrictEqual({
+      page: 1,
+      size: 25,
+    });
+    expect(api.levelRequests.at(-1)?.query.pagination.size).toBe(25);
+  });
+
+  it("lets a reader back from a page past the last", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 60;
+    renderPage({
+      grouping: { levels: ["parity"] },
+      open: { "parity/even": 3 },
+    });
+
+    fireEvent.click(
+      within(
+        await screen.findByRole("group", { name: "even pager" }),
+      ).getByRole("button", { name: "Previous page" }),
+    );
+
+    await expect(
+      screen.findByRole("button", { name: "even 51 to 60 of 60" }),
+    ).resolves.toBeDefined();
+  });
+
+  it("nests cards, each pager at the bottom of its own", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 60;
+    renderPage({ ...NESTED, layout: "list" });
+
+    await press("odd");
+    await press("large");
+    const pager = await screen.findByRole("group", { name: "large pager" });
+    const cards = screen.getAllByTestId("heading-item");
+    const odd = cards.find((card) => card.textContent.startsWith("odd"));
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(odd?.textContent).toContain("large");
+    expect(odd?.contains(pager)).toBe(true);
+    expect(screen.queryByRole("group", { name: "odd pager" })).toBeNull();
+  });
+
+  it("opens every drawn heading of a level, reading no other", async () => {
+    const api = serveNumbersApi();
+    renderPage(NESTED);
+    await findHeading("even");
+
+    await choose("Size", "Expand all");
+    await settleGraphqlMockServer();
+
+    // Size's headings are not drawn, so there is nothing to open.
+    expect(api.levelRequests).toHaveLength(1);
+    expect(api.numbersRequests).toHaveLength(0);
+
+    await choose("Parity", "Expand all");
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /^large /u })).toHaveLength(
+        2,
+      );
+    });
+    await settleGraphqlMockServer();
+    expect(api.numbersRequests).toHaveLength(0);
+
+    await choose("Size", "Expand all");
+
+    await waitFor(() => {
+      expect(api.numbersRequests).toHaveLength(4);
+    });
+  });
+
+  it("closes every heading of a level, and what they hold", async () => {
+    serveNumbersApi();
+    renderPage({
+      ...NESTED,
+      open: { "parity/odd": 1, "parity/odd>size/large": 1 },
+    });
+    await screen.findByRole("rowheader", { name: "4" });
+
+    await choose("Size", "Collapse all");
+
+    await waitFor(() => {
+      expect(screen.queryByRole("rowheader", { name: "4" })).toBeNull();
+    });
+    const odd = await findHeading("odd");
+
+    expect(odd.getAttribute("aria-expanded")).toBe("true");
+
+    await choose("Parity", "Collapse all");
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /^large /u })).toBeNull();
+    });
+  });
+
+  it("closes a heading whose group under it is removed", async () => {
+    const api = serveNumbersApi();
+    renderPage(NESTED);
+    await press("odd");
+    await press("large");
+    await screen.findByRole("rowheader", { name: "4" });
+
+    await choose("Size", "Remove");
+    await settleGraphqlMockServer();
+
+    const odd = await findHeading("odd");
+
+    expect(odd.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("rowheader", { name: "4" })).toBeNull();
+    expect(api.numbersRequests).toHaveLength(1);
+    expect(api.levelRequests.at(-1)?.query).not.toHaveProperty("path");
+  });
+
+  it("reads nothing for an open heading that is not drawn", async () => {
+    const api = serveNumbersApi();
+    renderPage({
+      grouping: { levels: ["parity"] },
+      open: { "parity/gone": 1, "size/large": 2 },
+    });
+
+    await findHeading("even");
+    await settleGraphqlMockServer();
+
+    expect(api.levelRequests).toHaveLength(1);
+    expect(api.numbersRequests).toHaveLength(0);
+  });
+
+  it("does not read again as a heading reopens or a strip folds", async () => {
+    const api = serveNumbersApi();
+    renderPage(NESTED);
+    await press("odd");
+    await press("large");
+    await screen.findByRole("rowheader", { name: "4" });
+
+    await press("odd");
+    await press("odd");
+    await press("large");
+    await screen.findByRole("rowheader", { name: "4" });
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Select" })).getByRole(
+        "button",
+        { name: "Divisor count options" },
+      ),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
+    await screen.findByRole("button", { name: /3 facets/u });
+    await settleGraphqlMockServer();
+
+    expect(api.levelRequests).toHaveLength(2);
+    expect(api.numbersRequests).toHaveLength(1);
+  });
+
+  it.each([
+    [{ selecting: { fields: ["gone"], tags: [] } }, "field"],
+    [{ selecting: { fields: [], tags: ["gone"] } }, "tag"],
+    [{ grouping: { levels: ["gone"] } }, "group"],
+    [{ filtering: { rules: [{ field: "gone", start: 1 }] } }, "field"],
+    [
+      {
+        filtering: {
+          rules: [{ filters: ["x"], group: "gone", operator: "any" as const }],
+        },
+      },
+      "group",
+    ],
+    [
+      {
+        sorting: {
+          levels: [{ direction: "ASCENDING" as const, slug: "Gone" }],
+        },
+      },
+      "field",
+    ],
+  ])(
+    "names a slug the catalog lacks, reading nothing: %j",
+    async (state, kind) => {
+      const api = serveNumbersApi();
+      renderPage(state);
+
+      await expect(
+        screen.findByText(
+          new RegExp(String.raw`^No ${kind} is named gone\.$`, "iu"),
+        ),
+      ).resolves.toBeDefined();
+      await settleGraphqlMockServer();
+
+      expect(api.levelRequests).toHaveLength(0);
+      expect(api.numbersRequests).toHaveLength(0);
+    },
+  );
+
+  it("says when there is nothing to show", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 0;
+    renderPage();
+
+    await expect(screen.findByText("No results")).resolves.toBeDefined();
+  });
+
+  it("says aloud that no more headings can be opened", async () => {
+    serveNumbersApi();
+    renderPage({
+      grouping: { levels: ["parity"] },
+      open: { [`size/${"x".repeat(5960)}`]: 1 },
+    });
+
+    await press("even");
+
+    await waitFor(() => {
+      expect(
+        screen
+          .getAllByRole("status")
+          .map((status) => status.textContent)
+          .filter(Boolean),
+      ).toStrictEqual(["Too many headings are open. Close some to open more."]);
+    });
+    const even = await findHeading("even");
+
+    expect(even.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("clears the total while a changed query loads or after it fails", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 60;
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={vi.fn<(changed: QueryState) => void>()}
+        value={next}
+      />
+    );
+    const view = render(page(value), { wrapper: RouterWrapper });
+    await screen.findByRole("button", { name: /1 to 50 of 60/u });
+    const release = api.hold();
+
+    view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));
+
+    // A page turn of the same query keeps the total.
+    expect(
+      screen.getByRole("button", { name: /51 to 60 of 60/u }),
+    ).toBeDefined();
+
+    api.fail("Down.", "INTERNAL");
+    view.rerender(
+      page({
+        ...value,
+        sorting: { levels: [{ direction: "ASCENDING", slug: "value" }] },
+      }),
+    );
+
+    expect(screen.queryByRole("button", { name: /of 60/u })).toBeNull();
+
+    release();
+    await screen.findByText("Down.");
+
+    expect(screen.queryByRole("button", { name: /of 60/u })).toBeNull();
+  });
+
+  it("tells a changed query's total though it equals the last", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 60;
+    renderPage({
+      layout: "list",
+      selecting: { fields: ["digit-sum"], tags: [] },
+    });
+    await screen.findByRole("button", { name: /1 to 50 of 60/u });
+
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Select" })).getByRole(
+        "button",
+        { name: "Digit sum options" },
+      ),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+    await settleGraphqlMockServer();
+
+    await expect(
+      screen.findByRole("button", { name: /1 to 50 of 60/u }),
+    ).resolves.toBeDefined();
+  });
+
+  it.each([
+    [
+      "a heading low on the top page",
+      { levels: ["parity"] },
+      { "parity/h29": 1 },
+      ["h29"],
+    ],
+    [
+      "one low on its parent's page",
+      { levels: ["parity", "size"] },
+      { "parity/h29": 1, "parity/h29>size/h40": 1 },
+      ["h29", "h40"],
+    ],
+  ])(
+    "keeps %s drawn and in view at a smaller page",
+    async (_what, grouping, open, names) => {
+      const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const api = serveNumbersApi();
+      api.headingCounts = { parity: 120, size: 120 };
+      api.totals.numbers = 120;
+      renderPage({ grouping, layout: "list", open });
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: `${names.at(-1)} 1 to 50 of 120`,
+        }),
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "25" }));
+
+      await screen.findByRole("button", {
+        name: `${names.at(-1)} 1 to 25 of 120`,
+      });
+      await settleGraphqlMockServer();
+
+      const headings = await Promise.all(
+        names.map(async (name) =>
+          screen.findByRole("button", {
+            expanded: true,
+            name: new RegExp(`^${name} `, "u"),
+          }),
+        ),
+      );
+      await vi.waitFor(() => {
+        expect(scrollIntoView.mock.contexts.at(-1)).toBe(headings.at(-1));
+      });
+
+      expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest" });
+    },
+  );
 });

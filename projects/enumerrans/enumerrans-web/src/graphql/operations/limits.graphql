@@ -1,0 +1,9 @@
+# Read apart from the catalog, so that an API without limits still serves it.
+query Limits {
+  catalog {
+    limits {
+      filterNodes
+      groupingFilters
+    }
+  }
+}

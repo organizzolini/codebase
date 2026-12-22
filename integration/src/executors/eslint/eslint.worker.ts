@@ -5,6 +5,8 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
+import { ESLINT_BINARY } from "./eslint.constants";
+
 import type { EslintWorkerRequest, EslintWorkerResponse } from "./eslint.types";
 
 /** Minimal shape of ESLint's Node API used inside the persistent worker. */
@@ -94,6 +96,7 @@ export const WORKER_SCRIPT_PATH = fileURLToPath(import.meta.url);
 
 /** Optional dependencies injected by unit tests for `runWorkerLoop`. */
 export interface WorkerLoopDependencies {
+  readonly argv?: string[] | undefined;
   readonly ESLint?: EslintConstructor | undefined;
   readonly input?: NodeJS.ReadableStream | undefined;
   readonly output?: Pick<NodeJS.WritableStream, "write"> | undefined;
@@ -132,7 +135,13 @@ export function loadTypeScriptParser(
 export async function runWorkerLoop(
   dependencies: WorkerLoopDependencies = {},
 ): Promise<void> {
+  const argv = dependencies.argv ?? process.argv;
   const workspaceRoot = dependencies.workspaceRoot ?? process.cwd();
+
+  // `@nx/eslint-plugin` re-reads the whole project graph for every file unless
+  // `argv[1]` names a binary it knows, so the worker goes by ESLint's.
+  argv[1] = path.join(workspaceRoot, ESLINT_BINARY);
+
   const ESLint = dependencies.ESLint ?? loadEslintConstructor(workspaceRoot);
   const tsParser = dependencies.tsParser ?? loadTypeScriptParser(workspaceRoot);
   const output = dependencies.output ?? process.stdout;
