@@ -191,6 +191,26 @@ describe(fingerprintFiles, () => {
     ).toHaveLength(6);
   });
 
+  it("changes every file with a package that only a reference names", () => {
+    write({
+      "projects/a/src/unrelated.ts":
+        '/// <reference types="ambient" />\nexport const unrelated = 1;\n',
+    });
+    link(
+      "projects/a/node_modules/ambient",
+      install("ambient", "1.0.0", "declare const ambient: 1;\n"),
+    );
+
+    expect(
+      changedBy(() => {
+        link(
+          "projects/a/node_modules/ambient",
+          install("ambient", "2.0.0", "declare const ambient: 1;\n"),
+        );
+      }),
+    ).toHaveLength(6);
+  });
+
   it("changes every file with what the boundary rules see", () => {
     expect(changedBy(() => {}, { boundaries: "another tag" })).toHaveLength(6);
   });

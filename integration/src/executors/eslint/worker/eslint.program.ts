@@ -132,12 +132,7 @@ function readAmbientPackages(
 ): string[] {
   return ts
     .getAutomaticTypeDirectiveNames(options, ts.sys)
-    .map(
-      (name) =>
-        ts.resolveTypeReferenceDirective(name, tsconfig, options, ts.sys)
-          .resolvedTypeReferenceDirective?.resolvedFileName,
-    )
-    .map((file) => toPackage(file))
+    .map((name) => toPackage(resolveTypes(name, tsconfig, options)))
     .filter((directory) => directory !== undefined);
 }
 
@@ -154,7 +149,8 @@ function readReferences(
 
   walk(entries, (file) => {
     const text = fs.readFileSync(file, "utf8");
-    const { importedFiles, referencedFiles } = ts.preProcessFile(text);
+    const { importedFiles, referencedFiles, typeReferenceDirectives } =
+      ts.preProcessFile(text);
     const resolved = importedFiles
       .map(({ fileName }) => resolve(fileName, file))
       .filter((name) => name !== undefined);
@@ -181,7 +177,12 @@ function readReferences(
         GLOBAL_PATTERN.test(text) ||
         declared.includes(undefined) ||
         (DECLARATION_PATTERN.test(text) && !MODULE_PATTERN.test(text)),
-      packages: resolved
+      packages: [
+        ...resolved,
+        ...typeReferenceDirectives.map(({ fileName }) =>
+          resolveTypes(fileName, file, options),
+        ),
+      ]
         .map((name) => toPackage(name))
         .filter((name) => name !== undefined),
     });
@@ -190,6 +191,16 @@ function readReferences(
   });
 
   return references;
+}
+
+/** The file a `types` entry or a `reference types` comment loads. */
+function resolveTypes(
+  name: string,
+  file: string,
+  options: ts.CompilerOptions,
+): string | undefined {
+  return ts.resolveTypeReferenceDirective(name, file, options, ts.sys)
+    .resolvedTypeReferenceDirective?.resolvedFileName;
 }
 
 /** The directory of the installed package a file belongs to, if any. */
