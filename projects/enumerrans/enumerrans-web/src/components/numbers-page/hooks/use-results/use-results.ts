@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { toApiQuery, toQueryDefaults } from "../../numbers-page.utilities";
 
+import { scrollBackWhenRead } from "./use-results.utilities";
+
 import type { NumbersCatalog, Results } from "../../numbers-page.types";
 import type { UseResultsResult } from "./use-results.types";
 import type { QueryState } from "@codebase/presentation";
@@ -51,15 +53,14 @@ export function useResults(
   // ♻️ Lifecycle
   // After a resize, the readers beneath have asked by now; their answers
   // move rows about, so the resized heading is sought once they are in.
-  const size = value.pagination?.size;
+  // Another change of query calls that off.
+  const query = JSON.stringify(value);
   useEffect(() => {
     const [kept] = results.kept;
     results.kept.clear();
 
-    if (kept !== undefined) {
-      void scrollBack(kept, results);
-    }
-  }, [results, size]);
+    return kept === undefined ? undefined : scrollBackWhenRead(kept, results);
+  }, [query, results]);
 
   // 🎁 Result
   return {
@@ -70,21 +71,4 @@ export function useResults(
     shown,
     total,
   };
-}
-
-// 🔏 Private Functions
-
-/** Brings a heading back into view once every read is in and drawn. */
-async function scrollBack(kept: string, results: Results): Promise<void> {
-  const reads = [...results.levels.values(), ...results.numbers.values()];
-  await Promise.allSettled(reads.map(async ({ promise }) => promise));
-  // A timer, not a frame, which a page out of sight is not given.
-  setTimeout(() => {
-    const headings = document.querySelectorAll<HTMLElement>(
-      "[data-heading-path]",
-    );
-    [...headings]
-      .find((heading) => heading.dataset["headingPath"] === kept)
-      ?.scrollIntoView({ block: "nearest" });
-  });
 }
