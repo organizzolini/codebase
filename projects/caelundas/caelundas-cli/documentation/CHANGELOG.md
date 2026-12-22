@@ -1,3 +1,7 @@
+## 0.0.60 (2026-12-22)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
 ## 0.0.59 (2026-12-22)
 
 ### 🚀 Features

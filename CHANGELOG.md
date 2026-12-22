@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.14.0](https://github.com/organizzolini/codebase/compare/v7.13.0...v7.14.0) (2026-12-22)
+
+### ✨ Features
+
+* **persistence,infrastructure,caelundas:** ✨ add pg_duckdb, pg_ducklake and pg_cron to the shared Postgres ([#3437](https://github.com/organizzolini/codebase/issues/3437)) ([8b6e596](https://github.com/organizzolini/codebase/commit/8b6e596a3d3fbf764f1d80f0c1d7c1d411f59cf0)), closes [#3202](https://github.com/organizzolini/codebase/issues/3202) [#3201](https://github.com/organizzolini/codebase/issues/3201) [#3203](https://github.com/organizzolini/codebase/issues/3203) [#3204](https://github.com/organizzolini/codebase/issues/3204) [#3205](https://github.com/organizzolini/codebase/issues/3205) [#3207](https://github.com/organizzolini/codebase/issues/3207) [#3208](https://github.com/organizzolini/codebase/issues/3208) [#3209](https://github.com/organizzolini/codebase/issues/3209) [#3210](https://github.com/organizzolini/codebase/issues/3210) [#3211](https://github.com/organizzolini/codebase/issues/3211)
+
 ## [7.13.0](https://github.com/organizzolini/codebase/compare/v7.12.0...v7.13.0) (2026-12-22)
 
 ### ✨ Features
