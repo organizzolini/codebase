@@ -3,6 +3,7 @@ import { HttpResponse } from "msw";
 import {
   CatalogDocument,
   LevelDocument,
+  LimitsDocument,
   NumberDocument,
   NumbersDocument,
 } from "../../src/graphql/generated/operations";
@@ -13,6 +14,7 @@ import { serveGraphqlApi } from "./graphql-api";
 import type {
   CatalogQuery,
   LevelQueryVariables,
+  LimitsQuery,
   NumberQuery,
   NumberQueryVariables,
   NumbersQueryVariables,
@@ -31,6 +33,8 @@ export interface NumbersApi {
   /** Holds the reads of levels and numbers until released. */
   hold: () => () => void;
   levelRequests: LevelQueryVariables[];
+  /** The API's limits; absent, it knows of none. */
+  limits: LimitsQuery["catalog"]["limits"] | undefined;
   numberRequests: NumberQueryVariables[];
   numbersRequests: NumbersQueryVariables[];
   /** Answers the reads of levels and numbers again. */
@@ -197,6 +201,7 @@ export function serveNumbersApi(): NumbersApi {
       return release;
     },
     levelRequests: [],
+    limits: { filterNodes: 64, groupingFilters: 64 },
     numberRequests: [],
     numbersRequests: [],
     recover: () => {
@@ -224,6 +229,16 @@ export function serveNumbersApi(): NumbersApi {
         ? HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } })
         : refuse(catalogFailure);
     }),
+    enumerransApi.query(LimitsDocument, () =>
+      api.limits === undefined
+        ? refuse({
+            code: "GRAPHQL_VALIDATION_FAILED",
+            message: 'Cannot query field "limits" on type "Catalog".',
+          })
+        : HttpResponse.json({
+            data: { catalog: { limits: api.limits } },
+          }),
+    ),
     enumerransApi.query(LevelDocument, async ({ variables }) => {
       api.levelRequests.push(variables);
       await gate;

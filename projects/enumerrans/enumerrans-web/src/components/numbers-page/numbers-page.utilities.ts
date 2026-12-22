@@ -1,14 +1,14 @@
 import { print } from "graphql";
 import { z } from "zod";
 
+import { toQueryInput } from "@codebase/presentation";
+
 import {
-  DEFAULT_PAGE_SIZE,
-  setSlice,
-  toQueryInput,
-} from "@codebase/presentation";
+  LevelDocument,
+  LimitsDocument,
+} from "../../graphql/generated/operations";
 
-import { LevelDocument } from "../../graphql/generated/operations";
-
+import { fitOpen } from "./hooks/use-open-paths/use-open-paths.utilities";
 import {
   ApiError,
   COUNT_SORT,
@@ -18,10 +18,10 @@ import {
   FILTER_PAGE_SIZE,
   LAYOUTS,
   MAX_FILTER_PAGES,
-  PATH_SEPARATOR,
   responseSchema,
   searchSchema,
   SORTS,
+  VALUE_SORT,
 } from "./numbers-page.constants";
 
 import type { QueryInput } from "../../graphql/generated/operations";
@@ -38,31 +38,6 @@ import type {
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
-
-/** Closes every heading of a level, counted from 0, and what they hold. */
-export function collapseLevel(value: QueryState, level: number): QueryState {
-  return withOpenPaths(
-    value,
-    Object.entries(value.open ?? {}).filter(
-      ([key]) => key.split(PATH_SEPARATOR).length <= level,
-    ),
-  );
-}
-
-/** Opens the drawn headings of a level, each keeping any page it was on. */
-export function expandLevel(
-  value: QueryState,
-  drawn: readonly string[],
-  level: number,
-): QueryState {
-  const open = { ...value.open };
-
-  for (const key of drawn) {
-    if (key.split(PATH_SEPARATOR).length === level + 1) open[key] ??= 1;
-  }
-
-  return withOpenPaths(value, Object.entries(open));
-}
 
 /**
  * The first slug the query names that the catalog lacks, as the API's
@@ -192,6 +167,18 @@ export async function readGroupFilters(
   return filters;
 }
 
+/** The most the API takes in one query, or none it can tell of. */
+export async function readLimits(): Promise<QueryCatalog["limits"]> {
+  try {
+    const { catalog } = await queryApi(LimitsDocument, {});
+
+    return catalog.limits;
+  } catch {
+    // An API that lists no limits still serves the page, uncapped.
+    return undefined;
+  }
+}
+
 /**
  * The query the API is asked for one heading's page: the state without its
  * layout and display, and the path of the heading opened.
@@ -202,13 +189,7 @@ export function toApiQuery(
 ): QueryInput {
   const input = toQueryInput(state);
 
-  return {
-    ...input,
-    ...(input.sorting === undefined
-      ? {}
-      : { sorting: { levels: latestSortLevels(input.sorting.levels) } }),
-    ...(path.length === 0 ? {} : { path: [...path] }),
-  };
+  return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
 }
 
 /** Dims rows that await the next page. */
@@ -264,15 +245,16 @@ export function toIndent(depth: number): { paddingInlineStart: string } {
   return { paddingInlineStart: `${0.5 + depth * 1.5}rem` };
 }
 
-/** The name a heading's path goes by in the query's `open`. */
-export function toPathKey(path: readonly string[]): string {
-  return path.join(PATH_SEPARATOR);
-}
-
 /** The query bar's catalog: metrics as displays, fields as ranges. */
 export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
+  const orders = [VALUE_SORT];
+
+  for (const { slug } of catalog.fields) orders.push(slug);
+
   return {
     displays: catalog.metrics.map((metric) => toOption(metric)),
+    // The API orders numbers by one column, so these replace each other.
+    exclusiveSorts: [orders],
     fields: catalog.fields.map((field) => ({
       ...toOption(field),
       numeric: true,
@@ -303,41 +285,16 @@ export function toQueryDefaults(
 }
 
 /**
- * Reads the query out of a link's search, mending what is invalid.
+ * Reads the query out of a link's search, mending what is invalid or too long.
  */
 export function validateNumbersSearch(
   search: Record<string, unknown>,
 ): QueryState {
-  return searchSchema.parse(search);
-}
+  const state = fitOpen(searchSchema.parse(search));
 
-/**
- * The query with an opened heading on another page, or every level at another size.
- */
-export function withHeadingPagination(
-  value: QueryState,
-  path: readonly string[],
-  pagination: { page: number; size: number },
-): QueryState {
-  return pagination.size === (value.pagination?.size ?? DEFAULT_PAGE_SIZE)
-    ? { ...value, open: { ...value.open, [toPathKey(path)]: pagination.page } }
-    : setSlice(value, "pagination", pagination);
-}
-
-/**
- * Opens a heading at its first page, or closes it and what it holds.
- */
-export function withOpen(
-  value: QueryState,
-  path: readonly string[],
-  isOpen: boolean,
-): QueryState {
-  const key = toPathKey(path);
-  const others = Object.entries(value.open ?? {}).filter(
-    ([other]) => other !== key && !other.startsWith(`${key}${PATH_SEPARATOR}`),
-  );
-
-  return withOpenPaths(value, isOpen ? [...others, [key, 1]] : others);
+  return state.sorting === undefined
+    ? state
+    : { ...state, sorting: { levels: latestSortLevels(state.sorting.levels) } };
 }
 
 // 🔏 Private Functions
@@ -436,16 +393,4 @@ function toOption(
     note: note === "" ? undefined : note,
     slug,
   };
-}
-
-/** The query with these headings open; none leaves no `open` behind. */
-function withOpenPaths(
-  value: QueryState,
-  entries: readonly (readonly [string, number])[],
-): QueryState {
-  const { open: _open, ...rest } = value;
-
-  return entries.length === 0
-    ? rest
-    : { ...rest, open: Object.fromEntries(entries) };
 }

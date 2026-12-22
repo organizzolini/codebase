@@ -51,6 +51,11 @@ divisor count, divisor sum and aliquot sum. No view sets a selection today.
 
 The link keeps the whole query, including which headings are open and their pages (`open`,
 keyed by the headings' filters joined by `>`) and which strips are folded (`folded`).
+`open` takes at most 6,000 characters of the link: further headings are not opened, which
+the page says, and a longer link keeps its first. An empty level says "No results".
+
+The most filters a query holds is the API's to say (`catalog.limits`); picks past it are
+disabled.
 Defaults are left out of it.
 
 ## Filter menu
@@ -63,7 +68,8 @@ shows it.
 ## Sort menu
 
 The sort menu offers the catalog's fields, and two sorts that are not fields: `count`,
-which orders headings, and `value`, which orders numbers.
+which orders headings, and `value`, which orders numbers. Numbers are ordered by one
+field or `value`, so picking another replaces it.
 
 ## Routes
 

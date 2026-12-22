@@ -37,6 +37,13 @@ export function useApiRead<TResult, TVariables extends Record<string, unknown>>(
     name === "pagination" ? undefined : part,
   );
   const settled = cache?.get(key)?.data;
+  const [asked, setAsked] = useState(key);
+
+  // An old failure is forgotten as soon as another read is asked.
+  if (asked !== key) {
+    setAsked(key);
+    setFailure(undefined);
+  }
 
   // 💪 Handlers
   const retry = (): void => {

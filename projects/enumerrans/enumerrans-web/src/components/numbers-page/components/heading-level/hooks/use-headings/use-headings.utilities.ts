@@ -1,4 +1,7 @@
-import { toPathKey, withOpen } from "../../../../numbers-page.utilities";
+import {
+  toPathKey,
+  withOpen,
+} from "../../../../hooks/use-open-paths/use-open-paths.utilities";
 
 import type { LevelQuery } from "../../../../../../graphql/generated/operations";
 import type { HeadingEntry, UseHeadingsProperties } from "./use-headings.types";

@@ -4,12 +4,10 @@ import {
 } from "@tanstack/react-router";
 
 import { NumbersPage } from "../components/numbers-page/numbers-page";
-import {
-  DEFAULT_LAYOUT,
-  DEFAULT_SELECTING,
-} from "../components/numbers-page/numbers-page.constants";
+import { DEFAULT_LAYOUT } from "../components/numbers-page/numbers-page.constants";
 import {
   queryApi,
+  readLimits,
   toQueryCatalog,
   validateNumbersSearch,
 } from "../components/numbers-page/numbers-page.utilities";
@@ -31,16 +29,18 @@ export const Route = createFileRoute("/")({
   errorComponent: RouteFailure,
   head: () => ({ meta: [{ title: "Enumerrans" }] }),
   loader: async () => {
-    const { catalog } = await queryApi(CatalogDocument, {});
+    const [{ catalog }, limits] = await Promise.all([
+      queryApi(CatalogDocument, {}),
+      readLimits(),
+    ]);
 
-    return toQueryCatalog(catalog);
+    return { ...toQueryCatalog(catalog), limits };
   },
   search: {
     middlewares: [
       stripSearchParameters({
         display: [],
         layout: DEFAULT_LAYOUT,
-        selecting: DEFAULT_SELECTING,
       }),
     ],
   },

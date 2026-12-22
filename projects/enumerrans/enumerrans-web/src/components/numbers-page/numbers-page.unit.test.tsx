@@ -499,4 +499,95 @@ describe(NumbersPage, () => {
       expect(api.numbersRequests).toHaveLength(0);
     },
   );
+
+  it("says when there is nothing to show", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 0;
+    renderPage();
+
+    await expect(screen.findByText("No results")).resolves.toBeDefined();
+  });
+
+  it("says aloud that no more headings can be opened", async () => {
+    serveNumbersApi();
+    renderPage({
+      grouping: { levels: ["parity"] },
+      open: { [`size/${"x".repeat(5960)}`]: 1 },
+    });
+
+    await press("even");
+
+    await waitFor(() => {
+      expect(
+        screen
+          .getAllByRole("status")
+          .map((status) => status.textContent)
+          .filter(Boolean),
+      ).toStrictEqual(["Too many headings are open. Close some to open more."]);
+    });
+    const even = await findHeading("even");
+
+    expect(even.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("clears the total while a changed query loads or after it fails", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 60;
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={vi.fn<(changed: QueryState) => void>()}
+        value={next}
+      />
+    );
+    const view = render(page(value), { wrapper: RouterWrapper });
+    await screen.findByRole("button", { name: /1 to 50 of 60/u });
+    const release = api.hold();
+
+    view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));
+
+    // A page turn of the same query keeps the total.
+    expect(
+      screen.getByRole("button", { name: /51 to 60 of 60/u }),
+    ).toBeDefined();
+
+    api.fail("Down.", "INTERNAL");
+    view.rerender(
+      page({
+        ...value,
+        sorting: { levels: [{ direction: "ASCENDING", slug: "value" }] },
+      }),
+    );
+
+    expect(screen.queryByRole("button", { name: /of 60/u })).toBeNull();
+
+    release();
+    await screen.findByText("Down.");
+
+    expect(screen.queryByRole("button", { name: /of 60/u })).toBeNull();
+  });
+
+  it("tells a changed query's total though it equals the last", async () => {
+    const api = serveNumbersApi();
+    api.totals.numbers = 60;
+    renderPage({
+      layout: "list",
+      selecting: { fields: ["digit-sum"], tags: [] },
+    });
+    await screen.findByRole("button", { name: /1 to 50 of 60/u });
+
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Select" })).getByRole(
+        "button",
+        { name: "Digit sum options" },
+      ),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+    await settleGraphqlMockServer();
+
+    await expect(
+      screen.findByRole("button", { name: /1 to 50 of 60/u }),
+    ).resolves.toBeDefined();
+  });
 });

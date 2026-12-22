@@ -106,4 +106,20 @@ describe(LevelFooter, () => {
 
     expect(container.childElementCount).toBe(0);
   });
+
+  it("says when a level read holds nothing", () => {
+    render(
+      <LevelFooter
+        layout="list"
+        onChange={vi.fn<(next: QueryState) => void>()}
+        onRetry={vi.fn<() => void>()}
+        path={["parity/even"]}
+        title="even"
+        total={0}
+        value={VALUE}
+      />,
+    );
+
+    expect(screen.getByTestId("level-footer").textContent).toBe("No results");
+  });
 });

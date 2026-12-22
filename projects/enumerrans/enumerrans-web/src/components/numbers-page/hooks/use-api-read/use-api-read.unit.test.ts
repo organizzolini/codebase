@@ -225,4 +225,32 @@ describe(useApiRead, () => {
 
     expect(result.current.error).toBeUndefined();
   });
+
+  it("forgets a failure as its read is asked again", async () => {
+    const api = serveNumbersApi();
+    api.fail("Down.", "INTERNAL");
+    const { rerender, result } = renderHook(
+      ({ page }) =>
+        useApiRead(LevelDocument, {
+          query: { pagination: { page, size: 10 } },
+        }),
+      { initialProps: { page: 1 } },
+    );
+    await waitFor(() => {
+      expect(result.current.error).toBeDefined();
+    });
+    api.recover();
+    const release = api.hold();
+
+    rerender({ page: 2 });
+    rerender({ page: 1 });
+
+    expect(result.current).toMatchObject({
+      error: undefined,
+      isLoading: true,
+    });
+
+    release();
+    await settleGraphqlMockServer();
+  });
 });

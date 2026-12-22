@@ -1,6 +1,6 @@
 import { DEFAULT_PAGE_SIZE } from "@codebase/presentation";
 
-import { toPathKey } from "../../numbers-page.utilities";
+import { toPathKey } from "../use-open-paths/use-open-paths.utilities";
 
 import type { UseLevelPageResult } from "./use-level-page.types";
 import type { QueryState } from "@codebase/presentation";

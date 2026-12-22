@@ -3,11 +3,11 @@ import {
   Card,
   CardContent,
   CardHeader,
+  COUNT_FORMAT,
   nameOf,
   TableRow,
 } from "@codebase/presentation";
 
-import { COUNT_FORMAT } from "../../../../numbers-page.constants";
 import {
   formatValue,
   toBusyClassName,

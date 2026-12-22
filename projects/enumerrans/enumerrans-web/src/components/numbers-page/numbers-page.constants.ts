@@ -50,9 +50,6 @@ export const SORTS: readonly QueryCatalogOption[] = [
 /** The most decimal places a value is drawn with. */
 export const DECIMAL_PLACES = 4;
 
-/** Writes a count with its digits grouped, as the pagers do. */
-export const COUNT_FORMAT = new Intl.NumberFormat("en-US");
-
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 

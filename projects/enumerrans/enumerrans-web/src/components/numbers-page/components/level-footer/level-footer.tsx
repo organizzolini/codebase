@@ -1,18 +1,14 @@
-import {
-  QueryPager,
-  Spinner,
-  TableCell,
-  TableRow,
-} from "@codebase/presentation";
+import { QueryPager, TableCell, TableRow } from "@codebase/presentation";
 
 import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
+import { withHeadingPagination } from "../../hooks/use-open-paths/use-open-paths.utilities";
 import {
   isPagedLevel,
   toColumnCount,
   toIndent,
-  withHeadingPagination,
 } from "../../numbers-page.utilities";
-import { QueryFailure } from "../query-failure/query-failure";
+
+import { LevelStatus } from "./components/level-status/level-status";
 
 import type { NavigationOptions } from "../../numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
@@ -43,7 +39,7 @@ export interface LevelFooterProperties {
 // 🧩 Component
 
 /**
- * Renders what ends a level: that it is loading, why it failed, or an opened heading's pager when it has more than one page.
+ * Renders what ends a level: loading, empty or failed, or an opened heading's pager when it has more than one page.
  */
 export function LevelFooter(
   properties: Readonly<LevelFooterProperties>,
@@ -67,24 +63,18 @@ export function LevelFooter(
   // The top level is paged by the query bar.
   // Past the first page, the pager is the way back, however few rows there are.
   const isPaged = isPagedLevel({ page, path, size, total });
-  let status: ReactNode;
-
-  if (error !== undefined) {
-    status = (
-      <QueryFailure
-        error={error}
-        onRetry={onRetry}
-      />
-    );
-  } else if (total === undefined) {
-    status = <Spinner aria-label="Loading" />;
-  }
+  // Nothing to say once the level holds rows.
+  const hasStatus = error !== undefined || (total ?? 0) === 0;
 
   // The pager stays mounted through loading and failing, keeping its focus.
   const content =
-    status === undefined && !isPaged ? undefined : (
+    !hasStatus && !isPaged ? undefined : (
       <>
-        {status}
+        <LevelStatus
+          error={error}
+          onRetry={onRetry}
+          total={total}
+        />
         {isPaged ? (
           <QueryPager
             onChange={(next) => {

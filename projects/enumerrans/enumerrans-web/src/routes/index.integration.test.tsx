@@ -101,6 +101,60 @@ describe("index", () => {
     });
   });
 
+  it("keeps the default fields picked under a view with its own", async () => {
+    const { router } = await renderNumbersRoute(
+      link({ viewing: { view: "digit-sums" } }),
+    );
+    await screen.findByTestId("query-bar");
+    const selecting = {
+      fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
+      tags: [],
+    };
+
+    await router.navigate({
+      search: {
+        display: [],
+        layout: "list",
+        selecting,
+        viewing: { view: "digit-sums" },
+      },
+      to: "/",
+    });
+
+    expect({ ...router.state.location.search }).toStrictEqual({
+      selecting,
+      viewing: { view: "digit-sums" },
+    });
+  });
+
+  it("disables the filters past the API's limit", async () => {
+    await renderNumbersRoute(
+      link({ grouping: { filters: ["parity/even"], levels: ["parity"] } }),
+      (api) => {
+        api.limits = { filterNodes: 64, groupingFilters: 1 };
+      },
+    );
+    const strip = await screen.findByRole("group", { name: "Group" });
+
+    fireEvent.click(
+      within(strip).getByRole("button", { name: "Parity: even" }),
+    );
+
+    const odd = await screen.findByRole("treeitem", { name: /^odd/u });
+
+    expect(odd.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("caps nothing under an API that lists no limits", async () => {
+    await renderNumbersRoute("/", (api) => {
+      api.limits = undefined;
+    });
+
+    await expect(
+      screen.findByRole("link", { name: "4" }),
+    ).resolves.toBeDefined();
+  });
+
   it("keeps an emptied selection in the link", async () => {
     const { router } = await renderNumbersRoute(
       link({ selecting: { fields: ["digit-sum"], tags: [] } }),

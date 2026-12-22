@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { QueryBar } from "@codebase/presentation";
 
 import { HeadingLevel } from "./components/heading-level/heading-level";
@@ -7,20 +5,12 @@ import { NumbersTable } from "./components/numbers-table/numbers-table";
 import { NumbersView } from "./components/numbers-view/numbers-view";
 import { QueryFailure } from "./components/query-failure/query-failure";
 import { useGroupFilters } from "./hooks/use-group-filters/use-group-filters";
+import { useOpenPaths } from "./hooks/use-open-paths/use-open-paths";
+import { useResults } from "./hooks/use-results/use-results";
 import { ResultsContext } from "./numbers-page.constants";
-import {
-  collapseLevel,
-  expandLevel,
-  findUnknownSlug,
-  toGroupName,
-  toQueryDefaults,
-} from "./numbers-page.utilities";
+import { findUnknownSlug, toGroupName } from "./numbers-page.utilities";
 
-import type {
-  NavigationOptions,
-  NumbersCatalog,
-  Results,
-} from "./numbers-page.types";
+import type { NavigationOptions, NumbersCatalog } from "./numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -48,22 +38,17 @@ export function NumbersPage(
 
   // 🪝 Hooks
   const { catalog: filled, failures, loadFilters } = useGroupFilters(catalog);
-
-  const [total, setTotal] = useState<number>();
-  const [results] = useState<Results>(() => ({
-    drawn: new Map(),
-    levels: new Map(),
-    numbers: new Map(),
-  }));
+  const { defaultSelecting, depth, handleTotal, results, shown, total } =
+    useResults(catalog, value);
 
   // 🏗 Setup
-  const defaults = toQueryDefaults(catalog, value);
-  const { depth } = defaults;
-  const selecting = value.selecting ?? defaults.selecting;
-  // What is drawn and read; the link keeps only what the reader chose.
-  const shown = { ...value, selecting };
   const layout = value.layout === "table" ? "table" : "list";
   const unknown = findUnknownSlug(filled, value);
+  const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
+    drawn: results.drawn,
+    onChange,
+    value,
+  });
   // Changes come back with the default in them, which the reader never chose.
   const handleChange = (
     next: QueryState,
@@ -71,13 +56,13 @@ export function NumbersPage(
   ): void => {
     const { selecting: chosen, ...rest } = next;
 
-    onChange(chosen === defaults.selecting ? rest : next, options);
+    changeQuery(chosen === defaultSelecting ? rest : next, options);
   };
   const level = {
     catalog: filled,
     layout,
     onChange: handleChange,
-    onTotal: setTotal,
+    onTotal: handleTotal,
     path: [],
     value: shown,
   } as const;
@@ -92,20 +77,6 @@ export function NumbersPage(
     );
 
   // 💪 Handlers
-  const handleExpandAll = (index: number): void => {
-    const drawn = [...results.drawn.values()].flat();
-
-    onChange(expandLevel(value, drawn, index), {
-      replace: true,
-      resetScroll: false,
-    });
-  };
-  const handleCollapseAll = (index: number): void => {
-    onChange(collapseLevel(value, index), {
-      replace: true,
-      resetScroll: false,
-    });
-  };
 
   // ♻️ Lifecycle
 
@@ -121,12 +92,19 @@ export function NumbersPage(
         catalog={filled}
         failedGroups={Object.keys(failures)}
         onChange={handleChange}
-        onCollapseAll={handleCollapseAll}
-        onExpandAll={handleExpandAll}
+        onCollapseAll={collapseAll}
+        onExpandAll={expandAll}
         onLoadFilters={loadFilters}
         total={total}
         value={shown}
       />
+      {/* Always drawn, so that what it says is announced. */}
+      <p
+        className="text-muted-foreground mt-2 text-sm empty:mt-0"
+        role="status"
+      >
+        {notice}
+      </p>
       {Object.entries(failures).map(([group, error]) => (
         <QueryFailure
           key={group}
@@ -144,7 +122,7 @@ export function NumbersPage(
             layout === "table" ? (
               <NumbersTable
                 fields={filled.fields}
-                selecting={selecting}
+                selecting={shown.selecting}
               >
                 {content}
               </NumbersTable>

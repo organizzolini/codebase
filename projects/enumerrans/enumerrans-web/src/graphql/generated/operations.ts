@@ -137,6 +137,12 @@ export type LevelQuery = {
   };
 };
 
+export type LimitsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type LimitsQuery = {
+  catalog: { limits: { filterNodes: number; groupingFilters: number } };
+};
+
 export type NumberQueryVariables = Exact<{
   value: number;
 }>;
@@ -395,6 +401,47 @@ export const LevelDocument = {
     },
   ],
 } as unknown as DocumentNode<LevelQuery, LevelQueryVariables>;
+export const LimitsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Limits" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "catalog" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "limits" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "filterNodes" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "groupingFilters" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<LimitsQuery, LimitsQueryVariables>;
 export const NumberDocument = {
   kind: "Document",
   definitions: [

@@ -3,8 +3,9 @@ import { use, useEffect } from "react";
 import { LevelDocument } from "../../../../../../graphql/generated/operations";
 import { useApiRead } from "../../../../hooks/use-api-read/use-api-read";
 import { useLevelPage } from "../../../../hooks/use-level-page/use-level-page";
+import { toPathKey } from "../../../../hooks/use-open-paths/use-open-paths.utilities";
 import { ResultsContext } from "../../../../numbers-page.constants";
-import { toApiQuery, toPathKey } from "../../../../numbers-page.utilities";
+import { toApiQuery } from "../../../../numbers-page.utilities";
 
 import { toHeadingEntries } from "./use-headings.utilities";
 

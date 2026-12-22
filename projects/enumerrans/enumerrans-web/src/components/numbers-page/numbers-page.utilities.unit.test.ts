@@ -179,41 +179,6 @@ describe("numbers-page utilities", () => {
       });
     });
 
-    it("keeps the latest field level and the latest count level of a sorting", () => {
-      const sorted: QueryState = {
-        ...state,
-        sorting: {
-          levels: [
-            { direction: "ASCENDING", slug: "digit-sum" },
-            { direction: "ASCENDING", slug: "count" },
-            { direction: "DESCENDING", slug: "abundancy" },
-            { direction: "DESCENDING", slug: "count" },
-          ],
-        },
-      };
-
-      expect(toApiQuery(sorted, []).sorting?.levels).toStrictEqual([
-        { direction: "DESCENDING", slug: "abundancy" },
-        { direction: "DESCENDING", slug: "count" },
-      ]);
-    });
-
-    it("sends the value sort as the field level, the latest one chosen", () => {
-      const sorted: QueryState = {
-        ...state,
-        sorting: {
-          levels: [
-            { direction: "ASCENDING", slug: "digit-sum" },
-            { direction: "DESCENDING", slug: "value" },
-          ],
-        },
-      };
-
-      expect(toApiQuery(sorted, []).sorting?.levels).toStrictEqual([
-        { direction: "DESCENDING", slug: "value" },
-      ]);
-    });
-
     it("carries the path of the heading opened", () => {
       expect(toApiQuery(state, ["parity/even"]).path).toStrictEqual([
         "parity/even",
@@ -275,6 +240,7 @@ describe("numbers-page utilities", () => {
           slug: "ds",
         },
       ]);
+      expect(catalog.exclusiveSorts).toStrictEqual([["value", "ds"]]);
       expect(catalog.sorts?.map((sort) => sort.slug)).toStrictEqual([
         "count",
         "value",
@@ -320,6 +286,35 @@ describe("numbers-page utilities", () => {
       };
 
       expect(validateNumbersSearch(search)).toStrictEqual(search);
+    });
+
+    it("keeps the latest field sort and the latest count sort of a link", () => {
+      const search = validateNumbersSearch({
+        sorting: {
+          levels: [
+            { direction: "ASCENDING", slug: "digit-sum" },
+            { direction: "ASCENDING", slug: "count" },
+            { direction: "DESCENDING", slug: "value" },
+            { direction: "DESCENDING", slug: "count" },
+          ],
+        },
+      });
+
+      expect(search.sorting?.levels).toStrictEqual([
+        { direction: "DESCENDING", slug: "value" },
+        { direction: "DESCENDING", slug: "count" },
+      ]);
+    });
+
+    it("keeps the first open paths of a link over the budget", () => {
+      const keys = Array.from({ length: 500 }, (_, index) => `a/${index}`);
+      const search = validateNumbersSearch({
+        open: Object.fromEntries(keys.map((key) => [key, 1])),
+      });
+      const kept = Object.keys(search.open ?? {});
+
+      expect(kept.length).toBeLessThan(500);
+      expect(kept).toStrictEqual(keys.slice(0, kept.length));
     });
   });
 });
