@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
@@ -175,10 +176,11 @@ describe("index", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
     await screen.findByText("51 to 60 of 60");
-    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(
+      screen
+        .getByRole("button", { name: "Next page" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
     expect(router.state.location.search).toMatchObject({
       pagination: { page: 3, size: 25 },
     });
@@ -345,12 +347,16 @@ describe("index", () => {
 
     fireEvent.click(within(tree).getByRole("treeitem", { name: /^Parity/u }));
 
-    await expect(
-      screen.findByText("The filters of Parity could not be read"),
-    ).resolves.toBeDefined();
+    // The numbers failed too, and offer their own retry.
+    const failed = await screen.findByText(
+      "The filters of Parity could not be read",
+    );
+    const failure = z
+      .instanceof(HTMLElement)
+      .parse(failed.closest('[data-testid="query-failure"]'));
     expect(api.levelRequests).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(within(failure).getByRole("button", { name: "Try again" }));
 
     await waitFor(() => {
       expect(api.levelRequests).toHaveLength(2);

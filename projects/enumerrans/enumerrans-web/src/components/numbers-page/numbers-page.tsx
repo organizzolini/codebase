@@ -52,7 +52,8 @@ export function NumbersPage(
   const [total, setTotal] = useState<number>();
   const [results] = useState<Results>(() => ({
     drawn: new Map(),
-    reads: new Map(),
+    levels: new Map(),
+    numbers: new Map(),
   }));
 
   // 🏗 Setup

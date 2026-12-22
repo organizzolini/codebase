@@ -1,4 +1,8 @@
-import type { CatalogQuery } from "../../graphql/generated/operations";
+import type {
+  CatalogQuery,
+  LevelQuery,
+  NumbersQuery,
+} from "../../graphql/generated/operations";
 import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -24,10 +28,19 @@ export interface NumbersCatalogView extends QueryCatalogOption {
   grouping: readonly string[];
 }
 
+/** One read of the API, and its answer once settled. */
+export interface Read<TResult> {
+  data?: TResult;
+  promise: Promise<TResult>;
+}
+
+/** Reads of one document, by their variables. */
+export type ReadCache<TResult> = Map<string, Read<TResult>>;
+
 /** What one page of results remembers. */
 export interface Results {
   /** Drawn headings' path keys, by their level's path key. */
   drawn: Map<string, readonly string[]>;
-  /** Answered or awaited reads, by document and variables. */
-  reads: Map<string, Promise<unknown>>;
+  levels: ReadCache<LevelQuery>;
+  numbers: ReadCache<NumbersQuery>;
 }

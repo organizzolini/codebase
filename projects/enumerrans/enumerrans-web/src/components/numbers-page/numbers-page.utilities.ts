@@ -87,6 +87,30 @@ export function formatValue(value: null | number | undefined): string {
     : String(Number(value.toFixed(DECIMAL_PLACES)));
 }
 
+/** Whether a level draws its own pager; the query bar pages the top. */
+export function isPagedLevel(level: {
+  page: number;
+  path: readonly string[];
+  size: number;
+  total: number | undefined;
+}): boolean {
+  const { page, path, size, total } = level;
+
+  return path.length > 0 && total !== undefined && (total > size || page > 1);
+}
+
+/** A card's fields, in the selection's order when there is one. */
+export function orderFields<TField extends { slug: string }>(
+  fields: readonly TField[],
+  slugs: readonly string[] | undefined,
+): readonly TField[] {
+  return slugs === undefined
+    ? fields
+    : fields.toSorted(
+        (left, right) => slugs.indexOf(left.slug) - slugs.indexOf(right.slug),
+      );
+}
+
 /**
  * Posts a typed document to the API, returning its data or throwing the first
  * error it answers with.
@@ -180,6 +204,11 @@ export function toApiQuery(
       : { sorting: { levels: latestSortLevels(input.sorting.levels) } }),
     ...(path.length === 0 ? {} : { path: [...path] }),
   };
+}
+
+/** Dims rows that await the next page. */
+export function toBusyClassName(isBusy: boolean, className = ""): string {
+  return isBusy ? `${className} opacity-50`.trim() : className;
 }
 
 /** How many columns a table of this selection has. */

@@ -83,5 +83,26 @@ describe(HeadingItem, () => {
 
     expect(cell?.colSpan).toBe(3);
     expect(cell?.style.paddingInlineStart).toBe("3.5rem");
+    // A scope would name every row under it, in one table body.
+    expect(cell?.getAttribute("scope")).toBeNull();
   });
+
+  it.each(["list", "table"] as const)(
+    "groups the digits of its count in a %s",
+    (layout) => {
+      render(
+        <HeadingItem
+          depth={0}
+          displays={[]}
+          heading={{ ...heading, count: 2488 }}
+          isOpen={false}
+          layout={layout}
+          onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+          renderOpen={() => null}
+        />,
+      );
+
+      expect(screen.getByRole("button").textContent).toContain("2,488");
+    },
+  );
 });

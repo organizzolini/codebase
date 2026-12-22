@@ -28,5 +28,8 @@ export interface UseHeadingsResult {
   error: Error | undefined;
   /** None until the level has been read. */
   headings: readonly HeadingEntry[];
+  /** Whether this page's read has yet to come. */
+  isLoading: boolean;
+  retry: () => void;
   total: number | undefined;
 }

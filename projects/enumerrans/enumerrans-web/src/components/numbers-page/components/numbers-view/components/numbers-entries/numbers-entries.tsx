@@ -10,7 +10,12 @@ import {
 } from "@codebase/presentation";
 
 import { NumberLink } from "../../../../../number-link/number-link";
-import { formatValue, toIndent } from "../../../../numbers-page.utilities";
+import {
+  formatValue,
+  orderFields,
+  toBusyClassName,
+  toIndent,
+} from "../../../../numbers-page.utilities";
 
 import type { NumbersQuery } from "../../../../../../graphql/generated/operations";
 import type { QueryCatalogOption, QueryState } from "@codebase/presentation";
@@ -19,12 +24,14 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * Properties for the NumbersList component.
+ * Properties for the NumbersEntries component.
  */
-export interface NumbersListProperties {
+export interface NumbersEntriesProperties {
   className?: string;
   /** The fields a slug is named by. */
   fields: readonly QueryCatalogOption[];
+  /** True while the next page is awaited. */
+  isBusy?: boolean;
   layout: "list" | "table";
   /** The slugs of the headings opened to reach these numbers. */
   path: readonly string[];
@@ -40,10 +47,19 @@ export interface NumbersListProperties {
 /**
  * Renders the numbers as table rows, or as cards, each with its fields and its tags.
  */
-export function NumbersList(
-  properties: Readonly<NumbersListProperties>,
+export function NumbersEntries(
+  properties: Readonly<NumbersEntriesProperties>,
 ): ReactNode {
-  const { className, fields, layout, path, rows, selecting, tags } = properties;
+  const {
+    className,
+    fields,
+    isBusy = false,
+    layout,
+    path,
+    rows,
+    selecting,
+    tags,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -56,7 +72,11 @@ export function NumbersList(
   // 🏁 Early Returns
   if (layout === "table") {
     return rows.map((row) => (
-      <TableRow key={row.value}>
+      <TableRow
+        key={row.value}
+        aria-busy={isBusy || undefined}
+        className={toBusyClassName(isBusy)}
+      >
         <th
           className="p-2 text-left"
           scope="row"
@@ -96,9 +116,15 @@ export function NumbersList(
   return (
     <div
       className={className}
-      data-testid="numbers-list"
+      data-testid="numbers-entries"
     >
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-2">
+      <ul
+        aria-busy={isBusy || undefined}
+        className={toBusyClassName(
+          isBusy,
+          "grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-2",
+        )}
+      >
         {rows.map((row) => (
           <li key={row.value}>
             <Card size="sm">
@@ -108,7 +134,7 @@ export function NumbersList(
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-1 text-sm tabular-nums">
-                {row.fields.map((field) => (
+                {orderFields(row.fields, selecting?.fields).map((field) => (
                   <p key={field.slug}>
                     <span className="text-muted-foreground">
                       {nameOf(fields, field.slug)}:{" "}

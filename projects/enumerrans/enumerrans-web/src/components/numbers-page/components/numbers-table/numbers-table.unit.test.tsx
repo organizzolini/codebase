@@ -16,6 +16,22 @@ describe(NumbersTable, () => {
     expect(screen.getByTestId("numbers-table").className).toBe("numbers-table");
   });
 
+  it("clips its header to the box's corners, and lines it off", () => {
+    render(
+      <NumbersTable
+        fields={[]}
+        selecting={{ fields: [], tags: [] }}
+      />,
+    );
+
+    expect(screen.getByRole("table").closest(".border")?.className).toContain(
+      "overflow-hidden",
+    );
+    expect(screen.getAllByRole("rowgroup")[0]?.className).toContain(
+      "[&_th]:shadow-[inset_0_-1px_0_hsl(var(--border))]",
+    );
+  });
+
   it("heads a column for each field selected, in order, over its rows", () => {
     render(
       <NumbersTable

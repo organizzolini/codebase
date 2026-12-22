@@ -25,15 +25,19 @@ export function useHeadings(
 
   // 🪝 Hooks
   const { query } = useLevelPage(value, path);
-  const { data, error } = useApiRead(LevelDocument, {
-    metrics: [...value.display],
-    query: toApiQuery(query, path),
-  });
-  const drawn = use(ResultsContext)?.drawn;
+  const results = use(ResultsContext);
+  const { data, error, isLoading, retry } = useApiRead(
+    LevelDocument,
+    { metrics: [...value.display], query: toApiQuery(query, path) },
+    results?.levels,
+  );
+  const drawn = results?.drawn;
   const total = data?.level.pageInfo.total;
 
   // 🏗 Setup
-  const headings = toHeadingEntries(data?.level.headings ?? [], {
+  // A failed page draws no headings of the last one.
+  const read = error === undefined ? data?.level.headings : undefined;
+  const headings = toHeadingEntries(read ?? [], {
     onChange,
     path,
     value,
@@ -50,16 +54,14 @@ export function useHeadings(
 
     drawn?.set(
       key,
-      (data?.level.headings ?? []).map(({ filter }) =>
-        toPathKey([...path, filter]),
-      ),
+      (read ?? []).map(({ filter }) => toPathKey([...path, filter])),
     );
 
     return () => {
       drawn?.delete(key);
     };
-  }, [data, drawn, onTotal, path, total]);
+  }, [drawn, onTotal, path, read, total]);
 
   // 🎁 Result
-  return { error, headings, total };
+  return { error, headings, isLoading, retry, total };
 }

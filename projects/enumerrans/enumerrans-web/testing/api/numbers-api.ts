@@ -28,6 +28,8 @@ export interface NumbersApi {
   failCatalog: (message: string, code: string) => void;
   /** Answers the number read with the error, not the catalog's. */
   failNumber: (message: string, code: string) => void;
+  /** Holds the reads of levels and numbers until released. */
+  hold: () => () => void;
   levelRequests: LevelQueryVariables[];
   numberRequests: NumberQueryVariables[];
   numbersRequests: NumbersQueryVariables[];
@@ -162,6 +164,7 @@ export function serveNumbersApi(): NumbersApi {
   let failure: undefined | { code: string; message: string };
   let catalogFailure: undefined | { code: string; message: string };
   let numberFailure: undefined | { code: string; message: string };
+  let gate = Promise.resolve();
   const api: NumbersApi = {
     catalogRequests: 0,
     fail: (message, code) => {
@@ -172,6 +175,17 @@ export function serveNumbersApi(): NumbersApi {
     },
     failNumber: (message, code) => {
       numberFailure = { code, message };
+    },
+    hold: () => {
+      let release: () => void = () => {};
+
+      gate = new Promise((resolve) => {
+        release = () => {
+          resolve(undefined);
+        };
+      });
+
+      return release;
     },
     levelRequests: [],
     numberRequests: [],
@@ -201,8 +215,9 @@ export function serveNumbersApi(): NumbersApi {
         ? HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } })
         : refuse(catalogFailure);
     }),
-    enumerransApi.query(LevelDocument, ({ variables }) => {
+    enumerransApi.query(LevelDocument, async ({ variables }) => {
       api.levelRequests.push(variables);
+      await gate;
 
       // Like the API, a query's own grouping overrides its view's.
       const levels =
@@ -247,24 +262,30 @@ export function serveNumbersApi(): NumbersApi {
             },
           );
     }),
-    enumerransApi.query(NumbersDocument, ({ variables }) => {
+    enumerransApi.query(NumbersDocument, async ({ variables }) => {
       api.numbersRequests.push(variables);
+      await gate;
+      // Each page holds its own numbers: 2 to 4, then 102 to 104.
+      const offset = (variables.query.pagination.page - 1) * 100;
 
       return failure === undefined
         ? HttpResponse.json({
             data: {
               numbers: {
-                numbers: [2, 3, 4].map((value) => ({
-                  fields: (variables.query.selecting?.fields ?? []).map(
-                    (slug) => ({ slug, value: value * 2 }),
-                  ),
-                  // Like the API, a selection naming no tag returns none.
-                  tags:
-                    value === 4 || variables.query.selecting?.tags.length === 0
-                      ? []
-                      : ["prime"],
-                  value,
-                })),
+                numbers: [2, 3, 4]
+                  .map((digit) => digit + offset)
+                  .map((value) => ({
+                    fields: (variables.query.selecting?.fields ?? []).map(
+                      (slug) => ({ slug, value: value * 2 }),
+                    ),
+                    // Like the API, a selection naming no tag returns none.
+                    tags:
+                      value % 100 === 4 ||
+                      variables.query.selecting?.tags.length === 0
+                        ? []
+                        : ["prime"],
+                    value,
+                  })),
                 pageInfo: {
                   page: variables.query.pagination.page,
                   size: variables.query.pagination.size,

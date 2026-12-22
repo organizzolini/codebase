@@ -81,7 +81,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("numbers-page").className).toBe("numbers-page");
-    await expect(screen.findByTestId("numbers-list")).resolves.toBeDefined();
+    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
   });
 
   it("draws the numbers under the query bar when nothing is grouped", async () => {
@@ -97,7 +97,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("query-bar")).toBeDefined();
-    await expect(screen.findByTestId("numbers-list")).resolves.toBeDefined();
+    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
   });
 
   it("draws headings when grouped", async () => {
@@ -129,7 +129,7 @@ describe(NumbersPage, () => {
     fireEvent.click(await screen.findByRole("button", { name: /even/ }));
     fireEvent.click(await screen.findByRole("button", { name: /large/ }));
 
-    await expect(screen.findByTestId("numbers-list")).resolves.toBeDefined();
+    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
       path: ["parity/even", "size/large"],
       viewing: { view: "by-parity" },
@@ -386,6 +386,24 @@ describe(NumbersPage, () => {
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: /^large /u })).toBeNull();
     });
+  });
+
+  it("closes a heading whose group under it is removed", async () => {
+    const api = serveNumbersApi();
+    renderPage(NESTED);
+    await press("odd");
+    await press("large");
+    await screen.findByRole("rowheader", { name: "4" });
+
+    await choose("Size", "Remove");
+    await settleGraphqlMockServer();
+
+    const odd = await findHeading("odd");
+
+    expect(odd.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("rowheader", { name: "4" })).toBeNull();
+    expect(api.numbersRequests).toHaveLength(1);
+    expect(api.levelRequests.at(-1)?.query).not.toHaveProperty("path");
   });
 
   it("reads nothing for an open heading that is not drawn", async () => {

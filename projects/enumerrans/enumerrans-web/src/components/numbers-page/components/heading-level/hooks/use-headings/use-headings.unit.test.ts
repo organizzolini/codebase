@@ -35,6 +35,8 @@ describe(useHeadings, () => {
     expect(result.current).toStrictEqual({
       error: undefined,
       headings: expect.any(Array),
+      isLoading: false,
+      retry: expect.any(Function),
       total: 2,
     });
     expect(onTotal).toHaveBeenCalledWith(2);

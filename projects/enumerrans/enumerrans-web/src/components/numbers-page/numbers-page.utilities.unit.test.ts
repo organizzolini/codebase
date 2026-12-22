@@ -11,9 +11,12 @@ import {
 import { ApiError } from "./numbers-page.constants";
 import {
   formatValue,
+  isPagedLevel,
+  orderFields,
   queryApi,
   readGroupFilters,
   toApiQuery,
+  toBusyClassName,
   toError,
   toFilterSlug,
   toGroupName,
@@ -31,6 +34,32 @@ function answerWith(body: unknown): void {
 }
 
 describe("numbers-page utilities", () => {
+  it("pages a heading with more than a page, or past its first", () => {
+    const level = { page: 1, path: ["a/b"], size: 50, total: 60 };
+
+    expect(isPagedLevel(level)).toBe(true);
+    expect(isPagedLevel({ ...level, total: 50 })).toBe(false);
+    expect(isPagedLevel({ ...level, page: 2, total: 50 })).toBe(true);
+    expect(isPagedLevel({ ...level, path: [] })).toBe(false);
+    expect(isPagedLevel({ ...level, total: undefined })).toBe(false);
+  });
+
+  it("orders fields by the selection, and leaves them without one", () => {
+    const fields = [{ slug: "a" }, { slug: "b" }];
+
+    expect(orderFields(fields, ["b", "a"])).toStrictEqual([
+      { slug: "b" },
+      { slug: "a" },
+    ]);
+    expect(orderFields(fields, undefined)).toStrictEqual(fields);
+  });
+
+  it("dims what is busy, keeping its class name", () => {
+    expect(toBusyClassName(true, "row")).toBe("row opacity-50");
+    expect(toBusyClassName(true)).toBe("opacity-50");
+    expect(toBusyClassName(false, "row")).toBe("row");
+  });
+
   describe(formatValue, () => {
     it("rounds a decimal to four places and leaves a whole number alone", () => {
       expect(formatValue(4 / 3)).toBe("1.3333");

@@ -20,6 +20,8 @@ export interface HeadingLevelProperties {
   className?: string;
   /** How many levels headings nest by, the query's or its view's. */
   depth: number;
+  /** True while a level above awaits its page. */
+  isBusy?: boolean;
   /** Whether headings are table rows or cards. */
   layout: "list" | "table";
   onChange: (next: QueryState, options?: NavigationOptions) => void;
@@ -44,6 +46,7 @@ export function HeadingLevel(
     catalog,
     className = "flex flex-col gap-2",
     depth,
+    isBusy: isInheritedBusy = false,
     layout,
     onChange,
     onTotal,
@@ -53,7 +56,7 @@ export function HeadingLevel(
   } = properties;
 
   // 🪝 Hooks
-  const { error, headings, total } = useHeadings({
+  const { error, headings, isLoading, retry, total } = useHeadings({
     onChange,
     onTotal,
     path,
@@ -62,9 +65,12 @@ export function HeadingLevel(
 
   // 🏗 Setup
   const isLast = path.length + 1 >= depth;
+  const isBusy = isInheritedBusy || (isLoading && headings.length > 0);
   const items = headings.map((entry) => {
     const next = {
       catalog,
+      // A card dims what it holds; table rows are each dimmed.
+      isBusy: isBusy && layout === "table",
       layout,
       onChange,
       path: entry.path,
@@ -79,6 +85,7 @@ export function HeadingLevel(
           depth={path.length}
           displays={catalog.displays}
           heading={entry.heading}
+          isBusy={isBusy}
           isOpen={entry.isOpen}
           layout={layout}
           onOpenChange={entry.onOpenChange}
@@ -102,6 +109,7 @@ export function HeadingLevel(
       error={error}
       layout={layout}
       onChange={onChange}
+      onRetry={retry}
       path={path}
       title={title}
       total={total}

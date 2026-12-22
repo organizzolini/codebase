@@ -7,8 +7,10 @@ import {
   TableRow,
 } from "@codebase/presentation";
 
+import { COUNT_FORMAT } from "../../../../numbers-page.constants";
 import {
   formatValue,
+  toBusyClassName,
   toColumnCount,
   toIndent,
 } from "../../../../numbers-page.utilities";
@@ -29,6 +31,8 @@ export interface HeadingItemProperties {
   /** The metrics a metric's slug is named by. */
   displays: readonly QueryCatalogOption[];
   heading: LevelQuery["level"]["headings"][number];
+  /** True while the next page is awaited. */
+  isBusy?: boolean;
   isOpen: boolean;
   layout: "list" | "table";
   onOpenChange: (isOpen: boolean) => void;
@@ -51,6 +55,7 @@ export function HeadingItem(
     depth,
     displays,
     heading,
+    isBusy = false,
     isOpen,
     layout,
     onOpenChange,
@@ -77,7 +82,7 @@ export function HeadingItem(
         className="tabular-nums"
         variant="secondary"
       >
-        {heading.count}
+        {COUNT_FORMAT.format(heading.count)}
       </Badge>
       {heading.metrics.map((metric) => (
         <Badge
@@ -100,11 +105,14 @@ export function HeadingItem(
   if (layout === "table") {
     return (
       <>
-        <TableRow>
+        <TableRow
+          aria-busy={isBusy || undefined}
+          className={toBusyClassName(isBusy)}
+        >
+          {/* No scope: one table body holds every heading's rows. */}
           <th
             className="p-2 font-normal"
             colSpan={toColumnCount(selecting)}
-            scope="rowgroup"
             style={toIndent(depth)}
           >
             {toggle}
@@ -122,7 +130,8 @@ export function HeadingItem(
       data-testid="heading-item"
     >
       <Card
-        className="gap-2 py-2"
+        aria-busy={isBusy || undefined}
+        className={toBusyClassName(isBusy, "gap-2 py-2")}
         size="sm"
       >
         <CardHeader className="px-2">{toggle}</CardHeader>

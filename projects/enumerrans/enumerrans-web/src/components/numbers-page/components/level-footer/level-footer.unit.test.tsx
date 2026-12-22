@@ -18,6 +18,7 @@ describe(LevelFooter, () => {
         className="level-footer"
         layout="list"
         onChange={vi.fn<(next: QueryState) => void>()}
+        onRetry={vi.fn<() => void>()}
         path={["parity/even"]}
         title="even"
         total={60}
@@ -35,6 +36,7 @@ describe(LevelFooter, () => {
       <LevelFooter
         layout="list"
         onChange={onChange}
+        onRetry={vi.fn<() => void>()}
         path={["parity/even"]}
         title="even"
         total={60}
@@ -54,6 +56,7 @@ describe(LevelFooter, () => {
       <LevelFooter
         layout="list"
         onChange={vi.fn<(next: QueryState) => void>()}
+        onRetry={vi.fn<() => void>()}
         path={[]}
         title=""
         total={undefined}
@@ -72,6 +75,7 @@ describe(LevelFooter, () => {
             error={new Error("Down.")}
             layout="table"
             onChange={vi.fn<(next: QueryState) => void>()}
+            onRetry={vi.fn<() => void>()}
             path={["parity/even"]}
             title="even"
             total={undefined}
@@ -92,6 +96,7 @@ describe(LevelFooter, () => {
       <LevelFooter
         layout="list"
         onChange={vi.fn<(next: QueryState) => void>()}
+        onRetry={vi.fn<() => void>()}
         path={path}
         title="even"
         total={total}

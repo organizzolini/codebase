@@ -39,7 +39,12 @@ app's origin.
 The results are one table, or nested cards, by the layout. A grouped query draws headings;
 opening one draws the next level, or its numbers, inside it. A heading with more than one
 page ends with its own pager. Every number is drawn in a box that links to its page;
-attribute values are plain text.
+attribute values are plain text. A card lists its attributes in the selection's order, as
+the table's columns do.
+
+Turning a page keeps the last page's rows, dimmed, and the pager until the answer arrives.
+A change to the filters, groups, sorts or selection keeps nothing. A failed page offers to
+try again.
 
 A query that names no selection shows divisor count, divisor sum and aliquot sum. A preset
 view's own selection is not in the catalog the app reads, so the default applies to a view

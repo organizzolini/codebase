@@ -1,12 +1,7 @@
-import { useEffect } from "react";
-
-import { NumbersDocument } from "../../../../graphql/generated/operations";
-import { useApiRead } from "../../hooks/use-api-read/use-api-read";
-import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
-import { toApiQuery } from "../../numbers-page.utilities";
 import { LevelFooter } from "../level-footer/level-footer";
 
-import { NumbersList } from "./components/numbers-list/numbers-list";
+import { NumbersEntries } from "./components/numbers-entries/numbers-entries";
+import { useNumbers } from "./hooks/use-numbers/use-numbers";
 
 import type { NavigationOptions } from "../../numbers-page.types";
 import type { QueryCatalog, QueryState } from "@codebase/presentation";
@@ -20,6 +15,8 @@ import type { ReactNode } from "react";
 export interface NumbersViewProperties {
   catalog: QueryCatalog;
   className?: string;
+  /** True while a level above awaits its page. */
+  isBusy?: boolean;
   /** Whether numbers are table rows or cards. */
   layout: "list" | "table";
   onChange: (next: QueryState, options?: NavigationOptions) => void;
@@ -43,6 +40,7 @@ export function NumbersView(
   const {
     catalog,
     className = "flex flex-col gap-2",
+    isBusy = false,
     layout,
     onChange,
     onTotal,
@@ -52,20 +50,21 @@ export function NumbersView(
   } = properties;
 
   // 🪝 Hooks
-  const { query } = useLevelPage(value, path);
-  const { data, error } = useApiRead(NumbersDocument, {
-    query: toApiQuery(query, path),
+  const { error, isLoading, retry, rows, total } = useNumbers({
+    onTotal,
+    path,
+    value,
   });
-  const total = data?.numbers.pageInfo.total;
 
   // 🏗 Setup
   const numbers =
-    data === undefined ? null : (
-      <NumbersList
+    rows === undefined ? null : (
+      <NumbersEntries
         fields={catalog.fields}
+        isBusy={isBusy || isLoading}
         layout={layout}
         path={path}
-        rows={data.numbers.numbers}
+        rows={rows}
         selecting={value.selecting}
         tags={catalog.tags}
       />
@@ -75,6 +74,7 @@ export function NumbersView(
       error={error}
       layout={layout}
       onChange={onChange}
+      onRetry={retry}
       path={path}
       title={title}
       total={total}
@@ -85,10 +85,6 @@ export function NumbersView(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    if (total !== undefined) onTotal?.(total);
-  }, [onTotal, total]);
-
   // 🏁 Early Returns
   if (layout === "table") {
     return (

@@ -7,6 +7,7 @@ import {
 
 import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
 import {
+  isPagedLevel,
   toColumnCount,
   toIndent,
   withHeadingPagination,
@@ -28,6 +29,8 @@ export interface LevelFooterProperties {
   error?: Error | undefined;
   layout: "list" | "table";
   onChange: (next: QueryState, options?: NavigationOptions) => void;
+  /** Asks a failed level again. */
+  onRetry: () => void;
   /** The slugs of the headings opened to reach this level. */
   path: readonly string[];
   /** The heading paged, which names the pager. */
@@ -45,36 +48,58 @@ export interface LevelFooterProperties {
 export function LevelFooter(
   properties: Readonly<LevelFooterProperties>,
 ): ReactNode {
-  const { className, error, layout, onChange, path, title, total, value } =
-    properties;
+  const {
+    className,
+    error,
+    layout,
+    onChange,
+    onRetry,
+    path,
+    title,
+    total,
+    value,
+  } = properties;
 
   // 🪝 Hooks
   const { page, size } = useLevelPage(value, path);
 
   // 🏗 Setup
-  let content: ReactNode;
-
   // The top level is paged by the query bar.
   // Past the first page, the pager is the way back, however few rows there are.
+  const isPaged = isPagedLevel({ page, path, size, total });
+  let status: ReactNode;
+
   if (error !== undefined) {
-    content = <QueryFailure error={error} />;
-  } else if (total === undefined) {
-    content = <Spinner aria-label="Loading" />;
-  } else if (path.length > 0 && (total > size || page > 1)) {
-    content = (
-      <QueryPager
-        onChange={(next) => {
-          onChange(withHeadingPagination(value, path, next), {
-            resetScroll: false,
-          });
-        }}
-        page={page}
-        size={size}
-        title={title}
-        total={total}
+    status = (
+      <QueryFailure
+        error={error}
+        onRetry={onRetry}
       />
     );
+  } else if (total === undefined) {
+    status = <Spinner aria-label="Loading" />;
   }
+
+  // The pager stays mounted through loading and failing, keeping its focus.
+  const content =
+    status === undefined && !isPaged ? undefined : (
+      <>
+        {status}
+        {isPaged ? (
+          <QueryPager
+            onChange={(next) => {
+              onChange(withHeadingPagination(value, path, next), {
+                resetScroll: false,
+              });
+            }}
+            page={page}
+            size={size}
+            title={title}
+            total={total}
+          />
+        ) : null}
+      </>
+    );
 
   // 💪 Handlers
 

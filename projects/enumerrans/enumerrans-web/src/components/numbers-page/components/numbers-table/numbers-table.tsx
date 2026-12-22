@@ -52,9 +52,10 @@ export function NumbersTable(
       data-testid="numbers-table"
     >
       {/* A sticky header needs the box it sticks to to be the one that scrolls. */}
-      <div className="rounded-lg border [&>div]:max-h-[75dvh]">
+      <div className="overflow-hidden rounded-lg border [&>div]:max-h-[75dvh]">
         <Table>
-          <TableHeader className="bg-background sticky top-0 z-10 shadow-[0_1px_0_var(--border)]">
+          {/* The cells draw the line: a row's border does not stick with them. */}
+          <TableHeader className="bg-background sticky top-0 z-10 [&_th]:shadow-[inset_0_-1px_0_hsl(var(--border))] [&_tr]:border-b-0">
             <TableRow>
               <TableHead scope="col">Number</TableHead>
               {selecting.fields.map((slug) => (
