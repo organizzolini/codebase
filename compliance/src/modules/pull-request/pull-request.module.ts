@@ -13,7 +13,11 @@ import { PullRequestCommand } from "./pull-request.command";
 /** Provides the pull-request compliance command and the services behind it. */
 @Module({
   controllers: [],
-  exports: [PullRequestCommand, PullRequestGithubModule],
+  exports: [
+    PullRequestCommand,
+    PullRequestGithubModule,
+    PullRequestReportService,
+  ],
   imports: [
     LoggerModule,
     PullRequestContextModule,

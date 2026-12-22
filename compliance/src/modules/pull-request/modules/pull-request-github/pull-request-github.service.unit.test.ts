@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ExecutionService } from "@codebase/processes";
 import {
@@ -127,6 +127,26 @@ describe(PullRequestGithubService, () => {
         succeeded: true,
       });
       expect(fake.commands).toStrictEqual(["gh pr view 7"]);
+    });
+
+    it("runs gh with the token it was given", async () => {
+      const built = await buildTestingModule(PullRequestGithubService, {
+        mocks: [ExecutionService],
+      });
+      const execution = built.mock(ExecutionService);
+
+      vi.mocked(execution.execute).mockReturnValue({
+        status: 0,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      });
+      built.instance.run(["api", "graphql"], "token");
+
+      expect(execution.execute).toHaveBeenCalledWith(
+        [GITHUB_CLI_BINARY, "api", "graphql"],
+        { env: { GH_TOKEN: "token" } },
+      );
     });
 
     it("keeps a notice on standard error out of the captured document", () => {

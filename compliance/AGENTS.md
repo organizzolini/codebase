@@ -7,7 +7,7 @@ copies. The commit and push checks live in `integration`.
 
 ## Commands
 
-This project owns five commands, each backed by one service per concern:
+This project owns six commands, each backed by one service per concern:
 
 - `pull-request` (`src/modules/pull-request/`): merge-group context
   resolution, non-closing parent references and label reconciliation (pull
@@ -18,6 +18,12 @@ This project owns five commands, each backed by one service per concern:
   it is read-only unless `write` is given.
 - `issue` (`src/modules/issue/`): labels and assigns a new issue, audits one
   issue, or audits every open issue (`--all`), chosen by event or arguments.
+- `pull-request-status` (`src/modules/pull-request-status/`): moves the issues a
+  pull request closes, and its own project card, to In progress, or to In review
+  once GitHub would merge it and every check passed. Continuous Compliance and
+  Continuous Integration both end with it, because `workflow_run` fails zizmor.
+  It leaves the status alone while mergeability is unknown, as it is in the
+  merge queue. Issues use the workflow's token; the card needs `PROJECT_TOKEN`.
 - `audit-files`: repository governance checks.
 - `organization-project`: manual synchronization of repository issues and pull
   requests into the organization project.
