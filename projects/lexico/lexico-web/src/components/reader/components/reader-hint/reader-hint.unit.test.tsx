@@ -1,5 +1,12 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+} from "vitest";
 
 import { useReaderHint } from "./hooks/use-reader-hint/use-reader-hint";
 import { ReaderHint } from "./reader-hint";
@@ -8,6 +15,10 @@ const { isHintSeen } = renderHook(() => useReaderHint()).result.current;
 
 describe(ReaderHint, () => {
   beforeEach(() => {
+    globalThis.localStorage.clear();
+  });
+
+  afterAll(() => {
     globalThis.localStorage.clear();
   });
 
@@ -39,6 +50,12 @@ describe(ReaderHint, () => {
       "localStorage",
     );
 
+    onTestFinished(() => {
+      if (original !== undefined) {
+        Object.defineProperty(globalThis, "localStorage", original);
+      }
+    });
+
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       get: () => {
@@ -49,9 +66,5 @@ describe(ReaderHint, () => {
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
 
     expect(isHintSeen()).toBe(false);
-
-    if (original !== undefined) {
-      Object.defineProperty(globalThis, "localStorage", original);
-    }
   });
 });

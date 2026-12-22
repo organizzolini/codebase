@@ -9,6 +9,10 @@ import { LibraryTextChildren } from "./library-text-children";
 import type { LibraryTextRow } from "../../../../../../../../library-page.types";
 import type { LibraryTextsPage } from "../../library-text-tree.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../../library-text-tree.constants", () => ({
   getLibraryChildren: vi.fn<() => Promise<LibraryTextsPage>>(),
 }));

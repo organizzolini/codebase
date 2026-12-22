@@ -242,6 +242,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
 /** Web applications whose unit tests share one module registry. */
 const SHARED_REGISTRY_ROOTS = [
   path.join(tsconfigRootDir, "projects/caelundas/caelundas-web"),
+  path.join(tsconfigRootDir, "projects/lexico/lexico-web"),
 ];
 
 /**

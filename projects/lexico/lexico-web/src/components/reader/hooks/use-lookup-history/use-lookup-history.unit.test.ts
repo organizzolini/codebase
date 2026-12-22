@@ -1,7 +1,15 @@
 /* cspell:words Mutatas virum */
 import { act, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
 import { useLookupHistory } from "./use-lookup-history";
 import {
@@ -21,6 +29,10 @@ const LOOKUP = {
 
 describe(useLookupHistory, () => {
   beforeEach(() => {
+    globalThis.localStorage.clear();
+  });
+
+  afterAll(() => {
     globalThis.localStorage.clear();
   });
 
@@ -140,6 +152,9 @@ describe(useLookupHistory, () => {
 
   it("writes storage once per record, with no side effect in a state update", () => {
     const write = vi.spyOn(Storage.prototype, "setItem");
+    onTestFinished(() => {
+      write.mockRestore();
+    });
     const { result } = renderHook(() => useLookupHistory(), {
       wrapper: StrictMode,
     });
@@ -157,8 +172,6 @@ describe(useLookupHistory, () => {
     });
 
     expect(write).toHaveBeenCalledTimes(1);
-
-    write.mockRestore();
   });
 
   it("keeps two records made in one update", () => {

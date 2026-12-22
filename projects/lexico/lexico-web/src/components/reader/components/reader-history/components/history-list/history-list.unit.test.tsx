@@ -11,6 +11,10 @@ vi.mock("./components/history-lexeme/history-lexeme", () => ({
 
 import type { HistoryEntry } from "../../../../hooks/use-lookup-history/use-lookup-history.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 describe(HistoryList, () => {
   it("applies its class name", () => {
     render(

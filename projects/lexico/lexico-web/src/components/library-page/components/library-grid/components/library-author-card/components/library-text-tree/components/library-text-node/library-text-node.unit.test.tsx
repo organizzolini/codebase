@@ -6,6 +6,10 @@ import { LibraryTextNode } from "./library-text-node";
 
 import type { LibraryTextRow } from "../../../../../../../../library-page.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("@tanstack/react-router", () => ({
   Link: (
     properties: Readonly<{

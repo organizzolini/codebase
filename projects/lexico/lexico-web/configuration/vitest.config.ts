@@ -36,8 +36,30 @@ export default mergeConfig(
         },
       },
       environment: "jsdom",
-      // Runs after the shared setup the base config lists.
-      setupFiles: ["./testing/setup.ts"],
+      // Run after the shared setup the base config lists. Vitest re-evaluates
+      // each listed file for every test file, but not what a file imports, so
+      // the React setup is listed too, or its cleanup would run for one file.
+      setupFiles: ["./testing/setup.ts", "@codebase/testing/react/setup"],
+      // Unit tests share a module registry per worker; all others are isolated.
+      // Vitest concatenates `include` arrays when it merges a project over the
+      // root, so each project excludes the other's files instead.
+      projects: [
+        {
+          extends: true,
+          test: {
+            exclude: ["**/!(*.unit).test.{js,jsx,ts,tsx}"],
+            isolate: false,
+            name: "unit",
+          },
+        },
+        {
+          extends: true,
+          test: {
+            exclude: ["**/*.unit.test.{js,jsx,ts,tsx}"],
+            name: "integration",
+          },
+        },
+      ],
     },
   }),
 );

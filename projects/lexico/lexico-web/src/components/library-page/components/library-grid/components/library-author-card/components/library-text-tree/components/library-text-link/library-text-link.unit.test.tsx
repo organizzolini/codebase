@@ -6,6 +6,10 @@ import { TextCollection } from "../../../../../../../../../../graphql/generated/
 
 import { LibraryTextLink } from "./library-text-link";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("@tanstack/react-router", () => ({
   Link: (properties: Readonly<{ children: unknown; className?: string }>) => (
     <a
