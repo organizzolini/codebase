@@ -76,7 +76,16 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
       grouping: ["parity", "size"],
       name: "By parity",
       note: "",
+      selecting: null,
       slug: "by-parity",
+    },
+    // Test data: no real view selects anything of its own.
+    {
+      grouping: ["parity"],
+      name: "Digit sums",
+      note: "",
+      selecting: { fields: ["digit-sum"], tags: [] },
+      slug: "digit-sums",
     },
   ],
 };

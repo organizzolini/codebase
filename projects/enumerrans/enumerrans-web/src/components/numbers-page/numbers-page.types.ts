@@ -3,7 +3,11 @@ import type {
   LevelQuery,
   NumbersQuery,
 } from "../../graphql/generated/operations";
-import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
+import type {
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryState,
+} from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -26,6 +30,16 @@ export interface NumbersCatalog extends QueryCatalog {
 /** A view the query bar offers, with the levels it nests by. */
 export interface NumbersCatalogView extends QueryCatalogOption {
   grouping: readonly string[];
+  /** What the view selects, when it selects anything of its own. */
+  selecting?: null | QueryState["selecting"];
+}
+
+/** What a query takes from the catalog when it names nothing. */
+export interface QueryDefaults {
+  /** How many levels headings nest by. */
+  depth: number;
+  /** What is selected when the reader chooses nothing. */
+  selecting: NonNullable<QueryState["selecting"]>;
 }
 
 /** One read of the API, and its answer once settled. */

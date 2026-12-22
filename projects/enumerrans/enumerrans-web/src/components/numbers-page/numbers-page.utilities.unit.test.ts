@@ -21,6 +21,7 @@ import {
   toFilterSlug,
   toGroupName,
   toQueryCatalog,
+  toQueryDefaults,
   validateNumbersSearch,
 } from "./numbers-page.utilities";
 
@@ -220,7 +221,40 @@ describe("numbers-page utilities", () => {
     });
   });
 
+  it("takes a view's own selection over the default", () => {
+    const selecting = { fields: ["ds"], tags: [] };
+    const catalog = {
+      ...EMPTY,
+      groups: [],
+      views: [{ grouping: ["p"], name: "V", selecting, slug: "v" }],
+    };
+    const value = { display: [], layout: "list" };
+
+    expect(
+      toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
+    ).toStrictEqual({ depth: 1, selecting });
+    expect(toQueryDefaults(catalog, value).selecting.fields).toStrictEqual([
+      "divisor-count",
+      "divisor-sum",
+      "aliquot-sum",
+    ]);
+  });
+
   describe(toQueryCatalog, () => {
+    it("carries what a view selects", () => {
+      const selecting = { fields: ["ds"], tags: [] };
+      const view = { grouping: ["p"], name: "V", note: "", slug: "v" };
+      const catalog = toQueryCatalog({
+        fields: [],
+        groups: [],
+        metrics: [],
+        tags: [],
+        views: [{ ...view, selecting }],
+      });
+
+      expect(catalog.views[0]?.selecting).toStrictEqual(selecting);
+    });
+
     it("links the OEIS sequences and leaves out an empty note", () => {
       const catalog = toQueryCatalog({
         fields: [

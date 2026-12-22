@@ -14,6 +14,7 @@ import {
   COUNT_SORT,
   DECIMAL_PLACES,
   DEFAULT_ENUMERRANS_API_URL,
+  DEFAULT_SELECTING,
   FILTER_PAGE_SIZE,
   LAYOUTS,
   MAX_FILTER_PAGES,
@@ -24,7 +25,11 @@ import {
 } from "./numbers-page.constants";
 
 import type { QueryInput } from "../../graphql/generated/operations";
-import type { ApiCatalog, NumbersCatalog } from "./numbers-page.types";
+import type {
+  ApiCatalog,
+  NumbersCatalog,
+  QueryDefaults,
+} from "./numbers-page.types";
 import type {
   QueryCatalog,
   QueryCatalogOption,
@@ -279,7 +284,21 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
     views: catalog.views.map((view) => ({
       ...toOption(view),
       grouping: view.grouping,
+      selecting: view.selecting,
     })),
+  };
+}
+
+/** The levels and selection a query takes, its view's before the defaults. */
+export function toQueryDefaults(
+  catalog: NumbersCatalog,
+  value: QueryState,
+): QueryDefaults {
+  const view = catalog.views.find(({ slug }) => slug === value.viewing?.view);
+
+  return {
+    depth: toGroupingLevels(catalog, value).length,
+    selecting: view?.selecting ?? DEFAULT_SELECTING,
   };
 }
 

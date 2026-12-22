@@ -7,13 +7,13 @@ import { NumbersTable } from "./components/numbers-table/numbers-table";
 import { NumbersView } from "./components/numbers-view/numbers-view";
 import { QueryFailure } from "./components/query-failure/query-failure";
 import { useGroupFilters } from "./hooks/use-group-filters/use-group-filters";
-import { DEFAULT_SELECTING, ResultsContext } from "./numbers-page.constants";
+import { ResultsContext } from "./numbers-page.constants";
 import {
   collapseLevel,
   expandLevel,
   findUnknownSlug,
-  toGroupingLevels,
   toGroupName,
+  toQueryDefaults,
 } from "./numbers-page.utilities";
 
 import type {
@@ -57,8 +57,9 @@ export function NumbersPage(
   }));
 
   // 🏗 Setup
-  const depth = toGroupingLevels(catalog, value).length;
-  const selecting = value.selecting ?? DEFAULT_SELECTING;
+  const defaults = toQueryDefaults(catalog, value);
+  const { depth } = defaults;
+  const selecting = value.selecting ?? defaults.selecting;
   // What is drawn and read; the link keeps only what the reader chose.
   const shown = { ...value, selecting };
   const layout = value.layout === "table" ? "table" : "list";
@@ -70,7 +71,7 @@ export function NumbersPage(
   ): void => {
     const { selecting: chosen, ...rest } = next;
 
-    onChange(chosen === DEFAULT_SELECTING ? rest : next, options);
+    onChange(chosen === defaults.selecting ? rest : next, options);
   };
   const level = {
     catalog: filled,

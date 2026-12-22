@@ -46,9 +46,8 @@ Turning a page keeps the last page's rows, dimmed, and the pager until the answe
 A change to the filters, groups, sorts or selection keeps nothing. A failed page offers to
 try again.
 
-A query that names no selection shows divisor count, divisor sum and aliquot sum. A preset
-view's own selection is not in the catalog the app reads, so the default applies to a view
-too; no view sets one today.
+A query that names no selection shows what its preset view selects, and without one,
+divisor count, divisor sum and aliquot sum. No view sets a selection today.
 
 The link keeps the whole query, including which headings are open and their pages (`open`,
 keyed by the headings' filters joined by `>`) and which strips are folded (`folded`).

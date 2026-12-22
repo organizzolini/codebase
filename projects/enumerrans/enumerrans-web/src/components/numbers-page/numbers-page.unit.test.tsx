@@ -182,26 +182,42 @@ describe(NumbersPage, () => {
     ).toBeDefined();
   });
 
-  it("hands back a change without the default selection it added", async () => {
-    serveNumbersApi();
-    const onChange = vi.fn<(next: QueryState) => void>();
-    render(
-      <NumbersPage
-        catalog={CATALOG}
-        onChange={onChange}
-        value={{
-          display: [],
-          grouping: { levels: ["parity"] },
-          layout: "list",
-        }}
-      />,
-      { wrapper: RouterWrapper },
-    );
+  const DEFAULTS = ["divisor-count", "divisor-sum", "aliquot-sum"];
 
-    await press("even");
+  it.each([
+    ["by-parity", undefined, DEFAULTS],
+    ["digit-sums", undefined, ["digit-sum"]],
+    ["digit-sums", { fields: ["repetend-length"], tags: [] }, undefined],
+  ])(
+    "selects as %s does under the choice %j, writing none of its own",
+    async (view, selecting, fallback) => {
+      const api = serveNumbersApi();
+      const onChange = vi.fn<(next: QueryState) => void>();
+      const value: QueryState = {
+        display: [],
+        layout: "table",
+        open: { "parity/even": 1, "parity/even>size/large": 1 },
+        viewing: { view },
+        ...(selecting && { selecting }),
+      };
+      render(
+        <NumbersPage
+          catalog={CATALOG}
+          onChange={onChange}
+          value={value}
+        />,
+        { wrapper: RouterWrapper },
+      );
 
-    expect(onChange.mock.lastCall?.[0]).not.toHaveProperty("selecting");
-  });
+      await press("odd");
+      await screen.findByRole("rowheader", { name: "4" });
+
+      expect(api.numbersRequests[0]?.query.selecting?.fields).toStrictEqual(
+        selecting?.fields ?? fallback,
+      );
+      expect(onChange.mock.lastCall?.[0].selecting).toStrictEqual(selecting);
+    },
+  );
 
   it("draws no attribute for an empty selection", async () => {
     const api = serveNumbersApi();
