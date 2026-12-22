@@ -30,7 +30,7 @@ export const SECTION_SHAPE_DESCRIPTIONS: Readonly<
 
 /** The screenshots `integration` posts atop Testing, which no rule judges. */
 export const SCREENSHOTS_BLOCK_PATTERN =
-  /<!-- screenshots:start -->[\s\S]*?<!-- screenshots:end -->/gu;
+  /^<!-- screenshots:start -->$[\s\S]*?^<!-- screenshots:end -->$/gmu;
 
 /** How a `<!-- … -->` prompt is recognized in the template. */
 export const TEMPLATE_COMMENT_PATTERN = /<!--[\S\s]*?-->/gu;
