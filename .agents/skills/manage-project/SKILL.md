@@ -52,7 +52,7 @@ Priority is how soon the work matters. Decide it yourself and do not ask the use
 - **When you file or plan an issue**, set Effort on every parent issue and standalone issue, and Priority on every root issue (a spec or a standalone issue) as part of filing it: `compliance issue` fails a root issue without one as soon as it opens.
 - **Before a pull request leaves draft**, both fields must be filled: `compliance pull-request` fails until the issue it closes has an Effort and the root of that issue's hierarchy has a Priority. If that root is an older issue with no Priority, fill the empty field from [Choosing priority](#choosing-priority) and say so in your report; never overwrite one that is set.
 - **When you start work**, set Status to **In Progress** on every layer the work is about to move — the spec, the parent issue, and the commit sub-issue. This replaces the retired `status:in-progress` label. Do it before the first failing test. Continuous Compliance starts any open ancestor you miss.
-- **Once a pull request is open**, Continuous Compliance sets the issues it closes and its own card to In progress, then to In review when it is ready to merge. Never set In review by hand.
+- **Once a pull request is open**, Continuous Compliance sets the issues it closes to In progress, then to In review when it is ready to merge. Never set In review by hand.
 - **When work finishes**, close the issue. The board marks it Done; there is nothing to set.
 - **When you find an open item with no Effort**, estimate it. Do not pad: a wrong Effort is corrected by the next reader, a missing one is not noticed.
 
