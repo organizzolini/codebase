@@ -22,8 +22,12 @@ services:
         # Executable, so the image runs it in its own shell rather than
         # sourcing it: its `set -eu` and `exit` stay out of the entrypoint.
         mode: "0555"
+    # An init process reaps a healthcheck Docker killed on timeout; without
+    # it Postgres, as process 1, takes that for a crashed backend and resets.
+    init: true
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      # `$$` leaves the variables to the container, where env_file sets them.
+      test: [CMD-SHELL, pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB]
       interval: 10s
       timeout: 5s
       retries: 5

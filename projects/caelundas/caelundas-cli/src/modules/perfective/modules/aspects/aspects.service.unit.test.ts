@@ -28,6 +28,7 @@ import { CompoundPhaseService } from "./modules/aspects-utilities/modules/compou
 import { ProgressiveAspectService } from "./modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 import { ProgressiveCompoundEventService } from "./modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
+import { CompoundShapesService } from "./modules/composite-aspects/modules/compound-shapes/compound-shapes.service";
 import { QuadrupleAspectsBaseService } from "./modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-base/quadruple-aspects-base.service";
 import { QuadrupleAspectsComposerService } from "./modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
 import { QuadrupleAspectsService } from "./modules/composite-aspects/modules/quadruple-aspects/quadruple-aspects.service";
@@ -72,6 +73,7 @@ describe(AspectsService, () => {
       AspectEdgesService,
       AspectsUtilitiesService,
       CompositeAspectsService,
+      CompoundShapesService,
       EphemerisConstantsService,
       BoundarySearchService,
       AspectEphemerisService,

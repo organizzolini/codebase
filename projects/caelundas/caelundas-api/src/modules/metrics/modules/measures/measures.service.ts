@@ -45,12 +45,12 @@ export class MeasuresService {
 
   constructor(
     @InjectRepository(Measure)
-    private readonly measures: Repository<Measure>,
+    private readonly measureRepository: Repository<Measure>,
     @InjectRepository(Metric)
-    private readonly metrics: Repository<Metric>,
+    private readonly metricRepository: Repository<Metric>,
     @InjectRepository(MetricExpression)
-    private readonly expressions: TreeRepository<MetricExpression>,
-    private readonly builder: CatalogBuilderService,
+    private readonly metricExpressionRepository: TreeRepository<MetricExpression>,
+    private readonly catalogBuilderService: CatalogBuilderService,
   ) {}
 
   // 🔐 Private Fields
@@ -193,13 +193,13 @@ export class MeasuresService {
   /** Reads the measures, metrics and expression trees, and builds the catalog. */
   private async load(): Promise<MetricCatalog> {
     const [measures, metrics, trees] = await Promise.all([
-      this.measures.find({ order: { slug: "ASC" } }),
-      this.metrics.find({ order: { slug: "ASC" } }),
-      this.expressions.findTrees(),
+      this.measureRepository.find({ order: { slug: "ASC" } }),
+      this.metricRepository.find({ order: { slug: "ASC" } }),
+      this.metricExpressionRepository.findTrees(),
     ]);
 
     return this.buildCatalog({
-      expressions: this.builder.flattenExpressionTrees(trees),
+      expressions: this.catalogBuilderService.flattenExpressionTrees(trees),
       measures,
       metrics,
     });
@@ -267,7 +267,7 @@ export class MeasuresService {
 
   /** Builds the catalog from table rows and populates derived metric flags. */
   public buildCatalog(rows: MetricCatalogRows): MetricCatalog {
-    const catalog = this.builder.buildCatalog(rows);
+    const catalog = this.catalogBuilderService.buildCatalog(rows);
 
     this.deriveMetrics(catalog);
 

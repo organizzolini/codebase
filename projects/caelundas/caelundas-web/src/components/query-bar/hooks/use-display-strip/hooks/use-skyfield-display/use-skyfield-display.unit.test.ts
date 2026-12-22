@@ -76,9 +76,14 @@ describe(useSkyfieldDisplay, () => {
     ).toStrictEqual([
       "branch:constellations-zodiac",
       "branch:constellations-other",
+      "sky:lines",
       "skyfield.lineColor",
       "skyfield.lineOpacity",
       "skyfield.lineWidth",
+      "sky:boundaries",
+      "skyfield.boundaryColor",
+      "skyfield.boundaryOpacity",
+      "skyfield.boundaryWidth",
     ]);
 
     const { selectable } = result.current.display.menu;

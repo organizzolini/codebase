@@ -54,6 +54,9 @@ const configurePhaseCalculationServiceMock = (
   vi.mocked(phaseCalculationService.isMorningRise).mockReturnValue(false);
   vi.mocked(phaseCalculationService.isOpposition).mockReturnValue(false);
   vi.mocked(phaseCalculationService.isMorningSet).mockReturnValue(false);
+  vi.mocked(phaseCalculationService.isWestwardConjunction).mockReturnValue(
+    false,
+  );
 };
 
 describe(MartianPhaseService, () => {
@@ -112,6 +115,21 @@ describe(MartianPhaseService, () => {
   });
 
   describe("getMartianPhaseEvents", () => {
+    it("emits Mars's solar conjunction as it crosses the Sun westward", () => {
+      phaseCalculationService.isWestwardConjunction.mockReturnValueOnce(true);
+
+      const events = service.getMartianPhaseEvents({
+        marsCoordinateEphemeris: {},
+        marsIlluminationEphemeris: {},
+        minute: createTimestamp(),
+        sunCoordinateEphemeris: {},
+      });
+
+      expect(
+        events.map(({ summary, tags }) => [summary, tags.at(-1)]),
+      ).toStrictEqual([["♂️🌕☌ Mars Solar Conjunction", "Solar Conjunction"]]);
+    });
+
     it("emits rise/set Mars events when all checks pass", () => {
       phaseCalculationService.isMorningRise.mockReturnValue(true);
       phaseCalculationService.isMorningSet.mockReturnValue(true);
@@ -214,7 +232,7 @@ describe(MartianPhaseService, () => {
       expect(events[0]?.description).toBe("Mars Evening Set");
     });
 
-    it("emits Mars's opposition, tagged like a phase of the planet", () => {
+    it("emits Mars's solar opposition, tagged like a phase of the planet", () => {
       phaseCalculationService.isMorningRise.mockReturnValue(false);
       phaseCalculationService.isMorningSet.mockReturnValue(false);
       phaseCalculationService.isEveningRise.mockReturnValue(false);
@@ -228,16 +246,16 @@ describe(MartianPhaseService, () => {
         sunCoordinateEphemeris: {},
       });
 
-      expect(event?.description).toBe("Mars Opposition");
+      expect(event?.description).toBe("Mars Solar Opposition");
       expect(event?.summary).toBe(
-        `♂️${symbolByMartianPhase.opposition} Mars Opposition`,
+        `♂️${symbolByMartianPhase["solar opposition"]} Mars Solar Opposition`,
       );
       expect(event?.tags).toStrictEqual([
         "Astronomy",
         "Astrology",
         "Planetary Phase",
         "Martian",
-        "Opposition",
+        "Solar Opposition",
       ]);
     });
 

@@ -209,7 +209,7 @@ function withoutEndingOn(
   day: string,
 ): EventFilterGroupInput {
   const ending: EventFilterRuleInput = {
-    filterOperator: "HAS_ANY_OF",
+    filterOperator: "IS_ANY_OF",
     negated: true,
     path: [],
     values: [`end_day_${day.replaceAll("-", "_")}`],

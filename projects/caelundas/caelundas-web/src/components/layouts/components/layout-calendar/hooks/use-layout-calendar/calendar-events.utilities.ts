@@ -154,7 +154,7 @@ function toEdgeKeys(days: readonly [string, string]): string[] {
  */
 function withEdgeFilter(query: EventsReadQuery): EventFilterGroupInput {
   const rule: EventFilterRuleInput = {
-    filterOperator: "HAS_ANY_OF",
+    filterOperator: "IS_ANY_OF",
     path: [],
     values: toEdgeKeys(query.days),
   };

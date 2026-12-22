@@ -32,11 +32,11 @@ export class EphemerisAggregationService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly constant: EphemerisConstantsService,
-    private readonly coordinate: EphemerisCoordinateService,
-    private readonly horizon: EphemerisHorizonService,
-    private readonly phenomena: EphemerisPhenomenaService,
-    private readonly time: EphemerisTimeService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
+    private readonly ephemerisCoordinateService: EphemerisCoordinateService,
+    private readonly ephemerisHorizonService: EphemerisHorizonService,
+    private readonly ephemerisPhenomenaService: EphemerisPhenomenaService,
+    private readonly ephemerisTimeService: EphemerisTimeService,
   ) {}
 
   // 🔐 Private Fields
@@ -77,7 +77,7 @@ export class EphemerisAggregationService {
       distanceEphemeris: {},
       illuminationEphemeris: {},
     };
-    for (const date of this.time.generateMinutes(start, end)) {
+    for (const date of this.ephemerisTimeService.generateMinutes(start, end)) {
       this.processNonNodeBodyMinute({
         accumulators,
         body,
@@ -112,10 +112,10 @@ export class EphemerisAggregationService {
       swissEphemerisConstant,
     } = args;
     const { julianDayEphemerisTime, julianDayUniversalTime } =
-      this.time.dateToJulianDays(date);
+      this.ephemerisTimeService.dateToJulianDays(date);
     const timestamp = date.toISOString();
     const { distance, distanceSpeed, latitude, longitude } =
-      this.coordinate.getBodyCoordinatesWithDistance(
+      this.ephemerisCoordinateService.getBodyCoordinatesWithDistance(
         body,
         julianDayEphemerisTime,
       );
@@ -123,9 +123,9 @@ export class EphemerisAggregationService {
     if (needsDistance) {
       accumulators.distanceEphemeris[timestamp] = { distance, distanceSpeed };
     }
-    if (needsAzimuth && this.constant.isHorizonBody(body)) {
+    if (needsAzimuth && this.ephemerisConstantsService.isHorizonBody(body)) {
       accumulators.azimuthElevationEphemeris[timestamp] =
-        this.horizon.computeAzimuthElevationForMinute({
+        this.ephemerisHorizonService.computeAzimuthElevationForMinute({
           body,
           julianDayEphemerisTime,
           julianDayUniversalTime,
@@ -134,7 +134,7 @@ export class EphemerisAggregationService {
         });
     }
     if (needsIllumination) {
-      this.phenomena.computePhenoForMinute({
+      this.ephemerisPhenomenaService.computePhenoForMinute({
         body,
         illuminationEphemeris: accumulators.illuminationEphemeris,
         julianDayUniversalTime,
@@ -169,10 +169,14 @@ export class EphemerisAggregationService {
       observerLongitude,
       start,
     } = args;
-    if (this.constant.isNode(body)) {
+    if (this.ephemerisConstantsService.isNode(body)) {
       allEntries.coordinateEntries.push([
         body,
-        this.coordinate.computeNodeBodyMinutes({ body, end, start }),
+        this.ephemerisCoordinateService.computeNodeBodyMinutes({
+          body,
+          end,
+          start,
+        }),
       ]);
       return;
     }
@@ -180,7 +184,7 @@ export class EphemerisAggregationService {
     const needsIllumination = featureSets.illuminationSet.has(body);
     const needsDistance = featureSets.distanceSet.has(body);
     const swissEphemerisConstant =
-      this.constant.getSwissEphemerisConstantForBody(body);
+      this.ephemerisConstantsService.getSwissEphemerisConstantForBody(body);
     const result = this.computeNonNodeBodyMinutes({
       body,
       end,

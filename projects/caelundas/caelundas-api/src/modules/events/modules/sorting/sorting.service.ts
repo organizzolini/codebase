@@ -37,7 +37,7 @@ export class SortingService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly naturalOrder: NaturalOrderService,
+    private readonly naturalOrderService: NaturalOrderService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -150,13 +150,15 @@ export class SortingService {
 
     if (level.key === "name") {
       return (
-        sign * this.naturalOrder.compareNaturalPaths(left.label, right.label)
+        sign *
+        this.naturalOrderService.compareNaturalPaths(left.label, right.label)
       );
     }
 
     if (level.key === "order") {
       return (
-        sign * this.naturalOrder.compareNaturalPaths(left.rank, right.rank)
+        sign *
+        this.naturalOrderService.compareNaturalPaths(left.rank, right.rank)
       );
     }
 

@@ -21,13 +21,14 @@ the number every project in this run falls back to if it spreads
 would pass six.
 
 This package declares five for itself, in the
-[`callidescope.config.ts`](../../../callidescope.config.ts) at its root, so the
-same chain is a finding. Nothing about the code changed — only which file the
+[`callidescope.config.ts`](../../../configuration/callidescope.config.ts) in its
+`configuration/` folder, so the same chain is a finding. Nothing about the code changed — only which file the
 number was written in.
 
 ## What a project may declare, and how
 
-A project configuration is a `callidescope.config.ts` at the project's own root
+A project configuration is a `callidescope.config.ts` in the project's own
+`configuration/` folder
 — the directory holding the tsconfig, at the workspace's `projectTsconfigPath`, that makes it a project. It may set
 `entryPoints`, `limits.maximumCallableDepth`, `limits.maximumCallableBreadth`, and `exclude`,
 and nothing else. A file setting anything else is refused by name, before
@@ -53,7 +54,7 @@ longer name because those fields are workspace-only, so being discovered as this
 package's own project configuration would refuse the run. Its doc comment works
 through that in full.
 
-[`callidescope.config.ts`](../../../callidescope.config.ts) is this _project's_
+[`callidescope.config.ts`](../../../configuration/callidescope.config.ts) is this _project's_
 own, found the way every project's is: by that exact name, at the project root.
 
 ## Next

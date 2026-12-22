@@ -618,4 +618,26 @@ describe(TripleAspectsComposerService, () => {
       ]);
     });
   });
+
+  it("builds no shape event from a boundary short of three bodies", () => {
+    expect(
+      service.buildShapeEvents({
+        bodies: ["sun", "moon"],
+        name: "hammer",
+        phase: "forming",
+        timestamp: moment.utc("2026-03-03T03:45:00Z"),
+      }),
+    ).toStrictEqual([]);
+  });
+
+  it("builds a shape event with no focal body when the boundary names none", () => {
+    const [event] = service.buildShapeEvents({
+      bodies: ["mars", "moon", "sun"],
+      name: "grand trine",
+      phase: "forming",
+      timestamp: moment.utc("2026-03-03T03:45:00Z"),
+    });
+
+    expect(event?.description).toBe("Mars, Moon, Sun grand trine forming");
+  });
 });

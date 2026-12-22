@@ -63,6 +63,21 @@ describe(detectorFamiliesFor, () => {
     ]);
   });
 
+  it.each([
+    "🔨⚳⚵🌙 Ceres, Juno, Moon hammer (Moon focal)",
+    "🪃🌙♀️⚳⚶ Ceres, Moon, Venus, Vesta boomerang (Moon focal)",
+    "🦋♃🌙⚳⚶ Ceres, Jupiter, Moon, Vesta butterfly",
+    "🛏♃🌙♀️⚵ Juno, Jupiter, Moon, Venus cradle",
+    "⏳♂️🌙♅⚸ Lilith, Mars, Moon, Uranus hourglass",
+    "🚪♃☿🌙⚵ Juno, Jupiter, Mercury, Moon mystic rectangle",
+  ])("names the aspects family for %s", (summary) => {
+    expect.hasAssertions();
+
+    expect([...detectorFamiliesFor(fixtureWith([summary]))]).toStrictEqual([
+      "aspects",
+    ]);
+  });
+
   it("refuses a summary no family claims", () => {
     expect.hasAssertions();
 

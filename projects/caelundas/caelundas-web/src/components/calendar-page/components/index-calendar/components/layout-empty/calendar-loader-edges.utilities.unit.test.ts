@@ -60,7 +60,7 @@ describe(loadCalendar, () => {
         values: readCalendarEventsDays(call?.filtering),
       },
       {
-        operator: "HAS_ANY_OF",
+        operator: "IS_ANY_OF",
         values: readCalendarEventsOpenKeys(call?.filtering),
       },
       {
