@@ -1,3 +1,7 @@
+## 0.0.56 (2026-12-22)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
 ## 0.0.55 (2026-12-22)
 
 This was a version bump only for caelundas-api to align it with other projects, there were no code changes.

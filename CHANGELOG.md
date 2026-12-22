@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.11.2](https://github.com/organizzolini/codebase/compare/v7.11.1...v7.11.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 stop the postgres healthcheck from resetting every connection ([#3489](https://github.com/organizzolini/codebase/issues/3489)) ([a289f2f](https://github.com/organizzolini/codebase/commit/a289f2f85953039a630c16fcce0b8466b4c44622)), closes [#3487](https://github.com/organizzolini/codebase/issues/3487)
+
 ## [7.11.1](https://github.com/organizzolini/codebase/compare/v7.11.0...v7.11.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
