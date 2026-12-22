@@ -25,8 +25,8 @@ export class SkyfieldBoundariesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly colors: SkyfieldColorsService,
-    private readonly projection: SkyfieldProjectionService,
+    private readonly skyfieldColorsService: SkyfieldColorsService,
+    private readonly skyfieldProjectionService: SkyfieldProjectionService,
   ) {}
 
   // 🔐 Private Fields
@@ -76,19 +76,19 @@ export class SkyfieldBoundariesService {
   ): string {
     const polylines = boundaries
       .flatMap((boundary) =>
-        this.projection.splitIntoRuns(
+        this.skyfieldProjectionService.splitIntoRuns(
           geometry,
           this.interpolatePolyline(boundary.points),
         ),
       )
-      .map((run) => this.projection.formatPolyline(run))
+      .map((run) => this.skyfieldProjectionService.formatPolyline(run))
       .join("");
 
     if (polylines === "") {
       return "";
     }
 
-    const color = this.colors.readColor(
+    const color = this.skyfieldColorsService.readColor(
       style.boundaryColor,
       DEFAULT_OPTIONS.boundaryColor,
     );

@@ -43,7 +43,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
     @InjectRepository(Constellation)
     private readonly constellationRepository: Repository<Constellation>,
     @InjectRepository(ConstellationBoundary)
-    private readonly boundaryRepository: Repository<ConstellationBoundary>,
+    private readonly constellationBoundaryRepository: Repository<ConstellationBoundary>,
     private readonly aspects: SkyfieldAspectsService,
     private readonly bodies: SkyfieldBodiesService,
     private readonly input: SkyfieldInputService,
@@ -195,7 +195,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
       this.constellationRepository.find({
         relations: { edges: { source: true, target: true } },
       }),
-      this.boundaryRepository.find(),
+      this.constellationBoundaryRepository.find(),
     ]);
     const byDesignation = new Map(
       constellations.map((constellation) => [
