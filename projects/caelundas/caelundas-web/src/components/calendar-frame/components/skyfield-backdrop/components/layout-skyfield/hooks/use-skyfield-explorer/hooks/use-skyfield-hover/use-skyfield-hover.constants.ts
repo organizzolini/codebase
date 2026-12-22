@@ -21,6 +21,9 @@ export const CONSTELLATION_PIXELS = 16;
 /** Constellation figure lines. */
 export const CONSTELLATION_SELECTOR = "[data-constellation] polyline";
 
+/** Targets this close in distance tie, and the top one wins. */
+export const DRAWN_OVER_PIXELS = 0.5;
+
 /** Screen pixels within which a faint unnamed star is clicked. */
 export const FAINT_STAR_PIXELS = 4;
 

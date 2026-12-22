@@ -6,7 +6,13 @@ import {
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { EMPTY_SKYFIELD_ALMANAC } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 
-import { findClickedTarget } from "./skyfield-hit.utilities";
+import {
+  findClickedTarget,
+  findNearestAspect,
+  readSpinHitContext,
+} from "./skyfield-hit.utilities";
+
+import type { SkyfieldSpinHit } from "./use-skyfield-hover.types";
 
 const IDENTITY_MATRIX = {
   a: 1,
@@ -88,6 +94,17 @@ function publishGrandTrine(): void {
       },
     ],
   });
+}
+
+/** The mounted sky at a point, which every mounted sky has. */
+function requireHit(x: number, y: number): SkyfieldSpinHit {
+  const hit = readSpinHitContext(x, y);
+
+  if (hit === undefined) {
+    throw new Error("No sky is mounted");
+  }
+
+  return hit;
 }
 
 /** A star circle at a point. */
@@ -269,6 +286,28 @@ describe(findClickedTarget, () => {
       kind: "aspect",
       slug: "grand_trine",
     });
+  });
+
+  it("takes the line drawn on top where an eclipse lies along an aspect", () => {
+    // One side of a pattern runs the same way as the eclipse, end for end.
+    mountSky(
+      '<g data-layer="aspects"><polyline data-aspect="t_square" data-body-a="moon" data-body-b="sun" points="179.8,745.8 -253.2,-908.1"></polyline></g>' +
+        '<g data-layer="eclipses"><polyline data-eclipse="lunar" data-body-a="sun" data-body-b="moon" points="-253.2,-908.1 179.8,745.8"></polyline></g>',
+    );
+    // Points along the lines, where rounding puts either one a hair nearer.
+    const along = [0.1, 0.23, 0.37, 0.5, 0.61, 0.77, 0.9].map((ratio) => ({
+      x: -253.2 + 433 * ratio,
+      y: -908.1 + 1653.9 * ratio,
+    }));
+
+    expect(along.map(({ x, y }) => findClickedTarget(x + 3, y))).toStrictEqual(
+      along.map(() => ({ kind: "eclipse", slug: "lunar" })),
+    );
+    expect(
+      along.map(
+        ({ x, y }) => findNearestAspect(requireHit(x + 3, y))?.aspectSlug,
+      ),
+    ).toStrictEqual(along.map(() => "lunar"));
   });
 
   it("finds an eclipse line", () => {

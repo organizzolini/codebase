@@ -13,6 +13,7 @@ import {
   BRIGHT_MAGNITUDE,
   CONSTELLATION_PIXELS,
   CONSTELLATION_SELECTOR,
+  DRAWN_OVER_PIXELS,
   FAINT_STAR_PIXELS,
   LABEL_PIXELS,
   STAR_PIXELS,
@@ -55,13 +56,17 @@ export function findClickedTarget(
     )) {
       const distance = rule.measure(node, hit);
 
-      if (distance <= rule.reach(node) && distance < bestDistance) {
+      // A later node is drawn on top, so it takes a tie.
+      if (
+        distance <= rule.reach(node) &&
+        distance < bestDistance + DRAWN_OVER_PIXELS
+      ) {
         // An unreadable target is passed over for the next one.
         const target = parseSkyfieldTarget(rule.focus(node));
 
         if (target !== undefined) {
           best = target;
-          bestDistance = distance;
+          bestDistance = Math.min(distance, bestDistance);
         }
       }
     }
@@ -78,7 +83,9 @@ export function findClickedTarget(
 export function findNearestAspect(
   hit: Readonly<SkyfieldSpinHit>,
 ): SkyfieldHoveredAspect | undefined {
-  let bestDistance = ASPECT_PIXELS / hit.screenScale;
+  const reach = ASPECT_PIXELS / hit.screenScale;
+  const tie = DRAWN_OVER_PIXELS / hit.screenScale;
+  let bestDistance = Number.POSITIVE_INFINITY;
   let bestNode: SVGElement | undefined;
 
   for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
@@ -90,8 +97,8 @@ export function findNearestAspect(
       polyline.getAttribute("points") ?? "",
     );
 
-    if (distance < bestDistance) {
-      bestDistance = distance;
+    if (distance < reach && distance < bestDistance + tie) {
+      bestDistance = Math.min(distance, bestDistance);
       bestNode = polyline;
     }
   }
