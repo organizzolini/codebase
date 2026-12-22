@@ -326,7 +326,10 @@ Options:
   of the helper's `forRoot`
 - `validate`: The application's environment validation, usually
   `environmentSchema.parse`
-- `images`: Overrides the images tried, in order
+- `images`: Overrides the images tried, in order, or the base images to build on
+  when `dockerfile` is set
+- `dockerfile`: Builds the image from this Dockerfile, such as the exported
+  `ROARINGBITMAP_DOCKERFILE`, instead of pulling one
 
 When the modules under test import the project's own database module, pass
 it as `database` too, or the testing module connects twice.
@@ -510,14 +513,14 @@ pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode rep
 pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                | Does                                                                                                            |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                                |
-| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
-| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
-| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
-| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata`          |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
+| Option                | Does                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                       |
+| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                      |
+| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
+| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
+| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
+| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is
@@ -1029,14 +1032,13 @@ with the package pinned in their Dockerfile:
 
 - **The CloudNativePG extension image**, `ghcr.io/organizzolini/roaringbitmap:1.3.0-18-trixie`,
   built from `infrastructure/docker/roaringbitmap-extension.Dockerfile` by the
-  `🐘 Postgres Extensions` workflow on `main`. It exists only once this change
-  has merged. It pairs with the cluster's `18.x-standard-trixie` CloudNativePG
+  `🐘 Postgres Extensions` workflow on `main`. It pairs with the cluster's `18.x-standard-trixie` CloudNativePG
   image, and the layout is `/lib/roaringbitmap.so` and
   `/share/extension/roaringbitmap*`, which CloudNativePG mounts once the
   cluster lists the image under `.spec.postgresql.extensions`.
 - **The local and test image**, built from `infrastructure/docker/postgres-roaringbitmap.Dockerfile`
   on the pgvector base, for the compose service and the test containers.
-  Compose rebuilds it after a Dockerfile change only with `docker compose up --build`.
+  Compose builds it on every `docker compose up`, from cache unless the Dockerfile changed.
 
 The ghcr package is private by default, so make it public or give the cluster a
 pull secret before it can pull the extension image.
