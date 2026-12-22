@@ -31,6 +31,18 @@ export class Migration1798100000000 implements MigrationInterface {
     await queryRunner.query(
       `UPDATE measures SET predicate = 'isfinite(e."start")' WHERE slug IN ('first-start', 'last-start')`,
     );
+    await queryRunner.query(
+      `INSERT INTO measures (slug, "name", icon, note, unit) VALUES ('closed-progressive-events', 'Closed progressive events', 'move-horizontal', 'Progressive events with both a start and an end, the ones that have a length.', 'count')`,
+    );
+    await queryRunner.query(
+      `UPDATE metric_expressions AS node SET measure_id = closed.id FROM measures AS closed, measures AS progressive, metrics AS average WHERE closed.slug = 'closed-progressive-events' AND progressive.slug = 'progressive-events' AND average.slug = 'average-duration' AND node.parent_id = average.expression_id AND node.measure_id = progressive.id`,
+    );
+    await queryRunner.query(
+      `UPDATE measures SET note = 'Events that last a while, the ones with an open start or end included.' WHERE slug = 'progressive-events'`,
+    );
+    await queryRunner.query(
+      `UPDATE metrics SET note = 'How many events last a while, the ones with an open start or end included.' WHERE slug = 'progressive-events'`,
+    );
     await queryRunner.query(WINDOW_EVENTS_FUNCTION);
   }
 
@@ -39,6 +51,18 @@ export class Migration1798100000000 implements MigrationInterface {
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(
       `UPDATE measures SET predicate = NULL WHERE slug IN ('duration', 'first-start', 'last-start')`,
+    );
+    await queryRunner.query(
+      `UPDATE metric_expressions AS node SET measure_id = progressive.id FROM measures AS closed, measures AS progressive WHERE closed.slug = 'closed-progressive-events' AND progressive.slug = 'progressive-events' AND node.measure_id = closed.id`,
+    );
+    await queryRunner.query(
+      `DELETE FROM measures WHERE slug = 'closed-progressive-events'`,
+    );
+    await queryRunner.query(
+      `UPDATE measures SET note = 'Events that last a while and have a start and an end.' WHERE slug = 'progressive-events'`,
+    );
+    await queryRunner.query(
+      `UPDATE metrics SET note = 'How many events last a while and have a start and an end.' WHERE slug = 'progressive-events'`,
     );
     await queryRunner.query(
       `UPDATE calendar_events SET "end" = GREATEST('2100-12-31T23:59:00Z'::timestamptz, "start" + INTERVAL '1 minute') WHERE "end" = 'infinity'`,

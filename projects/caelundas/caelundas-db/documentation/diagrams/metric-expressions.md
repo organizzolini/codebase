@@ -17,7 +17,7 @@ generated content between the markers.
 
 | Metric                   | Slug                          | Unit                       | Expression                                                |
 | ------------------------ | ----------------------------- | -------------------------- | --------------------------------------------------------- |
-| Average duration         | `average-duration`            | [duration](#unit-duration) | `metric:duration ÷ progressive-events`                    |
+| Average duration         | `average-duration`            | [duration](#unit-duration) | `metric:duration ÷ closed-progressive-events`             |
 | Time covered             | `covered-duration`            | [duration](#unit-duration) | `covered-duration`                                        |
 | Percent of time covered  | `covered-percent`             | [none](#unit-none)         | `covered-clipped-duration % of period-length`             |
 | Days with events         | `days-with-events`            | [count](#unit-count)       | `days-with-events`                                        |
@@ -85,7 +85,7 @@ flowchart LR
         direction TB
         m0n0(["Average duration (average-duration)"]) --> m0n1{{"÷ divide"}}
         m0n1 -->|"1"| m0n2(["Duration (duration)"])
-        m0n1 -->|"2"| m0n3["Progressive events (progressive-events)"]
+        m0n1 -->|"2"| m0n3["Closed progressive events (closed-progressive-events)"]
     end
     subgraph m1["Time covered"]
         direction TB

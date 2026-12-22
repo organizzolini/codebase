@@ -64,6 +64,34 @@ update measures
 set predicate = 'isfinite(e."start")'
 where slug in ('first-start', 'last-start');
 
+-- The average length divides by the spans that have a length, so an open one does not dilute it.
+insert into measures (slug, "name", icon, note, unit) values
+    (
+        'closed-progressive-events',
+        'Closed progressive events',
+        'move-horizontal',
+        'Progressive events with both a start and an end, the ones that have a length.',
+        'count'
+    );
+
+update metric_expressions as node
+set measure_id = closed.id
+from measures as closed, measures as progressive, metrics as average
+where
+    closed.slug = 'closed-progressive-events'
+    and progressive.slug = 'progressive-events'
+    and average.slug = 'average-duration'
+    and node.parent_id = average.expression_id
+    and node.measure_id = progressive.id;
+
+update measures
+set note = 'Events that last a while, the ones with an open start or end included.'
+where slug = 'progressive-events';
+
+update metrics
+set note = 'How many events last a while, the ones with an open start or end included.'
+where slug = 'progressive-events';
+
 create or replace function window_events(p_start timestamptz, p_end timestamptz)
 returns table (
     calendar_event_id uuid,

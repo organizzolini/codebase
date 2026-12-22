@@ -76,14 +76,16 @@ read from `tags` through `tag_id`; the filter stores none, and carries the day's
 
 ## Measures
 
-The 18 measures. Those of the facts are `events`, `perfective-events`,
-`progressive-events`, `duration`, `first-start` and `last-start`; the others do not
-merge across days and are computed from the events. The unit `instant` is a point in
+The 19 measures. Those of the facts are `events`, `perfective-events`,
+`progressive-events`, `duration`, `first-start` and `last-start`; the others are
+computed from the events: they do not merge across days, except
+`closed-progressive-events`, which no reader of the facts needs. The unit `instant` is a point in
 time, the start of an event, and is not an event kind.
 
 | slug                                 | name                                 | unit     | icon                | note                                                                                         |
 | ------------------------------------ | ------------------------------------ | -------- | ------------------- | -------------------------------------------------------------------------------------------- |
 | clipped-duration                     | Clipped duration                     | duration | layers-2            | The events' lengths inside the period added up, in minutes; overlaps count once per event.   |
+| closed-progressive-events            | Closed progressive events            | count    | move-horizontal     | Progressive events with both a start and an end, the ones that have a length.                |
 | covered-clipped-duration             | Covered clipped duration             | duration | layers              | How long inside the period at least one event is under way, in minutes; overlaps count once. |
 | covered-duration                     | Covered duration                     | duration | layers              | How long at least one progressive event is under way, in minutes; overlaps count once.       |
 | days-with-events                     | Days with events                     | count    | calendar-days       | The local days an event starts on, each counted once.                                        |
@@ -97,7 +99,7 @@ time, the start of an event, and is not an event kind.
 | period-length                        | Period length                        | duration | ruler               | The length of the period measured, in minutes.                                               |
 | progressive-clipped-duration         | Progressive clipped duration         | duration | layers-2            | The Progressive events' lengths inside the period added up, in minutes.                      |
 | progressive-covered-clipped-duration | Progressive covered clipped duration | duration | layers              | How long inside the period at least one Progressive event is under way, in minutes.          |
-| progressive-events                   | Progressive events                   | count    | move-horizontal     | Events that last a while and have a start and an end.                                        |
+| progressive-events                   | Progressive events                   | count    | move-horizontal     | Events that last a while, the ones with an open start or end included.                       |
 | shortest-progressive-duration        | Shortest progressive duration        | duration | arrow-down-to-line  | The length of the shortest progressive event, in minutes.                                    |
 | unique-names                         | Unique names                         | count    | fingerprint         | The different event names, each counted once.                                                |
 | unique-tags                          | Unique tags                          | count    | tags                | The different tags events carry directly, each counted once.                                 |

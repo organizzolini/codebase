@@ -5,6 +5,25 @@ set local statement_timeout = '5min';
 update measures set predicate = null
 where slug in ('duration', 'first-start', 'last-start');
 
+update metric_expressions as node
+set measure_id = progressive.id
+from measures as closed, measures as progressive
+where
+    closed.slug = 'closed-progressive-events'
+    and progressive.slug = 'progressive-events'
+    and node.measure_id = closed.id;
+
+delete from measures
+where slug = 'closed-progressive-events';
+
+update measures
+set note = 'Events that last a while and have a start and an end.'
+where slug = 'progressive-events';
+
+update metrics
+set note = 'How many events last a while and have a start and an end.'
+where slug = 'progressive-events';
+
 -- A span may start or end past the limit it is closed at, and must still last.
 update calendar_events
 set "end" = greatest('2100-12-31T23:59:00Z'::timestamptz, "start" + interval '1 minute')

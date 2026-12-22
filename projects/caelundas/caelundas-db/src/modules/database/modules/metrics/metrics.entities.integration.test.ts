@@ -51,7 +51,7 @@ describe("measures, metrics and expression trees", () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("seeds eighteen measures and eighteen metrics, each metric with a root node", async () => {
+  it("seeds nineteen measures and eighteen metrics, each metric with a root node", async () => {
     expect.hasAssertions();
 
     const [counts] = await database.dataSource.query<
@@ -63,7 +63,7 @@ describe("measures, metrics and expression trees", () => {
     );
 
     expect(counts).toStrictEqual({
-      measures: "18",
+      measures: "19",
       metrics: "18",
       roots: "18",
     });
@@ -97,6 +97,27 @@ describe("measures, metrics and expression trees", () => {
       { aggregate: "max", slug: "last-start" },
       { aggregate: "sum", slug: "perfective-events" },
       { aggregate: "sum", slug: "progressive-events" },
+    ]);
+  });
+
+  it("averages the length over the progressive events that have both edges", async () => {
+    expect.hasAssertions();
+
+    const operands = await database.dataSource.query<
+      { operand: string; position: number }[]
+    >(
+      `select e.position, coalesce(m.slug, t.slug) as operand
+       from metrics a
+       join metric_expressions e on e.parent_id = a.expression_id
+       left join measures m on m.id = e.measure_id
+       left join metrics t on t.id = e.metric_id
+       where a.slug = 'average-duration'
+       order by e.position`,
+    );
+
+    expect(operands).toStrictEqual([
+      { operand: "duration", position: 0 },
+      { operand: "closed-progressive-events", position: 1 },
     ]);
   });
 
