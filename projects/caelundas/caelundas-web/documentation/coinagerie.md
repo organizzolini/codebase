@@ -209,7 +209,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **planet**:
 - **play**:
 - **playback**:
-- **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars `highlightPleiadesStars` tints in the Skyfield layout, from `PLEIADES_STAR_NAMES`.
+- **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars `highlightPleiadesStars` tints in the Skyfield layout, from `PLEIADES_HIPPARCOS_NUMBERS`.
 - **plot**:
 - **pluto**: Dwarf-planet body whose glyph maps to its own SVG icon and appears in event names.
 - **polar**:

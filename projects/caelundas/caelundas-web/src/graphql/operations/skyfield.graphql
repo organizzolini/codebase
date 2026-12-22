@@ -26,6 +26,7 @@ query Skyfield($input: SkyfieldInput!, $includeDetails: Boolean = false) {
         declinationDegrees
         hipparcosNumber
         magnitude
+        name
         rightAscensionHours
       }
     }

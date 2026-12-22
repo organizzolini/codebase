@@ -26,6 +26,11 @@ export const MAXIMUM_ZOOM = 12;
 /** Threshold below which the camera animation snaps and stops. */
 export const SETTLE_EPSILON = 0.002;
 
+/** Hipparcos numbers of Celaeno, Electra, Taygeta, Maia, Asterope, Merope, Alcyone, Atlas, Pleione. */
+export const PLEIADES_HIPPARCOS_NUMBERS = [
+  17_489, 17_499, 17_531, 17_573, 17_579, 17_608, 17_702, 17_847, 17_851,
+] as const;
+
 /** SVG highlight of a Pleiades star, see-through so overlapping ones read. */
 export const PLEIADES_HIGHLIGHT_ATTRIBUTES = {
   fill: "#7dd3fc",

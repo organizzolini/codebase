@@ -1,4 +1,3 @@
-import { PLEIADES_STAR_NAMES } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
 import {
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
@@ -11,6 +10,7 @@ import {
 
 import {
   PLEIADES_HIGHLIGHT_ATTRIBUTES,
+  PLEIADES_HIPPARCOS_NUMBERS,
   RADIANS_PER_DEGREE,
 } from "./use-skyfield-camera.constants";
 
@@ -57,8 +57,10 @@ export function findSkyfieldGroups(
 
 /** Tints and outlines each named Pleiades star the sky draws; one below the faintest magnitude is absent and skipped. */
 export function highlightPleiadesStars(spinGroup: SVGElement): void {
-  for (const hipparcosNumber of Object.keys(PLEIADES_STAR_NAMES)) {
-    const star = spinGroup.querySelector(`[data-star^="${hipparcosNumber}|"]`);
+  for (const hipparcosNumber of PLEIADES_HIPPARCOS_NUMBERS) {
+    const star = spinGroup.querySelector(
+      `[data-star^="${String(hipparcosNumber)}|"]`,
+    );
 
     for (const [name, value] of Object.entries(PLEIADES_HIGHLIGHT_ATTRIBUTES)) {
       star?.setAttribute(name, value);

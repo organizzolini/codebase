@@ -124,6 +124,7 @@ export interface SkyfieldConstellationStarDetail {
   declinationDegrees: number;
   hipparcosNumber: number;
   magnitude: number;
+  name?: null | string | undefined;
   rightAscensionHours: number;
 }
 

@@ -361,6 +361,7 @@ function findNearestStar(
     declinationDegrees: Number(parts[3]),
     hipparcosNumber,
     magnitude,
+    name: parts[5],
     rightAscensionHours: Number(parts[2]),
     screenX: hit.matrix.a * cx + hit.matrix.c * cy + hit.matrix.e,
     screenY: hit.matrix.b * cx + hit.matrix.d * cy + hit.matrix.f,

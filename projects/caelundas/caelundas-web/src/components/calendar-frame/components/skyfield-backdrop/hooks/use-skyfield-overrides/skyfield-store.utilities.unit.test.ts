@@ -164,6 +164,7 @@ describe("skyfield-store.utilities", () => {
         declinationDegrees: 38.78,
         hipparcosNumber: 91_262,
         magnitude: 0.03,
+        name: "Vega",
         rightAscensionHours: 18.62,
       },
     });
@@ -197,6 +198,7 @@ describe("skyfield-store.utilities", () => {
             declinationDegrees: 23.46,
             hipparcosNumber: 9884,
             magnitude: 2,
+            name: "Hamal",
             rightAscensionHours: 2.12,
           },
         ],
