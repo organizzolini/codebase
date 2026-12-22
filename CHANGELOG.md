@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.10.0](https://github.com/organizzolini/codebase/compare/v7.9.0...v7.10.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas:** ✨ detect six compound aspect patterns by declared shape ([#3438](https://github.com/organizzolini/codebase/issues/3438)) ([1e0be5b](https://github.com/organizzolini/codebase/commit/1e0be5b3e2146391d0856e0071ee4aaea8c3c2b7)), closes [#3394](https://github.com/organizzolini/codebase/issues/3394) [#3393](https://github.com/organizzolini/codebase/issues/3393)
+* **caelundas:** ✨ make is any of a flat union and drop has any of and has all of ([#3422](https://github.com/organizzolini/codebase/issues/3422)) ([51b11d4](https://github.com/organizzolini/codebase/commit/51b11d4adcbbcf213f79a38d38a3fcf95e2791d1)), closes [#3416](https://github.com/organizzolini/codebase/issues/3416) [#3419](https://github.com/organizzolini/codebase/issues/3419) [#3416](https://github.com/organizzolini/codebase/issues/3416) [#3420](https://github.com/organizzolini/codebase/issues/3420) [#3421](https://github.com/organizzolini/codebase/issues/3421)
+
+### 📝 Documentation
+
+* **documentation:** 📝 let agents open pull requests without asking ([#3441](https://github.com/organizzolini/codebase/issues/3441)) ([79d52c9](https://github.com/organizzolini/codebase/commit/79d52c90a66c1461648ad78e2c82cbc25b137734)), closes [#3440](https://github.com/organizzolini/codebase/issues/3440) [#3438](https://github.com/organizzolini/codebase/issues/3438)
+
 ## [7.9.0](https://github.com/organizzolini/codebase/compare/v7.8.0...v7.9.0) (2026-12-22)
 
 ### ✨ Features
