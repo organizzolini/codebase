@@ -5,7 +5,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { ConfigService } from "@nestjs/config";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   createTemporaryDirectory,
@@ -14,6 +14,11 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TaskDatabaseService } from "../../../task-database/task-database.service";
+
+import { REMOTE_CACHE_FACTORY } from "./share-cache-hits.constants";
+import { ShareCacheHitsService } from "./share-cache-hits.service";
+
+import type { RemoteCache, RemoteCacheFactory } from "./share-cache-hits.types";
 
 // A process of its own, as `nx affected` is: Nx's SQLite and Node's
 // cannot safely write one file from one process.
@@ -28,7 +33,9 @@ if (step === "put") {
   new TaskDetails(connection).recordTaskDetails(
     hashes.map((hash) => ({ hash, project: "a", target: "build" })),
   );
-  for (const hash of hashes) cache.put(hash, "output", [], 0);
+  for (const [code, hash] of hashes.entries()) {
+    cache.put(hash, "output of " + hash, [], code);
+  }
 } else {
   const read = [cache.get(hashes[0]), ...cache.getBatch([hashes[1]])];
   process.stdout.write(String(read.filter(Boolean).length));
@@ -91,8 +98,8 @@ const age = (data: string): void => {
 };
 
 // Sharing cache hits relies on Nx moving `accessed_at` when it reads an entry.
-describe(TaskDatabaseService, () => {
-  it("lists the entries Nx's own cache read, and no other", async () => {
+describe(ShareCacheHitsService, () => {
+  it("uploads the entries Nx's own cache read, and no other", async () => {
     expect.hasAssertions();
 
     const root = createTemporaryDirectory("nx-cache");
@@ -101,7 +108,11 @@ describe(TaskDatabaseService, () => {
     fs.mkdirSync(path.join(root, "cache", "terminalOutputs"), {
       recursive: true,
     });
-    overrideEnvironment({ NX_WORKSPACE_DATA_DIRECTORY: data });
+    const cache = path.join(root, "cache");
+    overrideEnvironment({
+      NX_CACHE_DIRECTORY: cache,
+      NX_WORKSPACE_DATA_DIRECTORY: data,
+    });
 
     runNxCache(root, "put");
     const written = Object.values(readTimestamps(data));
@@ -123,14 +134,32 @@ describe(TaskDatabaseService, () => {
     expect(read["read-alone"]?.accessed).toMatch(TIMESTAMP);
     expect(read["read-in-a-batch"]?.accessed).toMatch(TIMESTAMP);
 
-    const { instance } = await buildTestingModule(TaskDatabaseService, {
-      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
-    });
-    const hits = instance.listCacheHits(since);
+    const store = vi.fn<RemoteCache["store"]>().mockResolvedValue(true);
+    const { instance, module } = await buildTestingModule(
+      ShareCacheHitsService,
+      {
+        providers: [
+          TaskDatabaseService,
+          { provide: ConfigService, useValue: new ConfigService() },
+          {
+            provide: REMOTE_CACHE_FACTORY,
+            useValue: vi.fn<RemoteCacheFactory>().mockResolvedValue({ store }),
+          },
+        ],
+      },
+    );
+    const hits = module.get(TaskDatabaseService).listCacheHits(since);
 
     expect(hits.map(({ hash }) => hash).toSorted()).toStrictEqual([
       "read-alone",
       "read-in-a-batch",
+    ]);
+
+    await instance.share(since);
+
+    expect(store.mock.calls.toSorted()).toStrictEqual([
+      ["read-alone", cache, "output of read-alone", 0],
+      ["read-in-a-batch", cache, "output of read-in-a-batch", 1],
     ]);
   });
 });
