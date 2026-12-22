@@ -614,4 +614,3 @@ jobs:
         uses: ./.github/actions/update-pull-request-status
         with:
           github-token: ${{ github.token }}
-          project-token: ${{ secrets.PROJECT_TOKEN }}

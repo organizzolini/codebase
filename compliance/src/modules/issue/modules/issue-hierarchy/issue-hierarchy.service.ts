@@ -294,6 +294,35 @@ export class IssueHierarchyService {
 
   // 🌎 Public Methods
 
+  /** Gives one open issue a status, and starts its waiting ancestors. */
+  public move(issueNumber: string, status: string): IssueOutcome {
+    const issue = this.readOne(issueNumber);
+
+    if (!issue.ok) {
+      return this.fail(issue.failure);
+    }
+
+    // A status would reopen a closed issue.
+    if (issue.node.state === "closed") {
+      return { failures: [], lines: [] };
+    }
+
+    return this.merge([
+      ...(issue.node.status === status
+        ? []
+        : [
+            this.write({
+              action: `move issue ${issueNumber}`,
+              done: `Moved issue ${issueNumber} to ${status}`,
+              endpoint: `repos/{owner}/{repo}/issues/${issueNumber}`,
+              fields: [`status=${status}`],
+              method: "PATCH",
+            }),
+          ]),
+      this.startAncestors(issue.node),
+    ]);
+  }
+
   /** Repairs every open issue, closing first so no closed work is started. */
   public repairAll(): IssueOutcome {
     const listing = this.read(

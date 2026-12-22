@@ -39,7 +39,6 @@ describe(PullRequestReadinessService, () => {
       body: "body",
       draft: false,
       mergeableState: "unstable",
-      nodeId: "PR_1",
       sha: "abc",
       state: "open",
       ...fields,
@@ -116,7 +115,6 @@ describe(PullRequestReadinessService, () => {
       ok: true,
       value: {
         body: "body",
-        nodeId: "PR_1",
         reason: "every check passed and it can merge",
         status: "In review",
       },

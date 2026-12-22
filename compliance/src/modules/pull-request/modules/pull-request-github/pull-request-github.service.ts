@@ -80,18 +80,12 @@ export class PullRequestGithubService {
     }
   }
 
-  /**
-   * Invokes `gh` with these arguments, capturing each stream on its own. A
-   * token given here replaces the one `gh` would otherwise use.
-   */
-  public run(
-    commandArguments: readonly string[],
-    token?: string,
-  ): GithubCliResult {
-    const completion = this.executionService.execute(
-      [GITHUB_CLI_BINARY, ...commandArguments],
-      token === undefined ? {} : { env: { GH_TOKEN: token } },
-    );
+  /** Invokes `gh` with these arguments, capturing each stream on its own. */
+  public run(commandArguments: readonly string[]): GithubCliResult {
+    const completion = this.executionService.execute([
+      GITHUB_CLI_BINARY,
+      ...commandArguments,
+    ]);
 
     // A system error code means `gh` never ran; a signal death carries none.
     if (completion.failure?.code !== undefined) {

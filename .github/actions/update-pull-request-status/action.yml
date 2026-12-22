@@ -1,17 +1,12 @@
 name: 🚥 Update Pull Request Status
 description: |
-  Move the issues a pull request closes, and its own project card, to In
-  progress, or to In review once it is ready to merge (requires checkout first)
+  Move the issues a pull request closes to In progress, or to In review once it
+  is ready to merge (requires checkout first)
 
 inputs:
   github-token:
     description: The workflow's token, which reads checks and writes issues
     required: true
-  project-token:
-    description: |
-      A token that can write organization projects. The project card is skipped
-      when it is empty.
-    default: ""
 
 runs:
   using: composite
@@ -38,7 +33,6 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token }}
-        PROJECT_TOKEN: ${{ inputs.project-token }}
         PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
       run: |
         NODE_OPTIONS='' node --import @swc-node/register/esm-register \

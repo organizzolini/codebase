@@ -12,13 +12,12 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit, overrideEnvironment } from "@codebase/testing";
 import { bootModule, buildTestingModule } from "@codebase/testing/nestjs";
 
+import { IssueHierarchyService } from "../issue/modules/issue-hierarchy/issue-hierarchy.service";
 import { PullRequestBodyLinksService } from "../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestGithubService } from "../pull-request/modules/pull-request-github/pull-request-github.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
 
-import { IssueStatusService } from "./modules/issue-status/issue-status.service";
-import { ProjectCardService } from "./modules/project-card/project-card.service";
 import { PullRequestReadinessService } from "./modules/pull-request-readiness/pull-request-readiness.service";
 import { PullRequestStatusCommand } from "./pull-request-status.command";
 import { PullRequestStatusModule } from "./pull-request-status.module";
@@ -29,8 +28,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 /** What PullRequestStatusCommand is built with. */
 const DEPENDENCIES = {
   mocks: [
-    IssueStatusService,
-    ProjectCardService,
+    IssueHierarchyService,
     PullRequestGithubService,
     PullRequestReadinessService,
   ],
@@ -43,15 +41,13 @@ const DEPENDENCIES = {
 
 const readiness: PullRequestReadiness = {
   body: "- Closes #7\n- Closes #8",
-  nodeId: "PR_1",
   reason: "every check passed",
   status: "In review",
 };
 
 describe(PullRequestStatusCommand, () => {
   let command: PullRequestStatusCommand;
-  let issues: IssueStatusService;
-  let card: ProjectCardService;
+  let issues: IssueHierarchyService;
   let readinessService: PullRequestReadinessService;
 
   beforeAll(async () => {
@@ -61,8 +57,7 @@ describe(PullRequestStatusCommand, () => {
     );
 
     command = built.instance;
-    issues = built.mock(IssueStatusService);
-    card = built.mock(ProjectCardService);
+    issues = built.mock(IssueHierarchyService);
     readinessService = built.mock(PullRequestReadinessService);
   });
 
@@ -72,7 +67,6 @@ describe(PullRequestStatusCommand, () => {
     overrideEnvironment({
       GITHUB_EVENT_NAME: "pull_request",
       GITHUB_STEP_SUMMARY: undefined,
-      PROJECT_TOKEN: "token",
       PULL_REQUEST_NUMBER: "12",
     });
     vi.spyOn(console, "info").mockImplementation(() => {});
@@ -80,8 +74,7 @@ describe(PullRequestStatusCommand, () => {
       ok: true,
       value: readiness,
     });
-    vi.mocked(issues.set).mockReturnValue({ failures: [], lines: ["issues"] });
-    vi.mocked(card.set).mockReturnValue({ failures: [], lines: ["card"] });
+    vi.mocked(issues.move).mockReturnValue({ failures: [], lines: ["moved"] });
   });
 
   afterEach(() => {
@@ -109,20 +102,21 @@ describe(PullRequestStatusCommand, () => {
     );
   });
 
-  it("moves the closed issues and the card of the event's pull request", async () => {
+  it("moves every issue the event's pull request closes", async () => {
     await command.run([]);
 
     expect(readinessService.evaluate).toHaveBeenCalledWith("12");
-    expect(issues.set).toHaveBeenCalledWith([7, 8], "In review");
-    expect(card.set).toHaveBeenCalledWith("PR_1", "In review", "token");
+    expect(vi.mocked(issues.move).mock.calls).toStrictEqual([
+      ["7", "In review"],
+      ["8", "In review"],
+    ]);
     expect(process.exit).not.toHaveBeenCalled();
   });
 
   it("only reports without the write argument", async () => {
     await command.run(["12"]);
 
-    expect(issues.set).not.toHaveBeenCalled();
-    expect(card.set).not.toHaveBeenCalled();
+    expect(issues.move).not.toHaveBeenCalled();
     expect(console.info).toHaveBeenCalledWith(
       "ℹ️ Pull request 12: In review, since every check passed",
     );
@@ -136,17 +130,20 @@ describe(PullRequestStatusCommand, () => {
 
     await command.run([]);
 
-    expect(issues.set).not.toHaveBeenCalled();
+    expect(issues.move).not.toHaveBeenCalled();
     expect(console.info).toHaveBeenCalledWith(
       "ℹ️ Pull request 12: no status to set, since it is closed",
     );
   });
 
-  it("still moves the card, then exits 1, when an issue fails", async () => {
-    vi.mocked(issues.set).mockReturnValue({ failures: ["bad"], lines: [] });
+  it("moves the other issues, then exits 1, when one fails", async () => {
+    vi.mocked(issues.move).mockReturnValueOnce({
+      failures: ["bad"],
+      lines: [],
+    });
 
     await expect(command.run([])).rejects.toThrow("process.exit:1");
-    expect(card.set).toHaveBeenCalledTimes(1);
+    expect(issues.move).toHaveBeenCalledTimes(2);
   });
 
   it("exits 1 before any write on an unusable number", async () => {
@@ -161,6 +158,6 @@ describe(PullRequestStatusCommand, () => {
     });
 
     await expect(command.run([])).rejects.toThrow("process.exit:1");
-    expect(issues.set).not.toHaveBeenCalled();
+    expect(issues.move).not.toHaveBeenCalled();
   });
 });

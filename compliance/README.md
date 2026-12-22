@@ -13,8 +13,8 @@ skill files. It has six commands:
   together.
 - `issue` — labels and assigns a new issue, puts one issue or every open issue
   in step with its parents, and audits it, chosen by event or arguments.
-- `pull-request-status` — moves the issues a pull request closes, and its own
-  project card, to In progress, or to In review once it is ready to merge.
+- `pull-request-status` — moves the issues a pull request closes to In progress,
+  or to In review once it is ready to merge, and starts their parents.
 - `audit-files` — CODEOWNERS and workflow security.
 - `organization-project` — adds issues and pull requests to the project.
 - `pull-request-template` — checks or writes the pull request template into the
@@ -36,12 +36,6 @@ nx run compliance:start:organization-project
 Locally, `pull-request <number>`, `pull-request-status <number>` and
 `issue <number>` are read-only; add `write` (`pull-request <number> write`) to
 also write.
-
-`pull-request-status` moves the project card only when the `PROJECT_TOKEN`
-repository secret is set, since a workflow's own token cannot write organization
-projects. Use a fine-grained token owned by the organization, with read and write
-on organization Projects and read on this repository's Pull requests. Without it,
-the issues still move and the card is skipped.
 
 Commands that need GitHub access use the `gh` CLI and the current repository
 authentication. The organization-project command manually adds all issues and

@@ -6,13 +6,12 @@ import { z } from "zod";
 
 /** Reads what decides one pull request's status. */
 export const PULL_REQUEST_READINESS_QUERY =
-  '{body: (.body // ""), draft, mergeableState: .mergeable_state, nodeId: .node_id, sha: .head.sha, state}';
+  '{body: (.body // ""), draft, mergeableState: .mergeable_state, sha: .head.sha, state}';
 
 export const pullRequestReadinessSchema = z.object({
   body: z.string(),
   draft: z.boolean(),
   mergeableState: z.string(),
-  nodeId: z.string(),
   sha: z.string(),
   state: z.string(),
 });

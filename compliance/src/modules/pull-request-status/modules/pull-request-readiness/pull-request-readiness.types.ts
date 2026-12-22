@@ -7,10 +7,9 @@ import type { z } from "zod";
 /** What the checks say together. */
 export type ChecksVerdict = "failed" | "passed" | "pending";
 
-/** The status a pull request has earned, and where to set it. */
+/** The status a pull request has earned. */
 export interface PullRequestReadiness {
   readonly body: string;
-  readonly nodeId: string;
   /** Why, to follow "since". */
   readonly reason: string;
   /** Undefined when nothing should be set. */

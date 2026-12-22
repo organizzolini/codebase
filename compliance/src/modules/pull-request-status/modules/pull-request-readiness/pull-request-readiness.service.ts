@@ -163,9 +163,10 @@ export class PullRequestReadinessService {
         const { reason, settled, status } = this.judge(snapshot);
 
         if (settled || attempt === READINESS_ATTEMPTS) {
-          const { body, nodeId } = snapshot;
-
-          return { ok: true, value: { body, nodeId, reason, status } };
+          return {
+            ok: true,
+            value: { body: snapshot.body, reason, status },
+          };
         }
 
         await setTimeout(READINESS_INTERVAL_MILLISECONDS);
