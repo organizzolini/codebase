@@ -196,21 +196,9 @@ describe("eslint executor and utilities", () => {
       fix: false,
     });
 
-    vi.stubEnv("ESLINT_MAX_WORKERS", "");
-
     expect(chooseWorkerCount(1, 8, 32 * 1024 ** 3)).toBe(1);
     expect(chooseWorkerCount(20, 4, 16 * 1024 ** 3)).toBe(4);
     expect(chooseWorkerCount(20, 16, 64 * 1024 ** 3)).toBe(6);
-
-    vi.stubEnv("ESLINT_MAX_WORKERS", "2");
-
-    expect(chooseWorkerCount(20, 16, 64 * 1024 ** 3)).toBe(2);
-
-    vi.stubEnv("ESLINT_MAX_WORKERS", "12");
-
-    expect(chooseWorkerCount(20, 16, 64 * 1024 ** 3)).toBe(6);
-
-    vi.unstubAllEnvs();
 
     const tasks: BatchedEslintTask[] = [
       {

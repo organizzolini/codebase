@@ -53,11 +53,6 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/git/seed-session-nx-cache.sh\"",
             "timeout": 15,
             "type": "command"
-          },
-          {
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/nx/limit-memory.sh\"",
-            "timeout": 15,
-            "type": "command"
           }
         ],
         "matcher": "startup|resume|clear"

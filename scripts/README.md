@@ -8,11 +8,10 @@ This directory contains shell scripts for:
 
 - **Local setup** - macOS-specific initial codebase configuration (in `local/`)
 - **Shell utilities** - Common terminal operations
-- **Nx** - The two helpers the Nx targets call, `await-health.sh` and `stop-port.sh`, and the two that keep local runs within memory, `run-queued.sh` and `limit-memory.sh` (in `nx/`)
+- **Nx** - The two helpers the Nx targets call, `await-health.sh` and `stop-port.sh` (in `nx/`)
 
 > **The shell floor.** Only the Husky hooks and the CI steps that run before
-> `pnpm install` stay shell, with the session hooks and the wrappers around a
-> local Nx run. A script that is not on that floor belongs in a NestJS command.
+> `pnpm install` stay shell. A script that is not on that floor belongs in a NestJS command.
 
 ## Quick Start
 
@@ -169,11 +168,8 @@ echo "Timestamp: $timestamp"
 
 ## Nx Scripts
 
-`scripts/nx/` holds the two helpers the Nx targets call,
-`await-health.sh` and `stop-port.sh`, and two for local runs: `run-queued.sh`,
-which the commit hook and agents put in front of a heavy command to queue it and
-cap its memory, and `limit-memory.sh`, which owns the caps and also runs as a
-session hook. The CI steps around the Nx task cache
+`scripts/nx/` holds only the two helpers the Nx targets call,
+`await-health.sh` and `stop-port.sh`. The CI steps around the Nx task cache
 and the affected base, which used to be shell here, are commands of the
 [deployment](../deployment) project.
 

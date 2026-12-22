@@ -52,7 +52,7 @@ export function buildEslintArguments(
 
 /**
  * Chooses how many persistent ESLint workers to spawn, bounded by CPU,
- * memory, task count, and `ESLINT_MAX_WORKERS`.
+ * memory, and task count.
  */
 export function chooseWorkerCount(
   taskCount: number,
@@ -68,10 +68,7 @@ export function chooseWorkerCount(
   );
   const target = Math.min(cpus, Math.max(MINIMUM_WORKERS, byMemory));
 
-  const workerLimit =
-    Number(process.env["ESLINT_MAX_WORKERS"]) || MAXIMUM_WORKERS;
-
-  return Math.max(1, Math.min(taskCount, target, workerLimit, MAXIMUM_WORKERS));
+  return Math.max(1, Math.min(taskCount, target, MAXIMUM_WORKERS));
 }
 
 /** Orders batched tasks heaviest-first so large projects never straggle at the tail. */
