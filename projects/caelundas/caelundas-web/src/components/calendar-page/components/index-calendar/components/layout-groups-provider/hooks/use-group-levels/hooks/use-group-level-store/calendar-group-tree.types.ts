@@ -15,6 +15,8 @@ export type GroupLevelsQuery = EventsReadQuery & {
   extras?: GroupExtras | undefined;
   /** Groupable parent tag keys for scoping default `tag:*` levels. */
   groupableParents?: readonly string[] | undefined;
+  /** What open groups' events are read by, where not as the groups. */
+  leaf?: Pick<EventsReadQuery, "filter">;
   /** The page of the top level to read, from 1; the first when absent. */
   page?: number | undefined;
   /** The rows a page holds, for groups and events alike; the page strip's default when absent. */

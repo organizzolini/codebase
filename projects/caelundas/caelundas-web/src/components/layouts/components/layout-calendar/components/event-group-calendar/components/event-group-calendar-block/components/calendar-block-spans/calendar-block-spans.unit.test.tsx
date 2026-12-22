@@ -71,6 +71,7 @@ describe(CalendarBlockSpans, () => {
           grouping: [],
           groups: null,
           setPlaces: () => {},
+          spans: undefined,
           toggle,
         }}
       >

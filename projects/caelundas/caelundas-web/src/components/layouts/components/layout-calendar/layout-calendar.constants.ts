@@ -69,5 +69,6 @@ export const CalendarGroupsContext = createContext<CalendarGroupsValue>({
   grouping: [],
   groups: null,
   setPlaces: () => {},
+  spans: undefined,
   toggle: () => {},
 });

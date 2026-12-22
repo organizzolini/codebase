@@ -47,7 +47,7 @@ describe(useLayoutOpen, () => {
 
   it("reads a group open on a day only for a layout that draws days, and drops it there too once its level lacks it", () => {
     const { result } = renderHook(() => ({
-      month: useLayoutOpen(true),
+      month: useLayoutOpen("day"),
       table: useLayoutOpen(),
     }));
 
@@ -71,5 +71,34 @@ describe(useLayoutOpen, () => {
 
     expect(result.current.month.state.expanded.size).toBe(0);
     expect(result.current.table.state.expanded.size).toBe(1);
+  });
+
+  it("reads for an all-day row the loaded groups a whole column opens, and never a block's", () => {
+    const { result } = renderHook(() => useLayoutOpen("all-day"));
+
+    act(() => {
+      result.current.dispatch({
+        groupIds: ["/0:a", "/0:b"],
+        groupLevels: [0, 0],
+        type: "register",
+      });
+      result.current.dispatch({
+        id: "/0:a",
+        place: "b1",
+        type: "toggle",
+      });
+    });
+
+    expect(result.current.read.size).toBe(0);
+
+    act(() => {
+      result.current.dispatch({
+        isOpen: true,
+        places: ["a2026-12-15"],
+        type: "place",
+      });
+    });
+
+    expect([...result.current.read]).toStrictEqual(["/0:a", "/0:b"]);
   });
 });

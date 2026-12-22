@@ -1,13 +1,16 @@
 import { toEventSelectInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../../../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
 import {
+  addCalendarDays,
   getLayoutDays,
   toDays,
   toRangeDates,
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 
+import type { EventSpanInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
@@ -25,7 +28,7 @@ import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 // 🌎 Public Functions
 
 /**
- * What the month's groups are read by: the days, grouping and sort, counted days, and calendar-sized pages.
+ * What a calendar's groups are read by: the days, grouping and sort, counts per day or per span, and calendar-sized pages.
  */
 export function toCalendarInputQuery(
   options: Readonly<{
@@ -38,20 +41,37 @@ export function toCalendarInputQuery(
   }>,
 ): GroupLevelsQuery {
   const { anchor, filter, groupableParents, grouping, layout, sort } = options;
-  const { read } = getLayoutDays(layout, anchor);
+  const { read, visible } = getLayoutDays(layout, anchor);
+  const isMonth = layout === "month";
+  // A week or day column draws what runs through its day, which no event of a day around them does.
+  const days = toDays(isMonth ? read : visible);
+  const spans: EventSpanInput[] = [];
+  const ends: [string, string][] = [];
 
-  return toGroupLevelsQuery({
-    days: toDays(read),
-    // Each group counts its events on every day, which draws its pill in each cell; an open one reads its events whole, without a selection.
-    extras: { days: true },
+  for (let day = days[0]; day <= days[1]; day = addCalendarDays(day, 1)) {
+    const first = addCalendarDays(day, -1);
+    const last = addCalendarDays(day, 1);
+
+    spans.push({ first, last });
+    ends.push([first, last]);
+  }
+
+  const query = toGroupLevelsQuery({
+    days,
+    // The month counts each group's events on every day, which draws its pill in each cell; the week and day, those running through each day.
+    extras: isMonth ? { days: true } : { spans },
     filter,
     groupableParents,
-    // The week and day read every event for the hour grid, and group the all-day ones themselves, so they read no groups.
-    grouping: layout === "month" ? grouping : [],
+    grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
     sort,
   });
+
+  // An open group reads only its events that overlap both ends of a span, not every event of the days.
+  return isMonth
+    ? query
+    : { ...query, leaf: { filter: toSpanningFilter(query.filter, ends) } };
 }
 
 /**

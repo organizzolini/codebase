@@ -47,7 +47,7 @@ const RETROGRADE_FILTER = {
   ],
   type: "group" as const,
 };
-// A week, whose events are read flat; a grouped month reads none.
+// A week, whose hour grid reads its events flat; a grouped month reads none.
 const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
 
 // Events that run through whole weeks of March, so the month's bars read them page after page.
@@ -629,7 +629,10 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...MARCH, "select.columns": ["name"] });
 
-      expect(layoutCalendarCalls(api)[0]?.selection).toBeUndefined();
+      expect(
+        api.requests.calendarEvents.find(isCalendarEventsEventPageCall)
+          ?.selection,
+      ).toBeUndefined();
     });
   });
 
@@ -1367,7 +1370,15 @@ describe(loadCalendar, () => {
       type: "group" as const,
     };
 
-    it.each(["month", "timeline", "table", "charts", "totals"] as const)(
+    it.each([
+      "month",
+      "week",
+      "day",
+      "timeline",
+      "table",
+      "charts",
+      "totals",
+    ] as const)(
       "reads the tree of a grouped %s, the top level alone when nothing is open",
       async (layout) => {
         const api = serveCalendarApi();
@@ -1381,19 +1392,6 @@ describe(loadCalendar, () => {
         expect(data.groups?.store.levels.get("")?.nodes.length).toBeGreaterThan(
           0,
         );
-      },
-    );
-
-    it.each(["week", "day"] as const)(
-      "reads no tree for a grouped %s",
-      async (layout) => {
-        const api = serveCalendarApi();
-        const data = await loadCalendar({ ...GROUPED, layout });
-
-        expect(data.groups).toBeNull();
-        expect(
-          api.requests.calendarEvents.filter(isCalendarEventsGroupCall),
-        ).toHaveLength(0);
       },
     );
 

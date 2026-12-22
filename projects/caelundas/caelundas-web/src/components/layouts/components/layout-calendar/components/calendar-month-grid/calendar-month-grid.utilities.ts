@@ -1,5 +1,3 @@
-import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { getPendingContents } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
 import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type {
@@ -8,6 +6,7 @@ import type {
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { BandedGroups, DayGroupsView } from "../../layout-calendar.types";
+import type { PlacedGroupsView } from "../calendar-open-groups/calendar-open-groups.types";
 
 // 🌎 Public Functions
 
@@ -30,79 +29,28 @@ export function toBandedGroups(
 }
 
 /**
- * A day's groups as the cells' nodes, each counting that day's events; an open one holds its children, colored by it unless by themselves.
+ * What a day cell draws of the loaded groups: each day's counted events, less those a band draws.
  */
-export function toDayGroups(
-  groups: readonly LoadedGroup[],
+export function toCellView(
   day: string,
   view: Readonly<DayGroupsView>,
-): EventGroupNode[] {
-  const roots: EventGroupNode[] = [];
-  const pending = groups
-    .map((group) => ({
-      group,
-      into: roots,
-      parentColor: undefined as string | undefined,
-    }))
-    .toReversed();
+): PlacedGroupsView {
+  const { banded, colorOf, colors, expanded, failed, timeZone } = view;
 
-  // A loop rather than recursion keeps the call stack flat however deep the tree goes.
-  for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
-    const { group, into, parentColor } = item;
-    const count = countOnDay(group, day) - countBanded(group, day, view);
-
-    if (count > 0) {
-      const isOpen = isOpenAt(view.expanded, day, group.id);
-      // Read before the fallbacks below, which would hide that its contents are unread.
-      const waiting = getPendingContents(group, {
-        count,
-        failed: view.failed,
-        isOpen,
-      });
-      const node: EventGroupNode = {
-        children: [],
-        color: colorGroup(group, view, parentColor),
-        count,
-        events: isOpen ? listDayEvents(group, day, view) : [],
-        id: group.id,
-        key: group.key,
-        label: group.label,
-        level: group.level,
-        path: [group.label],
-        ...(waiting === null ? {} : { pending: waiting }),
-      };
-
-      into.push(node);
-
-      if (isOpen) {
-        pending.push(
-          ...(group.children ?? [])
-            .map((child) => ({
-              group: child,
-              into: node.children,
-              parentColor: node.color,
-            }))
-            .toReversed(),
-        );
-      }
-    }
-  }
-
-  return roots;
+  return {
+    colorOf,
+    colors,
+    countOf: (group) => countOnDay(group, day) - countBanded(group, day, view),
+    expanded,
+    failed,
+    holds: (event, group) =>
+      isOnDay(event, day, timeZone) &&
+      !(banded.get(group.id) ?? []).some(({ id }) => id === event.id),
+    place: day,
+  };
 }
 
 // 🔏 Private Functions
-
-/**
- * A group's own color by its key, else its parent's; none when neither has one.
- */
-function colorGroup(
-  group: LoadedGroup,
-  view: Readonly<DayGroupsView>,
-  parentColor: string | undefined,
-): string | undefined {
-  return view.colors?.get(group.key ?? "") ?? parentColor;
-}
 
 /**
  * How many events that run through a day a band draws out of a group, open or closed.
@@ -149,28 +97,4 @@ function isOnDay(
     formatCalendarDate(event.start, timeZone) <= day &&
     day <= formatCalendarDate(event.end, timeZone)
   );
-}
-
-/**
- * The events an open last-level group has read that run through a day, colored as the loaded ones are.
- */
-function listDayEvents(
-  group: LoadedGroup,
-  day: string,
-  view: Readonly<DayGroupsView>,
-): CalendarEventRecord[] {
-  const banded = new Set((view.banded.get(group.id) ?? []).map(({ id }) => id));
-  const events: CalendarEventRecord[] = [];
-
-  for (const event of group.events?.events ?? []) {
-    if (isOnDay(event, day, view.timeZone) && !banded.has(event.id)) {
-      events.push(
-        view.colorOf === undefined
-          ? event
-          : { ...event, color: view.colorOf(event) },
-      );
-    }
-  }
-
-  return events;
 }

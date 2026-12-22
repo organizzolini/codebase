@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { createLoadedGroup } from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+import { toPlacedGroups } from "../calendar-open-groups/calendar-open-groups.utilities";
 
-import { toBandedGroups, toDayGroups } from "./calendar-month-grid.utilities";
+import { toBandedGroups, toCellView } from "./calendar-month-grid.utilities";
 
-import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  LoadedGroup,
+} from "../../../../../calendar-frame/events-api.types";
+import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { DayGroupsView } from "../../layout-calendar.types";
 
 const DAY = "2026-03-10";
 const VIEW = {
@@ -17,8 +23,17 @@ const VIEW = {
   timeZone: "UTC",
 };
 
+/** A day cell's groups, as the cell reads them. */
+function toDayGroups(
+  groups: readonly LoadedGroup[],
+  day: string,
+  view: Readonly<DayGroupsView>,
+): EventGroupNode[] {
+  return toPlacedGroups(groups, toCellView(day, view));
+}
+
 describe("calendar month grid utilities", () => {
-  describe(toDayGroups, () => {
+  describe(toCellView, () => {
     it("keeps the groups with events that day, counting that day's alone", () => {
       const groups = [
         createLoadedGroup("Aspect", { days: { "2026-03-11": 5, [DAY]: 2 } }),
@@ -132,7 +147,7 @@ describe("calendar month grid utilities", () => {
     });
   });
 
-  describe("toDayGroups pending contents", () => {
+  describe("a cell's pending contents", () => {
     const OPEN = { ...VIEW, expanded: new Set(["/0:Aspect"]) };
 
     it("gives an open group whose subgroups are unread three pending groups", () => {
@@ -222,7 +237,7 @@ describe("calendar month grid utilities", () => {
     });
   });
 
-  describe("toDayGroups with banded events", () => {
+  describe("a cell's banded events", () => {
     it("leaves a banded event out of its group's count and events", () => {
       const band = createRecord(
         "band",

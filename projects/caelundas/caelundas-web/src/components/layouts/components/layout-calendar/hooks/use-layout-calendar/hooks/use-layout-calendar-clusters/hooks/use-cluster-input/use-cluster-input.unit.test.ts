@@ -32,7 +32,7 @@ describe(useClusterInput, () => {
 
     expect(result.current).toStrictEqual({
       all: [BOTH],
-      edges: { blocks: [], origins: expect.any(Map) },
+      edges: { blocks: [], kept: [BOTH], origins: expect.any(Map) },
       groupsOf: expect.any(Function),
     });
   });
@@ -78,6 +78,23 @@ describe(useClusterInput, () => {
 
     expect(result.current.groupsOf(keyless)).toStrictEqual([
       { id: "/0:", key: null, label: "Other" },
+    ]);
+  });
+
+  it("gives an event that crosses days as its blocks alone", () => {
+    const night = createRecord(
+      "night",
+      "2026-03-04T22:00:00Z",
+      "2026-03-05T02:00:00Z",
+    );
+    const { result } = renderHook(() =>
+      useClusterInput({ ...OPTIONS, events: [BOTH, night] }),
+    );
+
+    expect(result.current.all.map((event) => event.id)).toStrictEqual([
+      "both",
+      "edge:start:night",
+      "edge:end:night",
     ]);
   });
 

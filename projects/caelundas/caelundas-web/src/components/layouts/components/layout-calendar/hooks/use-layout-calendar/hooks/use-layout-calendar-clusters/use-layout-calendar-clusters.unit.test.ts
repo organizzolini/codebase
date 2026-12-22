@@ -276,7 +276,6 @@ describe(useLayoutCalendarClusters, () => {
     const { result } = render("week", [long]);
 
     expect(result.current.events.map((merged) => merged.id)).toStrictEqual([
-      "long",
       "edge:start:long",
       "edge:end:long",
     ]);

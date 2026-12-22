@@ -101,23 +101,22 @@ export function isOpenAt(
 }
 
 /**
- * The ids of the groups to read: those open everywhere, and those open on a day when the days draw read groups.
+ * The ids of the groups to read: those open everywhere, and those open in a `drawn` kind of place, which draws read groups.
  */
 export function listReadGroups(
   open: ReadonlySet<string>,
-  hasDays: boolean,
+  drawn?: "all-day" | "day",
+  loaded: readonly string[] = [],
 ): Set<string> {
   const read = new Set<string>();
 
   for (const id of open) {
-    const { groupId, isClosed, isEveryGroup, place } = readOpenEntry(id);
+    const entry = readOpenEntry(id);
 
-    if (
-      !isClosed &&
-      !isEveryGroup &&
-      (place === "" || (hasDays && /^\d/u.test(place)))
-    ) {
-      read.add(groupId);
+    if (!entry.isClosed && isReadPlace(entry.place, drawn)) {
+      for (const groupId of listEntryGroups(open, entry, loaded)) {
+        read.add(groupId);
+      }
     }
   }
 
@@ -202,3 +201,46 @@ export function toPlace(kind: PlaceKind, name: string): string {
 }
 
 // 🔏 Private Functions
+
+/**
+ * Whether groups open in a place are read: everywhere's, and a drawn kind of place's.
+ */
+function isReadPlace(
+  place: string,
+  drawn: "all-day" | "day" | undefined,
+): boolean {
+  if (place === "") {
+    return true;
+  }
+
+  // A month's day has no prefix, unlike every other place.
+  return drawn === "day"
+    ? /^\d/u.test(place)
+    : drawn === "all-day" && place.startsWith(PLACE_PREFIXES[drawn]);
+}
+
+/**
+ * The groups an entry opens: its own, or for a whole place those loaded that are open there.
+ */
+function listEntryGroups(
+  open: ReadonlySet<string>,
+  entry: ReturnType<typeof readOpenEntry>,
+  loaded: readonly string[],
+): string[] {
+  const { groupId, isEveryGroup, place } = entry;
+
+  if (!isEveryGroup) {
+    return [groupId];
+  }
+
+  const ids: string[] = [];
+
+  // Every group everywhere names none to read: Expand all reads those itself.
+  for (const id of place === "" ? [] : loaded) {
+    if (isOpenAt(open, place, id)) {
+      ids.push(id);
+    }
+  }
+
+  return ids;
+}

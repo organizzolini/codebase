@@ -29,11 +29,11 @@ export interface UseClusterInputOptions {
 }
 
 /**
- * The events with edge blocks, and their groups.
+ * The events to draw, and their groups.
  */
 export interface UseClusterInputResult {
   /**
-   * The events and the edge blocks together.
+   * The events drawn whole, and the edge blocks.
    */
   all: readonly CalendarEventRecord[];
   /**

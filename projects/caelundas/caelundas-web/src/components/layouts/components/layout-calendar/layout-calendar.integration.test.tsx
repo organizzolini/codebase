@@ -382,32 +382,6 @@ describe("calendar layouts read their groups one level at a time", () => {
       }, BUILDER_WAIT);
     });
 
-    it("opens a pill to the events it has loaded, without reading again", async () => {
-      await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
-      );
-
-      const row = await screen.findByTestId("calendar-all-day");
-
-      await waitFor(() => {
-        expect(
-          within(row).getAllByTestId("calendar-group-pill"),
-        ).not.toHaveLength(0);
-      }, BUILDER_WAIT);
-
-      const callsBefore = readServedApi().requests.calendarEvents.length;
-
-      fireEvent.click(first(within(row).getAllByTestId("calendar-group-pill")));
-
-      await waitFor(() => {
-        expect(
-          within(row).getAllByTestId("calendar-event-pill"),
-        ).not.toHaveLength(0);
-      }, BUILDER_WAIT);
-
-      expect(readServedApi().requests.calendarEvents).toHaveLength(callsBefore);
-    });
-
     it("opens every group on entering Expanded, and closes every one on leaving it", async () => {
       const venusRetrograde: FixtureEvent = {
         end: "2026-03-06T19:00:00.000Z",

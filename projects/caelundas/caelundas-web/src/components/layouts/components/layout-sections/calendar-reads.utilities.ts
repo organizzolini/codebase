@@ -30,7 +30,7 @@ import {
   toSpanningQuery,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 
-import { CALENDAR_PAGE_SIZE } from "./calendar-reads.constants";
+import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import {
   BASE_COLUMNS,
@@ -194,7 +194,7 @@ export function resolveTreeInputs(
     open: [
       ...listReadGroups(
         new Set(keepOpenGroups(search.open ?? [])),
-        (search.layout ?? "month") === "month",
+        DRAWN_PLACES[search.layout ?? "month"],
       ),
     ],
     ...(previews && previews.length > 0 ? { previews } : {}),

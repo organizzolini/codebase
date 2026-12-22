@@ -1,0 +1,111 @@
+import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { getPendingContents } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
+
+import type {
+  CalendarEventRecord,
+  LoadedGroup,
+} from "../../../../../calendar-frame/events-api.types";
+import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { PlacedGroupsView } from "./calendar-open-groups.types";
+
+// 🌎 Public Functions
+
+/**
+ * A place's groups as its pills and cards: those with events there, an open one holding the place's read events.
+ */
+export function toPlacedGroups(
+  groups: readonly LoadedGroup[],
+  view: Readonly<PlacedGroupsView>,
+): EventGroupNode[] {
+  const roots: EventGroupNode[] = [];
+  const pending = groups
+    .map((group) => ({
+      group,
+      into: roots,
+      parentColor: undefined as string | undefined,
+    }))
+    .toReversed();
+
+  // A loop rather than recursion keeps the call stack flat however deep the tree goes.
+  for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+    const { group, into, parentColor } = item;
+    const count = view.countOf(group);
+
+    if (count > 0) {
+      const color = view.colors?.get(group.key ?? "") ?? parentColor;
+      const node = toPlacedNode(group, { color, count }, view);
+
+      into.push(node);
+
+      if (isOpenAt(view.expanded, view.place, group.id)) {
+        pending.push(
+          ...(group.children ?? [])
+            .map((child) => ({
+              group: child,
+              into: node.children,
+              parentColor: color,
+            }))
+            .toReversed(),
+        );
+      }
+    }
+  }
+
+  return roots;
+}
+
+// 🔏 Private Functions
+
+/**
+ * The events an open last-level group has read that the place holds, colored as the loaded ones are.
+ */
+function listPlacedEvents(
+  group: LoadedGroup,
+  view: Readonly<PlacedGroupsView>,
+): CalendarEventRecord[] {
+  const events: CalendarEventRecord[] = [];
+
+  for (const event of group.events?.events ?? []) {
+    if (view.holds(event, group)) {
+      events.push(
+        view.colorOf === undefined
+          ? event
+          : { ...event, color: view.colorOf(event) },
+      );
+    }
+  }
+
+  return events;
+}
+
+/**
+ * A group as the place draws it, its subgroups still to be added.
+ */
+function toPlacedNode(
+  group: LoadedGroup,
+  drawn: Readonly<{ color: string | undefined; count: number }>,
+  view: Readonly<PlacedGroupsView>,
+): EventGroupNode {
+  const { color, count } = drawn;
+  const isOpen = isOpenAt(view.expanded, view.place, group.id);
+  // Read before the fallbacks below, which would hide that its contents are unread.
+  const waiting = getPendingContents(group, {
+    count,
+    failed: view.failed,
+    isOpen,
+  });
+
+  return {
+    children: [],
+    // A group's own color by its key, else its parent's; none when neither has one.
+    color,
+    count,
+    events: isOpen ? listPlacedEvents(group, view) : [],
+    id: group.id,
+    key: group.key,
+    label: group.label,
+    level: group.level,
+    path: [group.label],
+    ...(waiting === null ? {} : { pending: waiting }),
+  };
+}

@@ -9,9 +9,10 @@ import {
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { SHAPE_CLASS_NAMES } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.constants";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
-import { toDayGroups } from "../calendar-month-grid/calendar-month-grid.utilities";
+import { toCellView } from "../calendar-month-grid/calendar-month-grid.utilities";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
+import { toPlacedGroups } from "./calendar-open-groups.utilities";
 
 import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
@@ -63,14 +64,17 @@ function renderGroups(
 
     return (
       <CalendarOpenGroups
-        groups={toDayGroups(groups, DAY, {
-          banded: new Map(),
-          colorOf: undefined,
-          colors: undefined,
-          expanded,
-          failed: new Set(),
-          timeZone: "UTC",
-        })}
+        groups={toPlacedGroups(
+          groups,
+          toCellView(DAY, {
+            banded: new Map(),
+            colorOf: undefined,
+            colors: undefined,
+            expanded,
+            failed: new Set(),
+            timeZone: "UTC",
+          }),
+        )}
         place={DAY}
         timeZone="UTC"
       />

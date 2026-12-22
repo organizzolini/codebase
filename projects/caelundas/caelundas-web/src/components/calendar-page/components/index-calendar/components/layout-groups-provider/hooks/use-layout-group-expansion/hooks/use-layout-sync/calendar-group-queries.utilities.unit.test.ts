@@ -4,6 +4,7 @@ import {
   toEventFilterInput,
   toEventGroupingInput,
 } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import {
   BASE_COLUMNS,
   GROUP_COLUMN,
@@ -57,14 +58,53 @@ describe("calendar group queries utilities", () => {
       });
     });
 
-    it("reads the days around the month, week and day the calendar shows", () => {
+    it("reads the days around the month, and the week's and day's own days alone", () => {
       const days = (layout: "day" | "month" | "week"): unknown =>
         toCalendarInputQuery({ anchor: ANCHOR, grouping: GROUPING, layout })
           .days;
 
       expect(days("month")).toStrictEqual(["2026-02-21", "2026-04-15"]);
-      expect(days("week")).toStrictEqual(["2026-02-28", "2026-03-08"]);
-      expect(days("day")).toStrictEqual(["2026-03-03", "2026-03-05"]);
+      // A day around them holds nothing their all-day columns count.
+      expect(days("week")).toStrictEqual(["2026-03-01", "2026-03-07"]);
+      expect(days("day")).toStrictEqual(["2026-03-04", "2026-03-04"]);
+    });
+
+    it("counts the week's events running through each day, from the day before to the day after, and no day's events", () => {
+      const query = toCalendarInputQuery({
+        anchor: ANCHOR,
+        grouping: GROUPING,
+        layout: "week",
+      });
+
+      expect(query.grouping).toStrictEqual(toEventGroupingInput(GROUPING));
+      expect(query.extras).toStrictEqual({
+        spans: [
+          { first: "2026-02-28", last: "2026-03-02" },
+          { first: "2026-03-01", last: "2026-03-03" },
+          { first: "2026-03-02", last: "2026-03-04" },
+          { first: "2026-03-03", last: "2026-03-05" },
+          { first: "2026-03-04", last: "2026-03-06" },
+          { first: "2026-03-05", last: "2026-03-07" },
+          { first: "2026-03-06", last: "2026-03-08" },
+        ],
+      });
+    });
+
+    it("counts the day's events running through it", () => {
+      const query = toCalendarInputQuery({
+        anchor: ANCHOR,
+        grouping: GROUPING,
+        layout: "day",
+      });
+
+      expect(query.grouping).toStrictEqual(toEventGroupingInput(GROUPING));
+      expect(query.extras).toStrictEqual({
+        spans: [{ first: "2026-03-03", last: "2026-03-05" }],
+      });
+      // Its open groups read the events that overlap both ends of that span.
+      expect(query.leaf?.filter).toStrictEqual(
+        toSpanningFilter(null, [["2026-03-03", "2026-03-05"]]),
+      );
     });
 
     it("counts each group's events on every day, and reads no selection, in pages as large as a calendar's", () => {

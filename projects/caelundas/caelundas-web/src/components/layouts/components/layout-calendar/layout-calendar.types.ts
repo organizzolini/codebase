@@ -1,4 +1,7 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type {
+  EventSpanInput,
+  FacetFieldsFragment,
+} from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
@@ -59,6 +62,10 @@ export interface CalendarGroupsValue {
     isFilling?: boolean,
   ) => void;
   /**
+   * The spans the groups' `spanCounts` count, in order; none unless read.
+   */
+  spans: readonly EventSpanInput[] | undefined;
+  /**
    * Opens a closed group in one place, or closes an open one there.
    */
   toggle: (place: string, id: string) => void;
@@ -105,7 +112,7 @@ export interface CalendarLayoutProperties {
   spanning: readonly CalendarEventRecord[];
   timeZone: string;
   /**
-   * The groups the load read for the grouped month; none before it lands, and for the week and day.
+   * The groups the load read for the grouped month, week or day; none before it lands.
    */
   tree: GroupTree | null;
 }

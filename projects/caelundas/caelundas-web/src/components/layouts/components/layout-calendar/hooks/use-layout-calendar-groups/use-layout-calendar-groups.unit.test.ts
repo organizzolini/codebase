@@ -12,6 +12,7 @@ const OPTIONS = {
   groupColors: undefined,
   grouping: [],
   groups: null,
+  spans: undefined,
 };
 
 describe(useLayoutCalendarGroups, () => {
@@ -28,6 +29,7 @@ describe(useLayoutCalendarGroups, () => {
         grouping: [],
         groups: null,
         setPlaces: expect.any(Function),
+        spans: undefined,
         toggle: expect.any(Function),
       },
     });

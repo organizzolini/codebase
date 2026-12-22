@@ -2,6 +2,7 @@ import type {
   CalendarEventsQueryVariables,
   CalendarGroupFieldsFragment,
   EventFilterCombinator,
+  EventSpanInput,
   EventTagFieldsFragment,
   FacetValueFieldsFragment,
   FilterItemInput,
@@ -220,6 +221,8 @@ export interface GroupExtras {
   metrics?: null | string[] | undefined;
   /** Groupable parent tag keys whose child tags Charts previews. */
   previews?: readonly string[] | undefined;
+  /** Spans whose running events each group counts. */
+  spans?: readonly EventSpanInput[] | undefined;
   tagRoot?: null | string | undefined;
   /** Metric slugs reading 0 over an empty compare side. */
   zeroIfEmpty?: readonly string[] | undefined;
@@ -240,6 +243,8 @@ export interface GroupNodeRead {
   label: string;
   level: number;
   previews?: MetricGroup[];
+  /** Events running through each span asked, in order. */
+  spanCounts?: readonly number[];
   values?: MetricValueFieldsFragment[];
 }
 
@@ -282,6 +287,8 @@ export interface LoadedGroup {
   label: string;
   level: number;
   previews?: MetricGroup[];
+  /** Events running through each span asked, in order. */
+  spanCounts?: readonly number[];
   values?: MetricValueFieldsFragment[];
 }
 

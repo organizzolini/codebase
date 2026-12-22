@@ -19,7 +19,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the events with edge blocks, and each one's first-level groups, derived on the client.
+ * Gives the events to draw, edge blocks among them, and each one's first-level groups.
  */
 export function useClusterInput(
   options: Readonly<UseClusterInputOptions>,
@@ -43,12 +43,16 @@ export function useClusterInput(
     () =>
       enabled
         ? addEdgeBlocks(events, { firstDay, lastDay, timeZone })
-        : { blocks: [], origins: new Map<string, CalendarEventRecord>() },
+        : {
+            blocks: [],
+            kept: events,
+            origins: new Map<string, CalendarEventRecord>(),
+          },
     [addEdgeBlocks, enabled, events, firstDay, lastDay, timeZone],
   );
   const all = useMemo(
-    () => [...events, ...edges.blocks],
-    [edges.blocks, events],
+    () => [...edges.kept, ...edges.blocks],
+    [edges.blocks, edges.kept],
   );
   const groupsOf = useMemo(
     () =>
