@@ -149,8 +149,10 @@ export function referencesOf(
     );
   };
 
+  const chosen = query.chosenHeadings ?? query.headings ?? [];
+
   return {
-    filters: [...leaves(query.filter), ...path, ...(query.headings ?? [])],
+    filters: [...leaves(query.filter), ...path, ...chosen],
     groups: query.levels,
   };
 }
@@ -320,7 +322,7 @@ function headingsTable(
 ): { key: "heading_count" | "sort_value"; table: string } {
   const { bind, filters, groups } = names;
   const level = query.levels[path.length];
-  const chosen = (query.headings ?? [])
+  const chosen = (query.chosenHeadings ?? query.headings ?? [])
     .filter(({ group }) => group === level)
     .map(({ slug }) => slug);
   const count =

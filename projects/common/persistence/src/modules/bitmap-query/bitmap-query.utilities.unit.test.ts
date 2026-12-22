@@ -76,7 +76,7 @@ describe("the bitmap query compiler", () => {
     it("keeps only the chosen headings of the level's group", () => {
       const { parameters, text } = compileLevel(
         TABLES,
-        { ...QUERY, headings: [{ group: "parity", slug: "even" }] },
+        { ...QUERY, chosenHeadings: [{ group: "parity", slug: "even" }] },
         { page: PAGE, path: [] },
       );
 
@@ -89,7 +89,7 @@ describe("the bitmap query compiler", () => {
         TABLES,
         {
           ...QUERY,
-          headings: [
+          chosenHeadings: [
             { group: "parity", slug: "even" },
             { group: "size", slug: "small" },
           ],
@@ -110,7 +110,7 @@ describe("the bitmap query compiler", () => {
       const position = { page: PAGE, path: [] };
 
       expect(
-        compileLevel(TABLES, { ...QUERY, headings }, position),
+        compileLevel(TABLES, { ...QUERY, chosenHeadings: headings }, position),
       ).toStrictEqual(compileLevel(TABLES, QUERY, position));
     });
 
@@ -406,7 +406,7 @@ describe("the bitmap query compiler", () => {
     it("names a missing heading", () => {
       expect(
         firstUnknownSlug(
-          { ...QUERY, headings: [{ group: "parity", slug: "odd" }] },
+          { ...QUERY, chosenHeadings: [{ group: "parity", slug: "odd" }] },
           [],
           rows,
         ),

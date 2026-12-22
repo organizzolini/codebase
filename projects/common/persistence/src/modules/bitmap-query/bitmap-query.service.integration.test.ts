@@ -379,7 +379,7 @@ describe(BitmapQueryService, () => {
     it("holds and totals only the chosen headings", async () => {
       const level = await service.level(
         TABLES,
-        query({ headings: [w3, w9], levels: ["weight"] }),
+        query({ chosenHeadings: [w3, w9], levels: ["weight"] }),
         { page: PAGE, path: [] },
       );
 
@@ -779,7 +779,7 @@ describe(BitmapQueryService, () => {
       await expect(
         service.level(
           TABLES,
-          query({ headings: [{ group: "parity", slug: "prime" }] }),
+          query({ chosenHeadings: [{ group: "parity", slug: "prime" }] }),
           { page: PAGE, path: [] },
         ),
       ).rejects.toThrow(new UnknownSlugError("parity/prime"));
