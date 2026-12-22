@@ -25,7 +25,30 @@ const CATALOG = [
 ].join("\n");
 
 const CONSTELLATIONS = JSON.stringify({
-  features: [{ id: "UMa", properties: { name: "Ursa Major" } }],
+  features: [
+    { id: "UMa", properties: { name: "Ursa Major" } },
+    { id: "Leo", properties: { name: "Leo" } },
+  ],
+});
+
+const BORDERS = JSON.stringify({
+  features: [
+    {
+      geometry: {
+        coordinates: [
+          [
+            [165.9319, 61.751],
+            [165.4604, 56.3824],
+          ],
+          [
+            [15, 10],
+            [30, 10],
+          ],
+        ],
+      },
+      ids: "Leo,UMa",
+    },
+  ],
 });
 
 const LINES = JSON.stringify({
@@ -53,10 +76,12 @@ describe(SkyfieldService, () => {
   beforeAll(async () => {
     const directory = getDirectory();
     files = {
+      borders: path.join(directory, "constellations.borders.json"),
       constellations: path.join(directory, "constellations.json"),
       lines: path.join(directory, "constellations.lines.json"),
       stars: path.join(directory, "hyg.csv"),
     };
+    fs.writeFileSync(files.borders, BORDERS);
     fs.writeFileSync(files.constellations, CONSTELLATIONS);
     fs.writeFileSync(files.lines, LINES);
     fs.writeFileSync(files.stars, CATALOG);
@@ -69,7 +94,7 @@ describe(SkyfieldService, () => {
     await database.close();
   });
 
-  it("writes the stars, the constellations and their edges", async () => {
+  it("writes the stars, the constellations, their edges and their borders", async () => {
     await service.ingest(files);
 
     await expect(
@@ -82,9 +107,10 @@ describe(SkyfieldService, () => {
     ]);
     await expect(
       database.dataSource.query(
-        `select designation, name, is_zodiac from constellations`,
+        `select designation, name, is_zodiac from constellations order by designation`,
       ),
     ).resolves.toStrictEqual([
+      { designation: "Leo", is_zodiac: true, name: "Leo" },
       { designation: "UMa", is_zodiac: false, name: "Ursa Major" },
     ]);
     await expect(
@@ -93,6 +119,30 @@ describe(SkyfieldService, () => {
       ),
     ).resolves.toStrictEqual([
       { constellation_id: "UMa", source_node: "54061", target_node: "53910" },
+    ]);
+    await expect(
+      database.dataSource.query(
+        `select first_constellation_id, second_constellation_id, sequence, points from constellation_boundaries order by sequence`,
+      ),
+    ).resolves.toStrictEqual([
+      {
+        first_constellation_id: "Leo",
+        points: [
+          [11.0621, 61.751],
+          [11.0307, 56.382],
+        ],
+        second_constellation_id: "UMa",
+        sequence: 0,
+      },
+      {
+        first_constellation_id: "Leo",
+        points: [
+          [1, 10],
+          [2, 10],
+        ],
+        second_constellation_id: "UMa",
+        sequence: 1,
+      },
     ]);
   });
 
@@ -103,6 +153,11 @@ describe(SkyfieldService, () => {
     expect(rows.stars).toHaveLength(2);
     await expect(
       database.dataSource.query(`select count(*) as count from stars`),
+    ).resolves.toStrictEqual([{ count: "2" }]);
+    await expect(
+      database.dataSource.query(
+        `select count(*) as count from constellation_boundaries`,
+      ),
     ).resolves.toStrictEqual([{ count: "2" }]);
   });
 });

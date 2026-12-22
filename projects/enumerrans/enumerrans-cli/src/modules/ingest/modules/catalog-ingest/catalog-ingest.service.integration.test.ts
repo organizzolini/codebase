@@ -5,10 +5,7 @@ import {
   ENUMERRANS_DATABASE_MIGRATIONS,
   EnumerransDatabaseModule,
 } from "@codebase/enumerrans-db";
-import {
-  ROARINGBITMAP_DOCKERFILE,
-  startDatabaseTestingModule,
-} from "@codebase/persistence/testing";
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CatalogIngestService } from "./catalog-ingest.service";
@@ -43,7 +40,6 @@ describe("catalog ingest against a database", () => {
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: EnumerransDatabaseModule,
-      dockerfile: ROARINGBITMAP_DOCKERFILE,
       entities: [...ENUMERRANS_DATABASE_ENTITIES],
       extensions: ["roaringbitmap"],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],

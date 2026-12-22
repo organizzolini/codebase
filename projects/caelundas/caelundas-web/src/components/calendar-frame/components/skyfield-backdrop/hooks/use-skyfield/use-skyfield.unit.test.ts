@@ -15,6 +15,10 @@ import {
 
 import { useSkyfield } from "./use-skyfield";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 /**
  * The router's mocked link state, set by each test.
  */
@@ -305,6 +309,74 @@ describe(useSkyfield, () => {
     });
   });
 
+  it("asks again for a focus only when it adds a plotted body", async () => {
+    const api = serveCalendarApi();
+    const filter = {
+      rules: [
+        {
+          field: "tags",
+          operator: "contains_any_of",
+          type: "rule",
+          value: ["aspect_major_square"],
+        },
+      ],
+      type: "group",
+    };
+
+    router.search = { filter, layout: "skyfield" };
+    router.previous = undefined;
+
+    const { rerender, result } = renderHook(() => useSkyfield());
+
+    await waitFor(() => {
+      expect(result.current.sky).toBeDefined();
+    });
+
+    router.search = {
+      filter,
+      layout: "skyfield",
+      "skyfield.focus": "sky:whole",
+    };
+    rerender();
+    router.search = {
+      filter,
+      layout: "skyfield",
+      "skyfield.focus": "body:mars",
+    };
+    rerender();
+
+    await waitFor(() => {
+      expect(api.requests.skyfield).toHaveLength(2);
+    });
+
+    expect(api.requests.skyfield[1]?.bodies).toContain("mars");
+  });
+
+  it("asks for the bodies of a focused aspect whose event has ended", async () => {
+    const api = serveCalendarApi();
+
+    await renderSky({
+      filter: {
+        rules: [
+          {
+            field: "tags",
+            operator: "contains_any_of",
+            type: "rule",
+            value: ["aspect_major_square"],
+          },
+        ],
+        type: "group",
+      },
+      layout: "skyfield",
+      "layout.date": "2026-12-18",
+      "skyfield.focus": "aspect:trine:mars:venus",
+    });
+
+    expect(api.requests.skyfield[0]?.bodies).toStrictEqual(
+      expect.arrayContaining(["mars", "venus"]),
+    );
+  });
+
   it("publishes skyfield bodies and constellations metadata and ignores skyfield=off in Skyfield layout", async () => {
     serveGraphqlApi(
       caelundasApi.query(SkyfieldDocument, () =>
@@ -382,6 +454,10 @@ describe(useSkyfield, () => {
       backgroundBottomColor: "#0d1533",
       backgroundTopColor: "#04060f",
       bottomAltitudeDegrees: 0,
+      boundaries: false,
+      boundaryColor: "#ffffff",
+      boundaryOpacity: 0.24,
+      boundaryWidth: 0.8,
       constellations: ["all"],
       debug: false,
       ecliptic: true,
@@ -393,6 +469,7 @@ describe(useSkyfield, () => {
       latitudeDegrees: 90,
       lineColor: "#ffffff",
       lineOpacity: 0.24,
+      lines: true,
       lineWidth: 0.8,
       longitudeDegrees: -74,
       pixelsPerSecond: 3,

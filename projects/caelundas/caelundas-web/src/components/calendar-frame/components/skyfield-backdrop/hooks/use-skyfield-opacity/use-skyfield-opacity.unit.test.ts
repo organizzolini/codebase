@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldOpacity } from "./use-skyfield-opacity";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 /**
  * The link the router reads, which each test sets.
  */

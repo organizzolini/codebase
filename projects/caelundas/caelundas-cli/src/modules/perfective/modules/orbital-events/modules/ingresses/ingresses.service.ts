@@ -2,7 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   ingressBodies as decanIngressBodies,
@@ -38,6 +39,7 @@ export class IngressesService {
     private readonly ingressStaysService: IngressStaysService,
     private readonly logger: LoggerService,
     private readonly signTransitsService: SignTransitsService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {
     this.logger.setContext(IngressesService.name);
   }
@@ -99,7 +101,7 @@ export class IngressesService {
     const entry = this.signTransitsService.getEntry(body, window);
 
     return this.ingressesComposerService.buildProgressiveSpansForBody(
-      bodyDisplayName(body),
+      this.ephemerisConstantsService.bodyDisplayName(body),
       [
         this.ingressesComposerService.buildSignEntryEvent({
           body,
@@ -155,7 +157,7 @@ export class IngressesService {
    *
    */
   detect(args: {
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     const events = [
@@ -194,7 +196,9 @@ export class IngressesService {
         : signIngressBodies.flatMap((body) =>
             this.buildWindowSpansForBody(
               body,
-              groupedByBody[bodyDisplayName(body)] ?? [],
+              groupedByBody[
+                this.ephemerisConstantsService.bodyDisplayName(body)
+              ] ?? [],
               window,
             ),
           );
@@ -215,7 +219,7 @@ export class IngressesService {
    * boundaries, which are sign ingresses.
    */
   getDecanIngressEvents(args: {
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     const { coordinateEphemerisByBody, minute } = args;
@@ -225,7 +229,10 @@ export class IngressesService {
     const decanIngressEvents: DetectedCalendarEvent[] = [];
 
     for (const body of decanIngressBodies) {
-      const coordinateEphemeris = coordinateEphemerisByBody[body];
+      const coordinateEphemeris = EphemerisService.getBodyEphemeris(
+        coordinateEphemerisByBody,
+        body,
+      );
 
       const { currentLongitude, previousLongitude } =
         this.ingressesComposerService.getLongitudes({
@@ -269,7 +276,7 @@ export class IngressesService {
    * sign.
    */
   getPeakIngressEvents(args: {
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     const { coordinateEphemerisByBody, minute } = args;
@@ -279,7 +286,10 @@ export class IngressesService {
     const peakIngressEvents: DetectedCalendarEvent[] = [];
 
     for (const body of peakIngressBodies) {
-      const coordinateEphemeris = coordinateEphemerisByBody[body];
+      const coordinateEphemeris = EphemerisService.getBodyEphemeris(
+        coordinateEphemerisByBody,
+        body,
+      );
 
       const { currentLongitude, previousLongitude } =
         this.ingressesComposerService.getLongitudes({
@@ -319,7 +329,7 @@ export class IngressesService {
    * monitors every configured body.
    */
   getSignIngressEvents(args: {
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     const { coordinateEphemerisByBody, minute } = args;
@@ -329,7 +339,10 @@ export class IngressesService {
     const signIngressEvents: DetectedCalendarEvent[] = [];
 
     for (const body of signIngressBodies) {
-      const coordinateEphemeris = coordinateEphemerisByBody[body];
+      const coordinateEphemeris = EphemerisService.getBodyEphemeris(
+        coordinateEphemerisByBody,
+        body,
+      );
 
       const { currentLongitude, previousLongitude } =
         this.ingressesComposerService.getLongitudes({

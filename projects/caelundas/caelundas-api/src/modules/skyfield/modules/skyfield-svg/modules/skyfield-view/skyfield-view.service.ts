@@ -29,7 +29,9 @@ import type {
 export class SkyfieldViewService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly projection: SkyfieldProjectionService) {}
+  constructor(
+    private readonly skyfieldProjectionService: SkyfieldProjectionService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -139,18 +141,26 @@ export class SkyfieldViewService {
     if (options.fullDome) {
       const scale =
         options.height /
-        (this.projection.tangentOfHalfAngle(90) -
-          this.projection.tangentOfHalfAngle(POLE_MARGIN_DEGREES));
+        (this.skyfieldProjectionService.tangentOfHalfAngle(90) -
+          this.skyfieldProjectionService.tangentOfHalfAngle(
+            POLE_MARGIN_DEGREES,
+          ));
 
       return {
         fieldOfView: { clamped: false, degrees: 90, limitDegrees: 90 },
         innerRadius: 0,
         outerRadius:
           scale *
-            this.projection.tangentOfHalfAngle(FULL_DOME_OUTER_POLAR_DEGREES) +
+            this.skyfieldProjectionService.tangentOfHalfAngle(
+              FULL_DOME_OUTER_POLAR_DEGREES,
+            ) +
           RING_MARGIN,
         poleX: options.width / 2,
-        poleY: -scale * this.projection.tangentOfHalfAngle(POLE_MARGIN_DEGREES),
+        poleY:
+          -scale *
+          this.skyfieldProjectionService.tangentOfHalfAngle(
+            POLE_MARGIN_DEGREES,
+          ),
         scale,
       };
     }
@@ -163,9 +173,11 @@ export class SkyfieldViewService {
       (options.bottomAltitudeDegrees + fieldOfView.degrees);
     const scale =
       options.height /
-      (this.projection.tangentOfHalfAngle(bottomPolarDegrees) -
-        this.projection.tangentOfHalfAngle(topPolarDegrees));
-    const poleY = -scale * this.projection.tangentOfHalfAngle(topPolarDegrees);
+      (this.skyfieldProjectionService.tangentOfHalfAngle(bottomPolarDegrees) -
+        this.skyfieldProjectionService.tangentOfHalfAngle(topPolarDegrees));
+    const poleY =
+      -scale *
+      this.skyfieldProjectionService.tangentOfHalfAngle(topPolarDegrees);
 
     return {
       fieldOfView,

@@ -132,12 +132,12 @@ export function buildPathFiltering(
       if (entries.length > 0) {
         filtering.push({
           negated: true,
-          operator: "HAS_ANY_OF",
+          operator: "IS_ANY_OF",
           values: [...entries],
         });
       }
     } else {
-      filtering.push({ operator: "HAS_ANY_OF", values: [step.key] });
+      filtering.push({ operator: "IS_ANY_OF", values: [step.key] });
     }
   }
 

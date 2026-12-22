@@ -9,6 +9,12 @@ export const COMPANION_SUFFIXES: readonly string[] = [
   "-journal",
 ];
 
+/** Entries created before a time and read since, both bound as text. */
+export const CACHE_HITS_QUERY = `
+SELECT hash, code FROM cache_outputs
+WHERE is_cache_entry AND created_at < ? AND accessed_at >= ?;
+`;
+
 /** The `PRAGMA` whose answer is exactly `ok` for a sound database. */
 export const INTEGRITY_QUERY = "PRAGMA integrity_check;";
 

@@ -22,6 +22,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
-- **roaringbitmap**: A compressed bitmap of integers, the `pg_roaringbitmap` extension's type that enumerrans stores its sets of numbers in.
 
 <!-- coinagerie:end -->

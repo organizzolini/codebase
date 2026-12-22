@@ -13,6 +13,10 @@ import { ChartPlot } from "./chart-plot";
 import type { ChartBar } from "../layout-database-charts/layout-database-charts.types";
 import type { TooltipContentProps } from "recharts";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 // The pointer cannot hover in jsdom, so the chart's tooltip is handed the props a hover would give it.
 vi.mock("@codebase/presentation", async () => {
   const sizing =

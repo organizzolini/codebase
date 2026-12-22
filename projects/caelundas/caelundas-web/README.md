@@ -126,12 +126,25 @@ and rewritten when a setting next changes.
   `0.24` by default; and a width in on-screen pixels from 0 to 10, `0.8` by
   default. A number out of range is clamped, and a value that does not parse
   falls back to the default with one console warning.
+- `skyfield.lines=false` hides the constellation lines, drawn by default, and
+  the link writes `false` when they are hidden. `skyfield.boundaries=true` draws the
+  IAU constellation borders beneath the stars, hidden by default.
+  `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
+  stroke them like the figures' keys, `ffffff`, `0.24` and `0.8` by default.
 - The ecliptic, the Sun's yearly path and the line the zodiac lies along, is
   drawn as a dashed path beneath the stars; `skyfield.ecliptic=false` hides it.
   `skyfield.eclipticColor`, `skyfield.eclipticOpacity` and `skyfield.eclipticWidth` stroke it
   like the figures' keys, `ffffff`, `0.12` and `1` by default. It lies within
   23.44° of the celestial equator, so it shows only where the window reaches
   that far south; the default band holds its northern half.
+- `skyfield.focus` names what the Skyfield layout's view centers on:
+  `body:mars`, `sign:leo`, `constellation:ursa_major`, `star:32349` (a Hipparcos
+  number), `aspect:trine:mars:venus` or a compound pattern such as
+  `aspect:grand_trine:jupiter:mars:venus`, `eclipse:solar` or `eclipse:lunar`,
+  `division:beltane` (`division:spring` is the Vernal Equinox),
+  `season:spring`, `apsis:perihelion` or `apsis:aphelion`, and `sky:whole`. A
+  value that names none of these is ignored. A change to `skyfield.altBottom`
+  or `skyfield.lon` releases it, keeping the view.
 - `skyfield.debug=true` draws the zoomed-out tuning view.
 
 ## Stars and constellations
@@ -146,7 +159,7 @@ v4.1, stored to magnitude 6.5 at declination -45 degrees or north, plus any
 fainter star a figure joins. HYG is licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and the stored
 catalog is a derived work, so it carries the same license and credit to David
-Nash and the HYG contributors. The constellations and their figures come from
+Nash and the HYG contributors. The constellations, their figures and their borders come from
 [d3-celestial](https://github.com/ofrohn/d3-celestial), BSD-3-Clause, Olaf
 Frohn, after the IAU's constellation charts.
 

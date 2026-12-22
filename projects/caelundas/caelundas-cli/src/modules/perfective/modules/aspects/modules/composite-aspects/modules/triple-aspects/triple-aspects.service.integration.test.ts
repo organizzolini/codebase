@@ -7,6 +7,7 @@ import { EphemerisConstantsService } from "../../../../../../../ephemeris/module
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { TripleAspectsComposerService } from "./modules/triple-aspects-composer/triple-aspects-composer.service";
 import { TripleAspectsDetectorService } from "./modules/triple-aspects-detector/triple-aspects-detector.service";
@@ -38,7 +39,11 @@ const detectorService = new TripleAspectsDetectorService(
   new CompoundPhaseService(),
   composerService,
 );
-const service = new TripleAspectsService(composerService, detectorService);
+const service = new TripleAspectsService(
+  new CompoundShapesService(aspectGraphService, new CompoundPhaseService()),
+  composerService,
+  detectorService,
+);
 
 describe("triple-aspects.events integration", () => {
   describe("t-Square pattern detection", () => {

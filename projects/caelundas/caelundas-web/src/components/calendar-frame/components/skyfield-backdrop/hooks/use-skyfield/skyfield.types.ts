@@ -1,3 +1,5 @@
+import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+
 // 🏷️ Types
 
 /**
@@ -22,6 +24,8 @@ export type ConstellationRegion =
 export interface SkyfieldAlmanacAspect {
   bodyASlug: string;
   bodyBSlug: string;
+  /** Every body of the event. */
+  bodySlugs: readonly string[];
   color: string;
   compoundSlug?: string | undefined;
   eventId: string;
@@ -38,6 +42,13 @@ export interface SkyfieldAlmanacEclipse {
   glyph: string;
   kind: "lunar" | "solar";
   name: string;
+}
+
+/** What narrows or widens an almanac scan. */
+export interface SkyfieldAlmanacScanOptions {
+  filter?: EventFilterQuery | undefined;
+  /** Bodies kept plotted past their events, unless filtered out. */
+  focusBodySlugs?: readonly string[] | undefined;
 }
 
 /** Mutable accumulator while scanning loaded `calendarEvents` for Skyfield layers. */
@@ -99,6 +110,15 @@ export interface SkyfieldBodyListing {
   slug: string;
 }
 
+/** Projected SVG coordinates for one celestial body. */
+export interface SkyfieldBodyPoint {
+  x: number;
+  y: number;
+}
+
+/** A preview lets go, zooms, or follows the target again. */
+export type SkyfieldCameraGesture = "follow" | "release" | "zoom";
+
 /** Live altitude, longitude, and zoom pose for the Skyfield camera preview. */
 export interface SkyfieldCameraPose {
   altitudeDegrees: number;
@@ -133,11 +153,10 @@ export interface SkyfieldDetailsSnapshot {
   constellations: readonly SkyfieldConstellationDetail[];
 }
 
-/** Camera parameters that center a target point in the viewport. */
-export interface SkyfieldFocusTarget {
-  altBottom: number;
-  lon: number;
-  vFov: number;
+/** A point on the celestial sphere. */
+export interface SkyfieldEquatorialPoint {
+  declinationDegrees: number;
+  rightAscensionHours: number;
 }
 
 /** Input target for building a skyfield hover card view. */

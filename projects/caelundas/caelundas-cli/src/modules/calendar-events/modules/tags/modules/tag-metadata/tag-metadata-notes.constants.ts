@@ -8,7 +8,11 @@ import {
   SYNODIC_STAGE_BY_PHASE,
 } from "../../../tag-paths/tag-dimensions.constants";
 
-import type { Sign } from "../../../../../ephemeris/ephemeris.types";
+import type {
+  OrbitalPointKind,
+  Sign,
+} from "../../../../../ephemeris/ephemeris.types";
+import type { PointSubgroup } from "../../tags.types";
 
 /** The animal or figure each sign is drawn as, by sign. */
 const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
@@ -51,10 +55,19 @@ const ASPECT_NOTES: Readonly<Record<string, string>> = {
 
 /** What each compound aspect pattern is. */
 const PATTERN_NOTES: Readonly<Record<string, string>> = {
+  Boomerang:
+    "A yod with a fourth body opposite its apex and semisextile its base.",
+  Butterfly:
+    "Two squares bridged by a trine and a sextile, with quincunxes across.",
+  Cradle: "Three sextiles in a row whose ends oppose, spanned by two trines.",
   "Grand Cross": "Four bodies in squares and oppositions: a tense cross.",
   "Grand Trine": "Three bodies 120° apart: a closed triangle of ease.",
+  Hammer: "Two bodies in square, both sesquiquadrate a third: Thor's hammer.",
   Hexagram: "Six bodies in two interlocking grand trines, the Star of David.",
+  Hourglass:
+    "Two oppositions joined by semisquare and sesquiquadrate aspects: a hard rectangle.",
   Kite: "A grand trine with a fourth body opposite one of its points.",
+  "Mystic Rectangle": "Two oppositions linked by sextiles and trines.",
   Pentagram: "Five bodies in a star of quintile and biquintile aspects.",
   "T Square": "Two bodies in opposition, both square a third.",
   Yod: "Two bodies in sextile, both quincunx a third.",
@@ -78,24 +91,89 @@ const HARMONIC_NOTES: readonly (readonly [string, string])[] = [
 
 /** What each body is. */
 const BODY_NOTES: Readonly<Record<string, string>> = {
+  Astraea: "The asteroid of justice and innocence.",
   Ceres: "The asteroid of nurture and harvest.",
   Chiron: "The wounded healer, between Saturn and Uranus.",
+  Eris: "The dwarf planet whose discovery prompted the definition of a planet.",
+  Gonggong:
+    "The dwarf planet of the outer solar system, named for a water god.",
+  Haumea: "The fast-spinning dwarf planet, ringed and with two moons.",
+  Hebe: "The asteroid of youth and renewal.",
+  Hygiea: "The asteroid of health and well-being.",
+  Ixion: "The plutino, a counterpart to Pluto in its resonance with Neptune.",
   Juno: "The asteroid of partnership and commitment.",
   Jupiter: "The planet of growth and good fortune.",
   Lilith: "The Moon's far point, the black moon.",
   "Lunar Apogee": "The point where the Moon is farthest from the Earth.",
+  Makemake: "The dwarf planet of the cold outer belt, named for a creator god.",
   Mars: "The planet of drive and conflict.",
   Mercury: "The planet of mind and messages.",
   Moon: "The Earth's satellite, ruling mood and rhythm.",
   Neptune: "The planet of dreams and dissolution.",
+  Nessus: "The centaur of Greek myth, slain by Heracles.",
   "North Lunar Node": "Where the Moon crosses the ecliptic heading north.",
+  Orcus: "The plutino, a dark counterpart to Pluto.",
   Pallas: "The asteroid of strategy and wisdom.",
+  Pholus: "The reddish centaur between Saturn and Uranus.",
   Pluto: "The dwarf planet of transformation.",
+  Quaoar:
+    "The trans-Neptunian dwarf planet, named for a Tongva creation deity.",
   Saturn: "The planet of structure and limits.",
+  Sedna:
+    "The distant object that never nears the Sun, the far reach of the solar system.",
   Sun: "The star at the center, ruling identity and vitality.",
+  Typhon: "The centaur, named for the monster of Greek myth.",
   Uranus: "The planet of change and surprise.",
   Venus: "The planet of love and value.",
   Vesta: "The asteroid of devotion and focus.",
+};
+
+/** What each point is, beyond the planets' orbital points. */
+const POINT_NOTES: Readonly<Record<string, string>> = {
+  "Andromeda Galaxy": "The nearest large galaxy, M31, in Andromeda.",
+  "Cmb Dipole Apex":
+    "The direction of our motion against the cosmic microwave background.",
+  "Crab Nebula": "The supernova remnant M1 in Taurus, seen in 1054.",
+  "Dipole Repeller":
+    "The void that large-scale flows move away from, opposite the Great Attractor.",
+  "Earth Aphelion": "The Earth's farthest point from the Sun, seen from Earth.",
+  "Earth Perihelion": "The Earth's nearest point to the Sun, seen from Earth.",
+  "Galactic Center":
+    "Sagittarius A*, the black hole at the heart of the Galaxy.",
+  "Galactic North Pole":
+    "The north pole of the Milky Way's plane, in Coma Berenices.",
+  "Great Attractor":
+    "The gravitational anomaly in Norma that pulls the Local Group.",
+  "Interpolated Lunar Apogee":
+    "The Moon's far point as a smoothed curve through the true apogees.",
+  "Interpolated Lunar Perigee":
+    "The Moon's near point as a smoothed curve through the true perigees.",
+  "Lunar Perigee": "The point where the Moon is nearest the Earth.",
+  "Mean Lunar Node": "The Moon's node, averaged over its wobble.",
+  "Orion Nebula": "The stellar nursery M42 in Orion's sword.",
+  Pleiades: "The Seven Sisters, the open cluster M45 in Taurus.",
+  "Shapley Attractor":
+    "The supercluster in Centaurus that the Great Attractor flows toward.",
+  "Solar Apex": "The direction in Hercules the Sun travels among nearby stars.",
+  "South Lunar Node": "Where the Moon crosses the ecliptic heading south.",
+  "Supergalactic Center":
+    "Virgo's M87, near the heart of the local supercluster.",
+};
+
+/** What each kind of planetary orbital point is, for a planet. */
+export const ORBITAL_POINT_NOTES: Readonly<
+  Record<OrbitalPointKind, (planet: string) => string>
+> = {
+  aphelion: (planet) =>
+    `Where ${planet} lies farthest from the Sun, seen from Earth.`,
+  "empty focus": (planet) =>
+    `The empty focus of ${planet}'s orbit, seen from Earth.`,
+  "north node": (planet) =>
+    `Where ${planet}'s orbit crosses the ecliptic heading north, seen from Earth.`,
+  perihelion: (planet) =>
+    `Where ${planet} comes nearest the Sun, seen from Earth.`,
+  "south node": (planet) =>
+    `Where ${planet}'s orbit crosses the ecliptic heading south, seen from Earth.`,
 };
 
 /** What each phase of a planet's cycle is. */
@@ -250,6 +328,31 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
 
 // 🔑 Public Constants
 
+/** The icon slug and note of each subgroup of Body / Point. */
+export const POINT_SUBGROUP_METADATA: Record<
+  PointSubgroup,
+  readonly [icon: string, note: string]
+> = {
+  "Deep Sky": ["sparkles", "Fixed places in the deep sky, precessed to date."],
+  Lunar: [
+    "moon-star",
+    "Points of the Moon's orbit, mean, true and osculating.",
+  ],
+  "Planetary Apsis": [
+    "orbit",
+    "Where each planet comes nearest the Sun and lies farthest from it.",
+  ],
+  "Planetary Focus": ["focus", "The empty focus of each planet's orbit."],
+  "Planetary Node": [
+    "waypoints",
+    "Where each planet's orbit crosses the ecliptic.",
+  ],
+  "Solar Apsis": [
+    "sun",
+    "Where the Earth comes nearest the Sun and lies farthest.",
+  ],
+};
+
 /** A leaf's note when it has no metadata entry, by path. */
 export const TAG_NOTES: Readonly<Record<string, string>> = {
   ...PATH_NOTES,
@@ -321,6 +424,11 @@ export const TAG_NOTES: Readonly<Record<string, string>> = {
         "Point",
       ].map((bodyClass) => [`Body / ${bodyClass} / ${name}`, note] as const),
     ]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(POINT_NOTES).map(
+      ([name, note]) => [`Body / Point / ${name}`, note] as const,
+    ),
   ),
   ...Object.fromEntries(
     Object.entries(STAGE_NOTES).map(

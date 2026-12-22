@@ -11,7 +11,7 @@ import type { Moment } from "moment-timezone";
 export interface DetectAspectForBodyPairArguments {
   body1: Body;
   body2: Body;
-  coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+  coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
   minute: Moment;
   nextMinute: Moment;
   previousMinute: Moment;

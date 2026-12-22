@@ -39,9 +39,11 @@ export function useSkyfieldControls(): UseSkyfieldControlsResult {
   return {
     listShownFigures: listShown,
     roundToStep,
+    toBoundariesChange,
     toConstellationsChange,
     toEclipticChange,
     toggleFigure: toggle,
+    toLinesChange,
     toResetChange,
     toSkyParameterChange,
     toVisibilityChange,
@@ -137,6 +139,13 @@ function roundToStep(value: number, step: number): number {
 }
 
 /**
+ * The change that draws the constellation boundaries, with `skyfield.boundaries=true`, or removes the key to hide them, its default.
+ */
+function toBoundariesChange(visible: boolean): SkySearchChange {
+  return { "skyfield.boundaries": visible ? true : undefined };
+}
+
+/**
  * The change that writes a choice of figures: removed for `all`, the
  * default, `none` for no figure, and the words joined otherwise.
  */
@@ -188,6 +197,13 @@ function toggleFigure(
   );
 
   return zodiacWhole ? ["zodiac", ...named] : named;
+}
+
+/**
+ * The change that hides the constellation lines, with `skyfield.lines=false`, or removes the key to draw them, its default.
+ */
+function toLinesChange(visible: boolean): SkySearchChange {
+  return { "skyfield.lines": visible ? undefined : false };
 }
 
 /**

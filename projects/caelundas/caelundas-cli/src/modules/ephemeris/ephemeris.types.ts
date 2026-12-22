@@ -1,9 +1,11 @@
 import type {
   symbolByAsteroid,
   symbolByBody,
+  symbolByCalculatedPoint,
   symbolByDecan,
+  symbolByDeepSkyPoint,
   symbolByLunarPhase,
-  symbolByNode,
+  symbolByOrbitalPointKind,
   symbolByPlanet,
   symbolBySign,
 } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
@@ -12,7 +14,7 @@ import type { Moment } from "moment-timezone";
 // 🏷️ Types
 
 /**
- * Asteroids (minor planets) tracked: Ceres, Pallas, Juno, Vesta, Chiron.
+ * Asteroids, centaurs and trans-Neptunian objects tracked, plus Lilith, the mean apogee.
  */
 export type Asteroid = keyof typeof symbolByAsteroid;
 
@@ -31,6 +33,9 @@ export type AzimuthElevationEphemerisBody = Extract<Body, "moon" | "sun">;
  */
 export type Body = keyof typeof symbolByBody;
 
+/** Calculated points beyond Lilith: lunar, Earth and planetary orbital, deep-sky. */
+export type CalculatedPoint = keyof typeof symbolByCalculatedPoint;
+
 /** Ecliptic longitude and latitude in degrees, by ISO timestamp. */
 export type CoordinateEphemeris = Record<
   string,
@@ -38,7 +43,7 @@ export type CoordinateEphemeris = Record<
 >;
 
 /**
- * Bodies with coordinate ephemerides: planets, asteroids, comets, nodes.
+ * Bodies with coordinate ephemerides: planets, asteroids, comets, calculated points.
  */
 export type CoordinateEphemerisBody = Body;
 
@@ -47,6 +52,15 @@ export type Coordinates = [Longitude, Latitude];
 
 /** 10-degree subdivision of a sign, like "aries 1". */
 export type Decan = keyof typeof symbolByDecan;
+
+/** A fixed place in the deep sky, followed as it precesses. */
+export type DeepSkyPoint = keyof typeof symbolByDeepSkyPoint;
+
+/** J2000 equatorial position of a deep-sky point, in degrees. */
+export interface DeepSkyPosition {
+  declination: number;
+  rightAscension: number;
+}
 
 /** Distance (AU) and radial speed (AU/day); positive while receding. */
 export type DistanceEphemeris = Record<
@@ -66,10 +80,12 @@ export type DistanceEphemerisBody = Extract<
  * Aggregated ephemeris data for all tracked bodies.
  */
 export interface Ephemerides {
-  azimuthElevationEphemerisByBody: Record<Body, AzimuthElevationEphemeris>;
-  coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
-  distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
-  illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
+  azimuthElevationEphemerisByBody: Partial<
+    Record<Body, AzimuthElevationEphemeris>
+  >;
+  coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+  distanceEphemerisByBody: Partial<Record<Body, DistanceEphemeris>>;
+  illuminationEphemerisByBody: Partial<Record<Body, IlluminationEphemeris>>;
 }
 
 /**
@@ -170,15 +186,12 @@ export type Longitude = number;
 /** Eight Moon phases, new (0°) through full (180°) and back. */
 export type LunarPhase = keyof typeof symbolByLunarPhase;
 
-/** Lunar nodes and apsides: Moon's orbit crossings and perigee/apogee points. */
-export type Node = keyof typeof symbolByNode;
-
 /**
  * Arguments for minute-level coordinate and feature computations.
  */
-export interface NonNodeBodyMinuteProcessingArguments {
+export interface NonCalculatedPointBodyMinuteProcessingArguments {
   readonly accumulators: EphemerisAccumulators;
-  readonly body: Exclude<Body, Node>;
+  readonly body: Exclude<Body, CalculatedPoint>;
   readonly date: Moment;
   readonly needsAzimuth: boolean;
   readonly needsDistance: boolean;
@@ -186,6 +199,24 @@ export interface NonNodeBodyMinuteProcessingArguments {
   readonly observerLatitude: number;
   readonly observerLongitude: number;
   readonly swissEphemerisConstant: number;
+}
+
+/** A `nod_aps_ut` answer: each point of the orbit as [longitude, latitude, ...]. */
+export type OrbitalPointElements = Record<
+  OrbitalPointSource["element"],
+  readonly number[]
+>;
+
+/** What a planetary orbital point is: a node, an apsis or the empty focus. */
+export type OrbitalPointKind = keyof typeof symbolByOrbitalPointKind;
+
+/** An orbital point `nod_aps_ut` reports, and the call that reports it. */
+export interface OrbitalPointSource {
+  element: "aphelion" | "ascending" | "descending" | "perihelion";
+  /** The `SE_NODBIT_*` method flags. */
+  method: number;
+  /** The body whose orbit `nod_aps_ut` reads, as a Swiss Ephemeris id. */
+  planet: number;
 }
 
 /**
@@ -198,7 +229,7 @@ export type Sign = keyof typeof symbolBySign;
 
 /** Swiss Ephemeris call being computed, named in errors. */
 export interface SwissEphemerisSubject {
-  /** The body or node the call was for. */
+  /** The body or calculated point the call was for. */
   body: string;
   /** The Swiss Ephemeris function that was called. */
   tool: string;

@@ -61,11 +61,17 @@ export function createTaskDatabaseWorkspace(): TaskDatabaseWorkspace {
       const connection = new DatabaseSync(file);
 
       connection.exec("CREATE TABLE cache_outputs (hash TEXT, payload TEXT)");
+
+      const insert = connection.prepare(
+        "INSERT INTO cache_outputs VALUES (?, ?)",
+      );
+
+      // One transaction, since each commit waits on the disk.
+      connection.exec("BEGIN");
       for (let row = 0; row < rows; row += 1) {
-        connection
-          .prepare("INSERT INTO cache_outputs VALUES (?, ?)")
-          .run(`hash-${row}`, "x".repeat(200));
+        insert.run(`hash-${row}`, "x".repeat(200));
       }
+      connection.exec("COMMIT");
       connection.close();
 
       const when = new Date(Date.now() - ageSeconds * 1000);

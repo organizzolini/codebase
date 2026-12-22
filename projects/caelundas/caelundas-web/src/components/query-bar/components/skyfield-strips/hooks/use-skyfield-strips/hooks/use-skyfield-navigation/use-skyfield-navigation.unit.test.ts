@@ -1,9 +1,11 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   getSkyfieldPlayback,
   setSkyfieldPlaybackRange,
+  setSkyfieldPlaybackSpeed,
+  toggleSkyfieldPlaybackLoop,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   DEFAULT_OBSERVER,
@@ -25,6 +27,10 @@ const BASE_SETTINGS = {
   backgroundBottomColor: DEFAULT_OPTIONS.backgroundBottomColor,
   backgroundTopColor: DEFAULT_OPTIONS.backgroundTopColor,
   bottomAltitudeDegrees: DEFAULT_OPTIONS.bottomAltitudeDegrees,
+  boundaries: DEFAULT_OPTIONS.boundaries,
+  boundaryColor: DEFAULT_OPTIONS.boundaryColor,
+  boundaryOpacity: DEFAULT_OPTIONS.boundaryOpacity,
+  boundaryWidth: DEFAULT_OPTIONS.boundaryWidth,
   constellationCards: true,
   constellations: ["zodiac"],
   debug: false,
@@ -36,6 +42,7 @@ const BASE_SETTINGS = {
   latitudeDegrees: DEFAULT_OBSERVER.latitudeDegrees,
   lineColor: DEFAULT_OPTIONS.lineColor,
   lineOpacity: DEFAULT_OPTIONS.lineOpacity,
+  lines: DEFAULT_OPTIONS.lines,
   lineWidth: DEFAULT_OPTIONS.lineWidth,
   longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
   off: false,
@@ -51,6 +58,16 @@ const BASE_SETTINGS = {
 };
 
 describe(useSkyfieldNavigation, () => {
+  // The playback store is module-level, so it would reach later test files.
+  afterEach(() => {
+    setSkyfieldPlaybackRange(0, 0);
+    setSkyfieldPlaybackSpeed("1d");
+
+    if (!getSkyfieldPlayback().loop) {
+      toggleSkyfieldPlaybackLoop();
+    }
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useSkyfieldNavigation({

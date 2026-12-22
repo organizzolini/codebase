@@ -6,7 +6,11 @@ import type {
   Body,
   CoordinateEphemeris,
 } from "../../../../../../../ephemeris/ephemeris.types";
-import type { AspectBodies, AspectPhase } from "../../../../aspects.types";
+import type {
+  AspectBodies,
+  AspectPhase,
+  CachedLongitudesWindow,
+} from "../../../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**
@@ -23,11 +27,12 @@ export class AspectCalculationSupportService {
   // 🔐 Private Fields
 
   /**
-   * Windows read so far, keyed by ephemeris then minute.
+   * Each ephemeris's last window read: a sweep asks for one minute's window
+   * once per tracked pair before moving on.
    */
   private readonly windowCache = new WeakMap<
     CoordinateEphemeris,
-    Map<string, { current: number; next: number; previous: number }>
+    CachedLongitudesWindow
   >();
 
   // 🔑 Public Fields
@@ -83,7 +88,7 @@ export class AspectCalculationSupportService {
    */
   getLongitudesWindowForBody(args: {
     body: Body;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     nextMinute: Moment;
     previousMinute: Moment;
@@ -101,11 +106,17 @@ export class AspectCalculationSupportService {
       nextMinute,
       previousMinute,
     } = args;
-    const ephemeris = coordinateEphemerisByBody[body];
-    const key = `${previousMinute.valueOf()}:${minute.valueOf()}:${nextMinute.valueOf()}`;
-    const cached = this.windowCache.get(ephemeris)?.get(key);
-    if (cached) {
-      return cached;
+    const ephemeris = EphemerisService.getBodyEphemeris(
+      coordinateEphemerisByBody,
+      body,
+    );
+    const cached = this.windowCache.get(ephemeris);
+    if (
+      cached?.minute === minute.valueOf() &&
+      cached.previousMinute === previousMinute.valueOf() &&
+      cached.nextMinute === nextMinute.valueOf()
+    ) {
+      return cached.window;
     }
     const window = this.ephemerisService.getLongitudesWindow({
       ephemeris,
@@ -113,11 +124,12 @@ export class AspectCalculationSupportService {
       next: nextMinute,
       previous: previousMinute,
     });
-    const byMinute =
-      this.windowCache.get(ephemeris) ??
-      new Map<string, { current: number; next: number; previous: number }>();
-    byMinute.set(key, window);
-    this.windowCache.set(ephemeris, byMinute);
+    this.windowCache.set(ephemeris, {
+      minute: minute.valueOf(),
+      nextMinute: nextMinute.valueOf(),
+      previousMinute: previousMinute.valueOf(),
+      window,
+    });
     return window;
   }
 }

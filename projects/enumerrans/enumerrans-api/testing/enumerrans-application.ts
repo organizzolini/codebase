@@ -10,10 +10,7 @@ import {
   ENUMERRANS_DATABASE_MIGRATIONS,
   EnumerransDatabaseModule,
 } from "@codebase/enumerrans-db";
-import {
-  ROARINGBITMAP_DOCKERFILE,
-  startDatabaseTestingModule,
-} from "@codebase/persistence/testing";
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/enumerrans-api.constants";
 import { CatalogModule } from "../src/modules/catalog/catalog.module";
@@ -72,7 +69,6 @@ export type GraphqlError = z.infer<typeof errorSchema>;
 export async function startEnumerransApplication(): Promise<EnumerransApplication> {
   const database = await startDatabaseTestingModule({
     database: EnumerransDatabaseModule,
-    dockerfile: ROARINGBITMAP_DOCKERFILE,
     entities: [...ENUMERRANS_DATABASE_ENTITIES],
     extensions: ["roaringbitmap"],
     imports: [

@@ -5,6 +5,10 @@ import { useSkyfieldParameters } from "./use-skyfield-parameters";
 
 import type { SkyfieldParameters } from "./use-skyfield-parameters.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const navigate = vi.hoisted(() =>
   vi.fn<
     (options: {
@@ -41,6 +45,27 @@ describe(useSkyfieldParameters, () => {
       "skyfield.lat": 60,
       "skyfield.lon": 5,
       "skyfield.top": undefined,
+    });
+  });
+
+  it("releases the focus when a change pans", () => {
+    const { result } = renderHook(() => useSkyfieldParameters());
+
+    act(() => {
+      result.current.change({ "skyfield.lon": 15 });
+    });
+
+    const [options] = navigate.mock.lastCall ?? [];
+
+    expect(
+      options?.search({
+        layout: "skyfield",
+        "skyfield.focus": "body:mars",
+      } as SkyfieldParameters),
+    ).toStrictEqual({
+      layout: "skyfield",
+      "skyfield.focus": undefined,
+      "skyfield.lon": 15,
     });
   });
 
