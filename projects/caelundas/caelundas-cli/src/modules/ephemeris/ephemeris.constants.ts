@@ -26,10 +26,10 @@ import type {
   SwissEphemerisSubject,
 } from "./ephemeris.types";
 
-const {
-  SE_INTP_APOG: INTERPOLATED_LUNAR_APOGEE_ID,
-  SE_INTP_PERG: INTERPOLATED_LUNAR_PERIGEE_ID,
-} = constants;
+const swissEphemerisNameByInterpolatedPoint = {
+  "interpolated lunar apogee": "SE_INTP_APOG",
+  "interpolated lunar perigee": "SE_INTP_PERG",
+} as const satisfies Partial<Record<CalculatedPoint, keyof typeof constants>>;
 
 // 🔑 Public Constants
 
@@ -147,8 +147,14 @@ export const swissEphemerisConstantByAsteroid: Record<Asteroid, number> = {
 export const swissEphemerisConstantByCalculatedPoint: Partial<
   Record<CalculatedPoint, number>
 > = {
-  "interpolated lunar apogee": INTERPOLATED_LUNAR_APOGEE_ID,
-  "interpolated lunar perigee": INTERPOLATED_LUNAR_PERIGEE_ID,
+  "interpolated lunar apogee":
+    constants[
+      swissEphemerisNameByInterpolatedPoint["interpolated lunar apogee"]
+    ],
+  "interpolated lunar perigee":
+    constants[
+      swissEphemerisNameByInterpolatedPoint["interpolated lunar perigee"]
+    ],
   "lunar apogee": constants.SE_OSCU_APOG,
   "mean lunar node": constants.SE_MEAN_NODE,
   "north lunar node": constants.SE_TRUE_NODE,
