@@ -1,8 +1,8 @@
 import {
+  DISCRETE_OPERATORS,
   GROUP_RULE_PREFIX,
   OWNED_OPERATORS,
   TAG_FIELD_PREFIX,
-  TAG_OPERATORS,
 } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../event-groups.constants";
 
@@ -53,7 +53,7 @@ export function useGroupRules(): UseGroupRulesResult {
       if (!state.placed.has(field)) {
         rules.push({
           id: createOwnedId(state.taken, field),
-          operator: TAG_OPERATORS.hasAnyOf,
+          operator: DISCRETE_OPERATORS.isAnyOf,
           path: [field],
           type: "rule",
           value: tags,
@@ -207,7 +207,7 @@ function rewriteNodes(
       rules.push(
         isSameValues(readValues(node), tags)
           ? node
-          : { ...node, operator: TAG_OPERATORS.hasAnyOf, value: tags },
+          : { ...node, operator: DISCRETE_OPERATORS.isAnyOf, value: tags },
       );
     }
   }

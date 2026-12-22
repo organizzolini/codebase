@@ -59,10 +59,19 @@ const ASPECT_NOTES: Readonly<Record<string, string>> = {
 
 /** What each compound aspect pattern is. */
 const PATTERN_NOTES: Readonly<Record<string, string>> = {
+  Boomerang:
+    "A yod with a fourth body opposite its apex and semisextile its base.",
+  Butterfly:
+    "Two squares bridged by a trine and a sextile, with quincunxes across.",
+  Cradle: "Three sextiles in a row whose ends oppose, spanned by two trines.",
   "Grand Cross": "Four bodies in squares and oppositions: a tense cross.",
   "Grand Trine": "Three bodies 120° apart: a closed triangle of ease.",
+  Hammer: "Two bodies in square, both sesquiquadrate a third: Thor's hammer.",
   Hexagram: "Six bodies in two interlocking grand trines, the Star of David.",
+  Hourglass:
+    "Two oppositions joined by semisquare and sesquiquadrate aspects: a hard rectangle.",
   Kite: "A grand trine with a fourth body opposite one of its points.",
+  "Mystic Rectangle": "Two oppositions linked by sextiles and trines.",
   Pentagram: "Five bodies in a star of quintile and biquintile aspects.",
   "T Square": "Two bodies in opposition, both square a third.",
   Yod: "Two bodies in sextile, both quincunx a third.",
@@ -182,6 +191,7 @@ const PHASE_NOTES: Readonly<Record<string, string>> = {
   "Evening Visibility": "The span the planet is seen in the evening.",
   "Evening Widening":
     "The span from rise to greatest elongation, as the planet widens from the Sun.",
+  "Inferior Conjunction": "The planet passes between the Earth and the Sun.",
   "Morning Closing":
     "The span from greatest elongation to set, as the planet closes on the Sun.",
   "Morning Rise": "The planet rises in the morning.",
@@ -189,7 +199,10 @@ const PHASE_NOTES: Readonly<Record<string, string>> = {
   "Morning Visibility": "The span the planet is seen in the morning.",
   "Morning Widening":
     "The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.",
-  Opposition: "The planet is opposite the Sun and at its nearest.",
+  "Solar Conjunction": "Mars passes behind the Sun, at its farthest.",
+  "Solar Opposition":
+    "Mars stands opposite the Sun, at its nearest and its brightest.",
+  "Superior Conjunction": "The planet passes behind the Sun.",
   "Western Brightest": "The planet shines brightest in the morning sky.",
   "Western Elongation": "The planet stands farthest west of the Sun.",
 };
@@ -199,6 +212,7 @@ const STAGE_NOTES: Readonly<Record<string, string>> = {
   Brightest: "The planet shines at its brightest.",
   Closing:
     "The span the planet closes on the Sun, from greatest elongation or opposition to set.",
+  Conjunction: "The planet lines up with the Sun, hidden in its glare.",
   Elongation: "The planet stands farthest from the Sun.",
   Opposition: "The planet is opposite the Sun.",
   "Rise and set": "The planet rises or sets with the Sun's light.",

@@ -5,7 +5,8 @@ The shared OpenRouter chat model for any NestJS project here, built on
 their runs with. It is a library: no command, no server. A consumer
 imports `InferenceModule` and validates its environment with
 `inferenceEnvironmentSchema` (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, the
-model id, and an optional `OPENROUTER_EMBEDDING_MODEL`) in its root `ConfigModule`. An application that runs graphs also
+model id, an optional `OPENROUTER_EMBEDDING_MODEL`, and an optional
+`OPENROUTER_REASONING_TOKENS` reasoning cap) in its root `ConfigModule`. An application that runs graphs also
 imports `CheckpointerModule.forRoot({ project })`.
 
 ## Modules

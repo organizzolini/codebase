@@ -24,7 +24,7 @@ class EventFacetNodeEntity {
 
   @Field(() => Boolean, {
     description:
-      "Whether the Filter menu offers the tag as a value; filtering on a tag whose isFilterable and isGroupable flags are both false is rejected.",
+      "Whether the Filter menu offers the tag as a value; filtering on a tag it leaves out is still accepted.",
   })
   isFilterable!: boolean;
 

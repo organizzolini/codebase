@@ -95,7 +95,7 @@ describe(ElongationSpansService, () => {
   it("widens Mars from its morning rise to opposition, then closes it to its evening set", () => {
     const spans = service.detectProgressive([
       point("Martian", "Morning Rise", "2025-07-01T00:00:00Z"),
-      point("Martian", "Opposition", "2026-01-16T00:00:00Z"),
+      point("Martian", "Solar Opposition", "2026-01-16T00:00:00Z"),
       point("Martian", "Evening Set", "2026-08-01T00:00:00Z"),
     ]);
 

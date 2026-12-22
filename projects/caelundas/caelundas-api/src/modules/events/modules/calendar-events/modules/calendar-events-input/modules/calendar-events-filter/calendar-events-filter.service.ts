@@ -1,18 +1,18 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { EventFilterCombinator } from "../../../../../../../filtering/event-filter-combinator.entities";
+import { DISCRETE_OPERATORS } from "../../../../../../../filtering/event-filter-rule.entities";
 import {
   CALENDAR_FIELD_IDS,
   TAG_FIELD_PREFIX,
-  TAG_OPERATOR_NAMES,
   TIME_PERIOD_IDS,
 } from "../../../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { EventFilterCombinator } from "../../../../../../../filtering/modules/filterable/event-filter-combinator.entities";
 import { GroupingPeriodsService } from "../../../../../grouping/modules/grouping-periods/grouping-periods.service";
 
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
-} from "../../../../../../../filtering/modules/filterable/filterable.types";
+} from "../../../../../../../filtering/filtering.types";
 import type { TagIndex } from "../../../../../../../tags/tags.types";
 import type { FilterItemInputEntity } from "../../../../calendar-events.entities";
 import type { GraphQLData } from "@codebase/interface";
@@ -33,7 +33,9 @@ export class CalendarEventsFilterService {
     Object.values(CALENDAR_FIELD_IDS),
   );
 
-  private readonly tagOperators = new Set<string>(TAG_OPERATOR_NAMES);
+  private readonly tagOperators = new Set<string>(
+    Object.values(DISCRETE_OPERATORS),
+  );
 
   private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
 
@@ -81,44 +83,6 @@ export class CalendarEventsFilterService {
   }
 
   /**
-   * Validates that a tag rule field names a known, allowed tag or a structural ancestor of permitted descendants.
-   */
-  private assertTagFieldAllowed(
-    field: string,
-    options: Readonly<{
-      index: TagIndex;
-      isTagOperator: boolean;
-      values: readonly string[];
-    }>,
-  ): void {
-    const { index, isTagOperator, values } = options;
-    const fieldId = index.idByKey.get(field);
-
-    if (fieldId === undefined) {
-      throw new BadRequestException(`Unknown tag "${field}".`);
-    }
-
-    const node = index.nodes.get(fieldId);
-
-    if (node !== undefined && (node.isFilterable || node.isGroupable)) {
-      return;
-    }
-
-    const allowedByDescendants =
-      isTagOperator &&
-      values.length > 0 &&
-      values.every((value) =>
-        this.isPermittedDescendant(value, fieldId, index),
-      );
-
-    if (!allowedByDescendants) {
-      throw new BadRequestException(
-        `The tag ${field} cannot be filtered by: its isFilterable and isGroupable flags are off.`,
-      );
-    }
-  }
-
-  /**
    * Classifies one FilterItemInput as rule or group, rejecting mixed or empty items.
    */
   private classifyFilterItem(
@@ -147,38 +111,11 @@ export class CalendarEventsFilterService {
   }
 
   /**
-   * Whether a tag key names a permitted filterable or groupable descendant of an ancestor tag.
-   */
-  private isPermittedDescendant(
-    value: string,
-    ancestorId: string,
-    index: TagIndex,
-  ): boolean {
-    const id = index.idByKey.get(value);
-
-    if (id === undefined) {
-      return false;
-    }
-
-    const node = index.nodes.get(id);
-
-    return (
-      node !== undefined &&
-      (node.isFilterable || node.isGroupable) &&
-      index.ancestors.get(id)?.has(ancestorId) === true
-    );
-  }
-
-  /**
-   * Converts an optional rule field into a FilteringService path array, rejecting tag: prefixes and blocked fields.
+   * Converts an optional rule field into a FilteringService path array, rejecting tag: prefixes and unknown tags.
    */
   private toFilterPath(
     field: null | string | undefined,
-    options: Readonly<{
-      index: TagIndex;
-      isTagOperator: boolean;
-      values: readonly string[];
-    }>,
+    index: TagIndex,
   ): string[] {
     if (field === null || field === undefined || field === "") {
       return [];
@@ -197,11 +134,9 @@ export class CalendarEventsFilterService {
       return [field];
     }
 
-    this.assertTagFieldAllowed(field, {
-      index: options.index,
-      isTagOperator: options.isTagOperator,
-      values: options.values,
-    });
+    if (!index.idByKey.has(field)) {
+      throw new BadRequestException(`Unknown tag "${field}".`);
+    }
 
     return [`${TAG_FIELD_PREFIX}${field}`];
   }
@@ -221,16 +156,15 @@ export class CalendarEventsFilterService {
     const values = item.values ?? [];
     const isCalendarField =
       typeof item.field === "string" && this.calendarFields.has(item.field);
-    const isTagOperator = this.tagOperators.has(item.operator);
 
-    if (!isCalendarField && isTagOperator) {
+    if (!isCalendarField && this.tagOperators.has(item.operator)) {
       this.assertBareTagValues(values);
     }
 
     return {
       filterOperator: item.operator,
       ...(negated ? { negated: true } : {}),
-      path: this.toFilterPath(item.field, { index, isTagOperator, values }),
+      path: this.toFilterPath(item.field, index),
       values,
     };
   }

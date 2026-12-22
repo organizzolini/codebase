@@ -24,7 +24,7 @@ export const MORNING_RISE_TAG = "Morning Rise";
 export const MORNING_SET_TAG = "Morning Set";
 export const EVENING_RISE_TAG = "Evening Rise";
 export const EVENING_SET_TAG = "Evening Set";
-export const OPPOSITION_TAG = "Opposition";
+export const OPPOSITION_TAG = "Solar Opposition";
 
 export const VENUS_EVENING_VISIBILITY_DESCRIPTION =
   "Venus Evening Star (Evening Visibility)";
