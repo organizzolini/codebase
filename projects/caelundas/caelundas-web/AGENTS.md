@@ -43,8 +43,7 @@ flows one way:
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
-from `testing/api/graphql-api.ts` serves handlers on it through the shared server in
-`testing/setup.ts`, with fixtures from `testing/calendar/calendar-api/calendar-api.ts`.
+from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` registers the shared server's start, reset (with the calendar and catalog caches) and stop in the `graphqlLifecycle` holder in `testing/api/graphql-lifecycle.ts`, which `testing/setup.ts` runs around each test file. The server then runs for every later file in the same worker when `isolate` is false. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
@@ -106,9 +105,14 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
 testing/
-  api/graphql-api.ts             # Serves handlers on the typed link over the shared server
+  api/graphql-api.ts             # Serves handlers on the typed link; importing it starts the shared server
+  api/graphql-lifecycle.ts       # The holder setup.ts calls for each file; graphql-api.ts fills it
+  api/shared-registry.unit.test.ts
+                                 # Names each mocking unit test file that does not reset the registry
   calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
+  calendar/calendar-api/index-route/
+                                 # Most of the `/` route's integration tests
   render-with-search.tsx
                                  # Renders a component on a memory router: its hooks read and write a real link
 ```
@@ -176,6 +180,10 @@ renders through that same function.
 The layouts' route tests live in `src/components/layouts/layouts.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
+
+Most of the `/` route's integration tests live in
+`testing/calendar/calendar-api/index-route/`, because every `*.integration.test.tsx`
+in `src/routes` is checked as a route instance, so new ones go there.
 
 ## Layout
 
@@ -767,6 +775,38 @@ database: its API with `CAELUNDAS_API_PORT`, its own Lightship port and
 the text holds still with nothing `aria-busy`, and compare a hash of
 `document.body.innerText` and every `aria-label`. Bring each tab to the front
 before measuring: a background tab windows the timeline differently.
+
+## Unit tests share a module registry
+
+`*.unit.test.*` files run without isolation: one worker keeps its modules,
+globals, and `HTMLElement` from file to file. Every other test file is
+isolated. CI does not shuffle, so a leak shows up later as a flaky failure in
+some other file.
+
+- A file that uses `vi.mock` calls `vi.resetModules()` in a `vi.hoisted`, so
+  the mock reaches modules an earlier file loaded. `testing/setup.ts` sees the
+  reset and empties the registry again after the file:
+
+  ```ts
+  vi.hoisted(() => {
+    vi.resetModules();
+  });
+  ```
+
+  `testing/api/shared-registry.unit.test.ts` names any file that forgets.
+
+- Restore what a file changes, in its own `afterEach` or `afterAll`: stubbed
+  globals (`vi.unstubAllGlobals`), prototype properties, and module-level
+  stores and caches, such as Skyfield playback or `CALENDAR_EVENTS_CACHE`.
+- In a file that resets, do not call `setViewportWidth` from a static import of
+  `testing/viewport`: it is a different copy from the one `testing/setup.ts`
+  installed, so the call silently changes nothing.
+
+Check a new or changed unit test with a few shuffled runs from this folder:
+
+```bash
+pnpm exec vitest run --config configuration/vitest.config.ts --project unit --sequence.shuffle
+```
 
 ## Key files
 

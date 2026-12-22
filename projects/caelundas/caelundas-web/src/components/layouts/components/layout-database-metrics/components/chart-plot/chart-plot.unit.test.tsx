@@ -37,6 +37,10 @@ vi.mock("recharts", async (importOriginal) => {
   };
 });
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 // The pointer cannot hover in jsdom, so the chart's tooltip is handed the props a hover would give it.
 vi.mock("@codebase/presentation", async () => {
   const sizing =

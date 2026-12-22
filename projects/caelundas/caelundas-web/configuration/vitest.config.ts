@@ -30,8 +30,10 @@ export default mergeConfig(
         include: ["src/**/*.ts", "src/**/*.tsx"],
       },
       environment: "jsdom",
-      // Runs after the shared setup the base config lists.
-      setupFiles: ["./testing/setup.ts"],
+      // Run after the shared setup the base config lists. Vitest re-evaluates
+      // each listed file for every test file, but not what a file imports, so
+      // the React setup is listed too, or its cleanup would run for one file.
+      setupFiles: ["./testing/setup.ts", "@codebase/testing/react/setup"],
       /**
        * Fifteen seconds per test, where Vitest's default is five: the slowest
        * jsdom test takes under two seconds on a developer's machine and 7.4
@@ -39,6 +41,26 @@ export default mergeConfig(
        * merge queue at five.
        */
       testTimeout: 15_000,
+      // Unit tests share a module registry per worker; all others are isolated.
+      // Vitest concatenates `include` arrays when it merges a project over the
+      // root, so each project excludes the other's files instead.
+      projects: [
+        {
+          extends: true,
+          test: {
+            exclude: ["**/!(*.unit).test.{js,jsx,ts,tsx}"],
+            isolate: false,
+            name: "unit",
+          },
+        },
+        {
+          extends: true,
+          test: {
+            exclude: ["**/*.unit.test.{js,jsx,ts,tsx}"],
+            name: "integration",
+          },
+        },
+      ],
     },
   }),
 );

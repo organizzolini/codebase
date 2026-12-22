@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+
 import { ElongationSpansService } from "./modules/elongation-spans/elongation-spans.service";
 import { MartianPhaseService } from "./modules/martian-phase/martian-phase.service";
 import { MercurianPhaseService } from "./modules/mercurian-phase/mercurian-phase.service";
@@ -55,22 +57,49 @@ export class PhasesService {
 
     const events: DetectedCalendarEvent[] = [
       ...this.getMartianPhaseEvents({
-        marsCoordinateEphemeris: coordinateEphemerisByBody.mars,
-        marsIlluminationEphemeris: illuminationEphemerisByBody.mars,
+        marsCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "mars",
+        ),
+        marsIlluminationEphemeris: EphemerisService.getBodyEphemeris(
+          illuminationEphemerisByBody,
+          "mars",
+        ),
         minute,
-        sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
       }),
       ...this.getMercurianPhaseEvents({
-        mercuryCoordinateEphemeris: coordinateEphemerisByBody.mercury,
-        mercuryIlluminationEphemeris: illuminationEphemerisByBody.mercury,
+        mercuryCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "mercury",
+        ),
+        mercuryIlluminationEphemeris: EphemerisService.getBodyEphemeris(
+          illuminationEphemerisByBody,
+          "mercury",
+        ),
         minute,
-        sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
       }),
       ...this.getVenusianPhaseEvents({
         minute,
-        sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-        venusCoordinateEphemeris: coordinateEphemerisByBody.venus,
-        venusIlluminationEphemeris: illuminationEphemerisByBody.venus,
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
+        venusCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "venus",
+        ),
+        venusIlluminationEphemeris: EphemerisService.getBodyEphemeris(
+          illuminationEphemerisByBody,
+          "venus",
+        ),
       }),
     ];
 

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import _ from "lodash";
 
 import { Tag } from "@codebase/caelundas-db";
 
@@ -131,7 +132,7 @@ export class TagsService {
         );
       } else {
         id = stored;
-        await this.syncFlags(manager, { id, path: nodePath }, known);
+        await this.syncFields(manager, { id, path: nodePath }, known);
       }
       parentId = id;
       leaf = name;
@@ -157,12 +158,15 @@ export class TagsService {
       this.tagPathsService.tagNodeKey(parentId, node.slug),
       node.name,
     );
-    known.flags.set(node.id, {
+    known.fields.set(node.id, {
+      icon: node.icon ?? null,
       isDefaultGroup: node.isDefaultGroup,
       isFilterable: node.isFilterable,
       isGroupable: node.isGroupable,
       isSelectable: node.isSelectable,
       isSortable: node.isSortable,
+      note: node.note ?? null,
+      rank: node.rank,
     });
 
     if (parentId !== null) {
@@ -185,6 +189,7 @@ export class TagsService {
     const { name, parentId, path } = node;
     const slug = this.claimSlug(known.slugs, parentId, name);
     const { icon, note } = this.tagMetadataService.tagMetadata(path);
+    const rank = this.tagPathsService.tagRank(path);
     const saved = await manager.getRepository(Tag).save(
       manager.create(Tag, {
         ...this.tagMetadataService.tagMenuFlags(path),
@@ -192,7 +197,7 @@ export class TagsService {
         key: this.tagPathsService.tagKey(path),
         name,
         note,
-        rank: this.tagPathsService.tagRank(path),
+        rank,
         slug,
       }),
     );
@@ -204,31 +209,32 @@ export class TagsService {
       known.edges.add(this.tagPathsService.tagEdgeKey(parentId, saved.id));
     }
     known.ids.set(this.tagPathsService.tagNodeKey(parentId, name), saved.id);
-    known.flags.set(saved.id, this.tagMetadataService.tagMenuFlags(path));
+    known.fields.set(saved.id, {
+      ...this.tagMetadataService.tagMenuFlags(path),
+      icon,
+      note,
+      rank,
+    });
 
     return saved.id;
   }
 
   /**
-   * Brings a stored node's menu flags to what its path declares, so a rerun updates them.
+   * Brings a stored node's menu flags, rank, icon, and note to what its path declares, so a rerun updates them.
    */
-  private async syncFlags(
+  private async syncFields(
     manager: EntityManager,
     node: { id: string; path: readonly string[] },
     known: KnownTags,
   ): Promise<void> {
-    const wanted = this.tagMetadataService.tagMenuFlags(node.path);
-    const stored = known.flags.get(node.id);
-
-    if (
-      stored?.isDefaultGroup !== wanted.isDefaultGroup ||
-      stored.isFilterable !== wanted.isFilterable ||
-      stored.isGroupable !== wanted.isGroupable ||
-      stored.isSelectable !== wanted.isSelectable ||
-      stored.isSortable !== wanted.isSortable
-    ) {
+    const wanted = {
+      ...this.tagMetadataService.tagMenuFlags(node.path),
+      ...this.tagMetadataService.tagMetadata(node.path),
+      rank: this.tagPathsService.tagRank(node.path),
+    };
+    if (!_.isEqual(known.fields.get(node.id), wanted)) {
       await manager.getRepository(Tag).update(node.id, wanted);
-      known.flags.set(node.id, wanted);
+      known.fields.set(node.id, wanted);
     }
   }
 
@@ -243,7 +249,7 @@ export class TagsService {
   ): Promise<Map<string, string>> {
     const known: KnownTags = {
       edges: new Set(),
-      flags: new Map(),
+      fields: new Map(),
       ids: new Map(),
       slugs: new Map(),
     };

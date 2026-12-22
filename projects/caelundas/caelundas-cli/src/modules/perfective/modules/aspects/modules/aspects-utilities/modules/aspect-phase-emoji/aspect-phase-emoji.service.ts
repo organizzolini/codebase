@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { AspectEventFormattingService } from "../aspect-event-formatting/aspect-event-formatting.service";
 
 /**
@@ -9,8 +10,8 @@ import { AspectEventFormattingService } from "../aspect-event-formatting/aspect-
 export class AspectPhaseEmojiService extends AspectEventFormattingService {
   // 🏗 Dependency Injection
 
-  constructor() {
-    super();
+  constructor(ephemerisConstantsService: EphemerisConstantsService) {
+    super(ephemerisConstantsService);
   }
   // 🔐 Private Fields
 

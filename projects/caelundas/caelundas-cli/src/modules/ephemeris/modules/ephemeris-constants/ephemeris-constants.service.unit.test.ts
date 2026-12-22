@@ -6,7 +6,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisUnavailableError } from "../../ephemeris.constants";
 
 import { EphemerisConstantsService } from "./ephemeris-constants.service";
-import { bodyDisplayName } from "./ephemeris-constants.utilities";
 import { bodies } from "./symbol-ephemeris.constants";
 
 describe(EphemerisConstantsService, () => {
@@ -30,10 +29,21 @@ describe(EphemerisConstantsService, () => {
     });
   });
 
+  describe("bodyDisplayName", () => {
+    it("names a body in start case", () => {
+      expect(service.bodyDisplayName("north lunar node")).toBe(
+        "North Lunar Node",
+      );
+      expect(service.bodyDisplayName("moon")).toBe("Moon");
+    });
+  });
+
   describe("bodyFromDisplayName", () => {
     it("inverts bodyDisplayName for every body", () => {
       for (const body of bodies) {
-        expect(service.bodyFromDisplayName(bodyDisplayName(body))).toBe(body);
+        expect(service.bodyFromDisplayName(service.bodyDisplayName(body))).toBe(
+          body,
+        );
       }
     });
 
@@ -59,16 +69,16 @@ describe(EphemerisConstantsService, () => {
     });
   });
 
-  describe("isNode", () => {
-    it("returns true for node bodies", () => {
-      expect(service.isNode("north lunar node")).toBe(true);
-      expect(service.isNode("south lunar node")).toBe(true);
-      expect(service.isNode("lunar perigee")).toBe(true);
+  describe("isCalculatedPoint", () => {
+    it("returns true for calculated points", () => {
+      expect(service.isCalculatedPoint("north lunar node")).toBe(true);
+      expect(service.isCalculatedPoint("south lunar node")).toBe(true);
+      expect(service.isCalculatedPoint("lunar perigee")).toBe(true);
     });
 
-    it("returns false for non-node bodies", () => {
-      expect(service.isNode("sun")).toBe(false);
-      expect(service.isNode("moon")).toBe(false);
+    it("returns false for other bodies", () => {
+      expect(service.isCalculatedPoint("sun")).toBe(false);
+      expect(service.isCalculatedPoint("moon")).toBe(false);
     });
   });
 
@@ -157,6 +167,119 @@ describe(EphemerisConstantsService, () => {
           { body: "moon", tool: "pheno_ut" },
         );
       }).toThrow("pheno_ut for moon did not use the Swiss Ephemeris files");
+    });
+  });
+
+  describe("minor planet constants", () => {
+    it.each([
+      ["astraea", 10_005],
+      ["haumea", constants.SE_AST_OFFSET + 136_108],
+      ["hebe", 10_006],
+      ["hygiea", 10_010],
+      ["ixion", constants.SE_AST_OFFSET + 28_978],
+      ["nessus", constants.SE_AST_OFFSET + 7066],
+      ["typhon", constants.SE_AST_OFFSET + 42_355],
+      ["quaoar", constants.SE_AST_OFFSET + 50_000],
+      ["sedna", constants.SE_AST_OFFSET + 90_377],
+      ["orcus", constants.SE_AST_OFFSET + 90_482],
+      ["eris", constants.SE_AST_OFFSET + 136_199],
+      ["makemake", constants.SE_AST_OFFSET + 136_472],
+      ["gonggong", constants.SE_AST_OFFSET + 225_088],
+    ])("gives %s its numbered minor planet's identifier", (body, expected) => {
+      expect(
+        service.getSwissEphemerisConstantForBody(
+          body as Parameters<
+            typeof service.getSwissEphemerisConstantForBody
+          >[0],
+        ),
+      ).toBe(expected);
+    });
+
+    it("gives Pholus the Swiss Ephemeris centaur constant", () => {
+      expect(service.getSwissEphemerisConstantForBody("pholus")).toBe(
+        constants.SE_PHOLUS,
+      );
+    });
+
+    it("accepts all fourteen minor planets as bodies", () => {
+      for (const body of [
+        "astraea",
+        "eris",
+        "gonggong",
+        "haumea",
+        "hebe",
+        "hygiea",
+        "ixion",
+        "makemake",
+        "nessus",
+        "orcus",
+        "pholus",
+        "quaoar",
+        "sedna",
+        "typhon",
+      ]) {
+        expect(service.isBody(body)).toBe(true);
+      }
+    });
+  });
+  describe("analytical lunar points", () => {
+    const analyticalFlag = constants.SEFLG_MOSEPH | constants.SEFLG_SPEED;
+
+    it.each([
+      "mean lunar node",
+      "interpolated lunar apogee",
+      "interpolated lunar perigee",
+    ])("accepts the analytical answer for %s", (body) => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "", flag: analyticalFlag },
+          { body, tool: "calc" },
+        );
+      }).not.toThrow();
+    });
+
+    it.each(["mars", "ceres", "eris", "lilith", "north lunar node"])(
+      "still refuses the built-in ephemeris for %s",
+      (body) => {
+        expect(() => {
+          service.assertSwissEphemerisResult(
+            { error: "", flag: analyticalFlag },
+            { body, tool: "calc" },
+          );
+        }).toThrow(EphemerisUnavailableError);
+      },
+    );
+
+    it("still reports a failed analytical call", () => {
+      expect(() => {
+        service.assertSwissEphemerisResult(
+          { error: "boom", flag: -1 },
+          { body: "mean lunar node", tool: "calc" },
+        );
+      }).toThrow("calc failed for mean lunar node: boom");
+    });
+  });
+
+  describe("calculated points", () => {
+    const nodeCount = 61;
+
+    it("tracks 91 bodies, 61 of them calculated points", () => {
+      expect(bodies).toHaveLength(91);
+      expect(
+        bodies.filter((body) => service.isCalculatedPoint(body)),
+      ).toHaveLength(nodeCount);
+    });
+
+    it.each([
+      "mean lunar node",
+      "earth perihelion",
+      "mercury north node",
+      "pluto empty focus",
+      "galactic center",
+      "crab nebula",
+    ])("treats %s as a calculated point", (body) => {
+      expect(service.isBody(body)).toBe(true);
+      expect(service.isCalculatedPoint(body)).toBe(true);
     });
   });
 });

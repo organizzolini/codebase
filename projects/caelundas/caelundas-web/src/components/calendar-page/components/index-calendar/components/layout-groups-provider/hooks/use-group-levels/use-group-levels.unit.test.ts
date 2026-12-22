@@ -28,6 +28,10 @@ import type {
 import type * as GroupPagesApi from "../../group-pages-api.utilities";
 import type { GroupLevelsQuery } from "./hooks/use-group-level-store/calendar-group-tree.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const { findGroupPages, readGroupBatch } = vi.hoisted(() => ({
   findGroupPages: vi.fn<typeof GroupPagesApi.findGroupPages>(),
   readGroupBatch: vi.fn<typeof GroupPagesApi.readGroupBatch>(),

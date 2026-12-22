@@ -1,7 +1,6 @@
 import _ from "lodash";
 
-import { typedObjectKeys } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
-import { symbolByQuadrupleAspect } from "../../../../symbol-aspects.constants";
+import { quadrupleAspects } from "../../../../symbol-aspects.constants";
 
 import type { QuadrupleAspect } from "../../../../aspects.types";
 import type { CompoundShape } from "../compound-shapes/compound-shapes.types";
@@ -11,9 +10,9 @@ import type { CompoundShape } from "../compound-shapes/compound-shapes.types";
 // 🔑 Public Constants
 
 /** Each quadruple pattern's name, as its events tag it. */
-export const QUADRUPLE_ASPECT_NAMES: readonly string[] = typedObjectKeys(
-  symbolByQuadrupleAspect,
-).map((aspect) => _.startCase(aspect));
+export const QUADRUPLE_ASPECT_NAMES: readonly string[] = quadrupleAspects.map(
+  (aspect) => _.startCase(aspect),
+);
 
 /** The quadruple patterns found by shape, each body in aspect to every other. */
 export const QUADRUPLE_SHAPES: readonly CompoundShape<QuadrupleAspect>[] = [

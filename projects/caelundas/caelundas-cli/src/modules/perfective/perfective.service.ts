@@ -148,25 +148,52 @@ export class PerfectiveService {
       ...(families.has("eclipses")
         ? this.eclipsesService.detect({
             minute,
-            moonAzimuthElevationEphemeris: azimuthElevationEphemerisByBody.moon,
-            moonCoordinateEphemeris: coordinateEphemerisByBody.moon,
-            moonDistanceEphemeris: distanceEphemerisByBody.moon,
-            sunAzimuthElevationEphemeris: azimuthElevationEphemerisByBody.sun,
-            sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            sunDistanceEphemeris: distanceEphemerisByBody.sun,
+            moonAzimuthElevationEphemeris: EphemerisService.getBodyEphemeris(
+              azimuthElevationEphemerisByBody,
+              "moon",
+            ),
+            moonCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+              coordinateEphemerisByBody,
+              "moon",
+            ),
+            moonDistanceEphemeris: EphemerisService.getBodyEphemeris(
+              distanceEphemerisByBody,
+              "moon",
+            ),
+            sunAzimuthElevationEphemeris: EphemerisService.getBodyEphemeris(
+              azimuthElevationEphemerisByBody,
+              "sun",
+            ),
+            sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+              coordinateEphemerisByBody,
+              "sun",
+            ),
+            sunDistanceEphemeris: EphemerisService.getBodyEphemeris(
+              distanceEphemerisByBody,
+              "sun",
+            ),
           })
         : []),
       ...(families.has("dailyCycles")
         ? this.dailyCyclesService.detect({
             minute,
-            moonAzimuthElevationEphemeris: azimuthElevationEphemerisByBody.moon,
-            sunAzimuthElevationEphemeris: azimuthElevationEphemerisByBody.sun,
+            moonAzimuthElevationEphemeris: EphemerisService.getBodyEphemeris(
+              azimuthElevationEphemerisByBody,
+              "moon",
+            ),
+            sunAzimuthElevationEphemeris: EphemerisService.getBodyEphemeris(
+              azimuthElevationEphemerisByBody,
+              "sun",
+            ),
           })
         : []),
       ...(families.has("twilights")
         ? this.twilightsService.detect({
             minute,
-            sunAzimuthElevationEphemeris: azimuthElevationEphemerisByBody.sun,
+            sunAzimuthElevationEphemeris: EphemerisService.getBodyEphemeris(
+              azimuthElevationEphemerisByBody,
+              "sun",
+            ),
           })
         : []),
     ];

@@ -470,6 +470,26 @@ describe(AspectsService, () => {
 
       expect(afterForming).toHaveLength(1);
     });
+
+    it.each([
+      ["Mars", "Mars North Node", ["mars", "mars north node"]],
+      ["Sun", "Earth Perihelion", ["sun", "earth perihelion"]],
+      ["Galactic Center", "Sun", ["galactic center", "sun"]],
+    ])("parses the multi-word point tag %s with %s", (body1, body2, bodies) => {
+      const result = service.computeAspectBodies(
+        [],
+        [
+          createAspectEvent({
+            aspectType: "Conjunct",
+            body1,
+            body2,
+            phase: "Forming",
+          }),
+        ],
+      );
+
+      expect(result).toStrictEqual([{ aspect: "conjunct", bodies }]);
+    });
   });
 
   it("resolves with its dependencies", async () => {
@@ -508,8 +528,16 @@ describe(AspectsService, () => {
             kite(["Moon", "Jupiter", "Mars", "Venus"]),
           ]),
       };
+      // A compound only changes with a leg, so one forms this minute.
+      const forming: DetectedCalendarEvent = {
+        description: "Moon forming conjunct Sun",
+        end: minute,
+        start: minute,
+        summary: "Moon conjunct Sun",
+        tags: ["Simple Aspect", "Moon", "Sun", "Conjunct", "Forming"],
+      };
       const delegatedService = new AspectsService(
-        [],
+        [{ detect: () => [forming], detectActive: () => [] }],
         new CompositeAspectsService([repeatingDetector, repeatingDetector], []),
         [],
         createMock<AspectEdgesService>(),
@@ -518,12 +546,13 @@ describe(AspectsService, () => {
       );
 
       const { events } = delegatedService.detect({
-        coordinateEphemerisByBody: {} as Record<Body, CoordinateEphemeris>,
+        coordinateEphemerisByBody: {},
         minute,
         previousAspectBodies: [],
       });
 
       expect(events).toStrictEqual([
+        forming,
         kite(["Moon", "Mars", "Jupiter", "Venus"]),
       ]);
     });
@@ -1031,7 +1060,7 @@ describe(AspectsService, () => {
       );
 
       const seeded = seedingService.seed({
-        coordinateEphemerisByBody: {} as Record<Body, CoordinateEphemeris>,
+        coordinateEphemerisByBody: {},
         minute,
       });
 

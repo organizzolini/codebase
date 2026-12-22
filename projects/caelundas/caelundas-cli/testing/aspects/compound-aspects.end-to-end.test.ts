@@ -40,6 +40,33 @@ function compoundBoundaries(
 /** Lower-cased body names, to find a simple aspect's two bodies. */
 const bodyNames = new Set(bodies.map((body) => body.toLowerCase()));
 
+/** The bodies an event names in its tags. */
+function eventBodies(event: DetectedCalendarEvent): string[] {
+  return lowerTags(event).filter((tag) => bodyNames.has(tag));
+}
+
+/**
+ * Whether a stellium ends because a larger one holding all its bodies forms:
+ * only maximal cliques are reported, so a body joining ends the smaller one.
+ */
+function isSuperseded(
+  ending: DetectedCalendarEvent,
+  compounds: DetectedCalendarEvent[],
+): boolean {
+  const bodiesBefore = eventBodies(ending);
+  return (
+    ending.tags.includes("Stellium") &&
+    compounds.some(
+      (candidate) =>
+        candidate.tags.includes("Stellium") &&
+        candidate.tags.includes("Forming") &&
+        candidate.start.isSame(ending.start) &&
+        eventBodies(candidate).length > bodiesBefore.length &&
+        bodiesBefore.every((body) => eventBodies(candidate).includes(body)),
+    )
+  );
+}
+
 /** Lower-cased tag labels, since simple and compound events case body names differently. */
 function lowerTags(event: DetectedCalendarEvent): string[] {
   return event.tags.map((tag) => tag.toLowerCase());
@@ -76,7 +103,7 @@ describe(
       ).toStrictEqual([true, false, false]);
     });
 
-    it("dissolves each compound on the minute one of its legs dissolves", async () => {
+    it("dissolves each compound when a leg dissolves or a larger stellium takes it in", async () => {
       expect.hasAssertions();
 
       const { events } = await runPipelineWindow(octoberWindow, aspectsOnly);
@@ -85,13 +112,15 @@ describe(
           event.tags.includes("Simple Aspect") &&
           event.tags.includes("Dissolving"),
       );
-      const compoundEndings = compoundBoundaries(events).filter((event) =>
+      const compounds = compoundBoundaries(events);
+      const compoundEndings = compounds.filter((event) =>
         event.tags.includes("Dissolving"),
       );
       const unmatched = compoundEndings.filter((compound) => {
         const compoundTags = lowerTags(compound);
+        if (isSuperseded(compound, compounds)) return false;
         return !legEndings.some((leg) => {
-          const legBodies = lowerTags(leg).filter((tag) => bodyNames.has(tag));
+          const legBodies = eventBodies(leg);
           return (
             leg.start.isSame(compound.start) &&
             legBodies.length === 2 &&

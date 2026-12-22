@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useWidthReload } from "./use-width-reload";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const invalidate = vi.hoisted(() => vi.fn<() => Promise<void>>());
 
 vi.mock(import("@tanstack/react-router"), async (importOriginal) => {

@@ -7,7 +7,7 @@ import {
   nod_aps_ut as nodApsUt,
   set_topo,
 } from "sweph";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -43,10 +43,9 @@ vi.mock("../../ephemeris.constants", async (importOriginal) => {
       : {};
   return {
     ...actual,
-    swissEphemerisConstantByNode: {
+    swissEphemerisConstantByCalculatedPoint: {
       "lunar apogee": 22,
-      "lunar perigee": null,
-      "north lunar node": null,
+      "mean lunar node": 33,
       "south lunar node": 11,
     },
   };
@@ -58,9 +57,12 @@ import {
 } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
+import { JULIAN_DAY_J2000 } from "../math/math.constants";
 import { MathService } from "../math/math.service";
 
 import { EphemerisCoordinateService } from "./ephemeris-coordinate.service";
+
+import type { CalculatedPoint } from "../../ephemeris.types";
 
 describe(EphemerisCoordinateService, () => {
   const constantsService = {
@@ -97,7 +99,10 @@ describe(EphemerisCoordinateService, () => {
   };
   const mathService = createMock<MathService>();
   vi.mocked(mathService.normalizeDegrees).mockImplementation(
-    (degree: number) => degree,
+    (degree: number) => ((degree % 360) + 360) % 360,
+  );
+  vi.mocked(mathService.getPrecessedEclipticPosition).mockImplementation(
+    (precession) => new MathService().getPrecessedEclipticPosition(precession),
   );
 
   let service: EphemerisCoordinateService;
@@ -130,7 +135,7 @@ describe(EphemerisCoordinateService, () => {
 
   it("throws when a node has no Swiss Ephemeris constant", () => {
     expect(() =>
-      service.computeNodeBodyMinutes({
+      service.computeCalculatedPointBodyMinutes({
         body: "north lunar node",
         end: moment.utc("2024-03-21T00:00:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),
@@ -148,7 +153,7 @@ describe(EphemerisCoordinateService, () => {
     } as never);
 
     expect(() =>
-      service.computeNodeBodyMinutes({
+      service.computeCalculatedPointBodyMinutes({
         body: "south lunar node",
         end: moment.utc("2024-03-21T00:00:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),
@@ -164,7 +169,7 @@ describe(EphemerisCoordinateService, () => {
     } as never);
 
     expect(() =>
-      service.computeNodeBodyMinutes({
+      service.computeCalculatedPointBodyMinutes({
         body: "south lunar node",
         end: moment.utc("2024-03-21T00:00:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),
@@ -172,11 +177,11 @@ describe(EphemerisCoordinateService, () => {
     ).toThrow("calc failed for south lunar node: calc failed");
   });
 
-  describe("computeNodeBodyMinutes", () => {
+  describe("computeCalculatedPointBodyMinutes", () => {
     const instant = moment.utc("2024-03-21T00:00:00.000Z");
 
     it("reads the lunar perigee from the osculating perihelion", () => {
-      const result = service.computeNodeBodyMinutes({
+      const result = service.computeCalculatedPointBodyMinutes({
         body: "lunar perigee",
         end: instant,
         start: instant,
@@ -196,7 +201,7 @@ describe(EphemerisCoordinateService, () => {
       });
 
       expect(() =>
-        service.computeNodeBodyMinutes({
+        service.computeCalculatedPointBodyMinutes({
           body: "lunar perigee",
           end: instant,
           start: instant,
@@ -205,7 +210,7 @@ describe(EphemerisCoordinateService, () => {
     });
 
     it("offsets the south lunar node by 180 degrees", () => {
-      const result = service.computeNodeBodyMinutes({
+      const result = service.computeCalculatedPointBodyMinutes({
         body: "south lunar node",
         end: instant,
         start: instant,
@@ -215,7 +220,7 @@ describe(EphemerisCoordinateService, () => {
     });
 
     it("leaves other nodes at their computed longitude", () => {
-      const result = service.computeNodeBodyMinutes({
+      const result = service.computeCalculatedPointBodyMinutes({
         body: "lunar apogee",
         end: instant,
         start: instant,
@@ -263,6 +268,208 @@ describe(EphemerisCoordinateService, () => {
           observerLongitude: -75.171_69,
         }),
       ).toThrow("calc failed for moon: calc failed");
+    });
+  });
+  describe("orbital points", () => {
+    const elements = {
+      aphelion: [280, 2, 3, 0, 0, 0],
+      ascending: [10, 0.1, 1, 0, 0, 0],
+      descending: [190, -0.1, 1, 0, 0, 0],
+      perihelion: [100, 1, 2, 0, 0, 0],
+    };
+    let orbitalService: EphemerisCoordinateService;
+    let julianDayUniversalTime = 2_470_000.5;
+
+    const coordinateOf = (
+      body: CalculatedPoint,
+    ): { latitude: number; longitude: number } => {
+      const instant = moment.utc("2030-01-01T00:00:00.000Z");
+      julianDayUniversalTime += 1;
+      vi.mocked(timeService.dateToJulianDays).mockReturnValueOnce({
+        julianDayEphemerisTime: julianDayUniversalTime,
+        julianDayUniversalTime,
+      });
+      vi.mocked(nodApsUt).mockReturnValueOnce({
+        data: elements as never,
+        error: "",
+        flag: 0,
+      });
+      const result = orbitalService.computeCalculatedPointBodyMinutes({
+        body,
+        end: instant,
+        start: instant,
+      });
+      return (
+        result[instant.toISOString()] ?? {
+          latitude: Number.NaN,
+          longitude: Number.NaN,
+        }
+      );
+    };
+
+    beforeEach(async () => {
+      const { instance } = await buildTestingModule(
+        EphemerisCoordinateService,
+        testingModuleOptions,
+      );
+
+      orbitalService = instance;
+    });
+
+    it("reads a planet's north and south nodes from its ascending and descending nodes", () => {
+      expect(coordinateOf("mars north node")).toStrictEqual({
+        latitude: 0.1,
+        longitude: 10,
+      });
+      expect(nodApsUt).toHaveBeenLastCalledWith(
+        julianDayUniversalTime,
+        constants.SE_MARS,
+        SWISS_EPHEMERIS_FLAGS,
+        constants.SE_NODBIT_OSCU_BAR,
+      );
+      expect(coordinateOf("mars south node").longitude).toBe(190);
+    });
+
+    it("reads a planet's perihelion and aphelion from its barycentric orbit", () => {
+      expect(coordinateOf("saturn perihelion")).toStrictEqual({
+        latitude: 1,
+        longitude: 100,
+      });
+      expect(nodApsUt).toHaveBeenLastCalledWith(
+        julianDayUniversalTime,
+        constants.SE_SATURN,
+        SWISS_EPHEMERIS_FLAGS,
+        constants.SE_NODBIT_OSCU_BAR,
+      );
+      expect(coordinateOf("saturn aphelion").longitude).toBe(280);
+    });
+
+    it("reads a planet's empty focus from the focal point of its orbit", () => {
+      expect(coordinateOf("pluto empty focus").longitude).toBe(280);
+      expect(nodApsUt).toHaveBeenLastCalledWith(
+        julianDayUniversalTime,
+        constants.SE_PLUTO,
+        SWISS_EPHEMERIS_FLAGS,
+        constants.SE_NODBIT_OSCU_BAR | constants.SE_NODBIT_FOPOINT,
+      );
+    });
+
+    it("reads the Earth's apsides from the Sun's osculating orbit", () => {
+      expect(coordinateOf("earth perihelion").longitude).toBe(100);
+      expect(nodApsUt).toHaveBeenLastCalledWith(
+        julianDayUniversalTime,
+        constants.SE_SUN,
+        SWISS_EPHEMERIS_FLAGS,
+        constants.SE_NODBIT_OSCU,
+      );
+      expect(coordinateOf("earth aphelion").longitude).toBe(280);
+    });
+
+    it("throws when an orbital point calculation fails", () => {
+      vi.mocked(nodApsUt).mockReturnValueOnce({
+        data: elements as never,
+        error: "nod failed",
+        flag: -1,
+      });
+      const instant = moment.utc("2030-01-01T00:00:00.000Z");
+
+      expect(() =>
+        orbitalService.computeCalculatedPointBodyMinutes({
+          body: "venus north node",
+          end: instant,
+          start: instant,
+        }),
+      ).toThrow("nod_aps_ut failed for venus north node: nod failed");
+    });
+
+    it("computes the mean lunar node with calc, as an analytical result", () => {
+      vi.mocked(calc).mockReturnValueOnce({
+        data: [77, 0, 0, 0, 0, 0],
+        error: "",
+        flag: constants.SEFLG_MOSEPH | constants.SEFLG_SPEED,
+      } as never);
+      const instant = moment.utc("2030-01-01T00:00:00.000Z");
+      const result = orbitalService.computeCalculatedPointBodyMinutes({
+        body: "mean lunar node",
+        end: instant,
+        start: instant,
+      });
+
+      expect(result[instant.toISOString()]?.longitude).toBe(77);
+    });
+  });
+
+  describe("deep-sky points", () => {
+    const julianDayOfYear = (year: number): number =>
+      JULIAN_DAY_J2000 + (year - 2000) * 365.25;
+    let deepSkyService: EphemerisCoordinateService;
+
+    const coordinateAt = (
+      body: CalculatedPoint,
+      julianDayEphemerisTime: number,
+    ): { latitude: number; longitude: number } => {
+      const instant = moment.utc("2030-01-01T00:00:00.000Z");
+      vi.mocked(timeService.dateToJulianDays).mockReturnValueOnce({
+        julianDayEphemerisTime,
+        julianDayUniversalTime: julianDayEphemerisTime,
+      });
+      const result = deepSkyService.computeCalculatedPointBodyMinutes({
+        body,
+        end: instant,
+        start: instant,
+      });
+      return (
+        result[instant.toISOString()] ?? {
+          latitude: Number.NaN,
+          longitude: Number.NaN,
+        }
+      );
+    };
+
+    beforeEach(async () => {
+      const { instance } = await buildTestingModule(
+        EphemerisCoordinateService,
+        testingModuleOptions,
+      );
+
+      deepSkyService = instance;
+    });
+
+    it.each([
+      ["galactic center", 266.852, -5.608],
+      ["great attractor", 253.951, -38.915],
+      ["supergalactic center", 182.059, 14.417],
+      ["solar apex", 280.146, 53.193],
+      ["shapley attractor", 211.098, -19.505],
+      ["cmb dipole apex", 171.833, -11.379],
+      ["galactic north pole", 180.022, 29.811],
+      ["dipole repeller", 336.491, -2.013],
+      ["andromeda galaxy", 27.848, 33.349],
+      ["pleiades", 59.976, 4.066],
+      ["orion nebula", 82.984, -28.68],
+      ["crab nebula", 84.098, -1.294],
+    ] as const)(
+      "places %s at its J2000 ecliptic position",
+      (body, longitude, latitude) => {
+        const result = coordinateAt(body, JULIAN_DAY_J2000);
+
+        expect(result.longitude).toBeCloseTo(longitude, 1);
+        expect(result.latitude).toBeCloseTo(latitude, 1);
+      },
+    );
+
+    it("advances the Galactic Center by general precession, about 50.3 arcseconds a year", () => {
+      const advance =
+        coordinateAt("galactic center", julianDayOfYear(2027)).longitude -
+        coordinateAt("galactic center", julianDayOfYear(2026)).longitude;
+
+      expect(advance * 3600).toBeCloseTo(50.3, 0);
+    });
+
+    it("puts the Galactic Center in late Sagittarius of 2026", () => {
+      expect(
+        coordinateAt("galactic center", julianDayOfYear(2026)).longitude,
+      ).toBeCloseTo(267.22, 1);
     });
   });
 });

@@ -10,6 +10,7 @@ import type {
   AzimuthElevationEphemeris,
   AzimuthElevationEphemerisBody,
   Body,
+  CalculatedPoint,
   CoordinateEphemeris,
   DistanceEphemeris,
   DistanceEphemerisBody,
@@ -18,8 +19,7 @@ import type {
   EphemerisFeatureSets,
   IlluminationEphemeris,
   IlluminationEphemerisBody,
-  Node,
-  NonNodeBodyMinuteProcessingArguments,
+  NonCalculatedPointBodyMinuteProcessingArguments,
 } from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
 
@@ -46,11 +46,11 @@ export class EphemerisAggregationService {
   // 🔏 Private Methods
 
   /**
-   * Computes minute-by-minute ephemeris for a single non-node body.
+   * Computes minute-by-minute ephemeris for a single non-CalculatedPoint body.
    * Performs single-pass aggregation of coordinate, azimuth, and illumination data.
    */
-  private computeNonNodeBodyMinutes(args: {
-    body: Exclude<Body, Node>;
+  private computeNonCalculatedPointBodyMinutes(args: {
+    body: Exclude<Body, CalculatedPoint>;
     end: Moment;
     needsAzimuth: boolean;
     needsDistance: boolean;
@@ -78,7 +78,7 @@ export class EphemerisAggregationService {
       illuminationEphemeris: {},
     };
     for (const date of this.ephemerisTimeService.generateMinutes(start, end)) {
-      this.processNonNodeBodyMinute({
+      this.processNonCalculatedPointBodyMinute({
         accumulators,
         body,
         date,
@@ -94,11 +94,11 @@ export class EphemerisAggregationService {
   }
 
   /**
-   * Processes a single minute of non-node body data.
+   * Processes a single minute of non-CalculatedPoint body data.
    * Computes coordinates, distance, azimuth/elevation, and illumination as requested.
    */
-  private processNonNodeBodyMinute(
-    args: NonNodeBodyMinuteProcessingArguments,
+  private processNonCalculatedPointBodyMinute(
+    args: NonCalculatedPointBodyMinuteProcessingArguments,
   ): void {
     const {
       accumulators,
@@ -149,7 +149,7 @@ export class EphemerisAggregationService {
 
   /**
    * Accumulates one body's ephemeris across the date range into the shared
-   * entries, dispatching on node or non-node.
+   * entries, dispatching on CalculatedPoint or not.
    */
   public accumulateBodyEphemeris(args: {
     allEntries: EphemerisEntries;
@@ -169,10 +169,10 @@ export class EphemerisAggregationService {
       observerLongitude,
       start,
     } = args;
-    if (this.ephemerisConstantsService.isNode(body)) {
+    if (this.ephemerisConstantsService.isCalculatedPoint(body)) {
       allEntries.coordinateEntries.push([
         body,
-        this.ephemerisCoordinateService.computeNodeBodyMinutes({
+        this.ephemerisCoordinateService.computeCalculatedPointBodyMinutes({
           body,
           end,
           start,
@@ -185,7 +185,7 @@ export class EphemerisAggregationService {
     const needsDistance = featureSets.distanceSet.has(body);
     const swissEphemerisConstant =
       this.ephemerisConstantsService.getSwissEphemerisConstantForBody(body);
-    const result = this.computeNonNodeBodyMinutes({
+    const result = this.computeNonCalculatedPointBodyMinutes({
       body,
       end,
       needsAzimuth,
@@ -239,10 +239,12 @@ export class EphemerisAggregationService {
    * Converts collected entries (per-type tuple arrays) to per-body maps.
    */
   public entriesToEphemerides(allEntries: EphemerisEntries): {
-    azimuthElevationEphemerisByBody: Record<Body, AzimuthElevationEphemeris>;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
-    distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
-    illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
+    azimuthElevationEphemerisByBody: Partial<
+      Record<Body, AzimuthElevationEphemeris>
+    >;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+    distanceEphemerisByBody: Partial<Record<Body, DistanceEphemeris>>;
+    illuminationEphemerisByBody: Partial<Record<Body, IlluminationEphemeris>>;
   } {
     return {
       azimuthElevationEphemerisByBody: this.entriesToRecord(
@@ -258,12 +260,14 @@ export class EphemerisAggregationService {
     };
   }
 
-  /**
-   * A typed `Object.fromEntries` that keeps the key union; the cast lives here
-   * so callers need none.
-   */
-  public entriesToRecord<K extends string, V>(entries: [K, V][]): Record<K, V> {
-    // type-coverage:ignore-next-line
-    return Object.fromEntries(entries) as Record<K, V>;
+  /** Keys the entries by name; a name with no entry stays absent. */
+  public entriesToRecord<K extends string, V>(
+    entries: [K, V][],
+  ): Partial<Record<K, V>> {
+    const record: Partial<Record<K, V>> = {};
+    for (const [key, value] of entries) {
+      record[key] = value;
+    }
+    return record;
   }
 }

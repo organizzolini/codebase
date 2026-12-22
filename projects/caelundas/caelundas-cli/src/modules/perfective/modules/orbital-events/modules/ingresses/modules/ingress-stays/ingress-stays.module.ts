@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
 import { SignTransitsModule } from "../sign-transits/sign-transits.module";
 
 import { IngressStaysService } from "./ingress-stays.service";
@@ -10,7 +11,7 @@ import { IngressStaysService } from "./ingress-stays.service";
 @Module({
   controllers: [],
   exports: [IngressStaysService],
-  imports: [SignTransitsModule],
+  imports: [EphemerisConstantsModule, SignTransitsModule],
   providers: [IngressStaysService],
 })
 export class IngressStaysModule {}

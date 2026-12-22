@@ -10,7 +10,7 @@ where the API and web app read them.
 ## Quick Start
 
 ```bash
-# 1. Download the Swiss Ephemeris data files (one-time, about 2 MB)
+# 1. Download the Swiss Ephemeris data files (one-time, 16 files, about 10 MB)
 nx run caelundas-cli:download-ephemeris
 
 # 2. Configure your observer location, date range and database
@@ -62,7 +62,10 @@ API keys, no rate limits. The data files are not committed; download them once
 with `nx run caelundas-cli:download-ephemeris` into `data/ephemeris/`. Without
 them the library quietly falls back to a less precise built-in ephemeris, so a
 run stops before it starts if any file is missing, and any calculation the
-files did not answer is refused, with an error that names that command.
+files did not answer is refused, with an error that names that command. Three
+files come from the Swiss Ephemeris repository; the thirteen long-range files
+for the minor planets come from the host in
+`ASTEROID_EPHEMERIS_BASE_URL`.
 
 ## Events
 
@@ -76,19 +79,19 @@ perfects, a planet stations, or a body crosses a sign boundary.
 moments into the periods a reader actually wants on a calendar: the days an
 aspect is in orb, the weeks a planet is retrograde.
 
-| Family              | Events                                                                                                                                                                                                                                                                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aspects             | Major (conjunct, opposite, sextile, square, trine), minor, and harmonic aspects between the Sun, Moon, planets, Chiron, Lilith, four asteroids, the north lunar node, and the lunar apogee; exact moments, and the span from forming to dissolving, through both edges of the window                                       |
-| Compound aspects    | Triple (grand trine, hammer, T-square, yod), quadruple (boomerang, butterfly, cradle, grand cross, hourglass, kite, mystic rectangle), pentagram, hexagram, and stelliums of three or more bodies, each beginning when the last of its aspects forms and ending when the first dissolves, through both edges of the window |
-| Monthly lunar cycle | The eight Moon phases, each as the span until the next                                                                                                                                                                                                                                                                     |
-| Planetary phases    | Mercury, Venus, and Mars: rise and set, their conjunctions with the Sun, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                         |
-| Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                               |
-| Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                   |
-| Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                          |
-| Annual solar cycle  | The four seasons, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                       |
-| Lunar apsides       | The Moon's advancing and retreating between apogee and perigee, where its radial speed changes sign                                                                                                                                                                                                                        |
-| Daily cycles        | Sunrise, sunset, solar zenith and nadir, lunar zenith and nadir, and the span the Moon is up                                                                                                                                                                                                                               |
-| Twilights           | The Daylight, twilight, and Night spans, between civil, nautical, and astronomical dawn and dusk                                                                                                                                                                                                                           |
+| Family              | Events                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aspects             | Major (conjunct, opposite, sextile, square, trine), minor, and harmonic aspects among 89 bodies: 29 physical (the Sun, Moon, planets, and 19 minor planets) and 60 points (Lilith, the lunar nodes and apsides, the Earth's apsides, each planet's orbital points, and 12 deep-sky points), in 1,063 tracked pairs; exact moments, and the span from forming to dissolving, through both edges of the window            |
+| Compound aspects    | Triple (grand trine, hammer, T-square, yod), quadruple (boomerang, butterfly, cradle, grand cross, hourglass, kite, mystic rectangle), pentagram, hexagram, and stelliums of three or more of the 32 compound bodies (the physical bodies, Lilith, the north lunar node, and the lunar apogee), each beginning when the last of its aspects forms and ending when the first dissolves, through both edges of the window |
+| Monthly lunar cycle | The eight Moon phases, each as the span until the next                                                                                                                                                                                                                                                                                                                                                                  |
+| Planetary phases    | Mercury, Venus, and Mars: rise and set, their conjunctions with the Sun, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                                                                                                                      |
+| Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                                                                                                                            |
+| Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                                                                                                                |
+| Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                                                                                                                       |
+| Annual solar cycle  | The four seasons, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                                                                                                                    |
+| Lunar apsides       | The Moon's advancing and retreating between apogee and perigee, where its radial speed changes sign                                                                                                                                                                                                                                                                                                                     |
+| Daily cycles        | Sunrise, sunset, solar zenith and nadir, lunar zenith and nadir, and the span the Moon is up                                                                                                                                                                                                                                                                                                                            |
+| Twilights           | The Daylight, twilight, and Night spans, between civil, nautical, and astronomical dawn and dusk                                                                                                                                                                                                                                                                                                                        |
 
 ### Which events have a span
 
@@ -165,7 +168,8 @@ that held the change down to the minute. It then runs the same detector the
 sweep uses on the minutes around that change, so both name the same minute:
 
 - **Aspects**: a quarter-day probe, or a day when both bodies are slow
-  (Chiron, Jupiter through Pluto, the north lunar node). It finds the last
+  (Chiron, Jupiter through Pluto, the outer minor planets, the lunar nodes,
+  the outer planets' orbital points, the Earth's apsides, the deep-sky points). It finds the last
   minute the pair is in orb, then asks the aspect detectors for the forming or
   dissolving event they would have given there. An aspect in orb through the
   whole window, such as a slow sextile, gets both: a span from its true

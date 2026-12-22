@@ -23,6 +23,10 @@ import type { UseGroupLevelsResult } from "../../../../../calendar-page/componen
 import type { LayoutGroupsValue } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { ReactNode } from "react";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const { useGroupLevels } = vi.hoisted(() => ({
   useGroupLevels: vi.fn<typeof UseGroupLevels>(),
 }));
