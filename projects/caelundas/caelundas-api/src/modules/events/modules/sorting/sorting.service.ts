@@ -3,6 +3,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import {
   NATURAL_COLLATOR,
+  PATH_SEPARATOR,
   TAG_ROOT_PREFIX,
 } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
@@ -258,12 +259,15 @@ export class SortingService {
     let rank = 0;
 
     for (const facet of facets) {
-      prefixes.set(facet.id, `${facet.name} / `);
-      prefixes.set(`tag:${facet.id}`, `${facet.name} / `);
+      prefixes.set(facet.id, `${facet.slug}${PATH_SEPARATOR}`);
+      prefixes.set(`tag:${facet.id}`, `${facet.slug}${PATH_SEPARATOR}`);
 
       for (const value of facet.values) {
         ranks.set(value.id, rank);
-        prefixes.set(value.id, `${facet.name} / ${value.path} / `);
+        prefixes.set(
+          value.id,
+          `${facet.slug}${PATH_SEPARATOR}${value.path}${PATH_SEPARATOR}`,
+        );
         rank += 1;
       }
     }

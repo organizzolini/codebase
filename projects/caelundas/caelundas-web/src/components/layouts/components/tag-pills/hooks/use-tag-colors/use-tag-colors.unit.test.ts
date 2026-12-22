@@ -9,6 +9,7 @@ const tag = (path: string): EventTagFieldsFragment => ({
   depth: 0,
   id: path,
   name: path,
+  names: [path],
   path,
 });
 
@@ -26,14 +27,14 @@ describe(useTagColors, () => {
   });
 
   it("gives every tag beneath a root that root's color", () => {
-    expect(colorOf("Aspect / Simple / Major")).toBe(colorOf("Aspect"));
+    expect(colorOf("aspect_simple_major")).toBe(colorOf("aspect"));
   });
 
   it("gives different roots different colors", () => {
-    expect(colorOf("Body / Mars")).not.toBe(colorOf("Sign / Leo"));
+    expect(colorOf("body_mars")).not.toBe(colorOf("sign_leo"));
   });
 
   it("gives a root it does not know a color of its own", () => {
-    expect(colorOf("Mystery / Thing")).toMatch(/^#[0-9a-f]{6}$/);
+    expect(colorOf("mystery_thing")).toMatch(/^#[0-9a-f]{6}$/);
   });
 });

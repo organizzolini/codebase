@@ -233,6 +233,7 @@ export class EventsService {
         depth: path.depth,
         id: path.tagKey,
         name: path.name,
+        names: [...path.names],
         path: path.path,
         slug: index.nodes.get(path.tagId)?.slug ?? "",
       }));

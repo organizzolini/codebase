@@ -48,9 +48,6 @@ export const END_COLUMN_ID = "end";
 /** The column of an event's duration in minutes. */
 export const DURATION_COLUMN_ID = "duration";
 
-/** Joins the names along a tag's path. */
-export const TAG_PATH_SEPARATOR = " / ";
-
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
 
