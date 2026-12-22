@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SKYFIELD_SOURCE_URLS } from "./modules/skyfield-sources/skyfield-sources.constants";
 import { SkyfieldCommand } from "./skyfield.command";
-import { SkyfieldSourceError } from "./skyfield.constants";
 import { SkyfieldService } from "./skyfield.service";
 
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -66,19 +66,20 @@ describe(SkyfieldCommand, () => {
     });
   });
 
-  it("refuses to run without a file", async () => {
-    await expect(command.run([], { stars: "hyg.csv" })).rejects.toThrow(
-      SkyfieldSourceError,
-    );
+  it("downloads each file it is not given", async () => {
+    await command.run([], { stars: "hyg.csv" });
+
+    expect(skyfieldService.ingest).toHaveBeenLastCalledWith({
+      ...SKYFIELD_SOURCE_URLS,
+      stars: "hyg.csv",
+    });
   });
 
-  it("refuses to run without --borders", async () => {
-    await expect(
-      command.run([], {
-        constellations: "c.json",
-        lines: "l.json",
-        stars: "hyg.csv",
-      }),
-    ).rejects.toThrow(SkyfieldSourceError);
+  it("downloads all four files when given no option", async () => {
+    await command.run([]);
+
+    expect(skyfieldService.ingest).toHaveBeenLastCalledWith(
+      SKYFIELD_SOURCE_URLS,
+    );
   });
 });

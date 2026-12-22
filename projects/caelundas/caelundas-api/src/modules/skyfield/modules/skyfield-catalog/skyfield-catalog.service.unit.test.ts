@@ -89,6 +89,9 @@ const URSA_MAJOR: GraphQLData<Constellation> = {
   name: "Ursa Major",
 };
 
+/** One instant for the cache tests, since a cached sky is keyed by its minute. */
+const NOON = new Date("2026-03-20T12:00:00Z");
+
 const DRACO: GraphQLData<Constellation> = {
   designation: "Dra",
   edges: [],
@@ -318,7 +321,7 @@ describe(SkyfieldCatalogService, () => {
   it("keeps skies apart whose lines or borders differ", () => {
     expect.hasAssertions();
 
-    const base = { height: 600, width: 800 };
+    const base = { height: 600, time: NOON, width: 800 };
 
     expect(service.build({ ...base, lines: false })).not.toBe(
       service.build({ ...base, lines: true }),
@@ -363,26 +366,28 @@ describe(SkyfieldCatalogService, () => {
   it("forgets the least recently used sky once the cache is full", () => {
     expect.hasAssertions();
 
-    const oldest = service.build({ height: 64, width: 64 });
+    const oldest = service.build({ height: 64, time: NOON, width: 64 });
 
     for (let width = 128; width < 128 + SKYFIELD_CACHE_SIZE * 64; width += 64) {
-      service.build({ height: 64, width });
+      service.build({ height: 64, time: NOON, width });
     }
 
-    expect(service.build({ height: 64, width: 64 })).not.toBe(oldest);
+    expect(service.build({ height: 64, time: NOON, width: 64 })).not.toBe(
+      oldest,
+    );
   });
 
   it("keeps a sky that is used again", () => {
     expect.hasAssertions();
 
-    const kept = service.build({ height: 64, width: 8192 });
+    const kept = service.build({ height: 64, time: NOON, width: 8192 });
 
     for (let width = 64; width < (SKYFIELD_CACHE_SIZE + 10) * 64; width += 64) {
-      service.build({ height: 128, width });
-      service.build({ height: 64, width: 8192 });
+      service.build({ height: 128, time: NOON, width });
+      service.build({ height: 64, time: NOON, width: 8192 });
     }
 
-    expect(service.build({ height: 64, width: 8192 })).toBe(kept);
+    expect(service.build({ height: 64, time: NOON, width: 8192 })).toBe(kept);
   });
 
   it("hides stars when showStars is false and draws active aspects, wheel of the year, and subdivisions", () => {

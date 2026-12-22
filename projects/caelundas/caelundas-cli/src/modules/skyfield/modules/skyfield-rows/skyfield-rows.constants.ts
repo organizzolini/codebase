@@ -4,9 +4,6 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** Constellations saved per chunk, edges included. */
-export const CONSTELLATION_SAVE_CHUNK_SIZE = 40;
-
 /** Faintest magnitude stored, the naked-eye limit from a dark site. */
 export const MAXIMUM_MAGNITUDE = 6.5;
 
@@ -81,11 +78,3 @@ export const linesFileSchema = z.object({
     }),
   ),
 });
-
-/**
- * Thrown when the command is not given a file it reads, or the HYG CSV lacks
- * a column it reads.
- */
-export class SkyfieldSourceError extends Error {
-  override name = "SkyfieldSourceError";
-}

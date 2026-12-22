@@ -65,6 +65,21 @@ tests:
                 name: caelundas-postgres
                 key: password
 
+  - it: caelundas-cli values run another subcommand against another database
+    set:
+      args: [main.js, skyfield]
+      database: caelundas_production
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, skyfield]
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CAELUNDAS_POSTGRES_DATABASE
+            value: caelundas_production
+
   - it: runs non-root with a read-only root filesystem and only scratch space
     asserts:
       - template: templates/job.yaml
