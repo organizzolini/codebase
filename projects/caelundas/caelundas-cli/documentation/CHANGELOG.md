@@ -1,3 +1,13 @@
+## 0.0.61 (2026-12-22)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ use slug paths instead of slash-separated tag paths ([#3512](https://github.com/organizzolini/codebase/pull/3512), [#3494](https://github.com/organizzolini/codebase/issues/3494))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.2
+
 ## 0.0.60 (2026-12-22)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
