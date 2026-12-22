@@ -195,7 +195,9 @@ jobs:
       # request payload, so the command resolves the number and reads live metadata.
       - name: 🧑‍⚖️ Comply Pull Request
         id: pull-request
-        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        if: >-
+          !cancelled() &&
+          (github.event_name == 'pull_request' || github.event_name == 'merge_group')
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_REF: ${{ github.event.merge_group.head_ref }}
