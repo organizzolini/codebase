@@ -7,6 +7,7 @@ import { EphemerisConstantsService } from "../../../../../../../ephemeris/module
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { TripleAspectsComposerService } from "./modules/triple-aspects-composer/triple-aspects-composer.service";
 import { TripleAspectsDetectorService } from "./modules/triple-aspects-detector/triple-aspects-detector.service";
@@ -49,6 +50,7 @@ describe(TripleAspectsService, () => {
       EphemerisConstantsService,
       AspectGraphService,
       CompoundPhaseService,
+      CompoundShapesService,
       ProgressiveUtilitiesService,
       TripleAspectsComposerService,
       TripleAspectsDetectorService,
@@ -305,6 +307,61 @@ describe(TripleAspectsService, () => {
           edges,
         }),
       ).toBe(true);
+    });
+  });
+
+  describe("hammer", () => {
+    const formingMinute = moment.utc("2026-10-20T12:00:00.000Z");
+    const dissolvingMinute = moment.utc("2026-10-20T18:00:00.000Z");
+    /** Sun square Moon, both sesquiquadrate Mars, the focal body. */
+    const hammerEdges: AspectBodies[] = [
+      { aspect: "square", bodies: ["sun", "moon"] },
+      { aspect: "sesquiquadrate", bodies: ["moon", "mars"] },
+      { aspect: "sesquiquadrate", bodies: ["mars", "sun"] },
+    ];
+
+    it("emits a forming hammer with Mars focal when its last leg arrives", () => {
+      const events = service.detect({
+        currentAspectBodies: hammerEdges,
+        minute: formingMinute,
+        previousAspectBodies: hammerEdges.slice(1),
+      });
+
+      expect(events).toHaveLength(1);
+      expect(events[0]?.description).toBe(
+        "Mars, Moon, Sun hammer forming (Mars focal)",
+      );
+      expect(events[0]?.summary).toMatch(/^🔨/u);
+      expect(events[0]?.tags).toStrictEqual(
+        expect.arrayContaining([
+          "Triple Aspect",
+          "Hammer",
+          "Forming",
+          "Mars Focal",
+        ]),
+      );
+    });
+
+    it("pairs a hammer's forming and dissolving boundaries into one span", () => {
+      const [forming] = service.detect({
+        currentAspectBodies: hammerEdges,
+        minute: formingMinute,
+        previousAspectBodies: hammerEdges.slice(1),
+      });
+      const [dissolving] = service.detect({
+        currentAspectBodies: hammerEdges.slice(1),
+        minute: dissolvingMinute,
+        previousAspectBodies: hammerEdges,
+      });
+      const spans = service.detectProgressive(
+        [forming, dissolving].filter((event) => event !== undefined),
+      );
+
+      expect(spans).toHaveLength(1);
+      expect(spans[0]?.start).toStrictEqual(formingMinute);
+      expect(spans[0]?.end).toStrictEqual(dissolvingMinute);
+      expect(spans[0]?.tags).toContain("Hammer");
+      expect(spans[0]?.tags).toContain("Mars Focal");
     });
   });
 });

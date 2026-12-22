@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { parseDocument } from "yaml";
+import { isScalar, parseDocument, Scalar } from "yaml";
 
 import { ExecutionService } from "@codebase/processes";
 
@@ -253,6 +253,9 @@ export class PushImagesService {
       }
 
       document.setIn(["image", "tag"], version);
+      // `setIn` keeps the placeholder's quotes, which the YAML linters reject.
+      const tag = document.getIn(["image", "tag"], true);
+      if (isScalar(tag)) tag.type = Scalar.PLAIN;
       fs.writeFileSync(
         path.join(process.cwd(), file),
         document.toString({ flowCollectionPadding: false, lineWidth: 0 }),

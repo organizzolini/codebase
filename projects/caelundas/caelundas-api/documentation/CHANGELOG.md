@@ -1,3 +1,31 @@
+## 0.0.58 (2026-12-22)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.57 (2026-12-22)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.56 (2026-12-22)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.55 (2026-12-22)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.54 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add IAU constellation region boundaries to the skyfield ([#3425](https://github.com/organizzolini/codebase/pull/3425), [#3386](https://github.com/organizzolini/codebase/issues/3386))
+
+## 0.0.53 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ make is any of a flat union and drop has any of and has all of ([#3422](https://github.com/organizzolini/codebase/pull/3422), [#3419](https://github.com/organizzolini/codebase/issues/3419))
+
 ## 0.0.52 (2026-12-21)
 
 ### 🩹 Fixes

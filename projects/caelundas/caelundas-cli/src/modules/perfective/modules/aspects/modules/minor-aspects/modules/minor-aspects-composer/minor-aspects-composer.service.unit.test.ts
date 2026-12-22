@@ -261,7 +261,7 @@ describe(MinorAspectsComposerService, () => {
     expect(
       service.getLongitudesWindowForBody({
         body: "sun",
-        coordinateEphemerisByBody: { sun: {} } as never,
+        coordinateEphemerisByBody: { sun: {} },
         minute: moment.utc("2024-03-21T12:00:00.000Z"),
         nextMinute: moment.utc("2024-03-21T12:01:00.000Z"),
         previousMinute: moment.utc("2024-03-21T11:59:00.000Z"),

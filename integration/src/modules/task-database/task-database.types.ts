@@ -15,6 +15,13 @@ export type AdoptionPlan =
       line: string;
     };
 
+/** A cache entry a run read. */
+export interface CacheHit {
+  /** The exit code the task's result was cached with. */
+  code: number;
+  hash: string;
+}
+
 /** Where a merge's incoming database goes. */
 export type MergePlan =
   | {

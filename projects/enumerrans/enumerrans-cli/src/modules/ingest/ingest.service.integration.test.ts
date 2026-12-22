@@ -15,10 +15,7 @@ import {
   EnumerransDatabaseModule,
 } from "@codebase/enumerrans-db";
 import { LoggerModule } from "@codebase/observability";
-import {
-  ROARINGBITMAP_DOCKERFILE,
-  startDatabaseTestingModule,
-} from "@codebase/persistence/testing";
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
@@ -126,7 +123,6 @@ describe(IngestService, () => {
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: EnumerransDatabaseModule,
-      dockerfile: ROARINGBITMAP_DOCKERFILE,
       entities: [...ENUMERRANS_DATABASE_ENTITIES],
       extensions: ["roaringbitmap"],
       imports: [LoggerModule],

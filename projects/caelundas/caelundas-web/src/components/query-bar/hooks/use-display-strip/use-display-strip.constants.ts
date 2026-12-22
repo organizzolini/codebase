@@ -3,6 +3,8 @@ import { Shapes, Smile } from "lucide-react";
 import {
   ANGLE_SLIDERS,
   BACKGROUND_COLORS,
+  BOUNDARY_COLOR,
+  BOUNDARY_SLIDERS,
   ECLIPTIC_COLOR,
   ECLIPTIC_SLIDERS,
   LINE_COLOR,
@@ -11,7 +13,7 @@ import {
 } from "./hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
 
 import type { CalendarSymbols } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
-import type { DisplayBranch } from "./use-display-strip.types";
+import type { DisplayBranch, DisplayOption } from "./use-display-strip.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants
@@ -45,6 +47,30 @@ export const CONSTELLATION_CHOICES = [
   { label: "None", value: "none", words: [] },
 ] as const;
 
+/** The lines rows, then the boundaries rows, beneath Constellations. */
+export const CONSTELLATION_OPTIONS: readonly DisplayOption[] = [
+  { kind: "checkbox", label: "Show constellation lines", value: "sky:lines" },
+  { control: LINE_COLOR, kind: "color" },
+  ...LINE_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
+  {
+    kind: "checkbox",
+    label: "Show constellation boundaries",
+    value: "sky:boundaries",
+  },
+  { control: BOUNDARY_COLOR, kind: "color" },
+  ...BOUNDARY_SLIDERS.map((control) => ({
+    control,
+    kind: "slider" as const,
+  })),
+];
+
+/** The value of each of those rows. */
+export const CONSTELLATION_OPTION_VALUES: ReadonlySet<string> = new Set(
+  CONSTELLATION_OPTIONS.map((option) =>
+    option.kind === "checkbox" ? option.value : option.control.key,
+  ),
+);
+
 /**
  * The branches of settings beneath Skyfield, each option by its control.
  */
@@ -60,14 +86,6 @@ export const SKY_BRANCHES: readonly DisplayBranch[] = [
       })),
     ],
     value: "branch:ecliptic",
-  },
-  {
-    label: "Constellation lines",
-    options: [
-      { control: LINE_COLOR, kind: "color" },
-      ...LINE_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
-    ],
-    value: "branch:lines",
   },
   {
     label: "Stars",
@@ -101,9 +119,9 @@ export const SKY_BRANCHES: readonly DisplayBranch[] = [
 export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:angles": "Where and how wide the sky is viewed.",
   "branch:background": "The colors the sky fades between.",
-  "branch:constellations": "Which star figures the skyfield draws.",
+  "branch:constellations":
+    "The figures drawn, with their lines and boundaries.",
   "branch:ecliptic": "The path of the sun across the sky.",
-  "branch:lines": "How the figures' lines are drawn.",
   "branch:others": "Figures outside the zodiac.",
   "branch:sky": "The skyfield drawn behind the calendar.",
   "branch:stars": "How the stars are drawn.",
@@ -113,11 +131,16 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "constellations:all": "Draw every figure.",
   "constellations:none": "Draw no figures.",
   "constellations:zodiac": "Draw only the zodiac figures.",
+  "sky:boundaries": "Draw the borders of the constellations.",
   "sky:ecliptic": "Draw the sun's path across the sky.",
+  "sky:lines": "Draw the lines joining each constellation's stars.",
   "sky:reset": "Put every skyfield setting back to its default.",
   "sky:visible": "Draw the skyfield behind the calendar.",
   "skyfield.altBottom": "The lowest altitude shown above the horizon.",
   "skyfield.bottom": "The color at the bottom of the sky.",
+  "skyfield.boundaryColor": "The color of the constellations' borders.",
+  "skyfield.boundaryOpacity": "How see-through the borders are.",
+  "skyfield.boundaryWidth": "How thick the constellations' borders are.",
   "skyfield.eclipticColor": "The color of the ecliptic line.",
   "skyfield.eclipticOpacity": "How see-through the ecliptic line is.",
   "skyfield.eclipticWidth": "How thick the ecliptic line is.",

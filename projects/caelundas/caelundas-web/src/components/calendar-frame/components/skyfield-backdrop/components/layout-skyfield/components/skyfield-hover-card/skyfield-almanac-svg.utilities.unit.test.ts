@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { applySkyfieldAlmanacSvg } from "./skyfield-almanac-svg.utilities";
 
-import type { SkyfieldBodyPoint } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
+  SkyfieldBodyPoint,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 
 function createSpinGroup(): SVGElement {
@@ -89,6 +89,7 @@ describe(applySkyfieldAlmanacSvg, () => {
         {
           bodyASlug: "sun",
           bodyBSlug: "moon",
+          bodySlugs: ["sun", "moon"],
           color: "#f87171",
           eventId: "aspect-opp",
           glyph: "☍",
@@ -99,6 +100,7 @@ describe(applySkyfieldAlmanacSvg, () => {
         {
           bodyASlug: "sun",
           bodyBSlug: "venus",
+          bodySlugs: ["sun", "venus"],
           color: "#a78bfa",
           compoundSlug: "yod",
           eventId: "aspect-yod",
@@ -298,6 +300,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "mercury",
             bodyBSlug: "venus",
+            bodySlugs: ["mercury", "venus"],
             color: "#38bdf8",
             eventId: "aspect-new",
             glyph: "⚹",
@@ -448,6 +451,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "sun",
             bodyBSlug: "mercury",
+            bodySlugs: ["sun", "mercury"],
             color: "#fb923c",
             eventId: "aspect-semi",
             glyph: "∠",
@@ -458,6 +462,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "mercury",
             bodyBSlug: "venus",
+            bodySlugs: ["mercury", "venus"],
             color: "#5eead4",
             eventId: "aspect-decile",
             glyph: "⊥",
@@ -468,6 +473,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "mars",
             bodyBSlug: "sun",
+            bodySlugs: ["mars", "sun"],
             color: "#f87171",
             eventId: "aspect-missing",
             glyph: "□",

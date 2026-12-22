@@ -1,18 +1,19 @@
 import { Injectable } from "@nestjs/common";
+import _ from "lodash";
 import { constants } from "sweph";
 
 import {
+  analyticalLunarPoints,
   azimuthElevationBodies,
   EphemerisUnavailableError,
   swissEphemerisConstantByAsteroid,
   swissEphemerisConstantByPlanet,
 } from "../../ephemeris.constants";
 
-import { bodyDisplayName } from "./ephemeris-constants.utilities";
 import {
   bodies,
+  calculatedPoints,
   lunarPhases,
-  nodes,
   signs,
   symbolByDecan,
 } from "./symbol-ephemeris.constants";
@@ -20,15 +21,15 @@ import {
 import type {
   AzimuthElevationEphemerisBody,
   Body,
+  CalculatedPoint,
   Decan,
   LunarPhase,
-  Node,
   Sign,
   SwissEphemerisSubject,
 } from "../../ephemeris.types";
 
 /**
- * Body and node constant lookups and classification predicates for Swiss Ephemeris.
+ * Body and calculated point constant lookups and classification predicates for Swiss Ephemeris.
  */
 @Injectable()
 export class EphemerisConstantsService {
@@ -39,12 +40,14 @@ export class EphemerisConstantsService {
   // 🔐 Private Fields
 
   private readonly bodyByDisplayName: ReadonlyMap<string, Body> = new Map(
-    bodies.map((body) => [bodyDisplayName(body), body]),
+    bodies.map((body) => [this.bodyDisplayName(body), body]),
+  );
+  private readonly calculatedPointSet: ReadonlySet<string> = new Set<string>(
+    calculatedPoints,
   );
   private readonly horizonBodySet: ReadonlySet<string> = new Set<string>(
     azimuthElevationBodies,
   );
-  private readonly nodeSet: ReadonlySet<string> = new Set<string>(nodes);
 
   // 🔑 Public Fields
 
@@ -54,7 +57,8 @@ export class EphemerisConstantsService {
 
   /**
    * Throws unless a `calc` or `pheno_ut` result came from the Swiss Ephemeris
-   * files; a built-in fallback throws `EphemerisUnavailableError`.
+   * files; a built-in fallback throws `EphemerisUnavailableError`, except for
+   * the lunar points computed analytically, which need no files.
    */
   public assertSwissEphemerisResult(
     result: { error: string; flag: number },
@@ -66,9 +70,20 @@ export class EphemerisConstantsService {
       );
     }
 
-    if ((result.flag & constants.SEFLG_SWIEPH) === 0) {
+    if (
+      (result.flag & constants.SEFLG_SWIEPH) === 0 &&
+      !analyticalLunarPoints.has(subject.body)
+    ) {
       throw new EphemerisUnavailableError(subject, result.error);
     }
+  }
+
+  /**
+   * Names a body as every summary, description and tag does, via lodash start
+   * case.
+   */
+  public bodyDisplayName(body: string): string {
+    return _.startCase(body);
   }
 
   /**
@@ -80,10 +95,12 @@ export class EphemerisConstantsService {
   }
 
   /**
-   * Looks up the Swiss Ephemeris constant for a non-node body; throws when none
+   * Looks up the Swiss Ephemeris constant for a body that is not a calculated point; throws when none
    * exists or comets are requested.
    */
-  public getSwissEphemerisConstantForBody(body: Exclude<Body, Node>): number {
+  public getSwissEphemerisConstantForBody(
+    body: Exclude<Body, CalculatedPoint>,
+  ): number {
     const planetConstant = (
       swissEphemerisConstantByPlanet as Partial<Record<string, number>>
     )[body];
@@ -109,6 +126,13 @@ export class EphemerisConstantsService {
   }
 
   /**
+   * Checks whether a body string is a calculated point: a node, apsis, focus, or deep-sky point.
+   */
+  public isCalculatedPoint(body: string): body is CalculatedPoint {
+    return this.calculatedPointSet.has(body);
+  }
+
+  /**
    * Narrows an arbitrary string to the `Decan` union at runtime.
    */
   public isDecan(decan: string): decan is Decan {
@@ -127,13 +151,6 @@ export class EphemerisConstantsService {
    */
   public isLunarPhase(lunarPhase: string): lunarPhase is LunarPhase {
     return (lunarPhases as readonly string[]).includes(lunarPhase);
-  }
-
-  /**
-   * Checks whether a body string represents a lunar node or other specialized node.
-   */
-  public isNode(body: string): body is Node {
-    return this.nodeSet.has(body);
   }
 
   /**

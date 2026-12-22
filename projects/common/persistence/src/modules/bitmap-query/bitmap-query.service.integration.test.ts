@@ -3,10 +3,7 @@ import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import {
-  ROARINGBITMAP_DOCKERFILE,
-  startPostgresContainer,
-} from "@codebase/persistence/testing";
+import { startPostgresContainer } from "@codebase/persistence/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { postgresDataSourceOptions } from "../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
@@ -98,7 +95,6 @@ describe(BitmapQueryService, () => {
 
   beforeAll(async () => {
     container = await startPostgresContainer({
-      dockerfile: ROARINGBITMAP_DOCKERFILE,
       extensions: ["roaringbitmap"],
       migrations: [],
       project: "fixture",

@@ -48,7 +48,7 @@ describe("ephemerisHorizonService against JPL Horizons", () => {
     const module = await Test.createTestingModule({
       imports: [EphemerisModule],
     }).compile();
-    moonEphemeris = module
+    const byBody = module
       .get(EphemerisService)
       .getAzimuthElevationEphemerisByBody({
         bodies: ["moon"],
@@ -56,7 +56,8 @@ describe("ephemerisHorizonService against JPL Horizons", () => {
         end: moment.utc(moonCulmination),
         start: moment.utc(moonrise),
         timezone: "America/New_York",
-      }).moon;
+      });
+    moonEphemeris = EphemerisService.getBodyEphemeris(byBody, "moon");
   });
 
   it("places the culminating Moon where a Philadelphia observer sees it", () => {
@@ -107,7 +108,10 @@ describe("ephemerisHorizonService against JPL Horizons", () => {
           start: moment.utc(greatestLocalEclipse),
           timezone: "America/New_York",
         });
-      ephemerides = { moon: byBody.moon, sun: byBody.sun };
+      ephemerides = {
+        moon: EphemerisService.getBodyEphemeris(byBody, "moon"),
+        sun: EphemerisService.getBodyEphemeris(byBody, "sun"),
+      };
     });
 
     it("separates the topocentric Moon from the Sun as Horizons does", () => {

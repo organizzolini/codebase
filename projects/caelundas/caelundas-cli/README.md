@@ -10,7 +10,7 @@ where the API and web app read them.
 ## Quick Start
 
 ```bash
-# 1. Download the Swiss Ephemeris data files (one-time, about 2 MB)
+# 1. Download the Swiss Ephemeris data files (one-time, 16 files, about 10 MB)
 nx run caelundas-cli:download-ephemeris
 
 # 2. Configure your observer location, date range and database
@@ -22,10 +22,9 @@ nx run caelundas-db:migration:run   # optional: the same, by hand
 # 4. Detect the events and store them
 nx run caelundas-cli:start
 
-# 5. Ingest the stars and constellation figures the web calendar's skyfield
-#    draws (see "Skyfield" below for the three files it reads)
-nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
-  --constellations constellations.json --lines constellations.lines.json
+# 5. Ingest the stars, constellation figures and borders the web calendar's
+#    skyfield draws, downloading them (see "Skyfield" below)
+nx run caelundas-cli:start:skyfield
 ```
 
 The result lands in the `calendar_events` table. The CLI writes nothing to disk
@@ -63,7 +62,10 @@ API keys, no rate limits. The data files are not committed; download them once
 with `nx run caelundas-cli:download-ephemeris` into `data/ephemeris/`. Without
 them the library quietly falls back to a less precise built-in ephemeris, so a
 run stops before it starts if any file is missing, and any calculation the
-files did not answer is refused, with an error that names that command.
+files did not answer is refused, with an error that names that command. Three
+files come from the Swiss Ephemeris repository; the thirteen long-range files
+for the minor planets come from the host in
+`ASTEROID_EPHEMERIS_BASE_URL`.
 
 ## Events
 
@@ -77,19 +79,19 @@ perfects, a planet stations, or a body crosses a sign boundary.
 moments into the periods a reader actually wants on a calendar: the days an
 aspect is in orb, the weeks a planet is retrograde.
 
-| Family              | Events                                                                                                                                                                                                                                                                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aspects             | Major (conjunct, opposite, sextile, square, trine), minor, and harmonic aspects between the Sun, Moon, planets, Chiron, Lilith, four asteroids, the north lunar node, and the lunar apogee; exact moments, and the span from forming to dissolving, through both edges of the window                                       |
-| Compound aspects    | Triple (grand trine, hammer, T-square, yod), quadruple (boomerang, butterfly, cradle, grand cross, hourglass, kite, mystic rectangle), pentagram, hexagram, and stelliums of three or more bodies, each beginning when the last of its aspects forms and ending when the first dissolves, through both edges of the window |
-| Monthly lunar cycle | The eight Moon phases, each as the span until the next                                                                                                                                                                                                                                                                     |
-| Planetary phases    | Mercury, Venus, and Mars: rise and set, their conjunctions with the Sun, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                         |
-| Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                               |
-| Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                   |
-| Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                          |
-| Annual solar cycle  | The four seasons, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                       |
-| Lunar apsides       | The Moon's advancing and retreating between apogee and perigee, where its radial speed changes sign                                                                                                                                                                                                                        |
-| Daily cycles        | Sunrise, sunset, solar zenith and nadir, lunar zenith and nadir, and the span the Moon is up                                                                                                                                                                                                                               |
-| Twilights           | The Daylight, twilight, and Night spans, between civil, nautical, and astronomical dawn and dusk                                                                                                                                                                                                                           |
+| Family              | Events                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aspects             | Major (conjunct, opposite, sextile, square, trine), minor, and harmonic aspects among 89 bodies: 29 physical (the Sun, Moon, planets, and 19 minor planets) and 60 points (Lilith, the lunar nodes and apsides, the Earth's apsides, each planet's orbital points, and 12 deep-sky points), in 1,063 tracked pairs; exact moments, and the span from forming to dissolving, through both edges of the window            |
+| Compound aspects    | Triple (grand trine, hammer, T-square, yod), quadruple (boomerang, butterfly, cradle, grand cross, hourglass, kite, mystic rectangle), pentagram, hexagram, and stelliums of three or more of the 32 compound bodies (the physical bodies, Lilith, the north lunar node, and the lunar apogee), each beginning when the last of its aspects forms and ending when the first dissolves, through both edges of the window |
+| Monthly lunar cycle | The eight Moon phases, each as the span until the next                                                                                                                                                                                                                                                                                                                                                                  |
+| Planetary phases    | Mercury, Venus, and Mars: rise and set, their conjunctions with the Sun, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                                                                                                                      |
+| Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                                                                                                                            |
+| Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                                                                                                                |
+| Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                                                                                                                       |
+| Annual solar cycle  | The four seasons, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                                                                                                                    |
+| Lunar apsides       | The Moon's advancing and retreating between apogee and perigee, where its radial speed changes sign                                                                                                                                                                                                                                                                                                                     |
+| Daily cycles        | Sunrise, sunset, solar zenith and nadir, lunar zenith and nadir, and the span the Moon is up                                                                                                                                                                                                                                                                                                                            |
+| Twilights           | The Daylight, twilight, and Night spans, between civil, nautical, and astronomical dawn and dusk                                                                                                                                                                                                                                                                                                                        |
 
 ### Which events have a span
 
@@ -166,7 +168,8 @@ that held the change down to the minute. It then runs the same detector the
 sweep uses on the minutes around that change, so both name the same minute:
 
 - **Aspects**: a quarter-day probe, or a day when both bodies are slow
-  (Chiron, Jupiter through Pluto, the north lunar node). It finds the last
+  (Chiron, Jupiter through Pluto, the outer minor planets, the lunar nodes,
+  the outer planets' orbital points, the Earth's apsides, the deep-sky points). It finds the last
   minute the pair is in orb, then asks the aspect detectors for the forming or
   dissolving event they would have given there. An aspect in orb through the
   whole window, such as a slow sextile, gets both: a span from its true
@@ -438,18 +441,29 @@ writes
 ## Skyfield
 
 The `skyfield` command fills the tables the skyfield behind `caelundas-web`
-is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
+is drawn from, `stars`, `constellations`, `constellation_edges` and `constellation_boundaries`, in the same
 database, which the API reads. `caelundas-api` reads them once at startup, so run the command before
-starting the API, or restart the API after it. Without it the sky has no stars,
-replacing what an earlier run wrote, in one transaction. It reads three files downloaded beforehand, never
-committed:
+starting the API, or restart the API after it. Without it the sky has no stars.
+The command replaces what an earlier run wrote, in one transaction:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
-curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json
-curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json
-nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
-  --constellations constellations.json --lines constellations.lines.json
+nx run caelundas-cli:start:skyfield
+```
+
+It downloads its four source files, each pinned to a commit in
+`SKYFIELD_SOURCE_URLS`, and holds them in memory without writing them to disk.
+To read a local copy or another version instead, pass its path or URL:
+`--stars` for the HYG CSV, and `--constellations`, `--lines` and `--borders`
+for d3-celestial's `constellations.json`, `constellations.lines.json` and
+`constellations.borders.json`.
+
+On the cluster, run the `caelundas-cli` workflow, which needs no sync from your
+own machine. It waits for the Job, and the production run then restarts
+`caelundas-api` so it reads the new sky:
+
+```bash
+gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_staging"
+gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_production"
 ```
 
 It stores the stars to magnitude 6.5 at declination -45 degrees or north,
@@ -457,13 +471,17 @@ keyed by Hipparcos number, plus any fainter star a figure joins; the 88 IAU
 constellations, the twelve of the zodiac flagged (`is_zodiac`); and each figure's segments
 between two stored stars. d3-celestial draws its figures by position, so each
 vertex is matched to the catalog star within 0.05 degrees of it, and a segment
-south of the stored sky is left out.
+south of the stored sky is left out. Each border between two constellations
+is stored as a polyline in `constellation_boundaries`, its pair sorted
+alphabetically and its borders numbered by `sequence`, with every declination
+kept, so the borders reach the whole sphere.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
 v4.1, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), David
 Nash and the HYG contributors; the stored catalog is a derived work under the same license. The constellations and figures are
 [d3-celestial](https://github.com/ofrohn/d3-celestial)'s, BSD-3-Clause, Olaf
-Frohn, after the IAU's constellation charts.
+Frohn, after the IAU's constellation charts, and so are the borders, from
+`constellations.borders.json`.
 
 ## Image
 
@@ -474,7 +492,7 @@ nx run caelundas-cli:docker:push                  # tags it with package.json ve
 
 The image is `ghcr.io/organizzolini/caelundas-cli:<IMAGE_TAG>` for `linux/amd64`, built from the workspace root with the [application/cli.Dockerfile](../../../infrastructure/docker/application/cli.Dockerfile), through this project's own [docker-compose.yml](infrastructure/docker-compose.yml), which the shared `docker` target in `nx.json` runs. Its Helm values live beside it in [helm-values.yaml](infrastructure/helm-values.yaml), layered over the shared chart's base values. It runs as UID 10001 under `tini` as `node main.js`, which takes the `caelundas` subcommand as its argument (the Job's `args`), the way `nx run caelundas-cli:start` does, reading the environment and writing events to Postgres. It writes nothing to disk, so it runs with a read-only root filesystem. The CLI applies the pending `caelundas-db` migrations when it starts, under a Postgres advisory lock, so a fresh database needs nothing first and a restart applies nothing. The Swiss Ephemeris files are baked in at build time, so a run never downloads them. The image declares no `HEALTHCHECK`: an ingestion Job runs to completion and serves nothing. Set `IMAGE_CA_BUNDLE` to a PEM file to trust a TLS-inspecting proxy during the build.
 
-On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its one input is the dotenv text this CLI reads from `configuration/.env` (pre-filled with the Environment section of [.env.default](configuration/.env.default)); the chart mounts it there and the CLI validates every line. The ConfigMap that carries it is not for secrets, and the Actions string box is a single line, so for several lines run `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. Split a long range into several runs.
+On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its `ingestion` input picks the command and the database it writes to: `caelundas into caelundas_staging` (the default), `skyfield into caelundas_staging`, or `skyfield into caelundas_production`. Its `environment` input is the dotenv text this CLI reads from `configuration/.env` (pre-filled with the Environment section of [.env.default](configuration/.env.default)); the chart mounts it there and the CLI validates every line. The ConfigMap that carries it is not for secrets, and the Actions string box is a single line, so for several lines run `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. Split a long range into several runs.
 
 Size: 310 MB (310,239,522 bytes; 68 MB compressed) on `gcr.io/distroless/nodejs26-debian13`, down from 506 MB on `node:26.13.1-trixie-slim` and 2.12 GB before the pruning. The build stage bundles the ingest and the ephemeris download with rolldown (`nx run caelundas-cli:bundle`, to `dist/<project>` at the workspace root), one file per module at its source path so the migrations stay files, and the image ships only that output, `tini` and no shell, the ephemeris files, and a `node_modules` of the production packages it imports, `sweph` included and cut to its compiled binding, with no source maps, declarations, or documentation: no transpiler, TypeScript, or test tooling. See [container-images.md](../../../infrastructure/documentation/container-images.md) for where the bytes are.
 

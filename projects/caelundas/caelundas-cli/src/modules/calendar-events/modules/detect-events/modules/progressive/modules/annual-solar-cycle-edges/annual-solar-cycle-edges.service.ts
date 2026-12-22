@@ -15,6 +15,7 @@ import type {
   EdgeEventsFinder,
   SweepWindow,
 } from "../../../../../../../boundary-search/boundary-search.types";
+import type { DistanceEphemeris } from "../../../../../../../ephemeris/ephemeris.types";
 import type { DetectedCalendarEvent } from "../../../../../../calendar-events.types";
 import type { Moment } from "moment-timezone";
 
@@ -56,38 +57,43 @@ export class AnnualSolarCycleEdgesService implements EdgeEventsFinder {
   private detectPointAt(minute: Moment): DetectedCalendarEvent[] {
     return this.annualSolarCycleService.getAnnualSolarCycleEvents({
       minute,
-      sunCoordinateEphemeris:
+      sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
         this.ephemerisService.getCoordinateEphemerisByBody({
           bodies: ["sun"],
           end: minute,
           start: minute.clone().subtract(1, "minute"),
           timezone: "UTC",
-        }).sun,
+        }),
+        "sun",
+      ),
     });
   }
 
   /** The Sun's distance and radial speed at a minute and as many either side. */
-  private getSunDistance(
-    minute: Moment,
-    margin: number,
-  ): ReturnType<EphemerisService["getDistanceEphemerisByBody"]>["sun"] {
-    return this.ephemerisService.getDistanceEphemerisByBody({
-      bodies: ["sun"],
-      end: minute.clone().add(margin, "minutes"),
-      start: minute.clone().subtract(margin, "minutes"),
-      timezone: "UTC",
-    }).sun;
+  private getSunDistance(minute: Moment, margin: number): DistanceEphemeris {
+    return EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getDistanceEphemerisByBody({
+        bodies: ["sun"],
+        end: minute.clone().add(margin, "minutes"),
+        start: minute.clone().subtract(margin, "minutes"),
+        timezone: "UTC",
+      }),
+      "sun",
+    );
   }
 
   /** The Sun's ecliptic longitude at a minute. */
   private getSunLongitude(minute: Moment): number {
     return this.ephemerisService.getCoordinateFromEphemeris(
-      this.ephemerisService.getCoordinateEphemerisByBody({
-        bodies: ["sun"],
-        end: minute,
-        start: minute,
-        timezone: "UTC",
-      }).sun,
+      EphemerisService.getBodyEphemeris(
+        this.ephemerisService.getCoordinateEphemerisByBody({
+          bodies: ["sun"],
+          end: minute,
+          start: minute,
+          timezone: "UTC",
+        }),
+        "sun",
+      ),
       minute.toISOString(),
       "longitude",
     );

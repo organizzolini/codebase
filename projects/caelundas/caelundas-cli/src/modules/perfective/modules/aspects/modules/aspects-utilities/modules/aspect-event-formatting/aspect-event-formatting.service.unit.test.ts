@@ -3,19 +3,27 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+
 import { AspectEventFormattingService } from "./aspect-event-formatting.service";
 
 describe(AspectEventFormattingService, () => {
   let service: AspectEventFormattingService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(AspectEventFormattingService);
+    const { instance } = await buildTestingModule(
+      AspectEventFormattingService,
+      { providers: [EphemerisConstantsService] },
+    );
 
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(AspectEventFormattingService);
+    const { instance } = await buildTestingModule(
+      AspectEventFormattingService,
+      { providers: [EphemerisConstantsService] },
+    );
 
     expect(instance).toBeInstanceOf(AspectEventFormattingService);
   });

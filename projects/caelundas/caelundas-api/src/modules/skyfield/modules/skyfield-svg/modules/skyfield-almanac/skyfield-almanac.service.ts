@@ -34,7 +34,9 @@ import type {
 export class SkyfieldAlmanacService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly projection: SkyfieldProjectionService) {}
+  constructor(
+    private readonly skyfieldProjectionService: SkyfieldProjectionService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -70,11 +72,13 @@ export class SkyfieldAlmanacService {
   private formatHeliosPoints(geometry: SkyGeometry): string {
     const entries = [
       {
+        apsis: "perihelion",
         color: "#f59e0b",
         label: "Perihelion",
         longitude: SOLAR_PERIHELION_LONGITUDE_DEGREES,
       },
       {
+        apsis: "aphelion",
         color: "#93c5fd",
         label: "Aphelion",
         longitude: SOLAR_APHELION_LONGITUDE_DEGREES,
@@ -83,12 +87,17 @@ export class SkyfieldAlmanacService {
 
     return entries
       .flatMap((entry) => {
-        const point = this.projection.project(
+        const point = this.skyfieldProjectionService.project(
           geometry,
           this.toEclipticPoint(entry.longitude, -5),
         );
 
-        if (!this.projection.isOnVisibleRing(geometry, point.radius)) {
+        if (
+          !this.skyfieldProjectionService.isOnVisibleRing(
+            geometry,
+            point.radius,
+          )
+        ) {
           return [];
         }
 
@@ -96,7 +105,7 @@ export class SkyfieldAlmanacService {
         const y = point.y.toFixed(1);
 
         return [
-          `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">` +
+          `<g data-skyfield-upright="" data-solar-apsis="${entry.apsis}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">` +
             `<polygon points="0,-4 4,0 0,4 -4,0" fill="${entry.color}" fill-opacity="0.85"/>` +
             `<text x="7" y="3" fill="${entry.color}" fill-opacity="0.85" font-size="9.5" ` +
             `font-family="${SKYFIELD_SYMBOL_FONT}">${entry.label}</text></g>`,
@@ -154,12 +163,14 @@ export class SkyfieldAlmanacService {
       }
 
       const midpoint = (division.longitudeDegrees + 45) % 360;
-      const point = this.projection.project(
+      const point = this.skyfieldProjectionService.project(
         geometry,
         this.toEclipticPoint(midpoint, WHEEL_SEASON_LABEL_LATITUDE_DEGREES),
       );
 
-      if (!this.projection.isOnVisibleRing(geometry, point.radius)) {
+      if (
+        !this.skyfieldProjectionService.isOnVisibleRing(geometry, point.radius)
+      ) {
         return [];
       }
 
@@ -186,9 +197,17 @@ export class SkyfieldAlmanacService {
     let current: string[] = [];
 
     for (const skyPoint of points) {
-      const projected = this.projection.project(geometry, skyPoint);
+      const projected = this.skyfieldProjectionService.project(
+        geometry,
+        skyPoint,
+      );
 
-      if (this.projection.isOnVisibleRing(geometry, projected.radius)) {
+      if (
+        this.skyfieldProjectionService.isOnVisibleRing(
+          geometry,
+          projected.radius,
+        )
+      ) {
         current.push(`${projected.x.toFixed(1)},${projected.y.toFixed(1)}`);
       } else if (current.length > 0) {
         segments.push(current);
@@ -224,7 +243,7 @@ export class SkyfieldAlmanacService {
       this.buildBoundaryLine(division.longitudeDegrees, fullPie),
       `stroke="${division.color}" stroke-opacity="${opacity}" stroke-width="${width}"${dash}`,
     );
-    const point = this.projection.project(
+    const point = this.skyfieldProjectionService.project(
       geometry,
       this.toEclipticPoint(
         division.longitudeDegrees,
@@ -232,7 +251,9 @@ export class SkyfieldAlmanacService {
       ),
     );
 
-    if (!this.projection.isOnVisibleRing(geometry, point.radius)) {
+    if (
+      !this.skyfieldProjectionService.isOnVisibleRing(geometry, point.radius)
+    ) {
       return spoke;
     }
 

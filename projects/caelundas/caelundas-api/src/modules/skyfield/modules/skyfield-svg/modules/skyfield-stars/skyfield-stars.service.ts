@@ -33,7 +33,9 @@ import type {
 export class SkyfieldStarsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly projection: SkyfieldProjectionService) {}
+  constructor(
+    private readonly skyfieldProjectionService: SkyfieldProjectionService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -103,12 +105,12 @@ export class SkyfieldStarsService {
       colorIndex,
       hipparcosNumber,
     ] = star;
-    const { radius, x, y } = this.projection.project(geometry, [
+    const { radius, x, y } = this.skyfieldProjectionService.project(geometry, [
       rightAscensionHours,
       declinationDegrees,
     ]);
 
-    if (!this.projection.isOnVisibleRing(geometry, radius)) {
+    if (!this.skyfieldProjectionService.isOnVisibleRing(geometry, radius)) {
       return undefined;
     }
 

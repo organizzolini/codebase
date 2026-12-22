@@ -85,7 +85,7 @@ function buildService(args: { active?: AspectBodies[] } = {}): {
           }
           return [body, record];
         }),
-      ) as ReturnType<EphemerisService["getCoordinateEphemerisByBody"]>;
+      );
     },
   );
   ephemeris.getCoordinateFromEphemeris.mockImplementation(
@@ -269,6 +269,21 @@ describe(AspectEdgesService, () => {
     ).toStrictEqual([]);
   });
 
+  it("asks the detectors about the pair alone, in the order the sweep scans it", () => {
+    const { detector, service } = buildService({
+      active: [{ aspect: "conjunct", bodies: ["moon", "sun"] }],
+    });
+
+    service.complete([], window);
+
+    expect(
+      vi.mocked(detector.detect).mock.calls.map(([args]) => args.bodies),
+    ).toStrictEqual([
+      ["sun", "moon"],
+      ["sun", "moon"],
+    ]);
+  });
+
   it("leaves an edge without an event when the detectors give none there", () => {
     const { detector, service } = buildService();
     vi.mocked(detector.detect).mockReturnValue([]);
@@ -288,7 +303,7 @@ describe(AspectEdgesService, () => {
     vi.mocked(detector.detect).mockImplementation(
       ({ coordinateEphemerisByBody, minute }) => {
         const longitudeAt = (offset: number): number =>
-          coordinateEphemerisByBody.moon[
+          EphemerisService.getBodyEphemeris(coordinateEphemerisByBody, "moon")[
             minute.clone().add(offset, "minutes").toISOString()
           ]?.longitude ?? Number.NaN;
         separations.push(Math.abs(longitudeAt(-1) - longitudeAt(0)));
@@ -318,12 +333,30 @@ describe(AspectEdgesService, () => {
     expect(edges[0]?.start.toISOString()).toBe("2100-12-31T23:59:00.000Z");
   });
 
+  it("clips a slow point's pair at the range's first minute without throwing", () => {
+    const { detector, search, service } = buildService();
+    vi.spyOn(search, "find").mockReturnValue(undefined);
+    const pair: [string, string] = ["Galactic Center", "Jupiter"];
+    vi.mocked(detector.detect).mockImplementation(({ minute }) => [
+      boundary("Forming", minute, pair),
+    ]);
+
+    const edges = service.complete(
+      [boundary("Dissolving", atDay(10.6), pair)],
+      { end: atDay(11), start: window.start },
+    );
+
+    expect(edges[0]?.start.toISOString()).toBe("1900-01-01T00:00:00.000Z");
+  });
+
   it("probes a pair of slow bodies a day at a time and any other pair a quarter day", () => {
     const steps: number[] = [];
 
     for (const bodies of [
       ["jupiter", "saturn"],
       ["moon", "sun"],
+      ["galactic center", "jupiter"],
+      ["earth aphelion", "sun"],
     ] as const) {
       const { search, service } = buildService({
         active: [{ aspect: "conjunct", bodies: [...bodies] }],
@@ -336,6 +369,6 @@ describe(AspectEdgesService, () => {
       service.complete([], window);
     }
 
-    expect(steps).toStrictEqual([1440, 1440, 360, 360]);
+    expect(steps).toStrictEqual([1440, 1440, 360, 360, 1440, 1440, 360, 360]);
   });
 });

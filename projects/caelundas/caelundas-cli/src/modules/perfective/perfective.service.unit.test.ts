@@ -22,7 +22,7 @@ import { detectorFamilies } from "./perfective.constants";
 import { PerfectiveService } from "./perfective.service";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
-import type { EphemerisNeeds } from "../ephemeris/ephemeris.types";
+import type { Ephemerides, EphemerisNeeds } from "../ephemeris/ephemeris.types";
 import type { Input } from "../input/input.types";
 import type { AspectBodies } from "./modules/aspects/aspects.types";
 import type {
@@ -42,11 +42,17 @@ const baseInput: Input = {
   timezone: "America/New_York",
 };
 
-const emptyEphemerides = {
-  azimuthElevationEphemerisByBody: {} as never,
-  coordinateEphemerisByBody: {} as never,
-  distanceEphemerisByBody: {} as never,
-  illuminationEphemerisByBody: {} as never,
+const emptyEphemerides: Ephemerides = {
+  azimuthElevationEphemerisByBody: { moon: {}, sun: {} },
+  coordinateEphemerisByBody: {
+    mars: {},
+    mercury: {},
+    moon: {},
+    sun: {},
+    venus: {},
+  },
+  distanceEphemerisByBody: { moon: {}, sun: {} },
+  illuminationEphemerisByBody: { mars: {}, mercury: {}, venus: {} },
 };
 
 describe(PerfectiveService, () => {
@@ -244,7 +250,7 @@ describe(PerfectiveService, () => {
       datetimeMock.generateMinutes.mockReturnValue([minute]);
       ephemerisAggMock.getEphemerides.mockReturnValue({
         ...emptyEphemerides,
-        distanceEphemerisByBody: { moon: moonDistanceEphemeris } as never,
+        distanceEphemerisByBody: { moon: moonDistanceEphemeris, sun: {} },
       });
       aspectsMock.detect.mockReturnValue({ aspectBodies: [], events: [] });
       aspectsMock.seed.mockReturnValue([]);

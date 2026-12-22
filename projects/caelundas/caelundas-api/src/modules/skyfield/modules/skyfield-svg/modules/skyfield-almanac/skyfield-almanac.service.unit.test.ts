@@ -54,6 +54,33 @@ describe(SkyfieldAlmanacService, () => {
     expect(wheel).toContain("SUMMER");
     expect(wheel).toContain("Perihelion");
 
+    // The narrow GEOMETRY ring hides aphelion, so check both markers on a ring that shows them.
+    const apsisWheel = instance.formatWheelOfTheYear(
+      { ...GEOMETRY, outerRadius: 100_000 },
+      {
+        eighths: false,
+        helios: true,
+        hexadecans: false,
+        quarters: false,
+      },
+      false,
+    );
+    const perihelionGroup =
+      /<g [^>]*data-solar-apsis="perihelion"[^>]*>.*?<\/g>/u.exec(
+        apsisWheel,
+      )?.[0];
+    const aphelionGroup =
+      /<g [^>]*data-solar-apsis="aphelion"[^>]*>.*?<\/g>/u.exec(
+        apsisWheel,
+      )?.[0];
+
+    expect(apsisWheel.match(/data-solar-apsis="perihelion"/gu)).toHaveLength(1);
+    expect(apsisWheel.match(/data-solar-apsis="aphelion"/gu)).toHaveLength(1);
+    expect(perihelionGroup).toContain("Perihelion");
+    expect(perihelionGroup).not.toContain("Aphelion");
+    expect(aphelionGroup).toContain("Aphelion");
+    expect(aphelionGroup).not.toContain("Perihelion");
+
     const springSpoke =
       /data-wheel="spring" data-x="([^"]+)" data-y="([^"]+)"/u.exec(wheel);
     const beltaneSpoke =

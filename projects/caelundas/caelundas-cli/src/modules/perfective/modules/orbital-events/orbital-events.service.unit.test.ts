@@ -16,10 +16,16 @@ import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-ev
 import type { Ephemerides } from "../../../ephemeris/ephemeris.types";
 
 const emptyEphemerides: Ephemerides = {
-  azimuthElevationEphemerisByBody: {} as never,
-  coordinateEphemerisByBody: {} as never,
-  distanceEphemerisByBody: {} as never,
-  illuminationEphemerisByBody: {} as never,
+  azimuthElevationEphemerisByBody: {},
+  coordinateEphemerisByBody: {
+    mars: {},
+    mercury: {},
+    moon: {},
+    sun: {},
+    venus: {},
+  },
+  distanceEphemerisByBody: { moon: {}, sun: {} },
+  illuminationEphemerisByBody: { mars: {}, mercury: {}, venus: {} },
 };
 
 describe(OrbitalEventsService, () => {

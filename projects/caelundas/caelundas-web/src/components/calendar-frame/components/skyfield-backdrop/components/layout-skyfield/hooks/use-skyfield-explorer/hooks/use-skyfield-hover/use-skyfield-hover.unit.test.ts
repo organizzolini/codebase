@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { publishSkyfieldDetails } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
+import { findClickedTarget } from "./skyfield-click.utilities";
 import { useSkyfieldHover } from "./use-skyfield-hover";
 
 const IDENTITY_MATRIX = {
@@ -68,7 +69,6 @@ describe(useSkyfieldHover, () => {
 
     expect(result.current).toStrictEqual({
       clearHover: expect.any(Function) as unknown,
-      findClickedBody: expect.any(Function) as unknown,
       hovered: undefined,
       updateHover: expect.any(Function) as unknown,
     });
@@ -128,10 +128,7 @@ describe(useSkyfieldHover, () => {
       useSkyfieldHover({ constellationCards: true, starCards: true }),
     );
 
-    // Body hit & click
-    expect(result.current.findClickedBody(102, 102)?.slug).toBe("sun");
-    expect(result.current.findClickedBody(700, 700)).toBeUndefined();
-
+    // Body hit
     act(() => {
       result.current.updateHover(101, 101);
     });
@@ -244,7 +241,7 @@ describe(useSkyfieldHover, () => {
       });
     }
 
-    expect(result.current.findClickedBody(100, 100)).toBeUndefined();
+    expect(findClickedTarget(100, 100)).toBeUndefined();
 
     act(() => {
       result.current.updateHover(100, 100);
@@ -261,6 +258,16 @@ describe(useSkyfieldHover, () => {
     const { result } = renderHook(() =>
       useSkyfieldHover({ constellationCards: false, starCards: false }),
     );
+
+    // A click finds them all the same
+    expect(findClickedTarget(200, 200)).toStrictEqual({
+      hipparcosNumber: 54_061,
+      kind: "star",
+    });
+    expect(findClickedTarget(420, 400)).toStrictEqual({
+      kind: "constellation",
+      slug: "orion",
+    });
 
     act(() => {
       result.current.updateHover(200, 200);
@@ -368,7 +375,11 @@ describe(useSkyfieldHover, () => {
       useSkyfieldHover({ constellationCards: true, starCards: true }),
     );
 
-    expect(result.current.findClickedBody(550, 550)?.slug).toBe("sun");
+    act(() => {
+      result.current.updateHover(550, 550);
+    });
+
+    expect(result.current.hovered?.body?.slug).toBe("sun");
 
     act(() => {
       result.current.updateHover(630, 601);
@@ -399,11 +410,19 @@ describe(useSkyfieldHover, () => {
       publishSkyfieldDetails({ bodies: [], constellations: [] });
     });
 
-    expect(result.current.findClickedBody(550, 550)).toBeUndefined();
+    act(() => {
+      result.current.updateHover(550, 550);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
 
     // Hovering when no SVG is mounted returns undefined cleanly
     svg.remove();
 
-    expect(result.current.findClickedBody(550, 550)).toBeUndefined();
+    act(() => {
+      result.current.updateHover(550, 550);
+    });
+
+    expect(result.current.hovered).toBeUndefined();
   });
 });

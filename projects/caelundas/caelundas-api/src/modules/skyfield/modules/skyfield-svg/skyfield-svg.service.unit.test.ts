@@ -7,6 +7,7 @@ import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.servic
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
 
 import { SkyfieldAlmanacService } from "./modules/skyfield-almanac/skyfield-almanac.service";
+import { SkyfieldBoundariesService } from "./modules/skyfield-boundaries/skyfield-boundaries.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-options/skyfield-options.service";
@@ -92,6 +93,7 @@ describe(SkyfieldSvgService, () => {
 
   const providers = [
     SkyfieldAlmanacService,
+    SkyfieldBoundariesService,
     SkyfieldColorsService,
     SkyfieldEclipticService,
     SkyfieldLinesService,
@@ -182,6 +184,41 @@ describe(SkyfieldSvgService, () => {
         svg.indexOf("<polyline"),
       );
       expect(svg.indexOf("<polyline")).toBeLessThan(svg.indexOf("<circle"));
+    });
+
+    it("draws constellation borders after the ecliptic and before the figures, only when given", () => {
+      const options = {
+        ...baseOptions,
+        constellationSegments: [
+          { from: [2, 25], name: "Test", to: [3, 20], zodiac: false },
+        ],
+        ecliptic: true,
+        latitudeDegrees: 75,
+      } as const;
+      const plain = service.build(options);
+      const { svg } = service.build({
+        ...options,
+        constellationBoundaries: [
+          {
+            first: { name: "One", zodiac: false },
+            points: [
+              [2, 25],
+              [3, 20],
+            ],
+            second: { name: "Two", zodiac: false },
+          },
+        ],
+      });
+
+      expect(plain.svg).not.toContain('data-layer="boundaries"');
+      expect(svg).toContain('data-layer="ecliptic"');
+      expect(svg).toContain('<g stroke="#ffffff" stroke-opacity="0.24"');
+      expect(svg.indexOf('data-layer="ecliptic"')).toBeLessThan(
+        svg.indexOf('data-layer="boundaries"'),
+      );
+      expect(svg.indexOf('data-layer="boundaries"')).toBeLessThan(
+        svg.indexOf('<g stroke="#ffffff" stroke-opacity="0.24"'),
+      );
     });
 
     it("draws the ecliptic only when asked, beneath the stars", () => {

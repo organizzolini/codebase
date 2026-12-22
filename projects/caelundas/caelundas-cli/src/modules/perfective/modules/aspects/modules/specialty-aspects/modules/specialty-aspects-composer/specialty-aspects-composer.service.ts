@@ -5,7 +5,6 @@ import { LoggerService } from "@codebase/observability";
 
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import {
   PHASE_WORD_PATTERN,
   aspectBodies as specialtyAspectBodies,
@@ -92,7 +91,9 @@ export class SpecialtyAspectsComposerService {
   } {
     const bodiesCapitalized = _.sortBy(
       tags.filter((tag) =>
-        specialtyAspectBodies.map((b) => bodyDisplayName(b)).includes(tag),
+        specialtyAspectBodies
+          .map((b) => this.ephemerisConstantsService.bodyDisplayName(b))
+          .includes(tag),
       ),
     );
     const aspectCapitalized = tags.find((tag) =>
@@ -227,7 +228,9 @@ export class SpecialtyAspectsComposerService {
   specialtyAspectGroupKey(event: DetectedCalendarEvent): string {
     const bodiesCapitalized = _.sortBy(
       event.tags.filter((tag) =>
-        specialtyAspectBodies.map((b) => bodyDisplayName(b)).includes(tag),
+        specialtyAspectBodies
+          .map((b) => this.ephemerisConstantsService.bodyDisplayName(b))
+          .includes(tag),
       ),
     );
     const aspectCapitalized = event.tags.find((tag) =>

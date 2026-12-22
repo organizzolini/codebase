@@ -5,7 +5,6 @@ import { LoggerService } from "@codebase/observability";
 
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import {
   signs,
   symbolByBody,
@@ -111,7 +110,8 @@ export class IngressesComposerService {
     const { body, date, longitude } = args;
     const sign = IngressesComposerService.getSign(longitude);
     const decan = this.resolveDecan(longitude);
-    const bodyCapitalized = bodyDisplayName(body);
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
     const signCapitalized = _.upperFirst(sign);
     const description = `${bodyCapitalized} ingress decan ${decan} ${signCapitalized}`;
     const summary = `${symbolByBody[body]}${symbolByDecan[decan]}${symbolBySign[sign]} ${description}`;
@@ -141,7 +141,8 @@ export class IngressesComposerService {
   }): DetectedCalendarEvent {
     const { body, date, longitude } = args;
     const sign = IngressesComposerService.getSign(longitude);
-    const bodyCapitalized = bodyDisplayName(body);
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
     const signCapitalized = _.upperFirst(sign);
     const bodySymbol = symbolByBody[body];
     const signSymbol = symbolBySign[sign];
@@ -203,7 +204,8 @@ export class IngressesComposerService {
     sign: Sign;
   }): DetectedCalendarEvent {
     const { body, date, sign } = args;
-    const bodyCapitalized = bodyDisplayName(body);
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
     const signCapitalized = _.startCase(sign);
     const description = `${bodyCapitalized} ingress ${signCapitalized}`;
 
@@ -366,7 +368,9 @@ export class IngressesComposerService {
     return _.groupBy(events, (event) => {
       const bodyCapitalized = event.tags.find((tag) =>
         signIngressBodies
-          .map((signIngressBody) => bodyDisplayName(signIngressBody))
+          .map((signIngressBody) =>
+            this.ephemerisConstantsService.bodyDisplayName(signIngressBody),
+          )
           .includes(tag),
       );
       return bodyCapitalized || "";

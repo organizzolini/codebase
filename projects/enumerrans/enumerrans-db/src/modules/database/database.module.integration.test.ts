@@ -1,10 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDataSource } from "@codebase/persistence";
-import {
-  ROARINGBITMAP_DOCKERFILE,
-  startDatabaseTestingModule,
-} from "@codebase/persistence/testing";
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
   DATABASE_ENTITIES,
@@ -95,7 +92,6 @@ describe("enumerrans database", () => {
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: DatabaseModule,
-      dockerfile: ROARINGBITMAP_DOCKERFILE,
       entities: [...DATABASE_ENTITIES],
       extensions: ["roaringbitmap"],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
