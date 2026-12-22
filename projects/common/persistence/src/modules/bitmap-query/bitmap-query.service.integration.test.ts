@@ -407,6 +407,44 @@ describe(BitmapQueryService, () => {
       ]);
     });
 
+    it("orders headings their order columns leave null by the row each ranks", async () => {
+      await dataSource.query(
+        `create table marks (id integer primary key, rank smallint not null)`,
+      );
+      await dataSource.query(`insert into marks values (1, 2), (2, 1)`);
+      await dataSource.query(
+        `alter table filters add column mark_id integer, add column pin integer`,
+      );
+      await dataSource.query(
+        `update filters set mark_id = case slug when 'even' then 1 when 'odd' then 2 end`,
+      );
+      const slugs = async (): Promise<string[]> => {
+        const { headings } = await service.level(
+          {
+            ...TABLES,
+            ranks: {
+              id: "id",
+              rank: "rank",
+              reference: "mark_id",
+              table: "marks",
+            },
+          },
+          query({ order: ["pin"] }),
+          { page: PAGE, path: [] },
+        );
+
+        return headings.map(({ filter }) => filter.slug);
+      };
+
+      await expect(slugs()).resolves.toStrictEqual(["odd", "even"]);
+
+      await dataSource.query(
+        `update filters set pin = case slug when 'even' then 1 when 'odd' then 2 end`,
+      );
+
+      await expect(slugs()).resolves.toStrictEqual(["even", "odd"]);
+    });
+
     it("answers an empty result with no headings and a zero total", async () => {
       const level = await service.level(
         TABLES,

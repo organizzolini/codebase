@@ -60,6 +60,7 @@ export interface BitmapNames {
   readonly filters: { readonly [K in keyof BitmapTables["filters"]]: string };
   readonly groups: Record<keyof BitmapTables["groups"], string>;
   readonly members: Record<keyof BitmapTables["members"], string>;
+  readonly ranks?: Record<keyof NonNullable<BitmapTables["ranks"]>, string>;
 }
 
 /** The path opened, the page, and the members' order. */
@@ -135,6 +136,18 @@ export interface BitmapTables {
   readonly members: {
     /** The member key, `integer` or `bigint`; values must stay below 2^31. */
     readonly key: string;
+    readonly table: string;
+  };
+  /**
+   * Optional table of ranked rows some filters name, ordering the headings
+   * the query's `order` columns leave null.
+   */
+  readonly ranks?: {
+    readonly id: string;
+    readonly rank: string;
+
+    /** The filters column holding the ranked row's id. */
+    readonly reference: string;
     readonly table: string;
   };
 }

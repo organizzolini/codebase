@@ -41,7 +41,7 @@ export function compileLevel(
     combined === undefined
       ? `f.${filters.count}`
       : `rb_and_cardinality(c.bitmap, f.${filters.bitmap})`;
-  const column = headingColumn(query);
+  const column = headingColumn(names, query);
   const key = column === undefined ? "heading_count" : "sort_value";
   const measured = measuresOf(names, query.measures ?? []);
   const clauses = [
@@ -287,8 +287,11 @@ function filterBitmap(
   return `(select f.${filters.bitmap} from ${filters.table} f join ${groups.table} g on g.${groups.id} = f.${filters.group} where g.${groups.slug} = ${bind(group)} and f.${filters.slug} = ${bind(slug)})`;
 }
 
-/** The filters column expression that orders headings, or `undefined` to order them by count. */
-function headingColumn({ order = [], sort }: BitmapQuery): string | undefined {
+/** The expression that orders headings, or `undefined` to order them by count. */
+function headingColumn(
+  { ranks }: BitmapNames,
+  { order = [], sort }: BitmapQuery,
+): string | undefined {
   if (sort.column !== undefined) {
     return `f.${quote(sort.column)}`;
   }
@@ -297,7 +300,15 @@ function headingColumn({ order = [], sort }: BitmapQuery): string | undefined {
     return undefined;
   }
 
-  return `coalesce(${order.map((name) => `f.${quote(name)}`).join(", ")})`;
+  const columns = order.map((name) => `f.${quote(name)}`);
+
+  if (ranks !== undefined) {
+    columns.push(
+      `(select r.${ranks.rank} from ${ranks.table} r where r.${ranks.id} = f.${ranks.reference})`,
+    );
+  }
+
+  return `coalesce(${columns.join(", ")})`;
 }
 
 /** The lateral aggregates over a heading's final set and the JSON object of their results, or `undefined` for none. */
@@ -351,7 +362,7 @@ function membersPage(
 }
 
 /** Validates every table and column name, quoted, with an empty parameter list to bind into. */
-function nameTables({ filters, groups, members }: BitmapTables): {
+function nameTables({ filters, groups, members, ranks }: BitmapTables): {
   names: BitmapNames;
   parameters: unknown[];
 } {
@@ -376,6 +387,16 @@ function nameTables({ filters, groups, members }: BitmapTables): {
         table: quote(groups.table),
       },
       members: { key: quote(members.key), table: quote(members.table) },
+      ...(ranks === undefined
+        ? {}
+        : {
+            ranks: {
+              id: quote(ranks.id),
+              rank: quote(ranks.rank),
+              reference: quote(ranks.reference),
+              table: quote(ranks.table),
+            },
+          }),
     },
     parameters,
   };

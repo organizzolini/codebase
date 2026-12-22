@@ -184,7 +184,8 @@ await service.members(tables, query, { page, path, sort: { column: "size" } });
   `rb_*` function; a larger value is a Postgres error. Keys come back as `bigint`.
 - `query.sort` orders headings (a filters column, or the count when omitted), unless
   it names no column or direction and `query.order` lists filters columns: then the first
-  non-null of them orders headings, nulls last, then by slug. `position.sort`
+  non-null of them orders headings, nulls last, then by slug. `tables.ranks`, when named,
+  supplies a last value for them: the rank of the row a filter references. `position.sort`
   orders members (a members column, or the key when omitted). Each method ignores the other.
 - `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
   "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
