@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.18.0](https://github.com/organizzolini/codebase/compare/v7.17.0...v7.18.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas:** ✨ show dignity by color and synodic stage by shape in the skyfield ([#3552](https://github.com/organizzolini/codebase/issues/3552)) ([2324d7d](https://github.com/organizzolini/codebase/commit/2324d7dc6d7156438b62f1fd2fc68628623c78b9)), closes [#3539](https://github.com/organizzolini/codebase/issues/3539)
+
 ## [7.17.0](https://github.com/organizzolini/codebase/compare/v7.16.3...v7.17.0) (2026-12-22)
 
 ### ✨ Features

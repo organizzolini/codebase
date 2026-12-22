@@ -1,3 +1,9 @@
+## 0.0.69 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ show dignity by color and synodic stage by shape in the skyfield ([#3552](https://github.com/organizzolini/codebase/pull/3552), [#3539](https://github.com/organizzolini/codebase/issues/3539))
+
 ## 0.0.68 (2026-12-22)
 
 ### 🚀 Features
