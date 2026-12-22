@@ -263,14 +263,33 @@ describe("skyfield framing", () => {
         ],
       ] as const;
 
-      for (const [mars_, venus] of sides) {
+      for (const [first, second] of sides) {
         const bodies = new Map([
-          ["mars", projectSkyfieldPoint(mars_, 400)],
-          ["venus", projectSkyfieldPoint(venus, 400)],
+          ["mars", projectSkyfieldPoint(first, 400)],
+          ["venus", projectSkyfieldPoint(second, 400)],
         ]);
 
         expectInside(PAIR, makeContext({ ...tall, bodies }));
       }
+    });
+
+    it("zooms out past 225° to fit opposite bodies on a narrow window", () => {
+      const context = makeContext({
+        bodies: makeBodies({
+          mars: { declinationDegrees: 0, rightAscensionHours: 6 },
+          venus: { declinationDegrees: 0, rightAscensionHours: 18 },
+        }),
+        viewport: { height: 800, width: 400 },
+      });
+      const pose = frame(PAIR, context);
+      const [first, second] = (locateSkyfieldTarget(PAIR, context) ?? []).map(
+        (point) => toScreen(pose, point, context),
+      );
+
+      // Level with each other, the worst case for a narrow window.
+      expect(first?.y).toBeCloseTo(second?.y ?? Number.NaN, 6);
+
+      expectInside(PAIR, context);
     });
 
     it("keeps a season's quarter of the ecliptic on screen", () => {
@@ -300,7 +319,7 @@ describe("skyfield framing", () => {
       expectCentered(pose, { x: 0, y: 0 }, context);
     });
 
-    it("holds a fitted field of view between 20° and 225°", () => {
+    it("holds a fitted field of view between 20° and 450°", () => {
       const together = makeContext({
         bodies: makeBodies({ mars, venus: mars }),
       });
@@ -313,7 +332,7 @@ describe("skyfield framing", () => {
       });
 
       expect(frame(PAIR, together).zoom).toBeCloseTo(90 / 20, 9);
-      expect(frame(PAIR, apart).zoom).toBeCloseTo(90 / 225, 9);
+      expect(frame(PAIR, apart).zoom).toBeCloseTo(90 / 450, 9);
     });
 
     it("holds the altitude at -45° for a target far south", () => {
