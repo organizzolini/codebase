@@ -576,7 +576,7 @@ describe(DatabaseModule, () => {
   describe(Migration1798200000000, () => {
     let database: DatabaseTestingModule;
 
-    /** Each function's whole catalog row, less the id a new one is given. */
+    /** Each function's whole catalog row, less its newly given id. */
     const definitions = async (): Promise<{ definition: unknown }[]> =>
       database.dataSource.query(
         `select to_jsonb(f) - 'oid' as definition from pg_proc as f where f.oid in (select substring(specific_name from '[0-9]+$')::oid from information_schema.routines where routine_schema = current_schema() and routine_name in ('expand_keys', 'expand_tags', 'window_events')) order by 1`,
