@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.16.1](https://github.com/organizzolini/codebase/compare/v7.16.0...v7.16.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **infrastructure,integration:** 🐛 correct the cluster's saved node pool and explain missing codeql scans ([#3536](https://github.com/organizzolini/codebase/issues/3536)) ([a42c86d](https://github.com/organizzolini/codebase/commit/a42c86d341d0de0fff5b3d4dc7845b75e3025623)), closes [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3529](https://github.com/organizzolini/codebase/issues/3529) [#3547](https://github.com/organizzolini/codebase/issues/3547)
+
 ## [7.16.0](https://github.com/organizzolini/codebase/compare/v7.15.0...v7.16.0) (2026-12-22)
 
 ### ✨ Features
