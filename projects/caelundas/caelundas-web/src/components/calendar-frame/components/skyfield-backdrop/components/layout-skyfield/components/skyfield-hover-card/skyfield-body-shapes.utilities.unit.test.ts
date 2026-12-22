@@ -39,6 +39,31 @@ describe("skyfield-body-shapes.utilities", () => {
     );
   });
 
+  it("draws motion as arrows alone, with no disc behind them", () => {
+    expect(formatMotionShape(4, "prograde")).not.toContain("<circle");
+    expect(formatMotionShape(4, "retrograde")).not.toContain("<circle");
+  });
+
+  it.each([4, 4.5, 7])(
+    "ends the glow inside the motion arrows of a body of radius %f",
+    (radius) => {
+      const [glow, prograde, retrograde] = [
+        formatOutlineShape(
+          radius,
+          resolveSkyfieldOutline([makeDetail("dignity", "fall")]),
+        ),
+        formatMotionShape(radius, "prograde"),
+        formatMotionShape(radius, "retrograde"),
+      ].map((markup) =>
+        Number(/(?:<circle r="| A )(?<r>[\d.]+)/u.exec(markup)?.[1]),
+      );
+
+      expect(glow).toBeGreaterThan(radius);
+      expect(glow).toBeLessThan(prograde ?? 0);
+      expect(glow).toBeLessThan(retrograde ?? 0);
+    },
+  );
+
   it("glows in each dignity's own color, with no outline when there is no stage", () => {
     const outlines = [
       "detriment",
@@ -53,16 +78,16 @@ describe("skyfield-body-shapes.utilities", () => {
 
     expect(outlines.join("")).not.toContain("stroke=");
     expect(colors).toStrictEqual([
-      "#ef4444",
-      "#fb923c",
-      "#fde047",
-      "#4ade80",
-      "#60a5fa",
+      "#c41c38",
+      "#eb7500",
+      "#fff176",
+      "#47d19a",
+      "#4c7df0",
     ]);
   });
 
   it.each([
-    ["conjunction_inferior-conjunction", 3],
+    ["conjunction_inferior-conjunction", 4],
     ["rise-and-set_evening-rise", 4],
     ["widening_morning-widening", 5],
     ["elongation_eastern-elongation", 6],
@@ -86,7 +111,7 @@ describe("skyfield-body-shapes.utilities", () => {
     expect(outline).toMatch(
       /^<g data-dignity="domicile".+<polygon data-synodic="brightest"/u,
     );
-    expect(outline).toContain('stroke="#60a5fa"');
+    expect(outline).toContain('stroke="#4c7df0"');
   });
 
   it("outlines a stage in the neutral color when no dignity is loaded", () => {

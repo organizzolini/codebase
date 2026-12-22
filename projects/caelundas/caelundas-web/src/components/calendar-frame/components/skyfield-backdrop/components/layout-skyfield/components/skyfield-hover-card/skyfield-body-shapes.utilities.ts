@@ -246,7 +246,6 @@ export function formatMotionShape(radius: number, slug: string): string {
 
   return (
     `<g data-motion="${style.label}" data-motion-direction="${style.direction}">` +
-    `<circle r="${rText}" fill="${style.color}" fill-opacity="${style.glowOpacity}"/>` +
     `<path d="M ${startX} -${ry} A ${rText} ${rText} 0 0 ${style.sweep} ${leadX} -${ry}" ` +
     `fill="none" stroke="${style.color}" stroke-opacity="${style.opacity}" stroke-width="${style.width}" stroke-linecap="round"/>` +
     `<path d="M ${leadX} ${ry} A ${rText} ${rText} 0 0 ${style.sweep} ${startX} ${ry}" ` +
@@ -261,24 +260,23 @@ export function formatOutlineShape(
   radius: number,
   { dignity, stage }: Readonly<SkyfieldBodyOutline>,
 ): string {
-  // Wide enough that even the triangle's sides clear the motion rings.
-  const scale = (radius * 4.4) / SKYFIELD_OUTLINE_RADIUS;
-  const transform = `transform="scale(${scale.toFixed(2)})"`;
-  // Bodies that share a dignity repeat its gradient, which is identical each time.
+  // Wide enough that even the diamond's sides clear the motion arrows.
+  const scale = (radius * 4) / SKYFIELD_OUTLINE_RADIUS;
+  // The glow ends inside the motion arrows; bodies sharing a dignity repeat its gradient.
   const glow =
     dignity === undefined
       ? ""
-      : `<g data-dignity="${dignity.slug}" ${transform}>` +
+      : `<g data-dignity="${dignity.slug}">` +
         `<radialGradient id="skyfield-dignity-${dignity.slug}">` +
-        `<stop offset="0.35" stop-color="${dignity.color}" stop-opacity="0.65"/>` +
+        `<stop offset="0.5" stop-color="${dignity.color}" stop-opacity="0.95"/>` +
         `<stop offset="1" stop-color="${dignity.color}" stop-opacity="0"/></radialGradient>` +
-        `<circle r="${String(SKYFIELD_OUTLINE_RADIUS * 1.15)}" fill="url(#skyfield-dignity-${dignity.slug})"/></g>`;
+        `<circle r="${(radius * 2.3).toFixed(1)}" fill="url(#skyfield-dignity-${dignity.slug})"/></g>`;
   const polygon =
     stage === undefined
       ? ""
       : `<polygon data-synodic="${stage.slug}" points="${stage.points}" fill="none" ` +
         `stroke="${dignity?.color ?? SKYFIELD_NEUTRAL_OUTLINE_COLOR}" stroke-opacity="0.9" ` +
-        `stroke-width="${(1.4 / scale).toFixed(2)}" stroke-linejoin="round" ${transform}/>`;
+        `stroke-width="${(1.4 / scale).toFixed(2)}" stroke-linejoin="round" transform="scale(${scale.toFixed(2)})"/>`;
 
   return glow + polygon;
 }

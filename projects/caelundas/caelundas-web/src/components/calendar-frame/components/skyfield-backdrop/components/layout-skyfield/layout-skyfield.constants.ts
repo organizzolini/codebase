@@ -187,7 +187,6 @@ export const SKYFIELD_MOTION_STYLES = {
   prograde: {
     color: "#38bdf8",
     direction: "clockwise",
-    glowOpacity: "0",
     label: "prograde",
     minimumRing: 10.5,
     opacity: "0.78",
@@ -199,29 +198,28 @@ export const SKYFIELD_MOTION_STYLES = {
   retrograde: {
     color: "#fb7185",
     direction: "counterclockwise",
-    glowOpacity: "0.14",
     label: "retrograde",
-    minimumRing: 11.5,
+    minimumRing: 10.5,
     opacity: "0.95",
-    scale: 2.9,
+    scale: 2.6,
     sign: -1,
     sweep: "0",
     width: "1.6",
   },
 } as const;
 
-/** Each dignity's color and words; red to blue runs weakest to strongest. */
+/** Dignity colors, weakest red to strongest blue, spaced for color blindness. */
 export const SKYFIELD_DIGNITY_STYLES: Readonly<
   Record<string, SkyfieldDignityStyle>
 > = {
-  detriment: { color: "#ef4444", name: "Detriment", reason: "weak in" },
-  domicile: { color: "#60a5fa", name: "Domicile", reason: "at home in" },
-  exaltation: { color: "#4ade80", name: "Exaltation", reason: "honored in" },
-  fall: { color: "#fb923c", name: "Fall", reason: "lowered in" },
-  peregrine: { color: "#fde047", name: "Peregrine", reason: "no dignity in" },
+  detriment: { color: "#c41c38", name: "Detriment", reason: "weak in" },
+  domicile: { color: "#4c7df0", name: "Domicile", reason: "at home in" },
+  exaltation: { color: "#47d19a", name: "Exaltation", reason: "honored in" },
+  fall: { color: "#eb7500", name: "Fall", reason: "lowered in" },
+  peregrine: { color: "#fff176", name: "Peregrine", reason: "no dignity in" },
 };
 
-/** Radius of the circle whose area every synodic polygon shares. */
+/** Radius of the circle the synodic polygons are sized to match. */
 export const SKYFIELD_OUTLINE_RADIUS = 10;
 
 /** Outline color of a phase whose planet has no dignity loaded. */
@@ -249,7 +247,7 @@ export const SKYFIELD_SYNODIC_STYLES: readonly SkyfieldSynodicStyle[] = [
   },
   {
     name: "Conjunction",
-    points: "0,-15.6 13.5,7.8 -13.5,7.8",
+    points: "0,-13.4 10.8,0 0,13.4 -10.8,0",
     reason: "lined up with the Sun",
     slug: "conjunction",
   },

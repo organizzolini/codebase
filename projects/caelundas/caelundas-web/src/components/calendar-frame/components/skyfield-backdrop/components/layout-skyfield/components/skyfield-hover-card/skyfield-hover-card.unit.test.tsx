@@ -191,7 +191,7 @@ describe(SkyfieldHoverCard, () => {
     expect(children).toHaveLength(2);
     expect(dignity?.textContent).toBe("Domicile: at home in Libra");
     expect(dignity?.querySelector("circle")?.getAttribute("fill")).toBe(
-      "#60a5fa",
+      "#4c7df0",
     );
     expect(phase?.textContent).toBe("Brightest: shining its strongest");
     expect(

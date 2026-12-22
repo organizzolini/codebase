@@ -7,7 +7,7 @@ describe(SkyfieldHoverAttributes, () => {
   it("applies its class name", () => {
     render(
       <SkyfieldHoverAttributes
-        attributes={[{ color: "#60a5fa", text: "Domicile" }]}
+        attributes={[{ color: "#4c7df0", text: "Domicile" }]}
         className="skyfield-hover-attributes"
       />,
     );
@@ -20,7 +20,7 @@ describe(SkyfieldHoverAttributes, () => {
   it("shows a filled dot of the color", () => {
     render(
       <SkyfieldHoverAttributes
-        attributes={[{ color: "#60a5fa", text: "Domicile" }]}
+        attributes={[{ color: "#4c7df0", text: "Domicile" }]}
       />,
     );
 
@@ -28,7 +28,7 @@ describe(SkyfieldHoverAttributes, () => {
 
     expect(attribute.textContent).toBe("Domicile");
     expect(attribute.querySelector("circle")?.getAttribute("fill")).toBe(
-      "#60a5fa",
+      "#4c7df0",
     );
   });
 
