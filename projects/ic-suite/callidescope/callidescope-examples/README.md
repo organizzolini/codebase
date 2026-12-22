@@ -64,8 +64,9 @@ the packages it imports, so a scoped run also traces every project its imports
 transitively reach — otherwise a call leaving the package would land in code no
 traced project owned.
 [dependency-closure](examples/resolution/dependency-closure/README.md) lists
-every project traced here and why. Read them in the order below for a
-walkthrough: [plain-call](examples/resolution/plain-call/README.md) →
+every project traced here and why.
+Read them in the order below for a walkthrough:
+[plain-call](examples/resolution/plain-call/README.md) →
 [injected-dependency](examples/resolution/injected-dependency/README.md) →
 [structural-interface](examples/resolution/structural-interface/README.md) →
 [base-class](examples/resolution/base-class/README.md) →
