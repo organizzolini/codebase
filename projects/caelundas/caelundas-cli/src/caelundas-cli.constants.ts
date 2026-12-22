@@ -29,6 +29,9 @@ export const createCommandFactoryOptions = (): Readonly<
   };
 };
 
+/** Constellations saved per chunk, edges included. */
+export const CONSTELLATION_SAVE_CHUNK_SIZE = 40;
+
 /** Postgres bind-parameter limit; bulk inserts are split under it. */
 export const POSTGRES_MAXIMUM_PARAMETERS = 65_535;
 

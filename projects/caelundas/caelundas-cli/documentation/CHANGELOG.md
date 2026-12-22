@@ -1,3 +1,13 @@
+## 0.0.58 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas,infrastructure,deployments:** ✨ load the skyfield sky data through the deployed ingestion ([#3497](https://github.com/organizzolini/codebase/pull/3497), [#3486](https://github.com/organizzolini/codebase/issues/3486))
+
+## 0.0.57 (2026-12-22)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
 ## 0.0.56 (2026-12-22)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.

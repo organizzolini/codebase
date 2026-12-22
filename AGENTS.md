@@ -32,13 +32,11 @@ across projects, or a redesign. Ponytail's smallest change is the smallest one
 that fully solves the right problem, never the quickest patch over a symptom.
 
 - **A patch is only for something broken in production.** Ship that hotfix,
-  then file the issue for the proper fix with
-  [link-issue](.agents/skills/link-issue/SKILL.md) and plan it.
-- **When the best solution outgrows the task**, say so and plan it: propose the
-  larger change, or file it as an issue (a spec when it needs design), rather
-  than landing a workaround.
-- **A `shortcut:` comment is a deferral, not a solution**: each one gets a
-  follow-up issue for the proper fix.
+  then [propose the proper fix](#followups) to the user.
+- **When the best solution outgrows the task**, say so and
+  [propose the larger change](#followups) rather than landing a workaround.
+- **A `shortcut:` comment is a deferral, not a solution**: tell the user
+  about each one you leave.
 
 ### Planning Is Human-Gated
 
@@ -121,10 +119,12 @@ Ship only when the user asks to merge or land it, with
   [learn-lessons](.agents/skills/learn-lessons/SKILL.md), opened as its own
   `docs` pull request. It closes the spec issue when nothing else remains under
   it, and otherwise its own `docs` issue.
-- **File what was flagged along the way** with
-  [link-issue](.agents/skills/link-issue/SKILL.md): each `shortcut:` comment, each
-  best solution that outgrew the task, and each review finding left out of
-  scope gets its own issue, linked from the pull request.
+- **Never file a follow-up issue without asking.** Fix what belongs to the task
+  on the branch. Once the pull request is open, list in your closing message
+  only the leftovers worth doing, one line each on why, and ask which to file.
+  File only those the user picks, with
+  [link-issue](.agents/skills/link-issue/SKILL.md); with no answer, file none.
+  The issue a pull request closes is not a follow-up and needs no asking.
 
 ### Pull Request Size
 
