@@ -304,11 +304,19 @@ const config: KnipConfig = {
     // none reads as unused and the packages it imports still count as used.
     "projects/common/presentation": {
       entry: [
-        "src/components/**/*.{ts,tsx}",
+        "src/components/examples/**/*.{ts,tsx}",
+        "src/components/reui/**/*.{ts,tsx}",
+        "src/components/ui/**/*.{ts,tsx}",
         "src/hooks/**/*.{ts,tsx}",
         "src/lib/**/*.ts",
       ],
-      ignore: ["src/components/**", "src/hooks/**", "src/lib/**"],
+      ignore: [
+        "src/components/examples/**",
+        "src/components/reui/**",
+        "src/components/ui/**",
+        "src/hooks/**",
+        "src/lib/**",
+      ],
       project: ["src/**/*.ts", "src/**/*.tsx"],
     },
 

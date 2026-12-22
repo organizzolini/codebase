@@ -27,7 +27,9 @@
     // and mostly not imported by anything yet. Each file is an entry point so
     // none reads as unused, and the packages it imports still count as used —
     // excluding it outright would hide those imports. knip does the same.
-    "projects/common/presentation/src/components/**/*.{ts,tsx}",
+    "projects/common/presentation/src/components/examples/**/*.{ts,tsx}",
+    "projects/common/presentation/src/components/reui/**/*.{ts,tsx}",
+    "projects/common/presentation/src/components/ui/**/*.{ts,tsx}",
     "projects/common/presentation/src/hooks/**/*.{ts,tsx}",
     "projects/common/presentation/src/lib/**/*.ts",
     "{projects/**,compliance,documentation,installation,integration,deployment}/src/modules/**/*.module.ts",

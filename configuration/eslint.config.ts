@@ -696,7 +696,9 @@ export default [
       "**/CHANGELOG.md",
       "lint-staged.config.ts",
       // Shadcn generated components
-      "**/projects/common/presentation/src/components/**",
+      "**/projects/common/presentation/src/components/examples/**",
+      "**/projects/common/presentation/src/components/reui/**",
+      "**/projects/common/presentation/src/components/ui/**",
       "**/projects/common/presentation/src/lib/**",
       "**/projects/common/presentation/src/hooks/**",
       // Lock files and Helm templates use formats that can't be linted
