@@ -187,7 +187,7 @@ function pushSelectedTags(
   }
 }
 
-/** Reads deduplicated event columns and metric slugs into separate lists. */
+/** Reads event columns, and metric slugs followed by any counted days, into separate lists. */
 function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
   columns: SelectionItemInput[];
   metrics: SelectionItemInput[];
@@ -212,6 +212,10 @@ function readColumnsAndMetrics(query: CalendarEventsInputQuery): {
 
   for (const metric of metricSet) {
     metrics.push({ metric });
+  }
+
+  if (extras.days === true) {
+    metrics.push({ days: true });
   }
 
   return { columns, metrics };

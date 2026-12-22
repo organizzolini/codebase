@@ -1,4 +1,7 @@
-import { CALENDAR_EVENT_COLUMNS } from "../../../../../../../calendar-frame/events-api.constants";
+import {
+  CALENDAR_EVENT_COLUMNS,
+  DAY_METRIC_PREFIX,
+} from "../../../../../../../calendar-frame/events-api.constants";
 import { NATURAL_COLLATOR } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
@@ -172,7 +175,7 @@ export function toGroupPages(
 
       for (const raw of groupPage.nodes) {
         nodes.push({
-          count: readEventsCount(raw.values),
+          ...readEventCounts(raw.values, query.extras),
           events: null,
           hasChildren: nodeHasChildren(raw.key, level, query),
           id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
@@ -192,6 +195,8 @@ export function toGroupPages(
             at,
             0,
             buildCompareOnlyNode(previous, {
+              // A group only in the previous period has no events now.
+              counts: readEventCounts([], query.extras),
               emptyValues,
               extras: query.extras,
               hasChildren: nodeHasChildren(previous.key, level, query),
@@ -256,6 +261,7 @@ export function toPages(store: GroupLevelsStore): Map<string, PageData> {
 function buildCompareOnlyNode(
   previous: CalendarGroupFieldsFragment,
   context: Readonly<{
+    counts: Pick<GroupNodeRead, "count" | "dayCounts">;
     emptyValues: ReadonlyMap<string, null | number>;
     extras: GroupLevelsQuery["extras"];
     hasChildren: boolean;
@@ -280,7 +286,7 @@ function buildCompareOnlyNode(
   }
 
   return {
-    count: 0,
+    ...context.counts,
     events: null,
     hasChildren: context.hasChildren,
     id: `${context.parent}/${String(context.level)}:${previous.key ?? ""}`,
@@ -367,15 +373,26 @@ function readColumnCountsEntry(
   return { columnCounts };
 }
 
-/** Reads the `events` count from a group node's metric values. */
-function readEventsCount(values: readonly MetricValueFieldsFragment[]): number {
-  for (const item of values) {
-    if (item.metric === "events") {
-      return item.value ?? 0;
+/** Reads a group's `events` count, and its `day:` counts when `extras.days`. */
+function readEventCounts(
+  values: readonly MetricValueFieldsFragment[],
+  extras: GroupLevelsQuery["extras"],
+): Pick<GroupNodeRead, "count" | "dayCounts"> {
+  let count = 0;
+  const dayCounts: { count: number; day: string }[] = [];
+
+  for (const { metric, value } of values) {
+    if (metric === "events") {
+      count = value ?? 0;
+    } else if (metric.startsWith(DAY_METRIC_PREFIX)) {
+      dayCounts.push({
+        count: Number(value),
+        day: metric.slice(DAY_METRIC_PREFIX.length),
+      });
     }
   }
 
-  return 0;
+  return { count, ...(extras?.days === true ? { dayCounts } : {}) };
 }
 
 /** Reads `{ values }` for a current node, merging optional previous values. */

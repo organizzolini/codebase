@@ -94,16 +94,7 @@ describe("calendar group extras utilities", () => {
       ]);
     });
 
-    it("applies day counts ignoring non-day keys and preview values with partial previous metrics", () => {
-      const dayNode: GroupNodeRead = {
-        count: 1,
-        events: null,
-        hasChildren: false,
-        id: "/0:body",
-        key: "body",
-        label: "Body",
-        level: 0,
-      };
+    it("applies preview values with partial previous metrics", () => {
       const previewNode: GroupNodeRead = {
         count: 2,
         events: null,
@@ -116,36 +107,11 @@ describe("calendar group extras utilities", () => {
 
       applyExtraAnswers(
         {
-          dayTargets: [dayNode],
           previewSlots: [
-            { currentIndex: 1, node: previewNode, previousIndex: 2 },
+            { currentIndex: 0, node: previewNode, previousIndex: 1 },
           ],
         },
         [
-          {
-            eventPage: null,
-            groupPage: {
-              nodes: [
-                { key: null, label: "Other", values: [] },
-                {
-                  key: "during_day_2026_03_04",
-                  label: "Mar 4",
-                  values: [
-                    { metric: "duration", previous: null, value: 10 },
-                    { metric: "events", previous: null, value: null },
-                  ],
-                },
-                {
-                  key: "during_day_2026_03_05",
-                  label: "Mar 5",
-                  values: [{ metric: "duration", previous: null, value: 5 }],
-                },
-              ],
-              page: { count: 1, limit: 100, page: 1, total: 3 },
-            },
-            timezone: "UTC",
-            values: [],
-          },
           {
             eventPage: null,
             groupPage: {
@@ -171,24 +137,10 @@ describe("calendar group extras utilities", () => {
         { metrics: ["events", "duration"] },
       );
 
-      expect(dayNode.dayCounts).toStrictEqual([
-        { count: 0, day: "2026-03-04" },
-        { count: 0, day: "2026-03-05" },
-      ]);
       expect(previewNode.previews?.[0]?.values).toStrictEqual([
         { metric: "events", previous: 0, value: 2 },
         { metric: "duration", previous: null, value: null },
       ]);
-
-      const missingDayNode: GroupNodeRead = { ...dayNode };
-
-      applyExtraAnswers(
-        { dayTargets: [missingDayNode], previewSlots: [] },
-        [],
-        undefined,
-      );
-
-      expect(missingDayNode.dayCounts).toStrictEqual([]);
     });
 
     it("defaults zeroIfEmpty preview metrics to 0 on empty compare sides and emits compare-only child previews in key order", () => {
@@ -204,7 +156,6 @@ describe("calendar group extras utilities", () => {
 
       applyExtraAnswers(
         {
-          dayTargets: [],
           previewSlots: [
             { currentIndex: 0, node: previewNode, previousIndex: 1 },
           ],

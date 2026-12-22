@@ -25,17 +25,12 @@ import type {
 
 // 🌎 Public Functions
 
-/** Applies batched `during_day` or child-tag preview answers to target nodes. */
+/** Applies batched child-tag preview answers to target nodes. */
 export function applyExtraAnswers(
-  batch: Readonly<{
-    dayTargets: readonly GroupNodeRead[];
-    previewSlots: readonly PreviewSlot[];
-  }>,
+  batch: Readonly<{ previewSlots: readonly PreviewSlot[] }>,
   answers: readonly CalendarEventsRead[],
   extras: GroupExtras | undefined,
 ): void {
-  applyDayTargets(batch.dayTargets, answers);
-
   const emptyValues = createEmptyMetricMap(extras);
   const metrics = [...new Set(extras?.metrics)];
 
@@ -65,7 +60,7 @@ export function applyExtraAnswers(
   }
 }
 
-/** Builds batched `during_day` or child-tag preview calls for a wave's levels. */
+/** Builds batched child-tag preview calls for a wave's levels. */
 export function buildExtraCalls(
   bases: Readonly<{
     current: CalendarEventsVariables;
@@ -75,12 +70,10 @@ export function buildExtraCalls(
   extras: GroupExtras | undefined,
 ): {
   calls: CalendarEventsCall[];
-  dayTargets: GroupNodeRead[];
   previewSlots: PreviewSlot[];
 } {
-  const { days, metrics, previews } = extras ?? {};
+  const { metrics, previews } = extras ?? {};
   const calls: CalendarEventsCall[] = [];
-  const dayTargets: GroupNodeRead[] = [];
   const previewSlots: PreviewSlot[] = [];
   const selection = buildMetricSelection(metrics);
   const previewKeys = new Set(previews);
@@ -88,16 +81,6 @@ export function buildExtraCalls(
   for (const page of levels) {
     for (const node of page.nodes) {
       const path = parseGroupPath(node.id);
-
-      if (days === true) {
-        dayTargets.push(node);
-        calls.push({
-          filtering: buildPathFiltering(bases.current, path),
-          grouping: [["during_day"]],
-          pagination: { limit: EXTRA_CALL_LIMIT, page: 1 },
-          selection: [{ metric: "events" }],
-        });
-      }
 
       if (isPreviewTag(node.key, selection.length, previewKeys)) {
         previewSlots.push(
@@ -114,7 +97,7 @@ export function buildExtraCalls(
     }
   }
 
-  return { calls, dayTargets, previewSlots };
+  return { calls, previewSlots };
 }
 
 /** Appends open-group filter items for `path` onto `base.filtering`. */
@@ -158,42 +141,6 @@ export function parseGroupPath(parentId: string): OpenGroupStep[] {
 }
 
 // 🔏 Private Functions
-
-/** Attaches mapped `during_day` counts onto each day-count target node. */
-function applyDayTargets(
-  dayTargets: readonly GroupNodeRead[],
-  answers: readonly CalendarEventsRead[],
-): void {
-  for (const [index, node] of dayTargets.entries()) {
-    const answer = answers[index];
-    const dayNodes = answer?.groupPage ? answer.groupPage.nodes : [];
-    const dayCounts: { count: number; day: string }[] = [];
-
-    for (const dayNode of dayNodes) {
-      const key = String(dayNode.key);
-
-      if (!key.startsWith("during_day_")) {
-        continue;
-      }
-
-      let count = 0;
-
-      for (const item of dayNode.values) {
-        if (item.metric === "events") {
-          count = Number(item.value);
-          break;
-        }
-      }
-
-      dayCounts.push({
-        count,
-        day: key.slice("during_day_".length).replaceAll("_", "-"),
-      });
-    }
-
-    node.dayCounts = dayCounts;
-  }
-}
 
 /** Builds deduplicated metric selection items when metrics are requested. */
 function buildMetricSelection(

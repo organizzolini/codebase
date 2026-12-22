@@ -43,7 +43,12 @@ export async function findGroupPages(
     current: toCalendarEventsInput(wave.query),
     leaf: toCalendarEventsInput({ ...wave.query, extras: undefined }),
     previous: options.extras?.compareToPrevious
-      ? toCalendarEventsInput({ ...wave.query, previousPeriod: true })
+      ? toCalendarEventsInput({
+          ...wave.query,
+          // Only metrics are compared, so the previous period counts no days.
+          extras: { ...options.extras, days: false },
+          previousPeriod: true,
+        })
       : undefined,
   };
 
@@ -123,7 +128,7 @@ export async function findGroupPages(
 
 /**
  * Reads group levels and leaf event pages in one batched `calendarEvents`
- * request, with batched follow-ups for `dayCounts` or `previews`.
+ * request, with a batched follow-up for `previews`.
  */
 export async function readGroupBatch(
   query: GroupLevelsQuery,
@@ -137,7 +142,12 @@ export async function readGroupBatch(
     current: toCalendarEventsInput(query),
     leaf: toCalendarEventsInput({ ...query, extras: undefined }),
     previous: query.extras?.compareToPrevious
-      ? toCalendarEventsInput({ ...query, previousPeriod: true })
+      ? toCalendarEventsInput({
+          ...query,
+          // Only metrics are compared, so the previous period counts no days.
+          extras: { ...query.extras, days: false },
+          previousPeriod: true,
+        })
       : undefined,
   };
   const plan = {
@@ -401,12 +411,19 @@ function resolveRemainingGrouping(
     : [];
 }
 
-/** Ensures `{ metric: "events" }` is present on grouped calls only. */
+/** Ensures `{ metric: "events" }` on grouped calls, and counts days on no others. */
 function selectOpenItems(
   selection: readonly SelectionItemInput[] | undefined,
   isGrouped: boolean,
 ): SelectionItemInput[] {
-  const items = [...(selection ?? [])];
+  const items: SelectionItemInput[] = [];
+
+  // A loop rather than a callback keeps the call stack shallow.
+  for (const item of selection ?? []) {
+    if (isGrouped || item.days !== true) {
+      items.push(item);
+    }
+  }
 
   if (!isGrouped) {
     return items;
