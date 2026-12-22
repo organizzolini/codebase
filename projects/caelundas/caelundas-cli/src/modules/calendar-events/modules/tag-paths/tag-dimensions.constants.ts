@@ -1,6 +1,6 @@
 // 🔐 Private Constants
 
-import { MINUTES_PER_DAY } from "../../../boundary-search/boundary-search.constants";
+import { MINUTES_PER_DAY } from "../../../../caelundas-cli.constants";
 import {
   orbitalPoints,
   symbolByDeepSkyPoint,

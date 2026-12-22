@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { MILLISECONDS_PER_MINUTE } from "../../../../../../caelundas-cli.constants";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { MILLISECONDS_PER_MINUTE } from "../../eclipses.constants";
 import { EclipseClassificationService } from "../eclipse-classification/eclipse-classification.service";
 import { EclipseEventService } from "../eclipse-event/eclipse-event.service";
 import { EclipseGeometryService } from "../eclipse-geometry/eclipse-geometry.service";

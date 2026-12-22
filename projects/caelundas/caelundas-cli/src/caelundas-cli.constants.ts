@@ -29,6 +29,12 @@ export const createCommandFactoryOptions = (): Readonly<
   };
 };
 
+/** Milliseconds in one minute. */
+export const MILLISECONDS_PER_MINUTE = 60_000;
+
+/** Minutes in one day. */
+export const MINUTES_PER_DAY = 1440;
+
 /** Postgres bind-parameter limit; bulk inserts are split under it. */
 export const POSTGRES_MAXIMUM_PARAMETERS = 65_535;
 

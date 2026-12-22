@@ -25,8 +25,5 @@ export const eclipseTypeLabelByType: Record<EclipseType, string> = {
   total: "Total",
 };
 
-/** Milliseconds between two consecutive minutes of a sweep. */
-export const MILLISECONDS_PER_MINUTE = 60_000;
-
 /** Longest a solar eclipse lasts at one place, in minutes. */
 export const LOCAL_SOLAR_ECLIPSE_MAXIMUM_MINUTES = 300;
