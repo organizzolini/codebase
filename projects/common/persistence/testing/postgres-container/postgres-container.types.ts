@@ -7,11 +7,14 @@ import type {
 
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
+  /**
+   * Adds DuckLake, its role grant, and pg_cron. Off by default, since they
+   * break `postgresql-import --clean` for a missing table.
+   */
+  readonly analytical?: boolean;
+
   /** Extensions created in the project's schema as admin, such as `vector`. */
   readonly extensions?: readonly string[];
-
-  /** Overrides the images tried, in order; mainly for a private mirror. */
-  readonly images?: readonly string[];
 
   /** The project's real migrations, which build its schema. */
   readonly migrations: PostgresDataSourceSettings["migrations"];
@@ -22,6 +25,12 @@ export interface PostgresContainerOptions {
 
 /** A running test container, migrated and ready to connect to. */
 export interface StartedPostgresContainer {
+  /**
+   * Admin login on the cron database. Only it may schedule a pg_cron job for
+   * another role.
+   */
+  readonly admin: Omit<PostgresConnection, "schema">;
+
   /** The project's own connection: its role, its `_testing` database, and its schema. */
   readonly connection: PostgresConnection;
 

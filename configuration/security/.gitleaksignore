@@ -5,3 +5,5 @@
 #
 # Note: prefer path allowlists in gitleaks.toml over fingerprints where possible —
 # fingerprints are commit-specific and break when a file changes.
+# A fake `mock-token` in a Terraform test (PR #3437); the file is fixed in 75b515e24, the PR scan still reads its history.
+d69ff10fcdea3998b6cfe59b21a1d51cad267dc4:projects/common/persistence/infrastructure/terraform/postgres-pull-secret/tests/postgres_pull_secret.tftest.hcl:hashicorp-tf-password:23

@@ -31,6 +31,15 @@ module "postgres_backups_secret" {
   secret_key = var.postgres_backups_secret_key
 }
 
+# The pull secret the Postgres cluster's Cluster names in its imagePullSecrets, for the extension image.
+module "postgres_pull_secret" {
+  source = "../../../../projects/common/persistence/infrastructure/terraform/postgres-pull-secret"
+
+  namespace         = kubernetes_namespace_v1.organizzolini.metadata[0].name
+  registry_username = var.registry_username
+  registry_token    = var.registry_token
+}
+
 resource "kubernetes_secret_v1" "cloudflared_token" {
   metadata {
     name      = "cloudflared-token"

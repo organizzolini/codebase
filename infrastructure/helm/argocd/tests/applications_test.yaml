@@ -163,6 +163,18 @@ tests:
           value: values
         documentIndex: 5
 
+  - it: postgres reads the analytical image tag from its project's values
+    template: templates/applications.yaml
+    asserts:
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/common/persistence/infrastructure/helm-values.yaml
+        documentIndex: 3
+      - equal:
+          path: spec.sources[1].ref
+          value: values
+        documentIndex: 3
+
   - it: defines the low batch priority
     template: templates/priority-class.yaml
     asserts:
