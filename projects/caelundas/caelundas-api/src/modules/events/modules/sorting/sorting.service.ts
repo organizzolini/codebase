@@ -223,10 +223,13 @@ export class SortingService {
       );
     }
 
-    return (
-      sign *
-      (this.measureGroup(level.key, left) - this.measureGroup(level.key, right))
-    );
+    const leftMeasure = this.measureGroup(level.key, left);
+    const rightMeasure = this.measureGroup(level.key, right);
+
+    // Two open edges are the same infinity, whose difference is not a number.
+    return leftMeasure === rightMeasure
+      ? 0
+      : sign * (leftMeasure - rightMeasure);
   }
 
   /**

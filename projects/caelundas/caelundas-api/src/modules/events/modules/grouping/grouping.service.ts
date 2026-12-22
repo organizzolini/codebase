@@ -357,7 +357,10 @@ export class GroupingService {
     options: { dates?: DateRange | null; index: TagIndex },
   ): void {
     const dates =
-      options.dates ?? this.groupingPeriodsService.boundDays(events);
+      options.dates ??
+      (grouping.length === 0
+        ? null
+        : this.groupingPeriodsService.boundDays(events));
 
     for (const event of events) {
       event.groups = grouping.map((level) => {

@@ -56,13 +56,13 @@ describe(
       await application.stop();
     }, DATABASE_TIMEOUT_MILLISECONDS);
 
-    it("loads the nineteen seeded metrics and measures the tests compile", async () => {
+    it("loads the seeded metrics and measures the tests compile", async () => {
       expect.hasAssertions();
 
       const catalog = await service.getCatalog();
 
       expect(catalog.metrics.size).toBe(18);
-      expect(catalog.measures.size).toBe(18);
+      expect(catalog.measures.size).toBe(19);
       expect(shape(catalog)).toStrictEqual(shape(createSeedCatalog()));
     });
 

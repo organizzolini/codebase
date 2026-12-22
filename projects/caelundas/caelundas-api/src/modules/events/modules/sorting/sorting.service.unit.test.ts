@@ -658,6 +658,29 @@ describe(SortingService, () => {
       expect(order(asc("duration"))).toStrictEqual(["open", "beta"]);
     });
 
+    it("leaves two groups open at the same edge to the next level", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const ranks = service.rank(FACETS);
+      const open = (id: string): GroupNode =>
+        node({
+          events: [{ ...event({ id }), end: null, start: null }],
+          id,
+        });
+      const order = (key: SortLevel["key"]): string[] =>
+        keys(
+          service.orderGroups(
+            [open("b"), open("a")],
+            [asc(key), asc("name")],
+            ranks,
+          ),
+        );
+
+      expect(order("start")).toStrictEqual(["a", "b"]);
+      expect(order("end")).toStrictEqual(["a", "b"]);
+    });
+
     it("orders by the lowest place of a tag its events carry beneath the sort's tag", async () => {
       expect.hasAssertions();
 

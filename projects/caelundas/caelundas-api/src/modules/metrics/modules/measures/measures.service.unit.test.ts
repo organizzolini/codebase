@@ -193,7 +193,7 @@ describe(MeasuresService, () => {
     const described = await service.describe();
 
     expect(described.metrics).toHaveLength(18);
-    expect(described.measures).toHaveLength(18);
+    expect(described.measures).toHaveLength(19);
   });
 
   describe("collectMeasures", () => {
@@ -207,17 +207,17 @@ describe(MeasuresService, () => {
           .map(({ slug }) => slug);
 
       expect(slugs(["average-duration"])).toStrictEqual([
+        "closed-progressive-events",
         "duration",
-        "progressive-events",
       ]);
       expect(slugs(["covered-percent"])).toStrictEqual([
         "covered-clipped-duration",
         "period-length",
       ]);
       expect(slugs(["events", "average-duration", "duration"])).toStrictEqual([
+        "closed-progressive-events",
         "duration",
         "events",
-        "progressive-events",
       ]);
     });
   });
@@ -313,7 +313,7 @@ describe(MeasuresService, () => {
 
       const described = service.describeCatalog(createSeedCatalog());
 
-      expect(described.measures).toHaveLength(18);
+      expect(described.measures).toHaveLength(19);
       expect(
         described.measures.find(
           ({ slug }) => slug === "median-progressive-duration",
@@ -333,7 +333,7 @@ describe(MeasuresService, () => {
       ).toStrictEqual({
         additive: false,
         icon: "hash",
-        measures: ["duration", "progressive-events"],
+        measures: ["closed-progressive-events", "duration"],
         name: "average-duration",
         note: "average-duration",
         slug: "average-duration",
@@ -504,6 +504,7 @@ describe(MeasuresService, () => {
 
       expect(measure("events", both)).toBe(2);
       expect(measure("progressive-events", both)).toBe(2);
+      expect(measure("closed-progressive-events", both)).toBe(1);
       expect(measure("perfective-events", both)).toBe(0);
       expect(measure("days-with-events", both)).toBe(1);
       expect(measure("days-with-events", [open])).toBe(0);
@@ -779,12 +780,12 @@ describe(MeasuresService, () => {
   });
 
   describe("the measure registry", () => {
-    it("holds an entry for each of the 18 measures, each valid", () => {
+    it("holds an entry for each of the 19 measures, each valid", () => {
       expect.hasAssertions();
 
       const entries = Object.entries(MEASURE_REGISTRY);
 
-      expect(entries).toHaveLength(18);
+      expect(entries).toHaveLength(19);
       expect(
         entries
           .filter(([, spec]) => spec.aggregate === "progressive-percentile")

@@ -55,7 +55,7 @@ describe("metrics catalog end-to-end suite", { timeout: 60_000 }, () => {
       metrics.find((candidate) => candidate.slug === slug);
 
     expect(metrics.map(({ slug }) => slug)).toStrictEqual(SEEDED_METRIC_SLUGS);
-    expect(measures).toHaveLength(18);
+    expect(measures).toHaveLength(19);
     expect(
       measures.find(({ slug }) => slug === "median-progressive-duration")?.unit,
     ).toBe("DURATION");
@@ -70,7 +70,7 @@ describe("metrics catalog end-to-end suite", { timeout: 60_000 }, () => {
     expect(metric("first-start")?.unit).toBe("INSTANT");
     expect(metric("average-duration")).toMatchObject({
       additive: false,
-      measures: ["duration", "progressive-events"],
+      measures: ["closed-progressive-events", "duration"],
     });
     expect(metrics.every(({ icon, note }) => icon !== "" && note !== "")).toBe(
       true,

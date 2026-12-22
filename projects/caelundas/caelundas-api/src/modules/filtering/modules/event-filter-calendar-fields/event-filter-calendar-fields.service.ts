@@ -88,7 +88,7 @@ export class EventFilterCalendarFieldsService {
       return null;
     }
 
-    // An open span has no duration, so no duration rule matches it, negated or not.
+    // An open span has no duration, so no duration rule matches it, whatever its operator.
     const test = this.choose(
       operator,
       {
@@ -120,7 +120,7 @@ export class EventFilterCalendarFieldsService {
       return null;
     }
 
-    // An open start has no local hour, so no hour rule matches it, negated or not.
+    // An open start has no local hour, so no hour rule matches it, whatever its operator.
     const test = this.choose(
       operator,
       {
@@ -177,7 +177,7 @@ export class EventFilterCalendarFieldsService {
       return null;
     }
 
-    // An open start has no weekday, so no weekday rule matches it, negated or not.
+    // An open start has no weekday, so no weekday rule matches it, whatever its operator.
     const test = this.choose(
       operator,
       {

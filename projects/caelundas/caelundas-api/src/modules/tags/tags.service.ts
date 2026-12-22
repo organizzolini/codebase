@@ -162,7 +162,7 @@ export class TagsService {
   /**
    * Records that a tag sits under a parent, inheriting the parent's ancestors.
    */
-  private recordLineage(
+  private recordAncestors(
     id: string,
     parentId: string,
     found: {
@@ -242,7 +242,7 @@ export class TagsService {
     found.paths.set(node.id, [...(found.paths.get(node.id) ?? []), path]);
 
     if (parent !== null) {
-      this.recordLineage(node.id, parent.tagId, found);
+      this.recordAncestors(node.id, parent.tagId, found);
     }
 
     for (const child of node.children) {

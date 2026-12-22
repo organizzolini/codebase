@@ -96,17 +96,6 @@ export class GroupingTreeService {
     return this.groupingPeriodsService.intersect(own, parentDays);
   }
 
-  /** Formats an hour or weekday value, or null. */
-  private formatClock(period: string, raw: string): null | string {
-    if (period === "hour") {
-      return this.formatHour(raw);
-    }
-
-    return period === "weekday" && /^[0-6]$/u.test(raw)
-      ? (WEEKDAY_NAMES[Number(raw)] ?? null)
-      : null;
-  }
-
   /** Formats a calendar date period (`year`, `month`, `week`, or `day`), or null. */
   private formatDatePeriod(period: string, raw: string): null | string {
     if (DATE_VALUE_PATTERNS.get(period)?.test(raw) !== true) {
@@ -150,6 +139,17 @@ export class GroupingTreeService {
     const twelveHour = hour % HOURS_PER_HALF_DAY || HOURS_PER_HALF_DAY;
 
     return `${String(twelveHour)} ${hour < HOURS_PER_HALF_DAY ? "AM" : "PM"}`;
+  }
+
+  /** Formats an hour or weekday value, or null. */
+  private formatHourOrWeekday(period: string, raw: string): null | string {
+    if (period === "hour") {
+      return this.formatHour(raw);
+    }
+
+    return period === "weekday" && /^[0-6]$/u.test(raw)
+      ? (WEEKDAY_NAMES[Number(raw)] ?? null)
+      : null;
   }
 
   /** A group's heading: "Other" for no key, a tag's label, or a derived key as the web writes it. */
@@ -382,7 +382,9 @@ export class GroupingTreeService {
     }
 
     const clocked =
-      edge === DURING_FIELD_PREFIX ? null : this.formatClock(period, raw);
+      edge === DURING_FIELD_PREFIX
+        ? null
+        : this.formatHourOrWeekday(period, raw);
 
     return this.formatDatePeriod(period, raw) ?? clocked ?? key;
   }

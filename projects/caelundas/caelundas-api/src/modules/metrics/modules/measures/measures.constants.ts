@@ -120,11 +120,17 @@ export const OPERATORS: Readonly<
     left === null || right === null ? null : left - right,
 };
 
-/** How each of the 18 measures is computed from events, by slug. */
+/** How each of the 19 measures is computed from events, by slug. */
 export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   "clipped-duration": {
     aggregate: "clipped-sum",
     unit: MetricUnit.DURATION,
+  },
+  "closed-progressive-events": {
+    aggregate: "sum",
+    read: ({ end, start }) =>
+      Number(start !== null && end !== null && start < end),
+    unit: MetricUnit.COUNT,
   },
   "covered-clipped-duration": {
     aggregate: "clipped-union",
