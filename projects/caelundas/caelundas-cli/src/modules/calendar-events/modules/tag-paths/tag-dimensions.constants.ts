@@ -29,9 +29,9 @@ import type {
 const SUBGROUP_BY_ORBITAL_POINT_KIND: Record<OrbitalPointKind, PointSubgroup> =
   {
     aphelion: "Planetary Apsis",
+    "empty focus": "Planetary Focus",
     "north node": "Planetary Node",
     perihelion: "Planetary Apsis",
-    "second focus": "Planetary Focus",
     "south node": "Planetary Node",
   };
 

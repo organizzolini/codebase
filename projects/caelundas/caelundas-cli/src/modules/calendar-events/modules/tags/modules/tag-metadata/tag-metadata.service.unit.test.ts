@@ -376,7 +376,7 @@ describe(TagMetadataService, () => {
         subject.tagMetadata(["Body", "Point", "Mars North Node"]).note,
       ).toContain("Mars");
       expect(
-        subject.tagMetadata(["Body", "Point", "Mars Second Focus"]).note,
+        subject.tagMetadata(["Body", "Point", "Mars Empty Focus"]).note,
       ).toContain("focus");
     });
   });

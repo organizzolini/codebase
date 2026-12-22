@@ -264,7 +264,7 @@ describe(EphemerisConstantsService, () => {
       "mean lunar node",
       "earth perihelion",
       "mercury north node",
-      "pluto second focus",
+      "pluto empty focus",
       "galactic center",
       "crab nebula",
     ])("treats %s as a calculated point", (body) => {

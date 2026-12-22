@@ -170,12 +170,12 @@ const ORBITAL_POINT_NOTES: Readonly<
 > = {
   aphelion: (planet) =>
     `Where ${planet} lies farthest from the Sun, seen from Earth.`,
+  "empty focus": (planet) =>
+    `The empty focus of ${planet}'s orbit, seen from Earth.`,
   "north node": (planet) =>
     `Where ${planet}'s orbit crosses the ecliptic heading north, seen from Earth.`,
   perihelion: (planet) =>
     `Where ${planet} comes nearest the Sun, seen from Earth.`,
-  "second focus": (planet) =>
-    `The empty focus of ${planet}'s orbit, seen from Earth.`,
   "south node": (planet) =>
     `Where ${planet}'s orbit crosses the ecliptic heading south, seen from Earth.`,
 };

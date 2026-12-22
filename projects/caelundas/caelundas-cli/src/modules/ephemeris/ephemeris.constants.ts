@@ -164,9 +164,9 @@ const elementByOrbitalPointKind: Record<
   OrbitalPointSource["element"]
 > = {
   aphelion: "aphelion",
+  "empty focus": "aphelion",
   "north node": "ascending",
   perihelion: "perihelion",
-  "second focus": "aphelion",
   "south node": "descending",
 };
 
@@ -197,7 +197,7 @@ export const orbitalPointSourceByCalculatedPoint: Partial<
         {
           element: elementByOrbitalPointKind[kind],
           method:
-            kind === "second focus"
+            kind === "empty focus"
               ? constants.SE_NODBIT_OSCU_BAR | constants.SE_NODBIT_FOPOINT
               : constants.SE_NODBIT_OSCU_BAR,
           planet: swissEphemerisConstantByPlanet[planet],

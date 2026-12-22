@@ -302,11 +302,11 @@ describe(EphemerisAggregationService, () => {
       );
     });
 
-    it("gives the second focus its own call, with its own method", async () => {
+    it("gives the empty focus its own call, with its own method", async () => {
       await accumulate([
         "mars north node",
         "mars perihelion",
-        "mars second focus",
+        "mars empty focus",
       ]);
 
       expect(nodApsUt).toHaveBeenCalledTimes(2 * minutes);

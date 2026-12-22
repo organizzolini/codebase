@@ -22,7 +22,7 @@ const PLANETS = "mercury venus mars jupiter saturn uranus neptune pluto".split(
 
 /** A planet's points, in the order the ephemeris lists them. */
 const PLANET_POINT_KINDS =
-  "aphelion north-node perihelion second-focus south-node".split(" ");
+  "aphelion north-node perihelion empty-focus south-node".split(" ");
 
 /** Asteroids in rank order, as the tag ranks list them. */
 const ASTEROIDS =

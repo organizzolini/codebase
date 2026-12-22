@@ -98,7 +98,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **finder**: A service that finds the boundary events a sweep window cut off, which the progressive pass pairs with the ones it detected.
 - **fire**: Element tag for the fire signs Aries, Leo, and Sagittarius, a root tag node that ingress tags link to.
 - **focal**: Body at the apex or focus of a compound aspect pattern, such as the Venus focal body in a kite, named in event summaries.
-- **fopoint**: Swiss Ephemeris method flag that makes the aphelion of an orbit report its second focus.
+- **fopoint**: Swiss Ephemeris method flag that makes the aphelion of an orbit report its empty focus.
 - **fortune**:
 - **galactic**: Describes the Milky Way, as in the galactic center and galactic north pole deep-sky points.
 - **gamma**: Closest approach of the shadow axis to Earth's center, in Earth radii, that classifies an eclipse as partial, central, or total.

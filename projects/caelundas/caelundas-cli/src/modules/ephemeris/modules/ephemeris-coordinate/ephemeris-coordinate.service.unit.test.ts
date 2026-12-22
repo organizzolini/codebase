@@ -344,8 +344,8 @@ describe(EphemerisCoordinateService, () => {
       expect(coordinateOf("saturn aphelion").longitude).toBe(280);
     });
 
-    it("reads a planet's second focus from the focal point of its orbit", () => {
-      expect(coordinateOf("pluto second focus").longitude).toBe(280);
+    it("reads a planet's empty focus from the focal point of its orbit", () => {
+      expect(coordinateOf("pluto empty focus").longitude).toBe(280);
       expect(nodApsUt).toHaveBeenLastCalledWith(
         julianDayUniversalTime,
         constants.SE_PLUTO,

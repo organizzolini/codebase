@@ -71,7 +71,7 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
     expect(exceeded).toStrictEqual([]);
   });
 
-  it("bounds each inner planet's second focus against the Sun by its fastest daily drift", () => {
+  it("bounds each inner planet's empty focus against the Sun by its fastest daily drift", () => {
     const exceeded: string[] = [];
 
     for (const [body, bound = 0] of Object.entries(
@@ -102,7 +102,7 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
   });
 
   it("never lets a second focal point leap", () => {
-    for (const body of bodies.filter((name) => name.endsWith("second focus"))) {
+    for (const body of bodies.filter((name) => name.endsWith("empty focus"))) {
       expect(maximumSpeedByBody[body]).toBe(UNBOUNDED_SPEED_DEGREES_PER_DAY);
     }
   });

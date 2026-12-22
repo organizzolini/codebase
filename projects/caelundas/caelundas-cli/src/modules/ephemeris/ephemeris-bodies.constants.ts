@@ -105,7 +105,7 @@ export const activePoints: readonly Body[] = bodies.filter(
 /**
  * An outer planet's nodes, perihelion and aphelion lie as far from the Earth as
  * the planet does, so they swing no faster than it: each takes its planet's top
- * speed. Its second focus sits 2ae from the Sun, nearer the Earth, and swings
+ * speed. Its empty focus sits 2ae from the Sun, nearer the Earth, and swings
  * far faster, so it is left out and never leaps.
  */
 const speedByOuterOrbitalPoint: ReadonlyMap<Body, number> = new Map(
@@ -113,7 +113,7 @@ const speedByOuterOrbitalPoint: ReadonlyMap<Body, number> = new Map(
     const speed = speedByNamedBody[planet];
 
     return SLOW_PLANETS.has(planet) &&
-      kind !== "second focus" &&
+      kind !== "empty focus" &&
       speed !== undefined
       ? [[name, speed]]
       : [];
@@ -121,14 +121,14 @@ const speedByOuterOrbitalPoint: ReadonlyMap<Body, number> = new Map(
 );
 
 /**
- * Top speeds, in degrees a day, of the inner planets' second foci against the
+ * Top speeds, in degrees a day, of the inner planets' empty foci against the
  * Sun. Each lies 2ae from the Sun (0.16, 0.01 and 0.28 AU), so it keeps near
  * the Sun and only the Earth's motion shifts it by that offset's angle.
  */
 export const maximumSpeedFromSunByBody: Partial<Record<Body, number>> = {
-  "mars second focus": 0.5,
-  "mercury second focus": 0.3,
-  "venus second focus": 0.05,
+  "mars empty focus": 0.5,
+  "mercury empty focus": 0.3,
+  "venus empty focus": 0.05,
 };
 
 /** The speed given to a body with no sound slow bound, so it never leaps. */

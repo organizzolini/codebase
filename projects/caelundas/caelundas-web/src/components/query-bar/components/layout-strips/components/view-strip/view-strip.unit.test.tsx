@@ -36,14 +36,14 @@ const EXPECTED_BODIES = `
   body_point_interpolated-lunar-apogee body_point_interpolated-lunar-perigee
   body_point_lilith body_point_lunar-apogee
   body_point_mean-lunar-node body_point_north-lunar-node
-  body_point_mercury-aphelion body_point_mercury-north-node body_point_mercury-perihelion body_point_mercury-second-focus body_point_mercury-south-node
-  body_point_venus-aphelion body_point_venus-north-node body_point_venus-perihelion body_point_venus-second-focus body_point_venus-south-node
-  body_point_mars-aphelion body_point_mars-north-node body_point_mars-perihelion body_point_mars-second-focus body_point_mars-south-node
-  body_point_jupiter-aphelion body_point_jupiter-north-node body_point_jupiter-perihelion body_point_jupiter-second-focus body_point_jupiter-south-node
-  body_point_saturn-aphelion body_point_saturn-north-node body_point_saturn-perihelion body_point_saturn-second-focus body_point_saturn-south-node
-  body_point_uranus-aphelion body_point_uranus-north-node body_point_uranus-perihelion body_point_uranus-second-focus body_point_uranus-south-node
-  body_point_neptune-aphelion body_point_neptune-north-node body_point_neptune-perihelion body_point_neptune-second-focus body_point_neptune-south-node
-  body_point_pluto-aphelion body_point_pluto-north-node body_point_pluto-perihelion body_point_pluto-second-focus body_point_pluto-south-node
+  body_point_mercury-aphelion body_point_mercury-north-node body_point_mercury-perihelion body_point_mercury-empty-focus body_point_mercury-south-node
+  body_point_venus-aphelion body_point_venus-north-node body_point_venus-perihelion body_point_venus-empty-focus body_point_venus-south-node
+  body_point_mars-aphelion body_point_mars-north-node body_point_mars-perihelion body_point_mars-empty-focus body_point_mars-south-node
+  body_point_jupiter-aphelion body_point_jupiter-north-node body_point_jupiter-perihelion body_point_jupiter-empty-focus body_point_jupiter-south-node
+  body_point_saturn-aphelion body_point_saturn-north-node body_point_saturn-perihelion body_point_saturn-empty-focus body_point_saturn-south-node
+  body_point_uranus-aphelion body_point_uranus-north-node body_point_uranus-perihelion body_point_uranus-empty-focus body_point_uranus-south-node
+  body_point_neptune-aphelion body_point_neptune-north-node body_point_neptune-perihelion body_point_neptune-empty-focus body_point_neptune-south-node
+  body_point_pluto-aphelion body_point_pluto-north-node body_point_pluto-perihelion body_point_pluto-empty-focus body_point_pluto-south-node
   body_point_andromeda-galaxy body_point_cmb-dipole-apex body_point_crab-nebula
   body_point_dipole-repeller body_point_galactic-center body_point_galactic-north-pole
   body_point_great-attractor body_point_orion-nebula body_point_pleiades

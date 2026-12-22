@@ -205,7 +205,7 @@ export type OrbitalPointElements = Record<
   readonly number[]
 >;
 
-/** What a planetary orbital point is: a node, an apsis or the second focus. */
+/** What a planetary orbital point is: a node, an apsis or the empty focus. */
 export type OrbitalPointKind = keyof typeof symbolByOrbitalPointKind;
 
 /** An orbital point `nod_aps_ut` reports, and the call that reports it. */

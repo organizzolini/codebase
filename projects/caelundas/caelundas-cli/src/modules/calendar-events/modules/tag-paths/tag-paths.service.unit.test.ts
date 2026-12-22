@@ -858,8 +858,8 @@ describe(TagPathsService, () => {
       expect(subject.tagKey(["Body", "Point", "North Lunar Node"])).toBe(
         "body_point_north-lunar-node",
       );
-      expect(subject.tagKey(["Body", "Point", "Pluto Second Focus"])).toBe(
-        "body_point_pluto-second-focus",
+      expect(subject.tagKey(["Body", "Point", "Pluto Empty Focus"])).toBe(
+        "body_point_pluto-empty-focus",
       );
 
       for (const point of points) {
@@ -884,7 +884,7 @@ describe(TagPathsService, () => {
       ["earth aphelion", "Solar Apsis"],
       ["venus south node", "Planetary Node"],
       ["neptune aphelion", "Planetary Apsis"],
-      ["mars second focus", "Planetary Focus"],
+      ["mars empty focus", "Planetary Focus"],
       ["crab nebula", "Deep Sky"],
     ] as const)("places %s under %s", (point, subgroup) => {
       expect(POINT_SUBGROUP_BY_POINT[point]).toBe(subgroup);

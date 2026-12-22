@@ -80,9 +80,9 @@ export const orbitalPointPlanets = [
 /** Each planetary orbital point kind's mark, joined to the planet's symbol. */
 export const symbolByOrbitalPointKind = {
   aphelion: "❄️",
+  "empty focus": "◉",
   "north node": "☊",
   perihelion: "🔥",
-  "second focus": "◉",
   "south node": "☋",
 } as const;
 

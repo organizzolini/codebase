@@ -313,7 +313,7 @@ describe(useEventIcons, () => {
       expect(files(glyphs)).toStrictEqual(expected);
     });
 
-    it("draws a second focus, which has no icon, as its planet's icon and its text", () => {
+    it("draws a empty focus, which has no icon, as its planet's icon and its text", () => {
       expect(files("♂◉")).toStrictEqual(["mars-icon.svg", '"◉"']);
     });
   });
