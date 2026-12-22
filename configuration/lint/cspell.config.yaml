@@ -109,7 +109,9 @@ ignorePaths:
   - "**/.agents/skills/writing-skills/**"
   # installed-skills-end
   - "**/node_modules"
-  - "**/projects/common/presentation/src/components/**"
+  - "**/projects/common/presentation/src/components/examples/**"
+  - "**/projects/common/presentation/src/components/reui/**"
+  - "**/projects/common/presentation/src/components/ui/**"
   - "**/projects/common/presentation/src/hooks/**"
   - "**/projects/common/presentation/src/lib/**"
   - "**/pnpm-lock.yaml"
@@ -143,6 +145,8 @@ dictionaryDefinitions:
     path: .cspell/editor.txt
   - name: meanders
     path: .cspell/meanders.txt
+  - name: enumerrans
+    path: .cspell/enumerrans.txt
 # Abbreviations banned everywhere, in prose, comments, and identifiers alike.
 # The text-level counterpart to ESLint's `unicorn/prevent-abbreviations`, which sees only JS and TS.
 # `src` and `auth` are absent: `src` is a universal directory name, `auth` is external vocabulary.
@@ -205,6 +209,7 @@ dictionaries:
   - tooling
   - editor
   - meanders
+  - enumerrans
   - linguistics
 patterns:
   - name: notebook-outputs

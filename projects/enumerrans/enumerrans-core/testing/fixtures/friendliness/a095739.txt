@@ -1,0 +1,4 @@
+# OEIS A095739, 23 terms up to 369, from https://oeis.org/A095739/b095739.txt.
+# That b-file is synthesized from the sequence entry, not a curated b-file.
+18 45 48 52 136 148 160 162 176 192 196 208 232 244 261 272 292 296
+297 304 320 352 369

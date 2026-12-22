@@ -4,6 +4,9 @@ export default [
   // 🛠️ Base Config
   ...baseConfig,
 
+  // 🙈 Ignores
+  { ignores: ["migrations/**"] },
+
   // 📦 Dependency Checks
   {
     files: ["**/*.json"],

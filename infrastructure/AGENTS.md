@@ -121,6 +121,8 @@ The default `--mode merge` inserts the rows the target lacks and updates the one
 
 **Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
+The enumerrans ingest Job writes `enumerrans_staging`, and the API reads `enumerrans_production`, so promote each run the same way: `nx run enumerrans-db:sync -- --source staging --target production`, with `--dry-run` first. Until then the site shows the previous data. The default merge only adds and updates rows, so a run whose bound shrank, or whose filters or headings were removed, leaves the old rows in production: use `--mode replace` for that run, with `--dry-run` first.
+
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget` and the live cluster's preload list, extension image, parameters, and `ghcr-pull` pull secret, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
 ### argocd Chart
@@ -203,6 +205,10 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 **Duration**: one year takes about 45 minutes on 1 CPU at about 800 MiB peak (limit 1.5 GiB), and a failed pod retries up to three more times (`backoffLimit: 3`); the CLI upserts, so a retry repeats no row. The Job requests 1 GiB, so running a second ingestion beside the first does not fit beside the platform on the one 8 GB node (`g6-standard-4`, see the root's `node_type`): the autoscaler adds the second node (about $48 a month while it lasts, at most 2 nodes). Whether it still needs the second node at 8 GB is not measured.
 
 **Load the sky data**: the `stars`, `constellations`, `constellation_edges` and `constellation_boundaries` tables come from the CLI's `skyfield` command, so run it after a migration adds a sky table. Choose `skyfield into caelundas_staging` or `skyfield into caelundas_production` as the workflow's `ingestion`, or run `gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_production"`. The Job downloads its four source files into memory from pinned commits on `raw.githubusercontent.com`, applies any pending migration, and replaces the four tables in one transaction, leaving calendar events alone, so it is safe to run again. The production run goes straight to production because the sky is the same in every database, so no staging sync is needed. Either run waits for the Job and fails when it does not complete within eight minutes. The production run then restarts `caelundas-api`, which reads the sky only as it starts.
+
+## Enumerrans Ingestion
+
+**Start a run**: Actions, then **enumerrans-cli**, then **Run workflow**. The one input is `max`, the largest number to ingest, up to 50000 (10000 by default; a larger bound sieves for minutes). The workflow writes it to a file and runs `helm install enumerrans-cli-<run_id>` into the `enumerrans` namespace with `--set-file args[3]=<file>`, replacing the Job's `--max` argument, and the CLI's own parser validates it. A green run means the Job was created, not that the ingest finished: follow it with the commands in the run summary. The Job writes `enumerrans_staging` through `postgres-rw`; promote it afterwards as the Postgres runbook describes. The API and the CLI migrate their database when they start, so no migration step runs first. One ingest took about 103 s at the 50000 cap on a laptop (a local measurement; the Job's 1 CPU limit and shared node will be slower) and seconds at the default; the Job has no `activeDeadlineSeconds`, so only the cap bounds its cost, not a hang, and a failed pod retries up to three more times; the ingest truncates and refills its tables in one transaction, so a retry repeats no row.
 
 ## Troubleshooting
 

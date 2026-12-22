@@ -1,0 +1,290 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Catalog {
+  fields: [CatalogField!]!
+  groups: [CatalogGroup!]!
+  measures: [CatalogMeasure!]!
+  metrics: [CatalogMetric!]!
+  oeis: [CatalogOeis!]!
+  tags: [CatalogTag!]!
+  views: [View!]!
+}
+
+type CatalogField {
+  name: String!
+  note: String!
+
+  """The OEIS sequences it cites."""
+  oeis: [String!]!
+  slug: String!
+}
+
+type CatalogGroup {
+  field: String
+  isFilterable: Boolean!
+  isGroupable: Boolean!
+  isSelectable: Boolean!
+  isSortable: Boolean!
+
+  """How it slices: tag, field-value, field-range or number-range."""
+  kind: String!
+  name: String!
+  note: String!
+
+  """The OEIS sequences it cites."""
+  oeis: [String!]!
+  rank: Int!
+  slug: String!
+
+  """The bucket size of a range group."""
+  width: Float
+}
+
+type CatalogMeasure {
+  icon: String!
+  name: String!
+  note: String!
+  rank: Int!
+  slug: String!
+  unit: String!
+}
+
+type CatalogMetric {
+  icon: String!
+  name: String!
+  note: String!
+  rank: Int!
+  slug: String!
+  unit: String!
+}
+
+type CatalogOeis {
+  """Its A-number."""
+  id: String!
+  name: String!
+  note: String!
+  rank: Int!
+}
+
+type CatalogTag {
+  name: String!
+  note: String!
+
+  """The OEIS sequences it cites."""
+  oeis: [String!]!
+
+  """The tags it sits under."""
+  parents: [String!]!
+  rank: Int!
+  slug: String!
+}
+
+input FilterNodeInput {
+  """Every child must hold."""
+  and: [FilterNodeInput!]
+
+  """A filter's slug, as group/filter."""
+  filter: String
+
+  """The child must not hold."""
+  not: FilterNodeInput
+
+  """At least one child must hold."""
+  or: [FilterNodeInput!]
+
+  """A range of a field."""
+  range: RangeInput
+}
+
+input FilteringInput {
+  """The root of the tree, at most 8 deep and 64 nodes."""
+  root: FilterNodeInput!
+}
+
+input GroupingInput {
+  """Group slugs, outermost first; at most 8."""
+  levels: [String!]!
+}
+
+type Heading {
+  """The heading's count of items."""
+  count: Int!
+
+  """The filter's slug, as group/filter."""
+  filter: String!
+
+  """The metrics asked for, over this heading's items."""
+  metrics: [HeadingMetric!]!
+  name: String!
+  note: String
+}
+
+type HeadingMetric {
+  """The metric's slug."""
+  slug: String!
+
+  """Null when the metric is undefined, as a division by zero."""
+  value: Float
+}
+
+type LevelPage {
+  headings: [Heading!]!
+  pageInfo: LevelPageInfo!
+}
+
+type LevelPageInfo {
+  page: Int!
+  size: Int!
+
+  """How many headings the level holds."""
+  total: Int!
+}
+
+type NumberField {
+  """The field's slug."""
+  slug: String!
+
+  """Null when the number has none."""
+  value: Float
+}
+
+type NumberPage {
+  """Every divisor, from 1 to the number itself."""
+  divisors: [Int!]!
+  fields: [NumberField!]!
+
+  """The other members of its aliquot cycle, when it is in one."""
+  partners: [Int!]!
+
+  """The aliquot and quasi-aliquot sequences."""
+  sequences: [NumberSequence!]!
+
+  """The slugs of the tags it carries."""
+  tags: [String!]!
+  value: Int!
+}
+
+type NumberRow {
+  fields: [NumberField!]!
+
+  """The slugs of the tags it carries."""
+  tags: [String!]!
+  value: Int!
+}
+
+type NumberSequence {
+  """
+  repeat, missing (no stored next term) or beyond-range (a term past the stored numbers).
+  """
+  ending: String!
+
+  """aliquot or quasi-aliquot."""
+  kind: String!
+
+  """The terms, from the number; a term beyond the range may exceed an Int."""
+  terms: [Float!]!
+}
+
+type NumbersPage {
+  numbers: [NumberRow!]!
+  pageInfo: LevelPageInfo!
+}
+
+input PaginationInput {
+  """The page's place, from 1."""
+  page: Int!
+
+  """Rows per page, from 1 to 100."""
+  size: Int!
+}
+
+type Query {
+  """
+  The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
+  """
+  catalog: Catalog!
+
+  """
+  One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for.
+  """
+  level(metrics: [String!], query: QueryInput!): LevelPage!
+
+  """
+  One number's page: its fields and tags, its divisors, its aliquot and quasi-aliquot sequences, and its partners. Values are Ints, since the ingest caps them at 2^31 - 1.
+  """
+  number(value: Int!): NumberPage!
+
+  """
+  One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.
+  """
+  numbers(query: QueryInput!): NumbersPage!
+}
+
+input QueryInput {
+  filtering: FilteringInput
+  grouping: GroupingInput
+  pagination: PaginationInput!
+
+  """
+  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels.
+  """
+  path: [String!]
+  selecting: SelectingInput
+  sorting: SortingInput
+  viewing: ViewingInput
+}
+
+input RangeInput {
+  """The end, exclusive; open when absent."""
+  end: Float
+
+  """The field's slug."""
+  field: String!
+
+  """The start, inclusive; open when absent."""
+  start: Float
+}
+
+input SelectingInput {
+  """Field slugs to return; at most 64."""
+  fields: [String!]!
+
+  """Tag slugs to return; at most 64."""
+  tags: [String!]!
+}
+
+"""Which way a sort level orders."""
+enum SortDirection {
+  ASCENDING
+  DESCENDING
+}
+
+input SortLevelInput {
+  """Which way to order."""
+  direction: SortDirection!
+
+  """The slug to order by."""
+  slug: String!
+}
+
+input SortingInput {
+  """Sort levels, most significant first; at most 8."""
+  levels: [SortLevelInput!]!
+}
+
+type View {
+  """The group slugs it nests by."""
+  grouping: [String!]!
+  name: String!
+  note: String!
+
+  """The view's slug."""
+  slug: String!
+}
+
+input ViewingInput {
+  """The view's slug."""
+  view: String!
+}
