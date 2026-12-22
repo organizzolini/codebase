@@ -11,7 +11,13 @@ terraform {
 
 # ☸️ LKE Cluster
 
-resource "linode_lke_cluster" "main" {
+# The cluster was imported as `main` for one release, to correct its saved state.
+moved {
+  from = linode_lke_cluster.main
+  to   = linode_lke_cluster.organizzolini
+}
+
+resource "linode_lke_cluster" "organizzolini" {
   label  = "organizzolini"
   region = var.region
   # Bump deliberately, with the Kubernetes version kubeconform and pluto check against
@@ -40,12 +46,12 @@ resource "linode_lke_cluster" "main" {
 # Writes the kubeconfig to a 0600 temp file and waits for the API. Every Kubernetes and
 # Helm resource depends on it, so none reaches an API that is still starting.
 resource "terraform_data" "cluster_ready" {
-  triggers_replace = linode_lke_cluster.main.id
+  triggers_replace = linode_lke_cluster.organizzolini.id
 
   # The kubeconfig goes through the environment, which keeps it out of the logged command.
   provisioner "local-exec" {
     environment = {
-      KUBECONFIG_B64 = linode_lke_cluster.main.kubeconfig
+      KUBECONFIG_B64 = linode_lke_cluster.organizzolini.kubeconfig
     }
 
     command = <<-EOT
