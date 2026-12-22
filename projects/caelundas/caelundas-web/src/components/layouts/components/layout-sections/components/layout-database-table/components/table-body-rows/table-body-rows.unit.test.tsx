@@ -193,6 +193,7 @@ describe(TableBodyRows, () => {
         columns={COLUMNS}
         rows={[
           {
+            contents: "groups",
             depth: 1,
             id: "group-id|placeholder",
             kind: "placeholder",

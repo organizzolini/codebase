@@ -1,6 +1,12 @@
 // 🏷️ Types
 
 /**
- * The shape a stand-in takes: a card, pill or table row.
+ * A stand-in's shape: a card, event, group, pill or table row.
  */
-export type LayoutGroupPlaceholderShape = "card" | "pill" | "row";
+export type LayoutGroupPlaceholderShape =
+  | "card"
+  | "event"
+  | "event-row"
+  | "group"
+  | "pill"
+  | "row";

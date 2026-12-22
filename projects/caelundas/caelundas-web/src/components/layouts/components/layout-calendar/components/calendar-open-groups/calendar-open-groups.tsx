@@ -120,9 +120,11 @@ export function CalendarOpenGroups(
                 />
               )
             ) : (
+              // Where and as wide as its first child: an event list starts a little lower.
               <LayoutGroupPlaceholder
+                className={group.pending.kind === "events" ? "mt-1" : ""}
                 count={1}
-                shape="pill"
+                shape={group.pending.kind === "events" ? "event" : "group"}
               />
             )}
           </EventGroupCalendar>

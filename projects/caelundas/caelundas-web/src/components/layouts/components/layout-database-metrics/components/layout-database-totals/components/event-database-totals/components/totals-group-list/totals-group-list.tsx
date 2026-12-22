@@ -2,6 +2,7 @@ import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skele
 import { useTotals } from "../../../../hooks/use-totals/use-totals";
 import { EventGroupDatabaseTotals } from "../../../event-group-database-totals/event-group-database-totals";
 
+import { TOTALS_GRID_CLASS_NAME } from "./totals-group-list.constants";
 import { toCardState } from "./totals-group-list.utilities";
 
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
@@ -98,10 +99,14 @@ export function TotalsGroupList(
                   whole={findGroupValue(group, metric.slug)}
                 />
               ) : (
-                <LayoutGroupPlaceholder
-                  count={1}
-                  shape="card"
-                />
+                // In the children's grid, so it takes one column as a child card does.
+                <div className="@container">
+                  <LayoutGroupPlaceholder
+                    className={TOTALS_GRID_CLASS_NAME}
+                    count={1}
+                    shape="card"
+                  />
+                </div>
               )}
             </div>
           ) : null}
@@ -126,7 +131,7 @@ export function TotalsGroupList(
       data-testid="totals-group-list"
     >
       <div className="@container flex flex-col gap-1.5">
-        <ul className="grid grid-cols-1 gap-2 @sm:grid-cols-2">{cards}</ul>
+        <ul className={TOTALS_GRID_CLASS_NAME}>{cards}</ul>
       </div>
     </div>
   );

@@ -50,7 +50,7 @@ export function TableSpanRow(
       ) : (
         <LayoutGroupPlaceholder
           count={1}
-          shape="row"
+          shape={row.contents === "events" ? "event-row" : "row"}
         />
       )}
     </div>

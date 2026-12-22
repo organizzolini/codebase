@@ -148,7 +148,7 @@ describe("use-table-rows utilities", () => {
       });
     });
 
-    it("draws three placeholder rows beneath an expanded group whose subgroups are not read", () => {
+    it("draws one group placeholder row beneath an expanded group whose subgroups are not read", () => {
       const rows = toLevelRows([group("a", { hasChildren: true })], {
         ...view,
         expanded: new Set(["a"]),
@@ -159,6 +159,7 @@ describe("use-table-rows utilities", () => {
         "placeholder",
       ]);
       expect(rows[1]).toStrictEqual({
+        contents: "groups",
         depth: 1,
         id: "a|placeholder",
         kind: "placeholder",
@@ -179,14 +180,19 @@ describe("use-table-rows utilities", () => {
       expect(rows.map((row) => row.kind)).toStrictEqual(["group", "group"]);
     });
 
-    it("draws one placeholder row for an event group's pending events, however many", () => {
+    it("draws one event placeholder row for an event group's pending events, however many", () => {
       const rows = toLevelRows([group("leaf", { count: 40 })], {
         ...view,
         expanded: new Set(["leaf"]),
       });
 
       expect(rows.slice(1)).toStrictEqual([
-        { depth: 1, id: "leaf|placeholder", kind: "placeholder" },
+        {
+          contents: "events",
+          depth: 1,
+          id: "leaf|placeholder",
+          kind: "placeholder",
+        },
       ]);
     });
 

@@ -53,8 +53,11 @@ describe(LayoutGroupPlaceholder, () => {
 
   it.each([
     ["card", ["h-12", "rounded-md"]],
-    ["pill", ["h-6", "rounded-md"]],
-    ["row", ["h-9"]],
+    ["event", ["h-6.5", "w-full", "rounded-md"]],
+    ["event-row", ["h-[2.625rem]", "w-full"]],
+    ["group", ["h-6", "w-full", "rounded-md"]],
+    ["pill", ["h-6", "w-28", "rounded-md"]],
+    ["row", ["h-[2.1875rem]", "w-full"]],
   ] as const)("sizes a %s as the child it stands for", (shape, classes) => {
     render(
       <LayoutGroupPlaceholder

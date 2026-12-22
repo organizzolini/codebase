@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getMetric } from "../../../../../../../../../../../testing/metrics/metric-catalog";
 
 import { TotalsGroupList } from "./totals-group-list";
+import { TOTALS_GRID_CLASS_NAME } from "./totals-group-list.constants";
 
 import type { MetricGroup } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TotalsGroupListProperties } from "./totals-group-list";
@@ -208,9 +209,12 @@ describe(TotalsGroupList, () => {
     expect(
       screen.getByRole("button", { name: /A/ }).getAttribute("aria-expanded"),
     ).toBe("true");
-    expect(
-      screen.getByTestId("layout-group-placeholder").children,
-    ).toHaveLength(1);
+    const placeholder = screen.getByTestId("layout-group-placeholder");
+
+    expect(placeholder.children).toHaveLength(1);
+    // Laid out as the child list is, so the card takes one column as a child does.
+    expect(placeholder.className).toBe(TOTALS_GRID_CLASS_NAME);
+    expect(placeholder.parentElement?.classList).toContain("@container");
   });
 
   it("gives the placeholders way to the subgroups once they are read", () => {

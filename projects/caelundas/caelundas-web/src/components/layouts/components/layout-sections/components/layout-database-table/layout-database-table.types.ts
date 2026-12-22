@@ -2,6 +2,7 @@ import type { FacetFieldsFragment } from "../../../../../../graphql/generated/op
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
+  PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../../../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
@@ -114,6 +115,8 @@ export type TableRowModel =
       node: EventGroupNode;
     }
   | {
+      /** What it stands for: an event row or a group row. */
+      contents: PendingContents["kind"];
       depth: number;
       /**
        * The group's id with `|placeholder`.

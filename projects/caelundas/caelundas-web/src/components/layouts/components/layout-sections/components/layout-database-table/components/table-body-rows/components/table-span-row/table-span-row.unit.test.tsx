@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { SHAPE_CLASS_NAMES } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.constants";
+
 import { TableSpanRow } from "./table-span-row";
 
 describe(TableSpanRow, () => {
@@ -9,6 +11,7 @@ describe(TableSpanRow, () => {
       <TableSpanRow
         className="table-span-row"
         row={{
+          contents: "groups",
           depth: 1,
           id: "group-id|placeholder",
           kind: "placeholder",
@@ -21,23 +24,31 @@ describe(TableSpanRow, () => {
     );
   });
 
-  it("draws one row placeholder for a group still loading", () => {
-    render(
-      <TableSpanRow
-        row={{
-          depth: 1,
-          id: "group-id|placeholder",
-          kind: "placeholder",
-        }}
-      />,
-    );
+  it.each([
+    ["groups", SHAPE_CLASS_NAMES.row],
+    ["events", SHAPE_CLASS_NAMES["event-row"]],
+  ] as const)(
+    "draws one row placeholder, as tall as its %s' rows, for a group still loading",
+    (contents, className) => {
+      render(
+        <TableSpanRow
+          row={{
+            contents,
+            depth: 1,
+            id: "group-id|placeholder",
+            kind: "placeholder",
+          }}
+        />,
+      );
 
-    expect(
-      screen
+      const skeletons = screen
         .getByRole("status", { name: "Loading" })
-        .querySelectorAll("[data-slot=skeleton]"),
-    ).toHaveLength(1);
-  });
+        .querySelectorAll("[data-slot=skeleton]");
+
+      expect(skeletons).toHaveLength(1);
+      expect(skeletons[0]?.className).toContain(className);
+    },
+  );
 
   it("draws the button that loads more and hands a press to its handler", () => {
     const more = vi.fn<(listId: string, shown: number) => void>();
