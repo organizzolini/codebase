@@ -12,12 +12,12 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The catalog, the query, how it changes, and what loads a group's filters. */
+/** The catalog, the query, its changes and filter loading. */
 export interface QueryBarProperties extends QueryBarStripProperties {
   className?: string;
   /**
-   * Called with a group's slug when the filter menu opens a group whose
-   * filters are absent; the caller fetches them and draws the catalog again.
+   * Called when the filter menu opens a group without filters;
+   * the caller fetches them and redraws the catalog.
    */
   onLoadFilters?: ((group: string) => void) | undefined;
   /** How many rows the page strip pages; without it the strip cannot tell the last page. */

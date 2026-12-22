@@ -4,13 +4,13 @@ import type { QueryFilterNode } from "../../query-bar.types";
 
 // 🔑 Public Constants
 
-/** What an add to a filter that is not there yet starts from. */
+/** The root when nothing is filtered yet. */
 export const EMPTY_ROOT: QueryFilterNode = { and: [] };
 
-/** Leads the value of a filter in the add menu, followed by group/filter. */
+/** Prefixes add-menu filter values, before group/filter. */
 export const FILTER_PREFIX = "filter:";
 
-/** Leads the value of a group in the add menu, which opens and is never added. */
+/** Prefixes add-menu group values, which only open. */
 export const GROUP_PREFIX = "group:";
 
 /** Leads the value of a numeric field in the add menu. */

@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** What the box is named, what it holds, and what typing or Down does. */
+/** The box's name, value, and typing and Down handlers. */
 export interface QuerySearchProperties {
   label: string;
   onArrowDown: () => void;

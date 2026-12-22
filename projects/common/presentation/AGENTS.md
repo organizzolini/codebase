@@ -42,7 +42,7 @@ After every `shadcn add`, re-apply the typecheck exclusion — the CLI strips th
 header from each file it rewrites:
 
 ```bash
-for f in $(find src/components src/hooks src/lib -name '*.ts' -o -name '*.tsx'); do
+for f in $(find src/components/{examples,reui,ui} src/hooks src/lib -name '*.ts' -o -name '*.tsx'); do
   head -1 "$f" | grep -q '@ts-nocheck' || { printf '// @ts-nocheck\n' | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"; }
 done
 ```

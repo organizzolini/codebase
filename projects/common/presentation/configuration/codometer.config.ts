@@ -1,5 +1,6 @@
 import {
   codometerConfiguration,
+  commentBudgetLimits,
   directoryLimits,
 } from "../../../../configuration/ic-suite/codometer.config.js";
 
@@ -29,6 +30,7 @@ export default {
     },
   ],
   limits: [
+    ...commentBudgetLimits,
     ...directoryLimits,
     { metric: "Library bundle.size", severity: "warn", value: "384 KB" },
     { metric: "Library bundle.size", value: "512 KB" },

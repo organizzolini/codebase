@@ -2,18 +2,18 @@ import type { QueryCatalogLink } from "../query-bar/query-bar.types";
 
 // 🏷️ Types
 
-/** What a key does in the tree: moves to a row, or presses the one it is on. */
+/** A key moves to a row or presses the current one. */
 export type QueryMenuKeyAction =
   | { kind: "move"; value: string }
   | { kind: "press" };
 
-/** A row with the rows beneath it, which an open branch draws as a group. */
+/** A row and its nested rows, drawn as a group. */
 export interface QueryMenuNestedRow {
   children: QueryMenuNestedRow[];
   row: QueryMenuRow;
 }
 
-/** One row of a menu's tree; a node with children, or a lazy one, is a branch. */
+/** One menu row; children or lazy make it a branch. */
 export interface QueryMenuNode {
   children?: readonly QueryMenuNode[] | undefined;
   label: string;

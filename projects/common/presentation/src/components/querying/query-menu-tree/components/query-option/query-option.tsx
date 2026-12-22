@@ -11,13 +11,13 @@ import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** A row with the rows beneath it, and what the whole tree shares. */
+/** A row, its nested rows, and what the tree shares. */
 export interface QueryOptionProperties {
   nested: QueryMenuNestedRow;
   tree: QueryOptionTree;
 }
 
-/** What every row shares: the tab stop, the picks, and what a key or a press does. */
+/** Shared by every row: tab stop, picks, keys and presses. */
 export interface QueryOptionTree {
   /**
    * The value of the row holding the tree's one tab stop.

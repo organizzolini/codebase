@@ -44,8 +44,8 @@ export function listChildren(
 }
 
 /**
- * The tree with the node at a path replaced by what a function returns, or
- * removed when it returns nothing; a path is child indexes from the root.
+ * Replaces the node at a path of child indexes with what a
+ * function returns, or removes it when that returns nothing.
  */
 export function mapAt(
   node: QueryFilterNode,
@@ -72,9 +72,8 @@ export function mapAt(
 }
 
 /**
- * The valid part of a tree being edited: a group needs a child, a range a
- * start or an end with the start not after the end. Whatever is left empty
- * or unbounded is dropped, and a group left childless drops with it.
+ * Keeps the valid part of an edited tree, dropping childless groups,
+ * unbounded ranges and ranges that start after they end.
  */
 export function prune(node: QueryFilterNode): QueryFilterNode | undefined {
   if ("filter" in node || "range" in node) {

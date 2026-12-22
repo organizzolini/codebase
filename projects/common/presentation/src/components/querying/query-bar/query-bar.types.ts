@@ -33,13 +33,13 @@ export interface QueryCatalogGroup extends QueryCatalogOption {
   filters?: readonly QueryCatalogOption[] | undefined;
 }
 
-/** A link an option offers beside its note, such as a reference page. */
+/** A link beside an option's note, such as a reference page. */
 export interface QueryCatalogLink {
   href: string;
   label: string;
 }
 
-/** One option a strip offers, with what a reader needs to choose it. */
+/** One strip option, with what a reader needs to choose it. */
 export interface QueryCatalogOption {
   /**
    * References opened in a new tab beside the note.
@@ -61,11 +61,8 @@ export type QueryFilterNode =
   | { or: QueryFilterNode[] }
   | { range: QueryRangeBounds & { field: string } };
 
-/**
- * The query as the API takes it: `QueryState` without the layout and display,
- * and with the page always named. Plain types of its own, so this package
- * does not import the interface's decorated classes.
- */
+// Plain types, so this package does not import the decorated interface classes.
+/** The query as the API takes it, with the page named. */
 export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
   grouping?: { levels: string[] };
@@ -81,7 +78,7 @@ export interface QueryRangeBounds {
   start?: number;
 }
 
-/** A slice of the query that is optional, which the bar may remove. */
+/** An optional query slice, which the bar may remove. */
 export type QuerySliceKey =
   | "filtering"
   | "grouping"
@@ -99,10 +96,7 @@ export interface QuerySortLevel {
   slug: string;
 }
 
-/**
- * The query the bar edits: the GraphQL `QueryInput`'s slices, plus the
- * layout and display the client alone keeps.
- */
+/** The API query, plus the layout and display the client keeps. */
 export interface QueryState {
   display: readonly string[];
   filtering?: undefined | { root: QueryFilterNode };

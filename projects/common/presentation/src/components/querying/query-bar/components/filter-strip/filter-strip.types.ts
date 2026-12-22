@@ -3,7 +3,7 @@ import type { QueryCatalog, QueryFilterNode } from "../../query-bar.types";
 
 // 🏷️ Types
 
-/** What every node reads of the strip, so it can edit the tree. */
+/** What every node reads of the strip to edit the tree. */
 export interface FilterContext {
   catalog: QueryCatalog;
   edit: (
@@ -16,7 +16,7 @@ export interface FilterContext {
   menu: QueryMenuModel;
 }
 
-/** Where a node sits: its context, whether a NOT holds it, and its path. */
+/** A node's context, path and whether a NOT holds it. */
 export interface FilterSite {
   context: FilterContext;
   parentIsNot: boolean;

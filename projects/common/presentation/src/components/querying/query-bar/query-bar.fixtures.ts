@@ -47,7 +47,7 @@ export const CATALOG: QueryCatalog = {
 /** A query with no optional slice set. */
 export const EMPTY_QUERY: QueryState = { display: [], layout: "table" };
 
-/** A query with every slice set, to show a strip leaves the others alone. */
+/** Every slice set, to show strips leave others alone. */
 export const FULL_QUERY: QueryState = {
   display: ["notes"],
   filtering: { root: { and: [{ filter: "parity/even" }] } },

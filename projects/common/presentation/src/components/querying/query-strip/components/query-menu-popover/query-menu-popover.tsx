@@ -12,7 +12,7 @@ import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The button that opens a menu, the menu, and whether a pick closes it. */
+/** A menu, its button, and whether a pick closes it. */
 export interface QueryMenuPopoverProperties {
   closeOnPick: boolean;
   menu: QueryMenuModel;

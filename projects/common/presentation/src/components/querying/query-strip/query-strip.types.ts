@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
-/** One facet: its button, the buttons joined to it, and any facets nested beneath. */
+/** One facet: its button, joined buttons and nested facets. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
   /**
    * Drawn after the buttons, such as a range's inputs.
