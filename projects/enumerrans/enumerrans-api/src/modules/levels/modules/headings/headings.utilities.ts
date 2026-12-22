@@ -113,8 +113,8 @@ function measureSlugsOf(node: MetricNode): string[] {
 }
 
 /**
- * A heading's name: its tag's, else its value, else its range. An integer range
- * reads as its slug's inclusive bounds, a fractional one as `[start, end)`.
+ * A heading's name: its tag's, its value, or its range, which reads as
+ * inclusive bounds for integers and `[start, end)` for fractions.
  */
 function nameOf(label: HeadingLabel | undefined, slug: string): string {
   if (label === undefined) {

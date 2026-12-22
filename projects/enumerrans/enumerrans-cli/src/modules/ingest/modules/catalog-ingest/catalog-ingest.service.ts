@@ -65,9 +65,8 @@ export class CatalogIngestService {
   }
 
   /**
-   * Deletes the rows no pair names, then inserts each pair the table lacks, so a
-   * pair that stays keeps its row. Deleting first lets a reversed edge pass the
-   * cycle trigger.
+   * Deletes unnamed pairs, then inserts missing ones, so a pair that stays keeps
+   * its row and a reversed edge passes the cycle trigger.
    */
   private async syncPairs(
     manager: EntityManager,
