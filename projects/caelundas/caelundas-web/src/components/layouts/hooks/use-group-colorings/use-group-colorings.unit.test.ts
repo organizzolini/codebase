@@ -20,6 +20,7 @@ const EVENT: CalendarEventRecord = {
       depth: 0,
       id: "tag",
       name: "Tag",
+      names: ["Tag"],
       path: RULE?.path ?? "",
     },
   ],

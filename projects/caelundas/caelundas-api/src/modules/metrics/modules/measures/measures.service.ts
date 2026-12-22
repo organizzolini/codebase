@@ -4,7 +4,10 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { MILLISECONDS_PER_MINUTE } from "../../../events/events.constants";
-import { PROGRESSIVE_TAG_PATH } from "../../../tags/tags.constants";
+import {
+  PATH_SEPARATOR,
+  PROGRESSIVE_TAG_PATH,
+} from "../../../tags/tags.constants";
 
 import {
   EMPTY_VALUES,
@@ -107,7 +110,7 @@ export class MeasuresService {
     return event.tags.some(
       ({ path }) =>
         path === PROGRESSIVE_TAG_PATH ||
-        path.startsWith(`${PROGRESSIVE_TAG_PATH} / `),
+        path.startsWith(`${PROGRESSIVE_TAG_PATH}${PATH_SEPARATOR}`),
     );
   }
 

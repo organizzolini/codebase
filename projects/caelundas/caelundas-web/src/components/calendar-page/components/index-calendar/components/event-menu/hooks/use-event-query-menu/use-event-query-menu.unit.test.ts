@@ -36,7 +36,7 @@ describe(useEventQueryMenu, () => {
     it("uses API tag names while deriving lead symbols and depths generically from the tag tree", () => {
       const fields = createEventGroupFields([
         facet({
-          id: "root-aspect",
+          id: "aspect",
           name: "Aspect",
           values: [
             facetValue({
@@ -44,19 +44,21 @@ describe(useEventQueryMenu, () => {
               depth: 1,
               id: "tag-major",
               name: "Major",
-              path: "Major",
+              names: ["Major"],
+              path: "major",
             }),
             facetValue({
               count: 1,
               depth: 2,
               id: "tag-conjunction",
               name: "Major Conjunction",
-              path: "Major / Conjunction",
+              names: ["Major", "Conjunction"],
+              path: "major_conjunction",
             }),
           ],
         }),
         facet({
-          id: "root-sign",
+          id: "sign",
           name: "Sign",
           values: [
             facetValue({
@@ -64,28 +66,32 @@ describe(useEventQueryMenu, () => {
               depth: 1,
               id: "tag-zodiac",
               name: "Zodiac",
-              path: "Zodiac",
+              names: ["Zodiac"],
+              path: "zodiac",
             }),
             facetValue({
               count: 1,
               depth: 2,
               id: "tag-aries",
               name: "Aries",
-              path: "Zodiac / Aries",
+              names: ["Zodiac", "Aries"],
+              path: "zodiac_aries",
             }),
             facetValue({
               count: 1,
               depth: 2,
               id: "tag-element",
               name: "Element",
-              path: "Zodiac / Element",
+              names: ["Zodiac", "Element"],
+              path: "zodiac_element",
             }),
             facetValue({
               count: 1,
               depth: 3,
               id: "tag-fire",
               name: "Fire",
-              path: "Zodiac / Element / Fire",
+              names: ["Zodiac", "Element", "Fire"],
+              path: "zodiac_element_fire",
             }),
           ],
         }),
@@ -97,19 +103,22 @@ describe(useEventQueryMenu, () => {
             depth: 2,
             id: "tag-conjunction",
             name: "Conjunction",
-            path: "Aspect / Major / Conjunction",
+            names: ["Aspect", "Major", "Conjunction"],
+            path: "aspect_major_conjunction",
           },
           {
             depth: 2,
             id: "tag-aries",
             name: "Aries",
-            path: "Sign / Zodiac / Aries",
+            names: ["Sign", "Zodiac", "Aries"],
+            path: "sign_zodiac_aries",
           },
           {
             depth: 3,
             id: "tag-fire",
             name: "Fire",
-            path: "Sign / Zodiac / Element / Fire",
+            names: ["Sign", "Zodiac", "Element", "Fire"],
+            path: "sign_zodiac_element_fire",
           },
         ],
       };
@@ -141,7 +150,8 @@ describe(useEventQueryMenu, () => {
         depth: 1,
         id: "tag-venus",
         name: "Venus",
-        path: "Venus",
+        names: ["Venus"],
+        path: "venus",
       });
 
       if (body !== undefined) {
@@ -152,7 +162,8 @@ describe(useEventQueryMenu, () => {
         depth: 1,
         id: "tag-venus",
         name: "Venus",
-        path: "Body / Venus",
+        names: ["Body", "Venus"],
+        path: "body_venus",
       };
       const event = { ...QUERY_EVENT, tags: [tag, { ...tag }] };
 

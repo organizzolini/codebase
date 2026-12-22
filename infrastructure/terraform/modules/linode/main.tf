@@ -26,6 +26,9 @@ resource "linode_lke_cluster" "organizzolini" {
   # would read every scale-up as drift.
   pool {
     type = var.node_type
+    # What the live pool has. Left unset, the provider replaces the pool on the
+    # next cluster update, and every node with it.
+    disk_encryption = "disabled"
 
     autoscaler {
       min = 1

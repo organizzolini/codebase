@@ -44,7 +44,14 @@ function tagKey(
   path: string,
   rank: null | string = path,
 ): EventGroupKey {
-  return { key: id, label: path.split(" / ").at(-1) ?? path, path, rank };
+  const slug = path.split("_").at(-1) ?? path;
+
+  return {
+    key: id,
+    label: `${slug.charAt(0).toUpperCase()}${slug.slice(1)}`,
+    path,
+    rank,
+  };
 }
 
 /** The children of the group with a key, or none when the list holds no such group. */
@@ -70,8 +77,8 @@ describe(GroupingTreeService, () => {
     it("splits the events into a group a key, in rank order, an event in every group it has a key for", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("mars", "Planet / Mars", "0 / 1");
-      const venus = tagKey("venus", "Planet / Venus", "0 / 2");
+      const mars = tagKey("mars", "planet_mars", "0_1");
+      const venus = tagKey("venus", "planet_venus", "0_2");
       const tree = service.buildGroupTree(
         [
           event("a", [[venus]]),
@@ -91,7 +98,7 @@ describe(GroupingTreeService, () => {
       expect.hasAssertions();
 
       const tree = service.buildGroupTree(
-        [event("a", [[]]), event("b", [[tagKey("mars", "Planet / Mars")]])],
+        [event("a", [[]]), event("b", [[tagKey("mars", "planet_mars")]])],
         [level("tag:planet")],
       );
 
@@ -148,9 +155,9 @@ describe(GroupingTreeService, () => {
     it("splits only the group of the parent tag a refining level names", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("mars", "Planet / Mars");
-      const venus = tagKey("venus", "Planet / Venus");
-      const retrograde = tagKey("retrograde", "Planet / Mars / Retrograde");
+      const mars = tagKey("mars", "planet_mars");
+      const venus = tagKey("venus", "planet_venus");
+      const retrograde = tagKey("retrograde", "planet_mars_retrograde");
       const tree = service.buildGroupTree(
         [
           event("a", [[mars], [retrograde]]),
@@ -168,8 +175,8 @@ describe(GroupingTreeService, () => {
     it("splits a level over every root's tags beneath the tag of its parent group, and stops where none is left", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("mars", "Planet / Mars");
-      const retrograde = tagKey("retrograde", "Planet / Mars / Retrograde");
+      const mars = tagKey("mars", "planet_mars");
+      const retrograde = tagKey("retrograde", "planet_mars_retrograde");
       const tree = service.buildGroupTree(
         [
           event("a", [[mars], [retrograde]]),
@@ -190,7 +197,7 @@ describe(GroupingTreeService, () => {
     it("keeps a group whole when no event of it has a tag beneath its own", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("mars", "Planet / Mars");
+      const mars = tagKey("mars", "planet_mars");
       const tree = service.buildGroupTree(
         [event("a", [[mars], []])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
@@ -202,8 +209,8 @@ describe(GroupingTreeService, () => {
     it("names an unmatched group beneath a scoped parent Other", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("mars", "Planet / Mars");
-      const retrograde = tagKey("retrograde", "Planet / Mars / Retrograde");
+      const mars = tagKey("mars", "planet_mars");
+      const retrograde = tagKey("retrograde", "planet_mars_retrograde");
       const tree = service.buildGroupTree(
         [event("a", [[mars], [retrograde]]), event("b", [[mars], []])],
         [level("tag:*", { depth: 1 }), level("tag:*", { depth: 2 })],
@@ -218,7 +225,7 @@ describe(GroupingTreeService, () => {
     it("treats an event with no list of keys at a level as lacking, and a derived key as beneath no tag", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("mars", "Planet / Mars");
+      const mars = tagKey("mars", "planet_mars");
       const lacking = service.buildGroupTree(
         [event("a", [])],
         [level("tag:planet")],
@@ -235,12 +242,12 @@ describe(GroupingTreeService, () => {
     it("gives each group the id the web gives it, which the web's tree test pins to the same list", () => {
       expect.hasAssertions();
 
-      const simple = tagKey("tag-simple", "Aspect / Simple");
-      const mars = tagKey("tag-mars", "Body / Mars");
-      const venus = tagKey("tag-venus", "Body / Venus");
-      const saturn = tagKey("tag-saturn", "Body / Saturn");
-      const mercury = tagKey("tag-mercury", "Body / Mercury");
-      const sun = tagKey("tag-sun", "Body / Sun");
+      const simple = tagKey("tag-simple", "aspect_simple");
+      const mars = tagKey("tag-mars", "body_mars");
+      const venus = tagKey("tag-venus", "body_venus");
+      const saturn = tagKey("tag-saturn", "body_saturn");
+      const mercury = tagKey("tag-mercury", "body_mercury");
+      const sun = tagKey("tag-sun", "body_sun");
       const tree = service.buildGroupTree(
         [
           event("a", [[simple], [mars, venus]]),
@@ -272,7 +279,7 @@ describe(GroupingTreeService, () => {
       const unlabelled: EventGroupKey = {
         key: "mars",
         label: null,
-        path: "Planet / Mars",
+        path: "planet_mars",
         rank: "0",
       };
       const [group] = service.buildGroupTree(
@@ -292,7 +299,7 @@ describe(GroupingTreeService, () => {
     it("labels unmatched events at any level as Other and omits Other when empty", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("body_planet_mars", "Body / Planet / Mars");
+      const mars = tagKey("body_planet_mars", "body_planet_mars");
       const withUnmatched = service.buildGroupTree(
         [event("mars", [[mars]]), event("moon", [[]])],
         [level("tag:body")],
@@ -393,7 +400,7 @@ describe(GroupingTreeService, () => {
     it("keeps the limit through a level between two During levels", () => {
       expect.hasAssertions();
 
-      const mars = tagKey("mars", "Planet / Mars");
+      const mars = tagKey("mars", "planet_mars");
       const tree = service.buildGroupTree(
         [event("a", [MONTHS, [mars], DAYS])],
         [level("during_month"), level("tag:planet"), level("during_day")],
@@ -445,7 +452,7 @@ describe(GroupingTreeService, () => {
       expect.hasAssertions();
 
       const tree = service.buildGroupTree(
-        [event("a", [[tagKey("mars", "Planet / Mars")]])],
+        [event("a", [[tagKey("mars", "planet_mars")]])],
         [level("tag:planet")],
       );
 

@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildTagPathsService } from "../../../../../../../testing/support/tag-paths";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   ASTEROID_SUBGROUPS,
   BODY_CLASS_BY_BODY,
 } from "../../../tag-paths/tag-dimensions.constants";
-import { TagPathsService } from "../../../tag-paths/tag-paths.service";
+import { tagSlugPath } from "../../tags.utilities";
 
 import {
   GROUPABLE_TAGS,
@@ -19,7 +20,7 @@ import {
 } from "./tag-metadata.constants";
 import { TagMetadataService } from "./tag-metadata.service";
 
-const tagPaths = new TagPathsService(new EphemerisConstantsService());
+const tagPaths = buildTagPathsService();
 
 /** Every path the known taxonomy can produce, each with its ancestors. */
 function generatedPaths(): readonly (readonly [string, ...string[]])[] {
@@ -196,7 +197,7 @@ describe(TagMetadataService, () => {
     });
 
     it("excludes only paths the tag maps can produce", () => {
-      const known = new Set(generatedPaths().map((path) => path.join(" / ")));
+      const known = new Set(generatedPaths().map((path) => tagSlugPath(path)));
       const unknown = Object.values(TAG_MENU_EXCLUSIONS)
         .flat()
         .filter((path) => !known.has(path));
@@ -209,7 +210,7 @@ describe(TagMetadataService, () => {
     it("gives every node the tag maps can produce a note", () => {
       const without = generatedPaths()
         .filter((path) => subject.tagMetadata(path).note === null)
-        .map((path) => path.join(" / "));
+        .map((path) => tagSlugPath(path));
 
       expect(without).toStrictEqual([]);
     });
@@ -218,7 +219,7 @@ describe(TagMetadataService, () => {
       const names: readonly string[] = iconNames;
       const without = generatedPaths()
         .filter((path) => !names.includes(subject.tagMetadata(path).icon ?? ""))
-        .map((path) => path.join(" / "));
+        .map((path) => tagSlugPath(path));
 
       expect(without).toStrictEqual([]);
     });
@@ -274,9 +275,9 @@ describe(TagMetadataService, () => {
 
   describe("asteroid tag groups", () => {
     const groups = [
-      "Body / Asteroid / Centaur",
-      "Body / Asteroid / Main Belt",
-      "Body / Asteroid / Trans-Neptunian",
+      "body_asteroid_centaur",
+      "body_asteroid_main-belt",
+      "body_asteroid_trans-neptunian",
     ];
 
     it("gives each group a note and an icon", () => {
@@ -285,7 +286,7 @@ describe(TagMetadataService, () => {
       }
     });
 
-    it("makes each group groupable, and leaves it out of Filter as Body / Asteroid is", () => {
+    it("makes each group groupable, and leaves it out of Filter as body_asteroid is", () => {
       for (const group of groups) {
         expect(GROUPABLE_TAGS.has(group)).toBe(true);
         expect(GROUPED_ONLY_TAGS.has(group)).toBe(false);
@@ -293,7 +294,7 @@ describe(TagMetadataService, () => {
     });
 
     it("ranks the groups, then the classical asteroids, then centaurs and outer minor planets by discovery", () => {
-      expect(childRanks["Body / Asteroid"]).toStrictEqual([
+      expect(childRanks["body_asteroid"]).toStrictEqual([
         ...ASTEROID_SUBGROUPS,
         "Ceres",
         "Pallas",
@@ -315,7 +316,7 @@ describe(TagMetadataService, () => {
         "Makemake",
         "Gonggong",
       ]);
-      expect(childRanks["Body / Asteroid / Centaur"]).toStrictEqual([
+      expect(childRanks["body_asteroid_centaur"]).toStrictEqual([
         "Chiron",
         "Pholus",
         "Nessus",
@@ -325,12 +326,12 @@ describe(TagMetadataService, () => {
   });
   describe("point tag groups", () => {
     const groups = [
-      "Body / Point / Lunar",
-      "Body / Point / Solar Apsis",
-      "Body / Point / Planetary Node",
-      "Body / Point / Planetary Apsis",
-      "Body / Point / Planetary Focus",
-      "Body / Point / Deep Sky",
+      "body_point_lunar",
+      "body_point_solar-apsis",
+      "body_point_planetary-node",
+      "body_point_planetary-apsis",
+      "body_point_planetary-focus",
+      "body_point_deep-sky",
     ];
 
     it("gives each group a note and an icon", () => {
@@ -340,18 +341,20 @@ describe(TagMetadataService, () => {
       }
     });
 
-    it("makes each group groupable, and leaves it out of Filter as Body / Point is", () => {
+    it("makes each group groupable, and leaves it out of Filter as body_point is", () => {
       for (const group of groups) {
         expect(GROUPABLE_TAGS.has(group)).toBe(true);
         expect(GROUPED_ONLY_TAGS.has(group)).toBe(false);
       }
     });
 
-    it("ranks the groups beneath Body / Point", () => {
+    it("ranks the groups beneath body_point", () => {
       for (const group of groups) {
-        expect(childRanks["Body / Point"]).toContain(
-          group.replace("Body / Point / ", ""),
-        );
+        expect(
+          childRanks["body_point"]?.map((name) =>
+            tagSlugPath(["Body", "Point", name]),
+          ),
+        ).toContain(group);
       }
     });
 

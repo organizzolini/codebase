@@ -27,9 +27,10 @@ function eventWith(
     note: "",
     start: new Date("2026-03-01T00:00:00Z"),
     tags: paths.map((path, index) => ({
-      depth: path.split(" / ").length - 1,
+      depth: path.split("_").length - 1,
       id: `tag-${String(index)}`,
-      name: path.split(" / ").at(-1) ?? path,
+      name: path.split("_").at(-1) ?? path,
+      names: path.split("_"),
       path,
     })),
     timezone: "America/New_York",
@@ -42,24 +43,24 @@ describe(useEventColors, () => {
       expect(
         getEventColor(
           eventWith([
-            "Aspect / Simple / Major / Square",
-            "Body / Planet / Personal / Mars",
+            "aspect_simple_major_square",
+            "body_planet_personal_mars",
           ]),
         ),
-      ).toBe(colorOf("Aspect / Simple / Major"));
+      ).toBe(colorOf("aspect_simple_major"));
     });
 
     it("separates the kinds of aspect and the kinds of cycle", () => {
       const colors = new Set(
         [
-          "Aspect / Simple / Major / Trine",
-          "Aspect / Simple / Minor / Quincunx",
-          "Aspect / Simple / Specialty / Novile",
-          "Aspect / Compound / Triple / Yod",
-          "Daily / Solar",
-          "Daily / Lunar",
-          "Ingress / Stay / Full Sign",
-          "Daily / Twilight / Civil Dawn",
+          "aspect_simple_major_trine",
+          "aspect_simple_minor_quincunx",
+          "aspect_simple_specialty_novile",
+          "aspect_compound_triple_yod",
+          "daily_solar",
+          "daily_lunar",
+          "ingress_stay_full-sign",
+          "daily_twilight_civil-dawn",
         ].map((path) => getEventColor(eventWith([path]))),
       );
 
@@ -68,33 +69,29 @@ describe(useEventColors, () => {
     });
 
     it("takes the most specific rule when several apply", () => {
-      expect(
-        getEventColor(eventWith(["Aspect", "Aspect / Compound / Yod"])),
-      ).toBe(colorOf("Aspect / Compound"));
+      expect(getEventColor(eventWith(["aspect", "aspect_compound_yod"]))).toBe(
+        colorOf("aspect_compound"),
+      );
     });
 
     it("does not take a tag whose name only starts like a rule's", () => {
-      expect(getEventColor(eventWith(["Sign / Ingressive"]))).toBeNull();
+      expect(getEventColor(eventWith(["sign_ingressive"]))).toBeNull();
     });
 
     it("gives none for an event no kind rule covers, whatever color it carries", () => {
       expect(
-        getEventColor(
-          eventWith(["Body / Planet / Personal / Mars"], "#123456"),
-        ),
+        getEventColor(eventWith(["body_planet_personal_mars"], "#123456")),
       ).toBeNull();
       expect(
-        getEventColor(eventWith(["Body / Planet / Personal / Mars"])),
+        getEventColor(eventWith(["body_planet_personal_mars"])),
       ).toBeNull();
     });
 
     it("colors a retrograde period by its own rule", () => {
       expect(
-        getEventColor(eventWith(["Planetary / Direction / Retrograde Period"])),
-      ).toBe(colorOf("Planetary / Direction / Retrograde Period"));
-      expect(
-        colorOf("Planetary / Direction / Retrograde Period"),
-      ).not.toBeNull();
+        getEventColor(eventWith(["planetary_direction_retrograde-period"])),
+      ).toBe(colorOf("planetary_direction_retrograde-period"));
+      expect(colorOf("planetary_direction_retrograde-period")).not.toBeNull();
     });
 
     it("gives every rule a distinct color and path", () => {
@@ -109,14 +106,14 @@ describe(useEventColors, () => {
 
   describe(colorEvents, () => {
     const events = [
-      eventWith(["Planetary / Direction"], "#123456"),
-      eventWith(["Body / Planet / Personal / Mars"]),
+      eventWith(["planetary_direction"], "#123456"),
+      eventWith(["body_planet_personal_mars"]),
     ];
 
     it("colors each event when enabled", () => {
       expect(
         colorEvents(events, true).map((event) => event.color),
-      ).toStrictEqual([colorOf("Planetary / Direction"), null]);
+      ).toStrictEqual([colorOf("planetary_direction"), null]);
     });
 
     it("leaves every event uncolored when disabled, the data's color too", () => {

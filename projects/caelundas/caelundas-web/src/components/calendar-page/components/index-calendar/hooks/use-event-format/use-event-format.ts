@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 
+import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
+
 import {
   COUNT_FORMAT,
   DURATION_UNITS,
@@ -53,7 +55,9 @@ export function useEventFormat(): UseEventFormatResult {
    */
   const describeEvent = useCallback(
     (event: CalendarEventRecord): string => {
-      const tagPaths = event.tags.map((tag) => tag.path).join("; ");
+      const tagPaths = event.tags
+        .map((tag) => tag.names.join(NAME_SEPARATOR))
+        .join("; ");
 
       return `${tagPaths}. ${formatDuration(event.durationMinutes)}`;
     },
