@@ -23,7 +23,7 @@ import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
-import type { EventFilterGroupInput } from "../../../../../filtering/modules/filterable/filterable.types";
+import type { EventFilterGroupInput } from "../../../../../filtering/filtering.types";
 import type {
   CatalogMetric,
   MetricCatalog,
@@ -304,10 +304,8 @@ export class CalendarEventsInputService {
       input.filtering,
       index,
     );
-    const { dates, filter, overlapDates } = this.filteringService.read(
-      filterGroup,
-      index,
-    );
+    const { dates, filter, overlapDates } =
+      this.filteringService.read(filterGroup);
     const firstLevel = this.toGrouping(input.grouping, index);
     const grouped = firstLevel.length > 0;
     const selection = this.toSelection(input.selection, index, catalog);

@@ -18,12 +18,13 @@ first command.
 
 ## Environment
 
-| Variable                | Default                 | Used by                                                      |
-| ----------------------- | ----------------------- | ------------------------------------------------------------ |
-| `AFFIRMANCY_POSTGRES_*` | the local container     | every command; `seed`, `threads` and `thread` need only this |
-| `OPENROUTER_API_KEY`    | none                    | `generate-affirmations` (the command that calls a model)     |
-| `OPENROUTER_MODEL`      | none                    | `generate-affirmations` (the command that calls a model)     |
-| `SEARXNG_HOST`          | `http://localhost:8889` | `generate-affirmations` (`nx run infrastructure:searxng:up`) |
+| Variable                      | Default                 | Used by                                                                |
+| ----------------------------- | ----------------------- | ---------------------------------------------------------------------- |
+| `AFFIRMANCY_POSTGRES_*`       | the local container     | every command; `seed`, `threads` and `thread` need only this           |
+| `OPENROUTER_API_KEY`          | none                    | `generate-affirmations` (the command that calls a model)               |
+| `OPENROUTER_MODEL`            | none                    | `generate-affirmations` (the command that calls a model)               |
+| `OPENROUTER_REASONING_TOKENS` | none (the model's own)  | `generate-affirmations`: caps every call's reasoning; `0` turns it off |
+| `SEARXNG_HOST`                | `http://localhost:8889` | `generate-affirmations` (`nx run infrastructure:searxng:up`)           |
 
 Set the OpenRouter variables to a real value or leave them out of `.env`: an empty value
 fails validation.

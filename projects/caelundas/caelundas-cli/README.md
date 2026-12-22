@@ -83,7 +83,7 @@ aspect is in orb, the weeks a planet is retrograde.
 | Aspects             | Major (conjunct, opposite, sextile, square, trine), minor, and harmonic aspects between the Sun, Moon, planets, Chiron, Lilith, four asteroids, the north lunar node, and the lunar apogee; exact moments, and the span from forming to dissolving, through both edges of the window                                       |
 | Compound aspects    | Triple (grand trine, hammer, T-square, yod), quadruple (boomerang, butterfly, cradle, grand cross, hourglass, kite, mystic rectangle), pentagram, hexagram, and stelliums of three or more bodies, each beginning when the last of its aspects forms and ending when the first dissolves, through both edges of the window |
 | Monthly lunar cycle | The eight Moon phases, each as the span until the next                                                                                                                                                                                                                                                                     |
-| Planetary phases    | Mercury, Venus, and Mars: rise and set, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                                                          |
+| Planetary phases    | Mercury, Venus, and Mars: rise and set, their conjunctions with the Sun, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                         |
 | Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                               |
 | Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                   |
 | Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                          |
@@ -373,11 +373,15 @@ Cardinal` and `Sign / Polarity / Positive` side by side:
 | `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                   |
 | `Temporality` | `Perfective`, an instant in time, or `Progressive`, progressing over a duration of time, holding `Minutes`, `Hours`, `Days`, `Weeks`, `Months`, `Years`, `Decades` and `Centuries`: the largest unit a span reaches (1 minute, 60 minutes, 24 hours, 7 days, 30 days, 365 days, 3,650 days, 36,500 days), none for an instant |
 
-Mars is full at opposition rather than at a superior conjunction, so its full
-and opposition events take an `Opposition` synodic stage of their own; a phase
-named like its stage, such as Mars's conjunction, is typed as `Martian
-Conjunction`, and a focal body as `Sun Focal`, so no event carries one name
-twice.
+Every passage of a planet past the Sun is filed under `Conjunction`, by its
+canonical name: Mercury's and Venus's `Inferior Conjunction` (crossing from
+east of the Sun to west, between it and the Earth) and `Superior Conjunction`
+(west to east, behind it), and Mars's `Solar Conjunction` (east to west, behind
+it). Mars's `Solar Opposition` sits under `Opposition` the same way. These are
+synodic events of their own, beside the Sun's conjunction and opposition
+aspects. Mars is brightest near opposition, so it has no `Brightest` phase.
+
+A focal body is typed as `Sun Focal`, so no event carries one name twice.
 
 Each node also has an optional `note`, a sentence saying what it means, and
 an `icon`, the slug of a lucide icon, both from `calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts`,

@@ -711,12 +711,12 @@ describe(
         const start = "2026-09-12T00:00:00Z";
         await service.upsert(
           [
-            tagged("Mars opposition", start, [
+            tagged("Mars solar opposition", start, [
               "Astronomy",
               "Astrology",
               "Planetary Phase",
               "Martian",
-              "Opposition",
+              "Solar Opposition",
             ]),
           ],
           philadelphia,
@@ -727,14 +727,19 @@ describe(
           longitude: philadelphia.longitude,
           start: moment.utc(start),
         });
-        const [opposition] = await tags.findBy({ name: "Opposition" });
+        const [opposition] = await tags.findBy({ name: "Solar Opposition" });
         const ancestors =
           opposition === undefined ? [] : await treeOf(opposition, "ancestors");
 
         expect(row?.tags).toStrictEqual(
-          expect.arrayContaining(["Mars", "Martian", "Opposition"]),
+          expect.arrayContaining(["Mars", "Martian", "Solar Opposition"]),
         );
-        expect(ancestors).toStrictEqual(["Opposition", "Planetary", "Synodic"]);
+        expect(ancestors).toStrictEqual([
+          "Opposition",
+          "Planetary",
+          "Solar Opposition",
+          "Synodic",
+        ]);
       });
 
       it("puts Venus under Planet and Benefic as one node, however many events carry it", async () => {
@@ -935,8 +940,11 @@ describe(
         expect(keys).toContain("body_point_north-lunar-node");
         expect(keys).not.toContain("body_point_south-lunar-node");
         expect(keys).not.toContain("body_point_lunar-perigee");
-        expect(keys).not.toContain("aspect_compound_triple_hammer");
-        expect(keys).not.toContain("planetary_synodic_conjunction");
+        expect(keys).toContain("aspect_compound_triple_hammer");
+        expect(keys).toContain("aspect_compound_quadruple_mystic-rectangle");
+        expect(keys).toContain(
+          "planetary_synodic_conjunction_solar-conjunction",
+        );
       });
 
       it("refuses to give a node a parent that already has a different child of its name", async () => {

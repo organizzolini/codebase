@@ -18,6 +18,9 @@ const ASPECTS = VIEWS.find((view) => view.id === "aspects");
 const LUNAR = VIEWS.find((view) => view.id === "lunar");
 const SIGNS = VIEWS.find((view) => view.id === OPENING_VIEW_ID);
 const SYNODIC = VIEWS.find((view) => view.id === "synodic");
+const SOLAR = VIEWS.find((view) => view.id === "solar");
+const TERRESTRIAL = VIEWS.find((view) => view.id === "terrestrial");
+const ECLIPSES = VIEWS.find((view) => view.id === "eclipses");
 
 const EXPECTED_BODIES = [
   "body_luminary_sun",
@@ -120,25 +123,11 @@ describe(ViewStrip, () => {
         id: "view-aspects",
         rules: [
           {
-            combinator: "or",
             id: "view-aspects-kept",
-            rules: [
-              {
-                id: "view-aspects-0",
-                operator: "is_any_of",
-                path: ["tag:aspect"],
-                type: "rule",
-                value: ["aspect_simple"],
-              },
-              {
-                id: "view-aspects-1",
-                operator: "is_any_of",
-                path: ["tag:aspect"],
-                type: "rule",
-                value: ["aspect_compound"],
-              },
-            ],
-            type: "group",
+            operator: "is_any_of",
+            path: ["tag:aspect"],
+            type: "rule",
+            value: ["aspect_simple", "aspect_compound"],
           },
           {
             id: "view-aspects-omit-bodies",
@@ -188,10 +177,16 @@ describe(ViewStrip, () => {
             "aspect_harmonic_harmonic-10_tredecile",
             "aspect_harmonic_harmonic-5_biquintile",
             "aspect_compound_triple_grand-trine",
+            "aspect_compound_triple_hammer",
             "aspect_compound_triple_t-square",
             "aspect_compound_triple_yod",
+            "aspect_compound_quadruple_boomerang",
+            "aspect_compound_quadruple_butterfly",
+            "aspect_compound_quadruple_cradle",
             "aspect_compound_quadruple_grand-cross",
+            "aspect_compound_quadruple_hourglass",
             "aspect_compound_quadruple_kite",
+            "aspect_compound_quadruple_mystic-rectangle",
             "aspect_compound_quintuple_pentagram",
             "aspect_compound_sextuple_hexagram",
             "aspect_compound_stellium_3-body",
@@ -215,6 +210,124 @@ describe(ViewStrip, () => {
     expect(JSON.stringify(ASPECTS?.search)).not.toMatch(
       /south-lunar-node|lunar-perigee/u,
     );
+  });
+
+  it("groups Solar by its yearly tags, without the boundaries", () => {
+    expect(SOLAR?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-solar",
+        rules: [
+          {
+            id: "view-solar-kept",
+            operator: "is_any_of",
+            path: ["tag:yearly"],
+            type: "rule",
+            value: [
+              "yearly_quarters",
+              "yearly_eighths",
+              "yearly_hexadecan",
+              "yearly_interval",
+              "yearly_helios",
+            ],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:yearly" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:yearly" }],
+    });
+  });
+
+  it("groups Terrestrial by its daily tags, without the boundaries", () => {
+    expect(TERRESTRIAL?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-terrestrial",
+        rules: [
+          {
+            id: "view-terrestrial-kept",
+            operator: "is_any_of",
+            path: ["tag:daily"],
+            type: "rule",
+            value: ["daily_solar", "daily_lunar", "daily_twilight"],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:daily" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:daily" }],
+    });
+  });
+
+  it("groups Lunar by its phases and apsides, without the boundaries", () => {
+    expect(LUNAR?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-lunar",
+        rules: [
+          {
+            id: "view-lunar-kept",
+            operator: "is_any_of",
+            path: ["tag:lunar"],
+            type: "rule",
+            value: ["lunar_phase", "lunar_apsides"],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:lunar" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:lunar" }],
+    });
+  });
+
+  it("groups Eclipses by kind, without the boundaries", () => {
+    expect(ECLIPSES?.search).toStrictEqual({
+      filter: {
+        combinator: "and",
+        id: "view-eclipses",
+        rules: [
+          {
+            id: "view-eclipses-kept",
+            operator: "is_any_of",
+            path: ["tag:eclipse"],
+            type: "rule",
+            value: ["eclipse_solar", "eclipse_lunar"],
+          },
+          {
+            id: "view-omit-boundary",
+            operator: "is_none_of",
+            path: ["tag:temporality"],
+            type: "rule",
+            value: ["temporality_perfective_boundary"],
+          },
+        ],
+        type: "group",
+      },
+      group: [{ field: "tag:eclipse" }],
+      sort: [{ direction: "asc", key: "tag", tag: "tag:eclipse" }],
+    });
   });
 
   it("groups Synodic by stage in cycle order, then by body", () => {
@@ -244,6 +357,7 @@ describe(ViewStrip, () => {
         {
           field: "tag:planetary",
           tags: [
+            "planetary_synodic_conjunction",
             "planetary_synodic_rise-and-set",
             "planetary_synodic_visibility",
             "planetary_synodic_widening",

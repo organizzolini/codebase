@@ -382,6 +382,7 @@ export const TAG_ICON_BY_NAME: Readonly<Record<string, string>> = {
   Beginning: "circle-play",
   Brightest: "sparkles",
   Closing: "fold-horizontal",
+  Conjunction: "merge",
   Dawn: "sunrise",
   Daylight: "sun",
   Detriment: "trending-down",

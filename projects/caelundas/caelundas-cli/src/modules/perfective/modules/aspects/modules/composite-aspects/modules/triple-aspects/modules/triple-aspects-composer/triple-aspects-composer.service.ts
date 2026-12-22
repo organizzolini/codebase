@@ -6,6 +6,7 @@ import { LoggerService } from "@codebase/observability";
 import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodyDisplayName } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { symbolByBody } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { typedObjectKeys } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { ProgressiveUtilitiesService } from "../../../../../../../../../progressive-utilities/progressive-utilities.service";
 import {
   PHASE_WORD_PATTERN,
@@ -13,6 +14,7 @@ import {
 } from "../../../../../../aspects.constants";
 import { symbolByTripleAspect } from "../../../../../../symbol-aspects.constants";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { TRIPLE_ASPECT_NAMES } from "../../triple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../../../../ephemeris/ephemeris.types";
@@ -22,11 +24,12 @@ import type {
   AspectPhase,
   TripleAspect,
 } from "../../../../../../aspects.types";
+import type { ShapeBoundary } from "../../../compound-shapes/compound-shapes.types";
 import type { ProgressiveBodiesMeta } from "../../triple-aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**
- * Builds triple-aspect events and progressive spans for grand trines, T-squares, and yods.
+ * Builds triple-aspect events and progressive spans for every triple pattern.
  */
 @Injectable()
 export class TripleAspectsComposerService {
@@ -135,16 +138,11 @@ export class TripleAspectsComposerService {
    * Resolves aspect type.
    */
   private resolveAspectType(aspectCapitalized: string): null | TripleAspect {
-    if (aspectCapitalized === "Grand Trine") {
-      return "grand trine";
-    }
-    if (aspectCapitalized === "T Square") {
-      return "t-square";
-    }
-    if (aspectCapitalized === "Yod") {
-      return "yod";
-    }
-    return null;
+    return (
+      typedObjectKeys(symbolByTripleAspect).find(
+        (aspect) => _.startCase(aspect) === aspectCapitalized,
+      ) ?? null
+    );
   }
 
   /**
@@ -232,8 +230,34 @@ export class TripleAspectsComposerService {
         body1Capitalized,
         body2Capitalized,
         body3Capitalized,
+        ...args.forming.tags.filter((tag) => tag.endsWith(" Focal")),
       ],
     };
+  }
+
+  /** Builds a declared shape's boundary event, its focal body last. */
+  buildShapeEvents(
+    boundary: ShapeBoundary<TripleAspect>,
+  ): DetectedCalendarEvent[] {
+    const { focalBody, name, phase, timestamp } = boundary;
+    const [body1, body2, body3] = focalBody
+      ? [...boundary.bodies.filter((body) => body !== focalBody), focalBody]
+      : boundary.bodies;
+    if (!body1 || !body2 || !body3) {
+      return [];
+    }
+
+    return [
+      this.buildTripleAspectEvent({
+        body1,
+        body2,
+        body3,
+        ...(focalBody ? { focalOrApexBody: focalBody } : {}),
+        phase,
+        timestamp,
+        tripleAspect: name,
+      }),
+    ];
   }
 
   /**
@@ -319,9 +343,7 @@ export class TripleAspectsComposerService {
     const planets = _.sortBy(
       event.tags.filter((tag) => tripleAspectBodyNames.has(tag)),
     );
-    const aspect = event.tags.find((tag) =>
-      ["Grand Trine", "T Square", "Yod"].includes(tag),
-    );
+    const aspect = event.tags.find((tag) => TRIPLE_ASPECT_NAMES.includes(tag));
 
     if (planets.length === 3 && aspect) {
       return `${planets[0]}-${planets[1]}-${planets[2]}-${aspect}`;
@@ -356,7 +378,7 @@ export class TripleAspectsComposerService {
 
     return pairs.flatMap(([forming, dissolving]) => {
       const aspectCapitalized = forming.tags.find((tag) =>
-        ["Grand Trine", "T Square", "Yod"].includes(tag),
+        TRIPLE_ASPECT_NAMES.includes(tag),
       );
       const event =
         aspectCapitalized === undefined

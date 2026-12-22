@@ -30,6 +30,7 @@ export interface FailureShape {
 
 /** The slice of `ConfigService` this module reads. */
 export interface InferenceConfiguration {
+  get: (key: "OPENROUTER_REASONING_TOKENS") => number | undefined;
   getOrThrow: (key: keyof z.infer<typeof inferenceEnvironmentSchema>) => string;
 }
 
@@ -50,9 +51,11 @@ export interface RetryPolicy {
   readonly shouldRetry: (error: unknown) => boolean;
 }
 
-/** The messages for a structured call and the caller's abort signal. */
+/** The messages for a structured call, its limits and abort signal. */
 export interface StructuredRequest {
   readonly input: BaseLanguageModelInput;
+  /** Most tokens to reason with: 0 is none, unset the configured cap. */
+  readonly reasoningTokens?: number | undefined;
   readonly signal?: AbortSignal | undefined;
 }
 

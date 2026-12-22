@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { DISCRETE_OPERATORS } from "../../../../event-filter-rule.entities";
 import { EventFilterValuesService } from "../../../event-filter-values/event-filter-values.service";
 import {
   DURATION_BUCKETS,
@@ -9,8 +10,6 @@ import {
   LEGACY_DURING_TIME_PREFIX,
   LEGACY_END_TIME_PREFIX,
   TAG_FIELD_PREFIX,
-  TAG_OPERATOR_NAMES,
-  TAG_OPERATORS,
   TIME_DAYS_PER_WEEK,
   TIME_MILLISECONDS_PER_DAY,
   TIME_PERIOD_IDS,
@@ -36,6 +35,10 @@ export class EventFilterTimeKeysService {
   ) {}
 
   // 🔐 Private Fields
+
+  private readonly discreteOperators = new Set<string>(
+    Object.values(DISCRETE_OPERATORS),
+  );
 
   private readonly timePeriodIds = new Set<string>(TIME_PERIOD_IDS);
 
@@ -272,7 +275,7 @@ export class EventFilterTimeKeysService {
   ): EventPredicate | null {
     const texts = this.eventFilterValuesService.readTexts(values);
 
-    if (texts.length === 0 || !TAG_OPERATOR_NAMES.includes(operator)) {
+    if (texts.length === 0 || !this.discreteOperators.has(operator)) {
       return null;
     }
 
@@ -290,12 +293,7 @@ export class EventFilterTimeKeysService {
       return null;
     }
 
-    if (operator === TAG_OPERATORS.hasAllOf) {
-      return (event) => tests.every((test) => test(event));
-    }
-
-    return operator === TAG_OPERATORS.isAnyOf ||
-      operator === TAG_OPERATORS.hasAnyOf
+    return operator === DISCRETE_OPERATORS.IS_ANY_OF
       ? (event) => tests.some((test) => test(event))
       : (event) => !tests.some((test) => test(event));
   }
@@ -348,24 +346,7 @@ export class EventFilterTimeKeysService {
       return null;
     }
 
-    if (rule.operator === TAG_OPERATORS.hasAllOf) {
-      for (const value of texts) {
-        const parsed = this.parseTimeKey(value);
-
-        if (
-          parsed !== null &&
-          "range" in parsed &&
-          (!duringOnly || parsed.edge === "during")
-        ) {
-          return parsed.range;
-        }
-      }
-
-      return null;
-    }
-
-    return rule.operator === TAG_OPERATORS.hasAnyOf ||
-      rule.operator === TAG_OPERATORS.isAnyOf
+    return rule.operator === DISCRETE_OPERATORS.IS_ANY_OF
       ? this.readAnyOfDateRange(texts, duringOnly)
       : null;
   }

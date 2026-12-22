@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "🦋♃🌙⚳⚶ Ceres, Jupiter, Moon, Vesta butterfly": 3
+  },
+  "events": [
+    {
+      "note": "Query: COMMAND '1;' (Ceres), '599' (Jupiter), '301' (Moon), '4;' (Vesta) over 2026-02-09 00:00-14:00 UT. Forms when its last leg, the Ceres-Moon quincunx, enters orb: Ceres-Moon quincunx 153.0001, 0.0001 outside the 3 degree orb at 00:47 UT; at 00:48 UT Horizons has Ceres 17.8391, Jupiter 106.5364, Moon 224.8471, Vesta 314.7362, every leg in orb: Ceres-Jupiter square 88.6973, 4.6973 inside the 6 degree orb; Jupiter-Moon trine 118.3107, 4.3107 inside the 6 degree orb; Moon-Vesta square 89.8891, 5.8891 inside the 6 degree orb; Ceres-Vesta sextile 63.1030, 0.8970 inside the 4 degree orb; Ceres-Moon quincunx 152.9920, 0.0080 inside the 3 degree orb; Jupiter-Vesta quincunx 151.8002, 1.1998 inside the 3 degree orb.",
+      "start": "2026-02-09T00:48:00Z",
+      "summary": "🦋♃🌙⚳⚶ Ceres, Jupiter, Moon, Vesta butterfly"
+    },
+    {
+      "end": "2026-02-09T13:11:00Z",
+      "note": "Ends on the last minute the Moon-Vesta square and the Ceres-Moon quincunx are in orb: Moon-Vesta square 84.0036, 0.0036 inside the 6 degree orb; Ceres-Moon quincunx 147.0079, 0.0079 inside the 3 degree orb at 13:11 UT; Moon-Vesta square 83.9957, 0.0043 outside the 6 degree orb; Ceres-Moon quincunx 146.9999, 0.0001 outside the 3 degree orb at 13:12 UT. Horizons holds all 6 legs in orb on each of the 744 minutes between.",
+      "start": "2026-02-09T00:48:00Z",
+      "summary": "🦋♃🌙⚳⚶ Ceres, Jupiter, Moon, Vesta butterfly"
+    },
+    {
+      "note": "The dissolving boundary of the span above, stamped at the dissolving leg's last minute in orb.",
+      "start": "2026-02-09T13:11:00Z",
+      "summary": "🦋♃🌙⚳⚶ Ceres, Jupiter, Moon, Vesta butterfly"
+    }
+  ],
+  "name": "The one Ceres, Jupiter, Moon and Vesta butterfly of 8-9 February 2026",
+  "retrieved": "2026-12-21",
+  "source": {
+    "name": "NASA JPL Horizons API: observer table, CENTER='500@399', QUANTITIES='31' (apparent ecliptic longitude), EXTRA_PREC='YES', STEP_SIZE='1 m', UT",
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api"
+  },
+  "toleranceMinutes": 1,
+  "window": {
+    "endDate": "2026-02-09",
+    "latitude": 39.949309,
+    "longitude": -75.17169,
+    "startDate": "2026-02-08"
+  }
+}

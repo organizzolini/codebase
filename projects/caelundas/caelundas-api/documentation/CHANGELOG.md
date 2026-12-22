@@ -1,3 +1,9 @@
+## 0.0.53 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ make is any of a flat union and drop has any of and has all of ([#3422](https://github.com/organizzolini/codebase/pull/3422), [#3419](https://github.com/organizzolini/codebase/issues/3419))
+
 ## 0.0.52 (2026-12-21)
 
 ### 🩹 Fixes

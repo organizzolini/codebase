@@ -28,7 +28,7 @@ function owned(value: string[]): EventFilterQuery {
     rules: [
       {
         id: "group:tag:body",
-        operator: "has_any_of",
+        operator: "is_any_of",
         path: ["tag:body"],
         type: "rule",
         value,
@@ -151,7 +151,7 @@ describe(useFilterQuery, () => {
       rules: [
         {
           id: "group:tag:body",
-          operator: "has_any_of",
+          operator: "is_any_of",
           path: ["tag:body"],
           type: "rule",
           value: "sun",
