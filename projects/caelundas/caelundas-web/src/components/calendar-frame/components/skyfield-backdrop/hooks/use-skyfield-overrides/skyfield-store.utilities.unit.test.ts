@@ -45,6 +45,7 @@ describe("skyfield-store.utilities", () => {
       constellations: [],
       drawnConstellations: new Set(),
       drawnStars: new Set(),
+      namedStars: [],
     });
     expect(getEmptySkyfieldEvents()).toStrictEqual([]);
 
@@ -87,6 +88,7 @@ describe("skyfield-store.utilities", () => {
       constellations: [],
       drawnConstellations: new Set(),
       drawnStars: new Set(),
+      namedStars: [],
     });
     publishSkyfieldAlmanac(nextAlmanac);
     publishSkyfieldAlmanac(nextAlmanac);
@@ -106,6 +108,7 @@ describe("skyfield-store.utilities", () => {
       constellations: [],
       drawnConstellations: new Set(),
       drawnStars: new Set(),
+      namedStars: [],
     });
     expect(getSkyfieldAlmanac()).toBe(nextAlmanac);
     expect(getSkyfieldEvents()).toBe(nextEvents);
@@ -177,6 +180,7 @@ describe("skyfield-store.utilities", () => {
         declinationDegrees: 38.78,
         hipparcosNumber: 91_262,
         magnitude: 0.03,
+        name: "Vega",
         rightAscensionHours: 18.62,
       },
     });
@@ -198,6 +202,7 @@ describe("skyfield-store.utilities", () => {
             declinationDegrees: 23.46,
             hipparcosNumber: 9884,
             magnitude: 2,
+            name: "Hamal",
             rightAscensionHours: 2.12,
           },
         ],
@@ -277,6 +282,13 @@ describe("skyfield-store.utilities", () => {
       rightAscensionHours: 18.6,
     };
 
+    const namedStar = {
+      declinationDegrees: 24.29,
+      hipparcosNumber: 17_489,
+      name: "Celaeno",
+      rightAscensionHours: 3.747,
+    };
+
     publishSkyfieldDetails({
       bodies: [],
       constellations: [
@@ -291,11 +303,13 @@ describe("skyfield-store.utilities", () => {
       ],
       drawnConstellations: new Set(),
       drawnStars: new Set(),
+      namedStars: [namedStar],
     });
     document.body.innerHTML =
       '<svg><circle data-star="32349|-1.46|6.752|-16.72|0.00"></circle></svg>';
 
     expect(findSkyfieldStar(91_262)).toStrictEqual(vega);
+    expect(findSkyfieldStar(17_489)).toStrictEqual(namedStar);
     expect(findSkyfieldStar(32_349)).toStrictEqual({
       declinationDegrees: -16.72,
       rightAscensionHours: 6.752,
@@ -308,6 +322,7 @@ describe("skyfield-store.utilities", () => {
       constellations: [],
       drawnConstellations: new Set(),
       drawnStars: new Set(),
+      namedStars: [],
     });
   });
 });

@@ -192,6 +192,85 @@ describe(TotalsGroupList, () => {
     expect(container.innerHTML).not.toContain("border-l");
   });
 
+  it("opens an expanded group whose subgroups are unread with one card placeholder", () => {
+    const waiting: MetricGroup = {
+      ...createGroup("a", 6),
+      hasChildren: true,
+      pending: { kind: "groups" },
+    };
+
+    render(
+      <TotalsGroupList
+        {...createProperties({ expanded: new Set(["a"]), groups: [waiting] })}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: /A/ }).getAttribute("aria-expanded"),
+    ).toBe("true");
+    const placeholder = screen.getByTestId("layout-group-placeholder");
+
+    expect(placeholder.children).toHaveLength(1);
+    // Not in the children's grid: it spans the list, however many columns that grid draws.
+    expect(placeholder.className).not.toContain("grid");
+    expect(placeholder.children[0]?.classList).toContain("w-full");
+  });
+
+  it("gives the placeholders way to the subgroups once they are read", () => {
+    const waiting: MetricGroup = {
+      ...createGroup("a", 6),
+      hasChildren: true,
+      pending: { kind: "groups" },
+    };
+    const { rerender } = render(
+      <TotalsGroupList
+        {...createProperties({ expanded: new Set(["a"]), groups: [waiting] })}
+      />,
+    );
+
+    rerender(
+      <TotalsGroupList
+        {...createProperties({
+          expanded: new Set(["a"]),
+          groups: [
+            {
+              ...createGroup("a", 6, [createGroup("a1", 4)]),
+              hasChildren: true,
+            },
+          ],
+          whole: 6,
+        })}
+      />,
+    );
+
+    expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+    expect(screen.getByText("A1")).toBeDefined();
+  });
+
+  it("opens a failed group with no placeholders, its subgroups never read", () => {
+    const failed: MetricGroup = { ...createGroup("a", 6), hasChildren: true };
+
+    render(
+      <TotalsGroupList
+        {...createProperties({ expanded: new Set(["a"]), groups: [failed] })}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: /A/ }).getAttribute("aria-expanded"),
+    ).toBe("true");
+    expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+  });
+
+  it("keeps an expanded group with no subgroups closed, with no placeholders", () => {
+    render(
+      <TotalsGroupList {...createProperties({ expanded: new Set(["b"]) })} />,
+    );
+
+    expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+    expect(screen.queryByRole("button", { name: /B/ })).toBeNull();
+  });
+
   it("lays the cards in one column until their list is wide", () => {
     render(<TotalsGroupList {...createProperties()} />);
 

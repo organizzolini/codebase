@@ -48,7 +48,10 @@ export async function drainSkyfieldQueue(
 
     if (skyfield !== null && isCurrentRequest(request, state)) {
       bufferPlaybackFrame(request, skyfield);
-      commitSkyfieldFrame(request, skyfield, { setBuilt, state });
+
+      if (request.commitSvg) {
+        commitSkyfieldFrame(request, skyfield, { setBuilt, state });
+      }
     }
   }
 
@@ -170,10 +173,6 @@ function commitSkyfieldFrame(
     state: SkyfieldRequestState;
   }>,
 ): void {
-  if (!request.commitSvg) {
-    return;
-  }
-
   context.state.lastCommittedTime = request.input.time ?? undefined;
   context.setBuilt(skyfield);
 
@@ -190,6 +189,7 @@ function commitSkyfieldFrame(
       constellations: skyfield.constellations ?? [],
       drawnConstellations,
       drawnStars: listDrawnStars(skyfield.svg),
+      namedStars: skyfield.namedStars ?? [],
     });
   }
 }

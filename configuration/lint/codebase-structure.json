@@ -1193,6 +1193,17 @@
           {
             "children": [
               {
+                "ruleId": "web-application-project"
+              },
+              {
+                "ruleId": "codebase-project"
+              }
+            ],
+            "name": "enumerrans"
+          },
+          {
+            "children": [
+              {
                 "children": [
                   {
                     "ruleId": "codebase-project"

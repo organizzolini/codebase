@@ -1,30 +1,30 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createLoadedGroup } from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 
-import { parseAllDayMode, toAllDaySearch } from "./calendar-all-day.utilities";
+import {
+  parseAllDayMode,
+  toAllDaySearch,
+  toColumnView,
+} from "./calendar-all-day.utilities";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type { EventCalendarSegment } from "@codebase/presentation";
+const { formatAllDayLabel, getFittingCount, getNextAllDayMode } = renderHook(
+  () => useAllDay(),
+).result.current;
 
-const {
-  formatAllDayLabel,
-  getAllDayRecords,
-  getFittingCount,
-  getNextAllDayMode,
-} = renderHook(() => useAllDay()).result.current;
-
-function segment(
-  day: string,
-  record: CalendarEventRecord | undefined,
-): EventCalendarSegment<CalendarEventRecord> {
-  return {
-    day: new Date(day),
-    occurrence: { event: { data: record } },
-  } as never;
-}
+const GROUP = createLoadedGroup("Aspect");
+const COLUMN = {
+  colorOf: undefined,
+  colors: undefined,
+  day: "2026-03-03",
+  expanded: new Set<string>(),
+  failed: new Set<string>(),
+  spanIndex: 1,
+  timeZone: "UTC",
+};
 
 describe("the all-day row's utilities", () => {
   describe(getFittingCount, () => {
@@ -52,23 +52,55 @@ describe("the all-day row's utilities", () => {
     });
   });
 
-  describe(getAllDayRecords, () => {
-    it("lists the events of each day in the order they came, which the API sorted", () => {
-      const early = createRecord("early", "2026-03-01T01:00:00Z");
-      const late = createRecord("late", "2026-03-01T09:00:00Z");
-      const byDay = getAllDayRecords([
-        segment("2026-03-02T00:00:00Z", late),
-        segment("2026-03-02T00:00:00Z", early),
-        segment("2026-03-03T00:00:00Z", late),
-        segment("2026-03-03T00:00:00Z", undefined),
-      ]);
+  describe(toColumnView, () => {
+    it("counts a group's events running through the column's own span, in the column's all-day place", () => {
+      const view = toColumnView(COLUMN);
+
+      expect(view.place).toBe("a2026-03-03");
+      expect(
+        view.countOf(createLoadedGroup("Aspect", { spanCounts: [4, 2] })),
+      ).toBe(2);
+      expect(view.countOf(createLoadedGroup("Aspect"))).toBe(0);
+    });
+
+    it.each([
+      ["from the day before to the day after", "02T18", "04T06", true],
+      ["starting on the day", "03T00", "05T06", false],
+      ["ending on the day", "01T18", "03T23", false],
+      [
+        "ending at the next midnight, so last on the day",
+        "02T18",
+        "04T00",
+        false,
+      ],
+      ["ending a minute into the next day", "02T18", "04T00:01", true],
+    ])("holds or drops an event %s", (_name, start, end, held) => {
+      const at = (time: string): string =>
+        `2026-03-${time.length === 5 ? `${time}:00` : time}:00Z`;
 
       expect(
-        byDay.get(new Date("2026-03-02T00:00:00Z").getTime()),
-      ).toStrictEqual([late, early]);
+        toColumnView(COLUMN).holds(
+          createRecord("a", at(start), at(end)),
+          GROUP,
+        ),
+      ).toBe(held);
+    });
+
+    it("reads the event's days in the data's zone", () => {
+      // 04:00 UTC on 4 March is still 3 March in New York, the column's day.
+      const record = createRecord(
+        "a",
+        "2026-03-02T12:00:00Z",
+        "2026-03-04T04:00:00Z",
+      );
+
+      expect(toColumnView(COLUMN).holds(record, GROUP)).toBe(true);
       expect(
-        byDay.get(new Date("2026-03-03T00:00:00Z").getTime()),
-      ).toStrictEqual([late]);
+        toColumnView({ ...COLUMN, timeZone: "America/New_York" }).holds(
+          record,
+          GROUP,
+        ),
+      ).toBe(false);
     });
   });
 

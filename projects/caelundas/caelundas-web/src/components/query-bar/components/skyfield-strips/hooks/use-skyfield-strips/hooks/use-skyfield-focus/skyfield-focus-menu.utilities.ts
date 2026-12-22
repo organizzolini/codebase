@@ -1,7 +1,6 @@
 import { Compass, Sparkles, Sun, Waypoints } from "lucide-react";
 import { createElement } from "react";
 
-import { SKYFIELD_STAR_NAMES } from "../../../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
 import { normalizeSlug } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import { listTargetBodySlugs } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-framing.utilities";
 import {
@@ -33,6 +32,7 @@ import type {
   ConstellationRegion,
   SkyfieldAlmanacSnapshot,
   SkyfieldDetailsSnapshot,
+  SkyfieldNamedStar,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -54,7 +54,7 @@ export function buildSkyfieldFocusMenu(
     buildBodiesBranch(details),
     buildSignsBranch(),
     buildConstellationsBranch(details, focused),
-    buildStarsBranch(target),
+    ...buildStarsBranch(details.namedStars, target),
     ...buildAspectsBranch(almanac, focused),
     ...buildEclipsesBranch(almanac, target),
     buildSeasonsBranch(),
@@ -408,21 +408,28 @@ function buildSignsBranch(): CascaderNode {
   };
 }
 
-/** Builds the Stars folder: every named star by name, and the focused one if unnamed. */
-function buildStarsBranch(target: SkyfieldTarget | undefined): CascaderNode {
-  const numbers = new Set(Object.keys(SKYFIELD_STAR_NAMES).map(Number));
+/** Every named star by name, and the focused one if unnamed; no branch when neither. */
+function buildStarsBranch(
+  namedStars: readonly SkyfieldNamedStar[],
+  target: SkyfieldTarget | undefined,
+): CascaderNode[] {
+  const names = new Map<number, null | string | undefined>();
 
-  if (target?.kind === "star") {
-    numbers.add(target.hipparcosNumber);
+  for (const { hipparcosNumber, name } of namedStars) {
+    names.set(hipparcosNumber, name);
+  }
+
+  if (target?.kind === "star" && !names.has(target.hipparcosNumber)) {
+    names.set(target.hipparcosNumber, undefined);
   }
 
   const children: CascaderNode[] = [];
 
-  for (const hipparcosNumber of numbers) {
+  for (const [hipparcosNumber, name] of names) {
     const star: SkyfieldTarget = { hipparcosNumber, kind: "star" };
 
     children.push({
-      label: nameSkyfieldTarget(star),
+      label: nameSkyfieldTarget(star, name),
       radio: true,
       value: formatSkyfieldTarget(star),
     });
@@ -430,14 +437,18 @@ function buildStarsBranch(target: SkyfieldTarget | undefined): CascaderNode {
 
   children.sort((first, second) => first.label.localeCompare(second.label));
 
-  return {
-    children,
-    data: { folder: true },
-    description: "Center and zoom onto a bright named star.",
-    icon: createElement(Sparkles, { "aria-hidden": "true" }),
-    label: "Stars",
-    value: "branch:focus-stars",
-  };
+  return children.length === 0
+    ? []
+    : [
+        {
+          children,
+          data: { folder: true },
+          description: "Center and zoom onto a bright named star.",
+          icon: createElement(Sparkles, { "aria-hidden": "true" }),
+          label: "Stars",
+          value: "branch:focus-stars",
+        },
+      ];
 }
 
 /** Whether the filter leaves a loaded constellation no star to show. */

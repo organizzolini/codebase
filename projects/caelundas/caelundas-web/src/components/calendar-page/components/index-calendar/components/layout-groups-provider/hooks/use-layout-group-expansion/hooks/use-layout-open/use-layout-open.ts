@@ -15,9 +15,11 @@ import type { UseLayoutOpenResult } from "./use-layout-open.types";
 // 🧩 Hook
 
 /**
- * A layout's open groups, shared or its own, those to read (the days' too when asked), and what drops ids no level holds.
+ * A layout's open groups, shared or its own, those to read (a drawn kind of place's too), and what drops ids no level holds.
  */
-export function useLayoutOpen(hasDays = false): UseLayoutOpenResult {
+export function useLayoutOpen(
+  drawn?: "all-day" | "month",
+): UseLayoutOpenResult {
   // 🪝 Hooks
   const { reduceLayoutGroups } = useLayoutGroupsState();
   const shared = use(LayoutGroupsContext);
@@ -31,10 +33,10 @@ export function useLayoutOpen(hasDays = false): UseLayoutOpenResult {
     ? shared
     : { dispatch: dispatchOwn, state: own };
 
-  const { expanded } = state;
+  const { expanded, groupIds } = state;
   const read = useMemo(
-    () => listReadGroups(expanded, hasDays),
-    [expanded, hasDays],
+    () => listReadGroups(expanded, drawn, groupIds),
+    [drawn, expanded, groupIds],
   );
 
   // 💪 Handlers

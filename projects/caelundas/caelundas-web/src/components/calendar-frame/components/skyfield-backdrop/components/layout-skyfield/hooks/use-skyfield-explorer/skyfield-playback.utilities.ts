@@ -380,7 +380,7 @@ function setPlayback(next: SkyfieldPlaybackState): void {
   }
 }
 
-/** Publishes interpolated body details for `timeMs` keeping the constellations and drawn stars. */
+/** Publishes interpolated body details for `timeMs` keeping the constellations and star metadata. */
 function syncLiveBodyDetails(timeMs: number): void {
   const bracket = getSkyfieldPlaybackBracket(timeMs);
 

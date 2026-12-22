@@ -13,6 +13,15 @@ variables {
   postgres_backups_bucket_label = "organizzolini-postgres-backups"
 }
 
+run "the_pool_states_its_disk_encryption" {
+  command = plan
+
+  assert {
+    condition     = [for pool in linode_lke_cluster.organizzolini.pool : pool.disk_encryption][0] == "disabled"
+    error_message = "The node pool must state the live pool's disk encryption, or the provider replaces the pool."
+  }
+}
+
 run "the_pool_is_a_shared_4_cpu_node_with_1_to_2_nodes" {
   command = plan
 

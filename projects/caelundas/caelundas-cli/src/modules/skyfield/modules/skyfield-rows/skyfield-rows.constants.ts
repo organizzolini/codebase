@@ -22,7 +22,15 @@ export const INDEX_BANDS_PER_DEGREE = 10;
 export const MISSING_COLOR_INDEX = 0.6;
 
 /** HYG columns read, in catalog row order. */
-export const CATALOG_COLUMNS = ["id", "hip", "ra", "dec", "mag", "ci"] as const;
+export const CATALOG_COLUMNS = [
+  "id",
+  "hip",
+  "proper",
+  "ra",
+  "dec",
+  "mag",
+  "ci",
+] as const;
 
 /** The IAU designations of the twelve zodiac constellations. */
 export const ZODIAC_DESIGNATIONS: ReadonlySet<string> = new Set([

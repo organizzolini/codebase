@@ -11,6 +11,13 @@ import { useSkyfieldFocus } from "./use-skyfield-focus";
 
 import type { UseSkyfieldFocusParameters } from "./use-skyfield-focus.types";
 
+const SIRIUS = {
+  declinationDegrees: -16.72,
+  hipparcosNumber: 32_349,
+  name: "Sirius",
+  rightAscensionHours: 6.752,
+};
+
 /** The hook's inputs, with something focused when named. */
 function toParameters(
   focused?: string,
@@ -37,6 +44,18 @@ describe(useSkyfieldFocus, () => {
         title: "Focus",
       }) as unknown,
     });
+  });
+
+  it("shows a focused star by the name the API gave it", () => {
+    const { result } = renderHook(() =>
+      useSkyfieldFocus(
+        toParameters("star:32349", {
+          details: { ...EMPTY_SKYFIELD_DETAILS, namedStars: [SIRIUS] },
+        }),
+      ),
+    );
+
+    expect(result.current.focus.names).toStrictEqual(["Sirius"]);
   });
 
   it("offers Skyfield, with no way to clear, when nothing is focused", () => {
@@ -87,6 +106,7 @@ describe(useSkyfieldFocus, () => {
       constellations: [],
       drawnConstellations: new Set(),
       drawnStars: new Set(),
+      namedStars: [SIRIUS],
     };
     const { result } = renderHook(() =>
       useSkyfieldFocus(toParameters("body:ceres", { almanac, details })),
@@ -105,6 +125,7 @@ describe(useSkyfieldFocus, () => {
       ...EMPTY_SKYFIELD_DETAILS,
       drawnConstellations: new Set(),
       drawnStars: new Set(),
+      namedStars: [SIRIUS],
     };
     const back: UseSkyfieldFocusParameters["details"] = {
       bodies: [],
@@ -128,6 +149,7 @@ describe(useSkyfieldFocus, () => {
       ],
       drawnConstellations: new Set(["lyra"]),
       drawnStars: new Set([32_349]),
+      namedStars: [SIRIUS],
     };
     const { rerender, result } = renderHook(
       (details) =>

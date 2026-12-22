@@ -86,7 +86,10 @@ export function settle(
     },
     (error: unknown) => {
       outcome.release();
-      outcome.fail(error, outcome.parents, outcome.read);
+      outcome.fail(outcome.key, error, {
+        parents: outcome.parents,
+        read: outcome.read,
+      });
     },
   );
 }

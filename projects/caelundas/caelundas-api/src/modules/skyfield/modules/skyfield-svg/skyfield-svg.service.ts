@@ -218,6 +218,7 @@ export class SkyfieldSvgService {
           resolved.bottomAltitudeDegrees + geometry.fieldOfView.degrees,
         verticalFieldOfViewDegrees: geometry.fieldOfView.degrees,
       },
+      namedStars: [],
       svg,
     };
   }

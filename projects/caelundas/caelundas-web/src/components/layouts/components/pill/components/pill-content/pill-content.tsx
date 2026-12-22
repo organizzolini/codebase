@@ -1,6 +1,9 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { PILL_COUNT_CLASS_NAME } from "../../pill.constants";
+import {
+  PILL_CARET_CLASS_NAME,
+  PILL_COUNT_CLASS_NAME,
+} from "../../pill.constants";
 
 import type { ReactNode } from "react";
 
@@ -63,10 +66,15 @@ export function PillContent(
       style={{ display: "contents" }}
     >
       {isButton && !dense ? (
-        <Chevron
-          aria-hidden="true"
-          className="size-3 shrink-0"
-        />
+        <span
+          className={PILL_CARET_CLASS_NAME}
+          data-testid="pill-caret"
+        >
+          <Chevron
+            aria-hidden="true"
+            className="size-3"
+          />
+        </span>
       ) : null}
       {icon}
       {dense || label === undefined ? null : (

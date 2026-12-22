@@ -103,7 +103,7 @@ application's `ConfigModule` must be global, and spreads
 | `CalendarEvent`             | `calendar_events`                                  | One detected event for one observer location                                                |
 | `Tag`                       | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
 | `CalendarEventTag`          | `calendar_event_tags`                              | An event carrying a tag                                                                     |
-| `Star`                      | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number (`hipparcos_number`)               |
+| `Star`                      | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
 | `Constellation`             | `constellations`                                   | One of the 88 IAU constellations                                                            |
 | `ConstellationEdge`         | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
 | `Measure`                   | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |

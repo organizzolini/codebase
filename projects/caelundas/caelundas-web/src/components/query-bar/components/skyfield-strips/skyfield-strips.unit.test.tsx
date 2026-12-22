@@ -266,6 +266,7 @@ describe(SkyfieldStrips, () => {
       })),
       drawnConstellations: new Set(["lyra", "orion"]),
       drawnStars: new Set(),
+      namedStars: [],
     });
     const { getSearch } = await renderStrips({
       "skyfield.focus": "constellation:orion",
@@ -300,6 +301,14 @@ describe(SkyfieldStrips, () => {
       constellations: [],
       drawnConstellations: new Set(),
       drawnStars: new Set([677]),
+      namedStars: [
+        {
+          declinationDegrees: -16.72,
+          hipparcosNumber: 32_349,
+          name: "Sirius",
+          rightAscensionHours: 6.752,
+        },
+      ],
     });
     await renderStrips();
 
@@ -387,6 +396,14 @@ describe(SkyfieldStrips, () => {
       ],
       drawnConstellations: new Set(["lyra"]),
       drawnStars: new Set([32_349]),
+      namedStars: [
+        {
+          declinationDegrees: -16.72,
+          hipparcosNumber: 32_349,
+          name: "Sirius",
+          rightAscensionHours: 6.752,
+        },
+      ],
     });
     const { getSearch } = await renderStrips();
 

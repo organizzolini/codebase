@@ -116,6 +116,14 @@ const LYRA: SkyfieldDetailsSnapshot = {
   ],
   drawnConstellations: new Set(["lyra"]),
   drawnStars: new Set([677]),
+  namedStars: [
+    {
+      declinationDegrees: -16.72,
+      hipparcosNumber: 32_349,
+      name: "Sirius",
+      rightAscensionHours: 6.752,
+    },
+  ],
 };
 
 describe("skyfield-focus-menu.utilities", () => {
@@ -179,8 +187,18 @@ describe("skyfield-focus-menu.utilities", () => {
   });
 
   describe(buildSkyfieldFocusMenu, () => {
-    it("orders the branches, leaving out empty aspects and eclipses", () => {
-      expect(menu().map((item) => item.label)).toStrictEqual([
+    it("orders the branches, leaving out empty stars, aspects and eclipses", () => {
+      const labels = (details?: SkyfieldDetailsSnapshot): string[] =>
+        menu(undefined, details && { details }).map((item) => item.label);
+
+      expect(labels()).toStrictEqual([
+        "Whole sky",
+        "Bodies",
+        "Signs",
+        "Constellations",
+        "Seasons",
+      ]);
+      expect(labels(LYRA)).toStrictEqual([
         "Whole sky",
         "Bodies",
         "Signs",
@@ -199,7 +217,7 @@ describe("skyfield-focus-menu.utilities", () => {
       expect(values("Bodies")).toContain("body:mars");
       expect(values("Signs")).toContain("sign:leo");
       expect(values("Constellations")).toContain("constellation:lyra");
-      expect(values("Stars")).toContain("star:32349");
+      expect(values("Stars")).toStrictEqual(["star:32349"]);
       expect(values("Seasons")).toStrictEqual([
         "season:spring",
         "season:summer",
@@ -283,11 +301,10 @@ describe("skyfield-focus-menu.utilities", () => {
 
     it("lists an unnamed star only while it is focused", () => {
       const labels = (focus?: string): string[] =>
-        rows(menu(focus), "Stars").map((row) => row.label);
+        rows(menu(focus, { details: LYRA }), "Stars").map((row) => row.label);
 
-      expect(labels()).toContain("Sirius");
-      expect(labels()).not.toContain("HIP 12345");
-      expect(labels("star:12345")).toContain("HIP 12345");
+      expect(labels()).toStrictEqual(["Sirius"]);
+      expect(labels("star:12345")).toStrictEqual(["HIP 12345", "Sirius"]);
       expect(labels("star:32349")).toStrictEqual(labels());
     });
 

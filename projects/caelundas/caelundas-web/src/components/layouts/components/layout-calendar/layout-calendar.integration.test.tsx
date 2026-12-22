@@ -76,7 +76,7 @@ function readPills(cell: HTMLElement): (null | string)[] {
 vi.setConfig({ testTimeout: 30_000 });
 
 describe("calendar layouts read their groups one level at a time", () => {
-  it("draws a month's day as pills with that day's counts and no events, reading flat only what fills a week and no whole tree", async () => {
+  it("draws a month's day as pills with that day's counts and no events, reading no flat page and no whole tree", async () => {
     await renderCalendarRoute(
       `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
@@ -98,7 +98,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     expect(
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     expect(
       calendarEvents.find((call) => !isCalendarEventsDatasetCall(call)),
     ).toMatchObject({ grouping: [["body"]] });
@@ -382,32 +382,6 @@ describe("calendar layouts read their groups one level at a time", () => {
       }, BUILDER_WAIT);
     });
 
-    it("opens a pill to the events it has loaded, without reading again", async () => {
-      await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
-      );
-
-      const row = await screen.findByTestId("calendar-all-day");
-
-      await waitFor(() => {
-        expect(
-          within(row).getAllByTestId("calendar-group-pill"),
-        ).not.toHaveLength(0);
-      }, BUILDER_WAIT);
-
-      const callsBefore = readServedApi().requests.calendarEvents.length;
-
-      fireEvent.click(first(within(row).getAllByTestId("calendar-group-pill")));
-
-      await waitFor(() => {
-        expect(
-          within(row).getAllByTestId("calendar-event-pill"),
-        ).not.toHaveLength(0);
-      }, BUILDER_WAIT);
-
-      expect(readServedApi().requests.calendarEvents).toHaveLength(callsBefore);
-    });
-
     it("opens every group on entering Expanded, and closes every one on leaving it", async () => {
       const venusRetrograde: FixtureEvent = {
         end: "2026-03-06T19:00:00.000Z",
@@ -494,7 +468,7 @@ describe("calendar layouts read their groups one level at a time", () => {
           api: {
             events: [
               ...FIXTURE_EVENTS,
-              ...createBusyEvents("2026-03-04T14:00:00.000Z", 3),
+              ...createBusyEvents("2026-03-04T14:00:00.000Z", 5),
             ],
           },
         },
@@ -513,7 +487,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       const nested = encodeURIComponent(
         JSON.stringify([{ field: "tag:body" }, { field: "tag:aspect" }]),
       );
-      const squares = Array.from({ length: 3 }, (_, index): FixtureEvent => ({
+      const squares = Array.from({ length: 5 }, (_, index): FixtureEvent => ({
         end: `2026-03-04T14:0${String(index)}:00.000Z`,
         id: `event-square-${String(index)}`,
         name: `Mars Square ${String(index)}`,
@@ -544,19 +518,19 @@ describe("calendar layouts read their groups one level at a time", () => {
           within(first(opened === undefined ? [] : [opened]))
             .getAllByTestId("calendar-group-pill")
             .map((pill) => pill.textContent),
-        ).toStrictEqual(["Mars3", "Simple3"]);
+        ).toStrictEqual(["Mars5", "Simple5"]);
       }, BUILDER_WAIT);
 
       // Each level opens by its own caret, and the block's own stays open.
       expect(screen.queryAllByTestId("calendar-block-event")).toHaveLength(0);
 
-      fireEvent.click(screen.getByRole("button", { name: "Simple, 3 events" }));
+      fireEvent.click(screen.getByRole("button", { name: "Simple, 5 events" }));
 
       await waitFor(() => {
-        expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(3);
+        expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(5);
       }, BUILDER_WAIT);
 
-      fireEvent.click(screen.getByRole("button", { name: "Mars, 3 events" }));
+      fireEvent.click(screen.getByRole("button", { name: "Mars, 5 events" }));
 
       await waitFor(() => {
         expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();
@@ -574,7 +548,7 @@ describe("calendar layouts read their groups one level at a time", () => {
             api: {
               events: [
                 ...FIXTURE_EVENTS,
-                ...createBusyEvents("2026-03-04T14:00:00.000Z", 12),
+                ...createBusyEvents("2026-03-04T14:00:00.000Z", 13),
               ],
             },
           },

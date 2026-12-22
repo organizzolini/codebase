@@ -92,4 +92,43 @@ describe(EventGroupCalendarCard, () => {
 
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
+
+  it("keeps an opened card's title where its closed pill drew it, over the card's border and padding", () => {
+    render(
+      <EventGroupCalendarCard
+        group={GROUP}
+        onToggle={vi.fn<() => void>()}
+        isOpen
+        nested
+      />,
+    );
+    const card = screen.getByTestId("calendar-group-card");
+    const title = screen.getByRole("button", { expanded: true });
+
+    expect(card.classList).toContain("p-1");
+    // The closed pill is 1.5rem with its own border, so 1.375rem inside.
+    expect([...title.classList]).toStrictEqual(
+      expect.arrayContaining(["-mx-1", "-mt-1", "h-5.5!", "w-auto!"]),
+    );
+  });
+
+  it("reaches a span card's title over its border and padding as an opened card's does", () => {
+    render(
+      <EventGroupCalendarCard
+        box="span"
+        group={GROUP}
+        isOpen={false}
+        onToggle={vi.fn<() => void>()}
+        nested
+      />,
+    );
+    const card = screen.getByTestId("calendar-group-card");
+
+    expect(card.classList).toContain("p-1");
+    const title = screen.getByTestId("calendar-group-pill");
+
+    expect([...title.classList]).toStrictEqual(
+      expect.arrayContaining(["-mx-1", "-mt-1", "h-5.5!", "w-auto!"]),
+    );
+  });
 });

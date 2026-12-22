@@ -2,6 +2,7 @@ import type { FacetValueFieldsFragment } from "../../../../../../graphql/generat
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
+  PendingContents,
   TagMenuFlag,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventFilterOption } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
@@ -129,6 +130,10 @@ export interface EventGroupNode {
   key: null | string;
   label: string;
   level: number;
+  /**
+   * What an open group still awaits, drawn as placeholders.
+   */
+  pending?: PendingContents;
   /**
    * What sorts the group among its siblings: its tag's place in the tree, or its derived value.
    */

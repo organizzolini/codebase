@@ -201,6 +201,7 @@ export function readStarDataset(
     declinationDegrees: Number(parts[3]),
     hipparcosNumber,
     magnitude,
+    name: parts[5],
     rightAscensionHours: Number(parts[2]),
     screenX: matrix.a * cx + matrix.c * cy + matrix.e,
     screenY: matrix.b * cx + matrix.d * cy + matrix.f,

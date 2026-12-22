@@ -9,7 +9,6 @@ describe(useAllDay, () => {
 
     expect(result.current).toStrictEqual({
       formatAllDayLabel: expect.anything(),
-      getAllDayRecords: expect.anything(),
       getFittingCount: expect.anything(),
       getNextAllDayMode: expect.anything(),
       partitionGroups: expect.anything(),

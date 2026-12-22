@@ -43,6 +43,7 @@ export interface SkyfieldHoveredStar {
   declinationDegrees: number;
   hipparcosNumber: number;
   magnitude: number;
+  name?: string | undefined;
   rightAscensionHours: number;
   screenX: number;
   screenY: number;

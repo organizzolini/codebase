@@ -60,7 +60,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "organizzolini" {
 
 resource "cloudflare_dns_record" "organizzolini_caelundas" {
   zone_id = var.zone_id
-  name    = "caelundas"
+  name    = var.hostname
   type    = "CNAME"
   content = "${cloudflare_zero_trust_tunnel_cloudflared.organizzolini.id}.cfargotunnel.com"
   proxied = true

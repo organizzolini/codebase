@@ -163,6 +163,10 @@ export class Star {
   @Column("real")
   magnitude!: number;
 
+  /** The proper name, such as `Alcyone`; null for a star without one. */
+  @Column("text", { nullable: true })
+  name!: null | string;
+
   /** The edges of constellation figures that start at the star. */
   @OneToMany("ConstellationEdge", "source")
   outgoingEdges?: Relation<ConstellationEdge>[];

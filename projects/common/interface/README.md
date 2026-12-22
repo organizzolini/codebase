@@ -56,14 +56,14 @@ nx run interface:start
 
 From `@codebase/interface/testing`:
 
-- For a client: `graphqlMockServer` with `startGraphqlMockServer`,
-  `settleGraphqlMockServer`, `resetGraphqlMockServer`, and
-  `stopGraphqlMockServer`, the msw server its tests answer GraphQL requests
-  with, through a typed `graphql.link` in each app's `testing/`. Await
-  `resetGraphqlMockServer` from Vitest's `afterEach`: it waits for the
-  requests a test left in flight before dropping its handlers, so none
-  answers with the next test's; `settleGraphqlMockServer` waits the same way
-  while keeping the handlers.
+- For a client: `serveGraphqlApi` adds a test's handlers, built on a typed
+  `graphql.link` in each app's `testing/`, to `graphqlMockServer`. Importing the
+  entry registers `graphqlTestServer`, so `@codebase/testing/react/setup` starts,
+  resets and stops it. A reset waits for the requests a test left in flight
+  before dropping its handlers, so none answers with the next test's;
+  `settleGraphqlMockServer` waits the same way while keeping the handlers.
+  `startGraphqlMockServer`, `resetGraphqlMockServer` and
+  `stopGraphqlMockServer` stay exported for a setup with its own hooks.
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
 

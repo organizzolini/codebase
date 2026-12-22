@@ -115,13 +115,14 @@ export class SkyfieldRowsService {
    * or an unreadable row.
    */
   private readCatalogStar(fields: readonly string[]): CatalogStar | undefined {
-    const [id, hipparcosNumber, ra, dec, mag, ci] = fields;
+    const [id, hipparcosNumber, name, ra, dec, mag, ci] = fields;
     const star = {
       colorIndex: ci === "" ? MISSING_COLOR_INDEX : Number(ci),
       declinationDegrees: Number(dec),
       hipparcosNumber:
         hipparcosNumber === "" ? Number.NaN : Number(hipparcosNumber),
       magnitude: Number(mag),
+      name: name === undefined || name === "" ? null : name,
       rightAscensionHours: Number(ra),
     };
 
@@ -146,6 +147,7 @@ export class SkyfieldRowsService {
       declinationDegrees: Number(star.declinationDegrees.toFixed(3)),
       hipparcosNumber: star.hipparcosNumber,
       magnitude: Number(star.magnitude.toFixed(1)),
+      name: star.name,
       rightAscensionHours: Number(star.rightAscensionHours.toFixed(4)),
     };
   }

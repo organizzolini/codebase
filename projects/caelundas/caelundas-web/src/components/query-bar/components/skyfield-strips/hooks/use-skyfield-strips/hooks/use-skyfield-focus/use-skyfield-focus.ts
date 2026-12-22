@@ -18,6 +18,8 @@ import {
   TEXT_FIELD_SELECTOR,
 } from "./use-skyfield-focus.constants";
 
+import type { SkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldNamedStar } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   UseSkyfieldFocusParameters,
@@ -40,7 +42,7 @@ export function useSkyfieldFocus(
 
   // 🏗 Setup
   const focused = target !== undefined;
-  const name = target ? nameSkyfieldTarget(target) : "Skyfield";
+  const name = nameFocus(target, details.namedStars);
   const hidden = isSkyfieldTargetHidden(target, { almanac, details });
   const hiddenReason = NOT_DRAWN_KINDS.has(target?.kind)
     ? "not drawn"
@@ -161,4 +163,23 @@ function leaveClearButton(): void {
       ?.querySelector("button")
       ?.focus();
   }
+}
+
+/** What the strip shows as focused, a star by the name the API gave it. */
+function nameFocus(
+  target: SkyfieldTarget | undefined,
+  namedStars: readonly SkyfieldNamedStar[],
+): string {
+  if (target === undefined) {
+    return "Skyfield";
+  }
+
+  const star =
+    target.kind === "star"
+      ? namedStars.find(
+          ({ hipparcosNumber }) => hipparcosNumber === target.hipparcosNumber,
+        )
+      : undefined;
+
+  return nameSkyfieldTarget(target, star?.name);
 }

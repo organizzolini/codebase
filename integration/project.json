@@ -207,6 +207,23 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "pull-request-screenshots": {
+      "cache": false,
+      "configurations": {
+        "check": {
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts pull-request-screenshots check"
+        },
+        "write": {
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts pull-request-screenshots write"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Keeps a pull request's screenshots at the top of its Testing section. `write` posts every screenshot the pull request adds or changes, before and after side by side; `check` fails when they are not posted, or when any `documentation/screenshots/` folder holds a file out of place. Reads PULL_REQUEST. Uncached because it reads GitHub.",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "readme-projects": {
       "cache": true,
       "description": "Verify the root README links to every workspace project. A `guard-code` dependency, affected whenever a manifest or the root README changes.",

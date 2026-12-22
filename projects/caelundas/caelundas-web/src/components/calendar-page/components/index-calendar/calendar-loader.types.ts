@@ -2,6 +2,7 @@ import type { FacetFieldsFragment } from "../../../../graphql/generated/operatio
 import type {
   CalendarEventRecord,
   DateSpan,
+  EventFilterGroupInput,
   EventGroupLevelInput,
   EventsDataset,
   PageData,
@@ -52,10 +53,6 @@ export interface CalendarData {
    * The ungrouped table's page place; null on other layouts and grouped tables.
    */
   page: null | PageData;
-  /**
-   * Whole-week events the grouped month's bars draw; none elsewhere.
-   */
-  spanning: CalendarEventRecord[];
 }
 
 /**
@@ -80,6 +77,10 @@ export type CalendarEmptiness =
  */
 export interface EmptinessContext {
   dataset: EventsDataset | null;
+  /**
+   * The filter as the API reads it; null when none.
+   */
+  filter: EventFilterGroupInput | null;
   filtered: boolean;
   visible: DateSpan;
 }

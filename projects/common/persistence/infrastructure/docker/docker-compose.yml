@@ -30,13 +30,13 @@ services:
       # Byte-order collation, as the alpine image had, so ORDER BY matches code.
       POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
       # Every database-backed project: adding one is adding its name here.
-      POSTGRES_PROJECTS: affirmancy caelundas lexico meanderaw sempientor
+      POSTGRES_PROJECTS: affirmancy caelundas enumerrans lexico meanderaw sempientor
       # Project:extension pairs created in that project's schema as admin,
       # since an untrusted extension such as vector needs a superuser.
-      POSTGRES_EXTENSIONS: sempientor:vector
+      POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
       # Projects whose database gets DuckLake (pg_duckdb, pg_ducklake, and the
-      # ducklake_superuser grant). Only caelundas, the one project the chart runs
-      # DuckLake for; the rest stay off, since the extensions break an import of a
+      # ducklake_superuser grant). Only caelundas, the one project the chart marks
+      # `analytical`; the rest stay off, since the extensions break an import of a
       # table the target lacks.
       POSTGRES_ANALYTICAL_PROJECTS: caelundas
     ports:

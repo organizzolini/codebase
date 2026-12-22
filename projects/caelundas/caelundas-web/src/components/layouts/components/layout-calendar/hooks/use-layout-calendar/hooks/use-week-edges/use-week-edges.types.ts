@@ -3,10 +3,11 @@ import type { CalendarEventRecord } from "../../../../../../../calendar-frame/ev
 // 🏷️ Types
 
 /**
- * The blocks marking long events' ends, and each one's event.
+ * Events drawn whole, blocks for the rest, and each block's event.
  */
 export interface EdgeBlocks {
   blocks: CalendarEventRecord[];
+  kept: readonly CalendarEventRecord[];
   origins: Map<string, CalendarEventRecord>;
 }
 
@@ -24,7 +25,7 @@ export interface EdgeOptions {
  */
 export interface UseWeekEdgesResult {
   /**
-   * Adds a block for each long event's start day.
+   * Swaps events crossing days for blocks on their end days.
    */
   addEdgeBlocks: (
     events: readonly CalendarEventRecord[],

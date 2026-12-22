@@ -368,6 +368,7 @@ export const EMPTY_SKYFIELD_DETAILS: SkyfieldDetailsSnapshot = {
   constellations: [],
   drawnConstellations: new Set(),
   drawnStars: new Set(),
+  namedStars: [],
 };
 
 /** Empty calendar events list before `calendarEvents` loads for Skyfield. */
