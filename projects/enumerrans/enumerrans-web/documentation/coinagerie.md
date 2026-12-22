@@ -12,5 +12,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **parity**: Even or odd: the example group the web tests use for a level and its filters.
 - **partner**: Another member of a number's aliquot cycle, listed and linked on its page.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
+- **screenshot**: A picture of the running app, kept in `documentation/screenshots/` for pull requests and readers to look at; no test compares against it.
 
 <!-- coinagerie:end -->
