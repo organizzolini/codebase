@@ -4,6 +4,7 @@ name: 🦹 Continuous Compliance
 # 1. 🧑‍💼 Issue: issue metadata, types, hierarchy, and release significance.
 # 2. 👮 Enforce: repository governance and workflow security.
 # 3. 🧑‍⚖️ Comply: pull request metadata and commit message conventions.
+# 4. 🚥 Status: the board status of a pull request and the issues it closes.
 
 on:
   push:
@@ -22,6 +23,7 @@ on:
       - assigned
       - unassigned
       - ready_for_review
+      - converted_to_draft
   # The merge queue waits for every required check on the group's commit, and
   # 🧑‍⚖️ Comply is one of them. 👮 Enforce reports there too, so it can be made
   # required without stalling the queue.
@@ -253,3 +255,38 @@ jobs:
           echo "🏷️ Linting merge group commit subject: ${COMMIT_SUBJECT}"
           echo "$COMMIT_SUBJECT" | \
             npx commitlint --config configuration/repository/commitlint.config.ts
+
+  # Moves the issues a pull request closes, and its project card, to In progress,
+  # or to In review once it is ready to merge. Continuous Integration ends with the
+  # same job, so whichever workflow finishes last sees every check complete.
+  status:
+    name: 🚥 Status
+    needs: [enforce, comply]
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: read
+    timeout-minutes: 10
+    # Both workflows end with this job, so the two take turns.
+    concurrency:
+      group: pull-request-status-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    # A fork's token cannot write.
+    if: >-
+      !cancelled() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🚥 Update Pull Request Status
+        uses: ./.github/actions/update-pull-request-status
+        with:
+          github-token: ${{ github.token }}
+          project-token: ${{ secrets.PROJECT_TOKEN }}
