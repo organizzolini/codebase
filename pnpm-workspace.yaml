@@ -41,8 +41,8 @@ allowBuilds:
 minimumReleaseAge: 10080
 catalogMode: strict
 cleanupUnusedCatalogs: true
-# `pnpm-audit:write` removes a `name@range` override once no advisory needs it, so give one kept
-# for any other reason a bare `name` or `parent>name` key.
+# `pnpm-audit:write` drops every `name@range` override and adds back those an advisory needs, so
+# give one kept for any other reason a bare `name` or `parent>name` key.
 overrides:
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   # shortcut: cheerio 1.2 needs exports domutils 4 dropped, so patches/ restores
