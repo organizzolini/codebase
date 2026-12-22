@@ -6,20 +6,52 @@ import {
   SKYFIELD_DETAILS_STORE,
 } from "../use-skyfield/skyfield.constants";
 
-import { clampCardPosition } from "./skyfield-geometry.utilities";
+import {
+  clampCardPosition,
+  wrapLongitude,
+} from "./skyfield-geometry.utilities";
 
 import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
+  SkyfieldCameraGesture,
   SkyfieldCameraPose,
   SkyfieldConstellationDetail,
   SkyfieldDetailsSnapshot,
+  SkyfieldEquatorialPoint,
   SkyfieldHoverCardTarget,
   SkyfieldHoverCardView,
 } from "../use-skyfield/skyfield.types";
 
 // 🌎 Public Functions
+
+/** A star's position by Hipparcos number: constellation details first, then the drawn sky. */
+export function findSkyfieldStar(
+  hipparcosNumber: number,
+): SkyfieldEquatorialPoint | undefined {
+  for (const { stars } of SKYFIELD_DETAILS_STORE.snapshot.constellations) {
+    const star = stars.find(
+      (entry) => entry.hipparcosNumber === hipparcosNumber,
+    );
+
+    if (star !== undefined) {
+      return star;
+    }
+  }
+
+  // `data-star` is `hip|magnitude|right ascension|declination|color`.
+  const drawn = document
+    .querySelector<SVGElement>(`[data-star^="${String(hipparcosNumber)}|"]`)
+    ?.dataset["star"]?.split("|");
+
+  return drawn === undefined
+    ? undefined
+    : {
+        declinationDegrees: Number(drawn[3]),
+        rightAscensionHours: Number(drawn[2]),
+      };
+}
 
 /** Builds structured display lines for a hovered body, star, or constellation. */
 export function formatSkyfieldHoverCard(
@@ -38,6 +70,28 @@ export function formatSkyfieldHoverCard(
   return target.constellation === undefined
     ? undefined
     : formatConstellationCard(target.constellation, position);
+}
+
+/** The camera's pose rounded for display, the same object until a rounded value changes. */
+export function getDisplayedSkyfieldCameraPose():
+  | SkyfieldCameraPose
+  | undefined {
+  const pose = SKYFIELD_DETAILS_STORE.cameraPose;
+  const next = pose && {
+    altitudeDegrees: Math.round(pose.altitudeDegrees),
+    longitudeDegrees: Math.round(wrapLongitude(pose.longitudeDegrees)),
+    zoom: Math.round(pose.zoom * 100) / 100,
+  };
+
+  // Both are built in the same key order, so their text is their value.
+  if (
+    JSON.stringify(next) !==
+    JSON.stringify(SKYFIELD_DETAILS_STORE.displayedCameraPose)
+  ) {
+    SKYFIELD_DETAILS_STORE.displayedCameraPose = next;
+  }
+
+  return SKYFIELD_DETAILS_STORE.displayedCameraPose;
 }
 
 /** Returns the static empty snapshot for server rendering. */
@@ -73,11 +127,12 @@ export function getSkyfieldEvents(): readonly CalendarEventRecord[] {
 /** Notifies live camera subscribers immediately during continuous drag/wheel gestures. */
 export function publishLiveSkyfieldCamera(
   pose: Readonly<SkyfieldCameraPose>,
+  gesture?: SkyfieldCameraGesture,
 ): void {
   const copy = { ...pose };
 
   for (const listener of SKYFIELD_DETAILS_STORE.cameraListeners) {
-    listener(copy);
+    listener(copy, gesture);
   }
 }
 
@@ -94,11 +149,15 @@ export function publishSkyfieldAlmanac(almanac: SkyfieldAlmanacSnapshot): void {
   }
 }
 
-/** Records where the camera is, for a later link write; notifies nobody. */
+/** Records where the camera is; subscribers rerender only when the displayed pose changes. */
 export function publishSkyfieldCameraPose(
-  pose: Readonly<SkyfieldCameraPose>,
+  pose?: Readonly<SkyfieldCameraPose>,
 ): void {
-  SKYFIELD_DETAILS_STORE.cameraPose = { ...pose };
+  SKYFIELD_DETAILS_STORE.cameraPose = pose && { ...pose };
+
+  for (const listener of SKYFIELD_DETAILS_STORE.cameraPoseListeners) {
+    listener();
+  }
 }
 
 /** Stores fresh skyfield bodies and constellations and notifies subscribers. */
@@ -129,7 +188,7 @@ export function publishSkyfieldEvents(
 
 /** Subscribes to live skyfield camera preview updates. */
 export function subscribeLiveSkyfieldCamera(
-  listener: (pose: SkyfieldCameraPose) => void,
+  listener: (pose: SkyfieldCameraPose, gesture?: SkyfieldCameraGesture) => void,
 ): () => void {
   return subscribeSet(SKYFIELD_DETAILS_STORE.cameraListeners, listener);
 }
@@ -137,6 +196,11 @@ export function subscribeLiveSkyfieldCamera(
 /** Subscribes to scanned almanac snapshot updates. */
 export function subscribeSkyfieldAlmanac(listener: () => void): () => void {
   return subscribeSet(SKYFIELD_DETAILS_STORE.almanacListeners, listener);
+}
+
+/** Subscribes to camera poses, for `useSyncExternalStore` with the displayed one. */
+export function subscribeSkyfieldCameraPose(listener: () => void): () => void {
+  return subscribeSet(SKYFIELD_DETAILS_STORE.cameraPoseListeners, listener);
 }
 
 /** Subscribes to skyfield detail updates for `useSyncExternalStore`. */

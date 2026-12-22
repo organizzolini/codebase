@@ -1,3 +1,5 @@
+import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+
 // 🏷️ Types
 
 /**
@@ -40,6 +42,13 @@ export interface SkyfieldAlmanacEclipse {
   glyph: string;
   kind: "lunar" | "solar";
   name: string;
+}
+
+/** What narrows or widens an almanac scan. */
+export interface SkyfieldAlmanacScanOptions {
+  filter?: EventFilterQuery | undefined;
+  /** Bodies kept plotted past their events, unless filtered out. */
+  focusBodySlugs?: readonly string[] | undefined;
 }
 
 /** Mutable accumulator while scanning loaded `calendarEvents` for Skyfield layers. */
@@ -100,6 +109,9 @@ export interface SkyfieldBodyListing {
   name: string;
   slug: string;
 }
+
+/** A live preview lets go of the target, or zooms on it. */
+export type SkyfieldCameraGesture = "release" | "zoom";
 
 /** Live altitude, longitude, and zoom pose for the Skyfield camera preview. */
 export interface SkyfieldCameraPose {

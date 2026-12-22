@@ -3,6 +3,7 @@ import type {
   ConstellationListing,
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyListing,
+  SkyfieldCameraGesture,
   SkyfieldCameraPose,
   SkyfieldDetailsSnapshot,
   SkyfieldPlaybackKeyframe,
@@ -384,8 +385,12 @@ export const EMPTY_SKYFIELD_ALMANAC: SkyfieldAlmanacSnapshot = {
 export const SKYFIELD_DETAILS_STORE: {
   almanac: SkyfieldAlmanacSnapshot;
   almanacListeners: Set<() => void>;
-  cameraListeners: Set<(pose: SkyfieldCameraPose) => void>;
+  cameraListeners: Set<
+    (pose: SkyfieldCameraPose, gesture?: SkyfieldCameraGesture) => void
+  >;
   cameraPose: SkyfieldCameraPose | undefined;
+  cameraPoseListeners: Set<() => void>;
+  displayedCameraPose: SkyfieldCameraPose | undefined;
   eventListeners: Set<() => void>;
   events: readonly CalendarEventRecord[];
   listeners: Set<() => void>;
@@ -401,6 +406,8 @@ export const SKYFIELD_DETAILS_STORE: {
   almanacListeners: new Set(),
   cameraListeners: new Set(),
   cameraPose: undefined,
+  cameraPoseListeners: new Set(),
+  displayedCameraPose: undefined,
   eventListeners: new Set(),
   events: EMPTY_SKYFIELD_EVENTS,
   listeners: new Set(),

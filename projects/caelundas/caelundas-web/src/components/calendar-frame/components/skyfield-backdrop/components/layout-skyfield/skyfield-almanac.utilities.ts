@@ -15,6 +15,7 @@ import {
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
+  SkyfieldAlmanacScanOptions,
   SkyfieldAlmanacScanState,
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyEventDetail,
@@ -26,26 +27,20 @@ import type {
 export function scanSkyfieldCalendarEvents(
   events: readonly CalendarEventRecord[],
   timeMs: number,
-  filter?: Readonly<EventFilterQuery>,
+  { filter, focusBodySlugs = [] }: Readonly<SkyfieldAlmanacScanOptions> = {},
 ): SkyfieldAlmanacSnapshot {
   const activeMs = timeMs > 0 ? timeMs : Date.now();
   const state = initializeScanState(filter);
 
   // Keep every non-daily body in the loaded window plotted continuously (including through solar conjunctions).
   for (const event of events) {
-    if (hasDailyTag(event)) {
+    const bodySlugs = extractBodySlugs(event);
+
+    if (bodySlugs === undefined) {
       continue;
     }
 
-    const bodySlugs = extractBodySlugs(event);
-
-    if (!state.hasExplicitBodyFilter) {
-      for (const slug of bodySlugs) {
-        if (!state.excludedBodySlugs.has(slug)) {
-          state.bodySlugs.add(slug);
-        }
-      }
-    }
+    addAllowedBodySlugs(state, bodySlugs);
 
     if (isEventActiveAt(event, activeMs)) {
       recordBodyEvents(state, event, bodySlugs);
@@ -54,6 +49,9 @@ export function scanSkyfieldCalendarEvents(
       recordAspectChords(state, event, bodySlugs);
     }
   }
+
+  // Last, so a body already plotted keeps its place and the request its key.
+  addAllowedBodySlugs(state, focusBodySlugs);
 
   return {
     aspects: [...state.aspects.values()],
@@ -145,8 +143,14 @@ function expandBodyHint(target: Set<string>, key: string): void {
   }
 }
 
-/** Extracts known skyfield body slugs from an event's `body_*` tags. */
-function extractBodySlugs(event: Readonly<CalendarEventRecord>): string[] {
+/** An event's skyfield body slugs, or nothing for a `daily_*` horizon or cycle event. */
+function extractBodySlugs(
+  event: Readonly<CalendarEventRecord>,
+): string[] | undefined {
+  if (event.tags.some((tag) => tag.id.startsWith("daily_"))) {
+    return undefined;
+  }
+
   const slugs = new Set<string>();
 
   for (const { id } of event.tags) {
@@ -197,11 +201,6 @@ function getAllowedAspectPair(
   }
 
   return [bodyA, bodyB];
-}
-
-/** Whether an event carries any `daily_*` horizon/cycle tag. */
-function hasDailyTag(event: Readonly<CalendarEventRecord>): boolean {
-  return event.tags.some((tag) => tag.id.startsWith("daily_"));
 }
 
 /** Collects filter hints, creates the mutable scan state, and seeds reference layers. */

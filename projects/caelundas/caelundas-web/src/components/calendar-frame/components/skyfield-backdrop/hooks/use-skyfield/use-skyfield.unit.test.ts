@@ -305,6 +305,49 @@ describe(useSkyfield, () => {
     });
   });
 
+  it("asks again for a focus only when it adds a plotted body", async () => {
+    const api = serveCalendarApi();
+    const filter = {
+      rules: [
+        {
+          field: "tags",
+          operator: "contains_any_of",
+          type: "rule",
+          value: ["aspect_major_square"],
+        },
+      ],
+      type: "group",
+    };
+
+    router.search = { filter, layout: "skyfield" };
+    router.previous = undefined;
+
+    const { rerender, result } = renderHook(() => useSkyfield());
+
+    await waitFor(() => {
+      expect(result.current.sky).toBeDefined();
+    });
+
+    router.search = {
+      filter,
+      layout: "skyfield",
+      "skyfield.focus": "sky:whole",
+    };
+    rerender();
+    router.search = {
+      filter,
+      layout: "skyfield",
+      "skyfield.focus": "body:mars",
+    };
+    rerender();
+
+    await waitFor(() => {
+      expect(api.requests.skyfield).toHaveLength(2);
+    });
+
+    expect(api.requests.skyfield[1]?.bodies).toContain("mars");
+  });
+
   it("publishes skyfield bodies and constellations metadata and ignores skyfield=off in Skyfield layout", async () => {
     serveGraphqlApi(
       caelundasApi.query(SkyfieldDocument, () =>

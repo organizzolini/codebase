@@ -1,4 +1,11 @@
 import { getSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { clampNumber } from "../../../use-skyfield-overrides/skyfield-geometry.utilities";
+import {
+  findSkyfieldStar,
+  getSkyfieldDetails,
+  publishSkyfieldCameraPose,
+} from "../../../use-skyfield-overrides/skyfield-store.utilities";
+import { frameSkyfieldTarget } from "../../../use-skyfield-target/skyfield-framing.utilities";
 import {
   DEFAULT_OBSERVER,
   REDUCED_MOTION_QUERY,
@@ -7,6 +14,8 @@ import {
   BODY_MOTION_DAMPING_RATE,
   BODY_SETTLE_PIXELS,
   CAMERA_DAMPING_RATE,
+  MAXIMUM_ZOOM,
+  MINIMUM_ZOOM,
   RADIANS_PER_DEGREE,
   SETTLE_EPSILON,
 } from "../../use-skyfield-camera.constants";
@@ -21,6 +30,11 @@ import {
   updateUprightMarkers,
 } from "./skyfield-camera.utilities";
 
+import type {
+  SkyfieldFramingContext,
+  SkyfieldTarget,
+} from "../../../use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
 import type {
   SkyfieldBodyPoint,
   SkyfieldCameraState,
@@ -38,13 +52,24 @@ export function createInitialMotionState(
     camera: target,
     currentBodies: new Map(),
     currentSidereal: undefined,
+    focus: undefined,
+    focusZoom: undefined,
+    followPose: undefined,
     frameId: 0,
     initialized: false,
     lockedRangeStartMs: undefined,
+    released: false,
     targetBodies: new Map(),
     targetCamera: target,
     targetSidereal: undefined,
   };
+}
+
+/** The target the camera is following: none once a pan has let go. */
+export function followedTarget(
+  motion: Readonly<SkyfieldMotionState>,
+): SkyfieldTarget | undefined {
+  return motion.released ? undefined : motion.focus;
 }
 
 /** Whether the user prefers reduced motion. */
@@ -89,6 +114,7 @@ export function renderMotionFrame(
   );
   updateAspectElements(groups.spinGroup, motion.currentBodies, transformSuffix);
   updateUprightMarkers(groups.spinGroup, motion.currentBodies, transformSuffix);
+  publishSkyfieldCameraPose({ altitudeDegrees, longitudeDegrees, zoom });
 }
 
 /** Starts or continues the unified 60fps animation loop until camera, bodies, and sidereal angle settle. */
@@ -109,6 +135,15 @@ export function startMotionLoop(
 
     const cameraAlpha = 1 - Math.exp(-CAMERA_DAMPING_RATE * dt);
     const bodyAlpha = 1 - Math.exp(-BODY_MOTION_DAMPING_RATE * dt);
+    const skyDone = advanceSky(motion, bodyAlpha);
+    const context = readFramingContext(contentReference.current, motion);
+    const focus = followedTarget(motion);
+
+    // Framed only here: every painted frame has the camera its bodies ask for.
+    if (context !== undefined && focus !== undefined) {
+      applyFramedPose(motion, frameSkyfieldTarget(focus, context));
+    }
+
     const nextCamera = interpolateCamera(
       motion.camera,
       motion.targetCamera,
@@ -117,15 +152,8 @@ export function startMotionLoop(
     const cameraDone = isCameraSettled(nextCamera, motion.targetCamera);
 
     motion.camera = cameraDone ? motion.targetCamera : nextCamera;
-
-    const siderealDone = advanceSidereal(motion, bodyAlpha);
-    const bodiesDone = advanceBodies(motion, bodyAlpha);
-
     renderMotionFrame(contentReference.current, motion);
-    motion.frameId =
-      cameraDone && siderealDone && bodiesDone
-        ? 0
-        : requestAnimationFrame(step);
+    motion.frameId = cameraDone && skyDone ? 0 : requestAnimationFrame(step);
   };
 
   motion.frameId = requestAnimationFrame(step);
@@ -167,7 +195,10 @@ export function syncIncomingSky(
 
   renderMotionFrame(container, motion);
 
-  return shouldAnimate && !playback.playing;
+  // A followed target is framed by the loop, during playback too.
+  return (
+    (shouldAnimate && !playback.playing) || followedTarget(motion) !== undefined
+  );
 }
 
 // 🔏 Private Functions
@@ -216,6 +247,43 @@ function advanceSidereal(motion: SkyfieldMotionState, alpha: number): boolean {
   return false;
 }
 
+/** Advances the sky's rotation and bodies one damped step and reports whether both have settled. */
+function advanceSky(motion: SkyfieldMotionState, alpha: number): boolean {
+  const siderealDone = advanceSidereal(motion, alpha);
+  const bodiesDone = advanceBodies(motion, alpha);
+
+  return siderealDone && bodiesDone;
+}
+
+/** Makes the framed pose the camera's goal, moving with it during playback; unframed holds the pose. */
+function applyFramedPose(
+  motion: SkyfieldMotionState,
+  framed: SkyfieldCameraPose | undefined,
+): void {
+  if (framed === undefined) {
+    motion.targetCamera = motion.camera;
+    motion.followPose = undefined;
+
+    return;
+  }
+
+  const goal = {
+    ...framed,
+    active: true,
+    zoom:
+      motion.focusZoom ?? clampNumber(framed.zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM),
+  };
+
+  if (prefersReducedMotion()) {
+    motion.camera = goal;
+  } else if (motion.followPose !== undefined && getSkyfieldPlayback().playing) {
+    motion.camera = shiftCamera(motion.camera, motion.followPose, goal);
+  }
+
+  motion.followPose = goal;
+  motion.targetCamera = goal;
+}
+
 /** Applies either an immediate snap or seeded transition when a fresh sky SVG mounts; returns whether to animate. */
 function applyIncomingTargets(
   motion: SkyfieldMotionState,
@@ -224,7 +292,11 @@ function applyIncomingTargets(
   const snap = !motion.initialized || prefersReducedMotion();
 
   if (snap) {
-    motion.camera = target;
+    // A followed view that has drawn keeps its pose; framing moves it.
+    if (!motion.initialized || motion.focus === undefined) {
+      motion.camera = target;
+    }
+
     motion.currentSidereal = motion.targetSidereal;
     motion.currentBodies = new Map(motion.targetBodies);
     motion.initialized = true;
@@ -274,6 +346,28 @@ function isCameraSettled(
   );
 }
 
+/** What framing a target needs, from the sky as drawn now. */
+function readFramingContext(
+  container: HTMLDivElement | null,
+  motion: Readonly<SkyfieldMotionState>,
+): SkyfieldFramingContext | undefined {
+  const groups = findSkyfieldGroups(container);
+  const metrics =
+    groups &&
+    parseCameraMetrics(groups.svg, groups.cameraGroup, groups.spinGroup);
+
+  return (
+    metrics && {
+      bodies: motion.currentBodies,
+      constellations: getSkyfieldDetails().constellations,
+      findStar: findSkyfieldStar,
+      referenceScale: metrics.referenceScale,
+      siderealDegrees: motion.currentSidereal ?? metrics.baseSidereal,
+      viewport: metrics,
+    }
+  );
+}
+
 /** Seeds newly plotted bodies at their target coordinates and prunes bodies removed by filters. */
 function seedNewBodies(
   motion: SkyfieldMotionState,
@@ -292,6 +386,23 @@ function seedNewBodies(
       motion.currentBodies.set(slug, point);
     }
   }
+}
+
+/** Moves the camera by as much as the followed pose moved, keeping what is left to ease. */
+function shiftCamera(
+  camera: Readonly<SkyfieldCameraState>,
+  from: Readonly<SkyfieldCameraState>,
+  to: Readonly<SkyfieldCameraState>,
+): SkyfieldCameraState {
+  return {
+    active: camera.active,
+    altitudeDegrees:
+      camera.altitudeDegrees + to.altitudeDegrees - from.altitudeDegrees,
+    longitudeDegrees:
+      camera.longitudeDegrees +
+      shortestAngleDelta(from.longitudeDegrees, to.longitudeDegrees),
+    zoom: (camera.zoom * to.zoom) / from.zoom,
+  };
 }
 
 /** Shortest signed angle difference from `from` to `to`, in (-180, 180]. */

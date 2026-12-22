@@ -154,12 +154,19 @@ function listEclipticLongitudes(target: SkyfieldTarget): readonly number[] {
     return [];
   }
 
-  return SKYFIELD_DIVISIONS.filter(({ slug }) => slug === target.slug).flatMap(
-    ({ longitudeDegrees }) =>
-      target.kind === "division"
-        ? [longitudeDegrees]
-        : Array.from({ length: 19 }, (_, step) => longitudeDegrees + step * 5),
-  );
+  // No nested callbacks: the camera frames from its loop, near the depth limit.
+  const division = SKYFIELD_DIVISIONS.find(({ slug }) => slug === target.slug);
+
+  if (division === undefined) {
+    return [];
+  }
+
+  return target.kind === "division"
+    ? [division.longitudeDegrees]
+    : Array.from(
+        { length: 19 },
+        (_, step) => division.longitudeDegrees + step * 5,
+      );
 }
 
 /** The sky points of a target that does not move among the stars. */

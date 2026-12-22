@@ -34,9 +34,13 @@ function createMotionState(): SkyfieldMotionState {
     },
     currentBodies: new Map(),
     currentSidereal: 120,
+    focus: undefined,
+    focusZoom: undefined,
+    followPose: undefined,
     frameId: 0,
     initialized: true,
     lockedRangeStartMs: 1000,
+    released: false,
     targetBodies: new Map(),
     targetCamera: {
       active: true,

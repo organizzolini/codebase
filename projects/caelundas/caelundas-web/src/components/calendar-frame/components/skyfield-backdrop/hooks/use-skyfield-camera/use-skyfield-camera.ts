@@ -16,11 +16,13 @@ import {
   getEmptySkyfieldDetails,
   getSkyfieldAlmanac,
   getSkyfieldDetails,
+  publishSkyfieldCameraPose,
   subscribeLiveSkyfieldCamera,
   subscribeSkyfieldAlmanac,
   subscribeSkyfieldDetails,
 } from "../use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
+import { parseSkyfieldTarget } from "../use-skyfield-target/skyfield-target.utilities";
 import {
   DEFAULT_OPTIONS,
   EMPTY_SKYFIELD_ALMANAC,
@@ -32,6 +34,7 @@ import {
   sampleAndApplyPlaybackFrame,
 } from "./hooks/use-skyfield-motion/skyfield-camera.utilities";
 import {
+  followedTarget,
   prefersReducedMotion,
   renderMotionFrame,
   startMotionLoop,
@@ -47,7 +50,12 @@ import {
 
 import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type {
-  SkyfieldCameraState,
+  SkyfieldCameraGesture,
+  SkyfieldCameraPose,
+} from "../use-skyfield/skyfield.types";
+import type {
+  SkyfieldLinkCamera,
+  SkyfieldMotionState,
   UseSkyfieldCameraProperties,
   UseSkyfieldCameraResult,
 } from "./use-skyfield-camera.types";
@@ -67,7 +75,7 @@ export function useSkyfieldCamera(
   const target = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };
-    }): SkyfieldCameraState =>
+    }): SkyfieldLinkCamera =>
       readTargetCamera(state.location.search, readSkyfieldOverrides),
     structuralSharing: true,
   });
@@ -94,6 +102,11 @@ export function useSkyfieldCamera(
   const useSyncEffect =
     typeof document === "undefined" ? useEffect : useLayoutEffect;
 
+  // Before the sky is read, so it follows what the link says now.
+  useSyncEffect(() => {
+    followLink(motionReference.current, target);
+  }, [JSON.stringify(target)]);
+
   useSyncEffect(() => {
     if (
       syncIncomingSky(contentReference.current, motionReference.current, target)
@@ -103,21 +116,17 @@ export function useSkyfieldCamera(
   }, [sky, target.active]);
 
   useSyncEffect(() => {
-    const groups = target.active
-      ? findSkyfieldGroups(contentReference.current)
-      : undefined;
+    const groups = findSkyfieldGroups(contentReference.current);
 
-    if (groups !== undefined) {
+    if (target.active && groups !== undefined) {
       applySkyfieldSymbolMode(groups.svg, groups.spinGroup, symbols);
     }
   }, [sky, symbols, target.active]);
 
   useSyncEffect(() => {
-    const groups = target.active
-      ? findSkyfieldGroups(contentReference.current)
-      : undefined;
+    const groups = findSkyfieldGroups(contentReference.current);
 
-    if (groups !== undefined && almanac !== EMPTY_SKYFIELD_ALMANAC) {
+    if (target.active && groups && almanac !== EMPTY_SKYFIELD_ALMANAC) {
       applySkyfieldAlmanacSvg(groups.spinGroup, {
         almanac,
         bodies: motionReference.current.currentBodies,
@@ -135,15 +144,20 @@ export function useSkyfieldCamera(
   useEffect(() => {
     const motion = motionReference.current;
     const offCamera = target.active
-      ? subscribeLiveSkyfieldCamera((pose) => {
-          motion.camera = { ...pose, active: true };
+      ? subscribeLiveSkyfieldCamera((pose, gesture) => {
+          applyLivePose(motion, pose, gesture);
           renderMotionFrame(contentReference.current, motion);
         })
       : undefined;
     const offPlayback = target.active
       ? subscribeSkyfieldPlaybackFrame(() => {
           if (sampleAndApplyPlaybackFrame(contentReference.current, motion)) {
-            renderMotionFrame(contentReference.current, motion);
+            // A followed target is framed and drawn together, by the loop.
+            if (followedTarget(motion) === undefined) {
+              renderMotionFrame(contentReference.current, motion);
+            } else {
+              startMotionLoop(contentReference, motion);
+            }
           }
         })
       : undefined;
@@ -151,6 +165,8 @@ export function useSkyfieldCamera(
     return () => {
       offCamera?.();
       offPlayback?.();
+      // A pose left behind would be written by a later link change.
+      publishSkyfieldCameraPose();
     };
   }, [target.active]);
 
@@ -160,31 +176,59 @@ export function useSkyfieldCamera(
 
     motion.targetCamera = target;
 
-    if (target.active) {
-      if (prefersReducedMotion()) {
-        motion.camera = target;
-        renderMotionFrame(contentReference.current, motion);
-      } else {
-        startMotionLoop(contentReference, motion);
-      }
+    // A followed view is framed by the loop, which jumps under reduced motion.
+    if (target.active && !motion.focus && prefersReducedMotion()) {
+      motion.camera = target;
+      renderMotionFrame(contentReference.current, motion);
+    } else if (target.active) {
+      startMotionLoop(contentReference, motion);
     }
 
     return () => {
       cancelAnimationFrame(motion.frameId);
       motion.frameId = 0;
     };
-  }, [
-    target.active,
-    target.altitudeDegrees,
-    target.longitudeDegrees,
-    target.zoom,
-  ]);
+  }, [JSON.stringify(target)]);
 
   // 🎁 Result
   return { contentRef: contentReference };
 }
 
 // 🔏 Private Functions
+
+/** Shows a live preview: a zoom stays on a followed target, anything else lets go of it. */
+function applyLivePose(
+  motion: SkyfieldMotionState,
+  pose: Readonly<SkyfieldCameraPose>,
+  gesture: SkyfieldCameraGesture | undefined,
+): void {
+  if (gesture === "zoom" && motion.focus !== undefined && !motion.released) {
+    motion.focusZoom = pose.zoom;
+    motion.camera = { ...motion.camera, zoom: pose.zoom };
+    motion.targetCamera = { ...motion.targetCamera, zoom: pose.zoom };
+    motion.followPose = motion.followPose && {
+      ...motion.followPose,
+      zoom: pose.zoom,
+    };
+
+    return;
+  }
+
+  motion.released = true;
+  motion.camera = { ...pose, active: true };
+  motion.targetCamera = motion.camera;
+}
+
+/** Hands the motion what the link asks to follow, letting go of an earlier release. */
+function followLink(
+  motion: SkyfieldMotionState,
+  link: Readonly<SkyfieldLinkCamera>,
+): void {
+  motion.focus = link.active ? parseSkyfieldTarget(link.focus) : undefined;
+  motion.focusZoom = link.focusZoom;
+  motion.followPose = undefined;
+  motion.released = false;
+}
 
 /** Reads the target Skyfield camera pose from router search parameters. */
 function readTargetCamera(
@@ -194,20 +238,24 @@ function readTargetCamera(
     longitudeDegrees: number;
     verticalFieldOfViewDegrees: number;
   },
-): SkyfieldCameraState {
+): SkyfieldLinkCamera {
   const overrides = readOverrides(search);
+  const focus = search["skyfield.focus"];
+  const zoom = clampNumber(
+    DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
+      overrides.verticalFieldOfViewDegrees,
+    MINIMUM_ZOOM,
+    MAXIMUM_ZOOM,
+  );
 
   return {
     active: parseLayoutName(search["layout"]) === "skyfield",
     altitudeDegrees:
       overrides.bottomAltitudeDegrees + DEFAULT_CENTER_ALTITUDE_OFFSET,
+    focus: typeof focus === "string" ? focus : undefined,
+    focusZoom: typeof search["skyfield.vFov"] === "number" ? zoom : undefined,
     longitudeDegrees: overrides.longitudeDegrees,
-    zoom: clampNumber(
-      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-        overrides.verticalFieldOfViewDegrees,
-      MINIMUM_ZOOM,
-      MAXIMUM_ZOOM,
-    ),
+    zoom,
   };
 }
 

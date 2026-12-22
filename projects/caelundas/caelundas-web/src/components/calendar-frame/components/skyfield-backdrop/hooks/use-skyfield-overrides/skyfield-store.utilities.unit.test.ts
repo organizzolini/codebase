@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import {
+  findSkyfieldStar,
   formatSkyfieldHoverCard,
+  getDisplayedSkyfieldCameraPose,
   getEmptySkyfieldDetails,
   getEmptySkyfieldEvents,
   getSkyfieldAlmanac,
@@ -17,6 +19,7 @@ import {
   publishSkyfieldEvents,
   subscribeLiveSkyfieldCamera,
   subscribeSkyfieldAlmanac,
+  subscribeSkyfieldCameraPose,
   subscribeSkyfieldDetails,
   subscribeSkyfieldEvents,
 } from "./skyfield-store.utilities";
@@ -97,11 +100,10 @@ describe("skyfield-store.utilities", () => {
     });
     expect(getSkyfieldAlmanac()).toBe(nextAlmanac);
     expect(getSkyfieldEvents()).toBe(nextEvents);
-    expect(cameraListener).toHaveBeenCalledWith({
-      altitudeDegrees: 60,
-      longitudeDegrees: -74,
-      zoom: 0.5,
-    });
+    expect(cameraListener).toHaveBeenCalledWith(
+      { altitudeDegrees: 60, longitudeDegrees: -74, zoom: 0.5 },
+      undefined,
+    );
 
     // Body card falls back to published almanac bodyEvents when body.events is omitted
     const almanacBodyCard = formatSkyfieldHoverCard({
@@ -216,5 +218,74 @@ describe("skyfield-store.utilities", () => {
 
     expect(getSkyfieldCameraPose()).toStrictEqual(pose);
     expect(getSkyfieldCameraPose()).not.toBe(pose);
+  });
+
+  it("shows the pose rounded, the same object until a rounded value changes", () => {
+    publishSkyfieldCameraPose(undefined);
+    const listener = vi.fn<() => void>();
+    const unsubscribe = subscribeSkyfieldCameraPose(listener);
+
+    publishSkyfieldCameraPose({
+      altitudeDegrees: 20.4,
+      longitudeDegrees: 189.6,
+      zoom: 2.001,
+    });
+    const first = getDisplayedSkyfieldCameraPose();
+    publishSkyfieldCameraPose({
+      altitudeDegrees: 19.6,
+      longitudeDegrees: -170.1,
+      zoom: 1.999,
+    });
+
+    expect(first).toStrictEqual({
+      altitudeDegrees: 20,
+      longitudeDegrees: -170,
+      zoom: 2,
+    });
+    expect(getDisplayedSkyfieldCameraPose()).toBe(first);
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    publishSkyfieldCameraPose(undefined);
+
+    expect(getDisplayedSkyfieldCameraPose()).toBeUndefined();
+    expect(listener).toHaveBeenCalledTimes(3);
+
+    unsubscribe();
+  });
+
+  it("finds a star in the constellation details, then on the drawn sky", () => {
+    const vega = {
+      colorIndex: 0,
+      declinationDegrees: 38.8,
+      hipparcosNumber: 91_262,
+      magnitude: 0,
+      rightAscensionHours: 18.6,
+    };
+
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [
+        {
+          designation: "Lyr",
+          edgeCount: 1,
+          isZodiac: false,
+          name: "Lyra",
+          starCount: 1,
+          stars: [vega],
+        },
+      ],
+    });
+    document.body.innerHTML =
+      '<svg><circle data-star="32349|-1.46|6.752|-16.72|0.00"></circle></svg>';
+
+    expect(findSkyfieldStar(91_262)).toStrictEqual(vega);
+    expect(findSkyfieldStar(32_349)).toStrictEqual({
+      declinationDegrees: -16.72,
+      rightAscensionHours: 6.752,
+    });
+    expect(findSkyfieldStar(3234)).toBeUndefined();
+
+    document.body.innerHTML = "";
+    publishSkyfieldDetails({ bodies: [], constellations: [] });
   });
 });

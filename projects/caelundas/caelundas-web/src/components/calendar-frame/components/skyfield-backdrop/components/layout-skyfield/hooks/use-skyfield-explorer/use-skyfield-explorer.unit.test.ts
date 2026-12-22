@@ -121,7 +121,7 @@ describe(useSkyfieldExplorer, () => {
       );
     });
 
-    expect(cameraListener).toHaveBeenCalledWith(expect.any(Object));
+    expect(cameraListener).toHaveBeenCalledWith(expect.any(Object), undefined);
 
     await act(async () => {
       result.current.onPointerUp(pointerEvent({ clientX: 180, clientY: 150 }));
