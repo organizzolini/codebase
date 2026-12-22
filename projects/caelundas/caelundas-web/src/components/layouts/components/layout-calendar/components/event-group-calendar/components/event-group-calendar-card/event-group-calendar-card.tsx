@@ -52,11 +52,15 @@ export function EventGroupCalendarCard(
   // 🏗 Setup
   const isInline = box !== undefined;
   const isCard = isOpen || isInline;
+  // An open card's title reaches over its padding, so opening it never moves the title.
+  const cardPillClassName = isInline
+    ? "h-6! shrink-0"
+    : "-mx-1 -mt-1 h-5.5! w-auto! shrink-0";
   const pill = (
     <Pill
       {...getGroupPillProperties(group, {
         bare: isCard,
-        className: isCard ? "h-6! shrink-0" : "",
+        className: isCard ? cardPillClassName : "",
         color: group.color,
         count: group.count,
         expanded: isOpen,
