@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createTagIndex } from "../../../../../testing/tags/tag-index";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
 import { EventFilterNumbersService } from "./event-filter-numbers.service";
@@ -54,5 +55,17 @@ describe(EventFilterNumbersService, () => {
     expect(numbers.isCalendarNumberRule("hour", "between")).toBe(false);
     expect(numbers.isCalendarNumberRule("date", "gt")).toBe(false);
     expect(numbers.isNumberOperator("sideways")).toBe(false);
+  });
+
+  it("lists no tag for a root the graph does not have", async () => {
+    expect.hasAssertions();
+
+    const index = await createTagIndex([{ id: "decan", name: "Decan 1" }]);
+
+    const condition = numbers.compileNumberCondition(rule("gt", "0"));
+
+    expect(
+      condition && numbers.listTagNumberIds("nobody", condition, index),
+    ).toStrictEqual([]);
   });
 });

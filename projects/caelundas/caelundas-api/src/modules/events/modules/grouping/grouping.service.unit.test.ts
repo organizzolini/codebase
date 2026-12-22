@@ -122,6 +122,7 @@ describe(GroupingService, () => {
         ["weekday_4", "Thursday"],
         ["duration_weeks", "weeks"],
         ["hour_99", "hour_99"],
+        ["hour_noon", "hour_noon"],
         ["during_hour_09", "during_hour_09"],
         ["plain", "plain"],
       ];
@@ -133,6 +134,19 @@ describe(GroupingService, () => {
           rank: key,
         });
       }
+    });
+
+    it("names a tag with no node by its path's name", async () => {
+      expect.hasAssertions();
+
+      const index = await INDEX;
+
+      expect(
+        service.describe(level("tag:", { tags: [MARS] }), MARS_KEY, {
+          ...index,
+          nodes: new Map(),
+        }),
+      ).toMatchObject({ key: MARS_KEY, label: "Mars" });
     });
 
     it("names a tag key by the path the level places it on", async () => {

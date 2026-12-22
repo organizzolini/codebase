@@ -259,4 +259,27 @@ describe(CalendarEventsMeasureService, () => {
       sorted({ eventLevels: [], groupLevels: [], sortMetrics: [] }),
     ).toStrictEqual(["a", "b", "c"]);
   });
+
+  it("orders a group without a sort metric's value after those with one", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const [metric] = seedMetrics(createSeedCatalog(), "average-duration");
+
+    if (metric === undefined) {
+      throw new Error("Missing average-duration metric");
+    }
+
+    const sorted = service.orderGroups(
+      [node("a"), node("b", { sortValues: new Map([[metric.slug, 60]]) })],
+      {
+        eventLevels: [],
+        groupLevels: [{ direction: "asc", kind: "catalog-metric", metric }],
+        sortMetrics: [metric],
+      },
+      RANKS,
+    );
+
+    expect(sorted.map(({ key }) => key)).toStrictEqual(["b", "a"]);
+  });
 });

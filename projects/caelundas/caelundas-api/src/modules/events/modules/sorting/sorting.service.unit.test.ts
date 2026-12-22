@@ -304,6 +304,15 @@ describe(SortingService, () => {
         compile([asc("name"), asc("tag", "nobody")]),
       ).resolves.toStrictEqual({ joins: [], terms: [] });
     });
+
+    it("leaves out a tag sort that names no tag", async () => {
+      expect.hasAssertions();
+
+      await expect(compile([asc("tag")])).resolves.toStrictEqual({
+        joins: [],
+        terms: [],
+      });
+    });
   });
 
   describe("listPlaces", () => {
@@ -338,6 +347,13 @@ describe(SortingService, () => {
         ["venus", 1],
       ]);
       expect(service.listPlaces("nobody", index, ranks)).toStrictEqual([]);
+      // Tags the ranks do not hold come after every one they do.
+      expect(
+        service.listPlaces("tag:planet", index, { ...ranks, ranks: new Map() }),
+      ).toStrictEqual([
+        ["mars", Number.MAX_SAFE_INTEGER],
+        ["venus", Number.MAX_SAFE_INTEGER],
+      ]);
     });
   });
 
@@ -398,9 +414,12 @@ describe(SortingService, () => {
         "Week 10",
         "Week 9",
       ]);
-      await expect(order(asc("tag", "nobody"), nodes)).resolves.toStrictEqual(
-        nodes.map(({ label }) => label),
-      );
+      // A tag the ranks do not know, or no tag at all, leaves the order.
+      for (const tag of ["nobody", undefined]) {
+        await expect(order(asc("tag", tag), nodes)).resolves.toStrictEqual(
+          nodes.map(({ label }) => label),
+        );
+      }
     });
   });
 });
