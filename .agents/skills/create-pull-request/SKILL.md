@@ -37,59 +37,59 @@ Generated from [conventional.config.cjs](../../../configuration/repository/conve
 
 <!-- types-start -->
 
-| Type | Description |
-| ---- | ----------- |
-| `feat` | A new feature or capability that adds value for users |
-| `fix` | A bug fix that addresses a specific issue or problem |
-| `docs` | Documentation, AGENTS.md, SKILL.md, README, and planning files |
-| `test` | Adding or correcting unit, integration, or end-to-end tests |
-| `refactor` | Code restructuring that neither fixes a bug nor adds a feature |
-| `style` | Formatting, whitespace, or code structure changes with no semantic effect |
-| `perf` | A code change that improves performance (caching, query optimization, etc.) |
-| `chore` | Housekeeping that doesn't modify src or test files (gitignore, editor config, etc.) |
-| `ci` | GitHub Actions workflows, composite actions, and CI/CD scripts |
-| `build` | Build system, Vite/Docker/Helm config, or external dependency integration |
-| `revert` | Reverts a previous commit |
+| Type       | Description                                                                         |
+| ---------- | ----------------------------------------------------------------------------------- |
+| `feat`     | A new feature or capability that adds value for users                               |
+| `fix`      | A bug fix that addresses a specific issue or problem                                |
+| `docs`     | Documentation, AGENTS.md, SKILL.md, README, and planning files                      |
+| `test`     | Adding or correcting unit, integration, or end-to-end tests                         |
+| `refactor` | Code restructuring that neither fixes a bug nor adds a feature                      |
+| `style`    | Formatting, whitespace, or code structure changes with no semantic effect           |
+| `perf`     | A code change that improves performance (caching, query optimization, etc.)         |
+| `chore`    | Housekeeping that doesn't modify src or test files (gitignore, editor config, etc.) |
+| `ci`       | GitHub Actions workflows, composite actions, and CI/CD scripts                      |
+| `build`    | Build system, Vite/Docker/Helm config, or external dependency integration           |
+| `revert`   | Reverts a previous commit                                                           |
 
 <!-- types-end -->
 
 <!-- scopes-start -->
 
-| Scope | Description |
-| ----- | ----------- |
-| `ic-suite` | Code measurement and validation toolchains and their shared conventions |
-| `affirmancy` | NestJS CLI and Postgres schema that generate affirmations through OpenRouter |
-| `caelundas` | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris) |
-| `configuration` | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.) |
-| `compliance` | GitHub issue and pull request metadata, repository governance, and external resource policies |
-| `conformetry` | Code generator templates and validation tests for generated instances |
-| `persistence` | Shared Postgres package: environment, TypeORM module, base entities, test harness, and migrations |
-| `interface` | Shared GraphQL package: Relay helpers, entity-to-object types, client codegen, and test helpers |
-| `dependencies` | Dependency version changes (upgrades, additions, removals via pnpm) |
-| `deployment` | Deployment CLI: the CI release steps |
-| `deployments` | GitHub Actions workflows and CI/CD pipeline configuration |
-| `documentation` | Markdown docs, skills, planning files, and AGENTS.md files |
-| `identity` | Static GitHub profile README project (markdown and assets) |
-| `inference` | Shared OpenRouter inference module |
-| `infrastructure` | Helm charts, Terraform configs, and Kubernetes resources |
-| `installation` | Developer-machine setup: environment files, dependencies, shell config, software |
-| `integration` | CI plumbing: steps around a CI job (affected run, Nx task-cache database) |
-| `lexico` | TanStack Start SSR Latin dictionary web app |
-| `presentation` | Shared React/shadcn component library |
-| `processes` | Shared Nest package that runs and manages commands and processes |
-| `lexico-db` | Shared TypeORM entities and GraphQL types |
-| `lexico-cli` | Data ingestion scripts for Lexico |
-| `meanderaw` | Greek meander (key/fret) SVG generator CLI and the composable motif/modifier library it reads |
-| `sempientor` | Lexical gap discovery CLI for English morphological and phonotactic gaps |
-| `callidescope` | Call stack tracing and linting CLI and its configuration and rendering packages |
-| `codependix` | Dependency graph export CLI and its configuration and boundary-checking packages |
-| `codometer` | Code statistics measurement CLI and its configuration, diff, and rendering packages |
-| `coinagerie` | Codebase vocabulary CLI that lists the words a codebase uses and keeps a glossary of them in step with the code |
-| `no-release` | Escape hatch: suppress semantic-release for any commit type |
-| `release` | Version bumps and release commits generated by semantic-release |
-| `reporting` | Pull request change report generation and the packages that diff and render it |
-| `scripts` | Shell and TypeScript scripts in scripts/ (sync, setup, utilities) |
-| `testing` | Vitest configuration, shared test utilities, and coverage setup |
+| Scope            | Description                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ic-suite`       | Code measurement and validation toolchains and their shared conventions                                         |
+| `affirmancy`     | NestJS CLI and Postgres schema that generate affirmations through OpenRouter                                    |
+| `caelundas`      | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris)                                           |
+| `configuration`  | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.)                                           |
+| `compliance`     | GitHub issue and pull request metadata, repository governance, and external resource policies                   |
+| `conformetry`    | Code generator templates and validation tests for generated instances                                           |
+| `persistence`    | Shared Postgres package: environment, TypeORM module, base entities, test harness, and migrations               |
+| `interface`      | Shared GraphQL package: Relay helpers, entity-to-object types, client codegen, and test helpers                 |
+| `dependencies`   | Dependency version changes (upgrades, additions, removals via pnpm)                                             |
+| `deployment`     | Deployment CLI: the CI release steps                                                                            |
+| `deployments`    | GitHub Actions workflows and CI/CD pipeline configuration                                                       |
+| `documentation`  | Markdown docs, skills, planning files, and AGENTS.md files                                                      |
+| `identity`       | Static GitHub profile README project (markdown and assets)                                                      |
+| `inference`      | Shared OpenRouter inference module                                                                              |
+| `infrastructure` | Helm charts, Terraform configs, and Kubernetes resources                                                        |
+| `installation`   | Developer-machine setup: environment files, dependencies, shell config, software                                |
+| `integration`    | CI plumbing: steps around a CI job (affected run, Nx task-cache database)                                       |
+| `lexico`         | TanStack Start SSR Latin dictionary web app                                                                     |
+| `presentation`   | Shared React/shadcn component library                                                                           |
+| `processes`      | Shared Nest package that runs and manages commands and processes                                                |
+| `lexico-db`      | Shared TypeORM entities and GraphQL types                                                                       |
+| `lexico-cli`     | Data ingestion scripts for Lexico                                                                               |
+| `meanderaw`      | Greek meander (key/fret) SVG generator CLI and the composable motif/modifier library it reads                   |
+| `sempientor`     | Lexical gap discovery CLI for English morphological and phonotactic gaps                                        |
+| `callidescope`   | Call stack tracing and linting CLI and its configuration and rendering packages                                 |
+| `codependix`     | Dependency graph export CLI and its configuration and boundary-checking packages                                |
+| `codometer`      | Code statistics measurement CLI and its configuration, diff, and rendering packages                             |
+| `coinagerie`     | Codebase vocabulary CLI that lists the words a codebase uses and keeps a glossary of them in step with the code |
+| `no-release`     | Escape hatch: suppress semantic-release for any commit type                                                     |
+| `release`        | Version bumps and release commits generated by semantic-release                                                 |
+| `reporting`      | Pull request change report generation and the packages that diff and render it                                  |
+| `scripts`        | Shell and TypeScript scripts in scripts/ (sync, setup, utilities)                                               |
+| `testing`        | Vitest configuration, shared test utilities, and coverage setup                                                 |
 
 <!-- scopes-end -->
 
@@ -121,12 +121,12 @@ The [PR template](../../../.github/PULL_REQUEST_TEMPLATE.md) is the structure, m
 
 ### Description Guidelines
 
-| Section    | Holds only                                                                                   | Word limit |
-| ---------- | -------------------------------------------------------------------------------------------- | ---------- |
-| 🌰 Summary | One plain paragraph saying what the PR does and why, readable at a glance                    | 48         |
-| 📝 Details | A bulleted list of changes using one marker throughout, nested bullets included              | 512        |
-| 🧪 Testing | An ordered list of verification steps; a step may hold a code block                          | —          |
-| 🔗 Related | A `-` list opening with `Closes #N`, then pull requests, specs, or docs; anything may follow | —          |
+| Section    | Holds only                                                                                          | Word limit |
+| ---------- | --------------------------------------------------------------------------------------------------- | ---------- |
+| 🌰 Summary | One plain paragraph saying what the PR does and why, readable at a glance                           | 48         |
+| 📝 Details | A bulleted list of changes using one marker throughout, nested bullets included                     | 512        |
+| 🧪 Testing | An ordered list of verification steps, below any screenshots CI posts; a step may hold a code block | —          |
+| 🔗 Related | A `-` list opening with `Closes #N`, then pull requests, specs, or docs; anything may follow        | —          |
 
 > ⚠️ **Strict Validation:** CI validates that all 4 headings (`## 🌰 Summary`, `## 📝 Details`, `## 🧪 Testing`, `## 🔗 Related`) are present and non-empty, that each holds only the shape in the table above and stays within its word limit, and that no HTML template comments (`<!-- ... -->`) remain. Words are counted as `wc -w` would. In Summary, Details, and Testing, a paragraph, heading, or code block sitting beside the list fails the section: indent a code block under its Testing step instead. Details may use `-`, `*`, or `+`, but only one of them, as markdownlint's MD004 requires. Related only has to open with its `-` list; an attribution line or any other closing content may follow. The `compliance pull-request` check also reads GitHub's issue link. A pull request with no tracking issue gets one from the [link-issue skill](../link-issue/SKILL.md), never a documentation link in its place.
 
@@ -134,11 +134,7 @@ Write each section from **facts in the diff** only — no speculation or plans. 
 
 ### Screenshots
 
-**A pull request that changes what a person sees shows it**, in a `## 📸 Screenshots` section after 🔗 Related. That covers a `*-web` project, a `presentation` component, and an API change that alters a page. Leave the section out when nothing visible changed. Read [screenshots.md](references/screenshots.md) before capturing or attaching one:
-
-- Commit a JPEG, or a GIF for motion, to `documentation/screenshots/` in the web project that shows the change.
-- Attach it as `![<what it shows>](https://github.com/{owner}/{repo}/blob/<full commit SHA>/<path>.jpg?raw=true)`. A path, a relative address, or a line without the `!` does not show an image.
-- Confirm that GitHub rendered it, with the check in that file. A Claude Code cloud session cannot post images: [post the paths and hand the user the section to paste](references/screenshots.md#in-a-claude-code-cloud-session).
+**A pull request that changes a `*-web` project must include a screenshot**, and one that changes a page from anywhere else should. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named with a kebab-case slug of the view. Continuous Integration posts it at the top of 🧪 Testing, titled from the file name, with a before and an after side by side in a table. Never write the image markdown yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
 
 ## Labels and Assignee
 
@@ -190,7 +186,7 @@ Use when the title or description no longer matches the branch — after signifi
 1. **Find it**: `gh api "repos/{owner}/{repo}/pulls?head={owner}:$(git branch --show-current)&state=open" --jq '.[0] | {number, title, body}'`. No pull request means [Create a Pull Request](#create-a-pull-request) instead.
 2. **Read the whole branch**: `git log origin/main..HEAD --oneline` and `git diff origin/main..HEAD --stat`, then the diff itself.
 3. **Keep the issue link.** Note the `Closes #N` the body already carries and keep it as the first Related bullet; with none, settle one with [link-issue](../link-issue/SKILL.md).
-4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. When the look changed since the last capture, [capture it again](references/screenshots.md). Recheck the title's release significance against every commit and its scopes against the labels.
+4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. Leave the block between `<!-- screenshots:start -->` and its end marker to CI too, and [capture again](references/screenshots.md) when the look has changed. Recheck the title's release significance against every commit and its scopes against the labels.
 5. **Apply** with `gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f title="…" -F body=@/tmp/pr_body.md` (or `update_pull_request` over MCP), and update the `type:*` and `scope:*` labels if the title changed.
 6. **Verify** as in step 5 of creating one. A body that no longer prints `Closes #N` lost its link in the rewrite; restore it.
 
@@ -204,7 +200,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The title follows `<type>(<scope>): <gitmoji> <subject>`: ≤ 128 characters (target ≤ 115), at most 3 scopes, imperative and lowercase after the gitmoji
 - [ ] The title's type is at least as significant as every commit, and names at least one scope they use
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
-- [ ] A visible UI change has a 📸 Screenshots section, and GitHub renders each image in it, or the user has the section to paste
+- [ ] A web change commits a screenshot, and GitHub shows it at the top of 🧪 Testing once Comply has run
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
 - [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run
@@ -213,7 +209,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 ## References
 
 - [examples.md](references/examples.md) — Example titles and bodies by kind of change
-- [screenshots.md](references/screenshots.md) — When a pull request needs screenshots, and how to capture, store, and attach them
+- [screenshots.md](references/screenshots.md) — When a pull request needs screenshots, and how to capture, name, and check them
 - [ci-checks.md](references/ci-checks.md) — The checks every pull request must pass, and troubleshooting
 - [link-issue](../link-issue/SKILL.md) — Choosing, filing, or backfilling the issue
 - [commit-code](../commit-code/SKILL.md) — Title format, types, scopes, and release significance
