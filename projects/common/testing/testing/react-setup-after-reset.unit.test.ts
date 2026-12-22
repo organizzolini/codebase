@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { render } from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { registerTestServer } from "../src/modules/browser-stand-ins/modules/test-server/test-server.utilities";
@@ -6,8 +8,10 @@ import { registerTestServer } from "../src/modules/browser-stand-ins/modules/tes
 import type * as HolderModule from "../src/modules/browser-stand-ins/modules/test-server/test-server.constants";
 import type { TestServer } from "../src/modules/browser-stand-ins/modules/test-server/test-server.types";
 
-/** A server that records its starts and stops. */
+/** A server that records its starts, resets and stops. */
 interface CountingServer extends TestServer {
+  /** What the page held at each reset. */
+  pagesAtReset: string[];
   starts: number;
   stops: number;
 }
@@ -15,7 +19,11 @@ interface CountingServer extends TestServer {
 /** A server that counts what the setup does to it. */
 function createServer(): CountingServer {
   const server = {
-    reset: async (): Promise<void> => {},
+    pagesAtReset: new Array<string>(),
+    reset: async (): Promise<void> => {
+      await Promise.resolve();
+      server.pagesAtReset.push(document.body.textContent);
+    },
     start: (): void => {
       server.starts += 1;
     },
@@ -56,6 +64,17 @@ describe("the shared React setup in a file that resets the modules", () => {
       expect(later.starts).toBe(1);
       expect(earlier.starts).toBe(0);
     });
+
+    it("renders into the document during a test", () => {
+      render(createElement("p", undefined, "Salve"));
+
+      expect(document.body.textContent).toBe("Salve");
+    });
+  });
+
+  it("unmounts what a test rendered before resetting the server", () => {
+    expect(later.pagesAtReset).toStrictEqual(["", ""]);
+    expect(earlier.pagesAtReset).toStrictEqual([]);
   });
 
   it("stops the server it started", () => {

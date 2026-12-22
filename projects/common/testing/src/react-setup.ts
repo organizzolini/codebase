@@ -39,10 +39,8 @@ beforeAll(async () => {
 afterEach(async () => {
   cleanup();
 
-  const { CURRENT_TEST_SERVER: holder } = await importHolderModule();
-
-  // A test that reset the modules leaves an empty holder behind.
-  await (holder.server ?? started?.server)?.reset();
+  // Only the hooks that started the server reset it, once a test.
+  await started?.server.reset();
 });
 
 afterAll(async () => {

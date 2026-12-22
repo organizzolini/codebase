@@ -64,10 +64,10 @@ describe("the shared React setup", () => {
       expect(screen.getByText("Salve")).toBeDefined();
     });
 
-    it("unmounts what the last test rendered, then resets the server", () => {
+    it("unmounts what the last test rendered, then resets the server once a test", () => {
       expect(screen.queryByText("Salve")).toBeNull();
-      expect(server.pagesAtReset.length).toBeGreaterThan(0);
-      expect(server.pagesAtReset).not.toContain("Salve");
+      // One for each of the four tests before this one.
+      expect(server.pagesAtReset).toStrictEqual(["", "", "", ""]);
     });
 
     // Last, as it drops the holder the server was registered on.

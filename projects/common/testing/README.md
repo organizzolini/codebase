@@ -244,7 +244,8 @@ page alone, so no test has to mock `__root`. A web application points
 `@codebase/testing/react/setup` empties the page before a file, unmounts after
 each test, and runs the mock server registered with `registerTestServer`
 (`{ reset, start, stop }`): started before a file's tests, reset after each, and
-stopped after the last. A later registration replaces the server. The
+stopped after the last. A later registration replaces the server, though the one
+a file started is the one it resets and stops. The
 `test-server` entry reaches neither React nor jsdom, so Node tests can import
 it. The `TestServer` type comes from `@codebase/testing/test-server/types`.
 
