@@ -11,12 +11,6 @@ terraform {
 
 # ☸️ LKE Cluster
 
-# The cluster was imported as `main` for one release, to correct its saved state.
-moved {
-  from = linode_lke_cluster.main
-  to   = linode_lke_cluster.organizzolini
-}
-
 resource "linode_lke_cluster" "organizzolini" {
   label  = "organizzolini"
   region = var.region
