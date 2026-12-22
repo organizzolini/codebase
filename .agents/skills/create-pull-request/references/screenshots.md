@@ -10,7 +10,7 @@ When a change needs a screenshot, how to capture one, and how it reaches the des
 | `presentation`, an API, a database, or a CLI, when a page then looks or behaves differently | Yes, in one web project that shows it. Nothing checks this |
 | Nothing a person could see, and no `*-web` source                                           | No                                                         |
 
-A web change that is meant to look the same, such as a refactor, still needs one: capture the view it touches, which shows that it still works. If the capture is identical to the committed file, git sees no change, so capture another view or state that the change touches.
+A web change that is meant to look the same, such as a refactor, still needs one: capture the view it touches, which shows that it still works. Renaming an old capture does not count. If the capture is identical to the committed file, git sees no change, so capture another view or state that the change touches.
 
 ## The File
 
