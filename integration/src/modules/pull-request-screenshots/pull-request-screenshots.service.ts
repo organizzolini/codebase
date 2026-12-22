@@ -10,9 +10,7 @@ import {
   BLOCK_PATTERN,
   BLOCK_START,
   changedFilePagesSchema,
-  comparisonSchema,
   duplicateMessage,
-  FORMAT_PATTERN,
   layoutMessage,
   missingAfterMessage,
   missingScreenshotMessage,
@@ -23,7 +21,6 @@ import {
   SCREENSHOT_LAYOUT_PATTERN,
   SCREENSHOT_NAME_PATTERN,
   SCREENSHOT_PATTERN,
-  SIDE_PATTERN,
   TESTING_HEADING_PATTERN,
   treeSchema,
   UNSEEN_FILE_PATTERN,
@@ -32,6 +29,7 @@ import {
 
 import type { Environment } from "../../integration.types";
 import type {
+  Capture,
   ChangedFile,
   PullRequest,
   ScreenshotsMode,
@@ -45,8 +43,8 @@ import type { z } from "zod";
  * Posts a pull request's screenshots at the top of its Testing section, and
  * checks that every web change has one and each screenshots folder is tidy.
  *
- * The changed files decide which views show. An overwritten one's before is
- * the same file where the branch left `main`.
+ * The changed files decide which captures show. Each one's before is the
+ * capture of the same view that came before it.
  */
 @Injectable()
 export class PullRequestScreenshotsService {
@@ -92,47 +90,68 @@ export class PullRequestScreenshotsService {
     };
   }
 
-  /** Groups the changed screenshots into views, in the order GitHub lists them. */
+  /**
+   * Every new capture, oldest first, beside the one before it of the same
+   * view. A deleted capture still counts as a before.
+   */
   private collectViews(
     files: readonly ChangedFile[],
+    tree: readonly string[],
     pull: PullRequest,
   ): ScreenshotView[] {
-    const views = new Map<string, ScreenshotView>();
-    const overwritten = files.filter((file) => file.status === "modified");
-    const mergeBase = overwritten.length === 0 ? "" : this.readMergeBase(pull);
-
-    for (const { filename, status } of files) {
-      const { slug, stage } =
-        SCREENSHOT_NAME_PATTERN.exec(path.posix.basename(filename))?.groups ??
-        {};
-
-      if (slug === undefined) continue;
-
-      const viewPath = path.posix.join(path.posix.dirname(filename), slug);
-      const view = views.get(viewPath) ?? {
-        name: this.nameOf(slug),
-        path: viewPath,
-      };
-
-      views.set(viewPath, view);
-
-      view[stage === "before" ? "before" : "after"] = this.addressOf(
+    const changed = new Set(
+      files
+        .filter((file) => file.status !== "removed")
+        .map((file) => file.filename),
+    );
+    const paths = new Set([...tree, ...files.map((file) => file.filename)]);
+    const captures = this.readCaptures([...paths]);
+    const addressAt = (file: string): string =>
+      this.addressOf(
         pull,
-        pull.head.sha,
-        filename,
+        changed.has(file) ? pull.head.sha : pull.base.sha,
+        file,
       );
 
-      if (status === "modified" && stage !== "before") {
-        view.previous = this.addressOf(pull, mergeBase, filename);
-      }
-    }
+    return captures.flatMap((capture, index) => {
+      const before = captures
+        .slice(0, index)
+        .findLast((earlier) => earlier.view === capture.view);
+      const isShown =
+        changed.has(capture.path) ||
+        (before !== undefined && changed.has(before.path));
 
-    return [...views.values()];
+      return capture.isBefore || !isShown
+        ? []
+        : [
+            {
+              after: addressAt(capture.path),
+              before: before && addressAt(before.path),
+              name: capture.name,
+            },
+          ];
+    });
   }
 
   /** How many screenshots the pull request shows, in words. */
   private countOf({ shown }: ScreenshotsState): string {
     return `${String(shown.length)} screenshot${shown.length === 1 ? "" : "s"}`;
+  }
+
+  /** What is wrong with one capture, given those taken after it. */
+  private findCaptureProblems(
+    capture: Capture,
+    later: readonly Capture[],
+  ): string[] {
+    const sameView = later.filter((other) => other.view === capture.view);
+    const isRepeated = sameView.some((other) => other.order === capture.order);
+    const isUnanswered =
+      capture.isBefore && sameView.every((other) => other.isBefore);
+
+    return [
+      ...(isRepeated ? [duplicateMessage(capture.path)] : []),
+      ...(isUnanswered ? [missingAfterMessage(capture.path)] : []),
+    ];
   }
 
   /** Everything about the files themselves that no edit to the body can fix. */
@@ -145,40 +164,19 @@ export class PullRequestScreenshotsService {
     ];
   }
 
-  /** Files out of place, sharing an image, or a before with no after. */
+  /** Files out of place, repeating a capture, or a before with no after. */
   private findLayoutProblems(tree: readonly string[]): string[] {
-    const problems = tree
-      .filter((file) => !SCREENSHOT_LAYOUT_PATTERN.test(file))
-      .map((file) => layoutMessage(file));
-    // An after's own name and its view's name stand for the same image.
-    const images = tree.map((file) =>
-      file.replace(FORMAT_PATTERN, "").replace(/_after$/u, ""),
-    );
+    const captures = this.readCaptures(tree);
+    const placed = new Set(captures.map((capture) => capture.path));
 
-    for (const [index, image] of images.entries()) {
-      const view = image.replace(SIDE_PATTERN, "");
-
-      if (images.indexOf(image) !== index) {
-        problems.push(duplicateMessage(image));
-      }
-
-      if (!images.includes(view)) problems.push(missingAfterMessage(view));
-    }
-
-    return problems;
-  }
-
-  /** The unchanged halves of the pairs a pull request changes. */
-  private findOtherHalves(
-    screenshots: readonly ChangedFile[],
-    tree: readonly string[],
-  ): ChangedFile[] {
-    const changed = new Set(screenshots.map((file) => file.filename));
-    const pairs = new Set([...changed].map((file) => this.pairOf(file)));
-
-    return tree
-      .filter((file) => !changed.has(file) && pairs.has(this.pairOf(file)))
-      .map((filename) => ({ filename, status: "unchanged" }));
+    return [
+      ...tree
+        .filter((file) => !placed.has(file))
+        .map((file) => layoutMessage(file)),
+      ...captures.flatMap((capture, index) =>
+        this.findCaptureProblems(capture, captures.slice(index + 1)),
+      ),
+    ];
   }
 
   /** Web applications the pull request changes without showing the result. */
@@ -191,8 +189,8 @@ export class PullRequestScreenshotsService {
       .map((file) => WEB_FILE_PATTERN.exec(file.filename)?.groups?.["project"])
       .filter((project) => project !== undefined);
 
-    // A renamed file is an old capture, so it shows nothing about this change.
-    const captured = screenshots.filter((file) => file.status !== "renamed");
+    // A renamed or edited file is an old capture, so it shows nothing new.
+    const captured = screenshots.filter((file) => file.status === "added");
 
     return [...new Set(projects)].filter(
       (project) =>
@@ -215,11 +213,6 @@ export class PullRequestScreenshotsService {
     return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
   }
 
-  /** The path both halves of a pair share. */
-  private pairOf(file: string): string {
-    return file.replace(FORMAT_PATTERN, "").replace(SIDE_PATTERN, "");
-  }
-
   /** Posts the block when the description lacks it or holds an old one. */
   private post(state: ScreenshotsState): ScreenshotsOutcome {
     if (state.rewritten === state.body) {
@@ -234,11 +227,37 @@ export class PullRequestScreenshotsService {
     return { exitCode: 0, lines: [`📸 Posted ${this.countOf(state)}`] };
   }
 
-  /** The commit where the pull request's branch left its base. */
-  private readMergeBase(pull: PullRequest): string {
-    return this.request(comparisonSchema, [
-      `repos/{owner}/{repo}/compare/${pull.base.sha}...${pull.head.sha}`,
-    ]).merge_base_commit.sha;
+  /** Reads the well-named files as captures, oldest first. */
+  private readCaptures(files: readonly string[]): Capture[] {
+    return files
+      .flatMap((file) => {
+        const folder = path.posix.dirname(file);
+        const { side, slug, timestamp } =
+          SCREENSHOT_NAME_PATTERN.exec(path.posix.basename(file))?.groups ?? {};
+
+        if (
+          slug === undefined ||
+          timestamp === undefined ||
+          !SCREENSHOT_LAYOUT_PATTERN.test(file)
+        ) {
+          return [];
+        }
+
+        const isBefore = side === "before";
+
+        return [
+          {
+            isBefore,
+            name: this.nameOf(slug),
+            order: `${timestamp}${isBefore ? "0" : "1"}`,
+            path: file,
+            view: `${folder}/${slug}`,
+          },
+        ];
+      })
+      .toSorted((left, right) =>
+        `${left.order}${left.path}` < `${right.order}${right.path}` ? -1 : 1,
+      );
   }
 
   /** Reads the pull request, its screenshots, and the description they need. */
@@ -249,15 +268,12 @@ export class PullRequestScreenshotsService {
       "--slurp",
       `${endpoint}/files?per_page=100`,
     ]).flat();
-    const screenshots = files.filter(
-      (file) =>
-        file.status !== "removed" && SCREENSHOT_PATTERN.test(file.filename),
+    const inFolder = files.filter((file) =>
+      SCREENSHOT_PATTERN.test(file.filename),
     );
+    const screenshots = inFolder.filter((file) => file.status !== "removed");
     const tree = this.readTree(pull);
-    const shown = this.collectViews(
-      [...screenshots, ...this.findOtherHalves(screenshots, tree)],
-      pull,
-    ).filter((view) => view.after !== undefined);
+    const shown = this.collectViews(inFolder, tree, pull);
     // GitHub's editor saves Windows line endings.
     const body = (pull.body ?? "").replaceAll("\r\n", "\n");
     const rewritten = this.rewriteBody(body, shown);
@@ -278,14 +294,13 @@ export class PullRequestScreenshotsService {
 
   /** One view's name, and its image, or its two side by side. */
   private renderView(view: ScreenshotView): string {
-    const before = view.before ?? view.previous;
     const images =
-      before === undefined
-        ? [`![${view.name}](${view.after ?? ""})`]
+      view.before === undefined
+        ? [`![${view.name}](${view.after})`]
         : [
             "| Before | After |",
             "| --- | --- |",
-            `| ![${view.name} before](${before}) | ![${view.name} after](${view.after ?? ""}) |`,
+            `| ![${view.name} before](${view.before}) | ![${view.name} after](${view.after}) |`,
           ];
 
     return [`**${view.name}**`, "", ...images].join("\n");

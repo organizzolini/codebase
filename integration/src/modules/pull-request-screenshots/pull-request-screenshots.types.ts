@@ -7,6 +7,17 @@ import type { z } from "zod";
 
 // 🏷️ Types
 
+/** One file in a screenshots folder, read from its path. */
+export interface Capture {
+  readonly isBefore: boolean;
+  readonly name: string;
+  /** Sorts captures by time, a before ahead of an after of the same time. */
+  readonly order: string;
+  readonly path: string;
+  /** The folder and slug every capture of the view shares. */
+  readonly view: string;
+}
+
 /** One file a pull request changes. */
 export type ChangedFile = z.infer<typeof changedFileSchema>;
 
@@ -34,11 +45,9 @@ export interface ScreenshotsState {
   readonly tree: readonly string[];
 }
 
-/** One screen, and the addresses of its images. */
+/** One view, and the addresses of its images. */
 export interface ScreenshotView {
-  after?: string;
-  before?: string;
+  readonly after: string;
+  readonly before: string | undefined;
   readonly name: string;
-  readonly path: string;
-  previous?: string;
 }

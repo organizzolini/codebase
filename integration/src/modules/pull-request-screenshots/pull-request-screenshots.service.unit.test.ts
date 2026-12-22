@@ -20,7 +20,6 @@ import type { ExecutionResult } from "@codebase/processes";
 const PULL = "gh api repos/{owner}/{repo}/pulls/7";
 const FILES =
   "gh api --paginate --slurp repos/{owner}/{repo}/pulls/7/files?per_page=100";
-const COMPARE = "gh api repos/{owner}/{repo}/compare/base1...head1";
 const TREE =
   'gh api repos/{owner}/{repo}/git/trees/merge1?recursive=1 --jq=[.tree[] | select(.type == "blob").path]';
 const PATCH =
@@ -45,7 +44,7 @@ const FOCUS_MENU_BLOCK = [
   "",
   "**Focus menu**",
   "",
-  `![Focus menu](${address("head1", `${FOLDER}/focus-menu.jpg`)})`,
+  `![Focus menu](${address("head1", `${FOLDER}/20261222T110000Z_focus-menu.jpg`)})`,
   "",
   "<!-- screenshots:end -->",
 ].join("\n");
@@ -79,9 +78,6 @@ describe(PullRequestScreenshotsService, () => {
     const subject = await module.resolve(PullRequestScreenshotsService);
 
     scriptLines(fake, {
-      [COMPARE]: succeeded(
-        JSON.stringify({ merge_base_commit: { sha: "fork1" } }),
-      ),
       [FILES]: succeeded(JSON.stringify([options.files ?? []])),
       [PATCH]: succeeded(),
       [PULL]: succeeded(
@@ -154,7 +150,7 @@ describe(PullRequestScreenshotsService, () => {
       expect.hasAssertions();
 
       const { outcome, written } = await synchronize({
-        files: [change(`${FOLDER}/focus-menu.jpg`)],
+        files: [change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`)],
       });
 
       expect(outcome.exitCode).toBe(0);
@@ -168,8 +164,8 @@ describe(PullRequestScreenshotsService, () => {
 
       const { written } = await synchronize({
         files: [
-          change(`${FOLDER}/focus-menu/focus-menu_after.jpg`),
-          change(`${FOLDER}/focus-menu/focus-menu_before.jpg`),
+          change(`${FOLDER}/20261222T110000Z_focus-menu_after.jpg`),
+          change(`${FOLDER}/20261222T100000Z_focus-menu_before.jpg`),
         ],
       });
 
@@ -179,21 +175,49 @@ describe(PullRequestScreenshotsService, () => {
           "",
           "| Before | After |",
           "| --- | --- |",
-          `| ![Focus menu before](${address("head1", `${FOLDER}/focus-menu/focus-menu_before.jpg`)}) | ![Focus menu after](${address("head1", `${FOLDER}/focus-menu/focus-menu_after.jpg`)}) |`,
+          `| ![Focus menu before](${address("head1", `${FOLDER}/20261222T100000Z_focus-menu_before.jpg`)}) | ![Focus menu after](${address("head1", `${FOLDER}/20261222T110000Z_focus-menu_after.jpg`)}) |`,
         ].join("\n"),
       );
     });
 
-    it("takes the before of an overwritten screenshot from the merge base", async () => {
+    it.each([
+      { files: [], name: "kept", tree: true },
+      { files: ["removed"], name: "deleted", tree: false },
+    ])(
+      "compares a new capture with the view's last one, $name",
+      async ({ files, tree }) => {
+        expect.hasAssertions();
+
+        const oldest = `${FOLDER}/20251001T000000Z_focus-menu.jpg`;
+        const old = `${FOLDER}/20261001T000000Z_focus-menu_after.jpg`;
+        const recent = `${FOLDER}/20261222T110000Z_focus-menu.gif`;
+        const { written } = await synchronize({
+          files: [
+            change(recent),
+            ...files.map((status) => change(old, status)),
+          ],
+          tree: [recent, oldest, ...(tree ? [old] : [])],
+        });
+
+        expect(written).toContain(
+          `| ![Focus menu before](${address("base1", old)}) | ![Focus menu after](${address("head1", recent)}) |`,
+        );
+        expect(written).not.toContain(oldest);
+      },
+    );
+
+    it("lists captures in the order they were taken", async () => {
       expect.hasAssertions();
 
-      const file = `${FOLDER}/focus-menu.gif`;
       const { written } = await synchronize({
-        files: [change(file, "modified")],
+        files: [
+          change(`${FOLDER}/20261222T110000Z_alpha.jpg`),
+          change(`${FOLDER}/20261222T100000Z_omega.jpg`),
+        ],
       });
 
-      expect(written).toContain(
-        `| ![Focus menu before](${address("fork1", file)}) | ![Focus menu after](${address("head1", file)}) |`,
+      expect(written?.indexOf("**Omega**")).toBeLessThan(
+        written?.indexOf("**Alpha**") ?? 0,
       );
     });
 
@@ -201,7 +225,7 @@ describe(PullRequestScreenshotsService, () => {
       expect.hasAssertions();
 
       const { written } = await synchronize({
-        files: [change(`${FOLDER}/focus-menu/focus-menu_after.jpg`)],
+        files: [change(`${FOLDER}/20261222T110000Z_focus-menu_after.jpg`)],
       });
 
       expect(written).toContain("![Focus menu](");
@@ -216,7 +240,7 @@ describe(PullRequestScreenshotsService, () => {
           "1. Run it",
           "<!-- screenshots:start -->\n\n[Old](`` broken ``)\n\n<!-- screenshots:end -->\n\n1. Run it",
         ),
-        files: [change(`${FOLDER}/focus-menu.jpg`)],
+        files: [change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`)],
       });
 
       expect(written).toBe(
@@ -236,19 +260,18 @@ describe(PullRequestScreenshotsService, () => {
       expect(written).toBe(quoted);
     });
 
-    it("completes a pair when only one half changed", async () => {
+    it("shows the pair when only its before is new", async () => {
       expect.hasAssertions();
 
-      const after = `${FOLDER}/focus-menu/focus-menu_after.jpg`;
-      const before = `${FOLDER}/focus-menu/focus-menu_before.jpg`;
+      const after = `${FOLDER}/20261222T110000Z_focus-menu_after.jpg`;
+      const before = `${FOLDER}/20261222T100000Z_focus-menu_before.jpg`;
       const { written } = await synchronize({
-        files: [change(after, "modified")],
+        files: [change(before)],
         tree: [after, before],
       });
 
       expect(written).toContain(address("head1", before));
-      expect(written).toContain(address("head1", after));
-      expect(written).toContain("| Before | After |");
+      expect(written).toContain(address("base1", after));
     });
 
     it("removes the block once the pull request has no screenshots", async () => {
@@ -256,7 +279,7 @@ describe(PullRequestScreenshotsService, () => {
 
       const { written } = await synchronize({
         body: TESTING.replace("1. Run it", `${FOCUS_MENU_BLOCK}\n\n1. Run it`),
-        files: [change(`${FOLDER}/focus-menu.jpg`, "removed")],
+        files: [change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`, "removed")],
       });
 
       expect(written).toBe(TESTING);
@@ -266,10 +289,13 @@ describe(PullRequestScreenshotsService, () => {
       { body: TESTING, files: [] },
       {
         body: TESTING.replace("1. Run it", `${FOCUS_MENU_BLOCK}\n\n1. Run it`),
-        files: [change(`${FOLDER}/focus-menu.jpg`)],
+        files: [change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`)],
       },
       { body: TESTING.replaceAll("\n", "\r\n"), files: [] },
-      { body: null, files: [change(`${FOLDER}/focus-menu.jpg`)] },
+      {
+        body: null,
+        files: [change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`)],
+      },
     ])("writes nothing when there is nothing to change", async (options) => {
       expect.hasAssertions();
 
@@ -284,7 +310,7 @@ describe(PullRequestScreenshotsService, () => {
 
       await expect(
         synchronize({
-          files: [change(`${FOLDER}/focus-menu.jpg`)],
+          files: [change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`)],
           script: { [PATCH]: failed("HTTP 403") },
         }),
       ).rejects.toThrow("HTTP 403");
@@ -302,7 +328,10 @@ describe(PullRequestScreenshotsService, () => {
 
       const { outcome, written } = await synchronize({
         body: posted.replaceAll("\n", "\r\n"),
-        files: [change(SOURCE), change(`${FOLDER}/focus-menu.jpg`)],
+        files: [
+          change(SOURCE),
+          change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`),
+        ],
         mode: "check",
       });
 
@@ -317,7 +346,7 @@ describe(PullRequestScreenshotsService, () => {
       expect.hasAssertions();
 
       const { outcome } = await synchronize({
-        files: [change(`${FOLDER}/focus-menu.jpg`)],
+        files: [change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`)],
         mode: "check",
       });
 
@@ -335,7 +364,9 @@ describe(PullRequestScreenshotsService, () => {
         const { outcome } = await synchronize({
           files: [
             change(file, "modified"),
-            change("projects/sea/sea-web/documentation/screenshots/menu.jpg"),
+            change(
+              "projects/sea/sea-web/documentation/screenshots/20261222T110000Z_menu.jpg",
+            ),
           ],
           mode: "check",
         });
@@ -369,12 +400,14 @@ describe(PullRequestScreenshotsService, () => {
     });
 
     it.each([
-      "menu.png",
-      "Focus Menu.jpg",
-      "focus_menu.jpg",
-      "menu.jpeg",
-      "menu-after.jpg",
-      "one/two/menu.jpg",
+      "20261222T110000Z_menu.png",
+      "20261222T110000Z_Focus Menu.jpg",
+      "20261222T110000Z_focus_menu.jpg",
+      "20261222T110000Z_menu-after.jpg",
+      "20261322T110000Z_menu.jpg",
+      "2026-12-22T11:00:00Z_menu.jpg",
+      "menu_after.jpg",
+      "one/two/20261222T110000Z_menu.jpg",
       "README.md",
     ])("fails %s, though the pull request never touched it", async (name) => {
       expect.hasAssertions();
@@ -398,56 +431,62 @@ describe(PullRequestScreenshotsService, () => {
         files: [],
         mode: "check",
         tree: [
-          `${FOLDER}/menu.jpg`,
-          `${FOLDER}/playback.gif`,
-          `${FOLDER}/sky/sky_after.jpg`,
-          `${FOLDER}/sky/sky_before.jpg`,
-          `${FOLDER}/layouts/month.jpg`,
-          `${FOLDER}/layouts/week_after.gif`,
+          `${FOLDER}/20261222T110000Z_menu.jpg`,
+          `${FOLDER}/20261223T110000Z_menu.jpg`,
+          `${FOLDER}/20261222T110000Z_playback.gif`,
+          `${FOLDER}/sky/20261222T110000Z_sky_after.jpg`,
+          `${FOLDER}/sky/20261222T110000Z_sky_before.jpg`,
+          `${FOLDER}/layouts/20261222T110000Z_week_after.gif`,
         ],
       });
 
       expect(outcome.exitCode).toBe(0);
     });
 
-    it("fails a web change whose only screenshot was renamed", async () => {
-      expect.hasAssertions();
+    it.each(["modified", "renamed"])(
+      "fails a web change whose only screenshot was %s",
+      async (status) => {
+        expect.hasAssertions();
 
-      const { outcome } = await synchronize({
-        files: [change(SOURCE), change(`${FOLDER}/focus-menu.jpg`, "renamed")],
-        mode: "check",
-      });
+        const { outcome } = await synchronize({
+          files: [
+            change(SOURCE),
+            change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`, status),
+          ],
+          mode: "check",
+        });
 
-      expect(outcome.lines.join("\n")).toContain(
-        "sky-web changed with no screenshot",
-      );
-    });
+        expect(outcome.lines.join("\n")).toContain(
+          "sky-web changed with no screenshot",
+        );
+      },
+    );
 
-    it("fails two files that claim the same view", async () => {
+    it("fails two files for one capture of a view", async () => {
       expect.hasAssertions();
 
       const { outcome } = await synchronize({
         files: [
-          change(`${FOLDER}/focus-menu.gif`),
-          change(`${FOLDER}/focus-menu_after.jpg`),
+          change(`${FOLDER}/20261222T110000Z_focus-menu.gif`),
+          change(`${FOLDER}/20261222T110000Z_focus-menu_after.jpg`),
         ],
         mode: "check",
       });
 
       expect(outcome.exitCode).toBe(1);
-      expect(outcome.lines.join("\n")).toContain("more than one file");
+      expect(outcome.lines.join("\n")).toContain("repeats another file");
     });
 
     it("fails a before with no after", async () => {
       expect.hasAssertions();
 
       const { outcome } = await synchronize({
-        files: [change(`${FOLDER}/focus-menu_before.jpg`)],
+        files: [change(`${FOLDER}/20261222T100000Z_focus-menu_before.jpg`)],
         mode: "check",
       });
 
       expect(outcome.exitCode).toBe(1);
-      expect(outcome.lines.join("\n")).toContain("focus-menu_after beside it");
+      expect(outcome.lines.join("\n")).toContain("no later capture");
     });
   });
 });
