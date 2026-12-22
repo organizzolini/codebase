@@ -7,10 +7,12 @@ import {
   getEmptySkyfieldDetails,
   getEmptySkyfieldEvents,
   getSkyfieldAlmanac,
+  getSkyfieldCameraPose,
   getSkyfieldDetails,
   getSkyfieldEvents,
   publishLiveSkyfieldCamera,
   publishSkyfieldAlmanac,
+  publishSkyfieldCameraPose,
   publishSkyfieldDetails,
   publishSkyfieldEvents,
   subscribeLiveSkyfieldCamera,
@@ -205,5 +207,14 @@ describe("skyfield-store.utilities", () => {
 
     expect(zodiacCard?.tags).toStrictEqual(["Ari", "Zodiac"]);
     expect(zodiacCard?.stars[0]?.name).toBe("Hamal");
+  });
+
+  it("keeps a copy of the last camera pose", () => {
+    const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+
+    publishSkyfieldCameraPose(pose);
+
+    expect(getSkyfieldCameraPose()).toStrictEqual(pose);
+    expect(getSkyfieldCameraPose()).not.toBe(pose);
   });
 });

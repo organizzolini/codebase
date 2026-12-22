@@ -20,6 +20,7 @@ export const SKYFIELD_KEYS = [
   "skyfield.eclipticColor",
   "skyfield.eclipticOpacity",
   "skyfield.eclipticWidth",
+  "skyfield.focus",
   "skyfield.lat",
   "skyfield.lineColor",
   "skyfield.lineOpacity",

@@ -55,6 +55,11 @@ export function getSkyfieldAlmanac(): SkyfieldAlmanacSnapshot {
   return SKYFIELD_DETAILS_STORE.almanac;
 }
 
+/** Returns where the camera last was, if it has drawn. */
+export function getSkyfieldCameraPose(): SkyfieldCameraPose | undefined {
+  return SKYFIELD_DETAILS_STORE.cameraPose;
+}
+
 /** Returns the latest loaded skyfield bodies and constellations. */
 export function getSkyfieldDetails(): SkyfieldDetailsSnapshot {
   return SKYFIELD_DETAILS_STORE.snapshot;
@@ -87,6 +92,13 @@ export function publishSkyfieldAlmanac(almanac: SkyfieldAlmanacSnapshot): void {
   for (const listener of SKYFIELD_DETAILS_STORE.almanacListeners) {
     listener();
   }
+}
+
+/** Records where the camera is, for a later link write; notifies nobody. */
+export function publishSkyfieldCameraPose(
+  pose: Readonly<SkyfieldCameraPose>,
+): void {
+  SKYFIELD_DETAILS_STORE.cameraPose = { ...pose };
 }
 
 /** Stores fresh skyfield bodies and constellations and notifies subscribers. */

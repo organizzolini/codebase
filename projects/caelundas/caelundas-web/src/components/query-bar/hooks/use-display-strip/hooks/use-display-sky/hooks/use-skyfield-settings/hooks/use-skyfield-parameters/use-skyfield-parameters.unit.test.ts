@@ -44,6 +44,27 @@ describe(useSkyfieldParameters, () => {
     });
   });
 
+  it("releases the focus when a change pans", () => {
+    const { result } = renderHook(() => useSkyfieldParameters());
+
+    act(() => {
+      result.current.change({ "skyfield.lon": 15 });
+    });
+
+    const [options] = navigate.mock.lastCall ?? [];
+
+    expect(
+      options?.search({
+        layout: "skyfield",
+        "skyfield.focus": "body:mars",
+      } as SkyfieldParameters),
+    ).toStrictEqual({
+      layout: "skyfield",
+      "skyfield.focus": undefined,
+      "skyfield.lon": 15,
+    });
+  });
+
   it("leaves only the new key spelling when it writes", () => {
     const { result } = renderHook(() => useSkyfieldParameters());
 
