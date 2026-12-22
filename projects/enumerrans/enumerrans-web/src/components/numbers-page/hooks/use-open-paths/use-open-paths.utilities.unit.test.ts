@@ -37,7 +37,7 @@ describe("use-open-paths utilities", () => {
       const next = withHeadingPagination(
         { ...STATE, open: { "a/x": 1 } },
         ["a/x"],
-        { page: 3, size: 50 },
+        { drawn: new Map(), pagination: { page: 3, size: 50 } },
       );
 
       expect(next.open).toStrictEqual({ "a/x": 3 });
@@ -51,7 +51,7 @@ describe("use-open-paths utilities", () => {
           pagination: { page: 2, size: 50 },
         },
         ["a/x"],
-        { page: 1, size: 25 },
+        { drawn: new Map(), pagination: { page: 1, size: 25 } },
       );
 
       expect(next.pagination).toStrictEqual({ page: 3, size: 25 });
@@ -71,7 +71,7 @@ describe("use-open-paths utilities", () => {
           },
         },
         ["a/x", "b/y"],
-        { page: 1, size: 25 },
+        { drawn: new Map(), pagination: { page: 1, size: 25 } },
       );
 
       expect(next.pagination).toStrictEqual({ page: 1, size: 25 });
@@ -84,11 +84,35 @@ describe("use-open-paths utilities", () => {
       });
     });
 
+    it("moves each ancestor to the page holding the heading on the path", () => {
+      const keys = (prefix: string): string[] =>
+        Array.from({ length: 50 }, (_, index) => `${prefix}${index}`);
+      const next = withHeadingPagination(
+        {
+          ...STATE,
+          open: { a3: 2, a29: 2, "a29>b40": 3 },
+          pagination: { page: 2, size: 50 },
+        },
+        ["a29", "b40"],
+        {
+          drawn: new Map([
+            ["", keys("a")],
+            ["a29", keys("a29>b")],
+          ]),
+          pagination: { page: 1, size: 25 },
+        },
+      );
+
+      // Row 79 of the top level and row 90 under a29, both counted from 0.
+      expect(next.pagination).toStrictEqual({ page: 4, size: 25 });
+      expect(next.open).toStrictEqual({ a3: 3, a29: 4, "a29>b40": 1 });
+    });
+
     it("rounds a first row down into a larger page", () => {
       const next = withHeadingPagination(
         { ...STATE, pagination: { page: 4, size: 25 } },
         ["a/x"],
-        { page: 1, size: 100 },
+        { drawn: new Map(), pagination: { page: 1, size: 100 } },
       );
 
       expect(next.pagination).toStrictEqual({ page: 1, size: 100 });

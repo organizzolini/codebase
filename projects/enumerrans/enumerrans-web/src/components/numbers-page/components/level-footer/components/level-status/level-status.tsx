@@ -15,6 +15,8 @@ export interface LevelStatusProperties {
   error?: Error | undefined;
   /** Asks a failed level again. */
   onRetry: () => void;
+  /** Rows on the pages before this one. */
+  skipped?: number;
   /** Absent until the level has been read. */
   total: number | undefined;
 }
@@ -27,7 +29,13 @@ export interface LevelStatusProperties {
 export function LevelStatus(
   properties: Readonly<LevelStatusProperties>,
 ): ReactNode {
-  const { className = "contents", error, onRetry, total } = properties;
+  const {
+    className = "contents",
+    error,
+    onRetry,
+    skipped = 0,
+    total,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -45,7 +53,7 @@ export function LevelStatus(
 
   // 🏁 Early Returns
   // Nothing to say once the level holds rows.
-  if (error === undefined && total !== undefined && total > 0) {
+  if (error === undefined && total !== undefined && total > skipped) {
     return null;
   }
 

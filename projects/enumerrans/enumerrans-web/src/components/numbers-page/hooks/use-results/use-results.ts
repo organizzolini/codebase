@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { toApiQuery, toQueryDefaults } from "../../numbers-page.utilities";
 
@@ -18,6 +18,7 @@ export function useResults(
   // 🪝 Hooks
   const [results] = useState<Results>(() => ({
     drawn: new Map(),
+    kept: new Set(),
     levels: new Map(),
     numbers: new Map(),
   }));
@@ -48,6 +49,17 @@ export function useResults(
   );
 
   // ♻️ Lifecycle
+  // After a resize, the readers beneath have asked by now; their answers
+  // move rows about, so the resized heading is sought once they are in.
+  const size = value.pagination?.size;
+  useEffect(() => {
+    const [kept] = results.kept;
+    results.kept.clear();
+
+    if (kept !== undefined) {
+      void scrollBack(kept, results);
+    }
+  }, [results, size]);
 
   // 🎁 Result
   return {
@@ -58,4 +70,21 @@ export function useResults(
     shown,
     total,
   };
+}
+
+// 🔏 Private Functions
+
+/** Brings a heading back into view once every read is in and drawn. */
+async function scrollBack(kept: string, results: Results): Promise<void> {
+  const reads = [...results.levels.values(), ...results.numbers.values()];
+  await Promise.allSettled(reads.map(async ({ promise }) => promise));
+  // A timer, not a frame, which a page out of sight is not given.
+  setTimeout(() => {
+    const headings = document.querySelectorAll<HTMLElement>(
+      "[data-heading-path]",
+    );
+    [...headings]
+      .find((heading) => heading.dataset["headingPath"] === kept)
+      ?.scrollIntoView({ block: "nearest" });
+  });
 }

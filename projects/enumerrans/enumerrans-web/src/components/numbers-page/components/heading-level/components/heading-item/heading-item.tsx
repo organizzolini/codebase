@@ -36,6 +36,8 @@ export interface HeadingItemProperties {
   isOpen: boolean;
   layout: "list" | "table";
   onOpenChange: (isOpen: boolean) => void;
+  /** Its path key, by which it is found again. */
+  pathKey?: string;
   /** Draws what the heading holds; asked only while it is open. */
   renderOpen: () => ReactNode;
   /** What is selected, which is a table's columns. */
@@ -59,6 +61,7 @@ export function HeadingItem(
     isOpen,
     layout,
     onOpenChange,
+    pathKey,
     renderOpen,
     selecting,
   } = properties;
@@ -70,7 +73,9 @@ export function HeadingItem(
   const toggle = (
     <button
       aria-expanded={isOpen}
-      className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-md text-left text-sm"
+      // The margin keeps a heading scrolled to clear of the table's head.
+      className="flex w-full scroll-mt-12 cursor-pointer flex-wrap items-center gap-2 rounded-md text-left text-sm"
+      data-heading-path={pathKey}
       onClick={() => {
         onOpenChange(!isOpen);
       }}

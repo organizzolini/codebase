@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 
+import { toPathKey } from "../../hooks/use-open-paths/use-open-paths.utilities";
 import { LevelFooter } from "../level-footer/level-footer";
 import { NumbersView } from "../numbers-view/numbers-view";
 
@@ -89,6 +90,7 @@ export function HeadingLevel(
           isOpen={entry.isOpen}
           layout={layout}
           onOpenChange={entry.onOpenChange}
+          pathKey={toPathKey(entry.path)}
           renderOpen={() =>
             isLast ? (
               <NumbersView {...next} />

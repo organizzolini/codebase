@@ -7,6 +7,7 @@ import {
   OPEN_MAXIMUM_LENGTH,
 } from "./use-open-paths.constants";
 
+import type { Refusal } from "./use-open-paths.types";
 import type { QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
@@ -76,15 +77,31 @@ export function toPathKey(path: readonly string[]): string {
   return path.join(PATH_SEPARATOR);
 }
 
-/**
- * Another page of an opened heading, or another size: that heading from its
- * first, others keeping their first row.
- */
+/** A refusal numbered after the last one, or none without words. */
+export function toRefusal(
+  text: string | undefined,
+  next: QueryState,
+  last: Refusal | undefined,
+): Refusal | undefined {
+  if (text === undefined) return undefined;
+
+  return {
+    notice: { key: (last?.notice.key ?? 0) + 1, text },
+    open: JSON.stringify(next.open ?? {}),
+  };
+}
+
+/** Another page of an opened heading, or another size that keeps it drawn. */
 export function withHeadingPagination(
   value: QueryState,
   path: readonly string[],
-  pagination: { page: number; size: number },
+  change: {
+    /** Drawn headings' path keys, by their level's path key. */
+    drawn: ReadonlyMap<string, readonly string[]>;
+    pagination: { page: number; size: number };
+  },
 ): QueryState {
+  const { drawn, pagination } = change;
   const size = value.pagination?.size ?? DEFAULT_PAGE_SIZE;
   const paged = toPathKey(path);
 
@@ -92,15 +109,18 @@ export function withHeadingPagination(
     return { ...value, open: { ...value.open, [paged]: pagination.page } };
   }
 
-  const resized = (page: number): number =>
-    Math.floor(((page - 1) * size) / pagination.size) + 1;
+  // A level above turns to the heading on the path; another keeps its first row.
+  const held = toHeldRows(path, drawn);
+  const resized = (level: string, page: number): number =>
+    Math.floor(((page - 1) * size + (held.get(level) ?? 0)) / pagination.size) +
+    1;
   const open = Object.entries(value.open ?? {}).map(([key, page]) => {
     const isPaged =
       key === paged || key.startsWith(`${paged}${PATH_SEPARATOR}`);
 
-    return [key, isPaged ? 1 : resized(page)] as const;
+    return [key, isPaged ? 1 : resized(key, page)] as const;
   });
-  const top = resized(value.pagination?.page ?? 1);
+  const top = resized("", value.pagination?.page ?? 1);
 
   return withOpenPaths(
     { ...value, pagination: { page: top, size: pagination.size } },
@@ -129,6 +149,22 @@ export function withOpen(
 /** How long text is once written into a link's search. */
 function toEncodedLength(text: string): number {
   return new URLSearchParams([["", text]]).toString().length - 1;
+}
+
+/** By each level above a path, the drawn row that leads down it. */
+function toHeldRows(
+  path: readonly string[],
+  drawn: ReadonlyMap<string, readonly string[]>,
+): ReadonlyMap<string, number> {
+  const held = new Map<string, number>();
+
+  for (const depth of path.keys()) {
+    const level = toPathKey(path.slice(0, depth));
+    const row = drawn.get(level)?.indexOf(toPathKey(path.slice(0, depth + 1)));
+    held.set(level, Math.max(row ?? 0, 0));
+  }
+
+  return held;
 }
 
 /** The query with these headings open; none leaves no `open` behind. */

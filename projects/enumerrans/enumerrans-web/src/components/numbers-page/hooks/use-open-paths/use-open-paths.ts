@@ -6,12 +6,15 @@ import {
   expandLevel,
   fitOpen,
   listDrawn,
+  toRefusal,
 } from "./use-open-paths.utilities";
 
 import type {
+  Refusal,
   UseOpenPathsProperties,
   UseOpenPathsResult,
 } from "./use-open-paths.types";
+import type { QueryState } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -24,26 +27,26 @@ export function useOpenPaths(
   const { drawn, onChange, value } = properties;
 
   // 🪝 Hooks
-  const [refusal, setRefusal] = useState<{ notice: string; open: string }>();
+  const open = JSON.stringify(value.open ?? {});
+  const [seen, setSeen] = useState(open);
+  const [refusal, setRefusal] = useState<Refusal>();
 
   // 🏗 Setup
-  const notice =
-    refusal?.open === JSON.stringify(value.open ?? {})
-      ? refusal.notice
-      : undefined;
+  // Once the open headings move on from a refusal, it is over for good.
+  if (seen !== open) {
+    setSeen(open);
+    if (refusal?.open !== open) setRefusal(undefined);
+  }
+  const notice = refusal?.open === open ? refusal.notice : undefined;
+  const refuse = (text: string | undefined, next: QueryState): void => {
+    setRefusal((last) => toRefusal(text, next, last));
+  };
 
   // 💪 Handlers
   const changeQuery: UseOpenPathsResult["changeQuery"] = (next, options) => {
     const fitted = fitOpen(next);
 
-    setRefusal(
-      fitted === next
-        ? undefined
-        : {
-            notice: OPEN_REFUSED_NOTICE,
-            open: JSON.stringify(fitted.open ?? {}),
-          },
-    );
+    refuse(fitted === next ? undefined : OPEN_REFUSED_NOTICE, fitted);
     onChange(fitted, options);
   };
   const collapseAll = (level: number): void => {
@@ -58,13 +61,11 @@ export function useOpenPaths(
       if (fitted.open?.[key] !== undefined) opened += 1;
     }
 
-    setRefusal(
+    refuse(
       opened === keys.length
         ? undefined
-        : {
-            notice: `Opened ${opened} of ${keys.length} headings. Close some to open more.`,
-            open: JSON.stringify(fitted.open ?? {}),
-          },
+        : `Opened ${opened} of ${keys.length} headings. Close some to open more.`,
+      fitted,
     );
     onChange(fitted, IN_PLACE);
   };

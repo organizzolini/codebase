@@ -98,13 +98,21 @@ export function NumbersPage(
         total={total}
         value={shown}
       />
-      {/* Always drawn, so that what it says is announced. */}
-      <p
-        className="text-muted-foreground mt-2 text-sm empty:mt-0"
+      {/* Fixed, so that it shows however far down the refusal happened; always
+          drawn, and its words redrawn each time, so that each is announced. */}
+      <div
+        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center"
         role="status"
       >
-        {notice}
-      </p>
+        {notice === undefined ? null : (
+          <p
+            key={notice.key}
+            className="rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
+          >
+            {notice.text}
+          </p>
+        )}
+      </div>
       {Object.entries(failures).map(([group, error]) => (
         <QueryFailure
           key={group}

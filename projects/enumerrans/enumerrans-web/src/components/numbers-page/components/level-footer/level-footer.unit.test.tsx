@@ -122,4 +122,20 @@ describe(LevelFooter, () => {
 
     expect(screen.getByTestId("level-footer").textContent).toBe("No results");
   });
+
+  it("says when the top level's page is past the last", () => {
+    render(
+      <LevelFooter
+        layout="list"
+        onChange={vi.fn<(next: QueryState) => void>()}
+        onRetry={vi.fn<() => void>()}
+        path={[]}
+        title=""
+        total={60}
+        value={{ ...VALUE, pagination: { page: 999, size: 50 } }}
+      />,
+    );
+
+    expect(screen.getByTestId("level-footer").textContent).toBe("No results");
+  });
 });

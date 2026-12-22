@@ -3,6 +3,19 @@ import type { QueryState } from "@codebase/presentation";
 
 // 🏷️ Types
 
+/** Why not every heading asked for is open. */
+export interface OpenNotice {
+  /** Differs for every refusal, so that repeated words are announced. */
+  key: number;
+  text: string;
+}
+
+/** A refusal, and the open headings it left. */
+export interface Refusal {
+  notice: OpenNotice;
+  open: string;
+}
+
 /** What the hook opens headings of. */
 export interface UseOpenPathsProperties {
   /** Drawn headings' path keys, by their level's path key. */
@@ -16,6 +29,6 @@ export interface UseOpenPathsResult {
   changeQuery: (next: QueryState, options?: NavigationOptions) => void;
   collapseAll: (level: number) => void;
   expandAll: (level: number) => void;
-  /** Why not every heading asked for is open. */
-  notice: string | undefined;
+  /** The last refusal, while the headings it left open stay so. */
+  notice: OpenNotice | undefined;
 }

@@ -590,4 +590,55 @@ describe(NumbersPage, () => {
       screen.findByRole("button", { name: /1 to 50 of 60/u }),
     ).resolves.toBeDefined();
   });
+
+  it.each([
+    [
+      "a heading low on the top page",
+      { levels: ["parity"] },
+      { "parity/h29": 1 },
+      ["h29"],
+    ],
+    [
+      "one low on its parent's page",
+      { levels: ["parity", "size"] },
+      { "parity/h29": 1, "parity/h29>size/h40": 1 },
+      ["h29", "h40"],
+    ],
+  ])(
+    "keeps %s drawn and in view at a smaller page",
+    async (_what, grouping, open, names) => {
+      const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const api = serveNumbersApi();
+      api.headingCounts = { parity: 120, size: 120 };
+      api.totals.numbers = 120;
+      renderPage({ grouping, layout: "list", open });
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: `${names.at(-1)} 1 to 50 of 120`,
+        }),
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "25" }));
+
+      await screen.findByRole("button", {
+        name: `${names.at(-1)} 1 to 25 of 120`,
+      });
+      await settleGraphqlMockServer();
+
+      const headings = await Promise.all(
+        names.map(async (name) =>
+          screen.findByRole("button", {
+            expanded: true,
+            name: new RegExp(`^${name} `, "u"),
+          }),
+        ),
+      );
+      await vi.waitFor(() => {
+        expect(scrollIntoView.mock.contexts.at(-1)).toBe(headings.at(-1));
+      });
+
+      expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest" });
+    },
+  );
 });

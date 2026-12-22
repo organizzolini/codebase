@@ -18,7 +18,12 @@ describe(useResults, () => {
       defaultSelecting: DEFAULT_SELECTING,
       depth: 0,
       handleTotal: expect.any(Function),
-      results: { drawn: new Map(), levels: new Map(), numbers: new Map() },
+      results: {
+        drawn: new Map(),
+        kept: new Set(),
+        levels: new Map(),
+        numbers: new Map(),
+      },
       shown: { ...VALUE, selecting: DEFAULT_SELECTING },
       total: undefined,
     });

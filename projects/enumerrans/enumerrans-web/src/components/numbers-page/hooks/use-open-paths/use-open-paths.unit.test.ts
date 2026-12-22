@@ -76,7 +76,7 @@ describe(useOpenPaths, () => {
     expect(last().open).toHaveProperty(["parity/even"]);
     expect(last().open).not.toHaveProperty(["parity/odd"]);
     expect(encodedLength(last().open)).toBeLessThanOrEqual(6000);
-    expect(view.result.current.notice).toBe(
+    expect(view.result.current.notice?.text).toBe(
       "Opened 1 of 2 headings. Close some to open more.",
     );
   });
@@ -93,7 +93,7 @@ describe(useOpenPaths, () => {
     view.rerender({ value: last() });
 
     expect(last().open).toStrictEqual(FULL.open);
-    expect(view.result.current.notice).toBe(
+    expect(view.result.current.notice?.text).toBe(
       "Too many headings are open. Close some to open more.",
     );
 
@@ -136,5 +136,36 @@ describe(useOpenPaths, () => {
       "a/1>b/1",
       "a/2>b/1",
     ]);
+  });
+
+  it("tells each refusal apart, though its words repeat", () => {
+    const { view } = renderOpenPaths(FULL);
+    const next = { ...FULL, open: { ...FULL.open, "parity/even": 1 } };
+
+    act(() => {
+      view.result.current.changeQuery(next);
+    });
+    const first = view.result.current.notice;
+    act(() => {
+      view.result.current.changeQuery(next);
+    });
+
+    expect(view.result.current.notice?.text).toBe(first?.text);
+    expect(view.result.current.notice?.key).not.toBe(first?.key);
+  });
+
+  it("forgets a refusal once the open headings change", () => {
+    const { view } = renderOpenPaths(FULL);
+
+    act(() => {
+      view.result.current.changeQuery({
+        ...FULL,
+        open: { ...FULL.open, "parity/even": 1 },
+      });
+    });
+    view.rerender({ value: { ...FULL, open: {} } });
+    view.rerender({ value: FULL });
+
+    expect(view.result.current.notice).toBeUndefined();
   });
 });

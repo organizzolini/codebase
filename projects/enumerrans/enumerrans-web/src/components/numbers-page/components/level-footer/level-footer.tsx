@@ -1,7 +1,7 @@
 import { QueryPager, TableCell, TableRow } from "@codebase/presentation";
 
+import { useHeadingPaging } from "../../hooks/use-heading-paging/use-heading-paging";
 import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
-import { withHeadingPagination } from "../../hooks/use-open-paths/use-open-paths.utilities";
 import {
   isPagedLevel,
   toColumnCount,
@@ -58,13 +58,16 @@ export function LevelFooter(
 
   // 🪝 Hooks
   const { page, size } = useLevelPage(value, path);
+  const { paginate } = useHeadingPaging(value, path);
 
   // 🏗 Setup
   // The top level is paged by the query bar.
   // Past the first page, the pager is the way back, however few rows there are.
   const isPaged = isPagedLevel({ page, path, size, total });
+  // Rows on the pages before; a page past the last holds none of its own.
+  const skipped = (page - 1) * size;
   // Nothing to say once the level holds rows.
-  const hasStatus = error !== undefined || (total ?? 0) === 0;
+  const hasStatus = error !== undefined || (total ?? 0) <= skipped;
 
   // The pager stays mounted through loading and failing, keeping its focus.
   const content =
@@ -73,12 +76,13 @@ export function LevelFooter(
         <LevelStatus
           error={error}
           onRetry={onRetry}
+          skipped={skipped}
           total={total}
         />
         {isPaged ? (
           <QueryPager
             onChange={(next) => {
-              onChange(withHeadingPagination(value, path, next), {
+              onChange(paginate(next), {
                 resetScroll: false,
               });
             }}

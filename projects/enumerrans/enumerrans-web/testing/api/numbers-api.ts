@@ -30,6 +30,8 @@ export interface NumbersApi {
   failCatalog: (message: string, code: string) => void;
   /** Answers the number read with the error, not the catalog's. */
   failNumber: (message: string, code: string) => void;
+  /** How many headings a group holds, paged as asked, over its usual two. */
+  headingCounts: Partial<Record<string, number>>;
   /** Holds the reads of levels and numbers until released. */
   hold: () => () => void;
   levelRequests: LevelQueryVariables[];
@@ -189,6 +191,7 @@ export function serveNumbersApi(): NumbersApi {
     failNumber: (message, code) => {
       numberFailure = { code, message };
     },
+    headingCounts: {},
     hold: () => {
       let release: () => void = () => {};
 
@@ -250,12 +253,21 @@ export function serveNumbersApi(): NumbersApi {
           (view) => view.slug === variables.query.viewing?.view,
         )?.grouping;
       const group = levels?.[variables.query.path?.length ?? 0] ?? "";
+      const count = api.headingCounts[group];
+      const { page, size } = variables.query.pagination;
+      const filters =
+        count === undefined
+          ? (HEADINGS[group] ?? [])
+          : Array.from({ length: count }, (_, index) => `h${index}`).slice(
+              (page - 1) * size,
+              page * size,
+            );
 
       return failure === undefined
         ? HttpResponse.json({
             data: {
               level: {
-                headings: (HEADINGS[group] ?? []).map((filter, index) => ({
+                headings: filters.map((filter, index) => ({
                   count: 5 - index,
                   filter: `${group}/${filter}`,
                   metrics: [],
@@ -265,7 +277,7 @@ export function serveNumbersApi(): NumbersApi {
                 pageInfo: {
                   page: variables.query.pagination.page,
                   size: variables.query.pagination.size,
-                  total: api.totals.level,
+                  total: count ?? api.totals.level,
                 },
               },
             },

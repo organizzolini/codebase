@@ -55,6 +55,8 @@ export type ReadCache<TResult> = Map<string, Read<TResult>>;
 export interface Results {
   /** Drawn headings' path keys, by their level's path key. */
   drawn: Map<string, readonly string[]>;
+  /** A resized heading's path key, until it is back in view. */
+  kept: Set<string>;
   levels: ReadCache<LevelQuery>;
   numbers: ReadCache<NumbersQuery>;
 }
