@@ -30,6 +30,12 @@ query Skyfield($input: SkyfieldInput!, $includeDetails: Boolean = false) {
         rightAscensionHours
       }
     }
+    namedStars @include(if: $includeDetails) {
+      declinationDegrees
+      hipparcosNumber
+      name
+      rightAscensionHours
+    }
     measurements {
       ...SkyfieldMeasurementsFields
     }

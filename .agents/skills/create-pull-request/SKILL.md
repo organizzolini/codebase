@@ -182,7 +182,7 @@ Use when the title or description no longer matches the branch — after signifi
 1. **Find it**: `gh api "repos/{owner}/{repo}/pulls?head={owner}:$(git branch --show-current)&state=open" --jq '.[0] | {number, title, body}'`. No pull request means [Create a Pull Request](#create-a-pull-request) instead.
 2. **Read the whole branch**: `git log origin/main..HEAD --oneline` and `git diff origin/main..HEAD --stat`, then the diff itself.
 3. **Keep the issue link.** Note the `Closes #N` the body already carries and keep it as the first Related bullet; with none, settle one with [link-issue](../link-issue/SKILL.md).
-4. **Rewrite the title and body** to the rules above, from the diff alone. Recheck the title's release significance against every commit and its scopes against the labels.
+4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. Recheck the title's release significance against every commit and its scopes against the labels.
 5. **Apply** with `gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f title="…" -F body=@/tmp/pr_body.md` (or `update_pull_request` over MCP), and update the `type:*` and `scope:*` labels if the title changed.
 6. **Verify** as in step 5 of creating one. A body that no longer prints `Closes #N` lost its link in the rewrite; restore it.
 

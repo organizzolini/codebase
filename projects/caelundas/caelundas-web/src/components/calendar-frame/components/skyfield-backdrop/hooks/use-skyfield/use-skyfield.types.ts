@@ -10,6 +10,8 @@ export type SkyfieldDrawing = Omit<
 > & {
   /** Calendar filter used client-side to scan loaded `calendarEvents`. */
   filter?: EventFilterQuery | undefined;
+  /** Bodies the focus keeps plotted after their events end. */
+  focusBodySlugs?: readonly string[] | undefined;
   paused: boolean;
   /** Optional `YYYY-MM-DD` start date from the Filter date range. */
   skyDate?: string | undefined;

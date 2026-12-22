@@ -17,5 +17,9 @@ spec:
   extensions:
     - name: pg_stat_statements
       ensure: present
+    - name: pg_duckdb
+      ensure: present
+    - name: pg_ducklake
+      ensure: present
 {{- end }}
 {{- end }}

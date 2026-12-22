@@ -140,6 +140,14 @@ and rewritten when a setting next changes.
 - In the Skyfield layout the nine named Pleiades stars are tinted and outlined.
   Those fainter than `skyfield.maxMag` are not drawn, nor any with `skyfield.stars=false`;
   `skyfield.starCards=true` names a star under the pointer.
+- `skyfield.focus` names what the Skyfield layout's view centers on:
+  `body:mars`, `sign:leo`, `constellation:ursa_major`, `star:32349` (a Hipparcos
+  number), `aspect:trine:mars:venus` or a compound pattern such as
+  `aspect:grand_trine:jupiter:mars:venus`, `eclipse:solar` or `eclipse:lunar`,
+  `division:beltane` (`division:spring` is the Vernal Equinox),
+  `season:spring`, `apsis:perihelion` or `apsis:aphelion`, and `sky:whole`. A
+  value that names none of these is ignored. A change to `skyfield.altBottom`
+  or `skyfield.lon` releases it, keeping the view.
 - `skyfield.debug=true` draws the zoomed-out tuning view.
 
 ## Stars and constellations

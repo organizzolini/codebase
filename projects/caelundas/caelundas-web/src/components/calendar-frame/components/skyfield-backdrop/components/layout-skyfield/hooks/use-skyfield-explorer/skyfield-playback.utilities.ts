@@ -7,6 +7,7 @@ import {
   EMPTY_SKYFIELD_PLAYBACK,
   SKYFIELD_DETAILS_STORE,
   SKYFIELD_SPEED_MINUTES_PER_SECOND,
+  UI_SYNC_INTERVAL_MILLISECONDS,
   ZODIAC_SIGNS,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
 
@@ -248,7 +249,9 @@ function commitPlaybackClock(
 
   const now = Date.now();
 
-  if (now - SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs >= 100) {
+  const elapsedMs = now - SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs;
+
+  if (elapsedMs >= UI_SYNC_INTERVAL_MILLISECONDS) {
     SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = now;
     syncLiveBodyDetails(nextMs);
     setPlayback({ ...state, currentTimeMs: nextMs });
@@ -377,7 +380,7 @@ function setPlayback(next: SkyfieldPlaybackState): void {
   }
 }
 
-/** Publishes interpolated body details for `timeMs` without clobbering constellation metadata. */
+/** Publishes interpolated body details for `timeMs` without clobbering constellation and star metadata. */
 function syncLiveBodyDetails(timeMs: number): void {
   const bracket = getSkyfieldPlaybackBracket(timeMs);
 
@@ -386,7 +389,7 @@ function syncLiveBodyDetails(timeMs: number): void {
   }
 
   publishSkyfieldDetails({
+    ...getSkyfieldDetails(),
     bodies: interpolateBodyDetails(bracket, timeMs),
-    constellations: getSkyfieldDetails().constellations,
   });
 }

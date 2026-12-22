@@ -1,9 +1,4 @@
-import {
-  DEFAULT_OBSERVER,
-  OBLIQUITY_DEGREES,
-} from "../use-skyfield/skyfield.constants";
-
-import type { SkyfieldFocusTarget } from "../use-skyfield/skyfield.types";
+import { OBLIQUITY_DEGREES } from "../use-skyfield/skyfield.constants";
 
 // 🌎 Public Functions
 
@@ -25,27 +20,6 @@ export function clampNumber(
   maximum: number,
 ): number {
   return Math.min(maximum, Math.max(minimum, value));
-}
-
-/**
- * Computes camera link parameters that center an equatorial point in the full-dome skyfield.
- */
-export function computeFocusTarget(
-  point: Readonly<{ declinationDegrees: number; rightAscensionHours: number }>,
-  vFov: number,
-  baseSiderealDegrees?: number,
-): SkyfieldFocusTarget {
-  const baseSidereal = baseSiderealDegrees ?? readBaseLocalSiderealDegrees();
-  const rightAscensionDegrees = point.rightAscensionHours * 15;
-  const rawLon =
-    DEFAULT_OBSERVER.longitudeDegrees +
-    (rightAscensionDegrees - 180 - baseSidereal);
-  const lon = roundAngle(wrapLongitude(rawLon));
-  const altBottom = roundAngle(
-    clampNumber(point.declinationDegrees - 45, -90, 90),
-  );
-
-  return { altBottom, lon, vFov };
 }
 
 /**
@@ -92,31 +66,6 @@ export function normalizeSlug(name: string): string {
     .trim()
     .toLowerCase()
     .replaceAll(/[\s-]+/gu, "_");
-}
-
-/** Reads the base local sidereal angle from the active full-dome SVG, or estimates it from now. */
-export function readBaseLocalSiderealDegrees(): number {
-  const spin =
-    typeof document === "undefined"
-      ? null
-      : document.querySelector("[data-skyfield-spin]");
-  const attribute =
-    spin instanceof SVGElement
-      ? (spin.dataset["skyfieldDisplayLst"] ?? spin.dataset["skyfieldLst"])
-      : undefined;
-  const parsed = attribute === undefined ? Number.NaN : Number(attribute);
-
-  if (Number.isFinite(parsed)) {
-    return parsed;
-  }
-
-  const days = Date.now() / 86_400_000 + 2_440_587.5 - 2_451_545;
-  const greenwichSidereal = (280.460_618_37 + 360.985_647_366_29 * days) % 360;
-
-  return (
-    (((greenwichSidereal + DEFAULT_OBSERVER.longitudeDegrees) % 360) + 360) %
-    360
-  );
 }
 
 /** Rounds an angle to one decimal place for compact URL parameters. */

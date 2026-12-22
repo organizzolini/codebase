@@ -5,9 +5,10 @@ import {
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
-} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { publishSkyfieldAlmanac } from "../use-skyfield-overrides/skyfield-store.utilities";
-import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
+} from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { publishSkyfieldAlmanac } from "../../../use-skyfield-overrides/skyfield-store.utilities";
+import { EMPTY_SKYFIELD_ALMANAC } from "../../../use-skyfield/skyfield.constants";
+import { PLEIADES_HIGHLIGHT_ATTRIBUTES } from "../../use-skyfield-camera.constants";
 
 import {
   computeUprightSuffix,
@@ -21,9 +22,8 @@ import {
   updateAspectElements,
   updateUprightMarkers,
 } from "./skyfield-camera.utilities";
-import { PLEIADES_HIGHLIGHT_ATTRIBUTES } from "./use-skyfield-camera.constants";
 
-import type { SkyfieldMotionState } from "./use-skyfield-camera.types";
+import type { SkyfieldMotionState } from "../../use-skyfield-camera.types";
 
 function createMotionState(): SkyfieldMotionState {
   return {
@@ -36,9 +36,13 @@ function createMotionState(): SkyfieldMotionState {
     },
     currentBodies: new Map(),
     currentSidereal: 120,
+    focus: undefined,
+    focusZoom: undefined,
+    followPose: undefined,
     frameId: 0,
     initialized: true,
     lockedRangeStartMs: 1000,
+    released: false,
     targetBodies: new Map(),
     targetCamera: {
       active: true,

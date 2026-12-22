@@ -22,6 +22,8 @@ import {
   subscribeSkyfieldEvents,
 } from "../use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
+import { listTargetBodySlugs } from "../use-skyfield-target/skyfield-framing.utilities";
+import { parseSkyfieldTarget } from "../use-skyfield-target/skyfield-target.utilities";
 
 import { useWindowSize } from "./hooks/use-window-size/use-window-size";
 import {
@@ -108,7 +110,10 @@ export function useSkyfield(): UseSkyfieldResult {
       ? scanSkyfieldCalendarEvents(
           calendarEvents,
           resolveSkyfieldTimeMs(overrides.skyDate, playback.currentTimeMs),
-          overrides.filter,
+          {
+            filter: overrides.filter,
+            focusBodySlugs: overrides.focusBodySlugs,
+          },
         )
       : undefined;
 
@@ -365,6 +370,9 @@ function toSkyfieldDrawing(
       ...drawing,
       bottomAltitudeDegrees: DEFAULT_OPTIONS.bottomAltitudeDegrees,
       filter,
+      focusBodySlugs: listTargetBodySlugs(
+        parseSkyfieldTarget(search["skyfield.focus"]),
+      ),
       latitudeDegrees: DEFAULT_OBSERVER.latitudeDegrees,
       longitudeDegrees: DEFAULT_OBSERVER.longitudeDegrees,
       off: false,

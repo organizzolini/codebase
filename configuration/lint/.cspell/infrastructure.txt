@@ -8,6 +8,7 @@ attisdropped
 attnotnull
 bitnami
 borchero
+buildcache
 buildkit
 buildx
 bullmq
@@ -28,6 +29,8 @@ dbname
 distroless
 dockerfiles
 dshm
+duckdb
+ducklake
 einvalidghtoken
 endgroup
 enochange
@@ -59,6 +62,7 @@ indnkeyatts
 indnullsnotdistinct
 indpred
 isready
+jobid
 kubeconfig
 kubeconform
 kubectl
@@ -109,6 +113,7 @@ reltuples
 resolv
 retag
 rhysd
+runid
 ryuk
 schemaname
 SEARCHPATH

@@ -1,153 +1,111 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { parseSkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+import { EMPTY_SKYFIELD_ALMANAC } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+
 import { useSkyfieldFocus } from "./use-skyfield-focus";
+
+import type { UseSkyfieldFocusParameters } from "./use-skyfield-focus.types";
+
+/** The hook's inputs, with something focused when named. */
+function toParameters(
+  focused?: string,
+  overrides: Partial<UseSkyfieldFocusParameters> = {},
+): UseSkyfieldFocusParameters {
+  return {
+    almanac: EMPTY_SKYFIELD_ALMANAC,
+    clear: vi.fn<() => void>(),
+    focus: vi.fn<UseSkyfieldFocusParameters["focus"]>(),
+    items: [],
+    namedStars: [],
+    target: parseSkyfieldTarget(focused),
+    ...overrides,
+  };
+}
 
 describe(useSkyfieldFocus, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() =>
-      useSkyfieldFocus({
-        change: vi.fn(),
-        details: { bodies: [], constellations: [] },
-      }),
-    );
+    const { result } = renderHook(() => useSkyfieldFocus(toParameters()));
 
     expect(result.current).toStrictEqual({
       focus: expect.objectContaining({
-        facets: [],
-        names: [],
+        names: ["Skyfield"],
         title: "Focus",
       }) as unknown,
     });
   });
 
-  it("focuses bodies, signs, constellations, and notable stars using action buttons", () => {
-    const change = vi.fn<(next: Record<string, unknown>) => void>();
+  it("shows a focused star by the name the API gave it", () => {
     const { result } = renderHook(() =>
-      useSkyfieldFocus({
-        change,
-        details: {
-          bodies: [
+      useSkyfieldFocus(
+        toParameters("star:32349", {
+          namedStars: [
             {
-              color: "#ffd166",
-              declinationDegrees: 15,
-              eclipticLongitudeDegrees: 45,
-              glyph: "☉\uFE0E",
-              name: "Sun",
-              radius: 7,
-              rightAscensionHours: 3,
-              signDegrees: 15,
-              signName: "Taurus",
-              slug: "sun",
+              declinationDegrees: -16.72,
+              hipparcosNumber: 32_349,
+              name: "Sirius",
+              rightAscensionHours: 6.752,
             },
           ],
-          constellations: [
-            {
-              designation: "Peg",
-              edgeCount: 2,
-              isZodiac: false,
-              name: "Pegasus",
-              starCount: 2,
-              stars: [
-                {
-                  colorIndex: 0.1,
-                  declinationDegrees: 28,
-                  hipparcosNumber: 677,
-                  magnitude: 2.1,
-                  rightAscensionHours: 0.1,
-                },
-                {
-                  colorIndex: 0.1,
-                  declinationDegrees: 24,
-                  hipparcosNumber: 113_881,
-                  magnitude: 2.4,
-                  rightAscensionHours: 23.5,
-                },
-              ],
-            },
-            {
-              designation: "Cru",
-              edgeCount: 1,
-              isZodiac: false,
-              name: "Crux",
-              starCount: 1,
-              stars: [
-                {
-                  colorIndex: -0.2,
-                  declinationDegrees: -63,
-                  hipparcosNumber: 60_718,
-                  magnitude: 0.8,
-                  rightAscensionHours: 12.4,
-                },
-              ],
-            },
-            {
-              designation: "Oct",
-              edgeCount: 0,
-              isZodiac: false,
-              name: "Octans",
-              starCount: 0,
-              stars: [],
-            },
-          ],
-        },
-      }),
+        }),
+      ),
     );
-    const { menu } = result.current.focus;
 
-    expect(menu.items.map((item) => item.label)).toStrictEqual([
-      "Bodies",
-      "Signs",
-      "Constellations",
-      "Stars",
+    expect(result.current.focus.names).toStrictEqual(["Sirius"]);
+  });
+
+  it("offers Skyfield, with no way to clear, when nothing is focused", () => {
+    const { result } = renderHook(() => useSkyfieldFocus(toParameters()));
+    const [facet] = result.current.focus.facets;
+
+    expect(facet).toMatchObject({ label: "Skyfield", title: "Skyfield" });
+    expect(facet?.segments).toStrictEqual([]);
+    expect(result.current.focus.menu.value).toStrictEqual([]);
+  });
+
+  it("names the focused target alone, picked in the menu, with a way to clear it", () => {
+    const { result } = renderHook(() =>
+      useSkyfieldFocus(toParameters("body:mars")),
+    );
+    const [facet] = result.current.focus.facets;
+
+    expect(facet).toMatchObject({ label: "Mars", title: "Mars" });
+    expect(facet?.segments?.map((segment) => segment.label)).toStrictEqual([
+      "Clear focus",
     ]);
+    expect(result.current.focus.menu.value).toStrictEqual(["body:mars"]);
+  });
 
-    // South-polar constellations (e.g. Crux) appear under Constellations → Other
-    const southPolarGroup = menu.items
-      .find((item) => item.label === "Constellations")
-      ?.children?.[1]?.children?.find(
-        (group) => group.value === "branch:focus-constellations-south-polar",
-      );
-
-    expect(
-      southPolarGroup?.children?.some((item) => item.label === "Crux"),
-    ).toBe(true);
-
-    menu.onValueChange(["focus-body:sun"]);
-
-    expect(change).toHaveBeenLastCalledWith(
-      expect.objectContaining({ "skyfield.vFov": 50 }),
+  it.each([
+    [[], "Mars"],
+    [["mars"], "Mars"],
+    [["sun"], "Mars, hidden by the filter"],
+  ])("titles Mars against a loaded almanac of %j as %s", (bodies, title) => {
+    const almanac =
+      bodies.length === 0
+        ? EMPTY_SKYFIELD_ALMANAC
+        : { ...EMPTY_SKYFIELD_ALMANAC, bodies };
+    const { result } = renderHook(() =>
+      useSkyfieldFocus(toParameters("body:mars", { almanac })),
     );
 
-    menu.onValueChange(["focus-sign:aries"]);
+    expect(result.current.focus.facets[0]).toMatchObject({
+      label: "Mars",
+      title,
+    });
+  });
 
-    expect(change).toHaveBeenLastCalledWith(
-      expect.objectContaining({ "skyfield.vFov": 65 }),
-    );
+  it("focuses the picked row, and ignores a row that names nothing", () => {
+    const parameters = toParameters();
+    const { result } = renderHook(() => useSkyfieldFocus(parameters));
 
-    menu.onValueChange(["focus-constellation:Pegasus"]);
+    result.current.focus.menu.onValueChange(["branch:focus-signs"]);
+    result.current.focus.menu.onValueChange(["sign:leo"]);
 
-    expect(change).toHaveBeenLastCalledWith(
-      expect.objectContaining({ "skyfield.vFov": 55 }),
-    );
-
-    menu.onValueChange(["focus-star:sirius"]);
-
-    expect(change).toHaveBeenLastCalledWith(
-      expect.objectContaining({ "skyfield.vFov": 35 }),
-    );
-
-    // Unknown/empty targets do nothing
-    const beforeCalls = change.mock.calls.length;
-
-    menu.onValueChange([]);
-    menu.onValueChange(["focus-body:unknown"]);
-    menu.onValueChange(["focus-sign:unknown"]);
-    menu.onValueChange(["focus-constellation:Octans"]);
-    menu.onValueChange(["focus-constellation:Missing"]);
-    menu.onValueChange(["focus-star:unknown"]);
-    menu.onValueChange(["other"]);
-
-    expect(change).toHaveBeenCalledTimes(beforeCalls);
+    expect(parameters.focus).toHaveBeenCalledExactlyOnceWith({
+      kind: "sign",
+      slug: "leo",
+    });
   });
 });

@@ -206,6 +206,8 @@ module "kubernetes" {
 
   postgres_backups_access_key = module.linode.postgres_backups_access_key
   postgres_backups_secret_key = module.linode.postgres_backups_secret_key
+  registry_username           = var.ghcr_pull_username
+  registry_token              = var.ghcr_pull_token
   tunnel_token                = module.cloudflare.tunnel_token
 
   depends_on = [module.linode.cluster_ready_id]

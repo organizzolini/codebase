@@ -18,6 +18,7 @@ export interface SkyfieldParameters {
   "skyfield.eclipticColor"?: SkySearchValue | undefined;
   "skyfield.eclipticOpacity"?: SkySearchValue | undefined;
   "skyfield.eclipticWidth"?: SkySearchValue | undefined;
+  "skyfield.focus"?: SkySearchValue | undefined;
   "skyfield.lat"?: SkySearchValue | undefined;
   "skyfield.lineColor"?: SkySearchValue | undefined;
   "skyfield.lineOpacity"?: SkySearchValue | undefined;
