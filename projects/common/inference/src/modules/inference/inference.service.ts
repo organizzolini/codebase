@@ -28,6 +28,7 @@ import {
   isServerFailure,
   isTransientFailure,
   pause,
+  reasoningSetting,
 } from "./inference.utilities";
 
 import type {
@@ -80,7 +81,7 @@ export class InferenceService {
     shouldRetry: isTransientFailure,
   };
 
-  private readonly models = new Map<InferenceTier, ChatOpenRouter>();
+  private readonly models = new Map<string, ChatOpenRouter>();
 
   // 🔑 Public Fields
 
@@ -104,9 +105,12 @@ export class InferenceService {
     );
   }
 
-  /** Builds each tier's model once, on first use. */
-  private model(tier: InferenceTier): ChatOpenRouter {
-    const existing = this.models.get(tier);
+  /** Builds the model for each tier and reasoning limit once, on first use. */
+  private model(tier: InferenceTier, requestTokens?: number): ChatOpenRouter {
+    const reasoningTokens =
+      requestTokens ?? this.configuration.get("OPENROUTER_REASONING_TOKENS");
+    const key = `${tier}/${reasoningTokens ?? "default"}`;
+    const existing = this.models.get(key);
 
     if (existing) {
       return existing;
@@ -119,8 +123,11 @@ export class InferenceService {
       maxRetries: 0,
       model: this.configuration.getOrThrow("OPENROUTER_MODEL"),
       temperature: INFERENCE_TIER_TEMPERATURES[tier],
+      ...(reasoningTokens === undefined
+        ? {}
+        : { modelKwargs: { reasoning: reasoningSetting(reasoningTokens) } }),
     });
-    this.models.set(tier, created);
+    this.models.set(key, created);
 
     return created;
   }
@@ -254,14 +261,14 @@ export class InferenceService {
   async generateStructured<Output extends Record<string, unknown>>(
     tier: InferenceTier,
     schema: z.ZodType<Output>,
-    { input, signal }: StructuredRequest,
+    { input, reasoningTokens, signal }: StructuredRequest,
   ): Promise<InferenceResult<Output>> {
     // LangChain types `parsed` as always present, but its parser reports a
     // miss as `null` or `undefined`, so the runnable is typed for what it really returns.
     const runnable: Runnable<
       BaseLanguageModelInput,
       { parsed: null | Output | undefined; raw: BaseMessage }
-    > = this.model(tier).withStructuredOutput<Output>(schema, {
+    > = this.model(tier, reasoningTokens).withStructuredOutput<Output>(schema, {
       includeRaw: true,
     });
 

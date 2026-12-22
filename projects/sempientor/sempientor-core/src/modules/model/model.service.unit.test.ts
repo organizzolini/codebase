@@ -9,6 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   OPENROUTER_EMBEDDING_VERSION,
   OPENROUTER_GENERATION_VERSION,
+  STRUCTURED_REASONING_TOKENS,
 } from "./model.constants";
 import { ModelService } from "./model.service";
 
@@ -125,7 +126,7 @@ describe(ModelService, () => {
     expect(inference.generateStructured).toHaveBeenCalledWith(
       "analytical",
       schema,
-      { input: "hi" },
+      { input: "hi", reasoningTokens: STRUCTURED_REASONING_TOKENS },
     );
   });
 });

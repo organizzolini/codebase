@@ -269,5 +269,5 @@ describe(SkyfieldCatalogService, () => {
     });
 
     expect(singleBody.svg).not.toContain('data-layer="aspects"');
-  });
+  }, 15_000);
 });

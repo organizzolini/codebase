@@ -30,4 +30,12 @@ describe("skyfield-body-shapes.utilities", () => {
       'data-synodic="brightest"',
     );
   });
+
+  it.each([
+    "conjunction_inferior-conjunction",
+    "conjunction_superior-conjunction",
+    "conjunction_solar-conjunction",
+  ])("draws the %s as a peak diamond, not a morning or evening arc", (slug) => {
+    expect(formatSynodicShape(4, slug)).toMatch(/^<polygon data-synodic=/u);
+  });
 });
