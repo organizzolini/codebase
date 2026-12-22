@@ -13,6 +13,7 @@ import {
 import { useSkyfieldOverrides } from "../../../../hooks/use-skyfield-overrides/use-skyfield-overrides";
 import { formatSkyfieldTarget } from "../../../../hooks/use-skyfield-target/skyfield-target.utilities";
 import { useSkyfieldTarget } from "../../../../hooks/use-skyfield-target/use-skyfield-target";
+import { OPEN_OVERLAY_SELECTOR } from "../../../../hooks/use-skyfield-target/use-skyfield-target.constants";
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OPTIONS,
@@ -86,6 +87,20 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   // 💪 Handlers
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    // Noted on the way down: the press itself closes the menu.
+    const noteOverlay = (): void => {
+      stateReference.current.dismissing =
+        document.querySelector(OPEN_OVERLAY_SELECTOR) !== null;
+    };
+
+    globalThis.addEventListener("pointerdown", noteOverlay, true);
+
+    return () => {
+      globalThis.removeEventListener("pointerdown", noteOverlay, true);
+    };
+  }, [stateReference]);
+
   useEffect(() => {
     if (
       stateReference.current.dragOrigin === null &&
@@ -234,10 +249,12 @@ function createPointerHandlers(
       finishPointerDrag(event, context);
     },
     endDrag: (event) => {
-      // A press that never moved is a click, unless a second finger made it.
+      // A still press is a click, unless a second finger or a dismissal made it.
       const secondFinger = event.pointerType === "touch" && !event.isPrimary;
 
-      if (finishPointerDrag(event, context)?.moved === false && !secondFinger) {
+      const still = finishPointerDrag(event, context)?.moved === false;
+
+      if (still && !secondFinger && !state.dismissing) {
         clickTarget(event, { state, targeting });
       }
     },

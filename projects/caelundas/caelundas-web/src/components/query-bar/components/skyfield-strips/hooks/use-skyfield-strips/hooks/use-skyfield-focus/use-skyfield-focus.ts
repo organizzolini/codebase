@@ -7,13 +7,13 @@ import {
   nameSkyfieldTarget,
   parseSkyfieldTarget,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.constants";
 import { EMPTY_SKYFIELD_ALMANAC } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
 
 import {
   CLEAR_LABEL,
-  OPEN_OVERLAY_SELECTOR,
   SKYFIELD_TARGET_ICONS,
   TEXT_FIELD_SELECTOR,
 } from "./use-skyfield-focus.constants";

@@ -30,10 +30,6 @@ export const SKYFIELD_TARGET_ICONS: Readonly<
   star: Sparkles,
 };
 
-/** Menus and dialogs that are open, which take Escape first. */
-export const OPEN_OVERLAY_SELECTOR =
-  ':is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]):not([data-closed])';
-
 /** Elements that take Escape for their own text. */
 export const TEXT_FIELD_SELECTOR =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"])';

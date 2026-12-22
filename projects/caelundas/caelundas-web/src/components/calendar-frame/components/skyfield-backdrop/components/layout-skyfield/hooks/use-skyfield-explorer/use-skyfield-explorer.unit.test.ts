@@ -610,6 +610,85 @@ describe(useSkyfieldExplorer, () => {
     unsubscribe();
   });
 
+  it.each(["mouse", "touch"])(
+    "ignores the %s click that closes an open menu, and takes the next",
+    async (pointerType) => {
+      const { getSearch, surface, unsubscribe } = await renderExplorer({
+        layout: "skyfield",
+      });
+      const point = {
+        button: 0,
+        clientX: 50,
+        clientY: 50,
+        isPrimary: true,
+        pointerId: 1,
+        pointerType,
+      };
+      const overlay = document.createElement("div");
+      const press = async (): Promise<void> => {
+        fireEvent.pointerDown(surface, point);
+        // Closed by its own listener while the press is still down
+        overlay.remove();
+        fireEvent.pointerUp(surface, point);
+        await settle();
+      };
+
+      overlay.setAttribute("role", "dialog");
+      document.body.append(overlay);
+      await press();
+
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+
+      await press();
+
+      expect(getSearch()).toStrictEqual(FOCUSED);
+
+      // The same on the focused target, which a click would clear
+      document.body.append(overlay);
+      await press();
+
+      expect(getSearch()).toStrictEqual(FOCUSED);
+
+      // Still animating out, it is no longer open
+      overlay.toggleAttribute("data-closed", true);
+      document.body.append(overlay);
+      await press();
+
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+
+      unsubscribe();
+    },
+  );
+
+  it.each(["mouse", "touch"])(
+    "pans on a %s drag begun while a menu is open",
+    async (pointerType) => {
+      const { getSearch, surface, unsubscribe } = await renderExplorer(FOCUSED);
+      const point = {
+        button: 0,
+        clientX: 400,
+        clientY: 400,
+        isPrimary: true,
+        pointerId: 1,
+        pointerType,
+      };
+      const overlay = document.createElement("div");
+
+      overlay.setAttribute("role", "menu");
+      document.body.append(overlay);
+      fireEvent.pointerDown(surface, point);
+      overlay.remove();
+      fireEvent.pointerMove(surface, { ...point, clientX: 460 });
+      fireEvent.pointerUp(surface, { ...point, clientX: 460 });
+      await settle();
+
+      expect(getSearch()["skyfield.lon"]).toBeDefined();
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+
+      unsubscribe();
+    },
+  );
+
   it("ends on the target clicked while a scroll waits to be written", async () => {
     const { getSearch, surface, unsubscribe } = await renderExplorer({
       layout: "skyfield",
