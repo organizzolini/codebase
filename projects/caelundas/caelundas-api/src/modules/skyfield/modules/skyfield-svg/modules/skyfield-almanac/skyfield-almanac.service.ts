@@ -72,11 +72,13 @@ export class SkyfieldAlmanacService {
   private formatHeliosPoints(geometry: SkyGeometry): string {
     const entries = [
       {
+        apsis: "perihelion",
         color: "#f59e0b",
         label: "Perihelion",
         longitude: SOLAR_PERIHELION_LONGITUDE_DEGREES,
       },
       {
+        apsis: "aphelion",
         color: "#93c5fd",
         label: "Aphelion",
         longitude: SOLAR_APHELION_LONGITUDE_DEGREES,
@@ -103,7 +105,7 @@ export class SkyfieldAlmanacService {
         const y = point.y.toFixed(1);
 
         return [
-          `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">` +
+          `<g data-skyfield-upright="" data-solar-apsis="${entry.apsis}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">` +
             `<polygon points="0,-4 4,0 0,4 -4,0" fill="${entry.color}" fill-opacity="0.85"/>` +
             `<text x="7" y="3" fill="${entry.color}" fill-opacity="0.85" font-size="9.5" ` +
             `font-family="${SKYFIELD_SYMBOL_FONT}">${entry.label}</text></g>`,
