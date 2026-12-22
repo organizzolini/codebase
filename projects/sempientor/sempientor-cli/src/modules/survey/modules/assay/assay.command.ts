@@ -9,7 +9,7 @@ import { positiveNumberSchema } from "../../../../sempientor-cli.constants";
 import type { AssayCommandOptions } from "./assay.types";
 
 /**
- * Fills a survey's meaning columns in three resumable phases and logs what each
+ * Fills a survey's meaning columns a wave at a time and logs what each
  * did. A spent daily quota or budget ends the run with exit code zero; a rerun
  * resumes in the phase and at the reading where it stopped, and any other
  * error exits non-zero.
@@ -17,7 +17,7 @@ import type { AssayCommandOptions } from "./assay.types";
 @Command({
   arguments: "<surveyId>",
   description:
-    "Assay a survey's readings in three phases of one resumable run: embed each reading's composed gloss, 500 to a request; place it against the nearest existing word, from the database alone, marking a reading spelled as a word whose meaning is far from every sense of that word; then have the configured model judge it, rating how clearly it reads as its meaning, and rescore it. Readings are taken from the top of each affix sense's list down. --limit is one budget of readings spent across the phases, and a stop on the budget or on the daily quota leaves the run to resume on the next invocation",
+    "Assay a survey's coinages a wave at a time in one resumable run. A wave is the next unjudged coinages, every affix sense's best first, and goes through three phases before the next: embed each coinage's composed gloss, 500 to a request; place it against the nearest existing word, from the database alone, marking a reading spelled as a word whose meaning is far from every sense of that word; then have the configured model judge it, rating how clearly it reads as its meaning, and rescore it. A wave holds 500 coinages, or a third of what is left of --limit. --limit is one budget spent across the phases, and a stop on the budget or on the daily quota leaves the run to resume on the next invocation",
   name: "assay",
 })
 @Injectable()
@@ -53,7 +53,7 @@ export class AssayCommand extends CommandRunner {
   /** Parses `--limit`, the readings this invocation may process across the phases. */
   @Option({
     description:
-      "Readings this invocation may process, one budget shared by every phase; each reading counts once per phase",
+      "Coinages this invocation may process, one budget shared by every phase; each coinage counts once per phase",
     flags: "-n, --limit <count>",
   })
   parseLimit(value: string): number {

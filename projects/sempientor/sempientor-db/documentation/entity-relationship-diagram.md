@@ -9,6 +9,7 @@
 ```mermaid
 erDiagram
   direction LR
+  coinages }o--|| morpheme_senses : lastSense
   coinages }o--|| words : nearestWord
   coinages }o--|| surveys : survey
   coinages }o--|| words : word
@@ -41,6 +42,7 @@ erDiagram
     halfvec glossEmbedding "nullable"
     string glossEmbeddingModel "nullable"
     float judgeRating "not nullable"
+    string lastSenseId "nullable"
     enum meaningVerdict "nullable"
     string nearestWordId "nullable"
     float nearestWordSimilarity "nullable"

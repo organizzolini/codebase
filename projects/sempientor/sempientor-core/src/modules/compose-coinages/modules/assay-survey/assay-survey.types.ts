@@ -24,6 +24,9 @@ export interface AssayState extends BatchState {
 
   /** Readings a judge reply left unrated, which the run does not offer again. */
   unrated: string[];
+
+  /** The coinages of the wave in hand, in judging order; empty before the first. */
+  wave: string[];
 }
 
 /** What a survey assay is asked. */

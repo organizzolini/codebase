@@ -276,6 +276,28 @@ describe(ComposeCoinagesService, () => {
     }
   });
 
+  it("stores each coinage's affix sense as the sense it ranks under", async () => {
+    expect.hasAssertions();
+
+    const { surveyId } = await service.composeCoinages();
+    const rows = await database.dataSource.query<
+      { lastSenseId: null | string; partSenseId: null | string }[]
+    >(
+      `select c.last_sense_id as "lastSenseId", p.sense_id as "partSenseId"
+         from coinages c
+         join coinage_parts p on p.coinage_id = c.id and p.sense_id is not null
+        where c.survey_id = $1`,
+      [surveyId],
+    );
+
+    expect(rows.length).toBeGreaterThan(0);
+    expect(
+      rows.filter(
+        ({ lastSenseId, partSenseId }) => lastSenseId !== partSenseId,
+      ),
+    ).toStrictEqual([]);
+  });
+
   it("flags a reading whose base part of speech the sense does not select, and drops none", async () => {
     expect.hasAssertions();
 
