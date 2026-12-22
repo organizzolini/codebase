@@ -294,7 +294,7 @@ export class IssueHierarchyService {
 
   // 🌎 Public Methods
 
-  /** Gives one open issue a status, and starts its waiting ancestors. */
+  /** Gives one open issue a status, and starts its ancestors unless it waits. */
   public move(issueNumber: string, status: string): IssueOutcome {
     const issue = this.readOne(issueNumber);
 
@@ -319,7 +319,9 @@ export class IssueHierarchyService {
               method: "PATCH",
             }),
           ]),
-      this.startAncestors(issue.node),
+      ...(WAITING_STATUSES.has(status)
+        ? []
+        : [this.startAncestors(issue.node)]),
     ]);
   }
 

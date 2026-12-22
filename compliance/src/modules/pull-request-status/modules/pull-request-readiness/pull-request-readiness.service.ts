@@ -8,6 +8,7 @@ import { PullRequestGithubService } from "../../../pull-request/modules/pull-req
 import {
   IN_PROGRESS_STATUS,
   IN_REVIEW_STATUS,
+  TODO_STATUS,
 } from "../../pull-request-status.constants";
 
 import {
@@ -54,7 +55,13 @@ export class PullRequestReadinessService {
   /** Judges one snapshot, reading the checks only when they decide it. */
   private judge(snapshot: PullRequestSnapshot): ReadinessVerdict {
     if (snapshot.state !== "open") {
-      return { reason: "it is closed", settled: true, status: undefined };
+      return snapshot.merged
+        ? { reason: "it is merged", settled: true, status: undefined }
+        : {
+            reason: "it closed without merging",
+            settled: true,
+            status: TODO_STATUS,
+          };
     }
 
     const waiting = { settled: true, status: IN_PROGRESS_STATUS } as const;

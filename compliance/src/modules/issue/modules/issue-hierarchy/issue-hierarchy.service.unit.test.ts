@@ -158,6 +158,14 @@ describe(IssueHierarchyService, () => {
       ]);
     });
 
+    it("starts no ancestor when it goes back to waiting", () => {
+      storeTree(issue(1), issue(2, 1, { status: "In review" }));
+
+      service.move("2", "Todo");
+
+      expect(writes).toStrictEqual(["status=Todo 2"]);
+    });
+
     it("does not repeat a status the issue has", () => {
       storeTree(issue(1, undefined, { status: "In review" }));
 

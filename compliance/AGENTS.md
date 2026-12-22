@@ -24,7 +24,8 @@ This project owns six commands, each backed by one service per concern:
   no other run. A `closed` or `status_changed` event repairs without auditing.
 - `pull-request-status` (`src/modules/pull-request-status/`): moves the issues a
   pull request closes to In progress, or to In review once GitHub would merge it
-  and every check passed, through `issue-hierarchy`. Continuous Compliance and
+  and every check passed, or back to Todo if it closed unmerged, through
+  `issue-hierarchy`. Continuous Compliance and
   Continuous Integration both end with it, because `workflow_run` fails zizmor.
   It leaves the status alone while mergeability is unknown, as it is in the
   merge queue.

@@ -39,6 +39,7 @@ describe(PullRequestReadinessService, () => {
       body: "body",
       draft: false,
       mergeableState: "unstable",
+      merged: false,
       sha: "abc",
       state: "open",
       ...fields,
@@ -182,10 +183,15 @@ describe(PullRequestReadinessService, () => {
     expect(github.run).toHaveBeenCalledTimes(READINESS_ATTEMPTS);
   });
 
-  it("earns no status once closed", async () => {
-    vi.mocked(github.run).mockReturnValue(pullRequest({ state: "closed" }));
+  it.each([
+    ["no status once merged", true, undefined],
+    ["Todo once closed without merging", false, "Todo"],
+  ])("earns %s", async (_, merged, status) => {
+    vi.mocked(github.run).mockReturnValue(
+      pullRequest({ merged, state: "closed" }),
+    );
 
-    await expect(evaluate()).resolves.toBeUndefined();
+    await expect(evaluate()).resolves.toBe(status);
     expect(setTimeout).not.toHaveBeenCalled();
   });
 
