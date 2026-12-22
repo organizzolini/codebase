@@ -44,19 +44,22 @@ describe(SkyfieldCommand, () => {
   });
 
   it("passes each option through as it was given", () => {
+    expect(command.parseBorders("b.json")).toBe("b.json");
     expect(command.parseConstellations("c.json")).toBe("c.json");
     expect(command.parseLines("l.json")).toBe("l.json");
     expect(command.parseStars("hyg.csv")).toBe("hyg.csv");
   });
 
-  it("ingests the three files", async () => {
+  it("ingests the four files", async () => {
     await command.run([], {
+      borders: "b.json",
       constellations: "c.json",
       lines: "l.json",
       stars: "hyg.csv",
     });
 
     expect(skyfieldService.ingest).toHaveBeenCalledWith({
+      borders: "b.json",
       constellations: "c.json",
       lines: "l.json",
       stars: "hyg.csv",
@@ -67,5 +70,15 @@ describe(SkyfieldCommand, () => {
     await expect(command.run([], { stars: "hyg.csv" })).rejects.toThrow(
       SkyfieldSourceError,
     );
+  });
+
+  it("refuses to run without --borders", async () => {
+    await expect(
+      command.run([], {
+        constellations: "c.json",
+        lines: "l.json",
+        stars: "hyg.csv",
+      }),
+    ).rejects.toThrow(SkyfieldSourceError);
   });
 });

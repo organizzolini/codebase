@@ -143,7 +143,7 @@ backdrop. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
 to magnitude 6.5 and declination -45 degrees or north; the stored catalog is a
 derived work under the same license, so keep this credit wherever it is
-documented. The figures are d3-celestial's (BSD-3-Clause, Olaf Frohn,
+documented. The figures and borders are d3-celestial's (BSD-3-Clause, Olaf Frohn,
 <https://github.com/ofrohn/d3-celestial>). The 88 constellations the menu
 lists are a constant in `skyfield.constants.ts`. This app owns the link:
 `readSkyfieldOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
@@ -151,8 +151,11 @@ clamping the opacity to 0-1 and the width to 0-10 pixels, and falling back to
 the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
-or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
+writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
+with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
+(`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
+the ecliptic, all drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit

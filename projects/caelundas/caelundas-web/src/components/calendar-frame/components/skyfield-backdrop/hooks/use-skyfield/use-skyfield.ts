@@ -407,6 +407,10 @@ function toSkyfieldInput(
     backgroundBottomColor: overrides.backgroundBottomColor,
     backgroundTopColor: overrides.backgroundTopColor,
     bottomAltitudeDegrees,
+    boundaries: overrides.boundaries,
+    boundaryColor: overrides.boundaryColor,
+    boundaryOpacity: overrides.boundaryOpacity,
+    boundaryWidth: overrides.boundaryWidth,
     constellations:
       overrides.constellations.length === 0
         ? ["none"]
@@ -421,6 +425,7 @@ function toSkyfieldInput(
     latitudeDegrees: overrides.latitudeDegrees,
     lineColor: overrides.lineColor,
     lineOpacity: overrides.lineOpacity,
+    lines: overrides.lines,
     lineWidth: overrides.lineWidth,
     longitudeDegrees: overrides.longitudeDegrees,
     pixelsPerSecond: overrides.pixelsPerSecond,

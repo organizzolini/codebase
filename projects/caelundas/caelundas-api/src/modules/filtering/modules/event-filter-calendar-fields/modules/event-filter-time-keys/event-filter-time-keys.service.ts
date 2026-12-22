@@ -30,7 +30,9 @@ import type {
 export class EventFilterTimeKeysService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly valuesService: EventFilterValuesService) {}
+  constructor(
+    private readonly eventFilterValuesService: EventFilterValuesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -271,7 +273,7 @@ export class EventFilterTimeKeysService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const texts = this.valuesService.readTexts(values);
+    const texts = this.eventFilterValuesService.readTexts(values);
 
     if (texts.length === 0 || !this.discreteOperators.has(operator)) {
       return null;
@@ -338,7 +340,7 @@ export class EventFilterTimeKeysService {
     const texts =
       rule.negated || !isTimePath
         ? []
-        : this.valuesService.readTexts(rule.values);
+        : this.eventFilterValuesService.readTexts(rule.values);
 
     if (texts.length === 0) {
       return null;

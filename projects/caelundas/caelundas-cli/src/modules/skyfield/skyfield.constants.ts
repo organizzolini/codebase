@@ -58,6 +58,18 @@ export const constellationsFileSchema = z.object({
   ),
 });
 
+/** d3-celestial's `constellations.borders.json`: the borders of a pair of constellations, RA in degrees. */
+export const bordersFileSchema = z.object({
+  features: z.array(
+    z.object({
+      geometry: z.object({
+        coordinates: z.array(z.array(z.tuple([z.number(), z.number()]))),
+      }),
+      ids: z.string().min(1),
+    }),
+  ),
+});
+
 /** d3-celestial's `constellations.lines.json`: figures as polylines, RA in degrees. */
 export const linesFileSchema = z.object({
   features: z.array(

@@ -1,3 +1,13 @@
+## 0.0.64 (2026-12-22)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.63 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add IAU constellation region boundaries to the skyfield ([#3425](https://github.com/organizzolini/codebase/pull/3425), [#3386](https://github.com/organizzolini/codebase/issues/3386))
+
 ## 0.0.62 (2026-12-22)
 
 ### 🚀 Features

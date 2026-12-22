@@ -36,7 +36,7 @@ export class EphemerisCoordinateService {
 
   constructor(
     private readonly ephemerisConstantsService: EphemerisConstantsService,
-    private readonly time: EphemerisTimeService,
+    private readonly ephemerisTimeService: EphemerisTimeService,
     private readonly mathService: MathService,
   ) {}
 
@@ -253,9 +253,9 @@ export class EphemerisCoordinateService {
   }): CoordinateEphemeris {
     const { body, end, start } = args;
     const coordinateEphemeris: CoordinateEphemeris = {};
-    for (const date of this.time.generateMinutes(start, end)) {
+    for (const date of this.ephemerisTimeService.generateMinutes(start, end)) {
       const { julianDayEphemerisTime, julianDayUniversalTime } =
-        this.time.dateToJulianDays(date);
+        this.ephemerisTimeService.dateToJulianDays(date);
       const coord = this.computeCalculatedPointCoordinate(
         body,
         julianDayEphemerisTime,
@@ -278,8 +278,9 @@ export class EphemerisCoordinateService {
     const { body, end, start } = args;
     const ephemeris: DistanceEphemeris = {};
 
-    for (const date of this.time.generateMinutes(start, end)) {
-      const { julianDayEphemerisTime } = this.time.dateToJulianDays(date);
+    for (const date of this.ephemerisTimeService.generateMinutes(start, end)) {
+      const { julianDayEphemerisTime } =
+        this.ephemerisTimeService.dateToJulianDays(date);
       const timestamp = date.toISOString();
       const { distance, distanceSpeed } = this.computeBodyCoordinates(
         body,

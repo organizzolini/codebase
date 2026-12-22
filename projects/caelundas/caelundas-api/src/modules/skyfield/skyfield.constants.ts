@@ -49,6 +49,10 @@ export const DEFAULT_OPTIONS = {
   backgroundBottomColor: "#0d1533",
   backgroundTopColor: "#04060f",
   bottomAltitudeDegrees: 0,
+  boundaries: false,
+  boundaryColor: "#ffffff",
+  boundaryOpacity: 0.24,
+  boundaryWidth: 0.8,
   debug: false,
   ecliptic: true,
   eclipticColor: "#ffffff",
@@ -58,6 +62,7 @@ export const DEFAULT_OPTIONS = {
   fullDome: false,
   lineColor: "#ffffff",
   lineOpacity: 0.24,
+  lines: true,
   lineWidth: 0.8,
   pixelsPerSecond: 3,
   showStars: true,
@@ -427,6 +432,13 @@ export const CONSTELLATION_SEGMENT_STEPS = 8;
 /** Unfilled, round-ended figure lines, constant width when zoomed out. */
 export const CONSTELLATION_LINE_ATTRIBUTES =
   'fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
+
+/** Largest step in degrees between drawn points of a constellation border. */
+export const BOUNDARY_STEP_DEGREES = 2;
+
+/** Dotted, so the borders read as faint guides beneath the figures. */
+export const BOUNDARY_ATTRIBUTES =
+  'fill="none" stroke-dasharray="2 4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
 
 /** Earth's axial tilt at J2000: the ecliptic against the equator. */
 export const OBLIQUITY_DEGREES = 23.44;

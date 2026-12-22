@@ -19,7 +19,7 @@ export class CalendarTagsService {
 
   constructor(
     private readonly eventsService: EventsService,
-    private readonly inputService: CalendarEventsInputService,
+    private readonly calendarEventsInputService: CalendarEventsInputService,
     private readonly measuresService: MeasuresService,
     private readonly tagsService: TagsService,
   ) {}
@@ -42,7 +42,7 @@ export class CalendarTagsService {
       this.tagsService.index(),
       this.measuresService.getCatalog(),
     ]);
-    const parsed = this.inputService.parse(input, index, catalog);
+    const parsed = this.calendarEventsInputService.parse(input, index, catalog);
     const roots = await this.eventsService.findFacets(
       { dates: parsed.dates },
       parsed.filter,

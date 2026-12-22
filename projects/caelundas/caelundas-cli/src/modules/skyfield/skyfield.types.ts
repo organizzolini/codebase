@@ -9,6 +9,16 @@ export interface CatalogStar {
   rightAscensionHours: number;
 }
 
+/** One border between two constellations, as `constellation_boundaries` stores it. */
+export interface ConstellationBoundaryRow {
+  firstConstellationId: string;
+  /** The ordered `[rightAscensionHours, declinationDegrees]` vertices. */
+  points: [number, number][];
+  secondConstellationId: string;
+  /** The 0-based position of the border among the pair's borders. */
+  sequence: number;
+}
+
 /** Figure segment between two stars, saved with its constellation's `edges`. */
 export interface ConstellationEdgeRow {
   sourceNode: number;
@@ -36,6 +46,8 @@ export interface ConstellationRow {
  * The `skyfield` command's options, each the path of a downloaded file.
  */
 export interface SkyfieldCommandOptions {
+  /** d3-celestial's `constellations.borders.json`. */
+  borders?: string;
   /** d3-celestial's `constellations.json`. */
   constellations?: string;
   /** d3-celestial's `constellations.lines.json`. */
@@ -45,7 +57,7 @@ export interface SkyfieldCommandOptions {
 }
 
 /**
- * The paths of the three files the skyfield is ingested from.
+ * The paths of the four files the skyfield is ingested from.
  */
 export type SkyfieldFiles = Required<SkyfieldCommandOptions>;
 
@@ -53,14 +65,16 @@ export type SkyfieldFiles = Required<SkyfieldCommandOptions>;
  * The rows the skyfield's tables are rewritten with.
  */
 export interface SkyfieldRows {
+  boundaries: ConstellationBoundaryRow[];
   constellations: ConstellationFigureRow[];
   stars: CatalogStar[];
 }
 
 /**
- * The text of the three files the skyfield is ingested from.
+ * The text of the four files the skyfield is ingested from.
  */
 export interface SkyfieldSources {
+  borders: string;
   constellations: string;
   lines: string;
   stars: string;

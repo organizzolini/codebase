@@ -561,6 +561,20 @@ input SkyfieldInput {
   bottomAltitudeDegrees: Float
 
   """
+  Draws the IAU constellation borders of the figures chosen by constellations. Defaults to false.
+  """
+  boundaries: Boolean
+
+  """Hexadecimal color of the borders."""
+  boundaryColor: String
+
+  """Opacity of the borders, from 0 to 1. Defaults to 0.24."""
+  boundaryOpacity: Float
+
+  """Width of the borders in pixels, from 0 to 10. Defaults to 0.8."""
+  boundaryWidth: Float
+
+  """
   Figures to draw: constellation names such as ursa_major, or all, zodiac or none. Defaults to the zodiac.
   """
   constellations: [String!]
@@ -602,6 +616,9 @@ input SkyfieldInput {
 
   """Width of the figures in pixels, from 0 to 10. Defaults to 0.8."""
   lineWidth: Float
+
+  """Draws the constellation figures. Defaults to true."""
+  lines: Boolean
 
   """Observer longitude, east positive, from -360 to 360. Defaults to -74."""
   longitudeDegrees: Float

@@ -19,6 +19,7 @@ export interface SkyColorControl {
   field:
     | "backgroundBottomColor"
     | "backgroundTopColor"
+    | "boundaryColor"
     | "eclipticColor"
     | "lineColor";
   key: SkyParameterKey;
