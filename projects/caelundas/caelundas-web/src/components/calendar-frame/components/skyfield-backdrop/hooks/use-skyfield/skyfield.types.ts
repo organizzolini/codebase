@@ -144,6 +144,7 @@ export interface SkyfieldConstellationStarDetail {
   declinationDegrees: number;
   hipparcosNumber: number;
   magnitude: number;
+  name?: null | string | undefined;
   rightAscensionHours: number;
 }
 
@@ -151,6 +152,7 @@ export interface SkyfieldConstellationStarDetail {
 export interface SkyfieldDetailsSnapshot {
   bodies: readonly SkyfieldBodyDetail[];
   constellations: readonly SkyfieldConstellationDetail[];
+  namedStars: readonly SkyfieldNamedStar[];
 }
 
 /** A point on the celestial sphere. */
@@ -190,6 +192,12 @@ export interface SkyfieldHoverCardView {
   tags: readonly string[];
   title: string;
   top: number;
+}
+
+/** One star with a proper name, drawn or not. */
+export interface SkyfieldNamedStar extends SkyfieldEquatorialPoint {
+  hipparcosNumber: number;
+  name?: null | string | undefined;
 }
 
 /** One sampled Skyfield ephemeris frame for constant-speed playback interpolation. */

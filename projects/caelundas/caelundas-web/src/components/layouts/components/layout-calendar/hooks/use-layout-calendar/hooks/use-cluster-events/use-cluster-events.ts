@@ -1,16 +1,12 @@
 import { useCallback } from "react";
 
 import { formatCalendarDate } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import {
-  MINUTE_MILLISECONDS,
-  NO_GROUP,
-} from "../use-layout-calendar-clusters/calendar-clusters.constants";
 
 import { useCollectRuns } from "./hooks/use-collect-runs/use-collect-runs";
+import { useFindStretches } from "./hooks/use-find-stretches/use-find-stretches";
 import { useMergeRuns } from "./hooks/use-merge-runs/use-merge-runs";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   ClusteredEvents,
   ClusterOptions,
@@ -20,7 +16,7 @@ import type { UseClusterEventsResult } from "./use-cluster-events.types";
 // 🧩 Hook
 
 /**
- * Gives how one group's events that start close together in a day merge into a counted stand-in.
+ * Gives how each group's events in a day's crowded stretch merge into a counted stand-in.
  */
 export function useClusterEvents(): UseClusterEventsResult {
   // 🪝 Hooks
@@ -28,96 +24,41 @@ export function useClusterEvents(): UseClusterEventsResult {
   const { collectRuns } = useCollectRuns({
     formatDate: formatCalendarDate,
   });
+  const { findStretches } = useFindStretches();
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * Splits events into regions, each event joining one it overlaps or nears.
-   */
-  const splitRuns = useCallback(
-    (
-      events: readonly CalendarEventRecord[],
-      gapMilliseconds: number,
-    ): CalendarEventRecord[][] => {
-      const runs: CalendarEventRecord[][] = [];
-      let current: CalendarEventRecord[] = [];
-      let regionEnd = Number.NEGATIVE_INFINITY;
-
-      for (const event of events) {
-        const [first] = current;
-
-        // Overlapping the region joins it, as does starting near its first event,
-        // so a chain of near starts never stretches a block across the day.
-        if (
-          first !== undefined &&
-          event.start.getTime() > regionEnd &&
-          event.start.getTime() - first.start.getTime() > gapMilliseconds
-        ) {
-          runs.push(current);
-          current = [];
-          regionEnd = Number.NEGATIVE_INFINITY;
-        }
-
-        current.push(event);
-        regionEnd = Math.max(regionEnd, event.end.getTime());
-      }
-
-      if (current.length > 0) {
-        runs.push(current);
-      }
-
-      return runs;
-    },
-    [],
-  );
-
-  /**
-   * Merges events starting close together into counted stand-ins; long events stay.
+   * Merges each group's crowded events into counted stand-ins.
    */
   const clusterEvents = useCallback(
     (
       events: readonly CalendarEventRecord[],
       options: ClusterOptions,
     ): ClusteredEvents => {
-      if (!options.enabled) {
+      const { limit } = options;
+
+      if (limit === undefined) {
         return { events: [...events], groups: new Map(), members: new Map() };
-      }
-
-      // Named here, a frame above the runs, which keeps every stack beneath shallow.
-      const groupsOf = new Map<
-        CalendarEventRecord,
-        readonly CalendarGroupReference[]
-      >();
-
-      for (const event of events) {
-        const groups = options.groupsOf(event);
-
-        groupsOf.set(event, groups.length === 0 ? [NO_GROUP] : groups);
       }
 
       const { kept, runs } = collectRuns(
         events.toSorted(
           (left, right) => left.start.getTime() - right.start.getTime(),
         ),
-        { groupsOf, options },
+        options,
       );
-      // Split here too, so no stack beneath goes deeper for it.
-      const clusters: {
-        cluster: CalendarEventRecord[];
-        group: CalendarGroupReference;
-      }[] = [];
+      const stretches: ReadonlySet<CalendarEventRecord>[] = [];
 
       for (const run of runs.values()) {
-        for (const cluster of splitRuns(
-          run.events,
-          options.gapMinutes * MINUTE_MILLISECONDS,
-        )) {
-          clusters.push({ cluster, group: run.group });
-        }
+        const found = findStretches(run, limit);
+
+        kept.push(...found.quiet);
+        stretches.push(...found.stretches);
       }
 
-      const { groups, members, merged } = mergeRuns(clusters, options);
+      const { groups, members, merged } = mergeRuns(stretches, options);
 
       return {
         events: [...kept, ...merged].toSorted(
@@ -127,7 +68,7 @@ export function useClusterEvents(): UseClusterEventsResult {
         members,
       };
     },
-    [collectRuns, mergeRuns, splitRuns],
+    [collectRuns, findStretches, mergeRuns],
   );
 
   // ♻️ Lifecycle

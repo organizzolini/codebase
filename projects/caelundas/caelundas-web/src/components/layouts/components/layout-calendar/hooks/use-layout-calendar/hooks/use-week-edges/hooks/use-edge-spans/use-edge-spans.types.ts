@@ -7,21 +7,19 @@ import type { CalendarEventRecord } from "../../../../../../../../../calendar-fr
  */
 export interface UseEdgeSpansResult {
   /**
-   * The span of a long event's last day: from midnight to its.
+   * The span of an event's last day, from its midnight.
    */
   getEndEdge: (
     event: CalendarEventRecord,
-    into: number,
+    timeZone: string,
+    lastDay: string,
   ) => { end: Date; side: "end"; start: Date };
   /**
-   * The milliseconds into its day a date falls at.
-   */
-  getMillisecondOfDay: (date: Date, timeZone: string) => number;
-  /**
-   * The span of a long event's first day: from its real start.
+   * The span of an event's first day, from its start.
    */
   getStartEdge: (
     event: CalendarEventRecord,
-    into: number,
+    timeZone: string,
+    nextDay: string,
   ) => { end: Date; side: "start"; start: Date };
 }

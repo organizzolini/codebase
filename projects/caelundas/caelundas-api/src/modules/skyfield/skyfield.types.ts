@@ -141,6 +141,7 @@ export interface Skyfield {
   bodies: SkyfieldBodyPlacement[];
   constellations: SkyfieldConstellationSummary[];
   measurements: SkyfieldMeasurements;
+  namedStars: SkyfieldConstellationStar[];
   svg: string;
 }
 
@@ -201,16 +202,18 @@ export interface SkyfieldBodyPlacement {
 export interface SkyfieldCatalog {
   boundaries: readonly ConstellationBoundaryLine[];
   constellations: SkyfieldConstellationSummary[];
+  namedStars: SkyfieldConstellationStar[];
   segments: readonly ConstellationSegment[];
   stars: readonly StarRow[];
 }
 
-/** One catalog star belonging to a constellation figure. */
+/** One catalog star, as the explorer reads it. */
 export interface SkyfieldConstellationStar {
   colorIndex: number;
   declinationDegrees: number;
   hipparcosNumber: number;
   magnitude: number;
+  name: null | string;
   rightAscensionHours: number;
 }
 
@@ -365,13 +368,14 @@ export type SkyPoint = readonly [
 /** A sky direction as a vector from Earth's center. */
 export type SkyVector = readonly [x: number, y: number, z: number];
 
-/** One star: right ascension, declination, magnitude, color, optional Hipparcos number. */
+/** One star: right ascension, declination, magnitude, color, optional Hipparcos number and name. */
 export type StarRow = readonly [
   rightAscensionHours: number,
   declinationDegrees: number,
   magnitude: number,
   colorIndex: number,
   hipparcosNumber?: number,
+  name?: null | string,
 ];
 
 /** The SVG frame: view box, fit, ground and overlay. */

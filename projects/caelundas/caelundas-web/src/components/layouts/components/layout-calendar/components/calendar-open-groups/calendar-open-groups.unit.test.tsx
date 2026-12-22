@@ -7,10 +7,12 @@ import {
   createLoadedGroup,
 } from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+import { SHAPE_CLASS_NAMES } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.constants";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
-import { toDayGroups } from "../calendar-month-grid/calendar-month-grid.utilities";
+import { toCellView } from "../calendar-month-grid/calendar-month-grid.utilities";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
+import { toPlacedGroups } from "./calendar-open-groups.utilities";
 
 import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
@@ -62,13 +64,19 @@ function renderGroups(
 
     return (
       <CalendarOpenGroups
-        groups={toDayGroups(groups, DAY, {
-          banded: new Map(),
-          colorOf: undefined,
-          colors: undefined,
-          expanded,
-          timeZone: "UTC",
-        })}
+        groups={toPlacedGroups(
+          groups,
+          toCellView(DAY, {
+            colorOf: undefined,
+            colors: undefined,
+            expanded,
+            failed: new Set(),
+            month: { first: "2026-03-01", last: "2026-03-31" },
+            spans: undefined,
+            timeZone: "UTC",
+            week: { first: "2026-03-08", last: "2026-03-14" },
+          }),
+        )}
         place={DAY}
         timeZone="UTC"
       />
@@ -156,6 +164,56 @@ describe(CalendarOpenGroups, () => {
 
     expect(screen.getByText("2")).toBeDefined();
     expect(screen.queryByText("7")).toBeNull();
+  });
+
+  it("draws one event placeholder, where and as wide as the events will be, inside an open group whose events are unread", () => {
+    renderGroups(
+      [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+      ["/0:Aspect"],
+    );
+
+    const placeholder = screen.getByTestId("layout-group-placeholder");
+
+    expect(placeholder.classList).toContain("mt-1");
+    expect(placeholder.children).toHaveLength(1);
+    expect(placeholder.children[0]?.className).toContain(
+      SHAPE_CLASS_NAMES.event,
+    );
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
+  });
+
+  it("draws one subgroup placeholder, as wide as the card, inside an open group whose subgroups are unread", () => {
+    renderGroups(
+      [
+        {
+          ...createLoadedGroup("Aspect", { days: { [DAY]: 2 } }),
+          hasChildren: true,
+        },
+      ],
+      ["/0:Aspect"],
+    );
+
+    const placeholder = screen.getByTestId("layout-group-placeholder");
+
+    expect(placeholder.children).toHaveLength(1);
+    expect(placeholder.children[0]?.className).toContain(
+      SHAPE_CLASS_NAMES.group,
+    );
+  });
+
+  it("draws no placeholder once the open group's events are read", () => {
+    renderGroups(
+      [
+        createLoadedGroup("Aspect", {
+          days: { [DAY]: 2 },
+          events: EVENTS.slice(0, 2),
+        }),
+      ],
+      ["/0:Aspect"],
+    );
+
+    expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
   });
 
   it("closes an open group from its header", () => {

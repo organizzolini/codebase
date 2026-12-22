@@ -1,5 +1,4 @@
 import { parseLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { SKYFIELD_STAR_NAMES } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
 import { SKYFIELD_ASPECT_STYLES } from "../../components/layout-skyfield/layout-skyfield.constants";
 import {
   roundAngle,
@@ -65,13 +64,13 @@ export function mergeSkyfieldChange(
     : merged;
 }
 
-/** A target's name alone, such as `Mars` or `Mars trine Venus`. */
-export function nameSkyfieldTarget(target: SkyfieldTarget): string {
+/** A target's name alone, such as `Mars` or `Mars trine Venus`; a star needs the name the API gave it. */
+export function nameSkyfieldTarget(
+  target: SkyfieldTarget,
+  starName?: null | string,
+): string {
   if (target.kind === "star") {
-    return (
-      SKYFIELD_STAR_NAMES[target.hipparcosNumber] ??
-      `HIP ${String(target.hipparcosNumber)}`
-    );
+    return starName ?? `HIP ${String(target.hipparcosNumber)}`;
   }
 
   const style =

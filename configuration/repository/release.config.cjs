@@ -94,6 +94,10 @@ module.exports = {
           "projects/caelundas/*/README.md",
           "projects/caelundas/*/package.json",
           "projects/caelundas/*/documentation/entity-relationship-diagram.md",
+          // The Postgres image reads its tag from this version. Left out, the next
+          // release writes the old tag back and Postgres loses its new extensions.
+          "projects/common/persistence/documentation/CHANGELOG.md",
+          "projects/common/persistence/package.json",
           "projects/enumerrans/*/AGENTS.md",
           "projects/enumerrans/*/documentation/CHANGELOG.md",
           "projects/enumerrans/*/README.md",

@@ -735,5 +735,351 @@ describe(
         await refreshTagViews(application.database);
       }
     });
+
+    it("reads only the events that start or end in the days asked for, leaving out events running through them", async () => {
+      expect.hasAssertions();
+
+      const weekRule = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-12-07", "2026-12-13"],
+      };
+      // An event ending at local midnight on 14 Dec ends on 13 Dec, so the
+      // following day's end key is also asked for; it reads the 14 Dec end.
+      const startsOrEndsRule = {
+        operator: "IS_ANY_OF",
+        values: [
+          ...[7, 8, 9, 10, 11, 12, 13].map(
+            (day) => `day_2026_12_${String(day).padStart(2, "0")}`,
+          ),
+          ...[7, 8, 9, 10, 11, 12, 13, 14].map(
+            (day) => `end_day_2026_12_${String(day).padStart(2, "0")}`,
+          ),
+        ],
+      };
+      const seeds = [
+        {
+          end: "2026-12-08T15:00:00.000Z",
+          name: "Ends Inside",
+          start: "2026-12-05T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-20T15:00:00.000Z",
+          name: "Starts Inside",
+          start: "2026-12-12T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-31T15:00:00.000Z",
+          name: "Runs Through",
+          start: "2026-12-01T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-09T16:00:00.000Z",
+          name: "Inside One Day",
+          start: "2026-12-09T15:00:00.000Z",
+        },
+        {
+          end: "2026-12-14T05:00:00.000Z",
+          name: "Ends At Midnight After",
+          start: "2026-12-06T15:00:00.000Z",
+        },
+      ];
+      const inserted = [];
+
+      for (const seed of seeds) {
+        inserted.push(
+          await insertCalendarEvent(application.database, {
+            ...seed,
+            tags: [bodyPlanetVenus],
+            timezone: "America/New_York",
+          }),
+        );
+      }
+
+      await refreshTagViews(application.database);
+
+      try {
+        const [startsOrEnds, overlap] = await Promise.all([
+          read({
+            filtering: [weekRule, startsOrEndsRule],
+            selection: [{ metric: "events" }],
+          }),
+          read({
+            filtering: [weekRule],
+            selection: [{ metric: "events" }],
+          }),
+        ]);
+
+        expect(
+          startsOrEnds.eventPage?.nodes.map((event) => event.name).toSorted(),
+        ).toStrictEqual([
+          "Ends At Midnight After",
+          "Ends Inside",
+          "Inside One Day",
+          "Starts Inside",
+        ]);
+        expect(startsOrEnds.eventPage?.totalCount).toBe(4);
+
+        expect(
+          overlap.eventPage?.nodes.map((event) => event.name).toSorted(),
+        ).toStrictEqual([
+          "Ends At Midnight After",
+          "Ends Inside",
+          "Inside One Day",
+          "Runs Through",
+          "Starts Inside",
+        ]);
+        expect(overlap.eventPage?.totalCount).toBe(5);
+      } finally {
+        await application.database
+          .repository(CalendarEvent)
+          .delete(inserted.map((event) => event.id));
+        await refreshTagViews(application.database);
+      }
+    });
+
+    it("counts a long event's days only within the dates asked for, one day group each", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+
+      try {
+        inserted.push(
+          await insertCalendarEvent(application.database, {
+            end: "2043-01-01T15:00:00.000Z",
+            name: "Long Orbit",
+            start: "2026-11-20T15:00:00.000Z",
+            tags: [bodyPlanetVenus],
+            timezone: "America/New_York",
+          }),
+        );
+        await refreshTagViews(application.database);
+
+        const answer = await read({
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-12-01", "2026-12-31"],
+            },
+          ],
+          grouping: [["during_day"]],
+          selection: [{ metric: "events" }],
+        });
+
+        expect(answer.groupPage?.totalCount).toBe(31);
+        expect(
+          answer.groupPage?.nodes.map((node) => ({
+            key: node.key,
+            values: node.values,
+          })),
+        ).toStrictEqual(
+          Array.from({ length: 31 }, (_, index) => ({
+            key: `during_day_2026_12_${String(index + 1).padStart(2, "0")}`,
+            values: [{ metric: "events", previous: null, value: 1 }],
+          })),
+        );
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
+
+    it("counts two events on one day as two in that day's group", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+
+      try {
+        for (const seed of [
+          {
+            end: "2026-12-15T16:00:00.000Z",
+            name: "Morning Pair",
+            start: "2026-12-15T15:00:00.000Z",
+          },
+          {
+            end: "2026-12-15T18:00:00.000Z",
+            name: "Evening Pair",
+            start: "2026-12-15T17:00:00.000Z",
+          },
+        ]) {
+          inserted.push(
+            await insertCalendarEvent(application.database, {
+              ...seed,
+              tags: [bodyPlanetVenus],
+              timezone: "America/New_York",
+            }),
+          );
+        }
+        await refreshTagViews(application.database);
+
+        const answer = await read({
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-12-15", "2026-12-15"],
+            },
+          ],
+          grouping: [["during_day"]],
+          selection: [{ metric: "events" }],
+        });
+
+        expect(answer.groupPage?.nodes).toStrictEqual([
+          {
+            key: "during_day_2026_12_15",
+            label: "Tuesday, December 15, 2026",
+            values: [{ metric: "events", previous: null, value: 2 }],
+          },
+        ]);
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
+
+    it("returns span counts on a top-level group and on its open subgroup call, with no events", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+      const dateRule = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-12-06", "2026-12-12"],
+      };
+      const spans = [
+        { span: { first: "2026-12-06", last: "2026-12-12" } },
+        { span: { first: "2026-12-08", last: "2026-12-10" } },
+      ];
+      const weekValue = "span:2026-12-06:2026-12-12";
+      const nightsValue = "span:2026-12-08:2026-12-10";
+
+      try {
+        for (const seed of [
+          {
+            end: "2026-12-12T14:00:00.000Z",
+            name: "Span Ferry",
+            start: "2026-12-06T14:00:00.000Z",
+          },
+          {
+            end: "2026-12-10T11:00:00.000Z",
+            name: "Night Shift",
+            start: "2026-12-08T23:00:00.000Z",
+          },
+          {
+            end: "2026-12-10T05:00:00.000Z",
+            name: "Midnight Close",
+            start: "2026-12-08T23:00:00.000Z",
+          },
+        ]) {
+          inserted.push(
+            await insertCalendarEvent(application.database, {
+              ...seed,
+              tags: [bodyPlanetMars],
+              timezone: "America/New_York",
+            }),
+          );
+        }
+        await refreshTagViews(application.database);
+
+        const top = await read({
+          filtering: [dateRule],
+          grouping: [["body_planet"]],
+          selection: [{ metric: "events" }, ...spans],
+        });
+
+        expect(top.eventPage).toBeNull();
+        expect(
+          top.groupPage?.nodes.find((node) => node.key === "body_planet_mars")
+            ?.values,
+        ).toStrictEqual([
+          { metric: "events", previous: null, value: 3 },
+          { metric: weekValue, previous: null, value: 1 },
+          { metric: nightsValue, previous: null, value: 2 },
+        ]);
+
+        const open = await read({
+          filtering: [
+            dateRule,
+            { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
+          ],
+          grouping: [["during_day"]],
+          selection: spans,
+        });
+
+        expect(open.eventPage).toBeNull();
+        expect(
+          open.groupPage?.nodes.find(
+            (node) => node.key === "during_day_2026_12_08",
+          )?.values,
+        ).toStrictEqual([
+          { metric: weekValue, previous: null, value: 1 },
+          { metric: nightsValue, previous: null, value: 2 },
+        ]);
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
+
+    it("leaves the event columns of an ungrouped read unchanged when only spans are selected", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+
+      try {
+        inserted.push(
+          await insertCalendarEvent(application.database, {
+            end: "2026-12-12T14:00:00.000Z",
+            name: "Span Ferry",
+            start: "2026-12-06T14:00:00.000Z",
+            tags: [bodyPlanetMars],
+            timezone: "America/New_York",
+          }),
+        );
+        await refreshTagViews(application.database);
+
+        const answer = await read({
+          filtering: [
+            {
+              field: "date",
+              operator: "BETWEEN",
+              values: ["2026-12-06", "2026-12-12"],
+            },
+          ],
+          pagination: { limit: 1, page: 1 },
+          selection: [{ span: { first: "2026-12-06", last: "2026-12-12" } }],
+        });
+
+        expect(answer.groupPage).toBeNull();
+        expect(answer.values).toStrictEqual([]);
+        expect(answer.eventPage?.totalCount).toBe(1);
+        expect(
+          answer.eventPage?.nodes.map((event) => event.name),
+        ).toStrictEqual(["Span Ferry"]);
+        expect(
+          answer.eventPage?.nodes[0]?.tags.map((tag) => tag.name),
+        ).toStrictEqual(["Mars"]);
+      } finally {
+        if (inserted.length > 0) {
+          await application.database
+            .repository(CalendarEvent)
+            .delete(inserted.map((event) => event.id));
+          await refreshTagViews(application.database);
+        }
+      }
+    });
   },
 );

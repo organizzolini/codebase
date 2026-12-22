@@ -117,6 +117,18 @@ describe(TagsService, () => {
     );
   });
 
+  it("leaves out a path whose tag the index no longer holds", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([SIGN]);
+    const ariesId = index.idByKey.get("aries");
+    const nodes = new Map([...index.nodes].filter(([id]) => id !== ariesId));
+    const rows = instance.toFacetRows({ ...index, nodes });
+
+    expect(rows.map((row) => row.slug)).not.toContain("aries");
+    expect(rows.length).toBeGreaterThan(0);
+  });
+
   it("assembles each root with its tags in rank order, counting events", async () => {
     expect.hasAssertions();
 

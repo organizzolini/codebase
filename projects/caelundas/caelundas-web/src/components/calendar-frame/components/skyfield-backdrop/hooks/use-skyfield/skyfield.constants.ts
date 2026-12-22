@@ -366,6 +366,7 @@ export const EMPTY_SKYFIELD_PLAYBACK: SkyfieldPlaybackState = {
 export const EMPTY_SKYFIELD_DETAILS: SkyfieldDetailsSnapshot = {
   bodies: [],
   constellations: [],
+  namedStars: [],
 };
 
 /** Empty calendar events list before `calendarEvents` loads for Skyfield. */

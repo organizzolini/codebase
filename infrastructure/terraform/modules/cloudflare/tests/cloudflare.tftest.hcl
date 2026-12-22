@@ -68,7 +68,7 @@ run "nothing_outside_organizzolini_net_is_named" {
   command = plan
 
   assert {
-    condition     = endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[1].hostname, ".organizzolini.net") && "${cloudflare_dns_record.organizzolini_caelundas.name}.organizzolini.net" == "caelundas.organizzolini.net" && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[3].hostname, ".organizzolini.net") && "${cloudflare_dns_record.organizzolini_enumerrans.name}.organizzolini.net" == "enumerrans.organizzolini.net" && output.zone_name == "organizzolini.net"
+    condition     = endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[1].hostname, ".organizzolini.net") && cloudflare_dns_record.organizzolini_caelundas.name == "caelundas.organizzolini.net" && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[2].hostname, ".organizzolini.net") && endswith(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[3].hostname, ".organizzolini.net") && cloudflare_dns_record.organizzolini_enumerrans.name == "enumerrans.organizzolini.net" && output.zone_name == "organizzolini.net"
     error_message = "Every ingress hostname, DNS record, and zone must sit under organizzolini.net."
   }
 }

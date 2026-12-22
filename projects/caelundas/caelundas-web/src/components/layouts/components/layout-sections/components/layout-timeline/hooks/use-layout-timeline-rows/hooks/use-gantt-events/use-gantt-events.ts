@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import type {
   CalendarEventRecord,
   LoadedGroup,
+  PendingContents,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type {
@@ -22,11 +23,12 @@ export function useGanttEvents(): UseGanttEventsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw.
+  // Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw, or a placeholder row while they load.
   const placeGroupRow = useCallback(
     (
       group: PendingGroup,
       layout: RowLayout,
+      waiting: null | PendingContents,
     ): { nestedId: string; row: PendingGroup["parent"] } => {
       const { group: loaded, parent } = group;
       const row: PendingGroup["parent"] = { children: [], id: loaded.id };
@@ -41,7 +43,12 @@ export function useGanttEvents(): UseGanttEventsResult {
         level: loaded.level,
       });
 
-      if (!loaded.hasChildren || loaded.children === null) {
+      if (waiting !== null) {
+        const id = `${loaded.id}:placeholder`;
+
+        row.children.push({ children: [], id, title: "" });
+        layout.placeholders.add(id);
+      } else if (!loaded.hasChildren || loaded.children === null) {
         row.children.push({ children: [], id: nestedId, title: "" });
       }
 

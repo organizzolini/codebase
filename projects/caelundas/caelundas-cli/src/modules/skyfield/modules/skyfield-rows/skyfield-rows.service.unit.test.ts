@@ -22,6 +22,7 @@ const DUBHE: CatalogStar = {
   declinationDegrees: 61.751,
   hipparcosNumber: 54_061,
   magnitude: 1.8,
+  name: "Dubhe",
   rightAscensionHours: 11.0621,
 };
 
@@ -30,6 +31,7 @@ const MERAK: CatalogStar = {
   declinationDegrees: 56.382,
   hipparcosNumber: 53_910,
   magnitude: 2.3,
+  name: "Merak",
   rightAscensionHours: 11.0307,
 };
 
@@ -38,6 +40,7 @@ const FAINT: CatalogStar = {
   declinationDegrees: 10,
   hipparcosNumber: 1,
   magnitude: 7.2,
+  name: null,
   rightAscensionHours: 1,
 };
 
@@ -69,6 +72,7 @@ describe(SkyfieldRowsService, () => {
           declinationDegrees: -44.9,
           hipparcosNumber: 4,
           magnitude: 5,
+          name: null,
           rightAscensionHours: 4,
         },
       ]);
