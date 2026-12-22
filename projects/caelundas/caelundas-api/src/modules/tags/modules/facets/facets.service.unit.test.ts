@@ -21,14 +21,15 @@ function row(
     isSortable: true,
     key: fields.id,
     label: fields.name,
+    namesBelowRoot: [fields.name],
     note: null,
     parentId: null,
-    parentPath: null,
-    pathBelowRoot: fields.name,
+    parentNames: [],
+    pathBelowRoot: fields.name.toLowerCase(),
     rank: 0,
     rootId: fields.id,
     slug: fields.name.toLowerCase(),
-    tagRank: `00000:${fields.name}`,
+    tagRank: `00000:${fields.name.toLowerCase()}`,
     ...fields,
   };
 }
@@ -79,28 +80,30 @@ describe(FacetsService, () => {
     });
   });
 
-  it("names the other parents a tag sits under, sorted", () => {
+  it("names the other parents a tag sits under, in the order of their paths", () => {
     expect.hasAssertions();
 
     const tag = row({
       id: "t",
       name: "T",
+      namesBelowRoot: ["A", "T"],
       parentId: "p1",
-      pathBelowRoot: "A / T",
+      pathBelowRoot: "a_t",
     });
     const parents = new Map([
-      ["p1", "A"],
-      ["p2", "B"],
-      ["p3", "C"],
+      ["p1", ["A"]],
+      ["p2", ["Z", "B"]],
+      ["p3", ["M", "C"]],
     ]);
 
-    expect(service.toFacetValue(tag, parents).alsoUnder).toStrictEqual([
-      "B",
+    expect(service.toFacetValue(tag, parents).parents).toStrictEqual([
       "C",
+      "B",
     ]);
     expect(service.toFacetValue(tag, undefined)).toMatchObject({
-      alsoUnder: [],
-      path: "A / T",
+      names: ["A", "T"],
+      parents: [],
+      path: "a_t",
     });
   });
 });

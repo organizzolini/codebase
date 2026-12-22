@@ -13,6 +13,12 @@ import type { CalendarEventsRead, EventsDataset } from "./events-api.types";
 
 // 🔑 Public Constants
 
+/** Joins a tag path's slugs. */
+export const PATH_SEPARATOR = "_";
+
+/** Separates a tag path's names where a person reads them. */
+export const NAME_SEPARATOR = " / ";
+
 /**
  * The API's default GraphQL URL, when the build variable is unset.
  */

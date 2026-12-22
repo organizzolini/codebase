@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
+import { PATH_SEPARATOR } from "../../../../../tags/tags.constants";
 import {
   ALL_TAGS_FIELD,
   DURING_FIELD_PREFIX,
@@ -226,7 +227,7 @@ export class GroupingTreeService {
 
     const within =
       scoped && typeof parent.tagPath === "string"
-        ? `${parent.tagPath} / `
+        ? `${parent.tagPath}${PATH_SEPARATOR}`
         : undefined;
     const buckets = this.collect(parent.events, context, {
       days: parent.days,

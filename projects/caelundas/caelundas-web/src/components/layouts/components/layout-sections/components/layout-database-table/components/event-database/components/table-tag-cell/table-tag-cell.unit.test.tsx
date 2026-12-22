@@ -18,10 +18,28 @@ const RECORD: CalendarEventRecord = {
   note: "",
   start: AT,
   tags: [
-    { depth: 0, id: "body", name: "Body", path: "Body" },
-    { depth: 1, id: "sun", name: "Sun", path: "Body / Sun" },
-    { depth: 2, id: "venus", name: "Venus", path: "Body / Planet / Venus" },
-    { depth: 1, id: "other", name: "Other", path: "Body / Other" },
+    { depth: 0, id: "body", name: "Body", names: ["Body"], path: "body" },
+    {
+      depth: 1,
+      id: "sun",
+      name: "Sun",
+      names: ["Body", "Sun"],
+      path: "body_sun",
+    },
+    {
+      depth: 2,
+      id: "venus",
+      name: "Venus",
+      names: ["Body", "Planet", "Venus"],
+      path: "body_planet_venus",
+    },
+    {
+      depth: 1,
+      id: "other",
+      name: "Other",
+      names: ["Body", "Other"],
+      path: "body_other",
+    },
   ],
   timezone: "UTC",
 };
@@ -31,7 +49,7 @@ describe(TableTagCell, () => {
     render(
       <TableTagCell
         className="table-tag-cell"
-        prefix="Body"
+        prefix="body"
         record={RECORD}
       />,
     );
@@ -41,11 +59,11 @@ describe(TableTagCell, () => {
     );
   });
 
-  it("draws a pill for each tag, named by its path past the prefix", () => {
+  it("draws a pill for each tag, named by its names past the prefix", () => {
     render(
       <CalendarSymbolsContext value="emojis">
         <TableTagCell
-          prefix="Body"
+          prefix="body"
           record={RECORD}
         />
       </CalendarSymbolsContext>,
@@ -60,7 +78,7 @@ describe(TableTagCell, () => {
     render(
       <TagIconsContext value={new Map([["other", "globe"]])}>
         <TableTagCell
-          prefix="Body"
+          prefix="body"
           record={RECORD}
         />
       </TagIconsContext>,
@@ -74,7 +92,7 @@ describe(TableTagCell, () => {
   it("sits each tag in an opaque pill", () => {
     render(
       <TableTagCell
-        prefix="Body"
+        prefix="body"
         record={RECORD}
       />,
     );
@@ -87,7 +105,7 @@ describe(TableTagCell, () => {
   it("draws nothing for a path the event has no tag beneath", () => {
     render(
       <TableTagCell
-        prefix="Zodiac"
+        prefix="zodiac"
         record={RECORD}
       />,
     );

@@ -19,7 +19,7 @@ const OPTIONS = {
   firstDay: "2026-03-02",
   gapMinutes: 30,
   groupsOf: (candidate: CalendarEventRecord) => {
-    const root = candidate.tags[0]?.path.split(" / ")[0] ?? "none";
+    const root = candidate.tags[0]?.path.split("_")[0] ?? "none";
 
     return [{ id: root, key: root, label: root }];
   },
@@ -27,8 +27,8 @@ const OPTIONS = {
   minimum: 2,
   timeZone: ZONE,
 };
-const ASPECT = "Aspect / Simple / Major / Square";
-const SIGN = "Sign / Ingress / Sign Ingress";
+const ASPECT = "aspect_simple_major_square";
+const SIGN = "sign_ingress_sign-ingress";
 
 function at(
   id: string,
@@ -65,7 +65,9 @@ function event(
     name: id,
     note: id,
     start: from,
-    tags: [{ depth: 4, id: `tag-${id}`, name: "Square", path }],
+    tags: [
+      { depth: 4, id: `tag-${id}`, name: "Square", names: ["Square"], path },
+    ],
     timezone: ZONE,
   };
 }
@@ -98,7 +100,7 @@ describe(useClusterEvents, () => {
     expect(clustered.events[0]).toMatchObject({
       color: "#f43f5e",
       id: `${CLUSTER_ID_PREFIX}a`,
-      name: "3 Aspect",
+      name: "3 aspect",
     });
     expect(
       clustered.members
@@ -106,16 +108,16 @@ describe(useClusterEvents, () => {
         ?.map((member) => member.id),
     ).toStrictEqual(["a", "b", "c"]);
     expect(clustered.groups.get(`${CLUSTER_ID_PREFIX}a`)).toStrictEqual({
-      id: "Aspect",
-      key: "Aspect",
-      label: "Aspect",
+      id: "aspect",
+      key: "aspect",
+      label: "aspect",
     });
   });
 
   it("colors a cluster by its group's color when given, and merges events with no group key", () => {
     const colored = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
       ...OPTIONS,
-      colors: new Map([["Aspect", "#112233"]]),
+      colors: new Map([["aspect", "#112233"]]),
     });
     const keyless = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
       ...OPTIONS,
@@ -188,8 +190,8 @@ describe(useClusterEvents, () => {
   it("merges the events of any group, not only some kinds", () => {
     const clustered = clusterEvents(
       [
-        at("a", "10:00", "Daily / Twilight / Civil Dawn"),
-        at("b", "10:05", "Daily / Twilight / Civil Dawn"),
+        at("a", "10:00", "daily_twilight_civil-dawn"),
+        at("b", "10:05", "daily_twilight_civil-dawn"),
       ],
       OPTIONS,
     );

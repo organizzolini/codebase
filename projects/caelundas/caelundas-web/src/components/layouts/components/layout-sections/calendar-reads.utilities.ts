@@ -1,3 +1,4 @@
+import { PATH_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import {
   findEventPage,
   toEventFilterInput,
@@ -218,9 +219,9 @@ function collectFacetPreviewKeys(
     if (value.isGroupable) {
       groupable.push(value);
 
-      const slash = value.path.lastIndexOf(" / ");
+      const last = value.path.lastIndexOf(PATH_SEPARATOR);
 
-      parentPaths.add(slash > 0 ? value.path.slice(0, slash) : "");
+      parentPaths.add(last > 0 ? value.path.slice(0, last) : "");
     }
   }
 

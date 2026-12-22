@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { Tag } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  buildTagPathsService,
+  TAG_PATHS_PROVIDERS,
+} from "../../../../../testing/support/tag-paths";
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { TagPathsService } from "../tag-paths/tag-paths.service";
 
@@ -14,7 +18,7 @@ describe(TagsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TagsService, {
       providers: [
-        EphemerisConstantsService,
+        ...TAG_PATHS_PROVIDERS,
         { provide: getRepositoryToken(Tag), useValue: {} },
         TagMetadataService,
         TagPathsService,
@@ -42,7 +46,7 @@ describe(TagsService, () => {
     const update = vi.fn<(id: string, fields: object) => void>();
     const { instance } = await buildTestingModule(TagsService, {
       providers: [
-        EphemerisConstantsService,
+        ...TAG_PATHS_PROVIDERS,
         {
           provide: getRepositoryToken(Tag),
           useValue: {
@@ -61,7 +65,7 @@ describe(TagsService, () => {
         TagPathsService,
       ],
     });
-    const paths = new TagPathsService(new EphemerisConstantsService());
+    const paths = buildTagPathsService();
     const { icon, note } = new TagMetadataService(
       new EphemerisConstantsService(),
     ).tagMetadata(["Body", "Asteroid"]);

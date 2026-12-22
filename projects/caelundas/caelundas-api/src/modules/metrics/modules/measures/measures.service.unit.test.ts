@@ -105,7 +105,9 @@ function span(
     id,
     start: new Date(START + from * HOUR),
     tags:
-      path === undefined ? [] : [{ depth: 1, id, name: id, path, slug: id }],
+      path === undefined
+        ? []
+        : [{ depth: 1, id, name: id, names: [id], path, slug: id }],
   });
 }
 
@@ -637,9 +639,9 @@ describe(MeasuresService, () => {
 
       const context = await contextOf();
       const events = [
-        span("a", 0, 1, "Temporality / Progressive"),
-        span("b", 1, 1, "Temporality / Progressive / Hours"),
-        span("c", 2, 1, "Temporality / Progressive Other"),
+        span("a", 0, 1, "temporality_progressive"),
+        span("b", 1, 1, "temporality_progressive_hours"),
+        span("c", 2, 1, "temporality_progressive-other"),
         span("d", 3, 1),
       ];
 
