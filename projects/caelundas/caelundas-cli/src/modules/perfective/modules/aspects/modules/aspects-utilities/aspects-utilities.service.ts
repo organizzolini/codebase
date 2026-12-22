@@ -41,6 +41,11 @@ export class AspectsUtilitiesService {
 
   // 🔐 Private Fields
 
+  private static readonly trackedPairsByBodies = new WeakMap<
+    readonly Body[],
+    readonly { body1: Body; body2: Body }[]
+  >();
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -78,6 +83,27 @@ export class AspectsUtilitiesService {
   }
 
   /**
+   * The tracked pairs of each list of bodies, listed once: a sweep scans the
+   * same list at every minute.
+   */
+  private static listTrackedPairs(
+    bodies: readonly Body[],
+  ): readonly { body1: Body; body2: Body }[] {
+    const listed = AspectsUtilitiesService.trackedPairsByBodies.get(bodies);
+    if (listed) return listed;
+    const pairs = bodies.flatMap((body1, index) =>
+      bodies
+        .slice(index + 1)
+        .filter((body2) =>
+          AspectsUtilitiesService.isTrackedAspectPair(body1, body2),
+        )
+        .map((body2) => ({ body1, body2 })),
+    );
+    AspectsUtilitiesService.trackedPairsByBodies.set(bodies, pairs);
+    return pairs;
+  }
+
+  /**
    * Iterates each tracked unordered body pair exactly once and collects callback results.
    */
   static scanUniqueBodyPairs<Result>(args: {
@@ -87,17 +113,10 @@ export class AspectsUtilitiesService {
     const { bodies, getValue } = args;
     const values: Result[] = [];
 
-    for (const body1 of bodies) {
-      const index = bodies.indexOf(body1);
-      for (const body2 of bodies.slice(index + 1)) {
-        if (!AspectsUtilitiesService.isTrackedAspectPair(body1, body2)) {
-          continue;
-        }
-
-        const value = getValue({ body1, body2 });
-        if (value !== null) {
-          values.push(value);
-        }
+    for (const pair of AspectsUtilitiesService.listTrackedPairs(bodies)) {
+      const value = getValue(pair);
+      if (value !== null) {
+        values.push(value);
       }
     }
 

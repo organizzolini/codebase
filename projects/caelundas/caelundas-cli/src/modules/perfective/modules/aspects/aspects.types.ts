@@ -60,6 +60,14 @@ export interface BodyLongitudesWindow {
 /** Whether a boundary begins or ends a simple aspect. */
 export type Boundary = "dissolving" | "forming";
 
+/** A body's longitudes window and the three minutes it was read at. */
+export interface CachedLongitudesWindow {
+  minute: number;
+  nextMinute: number;
+  previousMinute: number;
+  window: BodyLongitudesWindow;
+}
+
 /**
  * Detects multi-body aspect patterns from already-detected simple aspect edges.
  */
