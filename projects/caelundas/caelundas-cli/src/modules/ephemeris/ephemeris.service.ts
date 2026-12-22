@@ -60,6 +60,20 @@ export class EphemerisService {
   // 🔑 Public Fields
   // 🔏 Private Methods
 
+  /**
+   * One body's ephemeris; throws when that body was not computed.
+   */
+  public static getBodyEphemeris<Ephemeris>(
+    ephemerisByBody: Partial<Record<Body, Ephemeris>>,
+    body: Body,
+  ): Ephemeris {
+    const ephemeris = ephemerisByBody[body];
+    if (ephemeris === undefined) {
+      throw new Error(`No ephemeris was computed for ${body}`);
+    }
+    return ephemeris;
+  }
+
   /** Returns the aggregation service. */
   private getAggregationService(): EphemerisAggregationService {
     return this.ephemerisAggregationService;
@@ -73,8 +87,8 @@ export class EphemerisService {
   }): CoordinateEphemeris {
     const { body, end, start } = args;
 
-    if (this.getConstantsService().isNode(body)) {
-      return this.getCoordinateService().computeNodeBodyMinutes({
+    if (this.getConstantsService().isCalculatedPoint(body)) {
+      return this.getCoordinateService().computeCalculatedPointBodyMinutes({
         body,
         end,
         start,
@@ -124,6 +138,8 @@ export class EphemerisService {
     return this.ephemerisTimeService;
   }
 
+  // 🌎 Public Methods
+
   /** The ephemeris key of a minute, remembered while a few hundred are in use. */
   private getTimestamp(minute: Moment): string {
     const epoch = minute.valueOf();
@@ -139,8 +155,6 @@ export class EphemerisService {
     return timestamp;
   }
 
-  // 🌎 Public Methods
-
   /**
    * Computes all four ephemeris types for all bodies in one pass, avoiding the
    * redundant `calc()` calls separate passes would make.
@@ -154,10 +168,12 @@ export class EphemerisService {
     illuminationBodies: IlluminationEphemerisBody[];
     start: Moment;
   }): {
-    azimuthElevationEphemerisByBody: Record<Body, AzimuthElevationEphemeris>;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
-    distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
-    illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
+    azimuthElevationEphemerisByBody: Partial<
+      Record<Body, AzimuthElevationEphemeris>
+    >;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+    distanceEphemerisByBody: Partial<Record<Body, DistanceEphemeris>>;
+    illuminationEphemerisByBody: Partial<Record<Body, IlluminationEphemeris>>;
   } {
     const {
       azimuthElevationBodies,
@@ -200,7 +216,7 @@ export class EphemerisService {
     end: Moment;
     start: Moment;
     timezone: string;
-  }): Record<Body, AzimuthElevationEphemeris> {
+  }): Partial<Record<Body, AzimuthElevationEphemeris>> {
     const { bodies, coordinates, end, start } = args;
     const [observerLongitude, observerLatitude] = coordinates;
     const entries: [Body, AzimuthElevationEphemeris][] = [];
@@ -243,7 +259,7 @@ export class EphemerisService {
     end: Moment;
     start: Moment;
     timezone: string;
-  }): Record<Body, CoordinateEphemeris> {
+  }): Partial<Record<Body, CoordinateEphemeris>> {
     const { bodies, end, start } = args;
     const entries: [Body, CoordinateEphemeris][] = [];
 
@@ -282,7 +298,7 @@ export class EphemerisService {
     end: Moment;
     start: Moment;
     timezone: string;
-  }): Record<Body, DistanceEphemeris> {
+  }): Partial<Record<Body, DistanceEphemeris>> {
     const { bodies, end, start } = args;
     const entries: [Body, DistanceEphemeris][] = [];
 
@@ -340,10 +356,12 @@ export class EphemerisService {
     start: Moment;
     timezone: string;
   }): {
-    azimuthElevationEphemerisByBody: Record<Body, AzimuthElevationEphemeris>;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
-    distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
-    illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
+    azimuthElevationEphemerisByBody: Partial<
+      Record<Body, AzimuthElevationEphemeris>
+    >;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+    distanceEphemerisByBody: Partial<Record<Body, DistanceEphemeris>>;
+    illuminationEphemerisByBody: Partial<Record<Body, IlluminationEphemeris>>;
   } {
     const { coordinates, end, needs = allEphemerisNeeds, start } = args;
 
@@ -359,7 +377,7 @@ export class EphemerisService {
     end: Moment;
     start: Moment;
     timezone: string;
-  }): Record<Body, IlluminationEphemeris> {
+  }): Partial<Record<Body, IlluminationEphemeris>> {
     const { bodies, end, start } = args;
     const entries: [Body, IlluminationEphemeris][] = [];
     for (const body of bodies) {

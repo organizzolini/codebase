@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { EphemerisService } from "../../../ephemeris/ephemeris.service";
+
 import { AnnualSolarCycleService } from "./modules/annual-solar-cycle/annual-solar-cycle.service";
 import { IngressesService } from "./modules/ingresses/ingresses.service";
 import { MonthlyLunarCycleService } from "./modules/monthly-lunar-cycle/monthly-lunar-cycle.service";
@@ -33,6 +35,90 @@ export class OrbitalEventsService {
 
   // 🔏 Private Methods
 
+  /** Lunar phases and apsides at one minute. */
+  private detectLunarCycle(
+    minute: Moment,
+    ephemerides: Ephemerides,
+  ): DetectedCalendarEvent[] {
+    const { coordinateEphemerisByBody, distanceEphemerisByBody } = ephemerides;
+    return [
+      ...this.monthlyLunarCycleService.detect({
+        minute,
+        moonCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "moon",
+        ),
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
+      }),
+      ...this.monthlyLunarCycleService.detectApsides({
+        minute,
+        moonDistanceEphemeris: EphemerisService.getBodyEphemeris(
+          distanceEphemerisByBody,
+          "moon",
+        ),
+      }),
+    ];
+  }
+
+  /** Martian, Mercurian and Venusian phases at one minute. */
+  private detectPlanetaryPhases(
+    minute: Moment,
+    ephemerides: Ephemerides,
+  ): DetectedCalendarEvent[] {
+    const { coordinateEphemerisByBody, illuminationEphemerisByBody } =
+      ephemerides;
+    return [
+      ...this.phasesService.getMartianPhaseEvents({
+        marsCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "mars",
+        ),
+        marsIlluminationEphemeris: EphemerisService.getBodyEphemeris(
+          illuminationEphemerisByBody,
+          "mars",
+        ),
+        minute,
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
+      }),
+      ...this.phasesService.getMercurianPhaseEvents({
+        mercuryCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "mercury",
+        ),
+        mercuryIlluminationEphemeris: EphemerisService.getBodyEphemeris(
+          illuminationEphemerisByBody,
+          "mercury",
+        ),
+        minute,
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
+      }),
+      ...this.phasesService.getVenusianPhaseEvents({
+        minute,
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
+        venusCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "venus",
+        ),
+        venusIlluminationEphemeris: EphemerisService.getBodyEphemeris(
+          illuminationEphemerisByBody,
+          "venus",
+        ),
+      }),
+    ];
+  }
+
   // 🌎 Public Methods
 
   /** Detects orbital-state events for the requested detector families at one minute. */
@@ -41,11 +127,7 @@ export class OrbitalEventsService {
     ephemerides: Ephemerides,
     families: ReadonlySet<DetectorFamily>,
   ): DetectedCalendarEvent[] {
-    const {
-      coordinateEphemerisByBody,
-      distanceEphemerisByBody,
-      illuminationEphemerisByBody,
-    } = ephemerides;
+    const { coordinateEphemerisByBody, distanceEphemerisByBody } = ephemerides;
     return [
       ...(families.has("retrogrades")
         ? this.retrogradesService.detect({ coordinateEphemerisByBody, minute })
@@ -54,46 +136,23 @@ export class OrbitalEventsService {
         ? this.ingressesService.detect({ coordinateEphemerisByBody, minute })
         : []),
       ...(families.has("lunarCycle")
-        ? [
-            ...this.monthlyLunarCycleService.detect({
-              minute,
-              moonCoordinateEphemeris: coordinateEphemerisByBody.moon,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            }),
-            ...this.monthlyLunarCycleService.detectApsides({
-              minute,
-              moonDistanceEphemeris: distanceEphemerisByBody.moon,
-            }),
-          ]
+        ? this.detectLunarCycle(minute, ephemerides)
         : []),
       ...(families.has("solarCycle")
         ? this.annualSolarCycleService.detect({
             minute,
-            sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            sunDistanceEphemeris: distanceEphemerisByBody.sun,
+            sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+              coordinateEphemerisByBody,
+              "sun",
+            ),
+            sunDistanceEphemeris: EphemerisService.getBodyEphemeris(
+              distanceEphemerisByBody,
+              "sun",
+            ),
           })
         : []),
       ...(families.has("phases")
-        ? [
-            ...this.phasesService.getMartianPhaseEvents({
-              marsCoordinateEphemeris: coordinateEphemerisByBody.mars,
-              marsIlluminationEphemeris: illuminationEphemerisByBody.mars,
-              minute,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            }),
-            ...this.phasesService.getMercurianPhaseEvents({
-              mercuryCoordinateEphemeris: coordinateEphemerisByBody.mercury,
-              mercuryIlluminationEphemeris: illuminationEphemerisByBody.mercury,
-              minute,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-            }),
-            ...this.phasesService.getVenusianPhaseEvents({
-              minute,
-              sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
-              venusCoordinateEphemeris: coordinateEphemerisByBody.venus,
-              venusIlluminationEphemeris: illuminationEphemerisByBody.venus,
-            }),
-          ]
+        ? this.detectPlanetaryPhases(minute, ephemerides)
         : []),
     ];
   }

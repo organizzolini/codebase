@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
 
@@ -18,7 +18,9 @@ import type { Moment } from "moment-timezone";
 export class AspectEventFormattingService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -85,8 +87,10 @@ export class AspectEventFormattingService {
       timestamp,
     } = args;
 
-    const body1Capitalized = bodyDisplayName(body1);
-    const body2Capitalized = bodyDisplayName(body2);
+    const body1Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body1);
+    const body2Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body2);
     const baseTags = [
       "Astronomy",
       "Astrology",

@@ -2,11 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { MILLISECONDS_PER_MINUTE } from "../../../../../../caelundas-cli.constants";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import {
-  LOCAL_SOLAR_ECLIPSE_MAXIMUM_MINUTES,
-  MILLISECONDS_PER_MINUTE,
-} from "../../eclipses.constants";
+import { LOCAL_SOLAR_ECLIPSE_MAXIMUM_MINUTES } from "../../eclipses.constants";
 import { EclipseEventService } from "../eclipse-event/eclipse-event.service";
 import { EclipseGeometryService } from "../eclipse-geometry/eclipse-geometry.service";
 

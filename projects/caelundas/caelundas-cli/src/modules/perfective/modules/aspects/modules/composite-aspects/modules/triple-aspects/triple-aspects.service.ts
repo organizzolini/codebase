@@ -1,8 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
+import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
+
 import { TripleAspectsComposerService } from "./modules/triple-aspects-composer/triple-aspects-composer.service";
 import { TripleAspectsDetectorService } from "./modules/triple-aspects-detector/triple-aspects-detector.service";
+import { TRIPLE_SHAPES } from "./triple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
@@ -17,6 +20,7 @@ export class TripleAspectsService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly compoundShapesService: CompoundShapesService,
     private readonly tripleAspectsComposerService: TripleAspectsComposerService,
     private readonly tripleAspectsDetectorService: TripleAspectsDetectorService,
   ) {}
@@ -91,6 +95,16 @@ export class TripleAspectsService {
         minute,
         previousAspectBodies,
       }),
+      ...this.compoundShapesService
+        .detect({
+          currentAspectBodies,
+          minute,
+          previousAspectBodies,
+          shapes: TRIPLE_SHAPES,
+        })
+        .flatMap((boundary) =>
+          this.tripleAspectsComposerService.buildShapeEvents(boundary),
+        ),
     ];
   }
 

@@ -1,13 +1,14 @@
 // Stars are the HYG v4.1 database (CC BY-SA 4.0), stored by caelundas-cli to
 // magnitude 6.5 and declination -45 degrees or north. Keep its license and
-// credit to David Nash and the HYG contributors. The constellation figures are
-// d3-celestial's (BSD-3-Clause, Olaf Frohn).
+// credit to David Nash and the HYG contributors. The constellation figures and
+// borders are d3-celestial's (BSD-3-Clause, Olaf Frohn).
 
 import { Injectable } from "@nestjs/common";
 
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 
 import { SkyfieldAlmanacService } from "./modules/skyfield-almanac/skyfield-almanac.service";
+import { SkyfieldBoundariesService } from "./modules/skyfield-boundaries/skyfield-boundaries.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-options/skyfield-options.service";
@@ -33,13 +34,14 @@ export class SkyfieldSvgService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly almanac: SkyfieldAlmanacService,
-    private readonly colors: SkyfieldColorsService,
-    private readonly ecliptic: SkyfieldEclipticService,
-    private readonly lines: SkyfieldLinesService,
-    private readonly options: SkyfieldOptionsService,
-    private readonly stars: SkyfieldStarsService,
-    private readonly view: SkyfieldViewService,
+    private readonly skyfieldAlmanacService: SkyfieldAlmanacService,
+    private readonly skyfieldBoundariesService: SkyfieldBoundariesService,
+    private readonly skyfieldColorsService: SkyfieldColorsService,
+    private readonly skyfieldEclipticService: SkyfieldEclipticService,
+    private readonly skyfieldLinesService: SkyfieldLinesService,
+    private readonly skyfieldOptionsService: SkyfieldOptionsService,
+    private readonly skyfieldStarsService: SkyfieldStarsService,
+    private readonly skyfieldViewService: SkyfieldViewService,
   ) {}
 
   // 🔐 Private Fields
@@ -68,7 +70,7 @@ export class SkyfieldSvgService {
       ? ""
       : this.formatSpin(options.localSiderealDegrees, motion.periodSeconds);
     const start = `rotate(${(-options.localSiderealDegrees).toFixed(3)})`;
-    const sky = `${spin}${lines}${this.stars.formatGlowGroup(rendered)}${this.stars.formatStarGroups(rendered)}${bodies}`;
+    const sky = `${spin}${lines}${this.skyfieldStarsService.formatGlowGroup(rendered)}${this.skyfieldStarsService.formatStarGroups(rendered)}${bodies}`;
 
     const cameraAttributes = options.fullDome
       ? ` data-skyfield-camera="" data-skyfield-scale="${geometry.scale.toFixed(3)}"`
@@ -84,7 +86,7 @@ export class SkyfieldSvgService {
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewport.viewBox}" ` +
       `preserveAspectRatio="${viewport.aspectRatio}" role="img" ` +
-      `aria-label="Slowly rotating star field">${fullDomeStyle}${this.colors.formatSkyDefinitions(options.backgroundTopColor, options.backgroundBottomColor)}${
+      `aria-label="Slowly rotating star field">${fullDomeStyle}${this.skyfieldColorsService.formatSkyDefinitions(options.backgroundTopColor, options.backgroundBottomColor)}${
         viewport.ground
       }<g${cameraAttributes} transform="translate(${geometry.poleX} ${geometry.poleY.toFixed(1)})"><g${spinAttributes}${options.still ? ` transform="${start}"` : ""}>${sky}</g></g>${
         viewport.overlay
@@ -99,33 +101,39 @@ export class SkyfieldSvgService {
     geometry: SkyGeometry,
     resolved: ResolvedSkyfieldOptions,
   ): { lines: string; segmentsDrawn: number } {
-    const lines = this.lines.formatConstellationLines(
+    const lines = this.skyfieldLinesService.formatConstellationLines(
       geometry,
       resolved.constellationSegments,
       { ...resolved, interactive: resolved.fullDome },
     );
     const mapBoundary = resolved.fullDome
-      ? this.ecliptic.formatMapBoundary(geometry, resolved)
+      ? this.skyfieldEclipticService.formatMapBoundary(geometry, resolved)
       : "";
     const eclipticMarkup = resolved.ecliptic
-      ? this.ecliptic.formatEcliptic(geometry, resolved)
+      ? this.skyfieldEclipticService.formatEcliptic(geometry, resolved)
       : "";
-    const signBoundaries = this.ecliptic.formatSignBoundaries(
+    const constellationBorders =
+      this.skyfieldBoundariesService.formatBoundaries(
+        geometry,
+        resolved.constellationBoundaries,
+        resolved,
+      );
+    const signBoundaries = this.skyfieldEclipticService.formatSignBoundaries(
       geometry,
       resolved,
     );
-    const signSubdivisions = this.almanac.formatSignSubdivisions(
+    const signSubdivisions = this.skyfieldAlmanacService.formatSignSubdivisions(
       geometry,
       resolved.signSubdivisions,
     );
-    const wheel = this.almanac.formatWheelOfTheYear(
+    const wheel = this.skyfieldAlmanacService.formatWheelOfTheYear(
       geometry,
       resolved.wheel,
       resolved.signPie,
     );
 
     return {
-      lines: `${mapBoundary}${eclipticMarkup}${signBoundaries}${signSubdivisions}${wheel}${lines.markup}`,
+      lines: `${mapBoundary}${eclipticMarkup}${constellationBorders}${signBoundaries}${signSubdivisions}${wheel}${lines.markup}`,
       segmentsDrawn: lines.segmentsDrawn,
     };
   }
@@ -137,8 +145,14 @@ export class SkyfieldSvgService {
     geometry: SkyGeometry,
     resolved: ResolvedSkyfieldOptions,
   ): string {
-    const aspects = this.ecliptic.formatAspects(geometry, resolved.aspects);
-    const bodies = this.ecliptic.formatBodies(geometry, resolved.bodies);
+    const aspects = this.skyfieldEclipticService.formatAspects(
+      geometry,
+      resolved.aspects,
+    );
+    const bodies = this.skyfieldEclipticService.formatBodies(
+      geometry,
+      resolved.bodies,
+    );
 
     return `${aspects}${bodies}`;
   }
@@ -166,11 +180,14 @@ export class SkyfieldSvgService {
    * about the celestial pole.
    */
   public build(options: SkyfieldOptions): Skyfield {
-    const resolved = this.options.withDefaults(options);
-    const geometry = this.view.computeGeometry(resolved);
-    const { inCatalog, rendered } = this.stars.select(geometry, resolved);
-    const motion = this.view.computeMotion(geometry, resolved);
-    const viewport = this.view.buildViewport(geometry, resolved);
+    const resolved = this.skyfieldOptionsService.withDefaults(options);
+    const geometry = this.skyfieldViewService.computeGeometry(resolved);
+    const { inCatalog, rendered } = this.skyfieldStarsService.select(
+      geometry,
+      resolved,
+    );
+    const motion = this.skyfieldViewService.computeMotion(geometry, resolved);
+    const viewport = this.skyfieldViewService.buildViewport(geometry, resolved);
     const background = this.formatBackgroundLayers(geometry, resolved);
     const bodies = this.formatForegroundLayers(geometry, resolved);
     const svg = this.assemble({

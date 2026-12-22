@@ -290,11 +290,40 @@ describe(useDisplayStrip, () => {
         "Opacity",
         "Constellations",
         "Ecliptic",
-        "Constellation lines",
         "Stars",
         "Angles",
         "Background",
       ]);
+    });
+
+    it("groups the figure lines and the boundaries under Constellations after the picker", async () => {
+      const { result } = await render("table");
+      const constellations = find(
+        result.current.menu.items,
+        "branch:constellations",
+      );
+
+      expect(
+        constellations?.children?.map((child) => child.value),
+      ).toStrictEqual([
+        "constellations:all",
+        "constellations:zodiac",
+        "constellations:none",
+        "branch:zodiac",
+        "branch:others",
+        "sky:lines",
+        "skyfield.lineColor",
+        "skyfield.lineOpacity",
+        "skyfield.lineWidth",
+        "sky:boundaries",
+        "skyfield.boundaryColor",
+        "skyfield.boundaryOpacity",
+        "skyfield.boundaryWidth",
+      ]);
+      expect(find(result.current.menu.items, "branch:lines")).toBeUndefined();
+      expect(
+        find(result.current.menu.items, "branch:boundaries"),
+      ).toBeUndefined();
     });
 
     it("is shown unless the link says off, and a pick writes it", async () => {
@@ -319,15 +348,58 @@ describe(useDisplayStrip, () => {
       expect(getSearch()).toMatchObject({ "skyfield.ecliptic": false });
     });
 
+    it("draws the lines by default and writes false to hide them", async () => {
+      const { getSearch, result } = await render("table");
+
+      expect(result.current.menu.value).toContain("sky:lines");
+
+      await pick(result, "sky:lines");
+
+      expect(getSearch()).toMatchObject({ "skyfield.lines": false });
+    });
+
+    it("hides the boundaries by default and writes true to draw them", async () => {
+      const { getSearch, result } = await render("table");
+
+      expect(result.current.menu.value).not.toContain("sky:boundaries");
+
+      await pick(result, "sky:boundaries");
+
+      expect(getSearch()).toMatchObject({ "skyfield.boundaries": true });
+    });
+
+    it("declares the boundary width and removes it set back to its default, 0.8", async () => {
+      const { getSearch, result } = await render("table", {
+        "skyfield.boundaryWidth": 2,
+      });
+      const read = (): QueryMenuSliderInput =>
+        result.current.menu.inputs?.[
+          "skyfield.boundaryWidth"
+        ] as QueryMenuSliderInput;
+
+      expect(read()).toMatchObject({ kind: "slider", maximum: 4, value: 2 });
+
+      await act(async () => {
+        read().onValueChange(0.8);
+        await Promise.resolve();
+      });
+
+      expect(getSearch()).not.toHaveProperty("skyfield.boundaryWidth");
+    });
+
     it("puts every skyfield setting back on Default skyfield", async () => {
       const { getSearch, result } = await render("table", {
+        "skyfield.boundaries": true,
         "skyfield.lat": 40,
+        "skyfield.lines": false,
         "skyfield.opacity": 0.4,
         "skyfield.top": "#ff0000",
       });
 
       await pick(result, "sky:reset");
 
+      expect(getSearch()).not.toHaveProperty("skyfield.boundaries");
+      expect(getSearch()).not.toHaveProperty("skyfield.lines");
       expect(getSearch()).not.toHaveProperty("skyfield.lat");
       expect(getSearch()).not.toHaveProperty("skyfield.opacity");
       expect(getSearch()).not.toHaveProperty("skyfield.top");

@@ -32,8 +32,8 @@ export class GroupingTreeService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly naturalOrder: NaturalOrderService,
-    private readonly periodsService: GroupingPeriodsService,
+    private readonly naturalOrderService: NaturalOrderService,
+    private readonly groupingPeriodsService: GroupingPeriodsService,
   ) {}
 
   // 🔐 Private Fields
@@ -80,7 +80,8 @@ export class GroupingTreeService {
     key: null | string,
     parentDays: DateRange | undefined,
   ): DateRange | undefined {
-    const own = key === null ? null : this.periodsService.toDays(field, key);
+    const own =
+      key === null ? null : this.groupingPeriodsService.toDays(field, key);
 
     if (own === null) {
       return parentDays;
@@ -90,7 +91,7 @@ export class GroupingTreeService {
       return own;
     }
 
-    return this.periodsService.intersect(own, parentDays);
+    return this.groupingPeriodsService.intersect(own, parentDays);
   }
 
   /** Formats a calendar date period (`year`, `month`, `week`, or `day`), or null. */
@@ -184,7 +185,7 @@ export class GroupingTreeService {
       return true;
     }
 
-    const days = this.periodsService.toDays(field, key);
+    const days = this.groupingPeriodsService.toDays(field, key);
 
     return (
       days === null || (days[0] <= parentDays[1] && days[1] >= parentDays[0])
@@ -240,7 +241,7 @@ export class GroupingTreeService {
     const ordered = buckets
       .map((bucket) => this.toNode(parent, bucket, context))
       .toSorted((left, right) =>
-        this.naturalOrder.compareNaturalPaths(left.rank, right.rank),
+        this.naturalOrderService.compareNaturalPaths(left.rank, right.rank),
       );
 
     parent.children.push(...ordered);

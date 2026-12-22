@@ -12,6 +12,7 @@ import { CompositeAspectsService } from "./composite-aspects.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type {
+  AspectBodies,
   CompositeAspectDetector,
   ProgressiveAspectDetector,
 } from "../../aspects.types";
@@ -26,6 +27,26 @@ describe(CompositeAspectsService, () => {
     });
 
     expect(instance).toBeInstanceOf(CompositeAspectsService);
+  });
+
+  it("runs no detector while the compound aspects stand unchanged", () => {
+    const detect = vi
+      .fn<CompositeAspectDetector["detect"]>()
+      .mockReturnValue([]);
+    const service = new CompositeAspectsService([{ detect }], []);
+    const trine: AspectBodies = { aspect: "trine", bodies: ["moon", "sun"] };
+    const apsis: AspectBodies = {
+      aspect: "trine",
+      bodies: ["moon", "earth aphelion"],
+    };
+
+    service.detect({
+      currentAspectBodies: [trine],
+      minute: moment.utc("2026-10-20T12:00:00Z"),
+      previousAspectBodies: [trine, apsis],
+    });
+
+    expect(detect).not.toHaveBeenCalled();
   });
 
   it("deduplicates compound events emitted under different body orderings", () => {
@@ -58,7 +79,7 @@ describe(CompositeAspectsService, () => {
 
     expect(
       service.detect({
-        currentAspectBodies: [],
+        currentAspectBodies: [{ aspect: "trine", bodies: ["moon", "sun"] }],
         minute,
         previousAspectBodies: [],
       }),
@@ -82,5 +103,38 @@ describe(CompositeAspectsService, () => {
     const service = new CompositeAspectsService([], [progressiveDetector]);
 
     expect(service.detectProgressive([])).toStrictEqual([span]);
+  });
+
+  it("hands the detectors only the compound bodies' aspects", () => {
+    const minute = moment.utc("2026-10-20T12:00:00Z");
+    const detect = vi
+      .fn<CompositeAspectDetector["detect"]>()
+      .mockReturnValue([]);
+    const service = new CompositeAspectsService([{ detect }], []);
+    const kept: AspectBodies = { aspect: "conjunct", bodies: ["sun", "moon"] };
+    const kept2: AspectBodies = {
+      aspect: "trine",
+      bodies: ["ceres", "lilith"],
+    };
+    const point: AspectBodies = {
+      aspect: "conjunct",
+      bodies: ["sun", "galactic center"],
+    };
+    const orbital: AspectBodies = {
+      aspect: "square",
+      bodies: ["mars", "mars north node"],
+    };
+
+    service.detect({
+      currentAspectBodies: [kept, point, orbital, kept2],
+      minute,
+      previousAspectBodies: [orbital, kept],
+    });
+
+    expect(detect).toHaveBeenCalledWith({
+      currentAspectBodies: [kept, kept2],
+      minute,
+      previousAspectBodies: [kept],
+    });
   });
 });

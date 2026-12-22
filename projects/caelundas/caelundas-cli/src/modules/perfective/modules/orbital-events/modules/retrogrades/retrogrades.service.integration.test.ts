@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { BoundarySearchModule } from "../../../../../boundary-search/boundary-search.module";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
+import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import {
@@ -93,7 +94,11 @@ describe("retrogrades.events integration", () => {
   beforeAll(async () => {
     const { instance } = await buildTestingModule(RetrogradesService, {
       imports: [BoundarySearchModule, EphemerisModule],
-      providers: [MathService, ProgressiveUtilitiesService],
+      providers: [
+        EphemerisConstantsService,
+        MathService,
+        ProgressiveUtilitiesService,
+      ],
     });
     service = instance;
   });

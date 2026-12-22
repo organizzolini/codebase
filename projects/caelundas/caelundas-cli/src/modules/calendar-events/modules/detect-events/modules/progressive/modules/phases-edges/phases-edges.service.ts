@@ -73,13 +73,19 @@ export class PhasesEdgesService implements EdgeEventsFinder {
       ...range,
       bodies: [planet, "sun"],
     });
-    const sunCoordinateEphemeris = coordinates.sun;
-    const coordinate = coordinates[planet];
-    const illumination = this.ephemerisService.getIlluminationEphemerisByBody({
-      ...range,
-      bodies: [planet],
-      coordinates: [input.longitude, input.latitude],
-    })[planet];
+    const sunCoordinateEphemeris = EphemerisService.getBodyEphemeris(
+      coordinates,
+      "sun",
+    );
+    const coordinate = EphemerisService.getBodyEphemeris(coordinates, planet);
+    const illumination = EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getIlluminationEphemerisByBody({
+        ...range,
+        bodies: [planet],
+        coordinates: [input.longitude, input.latitude],
+      }),
+      planet,
+    );
 
     if (planet === "mars") {
       return this.phasesService.getMartianPhaseEvents({
@@ -192,12 +198,12 @@ export class PhasesEdgesService implements EdgeEventsFinder {
     });
     const position = (body: Body): [number, number] => [
       this.ephemerisService.getCoordinateFromEphemeris(
-        ephemeris[body],
+        EphemerisService.getBodyEphemeris(ephemeris, body),
         minute.toISOString(),
         "longitude",
       ),
       this.ephemerisService.getCoordinateFromEphemeris(
-        ephemeris[body],
+        EphemerisService.getBodyEphemeris(ephemeris, body),
         minute.toISOString(),
         "latitude",
       ),
@@ -222,7 +228,7 @@ export class PhasesEdgesService implements EdgeEventsFinder {
     });
     const longitude = (body: Body): number =>
       this.ephemerisService.getCoordinateFromEphemeris(
-        ephemeris[body],
+        EphemerisService.getBodyEphemeris(ephemeris, body),
         minute.toISOString(),
         "longitude",
       );

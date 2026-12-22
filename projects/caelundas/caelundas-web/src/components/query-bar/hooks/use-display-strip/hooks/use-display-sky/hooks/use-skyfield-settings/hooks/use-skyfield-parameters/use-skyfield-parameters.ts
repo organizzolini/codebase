@@ -1,6 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
+import { getSkyfieldCameraPose } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { mergeSkyfieldChange } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+
 import type {
   SkyfieldParameters,
   UseSkyfieldParametersResult,
@@ -22,7 +25,12 @@ export function useSkyfieldParameters(): UseSkyfieldParametersResult {
     (next: Partial<SkyfieldParameters>): void => {
       void navigate({
         replace: true,
-        search: (previous) => ({ ...omitOldSkyKeys(previous), ...next }),
+        search: (previous) =>
+          mergeSkyfieldChange(
+            omitOldSkyKeys(previous),
+            next,
+            getSkyfieldCameraPose(),
+          ),
       });
     },
     [navigate],

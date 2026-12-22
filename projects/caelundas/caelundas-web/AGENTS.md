@@ -43,8 +43,7 @@ flows one way:
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
-from `testing/api/graphql-api.ts` serves handlers on it through the shared server in
-`testing/setup.ts`, with fixtures from `testing/calendar/calendar-api/calendar-api.ts`.
+from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` registers the shared server's start, reset (with the calendar and catalog caches) and stop in the `graphqlLifecycle` holder in `testing/api/graphql-lifecycle.ts`, which `testing/setup.ts` runs around each test file. The server then runs for every later file in the same worker when `isolate` is false. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
@@ -106,9 +105,14 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
 testing/
-  api/graphql-api.ts             # Serves handlers on the typed link over the shared server
+  api/graphql-api.ts             # Serves handlers on the typed link; importing it starts the shared server
+  api/graphql-lifecycle.ts       # The holder setup.ts calls for each file; graphql-api.ts fills it
+  api/shared-registry.unit.test.ts
+                                 # Names each mocking unit test file that does not reset the registry
   calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
+  calendar/calendar-api/index-route/
+                                 # Most of the `/` route's integration tests
   render-with-search.tsx
                                  # Renders a component on a memory router: its hooks read and write a real link
 ```
@@ -143,7 +147,7 @@ backdrop. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
 to magnitude 6.5 and declination -45 degrees or north; the stored catalog is a
 derived work under the same license, so keep this credit wherever it is
-documented. The figures are d3-celestial's (BSD-3-Clause, Olaf Frohn,
+documented. The figures and borders are d3-celestial's (BSD-3-Clause, Olaf Frohn,
 <https://github.com/ofrohn/d3-celestial>). The 88 constellations the menu
 lists are a constant in `skyfield.constants.ts`. This app owns the link:
 `readSkyfieldOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
@@ -151,8 +155,11 @@ clamping the opacity to 0-1 and the width to 0-10 pixels, and falling back to
 the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
-or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
+writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
+with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
+(`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
+the ecliptic, all drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
@@ -166,6 +173,16 @@ data (`use-display-strip.constants.ts`): checkbox, button group, slider or color
 picker, drawn by the query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
+**Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
+`aspect:trine:mars:venus`) is the only record of what the view is centered on;
+`use-skyfield-target` parses, names, writes and clears it. A click on the sky or
+a pick in the Focus strip sets it, and the camera then follows it each frame
+without writing the link. The strip names the target alone (`Skyfield` when
+there is none), marks one the filter hides, lists the aspects and eclipses held
+now, and clears it with × or Escape (an open menu or dialog, or a text field,
+takes Escape first). While focused the Altitude, Longitude and Zoom strips read
+the camera on screen and step from it: a pan releases the focus, a zoom keeps it.
+
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
@@ -173,6 +190,10 @@ renders through that same function.
 The layouts' route tests live in `src/components/layouts/layouts.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
+
+Most of the `/` route's integration tests live in
+`testing/calendar/calendar-api/index-route/`, because every `*.integration.test.tsx`
+in `src/routes` is checked as a route instance, so new ones go there.
 
 ## Layout
 
@@ -239,10 +260,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   "metric"`).
 - **Group levels own Filter rules.** A level that picks tags of one tag root
   (`{ field: "tag:<root>", tags }`, what the Group menu and the event menu's
-  Group by write) is mirrored as a top-level Filter rule `has_any_of` (the
-  union: the picks are alternatives, an event falls in every group it matches, so
-  the API never splits it by branch the way it splits a Filter pick of
-  `is_any_of`) on that root, id `group:<field>`, valued with the tags, so events
+  Group by write) is mirrored as a top-level Filter rule `is_any_of` (the
+  union of the picks, an event falls in every group it matches) on that root, id `group:<field>`, valued with the tags, so events
   outside the picked tags are excluded for real and the rule shows as a facet the
   user may edit or remove. The default (no `group`, or every root with no picked tags), an empty
   grouping, and a `tag:*` level own no rule. Both directions are in
@@ -253,8 +272,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `useFilterQuery`'s `onChange` syncs the grouping, so a changed owned rule
   moves its level's tags and a removed or emptied one makes the level pick the
   whole root. A rule is owned while its id begins `group:` and it is a plain
-  not-negated "has any of" (or the "is any of" a link wrote before; the next
-  grouping change rewrites it to "has any of") on one tag root, at the top level
+  not-negated "is any of" on one tag root, at the top level
   of an AND (an OR is wrapped in an AND first); edit it into anything else and it is an ordinary rule.
   The View strip's views set filter and group together and bypass this.
 - **One strip, one facet.** Select, Group, Sort and Filter are all drawn by
@@ -442,7 +460,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   four are in `src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts`. The
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
   (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
-  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, using `{ operator: "HAS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
+  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, using `{ operator: "IS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
   events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The store
   the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
@@ -640,18 +658,19 @@ flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSorta
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
 tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
 opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
-`caelundas-api` rejects blocked tags in query inputs with a 400 error (except `filtering` accepts
-`isFilterable || isGroupable`), so a direct link naming a blocked tag in `filter` or `group` fails
-the route loader and shows `LayoutError`; once a page's facets have loaded, `dropUnofferedTags`
-(`useUnofferedTags`) rewrites the link in place without unoffered tags (filter picks, group levels,
-sorts, and columns).
+`caelundas-api` rejects a tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
+error, so a direct link naming one in `group` fails the route loader and shows `LayoutError`.
+`isFilterable` is menu-only: `filter` keeps every pick, a group level's too, and the menu only hides
+the tag, a pick of which is still named (`valueNames`). Once a page's facets have loaded,
+`dropUnofferedTags` (`useUnofferedTags`) rewrites the link in place without unoffered tags in group
+levels, sorts and columns.
 The table's Select button and its facet buttons use the same tree and branch
 actions: a facet pick replaces that facet, while its branch actions add or
 remove selections without replacing the facet or unrelated selections.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for those days and cached per range of days), not of
   the whole dataset.
-- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule per branch under an `or`.
+- Each facet is an OR within itself, and facets are ANDed: a tag rule is `is_any_of` (any listed tag) or `is_none_of` (none). An intersection is a second facet.
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and
@@ -743,6 +762,38 @@ database: its API with `CAELUNDAS_API_PORT`, its own Lightship port and
 the text holds still with nothing `aria-busy`, and compare a hash of
 `document.body.innerText` and every `aria-label`. Bring each tab to the front
 before measuring: a background tab windows the timeline differently.
+
+## Unit tests share a module registry
+
+`*.unit.test.*` files run without isolation: one worker keeps its modules,
+globals, and `HTMLElement` from file to file. Every other test file is
+isolated. CI does not shuffle, so a leak shows up later as a flaky failure in
+some other file.
+
+- A file that uses `vi.mock` calls `vi.resetModules()` in a `vi.hoisted`, so
+  the mock reaches modules an earlier file loaded. `testing/setup.ts` sees the
+  reset and empties the registry again after the file:
+
+  ```ts
+  vi.hoisted(() => {
+    vi.resetModules();
+  });
+  ```
+
+  `testing/api/shared-registry.unit.test.ts` names any file that forgets.
+
+- Restore what a file changes, in its own `afterEach` or `afterAll`: stubbed
+  globals (`vi.unstubAllGlobals`), prototype properties, and module-level
+  stores and caches, such as Skyfield playback or `CALENDAR_EVENTS_CACHE`.
+- In a file that resets, do not call `setViewportWidth` from a static import of
+  `testing/viewport`: it is a different copy from the one `testing/setup.ts`
+  installed, so the call silently changes nothing.
+
+Check a new or changed unit test with a few shuffled runs from this folder:
+
+```bash
+pnpm exec vitest run --config configuration/vitest.config.ts --project unit --sequence.shuffle
+```
 
 ## Key files
 

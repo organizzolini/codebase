@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
+
 import { AspectEventFormattingService } from "./aspect-event-formatting.service";
 
 /**
@@ -8,7 +10,7 @@ import { AspectEventFormattingService } from "./aspect-event-formatting.service"
 @Module({
   controllers: [],
   exports: [AspectEventFormattingService],
-  imports: [],
+  imports: [EphemerisConstantsModule],
   providers: [AspectEventFormattingService],
 })
 export class AspectEventFormattingModule {}

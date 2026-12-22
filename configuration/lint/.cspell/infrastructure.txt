@@ -8,6 +8,7 @@ attisdropped
 attnotnull
 bitnami
 borchero
+buildcache
 buildkit
 buildx
 bullmq
@@ -19,7 +20,6 @@ confrelid
 conkey
 conname
 conrelid
-containerimage
 contype
 cves
 datname
@@ -29,12 +29,13 @@ dbname
 distroless
 dockerfiles
 dshm
+duckdb
+ducklake
 einvalidghtoken
 endgroup
 enochange
 ensurepath
 esockettimedout
-extowner
 extversion
 fairwindsops
 fkey
@@ -62,6 +63,7 @@ indnkeyatts
 indnullsnotdistinct
 indpred
 isready
+jobid
 kubeconfig
 kubeconform
 kubectl
@@ -114,7 +116,7 @@ resolv
 retag
 rhysd
 roaringbitmap
-rolsuper
+runid
 ryuk
 schemaname
 SEARCHPATH

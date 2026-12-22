@@ -32,6 +32,20 @@ const FIELDS = renderHook(() =>
         }),
       ],
     }),
+    facet({
+      id: "tag-dignity",
+      name: "Dignity",
+      values: [
+        facetValue({
+          count: 1,
+          depth: 1,
+          id: "tag-rulership",
+          isFilterable: false,
+          name: "Rulership",
+          path: "Rulership",
+        }),
+      ],
+    }),
   ]),
 ).result.current;
 
@@ -91,6 +105,16 @@ describe(useFilterValue, () => {
     expect(label(["tag-aries"])).toBe("Aries");
     expect(label(["tag-aries", "tag-x"])).toBe("2 selected");
     expect(label(null)).toBe("Select...");
+  });
+
+  it("names a pick the Filter menu leaves out by its tag's name", () => {
+    const segment = createValueSegment(
+      fieldRule("tag:tag-dignity", "is_any_of", ["tag-rulership"]),
+      fieldOf("tag:tag-dignity"),
+      vi.fn<() => void>(),
+    );
+
+    expect(segment?.label).toBe("Rulership");
   });
 
   it("opens a tree named for the field that picks the values it writes", () => {

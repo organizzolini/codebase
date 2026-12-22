@@ -60,6 +60,14 @@ export interface BodyLongitudesWindow {
 /** Whether a boundary begins or ends a simple aspect. */
 export type Boundary = "dissolving" | "forming";
 
+/** A body's longitudes window and the three minutes it was read at. */
+export interface CachedLongitudesWindow {
+  minute: number;
+  nextMinute: number;
+  previousMinute: number;
+  window: BodyLongitudesWindow;
+}
+
 /**
  * Detects multi-body aspect patterns from already-detected simple aspect edges.
  */
@@ -101,7 +109,7 @@ export interface ProgressiveAspectDetector {
   detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[];
 }
 
-/** Four-body patterns: grand cross and kite. */
+/** Four-body patterns, from the boomerang to the mystic rectangle. */
 export type QuadrupleAspect = keyof typeof symbolByQuadrupleAspect;
 
 /** Five-body patterns, rare and usually involving asteroids or nodes. */
@@ -125,7 +133,9 @@ export interface SimpleAspectDetector {
  * Minute-indexed longitudes for all bodies plus the minute being evaluated.
  */
 export interface SimpleAspectDetectorArguments {
-  coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+  /** The bodies to pair; every aspect body when left out. */
+  bodies?: readonly Body[];
+  coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
   minute: Moment;
 }
 
@@ -141,7 +151,7 @@ export type SpecialtyAspectSymbol =
   (typeof symbolBySpecialtyAspect)[SpecialtyAspect];
 
 /**
- * Three-body patterns: grand trine, t-square, and yod.
+ * Three-body patterns: grand trine, hammer, t-square, and yod.
  */
 export type TripleAspect = keyof typeof symbolByTripleAspect;
 

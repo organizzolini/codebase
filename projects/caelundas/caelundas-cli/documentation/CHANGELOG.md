@@ -1,3 +1,39 @@
+## 0.0.60 (2026-12-22)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.59 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add 14 minor planets and 57 orbital and deep-sky points ([#3485](https://github.com/organizzolini/codebase/pull/3485), [#3378](https://github.com/organizzolini/codebase/issues/3378))
+
+## 0.0.58 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas,infrastructure,deployments:** ✨ load the skyfield sky data through the deployed ingestion ([#3497](https://github.com/organizzolini/codebase/pull/3497), [#3486](https://github.com/organizzolini/codebase/issues/3486))
+
+## 0.0.57 (2026-12-22)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.56 (2026-12-22)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.55 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add IAU constellation region boundaries to the skyfield ([#3425](https://github.com/organizzolini/codebase/pull/3425), [#3386](https://github.com/organizzolini/codebase/issues/3386))
+
+## 0.0.54 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ detect six compound aspect patterns by declared shape ([#3438](https://github.com/organizzolini/codebase/pull/3438), [#3394](https://github.com/organizzolini/codebase/issues/3394))
+
 ## 0.0.53 (2026-12-21)
 
 ### 🚀 Features

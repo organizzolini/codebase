@@ -15,6 +15,7 @@ import type {
   EdgeEventsFinder,
   SweepWindow,
 } from "../../../../../../../boundary-search/boundary-search.types";
+import type { DistanceEphemeris } from "../../../../../../../ephemeris/ephemeris.types";
 import type { DetectedCalendarEvent } from "../../../../../../calendar-events.types";
 import type { Moment } from "moment-timezone";
 
@@ -65,8 +66,14 @@ export class MonthlyLunarCycleEdgesService implements EdgeEventsFinder {
 
     return this.monthlyLunarCycleService.detect({
       minute,
-      moonCoordinateEphemeris: ephemeris.moon,
-      sunCoordinateEphemeris: ephemeris.sun,
+      moonCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+        ephemeris,
+        "moon",
+      ),
+      sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+        ephemeris,
+        "sun",
+      ),
     });
   }
 
@@ -84,7 +91,7 @@ export class MonthlyLunarCycleEdgesService implements EdgeEventsFinder {
     });
     const longitude = (body: "moon" | "sun"): number =>
       this.ephemerisService.getCoordinateFromEphemeris(
-        ephemeris[body],
+        EphemerisService.getBodyEphemeris(ephemeris, body),
         timestamp,
         "longitude",
       );
@@ -96,16 +103,16 @@ export class MonthlyLunarCycleEdgesService implements EdgeEventsFinder {
    * The Moon's distance and radial speed at a minute and as many minutes
    * either side.
    */
-  private getMoonDistance(
-    minute: Moment,
-    margin: number,
-  ): ReturnType<EphemerisService["getDistanceEphemerisByBody"]>["moon"] {
-    return this.ephemerisService.getDistanceEphemerisByBody({
-      bodies: ["moon"],
-      end: minute.clone().add(margin, "minutes"),
-      start: minute.clone().subtract(margin, "minutes"),
-      timezone: "UTC",
-    }).moon;
+  private getMoonDistance(minute: Moment, margin: number): DistanceEphemeris {
+    return EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getDistanceEphemerisByBody({
+        bodies: ["moon"],
+        end: minute.clone().add(margin, "minutes"),
+        start: minute.clone().subtract(margin, "minutes"),
+        timezone: "UTC",
+      }),
+      "moon",
+    );
   }
 
   // 🌎 Public Methods

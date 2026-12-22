@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 import {
   getEmptySkyfieldPlayback,
@@ -7,15 +7,23 @@ import {
 } from "../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   getEmptySkyfieldDetails,
+  getSkyfieldAlmanac,
   getSkyfieldDetails,
+  subscribeSkyfieldAlmanac,
   subscribeSkyfieldDetails,
 } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { CENTER_ALTITUDE_OFFSET_DEGREES } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { useSkyfieldTarget } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target";
+import {
+  CENTER_ALTITUDE_OFFSET_DEGREES,
+  EMPTY_SKYFIELD_ALMANAC,
+} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { useSkyfieldControls } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
+import { buildSkyfieldFocusMenu } from "./hooks/use-skyfield-focus/skyfield-focus-menu.utilities";
 import { useSkyfieldFocus } from "./hooks/use-skyfield-focus/use-skyfield-focus";
 import { useSkyfieldNavigation } from "./hooks/use-skyfield-navigation/use-skyfield-navigation";
+import { useSkyfieldViewedSettings } from "./hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings";
 
 import type { UseSkyfieldStripsResult } from "./use-skyfield-strips.types";
 
@@ -38,17 +46,33 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
     getSkyfieldPlayback,
     getEmptySkyfieldPlayback,
   );
-  const { focus } = useSkyfieldFocus({ change, details });
+  const targeting = useSkyfieldTarget();
+  const almanac = useSyncExternalStore(
+    subscribeSkyfieldAlmanac,
+    getSkyfieldAlmanac,
+    () => EMPTY_SKYFIELD_ALMANAC,
+  );
+  // Memoized, as hundreds of rows need no rebuild while the camera moves.
+  const items = useMemo(
+    () =>
+      buildSkyfieldFocusMenu({ almanac, details, target: targeting.target }),
+    [almanac, details, targeting.target],
+  );
+  const { focus } = useSkyfieldFocus({ ...targeting, almanac, items });
+  const { viewed } = useSkyfieldViewedSettings(
+    settings,
+    targeting.target !== undefined,
+  );
+
+  // 🏗 Setup
   const { playbackStrip, strips: navigation } = useSkyfieldNavigation({
     centerAltitude:
-      settings.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
+      viewed.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
     change,
     controls,
     playback,
-    settings,
+    settings: viewed,
   });
-
-  // 🏗 Setup
 
   // 💪 Handlers
 

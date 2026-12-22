@@ -2,7 +2,11 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import {
+  Constellation,
+  ConstellationBoundary,
+  Star,
+} from "@codebase/caelundas-db";
 
 import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
 import { SkyfieldAspectsService } from "../skyfield-aspects/skyfield-aspects.service";
@@ -38,11 +42,13 @@ export class SkyfieldCatalogService implements OnModuleInit {
     @InjectRepository(Star) private readonly starRepository: Repository<Star>,
     @InjectRepository(Constellation)
     private readonly constellationRepository: Repository<Constellation>,
-    private readonly aspects: SkyfieldAspectsService,
-    private readonly bodies: SkyfieldBodiesService,
-    private readonly input: SkyfieldInputService,
-    private readonly siderealTime: SkyfieldSiderealTimeService,
-    private readonly svg: SkyfieldSvgService,
+    @InjectRepository(ConstellationBoundary)
+    private readonly constellationBoundaryRepository: Repository<ConstellationBoundary>,
+    private readonly skyfieldAspectsService: SkyfieldAspectsService,
+    private readonly skyfieldBodiesService: SkyfieldBodiesService,
+    private readonly skyfieldInputService: SkyfieldInputService,
+    private readonly skyfieldSiderealTimeService: SkyfieldSiderealTimeService,
+    private readonly skyfieldSvgService: SkyfieldSvgService,
   ) {}
 
   // 🔐 Private Fields
@@ -63,27 +69,40 @@ export class SkyfieldCatalogService implements OnModuleInit {
     const {
       aspects: requestedAspects,
       bodies: requestedBodies,
+      boundaries,
       constellations,
+      lines,
       showStars,
       signs: requestedSigns,
       time,
       wheel: requestedWheel,
       ...options
     } = input;
-    const plottedBodies = this.bodies.compute(time, requestedBodies);
-    const plottedAspects = this.aspects.compute(
+    const plottedBodies = this.skyfieldBodiesService.compute(
+      time,
+      requestedBodies,
+    );
+    const plottedAspects = this.skyfieldAspectsService.compute(
       plottedBodies,
       requestedAspects,
     );
-    const built = this.svg.build({
+    const built = this.skyfieldSvgService.build({
       ...options,
       aspects: plottedAspects,
       bodies: plottedBodies,
-      constellationSegments: this.input.selectConstellationSegments(
-        this.catalog.segments,
-        constellations,
-      ),
-      localSiderealDegrees: this.siderealTime.startingDegrees(
+      constellationBoundaries: boundaries
+        ? this.skyfieldInputService.selectConstellationBoundaries(
+            this.catalog.boundaries,
+            constellations,
+          )
+        : [],
+      constellationSegments: lines
+        ? this.skyfieldInputService.selectConstellationSegments(
+            this.catalog.segments,
+            constellations,
+          )
+        : [],
+      localSiderealDegrees: this.skyfieldSiderealTimeService.startingDegrees(
         time,
         options.longitudeDegrees,
       ),
@@ -147,7 +166,9 @@ export class SkyfieldCatalogService implements OnModuleInit {
    * Builds the sky for a query from memory, caching by snapped input.
    */
   public build(input: GraphQLData<SkyfieldInput>): Skyfield {
-    const snapped = this.input.snap(this.input.parse(input));
+    const snapped = this.skyfieldInputService.snap(
+      this.skyfieldInputService.parse(input),
+    );
     const key = JSON.stringify(snapped);
     const cached = this.cache.get(key);
 
@@ -170,16 +191,23 @@ export class SkyfieldCatalogService implements OnModuleInit {
   }
 
   /**
-   * Reads the stars and constellation figures from the database, and sorts
+   * Reads the stars, constellation figures and borders from the database, and sorts
    * the stars brightest first, which is the order the builder draws them in.
    */
   public async onModuleInit(): Promise<void> {
-    const [stars, constellations] = await Promise.all([
+    const [stars, constellations, boundaries] = await Promise.all([
       this.starRepository.find(),
       this.constellationRepository.find({
         relations: { edges: { source: true, target: true } },
       }),
+      this.constellationBoundaryRepository.find(),
     ]);
+    const byDesignation = new Map(
+      constellations.map((constellation) => [
+        constellation.designation,
+        { name: constellation.name, zodiac: constellation.isZodiac },
+      ]),
+    );
 
     const summaries: SkyfieldConstellationSummary[] = constellations.map(
       ({ designation, edges = [], isZodiac, name }) => {
@@ -217,6 +245,16 @@ export class SkyfieldCatalogService implements OnModuleInit {
     );
 
     this.loaded = {
+      boundaries: boundaries.flatMap(
+        ({ firstConstellationId, points, secondConstellationId }) => {
+          const first = byDesignation.get(firstConstellationId);
+          const second = byDesignation.get(secondConstellationId);
+
+          return first === undefined || second === undefined
+            ? []
+            : [{ first, points, second }];
+        },
+      ),
       constellations: summaries,
       segments: constellations.flatMap(
         ({ designation, edges = [], isZodiac, name }) =>

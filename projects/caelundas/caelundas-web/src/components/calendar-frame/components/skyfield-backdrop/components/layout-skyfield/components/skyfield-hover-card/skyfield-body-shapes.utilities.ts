@@ -10,11 +10,11 @@ import {
 } from "../../layout-skyfield.constants";
 
 import type { CalendarSymbols } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
-import type { SkyfieldBodyPoint } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   SkyfieldAlmanacEclipse,
   SkyfieldBodyDetail,
   SkyfieldBodyEventDetail,
+  SkyfieldBodyPoint,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 
 // 🌎 Public Functions
