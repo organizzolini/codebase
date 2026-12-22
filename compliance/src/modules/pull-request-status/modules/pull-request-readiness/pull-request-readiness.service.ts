@@ -23,6 +23,7 @@ import {
   UNKNOWN_MERGEABLE_STATE,
 } from "./pull-request-readiness.constants";
 
+import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
 import type { PullRequestResult } from "../../../pull-request/pull-request.types";
 import type {
   ChecksVerdict,
@@ -105,11 +106,14 @@ export class PullRequestReadinessService {
   private judgeChecks(sha: string): ChecksVerdict {
     const pages = checkRunPagesSchema.parse(
       JSON.parse(
-        this.read([
-          "--paginate",
-          "--slurp",
-          `repos/{owner}/{repo}/commits/${sha}/check-runs?per_page=100`,
-        ]),
+        this.unwrap(
+          this.pullRequestGithubService.run([
+            "api",
+            "--paginate",
+            "--slurp",
+            `repos/{owner}/{repo}/commits/${sha}/check-runs?per_page=100`,
+          ]),
+        ),
       ),
     );
     const runs = pages
@@ -133,13 +137,8 @@ export class PullRequestReadinessService {
     return conclusions.includes(null) ? "pending" : "passed";
   }
 
-  /** Reads one REST document, or throws what `gh` said. */
-  private read(commandArguments: readonly string[]): string {
-    const result = this.pullRequestGithubService.run([
-      "api",
-      ...commandArguments,
-    ]);
-
+  /** What `gh` printed, or throws why it failed. */
+  private unwrap(result: GithubCliResult): string {
     if (!result.succeeded) {
       throw new Error(this.pullRequestGithubService.describeFailure(result));
     }
@@ -160,11 +159,14 @@ export class PullRequestReadinessService {
       for (let attempt = 1; ; attempt += 1) {
         const snapshot = pullRequestReadinessSchema.parse(
           JSON.parse(
-            this.read([
-              `repos/{owner}/{repo}/pulls/${number}`,
-              "--jq",
-              PULL_REQUEST_READINESS_QUERY,
-            ]),
+            this.unwrap(
+              this.pullRequestGithubService.run([
+                "api",
+                `repos/{owner}/{repo}/pulls/${number}`,
+                "--jq",
+                PULL_REQUEST_READINESS_QUERY,
+              ]),
+            ),
           ),
         );
         const { reason, settled, status } = this.judge(snapshot);
