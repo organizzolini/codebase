@@ -35,10 +35,7 @@ import type { ConfigWithExtends } from "typescript-eslint";
 
 const folderStructureRule = projectStructurePlugin.rules["folder-structure"];
 
-/**
- * Read once here: given a path instead, `folder-structure` parses the file
- * again for every file it judges.
- */
+/** Read once: given a path, `folder-structure` parses it for every file. */
 const FOLDER_STRUCTURE = JSON.parse(
   fs.readFileSync(
     new URL("lint/codebase-structure.json", import.meta.url),
