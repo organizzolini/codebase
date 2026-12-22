@@ -277,6 +277,37 @@ describe("index", () => {
     });
   });
 
+  it("asks again for failed filters as their group is expanded again", async () => {
+    const { api } = await renderNumbersRoute("/", (served) => {
+      served.fail("Down.", "INTERNAL");
+    });
+    const strip = await screen.findByRole("group", { name: "Filter" });
+
+    fireEvent.click(within(strip).getByRole("button", { name: "Filter" }));
+    const tree = await screen.findByRole("tree");
+    const press = (): void => {
+      fireEvent.click(within(tree).getByRole("treeitem", { name: /^Parity/u }));
+    };
+
+    press();
+
+    await expect(
+      within(tree).findByText("Could not load"),
+    ).resolves.toBeDefined();
+
+    api.recover();
+    press();
+    press();
+
+    await expect(
+      within(tree).findByRole("treeitem", { name: /^even/u }),
+    ).resolves.toBeDefined();
+    expect(api.levelRequests).toHaveLength(2);
+    expect(
+      screen.queryByText("The filters of Parity could not be read"),
+    ).toBeNull();
+  });
+
   it("shows not-found for a path no route serves", async () => {
     await renderNumbersRoute("/nope");
 

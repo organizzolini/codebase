@@ -56,6 +56,7 @@ export function NumbersPage(
     >
       <QueryBar
         catalog={filled}
+        failedGroups={Object.keys(failures)}
         onChange={onChange}
         onLoadFilters={loadFilters}
         total={total}

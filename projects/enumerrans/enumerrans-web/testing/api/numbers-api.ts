@@ -29,6 +29,8 @@ export interface NumbersApi {
   levelRequests: LevelQueryVariables[];
   numberRequests: NumberQueryVariables[];
   numbersRequests: NumbersQueryVariables[];
+  /** Answers the reads of levels and numbers again. */
+  recover: () => void;
   /** The totals the levels' and the numbers' page infos report; change them to page. */
   totals: { level: number; numbers: number };
 }
@@ -171,6 +173,9 @@ export function serveNumbersApi(): NumbersApi {
     levelRequests: [],
     numberRequests: [],
     numbersRequests: [],
+    recover: () => {
+      failure = undefined;
+    },
     totals: { level: 2, numbers: 3 },
   };
 
