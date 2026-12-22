@@ -14,11 +14,24 @@ A web change that is meant to look the same, such as a refactor, still needs one
 
 ## The File
 
-- **Folder**: `documentation/screenshots/` in the `*-web` project that shows the change. Use a subfolder once it holds eight entries.
-- **Format**: JPEG (`.jpg`) for a still. GIF (`.gif`) for motion, such as an animation, a drag, or playback. Comply rejects anything else.
+- **Folder**: `documentation/screenshots/` in the `*-web` project that shows the change, laid out as below.
+- **Format**: JPEG (`.jpg`) for a still. GIF (`.gif`) for motion, such as an animation, a drag, or playback.
 - **Name**: a kebab-case slug of the view. **It becomes the title**, in sentence case: `focus-menu.jpg` shows as "Focus menu". Name what it shows, never the pull request or issue.
 - **Size**: under 1 MB for a JPEG and 5 MB for a GIF. Crop to the part that changed, lower the quality, or shorten the clip.
 - **Contents**: seeded or public data only. This repository is public, so no account details, email addresses, or tokens.
+
+### The Folder
+
+```text
+documentation/screenshots/
+  focus-menu.jpg                 # A view on its own
+  display-menu_before.jpg        # A pair, with an underscore before the side
+  display-menu_after.jpg
+  layouts/                       # A folder may group views, one level deep
+    month_after.jpg              # An after needs no before
+```
+
+Comply checks the whole folder of every project, not only the files you changed. It fails on any other file, name, or depth, on a `_before` with no `_after` beside it, and on two files for one image, such as `month.jpg` with `month_after.jpg`.
 
 ### Before and After
 
@@ -28,9 +41,11 @@ Continuous Integration finds the pair from the files, and puts it side by side i
 | -------------------------------------------------- | ---------------------------------------------------------- |
 | A new `focus-menu.jpg`                             | One image, with no table                                   |
 | A new version of an existing `focus-menu.jpg`      | A table: the file where the branch left `main`, then yours |
-| `focus-menu-before.jpg` and `focus-menu-after.jpg` | A table of the two                                         |
+| `focus-menu_before.jpg` and `focus-menu_after.jpg` | A table of the two                                         |
+| A new `focus-menu_after.jpg` alone                 | One image, titled "Focus menu"                             |
+| A new version of one half                          | A table of the two                                         |
 
-Overwrite the existing file when a view changes. Commit a `-before` and `-after` pair only when `main` has no capture of a view whose old look matters. A `-before` alone fails.
+Overwrite the existing file when a view changes. Commit a `_before` and `_after` pair only when `main` has no capture of a view whose old look matters.
 
 ## Capture It
 
@@ -82,7 +97,7 @@ Push the file. The 🧑‍⚖️ Comply job runs `integration:pull-request-scree
 
 | Before                                                                        | After                                                                       |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| ![Display menu before](https://github.com/…/display-menu-before.jpg?raw=true) | ![Display menu after](https://github.com/…/display-menu-after.jpg?raw=true) |
+| ![Display menu before](https://github.com/…/display-menu_before.jpg?raw=true) | ![Display menu after](https://github.com/…/display-menu_after.jpg?raw=true) |
 
 <!-- screenshots:end -->
 
