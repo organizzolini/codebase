@@ -1,8 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
+import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
+
 import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
 import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
+import { QUADRUPLE_SHAPES } from "./quadruple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
@@ -10,13 +13,14 @@ import type { AspectBodies } from "../../../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 /**
- * Detects and pairs 4-body patterns (Grand Cross, Kite) from simple-aspect snapshots.
+ * Detects and pairs 4-body patterns, grand crosses, kites and the declared shapes, from simple-aspect snapshots.
  */
 @Injectable()
 export class QuadrupleAspectsService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly compoundShapesService: CompoundShapesService,
     private readonly quadrupleAspectsBaseService: QuadrupleAspectsBaseService,
     private readonly quadrupleAspectsComposerService: QuadrupleAspectsComposerService,
   ) {}
@@ -30,7 +34,7 @@ export class QuadrupleAspectsService {
   // 🌎 Public Methods
 
   /**
-   * Detects Grand Cross and Kite patterns, rare 4-body configurations, from stored 2-body aspect events.
+   * Detects the 4-body patterns, grand crosses, kites and the declared shapes, from stored 2-body aspect events.
    * @see {@link composeKites} and {@link composeGrandCrosses}
    */
   detect(args: {
@@ -50,6 +54,16 @@ export class QuadrupleAspectsService {
         minute,
         previousAspectBodies,
       }),
+      ...this.compoundShapesService
+        .detect({
+          currentAspectBodies,
+          minute,
+          previousAspectBodies,
+          shapes: QUADRUPLE_SHAPES,
+        })
+        .flatMap((boundary) =>
+          this.quadrupleAspectsBaseService.buildShapeEvents(boundary),
+        ),
     ];
   }
 

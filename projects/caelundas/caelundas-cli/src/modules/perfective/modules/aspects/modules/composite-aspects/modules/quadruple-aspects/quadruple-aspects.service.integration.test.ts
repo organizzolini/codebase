@@ -7,6 +7,7 @@ import { ProgressiveUtilitiesService } from "../../../../../../../progressive-ut
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
 import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
@@ -32,6 +33,7 @@ const quadrupleAspectsBaseService = new QuadrupleAspectsBaseService(
   new AspectPhaseEmojiService(),
 );
 const service = new QuadrupleAspectsService(
+  new CompoundShapesService(aspectGraphService, new CompoundPhaseService()),
   quadrupleAspectsBaseService,
   new QuadrupleAspectsComposerService(
     aspectGraphService,
