@@ -32,7 +32,7 @@ Module edges run one way: `calendar-events` reads `events`, `filtering`, `pagina
 
 Every `calendarEvents` and `tags` read is one statement over `caelundas_analytical`, compiled by `EventsQueryService` and run through `queryAnalytical` from `@codebase/persistence`; only the records of one page come from Postgres. A sort by name orders by the lake's `name` column, by code point; groups still order by label in Node. Its clauses follow the API inputs: `matched` (filter), `links`, groups, measures, order, then page. No in-memory filter, group or measure exists, and no second form of the statement: add behavior to the compilers. The SQL must parse in both Postgres and DuckDB, compare ids with `=` joined by `or` (pg_duckdb loses the parameter types of an `in (...)` list), type a selected parameter with a cast from text, and inline, not bind, a value that reaches an output column.
 
-Two things keep it working, both pinned by `calendar-events-read.service.integration.test.ts`:
+Two things keep it working, both pinned by `calendar-events-read.service.integration.test.ts`; `events.module.integration.test.ts` replays the month view that killed production in a container at the pod's 1 GB:
 
 - **pg_duckdb corrupts its heap** (`double free or corruption`, Postgres restarts) on some shapes: keep the `header` branch last in the final `union all`.
 - **The 96 MB cap** is held by operators, not rows. Keep one branch per grouping (join a `values` list instead of adding a `union all` branch) and count numbers, never text, distinct.
