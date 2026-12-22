@@ -29,6 +29,9 @@ export const checkRunPagesSchema = z.array(
   }),
 );
 
+/** The state while a rule, such as a required check, is unmet. */
+export const BLOCKED_MERGEABLE_STATE = "blocked";
+
 /** The state while GitHub is still working out the answer. */
 export const UNKNOWN_MERGEABLE_STATE = "unknown";
 

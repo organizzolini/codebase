@@ -12,6 +12,7 @@ import {
 } from "../../pull-request-status.constants";
 
 import {
+  BLOCKED_MERGEABLE_STATE,
   checkRunPagesSchema,
   MERGEABLE_STATES,
   PASSING_CONCLUSIONS,
@@ -84,6 +85,10 @@ export class PullRequestReadinessService {
       return {
         ...waiting,
         reason: `GitHub reports it as ${snapshot.mergeableState}`,
+        // GitHub can stay blocked for a minute after the last check passes.
+        settled:
+          snapshot.mergeableState !== BLOCKED_MERGEABLE_STATE ||
+          this.judgeChecks(snapshot.sha) !== "passed",
       };
     }
 
