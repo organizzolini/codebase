@@ -62,7 +62,7 @@ export function QueryPager(
     toPart(
       <Button
         aria-label={name}
-        className="bg-background dark:bg-input/30"
+        className="bg-background dark:bg-input/30 data-disabled:opacity-50"
         disabled={next === undefined}
         onClick={() => {
           onChange({ page: next ?? page, size });
@@ -70,6 +70,8 @@ export function QueryPager(
         size="sm"
         title={name}
         variant="outline"
+        // A step off the end keeps its focus.
+        focusableWhenDisabled
       >
         {arrow}
       </Button>,

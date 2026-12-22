@@ -226,8 +226,10 @@ describe(QueryBar, () => {
     renderBar(EMPTY_QUERY);
 
     expect(
-      screen.getByRole("button", { name: "Previous page" }),
-    ).toHaveProperty("disabled", true);
+      screen
+        .getByRole("button", { name: "Previous page" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
     expect(screen.getByText("Page 1")).toBeDefined();
   });
 
@@ -243,10 +245,11 @@ describe(QueryBar, () => {
 
     // FULL_QUERY is on page 3 of 25 rows: 60 rows end on page 3.
     expect(screen.getByText("51 to 60 of 60")).toBeDefined();
-    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(
+      screen
+        .getByRole("button", { name: "Next page" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
   });
 
   it("keeps the next page open while rows remain after this one", () => {

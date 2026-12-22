@@ -10,6 +10,11 @@ function button(name: RegExp | string): HTMLButtonElement {
   return screen.getByRole<HTMLButtonElement>("button", { name });
 }
 
+/** Whether a step says it cannot be taken. */
+function isOff(step: HTMLElement): boolean {
+  return step.getAttribute("aria-disabled") === "true";
+}
+
 /** Renders a pager and returns what its changes call. */
 function renderPager(
   place: Readonly<{ page: number; size: number; total: number | undefined }>,
@@ -41,10 +46,22 @@ describe(QueryPager, () => {
       renderPager({ page, size: 50, total });
 
       expect(button(`Even ${range}`).textContent).toBe(range);
-      expect(button("Previous page").disabled).toBe(!hasPrevious);
-      expect(button("Next page").disabled).toBe(!hasNext);
+      expect(isOff(button("Previous page"))).toBe(!hasPrevious);
+      expect(isOff(button("Next page"))).toBe(!hasNext);
     },
   );
+
+  it("keeps a step that cannot be taken focusable, pressing nothing", () => {
+    const onChange = renderPager({ page: 2, size: 50, total: 60 });
+    const next = button("Next page");
+
+    next.focus();
+    fireEvent.click(next);
+
+    expect(next.hasAttribute("disabled")).toBe(false);
+    expect(document.activeElement).toBe(next);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 
   it("steps a page each way", () => {
     const onChange = renderPager({ page: 2, size: 25, total: 100 });
