@@ -160,6 +160,22 @@ describe(reuseResults, () => {
     });
   });
 
+  it("lints every file of a project without a TypeScript configuration", async () => {
+    expect.hasAssertions();
+
+    fs.rmSync(
+      path.join(
+        request.workspaceRoot,
+        "projects/a/configuration/tsconfig.json",
+      ),
+    );
+    await lint();
+
+    await expect(lint()).resolves.toMatchObject({
+      linted: ["warned.ts", "clean.ts"],
+    });
+  });
+
   it("lints every file when told not to reuse results", async () => {
     expect.hasAssertions();
 

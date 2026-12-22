@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 
 import { fingerprintFiles } from "./eslint.fingerprint";
+import { readProgram } from "./eslint.program";
 
 import type { EslintWorkerRequest } from "../eslint.types";
 
@@ -28,17 +29,31 @@ describe(fingerprintFiles, () => {
     ...overrides,
   });
 
+  /** Fingerprints the project as it stands. */
+  const fingerprint = (
+    overrides: Partial<EslintWorkerRequest> = {},
+  ): Map<string, string> => {
+    const program = readProgram(
+      path.join(workspaceRoot, "projects/a/configuration/tsconfig.json"),
+      path.join(workspaceRoot, "projects/a/configuration/eslint.config.ts"),
+    );
+
+    return program === undefined
+      ? new Map()
+      : fingerprintFiles(request(overrides), program);
+  };
+
   /** Names the files whose fingerprint a change to the workspace moved. */
   const changedBy = (
     change: () => void,
     overrides: Partial<EslintWorkerRequest> = {},
   ): string[] => {
-    const before = fingerprintFiles(request());
+    const before = fingerprint();
 
     change();
 
-    return [...fingerprintFiles(request(overrides))]
-      .filter(([file, fingerprint]) => before.get(file) !== fingerprint)
+    return [...fingerprint(overrides)]
+      .filter(([file, after]) => before.get(file) !== after)
       .map(([file]) => path.basename(file))
       .toSorted();
   };
@@ -224,11 +239,5 @@ describe(fingerprintFiles, () => {
         });
       }),
     ).toStrictEqual([]);
-  });
-
-  it("fingerprints nothing in a project without a TypeScript configuration", () => {
-    expect(
-      fingerprintFiles(request({ projectRoot: "projects/none" })).size,
-    ).toBe(0);
   });
 });

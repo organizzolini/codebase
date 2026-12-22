@@ -5,13 +5,11 @@ import path from "node:path";
 import {
   FINGERPRINT_VERSION,
   LINTED_TYPESCRIPT_PATTERN,
-  PROJECT_TSCONFIG,
   STRUCTURE_FILE,
 } from "../eslint.constants";
 
-import { readProgram } from "./eslint.program";
-
 import type { EslintWorkerRequest } from "../eslint.types";
+import type { SourceProgram } from "./eslint.program";
 
 // 🌎 Public Functions
 
@@ -21,19 +19,11 @@ import type { EslintWorkerRequest } from "../eslint.types";
  */
 export function fingerprintFiles(
   request: EslintWorkerRequest,
+  program: SourceProgram,
 ): Map<string, string> {
   const { projectRoot, workspaceRoot } = request;
   const directory = path.join(workspaceRoot, projectRoot);
   const configuration = path.join(directory, request.configuration);
-  const program = readProgram(
-    path.join(directory, PROJECT_TSCONFIG),
-    configuration,
-  );
-
-  if (program === undefined) {
-    return new Map();
-  }
-
   const known = new Map<string, string>();
   const describe = (files: ReadonlySet<string> | readonly string[]): string[] =>
     [...files].toSorted().map((file) => {

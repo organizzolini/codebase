@@ -345,10 +345,12 @@ describe("eslint executor and utilities", () => {
     const lint = async (...roots: string[]): Promise<unknown> =>
       await runEslintPool({
         tasks: roots.map((root) => ({
+          boundaries: "",
           cache: true,
           cacheLocation: ".eslintcache/",
           configuration: "configuration/eslint.config.ts",
           id: root,
+          project: root,
           root,
         })),
         workerCount: 1,

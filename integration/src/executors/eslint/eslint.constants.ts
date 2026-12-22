@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -80,3 +82,10 @@ export const HEAVY_ROOT_PATTERNS = [
   "persistence",
   "affirmancy-db",
 ] as const;
+
+/** The line a worker prints for one project. */
+export const workerResponseSchema = z.object({
+  id: z.string(),
+  success: z.boolean(),
+  terminalOutput: z.string(),
+});

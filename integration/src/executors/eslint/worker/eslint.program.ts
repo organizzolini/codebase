@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import _ from "lodash";
 import ts from "typescript";
 
 import {
@@ -24,6 +25,12 @@ export interface SourceProgram {
   readonly packages: ReadonlySet<string>;
 }
 
+/** Lists a package's directory and those of all it depends on. */
+type PackageFinder = (directory: string) => ReadonlySet<string>;
+
+/** What each source file refers to. */
+type SourceMap = ReadonlyMap<string, SourceReferences>;
+
 /** What one source file refers to. */
 interface SourceReferences {
   /** Packages whose types the file adds to with `declare module`. */
@@ -31,6 +38,12 @@ interface SourceReferences {
   readonly files: readonly string[];
   readonly global: boolean;
   readonly packages: readonly string[];
+}
+
+/** Finds the file that a name refers to, seen from another file. */
+interface SourceResolver {
+  readonly module: (name: string, file: string) => string | undefined;
+  readonly types: (name: string, file: string) => string | undefined;
 }
 
 // 🌎 Public Functions
@@ -49,65 +62,125 @@ export function readProgram(
     return undefined;
   }
 
-  const references = readReferences(
-    [...parsed.fileNames, entry],
-    parsed.options,
-  );
-  const packagesOf = memoize((directory: string) =>
-    collectPackages(directory, new Set()),
-  );
-  const declarations = [...references].flatMap(([file, { declared }]) =>
-    declared.map((name) => ({ file, name })),
-  );
-  const neighborsOf = memoize((file: string): readonly string[] => {
-    const { files = [], packages = [] } = references.get(file) ?? {};
+  const { fileNames, options } = parsed;
+  const resolver = createResolver(options);
+  const references = new Map<string, SourceReferences>();
 
-    return [
-      ...files,
-      ...declarations
-        .filter(({ name }) =>
-          packages.some((directory) => packagesOf(directory).has(name)),
-        )
-        .map((declaration) => declaration.file),
-    ];
+  walk([...fileNames, entry], (file) => {
+    const source = readReferences(file, resolver);
+
+    references.set(file, source);
+
+    return source.files;
   });
 
+  const packagesOf = createPackageFinder();
+  const ambient = ts
+    .getAutomaticTypeDirectiveNames(options, ts.sys)
+    .map((name) => resolver.types(name, tsconfig));
+
   return {
-    closureOf: (file) => walk([file], neighborsOf),
-    files: parsed.fileNames,
-    globals: [...references]
-      .filter(([, reference]) => reference.global)
-      .map(([file]) => file),
-    options: parsed.options,
-    packages: new Set(
-      [
-        ...readAmbientPackages(tsconfig, parsed.options),
-        ...[...references.values()].flatMap(({ packages }) => packages),
-      ].flatMap((directory) => [...packagesOf(directory)]),
-    ),
+    closureOf: linkFiles(references, packagesOf),
+    files: fileNames,
+    globals: listGlobals(references),
+    options,
+    packages: listPackages(references, ambient, packagesOf),
   };
 }
 
 // 🔏 Private Functions
 
-/** Adds a package and all it depends on, however deep, to `found`. */
-function collectPackages(directory: string, found: Set<string>): Set<string> {
-  if (found.has(directory)) {
-    return found;
-  }
+/** Finds a package and all it depends on, however deep. */
+function createPackageFinder(): PackageFinder {
+  const dependenciesOf = memoize(listDependencies);
 
-  found.add(directory);
+  return memoize((directory) => walk([directory], dependenciesOf));
+}
+
+/** Resolves names the way TypeScript does under `options`. */
+function createResolver(options: ts.CompilerOptions): SourceResolver {
+  const cache = ts.createModuleResolutionCache(process.cwd(), (name) => name);
+
+  return {
+    module: (name, file) =>
+      ts.resolveModuleName(name, file, options, ts.sys, cache).resolvedModule
+        ?.resolvedFileName,
+    types: (name, file) =>
+      ts.resolveTypeReferenceDirective(name, file, options, ts.sys)
+        .resolvedTypeReferenceDirective?.resolvedFileName,
+  };
+}
+
+/** Whether a file changes types in files that never import it. */
+function isGlobal(file: string, text: string): boolean {
+  return (
+    file.endsWith(".d.ts") ||
+    GLOBAL_PATTERN.test(text) ||
+    (DECLARATION_PATTERN.test(text) && !MODULE_PATTERN.test(text))
+  );
+}
+
+/** Follows imports, and packages to the files that add to their types. */
+function linkFiles(
+  references: SourceMap,
+  packagesOf: PackageFinder,
+): SourceProgram["closureOf"] {
+  const declarations = [...references].flatMap(([file, { declared }]) =>
+    declared.map((name) => ({ file, name })),
+  );
+  const neighborsOf = memoize((file: string): readonly string[] => {
+    const { files = [], packages = [] } = references.get(file) ?? {};
+    const reached = new Set(
+      packages.flatMap((directory) => [...packagesOf(directory)]),
+    );
+
+    return [
+      ...files,
+      ...declarations
+        .filter(({ name }) => reached.has(name))
+        .map((declaration) => declaration.file),
+    ];
+  });
+
+  return (file) => walk([file], neighborsOf);
+}
+
+/** Finds the files that `names` spell out in full, extension included. */
+function linkOtherFiles(names: readonly string[], file: string): string[] {
+  return names
+    .map((name) => path.resolve(path.dirname(file), name.replace(/\?.*$/v, "")))
+    .filter((name) => fs.statSync(name, { throwIfNoEntry: false })?.isFile());
+}
+
+/** Lists the packages installed for one package. */
+function listDependencies(directory: string): string[] {
   const modules = PACKAGE_PATTERN.exec(directory)?.groups?.["modules"] ?? "";
-  const siblings = fs
-    .globSync(["[!@.]*", "@*/*"], { cwd: modules })
-    .map((name) => path.join(modules, name));
 
   // An optional dependency this machine skipped leaves a dangling link.
-  for (const sibling of siblings.filter((name) => fs.existsSync(name))) {
-    collectPackages(fs.realpathSync(sibling), found);
-  }
+  return fs
+    .globSync(["[!@.]*", "@*/*"], { cwd: modules })
+    .map((name) => path.join(modules, name))
+    .filter((name) => fs.existsSync(name))
+    .map((name) => fs.realpathSync(name));
+}
 
-  return found;
+/** Lists the files that change types in files that never import them. */
+function listGlobals(references: SourceMap): string[] {
+  return [...references.keys()].filter((file) => references.get(file)?.global);
+}
+
+/** Lists every package a program reaches, through imports or by itself. */
+function listPackages(
+  references: SourceMap,
+  ambient: readonly (string | undefined)[],
+  packagesOf: PackageFinder,
+): ReadonlySet<string> {
+  return new Set(
+    [
+      ...toPackages(ambient),
+      ...[...references.values()].flatMap(({ packages }) => packages),
+    ].flatMap((directory) => [...packagesOf(directory)]),
+  );
 }
 
 /** Remembers a function's answer for each argument. */
@@ -125,99 +198,54 @@ function memoize<Value>(
   };
 }
 
-/** Finds the packages whose types a program loads without an import. */
-function readAmbientPackages(
-  tsconfig: string,
-  options: ts.CompilerOptions,
-): string[] {
-  return ts
-    .getAutomaticTypeDirectiveNames(options, ts.sys)
-    .map((name) => toPackage(resolveTypes(name, tsconfig, options)))
+/** Reads what one file refers to. */
+function readReferences(
+  file: string,
+  resolver: SourceResolver,
+): SourceReferences {
+  const text = fs.readFileSync(file, "utf8");
+  const { importedFiles, referencedFiles, typeReferenceDirectives } =
+    ts.preProcessFile(text);
+  const names = _.map(importedFiles, "fileName");
+  const resolved = names.map((name) => resolver.module(name, file));
+  const types = typeReferenceDirectives.map(({ fileName }) =>
+    resolver.types(fileName, file),
+  );
+  const declared = [...text.matchAll(DECLARED_MODULE_PATTERN)].map((match) =>
+    resolver.module(match.groups?.["name"] ?? "", file),
+  );
+  // TypeScript resolves no stylesheet, but a rule reports a missing one.
+  const others = [...names, ..._.map(referencedFiles, "fileName")];
+
+  return {
+    declared: toPackages(declared),
+    files: [
+      ..._.compact(resolved).filter((name) => !PACKAGE_PATTERN.test(name)),
+      ...linkOtherFiles(others, file),
+    ],
+    global:
+      isGlobal(file, text) || toPackages(declared).length < declared.length,
+    packages: toPackages([...resolved, ...types]),
+  };
+}
+
+/** The directories of the installed packages that `files` belong to. */
+function toPackages(files: readonly (string | undefined)[]): string[] {
+  return files
+    .map((file) => PACKAGE_PATTERN.exec(file ?? "")?.[0])
     .filter((directory) => directory !== undefined);
 }
 
-/** Reads what each file refers to, following imports from `entries`. */
-function readReferences(
-  entries: readonly string[],
-  options: ts.CompilerOptions,
-): Map<string, SourceReferences> {
-  const cache = ts.createModuleResolutionCache(process.cwd(), (name) => name);
-  const references = new Map<string, SourceReferences>();
-  const resolve = (name: string, file: string): string | undefined =>
-    ts.resolveModuleName(name, file, options, ts.sys, cache).resolvedModule
-      ?.resolvedFileName;
-
-  walk(entries, (file) => {
-    const text = fs.readFileSync(file, "utf8");
-    const { importedFiles, referencedFiles, typeReferenceDirectives } =
-      ts.preProcessFile(text);
-    const resolved = importedFiles
-      .map(({ fileName }) => resolve(fileName, file))
-      .filter((name) => name !== undefined);
-    // TypeScript resolves no stylesheet, but a rule reports a missing one.
-    const linked = [...importedFiles, ...referencedFiles]
-      .filter(({ fileName }) => resolve(fileName, file) === undefined)
-      .map(({ fileName }) =>
-        path.resolve(path.dirname(file), fileName.replace(/\?.*$/v, "")),
-      )
-      .filter((name) => fs.statSync(name, { throwIfNoEntry: false })?.isFile());
-    const files = [
-      ...resolved.filter((name) => !PACKAGE_PATTERN.test(name)),
-      ...linked,
-    ];
-    const declared = [...text.matchAll(DECLARED_MODULE_PATTERN)].map((match) =>
-      toPackage(resolve(match.groups?.["name"] ?? "", file)),
-    );
-
-    references.set(file, {
-      declared: declared.filter((name) => name !== undefined),
-      files,
-      global:
-        file.endsWith(".d.ts") ||
-        GLOBAL_PATTERN.test(text) ||
-        declared.includes(undefined) ||
-        (DECLARATION_PATTERN.test(text) && !MODULE_PATTERN.test(text)),
-      packages: [
-        ...resolved,
-        ...typeReferenceDirectives.map(({ fileName }) =>
-          resolveTypes(fileName, file, options),
-        ),
-      ]
-        .map((name) => toPackage(name))
-        .filter((name) => name !== undefined),
-    });
-
-    return files;
-  });
-
-  return references;
-}
-
-/** The file a `types` entry or a `reference types` comment loads. */
-function resolveTypes(
-  name: string,
-  file: string,
-  options: ts.CompilerOptions,
-): string | undefined {
-  return ts.resolveTypeReferenceDirective(name, file, options, ts.sys)
-    .resolvedTypeReferenceDirective?.resolvedFileName;
-}
-
-/** The directory of the installed package a file belongs to, if any. */
-function toPackage(file: string | undefined): string | undefined {
-  return PACKAGE_PATTERN.exec(file ?? "")?.[0];
-}
-
-/** Every file reachable from `entries`, themselves included. */
+/** Everything reachable from `entries`, themselves included. */
 function walk(
   entries: readonly string[],
-  neighborsOf: (file: string) => readonly string[],
+  neighborsOf: (entry: string) => readonly string[],
 ): ReadonlySet<string> {
   const seen = new Set(entries);
 
   // A set visits what is added while it is walked, so this follows every link.
-  for (const file of seen) {
-    for (const neighbor of neighborsOf(file)) {
+  for (const entry of seen) {
+    for (const neighbor of neighborsOf(entry)) {
       seen.add(neighbor);
     }
   }

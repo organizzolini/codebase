@@ -13,6 +13,7 @@ import {
   MAXIMUM_WORKERS,
   MINIMUM_WORKERS,
   WORKER_HEAP_MEGABYTES,
+  workerResponseSchema,
 } from "./eslint.constants";
 import { WORKER_SCRIPT_PATH } from "./worker/eslint.worker";
 
@@ -96,29 +97,11 @@ export function orderTasksHeaviestFirst(
 export function parseWorkerResponse(
   line: string,
 ): EslintWorkerResponse | undefined {
-  let parsed: unknown;
-
   try {
-    parsed = JSON.parse(line);
+    return workerResponseSchema.parse(JSON.parse(line));
   } catch {
     return undefined;
   }
-
-  if (!isRecord(parsed)) {
-    return undefined;
-  }
-
-  const { id, success, terminalOutput } = parsed;
-
-  if (
-    typeof id !== "string" ||
-    typeof success !== "boolean" ||
-    typeof terminalOutput !== "string"
-  ) {
-    return undefined;
-  }
-
-  return { id, success, terminalOutput };
 }
 
 /** Resolves optional executor options against their defaults. */
@@ -242,27 +225,25 @@ async function driveWorker(args: {
       ],
       spawnOptions,
     );
-    let active: BatchedEslintTask | undefined = args.first;
+    let active: BatchedEslintTask | undefined;
     let buffer = "";
     let stderr = "";
 
-    const send = ({ root, ...task }: BatchedEslintTask): void => {
-      const request: EslintWorkerRequest = {
-        ...task,
-        projectRoot: root,
-        workspaceRoot: args.workspaceRoot,
-      };
+    /** Hands the worker its next project, or lets it exit. */
+    const send = (next: BatchedEslintTask | undefined): void => {
+      active = next;
 
-      child.stdin.write(`${JSON.stringify(request)}\n`);
-    };
-
-    const sendNext = (): void => {
-      active = args.nextTask();
-
-      if (active === undefined) {
+      if (next === undefined) {
         child.stdin.end();
       } else {
-        send(active);
+        const { root, ...task } = next;
+        const request: EslintWorkerRequest = {
+          ...task,
+          projectRoot: root,
+          workspaceRoot: args.workspaceRoot,
+        };
+
+        child.stdin.write(`${JSON.stringify(request)}\n`);
       }
     };
 
@@ -285,7 +266,7 @@ async function driveWorker(args: {
             success: parsed.success,
             terminalOutput: parsed.terminalOutput,
           });
-          sendNext();
+          send(args.nextTask());
         }
       }
     });
@@ -308,11 +289,6 @@ async function driveWorker(args: {
 
     send(args.first);
   });
-}
-
-/** Whether an unknown JSON value is a key-value record. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** Lower index means higher scheduling priority; unmatched roots run last. */

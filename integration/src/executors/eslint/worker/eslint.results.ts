@@ -4,9 +4,14 @@ import path from "node:path";
 import _ from "lodash";
 import { z } from "zod";
 
-import { CLEAN_RESULT, NX_CACHE_DIRECTORY } from "../eslint.constants";
+import {
+  CLEAN_RESULT,
+  NX_CACHE_DIRECTORY,
+  PROJECT_TSCONFIG,
+} from "../eslint.constants";
 
 import { fingerprintFiles } from "./eslint.fingerprint";
+import { readProgram } from "./eslint.program";
 
 import type { EslintWorkerRequest, LintResult } from "../eslint.types";
 
@@ -33,9 +38,17 @@ export function reuseResults(request: EslintWorkerRequest): {
   readonly store: (results: readonly LintResult[]) => void;
 } {
   const { cacheLocation, project, workspaceRoot } = request;
-  const fingerprints = request.cache
-    ? fingerprintFiles(request)
-    : new Map<string, string>();
+  const directory = path.join(workspaceRoot, request.projectRoot);
+  const program = request.cache
+    ? readProgram(
+        path.join(directory, PROJECT_TSCONFIG),
+        path.join(directory, request.configuration),
+      )
+    : undefined;
+  const fingerprints =
+    program === undefined
+      ? new Map<string, string>()
+      : fingerprintFiles(request, program);
   const output = path.join(cacheLocation, `${project}.json`);
   const cached = fs.globSync(path.join(NX_CACHE_DIRECTORY, "*", output), {
     cwd: workspaceRoot,
