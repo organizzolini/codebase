@@ -159,6 +159,15 @@ describe("filters ingest utilities", () => {
       });
     });
 
+    it("slugs a fractional field's whole-width bucket by its start", () => {
+      const group = GROUPS.find(({ slug }) => slug === "abundancy-by-1");
+      if (group === undefined) throw new Error("No abundancy-by-1 group");
+
+      expect(
+        bucketRow({ group, groupId: "g", key: 1, members: [2], width: 1 }),
+      ).toMatchObject({ end: 2, slug: "1", start: 1 });
+    });
+
     it("makes no filter for a tag group with no tag", () => {
       const { tag: _tag, ...untagged } = groupOf("tag");
 

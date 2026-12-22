@@ -119,7 +119,7 @@ describe("enumerrans-api headings", () => {
 
     it("names an integer range by its inclusive bounds, a fractional one by [start, end)", () => {
       const headings = headingsOf(
-        [heading("1-9"), heading("100-199"), heading("1-1")],
+        [heading("1-9"), heading("100-199"), heading("1")],
         [
           // The first number bucket starts at 0, though numbers start at 1.
           label({ end: 10, slug: "1-9", start: 0 }),
@@ -129,7 +129,7 @@ describe("enumerrans-api headings", () => {
             slug: "100-199",
             start: 100,
           }),
-          label({ end: 2, field: "abundancy", slug: "1-1", start: 1 }),
+          label({ end: 2, field: "abundancy", slug: "1", start: 1 }),
         ],
         [],
       );

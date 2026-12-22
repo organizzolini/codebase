@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag or group.
 - **finer**: A group with narrower ranges that rolls up into a coarser one, such as tens under hundreds.
+- **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range filters are slugged by their start. See `FieldDefinition.isFractional`.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **groupable**: Whether the Group menu offers the tag or group.
 - **infinitary**: Of the divisors whose prime exponents have binary digits that are subsets of those in the number's own exponents.

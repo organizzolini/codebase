@@ -1,4 +1,4 @@
-import { TAGS } from "@codebase/enumerrans-core";
+import { FIELDS, TAGS } from "@codebase/enumerrans-core";
 
 import { FIELD_PROPERTY } from "../../ingest.constants";
 
@@ -56,13 +56,16 @@ export function bucketRow(options: {
   const end = round(start + width);
   // Numbers start at 1, so a number range's first bucket reads 1-9, not 0-9.
   const low = group.kind === "number-range" ? Math.max(start, 1) : start;
+  const isFractional = FIELDS.some(
+    (field) => field.slug === group.field && field.isFractional,
+  );
 
   return {
     end,
     groupId,
     isHeading: true,
     members,
-    slug: rangeSlug(low, end, width),
+    slug: rangeSlug(low, end, { isFractional, width }),
     start,
     tagId: null,
     value: null,
@@ -168,9 +171,14 @@ export function membersByTagOf(
 
 // 🔏 Private Functions
 
-/** The range slug: `1000-1099` for an integer width, else its start, dots as dashes. */
-function rangeSlug(start: number, end: number, width: number): string {
-  if (Number.isInteger(width)) return `${start}-${end - 1}`;
+/** The range slug: `1000-1099` for whole numbers, else its start, dots as dashes. */
+function rangeSlug(
+  start: number,
+  end: number,
+  range: { readonly isFractional: boolean; readonly width: number },
+): string {
+  const { isFractional, width } = range;
+  if (!isFractional && Number.isInteger(width)) return `${start}-${end - 1}`;
 
   const decimals = String(width).replace(/^\d*\.?/, "").length;
   return start.toFixed(decimals).replace(".", "-");
