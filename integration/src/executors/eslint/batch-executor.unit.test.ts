@@ -327,6 +327,48 @@ describe("eslint executor and utilities", () => {
     expect(crashed["a:eslint"]?.terminalOutput).toContain("134");
   });
 
+  it("replaces a worker after a large project or a crash", async () => {
+    expect.hasAssertions();
+
+    const lint = async (...roots: string[]): Promise<unknown> =>
+      await runEslintPool({
+        tasks: roots.map((root) => ({
+          cache: true,
+          cacheLocation: ".eslintcache/",
+          configuration: "configuration/eslint.config.ts",
+          id: root,
+          root,
+        })),
+        workerCount: 1,
+        workspaceRoot: "/workspace",
+      });
+    const success = { success: true, terminalOutput: "" };
+
+    mockHealthyWorker(() => success);
+
+    await expect(lint("a", "b", "caelundas-web")).resolves.toStrictEqual({
+      a: success,
+      b: success,
+      "caelundas-web": success,
+    });
+    expect(spawnMock).toHaveBeenCalledTimes(2);
+
+    spawnMock.mockImplementationOnce(() => {
+      const child = new FakeChild();
+
+      setImmediate(() => {
+        child.emitClose(1);
+      });
+
+      return child;
+    });
+
+    await expect(lint("a", "b")).resolves.toMatchObject({
+      a: { success: false },
+      b: success,
+    });
+  });
+
   it("lints a project via lintProject, clears TypeScript caches, and captures thrown errors", async () => {
     expect.hasAssertions();
 
