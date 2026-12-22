@@ -17,7 +17,7 @@ import {
 } from "./numbers-page.constants";
 
 import type { QueryInput } from "../../graphql/generated/operations";
-import type { ApiCatalog } from "./numbers-page.types";
+import type { ApiCatalog, NumbersCatalog } from "./numbers-page.types";
 import type {
   QueryCatalog,
   QueryCatalogOption,
@@ -141,13 +141,25 @@ export function toFilterSlug(group: string, reference: string): string {
   return reference.slice(separator + 1);
 }
 
+/** The levels headings nest by: the query's own, else its view's, as the API resolves them. */
+export function toGroupingLevels(
+  catalog: NumbersCatalog,
+  value: QueryState,
+): readonly string[] {
+  return (
+    value.grouping?.levels ??
+    catalog.views.find((view) => view.slug === value.viewing?.view)?.grouping ??
+    []
+  );
+}
+
 /** A group's name in the catalog, or its slug when it is not there. */
 export function toGroupName(catalog: QueryCatalog, slug: string): string {
   return catalog.groups.find((group) => group.slug === slug)?.name ?? slug;
 }
 
 /** The query bar's catalog: metrics as displays, fields as ranges. */
-export function toQueryCatalog(catalog: ApiCatalog): QueryCatalog {
+export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
   return {
     displays: catalog.metrics.map((metric) => toOption(metric)),
     fields: catalog.fields.map((field) => ({
@@ -157,7 +169,10 @@ export function toQueryCatalog(catalog: ApiCatalog): QueryCatalog {
     groups: catalog.groups.map((group) => toOption(group)),
     layouts: LAYOUTS,
     tags: catalog.tags.map((tag) => toOption(tag)),
-    views: catalog.views.map((view) => toOption(view)),
+    views: catalog.views.map((view) => ({
+      ...toOption(view),
+      grouping: view.grouping,
+    })),
   };
 }
 

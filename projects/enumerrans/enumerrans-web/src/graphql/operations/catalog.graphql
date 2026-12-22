@@ -24,6 +24,7 @@ query Catalog {
       slug
     }
     views {
+      grouping
       name
       note
       slug

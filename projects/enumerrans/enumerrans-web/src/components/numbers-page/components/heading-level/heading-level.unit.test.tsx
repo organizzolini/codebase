@@ -22,6 +22,7 @@ describe(HeadingLevel, () => {
       <HeadingLevel
         catalog={CATALOG}
         className="heading-level"
+        depth={1}
         path={[]}
         value={GROUPED}
       />,
@@ -38,6 +39,7 @@ describe(HeadingLevel, () => {
     render(
       <HeadingLevel
         catalog={CATALOG}
+        depth={1}
         path={[]}
         value={GROUPED}
       />,
@@ -57,6 +59,7 @@ describe(HeadingLevel, () => {
     render(
       <HeadingLevel
         catalog={CATALOG}
+        depth={1}
         path={[]}
         value={GROUPED}
       />,
@@ -71,6 +74,7 @@ describe(HeadingLevel, () => {
     render(
       <HeadingLevel
         catalog={CATALOG}
+        depth={1}
         path={[]}
         value={{ display: [], layout: "list" }}
       />,

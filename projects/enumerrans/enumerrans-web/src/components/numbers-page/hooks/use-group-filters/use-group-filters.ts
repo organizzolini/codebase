@@ -10,7 +10,9 @@ import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
 /**
  * Fills a catalog with the filters asked for, keeping read failures.
  */
-export function useGroupFilters(catalog: QueryCatalog): UseGroupFiltersResult {
+export function useGroupFilters<TCatalog extends QueryCatalog>(
+  catalog: TCatalog,
+): UseGroupFiltersResult<TCatalog> {
   // 🪝 Hooks
   const [filters, setFilters] = useState<
     Record<string, readonly QueryCatalogOption[]>

@@ -23,6 +23,8 @@ import type { ReactNode } from "react";
 export interface HeadingLevelProperties {
   catalog: QueryCatalog;
   className?: string;
+  /** How many levels headings nest by, the query's or its view's. */
+  depth: number;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach this level, outermost first. */
@@ -38,7 +40,7 @@ export interface HeadingLevelProperties {
 export function HeadingLevel(
   properties: Readonly<HeadingLevelProperties>,
 ): ReactNode {
-  const { catalog, className, onTotal, path, value } = properties;
+  const { catalog, className, depth, onTotal, path, value } = properties;
 
   // 🪝 Hooks
   const { page, query, setPage, size } = useLevelPage(value, path);
@@ -49,7 +51,7 @@ export function HeadingLevel(
   const total = data?.level.pageInfo.total;
 
   // 🏗 Setup
-  const isLast = path.length + 1 >= (value.grouping?.levels.length ?? 0);
+  const isLast = path.length + 1 >= depth;
 
   // 💪 Handlers
 
@@ -98,6 +100,7 @@ export function HeadingLevel(
                 ) : (
                   <HeadingLevel
                     catalog={catalog}
+                    depth={depth}
                     path={[...path, heading.filter]}
                     value={value}
                   />

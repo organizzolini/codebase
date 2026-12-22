@@ -65,7 +65,14 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
     { name: "Composite", note: "", oeis: [], slug: "composite" },
     { name: "Abundant", note: "", oeis: [], slug: "abundant" },
   ],
-  views: [{ name: "By parity", note: "", slug: "by-parity" }],
+  views: [
+    {
+      grouping: ["parity", "size"],
+      name: "By parity",
+      note: "",
+      slug: "by-parity",
+    },
+  ],
 };
 
 // Each chain is walked with enumerrans-core's aliquotSum; 138's leaves the stored range at 10746.
@@ -187,9 +194,13 @@ export function serveNumbersApi(): NumbersApi {
     enumerransApi.query(LevelDocument, ({ variables }) => {
       api.levelRequests.push(variables);
 
-      const group =
-        variables.query.grouping?.levels[variables.query.path?.length ?? 0] ??
-        "";
+      // Like the API, a query's own grouping overrides its view's.
+      const levels =
+        variables.query.grouping?.levels ??
+        FIXTURE_CATALOG.views.find(
+          (view) => view.slug === variables.query.viewing?.view,
+        )?.grouping;
+      const group = levels?.[variables.query.path?.length ?? 0] ?? "";
 
       return failure === undefined
         ? HttpResponse.json({

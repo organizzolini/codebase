@@ -45,7 +45,7 @@ shows it.
 
 | Route             | Shows                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `/`               | The query bar, the headings of the opened group, and the numbers beneath them. The whole query lives in the link. |
+| `/`               | The query bar, headings by its grouping (else its view's), and the numbers beneath. The query is in the link.     |
 | `/numbers/$value` | One number's page. A value outside 1 to 10,000 is not found.                                                      |
 
 ## Generate the API client

@@ -6,9 +6,10 @@ import { HeadingLevel } from "./components/heading-level/heading-level";
 import { NumbersView } from "./components/numbers-view/numbers-view";
 import { QueryFailure } from "./components/query-failure/query-failure";
 import { useGroupFilters } from "./hooks/use-group-filters/use-group-filters";
-import { toGroupName } from "./numbers-page.utilities";
+import { toGroupingLevels, toGroupName } from "./numbers-page.utilities";
 
-import type { QueryCatalog, QueryState } from "@codebase/presentation";
+import type { NumbersCatalog } from "./numbers-page.types";
+import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -17,7 +18,7 @@ import type { ReactNode } from "react";
  * Properties for the NumbersPage component.
  */
 export interface NumbersPageProperties {
-  catalog: QueryCatalog;
+  catalog: NumbersCatalog;
   className?: string;
   onChange: (next: QueryState) => void;
   value: QueryState;
@@ -39,7 +40,7 @@ export function NumbersPage(
   const [total, setTotal] = useState<number>();
 
   // 🏗 Setup
-  const isGrouped = (value.grouping?.levels.length ?? 0) > 0;
+  const depth = toGroupingLevels(catalog, value).length;
 
   // 💪 Handlers
 
@@ -71,10 +72,11 @@ export function NumbersPage(
           title={`The filters of ${toGroupName(filled, group)} could not be read`}
         />
       ))}
-      {isGrouped ? (
+      {depth > 0 ? (
         <HeadingLevel
           catalog={filled}
           className="mt-4"
+          depth={depth}
           onTotal={setTotal}
           path={[]}
           value={value}
