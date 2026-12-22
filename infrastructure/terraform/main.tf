@@ -98,7 +98,7 @@ provider "openrouter" {
 
 import {
   to = module.linode.linode_object_storage_key.nx_cache_local_read_only
-  id = "7248243"
+  id = "7834416"
 }
 
 module "linode" {

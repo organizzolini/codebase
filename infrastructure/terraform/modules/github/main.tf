@@ -28,9 +28,9 @@ resource "github_actions_variable" "sempientor_model_id" {
 # The sempientor application's OpenRouter key, created here, so its value reaches GitHub
 # as a secret rather than being copied by hand.
 resource "github_actions_secret" "sempientor_openrouter_api_key" {
-  repository      = var.repository
-  secret_name     = "SEMPIENTOR_OPENROUTER_API_KEY"
-  plaintext_value = var.sempientor_openrouter_api_key
+  repository  = var.repository
+  secret_name = "SEMPIENTOR_OPENROUTER_API_KEY"
+  value       = var.sempientor_openrouter_api_key
 }
 
 resource "github_actions_variable" "sempientor_embedding_model" {
@@ -68,27 +68,27 @@ resource "github_actions_variable" "nx_cache_region" {
 # read-write for trusted ones. Their permissions are set on the keys in
 # modules/linode, so a run cannot widen them.
 resource "github_actions_secret" "nx_cache_read_only_access_key_id" {
-  repository      = var.repository
-  secret_name     = "NX_CACHE_READ_ONLY_ACCESS_KEY_ID"
-  plaintext_value = var.nx_cache_read_only_access_key_id
+  repository  = var.repository
+  secret_name = "NX_CACHE_READ_ONLY_ACCESS_KEY_ID"
+  value       = var.nx_cache_read_only_access_key_id
 }
 
 resource "github_actions_secret" "nx_cache_read_only_secret_access_key" {
-  repository      = var.repository
-  secret_name     = "NX_CACHE_READ_ONLY_SECRET_ACCESS_KEY"
-  plaintext_value = var.nx_cache_read_only_secret_access_key
+  repository  = var.repository
+  secret_name = "NX_CACHE_READ_ONLY_SECRET_ACCESS_KEY"
+  value       = var.nx_cache_read_only_secret_access_key
 }
 
 resource "github_actions_secret" "nx_cache_read_write_access_key_id" {
-  repository      = var.repository
-  secret_name     = "NX_CACHE_READ_WRITE_ACCESS_KEY_ID"
-  plaintext_value = var.nx_cache_read_write_access_key_id
+  repository  = var.repository
+  secret_name = "NX_CACHE_READ_WRITE_ACCESS_KEY_ID"
+  value       = var.nx_cache_read_write_access_key_id
 }
 
 resource "github_actions_secret" "nx_cache_read_write_secret_access_key" {
-  repository      = var.repository
-  secret_name     = "NX_CACHE_READ_WRITE_SECRET_ACCESS_KEY"
-  plaintext_value = var.nx_cache_read_write_secret_access_key
+  repository  = var.repository
+  secret_name = "NX_CACHE_READ_WRITE_SECRET_ACCESS_KEY"
+  value       = var.nx_cache_read_write_secret_access_key
 }
 
 # The repository itself, imported as it is configured. Destroying it would
@@ -295,7 +295,7 @@ resource "terraform_data" "main_ruleset_unsupported_rules" {
 # The cluster's kubeconfig, for the workflows that reach the cluster. A GitHub secret write
 # never touches the cluster API, so it does not wait for the readiness check.
 resource "github_actions_secret" "kubeconfig" {
-  repository      = var.repository
-  secret_name     = "KUBECONFIG"
-  plaintext_value = var.kubeconfig
+  repository  = var.repository
+  secret_name = "KUBECONFIG"
+  value       = var.kubeconfig
 }
