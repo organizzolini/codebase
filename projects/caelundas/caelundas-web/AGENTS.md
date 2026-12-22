@@ -475,13 +475,13 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears (a new tree starts with none), and
   an open group whose contents are still unread shows one placeholder sized and placed as its first child would be
   (`getPendingContents`, then `LayoutGroupPlaceholder`): a group or an event row, a subgroup or an event pill as wide as the
-  open card, or a card in one column of its grid, none for a failed read.
+  open card, or a card as wide as the list, none for a failed read.
   A month cell and an all-day column draw the same for an open group (`toPlacedGroups` sets `pending` on the place's node,
   before its fallbacks, from the place's own count, a cell's net of what the bars draw): one placeholder inside the open card,
   shaped as its unread events or subgroups. An opened card's title stays where its closed pill drew it. Placeholders are part of their node, so they never
   add to the `MONTH_GROUP_CAP` "+N more" count.
   Totals and Charts draw the same from `toMetricGroups`, which sets `pending` on each metric group the same way:
-  an open totals card shows one card placeholder, in one column of the subgroups' grid, for unread subgroups and none for a failed read, while a chart
+  an open totals card shows one card placeholder, as wide as the subgroups' list, for unread subgroups and none for a failed read, while a chart
   keeps an open group's own bar and pulses it (`findBarClassName`, `animate-pulse`) until its subgroups replace it.
   The top level's page is the Page strip's (`findPagePlace`).
 - **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
