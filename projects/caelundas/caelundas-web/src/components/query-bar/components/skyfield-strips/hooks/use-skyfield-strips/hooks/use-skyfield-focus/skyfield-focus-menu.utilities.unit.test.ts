@@ -37,6 +37,30 @@ function chord(
   };
 }
 
+/** A listed constellation, with one star unless it has no figure. */
+function constellation(
+  name: string,
+  designation: string,
+  starCount = 1,
+): SkyfieldDetailsSnapshot["constellations"][number] {
+  const star = {
+    colorIndex: 0,
+    declinationDegrees: 28,
+    hipparcosNumber: 677,
+    magnitude: 2,
+    rightAscensionHours: 0.1,
+  };
+
+  return {
+    designation,
+    edgeCount: starCount,
+    isZodiac: false,
+    name,
+    starCount,
+    stars: starCount === 0 ? [] : [star],
+  };
+}
+
 /** The menu for what is focused. */
 function menu(
   focus?: string,
@@ -64,27 +88,15 @@ function rows(items: readonly CascaderNode[], label: string): CascaderNode[] {
     .flatMap((item) => flatten(item));
 }
 
-/** A constellation with one star. */
+/** A loaded sky: all listed, only Lyra's figure drawn. */
 const LYRA: SkyfieldDetailsSnapshot = {
   bodies: [],
   constellations: [
-    {
-      designation: "Lyr",
-      edgeCount: 1,
-      isZodiac: false,
-      name: "Lyra",
-      starCount: 1,
-      stars: [
-        {
-          colorIndex: 0,
-          declinationDegrees: 28,
-          hipparcosNumber: 677,
-          magnitude: 2,
-          rightAscensionHours: 0.1,
-        },
-      ],
-    },
+    constellation("Lyra", "Lyr"),
+    constellation("Orion", "Ori"),
+    constellation("Antlia", "Ant", 0),
   ],
+  drawnConstellations: new Set(["lyra"]),
   drawnStars: new Set([677]),
 };
 
@@ -120,21 +132,17 @@ describe("skyfield-focus-menu.utilities", () => {
       expect(isSkyfieldTargetHidden(target, unloaded)).toBe(false);
     });
 
-    it("hides a constellation the filter leaves no star", () => {
-      const details = {
-        ...LYRA,
-        constellations: LYRA.constellations.map((entry) => ({
-          ...entry,
-          stars: [],
-        })),
-      };
+    it("marks nothing while playback has only filled in the bodies", () => {
+      const details = { ...EMPTY_SKYFIELD_DETAILS, bodies: [] };
 
-      expect(
-        isSkyfieldTargetHidden(parseSkyfieldTarget("constellation:lyra"), {
-          almanac,
-          details,
-        }),
-      ).toBe(true);
+      for (const written of ["constellation:lyra", "star:677"]) {
+        expect(
+          isSkyfieldTargetHidden(parseSkyfieldTarget(written), {
+            almanac,
+            details,
+          }),
+        ).toBe(false);
+      }
     });
   });
 
@@ -283,7 +291,10 @@ describe("skyfield-focus-menu.utilities", () => {
       expect(find("constellation:orion", "constellation:orion")?.disabled).toBe(
         false,
       );
-      expect(find("body:mars", "constellation:orion")?.disabled).toBe(true);
+      expect(find("body:mars", "constellation:antlia")).toBeUndefined();
+      expect(
+        find("constellation:antlia", "constellation:antlia")?.disabled,
+      ).toBe(false);
       expect(find("star:32349", "star:32349")?.disabled).toBe(false);
     });
 
@@ -303,20 +314,25 @@ describe("skyfield-focus-menu.utilities", () => {
       expect(row("body:sun")).toMatchObject({ description: "Center in view" });
       expect(row("body:sun")).not.toHaveProperty("disabled", true);
       expect(row("constellation:orion")).toMatchObject({
-        description: filtered,
+        description: "Not drawn — check Constellations in Display.",
         disabled: true,
       });
+      expect(row("constellation:antlia")).toBeUndefined();
       expect(row("constellation:lyra")).toMatchObject({
         description: "Lyr · 1 stars · center in view",
         disabled: false,
       });
       expect(row("star:32349")).toMatchObject({
-        description: "Not drawn — check Filter and Display.",
+        description: "Not drawn — check Stars in Display.",
         disabled: true,
       });
 
       const drawn = menu(undefined, {
-        details: { ...LYRA, drawnStars: new Set([32_349]) },
+        details: {
+          ...LYRA,
+          drawnConstellations: new Set(),
+          drawnStars: new Set([32_349]),
+        },
       });
       const sirius = rows(drawn, "Stars").find(
         (entry) => entry.value === "star:32349",

@@ -13,6 +13,7 @@ import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-str
 import { isSkyfieldTargetHidden } from "./skyfield-focus-menu.utilities";
 import {
   CLEAR_LABEL,
+  NOT_DRAWN_KINDS,
   SKYFIELD_TARGET_ICONS,
   TEXT_FIELD_SELECTOR,
 } from "./use-skyfield-focus.constants";
@@ -41,7 +42,9 @@ export function useSkyfieldFocus(
   const focused = target !== undefined;
   const name = target ? nameSkyfieldTarget(target) : "Skyfield";
   const hidden = isSkyfieldTargetHidden(target, { almanac, details });
-  const hiddenName = `${name}, ${target?.kind === "star" ? "not drawn" : "hidden by the filter"}`;
+  const hiddenReason = NOT_DRAWN_KINDS.has(target?.kind)
+    ? "not drawn"
+    : "hidden by the filter";
   const symbol = (): ReactNode => {
     if (hidden) {
       return createElement(EyeOff, { "aria-hidden": "true" });
@@ -133,7 +136,7 @@ export function useSkyfieldFocus(
                 },
               ]
             : [],
-          title: hidden ? hiddenName : name,
+          title: hidden ? `${name}, ${hiddenReason}` : name,
         },
       ],
       hint: undefined,

@@ -43,6 +43,7 @@ describe("skyfield-store.utilities", () => {
     expect(getEmptySkyfieldDetails()).toStrictEqual({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
     expect(getEmptySkyfieldEvents()).toStrictEqual([]);
@@ -84,6 +85,7 @@ describe("skyfield-store.utilities", () => {
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
     publishSkyfieldAlmanac(nextAlmanac);
@@ -102,6 +104,7 @@ describe("skyfield-store.utilities", () => {
     expect(getSkyfieldDetails()).toStrictEqual({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
     expect(getSkyfieldAlmanac()).toBe(nextAlmanac);
@@ -286,6 +289,7 @@ describe("skyfield-store.utilities", () => {
           stars: [vega],
         },
       ],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
     document.body.innerHTML =
@@ -302,6 +306,7 @@ describe("skyfield-store.utilities", () => {
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
   });

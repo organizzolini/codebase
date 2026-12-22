@@ -39,9 +39,13 @@ export const HIDDEN_DESCRIPTIONS: Readonly<
   Partial<Record<SkyfieldTarget["kind"], string>>
 > = {
   body: "Hidden by Filter — enable in Filter to focus.",
-  constellation: "Hidden by Filter — enable in Filter to focus.",
-  star: "Not drawn — check Filter and Display.",
+  constellation: "Not drawn — check Constellations in Display.",
+  star: "Not drawn — check Stars in Display.",
 };
+
+/** Kinds hidden by the drawn sky, not the filter. */
+export const NOT_DRAWN_KINDS: ReadonlySet<SkyfieldTarget["kind"] | undefined> =
+  new Set(["constellation", "star"]);
 
 /** Names the strip's clear button. */
 export const CLEAR_LABEL = "Clear focus";

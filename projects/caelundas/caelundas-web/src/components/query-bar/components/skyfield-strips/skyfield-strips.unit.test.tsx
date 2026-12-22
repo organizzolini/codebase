@@ -264,6 +264,7 @@ describe(SkyfieldStrips, () => {
           },
         ],
       })),
+      drawnConstellations: new Set(["lyra", "orion"]),
       drawnStars: new Set(),
     });
     const { getSearch } = await renderStrips({
@@ -291,6 +292,25 @@ describe(SkyfieldStrips, () => {
     await waitFor(() => {
       expect(getSearch()["skyfield.focus"]).toBe("constellation:lyra");
     });
+  });
+
+  it("says in the menu why a star the loaded sky lacks cannot be picked", async () => {
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set([677]),
+    });
+    await renderStrips();
+
+    await openMenu();
+    press(/^Stars/u);
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("treeitem", {
+        name: /^Sirius/u,
+      }).textContent,
+    ).toContain("Not drawn — check Stars in Display.");
   });
 
   it.each([
@@ -352,6 +372,7 @@ describe(SkyfieldStrips, () => {
           ],
         },
       ],
+      drawnConstellations: new Set(["lyra"]),
       drawnStars: new Set([32_349]),
     });
     const { getSearch } = await renderStrips();

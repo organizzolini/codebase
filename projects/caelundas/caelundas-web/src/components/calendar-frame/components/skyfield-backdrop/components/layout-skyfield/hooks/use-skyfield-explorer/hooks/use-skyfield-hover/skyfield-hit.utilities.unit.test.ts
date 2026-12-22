@@ -41,7 +41,12 @@ describe("the hit helpers", () => {
       (key) => {
         expect(
           findConstellation(
-            { bodies: [], constellations: [ORION], drawnStars: new Set() },
+            {
+              bodies: [],
+              constellations: [ORION],
+              drawnConstellations: new Set(),
+              drawnStars: new Set(),
+            },
             key,
           ),
         ).toBe(ORION);
@@ -51,7 +56,12 @@ describe("the hit helpers", () => {
     it("finds nothing for a name the details lack", () => {
       expect(
         findConstellation(
-          { bodies: [], constellations: [ORION], drawnStars: new Set() },
+          {
+            bodies: [],
+            constellations: [ORION],
+            drawnConstellations: new Set(),
+            drawnStars: new Set(),
+          },
           "Lyra",
         ),
       ).toBeUndefined();

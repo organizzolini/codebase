@@ -5,6 +5,7 @@ import {
   getPlaybackKeyframeStepMs,
   storeSkyfieldPlaybackKeyframe,
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { normalizeSlug } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import { publishSkyfieldDetails } from "../use-skyfield-overrides/skyfield-store.utilities";
 
 import { SKYFIELD_DETAILS_STORE } from "./skyfield.constants";
@@ -177,9 +178,17 @@ function commitSkyfieldFrame(
   context.setBuilt(skyfield);
 
   if ((skyfield.bodies ?? skyfield.constellations) !== undefined) {
+    const drawnConstellations = new Set<string>();
+
+    // Slugged here, to keep the call stack shallow.
+    for (const name of listDrawnNames(skyfield)) {
+      drawnConstellations.add(normalizeSlug(name));
+    }
+
     publishSkyfieldDetails({
       bodies: skyfield.bodies ?? [],
       constellations: skyfield.constellations ?? [],
+      drawnConstellations,
       drawnStars: listDrawnStars(skyfield.svg),
     });
   }
@@ -225,6 +234,27 @@ function isCurrentRequest(
 /** Reads the mutable mount flag without TypeScript narrowing across async boundaries. */
 function isStillMounted(state: Readonly<{ mounted: boolean }>): boolean {
   return state.mounted;
+}
+
+/** The constellations a sky's markup draws figures for, keyed by designation. */
+function listDrawnNames({
+  constellations = [],
+  svg,
+}: SkyfieldQuery["skyfield"]): string[] {
+  const keys = new Set<string | undefined>();
+  const names: string[] = [];
+
+  for (const match of svg.matchAll(/data-constellation="([^"]*)"/g)) {
+    keys.add(match[1]);
+  }
+
+  for (const { designation, name } of constellations) {
+    if (keys.has(designation) || keys.has(name)) {
+      names.push(name);
+    }
+  }
+
+  return names;
 }
 
 /** The Hipparcos numbers of the stars in a sky's markup; 0 marks none. */

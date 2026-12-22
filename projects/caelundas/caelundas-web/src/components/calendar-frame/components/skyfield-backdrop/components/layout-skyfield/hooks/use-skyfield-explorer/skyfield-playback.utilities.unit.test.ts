@@ -59,6 +59,7 @@ describe("skyfield-playback.utilities", () => {
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
   });
@@ -101,8 +102,14 @@ describe("skyfield-playback.utilities", () => {
     expect(getSkyfieldPlaybackClockMs()).toBe(start);
 
     const drawnStars = new Set([677]);
+    const drawnConstellations = new Set(["lyra"]);
 
-    publishSkyfieldDetails({ bodies: [], constellations: [], drawnStars });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations,
+      drawnStars,
+    });
     toggleSkyfieldPlayback();
     // Ensure UI sync throttle (>100ms) fires during active playback
     const nowSpy = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 250);
@@ -116,6 +123,7 @@ describe("skyfield-playback.utilities", () => {
     ).toBeCloseTo(15, 3);
     // Playback frames carry no stars, so the drawn set stays as it was
     expect(getSkyfieldDetails().drawnStars).toBe(drawnStars);
+    expect(getSkyfieldDetails().drawnConstellations).toBe(drawnConstellations);
 
     advanceSkyfieldPlayback(0.25);
 

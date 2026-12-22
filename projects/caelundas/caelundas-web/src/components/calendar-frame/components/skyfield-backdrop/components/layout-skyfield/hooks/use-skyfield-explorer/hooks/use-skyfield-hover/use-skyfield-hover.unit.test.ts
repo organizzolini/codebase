@@ -62,6 +62,7 @@ describe(useSkyfieldHover, () => {
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
   });
@@ -126,6 +127,7 @@ describe(useSkyfieldHover, () => {
           stars: [],
         },
       ],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
 
@@ -304,6 +306,7 @@ describe(useSkyfieldHover, () => {
         },
       ],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
 
@@ -416,6 +419,7 @@ describe(useSkyfieldHover, () => {
       publishSkyfieldDetails({
         bodies: [],
         constellations: [],
+        drawnConstellations: new Set(),
         drawnStars: new Set(),
       });
     });

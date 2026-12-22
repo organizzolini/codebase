@@ -140,6 +140,7 @@ function publishDetails(): void {
         stars: [],
       },
     ],
+    drawnConstellations: new Set(),
     drawnStars: new Set(),
   });
 }
@@ -177,6 +178,7 @@ describe(findClickedTarget, () => {
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
   });
@@ -278,6 +280,7 @@ describe(findClickedTarget, () => {
           stars: [],
         },
       ],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
 
@@ -412,6 +415,7 @@ describe(findClickedTarget, () => {
           stars: [],
         },
       ],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
 
@@ -424,6 +428,7 @@ describe(findClickedTarget, () => {
       publishSkyfieldDetails({
         bodies: [],
         constellations: [],
+        drawnConstellations: new Set(),
         drawnStars: new Set(),
       });
     });

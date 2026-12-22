@@ -72,26 +72,15 @@ export function isSkyfieldTargetHidden(
     details: Readonly<SkyfieldDetailsSnapshot>;
   }>,
 ): boolean {
-  if (target === undefined) {
-    return false;
+  // Playback's bodies alone carry the empty sets on, until a sky is committed.
+  const committed = details.drawnStars !== EMPTY_SKYFIELD_DETAILS.drawnStars;
+
+  if (target?.kind === "constellation") {
+    return committed && !details.drawnConstellations.has(target.slug);
   }
 
-  if (target.kind === "constellation") {
-    // A loop, to keep the call stack shallow.
-    for (const { name, stars } of details.constellations) {
-      if (normalizeSlug(name) === target.slug) {
-        return stars.length === 0;
-      }
-    }
-
-    return details !== EMPTY_SKYFIELD_DETAILS;
-  }
-
-  if (target.kind === "star") {
-    return (
-      details !== EMPTY_SKYFIELD_DETAILS &&
-      !details.drawnStars.has(target.hipparcosNumber)
-    );
+  if (target?.kind === "star") {
+    return committed && !details.drawnStars.has(target.hipparcosNumber);
   }
 
   // The kinds made of no bodies are always there.
@@ -231,6 +220,9 @@ function buildConstellationsBranch(
       slug: normalizeSlug(entry.name),
     });
     const isFocused = focused === value;
+    if (isFilteredOut(details, detail) && !isFocused) {
+      continue;
+    }
 
     buckets[entry.region].push({
       description:
@@ -442,6 +434,17 @@ function buildStarsBranch(target: SkyfieldTarget | undefined): CascaderNode {
     label: "Stars",
     value: "branch:focus-stars",
   };
+}
+
+/** Whether the filter leaves a loaded constellation no star to show. */
+function isFilteredOut(
+  details: Readonly<SkyfieldDetailsSnapshot>,
+  detail: SkyfieldDetailsSnapshot["constellations"][number] | undefined,
+): boolean {
+  return (
+    details.constellations.length > 0 &&
+    (detail === undefined || detail.stars.length === 0)
+  );
 }
 
 /** The aspects and patterns the almanac holds now, as the link writes them. */

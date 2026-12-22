@@ -81,11 +81,12 @@ describe(useSkyfieldFocus, () => {
   });
 
   it.each([
-    ["constellation:lyra", "Lyra, hidden by the filter"],
+    ["constellation:lyra", "Lyra, not drawn"],
     ["star:32349", "Sirius, not drawn"],
   ])("marks a hidden %s until it returns", (focused, title) => {
     const lost: UseSkyfieldFocusParameters["details"] = {
       ...EMPTY_SKYFIELD_DETAILS,
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     };
     const back: UseSkyfieldFocusParameters["details"] = {
@@ -108,6 +109,7 @@ describe(useSkyfieldFocus, () => {
           ],
         },
       ],
+      drawnConstellations: new Set(["lyra"]),
       drawnStars: new Set([32_349]),
     };
     const { rerender, result } = renderHook(

@@ -366,6 +366,7 @@ export const EMPTY_SKYFIELD_PLAYBACK: SkyfieldPlaybackState = {
 export const EMPTY_SKYFIELD_DETAILS: SkyfieldDetailsSnapshot = {
   bodies: [],
   constellations: [],
+  drawnConstellations: new Set(),
   drawnStars: new Set(),
 };
 

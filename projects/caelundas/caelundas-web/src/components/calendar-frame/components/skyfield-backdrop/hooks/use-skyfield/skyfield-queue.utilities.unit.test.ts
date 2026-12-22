@@ -45,6 +45,7 @@ describe("skyfield-queue.utilities", () => {
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
   });
@@ -115,11 +116,13 @@ describe("skyfield-queue.utilities", () => {
     expect(committed).toStrictEqual(['<svg data-call="2"/>']);
   });
 
-  it("lists the numbered stars of a committed sky as drawn", async () => {
+  it("lists the stars and figures a committed sky draws", async () => {
     const svg = [
       '<svg><circle data-star="677|2.07|0.140|29.09|-0.11"/>',
       '<circle data-star="0|6.10|1.000|2.00|0.00"/>',
-      '<circle data-star="32349|-1.44|6.752|-16.72|0.01"/></svg>',
+      '<circle data-star="32349|-1.44|6.752|-16.72|0.01"/>',
+      '<g data-constellation="Lyr"/><g data-constellation-hit="Lyr"/>',
+      '<g data-constellation="Boo"/><g data-constellation-hit="Ori"/></svg>',
     ].join("");
 
     serveGraphqlApi(
@@ -128,7 +131,38 @@ describe("skyfield-queue.utilities", () => {
           data: {
             skyfield: {
               bodies: [],
-              constellations: [],
+              constellations: [
+                {
+                  brightestMagnitude: 1,
+                  designation: "Lyr",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Lyra",
+                  starCount: 1,
+                  stars: [],
+                },
+                {
+                  brightestMagnitude: 1,
+                  designation: "Ori",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Orion",
+                  starCount: 1,
+                  stars: [],
+                },
+                {
+                  brightestMagnitude: 1,
+                  designation: "Boo",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Boötes",
+                  starCount: 1,
+                  stars: [],
+                },
+              ],
               measurements: {
                 bottomAltitudeDegrees: 0,
                 fieldOfViewClamped: false,
@@ -162,6 +196,9 @@ describe("skyfield-queue.utilities", () => {
     expect(getSkyfieldDetails().drawnStars).toStrictEqual(
       new Set([677, 32_349]),
     );
+    expect(getSkyfieldDetails().drawnConstellations).toStrictEqual(
+      new Set(["bootes", "lyra"]),
+    );
   });
 
   it("buffers lookahead keyframes without overwriting live body details", async () => {
@@ -185,6 +222,7 @@ describe("skyfield-queue.utilities", () => {
         },
       ],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
 

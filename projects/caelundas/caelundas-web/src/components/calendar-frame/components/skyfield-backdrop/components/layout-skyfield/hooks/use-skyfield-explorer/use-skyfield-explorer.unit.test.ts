@@ -239,6 +239,7 @@ describe(useSkyfieldExplorer, () => {
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
       drawnStars: new Set(),
     });
     publishSkyfieldCameraPose();
@@ -343,6 +344,7 @@ describe(useSkyfieldExplorer, () => {
           },
         ],
         constellations: [],
+        drawnConstellations: new Set(),
         drawnStars: new Set(),
       });
     });
