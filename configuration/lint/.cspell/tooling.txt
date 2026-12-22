@@ -300,3 +300,5 @@ nohup
 setsid
 zodv4
 varchar
+GOMEMLIMIT
+memsize
