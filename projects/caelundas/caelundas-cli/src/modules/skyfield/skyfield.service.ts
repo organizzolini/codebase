@@ -61,7 +61,7 @@ export class SkyfieldService {
 
   constructor(
     @InjectRepository(Star)
-    private readonly stars: Repository<Star>,
+    private readonly starRepository: Repository<Star>,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SkyfieldService.name);
@@ -360,7 +360,7 @@ export class SkyfieldService {
       stars,
     });
 
-    await this.stars.manager.transaction(async (manager) =>
+    await this.starRepository.manager.transaction(async (manager) =>
       this.replace(manager, rows),
     );
     this.logger.info("🌌 Ingested the skyfield", undefined, {

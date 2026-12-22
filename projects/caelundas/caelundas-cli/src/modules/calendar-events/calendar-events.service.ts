@@ -45,9 +45,9 @@ export class CalendarEventsService {
     private readonly logger: LoggerService,
     @InjectRepository(CalendarEvent)
     private readonly calendarEventRepository: Repository<CalendarEvent>,
-    private readonly tagPaths: TagPathsService,
+    private readonly tagPathsService: TagPathsService,
     private readonly tagsService: TagsService,
-    private readonly databaseService: CaelundasDatabaseService,
+    private readonly caelundasDatabaseService: CaelundasDatabaseService,
     private readonly factsService: FactsService,
   ) {
     this.logger.setContext(CalendarEventsService.name);
@@ -181,7 +181,7 @@ export class CalendarEventsService {
 
   /** Rebuilds the read model from the stored events: the views, then the facts. */
   async refreshMetrics(): Promise<void> {
-    await this.databaseService.refreshViews(
+    await this.caelundasDatabaseService.refreshViews(
       this.calendarEventRepository.manager,
     );
     await this.factsService.refresh();
@@ -190,7 +190,10 @@ export class CalendarEventsService {
   /** Seeds every node of the known taxonomy into `tags` so rare tags exist before events carry them. */
   async seedKnownTags(): Promise<void> {
     await this.calendarEventRepository.manager.transaction(async (manager) => {
-      await this.tagsService.resolve(manager, this.tagPaths.knownTagPaths());
+      await this.tagsService.resolve(
+        manager,
+        this.tagPathsService.knownTagPaths(),
+      );
     });
   }
 
@@ -221,7 +224,7 @@ export class CalendarEventsService {
       }
 
       for (const path of paths) {
-        const tagId = tagIds.get(this.tagPaths.tagPathKey(path));
+        const tagId = tagIds.get(this.tagPathsService.tagPathKey(path));
         if (tagId === undefined) {
           throw new Error(
             `The tag "${path.join(" > ")}" of the event "${event.summary}" was not resolved`,
@@ -260,7 +263,7 @@ export class CalendarEventsService {
         this.calendarEventKey(event.summary, event.start, event.end),
         {
           event,
-          paths: this.tagPaths.classifyEvent(event),
+          paths: this.tagPathsService.classifyEvent(event),
         },
       );
     }
