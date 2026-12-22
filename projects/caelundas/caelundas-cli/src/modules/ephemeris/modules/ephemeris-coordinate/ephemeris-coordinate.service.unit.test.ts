@@ -401,7 +401,7 @@ describe(EphemerisCoordinateService, () => {
 
   describe("deep-sky points", () => {
     const julianDayOfYear = (year: number): number =>
-      2_451_545 + (year - 2000) * 365.25;
+      JULIAN_DAY_J2000 + (year - 2000) * 365.25;
     let deepSkyService: EphemerisCoordinateService;
 
     const coordinateAt = (
