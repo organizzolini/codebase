@@ -21,7 +21,11 @@ describe(CalendarEventsSpansService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    await expect(create()).resolves.toBeInstanceOf(CalendarEventsSpansService);
+    const { instance } = await buildTestingModule(CalendarEventsSpansService, {
+      providers: [...PROVIDERS],
+    });
+
+    expect(instance).toBeInstanceOf(CalendarEventsSpansService);
   });
 
   it("reads spans in the order asked", async () => {

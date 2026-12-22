@@ -64,16 +64,7 @@ export class EventFilterSqlService {
     parameters: unknown[],
   ): null | string {
     const { operator, values } = rule;
-    const fieldId = rule.path.join(".");
-    const compiled = this.eventFilterTimeKeysService.isTimePeriod(fieldId)
-      ? this.compileTagRule(rule, parameters)
-      : null;
-
-    if (compiled !== null) {
-      return compiled;
-    }
-
-    switch (fieldId) {
+    switch (rule.path.join(".")) {
       case CALENDAR_FIELD_IDS.date: {
         return this.compileDateRule(operator, values, parameters);
       }
@@ -241,13 +232,19 @@ export class EventFilterSqlService {
         this.eventFilterNumbersService.isNumberOperator(rule.operator)
           ? this.compileTagNumberRule(rule, scope, parameters)
           : this.compileTagRule(rule, parameters, scope);
-    } else {
-      compiled = this.eventFilterNumbersService.isCalendarNumberRule(
+    } else if (
+      this.eventFilterNumbersService.isCalendarNumberRule(
         fieldId,
         rule.operator,
       )
-        ? this.compileNumberRule(rule, parameters)
-        : this.compileCalendarRule(rule, parameters);
+    ) {
+      compiled = this.compileNumberRule(rule, parameters);
+    } else {
+      // A time period's keys first; any other rule is read by its field.
+      compiled =
+        (this.eventFilterTimeKeysService.isTimePeriod(fieldId)
+          ? this.compileTagRule(rule, parameters)
+          : null) ?? this.compileCalendarRule(rule, parameters);
     }
 
     return compiled === null ? null : this.negate(compiled, rule.negated);
@@ -404,8 +401,14 @@ export class EventFilterSqlService {
     parameters: unknown[],
     scope?: FilterScope,
   ): string[] {
-    const tagKeys = keys.filter((key) => !this.isTimeKey(key));
+    const tagKeys: string[] = [];
+    const timeKeys: string[] = [];
     const tests: string[] = [];
+
+    // A loop rather than a callback keeps the call stack shallow.
+    for (const key of keys) {
+      (this.isTimeKey(key) ? timeKeys : tagKeys).push(key);
+    }
 
     // All tags at once: each call scans the tag links.
     if (tagKeys.length > 0) {
@@ -413,10 +416,8 @@ export class EventFilterSqlService {
       tests.push(this.toTagged(ids, parameters, scope?.window));
     }
 
-    for (const key of keys) {
-      if (this.isTimeKey(key)) {
-        tests.push(this.toTimeKey(key, parameters));
-      }
+    for (const key of timeKeys) {
+      tests.push(this.toTimeKey(key, parameters));
     }
 
     return tests;
