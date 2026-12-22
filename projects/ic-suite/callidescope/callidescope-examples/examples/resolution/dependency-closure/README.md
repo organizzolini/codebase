@@ -54,7 +54,7 @@ starting roots and three arrive through the closure:
 | `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
 | `.../../examples/limits/gated-leaf` | Named — a nested project [`gated-leaf`](../../limits/gated-leaf/README.md) explains, and says why it is named rather than reached |
 | `projects/ic-suite/callidescope/callidescope-input` | The fixture above imports it, and [`callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts) imports a type from it |
-| `projects/ic-suite/codometer/codometer-input` | Reached through the shared `configuration/ic-suite/codometer.config.ts` that this package's own [`codometer.config.ts`](../../../codometer.config.ts) spreads |
+| `projects/ic-suite/codometer/codometer-interface` | Reached through the shared `configuration/ic-suite/codometer.config.ts` that a reached package's own `codometer.config.ts` spreads |
 | `projects/common/observability` | Reached through the shared `configuration/eslint.config.ts`, which imports `@codebase/observability/eslint` |
 
 The last two arrive through the shared configuration directory the closure
@@ -85,10 +85,9 @@ drags the whole workspace in:
 - **A project root holding no `package.json`.** A directory holding only a
   `tsconfig.json` is where a repository keeps shared settings, and shared
   settings are read by every project rather than depended on by any. This run
-  exercises that rule: this package's program really reads four files under
-  [`configuration/`](../../../../../../../configuration) — the shared `eslint.config.ts`,
-  `vitest.config.ts`, and `codometer.config.ts` that this package's own three
-  spread, plus a type declaration one of its `paths` entries names. Admit that
+  exercises that rule: this package's program really reads files under
+  [`configuration/`](../../../../../../../configuration) — the shared `eslint.config.ts`
+  and `vitest.config.ts` that this package's own two spread, plus a type declaration one of its `paths` entries names. Admit that
   directory and its program covers every configuration file in it, which reaches
   every toolchain the repository configures.
 - **The workspace root.** A project whose root contains every other project

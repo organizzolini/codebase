@@ -4861,7 +4861,7 @@
         "cyclicComponentCount": 0,
         "edgeCount": 26,
         "entryPointCount": 12,
-        "fileCount": 26,
+        "fileCount": 25,
         "maximumDepth": 3,
         "projectCount": 1,
         "unresolvedCallCount": 0
@@ -8483,7 +8483,7 @@
         "cyclicComponentCount": 1,
         "edgeCount": 54,
         "entryPointCount": 19,
-        "fileCount": 41,
+        "fileCount": 40,
         "maximumDepth": 8,
         "projectCount": 1,
         "unresolvedCallCount": 2
@@ -12720,7 +12720,7 @@
         "cyclicComponentCount": 0,
         "edgeCount": 0,
         "entryPointCount": 0,
-        "fileCount": 12,
+        "fileCount": 11,
         "maximumDepth": 0,
         "projectCount": 1,
         "unresolvedCallCount": 4
@@ -12732,7 +12732,7 @@
     "cyclicComponentCount": 1,
     "edgeCount": 242,
     "entryPointCount": 116,
-    "fileCount": 163,
+    "fileCount": 160,
     "maximumDepth": 8,
     "projectCount": 9,
     "unresolvedCallCount": 29

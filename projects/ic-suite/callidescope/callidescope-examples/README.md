@@ -126,7 +126,7 @@ was named at, and three its imports reached:
 | `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
 | `.../examples/limits/gated-leaf` | Named — a nested project, for the reason [gated-leaf](examples/limits/gated-leaf/README.md) gives |
 | `projects/ic-suite/callidescope/callidescope-input` | Imported by the fixture, and by [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) |
-| `projects/ic-suite/codometer/codometer-input` | Reached through the shared configuration [`codometer.config.ts`](codometer.config.ts) spreads |
+| `projects/ic-suite/codometer/codometer-interface` | Reached through the shared `configuration/ic-suite/codometer.config.ts` that a reached package's own `codometer.config.ts` spreads |
 | `projects/common/observability` | Reached through the shared `configuration/eslint.config.ts` |
 
 That is what the closure buys, and it is measurable: the fixture's stack is
@@ -322,12 +322,12 @@ moved the dependency, and the `examples` target names those packages' sources in
 its `inputs` so a cached run is never replayed over them. Their READMEs are not
 named there, because this run does not write into them.
 
-`{workspaceRoot}/configuration/*.config.ts` is in those `inputs` too, and it is
+`{workspaceRoot}/configuration/**/*.config.ts` is in those `inputs` too, and it is
 not redundant with `shared-globals` — which holds `configuration/tsconfig.json`
 and nothing else. Two of the three dependency packages are in the closure only
-because this package's own `eslint.config.ts` and `codometer.config.ts` spread
-the root ones, and the root ones import `@codebase/observability/eslint` and
-`@codometer/input`. Delete an import there and these reports lose a
+because this package's `eslint.config.ts` and a reached package's
+`codometer.config.ts` spread the root ones, and the root ones import
+`@codebase/observability/eslint` and `@codometer/interface`. Delete an import there and these reports lose a
 whole project, with nothing else in `inputs` changed — a cached green replayed
 over exactly the drift this gate exists to catch.
 
@@ -513,7 +513,7 @@ Call stacks traced through `projects/ic-suite/callidescope/callidescope-examples
 | Measure | Value |
 | --- | --- |
 | Callables | 80 |
-| Files | 41 |
+| Files | 40 |
 | Calls traced | 54 |
 | Call stacks | 19 |
 | Deepest stack | 8 |

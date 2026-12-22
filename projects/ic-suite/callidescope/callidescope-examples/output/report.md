@@ -5,7 +5,7 @@
 | Measure | Value |
 | --- | --- |
 | Callables | 291 |
-| Files | 163 |
+| Files | 160 |
 | Calls traced | 242 |
 | Call stacks | 116 |
 | Deepest stack | 8 |

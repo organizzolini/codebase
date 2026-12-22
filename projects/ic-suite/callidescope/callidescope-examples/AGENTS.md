@@ -206,10 +206,10 @@ sources in its `inputs`, so the staleness is caught rather than cached over, and
 the three steps above are the fix. Their READMEs are not named there: this run
 measures those packages but publishes nothing into them.
 
-A root `configuration/*.config.ts` moves them too, which is less obvious. Two of
-those projects are in the closure only because this package's own
-`eslint.config.ts` and `codometer.config.ts` spread the root ones, which import
-`@codebase/observability/eslint` and `@codometer/input` — so removing an import
+A root `configuration/**/*.config.ts` moves them too, which is less obvious. Two of
+those projects are in the closure only because this package's `eslint.config.ts`
+and a reached package's `codometer.config.ts` spread the root ones, which import
+`@codebase/observability/eslint` and `@codometer/interface` — so removing an import
 there drops a whole project from the committed reports. That glob is in `inputs`
 for exactly that reason, and belongs there rather than in `shared-globals`.
 
